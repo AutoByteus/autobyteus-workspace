@@ -1,0 +1,49 @@
+# API-06a-inventory | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:42:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+=== BASE 64ff07346d: quoted code value 'AgentTurnInterruptedEvent' (single or double quotes) in core and server src
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:13: *   interrupt) writes `source: "AgentTurnInterruptedEvent"`. That package cannot import this file, so it keeps its own
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:24:  "AgentTurnInterruptedEvent",
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:121:            source: 'AgentTurnInterruptedEvent',
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:128:            sourceEvent: 'AgentTurnInterruptedEvent'
+  autobyteus-ts/src/memory/memory-manager.ts:393:      source: options.source ?? 'AgentTurnInterruptedEvent',
+  autobyteus-ts/src/memory/operation-boundary-trace.ts:11:  && item.sourceEvent === 'AgentTurnInterruptedEvent').at(-1)?.content ?? null;
+  count: 6
+=== BASE 64ff07346d: every other hit of the identifier
+  autobyteus-ts/src/agent/events/agent-events.ts:63:export class AgentTurnInterruptedEvent extends LifecycleEvent {
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:3:  AgentTurnInterruptedEvent,
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:137:        await this.applyStatusEvent(new AgentTurnInterruptedEvent(turnId, reason));
+  autobyteus-ts/src/agent/status/status-deriver.ts:8:  AgentTurnInterruptedEvent,
+  autobyteus-ts/src/agent/status/status-deriver.ts:67:    if (event instanceof AgentTurnInterruptedEvent) {
+  autobyteus-ts/src/agent/status/status-update-utils.ts:6:  AgentTurnInterruptedEvent,
+  autobyteus-ts/src/agent/status/status-update-utils.ts:42:  if (newStatus === AgentStatus.IDLE && event instanceof AgentTurnInterruptedEvent) {
+=== HEAD 7c57d3bb8e: quoted code value 'AgentTurnInterruptedEvent' (single or double quotes) in core and server src
+  autobyteus-ts/src/memory/turn-interruption-trace.ts:7:export const AGENT_TURN_INTERRUPTED_SOURCE_EVENT = 'AgentTurnInterruptedEvent';
+  count: 1
+=== HEAD 7c57d3bb8e: every other hit of the identifier
+  autobyteus-ts/src/agent/events/agent-events.ts:63:export class AgentTurnInterruptedEvent extends LifecycleEvent {
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:3:  AgentTurnInterruptedEvent,
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:138:        await this.applyStatusEvent(new AgentTurnInterruptedEvent(turnId, reason));
+  autobyteus-ts/src/agent/status/status-deriver.ts:8:  AgentTurnInterruptedEvent,
+  autobyteus-ts/src/agent/status/status-deriver.ts:67:    if (event instanceof AgentTurnInterruptedEvent) {
+  autobyteus-ts/src/agent/status/status-update-utils.ts:6:  AgentTurnInterruptedEvent,
+  autobyteus-ts/src/agent/status/status-update-utils.ts:42:  if (newStatus === AgentStatus.IDLE && event instanceof AgentTurnInterruptedEvent) {
+  autobyteus-ts/src/memory/turn-interruption-trace.ts:4: * (`AgentTurnInterruptedEvent`) but is stored data, so it stays a literal here: renaming the class must not
+=== HEAD: uses of the owner constant
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:1:import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from "autobyteus-ts/memory/turn-interruption-trace.js";
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:14: *   interrupt) writes core's `AGENT_TURN_INTERRUPTED_SOURCE_EVENT` as the result's `source_event`, which this rule
+  autobyteus-server-ts/src/agent-memory/domain/tool-result-interruption.ts:25:  AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:21:import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from '../../memory/turn-interruption-trace.js';
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:122:            source: AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
+  autobyteus-ts/src/agent/loop/agent-turn-runner.ts:129:            sourceEvent: AGENT_TURN_INTERRUPTED_SOURCE_EVENT
+  autobyteus-ts/src/memory/memory-manager.ts:62:import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from './turn-interruption-trace.js';
+  autobyteus-ts/src/memory/memory-manager.ts:394:      source: options.source ?? AGENT_TURN_INTERRUPTED_SOURCE_EVENT,
+  autobyteus-ts/src/memory/operation-boundary-trace.ts:2:import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from './turn-interruption-trace.js';
+  autobyteus-ts/src/memory/operation-boundary-trace.ts:12:  && item.sourceEvent === AGENT_TURN_INTERRUPTED_SOURCE_EVENT).at(-1)?.content ?? null;
+  autobyteus-ts/src/memory/turn-interruption-trace.ts:7:export const AGENT_TURN_INTERRUPTED_SOURCE_EVENT = 'AgentTurnInterruptedEvent';
+=== HEAD: web source and web tests naming the value (expected none in source)
+  (end)
+=== frozen migration copy of the value (excluded from the rule):
+  (end)
+# exit 0  (2026-12-14T09:42:24Z)

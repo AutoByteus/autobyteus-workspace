@@ -1,0 +1,100 @@
+# API-08-replay-journal-differential | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:45:40Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/replay-journal-diff.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+=== candidate server rule (HEAD 7c57d3bb8e), runs written by the candidate core and by the base core
+vitest[cand] exit 1:  Tests 1 failed (1)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/api98r6/gate/tmp/api08/cand.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:2:34
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/api98r6/gate/tmp/api08/cand.json'
+}
+
+Node.js v22.23.5
+=== base server rule (tool-result-interruption.ts at 64ff07346d: the literal), the same four run folders
+ .../src/agent-memory/domain/tool-result-interruption.ts            | 7 +++----
+ 1 file changed, 3 insertions(+), 4 deletions(-)
+vitest[base] exit 1:  Tests 1 failed (1)
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/api98r6/gate/tmp/api08/base.json'
+    at Object.readFileSync (node:fs:440:20)
+    at [eval]:2:34
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/api98r6/gate/tmp/api08/base.json'
+}
+
+Node.js v22.23.5
+=== COMPARE: replay and journal of all four (core variant x server rule variant) combinations
+DIFFERENT
+node:fs:560
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open '/tmp/api98r6/gate/tmp/api08/base.json'
+    at Object.openSync (node:fs:560:18)
+    at Object.readFileSync (node:fs:444:35)
+    at [eval]:1:53
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/api98r6/gate/tmp/api08/base.json'
+}
+
+Node.js v22.23.5
+node:fs:560
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open '/tmp/api98r6/gate/tmp/api08/cand.json'
+    at Object.openSync (node:fs:560:18)
+    at Object.readFileSync (node:fs:444:35)
+    at [eval]:1:53
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/api98r6/gate/tmp/api08/cand.json'
+}
+
+Node.js v22.23.5
+cleanup: probe file removed; tracked changes now: 0; staged: 0; probe leftovers: 0
+# exit 1  (2026-12-14T09:45:49Z)

@@ -61,3 +61,12 @@
 | 2026-12-14 05:20 | API-13 | Completed | Fail | unchanged suite passed once; with the last reply delayed 5 s it fails as delivery's did |
 | 2026-12-14 05:20 | API-14 | Started | — | fixed phone suite, three runs; load 44.31 34.87 31.71 |
 | 2026-12-14 05:21 | API-14 | Completed | Pass | 3 of 3, load 44 to 52 |
+| 2026-12-14 08:24 | API-17 | Completed | Pass | round 4 (rows written after the runs; times are each log's last write); delivered test fails with a 3 s late scroll, fixed test passes; load 67 to 70 |
+| 2026-12-14 08:26 | API-18 | Completed | Pass | phone 1/1, ui 9/9 on stable 1.5.16; load 38 to 52 |
+| 2026-12-14 08:26 | API-15 | Completed | Pass | typecheck; 254 passed, 42 skipped |
+| 2026-12-14 08:28 | API-19 | Completed | Pass | 72 px mutant and published 1.2.1 fail as expected |
+| 2026-12-14 08:32 | API-16 | Completed | Pass | Proofline ci and release blocks on Linux; a first try with pipefail (not the runner's shell) ended 141 and was discarded |
+| 2026-12-14 08:37 | API-20 | Completed | Pass | "Show" on desktop, narrow, Full screen, 360x640 |
+| 2026-12-14 08:45 | API-21 | Completed | Pass | Android 15 emulator |
+| 2026-12-14 08:48 | API-22 | Checkpoint | rc=1 | my probe counted a fixed or invisible element as first content; corrected, whole case rerun |
+| 2026-12-14 08:49 | API-22 | Completed | Pass | 0.3.0 against 0.3.1 on four surfaces |

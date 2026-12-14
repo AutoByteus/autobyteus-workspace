@@ -1,0 +1,22 @@
+# Published state, 2026-12-14 09:31:24
+## Lead Radar
+https://github.com/AutoByteus/autobyteus-lead-radar/releases/tag/v1.2.2 draft=false prerelease=false 2026-12-14T08:26:40Z
+lead-radar-1.2.2.tar.gz sha256:609f2f495b5e8f568174a896ccdaf6b54216a469b4510d4186b71fe21a1ab162
+lead-radar-1.2.2.tar.gz.sha256 sha256:b1ee04141be81be4f9223fb4f39fb06794c29ff03872b374a880bc95f91fd629
+tag 93fdd253eade05c1d53b604469250a5c2645802f	refs/tags/v1.2.2
+downloaded asset byte-identical to the checked file
+## Proofline
+https://github.com/AutoByteus/autobyteus-proofline/releases/tag/v0.3.1 draft=false prerelease=false 2026-12-14T08:08:40Z
+proofline-0.3.1.tar.gz sha256:e966bbc1712c92ddccebc0fd61656bf756683262574eff30dc224ea10f20b88f
+proofline-0.3.1.tar.gz.sha256 sha256:233d12e3e58b8d6a6d6bfb0e5ea8d40946ba4ff44721dd4b0280b87b3003432a
+release workflow: success bed662f https://github.com/AutoByteus/autobyteus-proofline/actions/runs/49241141521
+sha256sum -c of the downloaded file: OK; 23 members, application folder and README.md only, no AppleDouble
+## Application list
+PR AutoByteus/autobyteus-applications#9, squash 2e3119b, tree equal to the checked head; node --test 16/16; check-listing OK; PR check passed
+Release the listing: success 2e3119b https://github.com/AutoByteus/autobyteus-applications/actions/runs/49244661299
+published JSON byte-identical to the merged file
+signature verifies: true
+autobyteus/proofline 0.3.1 e966bbc1712c92dd minimum 1.5.16-beta.9
+autobyteus/lead-radar 1.2.2 609f2f495b5e8f56 minimum 1.5.16-beta.9
+## Hosted CI on main
+Lead Radar check 49240912029 success 93fdd25; Proofline ci 49240918106 success bed662f

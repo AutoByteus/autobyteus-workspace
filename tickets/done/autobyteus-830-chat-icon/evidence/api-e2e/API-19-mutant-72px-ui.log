@@ -1,0 +1,71 @@
+# API-19: mutant: scroll-margin-top back to 72px (built in a scratch copy), ui suite, expected to fail at the Show position
+# command: RUN_LEAD_RADAR_E2E=1 AUTOBYTEUS_SERVER_DIR=<my clone> AUTOBYTEUS_WEB_DIR=<my clone> npx vitest run tests/e2e/lead-radar.ui.e2e.test.ts --no-watch
+# Lead Radar f7c4b15 (changed files:  M src/frontend/styles.css M tests/e2e/lead-radar.phone.e2e.test.ts M tests/e2e/lead-radar.ui.e2e.test.ts?? tsconfig.tsbuildinfo); AutoByteus 6bcf695aef (v1.5.16, stable) server, web and phone bundle
+# release file: lead-radar-1.2.2.tar.gz, sha256 01254385d7566f86ccd910163d00800d0554824a6bface476127773e3d37c339
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME, stand-in Codex login file; 2026-12-14 08:27:00; load 43.56 47.11 49.58
+
+ RUN  v3.2.7 /private/tmp/ab830r4.Y7uC4A/radar-m72
+
+(node:70394) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work
+API-33 messages about the key on the setup page: [" Enter Tavily API key is not set."," Tavily API key is not set."]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 1993ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 3036ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1662ms
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1878ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+UI-80-01 delete button states: ["Deleting…|disabled","Delete|enabled"]
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first
+Running detail: ui delete while running c1c16dc1-04a3-4085-bc01-daff2a2de213 running
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4880ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+Running detail: ui run view 17b8fc0e-2510-4706-93a2-21447f281f18 running
+
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2","settingsState":"read-only"}
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 3610ms
+ × tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 12876ms
+   → Matcher did not succeed in time.
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload
+UI-789-02 before releasing Send: HTTP 200, ended, not working, user message and failure stored
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 842ms
+stdout | tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none
+API-36: 6639 responses, 0 refused by the node itself with "database is locked" (FU-005), 1 intended refusal, 0 other errors
+API-36 browser errors listed (outside the application): ["console: Failed to fetch applications: ApolloError: Failed to fetch\n    at new ApolloError2 (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:3056:26)\n    at http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/@apollo_client_core.js?v=899fc0d4:5504:66\n    at both (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:2801:17)\n    at http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:2790:26\n    at new Promise (<anonymous>)\n    at Object.then (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:2789:16)\n    at Object.error (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:2803:39)\n    at notifySubscription (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:1743:18)\n    at onNotify (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:1777:3)\n    at SubscriptionObserver2.error (http://127.0.0.1:65022/_nuxt/node_modules/.cache/vite/client/deps/chunk-7JFNNDH2.js?v=899fc0d4:1817:5)","console: Failed to fetch runtime availabilities: Error: Failed to fetch\n    at http://127.0.0.1:65022/_nuxt/stores/runtimeAvailabilityStore.ts:94:30","console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 631ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop
+Error: Matcher did not succeed in time.
+ ❯ tests/e2e/lead-radar.ui.e2e.test.ts:789:8
+    787|     // It scrolls (smoothly) to 16 px below the top edge: no sticky ro…
+    788|     await expect.poll(() => added.evaluate((lead: Element) => lead.get…
+    789|       .toSatisfy((top: number) => Math.abs(top - 16) <= 1);
+       |        ^
+    790|     await shot("UI-789-01-04-new-lead-shown.png");
+    791|     await waitWorkEnded(environment, search.searchId);
+
+Caused by: Error: expect(received).toSatisfy()
+
+Expected value to satisfy:
+[Function anonymous]
+
+Received:
+71.5625
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  08:27:01
+   Duration  54.62s (transform 86ms, setup 0ms, collect 98ms, tests 54.25s, environment 0ms, prepare 50ms)
+
+# exit: 1  load at end 35.54 44.38 48.41

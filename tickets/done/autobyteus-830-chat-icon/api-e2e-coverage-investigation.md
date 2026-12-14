@@ -4,22 +4,22 @@ The plan. Results, scores and the broader-validation decision are in `api-e2e-ex
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (Approved, SR-001)
+- Requirements Doc: `requirements-doc.md` (Approved, SR-008)
 - Investigation Notes: `investigation-notes.md`
-- Solution Revision Record: `solution-revision-record.md` (SR-001, SR-001a)
+- Solution Revision Record: `solution-revision-record.md` (SR-001 to SR-008)
 - Design Spec: `design-spec.md`
 - Supplemental Task Artifacts: `evidence/solution/` (the founder's two screenshots, the hint probe)
 - Design Review Report: `N/A — not applicable`
 - Architecture Review Revision Record: `N/A — not applicable`
 - Implementation Handoff: `implementation-handoff.md`
-- Implementation Revision Record: `implementation-revision-record.md` (IR-001, IR-002)
+- Implementation Revision Record: `implementation-revision-record.md` (IR-001 to IR-003)
 - Code Review Report: `N/A — not applicable` (direct route)
 - Code Review Revision Record: `N/A — not applicable`
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created after the first result)
-- Current API/E2E Revision ID: `API-REV-003`
-- Current Investigation Round: 3 (plans in [Round 2](#round-2--the-sdk-042-dry-run-failure) and [Round 3](#round-3--the-phone-e2e-on-the-release-file); the sections before them are round 1's)
-- Trigger: round 1, `/implementation_engineer` handoff (IR-002); round 2, `/delivery_engineer` release failure (run 49203775253); round 3, `/delivery_engineer` phone e2e failure before tagging Lead Radar 1.2.1. task_size Small, architectural_risk Low
+- Current API/E2E Revision ID: `API-REV-004`
+- Current Investigation Round: 4, the ticket's second product round (plan in [Round 4](#round-4--no-own-top-row)). Earlier: [Round 2](#round-2--the-sdk-042-dry-run-failure), [Round 3](#round-3--the-phone-e2e-on-the-release-file); the sections before them are round 1's
+- Trigger: round 1, `/implementation_engineer` handoff (IR-002); round 2, `/delivery_engineer` release failure (run 49203775253); round 3, `/delivery_engineer` phone e2e failure before tagging Lead Radar 1.2.1; round 4, `/implementation_engineer` handoff IR-003 (the founder's round 2 request). task_size Small, architectural_risk Low
 - Prior Investigation Reviewed: round 1 (this file)
 - Latest Authoritative Investigation: this file
 
@@ -277,3 +277,57 @@ guideline does not change.
 | API-14 | The fixed case passes and does not depend on timing | Durable | The phone suite with the fix, three runs in sequence on delivery's release file |
 
 Reused: delivery's UI suite 9/9 on the same release file; the UI test file is unchanged.
+
+## Round 4 — no own top row
+
+Written before any durable change or execution.
+
+**Basis.** REQ-007, REQ-008, AC-008, AC-009 (SR-008), UC-007..009; `design-spec.md` § "Round 2". AC-010 (release) is
+delivery's and waits for the founder. Under test: Lead Radar `f7c4b15` (1.2.2), Proofline `bed662f` (0.3.1). No AutoByteus
+or SDK change.
+
+**Changed surface.** Two applications' page markup and styles, on every host surface that shows them: desktop beside the
+navigation, Full screen, the phone page. Testing guidelines: each application's `TESTING.md`.
+
+**Real triggers.** A lead or draft is scrolled into view only by the chat note's "Show" (`app.ts` `showInPage`, a smooth
+`scrollIntoView`). Proofline's views change by "How we measure", "Back to the app" and an example chip.
+
+**Host check.** Ticket 749 (no AutoByteus element over an entered app's page) is in every release from `v1.5.15-beta.14`,
+so in each release the listing allows (`1.5.16-beta.9` up). The desktop app's only element in Full screen is a 3 s "Press
+Esc" note at the top centre (`ApplicationFullScreenEscNote.vue`); a browser does not show it.
+
+**Existing tests.**
+
+| Test | Decision | Why |
+| --- | --- | --- |
+| Lead Radar phone e2e, "Show" assertion (lead 16 px from the top) | `Needs Update` | It waits for the smooth scroll by "two equal reads 300 ms apart", which also holds before the scroll starts. Harmless with the old loose assertion, not with an exact one |
+| Lead Radar ui e2e | `Needs Update` (add) | "Show" on desktop asserts the highlight only, not where the lead lands (UC-009) |
+| Lead Radar "nothing above the hero" (both suites) | `Still Valid` | To be shown to fail on the old page |
+| Lead Radar unit, typecheck; `search-style.test.ts` | `Still Valid` | The top-row test's remaining case, moved |
+| Proofline page and unit tests | `Still Valid` | Markup and script unchanged |
+
+**Independent group pick:** `N/A — no test catalog` (neither application has one).
+
+**Recorded results reused** (same commits as under test): IMP-11 (Lead Radar `check.yml` steps, fresh clone), IMP-12 (ui
+9/9, phone 1/1 on AutoByteus `0cb73348f5`), IMP-13 (Proofline tests 118 pass on macOS, build, validate), IMP-15 (static
+screenshots and inspections, also Android start and results). IMP-15's "lead scrolled into view" called `scrollIntoView`
+itself, instantly, on the first lead: it does not prove the "Show" jump.
+
+**Host for my runs:** AutoByteus **stable `v1.5.16`**, built from the tag. The releases promise it (REQ-009), and no
+recorded run used it.
+
+| Case ID | What Must Be Proven | Kind | Planned Command Or Steps |
+| --- | --- | --- | --- |
+| API-15 | Lead Radar 1.2.2 passes its CI steps (AC-005) | Reused (IMP-11) | typecheck and unit tests rerun on my test commit |
+| API-16 | Proofline 0.3.1 passes its CI and release job steps from a fresh clone on Linux (GNU tar tests included) | Probe | `node:22-bookworm` container: `ci.yml` and `release.yml` steps, recording `gh`. Its `TESTING.md` requires this: build inputs changed |
+| API-17 | The phone e2e does not depend on when the smooth scroll starts | Probe + Durable | Delay `scrollIntoView` by 3 s (scratch only; 1 s as first planned could end inside the old test's first read): old test, then fixed test |
+| API-18 | Lead Radar ui and phone suites, with the added desktop assertion, pass on stable 1.5.16 (AC-005, AC-008) | Durable | Both suites on the release file built from the commit |
+| API-19 | The two assertions catch a regression | Probe | Mutant with the 72 px margin; the published 1.2.1 release file |
+| API-20 | "Show" (lead and draft) on desktop, Full screen, narrow window and small phone lands below the top edge, uncovered (AC-008) | Probe | Real tap or click on the note's Show, stable 1.5.16 |
+| API-21 | The same on a phone emulator (AC-008) | Probe | Own Android 15 AVD, Chrome, paired phone page |
+| API-22 | Proofline 0.3.0 against 0.3.1: saved dossier and evaluation view under the tighter row; "How we measure" and "Back" on the phone (AC-009) | Probe | Both versions on one node; desktop, Full screen, 390x844 |
+
+**Not planned:** iOS Safari (AC-008 asks for one phone emulator; nothing engine-specific is added); a real phone; the
+desktop app (no shell code changes; the Esc note's place is shown by emulating its markup in API-20); a running Proofline
+dossier on the node (same compact layout as the saved one; the live state is in the page tests); Lead Radar real-node,
+search-deletion and upgrade e2e (backend, agents, manifest unchanged).

@@ -1,0 +1,35 @@
+# IMP-12a-fresh-install | 560aae86da | 2026-12-14T09:14:14Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm install --offline --frozen-lockfile --store-dir /root/.local/share/pnpm/store
+Private net: loopback only
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1664
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1664, reused 1660, downloaded 0, added 58
+Progress: resolved 1664, reused 1660, downloaded 0, added 253
+Progress: resolved 1664, reused 1660, downloaded 0, added 387
+Progress: resolved 1664, reused 1660, downloaded 0, added 511
+Progress: resolved 1664, reused 1660, downloaded 0, added 605
+Progress: resolved 1664, reused 1660, downloaded 0, added 759
+Progress: resolved 1664, reused 1660, downloaded 0, added 1083
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+ WARN  Failed to create bin at /tmp/98r6-imp-FNc9/fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/98r6-imp-FNc9/fresh/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/98r6-imp-FNc9/fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/98r6-imp-FNc9/fresh/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/98r6-imp-FNc9/fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/98r6-imp-FNc9/fresh/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /tmp/98r6-imp-FNc9/fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/98r6-imp-FNc9/fresh/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/98r6-imp-FNc9/fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/98r6-imp-FNc9/fresh/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/98r6-imp-FNc9/fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/98r6-imp-FNc9/fresh/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 10s using pnpm v10.28.2
+# exit 0

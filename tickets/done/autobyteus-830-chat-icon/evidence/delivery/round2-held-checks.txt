@@ -1,0 +1,21 @@
+# Delivery round 2 checks, 2026-12-14 (held before merge and release)
+
+## AutoByteus ticket branch after merging origin/personal 90f0c0c3df (7749c0ef9f)
+check_repository_artifact_hygiene.py: exit 0
+check_licensing.py: Licensing is consistent. (exit 0)
+scripts/check_secrets.sh origin/personal..HEAD: 8 commits, PASS
+
+## Lead Radar 93fdd25
+scripts/check_secrets.sh: No secret-like value in 103 files.
+gitleaks origin/main..HEAD: 2 commits, no leaks; file-name checks printed nothing
+check: success 93fdd253eade05c1d53b604469250a5c2645802f https://github.com/AutoByteus/autobyteus-lead-radar/actions/runs/49240076637
+
+## Proofline bed662f
+node scripts/check-secrets.mjs --tree: 738 files, no secret values found
+gitleaks origin/main..HEAD: 1 commit, no leaks; file-name checks printed nothing
+ci: success bed662f83425081f3839920d51eb34a5ce439e0c https://github.com/AutoByteus/autobyteus-proofline/actions/runs/49240086193
+# pass 123
+# fail 0
+# skipped 0
+no secret values found
+Package is valid: /home/runner/work/autobyteus-proofline/autobyteus-proofline/dist/importable-package

@@ -47,3 +47,25 @@
 ### SR-004: DEC-006, the real-search release check
 
 - Delivery asked about Lead Radar `RELEASE.md:20` (one real search with a real Tavily key; no agent holds one). Decision: reuse the founder's 1.2.0 confirmation and record it as a deviation from the guide. The backend, agent and manifest are unchanged, and the SDK diff is the frontend chat files only. Low risk, decided by the Solution Designer, with the founder informed. Requirements and design are unchanged.
+
+### SR-005: Round 2, no own top row (reopened 2026-12-14)
+
+- Trigger: the PM reopened the Task on the founder's word (autobyteus-837 merged in): "we don't even need the top row … for both application".
+- Added: UC-007..009, REQ-007..009, AC-008..010, DEC-007..010.
+- Approval: the Solution Designer, within the direction; the founder is informed. The release waits for his new word (DEC-007).
+- Design: the "Round 2" section. Small / Low → implementation engineer.
+- The ticket folder moved back from `tickets/done/` to `tickets/in-progress/` on branch `codex/autobyteus-830-top-row`.
+
+### SR-006: Proofline keeps its row and moves up
+
+- The founder, 2026-12-14, with a desktop screenshot of Proofline: "it seems like a proof line seems to be okay or we can move it a little bit up … not a big problem". So REQ-008, AC-009 and UC-008 are changed. DEC-011 supersedes DEC-009 and sets the amounts: the row's padding 18 → 10 px (phone 12 → 8); the headline's top space 56 → 24 px (phone 12).
+- Found while reading: a later rule overrides the phone's 24 px, so phones show 56 px too.
+- Lead Radar is unchanged: its row goes. Still Small / Low.
+
+### SR-007: Proofline unchanged
+
+- The founder, 2026-12-14, with a phone screenshot of Proofline 0.3.0: "To be honest I don't really see much problem for proofline". DEC-012 withdraws REQ-008, AC-009 and UC-008 from scope. Round 2 is Lead Radar 1.2.2 only, with its listing entry. Small / Low.
+
+### SR-008: The Proofline move-up is back
+
+- The founder, 2026-12-14, after hearing the move-up was already built and kept aside: "That's fine we can keep it keep the changes for proofline no worry". DEC-013: REQ-008, AC-009 and UC-008 are in scope again, as SR-006 designed them. The Proofline worktree is restored at `bed662f` (`/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-proofline`, branch `codex/autobyteus-830-top-row`). Small / Low.

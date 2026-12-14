@@ -1,0 +1,39 @@
+# API-20: the chat note's Show by real click and tap on desktop, narrow windows, Full screen and a 360x640 paired phone
+# command: npx vite-node ../bin/lr-probe.ts in my Lead Radar clone at f7c4b15 (+ my two test files); AutoByteus 6bcf695aef (v1.5.16); release file sha256 f284e605…; scripted model, Tavily stub, stand-in Codex login
+# Darwin arm64, Node v22.23.1, env -i, scratch HOME; 2026-12-14 08:32:46; load 17.12 30.00 40.93
+(node:91806) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+== Studio web
+Studio's dev server was still optimizing dependencies (load 1 of /chat).
+Chromium 145.0.7632.6
+== open desktop
+== open small phone 360x640
+== search
+PASS desktop results top of page {"heroTop":0,"headingTop":36,"topRow":0,"sideways":false,"frame":[1117,900],"frameAt":[323,0],"hostElementsOverTop":[]}
+name on screen, desktop beside navigation or in AutoByteus's phone screen: {"host":["Lead Radar"],"app":[]}
+PASS phone360 results top of page {"heroTop":0,"headingTop":36,"topRow":0,"sideways":false,"frame":[360,592],"frameAt":[0,48],"hostElementsOverTop":[]}
+name on screen, phone360 beside navigation or in AutoByteus's phone screen: {"host":[],"app":[]}
+== find 1 more, from the desktop chat
+== Show: desktop beside the navigation, 1440x900, chat docked
+PASS desktop docked-lead Show {"what":"article.lead","top":16.05,"expected":16,"scrollY":2022,"viewport":900,"uncovered":true,"hit":"lead flash","hostHit":"IFRAME"}
+PASS desktop docked-draft Show {"what":"article.draft pending","top":561.25,"expected":561.25,"scrollY":2607,"viewport":900,"uncovered":true,"hit":"draft pending flash","hostHit":"IFRAME"}
+== Show: narrow desktop windows
+PASS desktop 900x700-lead Show {"what":"article.lead","top":15.95,"expected":16,"scrollY":1761,"viewport":700,"uncovered":true,"hit":"lead flash","hostHit":"IFRAME"}
+PASS desktop 900x700-draft Show {"what":"article.draft pending","top":384.03,"expected":384.03,"scrollY":2348,"viewport":700,"uncovered":true,"hit":"draft pending flash","hostHit":"IFRAME"}
+PASS desktop 900x700 top of page {"heroTop":0,"headingTop":36,"topRow":0,"sideways":false,"frame":[577,700],"frameAt":[323,0],"hostElementsOverTop":[]}
+PASS desktop 720x600-lead Show {"what":"article.lead","top":15.66,"expected":16,"scrollY":1711,"viewport":600,"uncovered":true,"hit":"lead flash","hostHit":"IFRAME"}
+PASS desktop 720x600-draft Show {"what":"article.draft pending","top":284.09,"expected":284.09,"scrollY":2319,"viewport":600,"uncovered":true,"hit":"draft pending flash","hostHit":"IFRAME"}
+PASS desktop 720x600 top of page {"heroTop":0,"headingTop":36,"topRow":0,"sideways":false,"frame":[670,600],"frameAt":[50,0],"hostElementsOverTop":[]}
+== desktop Full screen
+PASS desktop full screen top of page {"heroTop":0,"headingTop":36,"topRow":0,"sideways":false,"frame":[1440,900],"frameAt":[0,0],"hostElementsOverTop":[]}
+name on screen, desktop Full screen: {"host":[],"app":[]}
+Esc note (emulated markup) {"top":24,"bottom":60,"left":607.5390625,"right":832.4609375} headline text {"top":35,"bottom":73,"left":465.5625,"right":974.421875} overlap px: 25 high
+PASS desktop fullscreen-lead Show {"what":"article.lead","top":15.84,"expected":16,"scrollY":1445,"viewport":900,"uncovered":true,"hit":"lead flash","hostHit":"IFRAME"}
+PASS desktop fullscreen-draft Show {"what":"article.draft pending","top":584.69,"expected":584.69,"scrollY":1735,"viewport":900,"uncovered":true,"hit":"draft pending flash","hostHit":"IFRAME"}
+== Show: small phone 360x640
+PASS phone360 sheet-lead Show {"what":"article.lead","top":16.34,"expected":16,"scrollY":2484,"viewport":592,"uncovered":true,"hit":"lead flash","hostHit":"IFRAME"}
+PASS phone360 sheet-draft Show {"what":"article.draft pending","top":168.72,"expected":168.72,"scrollY":3807,"viewport":592,"uncovered":true,"hit":"draft pending flash","hostHit":"IFRAME"}
+PASS page errors []
+RESULT PASS
+cleaned up true
+# exit 0

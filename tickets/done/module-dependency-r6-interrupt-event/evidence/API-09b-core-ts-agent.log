@@ -1,0 +1,1508 @@
+# API-09b-core-ts-agent | 7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20 | 2026-12-14T09:50:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r6/probes/core-tests.sh ts-agent
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r6/gate/clone HEAD=7c57d3bb8ee08e1556fe3680af4b9bc18f10fb20
+group ts-agent: 125 core files
+$ ./node_modules/.bin/vitest run <ts-agent core files> --no-watch
+Agent 'approvalagent_tester_4829': Runtime init completed (AgentEventInbox initialized).
+Agent 'approvalagent_tester_4829': Runtime init completed (AgentEventScheduler initialized).
+Waiting for agent 'approvalagent_tester_4829' to become idle (timeout: 10s)...
+AgentEventStream (ID: f0914a62-7f95-476f-a0e7-46a1cb56be0d) initialized for agent_id 'approvalagent_tester_4829'. Subscribed to notifier.
+Agent 'approvalagent_tester_4829': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'approvalagent_tester_4829': Bootstrapper starting direct lifecycle execution.
+Agent 'approvalagent_tester_4829': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'approvalagent_tester_4829': Executing McpServerPrewarmingStep.
+Agent 'approvalagent_tester_4829': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'approvalagent_tester_4829': Executing SystemPromptProcessingStep.
+Agent 'approvalagent_tester_4829': No configured skills. Skipping skill catalog.
+Agent 'approvalagent_tester_4829': Final processed system prompt configured and captured. Trace ID: rt_1797241840175_b1617414-fbb2-46ce-92fb-8fd235cca338. Final length: 28.
+Agent 'approvalagent_tester_4829': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'approvalagent_tester_4829' initialized successfully. Entering main event scheduler loop.
+Agent 'approvalagent_tester_4829' has become idle.
+AgentEventStream (ID: f0914a62-7f95-476f-a0e7-46a1cb56be0d) for 'approvalagent_tester_4829': close() called. Unsubscribing all listeners and signaling.
+Agent 'approvalagent_tester_4829': Stored pending tool invocation 'bash-bg-1797241840185' (run_bash).
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_tool_approval_requested. Kwarg keys for emit: agent_id,payload
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_preface'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_preface'. Config and State linked.
+MemoryIngestInputProcessor stored a platform notice and its input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_preface'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_preface'. Config and State linked.
+MemoryIngestInputProcessor stored a platform notice and its input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_preface'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_preface'. Config and State linked.
+MemoryIngestInputProcessor stored a platform notice and its input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_preface'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_preface'. Config and State linked.
+MemoryIngestInputProcessor stored a platform notice and its input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_preface'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_preface'. Config and State linked.
+MemoryIngestInputProcessor stored a platform notice and its input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_preface'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_preface'. Config and State linked.
+MemoryIngestInputProcessor stored processed user input with turnId turn_0001
+ ✓ tests/unit/agent/platform-input-preface-memory.test.ts (9 tests) 23ms
+AgentRuntimeState initialized for agent_id 'tps-agent'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentConfig created for name='tps', role='writer'.
+AgentContext composed for agent_id 'tps-agent'. Config and State linked.
+Agent 'approvalagent_tester_4829': Retrieved pending tool invocation 'bash-bg-1797241840185' (run_bash).
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_tool_approved. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+ ✓ tests/unit/agent/loop/llm-call-throughput.test.ts (7 tests) 23ms
+Unregistered AgentContext for agent_id 'golden_tester_1876'.
+Registered AgentContext for agent_id 'golden_tester_3429'. Total registered contexts: 1
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_data_tool_log. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Unregistered AgentContext for agent_id 'golden_tester_3429'.
+Registered AgentContext for agent_id 'golden_tester_8067'. Total registered contexts: 1
+ ✓ tests/unit/agent/loop/llm-phase-summary-port.test.ts (7 tests) 29ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_notice'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_notice'. Config and State linked.
+MemoryIngestInputProcessor stored a platform notice and its input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_notice'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_notice'. Config and State linked.
+MemoryIngestInputProcessor stored processed user input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent_notice'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent_notice'. Config and State linked.
+MemoryIngestInputProcessor stored processed user input with turnId turn_0001
+AgentRuntimeState initialized for agent_id 'disabled-leaf'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentConfig created for name='leaf', role='compactor'.
+AgentContext composed for agent_id 'disabled-leaf'. Config and State linked.
+ ✓ tests/unit/agent/context/agent-runtime-state.test.ts (14 tests) 12ms
+ ✓ tests/unit/agent/present-as-notice-memory.test.ts (6 tests) 18ms
+AgentRuntimeState initialized for agent_id 'disabled-leaf'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentConfig created for name='leaf', role='compactor'.
+AgentContext composed for agent_id 'disabled-leaf'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'enabled-leaf'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentConfig created for name='leaf', role='compactor'.
+AgentContext composed for agent_id 'enabled-leaf'. Config and State linked.
+ ✓ tests/unit/agent/loop/llm-phase-memory-compaction-configuration.test.ts (3 tests) 25ms
+AgentExternalEventNotifier initialized for agent_id 'agent-kimi-boundary' (NotifierID: e9878dba-4b51-4c37-917a-bfa3e68ea57c).
+AgentEventStream (ID: 2abc88d2-df17-449d-af7d-bbce059b4a04) initialized for agent_id 'agent-kimi-boundary'. Subscribed to notifier.
+Starting to stream items from queue 'agent_agent-kimi-boundary_allEvents'.
+AgentExternalEventNotifier (NotifierID: e9878dba-4b51-4c37-917a-bfa3e68ea57c, AgentID: agent-kimi-boundary) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e9878dba-4b51-4c37-917a-bfa3e68ea57c, AgentID: agent-kimi-boundary) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: e9878dba-4b51-4c37-917a-bfa3e68ea57c, AgentID: agent-kimi-boundary) emitted agent_tool_execution_started. Kwarg keys for emit: agent_id,payload
+LlmStreamingResponseHandler finalized 3 tool invocations.
+AgentEventStream (ID: 2abc88d2-df17-449d-af7d-bbce059b4a04) for 'agent-kimi-boundary': close() called. Unsubscribing all listeners and signaling.
+Sentinel [object Object] received from queue 'agent_agent-kimi-boundary_allEvents'. Ending stream.
+Exiting streamQueueItems for queue 'agent_agent-kimi-boundary_allEvents'.
+ ✓ tests/integration/agent/streaming/kimi-tool-id-event-stream-boundary.test.ts (1 test) 15ms
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+compaction_summary_attempt_failed {
+  agent_id: 'test_tester_5978',
+  compaction_operation_id: 'compaction_operation_mxn3dylg_1',
+  mode: 'transcript',
+  attempt: 4,
+  code: 'invalid_summary'
+}
+Unregistered AgentContext for agent_id 'golden_tester_8067'.
+Registered AgentContext for agent_id 'golden_tester_8851'. Total registered contexts: 1
+ ✓ tests/integration/events/event-bus.test.ts (5 tests) 15ms
+LlmStreamingResponseHandler finalized 1 tool invocations.
+LlmStreamingResponseHandler finalized 1 tool invocations.
+LlmStreamingResponseHandler finalized 2 tool invocations.
+LlmStreamingResponseHandler finalized 2 tool invocations.
+LlmStreamingResponseHandler finalized 1 tool invocations.
+LlmStreamingResponseHandler finalized 1 tool invocations.
+LlmStreamingResponseHandler finalized 1 tool invocations.
+ ✓ tests/unit/agent/streaming/handlers/llm-streaming-response-handler.test.ts (23 tests) 13ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: ebaf383c-ddde-4339-ab78-9776ba172474).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: aca2247c-592c-486e-8d0a-0f67101ff417).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentRuntime for 'agent-1': Starting worker.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: e964dcea-2cc8-401a-872e-3746a38e9b5e).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentRuntime for 'agent-1' is already running. Ignoring start request.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: 941cfbf7-f1f3-4ec1-b607-290dca476f59).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentRuntime for 'agent-1': Context unregistered.
+AgentRuntime for 'agent-1' stop() method completed.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: c6abfb43-f33a-4cf4-9dea-8aec14540a18).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: b741b16d-76b4-4af5-a9d2-3fccd48c5628).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentRuntime 'agent-1': Worker loop terminated with an exception: Error: Worker crashed
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: b6368f18-74c8-49b3-a5b1-d0c35f28b8b0).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: fe81efc8-1682-485d-8904-176be1f1e159).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: caa3bdac-365d-4062-9156-b7bbb24d46bd).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: e4256a4e-8ba3-4b6a-ad3a-290cc7c07e29).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: 67be9397-7326-49ba-aaf6-869db481851f).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: 39ff7876-f570-48f3-80ea-25316910fce5).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: ac0cc0da-e05b-4fb7-a6b7-cd6515c10afa).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: e3364e7a-c568-4960-99c1-a62648a096bf).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentExternalEventNotifier initialized for agent_id 'agent-1' (NotifierID: 966a48c2-436f-4328-895d-6c7e397b2934).
+AgentRuntime initialized for agent_id 'agent-1'. Context registered.
+ ✓ tests/unit/agent/runtime/agent-runtime.test.ts (15 tests) 14ms
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='agent', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/pipelines/agent-input-pipeline.test.ts (9 tests) 12ms
+Successfully registered tool definition: 'read_file'
+LlmStreamingResponseHandler finalized 1 tool invocations.
+Unregistered AgentContext for agent_id 'golden_tester_8851'.
+Registered AgentContext for agent_id 'golden_tester_5877'. Total registered contexts: 1
+ ✓ tests/unit/agent/loop/llm-response-stream-collector.test.ts (9 tests) 12ms
+ ✓ tests/integration/agent/read-file-media-continuation-flow.test.ts (1 test) 30ms
+Successfully registered tool definition: 'edit_file'
+ ✓ tests/unit/agent/loop/tool-phase-edit-file-error.test.ts (1 test) 10ms
+Tool execution result processor definition 'ProcA' registered successfully.
+Tool execution result processor definition 'ProcOverwrite' registered successfully.
+Tool execution result processor definition 'ProcOverwrite' registered successfully.
+Overwriting existing tool execution result processor definition for name: 'ProcOverwrite'.
+Tool execution result processor definition 'ProcA' registered successfully.
+Tool execution result processor definition 'ProcWithInitError' registered successfully.
+Failed to instantiate tool execution result processor 'ProcWithInitError': Error: Init failed
+Tool execution result processor definition 'ProcA' registered successfully.
+Tool execution result processor definition 'ProcB' registered successfully.
+Tool execution result processor definition 'ProcB' registered successfully.
+Tool execution result processor definition 'ProcA' registered successfully.
+Tool execution result processor definition 'ProcA' registered successfully.
+Tool execution result processor definition 'ProcA' registered successfully.
+Tool execution result processor definition 'ProcA' registered successfully.
+ ✓ tests/unit/agent/tool-execution-result-processor/processor-registry.test.ts (12 tests) 8ms
+Agent 'approvalagent_tester_4829' requesting runtime to stop (timeout: 35s).
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'approvalagent_tester_4829': Stop requested.
+AgentExternalEventNotifier (NotifierID: 30325f53-0bc0-43ba-abc1-41ad94b8ddc6, AgentID: approvalagent_tester_4829) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'approvalagent_tester_4829' asyncRun() loop has finished.
+AgentWorker 'approvalagent_tester_4829': Running shutdown sequence on worker loop.
+AgentWorker 'approvalagent_tester_4829': Shutdown resource cleanup completed successfully.
+AgentWorker 'approvalagent_tester_4829': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'approvalagent_tester_4829'.
+AgentRuntime for 'approvalagent_tester_4829': Context unregistered.
+AgentRuntime for 'approvalagent_tester_4829' stop() method completed.
+ ✓ tests/integration/agent/tool-approval-flow.test.ts (5 tests) 1699ms
+     ✓ executes run_bash after approval  663ms
+     ✓ executes run_bash bash-native background command after approval  691ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent 'agent-1': Stored pending tool invocation 'tid3' (deny_tool).
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentStatusDeriver initialized with status 'idle'.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/status/status-update-utils.test.ts (9 tests) 13ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+MemoryIngestInputProcessor stored processed user input with turnId turn-1
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+MemoryIngestInputProcessor stored processed user input with turnId turn_0001
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+MemoryIngestInputProcessor stored processed user input with turnId turn_0002
+MemoryIngestInputProcessor stored processed user input with turnId turn_0002
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/input-processor/memory-ingest-input-processor.test.ts (5 tests) 9ms
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcOverwrite' (class: 'ProcA') registered successfully.
+Input processor definition 'ProcOverwrite' (class: 'ProcB') registered successfully.
+Overwriting existing input processor definition for name: 'ProcOverwrite'.
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Attempted to retrieve input processor definition with non-string name: object.
+Attempted to retrieve input processor definition with non-string name: number.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition with name 'NonExistentProc' not found in registry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcWithInitError' (class: 'ProcWithInitError') registered successfully.
+Failed to instantiate input processor 'ProcWithInitError' from class 'ProcWithInitError': Error: Init failed
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Input processor definition 'ProcB' (class: 'ProcB') registered successfully.
+Cleared 2 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcB' (class: 'ProcB') registered successfully.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 2 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition with name 'ProcA' not found in registry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Cleared 0 definitions from the AgentUserInputMessageProcessorRegistry.
+Input processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the AgentUserInputMessageProcessorRegistry.
+ ✓ tests/unit/agent/loop/llm-phase-summary-output-limit.test.ts (18 tests) 16ms
+ ✓ tests/unit/agent/input-processor/processor-registry.test.ts (13 tests) 9ms
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Overwriting existing LLM response processor definition for name: 'ProcOverwrite'.
+LLM response processor definition 'ProcOverwrite' (class: 'ProcA') registered successfully.
+LLM response processor definition 'ProcOverwrite' (class: 'ProcB') registered successfully.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Attempted to retrieve LLM response processor definition with non-string name: object.
+Attempted to retrieve LLM response processor definition with non-string name: number.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition with name 'NonExistentProc' not found in registry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcWithInitError' (class: 'ProcWithInitError') registered successfully.
+Failed to instantiate LLM response processor 'ProcWithInitError' from class 'ProcWithInitError': Error: Init failed
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+LLM response processor definition 'ProcB' (class: 'ProcB') registered successfully.
+Cleared 2 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcB' (class: 'ProcB') registered successfully.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 2 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition with name 'ProcA' not found in registry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+Cleared 0 definitions from the LLMResponseProcessorRegistry.
+LLM response processor definition 'ProcA' (class: 'ProcA') registered successfully.
+Cleared 1 definitions from the LLMResponseProcessorRegistry.
+ ✓ tests/unit/agent/llm-response-processor/processor-registry.test.ts (13 tests) 9ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+Agent 'agent-1' requesting runtime to start.
+Agent 'agent-1' requesting runtime to stop (timeout: 0.5s).
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+Agent 'agent-1' runtime is not running. Calling start() before submitting event.
+Agent 'agent-1' requesting runtime to start.
+Agent 'agent-1': Submitting UserMessageReceivedEvent to runtime.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+Agent 'agent-1': Submitting InterAgentMessageReceivedEvent to runtime.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+ ✓ tests/unit/agent/agent.test.ts (5 tests) 9ms
+AgentRuntimeState initialized for agent_id 'agent-dispatch-handler'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentRuntimeState initialized for agent_id 'agent-lost-wake'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentRuntimeState initialized for agent_id 'agent-dispatchability-cleanup'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentRuntimeState initialized for agent_id 'agent-availability-cleanup'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentRuntimeState initialized for agent_id 'agent-turn-start-fifo'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+ ✓ tests/unit/agent/event-inbox/agent-event-scheduler.test.ts (5 tests) 8ms
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+ ✓ tests/unit/agent/context/agent-context.test.ts (6 tests) 9ms
+ ✓ tests/unit/agent/events/notifiers.test.ts (5 tests) 8ms
+Tool invocation preprocessor definition 'ProcA' registered.
+Tool invocation preprocessor definition 'ProcOverwrite' registered.
+Tool invocation preprocessor definition 'ProcOverwrite' registered.
+Overwriting existing tool invocation preprocessor definition 'ProcOverwrite'.
+Tool invocation preprocessor definition 'ProcA' registered.
+Tool invocation preprocessor definition 'ProcWithInitError' registered.
+Failed to instantiate tool invocation preprocessor 'ProcWithInitError': Error: Init failed
+Tool invocation preprocessor definition 'ProcA' registered.
+Tool invocation preprocessor definition 'ProcB' registered.
+Tool invocation preprocessor definition 'ProcB' registered.
+Tool invocation preprocessor definition 'ProcA' registered.
+Tool invocation preprocessor definition 'ProcA' registered.
+Tool invocation preprocessor definition 'ProcA' registered.
+Tool invocation preprocessor definition 'ProcA' registered.
+ ✓ tests/unit/agent/tool-invocation-preprocessor/processor-registry.test.ts (12 tests) 8ms
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/shutdown-steps/tool-cleanup-step.test.ts (4 tests) 8ms
+ ✓ tests/unit/agent/tool-search/call-tool.test.ts (16 tests) 7ms
+LlmStreamingResponseHandler finalized 1 tool invocations.
+Native tool call call_bad for get_weather has unusable arguments: Unexpected token 'B', "{"city": Berlin" is not valid JSON
+LlmStreamingResponseHandler finalized 1 tool invocations.
+Native tool call call_bad for get_weather has unusable arguments: the arguments are not a JSON object
+LlmStreamingResponseHandler finalized 1 tool invocations.
+Native tool call call_bad for get_weather has unusable arguments: the arguments are not a JSON object
+LlmStreamingResponseHandler finalized 2 tool invocations.
+ ✓ tests/unit/agent/streaming/handlers/llm-streaming-response-handler-finish-modes.test.ts (6 tests) 8ms
+SystemPromptProcessingStep initialized.
+Agent 'agent-system': Executing SystemPromptProcessingStep.
+Agent 'agent-system': Retrieved base system prompt.
+Agent 'agent-system': No configured skills. Skipping skill catalog.
+Agent 'agent-system': Final processed system prompt configured and captured. Trace ID: system-raw. Final length: 21.
+SystemPromptProcessingStep initialized.
+Agent 'agent-1': Executing SystemPromptProcessingStep.
+Agent 'agent-1': Retrieved base system prompt.
+Agent 'agent-1': Added 1 configured skill catalog entries with paths.
+Agent 'agent-1': Critical failure during system prompt processing step: Error: Final provider instruction contains an unresolved documentation placeholder.
+ ✓ tests/unit/agent/bootstrap-steps/system-prompt-processing-step.test.ts (2 tests) 7ms
+AgentStatusDeriver initialized with status 'uninitialized'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'error'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'error'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'processing_user_input'.
+AgentStatusDeriver initialized with status 'awaiting_llm_response'.
+AgentStatusDeriver initialized with status 'error'.
+AgentStatusDeriver initialized with status 'processing_tool_result'.
+AgentStatusDeriver initialized with status 'awaiting_llm_response'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'idle'.
+AgentStatusDeriver initialized with status 'executing_tool'.
+AgentStatusDeriver initialized with status 'awaiting_llm_response'.
+AgentStatusDeriver initialized with status 'error'.
+AgentStatusDeriver initialized with status 'shutting_down'.
+ ✓ tests/unit/agent/status/status-deriver.test.ts (5 tests) 6ms
+ ✓ tests/unit/agent/loop/llm-phase-summary-fitted-limit.test.ts (12 tests) 10ms
+AgentFactory (Singleton) initialized.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/shutdown-steps/agent-shutdown-orchestrator.test.ts (4 tests) 7ms
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'testagent_tester_9395'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'testagent_tester_9395': No tools provided in config.
+Agent 'testagent_tester_9395': LLM instance 'DummyLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'testagent_tester_9395'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'testagent_tester_9395' with config: 'TestAgent'.
+AgentWorker initialized for agent_id 'testagent_tester_9395'.
+Registered AgentContext for agent_id 'testagent_tester_9395'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'testagent_tester_9395'. Context registered.
+Agent facade initialized for agent_id 'testagent_tester_9395'.
+Agent 'testagent_tester_9395' created and stored successfully.
+Agent 'testagent_tester_9395': Added 1 configured skill catalog entries with paths.
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'generalist_assistant_7855'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'generalist_assistant_7855': No tools provided in config.
+Agent 'generalist_assistant_7855': LLM instance 'DummyLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'generalist_assistant_7855'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'generalist_assistant_7855' with config: 'Generalist'.
+AgentWorker initialized for agent_id 'generalist_assistant_7855'.
+Registered AgentContext for agent_id 'generalist_assistant_7855'. Total registered contexts: 2
+AgentRuntime initialized for agent_id 'generalist_assistant_7855'. Context registered.
+Agent facade initialized for agent_id 'generalist_assistant_7855'.
+Agent 'generalist_assistant_7855' created and stored successfully.
+Agent 'generalist_assistant_7855': No configured skills. Skipping skill catalog.
+ ✓ tests/integration/agent/agent-skills.test.ts (2 tests) 8ms
+ ✓ tests/unit/agent/loop/llm-phase-compaction.test.ts (3 tests) 7ms
+ ✓ tests/unit/agent/event-inbox/agent-event-inbox.test.ts (6 tests) 7ms
+ ✓ tests/unit/agent/token-budget.test.ts (8 tests) 5ms
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+AgentConfig created for name='name', role='role'.
+ ✓ tests/unit/agent/context/agent-config.test.ts (5 tests) 6ms
+AgentFactory (Singleton) initialized.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentStatusManager initialized for agent_id 'agent-1'. Initial status: uninitialized. Notifier provided: true
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentStatusManager initialized for agent_id 'agent-1'. Initial status: uninitialized. Notifier provided: true
+Agent 'agent-1': Executing 2 lifecycle processors for 'agent_ready': Early,Late
+Agent 'agent-1': Lifecycle processor 'Early' executed successfully.
+Agent 'agent-1': Lifecycle processor 'Late' executed successfully.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentStatusManager initialized for agent_id 'agent-1'. Initial status: uninitialized. Notifier provided: true
+Agent 'agent-1': Executing 1 lifecycle processors for 'before_llm_call': Fails
+Agent 'agent-1': Error executing lifecycle processor 'Fails' for 'before_llm_call': Error: boom
+ ✓ tests/unit/agent/status/status-manager.test.ts (3 tests) 6ms
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/shutdown-steps/llm-instance-cleanup-step.test.ts (5 tests) 6ms
+ ✓ tests/unit/agent/message/context-file-reference-section.test.ts (7 tests) 5ms
+ ✓ tests/unit/events/event-emitter.test.ts (4 tests) 4ms
+ ✓ tests/unit/agent/streaming/events/stream-event-payloads.test.ts (15 tests) 6ms
+ ✓ tests/unit/agent/tool-invocation.test.ts (7 tests) 5ms
+Registered AgentContext for agent_id 'test_agent_123'. Total registered contexts: 1
+Registered AgentContext for agent_id 'test_agent_123'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'test_agent_123'.
+Registered AgentContext for agent_id 'test_agent_123'. Total registered contexts: 1
+Registered AgentContext for agent_id 'test_agent_123'. Total registered contexts: 1
+Registered AgentContext for agent_id 'temp_agent_for_gc'. Total registered contexts: 1
+ ✓ tests/unit/agent/context/agent-context-registry.test.ts (7 tests) 5ms
+ ✓ tests/unit/agent/turn-input-intake.test.ts (3 tests) 4ms
+LlmStreamingResponseHandler finalized 1 tool invocations.
+LlmStreamingResponseHandler finalized 1 tool invocations.
+LlmStreamingResponseHandler finalized 1 tool invocations.
+ ✓ tests/unit/agent/streaming/handlers/llm-streaming-response-handler-call-tool.test.ts (3 tests) 5ms
+ ✓ tests/unit/agent/interruption/abortable-operation.test.ts (5 tests) 5ms
+ ✓ tests/unit/agent/loop/turn-tool-input-port.test.ts (6 tests) 5ms
+ ✓ tests/unit/agent/loop/tool-phase-malformed-call.test.ts (1 test) 4ms
+ ✓ tests/unit/agent/llm-response-processor/base-processor.test.ts (5 tests) 3ms
+Agent 'test_agent': No configured skills. Skipping skill catalog.
+Agent 'test_agent': No configured skills. Skipping skill catalog.
+Agent 'test_agent': Configured skills produced no catalog entries. Skipping skill catalog.
+Agent 'test_agent': Configured skills produced no catalog entries. Skipping skill catalog.
+Agent 'test_agent': Omitting invalid configured skill catalog entry.
+Agent 'test_agent': Added 2 configured skill catalog entries with paths.
+ ✓ tests/unit/agent/system-prompt/append-configured-skills-catalog.test.ts (5 tests) 4ms
+Successfully registered tool definition: 'write_file'
+ ✓ tests/integration/agent/agent-single-flow-ollama.test.ts (1 test) 5ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+ ✓ tests/unit/agent/shutdown-steps/mcp-server-cleanup-step.test.ts (2 tests) 5ms
+ ✓ tests/unit/events/event-manager.test.ts (5 tests) 5ms
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+AgentConfig created for name='name', role='role'.
+AgentRuntimeState initialized for agent_id 'agent-1'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+AgentContext composed for agent_id 'agent-1'. Config and State linked.
+Agent facade initialized for agent_id 'agent-1'.
+ ✓ tests/unit/agent/agent-replace-tools.test.ts (2 tests) 4ms
+ ✓ tests/unit/agent/loop/tool-continuation-input-builder.test.ts (4 tests) 4ms
+ ✓ tests/unit/agent/streaming/api-tool-call/file-content-streamer.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent/events/agent-events.test.ts (6 tests) 4ms
+Lifecycle event processor definition with name 'missing' not found in registry.
+ ✓ tests/unit/agent/lifecycle/processor-registry.test.ts (5 tests) 4ms
+ ✓ tests/unit/agent/lifecycle/base-processor.test.ts (8 tests) 4ms
+WorkingContextSnapshotRestoreStep initialized.
+WorkingContextSnapshotRestoreStep initialized.
+ ✓ tests/unit/agent/bootstrap-steps/working-context-snapshot-restore-step.test.ts (2 tests) 4ms
+ ✓ tests/unit/agent/message/agent-input-user-message.test.ts (4 tests) 3ms
+ ✓ tests/unit/agent/message/inter-agent-message.test.ts (4 tests) 3ms
+ ✓ tests/unit/agent/bootstrap-steps/agent-bootstrapper.test.ts (2 tests) 4ms
+ ✓ tests/unit/events/event-types.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent/message/context-file-type.test.ts (5 tests) 4ms
+ ✓ tests/unit/agent/message/multimodal-message-builder.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent/lifecycle/lifecycle-events.test.ts (5 tests) 3ms
+ ✓ tests/unit/agent/event-inbox/inbox-queue-store.test.ts (4 tests) 3ms
+ ✓ tests/unit/agent/streaming/events/stream-events.test.ts (4 tests) 3ms
+ ✓ tests/unit/agent/message/context-file.test.ts (5 tests) 4ms
+ ✓ tests/unit/agent/streaming/api-tool-call/json-string-field-extractor.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent/pipelines/llm-response-pipeline.test.ts (1 test) 4ms
+ ✓ tests/unit/agent/input-processor/base-user-input-processor.test.ts (5 tests) 3ms
+ ✓ tests/unit/agent/tool-invocation-preprocessor/base-preprocessor.test.ts (5 tests) 3ms
+ ✓ tests/unit/agent/tool-execution-result-processor/base-processor.test.ts (5 tests) 3ms
+ ✓ tests/unit/agent/tool-invocation-preprocessor/processor-definition.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent/streaming/segments/segment-events.test.ts (1 test) 3ms
+ ✓ tests/unit/agent/events/event-store.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent/input-processor/processor-definition.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent/llm-response-processor/processor-definition.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent/factory/agent-id.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent/tool-execution-result-processor/processor-definition.test.ts (3 tests) 3ms
+ ✓ tests/unit/agent/message/tool-continuation-display-text.test.ts (3 tests) 2ms
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+compaction_summary_attempt_failed {
+  agent_id: 'test_tester_5978',
+  compaction_operation_id: 'compaction_operation_mxn3dylg_1',
+  mode: 'transcript',
+  attempt: 5,
+  code: 'invalid_summary'
+}
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_failed {
+  agent_id: 'test_tester_5978',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3dylg_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mxn3dylg_1_5',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed [invalid_summary]: Summary requires the 9 exact headings in the approved order.'
+}
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+ ✓ tests/unit/agent/status/status-enum.test.ts (2 tests) 2ms
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'test_tester_5978' requesting runtime to stop (timeout: 2s).
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'test_tester_5978': Stop requested.
+AgentExternalEventNotifier (NotifierID: 1d976cbe-6b71-45af-8d65-a46c8129fb00, AgentID: test_tester_5978) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'test_tester_5978' asyncRun() loop has finished.
+AgentWorker 'test_tester_5978': Running shutdown sequence on worker loop.
+AgentWorker 'test_tester_5978': Shutdown resource cleanup completed successfully.
+AgentWorker 'test_tester_5978': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'test_tester_5978'.
+AgentRuntime for 'test_tester_5978': Context unregistered.
+AgentRuntime for 'test_tester_5978' stop() method completed.
+ ✓ tests/unit/agent/processor-option.test.ts (2 tests) 3ms
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'held_tester_5740'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'held_tester_5740': No tools provided in config.
+Agent 'held_tester_5740': LLM instance 'RecordingMainLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'held_tester_5740'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'held_tester_5740' with config: 'held'.
+AgentWorker initialized for agent_id 'held_tester_5740'.
+Registered AgentContext for agent_id 'held_tester_5740'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'held_tester_5740'. Context registered.
+Agent facade initialized for agent_id 'held_tester_5740'.
+Agent 'held_tester_5740' created and stored successfully.
+Agent 'held_tester_5740' requesting runtime to start.
+AgentRuntime for 'held_tester_5740': Starting worker.
+AgentWorker 'held_tester_5740': Starting...
+AgentWorker 'held_tester_5740' asyncRun(): Starting.
+Agent 'held_tester_5740': Runtime init completed (event store initialized).
+Agent 'held_tester_5740': Runtime init completed (status deriver initialized).
+Agent 'held_tester_5740': Runtime init completed (AgentEventInbox initialized).
+Agent 'held_tester_5740': Runtime init completed (AgentEventScheduler initialized).
+Agent 'held_tester_5740': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_5740': Bootstrapper starting direct lifecycle execution.
+Agent 'held_tester_5740': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'held_tester_5740': Executing McpServerPrewarmingStep.
+Agent 'held_tester_5740': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'held_tester_5740': Executing SystemPromptProcessingStep.
+Agent 'held_tester_5740': No configured skills. Skipping skill catalog.
+Agent 'held_tester_5740': Final processed system prompt configured and captured. Trace ID: rt_1797241842515_5fcfcddd-87cf-43ed-ac65-607a92f5e9c8. Final length: 28.
+Agent 'held_tester_5740': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_5740' initialized successfully. Entering main event scheduler loop.
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+ ✓ tests/unit/agent/sender-type.test.ts (2 tests) 2ms
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+ ✓ tests/unit/agent/exceptions.test.ts (1 test) 2ms
+ ✓ tests/unit/agent/streaming/reexports.test.ts (3 tests) 3ms
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_requested {
+  agent_id: 'held_tester_5740',
+  phase: 'requested',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: null,
+  selected_block_count: null,
+  compacted_block_count: null,
+  raw_trace_count: null
+}
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'held_tester_5740',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_5740',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  mode: 'cached',
+  attempt: 1,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_5740',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  mode: 'cached',
+  attempt: 2,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_5740',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  mode: 'transcript',
+  attempt: 3,
+  code: 'generation_failure'
+}
+AgentFactory (Singleton) initialized.
+AgentFactory (Singleton) initialized.
+AgentFactory (Singleton) initialized.
+AgentFactory (Singleton) initialized.
+ ↓ tests/integration/agent/gemini-read-file-m4a-live.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/failed-call-keeps-input-live.test.ts (1 test | 1 skipped)
+AgentFactory (Singleton) initialized.
+ ↓ tests/integration/agent/agent-single-flow.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/agent-dual-flow.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/edit-file-benchmark-flow.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/edit-file-diagnostics.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/lmstudio-single-agent-run-bash-flow.test.ts (2 tests | 2 skipped)
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_5740',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  mode: 'transcript',
+  attempt: 4,
+  code: 'generation_failure'
+}
+ ↓ tests/integration/agent/memory-tool-call-flow.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/memory-llm-flow.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/handlers/api-tool-call-handler-live.test.ts (1 test | 1 skipped)
+AgentFactory (Singleton) initialized.
+AgentFactory (Singleton) initialized.
+Unregistered AgentContext for agent_id 'golden_tester_5877'.
+Registered AgentContext for agent_id 'golden_tester_5818'. Total registered contexts: 1
+ ↓ tests/integration/agent/openai-read-file-strict-live.test.ts (2 tests | 2 skipped)
+ ↓ tests/integration/agent/openai-single-agent-flow.test.ts (1 test | 1 skipped)
+AgentFactory (Singleton) initialized.
+ ↓ tests/integration/agent/handlers/mistral-tool-call-handler-live.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/handlers/claude-tool-call-handler-live.test.ts (1 test | 1 skipped)
+ ↓ tests/integration/agent/handlers/gemini-tool-call-handler-live.test.ts (1 test | 1 skipped)
+Unregistered AgentContext for agent_id 'golden_tester_5818'.
+Registered AgentContext for agent_id 'golden_tester_1509'. Total registered contexts: 1
+ ↓ tests/integration/agent/native-tool-search-live.test.ts (8 tests | 8 skipped)
+ ↓ tests/integration/agent/run-bash-benchmark-flow.test.ts (1 test | 1 skipped)
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_5740',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  mode: 'transcript',
+  attempt: 5,
+  code: 'generation_failure'
+}
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_failed {
+  agent_id: 'held_tester_5740',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mxn3e118_1_5',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: fixture host failure'
+}
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'held_tester_5740',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+compaction_completed {
+  agent_id: 'held_tester_5740',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e118_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mxn3e118_1_1',
+  completion_status: 'unknown',
+  completion_reason: null,
+  summary_char_count: 898,
+  summary_token_count: 238,
+  phase: 'completed',
+  compacted_block_count: 3
+}
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_compaction_resumed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_5740' requesting runtime to stop (timeout: 2s).
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_5740': Stop requested.
+AgentWorker 'held_tester_5740': Drained 1 queued inbox event(s) during shutdown.
+AgentWorker 'held_tester_5740' asyncRun() loop has finished.
+AgentWorker 'held_tester_5740': Running shutdown sequence on worker loop.
+AgentWorker 'held_tester_5740': Shutdown resource cleanup completed successfully.
+AgentWorker 'held_tester_5740': Shutdown sequence completed.
+AgentExternalEventNotifier (NotifierID: 3549e2d9-f836-455e-8009-b121f9292129, AgentID: held_tester_5740) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Unregistered AgentContext for agent_id 'held_tester_5740'.
+AgentRuntime for 'held_tester_5740': Context unregistered.
+AgentRuntime for 'held_tester_5740' stop() method completed.
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'held_tester_9149'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'held_tester_9149': No tools provided in config.
+Agent 'held_tester_9149': LLM instance 'RecordingMainLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'held_tester_9149'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'held_tester_9149' with config: 'held'.
+AgentWorker initialized for agent_id 'held_tester_9149'.
+Registered AgentContext for agent_id 'held_tester_9149'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'held_tester_9149'. Context registered.
+Agent facade initialized for agent_id 'held_tester_9149'.
+Agent 'held_tester_9149' created and stored successfully.
+Agent 'held_tester_9149' requesting runtime to start.
+AgentRuntime for 'held_tester_9149': Starting worker.
+AgentWorker 'held_tester_9149': Starting...
+AgentWorker 'held_tester_9149' asyncRun(): Starting.
+Agent 'held_tester_9149': Runtime init completed (event store initialized).
+Agent 'held_tester_9149': Runtime init completed (status deriver initialized).
+Agent 'held_tester_9149': Runtime init completed (AgentEventInbox initialized).
+Agent 'held_tester_9149': Runtime init completed (AgentEventScheduler initialized).
+Agent 'held_tester_9149': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_9149': Bootstrapper starting direct lifecycle execution.
+Agent 'held_tester_9149': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'held_tester_9149': Executing McpServerPrewarmingStep.
+Agent 'held_tester_9149': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'held_tester_9149': Executing SystemPromptProcessingStep.
+Agent 'held_tester_9149': No configured skills. Skipping skill catalog.
+Agent 'held_tester_9149': Final processed system prompt configured and captured. Trace ID: rt_1797241845680_b5e99425-e476-4493-88ac-106118938d36. Final length: 28.
+Agent 'held_tester_9149': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_9149' initialized successfully. Entering main event scheduler loop.
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_requested {
+  agent_id: 'held_tester_9149',
+  phase: 'requested',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: null,
+  selected_block_count: null,
+  compacted_block_count: null,
+  raw_trace_count: null
+}
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'held_tester_9149',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_9149',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  mode: 'cached',
+  attempt: 1,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_9149',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  mode: 'cached',
+  attempt: 2,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_9149',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  mode: 'transcript',
+  attempt: 3,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_9149',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  mode: 'transcript',
+  attempt: 4,
+  code: 'generation_failure'
+}
+Unregistered AgentContext for agent_id 'golden_tester_1509'.
+Registered AgentContext for agent_id 'golden_tester_9425'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_9425'.
+Registered AgentContext for agent_id 'golden_tester_8948'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_8948'.
+Registered AgentContext for agent_id 'golden_tester_1406'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_1406'.
+Registered AgentContext for agent_id 'golden_tester_4759'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_4759'.
+Registered AgentContext for agent_id 'golden_tester_7866'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_7866'.
+Registered AgentContext for agent_id 'golden_tester_8510'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_8510'.
+Registered AgentContext for agent_id 'golden_tester_7423'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_7423'.
+Registered AgentContext for agent_id 'golden_tester_9380'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_9380'.
+Registered AgentContext for agent_id 'golden_tester_1411'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_1411'.
+Registered AgentContext for agent_id 'golden_tester_8038'. Total registered contexts: 1
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_9149',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  mode: 'transcript',
+  attempt: 5,
+  code: 'generation_failure'
+}
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_failed {
+  agent_id: 'held_tester_9149',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e3hw_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mxn3e3hw_1_5',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: fixture host failure'
+}
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_9149' requesting runtime interrupt.
+Unregistered AgentContext for agent_id 'golden_tester_8038'.
+Registered AgentContext for agent_id 'golden_tester_9070'. Total registered contexts: 1
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_9149' requesting runtime to stop (timeout: 2s).
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_9149': Stop requested.
+AgentExternalEventNotifier (NotifierID: 8c2094c6-9e21-4255-b48b-071114aebcce, AgentID: held_tester_9149) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_9149' asyncRun() loop has finished.
+AgentWorker 'held_tester_9149': Running shutdown sequence on worker loop.
+AgentWorker 'held_tester_9149': Shutdown resource cleanup completed successfully.
+AgentWorker 'held_tester_9149': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'held_tester_9149'.
+AgentRuntime for 'held_tester_9149': Context unregistered.
+AgentRuntime for 'held_tester_9149' stop() method completed.
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'held_tester_3125'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'held_tester_3125': No tools provided in config.
+Agent 'held_tester_3125': LLM instance 'RecordingMainLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'held_tester_3125'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'held_tester_3125' with config: 'held'.
+AgentWorker initialized for agent_id 'held_tester_3125'.
+Registered AgentContext for agent_id 'held_tester_3125'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'held_tester_3125'. Context registered.
+Agent facade initialized for agent_id 'held_tester_3125'.
+Agent 'held_tester_3125' created and stored successfully.
+Agent 'held_tester_3125' requesting runtime to start.
+AgentRuntime for 'held_tester_3125': Starting worker.
+AgentWorker 'held_tester_3125': Starting...
+AgentWorker 'held_tester_3125' asyncRun(): Starting.
+Agent 'held_tester_3125': Runtime init completed (event store initialized).
+Agent 'held_tester_3125': Runtime init completed (status deriver initialized).
+Agent 'held_tester_3125': Runtime init completed (AgentEventInbox initialized).
+Agent 'held_tester_3125': Runtime init completed (AgentEventScheduler initialized).
+Agent 'held_tester_3125': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_3125': Bootstrapper starting direct lifecycle execution.
+Agent 'held_tester_3125': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'held_tester_3125': Executing McpServerPrewarmingStep.
+Agent 'held_tester_3125': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'held_tester_3125': Executing SystemPromptProcessingStep.
+Agent 'held_tester_3125': No configured skills. Skipping skill catalog.
+Agent 'held_tester_3125': Final processed system prompt configured and captured. Trace ID: rt_1797241848836_0aaefd92-1580-49fd-be44-f7f0f6070c10. Final length: 28.
+Agent 'held_tester_3125': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_3125' initialized successfully. Entering main event scheduler loop.
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Unregistered AgentContext for agent_id 'golden_tester_9070'.
+Registered AgentContext for agent_id 'golden_tester_5595'. Total registered contexts: 1
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_requested {
+  agent_id: 'held_tester_3125',
+  phase: 'requested',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: null,
+  selected_block_count: null,
+  compacted_block_count: null,
+  raw_trace_count: null
+}
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'held_tester_3125',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_3125',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  mode: 'cached',
+  attempt: 1,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_3125',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  mode: 'cached',
+  attempt: 2,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_3125',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  mode: 'transcript',
+  attempt: 3,
+  code: 'generation_failure'
+}
+Unregistered AgentContext for agent_id 'golden_tester_5595'.
+Registered AgentContext for agent_id 'golden_tester_8022'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_8022'.
+Registered AgentContext for agent_id 'golden_tester_2074'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_2074'.
+Registered AgentContext for agent_id 'golden_tester_2303'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_2303'.
+Registered AgentContext for agent_id 'golden_tester_1069'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_1069'.
+Registered AgentContext for agent_id 'golden_tester_1403'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_1403'.
+Registered AgentContext for agent_id 'golden_tester_9310'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_9310'.
+Registered AgentContext for agent_id 'golden_tester_4144'. Total registered contexts: 1
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_3125',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  mode: 'transcript',
+  attempt: 4,
+  code: 'generation_failure'
+}
+Unregistered AgentContext for agent_id 'golden_tester_4144'.
+Registered AgentContext for agent_id 'golden_tester_8214'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_8214'.
+Registered AgentContext for agent_id 'golden_tester_5911'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_5911'.
+Registered AgentContext for agent_id 'golden_tester_3058'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_3058'.
+Registered AgentContext for agent_id 'golden_tester_9572'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_9572'.
+Registered AgentContext for agent_id 'golden_tester_3306'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_3306'.
+Registered AgentContext for agent_id 'golden_tester_8643'. Total registered contexts: 1
+Unregistered AgentContext for agent_id 'golden_tester_8643'.
+ ✓ tests/integration/agent/agent-loop-event-sequence.test.ts (41 tests) 12158ms
+     ✓ compaction_blocked, then the retry runs the held turn  3330ms
+     ✓ a failed mid-turn compaction whose next request fits is reported and the turn continues (AC-006)  3306ms
+compaction_summary_attempt_failed {
+  agent_id: 'held_tester_3125',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  mode: 'transcript',
+  attempt: 5,
+  code: 'generation_failure'
+}
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_failed {
+  agent_id: 'held_tester_3125',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e5x2_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mxn3e5x2_1_5',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: fixture host failure'
+}
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_compaction_blocked. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'held_tester_3125' requesting runtime to stop (timeout: 2s).
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_3125': Stop requested.
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_turn_interrupted. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'held_tester_3125' asyncRun() loop has finished.
+AgentWorker 'held_tester_3125': Running shutdown sequence on worker loop.
+AgentWorker 'held_tester_3125': Shutdown resource cleanup completed successfully.
+AgentWorker 'held_tester_3125': Shutdown sequence completed.
+AgentExternalEventNotifier (NotifierID: 4da79b12-d574-4dac-936b-2f77f0040add, AgentID: held_tester_3125) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Unregistered AgentContext for agent_id 'held_tester_3125'.
+AgentRuntime for 'held_tester_3125': Context unregistered.
+AgentRuntime for 'held_tester_3125' stop() method completed.
+AgentFactory (Singleton) initialized.
+AgentRuntimeState initialized for agent_id 'next_tester_4093'. Initial status: uninitialized. Workspace linked. AgentEventInbox pending initialization. Output data via notifier.
+Agent 'next_tester_4093': No tools provided in config.
+Agent 'next_tester_4093': LLM instance 'RecordingMainLLM' and 0 tools prepared and stored in state.
+AgentContext composed for agent_id 'next_tester_4093'. Config and State linked.
+Instantiating AgentRuntime for agent_id: 'next_tester_4093' with config: 'next'.
+AgentWorker initialized for agent_id 'next_tester_4093'.
+Registered AgentContext for agent_id 'next_tester_4093'. Total registered contexts: 1
+AgentRuntime initialized for agent_id 'next_tester_4093'. Context registered.
+Agent facade initialized for agent_id 'next_tester_4093'.
+Agent 'next_tester_4093' created and stored successfully.
+Agent 'next_tester_4093' requesting runtime to start.
+AgentRuntime for 'next_tester_4093': Starting worker.
+AgentWorker 'next_tester_4093': Starting...
+AgentWorker 'next_tester_4093' asyncRun(): Starting.
+Agent 'next_tester_4093': Runtime init completed (event store initialized).
+Agent 'next_tester_4093': Runtime init completed (status deriver initialized).
+Agent 'next_tester_4093': Runtime init completed (AgentEventInbox initialized).
+Agent 'next_tester_4093': Runtime init completed (AgentEventScheduler initialized).
+Agent 'next_tester_4093': Starting direct runtime bootstrap lifecycle.
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'next_tester_4093': Bootstrapper starting direct lifecycle execution.
+Agent 'next_tester_4093': Running bootstrap step 0 (McpServerPrewarmingStep).
+Agent 'next_tester_4093': Executing McpServerPrewarmingStep.
+Agent 'next_tester_4093': Running bootstrap step 1 (SystemPromptProcessingStep).
+Agent 'next_tester_4093': Executing SystemPromptProcessingStep.
+Agent 'next_tester_4093': No configured skills. Skipping skill catalog.
+Agent 'next_tester_4093': Final processed system prompt configured and captured. Trace ID: rt_1797241852008_72bece56-d10f-47c1-8cfd-8877b93f09fe. Final length: 28.
+Agent 'next_tester_4093': Running bootstrap step 2 (WorkingContextSnapshotRestoreStep).
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'next_tester_4093' initialized successfully. Entering main event scheduler loop.
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+compaction_requested {
+  agent_id: 'next_tester_4093',
+  phase: 'requested',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: null,
+  selected_block_count: null,
+  compacted_block_count: null,
+  raw_trace_count: null
+}
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_started {
+  agent_id: 'next_tester_4093',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  phase: 'started'
+}
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+compaction_summary_attempt_failed {
+  agent_id: 'next_tester_4093',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  mode: 'cached',
+  attempt: 1,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'next_tester_4093',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  mode: 'cached',
+  attempt: 2,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'next_tester_4093',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  mode: 'transcript',
+  attempt: 3,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'next_tester_4093',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  mode: 'transcript',
+  attempt: 4,
+  code: 'generation_failure'
+}
+compaction_summary_attempt_failed {
+  agent_id: 'next_tester_4093',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  mode: 'transcript',
+  attempt: 5,
+  code: 'generation_failure'
+}
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_compaction_status_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+compaction_failed {
+  agent_id: 'next_tester_4093',
+  turn_id: 'turn_0004',
+  compaction_operation_id: 'compaction_operation_mxn3e8df_1',
+  requested_turn_id: 'turn_0004',
+  execution_turn_id: 'turn_0004',
+  selected_block_count: 3,
+  raw_trace_count: 3,
+  compaction_model_identifier: 'parent',
+  summarizer_provider: 'OPENAI',
+  compaction_invocation_id: 'compaction_compaction_operation_mxn3e8df_1_5',
+  completion_status: 'unknown',
+  completion_reason: null,
+  phase: 'failed',
+  error_message: 'Memory compaction failed [generation_failure]: exhausted'
+}
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_error_output_generation. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_started. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_token_usage_updated. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_data_assistant_complete_response. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_turn_completed. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+Agent 'next_tester_4093' requesting runtime to stop (timeout: 2s).
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'next_tester_4093': Stop requested.
+AgentExternalEventNotifier (NotifierID: 90841bf5-9ff7-4cae-8a28-df5ad5a5b520, AgentID: next_tester_4093) emitted agent_status. Kwarg keys for emit: agent_id,payload
+AgentWorker 'next_tester_4093' asyncRun() loop has finished.
+AgentWorker 'next_tester_4093': Running shutdown sequence on worker loop.
+AgentWorker 'next_tester_4093': Shutdown resource cleanup completed successfully.
+AgentWorker 'next_tester_4093': Shutdown sequence completed.
+Unregistered AgentContext for agent_id 'next_tester_4093'.
+AgentRuntime for 'next_tester_4093': Context unregistered.
+AgentRuntime for 'next_tester_4093' stop() method completed.
+ ✓ tests/integration/agent/runtime/agent-runtime-compaction.test.ts (6 tests) 16138ms
+     ✓ continues with one summary; explicit user retry=true  3260ms
+     ✓ retains original unsent A, runs its pipeline once, and can recover  3165ms
+     ✓ retains original unsent A, runs its pipeline once, and can interrupt  3156ms
+     ✓ retains original unsent A, runs its pipeline once, and can stop  3171ms
+     ✓ an after-final failure completes consumed A once and starts prequeued B without a block (DS-004)  3188ms
+ Test Files  108 passed | 17 skipped (125)
+      Tests  681 passed | 26 skipped (707)
+   Start at  09:50:37
+   Duration  17.59s (transform 9.85s, setup 2.86s, import 28.61s, tests 33.98s, environment 9ms)
+--- tracked changes after: 0; snapshot/test files changed: 0
+# exit 0  (2026-12-14T09:50:55Z)
