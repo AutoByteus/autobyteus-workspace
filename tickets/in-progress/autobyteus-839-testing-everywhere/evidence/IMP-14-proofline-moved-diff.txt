@@ -1,0 +1,201 @@
+# Proofline: each moved file changed only in relative paths (design step 5)
+command: check_moved_diff.py <repo> moves/proofline.tsv bed662f 3212643; date: 2026-12-14T09:27:32Z
+
+path-only test/dossier/dossier-route.test.js:5
+  - import { dossierRoute, runSession } from '../src/backend/dossier-route.js';
+  + import { dossierRoute, runSession } from '../../src/backend/dossier-route.js';
+path-only test/dossier/dossier-route.test.js:6
+  - import { BASE_URL, FAKE_KEY, assertNoSecret, fakeContext, fakeSession, installFetch, pipelineNetwork, uniprotEntry } from './helpers/fetch.js';
+  + import { BASE_URL, FAKE_KEY, assertNoSecret, fakeContext, fakeSession, installFetch, pipelineNetwork, uniprotEntry } from '../helpers/fetch.js';
+path-only test/dossier/event-sender.test.js:4
+  - import { createEventSender } from '../src/backend/event-sender.js';
+  + import { createEventSender } from '../../src/backend/event-sender.js';
+path-only test/dossier/agent-unknown-target.test.js:6
+  - import { runAgent } from '../src/backend/agent.js';
+  + import { runAgent } from '../../src/backend/agent.js';
+path-only test/dossier/agent-unknown-target.test.js:7
+  - import { createModelClient } from '../src/backend/model-client.js';
+  + import { createModelClient } from '../../src/backend/model-client.js';
+path-only test/dossier/agent-unknown-target.test.js:8
+  - import { ProoflineError } from '../src/backend/errors.js';
+  + import { ProoflineError } from '../../src/backend/errors.js';
+path-only test/dossier/agent-unknown-target.test.js:9
+  - import { BASE_URL, FAKE_KEY, installFetch, pipelineNetwork, uniprotEntry } from './helpers/fetch.js';
+  + import { BASE_URL, FAKE_KEY, installFetch, pipelineNetwork, uniprotEntry } from '../helpers/fetch.js';
+path-only test/dossier/grounding.test.js:3
+  - import { targetIsGrounded } from '../src/backend/verify.js';
+  + import { targetIsGrounded } from '../../src/backend/verify.js';
+path-only test/dossier/grounding.test.js:4
+  - import { compact, compactAll } from '../src/backend/sources/match.js';
+  + import { compact, compactAll } from '../../src/backend/sources/match.js';
+path-only test/dossier/grounding.test.js:5
+  - import { createRegistry } from '../src/backend/tools.js';
+  + import { createRegistry } from '../../src/backend/tools.js';
+path-only test/dossier/verify.test.js:3
+  - import { isQuoteVerified, verifyDossier } from '../src/backend/verify.js';
+  + import { isQuoteVerified, verifyDossier } from '../../src/backend/verify.js';
+path-only test/dossier/input.test.js:3
+  - import { validateInput } from '../src/backend/input.js';
+  + import { validateInput } from '../../src/backend/input.js';
+path-only test/sources/pubmed.test.js:3
+  - import { parseArticles } from '../src/backend/sources/pubmed.js';
+  + import { parseArticles } from '../../src/backend/sources/pubmed.js';
+path-only test/sources/ncbi.test.js:4
+  - import { ncbiRequest } from '../src/backend/sources/ncbi.js';
+  + import { ncbiRequest } from '../../src/backend/sources/ncbi.js';
+path-only test/sources/ncbi.test.js:5
+  - import { MAX_CACHED_LINKS, clearNcbiLinks, ncbiLinkCount, ncbiPmc } from '../src/backend/fulltext/providers/ncbi-pmc.js';
+  + import { MAX_CACHED_LINKS, clearNcbiLinks, ncbiLinkCount, ncbiPmc } from '../../src/backend/fulltext/providers/ncbi-pmc.js';
+path-only test/sources/ncbi.test.js:6
+  - import { FAKE_NCBI_KEY, installFetch, json } from './helpers/fetch.js';
+  + import { FAKE_NCBI_KEY, installFetch, json } from '../helpers/fetch.js';
+path-only test/sources/lru.test.js:3
+  - import { createLru } from '../src/backend/lru.js';
+  + import { createLru } from '../../src/backend/lru.js';
+path-only test/ask-and-full-text/ask.test.js:5
+  - import { validateAsk, runAsk, ASK_LIMITS } from '../src/backend/ask.js';
+  + import { validateAsk, runAsk, ASK_LIMITS } from '../../src/backend/ask.js';
+path-only test/ask-and-full-text/ask.test.js:6
+  - import { createModelClient } from '../src/backend/model-client.js';
+  + import { createModelClient } from '../../src/backend/model-client.js';
+path-only test/ask-and-full-text/ask.test.js:7
+  - import { BASE_URL, FAKE_KEY } from './helpers/fetch.js';
+  + import { BASE_URL, FAKE_KEY } from '../helpers/fetch.js';
+path-only test/ask-and-full-text/commands.test.js:5
+  - import { askCommand, createAskCommand, readFullTextCommand } from '../src/backend/commands.js';
+  + import { askCommand, createAskCommand, readFullTextCommand } from '../../src/backend/commands.js';
+path-only test/ask-and-full-text/commands.test.js:6
+  - import * as ft from '../src/backend/fulltext/index.js';
+  + import * as ft from '../../src/backend/fulltext/index.js';
+path-only test/ask-and-full-text/commands.test.js:7
+  - import { clearNcbiLinks } from '../src/backend/fulltext/providers/ncbi-pmc.js';
+  + import { clearNcbiLinks } from '../../src/backend/fulltext/providers/ncbi-pmc.js';
+path-only test/ask-and-full-text/commands.test.js:8
+  - import { BASE_URL, FAKE_KEY, FAKE_NCBI_KEY, assertNoSecret, fakeContext, installFetch, json, stall } from './helpers/fetch.js';
+  + import { BASE_URL, FAKE_KEY, FAKE_NCBI_KEY, assertNoSecret, fakeContext, installFetch, json, stall } from '../helpers/fetch.js';
+path-only test/ask-and-full-text/commands.test.js:85
+  - const { ASK_DEADLINE_MS } = await import('../src/backend/ask.js');
+  + const { ASK_DEADLINE_MS } = await import('../../src/backend/ask.js');
+path-only test/ask-and-full-text/fulltext.test.js:6
+  - import { parseJats, splitPassages } from '../src/backend/fulltext/jats.js';
+  + import { parseJats, splitPassages } from '../../src/backend/fulltext/jats.js';
+path-only test/ask-and-full-text/fulltext.test.js:7
+  - import { topK, cosine } from '../src/backend/fulltext/embed.js';
+  + import { topK, cosine } from '../../src/backend/fulltext/embed.js';
+path-only test/ask-and-full-text/fulltext.test.js:8
+  - import * as ft from '../src/backend/fulltext/index.js';
+  + import * as ft from '../../src/backend/fulltext/index.js';
+path-only test/ask-and-full-text/fulltext.test.js:9
+  - import { runAsk, validateAsk } from '../src/backend/ask.js';
+  + import { runAsk, validateAsk } from '../../src/backend/ask.js';
+path-only test/ask-and-full-text/fulltext.test.js:10
+  - import { createModelClient } from '../src/backend/model-client.js';
+  + import { createModelClient } from '../../src/backend/model-client.js';
+path-only test/ask-and-full-text/fulltext.test.js:11
+  - import { BASE_URL, FAKE_KEY } from './helpers/fetch.js';
+  + import { BASE_URL, FAKE_KEY } from '../helpers/fetch.js';
+path-only test/ask-and-full-text/fulltext-summary.test.js:4
+  - import { fullTextFine, statusLine, summarize } from '../src/page/fulltext-summary.js';
+  + import { fullTextFine, statusLine, summarize } from '../../src/page/fulltext-summary.js';
+path-only test/model-and-settings/settings.test.js:4
+  - import { DEFAULT_MODEL } from '../src/shared/model-name.js';
+  + import { DEFAULT_MODEL } from '../../src/shared/model-name.js';
+path-only test/model-and-settings/settings.test.js:5
+  - import { readSettings } from '../src/backend/settings.js';
+  + import { readSettings } from '../../src/backend/settings.js';
+path-only test/model-and-settings/settings.test.js:6
+  - import { statusQuery } from '../src/backend/commands.js';
+  + import { statusQuery } from '../../src/backend/commands.js';
+path-only test/model-and-settings/settings.test.js:7
+  - import { FAKE_KEY, FAKE_NCBI_KEY, assertNoSecret, fakeContext } from './helpers/fetch.js';
+  + import { FAKE_KEY, FAKE_NCBI_KEY, assertNoSecret, fakeContext } from '../helpers/fetch.js';
+path-only test/model-and-settings/model-client.test.js:4
+  - import { createModelClient, extractJson } from '../src/backend/model-client.js';
+  + import { createModelClient, extractJson } from '../../src/backend/model-client.js';
+path-only test/model-and-settings/model-client.test.js:5
+  - import { ProoflineError } from '../src/backend/errors.js';
+  + import { ProoflineError } from '../../src/backend/errors.js';
+path-only test/model-and-settings/model-client.test.js:6
+  - import { BASE_URL, FAKE_KEY, assertNoSecret, installFetch, json, stall } from './helpers/fetch.js';
+  + import { BASE_URL, FAKE_KEY, assertNoSecret, installFetch, json, stall } from '../helpers/fetch.js';
+path-only test/model-and-settings/model-name.test.js:2
+  - // equals its DEFAULT_MODEL in test/manifest.test.js.
+  + // equals its DEFAULT_MODEL in test/package/manifest.test.js.
+path-only test/model-and-settings/model-name.test.js:5
+  - import { DEFAULT_MODEL, modelName } from '../src/shared/model-name.js';
+  + import { DEFAULT_MODEL, modelName } from '../../src/shared/model-name.js';
+path-only test/model-and-settings/errors.test.js:4
+  - import { ASK_TIMEOUT_MESSAGE, ProoflineError, toProoflineError } from '../src/backend/errors.js';
+  + import { ASK_TIMEOUT_MESSAGE, ProoflineError, toProoflineError } from '../../src/backend/errors.js';
+path-only test/page/page.test.js:12
+  - import { findBrowser, launchBrowser } from './helpers/browser.js';
+  + import { findBrowser, launchBrowser } from '../helpers/browser.js';
+path-only test/page/page.test.js:14
+  - const root = fileURLToPath(new URL('../', import.meta.url));
+  + const root = fileURLToPath(new URL('../../', import.meta.url));
+path-only test/page/isolation.test.js:7
+  - const root = new URL('../', import.meta.url);
+  + const root = new URL('../../', import.meta.url);
+path-only test/package/manifest.test.js:5
+  - import app from '../src/backend/index.js';
+  + import app from '../../src/backend/index.js';
+path-only test/package/manifest.test.js:6
+  - import { DEFAULT_MODEL } from '../src/shared/model-name.js';
+  + import { DEFAULT_MODEL } from '../../src/shared/model-name.js';
+path-only test/package/manifest.test.js:8
+  - const manifest = JSON.parse(readFileSync(new URL('../application.json', import.meta.url), 'utf8'));
+  + const manifest = JSON.parse(readFileSync(new URL('../../application.json', import.meta.url), 'utf8'));
+path-only test/package/manifest.test.js:9
+  - const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  + const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+path-only test/package/release-workflow.test.js:13
+  - const workflow = (name) => readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), 'utf8');
+  + const workflow = (name) => readFileSync(new URL(`../../.github/workflows/${name}`, import.meta.url), 'utf8');
+path-only test/others/check-secrets.test.js:9
+  - const SCRIPT = new URL('../scripts/check-secrets.mjs', import.meta.url).pathname;
+  + const SCRIPT = new URL('../../scripts/check-secrets.mjs', import.meta.url).pathname;
+path-only test/others/browser-helper.test.js:13
+  - import { findBrowser, launchBrowser } from './helpers/browser.js';
+  + import { findBrowser, launchBrowser } from '../helpers/browser.js';
+path-only test/others/browser-helper.test.js:15
+  - const HELPER = pathToFileURL(new URL('./helpers/browser.js', import.meta.url).pathname).href;
+  + const HELPER = pathToFileURL(new URL('../helpers/browser.js', import.meta.url).pathname).href;
+path-only test/live/dossier/dossier.live.test.js:7
+  - import { findBrowser, launchBrowser } from '../helpers/browser.js';
+  + import { findBrowser, launchBrowser } from '../../helpers/browser.js';
+files 24; changed lines 54; problems 0
+exit 0
+
+== git diff -M --stat bed662f 3212643
+ DESIGN.md                                          |   2 +-
+ TEST-CATALOG.md                                    | 111 +++++++++++
+ TESTING.md                                         | 111 ++++++++++-
+ package.json                                       |   4 +-
+ test/{ => ask-and-full-text}/ask.test.js           |   6 +-
+ test/{ => ask-and-full-text}/commands.test.js      |  10 +-
+ .../fulltext-summary.test.js                       |   2 +-
+ test/{ => ask-and-full-text}/fulltext.test.js      |  12 +-
+ test/{ => dossier}/agent-unknown-target.test.js    |   8 +-
+ test/{ => dossier}/dossier-route.test.js           |   4 +-
+ test/{ => dossier}/event-sender.test.js            |   2 +-
+ test/{ => dossier}/grounding.test.js               |   6 +-
+ test/{ => dossier}/input.test.js                   |   2 +-
+ test/{ => dossier}/verify.test.js                  |   2 +-
+ test/live/{ => dossier}/dossier.live.test.js       |   2 +-
+ test/{ => model-and-settings}/errors.test.js       |   2 +-
+ test/{ => model-and-settings}/model-client.test.js |   6 +-
+ test/{ => model-and-settings}/model-name.test.js   |   4 +-
+ test/{ => model-and-settings}/settings.test.js     |   8 +-
+ test/{ => others}/browser-helper.test.js           |   4 +-
+ test/{ => others}/check-secrets.test.js            |   2 +-
+ test/others/test-catalog.js                        | 207 +++++++++++++++++++++
+ test/others/test-catalog.test.js                   | 165 ++++++++++++++++
+ test/{ => package}/manifest.test.js                |   8 +-
+ test/{ => package}/release-workflow.test.js        |   2 +-
+ test/page/harness-entry.js                         |   2 +-
+ test/{ => page}/isolation.test.js                  |   2 +-
+ test/{ => page}/page.test.js                       |   4 +-
+ test/{ => sources}/lru.test.js                     |   2 +-
+ test/{ => sources}/ncbi.test.js                    |   6 +-
+ test/{ => sources}/pubmed.test.js                  |   2 +-
+ 31 files changed, 644 insertions(+), 66 deletions(-)

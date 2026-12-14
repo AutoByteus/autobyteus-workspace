@@ -1,0 +1,946 @@
+[
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > AC-004: the canvas backing store is at most 1.5× its CSS size",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > AC-001: no frames while the menu is open; frames again after it closes",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > AC-002: tapping \"Articles\" in the menu draws no frame before the homepage is gone",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > AC-005: a resize event with an unchanged size keeps the scene (no new backing store)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > back on the homepage after leaving through the menu: the animation runs and the page scrolls",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > rotation to landscape rebuilds the scene at the new size, still at most 1.5×",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "homepage animation on a phone (Chromium, CPU ×4) > reduced motion (preserved): one still frame, no animation",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-animation/homepage-motion.test.ts"
+  },
+  {
+    "name": "chromium > AC-001…003: below the cards, the network, then the teams, the agents and the GitHub link, with the approved text",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > AC-007: the network plays once in view, step by step, and stops on its summary",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > AC-007: Previous, a step dot, Play at the end and Restart (TR-004…TR-007)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > AC-007: holds off screen and in a hidden tab, and goes on from the held moment",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > AC-007: holds while the phone menu is open",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > AC-007: no animation frame from the diagrams before view, while paused, held or finished; frames only while playing",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > AC-007: reduced motion starts on the end state; the controls still step",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > one height per width through every step (1440 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > one height per width through every step (1024 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > one height per width through every step (390 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > one height per width through every step (320 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > the layout follows the host width only (612 px settles narrow, 628 px wide)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > the tabs: Left/Right/Home/End select and focus; a selected team plays from step 1 in view",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-001…003: below the cards, the network, then the teams, the agents and the GitHub link, with the approved text",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-007: the network plays once in view, step by step, and stops on its summary",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-007: Previous, a step dot, Play at the end and Restart (TR-004…TR-007)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-007: holds off screen and in a hidden tab, and goes on from the held moment",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-007: holds while the phone menu is open",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-007: no animation frame from the diagrams before view, while paused, held or finished; frames only while playing",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > AC-007: reduced motion starts on the end state; the controls still step",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > one height per width through every step (1440 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > one height per width through every step (1024 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > one height per width through every step (390 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > one height per width through every step (320 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > the layout follows the host width only (612 px settles narrow, 628 px wide)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "firefox > the tabs: Left/Right/Home/End select and focus; a selected team plays from step 1 in view",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-001…003: below the cards, the network, then the teams, the agents and the GitHub link, with the approved text",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-007: the network plays once in view, step by step, and stops on its summary",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-007: Previous, a step dot, Play at the end and Restart (TR-004…TR-007)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-007: holds off screen and in a hidden tab, and goes on from the held moment",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-007: holds while the phone menu is open",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-007: no animation frame from the diagrams before view, while paused, held or finished; frames only while playing",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > AC-007: reduced motion starts on the end state; the controls still step",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > one height per width through every step (1440 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > one height per width through every step (1024 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > one height per width through every step (390 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > one height per width through every step (320 px)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > the layout follows the host width only (612 px settles narrow, 628 px wide)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "webkit > the tabs: Left/Right/Home/End select and focus; a selected team plays from step 1 in view",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-diagrams/homepage-diagrams.test.ts"
+  },
+  {
+    "name": "chromium > TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "chromium > TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "chromium > TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "chromium > TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "chromium > TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → SDK guide",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "chromium > AC-004: a screen that fails to load keeps its text alternative and caption",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "chromium > TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → SDK guide",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > AC-004: a screen that fails to load keeps its text alternative and caption",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "firefox > TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > TR-009: arriving at /#proofline stops on Proofline; /#lead-radar on Lead Radar; /#sdk and an unknown fragment select nothing",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > TR-009: a changed fragment selects and stops; the hero link to the fragment already in the address selects again",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > TR-010/004: in view, a new screen every 7 s with the wrap; holds off screen and while the screen is hovered, not the controls",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > TR-011/012: Previous, Next, the bars and the arrow keys wrap and stop, keeping focus; Start gives a full interval; Stop stays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > TR-013/016, AC-004: reduced motion starts stopped; the full screen loads at its own size; no visible position; Tab order Stop/Start → Previous → Next → SDK guide",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > AC-004: a screen that fails to load keeps its text alternative and caption",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "webkit > TR-014/015: Build your own jumps to the SDK guide, which opens alone in a new tab; this page stays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "touch (Chromium) > TR-011: a swipe on the screen moves to the next app and stops",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-apps/homepage-apps.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: paced > iPhone Safari 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: paced > iPhone UA 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: paced > iPad desktop mode 820",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: paced > Mac Safari 1440 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: paced > Android Chrome 412 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the area > iPhone Safari 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the area > iPhone UA 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the area > iPad desktop mode 820",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the area > Mac Safari 1440 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the area > Android Chrome 412 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the action slot > iPhone Safari 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the action slot > iPhone UA 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the action slot > iPad desktop mode 820",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the action slot > Mac Safari 1440 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the action slot > Android Chrome 412 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the honest line > iPhone Safari 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the honest line > iPhone UA 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the honest line > iPad desktop mode 820",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the honest line > Mac Safari 1440 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall before the honest line > Android Chrome 412 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall inside the honest line's first words > iPhone Safari 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall inside the honest line's first words > iPhone UA 390",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall inside the honest line's first words > iPad desktop mode 820",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall inside the honest line's first words > Mac Safari 1440 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "the download area while the HTML streams in: stall inside the honest line's first words > Android Chrome 412 (control)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads-streamed.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPhone Safari 390 (AC-002): \"iPhone / iPad\" with the badge to the App Store and the line, no Download",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPhone Chrome 390: \"iPhone / iPad\" with the badge to the App Store and the line, no Download",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPad desktop mode 820 (AC-003): \"iPhone / iPad\" with the badge to the App Store and the line, no Download",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPad desktop mode 1180 landscape: \"iPhone / iPad\" with the badge to the App Store and the line, no Download",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPad mobile mode 820: \"iPhone / iPad\" with the badge to the App Store and the line, no Download",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPhone without the app's scripts: the head script and the CSS alone show \"iPhone / iPad\", the badge and the line",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPhone (AC-013): choosing macOS Apple Silicon shows Download with its version, and \"iPhone / iPad\" brings the badge back",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "iPhone and iPad visitors (WebKit) > iPhone (AC-010): a tap on the badge follows the link to the App Store page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac Safari (webkit)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac Chrome (chromium)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Windows Chrome (chromium)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Linux Chrome (chromium)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Android Chrome 412 (chromium)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Windows Firefox (firefox)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac (chromium, AC-004): the seven options in order; \"iPhone / iPad\" shows the badge and the line, a desktop platform Download again",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac (webkit, AC-004): the seven options in order; \"iPhone / iPad\" shows the badge and the line, a desktop platform Download again",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Android (AC-005): Download requests the Android APK through the site's download route",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "desktop and Android visitors: their platform with Download, as before (AC-004, AC-005) > Mac (AC-010, QR-003): with \"iPhone / iPad\" chosen, the badge link is reached by keyboard, shows its focus and opens the App Store page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: iPhone Safari 390 (webkit) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: iPad desktop mode 820 (webkit) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: iPhone UA 390 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Mac Safari 1440 (webkit) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Mac Chrome 1440 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Windows Chrome 1440 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > the header logo from the Article list: Android Chrome 412 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: iPhone Safari 390 (webkit) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: iPad desktop mode 820 (webkit) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: iPhone UA 390 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Mac Safari 1440 (webkit) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Mac Chrome 1440 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Windows Chrome 1440 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "arriving at the homepage inside the app (DS-004, SR-003: no page load, so no head mark) > Home, Articles, then Back: Android Chrome 412 (chromium) sees only its own platform from the first frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "the row, the badge's size, clear space and fit (AC-006) > the served badge is Apple's file, byte for byte",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "the row, the badge's size, clear space and fit (AC-006) > chromium, a desktop visitor who chose \"iPhone / iPad\": every width from 1440 to 320 px, and every label on one line",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "the row, the badge's size, clear space and fit (AC-006) > firefox, a desktop visitor who chose \"iPhone / iPad\": every width from 1440 to 320 px, and every label on one line",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "the row, the badge's size, clear space and fit (AC-006) > webkit, a desktop visitor who chose \"iPhone / iPad\": every width from 1440 to 320 px, and every label on one line",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "the row, the badge's size, clear space and fit (AC-006) > webkit, an iPhone: every width from 1440 to 320 px",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-downloads/homepage-downloads.test.ts"
+  },
+  {
+    "name": "chromium > 1440 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > 1024 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > 768 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > 390 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > 375 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > 360 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > 320 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 1440 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 1024 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 768 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 390 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 375 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 360 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "firefox > 320 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 1440 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 1024 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 768 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 390 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 375 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 360 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "webkit > 320 px: both exact offers, linked phrases and lines unbroken, all on screen, in one cell",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-headline.test.ts"
+  },
+  {
+    "name": "chromium > TR-001: teams first, then apps after 3 s of active time, and back; the messages are not announced while rotating",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > TR-004: holds while hovered and while the tab is hidden, then resumes the time left",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > TR-002/005: keyboard focus holds; Enter, Right and Left switch and keep focus on the incoming heading; P stops (a repeat is ignored) and P resumes after focus leaves",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > TR-003: a tap on the prose gives the shown offer a fresh interval; a click on the heading switches",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > AC-002: Tab order header → heading → the shown links → download; the hidden offer is unreachable",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > TR-016: reduced motion starts stopped without a fade; the heading still switches; turning it on later stops the rotation",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > TR-004: holds while the phone menu is open",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > TR-001: teams first, then apps after 3 s of active time, and back; the messages are not announced while rotating",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > TR-004: holds while hovered and while the tab is hidden, then resumes the time left",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > TR-002/005: keyboard focus holds; Enter, Right and Left switch and keep focus on the incoming heading; P stops (a repeat is ignored) and P resumes after focus leaves",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > TR-003: a tap on the prose gives the shown offer a fresh interval; a click on the heading switches",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > AC-002: Tab order header → heading → the shown links → download; the hidden offer is unreachable",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > TR-016: reduced motion starts stopped without a fade; the heading still switches; turning it on later stops the rotation",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "firefox > TR-004: holds while the phone menu is open",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > TR-001: teams first, then apps after 3 s of active time, and back; the messages are not announced while rotating",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > TR-004: holds while hovered and while the tab is hidden, then resumes the time left",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > TR-002/005: keyboard focus holds; Enter, Right and Left switch and keep focus on the incoming heading; P stops (a repeat is ignored) and P resumes after focus leaves",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > TR-003: a tap on the prose gives the shown offer a fresh interval; a click on the heading switches",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > AC-002: Tab order header → heading → the shown links → download; the hidden offer is unreachable",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > TR-016: reduced motion starts stopped without a fade; the heading still switches; turning it on later stops the rotation",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "webkit > TR-004: holds while the phone menu is open",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "touch (Chromium) > TR-002: a horizontal swipe switches once, even when it starts on a link, which is not followed",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-offers/homepage-offers.test.ts"
+  },
+  {
+    "name": "chromium > AC-102: seven slides in the tutorial series order with their names, lengths, captions and local thumbnails; nothing from YouTube",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-103: a new slide every 3 s, wrapping after the last",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-103: holds while hovered (the bar pauses) and resumes from where it was",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-103: holds while keyboard focus is on the slide, while under half visible, and while the tab is hidden",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-103: holds while the phone menu is open; the menu has no Tutorials item",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-103: any control stops it for good (the bar stays full); Start resumes",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-103: never moves with reduced motion (starts stopped)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-104: a click plays that video in place, the first YouTube request; one player; changing the slide removes it",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-105: Tab order slide → Stop/Start → Previous → Next; hidden slides inert; arrows change slides; Enter plays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > AC-106: /tutorials/ arrives at the carousel, 24 px below the top, held on slide 1 until a click elsewhere",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-102: seven slides in the tutorial series order with their names, lengths, captions and local thumbnails; nothing from YouTube",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-103: a new slide every 3 s, wrapping after the last",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-103: holds while hovered (the bar pauses) and resumes from where it was",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-103: holds while keyboard focus is on the slide, while under half visible, and while the tab is hidden",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-103: holds while the phone menu is open; the menu has no Tutorials item",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-103: any control stops it for good (the bar stays full); Start resumes",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-103: never moves with reduced motion (starts stopped)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-104: a click plays that video in place, the first YouTube request; one player; changing the slide removes it",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-105: Tab order slide → Stop/Start → Previous → Next; hidden slides inert; arrows change slides; Enter plays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "firefox > AC-106: /tutorials/ arrives at the carousel, 24 px below the top, held on slide 1 until a click elsewhere",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-102: seven slides in the tutorial series order with their names, lengths, captions and local thumbnails; nothing from YouTube",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-103: a new slide every 3 s, wrapping after the last",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-103: holds while hovered (the bar pauses) and resumes from where it was",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-103: holds while keyboard focus is on the slide, while under half visible, and while the tab is hidden",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-103: holds while the phone menu is open; the menu has no Tutorials item",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-103: any control stops it for good (the bar stays full); Start resumes",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-103: never moves with reduced motion (starts stopped)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-104: a click plays that video in place, the first YouTube request; one player; changing the slide removes it",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-105: Tab order slide → Stop/Start → Previous → Next; hidden slides inert; arrows change slides; Enter plays",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "webkit > AC-106: /tutorials/ arrives at the carousel, 24 px below the top, held on slide 1 until a click elsewhere",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "touch (Chromium) > AC-103: holds while a finger is on it; a swipe moves to the next slide and stops",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/homepage-tutorials/homepage-carousel.test.ts"
+  },
+  {
+    "name": "chromium > 'desktop' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'desktop' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'desktop' > AC-005: a bundle that never reports gets one screen and scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'desktop' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'phone' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'phone' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'phone' > AC-005: a bundle that never reports gets one screen and scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > 'phone' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > AC-001 (touch): a finger drag over a frame shorter than its content scrolls the page, not the frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > AC-005 (touch): a finger drag over a frame without a report scrolls the frame",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > AC-004: a contract bundle fits at 1280, 390 and again 1280 px (the frame shrinks back)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "chromium > REQ-002: when its src changes (Unpublish on the admin page), the frame scrolls until the new bundle reports, then fits and stops scrolling",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'desktop' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'desktop' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'desktop' > AC-005: a bundle that never reports gets one screen and scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'desktop' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'phone' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'phone' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'phone' > AC-005: a bundle that never reports gets one screen and scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > 'phone' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > AC-004: a contract bundle fits at 1280, 390 and again 1280 px (the frame shrinks back)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "firefox > REQ-002: when its src changes (Unpublish on the admin page), the frame scrolls until the new bundle reports, then fits and stops scrolling",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'desktop' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'desktop' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'desktop' > AC-005: a bundle that never reports gets one screen and scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'desktop' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'phone' > AC-001: a report shorter than the content gives no frame scrollbar; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'phone' > AC-002, AC-003: a contract bundle fits after load and after its content grows; the wheel scrolls the page",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'phone' > AC-005: a bundle that never reports gets one screen and scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > 'phone' > AC-006: a report above the cap gives a 40,000 px frame that still scrolls inside",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > AC-004: a contract bundle fits at 1280, 390 and again 1280 px (the frame shrinks back)",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  },
+  {
+    "name": "webkit > REQ-002: when its src changes (Unpublish on the admin page), the frame scrolls until the new bundle reports, then fits and stops scrolling",
+    "file": "/Users/normy/autobyteus_org/autobyteus-com-workspace-worktrees/autobyteus-839-testing/tests/browser/html-articles/article-frame.test.ts"
+  }
+]
