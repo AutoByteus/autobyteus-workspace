@@ -14,17 +14,17 @@
 ## Why Docs Were Updated
 
 - Summary: delivery changed no long-lived doc. Implementation already updated the two app READMEs' version lines; they
-  name 1.2.2 and 0.3.1, so they reach `main` with the release and not before.
+  name 1.2.2 and 0.3.1 and reached `main` with those releases, after the founder's word.
 
 ## Long-Lived Docs Reviewed
 
 | Doc Path | Why It Was Reviewed | Result | Notes |
 | --- | --- | --- | --- |
 | AutoByteus `docs/`, `README.md`, `DESIGN.md`, `TESTING.md`, `RELEASE.md` | Could describe an app's page | No change | They describe no app's top row; this round changes no AutoByteus code |
-| Lead Radar `README.md` | Names versions | Updated (by implementation) | Held on the ticket branch until the release |
+| Lead Radar `README.md` | Names versions | Updated (by implementation) | On `main`, released |
 | Lead Radar `DESIGN.md`, `TESTING.md` | Project rules | No change | They name no top row |
 | Lead Radar `RELEASE.md` | Will be followed for 1.2.2 | Needs follow-up | Still calls the repository private (`follow-ups.md` FU-003) |
-| Proofline `README.md` | Names versions | Updated (by implementation) | Held with the branch |
+| Proofline `README.md` | Names versions | Updated (by implementation) | On `main`, released |
 | Proofline `DESIGN.md`, `TESTING.md`, `RELEASE.md` | Project rules | No change | The macOS keychain dialogs in its tests are FU-006 (a helper fix) |
 
 ## Docs Updated
@@ -47,4 +47,4 @@
 ## Delivery Continuation
 
 - Result: `Pass`
-- Next delivery action: none for docs.
+- Next delivery action: none for docs; the releases are done.
