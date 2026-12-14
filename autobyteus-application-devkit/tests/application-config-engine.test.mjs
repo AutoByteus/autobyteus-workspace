@@ -18,6 +18,7 @@ import { runConfigCommand } from '../dist/commands/config.js';
 import {
   createFakeInstallation,
   createFakeServerFolder,
+  FAKE_INSTALLATION_VERSION,
   isProcessAlive,
   pidFromLog,
   readEngineLog,
@@ -74,7 +75,8 @@ const runCli = (fake, project, args, { stdin = '' } = {}) => new Promise((resolv
   const argv = [cliPath, 'config', ...args, '--project-root', project.projectRoot, '--package-root', project.packageRoot,
     '--data-dir', project.dataDir, '--autobyteus', fake.location];
   const child = spawn(process.execPath, argv, {
-    env: { PATH: process.env.PATH, HOME: os.tmpdir() },
+    // NODE_OPTIONS: the CLI runs with the suites' raised minimum (helpers/raised-minimum.mjs).
+    env: { PATH: process.env.PATH, HOME: os.tmpdir(), NODE_OPTIONS: process.env.NODE_OPTIONS },
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   let stdout = '';
@@ -87,12 +89,12 @@ const runCli = (fake, project, args, { stdin = '' } = {}) => new Promise((resolv
 });
 
 test('openConfigureEngine: the capability is known first; run returns the result; the announcement goes to stderr', async () => {
-  const fake = await createFakeInstallation(await tempDirectory('open'), { version: '1.5.16' });
+  const fake = await createFakeInstallation(await tempDirectory('open'));
   const { result, out, err } = await captureConsole(async () => {
     const engine = await openConfigureEngine(await resolveFake(fake), target);
     try {
       assert.equal(engine.canConfigure, true);
-      assert.equal(engine.autobyteusVersion, '1.5.16');
+      assert.equal(engine.autobyteusVersion, FAKE_INSTALLATION_VERSION);
       assert.deepEqual(await readEngineLog(fake.logPath), [], 'nothing is called before run');
       return await engine.run([{ key: 'greeting', action: 'CLEAR' }]);
     } finally {
@@ -100,7 +102,7 @@ test('openConfigureEngine: the capability is known first; run returns the result
     }
   });
   assert.deepEqual(out, [], 'nothing on stdout');
-  assert.deepEqual(err, [`Using AutoByteus 1.5.16 at ${fake.location}`]);
+  assert.deepEqual(err, [`Using AutoByteus ${FAKE_INSTALLATION_VERSION} at ${fake.location}`]);
   assert.equal(result.fields[0].key, 'greeting');
   const log = await readEngineLog(fake.logPath);
   assert.match(log[0], /^configure sample-app pid=\d+ changes=greeting:CLEAR$/);
