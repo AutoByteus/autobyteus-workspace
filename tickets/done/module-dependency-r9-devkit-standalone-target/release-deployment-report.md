@@ -8,7 +8,7 @@ No release, publication, tag, version change, deployment or rollout is requested
 
 ## Project Release Guide
 
-- Release guide: `RELEASE.md` at the repository root, blob `5c1795228add` on `origin/personal` `9d476b17dd` and on the merged tree (unchanged since the last round). Testing guide `TESTING.md`: blob `5e894fedd494` (unchanged; "Rerun by impact" followed as written).
+- Release guide: `RELEASE.md` at the repository root, blob `5c1795228add` on `origin/personal` `9d476b17dd`, on `4367a3156c` and on the merged trees (unchanged since the last round). Testing guide `TESTING.md`: blob `5e894fedd494` (unchanged; "Rerun by impact" followed as written).
 - Guide step that applies: "Application SDK packages (npm)", **Dry run** (`RELEASE.md` line 658): before merging a change to one of the four SDK packages, push the ticket branch after the Secret Gate and confirm its `verify` run passed. It is planned in [delivery-coverage-investigation.md](delivery-coverage-investigation.md) (written before the run) and its result is recorded in DR-002.
 - Deviations from the guide and why: `None` so far. The guide's rule that delivery audits before the merge and does not redo it is followed: API/E2E's validation on a clean clone stands; delivery reran only what the base merge required (the plan) and runs the guide's dry run.
 - Proposed guide fixes: `None`.
@@ -38,6 +38,19 @@ No release, publication, tag, version change, deployment or rollout is requested
 | 1 | `git diff --check` (other roles' captured evidence and incoming records excluded); scope oracle | Clean; the product diff against the new base is the two paths |
 | 1, typechecks | Not rerun | The merge brings no TypeScript, so both typechecks stand on the product tree they passed on: web `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)` (API-11a) and server `production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)` (API-11b), both on `655c6c05bd`, the same product tree |
 | 2, 3, 4, 5, 6 | Files in both sets; ticket tests that exercise an incoming file; incoming tests that exercise a ticket file; environment; lists | None applicable (see the plan): the incoming set holds records of another ticket and one Electron-packaging doc |
+
+### Second refresh (the base moved again before the push)
+
+The fetch immediately before the first push showed `origin/personal` at `4367a3156c981ddabcceceb1833bc40d53c205d5` (thirty autobyteus-344 commits), so the first final merge (`f1acecb346`, every gate green on `9d476b17dd`) was **not pushed**; `ls-remote` confirmed `personal` stayed at `4367a3156c`. The base was merged into the ticket branch as **`149a9ace1fb5aea5e656b43bc3f3128029543261`** (parents `e4b6b040de` and `4367a3156c`, no conflict). The plan's Refresh 2 section was written before any check ran (own 132 paths, incoming 228, overlap none; 98 incoming paths outside tickets: server, web, docker launcher scripts and docs; no devkit, SDK, workflow, lockfile, `package.json` or config).
+
+| Group | What ran on `149a9ace1f` | Result |
+| --- | --- | --- |
+| 1 · Whole-tree gates | Strict `pnpm check:module-cycles` first (target = base `4367a3156c`) | Pass: devkit 12/28/1 to 12/27/0 at depths 1, 2 and 3; totals 93 / 228 / 262 to 92 / 227 / 261; `development <-> standalone` gone at all three depths; 0 new; no finding |
+| 1 | Licensing, artifact hygiene, `pnpm check:test-catalog`, Secret Gate, `git diff --check`, scope oracle | Pass; licensing 9,915 files; hygiene 122,614 files; catalog 3,605 test files in 65 groups; Secret Gate 13 commits; the product diff against the new base is the two paths |
+| 1, typechecks | Both rerun (TypeScript came in) | Web `production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)`; server `production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)` |
+| 2 to 6 | Files in both sets; ticket tests on an incoming file; incoming tests on a ticket file; environment; lists | None applicable (see Refresh 2 in the plan). The real-engine cases stand: the devkit's emitted JavaScript is byte-identical to the base and no devkit file came in |
+
+The SDK dry run (run `49342383407`, ticket head `e4b6b040de`) stands: the incoming set touches no SDK package, application or workflow. The base was fetched again after these checks (17:15 UTC) and was still `4367a3156c`. Raw logs: [DR-001-integration.log](evidence/DR-001-integration.log) section 6.
 
 The gates ran as `env -i` with a disposable HOME and TMPDIR inside a private user and network namespace (loopback only, no routes), except the Secret Gate (it needs no network). No node on port 8000 or 8001, no provider, no vault key and no real data were touched. The first runs needed no retry.
 

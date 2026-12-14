@@ -125,3 +125,218 @@ devkit package version at HEAD: "version":"0.4.2"; package.json and lockfile dif
 === 4. Typechecks: not rerun (plan, group 1). Reused on the same product tree: API-11a (web: production errors 0; test-file errors 85 in 35 files, PASS) and API-11b (server: production errors 0; test-file errors 848 in 275 files, PASS), both on 655c6c05bd; the merge brings no TypeScript, config or dependency.
 
 === 5. Base check right after the gates: origin/personal = 9d476b17ddaa53c3f2742e2cd65380ae2fbaa6c2 (fetched 16:58:59 UTC, unchanged)
+
+=== 6. The base moved again: second refresh (Refresh 2 in delivery-coverage-investigation.md, written before these checks ran)
+fetch immediately before the first push (17:09 UTC): origin/personal = 4367a3156c981ddabcceceb1833bc40d53c205d5 (was 9d476b17dd); the push step stopped, nothing was pushed; ls-remote refs/heads/personal = 4367a3156c981ddabcceceb1833bc40d53c205d5
+first final merge f1acecb346465d3a29c20a0ece584fc01c4eb181 (built on 9d476b17dd; strict cycles, licensing, hygiene, catalog and Secret Gate over 13 commits all passed on it): never pushed, superseded
+incoming commits 9d476b17dd..4367a3156c: 30 (27 and 3 merges), all autobyteus-344
+ticket head before the second merge: e4b6b040de68d0f7f9480938f94498f7ebb52904 (archive commit; the SDK dry run ran on it)
+second merge: 149a9ace1fb5aea5e656b43bc3f3128029543261  parents e4b6b040de 4367a3156c  (no conflict, unmerged paths: 0)
+own (git diff --no-renames --name-only 9d476b17dd e4b6b040de): 132 paths (2 product, 130 archived ticket folder)
+incoming (git diff --no-renames --name-only e4b6b040de 149a9ace1f): 228 paths: 130 in tickets/done/autobyteus-344-harnesses-on-every-node, 98 outside tickets/
+md5 sorted incoming list: 0b269eeff1598ca39a7bfb9d6959292d   md5 sorted old base -> new base: 0b269eeff1598ca39a7bfb9d6959292d
+both (own and incoming): 0
+incoming paths in the devkit, the other SDK packages, applications/, .github/, any package.json, pnpm-lock.yaml, tsconfig, vitest, Nuxt, Prisma config, test setup or helpers: 0
+incoming test files that name application-devkit, standalone-application-target or resolveStandaloneApplicationTarget: 0
+
+--- gates on the second merge 149a9ace1f (origin/personal 4367a3156c). Raw run logs follow.
+
+--- gate log: r2-cycles
+Mon Dec 14 17:11:12 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 4367a3156c981ddabcceceb1833bc40d53c205d5
+base:      4367a3156c981ddabcceceb1833bc40d53c205d5
+candidate: 149a9ace1fb5aea5e656b43bc3f3128029543261 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4799 source files in 17 scopes (base), 4799 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/28/1 -> 12/27/0; depth 2 12/28/1 -> 12/27/0; depth 3 12/28/1 -> 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2378; depth 1 83/673/77; depth 2 306/1944/114; depth 3 397/2485/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/977/70; depth 3 212/1227/79
+  total pairs: depth 1 93 -> 92; depth 2 228 -> 227; depth 3 262 -> 261
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-application-devkit/src depth 1: development <-> standalone
+  gone autobyteus-application-devkit/src depth 2: development <-> standalone
+  gone autobyteus-application-devkit/src depth 3: development <-> standalone
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 17:11:21 UTC 2026
+
+--- gate log: r2-licensing
+Mon Dec 14 17:11:27 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9915
+# exit 0
+Mon Dec 14 17:11:30 UTC 2026
+
+--- gate log: r2-hygiene
+Mon Dec 14 17:11:30 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 122614
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+Mon Dec 14 17:11:33 UTC 2026
+
+--- gate log: r2-catalog
+Mon Dec 14 17:11:33 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3605 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 17:11:37 UTC 2026
+
+--- gate log: r2-secrets
+Mon Dec 14 17:11:37 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 13 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 17:11:38 UTC 2026
+
+--- gate log: r2-web-typecheck
+Mon Dec 14 17:11:42 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# pnpm -C autobyteus-web typecheck
+
+> autobyteus@1.5.17-beta.4 typecheck /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+
+> autobyteus@1.5.17-beta.4 prepare:shared-types /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web
+> pnpm -C ../autobyteus-server-ts prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 362ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+│
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 84.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 46.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# exit 0
+Mon Dec 14 17:14:13 UTC 2026
+
+--- gate log: r2-server-typecheck
+Mon Dec 14 17:14:13 UTC 2026
+149a9ace1fb5aea5e656b43bc3f3128029543261
+# pnpm -C autobyteus-server-ts typecheck
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 190ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.4s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 57.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0
+Mon Dec 14 17:15:39 UTC 2026
+
+--- git diff --check origin/personal HEAD -- . ':!tickets': exit 0, 0 lines (the incoming code is inside this range)
+--- scope oracle: git diff --name-status -M origin/personal HEAD -- . ':!tickets'
+M	autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+M	autobyteus-application-devkit/tests/application-devkit.test.mjs
+
+=== 7. Base check after these gates (17:15:57 UTC): origin/personal = 4367a3156c981ddabcceceb1833bc40d53c205d5, unchanged
