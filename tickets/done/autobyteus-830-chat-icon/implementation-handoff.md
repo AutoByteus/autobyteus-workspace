@@ -1,91 +1,105 @@
-# Implementation handoff — autobyteus-830
+# Implementation handoff — autobyteus-830 (round 2)
 
 ## Upstream Artifact Package
 
-- Route: Small / Low, direct implementation (`handoff-implementation.md`). Architecture review not selected.
-- Requirements: `requirements-doc.md`. Investigation: `investigation-notes.md`. Solution record: `solution-revision-record.md`
-  (SR-001, SR-001a). Design: `design-spec.md`. Supplements: `evidence/solution/`.
+- Route: Small / Low, direct implementation (`handoff-implementation-round2.md`). Architecture review not selected.
+  Round 1 is released (`handoff-summary.md`); its handoff is in this file's history.
+- Requirements: `requirements-doc.md` (SR-008). Investigation: `investigation-notes.md`. Solution record:
+  `solution-revision-record.md` (SR-005..SR-008). Design: `design-spec.md` § "Round 2: No Own Top Row". Supplements:
+  `evidence/solution/`.
 - Design review report and architecture review revision record: `N/A — not applicable`.
-- Rework trigger: SR-001a answered DI-001. The design put the version in `application.json`, which has none and whose
-  parser rejects unknown fields (`application-manifest.ts:209`); it lives only in `package.json`. The phone scroll margin
-  goes with the grey line.
+- Rework trigger: the founder's round-2 request. The Proofline half changed while it was built: SR-005 remove the row,
+  SR-006 keep it and move up, SR-007 leave Proofline alone, SR-008 keep the move-up. **SR-008 is what is built.** It
+  replaces the SR-007 request to state that Proofline is not part of the change: it is.
 
 ## Current Implementation Summary
 
-- Cycle: `Initial` build (IR-001 stopped at DI-001; IR-002 is the implementation). Record: `implementation-revision-record.md`.
-- Current revision: `IR-002`. Solution: SR-001, SR-001a. Other review, API/E2E and delivery revisions: `N/A`.
-- Triggering finding: DI-001.
+- Cycle: `Rework` (round 2). Record: `implementation-revision-record.md`.
+- Current revision: `IR-003`. Solution: SR-005..SR-008. Architecture review, code review, API/E2E and delivery
+  revisions for this round: `N/A`. Triggering finding IDs: `N/A`.
 
-| Repository | Worktree (branch `codex/autobyteus-830-chat-icon`) | Code commits |
+| Repository | Worktree (branch `codex/autobyteus-830-top-row`) | Commit |
 | --- | --- | --- |
-| AutoByteus | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-chat-icon`, base `origin/personal` @ `cc354be40b` | `716f3eb46c` SDK change; `59ebf48f17` devkit test, baseline fix (test only) |
-| Lead Radar | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-lead-radar`, base `origin/main` @ `245a813` | `36404ac` |
+| Lead Radar | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-lead-radar-top-row`, base `origin/main` @ `3725266` | `f7c4b15` (1.2.2) |
+| Proofline | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-proofline`, base `origin/main` @ `4d543c3` | `bed662f` (0.3.1) |
+| AutoByteus (documents only) | `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-top-row`, base `origin/personal` @ `b8485fcf1b` | this folder |
 
-- SDK chat panel: the launcher is a round, icon-only button. Its label is its accessible name and tooltip; "Agent working…"
-  with a spinner on white while the agent works; ", new reply" with the dot on the edge. The input hint stays on one line.
-- Lead Radar 1.2.1: the grey line is gone, with its two dead CSS rules and their test; hint "Ask about these leads"; the
-  redundant `launcherLabel` dropped; README names the button.
-- Nothing is published, tagged or pushed. `npm publish` ran only with `--dry-run`.
-- Delivery still has to do (design-spec Release Plan): the SDK packages stay at 0.4.1 in this branch (`RELEASE.md` bumps
-  them after an AutoByteus release carries the change), and Lead Radar stays on `^0.4.1` until 0.4.2 is published.
+- Lead Radar 1.2.2: no top row of its own; the page starts with "Find people who need your product". A lead or draft
+  scrolled into view lands 16 px from the top (was 72).
+- Proofline 0.3.1: the row stays, with less space above and below it; the headline starts higher. CSS only.
+- No AutoByteus or SDK change. **Nothing is pushed, tagged or published.** The release waits for the founder's word
+  (REQ-009, DEC-007).
 
 ## Routing Classification (Mandatory)
 
-- `task_size`: **Small**. `architectural_risk`: **Low**. `Confirmed` (design-spec "Task Size And Architectural Risk").
-- Evidence: three SDK source files (+14/−9), seven Lead Radar files (+7/−15), tests and docs. No contract, persistence,
-  security or ownership change; `launcherLabel` keeps its type; frontend SDK contract stays 7.
+- `task_size`: **Small**. `architectural_risk`: **Low**. `Confirmed` (design-spec, round 2 "Basis And Classification").
+- Evidence: page markup and styles in two apps. Lead Radar 9 files (+34/−52, mostly tests), Proofline 5 files (+12/−11).
+  No contract, stored data, SDK or host change.
 - Selected route: `Direct API/E2E`. Lightweight self-review: `Yes`. New design impact or escalation trigger: `None`.
 
 ## Reviewed Behavior Implementation Trace
 
 | UC ID | Approved Change / Preserved Outcome | Implemented Production Path / Key Files | Result / Notes |
 | --- | --- | --- | --- |
-| UC-001 | Round icon-only button, named for screen readers and tooltip | `agent-chat-view.ts` `drawLauncher`; `agent-chat-styles.ts` `.abc-launcher` | 48 px desktop, 52 px phone; click, tap and keyboard open the chat (IMP-05, IMP-06) |
-| UC-002 | Visible working state without words | Same; `.abc-launcher .abc-spin` | White button, 20 px spinner, name "Agent working…" |
-| UC-003 | Unseen reply dot | Same; `.abc-dot` absolute at 2 px | Name "Chat with the agent, new reply"; opening clears it |
-| UC-004 | Title bar shows the brand only | Lead Radar `index.html`, `styles.css`, `tests/topbar-style.test.ts` | Desktop and phone; standard 72 px scroll clearance |
-| UC-005 | Hint on one line | Lead Radar `app.ts`; `.abc-input::placeholder` | Short hint fits; a long hint stays one line in Chromium and WebKit (IMP-01) |
-| UC-006 | Rest of the chat unchanged | `data-testid`s, send, Stop, sheet, close untouched | SDK 48/48; send and close exercised in IMP-05/06 |
+| UC-007 | Lead Radar starts with its own content on desktop, Full screen and phone | `src/frontend/index.html` (header removed), `styles.css` (its rules removed) | Hero at 0, nothing of Studio over the top edge, on all surfaces (IMP-15) |
+| UC-008 | Proofline: tighter top row, headline higher; row, "How we measure" and "Back to the app" as before | `src/frontend/style.css` | Figures below (IMP-15) |
+| UC-009 | A lead or draft scrolled into view has a small margin above it | `styles.css` `scroll-margin-top: 16px` | 16.2 px desktop and Android, 15.6 px phone |
+| UC-001..006 | Round 1's chat button and panel unchanged | — | ui and phone e2e pass (IMP-12); the docked chat starts at the frame's top |
 
-- Changes stayed within the Scope Guardrail: `Yes`. The one change outside the two features is the devkit test
-  (`59ebf48f17`): no behavior change, made under `TESTING.md` rule 9 (fix a failure you hit in the same branch, as its
-  own commit).
+- Changes stayed within the Scope Guardrail: `Yes`.
+
+Proofline, measured before → after at the same window size (CSS px):
+
+| Surface | Row height | Headline top | Row shorter by | Headline higher by |
+| --- | --- | --- | --- | --- |
+| Desktop 1440×900 | 60.8 → 48.8 | 116.8 → 72.8 | 12 | 44 |
+| Phone 390×844 and Android emulator | 52.8 → 44.8 | 108.8 → 56.8 | 8 | 52 |
+
+The CSS values are exactly the design's. The design walk's totals differ (desktop "about 16 px shorter, 32 px higher",
+phone "44 px higher"): the row's padding before was 16 px, not 18, and the headline also moves by what the row lost.
+
+Beyond the design's change list, please note:
+
+1. Lead Radar `styles.css`: `--agent-chat-top: 55px` is removed too. It only cleared the removed row; kept, the docked
+   chat would start 55 px below the top.
+2. Both READMEs' version lines, and the two e2e files' header comments.
+3. The design says to drop "the two top-row tests" in `topbar-style.test.ts`; there was only one (round 1 removed the
+   other). The search-box case moved to `tests/search-style.test.ts`.
 
 ## Key Files Or Areas
 
-- SDK: `autobyteus-application-frontend-sdk/src/agent-chat/{agent-chat-view,agent-chat-styles,agent-chat}.ts`,
-  `tests/{agent-chat-controller.test.mjs,agent-chat-fake-dom.mjs}`; `docs/custom-application-development.md`.
-- Devkit test: `autobyteus-application-devkit/tests/application-devkit.test.mjs`.
-- Lead Radar: `src/frontend/{index.html,styles.css,app.ts}`, `README.md`, `package.json`, `package-lock.json` (version
-  only), `tests/topbar-style.test.ts`.
+- Lead Radar: `src/frontend/{index.html,styles.css}`, `tests/search-style.test.ts`,
+  `tests/e2e/lead-radar.{ui,phone}.e2e.test.ts`, `package.json`, `package-lock.json`, `README.md`.
+- Proofline: `src/frontend/style.css`, `test/manifest.test.js`, `package.json`, `package-lock.json`, `README.md`.
 
 ## Important Assumptions
 
-- "Built on the new SDK" was proven with tarballs packed from `716f3eb46c` (still numbered 0.4.1) in a scratch clone;
-  their built view and styles match the AutoByteus build byte for byte (IMP-04). No tarball path is committed.
+- AutoByteus server and web for the rendered checks were built at `0cb73348f5` (the ticket's base plus its documents).
 
 ## Known Risks
 
-- **Do not release Lead Radar from this branch before the `^0.4.2` ranges and lockfile are in.** Built against the
-  published 0.4.1 it would still show the old pill.
-- WebKit was checked with the desktop engine (26.0), not on an iPhone.
-- Chromium keeps `:hover` on a button hidden right after a tap, so the launcher can come back in its hover color until the
-  pointer moves over it. The hover rules are unchanged from the pill.
-- The devkit's `dev` watcher has the same first-read gap for a folder added by a config change (milliseconds). The config
-  change itself already rebuilds; not changed.
+- On the phone, Lead Radar's name now shows nowhere: AutoByteus's bar says "Applications". This is the design
+  (DEC-008, a suggestion to the founder, not done).
+- **In Full screen too.** The design walk expects the name in "the host's strip" there, but since 749 Full screen has no
+  host strip (`ApplicationFullModeHost.vue`; only a 3 s "Esc" note in the desktop app; see
+  `IMP-15-desktop-fullscreen.png`). Beside the navigation, the name stays in the navigation. Worth telling the founder
+  together with DEC-008.
+- **Testing Proofline on macOS with a moved `HOME` puts keychain dialogs on the screen** (IMP-14, FU-006). Point
+  `CHROME_BIN` at a wrapper that runs the Playwright Chromium with `--use-mock-keychain --password-store=basic`.
+- Lead Radar's phone e2e is skipped without any failure when AutoByteus's mobile web bundle is not built.
 
 ## Task Design Health Assessment Implementation Check
 
 - Posture: small look change. Root cause: `No Design Issue Found`. Refactor: `No Refactor Needed`.
-- Implementation matched: `Yes`. Routed as Design Impact: `N/A` (DI-001 was a data error in the design, answered).
+- Implementation matched: `Yes`. Routed as Design Impact: `N/A`.
 
 ## Legacy / Compatibility Removal Check
 
 - Backward-compatibility mechanisms: `None`. Old behavior retained: `No`.
-- Dead code in touched files removed: `Yes` (label span and lookup, dot `role`/label, pill styles, phone scroll override,
-  pill-wrap test, the fake DOM's `:not` selector branch). Found elsewhere: none (FU-001 is a defect, not dead code).
+- Dead code in touched files removed: `Yes` (top-row and brand styles, `--agent-chat-top`, Proofline's overridden
+  `.hero { padding-top: 24px }`, the top-row test). Found elsewhere: none.
 - Shared structures tight: `Yes`. Design guidance reapplied: `Yes`. Deviations from a design principle: `None`.
-- Size guardrail: `Yes` (view 370→373 non-blank lines, styles 121→123, chat 281→281).
+- Size guardrail: `Yes`. Proofline `style.css` is 406 non-blank lines; this change adds one.
 
 ## Persisted Data Transition Check
 
@@ -93,70 +107,64 @@
 
 ## Environment Or Dependency Notes
 
-- No dependency added. Lead Radar's lockfile changes only its own version.
-- For rendered checks on this Mac (the preview scripts needed all three):
-  - use the Playwright browser the e2e uses, not installed Chrome (`channel: 'chrome'`): its headless window is smaller
-    than the emulated viewport, and clicks outside it go to the host page instead of the app's iframe;
-  - with `HOME` moved, set `PLAYWRIGHT_BROWSERS_PATH`;
-  - start the server from a real path, not `/tmp/…` (FU-001).
+- No dependency added. The lockfiles change only the apps' own versions. SDK: Lead Radar `^0.4.2`, Proofline `^0.4.1`.
+- Android emulator: run it `-read-only -no-window`; grant Chrome `POST_NOTIFICATIONS`, or its "notifications" sheet
+  covers the page; quote the whole `--host-resolver-rules` value.
+- Screenshots in Studio web: wait for the host page's animations too, or the app is caught while it fades in.
 
 ## Test Impact Plan
 
-`N/A — no test catalog` in either `TESTING.md`. Investigation before code (2026-12-13), updated for the devkit failure.
-Search (both worktrees, gated tests included): `mountAgentChat|launcherLabel|agent-chat-launcher|abc-(launcher|dot|input)|
-Agent working|Chat with the agent|Ask about these leads|Runs on your own runtime|topbar|pill-muted|scroll-margin|1\.2\.0`.
-Only Lead Radar mounts this panel.
+`N/A — no test catalog`. Investigation before code (2026-12-14). Search: Lead Radar
+`topbar|brand|scroll-margin|sticky|\.pill`; Proofline `\.bar|logo|nav-view|back|header|scroll-margin|sticky`.
 
 | Test Path Or Case | Decision | Behavior / AC | Reason |
 | --- | --- | --- | --- |
-| SDK `agent-chat-controller.test.mjs`, `agent-chat-fake-dom.mjs` | `Add` 2 cases, update fake | AC-001..004 | Name, tooltip, no text, working, unseen, reset, custom label, one-line CSS |
-| Lead Radar `tests/topbar-style.test.ts` | `Stale / Remove` the pill-wrap case | AC-001 | Nothing wraps any more; the other two cases stay |
-| Lead Radar `page-chat`, `manifest` and other unit tests | `Still Valid` | AC-005 | Messages and contracts unchanged |
-| Lead Radar ui and phone e2e | `Still Valid` (API/E2E) | AC-001..005 | They find the button by `data-testid` |
-| Lead Radar upgrade e2e and `live-upgrade-run.ts` | `Still Valid`, not selected | — | Their `1.2.0` text describes unchanged instructions |
-| Devkit "project watcher replaces resolved input subscriptions" | `Needs Update` | — | Wrote before the poll's first read (IMP-09) |
+| Lead Radar `tests/topbar-style.test.ts` | `Replace` / `Stale / Remove` | AC-008 | The row is gone; its search-box case moved to `search-style.test.ts` |
+| Lead Radar ui and phone e2e | `Needs Update` | AC-008 | They read the top row and the 72 px margin |
+| Lead Radar other unit tests | `Still Valid` | AC-005 | No behavior they cover changed |
+| Lead Radar real-node, search-deletion and upgrade e2e | `Still Valid`, not selected | — | Backend and agents unchanged |
+| Proofline `test/manifest.test.js` | `Needs Update` | — | Asserts the version |
+| Proofline `test/page.test.js` and others | `Still Valid` | AC-009 | Markup and script unchanged |
 
-- Selected to run: IMP-01..IMP-09.
+- Selected to run: IMP-11..IMP-15.
 
 ## Checks Run
 
-All in scratch clones, one heavy run at a time, at load averages of about 20–69 (quoted in each file). Files are in
-`evidence/implementation/`. SDK results at `716f3eb46c` stand at `59ebf48f17`, which changes one devkit test.
+One heavy run at a time, at load averages of about 17–75 (quoted in the files). Files are in
+`evidence/implementation/`.
 
 | Check ID | Command Or Steps | Commit Tested | Environment | Code It Exercises | Behavior / Criteria IDs | Result | Evidence Files | Look For |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| IMP-01 | Designer's probe before the change; built SDK styles with a too-long hint at 390 px | `dabf806489`; `716f3eb46c` build | macOS; Chromium, WebKit | `.abc-input::placeholder` | REQ-004, AC-004 | `Pass` | `IMP-01-hint.log`, `IMP-01-*.png`, `IMP-01-hint-engines.mjs` | `webkit 26.0 built-styles … "scrollHeight":45`; without the rule `57` |
-| IMP-02 | `pnpm -C <each of the 4 SDK packages> build` and `test` | `716f3eb46c` | macOS, Node 22 | SDK packages | AC-002..005 | `Pass` except devkit 115/116 → IMP-09 | `IMP-02-sdk-build-test.log` | frontend `# pass 48`, contracts 15, backend 14 |
-| IMP-03 | SDK release tests, workflow test (npm 10 and 11), `application-sdk:verify`, `verify-packed`, publish `--dry-run` | `716f3eb46c` | same | release gates, packed packages | — | `Pass` | `IMP-03-sdk-release-checks.log` | `# pass 13`, `Ran 11 tests … OK`, `versions are consistent` |
-| IMP-04 | Lead Radar on local tarballs: lock, `npm ci`, `typecheck`, `test`, `build`, `validate` (package and with the built server), `package:release`, secret scan | `36404ac` + SDK `716f3eb46c` | same | Lead Radar 1.2.1 | AC-005 | `Pass` | `IMP-04-lead-radar.log` | `255 passed \| 42 skipped` (e2e gated), `Package is valid`, `lead-radar-1.2.1.tar.gz: OK` |
-| IMP-05 | Rendered check in Studio web, desktop and a 390 px window | same | isolated node, scripted model, Chromium 145 | launcher states, hint, title bar | AC-001..004 | `Pass` | `IMP-05-studio-preview.log` and `.ts`, `IMP-05-desktop-*.png` | `"name":"Agent working…"`, `browser errors 0` |
-| IMP-06 | `build:mobile-web`; rendered check on the paired phone page, 390×844 | same | isolated node, real pairing on loopback | same, the founder's view | AC-001..004 | `Pass` | `IMP-06-paired-phone.log` and `.ts`, `IMP-06-paired-*.png` | `"size":[52,52]`, `"text":"Lead Radar"`, `browser errors 0` |
-| IMP-07 | Licensing, hygiene, server build, server and web typecheck, two web guards, localization audit | `716f3eb46c` (licensing and hygiene again with the evidence committed) | same | repository gates | — | `Pass` | `IMP-07-autobyteus-gates.log` | `production errors: 0`, test-file errors at baseline |
-| IMP-08 | `check:module-cycles --base cc354be40b` | `59ebf48f17` | clean detached checkout | folder dependencies | — | `Pass` | `IMP-08-module-cycles.log` | `no new reciprocal folder pair` |
-| IMP-09 | Cause probe; old and new watcher case with the poll made 1 s late; full devkit test | `59ebf48f17` | same | devkit test | — | `Pass` | `IMP-09-devkit-watcher.log`, `IMP-09-*.mjs` | old `not ok`, new `ok`, `# pass 116` |
+| IMP-11 | The steps of Lead Radar's `check.yml` in a fresh clone | `f7c4b15` | macOS arm64, published SDK 0.4.2 | Lead Radar 1.2.2 | REQ-007, AC-005 | `Pass` | `IMP-11-lead-radar-ci.log` | `254 passed \| 42 skipped`, `Package is valid`, `lead-radar-1.2.2.tar.gz: OK` |
+| IMP-12 | Lead Radar ui and phone e2e | `f7c4b15` | isolated node, scripted model, Playwright Chromium | page, chat panel, phone | AC-005, AC-008 | `Pass` | `IMP-12-lead-radar-e2e.log` | `9 passed (9)`, `1 passed (1)`, `"leadTop":15.640625` |
+| IMP-13 | Proofline `npm test`, secret check, build, validate | `bed662f` | macOS arm64, mock-keychain Chromium | Proofline 0.3.1 | AC-009 | `Pass` | `IMP-13-proofline-ci.log` | `# pass 118`, `# fail 0`, `# skipped 5` |
+| IMP-14 | Proofline `npm test` without the mock keychain (first run) | `bed662f` | same, scratch `HOME` | `test/helpers/browser.js` (unchanged) | — | `Fail` (environment; passes in IMP-13) | `IMP-14-proofline-keychain.log` | `not ok 22`, `# fail 3` |
+| IMP-15 | Screenshots with inspections: desktop, Full screen, phone, Android; Proofline 0.3.0 and 0.3.1 | `f7c4b15`; `bed662f` against `4d543c3` | isolated node; Chromium 145; Android 15 emulator | both apps as rendered | AC-008, AC-009 | `Pass` | `IMP-15-screenshots.log`, `IMP-15-screenshots.ts`, `IMP-15-*.png` | `page errors 0`, `PASS` |
 
-- Base merged this round: `No`. `origin/personal` is one documents-only commit ahead (`fba99dbaf6`, autobyteus-98 records).
-- Not run: Lead Radar's gated e2e (behaviour, ui, phone, deletion, upgrade) — left to API/E2E; server and web test suites (no
-  server or web source changed); a real phone; a real provider runtime; hosted CI; anything that publishes.
+- Base merged this round: `No`. Both apps' `origin/main` have not moved. AutoByteus `origin/personal` has moved on
+  (other tickets); this ticket's round 2 adds documents only there.
+- Not run: a real phone; iOS; Lead Radar's real-node, search-deletion and upgrade e2e; Proofline's release workflow
+  steps (its 5 package tests need GNU tar) and a live search with a real key; hosted CI; anything that publishes.
 
 ## Frontend Rendered-Result Check
 
-- Surfaces: Lead Radar in Studio web (desktop 1440×960, 390 px window) and on the paired phone page (390×844).
-- References: `design-spec.md` "The Launcher" and "Lead Radar"; the founder's two screenshots.
-- States: closed, keyboard open, chat open with empty hint, working, unseen reply, cleared; title bar. No page errors.
-- Found and corrected: none in the product. Three problems were in my preview script (browser choice, stale hover, `/tmp`
-  path).
-- Screenshots for the founder: `IMP-06-paired-{title,closed,open,working,unseen}.png` (same framing as his) and
-  `IMP-05-desktop-{closed,open,working,unseen}.png`.
-- Not verified: the desktop tooltip as drawn by the OS (the `title` value is checked), a real device, iOS.
+- Surfaces: both apps in Studio web beside the navigation (1440×900), Lead Radar also in Full screen, and AutoByteus's
+  phone page in a 390×844 Chromium window and in Chrome on an Android 15 emulator.
+- References: `design-spec.md` § "Round 2" and its design walk.
+- Testing guideline: the projects' `TESTING.md`; isolated node with test doubles, a fake Nebius key for Proofline
+  (nothing is called).
+- States: Lead Radar start page, a search with results, a lead scrolled into view, docked chat (desktop); Proofline
+  start page before and after, "How we measure" and back.
+- Found and corrected: none in the apps. My first Android shots had Chrome's notification sheet over the page and one
+  desktop "before" was caught mid fade-in; both were retaken.
+- Not verified: a real device, iOS Safari.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
-- Run Lead Radar's ui and phone e2e against tarballs packed from this branch, in a scratch clone (remove
-  `package-lock.json` and `node_modules` before installing tarballs that keep the 0.4.1 name).
-- The working state on a real run, and opening the chat from the working button.
-- A real or simulated iPhone for the launcher's safe-area position and the hint.
+- AC-009: open Proofline's evaluation view and a running or saved dossier on a phone under the tighter row.
+- Lead Radar: the jump from the chat's "Show" to a lead on a phone, and Full screen with the chat docked.
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Yes: AC-001..AC-005 on real surfaces, including Lead Radar's ui and phone e2e (AC-005). The checks above are not sign-off.
+Yes: AC-008 and AC-009 on real surfaces. The checks above are not sign-off. AC-010 is delivery's, after the founder's
+word.

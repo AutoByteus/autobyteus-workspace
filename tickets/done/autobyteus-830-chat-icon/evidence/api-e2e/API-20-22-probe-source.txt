@@ -1,0 +1,489 @@
+# API-20, API-21, API-22: the two temporary probes, as run. 2026-12-14.
+# Run from the Lead Radar scratch clone with: npx vite-node ../bin/<probe> (SERIAL=emulator-5580 for the Android surface).
+# Lead Radar f7c4b15, Proofline 4d543c3 and bed662f, AutoByteus 6bcf695aef (v1.5.16).
+
+====================================================================
+== lr-probe.ts (API-20, API-21)
+====================================================================
+// API-20 / API-21 (autobyteus-830 round 4): the chat note's "Show", by the user's own click or tap, on every surface that
+// shows Lead Radar 1.2.2; what lies over the page's top; whether the app's name is on screen; where the desktop app's
+// 3 s Esc note would sit (emulated markup: a browser does not render the note).
+// Run with vite-node from the Lead Radar clone beside this folder, on an isolated node with the project's test doubles.
+// SHOTS: new output folder. SERIAL + ADB: an emulator of mine, already booted (else Android is left out).
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { startEnvironment, makeSyntheticKey, runSearch, waitWorkEnded, waitFor, PROFILE_WITH_SITE, searchThenChat, callTool } from '../radar/tests/e2e/support/harness.js';
+import { loadBrowser, reserveLoopbackPort, startStudioWeb, warmStudioWeb } from '../radar/tests/e2e/support/studio-web.js';
+import { POSTS, POST_AGE_DAYS, quoteOf, dayOf } from '../radar/tests/e2e/support/corpus.js';
+import { answerFromCorpus } from '../radar/tests/e2e/support/tavily-stub.js';
+
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+const webDir = process.env.AUTOBYTEUS_WEB_DIR!;
+const output = process.env.SHOTS!;
+const serial = process.env.SERIAL;
+const adb = (...args: string[]) => execFileSync(process.env.ADB!, ['-s', serial!, ...args]).toString().trim();
+fs.mkdirSync(output, { recursive: true });
+const PHONE_HOST = '192.168.77.31';
+const PHONE_FRAME = 'iframe[src*="/application-pages/"]';
+let failures = 0;
+const check = (label: string, passed: boolean, facts: unknown) => { console.log(`${passed ? 'PASS' : 'FAIL'} ${label} ${JSON.stringify(facts)}`); if (!passed) failures += 1; };
+const errors: string[] = [];
+let stage = 'node';
+const note = (text: string) => { stage = text; console.log(`== ${text}`); };
+
+const posts = [POSTS.redditAsk!, POSTS.redditPain!, POSTS.hnAsk!];
+const query = 'scheduling tool double booking';
+const lead = (post: Any, score: number, kind: string, platform: string, age: number) =>
+  ({ url: post.url, platform, title: post.title, quote: quoteOf(post, 0, 10), reason: `A reason of ordinary length for the lead scoring ${score}.`, score, kind, postedAt: dayOf(age) });
+const draft = (post: Any, index: number) => ({ leadUrl: post.url, text: `Reply ${index}. Have you tried checking your team's availability before offering a time? Disclosure: I work on Cal.com.` });
+const launch = [
+  () => callTool('submit_profile', PROFILE_WITH_SITE),
+  () => callTool('search_tavily', { query, scope: 'posts' }),
+  () => callTool('submit_leads', { queriesRun: [query], leads: [lead(posts[0], 9, 'asking', 'reddit', POST_AGE_DAYS.redditAsk), lead(posts[1], 8, 'complaining', 'reddit', POST_AGE_DAYS.redditPain), lead(posts[2], 7, 'asking', 'hackernews', POST_AGE_DAYS.hnAsk)] }),
+  () => callTool('submit_drafts', { drafts: posts.map(draft) }),
+  () => ({ kind: 'text', text: 'I found 3 leads and wrote 3 drafts.' }),
+];
+const turns = { 'Find 1 more': [
+  () => callTool('search_tavily', { query: 'booking links agencies', scope: 'posts', timeRange: 'month' }),
+  () => callTool('submit_leads', { queriesRun: ['booking links agencies'], leads: [lead(POSTS.xPost!, 6, 'complaining', 'x', 3)] }),
+  () => callTool('submit_drafts', { drafts: [draft(POSTS.xPost!, 4)] }),
+  () => ({ kind: 'text', text: 'I added 1 lead from the last month and drafted a reply.' }),
+] };
+
+let env: Any, web: Any, browser: Any, device: Any, androidContext: Any;
+
+type Surface = { name: string; page: Any; frame: string; touch: boolean; shoot: (name: string) => Promise<void> };
+const appOf = (surface: Surface) => surface.page.frameLocator(surface.frame).first();
+const press = async (surface: Surface, locator: Any) => surface.touch ? locator.tap() : locator.click();
+
+/** At the top of the page: the hero first, and only the app's frame under every probe point of its top 80 px. */
+const inspectTop = async (surface: Surface, label: string) => {
+  const app = appOf(surface);
+  const inside = await app.locator('.page').evaluate(() => {
+    window.scrollTo(0, 0);
+    return { heroTop: document.querySelector('.hero')!.getBoundingClientRect().top, headingTop: document.querySelector('h1')!.getBoundingClientRect().top,
+      topRow: document.querySelectorAll('header.topbar, .brand').length, sideways: document.documentElement.scrollWidth > innerWidth, frame: [innerWidth, innerHeight] };
+  });
+  const box = await surface.page.locator(surface.frame).first().boundingBox();
+  const over = await surface.page.evaluate(([x, y, width]: number[]) => {
+    const found: string[] = [];
+    for (const dy of [3, 30, 60, 80]) for (const f of [0.02, 0.1, 0.25, 0.5, 0.75, 0.9, 0.98]) {
+      const hit = document.elementFromPoint(x! + width! * f, y! + dy);
+      if (hit?.tagName !== 'IFRAME') found.push(`${f}/${dy}: ${hit?.tagName} ${hit?.getAttribute('data-testid') ?? ''}`);
+    }
+    return found;
+  }, [box.x, box.y, box.width]);
+  check(`${surface.name} ${label} top of page`, inside.heroTop === 0 && inside.topRow === 0 && !inside.sideways && over.length === 0,
+    { ...inside, frameAt: [Math.round(box.x), Math.round(box.y)], hostElementsOverTop: over });
+};
+
+/** Whether "Lead Radar" is readable anywhere on screen: host page or app page, visible and not covered. */
+const nameOnScreen = async (surface: Surface) => {
+  const scan = () => {
+    const shown: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent!.includes('Lead Radar')) continue;
+      const element = node.parentElement!;
+      const box = element.getBoundingClientRect();
+      if (!element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) || box.width === 0 || box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) continue;
+      const hit = document.elementFromPoint(box.left + Math.min(box.width / 2, 20), box.top + box.height / 2);
+      if (hit && (element === hit || element.contains(hit))) shown.push(node.textContent!.trim().slice(0, 60));
+    }
+    return shown;
+  };
+  return { host: await surface.page.evaluate(scan), app: await appOf(surface).locator('body').evaluate(scan) };
+};
+
+/** Presses a note's Show and reads where the highlighted lead or draft comes to rest. */
+const show = async (surface: Surface, noteText: string, label: string) => {
+  const app = appOf(surface);
+  const panel = app.getByTestId('agent-chat-panel');
+  if (!(await panel.isVisible())) await press(surface, app.getByTestId('agent-chat-launcher'));
+  await panel.waitFor();
+  if (await panel.evaluate((element: Element) => element.classList.contains('abc-peek'))) await press(surface, panel.locator('.abc-head .abc-titles'));
+  await app.locator('.page').evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('.flash').forEach((element) => element.classList.remove('flash')); });
+  const button = app.getByTestId('agent-chat-log').locator('.abc-note', { hasText: noteText }).getByRole('button', { name: 'Show' });
+  await press(surface, button);
+  const target = app.locator('.flash').first();
+  await target.waitFor({ state: 'attached', timeout: 10_000 });
+  const read = () => target.evaluate((element: Element) => {
+    const r = element.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + 24, r.top + 4);
+    return { top: r.top, left: r.left, height: r.height, scrollY: window.scrollY, maxScroll: document.documentElement.scrollHeight - innerHeight,
+      viewport: innerHeight, what: `${element.tagName.toLowerCase()}.${element.className.replace(' flash', '')}`, uncovered: Boolean(hit && (element === hit || element.contains(hit))), hit: hit?.className ?? '' };
+  });
+  const expectedTop = (facts: Any) => Math.max(16, facts.top + facts.scrollY - facts.maxScroll);
+  let facts: Any = await read();
+  await waitFor(`${surface.name} ${label}: the scroll to end`, async () => {
+    facts = await read();
+    return Math.abs(facts.top - expectedTop(facts)) <= 1 || null;
+  }, 10_000).catch(() => undefined);
+  await new Promise((done) => setTimeout(done, 500));
+  facts = await read(); // still there half a second later
+  const box = await surface.page.locator(surface.frame).first().boundingBox();
+  const hostHit = await surface.page.evaluate(([x, y]: number[]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + facts.left + 24, box.y + facts.top + 4]);
+  check(`${surface.name} ${label} Show`, Math.abs(facts.top - expectedTop(facts)) <= 1 && facts.uncovered && hostHit === 'IFRAME',
+    { what: facts.what, top: Math.round(facts.top * 100) / 100, expected: Math.round(expectedTop(facts) * 100) / 100, scrollY: Math.round(facts.scrollY), viewport: facts.viewport, uncovered: facts.uncovered, hit: facts.hit, hostHit });
+  await surface.shoot(`${surface.name}-${label}.png`);
+};
+const showBoth = async (surface: Surface, where: string) => {
+  await show(surface, '1 new lead added', `${where}-lead`);
+  await show(surface, '1 reply draft added', `${where}-draft`);
+};
+
+const openOnPhone = async (page: Any, mobileUrl: string) => {
+  await page.goto(mobileUrl, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  await page.getByTestId('mobile-pair-button').click({ timeout: 120_000 });
+  await page.getByTestId('mobile-run-list').waitFor({ timeout: 120_000 });
+  await page.getByTestId('mobile-applications-button').click();
+  await page.getByTestId(`mobile-application-row-${env.applicationId}`).click();
+  await waitFor('Lead Radar open on the phone', async () => (await page.getByTestId('mobile-application-screen').getAttribute('data-state')) === 'open' || null, 180_000);
+  await page.frameLocator(PHONE_FRAME).first().locator('#request').waitFor({ timeout: 180_000 });
+};
+const selectSearch = async (surface: Surface, count: number) => {
+  const app = appOf(surface);
+  await app.locator('article.lead').first().waitFor({ timeout: 120_000 }).catch(async () => {
+    await app.locator('#history > *').first().click();
+    await app.locator('article.lead').first().waitFor({ timeout: 60_000 });
+  });
+  await waitFor(`${surface.name}: ${count} leads`, async () => (await app.locator('article.lead').count()) === count || null, 90_000);
+};
+
+try {
+  const webPort = await reserveLoopbackPort();
+  env = await startEnvironment({ allowedOrigin: `http://127.0.0.1:${webPort}` });
+  env.tavily.setBehavior(answerFromCorpus);
+  if ((await env.configure([{ key: 'tavilyApiKey', action: 'SET_SECRET', secret: makeSyntheticKey() }])).status !== 200) throw new Error('key');
+  env.model.setScript(searchThenChat(launch, turns));
+  const port = new URL(env.node.baseUrl).port;
+  if ((await env.node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status !== 200) throw new Error('phone access');
+  const pair = async (name: string) => {
+    const pairing = await env.node.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: `http://${PHONE_HOST}:${port}`, serverName: name, trustedPrivateHttpAcknowledged: true });
+    if (pairing.status !== 201) throw new Error(`pairing ${pairing.status}`);
+    return pairing.body.mobileUrl as string;
+  };
+
+  note('Studio web');
+  web = await startStudioWeb(webDir, webPort, env.node.baseUrl, env.node.credential);
+  const { chromium, executablePath } = loadBrowser(webDir);
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+  await warmStudioWeb(browser, web.url);
+  console.log('Chromium', browser.version());
+  const watch = (page: Any, kind: string) => { page.setDefaultTimeout(90_000); page.on('pageerror', (error: Error) => errors.push(`${kind} ${error.message}`)); };
+
+  note('open desktop');
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
+  await desktopContext.setExtraHTTPHeaders({ authorization: `Bearer ${env.node.credential}` });
+  await desktopContext.addInitScript(() => { try { localStorage.setItem('autobyteus.localization.preference-mode', 'en'); } catch { /* a sandboxed frame */ } });
+  const desktopPage = await desktopContext.newPage();
+  watch(desktopPage, 'desktop');
+  const desktop: Surface = { name: 'desktop', page: desktopPage, frame: 'iframe', touch: false, shoot: async (name) => { await desktopPage.screenshot({ path: path.join(output, name) }); } };
+  await desktopPage.goto(`${web.url}/applications/${encodeURIComponent(env.applicationId)}`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+  await waitFor('Enter to open', async () => desktopPage.getByRole('button', { name: 'Enter', exact: true }).isEnabled().catch(() => false), 120_000);
+  await desktopPage.getByRole('button', { name: 'Enter', exact: true }).click();
+  await desktopPage.getByTestId('application-full-mode').waitFor({ timeout: 180_000 });
+  await appOf(desktop).locator('#request').waitFor({ timeout: 180_000 });
+
+  note('open small phone 360x640');
+  const phoneContext = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, locale: 'en-US', timezoneId: 'UTC' });
+  const phonePage = await phoneContext.newPage();
+  watch(phonePage, 'phone');
+  const phone: Surface = { name: 'phone360', page: phonePage, frame: PHONE_FRAME, touch: true, shoot: async (name) => { await phonePage.screenshot({ path: path.join(output, name) }); } };
+  await openOnPhone(phonePage, await pair('Phone 360'));
+
+  let android: Surface | null = null;
+  if (serial) {
+    note('open Android emulator');
+    const { _android } = createRequire(path.join(webDir, 'package.json'))('playwright-core') as Any;
+    device = (await _android.devices()).find((d: Any) => d.serial() === serial);
+    if (!device) throw new Error(`no Android device ${serial}`);
+    console.log(JSON.stringify({ device: device.model(), android: (await device.shell('getprop ro.build.version.release')).toString().trim() }));
+    adb('reverse', `tcp:${port}`, `tcp:${port}`);
+    adb('shell', 'am', 'set-debug-app', '--persistent', 'com.android.chrome');
+    adb('shell', 'pm', 'grant', 'com.android.chrome', 'android.permission.POST_NOTIFICATIONS');
+    androidContext = await device.launchBrowser({ args: ['--disable-fre', '--no-default-browser-check', '--no-first-run', `--host-resolver-rules="MAP ${PHONE_HOST} 127.0.0.1"`], locale: 'en-US', hasTouch: true });
+    const androidPage = await androidContext.newPage();
+    watch(androidPage, 'android');
+    android = { name: 'android', page: androidPage, frame: PHONE_FRAME, touch: true, shoot: async (name) => {
+      adb('shell', 'uiautomator', 'dump', '/sdcard/ab830.xml');
+      if (/No thanks|make things easier|isn't responding/.test(adb('shell', 'cat', '/sdcard/ab830.xml'))) throw new Error(`a system sheet or dialog covers the page: ${name}`);
+      await device.screenshot({ path: path.join(output, name) });
+    } };
+    await openOnPhone(androidPage, await pair('Android'));
+    console.log('Android browser', (await androidPage.evaluate(() => navigator.userAgent)).match(/Chrome\/[\d.]+/)?.[0]);
+  }
+  const surfaces = [desktop, phone, ...(android ? [android] : [])];
+
+  note('search');
+  const searched = await runSearch(env, 'Find small agencies struggling with double booking for Cal.com');
+  if (searched.final.status !== 'done') throw new Error(`search ${searched.final.status}`);
+  await waitWorkEnded(env, searched.searchId);
+  for (const surface of surfaces) await selectSearch(surface, 3);
+  for (const surface of surfaces) {
+    await inspectTop(surface, 'results');
+    console.log(`name on screen, ${surface.name} beside navigation or in AutoByteus's phone screen: ${JSON.stringify(await nameOnScreen(surface))}`);
+  }
+
+  note('find 1 more, from the desktop chat');
+  const app = appOf(desktop);
+  await app.getByTestId('agent-chat-launcher').click();
+  await app.getByTestId('agent-chat-input').fill('Find 1 more from the last month');
+  await app.getByTestId('agent-chat-send').click();
+  for (const surface of surfaces) await selectSearch(surface, 4);
+  await waitWorkEnded(env, searched.searchId);
+  await app.getByTestId('agent-chat-log').locator('.abc-note', { hasText: '1 reply draft added' }).waitFor({ timeout: 60_000 });
+
+  note('Show: desktop beside the navigation, 1440x900, chat docked');
+  await showBoth(desktop, 'docked');
+  note('Show: narrow desktop windows');
+  for (const [width, height] of [[900, 700], [720, 600]] as const) {
+    await desktopPage.setViewportSize({ width, height });
+    await new Promise((done) => setTimeout(done, 800));
+    await showBoth(desktop, `${width}x${height}`);
+    await app.getByTestId('agent-chat-close').click();
+    await inspectTop(desktop, `${width}x${height}`);
+  }
+  await desktopPage.setViewportSize({ width: 1440, height: 900 });
+
+  note('desktop Full screen');
+  await desktopPage.locator('[data-testid^="application-controls-menu-button-"]:visible').first().click();
+  await desktopPage.getByTestId('application-controls-fullScreen').click();
+  await waitFor('Full screen', async () => desktopPage.evaluate(() => Boolean(document.fullscreenElement) || document.querySelector('iframe')!.getBoundingClientRect().left === 0), 30_000);
+  await desktopPage.mouse.move(720, 500);
+  await new Promise((done) => setTimeout(done, 1200));
+  if (await app.getByTestId('agent-chat-panel').isVisible()) await app.getByTestId('agent-chat-close').click();
+  await inspectTop(desktop, 'full screen');
+  console.log(`name on screen, desktop Full screen: ${JSON.stringify(await nameOnScreen(desktop))}`);
+  await desktop.shoot('desktop-fullscreen-top.png');
+  const box = await desktopPage.locator('iframe').first().boundingBox();
+  const heading = await app.locator('h1').evaluate((h1: Element) => { const range = document.createRange(); range.selectNodeContents(h1); const r = range.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }; });
+  const esc = await desktopPage.evaluate(() => {
+    const host = document.querySelector('[data-testid="application-full-mode"]')!.firstElementChild!;
+    const element = document.createElement('div');
+    element.id = 'esc-note-emulation';
+    element.className = 'pointer-events-none absolute left-1/2 top-6 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-gray-900/85 px-4 py-2 text-sm text-white shadow-lg';
+    element.innerHTML = 'Press<kbd class="mx-1.5 rounded border border-white/40 px-1.5 py-px font-sans text-xs font-medium">Esc</kbd>to exit full screen';
+    host.appendChild(element);
+    const r = element.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+  });
+  const headingOnScreen = { top: heading.top + box.y, bottom: heading.bottom + box.y, left: heading.left + box.x, right: heading.right + box.x };
+  console.log(`Esc note (emulated markup) ${JSON.stringify(esc)} headline text ${JSON.stringify(headingOnScreen)} overlap px: ${Math.max(0, Math.min(esc.bottom, headingOnScreen.bottom) - Math.max(esc.top, headingOnScreen.top))} high`);
+  await desktop.shoot('desktop-fullscreen-esc-note-emulated.png');
+  await desktopPage.evaluate(() => document.getElementById('esc-note-emulation')!.remove());
+  await showBoth(desktop, 'fullscreen');
+  await desktopPage.evaluate(() => document.exitFullscreen?.().catch(() => undefined));
+
+  note('Show: small phone 360x640');
+  await showBoth(phone, 'sheet');
+  if (android) {
+    note('Show: Android emulator');
+    await showBoth(android, 'sheet');
+    await show(android, '1 new lead added', 'again-lead');
+  }
+  check('page errors', errors.length === 0, errors);
+  console.log(failures === 0 ? 'RESULT PASS' : `RESULT FAIL ${failures}`);
+  if (failures) process.exitCode = 1;
+} catch (error: Any) {
+  console.error('STOPPED at', stage, error.name, String(error.message).replace(/[A-Za-z0-9_-]{30,}/g, '…').slice(0, 900));
+  process.exitCode = 1;
+} finally {
+  if (serial) try { adb('reverse', '--remove-all'); } catch { /* the emulator is gone */ }
+  await androidContext?.close().catch(() => {});
+  await device?.close().catch(() => {});
+  await browser?.close().catch(() => {});
+  await web?.stop().catch(() => {});
+  await env?.cleanup().catch(() => {});
+  console.log('cleaned up', Boolean(env));
+}
+
+====================================================================
+== pl-probe.ts (API-22)
+====================================================================
+// API-22 (autobyteus-830 round 4): Proofline 0.3.0 against 0.3.1 on one node, in the start page, a saved dossier and the
+// evaluation view, on the desktop beside the navigation, Full screen, a 390x844 paired phone and an Android emulator:
+// nothing under the top row overlaps it, how far each view moved up, "How we measure" and "Back to the app".
+// Run with vite-node from the Lead Radar clone beside this folder (its test harness starts the node). Fake key: nothing is called.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { startEnvironment, waitFor } from '../radar/tests/e2e/support/harness.js';
+import { loadBrowser, reserveLoopbackPort, startStudioWeb, warmStudioWeb } from '../radar/tests/e2e/support/studio-web.js';
+
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+const webDir = process.env.AUTOBYTEUS_WEB_DIR!;
+const output = process.env.SHOTS!;
+const serial = process.env.SERIAL;
+const adb = (...args: string[]) => execFileSync(process.env.ADB!, ['-s', serial!, ...args]).toString().trim();
+fs.mkdirSync(output, { recursive: true });
+const PHONE_HOST = '192.168.77.31';
+let failures = 0;
+const check = (label: string, passed: boolean, facts: unknown) => { console.log(`${passed ? 'PASS' : 'FAIL'} ${label} ${JSON.stringify(facts)}`); if (!passed) failures += 1; };
+const errors: string[] = [];
+let stage = 'node';
+const note = (text: string) => { stage = text; console.log(`== ${text}`); };
+let env: Any, web: Any, browser: Any, device: Any, androidContext: Any;
+const rows: Record<string, Any> = {};
+const round = (value: number) => Math.round(value * 100) / 100;
+
+/** The view on screen, at the top of the page: the top row, the first thing under it, the headline or the result. */
+const measure = async (app: Any) => app.locator('body').evaluate(() => {
+  window.scrollTo(0, 0);
+  const visible = (element: Element | null) => Boolean(element && (element as HTMLElement).checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && element.getBoundingClientRect().height > 1 && element.getBoundingClientRect().width > 1);
+  const top = (element: Element | null) => (visible(element) ? element!.getBoundingClientRect().top : null);
+  const bar = document.querySelector('.bar')!.getBoundingClientRect();
+  const main = document.querySelector('main:not([hidden])')!;
+  const fixed = (element: Element | null): boolean => Boolean(element && (getComputedStyle(element).position === 'fixed' || fixed(element.parentElement))); // the chat bar and panel float
+  const candidates = [...main.querySelectorAll('h1, h2, p, form, button, a, .pill, .r-head')].filter((element) => visible(element) && !fixed(element));
+  const highest = candidates.reduce((best, element) => (element.getBoundingClientRect().top < best.getBoundingClientRect().top ? element : best), candidates[0]!);
+  const toc = document.getElementById('toc');
+  const tocBox = visible(toc) ? toc!.getBoundingClientRect() : null;
+  return { rowHeight: bar.height, rowBottom: bar.bottom, firstTop: highest.getBoundingClientRect().top, first: `${highest.tagName.toLowerCase()}#${highest.id}.${highest.className}`, headline: top(document.querySelector('#hero h1')), result: top(document.getElementById('result')),
+    link: document.getElementById('nav-view')!.textContent, sideways: document.documentElement.scrollWidth > innerWidth,
+    tocOverRow: tocBox ? tocBox.top < bar.bottom : false, frame: [innerWidth, innerHeight] };
+});
+const record = async (key: string, app: Any, linkText: string, shoot: (name: string) => Promise<void>) => {
+  await new Promise((done) => setTimeout(done, 900));
+  await app.locator('body').evaluate(async () => { await document.fonts.ready; });
+  const facts: Any = await measure(app);
+  rows[key] = facts;
+  check(key, facts.firstTop >= facts.rowBottom - 0.5 && !facts.sideways && !facts.tocOverRow && facts.link === linkText,
+    { rowHeight: round(facts.rowHeight), first: facts.first, firstUnderRow: round(facts.firstTop - facts.rowBottom), headline: facts.headline && round(facts.headline), result: facts.result && round(facts.result), link: facts.link, frame: facts.frame });
+  await shoot(`${key.split(' ').slice(1).join('-')}.png`);
+};
+/** Start page → a saved dossier → "How we measure" → "Back to the app", by real clicks or taps. */
+const journey = async (label: string, app: Any, touch: boolean, shoot: (name: string) => Promise<void>) => {
+  const press = async (locator: Any) => (touch ? locator.tap() : locator.click());
+  await app.locator('#examples .chip').first().waitFor();
+  await record(`${label} start`, app, 'How we measure', shoot);
+  await press(app.locator('#examples .chip', { hasText: 'KRAS' }));
+  await app.locator('#result:not([hidden]) #r-title').waitFor();
+  await app.locator('#sections .sec').first().waitFor();
+  await record(`${label} dossier`, app, 'How we measure', shoot);
+  await press(app.locator('#nav-view'));
+  await app.locator('#view-eval:not([hidden]) .take').first().waitFor();
+  await record(`${label} evaluation`, app, '← Back to the app', shoot);
+  await press(app.locator('#nav-view'));
+  await app.locator('#view-app:not([hidden])').waitFor();
+  await record(`${label} back`, app, 'How we measure', shoot);
+};
+
+try {
+  const webPort = await reserveLoopbackPort();
+  env = await startEnvironment({ allowedOrigin: `http://127.0.0.1:${webPort}` });
+  const port = new URL(env.node.baseUrl).port;
+  if ((await env.node.rest('PUT', '/remote-access/settings', { phoneAccessEnabled: true })).status !== 200) throw new Error('phone access');
+  const pair = async (name: string) => {
+    const pairing = await env.node.rest('POST', '/remote-access/pairing-sessions', { connectionWay: 'local_network', serverBaseUrl: `http://${PHONE_HOST}:${port}`, serverName: name, trustedPrivateHttpAcknowledged: true });
+    if (pairing.status !== 201) throw new Error(`pairing ${pairing.status}`);
+    return pairing.body.mobileUrl as string;
+  };
+  web = await startStudioWeb(webDir, webPort, env.node.baseUrl, env.node.credential);
+  const { chromium, executablePath } = loadBrowser(webDir);
+  browser = await chromium.launch({ headless: true, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage', `--host-resolver-rules=MAP ${PHONE_HOST} 127.0.0.1`] });
+  await warmStudioWeb(browser, web.url);
+  const watch = (page: Any, kind: string) => { page.setDefaultTimeout(90_000); page.on('pageerror', (error: Error) => errors.push(`${kind} ${error.message}`)); };
+  const desktopContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', timezoneId: 'UTC' });
+  await desktopContext.setExtraHTTPHeaders({ authorization: `Bearer ${env.node.credential}` });
+  await desktopContext.addInitScript(() => { try { localStorage.setItem('autobyteus.localization.preference-mode', 'en'); } catch { /* a sandboxed frame */ } });
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'en-US', timezoneId: 'UTC' });
+  const phone = await phoneContext.newPage();
+  watch(phone, 'phone');
+  let android: Any = null;
+  if (serial) {
+    const { _android } = createRequire(path.join(webDir, 'package.json'))('playwright-core') as Any;
+    device = (await _android.devices()).find((d: Any) => d.serial() === serial);
+    if (!device) throw new Error(`no Android device ${serial}`);
+    adb('reverse', `tcp:${port}`, `tcp:${port}`);
+    androidContext = await device.launchBrowser({ args: ['--disable-fre', '--no-default-browser-check', '--no-first-run', `--host-resolver-rules="MAP ${PHONE_HOST} 127.0.0.1"`], locale: 'en-US', hasTouch: true });
+    android = await androidContext.newPage();
+    watch(android, 'android');
+  }
+
+  for (const version of ['030', '031']) {
+    note(`Proofline ${version}: import`);
+    const source = path.join(path.dirname(output), '..', `proofline-${version}`);
+    const imported = await env.node.graphql('mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }', { input: { sourceKind: 'LOCAL_PATH', source: fs.realpathSync(source) } });
+    if (imported.errors?.length) throw new Error(`import ${JSON.stringify(imported.errors)}`);
+    const listed = await env.node.graphql('{ listApplications { id localApplicationId packageId } }');
+    const found = (listed.data.listApplications as Any[]).find((entry) => entry.localApplicationId === 'proofline' && decodeURIComponent(entry.packageId).endsWith(`proofline-${version}`));
+    if (!found) throw new Error(`Proofline ${version} not listed`);
+    if ((await env.node.rest('PUT', `/applications/${encodeURIComponent(found.id)}/configuration`, { changes: [{ key: 'nebiusApiKey', action: 'SET_SECRET', secret: 'test-key-not-real' }] })).status !== 200) throw new Error('key');
+
+    for (const surface of ['desktop', 'fullscreen'] as const) {
+      note(`Proofline ${version}: ${surface}`);
+      const desktop = await desktopContext.newPage();
+      watch(desktop, surface);
+      await desktop.goto(`${web.url}/applications/${encodeURIComponent(found.id)}`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
+      await desktop.locator('[data-testid="application-full-mode"]:visible, [data-testid="application-page-enter"]:visible').first().waitFor({ timeout: 180_000 });
+      if (!(await desktop.getByTestId('application-full-mode').isVisible())) {
+        await waitFor('Enter to open', async () => desktop.getByRole('button', { name: 'Enter', exact: true }).isEnabled().catch(() => false), 120_000);
+        await desktop.getByRole('button', { name: 'Enter', exact: true }).click();
+      }
+      await desktop.getByTestId('application-full-mode').waitFor({ timeout: 180_000 });
+      const app = desktop.frameLocator('iframe:visible').first();
+      await app.locator('#form').waitFor({ timeout: 180_000 });
+      if (surface === 'fullscreen') {
+        await desktop.locator('[data-testid^="application-controls-menu-button-"]:visible').first().click();
+        await desktop.getByTestId('application-controls-fullScreen').click();
+        await waitFor('Full screen', async () => desktop.evaluate(() => Boolean(document.fullscreenElement) || document.querySelector('iframe')!.getBoundingClientRect().left === 0), 30_000);
+      }
+      await desktop.mouse.move(2, 450);
+      await journey(`${version} ${surface}`, app, false, async (name: string) => { await desktop.screenshot({ path: path.join(output, `${version}-${name}`), animations: 'disabled' }); });
+      if (surface === 'fullscreen') await desktop.evaluate(() => document.exitFullscreen?.().catch(() => undefined));
+      await desktop.close();
+    }
+
+    for (const [surface, page] of [['phone', phone], ['android', android]] as const) {
+      if (!page) continue;
+      note(`Proofline ${version}: ${surface}`);
+      await page.goto(await pair(`${surface} ${version}`), { waitUntil: 'domcontentloaded', timeout: 180_000 });
+      const pairButton = page.getByTestId('mobile-pair-button');
+      const applications = page.getByTestId('mobile-applications-button');
+      await pairButton.or(applications).first().waitFor({ timeout: 120_000 });
+      if (await pairButton.isVisible()) await pairButton.click();
+      await applications.click({ timeout: 120_000 });
+      await page.getByTestId(`mobile-application-row-${found.id}`).click();
+      await waitFor('Proofline open on the phone', async () => (await page.getByTestId('mobile-application-screen').getAttribute('data-state')) === 'open' || null, 180_000);
+      const front = page.frameLocator('iframe[src*="/application-pages/"]:visible').first();
+      await front.locator('#form').waitFor({ timeout: 180_000 });
+      const shoot = surface === 'android'
+        ? async (name: string) => { await device.screenshot({ path: path.join(output, `${version}-${name}`) }); }
+        : async (name: string) => { await page.screenshot({ path: path.join(output, `${version}-${name}`), animations: 'disabled' }); };
+      await journey(`${version} ${surface}`, front, true, shoot);
+    }
+    if (version === '030') {
+      const removed = await env.node.graphql('mutation($packageId: String!) { removeApplicationPackage(packageId: $packageId) { packageId } }', { packageId: found.packageId });
+      if (removed.errors?.length) throw new Error(`remove ${JSON.stringify(removed.errors)}`);
+    }
+  }
+
+  note('what moved (0.3.0 minus 0.3.1, px; positive is higher)');
+  for (const surface of ['desktop', 'fullscreen', 'phone', 'android']) {
+    for (const view of ['start', 'dossier', 'evaluation']) {
+      const before = rows[`030 ${surface} ${view}`];
+      const after = rows[`031 ${surface} ${view}`];
+      if (!before || !after) continue;
+      const moved = { rowShorter: round(before.rowHeight - after.rowHeight), firstContentHigher: round(before.firstTop - after.firstTop), headlineHigher: before.headline === null ? null : round(before.headline - after.headline), resultHigher: before.result === null ? null : round(before.result - after.result) };
+      check(`moved ${surface} ${view}`, moved.rowShorter > 0 && moved.firstContentHigher > 0, moved);
+    }
+  }
+  check('page errors', errors.length === 0, errors);
+  console.log(failures === 0 ? 'RESULT PASS' : `RESULT FAIL ${failures}`);
+  if (failures) process.exitCode = 1;
+} catch (error: Any) {
+  console.error('STOPPED at', stage, error.name, String(error.message).replace(/[A-Za-z0-9_-]{30,}/g, '…').slice(0, 900));
+  process.exitCode = 1;
+} finally {
+  if (serial) try { adb('reverse', '--remove-all'); } catch { /* the emulator is gone */ }
+  await androidContext?.close().catch(() => {});
+  await device?.close().catch(() => {});
+  await browser?.close().catch(() => {});
+  await web?.stop().catch(() => {});
+  await env?.cleanup().catch(() => {});
+  console.log('cleaned up', Boolean(env));
+}

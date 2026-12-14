@@ -1,0 +1,58 @@
+Check: IMP-15 — the round-2 screenshots and the inspections they carry
+Command: IMP-15-screenshots.ts
+Commit: Lead Radar f7c4b15; Proofline bed662f against 4d543c3; AutoByteus 0cb73348f5
+Environment: macOS arm64; isolated node with the project's test doubles (scripted model, Tavily stub, fake codex, empty login, fake Nebius key); Studio web; Chromium 145 desktop 1440x900 and phone 390x844; Chrome on a read-only, headless Android 15 emulator; the Mac is shared (load 38-56)
+Date: 2026-12-14
+Look for: every surface "topbars":0,"heroTop":0 with IFRAME at the top edge; "leadTop" 15.6-16.2; docked chat "top":0; the three "Proofline ... moved" lines; "page errors 0", "PASS"
+
+Mon Dec 14 08:04:11 CET 2026
+ 8:04  up 1 day, 52 mins, 8 users, load averages: 38.36 39.68 41.91
+f7c4b15
+env D=/private/tmp/imp830r2.Bi07dy bash /private/tmp/imp830r2.Bi07dy/shots.sh shots-final
+isolated node ready
+start Studio web
+Chromium 145.0.7632.6
+desktop: start page
+{"label":"desktop start","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[1117,900],"frameAt":[323,0],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+phone 390x844: start page
+{"label":"phone start","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[390,796],"frameAt":[0,48],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+Android emulator: start page
+{"device":"sdk_gphone64_arm64","android":"15"}
+{"label":"android start","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[412,736],"frameAt":[0,48],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+fixture search
+results: desktop
+{"label":"desktop results","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[1117,900],"frameAt":[323,0],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+{"label":"desktop lead scrolled into view","leadTop":16.234375}
+{"label":"desktop docked chat","top":0,"right":0,"bottom":0,"width":400}
+desktop: Full screen
+{"label":"desktop full screen","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[1440,900],"frameAt":[0,0],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+results: phone 390x844
+{"label":"phone results","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[390,796],"frameAt":[0,48],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+{"label":"phone lead scrolled into view","leadTop":15.625}
+results: Android emulator
+{"label":"android results","topbars":0,"heroTop":0,"headingTop":36,"overflow":false,"frame":[412,736],"frameAt":[0,48],"atTopEdge":["IFRAME","IFRAME","IFRAME"]}
+{"label":"android lead scrolled into view","leadTop":16.154762268066406}
+Proofline before: import
+Proofline before: desktop
+{"label":"Proofline desktop before","rowHeight":60.796875,"headlineTop":116.796875,"link":"How we measure","note":false,"overflow":false,"frame":[1117,900]}
+Proofline before: phone
+{"label":"Proofline phone before","rowHeight":52.796875,"headlineTop":108.796875,"link":"How we measure","note":false,"overflow":false,"frame":[390,796]}
+Proofline before: android
+{"label":"Proofline android before","rowHeight":52.7976188659668,"headlineTop":108.79762268066406,"link":"How we measure","note":false,"overflow":false,"frame":[412,736]}
+Proofline after: import
+Proofline after: desktop
+{"label":"Proofline desktop after","rowHeight":48.796875,"headlineTop":72.796875,"link":"How we measure","note":false,"overflow":false,"frame":[1117,900]}
+Proofline: How we measure and Back to the app work
+Proofline after: phone
+{"label":"Proofline phone after","rowHeight":44.796875,"headlineTop":56.796875,"link":"How we measure","note":false,"overflow":false,"frame":[390,796]}
+Proofline after: android
+{"label":"Proofline android after","rowHeight":44.7976188659668,"headlineTop":56.7976188659668,"link":"How we measure","note":false,"overflow":false,"frame":[412,736]}
+{"label":"Proofline desktop moved","rowShorter":12,"headlineHigher":44}
+{"label":"Proofline phone moved","rowShorter":8,"headlineHigher":52}
+{"label":"Proofline android moved","rowShorter":8,"headlineHigher":52.000003814697266}
+page errors 0
+PASS
+cleaned up true
+exit=0
+Mon Dec 14 08:11:58 CET 2026
+ 8:11  up 1 day, 1 hr, 8 users, load averages: 56.32 52.67 49.38
