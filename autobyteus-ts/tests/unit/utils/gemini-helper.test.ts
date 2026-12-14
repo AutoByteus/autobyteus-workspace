@@ -120,7 +120,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
     const { runtimeInfo } = await initializeGeminiClientWithRuntime(
       { kind: 'aiStudio' },
       resolver,
-      { endpoint: { baseUrl: RELAY } },
+      { baseUrl: RELAY },
     );
 
     expect(runtimeInfo).toEqual({ runtime: 'api_key', project: null, location: null });
@@ -137,7 +137,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
     await initializeGeminiClientWithRuntime(
       { kind: 'aiStudio' },
       resolverFor({ aiStudio: 'synthetic-ai-studio-key' }),
-      { singleAttempt: true, endpoint: { baseUrl: RELAY } },
+      { singleAttempt: true, baseUrl: RELAY },
     );
 
     expect(constructorMock).toHaveBeenCalledWith({
@@ -154,7 +154,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
     // No key is configured: a refusal made after key resolution would surface as SYNTHETIC_API_KEY_MISSING.
     const resolver = resolverFor({});
     await expect(
-      initializeGeminiClientWithRuntime(selection, resolver, { endpoint: { baseUrl: RELAY } }),
+      initializeGeminiClientWithRuntime(selection, resolver, { baseUrl: RELAY }),
     ).rejects.toThrow('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
     expect(resolver.resolve).not.toHaveBeenCalled();
     expect(constructorMock).not.toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
     await initializeGeminiClientWithRuntime(
       { kind: 'aiStudio' },
       resolverFor({ aiStudio: 'synthetic-ai-studio-key' }),
-      { singleAttempt: false, endpoint: undefined },
+      { singleAttempt: false, baseUrl: undefined },
     );
 
     expect(constructorMock).toHaveBeenCalledWith({ apiKey: 'synthetic-ai-studio-key' });
@@ -189,7 +189,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
     await initializeGeminiClientWithRuntime(
       { kind: 'aiStudio' },
       resolverFor({ aiStudio: 'synthetic-ai-studio-key' }),
-      { endpoint: { baseUrl: '' } },
+      { baseUrl: '' },
     );
 
     expect(constructorMock).toHaveBeenCalledWith({
@@ -201,7 +201,7 @@ describe('Gemini client transport: a base URL (a provider relay) and single atte
   it('counts an empty base URL as given: Vertex refuses it', async () => {
     const resolver = resolverFor({ vertexExpress: 'synthetic-vertex-express-key' });
     await expect(
-      initializeGeminiClientWithRuntime({ kind: 'vertexExpress' }, resolver, { endpoint: { baseUrl: '' } }),
+      initializeGeminiClientWithRuntime({ kind: 'vertexExpress' }, resolver, { baseUrl: '' }),
     ).rejects.toThrow('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
     expect(resolver.resolve).not.toHaveBeenCalled();
     expect(constructorMock).not.toHaveBeenCalled();

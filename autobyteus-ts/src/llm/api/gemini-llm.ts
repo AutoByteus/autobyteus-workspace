@@ -26,7 +26,7 @@ import {
   resolveProviderApiKeyResolver,
   type ProviderApiKeyResolver,
 } from '../../secrets/provider-api-key-resolver.js';
-import type { LLMEndpoint } from '../llm-endpoint.js';
+import { providerAddressThrough, type LLMEndpoint } from '../llm-endpoint.js';
 import type { GeminiRuntimeResolver } from '../../utils/gemini-runtime.js';
 
 const THINKING_LEVEL_BUDGETS: Record<string, number> = {
@@ -143,7 +143,10 @@ export class GeminiLLM extends BaseLLM {
 
   private async initializeClient(singleAttempt = false): Promise<{ client: GoogleGenAI; runtimeInfo: GeminiRuntimeInfo }> {
     const selection = await this.runtimeResolver();
-    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, { singleAttempt, endpoint: this.endpoint });
+    return initializeGeminiClientWithRuntime(selection, this.apiKeyResolver, {
+      singleAttempt,
+      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined,
+    });
   }
 
   private buildGenerationConfig(messages: Message[], options: LLMInvocationOptions, tools?: Array<Record<string, unknown>>): Record<string, unknown> {

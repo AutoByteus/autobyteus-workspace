@@ -1,7 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 import type { ProviderApiKeyResolver } from '../secrets/provider-api-key-resolver.js';
 import type { GeminiRuntimeSelection } from './gemini-runtime.js';
-import { providerAddressThrough, type LLMEndpoint } from '../llm/llm-endpoint.js';
 
 export type GeminiRuntime = 'vertex' | 'api_key';
 export interface GeminiRuntimeInfo {
@@ -13,17 +12,17 @@ export interface GeminiRuntimeInfo {
 export async function initializeGeminiClientWithRuntime(
   selection: GeminiRuntimeSelection,
   resolver: ProviderApiKeyResolver,
-  /** `endpoint`: calls go through it instead of Google (a provider relay); AI Studio only. */
-  transport: { singleAttempt?: boolean; endpoint?: LLMEndpoint } = {},
+  /** `baseUrl`: the address calls go to instead of Google's (for example a provider relay); AI Studio only. */
+  transport: { singleAttempt?: boolean; baseUrl?: string } = {},
 ): Promise<{ client: GoogleGenAI; runtimeInfo: GeminiRuntimeInfo }> {
   const retry = transport.singleAttempt ? { retryOptions: { attempts: 1 } } : {};
   const httpOptions = transport.singleAttempt ? retry : undefined;
-  if (transport.endpoint && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
+  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO');
   switch (selection.kind) {
     case 'aiStudio': {
       const secret = await resolver.resolve('GEMINI', 'geminiAiStudioApiKey');
-      const studioHttpOptions = transport.endpoint
-        ? { ...retry, baseUrl: providerAddressThrough('https://generativelanguage.googleapis.com', transport.endpoint) }
+      const studioHttpOptions = transport.baseUrl !== undefined
+        ? { ...retry, baseUrl: transport.baseUrl }
         : httpOptions;
       return {
         client: new GoogleGenAI({ httpOptions: studioHttpOptions, apiKey: secret.revealToTrustedConsumer() }),
