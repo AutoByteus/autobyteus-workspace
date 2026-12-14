@@ -1,0 +1,11 @@
+# API-12: repository gates on 8bb5f3ead7, the fresh clone of API-10 moved to that commit; 2026-12-14 04:42
+## python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 120376
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit: 0
+## python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9825
+exit: 0

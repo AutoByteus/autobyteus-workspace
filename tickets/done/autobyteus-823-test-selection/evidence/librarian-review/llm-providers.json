@@ -1,0 +1,16 @@
+{
+ "group": "llm-providers",
+ "flags": [
+  {
+   "path": "autobyteus-web/components/settings/model-routing/__tests__/AgentRuntimesNowSection.spec.ts",
+   "group": "runtime-management",
+   "why": "Its main subject is the Agent Runtimes settings section, which the catalog places under runtime-management, not provider or model routing."
+  },
+  {
+   "path": "autobyteus-web/utils/catalog/__tests__/agentDefinitionOriginGroups.spec.ts",
+   "group": "agent-definitions",
+   "why": "It tests how agent definitions are grouped by origin, so it proves an agent-definitions feature. The 'catalog' folder name does not make it a provider test."
+  }
+ ],
+ "raw": ""
+}

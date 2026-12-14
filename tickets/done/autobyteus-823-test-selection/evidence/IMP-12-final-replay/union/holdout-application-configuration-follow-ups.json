@@ -1,0 +1,42 @@
+{
+ "name": "holdout-application-configuration-follow-ups",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "extensions",
+  "node-access",
+  "others",
+  "remote-access",
+  "run-history",
+  "server-lifecycle",
+  "user-files",
+  "web-shell"
+ ],
+ "why": {
+  "app-pages": "The iframe host, sandbox, handshake, setup header and gate wording, and the web app pages all change. The new page descriptor route and the page-path REST and WebSocket routes also fall under the group's server API folders.",
+  "app-runtime": "The backend gateway routes, the three app WebSockets and the new page-token owner all move. The standalone host's data-dir steps are shared, and application storage opens its databases through a new helper with a busy timeout.",
+  "app-config": "Configuration secrets are cleaned up when apps are gone, the standalone configuration access is added, and the setup panel header and gate depend on the declarations.",
+  "app-catalog": "The bundle service and GraphQL no longer carry entryHtmlAssetPath. The package transition plan now computes gone applications and removes their secrets on reload, update and removal.",
+  "app-sdks": "The devkit gets a new config command and engine operation, and the SDK and iframe contract docs change. The maintained sample apps must keep working without a rebuild.",
+  "node-access": "The origin rule and CORS grant now admit Origin null on page paths, URLs are redacted, and the node access model changes. Dropped-app secrets are also deleted from the vault.",
+  "server-lifecycle": "The composition root creates the page tokens, the REST and WebSocket registration changes, and src/index.ts gets a new frozen export. The host startup steps are refactored.",
+  "remote-access": "The remote-access origin policy and the CORS delegator are changed, and their tests assert which origins are admitted.",
+  "extensions": "Extension pages also run with Origin null and must stay refused on node APIs and page paths.",
+  "user-files": "Previewed user HTML files run with Origin null and must stay refused, so their e2e tests cover the preserved refusal.",
+  "web-shell": "The setup header and gate texts add localization keys in en and zh-CN, and ApplicationShell changes.",
+  "run-history": "The web GraphQL tests live in this group, and the application query field entryHtmlAssetPath is removed."
+ },
+ "expected": 7,
+ "hit": 7,
+ "missed": [],
+ "added": 13,
+ "added_hit": 13,
+ "added_missed": [],
+ "cost_files": 594,
+ "all_files": 3243,
+ "meta": "{\"seconds\":15.904} attempt=1"
+}

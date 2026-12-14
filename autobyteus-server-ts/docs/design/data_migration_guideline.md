@@ -206,7 +206,7 @@ retiring it means untangling it first.
   - A migration folder imports no other migration folder. A prerequisite is
     named by its id as a string literal; code several migrations share goes to
     `frozen/`. Deleting one migration's folder must not break another.
-  - `tests/architecture/app-data-migration-boundaries.test.ts` fails on any
+  - `tests/architecture/others/app-data-migration-boundaries.test.ts` fails on any
     import that breaks these rules.
 - **Copy what you use, not whole services.** Copying a current service drags
   in most of the application. Freeze the members a migration uses. Where it used

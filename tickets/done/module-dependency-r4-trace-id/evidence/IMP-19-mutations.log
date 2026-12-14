@@ -1,0 +1,17 @@
+# IMP-19-mutations | 4cd43dd36b1fb86b9ea3ae548069b2ec9adf8149 | 2026-12-13T19:19:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r4-imp-w35o7HXT/mutate.py autobyteus-server-ts/src/agent-memory/store/external-runtime-memory-writer.ts /tmp/98r4-imp-w35o7HXT tests/unit/agent-memory/external-runtime-memory-writer.test.ts
+## M1 no random part (loses same-millisecond uniqueness): exit 1; Test Files  1 failed (1); Tests  4 failed | 4 passed (8)
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes exact normalized raw fields without creating a WorkingContext snapshot 6ms
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes a failed turn's record in one shape, in the order it is asked, with the event's time and no turn
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > gives every record built in one millisecond its own ID, rt_<ms>_<uuid> with the clock's time and not th
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps the ID its caller supplies and writes nothing when it only builds a record (autobyteus-98 Round 4
+## M2 time part from the caller's ts (breaks DEC-002): exit 1; Test Files  1 failed (1); Tests  1 failed | 7 passed (8)
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > gives every record built in one millisecond its own ID, rt_<ms>_<uuid> with the clock's time and not th
+## M3 supplied ID ignored: exit 1; Test Files  1 failed (1); Tests  1 failed | 7 passed (8)
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps the ID its caller supplies and writes nothing when it only builds a record (autobyteus-98 Round 4
+## M4 a second spelling of the shape (uppercase): exit 1; Test Files  1 failed (1); Tests  3 failed | 5 passed (8)
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > writes exact normalized raw fields without creating a WorkingContext snapshot 5ms
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > gives every record built in one millisecond its own ID, rt_<ms>_<uuid> with the clock's time and not th
+    × tests/unit/agent-memory/external-runtime-memory-writer.test.ts > ExternalRuntimeMemoryWriter > keeps the ID its caller supplies and writes nothing when it only builds a record (autobyteus-98 Round 4
+restored; identical to committed: True
+# exit 0

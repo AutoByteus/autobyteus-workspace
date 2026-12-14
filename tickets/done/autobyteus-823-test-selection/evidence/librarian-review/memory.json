@@ -1,0 +1,11 @@
+{
+ "group": "memory",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/memory/work-journal-neutral-vocabulary.e2e.test.ts",
+   "group": "work-journal",
+   "why": "Its main subject is the agent work journal's vocabulary, which is the work-journal feature and not agent memory."
+  }
+ ],
+ "raw": ""
+}

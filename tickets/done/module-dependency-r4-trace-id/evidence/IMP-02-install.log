@@ -1,0 +1,9 @@
+# IMP-02-install | 148858a3c19b74acc7b71c5a84304fbcc9776ee0 | 2026-12-13T19:10:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm install --offline --frozen-lockfile
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Lockfile is up to date, resolution step is skipped
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+Done in 2.2s using pnpm v10.28.2
+# exit 0

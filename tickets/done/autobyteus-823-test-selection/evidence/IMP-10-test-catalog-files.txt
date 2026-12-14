@@ -1,0 +1,54 @@
+# IMP-10 AC-004: pnpm test-catalog:files over groups spanning every layer key AC-004 names, and an unknown id
+# commit 2779ee958b; 2026-12-13T14:03:17Z; node v22.23.1; macOS
+## pnpm test-catalog:files build-release phone desktop-shell migrations (exit below), layer-key lines
+exit 0
+## build-release: Build, packaging and release (63 files)
+scripts-node (7)
+scripts-python (23)
+server-starter (6)
+server-unit (3)
+web-linux-install (13)
+web-nuxt (11)
+## phone: Phone app (100 files)
+web-nuxt (60)
+web-phone-case (35)
+web-probe (5)
+## desktop-shell: Desktop app shell (49 files)
+web-electron (42)
+web-nuxt (4)
+web-probe (3)
+## migrations: Data migrations (120 files)
+server-e2e (18)
+server-integration (5)
+server-unit (90)
+web-nuxt (7)
+## one file per key (first listed)
+scripts-node: scripts/application-sdk/application-sdk-release.test.mjs
+scripts-python: scripts/tests/test_application_sdk_release_workflow.py
+server-e2e: autobyteus-server-ts/tests/e2e/app-data-migrations/agent-org-units-conversion-cost.e2e.test.ts
+server-integration: autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-exact-reference.integration.test.ts
+server-starter: autobyteus-server-ts/docker/starter/tests/node-starter.test.mjs
+server-unit: autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-context-file-locator-transition.test.ts
+server-unit: autobyteus-server-ts/tests/architecture/build-release/server-package-contents.test.ts
+web-electron: autobyteus-web/electron/__tests__/appDataPaths.spec.ts
+web-linux-install: autobyteus-web/linux-install/cmd/provision/main_test.go
+web-nuxt: autobyteus-web/client-data-migrations/__tests__/boundaries.spec.ts
+web-nuxt: autobyteus-web/components/conversation/__tests__/phone/UserMessageMobileAttachments.spec.ts
+web-nuxt: autobyteus-web/components/workspace/tools/__tests__/desktop-shell/BrowserPanel.spec.ts
+web-nuxt: autobyteus-web/scripts/__tests__/build-release/buildIconBundle.spec.ts
+web-phone-case: autobyteus-web/tests/e2e/phone/mobile-activity-details-cases.mjs
+web-probe: autobyteus-web/tests/e2e/desktop-shell/dev-proxy-websockets-probe.mjs
+web-probe: autobyteus-web/tests/e2e/phone/mobile-demo-crawl-probe.mjs
+## migration tests with the .integration.test.ts suffix and their key
+  autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-exact-reference.integration.test.ts
+  autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts
+  autobyteus-server-ts/tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts
+server-integration: autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-exact-reference.integration.test.ts
+server-integration: autobyteus-server-ts/tests/app-data-migrations/agent-org-flat-team-families-v1/agent-org-token-batch-boundaries.integration.test.ts
+server-integration: autobyteus-server-ts/tests/app-data-migrations/remove-built-in-project-task-manager/remove-built-in-project-task-manager-startup.integration.test.ts
+## pnpm test-catalog:files no-such-group
+test-catalog:files: unknown group id(s): no-such-group
+exit 1
+## pnpm test-catalog:files (no id)
+usage: pnpm test-catalog:files <group>... (the group ids of TEST-CATALOG.md)
+exit 1

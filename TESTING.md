@@ -56,6 +56,35 @@ Run commands from the repository root. `pnpm -C <dir>` runs a package's script.
 | Isolated desktop instance | The real desktop app of a worktree build, driven like a user | `pnpm --silent isolated-app start --build`; see [Isolated AutoByteus Instances](docs/isolated-app-instances.md) |
 | iOS wrapper (macOS + Xcode) | Release contract, core unit tests, simulator smoke | See [autobyteus-ios/README.md](autobyteus-ios/README.md) |
 
+**Layer keys.** `pnpm test-catalog:files` prints each test file with the key of its layer; run it
+with that layer's command. A key's command runs every file listed under it. The keys, in the order
+`layerOf` in `scripts/test-catalog/catalog.mjs` decides them:
+
+| Key | Command |
+| --- | --- |
+| `node-test` | Any `*.node-test.mjs`: `node --test <file>` |
+| `server-real-release` | Gated: `pnpm -C autobyteus-server-ts test:voice-input-real-release` |
+| `server-release-record` | Release only: `pnpm -C autobyteus-server-ts migrations:record-released` writes the released migration order ([RELEASE.md](RELEASE.md)); a ticket does not run it |
+| `server-starter` | `pnpm -C autobyteus-server-ts test:starter` |
+| `server-e2e` | `pnpm test:e2e`, or one file with `vitest run`; under `env -i` |
+| `server-integration` | `pnpm -C autobyteus-server-ts test:integration` (after `test:integration:prepare`) |
+| `server-unit` | `pnpm -C autobyteus-server-ts test:unit`, or one file with `vitest run` |
+| `web-electron` | `pnpm -C autobyteus-web test:electron` |
+| `web-phone-case` | A case module the phone probe imports: `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>` |
+| `web-probe-case:<probe> <arguments>` | A case module another probe imports: `node <probe> <arguments>` from the repository root, exactly; the arguments are the ones the module declares in its one `// test-catalog-run: <arguments>` line (`(none)`: no arguments), because a probe may run a module only behind a flag. Its author keeps the line true; `check:test-catalog` refuses a module without exactly one |
+| `web-probe` | `node <file>` |
+| `web-linux-install` | `go test ./...` in `autobyteus-web/linux-install`, on Linux (some packages build only there) |
+| `web-nuxt` | `pnpm -C autobyteus-web test:nuxt <file> --run --maxWorkers=2` |
+| `harness:<name>` | `pnpm test:<name>` |
+| `scripts-python` | `python3 -m unittest <file>` |
+| `scripts-node` | `node --test <file>` |
+| `android-unit` | In `autobyteus-android`, with `ANDROID_HOME` set: `./gradlew :app:testDebugUnitTest --tests <class>` |
+| `android-device` | In `autobyteus-android`, on a running emulator or a connected device: `./gradlew :app:connectedDebugAndroidTest` |
+| `ios` | macOS + Xcode, after the build steps in [autobyteus-ios/README.md](autobyteus-ios/README.md): `xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination '<simulator>' -only-testing:<target> test`, where `<target>` is the file's first folder under `autobyteus-ios/` |
+| `devkit-template` | `pnpm application-sdk:verify-packed --installed-pnpm-only`: it creates a starter from the packed template and runs its `test` (the template has no install of its own) |
+| `package:<dir>` | `pnpm -C <dir> test`, which also compiles the package's `*.type-test.ts` files |
+| `package-script:<dir>#<script>` | A file that a package script other than `test` names, and `test` does not: `pnpm -C <dir> <script>` |
+
 Web specs that exercise HTML sanitisation (DOMPurify) declare `// @vitest-environment jsdom`: the
 default happy-dom lets DOMPurify skip nodes, so injected markup survives there although a real DOM
 removes it.
@@ -71,7 +100,7 @@ Renderer behavior that the phone (`/mobile`) also offers is proven on the phone 
 or a dev server does not run the phone's routing or its production build.
 A new case there takes the ID `MSP-<ticket>-<n>` (for example `MSP-546-1`): the ticket number keeps the
 IDs of parallel tickets apart when their branches merge. Existing `MSP-<n>` IDs stay. The probe
-still refuses a duplicate ID before it starts (`tests/e2e/mobile-shell-case-ids.mjs`, checked by its
+still refuses a duplicate ID before it starts (`tests/e2e/helpers/mobile-shell-case-ids.mjs`, checked by its
 spec).
 
 When testing a packaged desktop installer refusal, launch it graphically in a disposable guest.
@@ -110,6 +139,52 @@ For example, a changed request field calls for checking its producers, validatio
 consumers and affected clients, including a caller that omits an optional field.
 It does not by itself require every unrelated server or browser journey.
 
+### Using the test catalog
+
+Every test belongs to one group of the [test catalog](TEST-CATALOG.md). A group is one product
+feature; its folders hold only its tests. `others` holds the checks that read the whole code base;
+it runs on every ticket. The catalog is the map for steps 2 and 3 above:
+
+- **Step 2, find the tests.** Read the ticket's requirements and design, then the catalog. Pick
+  every group whose feature the change touches, and every group that the catalog's "Changes that
+  reach other features" names for this kind of change. Then search all tests, gated files
+  included, for every name the change removes or renames (a setting key, GraphQL field, route,
+  error code, status, test ID, exported function or class, constructor option) and every changed
+  owner (a service added to or removed from a shared services object, a required input).
+  Every test the search finds is a candidate, whatever its group.
+- **Step 3, record the decisions.** The groups not picked are the unaffected areas, each with its
+  one-line reason. For the picked groups' tests and the search's hits, decide keep, update, add,
+  replace or remove as step 3 says; a new test goes into its group's folder.
+  `pnpm test-catalog:files <group>…` prints the picked groups' exact files with the layer key of
+  each (see [Test layers](#test-layers)); run the selected ones with that layer's command.
+- **Where the record goes.** The implementation engineer writes it in the implementation handoff's
+  "Test Impact Plan" before changing code. The API/E2E engineer picks the groups again on its own
+  and records them in its coverage investigation's "Independent Group Pick" before it reads the
+  handoff's plan, then works from the union. The code reviewer compares the picked groups with the
+  diff: a test the ticket changed outside them means the plan or the catalog was wrong; fix the
+  plan, and correct the catalog in the same ticket.
+
+**What this can miss.** The catalog and the search find the tests a change reaches through a
+feature or a name. They do not find a failure caused by the environment, a failure already on the
+base, or a link no name or feature shows (shared data, timing, configuration): step 4's gap check
+and "Expand only for a stated reason" stay for those. In a blind replay of 41 past tickets, two
+independent picks found about 94% of the tests those tickets had to change, and the search most of
+the rest (autobyteus-823).
+
+### Keeping the catalog true
+
+The implementation engineer and the API/E2E engineer are the librarians of every test they add,
+change or move; the code reviewer checks their work.
+
+- A new test goes into its group's folder, with a name that says what it proves. A test that
+  proves another group's feature moves to that group's folder.
+- A new feature gets a new group in the same ticket: a folder and a catalog entry (title, what it
+  proves, when it is needed, where its code lives, its folders).
+- A folder line covers a folder whose tests are all one group; lines never nest. A test file in a
+  folder no line covers is refused, so a librarian adds the test to a group's folder or adds a line.
+- When a group's description no longer matches what its tests prove, correct it in the ticket
+  that noticed.
+
 | The change affects… | Prove it with… |
 | --- | --- |
 | Backend logic, APIs, persistence, runtimes | Server tests (+ server E2E for API journeys) |
@@ -118,14 +193,14 @@ It does not by itself require every unrelated server or browser journey.
 | Desktop-shell behavior: Electron main, preload/IPC, updater, windows, lifecycle, embedded server startup, packaging | Electron main-process tests + an isolated desktop instance |
 | A full real-product journey a user would perform | An isolated desktop instance of a worktree build |
 | Behavior against real model or search providers | A gated live suite, or an isolated instance, with the [test vault](#test-vault) |
-| GraphQL operations (`autobyteus-web/graphql/**`, or an operation defined elsewhere in the web source) or the iOS app's demo node (`autobyteus-web/demo/**`) | The demo's operation coverage on the source, in seconds and without a build: `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/mobileBuildChecks.spec.ts` (it names every operation the demo neither answers nor lists, and every stale list entry); then the demo build, whose own check is the authority: `autobyteus-ios/scripts/prepare-demo-web.sh --build` (it builds the workspace packages the web imports, then `build:mobile-web --demo`). Any change to an operation or a fragment (a field moved between fragments counts) also changes the committed generated types: compare them with the server schema with `pnpm -C autobyteus-web codegen:check`, whose routine runner is `pnpm -C autobyteus-server-ts exec vitest run tests/architecture/web-generated-graphql-current.test.ts --no-watch` (the schema is built from source, so a stale build cannot pass it); on a failure run `pnpm -C autobyteus-web codegen:local` and commit `autobyteus-web/generated/graphql.ts`. Neither the web typecheck nor the web suite runs this comparison. Where `pnpm` is not on `PATH` (a container with only `corepack`), the test fails to start it: put a shim that runs `corepack pnpm "$@"` first on `PATH`. |
+| GraphQL operations (`autobyteus-web/graphql/**`, or an operation defined elsewhere in the web source) or the iOS app's demo node (`autobyteus-web/demo/**`) | The demo's operation coverage on the source, in seconds and without a build: `NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts` (it names every operation the demo neither answers nor lists, and every stale list entry); then the demo build, whose own check is the authority: `autobyteus-ios/scripts/prepare-demo-web.sh --build` (it builds the workspace packages the web imports, then `build:mobile-web --demo`). Any change to an operation or a fragment (a field moved between fragments counts) also changes the committed generated types: compare them with the server schema with `pnpm -C autobyteus-web codegen:check`, whose routine runner is `pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/web-generated-graphql-current.test.ts --no-watch` (the schema is built from source, so a stale build cannot pass it); on a failure run `pnpm -C autobyteus-web codegen:local` and commit `autobyteus-web/generated/graphql.ts`. Neither the web typecheck nor the web suite runs this comparison. Where `pnpm` is not on `PATH` (a container with only `corepack`), the test fails to start it: put a shim that runs `corepack pnpm "$@"` first on `PATH`. |
 | The product logo (`autobyteus-web/public/autobyteus-icon.svg`), the iOS app icon set (`autobyteus-ios/AutoByteusMobile/Assets.xcassets/AppIcon.appiconset/`) or the iOS app's `Info.plist` | `pnpm --dir autobyteus-web ios-icon:check` (every slot at its size, RGB without alpha, matching the logo's render; after a logo change run `ios-icon:build` and commit the regenerated PNGs) and `autobyteus-ios/scripts/ios-release-contract-check.py` (the icon set's structure without node, `ITSAppUsesNonExemptEncryption = false`, the workflow's icon step, the four private ranges in ATS `NSExceptionDomains` and nothing else, and the wiring of the hosted ATS-decision test, which only `release-ios.yml` runs: `autobyteus-ios/README.md`, Private HTTP and ATS) |
 | Launch profile, isolation or packaged-launch mechanics | Packaged Electron harness |
 | The node's request gate, node credentials, the MCP gateway token, or the shared server test harness (`autobyteus-server-ts/tests/setup/`, `tests/e2e/helpers/`, `test-support/`) | Trace the affected entry paths and harness users. Exercise each distinct way they reach the node, including refusals. Run the full server E2E suite if the change affects all clients or you cannot bound the callers |
 | The tools a run gets: the shared exposure rule (`autobyteus-server-ts/src/agent-execution/shared/runtime-agent-tool-exposure.ts`), the native default tools, the automatic collaboration tools, or the tool units a host registers at start | Search unit, integration and E2E tests, including gated files, for exact tool lists (`toolInstances`, `enabledTools`, `tools/list`, `requestedToolNames`): run the affected cases in each layer, including the host registrations and runtime variants that consume the changed list. On the native runtime the tools a run *has* and the tools a provider request *carries* differ (tool search, GLOSSARY "Listed tool"): a request holds the base tools plus `search_tools` and `call_tool`, so a test that asserts a native request's `tools` asserts that set, and a test that needs another tool reaches it through search and `call_tool`. A test that asserts a run's exact tool list and is not about the platform-given tools spreads `PLATFORM_GIVEN_TOOL_NAMES` instead of naming them, and registers the tool units a server start registers |
 | A required input of a server owner that tests construct directly: a manager, supervisor, root run, host or delivery class that now refuses or dereferences a missing collaborator or option | Search unit, integration and E2E files and shared helpers for the owner's constructions (`new <Owner>(`, its factory, its `require…Input`) and give each test the no-op collaborator the source provides (for example `NO_PEER_CHANNEL`). The server typecheck does not catch these: test-file errors up to `typecheck-baseline.json` pass, so a stale construction type-checks and fails only when it runs (often as `TypeError: Cannot read properties of undefined`). Run the cases that exercise those constructions, including callers outside the changed module |
 | A behavior removed or replaced: a limit, a refusal, a status or error code, a default, a route, the shape of a field a test pins | Find every test that asserts the old behavior in every layer (unit, `tests/integration`, `tests/e2e`, gated files included) by what it asserts, not only by the name, route or setting that was removed: a refusal listed among other invalid cases, a status code, a message, a fixture sized to the old limit. Rewrite each to the new behavior, or delete it (DESIGN.md rule 11). Run the updated cases and their affected callers in each layer: `test:unit` does not include `tests/integration` or `tests/e2e` |
-| Where data is stored, or which run or owner it belongs to (data moved into another run's log or folder, a view composed from several stores) | Every read path of that data, each through its real route and for every owner kind and form (standalone, Team, Org, a delegated agent, a delegated team): lists, attachments and reference files, counts, links, live updates. Assert the property over everything a view lists (every listed item opens), not one example. A case where the old location still holds a copy does not count, and "expected to work" in a coverage plan is a gap to close in the same ticket. Example: `autobyteus-server-ts/tests/e2e/projects/message-references-every-view.e2e.test.ts` |
+| Where data is stored, or which run or owner it belongs to (data moved into another run's log or folder, a view composed from several stores) | Every read path of that data, each through its real route and for every owner kind and form (standalone, Team, Org, a delegated agent, a delegated team): lists, attachments and reference files, counts, links, live updates. Assert the property over everything a view lists (every listed item opens), not one example. A case where the old location still holds a copy does not count, and "expected to work" in a coverage plan is a gap to close in the same ticket. Example: `autobyteus-server-ts/tests/e2e/projects/projects/message-references-every-view.e2e.test.ts` |
 | A runtime's system prompt: the composer or a section in `autobyteus-server-ts/src/agent-execution/prompt/` | The prompt unit tests (`tests/unit/agent-execution/prompt`, the backends' bootstrapper and factory tests), plus every test in any layer, gated suites included, that reads a run's composed prompt (search `promptOf`, `processedSystemPrompt`, `carpenterSystemPrompt`, `systemPrompt`, `baseInstructions`, `_meta.rules`, `match(/^## `, prompt snapshots). Run each file found, not only those that list headings: a test that checks how a prompt ends, or cuts the prompt at a heading, goes stale too, and reading it does not show that |
 
 **Both typechecks, whatever the change touches.** A change to TypeScript in any workspace package runs `pnpm -C autobyteus-web typecheck` and `pnpm -C autobyteus-server-ts typecheck`, not only the typecheck of the package it changed. Each reads beyond its own package: the web typecheck, which the desktop build runs, compiles the server's source and server test fixtures through its cross-package tests, and the server typecheck builds and reads `autobyteus-ts` and the shared packages. A server-only change that a web test calls passes the server typecheck and still stops every desktop build.
@@ -174,7 +249,7 @@ new commit.
      of another suite under `test-support/`, a `typecheck-baseline.json` that only shrinks,
      contract `dist/` that `pnpm check:contract-dist` accepts, documents, tickets.
   6. Rerun the checks of lists both sides add to: phone probe case IDs
-     (`autobyteus-web/tests/e2e/mobile-shell-case-ids.mjs` refuses duplicates when the probe
+     (`autobyteus-web/tests/e2e/helpers/mobile-shell-case-ids.mjs` refuses duplicates when the probe
      starts with any one case; its spec checks the same),
      `autobyteus-server-ts/src/app-data-migrations/released-migration-order.json` with the
      migration registry order tests, and tests that assert a list the base extends.
@@ -200,9 +275,13 @@ test, not its whole suite. A second full run of a suite proves nothing the first
 GraphQL operations or `autobyteus-web/generated/` changed on either side;
 `pnpm check:contract-dist` when a contract package changed on either side;
 `python3 scripts/check_licensing.py` and `python3 scripts/check_repository_artifact_hygiene.py`
-(seconds each). The desktop, server Docker, Android and iOS release workflows run them before any
-build, and nothing else runs them before a tag: a tracked `package.json` without its `license`
-field, or a path too long or a name Windows cannot check out, otherwise surfaces only at the release.
+(seconds each); `pnpm check:test-catalog` (seconds), which fails when a test file is in no
+group's folder, or a catalog line is wrong (unknown group, a file instead of a folder, a missing
+or empty folder, a repeat, a line inside another line's folder). No release workflow runs the catalog
+check. The desktop, server Docker, Android and iOS release workflows run the licensing check before any
+build, and the desktop one the hygiene check too; nothing else runs either before a tag: a tracked
+`package.json` without its `license` field, or a path too long or a name Windows cannot check out,
+otherwise surfaces only at the release.
 
 On clean commits run `pnpm check:module-cycles --ticket` during implementation,
 review and API/E2E before integration (unique merge base with `origin/personal`;
@@ -390,7 +469,7 @@ or because Gradle's cache already holds a dependency the runner must download.
   SDK source; `test:integration` names any missing build output and exits.
 - **Tracked imports.** Tracked code must import only tracked files: an ignore rule can keep a
   source file out of git while it stays on your disk, so the build passes for you and fails in a
-  clean checkout. `tests/architecture/tracked-imports.test.ts` runs
+  clean checkout. `tests/architecture/others/tracked-imports.test.ts` runs
   `python3 scripts/check_repository_artifact_hygiene.py --only tracked-imports` in every server
   test run, and the pre-tag hygiene check runs it too.
 - **Server test isolation.** For `tests/unit/`, `tests/integration/` and the per-migration test
@@ -429,7 +508,7 @@ or because Gradle's cache already holds a dependency the runner must download.
     (the start helper returns it);
   - the MCP gateway needs its own token, not the owner credential: `connectMcpGatewayClient`.
 
-  `tests/architecture/e2e-node-credential-paths.test.ts` fails a node composed with
+  `tests/architecture/others/e2e-node-credential-paths.test.ts` fails a node composed with
   `buildStudioServer` or a gateway client opened outside these helpers. Nodes are paired
   with a grant, as the app pairs your own nodes (`tests/e2e/helpers/pair-nodes.ts`). Never print
   or store a credential, gateway token, setup code, pairing grant or node key in evidence.
@@ -492,7 +571,7 @@ or because Gradle's cache already holds a dependency the runner must download.
     gets the vault through `startBuiltTestServer({ testVaultSetting })` (read the setting with
     `capturedTestVaultSetting()`: the test setup takes `AUTOBYTEUS_TEST_VAULT` out of the
     environment); an in-process suite calls `initializeLiveServerVault()`. Example:
-    `autobyteus-server-ts/tests/e2e/runtime/lost-session-renewal-live.e2e.test.ts`.
+    `autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts`.
   - **A recorder in front of a CLI** (`CLAUDE_CODE_EXECUTABLE_PATH`, `CODEX_APP_SERVER_COMMAND`,
     `GROK_BUILD_COMMAND`) runs the real CLI unchanged and keeps what the server sends it. Inside an
     ES-module package (such as `autobyteus-server-ts/tests/.tmp/`) name a CommonJS recorder `.cjs`,
@@ -634,7 +713,7 @@ environment variables: test setups delete inherited `*_API_KEY` variables.
   that provider's key for every worktree. Other secrets stay refused, and secrets without a
   Settings screen (the Claude login token, the GitHub test token) still go through
   `test-vault setup`. Test setups and built test servers drop an inherited value; only
-  `autobyteus-server-ts/tests/e2e/secret-management/test-vault-editing.e2e.test.ts` sets it, for servers it
+  `autobyteus-server-ts/tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts` sets it, for servers it
   starts itself on a throwaway vault.
 - **Scripts need only the variable.** autobyteus-ts reads it itself: in a script run with
   `node` or `tsx`, `new XLLM(model, config)` and `LLMFactory.createLLM(id)` get keys without a
@@ -860,6 +939,12 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     the provenance (a public repository, the package's `repository.url` naming it) are shown only
     by the first real publish of a new package. The check covers the last of these statically
     (each package's `repository.url`); the rest is the release's own risk: record it as not tested.
+
+15. **A test never depends on a value a release rewrites.** It passes in the change that writes it
+    and fails in a later release's dry run. Run the suite with that value already moved, so it fails
+    at once: the application devkit's `test` runs with the recorded minimum AutoByteus version
+    raised above every real release (`tests/helpers/raised-minimum.mjs` says how a test builds an
+    installation).
 
 ## Evidence and cleanup
 

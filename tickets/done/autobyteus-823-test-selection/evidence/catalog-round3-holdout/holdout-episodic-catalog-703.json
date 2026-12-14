@@ -1,0 +1,38 @@
+{
+ "name": "holdout-episodic-catalog-703",
+ "picked": [
+  "others"
+ ],
+ "why": {},
+ "expected": 3,
+ "hit": 0,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/memory/episodic-catalog.e2e.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-memory/run-folder-discovery.test.ts",
+   "memory"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 0,
+ "added_missed": [
+  [
+   "autobyteus-server-ts/tests/unit/agent-episodic-catalog/episodic-catalog-org-unit-refresh.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/agent-memory/run-folder-discovery-root-of.test.ts",
+   "memory"
+  ]
+ ],
+ "cost_files": 43,
+ "all_files": 3225,
+ "meta": "{\"seconds\":5.859}"
+}

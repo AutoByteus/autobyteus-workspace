@@ -1,0 +1,48 @@
+{
+ "name": "autobyteus-781-applications-on-phone",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "build-release",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "run-settings",
+  "runtime-management",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "node-access": "The resolver gets a fourth credential form (the phone page pass). The gate, route permissions and revocation handling change, NA-8 gets an exception, and NA-7 is partly reversed.",
+  "remote-access": "The phone credential verifier gains `verifyDevice`, paired devices gain `findDeviceById`, and revoking a phone must close the page WebSockets.",
+  "remote-collaboration": "The credential resolver is shared with the peer signature form, so peer and remote-run credential tests must still pass.",
+  "app-runtime": "Page tokens and pass minting, the page descriptor route and `no-referrer` header, the running-applications feed `nodeInstanceId`, ensure-ready for phones and the application backend routes all change.",
+  "app-config": "The configuration PUT route and service gain a phone secret-write refusal. The setup sequence is extracted into `useApplicationLaunchSetup`, which the desktop setup panel also uses.",
+  "app-pages": "`ApplicationSurface` (new phone presentation, launch-state events), `applicationHostStore`, the links store, the kept page, the running-applications store and the iframe gate removal all change. The desktop pages must stay unchanged.",
+  "app-catalog": "The phone application list reuses the catalog store and `ApplicationIconTile`, which changes (credentialed picture, 44 px row size).",
+  "phone": "New phone Applications screens, host, Configure, link confirmation, navigation, shell mount and four-squares entry.",
+  "web-shell": "The Applications navigation item is no longer gated (`useShellPrimaryNavigation`), the feature gates change, and the notice and text wording change.",
+  "server-lifecycle": "`build-studio-server` and the node-access composition change: page tokens are built first and passed in.",
+  "run-settings": "Configure reuses the Runtime/Model pickers and the existing-run configuration edit rows.",
+  "runtime-management": "Configure shows runtime and model choices, and readiness notices depend on runtime sign-in and availability.",
+  "build-release": "The ticket includes a full release, and the change adds server edges that the module-cycle checks must cover."
+ },
+ "expected": 31,
+ "hit": 30,
+ "missed": [
+  [
+   "autobyteus-web/tests/e2e/standalone-agent-error-stop-probe.mjs",
+   "agent-runs"
+  ]
+ ],
+ "added": 10,
+ "added_hit": 10,
+ "added_missed": [],
+ "cost_files": 702,
+ "all_files": 3364,
+ "meta": "{\"seconds\":10.725}"
+}

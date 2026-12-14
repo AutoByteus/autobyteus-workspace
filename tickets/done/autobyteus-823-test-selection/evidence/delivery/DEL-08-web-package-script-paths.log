@@ -1,0 +1,12 @@
+# DEL-08-web-package-script-paths
+# command: python3 -I tickets/in-progress/autobyteus-823-test-selection/probes/script_paths.py .
+# commit: 73af8c68f7677a70b99c9638b7de909826d44644
+2026-12-13T20:42:03Z
+21:42  up 14:30, 8 users, load averages: 17.62 15.58 32.08
+
+MISSING package.json test:native-input-history: ../test-support/native-input-history/vitest.config.mts
+MISSING package.json test:conversation-order: ../test-support/conversation-order/vitest.config.mts
+MISSING autobyteus-web/package.json transpile-electron: electron/tsconfig.js
+MISSING autobyteus-web/package.json test:e2e:team-task-conversation: tests/e2e/team-task-conversation-probe.mjs
+143 file paths in package scripts; 4 missing
+exit 0

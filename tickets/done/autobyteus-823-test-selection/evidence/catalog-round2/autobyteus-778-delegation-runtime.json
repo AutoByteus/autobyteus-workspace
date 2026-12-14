@@ -1,0 +1,81 @@
+{
+ "name": "autobyteus-778-delegation-runtime",
+ "picked": [
+  "agent-runs",
+  "agent-tools",
+  "app-runtime",
+  "build-release",
+  "collaboration",
+  "conversation-view",
+  "llm-providers",
+  "mcp-and-tool-lists",
+  "orgs",
+  "others",
+  "phone",
+  "remote-collaboration",
+  "restart-resume",
+  "rt-claude",
+  "rt-codex",
+  "rt-native",
+  "run-history",
+  "run-settings",
+  "runtime-management",
+  "runtime-switch",
+  "server-lifecycle",
+  "stream-contracts",
+  "teams",
+  "web-shell"
+ ],
+ "why": {
+  "collaboration": "delegate_task input, placement, launch resolver, the new delegator source and the team read all live here",
+  "agent-tools": "delegate_task schema, result and parser change; list_available_agent_runtimes and list_available_agents gain new inputs",
+  "mcp-and-tool-lists": "the nested runtime_model schema must be accepted on the Agent Tools MCP transport, and tests assert tool schemas",
+  "agent-runs": "process-run-supervisor composition and standalone root placement change; the delegated run's first-turn launch",
+  "teams": "team root in-run placement lookup, describeTeam binding and per-member launches change",
+  "orgs": "org run collaborators facade takes the choice and the new chooseOnSnapshot and catalogChoiceTarget",
+  "run-history": "the launch source store parser gains the delegator origin; run settings read the stored launches",
+  "restart-resume": "members that start later or are restored must take their stored chosen launch",
+  "runtime-management": "AvailableAgentRuntimesService gets readOne and model settings",
+  "llm-providers": "model-config schema validation gets a settings view; routing-decision-draft and the Model Routing bypass for a choice",
+  "stream-contracts": "the launch-source DTO union and its tracked dist are extended",
+  "conversation-view": "the delegate_task tool card shows the new launch list",
+  "run-settings": "Settings source labels gain 'Chosen by {chooser}'",
+  "phone": "the launch list must render on the phone conversation, live and after reopening",
+  "web-shell": "new localized labels in en and zh-CN",
+  "remote-collaboration": "the peer start answer widens, the receiver passes a null choice, and a choice with node is refused",
+  "app-runtime": "standalone application host builds the supervisor and must refuse a choice without a runtime report",
+  "server-lifecycle": "the composition of the process supervisor and runtime service lookup changes",
+  "rt-native": "native delegate_task tool and its nested schema, plus the launch arguments the runtime receives",
+  "rt-codex": "the scripted Codex client must accept the nested MCP schema and receive the chosen launch",
+  "rt-claude": "the scripted Claude client must accept the nested MCP schema and receive the chosen launch",
+  "build-release": "REQ-011 requires a beta release with RELEASE.md checks and a rebuilt contracts dist",
+  "runtime-switch": "stored launch sources and the new delegator origin touch the switch and handover readers"
+ },
+ "expected": 39,
+ "hit": 36,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts",
+   "migrations"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts",
+   "projects"
+  ],
+  [
+   "autobyteus-web/utils/__tests__/computerToolResult.spec.ts",
+   "computers"
+  ]
+ ],
+ "added": 5,
+ "added_hit": 4,
+ "added_missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/projects/delegation-runtime-choice.e2e.test.ts",
+   "projects"
+  ]
+ ],
+ "cost_files": 1542,
+ "all_files": 3437,
+ "meta": "{\"seconds\":13.106}"
+}

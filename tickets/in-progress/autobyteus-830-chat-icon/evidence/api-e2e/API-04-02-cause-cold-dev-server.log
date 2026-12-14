@@ -1,0 +1,33 @@
+# API-04 cause 1: a cold Nuxt dev server drops the navigation to /chat (UI-80-02, API-36)
+# Commit: AutoByteus 5a84ce2e6f (SDK, server, web), Lead Radar 36404ac plus this round's e2e edits. macOS arm64, 2026-12-13.
+# Temporary diagnostics lived in my scratch copy only (API-04-diag-scripts.txt); never committed.
+
+## cold Vite cache, UI-80-02 alone
+UI-80-02 the row opened: http://127.0.0.1:58219/applications/bundle-app__<id>?view=app
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 8 skipped (9)
+rc=1
+2026-12-13T19:29:34.512Z NAV /applications/bundle-app__<id>
+2026-12-13T19:29:34.715Z CONSOLE [vite] connecting...
+2026-12-13T19:29:34.742Z CONSOLE [vite] connected.
+2026-12-13T19:29:35.043Z NAV /applications/bundle-app__<id>
+2026-12-13T19:29:35.541Z NAV /applications/bundle-app__<id>
+2026-12-13T19:29:35.559Z NAV /applications/bundle-app__<id>
+2026-12-13T19:29:36.431Z NAV /applications/bundle-app__<id>
+2026-12-13T19:29:36.431Z NAV /applications/bundle-app__<id>?view=app
+2026-12-13T19:29:40.437Z HTTP 504 Outdated Optimize Dep /_nuxt/node_modules/.cache/vite/client/deps/dompurify.js?v=fdd7f3df
+2026-12-13T19:29:40.447Z CONSOLE Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+2026-12-13T19:29:40.694Z HTTP 504 Outdated Optimize Dep /_nuxt/node_modules/.cache/vite/client/deps/markdown-it.js?v=164bfb10
+2026-12-13T19:29:40.695Z CONSOLE Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+2026-12-13T19:29:40.728Z HTTP 504 Outdated Optimize Dep /_nuxt/node_modules/.cache/vite/client/deps/@mdit_plugin-katex.js?v=67b8b99b
+2026-12-13T19:29:40.728Z CONSOLE Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+2026-12-13T19:29:40.750Z HTTP 504 Outdated Optimize Dep /_nuxt/node_modules/.cache/vite/client/deps/katex.js?v=6b7203d1
+2026-12-13T19:29:40.751Z CONSOLE Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)
+
+## warm cache, the same case
+UI-80-02 statuses: {"workingStatus":"Agent Status: Running","endedStatus":"Agent Status: Offline","reloadedStatus":"Agent Status: Offline","listedInRuns":1,"workingDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-blue-500 animate-pulse mr-2","endedDot":"inline-block h-2 w-2 flex-shrink-0 rounded-full bg-gray-400 mr-2","settingsState":"read-only"}
+ ✓ tests/e2e/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 6239ms
+      Tests  1 passed | 8 skipped (9)
+rc=0
+5xx responses recorded: 0
+2026-12-13T19:31:46.233Z NAV /chat?id=lead_radar_ac86e6c4d2f5429290cb579a7e9d27a4

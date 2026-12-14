@@ -1,0 +1,85 @@
+Case: API-06
+Command: pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-01,SIR-001 | --cases=SIR-001 (--output-dir=<fresh>)
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+== live: the key's documented command, built clone, phone bundle built by `pnpm -C autobyteus-web build:mobile-web`
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7  date Sun Dec 13 18:08:46 CET 2026
+== pnpm -C autobyteus-web build:mobile-web
+exit 0
+== pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-01,SIR-001 --output-dir=<fresh>
+exit 0
+== pnpm -C autobyteus-web test:e2e:mobile-shell --cases=SIR-001 --output-dir=<fresh>
+exit 1
+
+-- cases-MSP-01+SIR-001: mobile-shell-probe.json result='Pass'  cases run=['MSP-01']  error=None
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-01,SIR-001 --output-dir=/private/tmp/api823.vk9A3Q/out/phone/cases-MSP-01+SIR-001
+
+[mobile-shell] MSP-01 …
+[mobile-shell] MSP-01 Pass
+mobile-shell probe: Pass
+
+-- cases-SIR-001: mobile-shell-probe.json result='Fail'  cases run=[]  error=None
+> autobyteus@1.5.16-beta.11 test:e2e:mobile-shell /private/tmp/api823.vk9A3Q/clone/autobyteus-web
+> node tests/e2e/phone/mobile-shell-probe.mjs --cases=SIR-001 --output-dir=/private/tmp/api823.vk9A3Q/out/phone/cases-SIR-001
+
+mobile-shell probe: Fail
+ ELIFECYCLE  Command failed with exit code 1.
+
+
+== control: the desktop probe that does import the SIR module (pnpm -C autobyteus-web test:e2e:skill-improvement-removal)
+Sun Dec 13 18:11:29 CET 2026
+commit ebd6b9df3af3918f65d41a7c833e0907515f28d7
+> node tests/e2e/collaboration/delegated-launch-defaults-probe.mjs --cases SIR-001,SIR-002 --output-dir /private/tmp/api823.vk9A3Q/out/sir
+SIR-001 Pass BEH-003: send_message_to by run id through real tool calls: standalone → standalone delivered, unknown run not active, Team member → member, a Team copy's run id refused naming its coordinator, its coordinator reached
+SIR-002 Pass AC-003/AC-004: an upgrade around real runs deletes exactly the feature data once; other files and .env byte-identical; a second start changes nothing; runs listed and resumed; no feature UI; retired keys refused
+Summary: 2 Pass, 0 Fail
+
+== the 13 files keyed web-phone-case that the phone probe never imports
+# 13 files keyed web-phone-case that the phone probe never imports
+file | catalog group | case IDs declared | probe that imports it | package.json scripts naming that probe with --cases of these IDs
+settings/switch-settings-cases.mjs | settings |  | agent-runs/turn-failure-desktop-probe.mjs | 
+collaboration/delegated-copy-own-file-cases.mjs | collaboration | DCR-001,DCR-002,DCR-003 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:delegated-copy-own-file
+mcp-and-tool-lists/tool-list-update-cases.mjs | mcp-and-tool-lists | TLU-001 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:tool-list-updates
+run-history/large-runs-load-less-cases.mjs | run-history | LRL-001,LRL-002,LRL-003,LRL-004,LRL-005 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:large-runs-load-less
+run-history/run-expand-motion-live-cases.mjs | run-history | RXM-001,RXM-002,RXM-003 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:run-expand-motion-live
+run-settings/stored-model-not-offered-cases.mjs | run-settings |  | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults
+settings/agent-settings-focused-cases.mjs | settings | AFS-001,AFS-002,AFS-003 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:agent-settings-focused
+settings/settings-saved-model-refresh-cases.mjs | settings | SSR-001,SSR-002,SSR-003,SSR-004 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:settings-saved-model-refresh
+skills/skill-improvement-removal-cases.mjs | skills | SIR-001,SIR-002 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:skill-improvement-removal
+workspaces/workspace-views-chooser-cases.mjs | workspaces | WVC-001,WVC-002,WVC-003,WVC-004 | collaboration/delegated-launch-defaults-probe.mjs | test:e2e:delegated-launch-defaults, test:e2e:workspace-views-chooser
+collaboration/stopped-delegator-org-lookups-cases.mjs | collaboration |  | collaboration/stopped-delegator-views-probe.mjs | test:e2e:stopped-delegator-views
+projects/project-manager-ux-task-locator-cases.mjs | projects | PMU-020,PMU-021,PMU-022,PMU-023,PMU-024,PMU-025 | projects/project-manager-ux-probe.mjs | test:e2e:project-manager-ux
+projects/projects-voice-cases.mjs | projects | B-001,B-002,B-003,B-004,B-005,B-006 | projects/projects-feature-probe.mjs | test:e2e:projects
+
+== importer of every web-phone-case file (walk of static and dynamic imports)
+== web-phone-case 51
+  imported by ('agent-runs/turn-failure-desktop-probe.mjs',) : 1
+       settings/switch-settings-cases.mjs
+  imported by ('collaboration/delegated-launch-defaults-probe.mjs',) : 9
+       run-settings/stored-model-not-offered-cases.mjs
+       mcp-and-tool-lists/tool-list-update-cases.mjs
+       skills/skill-improvement-removal-cases.mjs
+       collaboration/delegated-copy-own-file-cases.mjs
+       run-history/large-runs-load-less-cases.mjs
+       run-history/run-expand-motion-live-cases.mjs
+       workspaces/workspace-views-chooser-cases.mjs
+       settings/agent-settings-focused-cases.mjs
+       settings/settings-saved-model-refresh-cases.mjs
+  imported by ('collaboration/stopped-delegator-views-probe.mjs',) : 1
+       collaboration/stopped-delegator-org-lookups-cases.mjs
+  imported by ('phone/mobile-applications-781-cases.mjs', 'phone/mobile-shell-probe.mjs') : 1
+  imported by ('phone/mobile-shell-probe.mjs',) : 36
+       agent-runs/desktop-stopped-call-trace-cases.mjs
+       conversation-view/earlier-page-notice-cases.mjs
+       orgs/desktop-org-composer-cases.mjs
+  imported by ('phone/mobile-shell-probe.mjs', 'phone/mobile-viewer-polish-cases.mjs') : 1
+  imported by ('projects/project-manager-ux-probe.mjs',) : 1
+       projects/project-manager-ux-task-locator-cases.mjs
+  imported by ('projects/projects-feature-probe.mjs',) : 1
+       projects/projects-voice-cases.mjs
+
+== phone probe: how a --cases ID it does not have is treated (mobile-shell-probe.mjs)
+  const runCase = async (id, fn) => { if (selected && !selected.has(id)) return;
+  evidence.result = failed.length === 0 && unknownErrors.length === 0 && Object.keys(evidence.cases).length > 0 ? 'Pass' : 'Fail';

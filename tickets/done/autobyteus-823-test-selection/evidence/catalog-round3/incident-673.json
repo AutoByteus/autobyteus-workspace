@@ -1,0 +1,35 @@
+{
+ "name": "incident-673",
+ "picked": [
+  "agent-tools",
+  "composer",
+  "context-files",
+  "node-access",
+  "others",
+  "phone",
+  "projects",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "context-files": "The upload limit, the 413 refusal and the size-limits route are removed, and the 507 disk-full answer is added in the upload writer and routes.",
+  "composer": "useContextAttachmentComposer loses its size pre-check and limits fetch, and gains the disk_full failure message.",
+  "projects": "Project Task context uploads, useProjectTaskDraft, project-task-context-store and project-task-service all drop the size check.",
+  "settings": "The two size-limit keys leave the predefined server settings, so the Settings list now shows a stored value as an ordinary removable row.",
+  "server-lifecycle": "build-studio-server's multipart registration changes, and the settings service and REST plumbing are shared server core.",
+  "phone": "Phone-page uploads must succeed with no size error, and the phone probe covers the composer through the phone credential.",
+  "node-access": "A REST route is removed, so route-permission and access tests that list the size-limits route may need updating.",
+  "agent-tools": "The Project Task tools' local-copy size check and their tool texts change, and tests in agent-tools/project-tasks assert them.",
+  "web-shell": "The too_large messages are removed and the disk_full message is added in the en and zh-CN localization files, which have message-parity tests."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 502,
+ "all_files": 3117,
+ "meta": "{\"seconds\":6.891}"
+}

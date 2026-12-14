@@ -1,0 +1,90 @@
+# API-05 base · fresh clones · Linux ARM64 / env -i / uid 65534 / disposable HOME, TMPDIR / private net with lo only · 2026-12-13 UTC
+Sun Dec 13 13:09:27 UTC 2026
+git -c pack.threads=1 clone -q --no-local --single-branch /tmp/api98r3/gate/clone /tmp/api98r3/base/clone
+f711865e43377115160704e9e187d09e07a2f645
+## HEAD (no branch)
+no node_modules
+no autobyteus-ts/dist
+no autobyteus-server-ts/dist
+no autobyteus-application-frontend-sdk/dist
+no autobyteus-web/.nuxt
+no autobyteus-web/electron-dist
+no .gitmodules
+Sun Dec 13 13:11:21 UTC 2026
+git checkout --detach at recorded SHA; no prior development commands; cached dependencies and binaries only
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+Sun Dec 13 13:11:47 UTC 2026
+Metadata: no tag, no version enforcement
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+python3 scripts/check_licensing.py
+Licensing is consistent.
+v22.23.5
+10.28.2
+pnpm install --frozen-lockfile
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+Done in 3.2s using pnpm v10.28.2
+install exit 0
+after install: no autobyteus-ts/dist
+after install: no autobyteus-server-ts/dist
+after install: no autobyteus-application-frontend-sdk/dist
+pnpm -C autobyteus-server-ts typecheck
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+f711865e43377115160704e9e187d09e07a2f645
+Sun Dec 13 13:11:54 UTC 2026
+
+> autobyteus-server-ts@0.1.1 pretypecheck /tmp/api98r3/base/clone/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /tmp/api98r3/base/clone/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /tmp/api98r3/base/clone/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 126ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> autobyteus-server-ts@0.1.1 typecheck /tmp/api98r3/base/clone/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.5s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 58.4s
+
+Production files must have no type errors:
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+Still absent: autobyteus-application-frontend-sdk/dist/index.d.ts
+autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:130
+  // The page's own GraphQL client. Its TypeScript is bundled into the package's `ui/app.js`, so it is read from source.
+  const { createBriefStudioGraphqlClient } = await import(
+    "../../../../applications/brief-studio/frontend-src/generated/graphql-client.ts"
+  );
+applications/brief-studio/frontend-src/generated/graphql-client.ts:1
+import type { ApplicationClient } from "@autobyteus/application-frontend-sdk";
+  "types": "dist/index.d.ts",
+      "types": "./dist/index.d.ts"
+      "types": "./dist/computer-screen.d.ts"
+      "types": "./dist/agent-chat/index.d.ts"

@@ -1,0 +1,9 @@
+# IMP-03-after | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:51:25Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# git grep -nE 'operation_boundary|OPERATION_BOUNDARY_TRACE_TYPE' "$H" -- ':(exclude)tickets' ':(exclude)**/tests/**' ':(exclude)**/*.snap' ':(exclude)**/*.md'; H=commit in header
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:1:import { OPERATION_BOUNDARY_TRACE_TYPE } from "autobyteus-ts/memory/operation-boundary-trace.js";
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts:68:    case OPERATION_BOUNDARY_TRACE_TYPE:
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-ts/src/agent/loop/agent-turn-runner.ts:20:import { OPERATION_BOUNDARY_TRACE_TYPE } from '../../memory/operation-boundary-trace.js';
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-ts/src/agent/loop/agent-turn-runner.ts:126:            traceType: OPERATION_BOUNDARY_TRACE_TYPE,
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-ts/src/memory/operation-boundary-trace.ts:3:export const OPERATION_BOUNDARY_TRACE_TYPE = 'operation_boundary';
+51a0015b283e1257d5059c5edd1c884ed92cc4fb:autobyteus-ts/src/memory/operation-boundary-trace.ts:10:  && item.traceType === OPERATION_BOUNDARY_TRACE_TYPE
+# exit 0

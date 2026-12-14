@@ -1,6 +1,6 @@
 // A minimal DOM for the agent chat panel's controller tests under `node --test` (autobyteus-789 CR-010): only what
-// `agent-chat-view.ts` and `agent-chat-styles.ts` touch. `innerHTML` keeps its `<span>` elements (the launcher looks one
-// up); other markup (icons) is dropped. Not a general DOM.
+// `agent-chat-view.ts` and `agent-chat-styles.ts` touch. `innerHTML` keeps spans (including the spinner and
+// unseen dot) and drops SVG icons. Not a general DOM.
 
 class FakeClassList {
   constructor(owner) { this.owner = owner; }
@@ -101,18 +101,13 @@ export class FakeElement {
   *descendants() {
     for (const child of this.children) { yield child; yield* child.descendants(); }
   }
-  /** `.class`, `tag[attribute]` or `tag:not(.a):not(.b)`: the selectors the panel uses. */
+  /** `.class` or `tag[attribute]`: the selectors the panel uses. */
   querySelector(selector) {
     const byClass = /^\.([\w-]+)$/.exec(selector);
     const byAttribute = /^(\w+)\[([\w-]+)\]$/.exec(selector);
-    const byTagNot = /^(\w+)((?::not\(\.[\w-]+\))*)$/.exec(selector);
     for (const node of this.descendants()) {
       if (byClass && node.classList.contains(byClass[1])) return node;
       if (byAttribute && node.tagName === byAttribute[1].toUpperCase() && node.attributes.has(byAttribute[2])) return node;
-      if (byTagNot && node.tagName === byTagNot[1].toUpperCase()) {
-        const excluded = [...byTagNot[2].matchAll(/\.([\w-]+)/g)].map((match) => match[1]);
-        if (!excluded.some((name) => node.classList.contains(name))) return node;
-      }
     }
     return null;
   }

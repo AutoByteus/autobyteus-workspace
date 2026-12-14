@@ -1,0 +1,37 @@
+{
+ "name": "ios-1515-demo-fixes-738",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "composer",
+  "orgs",
+  "others",
+  "phone",
+  "remote-access",
+  "remote-collaboration",
+  "run-history",
+  "streaming",
+  "teams"
+ ],
+ "why": {
+  "phone": "The ticket changes the `/mobile` run screen: 16 px composer text, keyboard scroll restore, the \"Not reachable\" header, and the pairing field. It also adds an iOS demo UI test and edits the scan test.",
+  "streaming": "`AgentRunStreamReconnection` gains the not-reachable rule and a new reachability store, and the demo's member stream route changes. The reconnection and live-stream tests must stay green.",
+  "composer": "`AgentUserInputTextArea` and `ComposerMentionMirror` take their font size from a custom property. Draft, mention-mirror alignment and desktop 15 px metrics must be unchanged.",
+  "teams": "The demo now serves a Team member's own agent stream, and the demo UI test opens a Team and another member of it. Team member open and streams are affected.",
+  "orgs": "The demo now serves an Org member's stream and the UI test opens an Org. Org member open and views are affected.",
+  "collaboration": "The demo's participant Messages answer moves to the strict contract (newest first, `before` paging, `counterparts`, `hasMore`), and member-stream commands are refused with `COMMAND_NOT_ON_MEMBER_STREAM`.",
+  "remote-access": "The pairing paste field changes font size, and the phone pairing and bootstrap flow runs under the changed `/mobile` shell.",
+  "remote-collaboration": "A remote run's unreachable notice and header must stay unchanged, and the new reachability flag combines with the remote view's unreachable flag.",
+  "agent-runs": "The run header status (dot and line) and the member and standalone stream open/reconnect behavior change. Run lifecycle display and send behavior must not regress.",
+  "run-history": "The run list row taps open runs, Teams, Orgs and members, and the demo walk and run list opening depend on the member stream fix."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 4,
+ "added_hit": 4,
+ "added_missed": [],
+ "cost_files": 817,
+ "all_files": 3300,
+ "meta": "{\"seconds\":9.085}"
+}

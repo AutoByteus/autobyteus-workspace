@@ -1,0 +1,1 @@
+load_at_start: 10:07  up  2:56, 8 users, load averages: 34.89 34.84 34.61

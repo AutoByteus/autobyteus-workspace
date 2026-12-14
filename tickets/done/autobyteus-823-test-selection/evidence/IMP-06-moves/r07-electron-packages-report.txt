@@ -1,0 +1,5 @@
+# apply_moves.mjs run r07-electron-packages; areas autobyteus-web/electron/,autobyteus-ts/; 2026-12-13T13:36:14.501Z
+moves 9 (helpers 0); snapshots moved 0
+files parsed 9; path uses that move 65; edits 65; reference edits 0
+uses checked after the move 65; review items 1
+failed checks 0; unresolved before the move 0

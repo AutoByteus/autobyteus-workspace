@@ -1,0 +1,21 @@
+autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-mcp-schema-reads.test.ts	rt-agy	work-journal	Tests how the work journal renders MCP schema reads	runtime adapter test stays
+autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-read-file-and-spills.test.ts	rt-agy	work-journal	Tests work-journal rendering of read-file results and spills	runtime adapter test stays
+autobyteus-server-ts/tests/agent-work-journal/rendering/antigravity-tool-result-content.test.ts	rt-agy	work-journal	Tests work-journal rendering of tool result content	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-background-task-live.e2e.test.ts	rt-agy	background-tasks	Main subject is background task status and updates	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-background-task-transport.e2e.test.ts	rt-agy	background-tasks	Main subject is background tasks	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-background-task-updates-live.e2e.test.ts	rt-agy	background-tasks	Main subject is background task updates	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-delegated-background-task.e2e.test.ts	rt-agy	background-tasks	Delegated background tasks are a background-tasks feature	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-context-files-live.e2e.test.ts	rt-agy	context-files	Main subject is files attached to a run	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-context-files-transport.e2e.test.ts	rt-agy	context-files	Main subject is files attached to a run	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-runtime-availability-graphql.e2e.test.ts	rt-agy	runtime-management	Tests runtime availability through GraphQL	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-unoffered-model-user-view.e2e.test.ts	rt-agy	runtime-management	Tests which models a runtime offers to the user	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-definition-changes-transport.e2e.test.ts	rt-agy	skills	Main subject is skill definition changes	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-update-notice-roots.e2e.test.ts	rt-agy	skills	Skill update notices belong to skills	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-skill-update-notice-transport.e2e.test.ts	rt-agy	skills	Skill update notices belong to skills	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/agy-token-usage-transport.e2e.test.ts	rt-agy	token-usage	Main subject is token usage records	runtime adapter test stays
+autobyteus-web/tests/e2e/agy-large-org-launch-health-probe.mjs	rt-agy	orgs	Probes launching a large org	runtime adapter test stays
+autobyteus-web/tests/e2e/agy-process-restart-focus-continuation-probe.mjs	rt-agy	restart-resume	Probes a run continuing after a process restart	runtime adapter test stays
+autobyteus-server-ts/tests/integration/services/claude-model-catalog.integration.test.ts	rt-claude	runtime-management	Tests which models the Claude runtime offers, which is the model-list and availability feature.	runtime adapter test stays
+autobyteus-server-ts/tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts	rt-claude	background-tasks	Main subject is delegated background tasks, which the background-tasks group covers.	runtime adapter test stays
+autobyteus-server-ts/tests/integration/services/codex-model-catalog.integration.test.ts	rt-codex	runtime-management	Checks which models a runtime offers, which belongs to runtime availability and model lists.	runtime adapter test stays
+autobyteus-web/tests/integration/codex-turn-lifecycle-native-to-live-projection.integration.test.ts	rt-codex	streaming	Checks how the web projects live turn events into its state, which is stream handling.	runtime adapter test stays

@@ -11,7 +11,6 @@ import {
   startEngineHost,
   validateWithEngine,
 } from '../dist/engine/autobyteus-engine-controller.js';
-import { MINIMUM_AUTOBYTEUS_VERSION } from '../dist/engine/minimum-autobyteus-version.js';
 import {
   createFakeInstallation,
   createFakeServerFolder,
@@ -89,18 +88,14 @@ test('minimum check orders beta releases and names both versions on refusal', ()
   );
 });
 
-test('the recorded minimum is a valid AutoByteus release version', () => {
-  assert.match(MINIMUM_AUTOBYTEUS_VERSION, /^\d+\.\d+\.\d+(-beta\.\d+)?$/);
-});
-
 test('validate runs the engine check in a separate process and reports the installation version', async () => {
   const root = await tempDirectory('validate');
-  const fake = await createFakeInstallation(root, { version: '1.5.16' });
+  const fake = await createFakeInstallation(root);
   const installation = await resolveFake(fake);
 
   const { lines } = await captureConsole(() => validateWithEngine(installation, validateInput));
 
-  assert.deepEqual(lines, [`Using AutoByteus 1.5.16 at ${fake.location}`]);
+  assert.deepEqual(lines, [`Using AutoByteus ${FAKE_INSTALLATION_VERSION} at ${fake.location}`]);
   const log = await readEngineLog(fake.logPath);
   assert.equal(log.length, 1);
   assert.match(log[0], /^validate sample-app pid=\d+$/);

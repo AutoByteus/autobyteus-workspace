@@ -1,0 +1,11 @@
+{
+ "group": "others",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/architecture/server-package-contents.test.ts",
+   "group": "build-release",
+   "why": "Checks what the packaged server contains, which the catalog lists under build-release (server package contents), not a code-base architecture rule."
+  }
+ ],
+ "raw": ""
+}

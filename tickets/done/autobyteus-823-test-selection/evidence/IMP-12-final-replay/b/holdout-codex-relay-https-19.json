@@ -1,0 +1,43 @@
+{
+ "name": "holdout-codex-relay-https-19",
+ "picked": [
+  "app-config",
+  "claude-runtime",
+  "codex-runtime",
+  "computers",
+  "deepseek-runtime",
+  "grok-runtime",
+  "llm-providers",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "node-access": "The change is in the credential proxy: the new openai login-token route, the Codex login reader, the peer handler refusals, the relay offer and the C1 parser. It also changes who holds a credential.",
+  "codex-runtime": "The Codex app-server launch config gets a new loginToken branch: custom provider, placeholder login, relay Codex home. Both launch shapes (API-key and unrelayed) must be re-proven.",
+  "runtime-management": "Codex becomes signed in and available on a relayed node. This changes runtime availability and readiness.",
+  "settings": "The server-settings descriptions for the login-token runtimes list now include Codex.",
+  "web-shell": "The en and zh-CN localization of the setting descriptions changes, and localization tests live here.",
+  "remote-collaboration": "The relay is carried by the signed peer channel between nodes. The two-node integration tests and the node-pass handling are affected.",
+  "computers": "A sandbox started by the relay node is now offered codex_app_server in its start variables. This touches sandbox-manager and Docker-node startup.",
+  "claude-runtime": "The shared relay table, RelayCredential.accountId and the C1 type changes must leave the Claude login-token path unchanged.",
+  "grok-runtime": "The shared relay credential-source types and the login reader are extended, and the Grok login-token path must stay unchanged.",
+  "deepseek-runtime": "RelayedRuntimeKind is simplified, and the DeepSeek Harness relay launch uses that type.",
+  "app-config": "The change affects launch readiness through the runtime availability and registration impact. Application launch with no default runtime may depend on Codex sign-in.",
+  "llm-providers": "forwardWithVaultKey and the API-key relays (e.g. Gemini) get a changed credential shape, and these paths must stay unchanged.",
+  "server-lifecycle": "The C1 startup setting parser now accepts a new value, and startup still has to reject unknown names with PROVIDER_RELAY_SETTINGS_INVALID."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 589,
+ "all_files": 3224,
+ "meta": "{\"seconds\":11.23} attempt=1"
+}

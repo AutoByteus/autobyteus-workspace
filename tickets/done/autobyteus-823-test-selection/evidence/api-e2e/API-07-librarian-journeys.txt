@@ -1,0 +1,104 @@
+Case: API-07
+Command: journeys.sh: real pnpm check:test-catalog / test-catalog:files on a scratch clone, tree edited per journey, reset between
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS (Darwin 25.5.0, arm64), Node 22.21.1, pnpm 10.28.2; own shallow clone of the commit at /private/tmp/api823.vk9A3Q/clone; env -i with a temporary HOME for runs
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+
+## J0 baseline: the check, three times, with elapsed seconds
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.98
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.74
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+real 0.74
+
+## J1 new test in a group's folder is accepted and listed
+check:test-catalog: 3574 test files in 65 groups, 715 folder lines; OK
+    => exit 0
+24:server-unit (31)
+52:  autobyteus-server-ts/tests/unit/secret-management/node-access/zz-new-proof.test.ts
+67:    => exit 0
+
+## J2 new test in a folder no line covers is refused by name
+test file `autobyteus-server-ts/tests/unit/zz-loose.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+test file `autobyteus-web/tests/e2e/zz-loose-probe.test.mjs` is in no folder line's folder; put it in its group's folder or add a line
+check:test-catalog: 2 problem(s)
+    => exit 1
+
+## J3 new feature: new folder plus new group entry
+test file `autobyteus-server-ts/tests/unit/zz-new-feature/first.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+check:test-catalog: 1 problem(s)
+    => exit 1
+ 1 file changed, 7 insertions(+)
+check:test-catalog: 3574 test files in 66 groups, 716 folder lines; OK
+    => exit 0
+## zz-new-feature: A new feature (1 files)
+server-unit (1)
+  autobyteus-server-ts/tests/unit/zz-new-feature/first.test.ts
+    => exit 0
+
+## J4 move with git mv into an uncovered folder is refused
+test file `autobyteus-server-ts/tests/unit/test-vault-read-path.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+check:test-catalog: 1 problem(s)
+    => exit 1
+
+## J5 the same move with plain mv, not staged
+test file `autobyteus-server-ts/tests/unit/test-vault-read-path.test.ts` is in no folder line's folder; put it in its group's folder or add a line
+check:test-catalog: 1 problem(s)
+    => exit 1
+
+## J6 one-test folder line: delete its test with git rm, then with plain rm
+line: autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime  only file: autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/native-application-tool-search.e2e.test.ts
+-- git rm
+TEST-CATALOG.md:80: `autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/` is not an existing folder
+check:test-catalog: 1 problem(s)
+    => exit 1
+-- plain rm
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+    => exit 0
+
+## J7 bad catalog lines, each on the real catalog
+-- file line
+TEST-CATALOG.md:81: `autobyteus-server-ts/package.json` names a file, not a folder
+check:test-catalog: 1 problem(s)
+    => exit 1
+-- missing folder
+TEST-CATALOG.md:81: `autobyteus-server-ts/tests/unit/zz-absent` is not an existing folder
+check:test-catalog: 1 problem(s)
+    => exit 1
+-- folder without tests
+TEST-CATALOG.md:81: `docs` must end with /
+TEST-CATALOG.md:81: `docs` covers no test file
+check:test-catalog: 2 problem(s)
+    => exit 1
+-- repeated line
+TEST-CATALOG.md:81: `autobyteus-server-ts/tests/e2e/applications/autobyteus-runtime/` repeats line 80
+check:test-catalog: 1 problem(s)
+    => exit 1
+-- nested line
+TEST-CATALOG.md:1172: `autobyteus-server-ts/tests/unit/test-setup/` lies inside line 81 (`autobyteus-server-ts/tests`); lines never nest
+TEST-CATALOG.md:81: `autobyteus-server-ts/tests` covers no test file
+check:test-catalog: 346 problem(s)
+    => exit 1
+-- group without a line
+TEST-CATALOG.md:806: group `zz-empty-group` has no folder line
+check:test-catalog: 1 problem(s)
+    => exit 1
+-- unknown group in the reach-other-features table
+ 1 file changed, 18 insertions(+)
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+    => exit 0
+-- catalog absent
+check:test-catalog: cannot read its inputs: ENOENT: no such file or directory, open '<scratch>/journeys/TEST-CATALOG.md'
+    => exit 2
+test-catalog:files: cannot read its inputs: ENOENT: no such file or directory, open '<scratch>/journeys/TEST-CATALOG.md'
+    => exit 2
+
+## J8 test-catalog:files refusals
+-- unknown id
+test-catalog:files: unknown group id(s): zz-no-such-group
+    => exit 1
+-- no argument
+usage: pnpm test-catalog:files <group>... (the group ids of TEST-CATALOG.md)
+    => exit 1

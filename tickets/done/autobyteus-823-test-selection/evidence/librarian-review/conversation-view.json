@@ -1,0 +1,161 @@
+{
+ "group": "conversation-view",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/all-runtime-send-message-matrix.e2e.test.ts",
+   "group": "agent-runs",
+   "why": "Server e2e that sends messages to a run on every runtime, which is run lifecycle rather than rendering."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-execution/pending-system-instruction-event.test.ts",
+   "group": "agent-runs",
+   "why": "Server-side agent-execution event test, not conversation rendering."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatComposer.spec.ts",
+   "group": "composer",
+   "why": "Tests the message composer."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatMessageInput.spec.ts",
+   "group": "composer",
+   "why": "Tests the message input box."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatDraftRows.spec.ts",
+   "group": "composer",
+   "why": "Tests composer draft rows."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/chatComposerMenus.spec.ts",
+   "group": "composer",
+   "why": "Tests composer menus."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatModelMenu.spec.ts",
+   "group": "run-settings",
+   "why": "Model selection menu."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatModelMenu.refresh.spec.ts",
+   "group": "run-settings",
+   "why": "Model selection menu refresh."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatThinkingControl.spec.ts",
+   "group": "run-settings",
+   "why": "Thinking and model config control."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/chatThinkingMenu.spec.ts",
+   "group": "run-settings",
+   "why": "Thinking and model config menu."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.spec.ts",
+   "group": "workspaces",
+   "why": "Workspace selection menu."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts",
+   "group": "workspaces",
+   "why": "Workspace folder selection."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.projects.spec.ts",
+   "group": "workspaces",
+   "why": "Workspace menu behavior."
+  },
+  {
+   "path": "autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.remove.spec.ts",
+   "group": "workspaces",
+   "why": "Workspace removal in the menu."
+  },
+  {
+   "path": "autobyteus-web/composables/chat/__tests__/useChatModelCatalog.spec.ts",
+   "group": "run-settings",
+   "why": "Model catalog for model choice."
+  },
+  {
+   "path": "autobyteus-web/composables/chat/__tests__/useChatModelCatalog.refresh.spec.ts",
+   "group": "run-settings",
+   "why": "Model catalog refresh."
+  },
+  {
+   "path": "autobyteus-web/utils/chat/__tests__/chatLastModelPreference.spec.ts",
+   "group": "run-settings",
+   "why": "Last-used model preference."
+  },
+  {
+   "path": "autobyteus-web/components/conversation/__tests__/TurnFailureSwitchPicker.spec.ts",
+   "group": "runtime-switch",
+   "why": "Picker for switching runtime or model after a turn failure."
+  },
+  {
+   "path": "autobyteus-web/components/progress/__tests__/BackgroundTaskPanel.spec.ts",
+   "group": "background-tasks",
+   "why": "Background task panel."
+  },
+  {
+   "path": "autobyteus-web/components/progress/__tests__/BackgroundTaskPanel.inspection.spec.ts",
+   "group": "background-tasks",
+   "why": "Background task panel inspection."
+  },
+  {
+   "path": "autobyteus-web/components/progress/__tests__/CompactionActivityItem.spec.ts",
+   "group": "compaction",
+   "why": "Compaction card display."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/McpBulkImportView.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "MCP management."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/McpGatewayPanel.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "MCP gateway."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/McpManagementTabs.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "MCP management tabs."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/McpSecretMoveBanner.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "MCP server management."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/McpServerCard.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "MCP server card."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/McpServerFormModal.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "MCP server form."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/ToolCard.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "Tool management listing card."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/ToolDetailsModal.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "Tool management details modal."
+  },
+  {
+   "path": "autobyteus-web/components/tools/__tests__/ToolsManagementWorkspace.reloadSchema.spec.ts",
+   "group": "mcp-and-tool-lists",
+   "why": "Tool management schema reload."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/runStatusStoreLastActivity.spec.ts",
+   "group": "agent-runs",
+   "why": "Run status store."
+  }
+ ],
+ "raw": ""
+}

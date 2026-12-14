@@ -1,0 +1,26 @@
+{
+ "group": "rt-claude",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/integration/services/claude-model-catalog.integration.test.ts",
+   "group": "runtime-management",
+   "why": "Tests which models the Claude runtime offers, which is the model-list and availability feature."
+  },
+  {
+   "path": "autobyteus-web/components/settings/__tests__/ClaudeRuntimeCard.spec.ts",
+   "group": "runtime-management",
+   "why": "Tests the Claude card in the Agent Runtimes settings page, which belongs to runtime management."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/claude-delegated-background-task.e2e.test.ts",
+   "group": "background-tasks",
+   "why": "Main subject is delegated background tasks, which the background-tasks group covers."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/runtime/autobyteus-claude-5-5-live.e2e.test.ts",
+   "group": "rt-native",
+   "why": "Name suggests the AutoByteus native runtime run on a Claude model, not the Claude Agent SDK runtime."
+  }
+ ],
+ "raw": ""
+}

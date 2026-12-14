@@ -1,0 +1,33 @@
+{
+ "name": "holdout-org-task-root-696",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "orgs",
+  "others",
+  "projects",
+  "run-history",
+  "server-lifecycle",
+  "streaming",
+  "teams"
+ ],
+ "why": {
+  "projects": "The Project Task service, task root view builder and Projects panel/page (topRun, change feed) are what the ticket changes and proves.",
+  "collaboration": "The change is in collaboration-composition.ts (the topRun resolver, delegation tree topOf, container directory), so delegation and collaboration tests must run.",
+  "orgs": "The Org delegator's topRun becomes { kind: agent_org, runId }, and the Org view and history must list and open the unit's worker row (CM-3).",
+  "teams": "Team units and Team workers delegated by an Org, and Team delegator behavior must stay unchanged; the probe covers Team workers.",
+  "agent-runs": "Opening a worker from a Task card (agent worker, run open) and standalone Agent delegator behavior must remain unchanged.",
+  "run-history": "isTaskRootTopRunListed relies on agentOrgHistory and run-list rows, so the history and run tree must still list and open the worker rows.",
+  "streaming": "The Projects change feed carries the topRun value and must stay consistent with GraphQL.",
+  "server-lifecycle": "The composition root (src/compositions) is changed, so its composition tests are affected."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 808,
+ "all_files": 3209,
+ "meta": "{\"seconds\":4.055} attempt=1"
+}

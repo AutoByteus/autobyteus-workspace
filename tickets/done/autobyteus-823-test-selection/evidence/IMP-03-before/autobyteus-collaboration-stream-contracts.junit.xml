@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="an Org's view shows an agent's status (autobyteus-688 C-6)" time="0.002216" classname="test"/>
+	<testcase name="an Org's view carries no agent conversation and no content batch (autobyteus-688 C-6)" time="0.000706" classname="test"/>
+	<testcase name="an Agent root view is its own agent's: the runs it delegated, their statuses and input are not in it (autobyteus-461 SR-083, SR-084)" time="0.002543" classname="test"/>
+	<testcase name="an Agent root view correlates its agent, and carries no message log (autobyteus-358)" time="0.000586" classname="test"/>
+	<testcase name="an Agent root view names its live sequence, or null for a stored view; the field is required (autobyteus-358)" time="0.000579" classname="test"/>
+	<testcase name="Agent root events, lifecycle and commands use root kind 'agent'; SEND_MESSAGE takes mentions" time="0.001316" classname="test"/>
+	<testcase name="Org trees have their own parts only: no collaborators list, no delegated runs (SR-084)" time="0.000555" classname="test"/>
+	<testcase name="an Agent root's message event carries its two parties; each names its run ID, its address and its node when another (autobyteus-565)" time="0.001124" classname="test"/>
+	<testcase name="participant messages carry stored messages of every root kind; a Team message may be empty (autobyteus-358)" time="0.002314" classname="test"/>
+	<testcase name="a page is at most 50, says whether older ones follow, and starts after a strict cursor (autobyteus-565)" time="0.000522" classname="test"/>
+	<testcase name="counterparts name each other agent the tree does not: past (autobyteus-469 D-5), another local run, another node (autobyteus-565)" time="0.000926" classname="test"/>
+	<testcase name="current versionless Org snapshot carries exact live held/queued state" time="0.004186" classname="test"/>
+	<testcase name="rejects duplicate/unowned input projections and missing live input field" time="0.001066" classname="test"/>
+	<testcase name="live projection is strict and has no durable outbox or retired child fields" time="0.001370" classname="test"/>
+	<testcase name="a wire Org tree of members without a pending switch is valid" time="0.002272" classname="test"/>
+	<testcase name="a direct Agent that carries pendingRuntimeSwitch is not a wire tree" time="0.000622" classname="test"/>
+	<testcase name="an Agent of a mounted Team that carries pendingRuntimeSwitch is not a wire tree" time="0.000337" classname="test"/>
+	<testcase name="a view carries no remote rows or their summaries: a peer run is a row of the run's tree (autobyteus-461 SR-084)" time="0.001850" classname="test"/>
+	<testcase name="a view takes no Retry: a peer row's Retry goes over /ws/run-status (autobyteus-461 SR-090)" time="0.000188" classname="test"/>
+	<testcase name="requires explicit family and exact matching branch" time="0.002867" classname="test"/>
+	<testcase name="parses a native AGY Org snapshot at root, direct Agent, nested Team and nested Agent scopes" time="0.002488" classname="test"/>
+	<testcase name="keeps all pre-existing Org snapshot runtime kinds valid" time="0.000398" classname="test"/>
+	<testcase name="requires sequenced events and an exact Org-root client command" time="0.000693" classname="test"/>
+	<testcase name="requires one correlated status for every live own Agent; the runs it delegated are its tree's rows (SR-083, SR-084)" time="0.000793" classname="test"/>
+	<testcase name="rejects duplicate and sidecar AgentOrg member identities" time="0.000323" classname="test"/>
+	<testcase name="requires each configured Team coordinator to be one of that Team's direct Agents" time="0.000377" classname="test"/>
+	<testcase name="an Org's own agents are correlated by run identity and address" time="0.000402" classname="test"/>
+	<testcase name="autobyteus-448: an Org's own agent status carries the required running background task count" time="0.000486" classname="test"/>
+	<testcase name="run-status: a client subscribes and unsubscribes by run (kind and ID)" time="0.002200" classname="test"/>
+	<testcase name="run-status: the server's snapshot, change and tree notice" time="0.001361" classname="test"/>
+	<testcase name="run-status (SR-086 G-A2 … G-A4): a run's own state: its status, not_found, or unreachable with its node" time="0.000925" classname="test"/>
+	<testcase name="run-status (SR-090): a client asks the nodes of held peer runs again, by run ID" time="0.000339" classname="test"/>
+	<testcase name="run-status (autobyteus-83): an agent's and a run's open failure travel beside the status, a required boolean; status is unchanged" time="0.000415" classname="test"/>
+	<testcase name="autobyteus-83: the Org stream's CONTINUE_TURN and its result" time="0.000843" classname="test"/>
+	<testcase name="run-tree (autobyteus-461 SR-084): a row with its launch and peer answer; a row error has no target; unknown fields are refused" time="0.003284" classname="test"/>
+	<testcase name="run-tree (autobyteus-669 S-4): a row names its run's definition, optionally; an empty one is refused" time="0.000442" classname="test"/>
+	<testcase name="run-tree: the view stream's tree snapshot and a numbered change event (agent and org views)" time="0.000974" classname="test"/>
+	<testcase name="run-tree: a client applies a change to the rows it has, in display order (a new row under its parent, siblings in the order they came)" time="0.000284" classname="test"/>
+	<testcase name="the one task-execution key: agent:&lt;id> or team:&lt;id> (autobyteus-435)" time="0.000386" classname="test"/>
+	<testcase name="the shared team status fold ranks offline &lt; idle &lt; error &lt; initializing &lt; running" time="0.000465" classname="test"/>
+	<!-- tests 40 -->
+	<!-- suites 0 -->
+	<!-- pass 40 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 263.203292 -->
+</testsuites>

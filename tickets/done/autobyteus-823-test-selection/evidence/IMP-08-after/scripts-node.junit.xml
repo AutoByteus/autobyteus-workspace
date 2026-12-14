@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="versions order like semantic versions" time="0.001007" classname="test"/>
+	<testcase name="the minimum is the earliest v* release that contains the last SDK source change" time="0.779391" classname="test"/>
+	<testcase name="a change to the devkit source does not move the minimum" time="0.348317" classname="test"/>
+	<testcase name="a release on another branch does not count" time="0.413383" classname="test"/>
+	<testcase name="no release carries the SDK source: refuse with the fix" time="0.220470" classname="test"/>
+	<testcase name="uncommitted SDK source changes are refused" time="0.123304" classname="test"/>
+	<testcase name="version sets the four versions, the starter ranges and the minimum" time="0.368592" classname="test"/>
+	<testcase name="version writes nothing when no release carries the SDK source, or the version is invalid" time="0.234909" classname="test"/>
+	<testcase name="verify (branch run) checks versions and starter ranges, not the minimum" time="0.151786" classname="test"/>
+	<testcase name="verify reports a starter range that does not match the version" time="0.092025" classname="test"/>
+	<testcase name="verify --tag checks the tag version and the committed minimum" time="0.435084" classname="test"/>
+	<testcase name="verify --tag fails when no release carries the SDK source" time="0.219572" classname="test"/>
+	<testcase name="the command line: exit codes and usage" time="0.154164" classname="test"/>
+	<testcase name="current generation with both verified architectures; unrelated failed run not authoritative" time="0.005215" classname="test"/>
+	<testcase name="missing secret refuses" time="0.000452" classname="test"/>
+	<testcase name="branch policy refuses" time="0.000397" classname="test"/>
+	<testcase name="extra policy refuses" time="0.000311" classname="test"/>
+	<testcase name="review gate refuses" time="0.000270" classname="test"/>
+	<testcase name="setup claim refuses" time="0.000186" classname="test"/>
+	<testcase name="public-only input refuses" time="0.000368" classname="test"/>
+	<testcase name="secret updated at job start refuses" time="0.000382" classname="test"/>
+	<testcase name="later creation refuses" time="0.000510" classname="test"/>
+	<testcase name="recreated env refuses" time="0.000564" classname="test"/>
+	<testcase name="anchor overwritten refuses" time="0.000451" classname="test"/>
+	<testcase name="job failed refuses" time="0.000296" classname="test"/>
+	<testcase name="wrong attempt refuses" time="0.000235" classname="test"/>
+	<testcase name="wrong repo refuses" time="0.000227" classname="test"/>
+	<testcase name="manual run refuses" time="0.000216" classname="test"/>
+	<testcase name="unbound tag refuses" time="0.000236" classname="test"/>
+	<testcase name="different signer code refuses" time="0.000230" classname="test"/>
+	<testcase name="label only refuses" time="0.000215" classname="test"/>
+	<testcase name="missing arch refuses" time="0.000366" classname="test"/>
+	<testcase name="wrong version refuses" time="0.000284" classname="test"/>
+	<testcase name="superseded asset refuses" time="0.000863" classname="test"/>
+	<testcase name="wrong public key refuses" time="0.000925" classname="test"/>
+	<testcase name="invalid arm64 signature refuses" time="0.000468" classname="test"/>
+	<testcase name="metadata not record refuses" time="0.000384" classname="test"/>
+	<testcase name="permission failure refuses" time="0.000354" classname="test"/>
+	<testcase name="no successful current witness, including first bootstrap" time="0.000448" classname="test"/>
+	<testcase name="(a) a witness that ran an older reviewed version is accepted and names it" time="0.001154" classname="test"/>
+	<testcase name="(b) a witness whose files equal no single reviewed version is refused" time="0.000502" classname="test"/>
+	<testcase name="(c) the commit to tag with the latest digests passes and returns its reviewedAt" time="0.000081" classname="test"/>
+	<testcase name="(d) one changed file at the commit to tag is refused, naming that file" time="0.000085" classname="test"/>
+	<testcase name="(e) a commit to tag equal to an older reviewed version only is refused" time="0.000070" classname="test"/>
+	<testcase name="(f) repository drift: the signing files on disk equal the latest reviewed version" time="0.003558" classname="test"/>
+	<testcase name="(g) every reviewed version lists exactly the five signing files" time="0.000645" classname="test"/>
+	<testcase name="ordered first setup, sole backup, no accidental replacement" time="0.049345" classname="test"/>
+	<testcase name="interruption after material write 1 cannot regenerate" time="0.001138" classname="test"/>
+	<testcase name="interruption after material write 2 cannot regenerate" time="0.015500" classname="test"/>
+	<testcase name="interruption after material write 3 cannot regenerate" time="0.012764" classname="test"/>
+	<testcase name="interruption after material write 4 cannot regenerate" time="0.008812" classname="test"/>
+	<testcase name="interruption after material write 5 cannot regenerate" time="0.009555" classname="test"/>
+	<testcase name="interruption after material write 6 cannot regenerate" time="0.012049" classname="test"/>
+	<testcase name="claimed or partial setup refuses before generation" time="0.000798" classname="test"/>
+	<testcase name="stdin-only exact destination; child diagnostics not surfaced on failure" time="0.002061" classname="test"/>
+	<testcase name="claim race is create-only; second operator cannot create file" time="0.002409" classname="test"/>
+	<testcase name="explicit saved confirmation and exact backup identity required" time="0.013008" classname="test"/>
+	<testcase name="inventory fails closed on wider declarations, shadow/claim, denied or truncated lists" time="0.000988" classname="test"/>
+	<testcase name="disposable rotation checks the prior witness and fingerprint; unused on production" time="0.053098" classname="test"/>
+	<testcase name="unsafe directory or existing destination never overwritten" time="0.001063" classname="test"/>
+	<testcase name="changed protection or lost claim refuses before upload and preserves custody" time="0.024319" classname="test"/>
+	<testcase name="CLI refuses tracing before it can acquire a claim or generate material" time="0.039467" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: one prior signed sidecar on an older release" time="0.000736" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: prior signer executed but assets absent" time="0.000709" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: prior ambiguous execution" time="0.000453" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: active managed release" time="0.000687" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: release metadata denied" time="0.000605" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: job metadata denied" time="0.000564" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: release disappeared" time="0.000424" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: previously observed run unavailable" time="0.001390" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: unknown workflow code" time="0.000541" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: partial release page" time="0.000459" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: partial asset listing" time="0.000442" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: attempt mismatch" time="0.000454" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: missing signer" time="0.000450" classname="test"/>
+	<testcase name="empty settings do not allow first provisioning: earlier successful attempt later skipped" time="0.001013" classname="test"/>
+	<testcase name="complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup" time="0.008024" classname="test"/>
+	<testcase name="scope conflict appearing during read-only history inspection still refuses before claim" time="0.001006" classname="test"/>
+	<testcase name="custody reserved during history inspection is preserved before any provisioning write" time="0.001167" classname="test"/>
+	<testcase name="production trust cannot use absent provisioning or a build-only key implicitly" time="0.119920" classname="test"/>
+	<testcase name="build-only trust is fresh, separate from supplied production public key" time="0.065262" classname="test"/>
+	<testcase name="signing/metadata CLI binds exact final bytes, canonical asset, version, arch and key" time="0.734081" classname="test"/>
+	<testcase name="canonical" time="0.001232" classname="test"/>
+	<testcase name="duplicate" time="0.000202" classname="test"/>
+	<testcase name="unknown" time="0.000071" classname="test"/>
+	<testcase name="missing" time="0.000111" classname="test"/>
+	<testcase name="float" time="0.000068" classname="test"/>
+	<testcase name="channel" time="0.000135" classname="test"/>
+	<testcase name="version" time="0.000094" classname="test"/>
+	<testcase name="writer" time="0.000048" classname="test"/>
+	<testcase name="too-large" time="0.000282" classname="test"/>
+	<testcase name="no-newline" time="0.000351" classname="test"/>
+	<testcase name="wrong-product" time="0.000105" classname="test"/>
+	<testcase name="wrong-signature" time="0.000159" classname="test"/>
+	<testcase name="runs the image read-only in a networkless stock ubuntu:24.04 container after asserting libz.so is absent" time="0.245193" classname="test"/>
+	<testcase name="a container failure fails the check with the container message" time="0.203220" classname="test"/>
+	<testcase name="a missing IMAGE argument or a missing docker fails loudly" time="0.073054" classname="test"/>
+	<testcase name="development template accepts exactly the approved credential-free schema" time="0.000991" classname="test"/>
+	<testcase name="materialization owns the fixed development data paths and routing keys" time="0.033967" classname="test"/>
+	<testcase name="runtime materialization retains non-launcher settings, replaces owned assignments and drops former locations" time="0.000355" classname="test"/>
+	<testcase name="occupied fixed ports are rejected before stack startup" time="0.007255" classname="test"/>
+	<testcase name="parseArguments: one mode at most, and nothing unknown" time="0.001683" classname="test"/>
+	<testcase name="contract walk: ticket evidence passes, strict is refused until the base is integrated, and a crossing pair fails after the merge" time="2.369795" classname="test"/>
+	<testcase name="ticket stage: a ticket that adds both directions itself fails, and its report says it is not delivery evidence" time="0.847127" classname="test"/>
+	<testcase name="--base compares an ancestor; a same-commit replay is complete and says nothing new" time="0.689663" classname="test"/>
+	<testcase name="a change that removes a pair is listed as removed and exits 0; the report is deterministic" time="0.795550" classname="test"/>
+	<testcase name="review findings do not change the exit; a computed import is a site without its expression text" time="0.472645" classname="test"/>
+	<testcase name="a candidate cannot allow itself: files that look like an allowance or a baseline change nothing" time="0.489760" classname="test"/>
+	<testcase name="it writes nothing and runs no source: refs, index and files are as they were, and a top-level side effect never happens" time="0.592105" classname="test"/>
+	<testcase name="uncommitted check inputs refuse the run: modified, untracked, staged and conflicted; unrelated and test files do not" time="0.504757" classname="test"/>
+	<testcase name="an unmerged path refuses the run with its name" time="0.500696" classname="test"/>
+	<testcase name="refusals name their cause and keep stdout empty: bad arguments, a missing target, an unrelated target, a non-ancestor base" time="0.713677" classname="test"/>
+	<testcase name="coverage failures are exit 2 and name the side, the commit and the file: bad manifest, missing scope, unresolved import, an alias outside the web scope, syntax error" time="3.635386" classname="test"/>
+	<testcase name="the spawned command exits with the status of the comparison: 0, 1 and 2, with the report on stdout and the refusal on stderr" time="1.062099" classname="test"/>
+	<testcase name="the parsers come from the tool checkout: a copy of the tool without autobyteus-web/package.json cannot load them and exits 2" time="0.234143" classname="test"/>
+	<testcase name="the same revision: no difference and exit 0" time="0.002085" classname="test"/>
+	<testcase name="a smaller revision: removed pairs are listed, never credited, and the exit is 0" time="0.000736" classname="test"/>
+	<testcase name="a new reciprocal pair fails at every depth where it exists, with a witness for each direction" time="0.001032" classname="test"/>
+	<testcase name="an exchanged pair keeps every total equal and still fails; the old one is only listed as removed" time="0.000452" classname="test"/>
+	<testcase name="a returning pair is a new pair: the base is the only reference, not history" time="0.000195" classname="test"/>
+	<testcase name="a renamed folder carrying the same pair is a new pair" time="0.000176" classname="test"/>
+	<testcase name="a new pair inside an existing cyclic group fails and also reports the group finding" time="0.000327" classname="test"/>
+	<testcase name="a zero-pair revision with one-way imports only is exit 0" time="0.000424" classname="test"/>
+	<testcase name="a pair made only of type-only imports is still a pair" time="0.000349" classname="test"/>
+	<testcase name="a three-way loop with no reciprocal pair does not fail, and the new group is a finding" time="0.000576" classname="test"/>
+	<testcase name="an enlarged group of the same size as a removed one is judged by membership, not size" time="0.000242" classname="test"/>
+	<testcase name="a merge of two groups is one finding that names both prior sizes" time="0.000269" classname="test"/>
+	<testcase name="a new edge inside a group whose membership is unchanged is a finding with its witness" time="0.000126" classname="test"/>
+	<testcase name="a type-only direction that now carries a value import is a finding, not a failure" time="0.000152" classname="test"/>
+	<testcase name="a direction that was already a value direction is not a flip" time="0.000125" classname="test"/>
+	<testcase name="computed sites and tracked assets are findings by identity and multiplicity, not by line" time="0.000244" classname="test"/>
+	<testcase name="removed computed sites and assets are not findings" time="0.000076" classname="test"/>
+	<testcase name="package directions: an added and a removed direction are listed with counts and a witness" time="0.000210" classname="test"/>
+	<testcase name="an inventory change is a finding: a scope added or removed between the two revisions" time="0.000104" classname="test"/>
+	<testcase name="a blocker and warnings together: the exit is 1 and the findings are still reported" time="0.000115" classname="test"/>
+	<testcase name="the witness prefers an occurrence the change introduced over an older one that sorts earlier" time="0.000341" classname="test"/>
+	<testcase name="the comparison is deterministic: the same inputs give the same JSON" time="0.000198" classname="test"/>
+	<testcase name="strongly connected components: only groups of more than one node, by member" time="0.001314" classname="test"/>
+	<testcase name="strongly connected components: a long chain closed by one edge is one group and does not recurse" time="0.038358" classname="test"/>
+	<testcase name="folder views: every depth projects the same files, short paths stay short and the scope folder is &amp;quot;.&amp;quot;" time="0.000873" classname="test"/>
+	<testcase name="a pair is two directed folder edges; its key is the lexical order of the folders, at its own depth" time="0.000428" classname="test"/>
+	<testcase name="edges inside one folder are not folder edges, but they are file edges; a pair can exist at depth 3 only" time="0.000453" classname="test"/>
+	<testcase name="the same folder names in two scopes are two identities" time="0.000469" classname="test"/>
+	<testcase name="the file view without type-only imports keeps dynamic imports and drops type imports" time="0.000198" classname="test"/>
+	<testcase name="witness: a value import first, then dynamic, then type-only, then the smallest location; a preferred one before them" time="0.000127" classname="test"/>
+	<testcase name="package graph: bare package names and cross-scope imports are package directions, never self edges" time="0.000355" classname="test"/>
+	<testcase name="computed sites and assets keep multiplicity and drop line offsets from their identity" time="0.000427" classname="test"/>
+	<testcase name="a scope with no edge is still counted, and every occurrence is kept for witnesses" time="0.000159" classname="test"/>
+	<testcase name="openRepository: a folder outside any work tree is a diagnostic" time="0.269085" classname="test"/>
+	<testcase name="strict: the fetched target must be contained in HEAD, and it is the base" time="0.494130" classname="test"/>
+	<testcase name="strict: a target that moved on, or diverged from the branch, is not contained and the diagnostic says what to do" time="0.612341" classname="test"/>
+	<testcase name="a missing fetched target is a diagnostic that names the fetch, and the check never fetches" time="0.423103" classname="test"/>
+	<testcase name="ticket: the single merge base of the target and HEAD is the base" time="0.568447" classname="test"/>
+	<testcase name="ticket: several merge bases are refused, and the diagnostic names the remedy" time="0.846136" classname="test"/>
+	<testcase name="ticket: unrelated histories are refused" time="0.556939" classname="test"/>
+	<testcase name="a shallow clone: the ticket merge base is refused; the strict check still works when the target is contained" time="0.567618" classname="test"/>
+	<testcase name="base: an ancestor of HEAD is accepted (diagnostic only); a non-ancestor and an unknown name are refused" time="0.649244" classname="test"/>
+	<testcase name="a ref that looks like a Git option is a name, never an option" time="0.385855" classname="test"/>
+	<testcase name="dirtyInputs: modified, staged, untracked, renamed and unmerged inputs block; unrelated and test files do not" time="0.383735" classname="test"/>
+	<testcase name="dirtyInputs: a merge conflict is reported as a conflict, and an ignored file is not an input" time="0.598391" classname="test"/>
+	<testcase name="readTree: only the relevant paths come back, with mode, type and object id; spaces and non-ASCII names survive" time="0.435312" classname="test"/>
+	<testcase name="readTree: a symlink and its mode are visible to the caller, which decides" time="0.420233" classname="test"/>
+	<testcase name="readBlobs: batches, duplicates, empty and binary blobs, and a missing object" time="0.627157" classname="test"/>
+	<testcase name="the parsers are the ones autobyteus-web declares" time="0.000640" classname="test"/>
+	<testcase name="a missing parser package is a diagnostic that names the remedy, not a crash" time="0.001145" classname="test"/>
+	<testcase name="static imports: a type-only declaration or only inline type bindings are T; everything else is V" time="0.004323" classname="test"/>
+	<testcase name="re-exports follow the same rule; a plain export has no module" time="0.001445" classname="test"/>
+	<testcase name="import-equals, import types, require and literal dynamic imports" time="0.001452" classname="test"/>
+	<testcase name="computed targets are review sites with a stable identity, and the expression text is never kept" time="0.001086" classname="test"/>
+	<testcase name="comments and strings that look like imports are not imports" time="0.000651" classname="test"/>
+	<testcase name="line numbers are those of the statement start, and tsx files parse" time="0.000891" classname="test"/>
+	<testcase name="a .vue file contributes its script and script-setup blocks, with their own line offsets, and nothing from the template" time="0.006709" classname="test"/>
+	<testcase name="a .vue file with only a template has no import, and unsupported or broken sources stop the check with their path" time="0.001510" classname="test"/>
+	<testcase name="the reader parses a blob once per script family and hands the same result to every revision" time="0.000169" classname="test"/>
+	<testcase name="resolution splits a file into files, packages and assets; externals vanish; a miss names the file and line" time="0.000208" classname="test"/>
+	<testcase name="path policy: sources are sources, and tests, declarations, configuration, tooling and tickets are not" time="0.000867" classname="test"/>
+	<testcase name="path policy: manifests, and the check inputs that include them, tracked assets and sources" time="0.000518" classname="test"/>
+	<testcase name="the inventory of the required scopes: 17 scopes, each with its file, and package names by manifest" time="0.001172" classname="test"/>
+	<testcase name="the deepest scope owns a file: a nested template package, the web internal marker and a file outside every scope" time="0.000395" classname="test"/>
+	<testcase name="the root package.json is the runner and owns no scope; ignored manifests and tests do not count" time="0.000334" classname="test"/>
+	<testcase name="a manifest no reviewed rule classifies stops the check instead of being skipped" time="0.000973" classname="test"/>
+	<testcase name="bad manifests: empty, invalid JSON, not an object, non-string name, duplicate name, not a regular file" time="0.000494" classname="test"/>
+	<testcase name="a source symlink or submodule in a scope stops the check" time="0.000339" classname="test"/>
+	<testcase name="a missing required scope is a coverage error; a scope without sources is another; there is no silent switch of owner" time="0.000920" classname="test"/>
+	<testcase name="a new package with a reviewed layout becomes a scope without a rule change" time="0.000546" classname="test"/>
+	<testcase name="resolver: relative paths, the .js counterpart of a .ts file, directory indexes, extensions, queries and hashes" time="0.000589" classname="test"/>
+	<testcase name="resolver: a relative import into another scope resolves to that scope, and a missing local file is a coverage error" time="0.000743" classname="test"/>
+	<testcase name="resolver: a tracked asset resolves as an asset, never as code, and an unresolved asset is an error" time="0.000230" classname="test"/>
+	<testcase name="resolver: the web aliases apply to the web scope only; elsewhere an alias stops the check instead of leaving the graph" time="0.000496" classname="test"/>
+	<testcase name="resolver: a bare package name or subpath is a package direction (the longest name wins); anything else is external" time="0.000241" classname="test"/>
+	<testcase name="isTestFile: the definition, tickets excluded" time="0.000937" classname="test"/>
+	<testcase name="a correct catalog: each file resolves to its one line, no problem" time="0.001350" classname="test"/>
+	<testcase name="refusal: a test file in no line's folder (uncovered)" time="0.000179" classname="test"/>
+	<testcase name="refusal: a line under no defined group (unknown group)" time="0.000144" classname="test"/>
+	<testcase name="refusal: a line that names a file" time="0.000258" classname="test"/>
+	<testcase name="refusal: a line that names a missing folder" time="0.000089" classname="test"/>
+	<testcase name="refusal: a line that covers no test file (empty line)" time="0.000132" classname="test"/>
+	<testcase name="refusal: a line without the trailing slash" time="0.000130" classname="test"/>
+	<testcase name="refusal: a repeated line" time="0.000334" classname="test"/>
+	<testcase name="refusal: a nested line" time="0.000360" classname="test"/>
+	<testcase name="refusal: a group without a line" time="0.000129" classname="test"/>
+	<testcase name="refusal: an unparsable catalog (no Groups section, a missing field, a bad item, a bad or repeated id)" time="0.000275" classname="test"/>
+	<testcase name="a group's other prose and the sections after Groups are not read as lines" time="0.000078" classname="test"/>
+	<testcase name="layerOf: each row of the ordered rule, first match wins" time="0.000376" classname="test"/>
+	<testcase name="check: exit 0 and a summary on a tree that agrees with its catalog, from a subfolder too" time="0.325706" classname="test"/>
+	<testcase name="check: exit 1 names an untracked test file outside every line, and a line that covers nothing" time="0.151826" classname="test"/>
+	<testcase name="check: exit 1 on a catalog it cannot parse" time="0.151933" classname="test"/>
+	<testcase name="check: exit 2 without a catalog, outside a repository, or with an argument" time="0.232486" classname="test"/>
+	<testcase name="files: each file of the named groups under its layer key, groups in the order named" time="0.151626" classname="test"/>
+	<testcase name="files: exit 1 on an unknown id, on no id, and on a catalog it cannot parse; a check problem only warns" time="0.357884" classname="test"/>
+	<testcase name="files: exit 2 without a catalog" time="0.107281" classname="test"/>
+	<!-- tests 211 -->
+	<!-- suites 0 -->
+	<!-- pass 211 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 12996.349458 -->
+</testsuites>

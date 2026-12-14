@@ -1,0 +1,40 @@
+{
+ "name": "holdout-codex-relay-https-19",
+ "picked": [
+  "app-config",
+  "claude-runtime",
+  "codex-runtime",
+  "computers",
+  "deepseek-runtime",
+  "grok-runtime",
+  "llm-providers",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "runtime-management",
+  "server-lifecycle",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "node-access": "The change is mostly in the credential-proxy provider relays: the new openai login-token route, the Codex login reader, the peer handler's refusals, the relay offer, and the C1 parser.",
+  "codex-runtime": "The Codex app-server launch gains a loginToken branch (custom provider, placeholder login, relay Codex home), and Codex API-key and unrelayed launches must stay unchanged.",
+  "runtime-management": "The Codex launch config lives under runtime-management/codex, and Codex becoming signed in and available on a relayed node affects runtime availability.",
+  "settings": "The server-settings descriptions for the login-token runtimes setting now list Codex.",
+  "web-shell": "The web localization files (en and zh-CN server setting descriptions) change.",
+  "computers": "Sandbox start variables now offer codex_app_server, so the sandbox manager and the offer tests are affected.",
+  "remote-collaboration": "Relayed calls go over the signed peer channel between nodes, and the two-node relay integration tests exercise the new Codex route.",
+  "claude-runtime": "Claude login-token relay behavior must stay unchanged; the shared relay types and the credential source change.",
+  "grok-runtime": "Grok login-token relay behavior must stay unchanged; the shared reader, relay types and credential attach path change.",
+  "server-lifecycle": "C1 is a startup contract, and the parser now accepts codex_app_server while still failing startup on unknown names."
+ },
+ "expected": 4,
+ "hit": 4,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 507,
+ "all_files": 3224,
+ "meta": "{\"seconds\":9.46} attempt=1"
+}

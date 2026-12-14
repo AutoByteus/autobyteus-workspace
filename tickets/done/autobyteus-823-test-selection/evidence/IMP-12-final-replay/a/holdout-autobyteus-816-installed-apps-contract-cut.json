@@ -1,0 +1,31 @@
+{
+ "name": "holdout-autobyteus-816-installed-apps-contract-cut",
+ "picked": [
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "node-access",
+  "others",
+  "phone",
+  "web-shell"
+ ],
+ "why": {
+  "app-catalog": "The ticket changes the application bundle diagnostics, the catalog snapshot, the listing reader and service (`runnabilityHere`, `minimumAutoByteus`, `reinstall`), and the application GraphQL types. It also changes the web application store and the installed and listed lists.",
+  "app-pages": "The Applications page gets a refused-app card, an Available card change, a \u22ef contrast change, new page-store actions, new GraphQL application types, and the Update AutoByteus link to Settings.",
+  "phone": "The phone Applications screen gets refused-app rows, and the empty state now shows only when nothing is installed. The phone probe and the mobile component tests cover this.",
+  "node-access": "The new `reinstallListedApplication` mutation is owner-only. `detail` is returned only on owner requests, through a new non-throwing owner check. A new route or mutation also needs its permission tests.",
+  "app-runtime": "The manifest parser's refusal kinds and the bundle service's snapshot and diagnostics feed application backends, orchestration and the standalone host. Their tests build or parse application bundles.",
+  "web-shell": "The ticket adds localization keys in en and zh-CN and removes old ones. The localization boundary and literal audits run over them.",
+  "app-config": "The app-config tests install and launch applications through the bundle catalog and the listing, so they may be affected by the changed diagnostics and listing reader."
+ },
+ "expected": 19,
+ "hit": 19,
+ "missed": [],
+ "added": 9,
+ "added_hit": 9,
+ "added_missed": [],
+ "cost_files": 474,
+ "all_files": 3457,
+ "meta": "{\"seconds\":9.381} attempt=1"
+}

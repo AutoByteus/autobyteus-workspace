@@ -1,0 +1,5 @@
+# apply_moves.mjs run r02-server-integration; areas autobyteus-server-ts/tests/integration/; 2026-12-13T13:34:15.085Z
+moves 33 (helpers 0); snapshots moved 0
+files parsed 37; path uses that move 336; edits 336; reference edits 25
+uses checked after the move 336; review items 0
+failed checks 0; unresolved before the move 0

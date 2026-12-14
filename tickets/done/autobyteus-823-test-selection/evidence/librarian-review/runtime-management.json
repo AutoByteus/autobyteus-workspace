@@ -1,0 +1,11 @@
+{
+ "group": "runtime-management",
+ "flags": [
+  {
+   "path": "autobyteus-web/tests/e2e/stored-model-not-offered-cases.mjs",
+   "group": "run-settings",
+   "why": "Browser-probe cases for how a stored model that is no longer offered is handled in the model selection UI, which is run-settings behaviour rather than runtime availability."
+  }
+ ],
+ "raw": ""
+}

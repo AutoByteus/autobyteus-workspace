@@ -1,0 +1,132 @@
+# API-09-differential | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:55:09Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api09.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+base writer differs from the candidate only in the id expression and the import:
+1,2c1
+< import { randomUUID } from "node:crypto";
+< import { RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
+---
+> import { createRawTraceId, RawTraceItem, type RawTraceItemOptions } from "autobyteus-ts/memory/models/raw-trace-item.js";
+59c58
+<       id: input.id ?? `rt_${Date.now()}_${randomUUID()}`,
+---
+>       id: input.id ?? createRawTraceId(),
+pnpm exec vitest run tests/e2e/memory/api98r4-differential.e2e.test.ts --no-watch --reporter=verbose
+
+ RUN  v4.1.12 /tmp/api98r4/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api98r4/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > A: the same event stream stores the same files, byte for byte, apart from the uuids
+API-09 A: 3 files, 11 distinct ids, raw_traces_000001.jsonl, raw_traces_active.jsonl, raw_traces_manifest.json
+API-09 A masked active file (candidate):
+{"id":"<rt_ms_uuid#6>","ts":1720000000.123,"turn_id":"turn-1","seq":6,"trace_type":"provider_compaction_boundary","content":"Provider-owned context compaction boundary: claude/claude.compact_boundary","source_event":"COMPACTION_STATUS","tool_result":{"provider":"claude","runtime_kind":"claude_agent_sdk","boundary_key":"claude:session-1:claude.compact_boundary:boundary-1:turn-1","provider_timestamp":null,"trigger":"auto","status":"compacted","pre_tokens":1000,"post_tokens":100,"duration_ms":12,"rotation_eligible":true,"semantic_compaction":false,"source_surface":"claude.compact_boundary","provider_thread_id":null,"provider_session_id":"session-1","provider_event_id":"op-2","provider_response_id":null},"correlation_id":"claude:session-1:claude.compact_boundary:boundary-1:turn-1"}
+{"id":"<rt_ms_uuid#7>","ts":1720000000.123,"turn_id":"turn-2","seq":1,"trace_type":"user","content":"From the researcher","source_event":"INTER_AGENT_MESSAGE","sender_id":"run-researcher"}
+{"id":"<rt_ms_uuid#8>","ts":1720000000.123,"turn_id":"turn-2","seq":2,"trace_type":"tool_call","content":"","source_event":"TOOL_EXECUTION_STARTED","tool_name":"run_bash","tool_call_id":"tool-2","tool_args":{"command":"pwd"}}
+{"id":"<rt_ms_uuid#9>","ts":1720000000.123,"turn_id":"turn-2","seq":3,"trace_type":"tool_result","content":"","source_event":"TOOL_EXECUTION_FAILED","tool_name":"run_bash","tool_call_id":"tool-2","tool_result":null,"tool_error":"denied"}
+{"id":"<rt_ms_uuid#10>","ts":1720000000.123,"turn_id":"turn-2","seq":4,"trace_type":"assistant","content":"I could not run pwd.","source_event":"SEGMENT_END"}
+{"id":"<rt_ms_uuid#11>","ts":1800000000.14,"turn_id":"turn-2","seq":5,"trace_type":"turn_failure","content":"You've hit your usage limit.","source_event":"TURN_FAILED","error_code":"RUNTIME_ERROR","error_kind":"usage_limit","runtime_kind":"codex_app_server","llm_model_identifier":"gpt-5.5"}
+
+
+stdout | tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > B: a folder the BASE wrote is read and extended by the candidate: lines unchanged, sequence and tool pairing continue
+API-09 B: base-written turn 1 + candidate-written turn 2 = the all-base folder; 11 records, all ids unique
+
+ ✓ tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > A: the same event stream stores the same files, byte for byte, apart from the uuids 30ms
+ ✓ tests/e2e/memory/api98r4-differential.e2e.test.ts > API-09 base writer vs candidate writer through the real accumulator > B: a folder the BASE wrote is read and extended by the candidate: lines unchanged, sequence and tool pairing continue 14ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:55:09
+   Duration  1.51s (transform 415ms, setup 214ms, import 324ms, tests 46ms, environment 0ms)
+
+# exit 0  (2026-12-13T19:55:11Z)

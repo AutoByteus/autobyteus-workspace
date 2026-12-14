@@ -1,0 +1,37 @@
+{
+ "name": "holdout-runtime-switch-delegated-restore",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "restart-resume",
+  "rt-agy",
+  "run-history",
+  "runtime-switch",
+  "teams",
+  "work-journal"
+ ],
+ "why": {
+  "memory": "The inspector's saved-conversation rule is in agent-memory. Memory-search cards are built from journal entries, and the work packet now appears as a request in them.",
+  "work-journal": "The journal line for a work packet changes from `Notice:` to `New task:`, the entry reader gets a new kind, and the renderer revision goes from 5 to 6. Tests asserting `Notice:` or revision 5 must change.",
+  "runtime-switch": "A switch on a run that holds only its work packet must archive earlier records behind the marker. The hand-over must name the journal file holding the Task and carry the read instruction.",
+  "agent-runs": "The standalone run root refusal and activation, and delegated-run restorability, now accept a run that holds only its work packet.",
+  "collaboration": "A delegator's `send_message_to` and `delegate_task` by run ID are no longer refused for a run that holds only its work packet. Cross-run delivery tests need updating.",
+  "teams": "The activation planner for team members and task agents now plans restore instead of a new session for runs that hold only their work packet.",
+  "orgs": "Org members and entry agents use the same configured-agent activation planner, so their restore and switch plans change for packet-only runs.",
+  "restart-resume": "The change alters the restore plan for stopped runs. Restore and resume tests assert the new-versus-restore decision.",
+  "rt-agy": "The built-server E2E case uses the scripted AGY CLI fixture. Runtime tests also assert the journal text and hand-over for AGY runs.",
+  "run-history": "Reopening and continuing stopped delegated runs depends on the saved-conversation classification, and run-history tests assert restore and refusal outcomes."
+ },
+ "expected": 6,
+ "hit": 6,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 763,
+ "all_files": 3248,
+ "meta": "{\"seconds\":8.677}"
+}

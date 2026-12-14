@@ -1,0 +1,29 @@
+{
+ "name": "phone-setup-followups",
+ "picked": [
+  "build-release",
+  "node-access",
+  "others",
+  "phone",
+  "remote-access",
+  "settings",
+  "web-shell"
+ ],
+ "why": {
+  "remote-access": "Changes the server's remote-access network route and service (the Tailscale Serve read), the Phone Setup store and utils, and the Phone Setup component under settings/phone, including the Allow flow and node name rule.",
+  "phone": "The phoneAccessStore and phoneAccess utils (port choice, node name, Wi-Fi/LAN Allow offer) are tested under the phone group, and the QR serverName reaches the phone.",
+  "node-access": "Adds a new owner-only REST route under /rest/remote-access/network/, so the route-permission tests must cover it.",
+  "settings": "Adds new strings and status texts to the Settings pages (settings.ts messages, Phone Setup panel).",
+  "web-shell": "New en and zh-CN message keys are checked by the localization message tests.",
+  "build-release": "Changes the iOS release workflow (hosted ATS test step), the iOS release contract check script, and RELEASE.md."
+ },
+ "expected": 7,
+ "hit": 7,
+ "missed": [],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 351,
+ "all_files": 3279,
+ "meta": "{\"seconds\":7.345}"
+}

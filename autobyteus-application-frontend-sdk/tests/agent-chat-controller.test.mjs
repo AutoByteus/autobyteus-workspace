@@ -28,11 +28,13 @@ const scriptedConnection = () => {
   let rejectReady;
   const ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
   ready.catch(() => undefined);
+  const events = new Set();
   const closes = new Set();
   const connection = {
     state: 'connecting',
     ready,
-    onEvent: () => () => {},
+    onEvent: (listener) => { events.add(listener); return () => events.delete(listener); },
+    fireEvent(event) { for (const listener of events) listener({ event }); },
     onError: () => () => {},
     onClose: (listener) => { closes.add(listener); return () => closes.delete(listener); },
     close: () => {},
@@ -147,4 +149,61 @@ test('the default send: a refused attach is still the send\'s error, with the me
   assert.match(errorTexts()[0], /The application agent target is not available\./);
   assert.equal(doc.body.byTestId('agent-chat-input').value, 'Rewrite the first draft', 'the message is back in the box');
   assert.doesNotMatch(doc.body.byTestId('agent-chat-log').textContent, /Rewrite the first draft/, 'not shown as sent');
+});
+
+const assertLauncherName = (launcher, name) => {
+  assert.equal(launcher.getAttribute('aria-label'), name);
+  assert.equal(launcher.title, name);
+  assert.equal(launcher.textContent, '');
+};
+
+test('the icon-only launcher shows working, then an unseen reply until opened', async (t) => {
+  const { agent, calls } = fakeAgent([page(FIRST_TURN, { working: false, ended: false })]);
+  const handle = mountAgentChat({ client: { agentCommunication: agent }, agentName: 'Lead Finder', conversation: { address: ADDRESS } });
+  t.after(() => handle.dispose());
+  await flush();
+  const connection = calls.connects[0];
+  connection.becomeReady();
+  await flush();
+  const launcher = doc.body.byTestId('agent-chat-launcher');
+  assertLauncherName(launcher, 'Chat with the agent');
+  assert.equal(launcher.hidden, false);
+  assert.equal(launcher.querySelector('.abc-dot'), null);
+
+  connection.fireEvent({ type: 'TURN_STARTED' });
+  assertLauncherName(launcher, 'Agent working…');
+  assert.ok(launcher.classList.contains('abc-launcher-working'));
+  assert.ok(launcher.querySelector('.abc-spin'));
+  assert.equal(launcher.querySelector('.abc-dot'), null);
+
+  connection.fireEvent({ type: 'TURN_COMPLETED' });
+  await flush();
+  assertLauncherName(launcher, 'Chat with the agent, new reply');
+  assert.equal(launcher.classList.contains('abc-launcher-working'), false);
+  assert.equal(launcher.querySelector('.abc-spin'), null);
+  assert.ok(launcher.querySelector('.abc-dot'));
+  launcher.dispatch('click');
+  assert.equal(handle.isOpen(), true);
+  assert.equal(launcher.hidden, true);
+  handle.close();
+  assertLauncherName(launcher, 'Chat with the agent');
+  assert.equal(launcher.querySelector('.abc-dot'), null);
+});
+
+test('a custom launcher label names the button without visible text, and a long hint cannot wrap', (t) => {
+  const { agent } = fakeAgent([]);
+  const placeholder = 'Ask about these leads, or ask for more';
+  const handle = mountAgentChat({
+    client: { agentCommunication: agent }, agentName: 'Lead Finder', conversation: null,
+    launcherLabel: 'Ask <Lead Finder>', placeholder,
+  });
+  t.after(() => handle.dispose());
+  const launcher = doc.body.byTestId('agent-chat-launcher');
+  assertLauncherName(launcher, 'Ask <Lead Finder>');
+  handle.showLauncher(false);
+  assert.equal(launcher.hidden, true);
+  handle.showLauncher(true);
+  assert.equal(launcher.hidden, false);
+  assert.equal(doc.body.byTestId('agent-chat-input').placeholder, placeholder);
+  assert.match(doc.head.textContent, /\.abc-input::placeholder\s*\{[^}]*white-space:\s*nowrap/);
 });

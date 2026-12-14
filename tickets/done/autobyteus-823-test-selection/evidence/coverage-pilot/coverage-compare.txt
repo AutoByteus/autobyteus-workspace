@@ -1,0 +1,16 @@
+tests=9 source files seen=2045
+  tests/e2e/agent-collaboration/agent-tools-mcp-json-text-lists.e2e.test.ts: loaded=1959 executed-fn=871
+  tests/e2e/file-explorer/workspace-content-rest.e2e.test.ts: loaded=1959 executed-fn=859
+  tests/e2e/node-access/node-access-model.e2e.test.ts: loaded=1961 executed-fn=884
+  tests/e2e/projects/embedding-settings.e2e.test.ts: loaded=1965 executed-fn=880
+  tests/e2e/projects/project-task-search.e2e.test.ts: loaded=1964 executed-fn=890
+  tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts: loaded=2029 executed-fn=1217
+  tests/e2e/runtime/grok-build-compaction-replay.e2e.test.ts: loaded=1995 executed-fn=1048
+  tests/e2e/update-notifications/agent-runtime-update-notifications.e2e.test.ts: loaded=1991 executed-fn=1006
+  tests/e2e/workspaces/workspace-path-refusal-run-launch.e2e.test.ts: loaded=1958 executed-fn=862
+files with a function executed by ALL 9 tests (startup core): 853
+files loaded by ALL 9 tests: 1958
+mean share of tests selected per changed file: by load 97%, by executed function 46%
+median: by load 100%, by executed function 22%
+excluding startup core (1192 files): mean by executed function 8%, median 0%
+files by number of sampled tests executing a function in them: {'0': 733, '1': 228, '2-3': 215, '4-6': 13, '7-10': 3, 'all': 853}

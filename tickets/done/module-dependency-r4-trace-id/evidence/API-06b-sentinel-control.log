@@ -1,0 +1,45 @@
+# API-06b-sentinel-control | 4a37360bcd0f309c04b4ea1ca38fe3866da95d3f | 2026-12-13T19:52:32Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r4/probes/api06b.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r4/gate/clone HEAD=4a37360bcd0f309c04b4ea1ca38fe3866da95d3f
+control writer written: base-style template + node:crypto randomUUID
+--- sentinel probe on the CONTROL writer: it must FAIL (the id does not come from the owner's export)
+probe mode=sentinel root=/tmp/api98r4/gate/clone/autobyteus-server-ts node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/clone/autobyteus-ts/dist/memory/models/raw-trace-item.js
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'rt_1797191552795_bfea893c-93dc-4312-805a-aa4b2d8675a1'
+- 'rt_SENTINEL_FROM_OWNER'
+      ^
+
+    at file:///tmp/api98r4/gate/clone/autobyteus-server-ts/built-probe.mjs:96:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'rt_1797191552795_bfea893c-93dc-4312-805a-aa4b2d8675a1',
+  expected: 'rt_SENTINEL_FROM_OWNER',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+control probe exit 1
+CONTROL OK: the sentinel probe tells a writer with its own template from the candidate
+--- the same probe on the CANDIDATE writer: it must PASS
+probe mode=sentinel root=/tmp/api98r4/gate/clone/autobyteus-server-ts node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/clone/autobyteus-ts/dist/memory/models/raw-trace-item.js
+PASS 7 with only the owner export replaced for the writer: appendRawTrace and appendTurnFailure store id "rt_SENTINEL_FROM_OWNER"; a supplied id is still kept (rt_runtime_switch_keepme)
+--- normal-mode behavior checks 2-6 on the CONTROL writer (compiled-text check skipped): a black-box check does not tell it from the candidate
+probe mode=normal root=/tmp/api98r4/gate/clone/autobyteus-server-ts node=v22.23.5
+owner module resolved to /tmp/api98r4/gate/clone/autobyteus-ts/dist/memory/models/raw-trace-item.js
+SKIP 1 compiled-text check (control run)
+PASS 2 owner createRawTraceId(1720000000123) = rt_1720000000123_6ec91ebb-3f65-4a97-8a8b-b73b4c8682f6
+PASS 3 built writer, user + assistant + turn failure in one millisecond: rt_1720000000123_780c1ac7-d417-48e3-a8e1-b42265398089 rt_1720000000123_cb148875-8597-4eab-9cea-f26493d7db3d rt_1720000000123_0522543c-097e-4b9f-b268-010c5ff24fb3
+PASS 4 stored line 1 equals the old-template record byte for byte with the uuid masked: {"id":"rt_<ms>_<uuid>","ts":1600000000.5,"turn_id":"turn-1","seq":1,"trace_type":"user","content":"hello","source_event":"test-user"}
+PASS 5 supplied id kept: rt_runtime_switch_abc123; a build alone writes nothing (3 records)
+PASS 6 a writer recreated on the same folder adds a fourth distinct id: rt_1720000000123_ac2a935e-675e-43c5-97d4-cf22d514cf7d
+# exit 0  (2026-12-13T19:52:32Z)

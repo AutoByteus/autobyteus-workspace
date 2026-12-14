@@ -1,0 +1,5 @@
+# apply_moves.mjs run r06-web-tests; areas autobyteus-web/tests/,autobyteus-web/scripts/; 2026-12-13T13:36:11.572Z
+moves 193 (helpers 4); snapshots moved 0
+files parsed 327; path uses that move 448; edits 407; reference edits 173
+uses checked after the move 448; review items 19
+failed checks 0; unresolved before the move 0

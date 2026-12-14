@@ -1,0 +1,35 @@
+{
+ "name": "autobyteus-810-applications-typescript",
+ "picked": [
+  "agent-tools",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "app-sdks",
+  "build-release",
+  "computers",
+  "others",
+  "server-lifecycle"
+ ],
+ "why": {
+  "app-sdks": "The ticket changes the contracts, the backend and frontend SDKs, the devkit (typecheck, release, TS config, source maps, starter template) and all three sample applications.",
+  "app-runtime": "The worker entry now writes stacks and enables source maps. The supervisor, launcher and platform runtime take a stderr echo, and the example backends and their moved tests run here.",
+  "app-catalog": "`release` writes the package file in the frozen listing layout and prints a listing entry. `application_listing.md` and the package-file checks are affected.",
+  "app-config": "Settings values read through `context.configuration` are now typed from `configurationFields`, and each is `| null`. The example apps' configuration also changes.",
+  "app-pages": "The Brief Studio and Socratic Math Teacher frontends are converted to TypeScript. The page's backend client is typed. Computer Desk's page changes. Five server tests move into the apps.",
+  "build-release": "verify-packed, the SDK release workflow gates, package `test` scripts, the AutoByteus release, the npm publication and the compatibility table are all in scope.",
+  "server-lifecycle": "The standalone host and Studio compositions pass the new required `workerStderrEcho`. The server typecheck baseline and the integration-test prerequisites change.",
+  "agent-tools": "Agent-tool handler inputs are typed from the declarations. Brief Studio's `get_brief_context` handler changes, and the brief agent-tool tests compile against the new types.",
+  "computers": "`computer-screen.ts` must accept a typed `ApplicationClient`, and the Computer Desk application is retyped."
+ },
+ "expected": 15,
+ "hit": 15,
+ "missed": [],
+ "added": 11,
+ "added_hit": 11,
+ "added_missed": [],
+ "cost_files": 407,
+ "all_files": 3414,
+ "meta": "{\"seconds\":7.642}"
+}

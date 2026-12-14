@@ -1,0 +1,117 @@
+autobyteus-808-share-any-folder	changed-or-removed tests 28	in a changed group 27	source groups changed 15
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+autobyteus-778-delegation-runtime	changed-or-removed tests 37	in a changed group 33	source groups changed 11
+    outside: autobyteus-server-ts/tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+autobyteus-789-lead-radar-chat-order-phone	changed-or-removed tests 47	in a changed group 39	source groups changed 8
+    outside: autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+autobyteus-810-applications-typescript	changed-or-removed tests 15	in a changed group 14	source groups changed 4
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+autobyteus-770-computers-without-docker	changed-or-removed tests 0	in a changed group 0	source groups changed 0
+turn-failure-error-and-continue	changed-or-removed tests 143	in a changed group 135	source groups changed 25
+    outside: autobyteus-server-ts/tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/agent-runtime-graphql.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-platform/application-scope-session-renewal.test.ts
+autobyteus-781-applications-on-phone	changed-or-removed tests 29	in a changed group 29	source groups changed 14
+autobyteus-790-windows-start-failure	changed-or-removed tests 1	in a changed group 1	source groups changed 1
+autobyteus-774-applications-page	changed-or-removed tests 65	in a changed group 53	source groups changed 16
+    outside: autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+    outside: autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts
+    outside: autobyteus-web/tests/stores/serverSettingsStore.test.ts
+native-long-turn-compaction-and-intake-90	changed-or-removed tests 60	in a changed group 52	source groups changed 6
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/background-task-notices/background-task-notice-service.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts
+    outside: autobyteus-web/components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+    outside: autobyteus-web/composables/agentCollaboration/__tests__/useAgentRunCollaborationSync.spec.ts
+    outside: autobyteus-web/services/agentStreaming/handlers/__tests__/agentInputStateHandler.spec.ts
+tool-array-argument-json-text	changed-or-removed tests 12	in a changed group 10	source groups changed 3
+    outside: autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts
+computers-for-applications-752	changed-or-removed tests 29	in a changed group 24	source groups changed 5
+    outside: autobyteus-server-ts/tests/architecture/agent-provider-composition-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/agent-execution/agent-run-manager.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+context-files-any-type-101	changed-or-removed tests 21	in a changed group 20	source groups changed 9
+    outside: autobyteus-web/services/projects/__tests__/projectTaskContextClient.spec.ts
+computers-739	changed-or-removed tests 71	in a changed group 66	source groups changed 22
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/architecture/node-access-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/architecture/server-package-contents.test.ts
+    outside: autobyteus-web/tests/integration/app-font-size-fixed-px-audit.integration.test.ts
+    outside: autobyteus-web/tests/integration/novnc-node-desktop-filter-contract.integration.test.ts
+autobyteus-736-own-vpn	changed-or-removed tests 16	in a changed group 16	source groups changed 12
+followups-685	changed-or-removed tests 1	in a changed group 1	source groups changed 1
+application-header-and-links-749	changed-or-removed tests 20	in a changed group 18	source groups changed 9
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+run-row-arrow-751	changed-or-removed tests 7	in a changed group 6	source groups changed 1
+    outside: autobyteus-web/tests/integration/voice-input-extension.integration.test.ts
+ios-1515-demo-fixes-738	changed-or-removed tests 3	in a changed group 3	source groups changed 5
+compaction-card-placement-60	changed-or-removed tests 2	in a changed group 2	source groups changed 3
+autobyteus-55-setup-without-default-runtime	changed-or-removed tests 11	in a changed group 10	source groups changed 7
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+autobyteus-737-extension-names	changed-or-removed tests 50	in a changed group 48	source groups changed 15
+    outside: autobyteus-server-ts/tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts
+tool-list-vanished-tools	changed-or-removed tests 6	in a changed group 6	source groups changed 6
+phone-setup-followups	changed-or-removed tests 7	in a changed group 6	source groups changed 7
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+application-full-mode-exit-732	changed-or-removed tests 85	in a changed group 81	source groups changed 23
+    outside: autobyteus-server-ts/tests/architecture/application-database-opens.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts
+    outside: autobyteus-server-ts/tests/unit/server-runtime-app-data-migration-gate.test.ts
+TOTAL 700 of 766 = 91.4% lie in the group of code the ticket changed
+COST autobyteus-808-share-any-folder	1701 of 3301 test files (52%)
+COST autobyteus-778-delegation-runtime	1453 of 3286 test files (44%)
+COST autobyteus-789-lead-radar-chat-order-phone	1396 of 3282 test files (43%)
+COST autobyteus-810-applications-typescript	192 of 3266 test files (6%)
+COST turn-failure-error-and-continue	1950 of 3260 test files (60%)
+COST autobyteus-781-applications-on-phone	1177 of 3223 test files (37%)
+COST autobyteus-790-windows-start-failure	6 of 3214 test files (0%)
+COST autobyteus-774-applications-page	1113 of 3213 test files (35%)
+COST native-long-turn-compaction-and-intake-90	839 of 3211 test files (26%)
+COST tool-array-argument-json-text	861 of 3205 test files (27%)
+COST computers-for-applications-752	241 of 3201 test files (8%)
+COST context-files-any-type-101	1473 of 3184 test files (46%)
+COST computers-739	1834 of 3183 test files (58%)
+COST autobyteus-736-own-vpn	661 of 3172 test files (21%)
+COST followups-685	82 of 3167 test files (3%)
+COST application-header-and-links-749	984 of 3167 test files (31%)
+COST run-row-arrow-751	352 of 3159 test files (11%)
+COST ios-1515-demo-fixes-738	711 of 3158 test files (23%)
+COST compaction-card-placement-60	159 of 3155 test files (5%)
+COST autobyteus-55-setup-without-default-runtime	889 of 3153 test files (28%)
+COST autobyteus-737-extension-names	974 of 3144 test files (31%)
+COST tool-list-vanished-tools	698 of 3142 test files (22%)
+COST phone-setup-followups	746 of 3138 test files (24%)
+COST application-full-mode-exit-732	2079 of 3136 test files (66%)
+COST median 28%, mean 29% of all test files

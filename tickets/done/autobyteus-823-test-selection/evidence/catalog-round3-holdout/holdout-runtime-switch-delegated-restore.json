@@ -1,0 +1,35 @@
+{
+ "name": "holdout-runtime-switch-delegated-restore",
+ "picked": [
+  "agent-runs",
+  "collaboration",
+  "memory",
+  "orgs",
+  "others",
+  "restart-resume",
+  "rt-agy",
+  "runtime-switch",
+  "teams",
+  "work-journal"
+ ],
+ "why": {
+  "memory": "The conversation activity inspector (agent-memory) gets a new record rule, and memory-search cards change when the journal wording changes.",
+  "work-journal": "The renderer prints the work packet as 'New task:' instead of 'Notice:', the reader maps it to a request, and the renderer revision goes from 5 to 6.",
+  "runtime-switch": "The hand-over notice now names the journal file that holds the Task, and a switch of a work-packet-only run must archive and hand over.",
+  "agent-runs": "The standalone run root, its refusal and its lifecycle activation (restore or switch) change for work-packet-only runs, and tests assert the old refusal.",
+  "collaboration": "A delegator's send_message_to or delegate_task by run ID was refused for these runs; cross-run delivery and its restorability tests assert the old behavior.",
+  "teams": "The configured-agent activation planner for team members now plans restore or switch for work-packet-only histories instead of a new session.",
+  "orgs": "Org members and task agents use the same activation planner and inspector classification.",
+  "restart-resume": "The change alters how a stopped run is restored or resumed from saved records.",
+  "rt-agy": "The planned scripted-CLI built-server E2E case and the journal rendering tests under the AGY runtime area are affected by the journal wording and revision."
+ },
+ "expected": 6,
+ "hit": 6,
+ "missed": [],
+ "added": 0,
+ "added_hit": 0,
+ "added_missed": [],
+ "cost_files": 656,
+ "all_files": 3248,
+ "meta": "{\"seconds\":7.756}"
+}

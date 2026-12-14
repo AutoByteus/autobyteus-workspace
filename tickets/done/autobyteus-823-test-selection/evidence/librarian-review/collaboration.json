@@ -1,0 +1,36 @@
+{
+ "group": "collaboration",
+ "flags": [
+  {
+   "path": "autobyteus-web/components/settings/__tests__/RemoteCollaborationOfferToggle.spec.ts",
+   "group": "remote-collaboration",
+   "why": "Settings toggle for offering collaboration to other nodes; this is remote collaboration, not delegation."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/remoteCollaborationOffersStore.spec.ts",
+   "group": "remote-collaboration",
+   "why": "Store for remote collaboration offers between nodes."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/remoteCollaborationStore.spec.ts",
+   "group": "remote-collaboration",
+   "why": "Store for remote collaboration with other nodes."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/taskLocatorStore.spec.ts",
+   "group": "projects",
+   "why": "Locates project tasks; this is a project task view."
+  },
+  {
+   "path": "autobyteus-web/tests/e2e/project-manager-ux-task-locator-cases.mjs",
+   "group": "projects",
+   "why": "Project manager UX and task locator cases belong to projects."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-collaboration/runtime-switch-member-activation.test.ts",
+   "group": "runtime-switch",
+   "why": "Main subject is activating a member after a runtime switch."
+  }
+ ],
+ "raw": ""
+}

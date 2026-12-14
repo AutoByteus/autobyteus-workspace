@@ -604,7 +604,7 @@ Principles 4 (capability-area reuse) and 9 (dependency direction).
 
 - **The design said (SR-007):** forget an application's link trust when its package is removed, by having `ApplicationPackageCommandService.removeApplicationPackage` call the trust service in its `finalizeAfterCommit`.
 - **What the repository already had:**
-  - The architecture test `tests/architecture/application-framework-boundaries.test.ts` (AFB-003) allows `application-packages` to reach `application-orchestration` only through the catalog transition service.
+  - The architecture test `tests/architecture/others/application-framework-boundaries.test.ts` (AFB-003) allows `application-packages` to reach `application-orchestration` only through the catalog transition service.
   - `ApplicationCatalogTransitionService` already cleans up after applications that leave the catalog: it removes their secrets with `committedPlan.goneApplicationIds` after each commit.
   - Three design reviews and three code reviews passed the import. The whole unit suite then failed on AFB-003 in API/E2E.
 - **The fix (SR-010):** the transition owner forgets the trust of gone applications next to the secrets, through a narrow dependency, and never throws after the commit. A package update that drops an application now forgets it too, as removal does.

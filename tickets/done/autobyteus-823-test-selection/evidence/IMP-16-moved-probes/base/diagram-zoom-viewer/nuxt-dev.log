@@ -1,0 +1,1507 @@
+
+> autobyteus@1.5.16-beta.11 dev /private/tmp/ab823-base-wt/autobyteus-web
+> nuxt dev --host 0.0.0.0 --port 54986
+
+│
+●  Nuxt 3.21.11 (with Nitro 2.13.5, Vite 7.3.7 and Vue 3.5.44)
+
+ 
+              █▀▀▀▀▀▀▀██▀██▀██▀▀█▀▀▀▀▀▀▀█
+              █ █▀▀▀█ █ ▀▀  █▀ ▄█ █▀▀▀█ █
+              █ █   █ █▀▄▄▄█▀█▀██ █   █ █
+              █ ▀▀▀▀▀ █ ▄▀▄▀▄▀▄▀█ ▀▀▀▀▀ █
+              █▀▀█▀██▀▀▄▄▀█ ▀▄█▄█▀▀▀█▀▀██
+              █▄ ▄ ▄▄▀▄█▀ ▄█▀ ███ ▄▀██▀ █
+              ███▀█ ▄▀▀▀██    ▀ █  █▀█▀▀█
+              █▀▄▀▄██▀▀██ ▀▀ ▄█ ▄▄▀█▄ █ █
+              █▀  ▄▀█▀ ▀▄▄█▄▄▀ ▀   ▀ ▀▄██
+              █▀▀▀▀▀▀▀█ ▀▀▄▀▄█▀ █▀█ ▄▄▀ █
+              █ █▀▀▀█ ██ █▄█▀▄▄ ▀▀▀ ▄▄▀▄█
+              █ █   █ █▄▄▄██ ▄ ▄ █▀ ▀ █▀█
+              █ ▀▀▀▀▀ █  ▀▀█  █ ▀▀▀█▄█▀▀█
+              ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+ 
+  ➜ Local:    http://0.0.0.0:54986/
+  ➜ Network:  http://192.168.2.158:54986/ [QR code]
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+✔ Vite client built in 108ms
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "getters", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/serverStore.ts" is used
+
+
+ WARN  Duplicated imports "actions", the one from "/private/tmp/ab823-base-wt/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab823-base-wt/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+✔ Vite server built in 586ms
+[nitro] ✔ Nuxt Nitro server built in 605ms
+ℹ Vite client warmed up in 1ms
+ℹ ✨ new dependencies optimized: markdown-it, dompurify, katex, @mdit/plugin-katex, @monaco-editor/loader, vue-pdf-embed/dist/index.essential.mjs, xlsx, mermaid, prismjs, prismjs/components/prism-markup, prismjs/components/prism-css, prismjs/components/prism-clike, prismjs/components/prism-javascript, prismjs/components/prism-markdown, prismjs/components/prism-markup-templating, prismjs/components/prism-typescript, prismjs/components/prism-jsx, prismjs/components/prism-python, prismjs/components/prism-ruby, prismjs/components/prism-php, prismjs/components/prism-json, prismjs/components/prism-yaml, prismjs/components/prism-toml, prismjs/components/prism-bash, prismjs/components/prism-go, prismjs/components/prism-rust, prismjs/components/prism-java, prismjs/components/prism-ini, prismjs/components/prism-docker
+ℹ ✨ optimized dependencies changed. reloading
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => { (x2)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => { (x2)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => { (x2)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 0)
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationSurface.vue:85:7
+  5  |    APPLICATION_IFRAME_READY_EVENT,
+  6  |    createApplicationHostBootstrapEnvelope
+  7  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  8  |  import ApplicationIframeHost from "~/components/applications/ApplicationIframeHost.vue";
+  9  |  import { useLocalization } from "~/composables/useLocalization";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 3)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/components/applications/ApplicationIframeHost.vue:25:7
+  9  |    isApplicationOpenLinkEnvelope,
+  10 |    isApplicationUiReadyEnvelope
+  11 |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  12 |  import { useLocalization } from "~/composables/useLocalization";
+  13 |  import {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationLaunchDescriptor.ts:4:7
+  1  |  import {
+  2  |    APPLICATION_IFRAME_CONTRACT_VERSION
+  3  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  4  |  import {
+  5  |    appendApplicationIframeLaunchHints,
+
+
+ ERROR  Internal server error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/composables/useApplicationConfiguration.ts:11:7
+  2  |  import {
+  3  |    validateApplicationConfigurationValue
+  4  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  5  |  import { useLocalization } from "~/composables/useLocalization";
+  6  |  import { fetchApplicationJson } from "~/utils/application/applicationRestClient";
+      at packageEntryFailure (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33067:32)
+      at resolvePackageEntry (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:33064:2)
+      at tryNodeResolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32967:70)
+      at ResolveIdContext.handler (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:32806:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async EnvironmentPluginContainer.resolveId (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:28968:19)
+      at async TransformPluginContext.resolve (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29180:13)
+      at async normalizeUrl (file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27362:22)
+      at async file:///private/tmp/ab823-base-wt/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+      at async Promise.all (index 1)
+
+
+ ERROR  Pre-transform error: Failed to resolve entry for package "@autobyteus/application-sdk-contracts". The package may have incorrect main/module/exports specified in its package.json.
+  Plugin: vite:import-analysis
+  File: /private/tmp/ab823-base-wt/autobyteus-web/utils/application/applicationAssetUrl.ts:7:7
+  4  |    APPLICATION_IFRAME_QUERY_HOST_ORIGIN,
+  5  |    APPLICATION_IFRAME_QUERY_IFRAME_LAUNCH_ID
+  6  |  } from "@autobyteus/application-sdk-contracts";
+     |          ^
+  7  |  const stripTrailingSlashes = (value) => value.replace(/\/+$/, "");
+  8  |  const normalizeRestBaseUrl = (restBaseUrl) => {
+

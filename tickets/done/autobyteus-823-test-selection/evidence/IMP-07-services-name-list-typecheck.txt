@@ -1,0 +1,11 @@
+# IMP-07 REQ-007: the services name list fails the typecheck when the source type gains or loses a service
+# commit 7e083a99f9 + uncommitted step 6 changes; 2026-12-13T13:56:56Z; tsc Version 5.9.3; command: pnpm exec tsc -p tsconfig.tests.json --noEmit, filtered to tests/helpers/studio-services.ts
+## 1. unchanged source type
+studio-services.ts errors: 0
+## 2. applicationAgentActivity removed from StudioApplicationApiServices (temporary)
+ 1 file changed, 1 deletion(-)
+tests/helpers/studio-services.ts(27,3): error TS2353: Object literal may only specify known properties, and 'applicationAgentActivity' does not exist in type 'Readonly<Record<"agentDefinitionService" | "bundleService" | "agentRunService" | "teamRunService" | "agentTeamDefinitionService" | "agentOrgDefinitionService" | "agentOrgRunService" | ... 8 more ... | "applicationListing", true>>'.
+## 3. addedProbeService added to StudioApplicationApiServices (temporary)
+ 1 file changed, 1 insertion(+)
+tests/helpers/studio-services.ts(10,7): error TS2741: Property 'addedProbeService' is missing in type '{ agentDefinitionService: true; agentTeamDefinitionService: true; agentOrgDefinitionService: true; agentRunService: true; teamRunService: true; agentOrgRunService: true; definitionAdmissionService: true; ... 9 more ...; applicationAgentActivity: true; }' but required in type 'Readonly<Record<"agentDefinitionService" | "bundleService" | "agentRunService" | "teamRunService" | "agentTeamDefinitionService" | "agentOrgDefinitionService" | "agentOrgRunService" | ... 10 more ... | "applicationAgentActivity", true>>'.
+## reverted: source unchanged

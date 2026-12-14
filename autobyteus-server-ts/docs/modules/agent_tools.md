@@ -53,7 +53,7 @@ returns the pruned JSON value for core tools whose runtime renders an object
 after its manifest returns the result object; on MCP,
 `toAgentToolsMcpStructuredJsonResult(value)` builds the text copy and
 `structuredContent` from the one pruned value. No family keeps its own
-serializer; `tests/architecture/agent-tool-result-boundaries.test.ts` fails on
+serializer; `tests/architecture/others/agent-tool-result-boundaries.test.ts` fails on
 any other `JSON.stringify` of a tool result in `src/agent-tools/**`. Configured
 third-party MCP tools and application-defined tools pass their results through
 unchanged.

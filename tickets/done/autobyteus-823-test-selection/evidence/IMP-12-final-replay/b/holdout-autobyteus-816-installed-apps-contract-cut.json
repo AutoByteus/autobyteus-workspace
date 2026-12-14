@@ -1,0 +1,31 @@
+{
+ "name": "holdout-autobyteus-816-installed-apps-contract-cut",
+ "picked": [
+  "app-catalog",
+  "app-pages",
+  "app-runtime",
+  "node-access",
+  "others",
+  "phone",
+  "server-lifecycle",
+  "web-shell"
+ ],
+ "why": {
+  "app-catalog": "The catalog diagnostics, `listUnavailableApplications`, the listing reader (`minimumAutoByteus`, `runnabilityHere`), `reinstall`, and the web `applicationStore` are all application-bundles and application-packages code.",
+  "app-pages": "The desktop Applications page changes: the refused card, the Available card, the \u22ef contrast, the store actions and the localization keys.",
+  "phone": "The phone Applications screen now shows refused rows, and its empty state changes.",
+  "node-access": "There is a new owner-only `reinstallListedApplication` mutation, a new read with an owner-only `detail` field, and a non-throwing owner check, and any new route needs its access rules tested.",
+  "web-shell": "The en and zh-CN localization files change, with old keys removed, and the localization boundary guards run.",
+  "app-runtime": "Application catalog and snapshot types plus the shared GraphQL application types are used by the application platform and orchestration tests, so these must not break.",
+  "server-lifecycle": "`owner-access.ts` and the GraphQL schema plumbing change, and the schema now has a new query and mutation."
+ },
+ "expected": 19,
+ "hit": 19,
+ "missed": [],
+ "added": 9,
+ "added_hit": 9,
+ "added_missed": [],
+ "cost_files": 507,
+ "all_files": 3457,
+ "meta": "{\"seconds\":8.727} attempt=1"
+}

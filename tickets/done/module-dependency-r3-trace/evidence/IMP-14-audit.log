@@ -1,0 +1,13 @@
+# IMP-14-audit | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:55:38Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-web audit:localization-literals
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> autobyteus@1.5.16-beta.11 audit:localization-literals /home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:31469) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/module-dependency-r3-trace/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+# exit 0

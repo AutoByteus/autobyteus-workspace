@@ -278,9 +278,9 @@ Model Router (an agent definition with `"internal": true`).
   (`AgentCard.vue`).
 - Server rule and the surfaces it covers:
   [Agent Definition: Internal Agents](../../autobyteus-server-ts/docs/modules/agent_definition.md#internal-agents).
-- Tests: `components/settings/__tests__/ShowInternalAgentsCard.spec.ts`,
+- Tests: `components/settings/__tests__/settings/ShowInternalAgentsCard.spec.ts`,
   `components/agents/__tests__/AgentCard.spec.ts`;
-  `tests/e2e/internal-agents-probe.mjs` (`pnpm test:e2e:internal-agents`, after a
+  `tests/e2e/agent-definitions/internal-agents-probe.mjs` (`pnpm test:e2e:internal-agents`, after a
   server build) drives the Agents page, featured picker, run history and the
   switch in a real browser against a real node with a file-authored internal
   agent.
@@ -789,7 +789,7 @@ states.
   (download bytes or loading), Not downloaded with **Download** (which prepares
   it; no Cancel), or Unavailable with the reason and **Retry**. While the model
   is unavailable every Project shows Unavailable without actions.
-- `tests/e2e/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
+- `tests/e2e/llm-providers/embedding-settings-probe.mjs` (`pnpm test:e2e:embedding-settings`)
   drives the section against a real node on a fresh data root, with real
   downloads of the small LEAF-IR model.
 
@@ -869,7 +869,7 @@ versions, and starts the vendor's own update and login commands.
 - **Privacy.** No sign-in URL, code, token or account detail reaches the page,
   the GraphQL API, server logs or storage. AutoByteus only asks each runtime
   for its state and starts the runtime's own commands.
-- `tests/e2e/agent-runtimes-settings-probe.mjs`
+- `tests/e2e/runtime-management/agent-runtimes-settings-probe.mjs`
   (`pnpm test:e2e:agent-runtimes-settings`) drives the section in a real
   browser against a real server on a fresh data root, with scripted runtime
   CLIs and vendor sources (`tests/e2e/fixtures/agent-runtimes-vendor-sources.mjs`).
@@ -966,9 +966,9 @@ the opt-in agent tool
   `graphql/queries/modelRoutingQueries.ts`, `graphql/mutations/modelRoutingMutations.ts`;
   types `types/modelRouting.ts`. Copy:
   `localization/messages/{en,zh-CN}/modelRoutingSettings.ts`.
-- Tests: `components/settings/model-routing/__tests__/ModelRoutingManager.spec.ts`
+- Tests: `components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts`
   (the page), `AgentRuntimesNowSection.spec.ts`;
-  `tests/e2e/model-routing-settings-probe.mjs`
+  `tests/e2e/llm-providers/model-routing-settings-probe.mjs`
   (`pnpm test:e2e:model-routing-settings`, after a server build) drives the
   section in a real browser against two real nodes on fresh data roots, with
   scripted runtime CLIs and provider endpoints answered inside each node

@@ -1,0 +1,60 @@
+{
+ "name": "holdout-agy-live-model-706",
+ "picked": [
+  "agent-runs",
+  "antigravity-runtime",
+  "background-tasks",
+  "collaboration",
+  "compaction",
+  "context-files",
+  "others",
+  "projects",
+  "restart-resume",
+  "run-history",
+  "runtime-management",
+  "runtime-switch",
+  "teams",
+  "token-usage",
+  "user-files"
+ ],
+ "why": {
+  "antigravity-runtime": "The live AGY suites, the new shared model constant and its checks, and the AGY image-input suite all sit here.",
+  "background-tasks": "agy-background-task-live and agy-delegated-background-task are sample suites with a model change and a test-side fix to their event reading.",
+  "context-files": "agy-context-files-live is a sample suite that gets a model change and two test-side fixes.",
+  "collaboration": "Delegated copies run through delegated-copy-live-gate.ts, which now calls the shared launch check, and the delegation live suites use the new constant.",
+  "teams": "The context-files sample runs a Team on AGY, and team live suites may name the retired model.",
+  "run-history": "The launch check reads the run tree row's launch, and agy-restore-live and stored-model fixtures sit near history.",
+  "restart-resume": "agy-restore-live (a stopped run's resume) moves to the shared model and is fixed in this branch.",
+  "token-usage": "agy-token-usage-upgrade-continuation carries the old model id as historical data and may need a classification or an edit.",
+  "runtime-management": "available-agent-runtimes-graphql uses a scripted AGY model list, and the preflight reads the Antigravity model catalog.",
+  "agent-runs": "The launch check and the refused-model behaviour cover standalone run start, resume and failure, and the live suites touch shared run-lifecycle tests.",
+  "compaction": "Live AGY compaction suites may name the retired model, so they need a grep-and-classify pass.",
+  "user-files": "agy-image-input-live, and possibly agy-native-image-step-output, change model source or get classified as scripted."
+ },
+ "expected": 23,
+ "hit": 18,
+ "missed": [
+  [
+   "autobyteus-server-ts/tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts",
+   "node-access"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/agent-semantic-memory-live.e2e.test.ts",
+   "memory"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/long-command-time-limits-live.e2e.test.ts",
+   "agent-tools"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/work-journal-live-runtimes.e2e.test.ts",
+   "work-journal"
+  ]
+ ],
+ "added": 2,
+ "added_hit": 2,
+ "added_missed": [],
+ "cost_files": 832,
+ "all_files": 3219,
+ "meta": "{\"seconds\":8.526} attempt=1"
+}

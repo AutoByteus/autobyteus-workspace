@@ -1,0 +1,61 @@
+# live preflight at cdccb32188, 2026-12-13T15:53:52Z, load: 8.56 9.55 9.81
+# env -i, temporary HOME, AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
+## pnpm test-vault status
+CONFIGURED provider.google.ai-studio.api-key
+CONFIGURED provider.google.vertex-express.api-key
+CONFIGURED provider.grok.api-key
+CONFIGURED provider.kimi.api-key
+CONFIGURED provider.openai.api-key
+CONFIGURED search.serpapi.api-key
+CONFIGURED test.github.token
+MISSING provider.anthropic.login-token
+MISSING provider.lmstudio.api-key
+MISSING provider.minimax.api-key
+MISSING provider.mistral.api-key
+MISSING provider.qwen.api-key
+MISSING search.serper.api-key
+MISSING search.vertex-ai.api-key
+SELECTED AUTOBYTEUS_TEST_VAULT is set
+exit 0
+## pnpm test:e2e:real:preflight
+[2m   Duration [22m 5.12s[2m (transform 2.71s, setup 143ms, import 4.39s, tests 71ms, environment 0ms)[22m
+
+(node:88587) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:88588) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 16 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights openai.llm without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights openai.agent-flow without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights deepseek.llm without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights deepseek.agent-flow without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights deepseek.compaction-agent-flow without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights lmstudio.qwen36.compaction-agent-flow without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights serper.search without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights openai.audio without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights openai.image without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights gemini.vertex-express.llm without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights gemini.vertex-express.audio without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights gemini.vertex-express.image without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights gemini.ai-studio.llm without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights gemini.ai-studio.audio without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights anthropic.llm without value output
+[41m[1m FAIL [22m[49m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts[2m > [22mvalue-safe one-database-vault managed-provider capabilities[2m > [22mpreflights anthropic.claude-agent-sdk-api-key without value output
+[31m[1mError[22m: TEST_GRAPHQL_REQUEST_FAILED[39m
+[36m [2m❯[22m stableError ../test-support/live-e2e/test-runtime-bootstrap.mjs:[2m49:17[22m[39m
+    [90m 47|[39m
+    [90m 48|[39m [35mconst[39m stableError [33m=[39m (code) [33m=>[39m {
+    [90m 49|[39m   [35mconst[39m error [33m=[39m [35mnew[39m [33mError[39m(code)[33m;[39m
+    [90m   |[39m                 [31m^[39m
+    [90m 50|[39m   error[33m.[39mcode [33m=[39m code[33m;[39m
+    [90m 51|[39m   [35mreturn[39m error[33m;[39m
+[90m [2m❯[22m executeGraphql ../test-support/live-e2e/test-runtime-bootstrap.mjs:[2m383:11[22m[39m
+[90m [2m❯[22m LiveE2eHarness.preflight ../test-support/live-e2e/live-e2e-harness.ts:[2m1247:19[22m[39m
+[90m [2m❯[22m tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts:[2m66:25[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯[22m[39m
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

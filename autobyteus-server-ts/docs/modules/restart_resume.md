@@ -204,7 +204,7 @@ it and `send_message_to` refused it, so other agents started duplicates.
   the next start: its person brings it back by opening or messaging it.
 - **Tests.** `tests/unit/restart-resume/running-run-record.test.ts`, `running-run-recorder.test.ts`,
   `running-run-restorer.test.ts` (including a stop and a crash during the restore),
-  `tests/unit/agent-team-execution/team-root-ensure-agent-ready.test.ts`, and the built-server E2E
+  `tests/unit/agent-team-execution/teams/team-root-ensure-agent-ready.test.ts`, and the built-server E2E
   `tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts` (`RUN_RUNNING_RUNS_E2E=1`: a graceful restart and a
   kill, each with an Agent run and a Team run, found by `list_running_agents` and reached by `send_message_to`, and a
   stop and a kill in the middle of the restore). Gated suites with real runtimes and a node:

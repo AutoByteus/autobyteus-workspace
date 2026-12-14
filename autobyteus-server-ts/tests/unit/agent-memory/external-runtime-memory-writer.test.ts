@@ -212,4 +212,38 @@ describe("ExternalRuntimeMemoryWriter", () => {
     expect(lines[2]).toHaveProperty("error_kind", null);
     expect(new Set(lines.map((line) => line.id)).size).toBe(3);
   });
+
+  it("gives every record built in one millisecond its own ID, rt_<ms>_<uuid> with the clock's time and not the caller's (autobyteus-98 Round 4)", async () => {
+    const memoryDir = await mkTempDir();
+    const writer = new ExternalRuntimeMemoryWriter({ memoryDir });
+    const clock = vi.spyOn(Date, "now").mockReturnValue(1_720_000_000_123);
+    try {
+      const providerTime = 1_600_000_000_000;
+      const failure = { turn_id: "turn-1", code: "RUNTIME_ERROR", message: "limit", error_kind: null, runtime_kind: "codex_app_server", llm_model_identifier: "gpt-5.5" };
+      const written = [
+        writer.appendRawTrace({ traceType: "user", turnId: "turn-1", content: "hello", sourceEvent: "test", ts: providerTime }),
+        writer.appendRawTrace({ traceType: "assistant", turnId: "turn-1", content: "hi", sourceEvent: "test", ts: providerTime }),
+        writer.appendTurnFailure(failure, providerTime),
+      ];
+
+      const ids = written.map((trace) => trace.id);
+      for (const id of ids) expect(id).toMatch(/^rt_1720000000123_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+      expect(new Set(ids).size).toBe(3);
+      expect(new RunMemoryFileStore(memoryDir).listRawTraceDicts().map((record) => record.id)).toEqual(ids);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("keeps the ID its caller supplies and writes nothing when it only builds a record (autobyteus-98 Round 4)", async () => {
+    const memoryDir = await mkTempDir();
+    const writer = new ExternalRuntimeMemoryWriter({ memoryDir });
+
+    const marker = writer.buildRawTrace({ id: "rt_runtime_switch_abc", traceType: "user", turnId: "turn-1", content: "switch", sourceEvent: "test" });
+    const generated = writer.buildRawTrace({ traceType: "user", turnId: "turn-1", content: "next", sourceEvent: "test" });
+
+    expect(marker.id).toBe("rt_runtime_switch_abc");
+    expect(generated.id).toMatch(/^rt_\d+_[0-9a-f-]{36}$/);
+    expect(new RunMemoryFileStore(memoryDir).listRawTraceDicts()).toEqual([]);
+  });
 });

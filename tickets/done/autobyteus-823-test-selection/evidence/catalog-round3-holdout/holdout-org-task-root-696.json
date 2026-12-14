@@ -1,0 +1,31 @@
+{
+ "name": "holdout-org-task-root-696",
+ "picked": [
+  "collaboration",
+  "orgs",
+  "others",
+  "projects",
+  "run-history",
+  "server-lifecycle",
+  "teams",
+  "workspaces"
+ ],
+ "why": {
+  "projects": "The Task root view, `topRun` field, Projects change feed, and the Projects page and panel opening of a worker all change or are checked here, including the SDV-06 probe.",
+  "collaboration": "The `topRun` resolver lives in `collaboration-composition.ts` and uses the delegation tree and the Org container directory; delegation and collaboration specs may assert the old top-run value.",
+  "orgs": "The fix maps a unit run to its Org container (`agent_org`, `orgRunId`), and the Org view must list the unit's worker row.",
+  "teams": "Team delegators and Team workers must keep their current `topRun` behavior and still open from the Task card.",
+  "run-history": "`isTaskRootTopRunListed` and `agentOrgHistory` decide whether the worker row is listed, so run list and history composition is exercised.",
+  "server-lifecycle": "The composition root `collaboration-composition.ts` is changed, and the composition specs build it.",
+  "workspaces": "The Workspace page's Projects panel is one of the two surfaces where the worker must open."
+ },
+ "expected": 2,
+ "hit": 2,
+ "missed": [],
+ "added": 1,
+ "added_hit": 1,
+ "added_missed": [],
+ "cost_files": 671,
+ "all_files": 3209,
+ "meta": "{\"seconds\":6.876}"
+}

@@ -1,0 +1,41 @@
+{
+ "name": "tool-array-argument-json-text",
+ "picked": [
+  "agent-tools",
+  "collaboration",
+  "computers",
+  "mcp-and-tool-lists",
+  "others",
+  "projects",
+  "rt-agy",
+  "rt-claude",
+  "rt-codex",
+  "rt-deepseek",
+  "rt-native",
+  "ts-agent",
+  "ts-tools"
+ ],
+ "why": {
+  "ts-tools": "BaseTool argument coercion changes, and the new tool-argument-feedback and tool-argument-json-text modules replace the old refusal wording.",
+  "ts-agent": "ToolPhase refusal text changes (no 'Error preparing tool' prefix, the call_tool schema is still appended), and tests assert tool-phase results.",
+  "rt-native": "The native runtime is where the fix applies; tool-call arguments and refusal messages are seen end to end, including the built-server check.",
+  "agent-tools": "The project-task and computer tool parsers now accept JSON text, and their parity tests are rewritten. Native tool tests that assert the old refusal text need updating.",
+  "collaboration": "send_message_to's reference_files parser and its example description change, so delivery of files to local and peer agents must be re-proved.",
+  "projects": "Project-task tools (create_task, update_project workspaces, depends_on and so on) use the changed shared parser; the update_project workspaces '' versus '[]' semantics must be verified.",
+  "computers": "The computer contract parsers (sharedFolders, autobyteus, argv) now accept JSON text.",
+  "mcp-and-tool-lists": "GenericMcpTool goes through the changed BaseTool, and the MCP adapters share the changed parsers.",
+  "rt-claude": "The Agent Tools MCP adapter shares the changed send_message_to, project-task and computer parsers, so its tests must be re-run.",
+  "rt-codex": "The Agent Tools MCP adapter shares the changed send_message_to, project-task and computer parsers, so its tests must be re-run.",
+  "rt-agy": "The Agent Tools MCP surface shares the changed parsers, so its tool tests must be re-run.",
+  "rt-deepseek": "The Agent Tools MCP surface shares the changed parsers, so its tool tests must be re-run."
+ },
+ "expected": 12,
+ "hit": 12,
+ "missed": [],
+ "added": 4,
+ "added_hit": 4,
+ "added_missed": [],
+ "cost_files": 845,
+ "all_files": 3351,
+ "meta": "{\"seconds\":8.845}"
+}

@@ -1,0 +1,24 @@
+# IMP-09-journal | 51a0015b283e1257d5059c5edd1c884ed92cc4fb | 2026-12-13T12:55:20Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts tests/agent-work-journal/rendering/unchanged-lines.test.ts tests/agent-work-journal/services/work-journal-service.test.ts tests/agent-work-journal/services/work-journal-reading.test.ts tests/agent-work-journal/services/work-journal-run-updater.test.ts --no-watch --reporter=verbose
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+# Selected checks from /tmp/98r3-imp-RLnkvrOw/IMP-09-journal.log
+ ✓ tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts > a failed turn in the journal (autobyteus-83 SR-009) > a turn_failure raw trace shows as one "Record (turn_failure)" line with the runtime's message, so a model switched in reads that the previous one failed 0ms
+ ✓ tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts > REQ-W2 nothing lost silently (AC-W2) > attachments appear as references, Claude background-task notices and interruptions appear; runtime machinery does not (D5) 0ms
+ ✓ tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts > REQ-W4 links (AC-W4) and REQ-W5 determinism (AC-W5) > two renderings of the same records are byte-identical 1ms
+ ✓ tests/agent-work-journal/services/work-journal-service.test.ts > WorkJournalService.ensureCurrent (DS-004) > a closed file regenerated from the same raw traces is byte-identical; nothing is rewritten when nothing changed 5ms
+ ✓ tests/agent-work-journal/services/work-journal-service.test.ts > WorkJournalService.ensureCurrent (DS-004) > a closed file is rendered again when the renderer revision, its own recorded runtime or raw record count changes, or it is missing; the run's runtime is not its rule (N4) 11ms
+ ✓ tests/agent-work-journal/services/work-journal-service.test.ts > WorkJournalService.ensureCurrent (DS-004) > a failed write reaches the caller and leaves the raw traces untouched; the next call recovers (AC-W6) 4ms
+ ✓ tests/agent-work-journal/services/work-journal-reading.test.ts > WorkJournalService reads, notification and unrecorded runtime > reads the spans of files an older manifest lists, whose entries record no runtime of their own, without rendering them 2ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a burst of events is merged into at most one more update; other events do not update 3ms
+ ✓ tests/agent-work-journal/services/work-journal-run-updater.test.ts > WorkJournalRunUpdater (DS-001) > a journal failure is logged and never reaches the run; the raw traces are untouched (AC-W6) 2ms
+ ✓ tests/agent-work-journal/rendering/unchanged-lines.test.ts > lines this revision does not change > claude: conversation records and built-in tools render byte-identically 4ms
+ ✓ tests/agent-work-journal/rendering/unchanged-lines.test.ts > lines this revision does not change > codex: conversation records and built-in tools render byte-identically 1ms
+ ✓ tests/agent-work-journal/rendering/unchanged-lines.test.ts > lines this revision does not change > antigravity: conversation records and built-in tools render byte-identically 1ms
+ ✓ tests/agent-work-journal/rendering/unchanged-lines.test.ts > lines this revision does not change > grok: conversation records and built-in tools render byte-identically 1ms
+ ✓ tests/agent-work-journal/rendering/unchanged-lines.test.ts > lines this revision does not change > autobyteus: conversation records and built-in tools render byte-identically 1ms
+ Test Files  5 passed (5)
+      Tests  63 passed (63)
+   Start at  12:55:21
+   Duration  10.87s (transform 4.85s, setup 377ms, import 9.00s, tests 203ms, environment 0ms)
+
+# exit 0

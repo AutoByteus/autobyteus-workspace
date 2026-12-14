@@ -1,0 +1,43 @@
+# API-10: step 6 as first run (pnpm = corepack shim, empty HOME), and the cause probe
+# commit: 8387649a94; macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8; fresh clone (git clone --no-local), isolated HOME, CI=true; 2026-12-14
+# step: Pack, inspect and install the packed packages
+# commit: 8387649a94
+# load at start: 29.41 27.35 28.17
+
+> autobyteus-workspace@ application-sdk:verify-packed /private/tmp/ab830sdk.f8IrmW/src-fix
+> node scripts/application-sdk/verify-packed-packages.mjs --keep /private/tmp/ab830sdk.f8IrmW/runner/application-sdk-tarballs
+
+[verify-packed] packing the four packages at 0.4.2
+verify-packed: pnpm --version failed (exit 1) in /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/abx-verify-packed-NmEkLQ:
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/private/tmp/ab830sdk.f8IrmW/home/.cache/node/corepack/v1/pnpm/12.29.0/bin/pnpm.cjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at executeUserEntryPoint (node:internal/modules/run_main:171:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:88:21) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.23.1
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit: 1  seconds: 2
+
+# cause probe for the step 6 failure: the same `pnpm --version` in an empty folder, no repository involved
+# corepack 0.34.0; pnpm on PATH: /Users/normy/.nvm/versions/node/v22.21.1/bin/pnpm -> ../lib/node_modules/corepack/dist/pnpm.js
+## corepack shim, empty HOME (as in the failed run)
+Error: Cannot find module '<scratch>/home-empty/.cache/node/corepack/v1/pnpm/12.29.0/bin/pnpm.cjs'
+exit: 1
+## corepack shim, this machine's real HOME
+10.28.2
+exit: 0
+## pnpm 10.28.2 installed with npm (what pnpm/action-setup gives the runner), empty HOME
+10.28.2
+exit: 0

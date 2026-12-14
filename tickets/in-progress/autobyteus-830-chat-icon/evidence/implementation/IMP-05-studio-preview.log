@@ -1,0 +1,37 @@
+Check: IMP-05 — rendered check in Studio web (desktop 1440x960 and a 390 px window)
+Commit: Lead Radar 36404ac on SDK tarballs packed from AutoByteus 716f3eb46c
+Environment: macOS 26.5.2 arm64, Node 22.23.1, pnpm 10.28.2; scratch clones under $D (a new empty folder), env -i, HOME and TMPDIR inside $D; the Mac is shared, load average at each run is quoted
+Date: 2026-12-13
+Note: script: IMP-05-studio-preview.ts; scripted model and search stub, isolated node
+
+--- render11.log | Sun Dec 13 19:53:07 CET 2026 | load 20.17 34.57 36.81 | commit 36404ac
+$ env PATH=…:$PATH AUTOBYTEUS_SERVER_DIR=$D/ab/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=$D/ab/autobyteus-web LEAD_RADAR_E2E_CODEX_AUTH=$D/no-login.json PLAYWRIGHT_BROWSERS_PATH=…:$PATH SHOTS=$D/render11 node_modules/.bin/vite-node preview.ts
+Chromium 145.0.7632.6
+desktop enter
+desktop leads
+{"kind":"desktop","header":{"title":"Lead Radar","height":55,"pills":0,"scrollMargin":"72px","target":72.34375,"viewport":[1117,960],"overflow":false}}
+desktop closed
+{"kind":"desktop","label":"closed","name":"Chat with the agent","title":"Chat with the agent","text":"","hover":false,"size":[48,48],"radius":"50%","color":"rgb(79, 70, 229)","bottom":24,"right":24,"icon":24,"spin":null,"dot":null}
+desktop open
+{"kind":"desktop","hint":{"text":"Ask about these leads","wrap":"nowrap","width":151.2158203125,"available":289,"height":44,"scroll":44}}
+desktop working bar visible after ms 198
+desktop working
+{"kind":"desktop","label":"working","name":"Agent working…","title":"Agent working…","text":"","hover":false,"size":[48,48],"radius":"50%","color":"rgb(255, 255, 255)","bottom":24,"right":24,"icon":null,"spin":20,"dot":null}
+desktop reply
+{"kind":"desktop","label":"unseen","name":"Chat with the agent, new reply","title":"Chat with the agent, new reply","text":"","hover":false,"size":[48,48],"radius":"50%","color":"rgb(79, 70, 229)","bottom":24,"right":24,"icon":24,"spin":null,"dot":["2px","2px","true"]}
+desktop reply cleared
+phone enter
+phone leads
+{"kind":"phone","header":{"title":"Lead Radar","height":55,"pills":0,"scrollMargin":"72px","target":72.390625,"viewport":[340,844],"overflow":false}}
+phone closed
+{"kind":"phone","label":"closed","name":"Chat with the agent","title":"Chat with the agent","text":"","hover":false,"size":[52,52],"radius":"50%","color":"rgb(79, 70, 229)","bottom":16,"right":16,"icon":24,"spin":null,"dot":null}
+phone open
+{"kind":"phone","hint":{"text":"Ask about these leads","wrap":"nowrap","width":159.984375,"available":230,"height":45,"scroll":45}}
+phone working bar visible after ms 104
+phone working
+{"kind":"phone","label":"working","name":"Agent working…","title":"Agent working…","text":"","hover":false,"size":[52,52],"radius":"50%","color":"rgb(255, 255, 255)","bottom":16,"right":16,"icon":null,"spin":20,"dot":null}
+phone reply
+{"kind":"phone","label":"unseen","name":"Chat with the agent, new reply","title":"Chat with the agent, new reply","text":"","hover":false,"size":[52,52],"radius":"50%","color":"rgb(79, 70, 229)","bottom":16,"right":16,"icon":24,"spin":null,"dot":["2px","2px","true"]}
+phone reply cleared
+browser errors 0
+cleaned up true

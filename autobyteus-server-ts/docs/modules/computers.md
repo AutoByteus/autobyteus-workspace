@@ -381,7 +381,7 @@ Since autobyteus-752 an application uses the computers its agents create (develo
   (`removeAll`, `removeBindingComputers`), the port that run control, the package catalog and run deletion ask through.
   The port is declared by those askers in `src/application-orchestration/domain/application-computer-removal.ts`, so
   `application-orchestration` never imports this folder (SR-006; guarded by
-  `tests/architecture/application-computers-dependency-rules.test.ts`).
+  `tests/architecture/others/application-computers-dependency-rules.test.ts`).
 - `studio-application-computer-service.ts`: **which application owns a computer** is derived only in `ownerOf`, never
   stored: the computer's `owner.runId` → the application run lookup → `{ applicationId, bindingId }` (a binding's
   run or a team member's run); a user's own run and a kept computer have none. `list` gives the application's computers (not `removing`,

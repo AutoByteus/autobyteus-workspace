@@ -1,0 +1,58 @@
+# DR-002 finalization evidence · autobyteus-98 Round 4 · module-dependency-r4-trace-id
+# Authority: round-4-finalization-approval.md (DEC-005 / SR-003). Host Linux aarch64, Node v22.23.5, pnpm 10.28.2. Lines are filtered; trailing spaces of captured output are removed.
+
+## Refresh (git fetch origin personal)
+03:21:52 UTC  origin/personal 6ae9c73e53f0fd1fdefcee88da85010a76c9b530, unchanged since DR-001; HEAD 20ef8891ae972a4a870c2b8897660f76061cc07c, 12 ahead / 0 behind
+03:25:09, 03:26:49, 03:27:08 and 03:29:14 UTC  same value before the archive, the strict graph, the merge gates and the push
+
+## Archive
+tickets/in-progress/module-dependency-r4-trace-id -> tickets/done/module-dependency-r4-trace-id: 81 files (74 renames, 7 additions: the approval, the five delivery records, DR-001-integration.log)
+content compared with a tar copy taken before the move: identical (diff -rq)
+staged paths outside the two ticket folders: none; generated dist/ folders: not staged (five stay untracked)
+python3 scripts/check_licensing.py: Licensing is consistent (9,822 files)
+python3 scripts/check_repository_artifact_hygiene.py: passed (120,447 paths, longest 200; no path over 200, no reserved character or trailing dot or space)
+git diff --cached --check outside the captured API/E2E evidence folder: exit 0 (after removing one blank line at the end of delivery-coverage-investigation.md)
+
+## Commits
+ticket  f8748c0db4df74699bb55768a27146913fb4dfc7  (13 commits ahead of origin/personal)
+merge   f00f0c06715e3c6f928c89bc80819970f11e0cbb  = git merge --no-ff codex/module-dependency-r4-trace-id on finalize/module-dependency-r4-trace-id from origin/personal; parents 6ae9c73e53f0fd1fdefcee88da85010a76c9b530 and f8748c0db4df74699bb55768a27146913fb4dfc7
+tree of both: 79ea0361ac95de3ba96785a86ca4d13ac5b1dfdd (git diff --quiet ticket merge: identical); no conflict, no manual resolution
+
+## strict pnpm check:module-cycles
+-- ticket
+target:    origin/personal = 6ae9c73e53f0fd1fdefcee88da85010a76c9b530
+candidate: f8748c0db4df74699bb55768a27146913fb4dfc7 (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+-- merge
+target:    origin/personal = 6ae9c73e53f0fd1fdefcee88da85010a76c9b530
+candidate: f00f0c06715e3c6f928c89bc80819970f11e0cbb (HEAD)
+  total pairs: depth 1 94; depth 2 231; depth 3 265
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## pnpm check:test-catalog on the merge
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+
+## Secret Gate
+ticket: secret gate: scanning 13 commit(s) in origin/personal..HEAD secret gate: PASS (no secrets found)
+merge:  secret gate: scanning 14 commit(s) in origin/personal..HEAD secret gate: PASS (no secrets found)
+
+## Push
+03:29:13 UTC fetch: origin/personal 6ae9c73e53f0fd1fdefcee88da85010a76c9b530 (unchanged)
+git push origin HEAD:personal  ->  6ae9c73e53..f00f0c0671  HEAD -> personal (normal push, no force, no tags)
+03:29:18 UTC git ls-remote --heads origin refs/heads/personal refs/heads/codex/module-dependency-r4-trace-id : f00f0c06715e3c6f928c89bc80819970f11e0cbb refs/heads/personal
+no public ticket branch existed; none to remove
+
+## User's checkout /home/autobyteus/workspace/autobyteus-workspace (on personal)
+before: fba99dbaf6e470abb655c6aec567ff6674514f23, 68 behind / 0 ahead of origin/personal (no local-only commits)
+git merge --ff-only origin/personal -> Fast-forward to f00f0c06715e3c6f928c89bc80819970f11e0cbb (03:36 UTC)
+untracked paths before and after, identical: .claude/  autobyteus-application-sdk-contracts/dist/  task-plans/  web-ui-sites/ ; no stash, checkout, reset or commit there
+
+## Cleanup so far
+git branch -d codex/module-dependency-r4-trace-id (was f8748c0db4, merged into origin/personal): deleted. The dedicated worktree and finalize/module-dependency-r4-trace-id remain until the records-only commit is pushed.

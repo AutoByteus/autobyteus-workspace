@@ -1,0 +1,16 @@
+{
+ "group": "agent-tools",
+ "flags": [
+  {
+   "path": "autobyteus-web/components/workspace/tools/__tests__/BrowserPanel.spec.ts",
+   "group": "desktop-shell",
+   "why": "Tests the web UI panel for the embedded browser, which is a desktop-shell feature. It is not a server-provided agent tool."
+  },
+  {
+   "path": "autobyteus-web/components/workspace/tools/__tests__/DesktopTile.spec.ts",
+   "group": "computers",
+   "why": "Tests a web desktop tile that shows computer and desktop streams, which belongs to computers. It is not a server agent tool."
+  }
+ ],
+ "raw": ""
+}

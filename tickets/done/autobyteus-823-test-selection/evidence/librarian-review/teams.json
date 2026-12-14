@@ -1,0 +1,56 @@
+{
+ "group": "teams",
+ "flags": [
+  {
+   "path": "autobyteus-server-ts/tests/unit/api/graphql/types/team-run-history.test.ts",
+   "group": "run-history",
+   "why": "Tests the team run history GraphQL type, which is run history."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/runHistoryTeamExecutionRows.spec.ts",
+   "group": "run-history",
+   "why": "Tests run history rows for team executions, which is run list and tree."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/runHistoryTeamMemberInspectionActions.spec.ts",
+   "group": "run-history",
+   "why": "Tests run history actions for inspecting team members."
+  },
+  {
+   "path": "autobyteus-web/stores/__tests__/runHistoryTeamRows.spec.ts",
+   "group": "run-history",
+   "why": "Tests run history team rows in the run list."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-team-execution/team-member-runtime-switch.test.ts",
+   "group": "runtime-switch",
+   "why": "Proves switching a team member's runtime and model."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/e2e/agent-team-runs/task-delegation-api-surface.e2e.test.ts",
+   "group": "collaboration",
+   "why": "Main subject is task delegation."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-team-execution/inter-agent-message-delivery.test.ts",
+   "group": "collaboration",
+   "why": "Inter-agent message delivery belongs to collaboration."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-team-execution/inter-agent-message-delivery-intent-builder.test.ts",
+   "group": "collaboration",
+   "why": "Builds intents for inter-agent messages, which is collaboration."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-team-execution/inter-agent-message-runtime-builders.test.ts",
+   "group": "collaboration",
+   "why": "Builds runtime inputs for inter-agent messages, which is collaboration."
+  },
+  {
+   "path": "autobyteus-server-ts/tests/unit/agent-team-execution/application-owned-member-delegation.test.ts",
+   "group": "collaboration",
+   "why": "Main subject is delegation to a member."
+  }
+ ],
+ "raw": ""
+}

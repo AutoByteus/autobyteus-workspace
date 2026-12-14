@@ -1,0 +1,168 @@
+Case: API-14
+Command: trial-merge.sh: git merge --no-commit of four unmerged branches into ebd6b9df3a and into 0c5c22e231, scratch --shared clone
+Commit: ebd6b9df3a (base 0c5c22e231)
+Environment: macOS, git; scratch --shared clone, nothing written to the repository
+Date: 2026-12-13
+----------------------------------------------------------------------------------------------------
+Note: lines naming ../dist/ build outputs were removed below (these older branches track dist/ folders that head does not); the printed specifier counts (17, 49, 40) include those removed lines. The two run-projection specifiers in token-area-per-provider's merge name modules removed from the product before this ticket.
+The 'follows' marker means the incoming change landed on the file's new, moved path.
+
+
+######## codex/autobyteus-729-team-member-stop  tip 11980a5f41  merge-base 7a1ae3d340
+incoming test files, by status (A added, M modified, D deleted, R renamed):
+   4 M
+merge exit 1
+CONFLICT (content): autobyteus-collaboration-stream-contracts/dist/run-status-dtos.d.ts.map
+CONFLICT (content): autobyteus-collaboration-stream-contracts/dist/run-status-dtos.js.map
+CONFLICT (content): autobyteus-server-ts/src/agent-collaboration/execution/run-status-service.ts
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+-- check:test-catalog on the merged tree
+check:test-catalog: 3573 test files in 65 groups, 715 folder lines; OK
+-- incoming test files that did not keep their base-side folder (followed a move), and new ones
+   M stays   autobyteus-collaboration-stream-contracts/tests/team-aggregate-status.test.mjs
+   M stays   autobyteus-server-ts/tests/unit/agent-collaboration/delegation/task-run-control.test.ts
+   M stays   autobyteus-server-ts/tests/unit/agent-collaboration/execution/run-status-service.test.ts
+   M follows autobyteus-web/tests/e2e/stop-generation-probe.mjs
+-- module specifiers on the merged commit
+specifiers naming no file that the incoming branch did not already have: 17
+-- conflicts: into the reorganized head 3, into the base without this ticket 3
+
+######## codex/token-area-per-provider  tip bdc76d361f  merge-base b835c56f5c
+incoming test files, by status (A added, M modified, D deleted, R renamed):
+   2 A
+merge exit 0
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+-- check:test-catalog on the merged tree
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+-- incoming test files that did not keep their base-side folder (followed a move), and new ones
+   A stays   autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-mixed-provider-reproduction.test.ts
+   A stays   autobyteus-server-ts/tests/unit/token-usage/projections/token-usage-runtime-model-contract-prototype.test.ts
+-- module specifiers on the merged commit
+specifiers naming no file that the incoming branch did not already have: 49
+   test-support/native-input-history/native-accepted-input-history.integration.test.ts  ../../autobyteus-server-ts/src/run-history/projection/run-projection-utils
+   test-support/native-input-history/native-accepted-input-history.integration.test.ts  ../../autobyteus-server-ts/src/run-history/projection/run-projection-dedupe
+-- conflicts: into the reorganized head 0, into the base without this ticket 0
+
+######## codex/context-file-cases-708  tip 5b8195c93a  merge-base 76954a6776
+incoming test files, by status (A added, M modified, D deleted, R renamed):
+   2 A
+   7 M
+merge exit 1
+CONFLICT (content): autobyteus-server-ts/src/app-data-migrations/app-data-migration-registry.ts
+CONFLICT (content): autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+CONFLICT (content): autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+CONFLICT (content): autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+CONFLICT (content): autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+-- check:test-catalog on the merged tree
+check:test-catalog: 3575 test files in 65 groups, 715 folder lines; OK
+-- incoming test files that did not keep their base-side folder (followed a move), and new ones
+   M stays   autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+   M stays   autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+   M stays   autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+   A stays   autobyteus-server-ts/tests/app-data-migrations/late-predecessor-audit/late-predecessor-audit.test.ts
+   A stays   autobyteus-server-ts/tests/app-data-migrations/old-team-member-attachment-links-v1/old-team-member-attachment-links-v1-app-data-migration.test.ts
+   M stays   autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+   M follows autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts
+   M follows autobyteus-server-ts/tests/e2e/secret-management/custom-provider-readable-id-startup-migration.e2e.test.ts
+   M stays   autobyteus-server-ts/tests/unit/app-data-migrations/app-data-migration-runner.test.ts
+-- module specifiers on the merged commit
+specifiers naming no file that the incoming branch did not already have: 40
+   autobyteus-server-ts/tests/e2e/runtime/context-files/context-file-storage-runtime.e2e.test.ts  ../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js
+   test-support/native-input-history/native-accepted-input-history.integration.test.ts  ../../autobyteus-server-ts/src/run-history/projection/run-projection-utils
+   test-support/native-input-history/native-accepted-input-history.integration.test.ts  ../../autobyteus-server-ts/src/run-history/projection/run-projection-dedupe
+-- conflicts: into the reorganized head 5, into the base without this ticket 5
+
+######## codex/autobyteus-792-windows-computer-engine  tip c1d87651fd  merge-base 0c5c22e231
+incoming test files, by status (A added, M modified, D deleted, R renamed):
+  12 A
+   1 D
+  39 M
+merge exit 1
+CONFLICT (content): autobyteus-web/components/chat/__tests__/workspaces/ChatWorkspaceMenu.nativeFolder.spec.ts
+CONFLICT (content): autobyteus-web/components/settings/__tests__/extensions/ExtensionsManager.spec.ts
+CONFLICT (rename/delete): autobyteus-web/scripts/__tests__/npm-before.spec.ts renamed to autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts in HEAD, but deleted in c1d87651fd12ab0d5826464181d64daae11ed908.
+CONFLICT (modify/delete): autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts deleted in c1d87651fd12ab0d5826464181d64daae11ed908 and modified in HEAD.  Version HEAD of autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts left in tre
+CONFLICT (content): autobyteus-web/services/__tests__/node-access/api.credentialRefusal.spec.ts
+test file `autobyteus-web/components/folderPicker/__tests__/nativeFolderConsumers.spec.ts` is in no folder line's folder
+test file `autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/application/__tests__/startWindowsNode.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/application/__tests__/windowsIpc.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/windows/__tests__/windowsSetup.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/windows/__tests__/windowsStorage.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/windows/__tests__/wslHost.spec.ts` is in no folder line's folder
+test file `autobyteus-web/stores/__tests__/windowsSharedFoldersStore.spec.ts` is in no folder line's folder
+check:test-catalog: 8 problem(s)
+-- check:test-catalog on the merged tree
+test file `autobyteus-web/components/folderPicker/__tests__/nativeFolderConsumers.spec.ts` is in no folder line's folder
+test file `autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/application/__tests__/startWindowsNode.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/application/__tests__/windowsIpc.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/windows/__tests__/windowsSetup.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/windows/__tests__/windowsStorage.spec.ts` is in no folder line's folder
+test file `autobyteus-web/electron/windows/__tests__/wslHost.spec.ts` is in no folder line's folder
+test file `autobyteus-web/stores/__tests__/windowsSharedFoldersStore.spec.ts` is in no folder line's folder
+check:test-catalog: 8 problem(s)
+-- incoming test files that did not keep their base-side folder (followed a move), and new ones
+   M stays   autobyteus-application-devkit/tests/autobyteus-installation.test.mjs
+   M stays   autobyteus-server-ts/docker/starter/tests/node-starter.test.mjs
+   M stays   autobyteus-server-ts/docker/starter/tests/server-supervisor.test.mjs
+   M stays   autobyteus-server-ts/docker/starter/tests/update-flow.test.mjs
+   A stays   autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
+   A stays   autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+   M stays   autobyteus-server-ts/tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+   M stays   autobyteus-server-ts/tests/e2e/private-network/private-network-two-server.e2e.test.ts
+   M stays   autobyteus-server-ts/tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts
+   M stays   autobyteus-server-ts/tests/integration/desktop-streams/desktop-stream.integration.test.ts
+   M follows autobyteus-server-ts/tests/unit/api/rest/shared-folders-route.test.ts
+   M stays   autobyteus-server-ts/tests/unit/computers/shared-folders.test.ts
+   M stays   autobyteus-server-ts/tests/unit/node-desktop/node-desktop-availability.test.ts
+   M stays   autobyteus-server-ts/tests/unit/remote-access/node-network-service.test.ts
+   M stays   autobyteus-web/components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts
+   M stays   autobyteus-web/components/agentInput/__tests__/ContextFilePathInputArea.spec.ts
+   M follows autobyteus-web/components/chat/__tests__/ChatComposer.spec.ts
+   M follows autobyteus-web/components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts
+   M stays   autobyteus-web/components/common/__tests__/DefinitionAvatar.spec.ts
+   M stays   autobyteus-web/components/common/__tests__/PersonAvatar.spec.ts
+   M follows autobyteus-web/components/conversation/__tests__/UserMessage.spec.ts
+   A stays   autobyteus-web/components/folderPicker/__tests__/nativeFolderConsumers.spec.ts
+   M follows autobyteus-web/components/settings/__tests__/ExtensionsManager.spec.ts
+   M stays   autobyteus-web/components/settings/phone/__tests__/PhonesPanel.spec.ts
+   M stays   autobyteus-web/components/settings/profile/__tests__/ProfileSettings.spec.ts
+   M stays   autobyteus-web/components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts
+   A stays   autobyteus-web/components/settings/sharedFolders/__tests__/SharedRoot.spec.ts
+   A stays   autobyteus-web/components/windowsSetup/__tests__/WindowsSetup.spec.ts
+   M follows autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+   M follows autobyteus-web/components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+   M follows autobyteus-web/composables/__tests__/useAvatarObjectUrl.spec.ts
+   M follows autobyteus-web/composables/__tests__/useEventMonitorFilePreview.runRelative.spec.ts
+   M follows autobyteus-web/composables/__tests__/useEventMonitorFilePreview.spec.ts
+   A stays   autobyteus-web/composables/agentInput/__tests__/useComposerFilePathDrop.spec.ts
+   A stays   autobyteus-web/electron/application/__tests__/startWindowsNode.spec.ts
+   A stays   autobyteus-web/electron/application/__tests__/windowsIpc.spec.ts
+   M stays   autobyteus-web/electron/server/__tests__/BaseServerManager.spec.ts
+   M stays   autobyteus-web/electron/server/__tests__/ServerForceStopTree.spec.ts
+   M stays   autobyteus-web/electron/server/__tests__/StartupDelayLifecycle.spec.ts
+   M stays   autobyteus-web/electron/server/__tests__/WindowsServerManagerShutdown.spec.ts
+   A stays   autobyteus-web/electron/windows/__tests__/windowsSetup.spec.ts
+   A stays   autobyteus-web/electron/windows/__tests__/windowsStorage.spec.ts
+   A stays   autobyteus-web/electron/windows/__tests__/wslHost.spec.ts
+   D follows autobyteus-web/scripts/__tests__/npm-before.spec.ts
+   M follows autobyteus-web/services/__tests__/api.credentialRefusal.spec.ts
+   M follows autobyteus-web/services/__tests__/api.nodeRouting.spec.ts
+   M follows autobyteus-web/stores/__tests__/fileExplorerNodeRouting.spec.ts
+   M follows autobyteus-web/stores/__tests__/phoneAccessStore.spec.ts
+   M follows autobyteus-web/stores/__tests__/sharedFoldersStore.spec.ts
+   M follows autobyteus-web/stores/__tests__/windowNodeContextStore.spec.ts
+   A stays   autobyteus-web/stores/__tests__/windowsSharedFoldersStore.spec.ts
+   M stays   autobyteus-web/utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts
+-- module specifiers on the merged commit
+specifiers naming no file that the incoming branch did not already have: 1
+   autobyteus-web/scripts/__tests__/build-release/npm-before.spec.ts  ../../lib/npm-before.mjs
+-- conflicts: into the reorganized head 4, into the base without this ticket 0
+
+
+== the one broken import a clean textual result leaves (context-file-cases-708)
+Incoming adds, in autobyteus-server-ts/tests/e2e/runtime/context-file-storage-runtime.e2e.test.ts (old folder):
+  await import("../../fixtures/app-data-migrations/released-task-agent-layout-fixtures.js")
+The file now lives in tests/e2e/runtime/context-files/, where ../../fixtures is tests/e2e/fixtures (does not exist); ../../../fixtures is meant.

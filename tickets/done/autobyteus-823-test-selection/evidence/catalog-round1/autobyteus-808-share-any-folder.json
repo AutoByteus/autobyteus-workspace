@@ -1,0 +1,57 @@
+{
+ "name": "autobyteus-808-share-any-folder",
+ "picked": [
+  "agent-tools",
+  "app-pages",
+  "app-runtime",
+  "build-release",
+  "computers",
+  "desktop-shell",
+  "extensions",
+  "mcp-and-tool-lists",
+  "migrations",
+  "node-access",
+  "others",
+  "remote-collaboration",
+  "server-lifecycle",
+  "settings",
+  "web-shell",
+  "workspaces"
+ ],
+ "why": {
+  "computers": "The whole ticket sits in the Computer Engine and computers: the Shared folders list, kept computers, the VM folder mounts, the in-place update and the engine package.",
+  "agent-tools": "`create_computer` takes folders by list name, `list_computers` is new, and `run_in_computer` accepts `computerName`, so the tool contracts and refusal codes change.",
+  "mcp-and-tool-lists": "The computer tool manifest gains `list_computers`, and the MCP adapter exposes these tools, so tool lists change.",
+  "extensions": "The extension manager gains `updateFailure`, the installer's `swapIn` restores the old package, the Computer Engine moves to contract version 4, and the engine card shows new confirms and steps.",
+  "node-access": "New owner-only REST routes need permission rows, and kept computers use access codes and the owner credential.",
+  "remote-collaboration": "A kept computer With AutoByteus is paired and controlled as a node, so peer-directory address changes, the Nodes page row and Open for a node are affected.",
+  "app-runtime": "Applications' computers stay temporary but their ownership changes to an owner union, the run lookup is built earlier, and the lifecycle relay is involved.",
+  "app-pages": "Applications' computers are listed on the engine page without actions, and the application page that shows them must keep working.",
+  "migrations": "The computers record moves to `<appData>/computer-lists/` with a new shape, a new list file is added, and the package stamp changes.",
+  "server-lifecycle": "The composition root and construction order change, and the node-start sweeps and engine stop now spare kept computers.",
+  "settings": "The Settings \u2192 Extensions Computer Engine card gains the Shared folders and Computers panels and the new update confirms.",
+  "web-shell": "New en and zh-CN texts are added, and the Computers tab in the right-side panels and the Agents page empty state change.",
+  "desktop-shell": "The Electron folder dialog gains `createDirectory`, and Open and Copy path use the desktop bridge.",
+  "workspaces": "The Computers tab and the stopped tile sit in the workspace tools panel, and a node window's Agents page shows a new empty state.",
+  "build-release": "The extension packer's role check and the package contract version change, and the new composition wiring could introduce module cycles."
+ },
+ "expected": 29,
+ "hit": 28,
+ "missed": [
+  [
+   "autobyteus-web/components/agents/__tests__/AgentList.spec.ts",
+   "agent-definitions"
+  ]
+ ],
+ "added": 14,
+ "added_hit": 13,
+ "added_missed": [
+  [
+   "autobyteus-web/localization/messages/__tests__/engineUpdateStepsCatalog.spec.ts",
+   "updates"
+  ]
+ ],
+ "cost_files": 1000,
+ "all_files": 3443,
+ "meta": "{\"seconds\":11.918}"
+}

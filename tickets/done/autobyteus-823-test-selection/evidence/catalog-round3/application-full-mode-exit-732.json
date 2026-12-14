@@ -1,0 +1,84 @@
+{
+ "name": "application-full-mode-exit-732",
+ "picked": [
+  "agent-runs",
+  "app-catalog",
+  "app-config",
+  "app-pages",
+  "app-runtime",
+  "collaboration",
+  "composer",
+  "conversation-view",
+  "migrations",
+  "node-access",
+  "orgs",
+  "others",
+  "phone",
+  "projects",
+  "remote-collaboration",
+  "restart-resume",
+  "run-history",
+  "run-settings",
+  "server-lifecycle",
+  "settings",
+  "streaming",
+  "teams",
+  "web-shell",
+  "workspaces"
+ ],
+ "why": {
+  "app-runtime": "Run control (Enter/Stop), stop marks, engine start gate, run observer, activity service, running feed, tool refusal, and storage lookups through the new folder store.",
+  "app-pages": "Full-screen host and bar, running rows and chips, Stop dialog, simplified application page, Agent activity list, and the removed immersive panel.",
+  "app-config": "Launch configuration view gains defaultWorkspaceRootPath, and the setup and Configure editors are simplified. Saved settings must still apply to the app's next work.",
+  "app-catalog": "Storage folder naming and allocation on install, clash handling, kept folders on package removal, and catalog reconciliation over A rows.",
+  "migrations": "New startup migration 20261204_application_short_folders rewrites run references and needs follow-up classification of earlier migrations that wrote workspaceRootPath.",
+  "server-lifecycle": "Startup order changes: the application_storage capability, the held platform state, app-data capability readiness, and new WebSocket and REST registration.",
+  "run-history": "Visibility rule hides app runs, adds owner fields and the delete refusal, and affects agent, team and workspace history lists.",
+  "workspaces": "WorkspaceManager hides or labels app folders, and the Workspaces section has no remove or plus for app folders.",
+  "settings": "New 'Show application runs' switch in the Applications settings card, a new server setting, and Settings moving to the default layout.",
+  "web-shell": "The default layout hosts kept app pages, Full screen presentation, Settings moved off its own layout, left panel and strip running marks, and en/zh-CN texts.",
+  "agent-runs": "Working/waiting phases on run lifecycle observation, single-run stop routed through the app binding, and a read-only run view with no new run.",
+  "teams": "The team run service emits working phases, team stop is routed through the app binding, and team history visibility and delete refusal change.",
+  "orgs": "Constructors of run and history services gain visibility and owner collaborators, and org run lists inherit the filtering.",
+  "collaboration": "Run lookup lifetime, root history lists, and run-service constructor changes reach collaboration tests.",
+  "node-access": "New route /ws/applications/running and new Stop REST route need access rules and permission tests.",
+  "restart-resume": "The stop mark must survive an AutoByteus restart, and a stopped app stays held after restart.",
+  "remote-collaboration": "The startup e2e is affected by the migration and the new startup capability and held state.",
+  "projects": "Folder storage and workspace visibility change, and project run lists must be confirmed unaffected after the startup migration.",
+  "run-settings": "The read-only model settings in the app run view, and the agent and team model and folder editors on the setup page.",
+  "composer": "The message box is replaced by the app-run notice for app-owned runs.",
+  "streaming": "New running-applications feed and working-state changes, plus the run view applying events for app-owned runs.",
+  "conversation-view": "The conversation view of app-owned runs opened read-only.",
+  "phone": "Shared web stores, run-history and run-view changes reach phone tests, which mock them."
+ },
+ "expected": 90,
+ "hit": 85,
+ "missed": [
+  [
+   "autobyteus-application-devkit/tests/application-config-export.test.mjs",
+   "app-sdks"
+  ],
+  [
+   "autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts",
+   "runtime-management"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts",
+   "agent-definitions"
+  ],
+  [
+   "autobyteus-server-ts/tests/integration/api/run-file-changes-api.integration.test.ts",
+   "user-files"
+  ],
+  [
+   "autobyteus-server-ts/tests/unit/api/graphql/types/reload-agent-package-definitions.test.ts",
+   "agent-packages"
+  ]
+ ],
+ "added": 21,
+ "added_hit": 21,
+ "added_missed": [],
+ "cost_files": 1596,
+ "all_files": 3262,
+ "meta": "{\"seconds\":17.49}"
+}

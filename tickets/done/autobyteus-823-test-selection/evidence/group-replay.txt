@@ -1,0 +1,177 @@
+autobyteus-808-share-any-folder	changed-or-removed tests 28	in a changed group 26	source groups changed 17
+    outside: autobyteus-server-ts/tests/e2e/applications/application-computers-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+autobyteus-778-delegation-runtime	changed-or-removed tests 37	in a changed group 32	source groups changed 15
+    outside: autobyteus-server-ts/tests/e2e/app-data-migrations/remove-retired-built-in-agents-startup.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/task-existing-copy-assignment.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-anthropic-stored-config-edit-launch.e2e.test.ts
+    outside: autobyteus-server-ts/tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+autobyteus-789-lead-radar-chat-order-phone	changed-or-removed tests 47	in a changed group 20	source groups changed 16
+    outside: autobyteus-application-devkit/tests/application-config-command.test.mjs
+    outside: autobyteus-application-devkit/tests/application-config-terminal.test.mjs
+    outside: autobyteus-application-devkit/tests/application-devkit.test.mjs
+    outside: autobyteus-server-ts/tests/app-data-migrations/migrate-native-working-context-snapshots-v5/migrate-native-working-context-snapshots-v5-migration.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/e2e/app-data-migrations/remove-built-in-project-task-manager-startup.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/projects-startup-migration.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/remote-collaboration/list-running-agents-native-and-mcp.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-agent-communication-ws.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-agent-tool-worker.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-configuration-worker.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-context-capabilities.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-worker-stack-report.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/app-owned-launch-request-correlation.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/brief-artifact-startup-catchup.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-bundles/file-application-bundle-provider.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-packages/application-listing-entry.test.ts
+    outside: autobyteus-server-ts/tests/unit/collaboration-definition-admission/application-team-start-admission.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+autobyteus-810-applications-typescript	changed-or-removed tests 15	in a changed group 5	source groups changed 10
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-configuration-worker.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/brief-studio-renderer-semantic-artifacts.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/socratic-lesson-target-projection.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/socratic-live-tutor-renderer.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/socratic-live-tutor-session.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/socratic-runtime-lifecycle.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-orchestration/application-run-control-service.test.ts
+autobyteus-770-computers-without-docker	changed-or-removed tests 0	in a changed group 0	source groups changed 0
+turn-failure-error-and-continue	changed-or-removed tests 143	in a changed group 132	source groups changed 33
+    outside: autobyteus-server-ts/tests/agent-work-journal/rendering/work-journal-file-renderer.test.ts
+    outside: autobyteus-server-ts/tests/e2e/agent/agent-command-correlated-status.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/agent-runtime-graphql.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/claude-agent-websocket-interrupt-resume.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/codex-single-agent-history-title.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/native-model-handover-built-server.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/runtime-switch-native-built-server.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent/agent-status-websocket.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent/agent-websocket.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-platform/application-scope-session-renewal.test.ts
+autobyteus-781-applications-on-phone	changed-or-removed tests 29	in a changed group 27	source groups changed 15
+    outside: autobyteus-server-ts/tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-configuration/application-configuration-service.integration.test.ts
+autobyteus-790-windows-start-failure	changed-or-removed tests 1	in a changed group 1	source groups changed 1
+autobyteus-774-applications-page	changed-or-removed tests 65	in a changed group 50	source groups changed 21
+    outside: autobyteus-application-devkit/tests/application-devkit.test.mjs
+    outside: autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/e2e/applications/application-owner-actions-and-link-trust.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/applications/standalone-application-configuration.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/projects-graphql.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/application-setup-without-default-runtime-import.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/deepseek-harness-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/agent-execution/backends/grok/grok-build-runtime-registration.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+    outside: autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts
+    outside: autobyteus-web/tests/stores/serverSettingsStore.test.ts
+native-long-turn-compaction-and-intake-90	changed-or-removed tests 60	in a changed group 52	source groups changed 7
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-compaction-cache-reuse-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/autobyteus-native-output-limit-recovery-live.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/secret-management/real-e2e-compaction-quality.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/background-task-notices/background-task-notice-service.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/run-history/projection/stopped-tool-call-read-back.test.ts
+    outside: autobyteus-web/components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+    outside: autobyteus-web/composables/agentCollaboration/__tests__/useAgentRunCollaborationSync.spec.ts
+    outside: autobyteus-web/services/agentStreaming/handlers/__tests__/agentInputStateHandler.spec.ts
+tool-array-argument-json-text	changed-or-removed tests 12	in a changed group 10	source groups changed 5
+    outside: autobyteus-server-ts/tests/e2e/applications/native-application-tool-search.e2e.test.ts
+    outside: autobyteus-server-ts/tests/e2e/projects/project-task-boundaries.e2e.test.ts
+computers-for-applications-752	changed-or-removed tests 29	in a changed group 15	source groups changed 12
+    outside: autobyteus-server-ts/tests/architecture/agent-provider-composition-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-context-capabilities.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/agent-execution/agent-run-manager.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/app-owned-graphql-executors.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/app-owned-launch-request-correlation.test.ts
+    outside: autobyteus-server-ts/tests/unit/application-backend/brief-artifact-startup-catchup.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+context-files-any-type-101	changed-or-removed tests 21	in a changed group 19	source groups changed 9
+    outside: autobyteus-server-ts/tests/unit/agent-execution/shared/task-tool-runtime-parity.test.ts
+    outside: autobyteus-web/services/projects/__tests__/projectTaskContextClient.spec.ts
+computers-739	changed-or-removed tests 71	in a changed group 57	source groups changed 24
+    outside: autobyteus-server-ts/tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/peer-private-network-provider/peer-private-network-provider-migration.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/architecture/node-access-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/architecture/server-package-contents.test.ts
+    outside: autobyteus-server-ts/tests/e2e/node-access/node-access-model.e2e.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+    outside: autobyteus-web/services/nodeCollaboration/__tests__/nodeCollaborationConnector.spec.ts
+    outside: autobyteus-web/tests/integration/app-font-size-fixed-px-audit.integration.test.ts
+    outside: autobyteus-web/tests/integration/novnc-node-desktop-filter-contract.integration.test.ts
+autobyteus-736-own-vpn	changed-or-removed tests 16	in a changed group 16	source groups changed 13
+followups-685	changed-or-removed tests 1	in a changed group 1	source groups changed 1
+application-header-and-links-749	changed-or-removed tests 20	in a changed group 15	source groups changed 14
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+run-row-arrow-751	changed-or-removed tests 7	in a changed group 6	source groups changed 1
+    outside: autobyteus-web/tests/integration/voice-input-extension.integration.test.ts
+ios-1515-demo-fixes-738	changed-or-removed tests 3	in a changed group 3	source groups changed 5
+compaction-card-placement-60	changed-or-removed tests 2	in a changed group 2	source groups changed 3
+autobyteus-55-setup-without-default-runtime	changed-or-removed tests 11	in a changed group 9	source groups changed 8
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/application-reload-repair.e2e.test.ts
+autobyteus-737-extension-names	changed-or-removed tests 50	in a changed group 43	source groups changed 15
+    outside: autobyteus-server-ts/tests/app-data-migrations/application-short-folders/application-short-folders-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+    outside: autobyteus-server-ts/tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/sandboxes/sandbox-manager.test.ts
+tool-list-vanished-tools	changed-or-removed tests 6	in a changed group 6	source groups changed 7
+phone-setup-followups	changed-or-removed tests 7	in a changed group 6	source groups changed 7
+    outside: autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts
+application-full-mode-exit-732	changed-or-removed tests 85	in a changed group 62	source groups changed 31
+    outside: autobyteus-application-devkit/tests/application-config-export.test.mjs
+    outside: autobyteus-server-ts/tests/app-data-migrations/collaborators-to-delegated-runs-v1/collaborators-to-delegated-runs-v1-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/delegated-copy-own-file-complete-v1/delegated-copy-own-file-complete-v1-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/delegated-run-own-attachment-links/delegated-run-own-attachment-links-app-data-migration.test.ts
+    outside: autobyteus-server-ts/tests/app-data-migrations/peers-to-node-keys/peers-to-node-keys-migration.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-database-opens.test.ts
+    outside: autobyteus-server-ts/tests/architecture/application-framework-boundaries.test.ts
+    outside: autobyteus-server-ts/tests/e2e/runtime/agent-runtimes-running-agents.e2e.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent-definition/org-owned-cached-graphql.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/agent-team-definition/registered-package-team-update-graphql.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-agent-tool-worker.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-custom-websocket.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-mount-route-transport.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-backend-rest-ws.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-configuration-worker.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/application-context-capabilities.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/brief-studio-agent-tool-mcp.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-backend/standalone-application-server.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
+    outside: autobyteus-server-ts/tests/integration/application-configuration/application-configuration-service.integration.test.ts
+    outside: autobyteus-server-ts/tests/unit/personal-settings/personal-settings-write-forms.test.ts
+    outside: autobyteus-server-ts/tests/unit/server-runtime-app-data-migration-gate.test.ts
+TOTAL 615 of 766 = 80.3% lie in the group of code the ticket changed

@@ -1,0 +1,38 @@
+# python3 -I probes/fix_comment_paths.py . evidence/api-e2e/API-04-old-path-references.txt 0c5c22e231 c699a1095a --apply; at 1e83e051c8, 2026-12-13T18:26:21Z
+# columns: file, line, old specifier, new specifier, target now, status
+autobyteus-server-ts/tests/e2e/applications/computers/application-computers-live.e2e.test.ts	6	../computers/helpers/test-engine.ts	../../computers/helpers/test-engine.ts	autobyteus-server-ts/tests/e2e/computers/helpers/test-engine.ts	ok
+autobyteus-server-ts/tests/e2e/applications/computers/application-computers-live.e2e.test.ts	43	../computers/helpers/test-engine-host.mjs	../../computers/helpers/test-engine-host.mjs	autobyteus-server-ts/tests/e2e/computers/helpers/test-engine-host.mjs	ok
+autobyteus-server-ts/tests/e2e/runtime/agent-runs/lost-session-renewal-live.e2e.test.ts	40	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/agent-tools/long-command-time-limits-live.e2e.test.ts	55	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-background-task-live.e2e.test.ts	19	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-background-task-updates-live.e2e.test.ts	19	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-capsule-tool-registry.e2e.test.ts	122	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-compaction-rotation-live.e2e.test.ts	23	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-context-files-live.e2e.test.ts	23	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-delegated-background-task.e2e.test.ts	22	../helpers/delegated-copy-live-gate.ts	../../helpers/delegated-copy-live-gate.ts	autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-delegated-background-task.e2e.test.ts	33	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-image-app-chat.e2e.test.ts	18	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-image-codex-skill.e2e.test.ts	21	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-native-tool-result-content-live.e2e.test.ts	107	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-runtime-stop-recovery-live.e2e.test.ts	22	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/antigravity-runtime/agy-team-inter-agent-roundtrip.e2e.test.ts	228	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts	4	../helpers/native-runtime-live-harness.ts	../../helpers/native-runtime-live-harness.ts	autobyteus-server-ts/tests/e2e/helpers/native-runtime-live-harness.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/autobyteus-runtime/autobyteus-native-output-limit-live.e2e.test.ts	5	../helpers/native-runtime-live-harness.ts	../../helpers/native-runtime-live-harness.ts	autobyteus-server-ts/tests/e2e/helpers/native-runtime-live-harness.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/claude-runtime/claude-delegated-background-task.e2e.test.ts	21	../helpers/delegated-copy-live-gate.ts	../../helpers/delegated-copy-live-gate.ts	autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/collaboration/agent-initiated-collaborators.e2e.test.ts	113	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/collaboration/mixed-task-delegation-approval-and-team.e2e.test.ts	16	../helpers/delegated-copy-live-gate.ts	../../helpers/delegated-copy-live-gate.ts	autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/collaboration/mixed-task-delegation-approval-and-team.e2e.test.ts	23	../helpers/mixed-delegation-live.ts	../../helpers/mixed-delegation-live.ts	autobyteus-server-ts/tests/e2e/helpers/mixed-delegation-live.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/collaboration/mixed-task-delegation.e2e.test.ts	14	../helpers/delegated-copy-live-gate.ts	../../helpers/delegated-copy-live-gate.ts	autobyteus-server-ts/tests/e2e/helpers/delegated-copy-live-gate.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/collaboration/mixed-task-delegation.e2e.test.ts	21	../helpers/mixed-delegation-live.ts	../../helpers/mixed-delegation-live.ts	autobyteus-server-ts/tests/e2e/helpers/mixed-delegation-live.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/memory/agent-semantic-memory-live.e2e.test.ts	79	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts	101	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/runtime-switch/agy-switch-back-live.e2e.test.ts	142	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/token-usage/token-meter-tps-live.e2e.test.ts	26	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+autobyteus-server-ts/tests/e2e/runtime/work-journal/work-journal-live-runtimes.e2e.test.ts	289	../helpers/agy-live-model.ts	../../helpers/agy-live-model.ts	autobyteus-server-ts/tests/e2e/helpers/agy-live-model.ts	ok
+references 29; files 25; problems 0
+applied to 25 file(s)
+exit 0
+## after: git diff --stat (only comment lines changed)
+ 25 files changed, 29 insertions(+), 29 deletions(-)
+2
+(the 2 lines not led by a comment marker are one line's -/+ pair whose change sits in its trailing // comment: agy-capsule-tool-registry.e2e.test.ts:122)
