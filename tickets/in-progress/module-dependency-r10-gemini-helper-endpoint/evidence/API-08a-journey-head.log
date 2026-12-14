@@ -1,0 +1,101 @@
+# API-08a-journey-head | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:33:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# env DIST=/tmp/api105r10/gate/clone/autobyteus-ts/dist SHAPE=head node /tmp/api105r10/probes/journey.mjs
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+INFO node v22.23.5; @google/genai 2.24.0; shape head; dist autobyteus-ts/dist; relay on loopback, port not recorded
+## S1
+OBS S1 | content = relay says hi
+OBS S1 | relay requests = 1
+OBS S1 | request 1 = POST /relay/gemini/v1beta/models/journey-model:generateContent
+OBS S1 | request 1 x-goog-api-key = synthetic-ai-studio-key
+OBS S1 | request 1 authorization = null
+## S2
+OBS S2 | streamed text = relay says hi
+OBS S2 | relay requests = 1
+OBS S2 | request 1 = POST /relay/gemini/v1beta/models/journey-model:streamGenerateContent?alt=sse
+OBS S2 | request 1 x-goog-api-key = synthetic-ai-studio-key
+OBS S2 | request 1 authorization = null
+## S3
+OBS S3 | one trailing slash = /relay/gemini/v1beta/models/journey-model:generateContent
+OBS S3 | two trailing slashes = /relay/gemini/v1beta/models/journey-model:generateContent
+## S4
+OBS S4 | send single_attempt on 503: rejected = yes
+OBS S4 | send single_attempt on 503: relay requests = 1
+OBS S4 | stream single_attempt on 503: rejected = yes
+OBS S4 | stream single_attempt on 503: relay requests = 1
+## S4b
+INFO S4b default retry took 0 s
+OBS S4b | default (no retryMode) on 503: rejected = yes
+OBS S4b | default (no retryMode) on 503: relay requests = 1
+## S5
+OBS S5 | helper singleAttempt=true: runtimeInfo = {"runtime":"api_key","project":null,"location":null}
+OBS S5 | helper singleAttempt=true: key slots resolved = GEMINI:geminiAiStudioApiKey
+OBS S5 | helper singleAttempt=true: the real SDK client's httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini","retryOptions":{"attempts":1}}
+OBS S5 | helper singleAttempt=true: 200 request = POST /relay/gemini/v1beta/models/journey-model:generateContent -> relay says hi
+INFO S5 singleAttempt=true 503 took 0 s
+OBS S5 | helper singleAttempt=true on 503 (no request-level pin): rejected = yes
+OBS S5 | helper singleAttempt=true on 503 (no request-level pin): relay requests = 1
+OBS S5 | helper singleAttempt=false: runtimeInfo = {"runtime":"api_key","project":null,"location":null}
+OBS S5 | helper singleAttempt=false: key slots resolved = GEMINI:geminiAiStudioApiKey
+OBS S5 | helper singleAttempt=false: the real SDK client's httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini","retryOptions":null}
+OBS S5 | helper singleAttempt=false: 200 request = POST /relay/gemini/v1beta/models/journey-model:generateContent -> relay says hi
+INFO S5 singleAttempt=false 503 took 0 s
+OBS S5 | helper singleAttempt=false on 503 (no request-level pin): rejected = yes
+OBS S5 | helper singleAttempt=false on 503 (no request-level pin): relay requests = 1
+## S12
+OBS S12 | AI Studio + endpoint: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini","retryOptions":{"attempts":1}}
+OBS S12 | AI Studio + endpoint: GeminiLLM default client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini","retryOptions":null}
+OBS S12 | AI Studio + endpoint: runtimeInfo = {"runtime":"api_key","project":null,"location":null}
+OBS S12 | AI Studio + endpoint: SDK client mode = vertexai=false project=null location=null
+OBS S12 | AI Studio + endpoint with a trailing slash: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini","retryOptions":{"attempts":1}}
+OBS S12 | AI Studio + endpoint with a trailing slash: GeminiLLM default client, SDK httpOptions = {"baseUrl":"http://127.0.0.1:<port>/relay/gemini","retryOptions":null}
+OBS S12 | AI Studio + endpoint with a trailing slash: runtimeInfo = {"runtime":"api_key","project":null,"location":null}
+OBS S12 | AI Studio + endpoint with a trailing slash: SDK client mode = vertexai=false project=null location=null
+OBS S12 | AI Studio, no endpoint: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"https://generativelanguage.googleapis.com/","retryOptions":{"attempts":1}}
+OBS S12 | AI Studio, no endpoint: GeminiLLM default client, SDK httpOptions = {"baseUrl":"https://generativelanguage.googleapis.com/","retryOptions":null}
+OBS S12 | AI Studio, no endpoint: runtimeInfo = {"runtime":"api_key","project":null,"location":null}
+OBS S12 | AI Studio, no endpoint: SDK client mode = vertexai=false project=null location=null
+OBS S12 | Vertex Express, no endpoint: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"https://aiplatform.googleapis.com/","retryOptions":{"attempts":1}}
+OBS S12 | Vertex Express, no endpoint: GeminiLLM default client, SDK httpOptions = {"baseUrl":"https://aiplatform.googleapis.com/","retryOptions":null}
+OBS S12 | Vertex Express, no endpoint: runtimeInfo = {"runtime":"vertex","project":null,"location":null}
+OBS S12 | Vertex Express, no endpoint: SDK client mode = vertexai=true project=null location=null
+OBS S12 | Vertex Project, no endpoint: GeminiLLM single-attempt client, SDK httpOptions = {"baseUrl":"https://synthetic-location-aiplatform.googleapis.com/","retryOptions":{"attempts":1}}
+OBS S12 | Vertex Project, no endpoint: GeminiLLM default client, SDK httpOptions = {"baseUrl":"https://synthetic-location-aiplatform.googleapis.com/","retryOptions":null}
+OBS S12 | Vertex Project, no endpoint: runtimeInfo = {"runtime":"vertex","project":"synthetic-project","location":"synthetic-location"}
+OBS S12 | Vertex Project, no endpoint: SDK client mode = vertexai=true project=synthetic-project location=synthetic-location
+## S6
+OBS S6 | relay requests = 1
+OBS S6 | request 1 = POST /envbase/v1beta/models/journey-model:generateContent
+OBS S6 | request 1 x-goog-api-key = synthetic-ai-studio-key
+OBS S6 | request 1 authorization = null
+## S7
+OBS S7 | relay requests = 1
+OBS S7 | request 1 = POST /envbase/v1beta/models/journey-model:generateContent
+OBS S7 | request 1 x-goog-api-key = synthetic-ai-studio-key
+OBS S7 | request 1 authorization = null
+## S8
+OBS S8 | Vertex Express + relay base = Error: GEMINI_ENDPOINT_NEEDS_AI_STUDIO; key slots resolved: []; relay requests: 0
+OBS S8 | Vertex Express + empty base = Error: GEMINI_ENDPOINT_NEEDS_AI_STUDIO; key slots resolved: []; relay requests: 0
+OBS S8 | Vertex Project + relay base = Error: GEMINI_ENDPOINT_NEEDS_AI_STUDIO; key slots resolved: []; relay requests: 0
+OBS S8 | Vertex Project + empty base = Error: GEMINI_ENDPOINT_NEEDS_AI_STUDIO; key slots resolved: []; relay requests: 0
+OBS S8 | unconfigured + relay base = Error: GEMINI_ENDPOINT_NEEDS_AI_STUDIO; key slots resolved: []; relay requests: 0
+OBS S8 | unconfigured + empty base = Error: GEMINI_ENDPOINT_NEEDS_AI_STUDIO; key slots resolved: []; relay requests: 0
+## S9
+OBS S9 | content = relay says hi
+OBS S9 | key slots resolved = GEMINI:geminiVertexExpressApiKey
+OBS S9 | relay requests = 1
+OBS S9 | request 1 = POST /vtxenv/v1beta1/publishers/google/models/journey-model:generateContent
+OBS S9 | request 1 x-goog-api-key = synthetic-vertex-express-key
+OBS S9 | request 1 authorization = null
+## S10
+OBS S10 | content = relay says hi
+OBS S10 | key slots resolved = GEMINI:geminiAiStudioApiKey
+OBS S10 | relay requests = 1
+OBS S10 | request 1 = POST /envbase/v1beta/models/journey-model:generateContent
+OBS S10 | request 1 x-goog-api-key = synthetic-ai-studio-key
+OBS S10 | request 1 authorization = null
+## S11
+OBS S11 | Vertex Express, single attempt, no base URL, on 503: rejected = yes
+OBS S11 | Vertex Express, single attempt, no base URL, on 503: relay requests = 1
+INFO done
+# exit 0  (2026-12-14T19:33:27Z)

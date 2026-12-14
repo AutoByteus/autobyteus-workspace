@@ -1,0 +1,40 @@
+# API-01-fresh-clone-state | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:28:58Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+HEAD=c99476756515eceb44732f53150971c1d4168a02
+branch: HEAD
+base 1100d70291c82896d3e051a2c9c9ba0439d86be2 present in the clone: commit
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+product tree equals the implementer's last product commit 735c89f767 (files differing outside tickets/): 0
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-ts/src/llm/api/gemini-llm.ts
+M	autobyteus-ts/src/utils/gemini-helper.ts
+A	autobyteus-ts/tests/unit/llm/api/gemini-llm-helper-transport.test.ts
+M	autobyteus-ts/tests/unit/llm/api/llm-endpoint-requests.test.ts
+M	autobyteus-ts/tests/unit/utils/gemini-helper.test.ts
+--- shortstat (all product):
+ 5 files changed, 183 insertions(+), 9 deletions(-)
+--- shortstat (src only):
+ 2 files changed, 10 insertions(+), 9 deletions(-)
+--- commits base..HEAD:
+c994767565 AutoByteus Code Reviewer docs(module-dependency-r10-gemini-helper-endpoint): code review CRR-001 Pass 10/10
+81113bbc74 AutoByteus Implementation Engineer docs(module-dependency-r10-gemini-helper-endpoint): [implementation] handoff, revision record 
+b35d0c7ffa AutoByteus Implementation Engineer docs(module-dependency-r10-gemini-helper-endpoint): [implementation] evidence logs, scripts an
+735c89f767 AutoByteus Implementation Engineer refactor(autobyteus-ts): [implementation] drop the unused LLMProvider import from gemini-llm.t
+cc4f033bac AutoByteus Implementation Engineer test(autobyteus-ts): [implementation] give the seam test's model its required canonicalName
+e92f553af4 AutoByteus Implementation Engineer test(autobyteus-ts): [implementation] pin what GeminiLLM hands the Gemini client helper
+63574b760f AutoByteus Implementation Engineer refactor(autobyteus-ts): [implementation] the Gemini helper takes a plain base URL; GeminiLLM 
+392e5a275a AutoByteus Implementation Engineer test(autobyteus-ts): [implementation] pin the Gemini helper's base URL, refusal and single-att
+03ec0aa270 AutoByteus Implementation Engineer docs(module-dependency-r10-gemini-helper-endpoint): [implementation] coverage investigation be
+ace9332746 AutoByteus Delivery Engineer docs(module-dependency-r10-gemini-helper-endpoint): [architecture-review] ARCH-REV-001 Pass
+843f9e2585 AutoByteus Delivery Engineer docs(ticket): Round 10 Gemini helper endpoint solution package (autobyteus-105)
+# exit 0  (2026-12-14T19:28:59Z)

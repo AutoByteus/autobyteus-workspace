@@ -1,0 +1,78 @@
+# API-05d-ts-other-layer | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:30:09Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/layers.sh ts-other
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+group ts-other: 47 files (the catalog's list)
+$ ./node_modules/.bin/vitest run <ts-other files> --no-watch
+
+ RUN  v4.1.12 /tmp/api105r10/gate/clone/autobyteus-ts
+
+(node:1061) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/utils/parameter-schema.test.ts (7 tests) 5ms
+ ✓ tests/unit/utils/gemini-helper.test.ts (16 tests) 13ms
+ ✓ tests/unit/multimedia/image/api/gemini-image-client.test.ts (6 tests) 10ms
+ ✓ tests/unit/multimedia/image/api/openai-image-client.test.ts (5 tests) 18ms
+ ✓ tests/unit/multimedia/image/image-client-factory.test.ts (13 tests) 11ms
+ ✓ tests/unit/multimedia/audio/api/gemini-audio-client.test.ts (59 tests) 95ms
+ ✓ tests/unit/multimedia/audio/audio-client-factory.test.ts (10 tests) 27ms
+ ✓ tests/unit/multimedia/audio/audio-model.test.ts (5 tests) 3ms
+ ✓ tests/unit/multimedia/image/image-model.test.ts (4 tests) 4ms
+ ✓ tests/unit/ts-other/provider-native-boundary.test.ts (4 tests) 30ms
+ ✓ tests/unit/utils/logger.test.ts (2 tests) 45ms
+ ✓ tests/unit/multimedia/gemini-runtime-resolver-gate.test.ts (7 tests) 7ms
+ ✓ tests/unit/utils/html-cleaner.test.ts (13 tests) 24ms
+ ✓ tests/unit/utils/file-utils.test.ts (7 tests) 4ms
+(node:1197) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/multimedia/video/video-client-factory.test.ts (4 tests) 6ms
+ ✓ tests/unit/utils/gemini-model-mapping.test.ts (10 tests) 4ms
+ ✓ tests/unit/skills/loader.test.ts (5 tests) 9ms
+ ✓ tests/unit/skills/registry.test.ts (3 tests) 5ms
+ ✓ tests/unit/secrets/vault/read-secret-entry.test.ts (5 tests) 105ms
+ ✓ tests/unit/utils/media-file-kind.test.ts (3 tests) 4ms
+ ✓ tests/unit/utils/llm-output-formatter.test.ts (9 tests) 4ms
+ ✓ tests/unit/secrets/vault-module-graph.test.ts (9 tests) 83ms
+ ✓ tests/unit/multimedia/video/video-model.test.ts (2 tests) 3ms
+ ✓ tests/unit/prompt/prompt-builder.test.ts (3 tests) 7ms
+ ✓ tests/unit/prompt/prompt-template.test.ts (5 tests) 4ms
+ ✓ tests/unit/utils/download-utils.test.ts (3 tests) 16ms
+ ✓ tests/unit/multimedia/audio/api/openai-audio-client.test.ts (1 test) 5ms
+ ✓ tests/unit/utils/dynamic-enum.test.ts (6 tests) 3ms
+ ✓ tests/unit/secrets/provider-api-key-resolver.test.ts (11 tests) 990ms
+     ✓ lets a client built without a resolver use the test vault (no extra key code)  485ms
+ ✓ tests/unit/multimedia/utils/multimedia-config.test.ts (4 tests) 3ms
+ ✓ tests/unit/multimedia/utils/response-types.test.ts (3 tests) 3ms
+stderr | tests/unit/multimedia/utils/api-utils.test.ts > loadImageFromUrl > throws for missing file path
+Failed to load image from URL/path '/tmp/api105r10/gate/tmp/api-utils-pTGrPP/missing.png': ENOENT: no such file or directory, open '/tmp/api105r10/gate/tmp/api-utils-pTGrPP/missing.png'
+
+ ✓ tests/unit/multimedia/video/api/gemini-video-client.test.ts (11 tests) 1038ms
+     ✓ continues polling object-shaped PROCESSING states until ACTIVE before download  1011ms
+ ✓ tests/unit/multimedia/utils/api-utils.test.ts (3 tests) 16ms
+ ✓ tests/integration/skills/registry.test.ts (1 test) 3ms
+ ✓ tests/integration/skills/loader.test.ts (1 test) 3ms
+ ✓ tests/integration/utils/parameter-schema.test.ts (1 test) 2ms
+ ✓ tests/unit/package/package-manifest.test.ts (1 test) 2ms
+ ✓ tests/unit/secrets/secret-value.test.ts (1 test) 2ms
+ ✓ tests/integration/utils/singleton.test.ts (1 test) 2ms
+ ✓ tests/integration/utils/file-utils.test.ts (1 test) 2ms
+ ✓ tests/unit/skills/model.test.ts (1 test) 2ms
+ ✓ tests/integration/utils/dynamic-enum.test.ts (1 test) 2ms
+ ✓ tests/unit/utils/singleton.test.ts (1 test) 2ms
+ ✓ tests/unit/multimedia/providers.test.ts (1 test) 2ms
+ ✓ tests/integration/utils/html-cleaner.test.ts (1 test) 6ms
+stdout | tests/integration/public-surface/cli-tui-removal.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/ts-other/legacy-tool-calling-public-surfaces-removed.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/ts-other/legacy-tool-calling-public-surfaces-removed.test.ts (34 tests) 6ms
+ ✓ tests/integration/public-surface/cli-tui-removal.test.ts (8 tests) 13ms
+
+ Test Files  47 passed (47)
+      Tests  312 passed (312)
+   Start at  19:30:10
+   Duration  3.20s (transform 6.39s, setup 1.58s, import 8.93s, tests 2.65s, environment 4ms)
+
+# exit 0  (2026-12-14T19:30:13Z)

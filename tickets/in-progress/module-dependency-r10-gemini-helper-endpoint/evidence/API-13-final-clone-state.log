@@ -1,0 +1,16 @@
+# API-13-final-clone-state | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:42:34Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+HEAD=c99476756515eceb44732f53150971c1d4168a02
+tracked changes: 0
+untracked entries (build output and test debris only): 3
+      1 ?? autobyteus-application-backend-sdk/dist
+      1 ?? autobyteus-application-sdk-contracts/dist
+      1 ?? autobyteus-ts/dist-base
+untracked autobyteus-ts source/test paths (must be 0): 0
+autobyteus-ts/dist-base and dist-mut left behind: autobyteus-ts/dist-base (dist-base is removed by the cleanup step)
+product diff against the base (non-ticket): 5 paths (the five planned)
+source diff against the base: autobyteus-ts/src/llm/api/gemini-llm.ts autobyteus-ts/src/utils/gemini-helper.ts 
+processes with a cwd under the sandbox clone: 4 (this probe's own shell counts as 1)
+# exit 0  (2026-12-14T19:42:35Z)

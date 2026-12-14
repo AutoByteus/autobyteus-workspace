@@ -1,0 +1,20 @@
+# API-06b-test-names-head-vs-base | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:30:48Z | host shell over two committed logs (API-05b at HEAD, API-06a P1 at base)
+# bash probes/compare-names.sh evidence <base verbose lines kept by API-06a>
+names at base: 194; at HEAD without the seam file: 206; seam file: 4; duplicates HEAD: 2, base: 2
+--- only at HEAD (added):
+✓ tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime before resolving a key or constructing a client
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructing a client
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructing a client
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves only its slot
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a base URL
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without a base URL
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without a base URL
+✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > treats an explicit single attempt of false and no base URL as no transport
+--- only at base (lost or renamed):
+(end)
+--- failing or skipped lines at base: 0; at HEAD: 0
+# exit 0

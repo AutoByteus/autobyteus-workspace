@@ -1,0 +1,218 @@
+# API-07-mutations | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:31:00Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+=== control: unmutated, same command
+   result: exit 0; Test Files  12 passed (12) Tests  210 passed (210) 
+   SURVIVED (no case failed)
+
+=== H1: helper: the refusal uses truthiness (an empty base is not refused on Vertex)
+   diff: -  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); +  if (transport.baseUrl && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  1 failed | 209 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   reverted; tracked changes: 0
+
+=== H2: helper: the AI Studio options use truthiness (an empty base is dropped)
+   diff: -      const studioHttpOptions = transport.baseUrl !== undefined +      const studioHttpOptions = transport.baseUrl 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  1 failed | 209 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   reverted; tracked changes: 0
+
+=== H3: helper: the refusal is dropped
+   diff: -  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); +  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') void 0; 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  5 failed | 205 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only)
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructi
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructi
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime before resolving a key or c
+   KILLED BY: × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only)
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructing 
+   reverted; tracked changes: 0
+
+=== H4: helper: only Vertex Express is refused (Project and unconfigured go on)
+   diff: -  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); +  if (transport.baseUrl !== undefined && selection.kind === 'vertexExpress') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  2 failed | 208 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructi
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime before resolving a key or c
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructing 
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime before resolving a key or cons
+   reverted; tracked changes: 0
+
+=== H5: helper: the refusal hits AI Studio instead of the Vertex kinds
+   diff: -  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); +  if (transport.baseUrl !== undefined && selection.kind === 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  10 failed | 200 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only)
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructi
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructi
+   reverted; tracked changes: 0
+
+=== H6: helper: AI Studio ignores the base URL
+   diff: -        ? { ...retry, baseUrl: transport.baseUrl } +        ? { ...retry } 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  5 failed | 205 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves only its slot
+   KILLED BY: × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   KILLED BY: × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   reverted; tracked changes: 0
+
+=== H7: helper: the retry options are dropped next to a base URL
+   diff: -        ? { ...retry, baseUrl: transport.baseUrl } +        ? { baseUrl: transport.baseUrl } 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  1 failed | 209 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   reverted; tracked changes: 0
+
+=== H8: helper: single attempt never sets retry options
+   diff: -  const retry = transport.singleAttempt ? { retryOptions: { attempts: 1 } } : {}; +  const retry = {}; 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  4 failed | 206 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a bas
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without 
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a base U
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without a b
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without a b
+   reverted; tracked changes: 0
+
+=== H9: helper: single attempt without a base URL is ignored
+   diff: -  const httpOptions = transport.singleAttempt ? retry : undefined; +  const httpOptions = undefined; 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  3 failed | 207 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a bas
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without 
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a base U
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without a b
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without a b
+   reverted; tracked changes: 0
+
+=== H10: helper: the retry count is 2
+   diff: -  const retry = transport.singleAttempt ? { retryOptions: { attempts: 1 } } : {}; +  const retry = transport.singleAttempt ? { retryOptions: { attempts: 2 } } : {}; 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  4 failed | 206 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a bas
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without 
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a base U
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without a b
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without a b
+   reverted; tracked changes: 0
+
+=== H11: helper: the helper appends a slash to the base it was given
+   diff: -        ? { ...retry, baseUrl: transport.baseUrl } +        ? { ...retry, baseUrl: String(transport.baseUrl) + '/' } 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  3 failed | 207 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves only its slot
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves only its slot
+   reverted; tracked changes: 0
+
+=== H12: helper: Vertex Express is refused only AFTER its key is resolved (two edits)
+   diff: -  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); +  if (transport.baseUrl !== undefined && selection.kind !== 'aiStudio' && selection.kind !== 'vertexExpress') throw new Error('GEMINI_ENDPOINT_NEEDS_AI_STUDIO'); -      const secret = await resolver.resolve('GEMINI', 'geminiVertexExpressApiKey'); +      const secret = await
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  2 failed | 208 passed (210) 
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   KILLED BY: FAIL  tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructi
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+   KILLED BY: × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructing 
+   reverted; tracked changes: 0
+
+=== L1: GeminiLLM: passes no base URL
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: undefined, 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  6 failed | 204 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slash
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only)
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slashes 
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   reverted; tracked changes: 0
+
+=== L2: GeminiLLM: passes the raw base URL (no address computation, no trailing-slash trimming)
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: this.endpoint ? this.endpoint.baseUrl : undefined, 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  1 failed | 209 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slash
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slashes 
+   reverted; tracked changes: 0
+
+=== L3: GeminiLLM: an empty base is dropped (truthiness on the base string)
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: this.endpoint?.baseUrl ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  1 failed | 209 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   reverted; tracked changes: 0
+
+=== L4: GeminiLLM: passes Google's own address when it has no endpoint
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint), 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  7 failed | 203 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 401 makes one SDK fetch
+   KILLED BY: FAIL  tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 429 makes one SDK fetch
+   KILLED BY: FAIL  tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 503 makes one SDK fetch
+   KILLED BY: FAIL  tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 401 makes one SDK fetch
+   KILLED BY: FAIL  tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 429 makes one SDK fetch
+   KILLED BY: FAIL  tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 503 makes one SDK fetch
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes no base URL without an endpoint, not Google's own address
+   KILLED BY: × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 401 makes one SDK fetch
+   reverted; tracked changes: 0
+
+=== L5: GeminiLLM: the Google literal carries a path
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com/v1beta', this.endpoint) : undefined, 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  5 failed | 205 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slash
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slashes 
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   reverted; tracked changes: 0
+
+=== L6: GeminiLLM: the single-attempt flag is not forwarded
+   diff: -      singleAttempt, +      singleAttempt: false, 
+   result: exit 1; Test Files  1 failed | 11 passed (12) Tests  1 failed | 209 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   reverted; tracked changes: 0
+
+=== L7: informational (equivalent by design): another host in the literal; providerAddressThrough keeps only the provider URL's path
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: this.endpoint ? providerAddressThrough('https://example.invalid', this.endpoint) : undefined, 
+   result: exit 0; Test Files  12 passed (12) Tests  210 passed (210) 
+   SURVIVED (no case failed)
+   reverted; tracked changes: 0
+
+=== L8: GeminiLLM: the base is built from the model value instead of the endpoint
+   diff: -      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', this.endpoint) : undefined, +      baseUrl: this.endpoint ? providerAddressThrough('https://generativelanguage.googleapis.com', { baseUrl: this.model.value }) : undefined, 
+   result: exit 1; Test Files  2 failed | 10 passed (12) Tests  5 failed | 205 passed (210) 
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slash
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   KILLED BY: FAIL  tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   KILLED BY: FAIL  tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the resolver value
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slashes 
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+   KILLED BY: × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   reverted; tracked changes: 0
+
+=== restore: the unmutated control again
+   result: exit 0; Test Files  12 passed (12) Tests  210 passed (210) 
+   SURVIVED (no case failed)
+final: HEAD c99476756515eceb44732f53150971c1d4168a02; tracked changes 0
+# exit 0  (2026-12-14T19:31:50Z)
