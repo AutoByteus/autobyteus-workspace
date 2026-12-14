@@ -65,3 +65,7 @@
 ### SR-007: Proofline unchanged
 
 - The founder, 2026-12-14, with a phone screenshot of Proofline 0.3.0: "To be honest I don't really see much problem for proofline". DEC-012 withdraws REQ-008, AC-009 and UC-008 from scope. Round 2 is Lead Radar 1.2.2 only, with its listing entry. Small / Low.
+
+### SR-008: The Proofline move-up is back
+
+- The founder, 2026-12-14, after hearing the move-up was already built and kept aside: "That's fine we can keep it keep the changes for proofline no worry". DEC-013: REQ-008, AC-009 and UC-008 are in scope again, as SR-006 designed them. The Proofline worktree is restored at `bed662f` (`/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-830-proofline`, branch `codex/autobyteus-830-top-row`). Small / Low.

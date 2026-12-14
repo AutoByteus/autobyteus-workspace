@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- **Current: `SR-007`, round 2: Lead Radar only.** Proofline is unchanged (DEC-012); its section below is withdrawn. Earlier: `SR-006`, round 2 (Proofline keeps its row and moves up: see "Proofline (0.3.1)", replaced) (section "Round 2: No Own Top Row" at the end). Round 1 below is done and released.
+- **Current: `SR-008`, round 2: Lead Radar 1.2.2 and Proofline 0.3.1** (the move-up, DEC-013). The Proofline section below applies again. Earlier: `SR-006`, round 2 (Proofline keeps its row and moves up: see "Proofline (0.3.1)", replaced) (section "Round 2: No Own Top Row" at the end). Round 1 below is done and released.
 
 - `SR-001a` (IR-001 DI-001: the version lives only in `package.json`; the phone scroll margin goes with the pill). `SR-001`: requirements are approved within the direction (`requirements-doc.md`); the founder is informed.
 - Authorities read:
@@ -165,9 +165,7 @@ Delivery then verifies AC-006 and AC-007 on isolated nodes. The founder then get
 - `README.md`: no mention of the top row is expected; check.
 - `package.json` 1.2.2, with the root `version` values in the lockfile in sync. `application.json` is unchanged. The SDK stays `^0.4.2`.
 
-### Proofline: WITHDRAWN (SR-007, DEC-012: the founder sees no problem; Proofline is not changed)
-
-History, not to build:
+### Proofline (0.3.1): keep the row, move up (SR-006 / DEC-011; back in scope by SR-008 / DEC-013; built in `bed662f`)
 
 The founder kept Proofline's row: "it seems to be okay or we can move it a little bit up". So:
 - `index.html` and `main.js`: unchanged. The row, "How we measure" and "← Back to the app" stay as they are.
@@ -201,8 +199,8 @@ The founder kept Proofline's row: "it seems to be okay or we can move it a littl
 ### Release Plan (only on the founder's word, DEC-007)
 
 1. Lead Radar `v1.2.2`: release file and checksum.
-2. (Proofline: none, DEC-012.)
-3. The listing PR: `autobyteus/lead-radar` 1.2.2, with the same `requires` and `minimumAutoByteus` `1.5.16-beta.9`.
+2. Proofline `v0.3.1`: release file and checksum.
+3. One listing PR: `autobyteus/lead-radar` 1.2.2 and `autobyteus/proofline` 0.3.1, with the same `requires` and `minimumAutoByteus` `1.5.16-beta.9`.
 4. AC-010 on isolated stable v1.5.16 nodes.
 
 No AutoByteus beta and no SDK release (DEC-010). The real-search and real-key checks follow DEC-006's reasoning: no backend or agent changes. Delivery records it for both apps, Proofline's Nebius key included.
@@ -210,7 +208,7 @@ No AutoByteus beta and no SDK release (DEC-010). The real-search and real-key ch
 ### Change Scope
 
 - Lead Radar: `index.html`, `styles.css`, the tests named above, `package.json`, `package-lock.json`.
-- Proofline: none (DEC-012).
+- Proofline: `style.css`, `package.json`, `package-lock.json`, `test/manifest.test.js` (the version), as in `bed662f`.
 - Left alone:
   - AutoByteus (its bar: DEC-008, a suggestion only);
   - the SDK;
