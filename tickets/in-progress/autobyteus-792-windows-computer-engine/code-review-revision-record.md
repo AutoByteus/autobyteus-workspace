@@ -524,3 +524,38 @@ None.
 - Remaining risks or uncertainty:
   - PC proof pending.
   - The listener read has not yet seen real `netstat` or `tasklist` output.
+
+### CRR-016 — API-REV-010 proportional test-code review: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new). It also adds O-1 to Residual Risks in `code-review-report.md`.
+- Review entry point and round: proportional API/E2E test-code review, round 1
+- Review scope: the six durable API/E2E test paths (`24b90c1b32`, `5c6eef640a`, `f8e930896d`, `12597c6080`, `f9bd1af8f1`, `1d47f58ce8`)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-010 Pass, 95.4%); observations O-1 to O-3
+- Relevant solution revision IDs: up to SR-030
+- Relevant architecture-review revision IDs: up to ARCH-REV-011
+- Relevant implementation revision IDs: up to IR-013
+- Relevant API/E2E revision IDs: API-REV-010
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 10/10 (CRR-015, implementation review)
+- Current authoritative result: test review `Pass`, with no test-code findings
+- What changed in the review result and why:
+  - The tests are clear, isolated, reach the scenarios through their real triggers, and pass on `ab74281aeb` (server E2E 25/25, web 49/49).
+  - **O-1:** a Low copy mismatch this ticket introduced. It goes to the Solution Designer for a DEC-009 copy decision, and is an earlier review gap of mine (CRR-014).
+  - **O-2 and O-3:** no finding.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-17 | Resolved in code | Proven on the PC | API-REV-010 | B-NET-010-restart: Restart Server 3 of 3 after the switch; the holder refused by name |
+| CR-18 | Resolved in code | Proven on the PC | API-REV-010 | B-NET-010-switch: 114 s bind, the note from the first second |
+| CR-19 | Resolved in code | Proven on the PC | API-REV-010 | B-NET-010-start-failure: its own error (code 137), no port conflict |
+| CR-20 | Resolved in code | Proven on the PC | API-REV-010 | B-PC-010-first-holder: the owner named on a first install |
+
+- New or remaining finding IDs: none in the test code. O-1 is pending a Solution Designer copy decision.
+- Material score or classification changes: N/A (test review)
+- Recommended recipient: `/delivery_engineer` (the test-review pass rule). O-1 goes to `/solution_designer` separately.
+- Remaining risks or uncertainty:
+  - AC-B2 and AC-B10 remain Accepted Unverified Risk.
+  - A failed `netstat` read and non-English Windows are covered by unit tests only.

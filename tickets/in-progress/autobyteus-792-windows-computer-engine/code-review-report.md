@@ -1194,6 +1194,10 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-016 (test review, recorded here because it concerns source):
+  - **O-1:** API-REV-010 found that the shared `server.conflict.guidance` on both Windows screens names "Restart Server", a button those screens do not have.
+  - This is an earlier review gap of mine in CRR-014: I accepted the "no new copy" reuse without reading the copy in its new place.
+  - It is Low and in this ticket. The Solution Designer decides the copy under DEC-009.
 - CRR-015:
   - **Not yet proven:** nothing in IR-012 or IR-013 has run on the PC, and the listener read has never seen real `netstat` or `tasklist` output.
   - **For API/E2E on a fresh matched pair, first:**
