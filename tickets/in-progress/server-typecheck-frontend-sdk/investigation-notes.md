@@ -4,7 +4,7 @@
 
 - Date: 2026-12-14 UTC. Investigator: Solution Designer.
 - Worktree `/home/autobyteus/workspace/.codex/worktrees/server-typecheck-frontend-sdk`, branch `codex/server-typecheck-frontend-sdk`, created right after `git fetch origin personal` from origin/personal `b8485fcf1bd67ed3160addd48419ec5e629d9bc2`.
-- Scratch: `/tmp/sdfu1.TgLAIm` (fresh `git clone --no-local` of the base, `pnpm install --frozen-lockfile --prefer-offline` against the shared store, runs under `env -i PATH HOME=<scratch>`). Logs: `R0-base.log`, `R1-optionB.log`, `R2-optionA.log`, `R3-negative.log`. Removed when the ticket ends.
+- Scratch: `/tmp/sdfu1.TgLAIm` (fresh `git clone --no-local` of the base, `pnpm install --frozen-lockfile --prefer-offline` against the shared store, runs under `env -i PATH HOME=<scratch>`). Gate summaries kept in `evidence/SD-R0-base.log`, `SD-R1-optionB.log`, `SD-R2-optionA.log`, `SD-R3-negative.log` (the `[typecheck]` and error lines; R*-references below are these). Scratch removed.
 - Abbreviations: S = `autobyteus-server-ts`, SDK = `autobyteus-application-frontend-sdk`.
 
 ## Initial Request And Clarifications
