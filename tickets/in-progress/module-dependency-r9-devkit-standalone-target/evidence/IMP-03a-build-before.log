@@ -1,0 +1,13 @@
+# IMP-03a-build-before | 71be76c51c | 2026-12-14T15:35:21Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm --filter @autobyteus/application-devkit... run build
+Private net: loopback only
+Scope: 4 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-frontend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+autobyteus-application-frontend-sdk build: Done
+autobyteus-application-devkit build$ tsc -p tsconfig.build.json
+autobyteus-application-devkit build: Done
+# exit 0
