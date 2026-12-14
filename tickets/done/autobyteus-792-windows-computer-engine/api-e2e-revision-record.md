@@ -87,3 +87,7 @@ Prior failures: F-792-B5-restart resolved (Restart Server after the switch 3 of 
 IR-014 → CRR-017 7def4fb3e076423f508339ddf4027e77e07a75ec (last source commit 01057df23e), base merge 17e97c25ce (base 2102e534b9), Large / High, reviewed. Desktop 49225904656 and Server Docker 49225908790 (build_only) through Delivery (DEL-B-CI-r8.md). Rerun delta: the gated private-network E2E with PN-08/PN-10, new CI builds and artifacts, the shipped Windows renderer for the new guidance in en and zh-CN, the merged Mac app. Implementation's whole web and Electron runs and API-REV-010's PC cases reused. The Windows PC was not used (DEC-029/030).
 
 87.7% repository → 95.1% final. **Pass**, no failing case. O-1 of API-REV-010 resolved. No durable test changed; the CRR-016 test review stands. Limit: the new sentence was not seen inside the installed app on Windows. See the API-REV-011 Cases, Findings and Acceptance-Criteria Proof.
+
+## API-REV-012 — Linux run on a real Linux system (2026-12-14)
+
+User request after API-REV-011; Delivery holds v1.5.17-beta.2 on it. Ubuntu 24.04 arm64 VM on the Mac: the CI AppImage journey, the upgrade from v1.5.17-beta.1, and the public Docker launcher with the new server image. **Pass, 95.0%**, no failure from the ticket. Corrects API-REV-011's "all platforms build and start". Not run: x64 Linux, the GNOME desktop, the dialog's managed-install path (code unchanged). No durable test changed.

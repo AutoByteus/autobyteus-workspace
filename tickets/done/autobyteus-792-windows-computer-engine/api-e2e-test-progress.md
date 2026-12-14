@@ -393,3 +393,8 @@ Part A / API-REV-001. Plan: api-e2e-coverage-investigation.md. Cases and results
 | 2026-12-14 06:50:13 | B-SHELL-011 | Started |  | CI macOS arm64 app of run 49225904656, isolated e2e profile |
 | 2026-12-14 06:51:07 | B-SHELL-011 | Completed | Pass | 06:50:13-06:50:45Z: run, Settings restart, port taken, Restart Server recovery, clean quit; B-SHELL-011-launch.log |
 | 2026-12-14 06:51:07 | B-CI-011 | Completed | Pass | all Desktop and Server Docker build_only jobs success (macOS done 06:46:11Z); macos-arm64 downloaded and digest-checked; B-CI-011-jobs.log, -download.log |
+| 2026-12-14 07:14:07 | B-LINUX-012 | Planned |  | user request: run the Linux ARM64 desktop app (CI run 49225904656) in an Ubuntu 24.04 VM on this Mac |
+| 2026-12-14 07:16:45 | B-LINUX-012 | Started |  | Linux ARM64 AppImage in the Ubuntu 24.04 VM, first start on a fresh machine, default flags |
+| 2026-12-14 07:22:10 | B-LINUX-012 | Completed | Pass | fresh start journey (times in B-LINUX-012-desktop.log); first attempts stopped on the Ubuntu sandbox permission and two script errors |
+| 2026-12-14 07:23:25 | B-LINUX-012-docker | Completed | Pass | public launcher with the new arm64 image in the VM; row added 2026-12-14 07:27:58, after the run |
+| 2026-12-14 07:26:56 | B-LINUX-012-upgrade | Completed | Pass | previous release then ticket build on its data; row added 2026-12-14 07:27:58, after the run |

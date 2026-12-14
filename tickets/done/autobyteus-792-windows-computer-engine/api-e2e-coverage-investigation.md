@@ -268,3 +268,7 @@ reruns for the gated cases (IMP-186 ran the file with PN-08 and PN-10 skipped), 
 ### Close-out — 2026-12-14
 
 All planned cases ran: B-PNET-011, B-CI-011, B-ART-011, B-UI-011, B-SHELL-011, each Pass. The plan did not change. Durable coverage unchanged. Result and proof: execution coverage report, API-REV-011.
+
+## API-REV-012 • 2026-12-14 • Linux run on a real Linux system (user request)
+
+After API-REV-011 the user asked whether Mac and Linux are unaffected, then for Linux to be proven. API-REV-011 never opened the Linux desktop app: CI shows that the AppImage extracts and the packaged server starts. Its B11 row said "all platforms build and start", which was too strong. Plan, in a throwaway Ubuntu 24.04 arm64 VM on the Mac (Lima, no shared folders, no port forwarding; nothing on the host installed): B-LINUX-012 the desktop journey of the Mac case on the CI AppImage; B-LINUX-012-upgrade the same on data left by the previous release; B-LINUX-012-docker the public launcher with the new server image, which also tests what DEC-026 accepted untested. x64 is not planned: no x64 Linux system here, and the ticket has no architecture-specific Linux code.
