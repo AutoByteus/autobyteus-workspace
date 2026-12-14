@@ -1,0 +1,2 @@
+# The WSL layer is hashed and run by bash in the Linux; every checkout, Windows included, must keep LF (autobyteus-840 AR-001).
+autobyteus-server-ts/docker/wsl/layer/** text eol=lf

@@ -5,6 +5,9 @@ import { readFileSync } from 'node:fs'
 
 const names = ['dbus', 'tigervnc', 'xfce', 'fcitx', 'disable_screensaver', 'copyq']
 const vnc = '/usr/local/bin/start-vnc-wsl.sh'
+// The X programs start only once the X server listens; wait-for-x-wsl.sh says why.
+const waitForX = '/usr/local/bin/wait-for-x-wsl.sh'
+const xPrograms = ['xfce', 'fcitx', 'disable_screensaver', 'copyq']
 const mode = process.argv[2]
 assert.ok(mode === 'generate' || mode === 'check')
 
@@ -17,17 +20,18 @@ for (const section of sections) {
   if (!name && !/^[ \t]*\[/m.test(section)) continue // leading comments
   assert.ok(name && names.includes(name), 'Unexpected WSL supervisor section: ' + section.split('\n')[0])
   programs.push(name)
-  if (name !== 'tigervnc') {
-    output.push(section)
-    continue
-  }
 
   // Change only the command, never comments, environment or other programs.
-  const rewritten = mode === 'generate'
-    ? section.replace(/^([ \t]*command[ \t]*=[ \t]*)(?:\/[^ \t\n]*\/)?start-vnc\.sh(?=\s|$)/m, '$1' + vnc)
-    : section
-  const commands = [...rewritten.matchAll(/^[ \t]*command[ \t]*=[ \t]*(\S+)/gm)]
-  assert.deepEqual(commands.map(match => match[1]), [vnc], 'Unexpected TigerVNC command')
+  let rewritten = section
+  if (mode === 'generate' && name === 'tigervnc') {
+    rewritten = section.replace(/^([ \t]*command[ \t]*=[ \t]*)(?:\/[^ \t\n]*\/)?start-vnc\.sh(?=\s|$)/m, '$1' + vnc)
+  } else if (mode === 'generate' && xPrograms.includes(name)) {
+    rewritten = section.replace(/^([ \t]*command[ \t]*=[ \t]*)/m, '$1' + waitForX + ' ')
+  }
+  const commands = [...rewritten.matchAll(/^[ \t]*command[ \t]*=[ \t]*(\S+)/gm)].map(match => match[1])
+  if (name === 'tigervnc') assert.deepEqual(commands, [vnc], 'Unexpected TigerVNC command')
+  else if (xPrograms.includes(name)) assert.deepEqual(commands, [waitForX], name + ' must wait for the X server')
+  else assert.ok(!commands.includes(waitForX), name + ' must not wait for the X server')
   output.push(rewritten)
 }
 

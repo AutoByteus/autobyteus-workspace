@@ -1,0 +1,220 @@
+# IMP-15-app-red: the app and build cases before their code. macOS 26.5.2 arm64
+HEAD f39f27d278; 2026-12-14T10:36:27Z; node v22.23.1; load { 68.26 58.09 55.84 }
+uncommitted source:
+ M ../autobyteus-server-ts/docker/wsl/Dockerfile.wsl
+ M ../autobyteus-server-ts/docker/wsl/check-archive.sh
+R  ../autobyteus-server-ts/docker/wsl/autobyteus-wsl-start -> ../autobyteus-server-ts/docker/wsl/layer/autobyteus-wsl-start
+R  ../autobyteus-server-ts/docker/wsl/desktop-programs.mjs -> ../autobyteus-server-ts/docker/wsl/layer/desktop-programs.mjs
+R  ../autobyteus-server-ts/docker/wsl/supervisord-wsl.conf -> ../autobyteus-server-ts/docker/wsl/layer/supervisord-wsl.conf
+R  ../autobyteus-server-ts/docker/wsl/wait-for-x-wsl.sh -> ../autobyteus-server-ts/docker/wsl/layer/wait-for-x-wsl.sh
+R  ../autobyteus-server-ts/docker/wsl/wsl.conf -> ../autobyteus-server-ts/docker/wsl/layer/wsl.conf
+ M ../autobyteus-server-ts/docker/wsl/tests/desktop.test.mjs
+ M ../autobyteus-server-ts/docker/wsl/tests/start.test.mjs
+ M ../autobyteus-server-ts/docker/wsl/tests/wait-for-x.test.mjs
+ M electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+ M electron/server/__tests__/WindowsServerManagerShutdown.spec.ts
+ M electron/windows/__tests__/desktop-shell/wslHost.spec.ts
+?? ../autobyteus-server-ts/docker/wsl/layer/install-wsl-layer.sh
+?? ../autobyteus-server-ts/docker/wsl/tests/layer.test.mjs
+?? electron/server/__tests__/WindowsServerManagerLayer.spec.ts
+?? electron/windows/__tests__/desktop-shell/wslLayer.spec.ts
+?? scripts/__tests__/build-release/wslLayerBundle.spec.ts
+$ pnpm test:electron --run electron/windows electron/server/__tests__/WindowsServer
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+
+> autobyteus@1.5.17-beta.2 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run electron/windows electron/server/__tests__/WindowsServer
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron
+
+ ✓ application/__tests__/desktop-shell/startWindowsNode.spec.ts (4 tests) 5ms
+ ❯ windows/__tests__/desktop-shell/wslHost.spec.ts (5 tests | 1 failed) 9ms
+   ✓ crosses WSLENV by exact name, without parent secrets, Node mode, or bridge 2ms
+   ✓ gives Windows programs the computer name, which shutdown.exe needs, and keeps it out of the Linux 1ms
+   ✓ imports into the selected folder; only the setup-owned registry location is a later opening 1ms
+   ✓ isolates every distribution-specific action and re-enters the test profile on RunOnce 2ms
+   × feeds a root script its input on stdin and reports a failure with its exit code and output 3ms
+     → host.rootWithInput is not a function
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts (16 tests) 27ms
+ ✓ application/__tests__/desktop-shell/windowsIpc.spec.ts (5 tests) 8ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts (25 tests) 91ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 42ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts (18 tests) 6ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 260ms
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 329ms
+ ❯ server/__tests__/WindowsServerManagerLayer.spec.ts (6 tests | 5 failed) 1017ms
+   × stops an earlier node, updates the layer from the app resources, then starts 8ms
+     → expected [ 'stop', 'hold' ] to deeply equal [ 'stop', 'layer', 'hold' ]
+   × restarts the Linux before the start when its settings changed 1ms
+     → expected [ 'hold' ] to deeply equal [ 'layer', 'terminate', 'hold' ]
+   × logs why and starts with the earlier files when the installer fails 2ms
+     → expected "spy" to be called once with arguments: [ …(2) ][90m
+
+Number of calls: [1m0[22m
+[39m
+   × logs why and starts with the earlier files when the packaged app has no bundle 1ms
+     → expected "spy" to be called once with arguments: [ …(2) ][90m
+
+Number of calls: [1m0[22m
+[39m
+   ✓ leaves the layer alone in a development run 1ms
+   × does not start the node when the start is cancelled during the update 1003ms
+     → expected "spy" to be called at least once
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  windows/__tests__/desktop-shell/wslLayer.spec.ts [ windows/__tests__/desktop-shell/wslLayer.spec.ts ]
+Error: Cannot find module '../../wslLayer' imported from '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron/windows/__tests__/desktop-shell/wslLayer.spec.ts'
+ ❯ windows/__tests__/desktop-shell/wslLayer.spec.ts:5:1
+      3| import { join } from 'node:path'
+      4| import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+      5| import { syncWslLayer } from '../../wslLayer'
+       | ^
+      6| 
+      7| // The one fixed script: unpack the bundle in a private folder and run…
+
+Caused by: Error: Failed to load url ../../wslLayer (resolved id: ../../wslLayer) in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/electron/windows/__tests__/desktop-shell/wslLayer.spec.ts. Does the file exist?
+ ❯ loadAndTransform ../../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22907:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerManagerLayer.spec.ts > stops an earlier node, updates the layer from the app resources, then starts
+AssertionError: expected [ 'stop', 'hold' ] to deeply equal [ 'stop', 'layer', 'hold' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "stop",[22m
+[32m-   "layer",[39m
+[2m    "hold",[22m
+[2m  ][22m
+
+ ❯ server/__tests__/WindowsServerManagerLayer.spec.ts:76:17
+     74|   const { manager, host, calls } = fixture()
+     75|   await manager.startServer()
+     76|   expect(calls).toEqual(['stop', 'layer', 'hold'])
+       |                 ^
+     77|   expect(readBundle).toHaveBeenCalledExactlyOnceWith(join('/app/resour…
+     78|   expect(host.terminate).not.toHaveBeenCalled()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerLayer.spec.ts > restarts the Linux before the start when its settings changed
+AssertionError: expected [ 'hold' ] to deeply equal [ 'layer', 'terminate', 'hold' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "layer",[39m
+[32m-   "terminate",[39m
+[2m    "hold",[22m
+[2m  ][22m
+
+ ❯ server/__tests__/WindowsServerManagerLayer.spec.ts:86:17
+     84|   host.rootWithInput.mockImplementation(async () => { calls.push('laye…
+     85|   await manager.startServer()
+     86|   expect(calls).toEqual(['layer', 'terminate', 'hold'])
+       |                 ^
+     87| })
+     88| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerLayer.spec.ts > logs why and starts with the earlier files when the installer fails
+ FAIL  server/__tests__/WindowsServerManagerLayer.spec.ts > logs why and starts with the earlier files when the packaged app has no bundle
+AssertionError: expected "spy" to be called once with arguments: [ …(2) ][90m
+
+Number of calls: [1m0[22m
+[39m
+ ❯ server/__tests__/WindowsServerManagerLayer.spec.ts:98:20
+     96|   expect(box.host.hold).toHaveBeenCalledOnce()
+     97|   expect(box.host.terminate).not.toHaveBeenCalled()
+     98|   expect(log.warn).toHaveBeenCalledExactlyOnceWith(
+       |                    ^
+     99|     'Could not update the Linux layer; starting with its earlier files…
+    100| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerLayer.spec.ts > does not start the node when the start is cancelled during the update
+AssertionError: expected "spy" to be called at least once
+ ❯ server/__tests__/WindowsServerManagerLayer.spec.ts:118:53
+    116|   }))
+    117|   const starting = manager.startServer().then(() => 'started', () => '…
+    118|   await vi.waitFor(() => expect(host.rootWithInput).toHaveBeenCalled())
+       |                                                     ^
+    119|   await manager.stopServer()
+    120|   expect(await starting).toBe('cancelled')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  windows/__tests__/desktop-shell/wslHost.spec.ts > feeds a root script its input on stdin and reports a failure with its exit code and output
+TypeError: host.rootWithInput is not a function
+ ❯ windows/__tests__/desktop-shell/wslHost.spec.ts:102:23
+    100|   }) as any)
+    101|   const signal = new AbortController().signal
+    102|   const result = host.rootWithInput('echo ok', Buffer.from([0, 13, 10,…
+       |                       ^
+    103|   done(null, 'LAYER unchanged\n', '')
+    104|   await expect(result).resolves.toBe('LAYER unchanged')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+
+ Test Files  3 failed | 8 passed (11)
+      Tests  6 failed | 110 passed (116)
+   Start at  11:36:29
+   Duration  1.62s (transform 684ms, setup 0ms, collect 1.67s, tests 1.79s, environment 2ms, prepare 1.12s)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+$ pnpm test:nuxt scripts/__tests__/build-release/wslLayerBundle.spec.ts --run --maxWorkers=2
+
+> autobyteus@1.5.17-beta.2 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+> cross-env NUXT_TEST=true vitest scripts/__tests__/build-release/wslLayerBundle.spec.ts --run --maxWorkers=2
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/__tests__/build-release/wslLayerBundle.spec.ts [ scripts/__tests__/build-release/wslLayerBundle.spec.ts ]
+Error: Cannot find module '../../../build/scripts/wslLayerBundle' imported from '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/scripts/__tests__/build-release/wslLayerBundle.spec.ts'
+ ❯ scripts/__tests__/build-release/wslLayerBundle.spec.ts:8:1
+      6| import * as tar from 'tar'
+      7| import { afterEach, beforeEach, describe, expect, it, vi } from 'vites…
+      8| import { packWslLayer, WSL_LAYER_EXTRA_RESOURCE } from '../../../build…
+       | ^
+      9| 
+     10| const layer = path.resolve(__dirname, '../../../../autobyteus-server-t…
+
+Caused by: Error: Failed to load url ../../../build/scripts/wslLayerBundle (resolved id: ../../../build/scripts/wslLayerBundle) in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups/autobyteus-web/scripts/__tests__/build-release/wslLayerBundle.spec.ts. Does the file exist?
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22907:33
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  11:36:34
+   Duration  307ms (transform 43ms, setup 107ms, collect 0ms, tests 0ms, environment 0ms, prepare 41ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

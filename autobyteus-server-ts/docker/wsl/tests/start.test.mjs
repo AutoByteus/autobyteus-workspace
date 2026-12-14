@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-const source = readFileSync(new URL('../autobyteus-wsl-start', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../layer/autobyteus-wsl-start', import.meta.url), 'utf8')
 function setup(t, answer = 'echo nat') {
   const dir = mkdtempSync(join(tmpdir(), 'wsl-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -179,6 +179,18 @@ test('stop skips a reused single-digit PID but still stops the verified desktop'
     } else write(proc + '/' + mismatch, mismatch === 'uid' ? '0\n' : 'another program\0')
     assert.deepEqual(stop(), ['signal -TERM 9', 'signal -0 9'], mismatch)
   }
+})
+
+test('start removes a leftover X99 socket and lock before the desktop starts', t => {
+  const { file, read, write, run } = setup(t)
+  mkdirSync(file('/tmp/.X11-unix'), { recursive: true })
+  const [socket, lock, other] = ['/tmp/.X11-unix/X99', '/tmp/.X99-lock', '/tmp/.X11-unix/X0'].map(file)
+  for (const path of [socket, lock, other]) writeFileSync(path, '')
+  write('/usr/local/bin/supervisord', '#!/bin/bash\nfor path in ' + [socket, lock, other].join(' ') +
+    '; do [[ -e $path ]] && echo "$path"; done > ' + file('/at-desktop-start') + '\n')
+  const result = run()
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(read('/at-desktop-start'), other + '\n', 'only the other display is left for supervisor')
 })
 
 test('no launch line refuses before starting anything', t => {

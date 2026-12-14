@@ -1,0 +1,38 @@
+# API-840-07 / -08: build-only runs on commit 51c036ad56 (47bc6d250f merged with origin/personal 76002e753d), temporary branch e2e/840-parts-2-4-build.
+## Server Docker Release, run 49274497012 (build_only)
+success
+success  Resolve Release Metadata
+success  Build Server Image (linux/arm64)
+success  Build Server Image (linux/amd64)
+success  Publish Server Image
+success  Publish Server Package (linux/amd64)
+success  Publish Server Package (linux/arm64)
+## Desktop Release, run 49274491169: job build-wsl 151602194483
+2026-12-14T11:28:50.7374893Z #7 [stage-0 3/3] RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer
+2026-12-14T11:28:50.7583355Z #7 0.171 WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+2026-12-14T11:28:50.9378516Z #7 0.193 LAYER installed 76c7a5d939e586fdd78188da69b357324ec9ae13728b62ebf350cd0ea25484d2 restart
+2026-12-14T11:28:50.9379508Z #7 DONE 0.2s
+2026-12-14T11:31:36.2664103Z [404:440:1214/113136.264622:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-14T11:31:36.2665487Z [404:440:1214/113136.264675:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2026-12-14T11:31:36.2700393Z [404:404:1214/113136.268573:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/Dis
+2026-12-14T11:31:36.4735949Z Chromium opened the sign-in page; fixture listener closed.
+2026-12-14T11:31:36.5329902Z LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=44,fd=42))
+2026-12-14T11:31:36.5332131Z LISTEN 0      511    127.0.0.1:40079 0.0.0.0:* users:(("node",pid=44,fd=41))
+2026-12-14T11:31:36.5333766Z LISTEN 0      511    127.0.0.1:39135 0.0.0.0:* users:(("node",pid=44,fd=40))
+2026-12-14T11:31:36.5334920Z 
+2026-12-14T11:31:36.5349201Z 127.0.0.1:29700 node pid=44 (server)
+2026-12-14T11:31:36.5350234Z 127.0.0.1:40079 node pid=44 (server)
+2026-12-14T11:31:36.5350966Z 127.0.0.1:39135 node pid=44 (server)
+## Desktop Release: job build-windows 151602194418
+1453:2026-12-14T11:30:33.8978850Z   • building        target=nsis file=electron-dist\AutoByteus_personal_windows-1.5.17-beta.3.exe archs=x64 oneClick=false perMachine=false
+## Desktop Release run 49274491169, final
+success
+success  Resolve Release Metadata
+success  Build Linux x64
+success  Build Windows x64
+success  Build macOS ARM64
+success  Build and verify Windows Linux archive
+success  Build macOS Intel x64
+success  Build Linux ARM64
+skipped  Sign authenticated Linux desktop releases
+skipped  Publish GitHub Release

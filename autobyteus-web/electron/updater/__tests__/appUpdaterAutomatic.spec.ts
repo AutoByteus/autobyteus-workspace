@@ -145,7 +145,7 @@ describe('AppUpdater automatic update (autobyteus-356)', () => {
 
     await vi.advanceTimersByTimeAsync(100);
     expect(prepare).toHaveBeenCalledOnce();
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
     quitApp();
     await vi.advanceTimersByTimeAsync(61_000);
     expect(recover).not.toHaveBeenCalled();
@@ -409,7 +409,7 @@ describe('AppUpdater automatic update (autobyteus-356)', () => {
     await setAutomatic(true);
     expect(app.getState().status).toBe('installing');
     await vi.advanceTimersByTimeAsync(100);
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   it('turning the switch on when an update is found downloads and installs it (REQ-002)', async () => {
@@ -419,7 +419,7 @@ describe('AppUpdater automatic update (autobyteus-356)', () => {
     await setAutomatic(true);
     expect(updater.downloadUpdate).toHaveBeenCalledOnce();
     await vi.advanceTimersByTimeAsync(100);
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   it('turning the switch on with V staged and a later check at `available` installs V with no second download (N-13)', async () => {
@@ -433,7 +433,7 @@ describe('AppUpdater automatic update (autobyteus-356)', () => {
     await setAutomatic(true);
     expect(updater.downloadUpdate).toHaveBeenCalledOnce();
     await vi.advanceTimersByTimeAsync(100);
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
   });
 
   it('with a newer W found over a staged V, turning the switch on downloads W (the cache re-emit is proven by electronUpdaterCachedDownload.spec.ts)', async () => {
@@ -445,7 +445,7 @@ describe('AppUpdater automatic update (autobyteus-356)', () => {
     await setAutomatic(true);
     expect(updater.downloadUpdate).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(100);
-    expect(updater.quitAndInstall).toHaveBeenCalledWith(false, true);
+    expect(updater.quitAndInstall).toHaveBeenCalledWith(true, true);
     expect(readRecord().automatic).toMatchObject({ version: '1.3.0' });
   });
 

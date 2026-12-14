@@ -1,3 +1,12 @@
+; An update installs without the setup pages (840-F4). The app already on the PC builds this installer's arguments,
+; and one up to 1.5.17-beta.3 passes no /S, so the installer makes itself silent. Only electron-updater passes
+; --updated: a first install keeps its pages.
+!macro customInit
+  ${If} ${isUpdated}
+    SetSilent silent
+  ${EndIf}
+!macroend
+
 ; The updater also invokes the uninstaller. Only an interactive removal may discard user data.
 !macro customUnInstall
   ${IfNot} ${isUpdated}

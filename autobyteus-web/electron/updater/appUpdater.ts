@@ -328,7 +328,9 @@ export class AppUpdater implements AppUpdateController {
     };
     this.installAttempt = new AppUpdateInstallAttempt({
       prepare: () => this.options.prepareForInstall?.(),
-      quitAndInstall: () => autoUpdater.quitAndInstall(false, true),
+      // Silent, so Windows' assisted installer skips its pages; then run the app again. An install for all users
+      // still gets Windows' permission prompt. macOS and AppImage ignore the silent flag.
+      quitAndInstall: () => autoUpdater.quitAndInstall(true, true),
       onQuitRequested: () => this.automatic?.awaitQuit(() => failed(new Error('The app did not quit to install the update within 60 seconds.'))),
       onFailed: failed,
     });
