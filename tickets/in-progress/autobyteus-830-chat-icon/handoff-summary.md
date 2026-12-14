@@ -1,50 +1,73 @@
-# Handoff Summary — autobyteus-830
+# Handoff Summary — autobyteus-830 (round 2)
 
-Final state, 2026-12-14. Details: `release-deployment-report.md`.
+State, 2026-12-14: **verified and ready; merge and release held for the founder's word** (REQ-009, DEC-007). Round 1 (the
+chat button, AutoByteus `v1.5.17-beta.1`, SDK 0.4.2, Lead Radar 1.2.1) is released; its summary is in this file's
+history (`b8485fcf1b`).
 
 ## What Changed
 
-- The application SDK's chat button is a round, icon-only button; its label is its name and tooltip. Working: white
-  with a spinner. Unseen reply: a dot on its edge. The input hint stays on one line.
-- Lead Radar 1.2.1: the grey title line is gone, the hint is "Ask about these leads".
+- Lead Radar 1.2.2: no top row of its own. The page starts with "Find people who need your product". A lead or draft
+  jumped to from the chat lands 16 px below the top edge.
+- Proofline 0.3.1: the top row stays, with less space above and below it; the headline starts 44 px higher on a computer
+  and 52 px higher on a phone.
+- No AutoByteus or SDK change.
+
+## For The Founder, Before He Decides
+
+1. Lead Radar's name is no longer at the top of the page on the phone or in Full screen. Beside the desktop navigation,
+   the navigation shows it; the drafts card further down still says "posted by Lead Radar". (Showing the app's name in
+   AutoByteus's phone bar is only a suggestion, DEC-008.)
+2. In the desktop app's Full screen, AutoByteus's "Press Esc to exit full screen" note would cover part of the Lead Radar
+   headline for 3 seconds. Seen with its markup emulated in a browser, not in the app.
+3. Proofline's amounts are the design's CSS values; the design's rounded totals differ (row 12 px shorter on a computer,
+   8 px on a phone).
+
+Pictures (under `evidence/`):
+
+| What | File |
+| --- | --- |
+| Lead Radar, phone | `api-e2e/API-18-phone-results.png` |
+| Lead Radar, desktop | `implementation/IMP-15-desktop-start.png` |
+| Lead Radar, the Esc note (emulated) | `api-e2e/API-20-esc-note-emulated.png` |
+| Proofline, phone, before and after | `api-e2e/API-22-030-phone-start.png`, `api-e2e/API-22-031-phone-start.png` |
+| Proofline, desktop, before and after | `api-e2e/API-22-030-desktop-start.png`, `api-e2e/API-22-031-desktop-start.png` |
+
+## Where It Stands
+
+| What | State |
+| --- | --- |
+| Lead Radar branch `codex/autobyteus-830-top-row`, `93fdd25` | Pushed; hosted `check` passed. Not merged |
+| Proofline branch `codex/autobyteus-830-top-row`, `bed662f` | Pushed; hosted `ci` passed. Not merged |
+| AutoByteus branch `codex/autobyteus-830-top-row` | Documents only, on the latest `personal`. Not merged |
+| Releases, tags, application list | None made or changed |
+
+Why the merge is held too: each app's `README.md` on its branch names the new version, and both repositories are public.
+Merged now, they would name versions nobody can download.
+
+## What The Founder's Yes Starts, In Order
+
+1. Refresh the three branches from their targets; rerun what a moved base reaches.
+2. Fast-forward Lead Radar `main` and Proofline `main`; run each `RELEASE.md`'s pre-tag checks.
+3. Lead Radar `v1.2.2`: release file and checksum, its ui and phone e2e on that file (DEC-006 reasoning), tag, GitHub
+   release with `lead-radar-1.2.2-release-notes.md`.
+4. Proofline `v0.3.1`: tag (the release workflow builds and publishes), check the file, add
+   `proofline-0.3.1-release-notes.md` to the generated notes.
+5. One application-list change for both (minimum stays `1.5.16-beta.9`), then "Release the listing".
+6. On isolated stable `v1.5.16` nodes: fresh install, and update from 1.2.1 and 0.3.0 with data kept (AC-010).
+7. Records, archive the ticket, merge into `personal`, update the founder's checkout, clean up.
+
+No AutoByteus beta and no SDK release (DEC-010).
 
 ## Scope And Route
 
-- `task_size` Small, `architectural_risk` Low; direct route. Review documents: `N/A — not applicable`.
-- Requirements SR-001..SR-003 and DEC-006. SR-002 (the founder, 2026-12-14: "This ticket should release thanks") put the
-  four releases in scope; SR-003 kept the listing minimum at `1.5.16-beta.9` and added AC-007 (stable 1.5.16).
-
-## Released
-
-| What | Version | Where it stands |
-| --- | --- | --- |
-| AutoByteus beta | `v1.5.17-beta.1` | 27 assets, pre-release; Docker `:beta`; `v1.5.16` stays Latest and `:latest` |
-| Application SDK (four npm packages) | `0.4.2` | `latest` on npm |
-| Lead Radar | `v1.2.1` | GitHub release |
-| Application list | `autobyteus/lead-radar` 1.2.1 | Published and verified |
-
-No stable AutoByteus release was made.
-
-## For Users
-
-- Someone with Lead Radar 1.2.0 sees **Update 1.2.1** in Settings → Applications, on stable 1.5.16 and on the beta.
-  Searches, drafts, settings and the saved key are kept. Do not remove the app first: removing it clears the saved key.
-- Known gap of the beta: Codex run start was not exercised (founder's waiver).
-
-## Verification
-
-AC-001..AC-007 proven (table in `release-deployment-report.md`). AC-006 and AC-007 were run from the published listing on
-the released `v1.5.17-beta.1` and `v1.5.16` servers with isolated data.
-
-## Two Failures Found During The Releases, Both Fixed
-
-- The SDK 0.4.2 dry run: two devkit tests depended on the version the release step rewrites (`TESTING.md` rule 15 now).
-- The Lead Radar phone test: it assumed the unseen-reply dot would not appear; the product was right.
+`task_size` Small, `architectural_risk` Low; direct route. Review documents: `N/A — not applicable`.
 
 ## Not Checked
 
-A physical phone; the packaged desktop app's window; a real model provider or a real Tavily key (DEC-006); Codex.
+A real phone; iOS (this round); the packaged desktop app; a live search with a real key; Lead Radar's real-node,
+search-deletion and upgrade e2e (backend unchanged); Proofline's release workflow itself (it runs only on a tag).
 
 ## Follow-ups
 
-`follow-ups.md`: FU-001..FU-005, none urgent.
+`follow-ups.md`: FU-001..FU-006, none urgent. FU-006 is new in this round (Proofline tests open macOS keychain dialogs
+when `HOME` is moved).
