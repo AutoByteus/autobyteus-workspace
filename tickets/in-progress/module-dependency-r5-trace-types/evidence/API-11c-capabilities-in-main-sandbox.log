@@ -1,0 +1,6 @@
+# API-11c-capabilities-in-main-sandbox | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:24:42Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/caps.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+uid=65534 caps: CapPrm:	000001ffffffffff CapEff:	000001ffffffffff 
+# exit 0  (2026-12-14T07:24:42Z)

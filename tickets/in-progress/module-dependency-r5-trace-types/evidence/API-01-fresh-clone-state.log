@@ -1,0 +1,28 @@
+# API-01-fresh-clone-state | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:13:01Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+HEAD=c12461563f508230248f0cca15276ad174121d6d
+branch: HEAD
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-ts/dist/memory/llm-request-recovery-trace.js
+absent  autobyteus-server-ts/dist
+absent  autobyteus-server-ts/node_modules
+absent  autobyteus-ts/node_modules
+absent  autobyteus-web/.nuxt
+absent  autobyteus-web/electron-dist
+absent  .gitmodules
+--- product diff against the base (non-ticket):
+M	autobyteus-server-ts/src/agent-memory/domain/models.ts
+M	autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+A	autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+M	autobyteus-ts/src/memory/llm-request-recovery.ts
+--- the new core module:
+/**
+ * Raw-trace type of the hidden note recorded when an LLM request is rolled back
+ * (`LlmRequestRecoveryBoundary.restore`). Runtime machinery: never shown as chat or journal work.
+ */
+export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+# exit 0  (2026-12-14T07:13:02Z)

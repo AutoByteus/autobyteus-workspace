@@ -1,0 +1,106 @@
+# API-06b-scope-oracle | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:19:54Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/scope.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+HEAD=c12461563f508230248f0cca15276ad174121d6d base=a3492e07f06088b07ef7995d60f57806c3dcda52
+--- git diff --name-status a3492e07f0..HEAD -- ':!tickets'
+M	autobyteus-server-ts/src/agent-memory/domain/models.ts
+M	autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+A	autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+M	autobyteus-ts/src/memory/llm-request-recovery.ts
+files: 4
+--- the whole product diff
+diff --git a/autobyteus-server-ts/src/agent-memory/domain/models.ts b/autobyteus-server-ts/src/agent-memory/domain/models.ts
+index f12096381c..709e6c5b95 100644
+--- a/autobyteus-server-ts/src/agent-memory/domain/models.ts
++++ b/autobyteus-server-ts/src/agent-memory/domain/models.ts
+@@ -1,6 +1,10 @@
+ import type { MemoryRunSubject } from "./discovered-run.js";
+ import type { ContextFileReference } from "autobyteus-ts/agent/message/context-file-reference.js";
+ import type { RawTraceMedia } from "autobyteus-ts/memory/models/raw-trace-item.js";
++import type {
++  SYSTEM_INSTRUCTION_TRACE_TYPE,
++  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
++} from "autobyteus-ts/memory/models/system-instruction-trace.js";
+ 
+ type MemoryTraceEventBase = {
+   id?: string | null;
+@@ -38,8 +42,8 @@ export type MemoryTurnTraceEvent = MemoryTraceEventBase & {
+ export type MemoryRunTraceEvent = MemoryTraceEventBase & {
+   scope: "run";
+   id: string;
+-  traceType: "system_instruction";
+-  sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED";
++  traceType: typeof SYSTEM_INSTRUCTION_TRACE_TYPE;
++  sourceEvent: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
+   content: string;
+   turnId: null;
+   seq: null;
+diff --git a/autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts b/autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+index 4b06c041cc..e86c264f01 100644
+--- a/autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
++++ b/autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+@@ -1,4 +1,7 @@
++import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/llm-request-recovery-trace.js";
++import { SYSTEM_INSTRUCTION_TRACE_TYPE } from "autobyteus-ts/memory/models/system-instruction-trace.js";
+ import { OPERATION_BOUNDARY_TRACE_TYPE } from "autobyteus-ts/memory/operation-boundary-trace.js";
++import { OUTPUT_LIMIT_RECOVERY_TRACE_TYPE } from "autobyteus-ts/memory/output-limit-recovery-trace.js";
+ import type { MemoryTraceEvent } from "../../agent-memory/domain/models.js";
+ import type { RuntimeTranslation } from "./runtimes/runtime-translation.js";
+ import { parseTeammateMessage } from "../../agent-collaboration/execution/communication/received-message-envelope.js";
+@@ -67,10 +70,10 @@ export const nonToolRecordLine = (record: MemoryTraceEvent, translation: Runtime
+         : { kind: "message", label: "Notice", text: record.content ?? "", extraLines: [] };
+     case OPERATION_BOUNDARY_TRACE_TYPE:
+       return interruptionLine(record);
+-    case "system_instruction":
++    case SYSTEM_INSTRUCTION_TRACE_TYPE:
+     case "provider_compaction_boundary":
+-    case "llm_request_recovery":
+-    case "output_limit_recovery":
++    case LLM_REQUEST_RECOVERY_TRACE_TYPE:
++    case OUTPUT_LIMIT_RECOVERY_TRACE_TYPE:
+       return { kind: "omitted", reason: RUNTIME_MACHINERY };
+     case "tool_continuation":
+       return { kind: "omitted", reason: "tool continuation bookkeeping" };
+diff --git a/autobyteus-ts/src/memory/llm-request-recovery-trace.ts b/autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+new file mode 100644
+index 0000000000..881c7a2902
+--- /dev/null
++++ b/autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+@@ -0,0 +1,5 @@
++/**
++ * Raw-trace type of the hidden note recorded when an LLM request is rolled back
++ * (`LlmRequestRecoveryBoundary.restore`). Runtime machinery: never shown as chat or journal work.
++ */
++export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+diff --git a/autobyteus-ts/src/memory/llm-request-recovery.ts b/autobyteus-ts/src/memory/llm-request-recovery.ts
+index bbd34c04ca..0c1da3045a 100644
+--- a/autobyteus-ts/src/memory/llm-request-recovery.ts
++++ b/autobyteus-ts/src/memory/llm-request-recovery.ts
+@@ -10,6 +10,7 @@ import {
+   type AcceptedInputLocation,
+   type AcceptedInputsStart,
+ } from './accepted-input-media.js';
++import { LLM_REQUEST_RECOVERY_TRACE_TYPE } from './llm-request-recovery-trace.js';
+ 
+ export type LlmRequestRecoverySnapshot = {
+   snapshotId: string;
+@@ -94,7 +95,7 @@ export class LlmRequestRecoveryBoundary {
+     this.host.persistWorkingContextSnapshot();
+     this.host.appendRawTrace({
+       turnId: snapshot.turnId,
+-      traceType: 'llm_request_recovery',
++      traceType: LLM_REQUEST_RECOVERY_TRACE_TYPE,
+       content: `LLM request '${snapshot.requestId}' rolled back: ${options.reason}`,
+       sourceEvent: options.sourceEvent?.trim() || 'LlmPhase.requestRecovery',
+       correlationId: snapshot.snapshotId,
+--- must be empty: tests, snapshots, package/tsconfig/scripts/workflows, web, frozen migrations, run-event and replay files
+(end of the unchanged-files check)
+--- new module shape
+import lines: 0
+exports: 1
+5:export const LLM_REQUEST_RECOVERY_TRACE_TYPE = 'llm_request_recovery';
+annotated (': string' or 'as const'): 0
+--- sibling owner for comparison
+5:export const OUTPUT_LIMIT_RECOVERY_TRACE_TYPE = 'output_limit_recovery';
+# exit 0  (2026-12-14T07:19:54Z)

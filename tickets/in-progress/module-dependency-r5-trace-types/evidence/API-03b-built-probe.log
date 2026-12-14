@@ -1,0 +1,15 @@
+# API-03b-built-probe | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:16:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/built-probe-run.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+PASS: core subpath resolves -- /tmp/api98r5/gate/clone/autobyteus-ts/dist/memory/llm-request-recovery-trace.js
+PASS: core built constant value -- llm_request_recovery
+PASS: core built system-instruction constants
+PASS: core built output-limit constant
+PASS: built journal omits system_instruction -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits llm_request_recovery -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits output_limit_recovery -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: built journal omits a run-scope system_instruction -- {"kind":"omitted","reason":"runtime machinery (D5)"}
+PASS: control: an unknown type is shown, with its content -- {"kind":"message","label":"Record (llm_request_recoveryX)","text":"SECRET-PROMPT-TEXT","extraLines":
+built probe result: PASS
+# exit 0  (2026-12-14T07:16:33Z)
