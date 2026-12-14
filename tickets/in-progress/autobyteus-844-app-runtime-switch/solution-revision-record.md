@@ -9,6 +9,7 @@
 | SR-003 | Design | Architecture design and its contract prototype (rule 13) | N/A | Approved (requirements) | Design Ready | Design: all. Requirements: REQ-004 wording, UC-014, REQ-012 row timing, AC-014, AC-015 | Ready for architecture review |
 | SR-004 | Design | ARCH-REV-001 (round 1, Fail, Design Impact) | AR-001, AR-002, AR-003 | Design Ready | Design Ready | Design only (DS-002 placement, contract E's offer rule, the shared rule's shape); no requirement change | Ready for architecture review round 2 |
 | SR-005 | Requirements (wording) | The Product Team's UI checked against the requirements (round 1) | F-1..F-8 | Approved / Design Ready (ARCH-REV-002 Pass) | Approved / Design Ready | AC-001 and UC-001 title wording; design-spec contract A `runtimeName` example | UI approved with one change to the Product Team |
+| SR-006 | Design | DI-1 from implementation: a second switch before the next message is refused | DI-1 | Design Ready (ARCH-REV-002 Pass on SR-004) | Design Ready | Design only: contract C's `from` guard and `ALREADY_SWITCHED` meaning; "Pending switch" section; walk row; no requirement change | Ready for architecture review round 3 (SR-006 only) |
 
 ## Revision Entries
 
@@ -93,3 +94,11 @@
   - F-5, F-6, F-7 and F-8 accepted.
 - Approval: the Solution Designer approves the UI by its logic (founder rule). The architecture Pass (ARCH-REV-002) stands; the design is unchanged.
 - Next action: the Product Team corrects the CONTINUED row and writes the final screenshots and `ui-ux-spec.md`. The implementation engineer builds the panel's visible part from them.
+
+### SR-006 — a second switch before the next message (DI-1)
+
+- Phase and classification: Design, `Design Impact` (found by the implementation engineer, by code read). The requirements are unchanged: UC-013 / REQ-012 already allow a switch at any time the agent is not working.
+- Cause: contract C answered `ALREADY_SWITCHED` whenever a switch was pending. The in-place switch's R-12 guard refuses while any switch is pending (`StandaloneInPlaceRuntimeSwitch.plan`, `memberStillOn`). A header switch stays pending until the run is next activated, and the header path does not reopen the run. So a second change before the next message would show "switched in the meantime".
+- Design: the app's switch re-edits a pending switch, exactly as the main product's run Settings does, with the existing rule (`applyRuntimeSelection` / `applySelectionToConfiguredMember` keep the first `from` and the switch ID; `selectionContextFor` validates against the pending `from`, so going back is the `same_session` undo). Its guard is the current launch equal to `from`, pending or not. One explicit option on the switch input, set only by the application binding; the main product's card and Model Routing keep R-12. Design spec: contract C rows and "Pending switch (SR-006, DI-1)"; walk row UC-013 (SR-006).
+- Classification: still Large / High; the change touches the shared in-place switch guard, so the architecture review is repeated for SR-006 before the dependent implementation. The implementation engineer continues the work that does not depend on it.
+- Approval: no requirement change; the requirements' approval stands.

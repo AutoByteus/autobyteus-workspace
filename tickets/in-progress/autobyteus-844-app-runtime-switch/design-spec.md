@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (design revision after ARCH-REV-001; see `solution-revision-record.md`)
+- Current solution revision ID: `SR-006` (DI-1 from implementation: a second switch before the next message; see `solution-revision-record.md`)
 - Approved requirements baseline: `requirements-doc.md` at SR-002, approved by the Solution Designer within the founder's direction (DEC-008), the founder informed. SR-003 clarifies REQ-004's mechanism wording (no behaviour change; see Data Contract, "Why two calls").
-- Behaviour-defining supplements: the Product Team's design (`product-design-request.md`, pending).
-- User approval of the design: `Pending`. The Task says "design first and show him before building"; an architecture-review Pass counts as his design approval (founder rule 2026-12-08), and he is shown the result.
-- Design status: `Ready` (round 2 of architecture review: AR-001..AR-003 answered). The Product Team's drawing of the card, picker and header is pending; it does not change this contract or the owners below.
+- Behaviour-defining supplements: the Product Team's design (`product-design-request.md`; round 1 approved by the Solution Designer with one change, SR-005; final screenshots and `ui-ux-spec.md` follow).
+- User approval of the design: `Approved` by the architecture-review Pass ARCH-REV-002 (founder rule 2026-12-08); the founder was shown the design on 2026-12-14. SR-006 is a design-only correction under re-review. The Task says "design first and show him before building"; an architecture-review Pass counts as his design approval (founder rule 2026-12-08), and he is shown the result.
+- Design status: `Ready` for review of SR-006 (ARCH-REV-002 passed SR-004). The Product Team's drawing does not change this contract or the owners below.
 - Canonical investigation notes: `investigation-notes.md` (I-01..I-24).
 - Authorities read (design reading gate): `.claude/skills/solution-designer/references/design-principles.md` (2026-12-14), `DESIGN.md` (2026-12-14, worktree copy at `origin/personal` `9d476b17dd`).
 - Project design-principle conflicts: none found.
@@ -56,10 +56,10 @@ Page: `POST <page base>/agent-conversations/:bindingId/model?member=`. Backend: 
 
 | Field | Meaning | Read By |
 | --- | --- | --- |
-| request `from` `{runtimeKind, llmModelIdentifier}` | The launch the user saw (the failure's, or the header's) | switch: R-12, acts only while the run is still on it |
+| request `from` `{runtimeKind, llmModelIdentifier}` | The launch the user saw (the failure's, or the header's) | switch: acts only while the run's current launch is `from` (R-12's launch check). A switch still pending from an earlier app switch does not refuse it: the app's switch re-edits it (SR-006, "Pending switch" below) |
 | request `to` `{runtimeKind, llmModelIdentifier, llmConfig}` | The pick and its setting (`llmConfig` may be `null`) | in-place switch |
 | request `turnId` | The failed turn the switch is for, as the page's entries name it (the entry's `turnId`), or `null` (the header) | switch: refuses when that failure is no longer open. The server translates it to the run's turn id (`turnIdOfReplayTurnGroup`): prototype finding |
-| response `outcome` | `SWITCHED` / `ALREADY_SWITCHED` (no longer on `from`, or a switch pending) / `ALREADY_CONTINUED` (that failure was continued or a later turn ran) / `WORKING` (the agent is working: nothing changed) / `REFUSED` | SDK card and header lines; Lead Radar's handler |
+| response `outcome` | `SWITCHED` / `ALREADY_SWITCHED` (the run's current launch is not `from`) / `ALREADY_CONTINUED` (that failure was continued or a later turn ran) / `WORKING` (the agent is working: nothing changed) / `REFUSED` | SDK card and header lines; Lead Radar's handler |
 | response `reason` | `REFUSED`: the node's reason ("qwen3 can't run now: …"); else `null` | "Couldn't switch: {{reason}} Nothing changed." |
 
 ### D. Continue a failed turn (page route and app backend)
@@ -127,6 +127,7 @@ The prototype (`prototype-844.patch` in this folder; throwaway code, removed fro
 | UC-002, UC-008 | Switch (FAILED binding ended by idle shutdown, switch committed), switch again, reopen, follow, continue, continue again | C, D | the run's launch with its pending switch; the failure claim | Yes: `SWITCHED`, binding TERMINATED, launch AutoByteus with `pendingRuntimeSwitch`; again `ALREADY_SWITCHED`; reopen ATTACHED; continue `ACCEPTED`; AutoByteus's one request starts "[System: runtime hand-over]" and ends with "Continue the task where it was left off."; the first question is not resent; events `TURN_STARTED, TEXT_DELTA, TURN_COMPLETED`; continue again `ALREADY_CONTINUED` (P-3). Changed: `turnId` is the page's entry `turnId`, which the server translates (the first run passed it straight through and got `NOT_CONTINUABLE`) |
 | UC-002 | The reads after the continue | A | — | Yes: v1 `USER_MESSAGE, TURN_FAILURE, AGENT_TEXT` (today's); v2 adds the `MODEL_CHANGED` notice ("Agent runtime changed from Codex App Server (gpt-e2e) to AutoByteus (…)") and the `CONTINUED` notice, in that order, before the answer (P-3) |
 | UC-013 (while working) | Switch while a turn runs | C | — | Yes: `WORKING`; binding ATTACHED; launch unchanged (P-4) |
+| UC-013 (SR-006, implementation tests) | Header switch Codex → AutoByteus, then before any message: → Claude; → Thinking only; → back to Codex; a second device with `from` Codex after the first switch | C | the launch and its pending switch | `SWITCHED` each time; the pending `from` stays Codex; back to Codex clears the pending switch and the next turn shows no row; Claude's next turn shows one row "from Codex … to Claude …"; the second device gets `ALREADY_SWITCHED`. Agent and Team member |
 | UC-013 | Header switch of an ATTACHED, quiet conversation back to Codex; reopen; next message | C, then today's send | the launch | Yes: `SWITCHED`, binding TERMINATED (`idle_shutdown`), reopened; Codex's turn text starts with the hand-over and ends with the message (P-5) |
 
 - Not covered by the prototype, covered by the code read and left to the implementation's tests: a Team member's switch (I-22; the notice-less variant is new), `continuable`, `resetsAt`, `model`, switch options, `ALREADY_CONTINUED` on a switch for a continued failure, the shared claims instance, the standalone host.
@@ -528,6 +529,15 @@ Every file stays in its existing subsystem folder; one new file in `model-routin
 4. Web imports the shared rule.
 5. Lead Radar (its own repository), against the new SDK.
 6. Release order for the founder: AutoByteus (server) → SDK packages → Lead Radar → listing.
+
+### Pending switch (SR-006, DI-1)
+
+A header switch stays pending until the run is next activated (I-21, I-23), and the header path does not reopen the run. UC-013 lets the user switch again before the next message: to a third model, back to the first, or only Thinking. The app's switch therefore re-edits a pending switch exactly as the main product's run Settings does, with the existing rule and no new one:
+
+- The guard: the app's switch acts when the run's current launch (the binding, which holds the new launch while a switch is pending; for a member, its `launchConfiguration`) equals `from`, pending or not. `from` still protects two devices: a device that shows the old launch gets `ALREADY_SWITCHED`.
+- The write: `applyRuntimeSelection` (standalone, through `commitRunRuntimeSwitch`) and `applySelectionToConfiguredMember` (member) already keep the first `from` and the switch ID of a pending switch. The validation context is `selectionContextFor`, whose reference is the pending switch's `from`. So going back to the first launch is `same_session`: the pending switch is cleared, no marker is written, and the old session goes on (the Settings undo). A third model hands over from the first launch: one marker, "from Codex … to Claude …". A Thinking-only re-edit keeps the pending switch.
+- The scope: one explicit option on the switch input (`InPlaceRuntimeSwitchInput` and the member's switch expectation), for example `pendingSwitch: "refuse" | "re_edit"`, default `"refuse"`. Only the application binding's switch passes `"re_edit"`. The main product's failed-turn card and Model Routing keep R-12 unchanged (refuse while pending). A person's re-edit drops an automatic cause, as a Settings save does (`withCause`).
+- The card's switch passes the failure's launch as `from`. After a header switch that is no longer the current launch, so it gets `ALREADY_SWITCHED`, and the card's Continue continues on the new launch.
 
 ## Key Tradeoffs
 
