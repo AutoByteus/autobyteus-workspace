@@ -109,6 +109,7 @@ The server's build and typecheck rebuild core first (`prepare:shared`), so the b
 | DEC-002 | Keep the time part as `Date.now()` at build time, as today, rather than the caller's `ts`: `ts` may be seconds or milliseconds or a provider time; changing it would change behavior for no gain. `createRawTraceId()` with no argument gives exactly today's behavior. | Solution Designer · Decided |
 | DEC-003 | The other `rt_` formats (E3) are different facts with their own reasons (tool identity, recovery, idempotent switch marker). Leave them; they are not drift copies and not follow-ups. | Solution Designer · Decided |
 | DEC-004 | Standing user rule: this round gets an independent architecture review before implementation and an independent code review before merge, although it is small. | User, 2026-12-13 (Round 3) · Applies |
+| DEC-005 | After DR-001 verified the round, the user answered the finalization question: “Yes yes and no need to ask me it's already the pattern”. Authorizes Round 4 finalization: archive, `--no-ff` merge and push to `personal` after the required checks, safe update of the user's checkout, cleanup. No release or deployment. Standing from now on for this refactoring series: a verified round is finalized without asking again (scope, release or any `Needs user` decision still goes to the user). | User, 2026-12-14 · Decided |
 
 ## Traceability
 
