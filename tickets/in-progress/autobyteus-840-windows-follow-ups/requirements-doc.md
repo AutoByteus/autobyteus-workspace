@@ -1,0 +1,30 @@
+# Requirements — autobyteus-840: Windows follow-ups of autobyteus-792
+
+- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). Parts 2-5 are not yet engineered.
+- Requested by: `/project_task_manager` (Task autobyteus-840, Project project_a1377344-25db-482a-97cc-ecfdb0fb495a), on the founder's word.
+- Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups`, branch `codex/autobyteus-840-windows-follow-ups`, base `origin/personal` `960f5cdd2f`; finalization target `personal`.
+- Current solution revision: SR-001.
+- Source: `source-follow-ups-792.md` (the 13 rows).
+
+## Phasing
+
+1. **FU-792-14 now** (this round), then a new beta (the founder's word above).
+2. Later rounds of the same Task, in the Task's order: verification (FU-792-11 running; FU-792-12 before stable), the two small product bugs (FU-792-09, FU-792-13), the improvements (FU-792-01…06, 08), and FU-792-07 with the founder.
+
+## Part 1: "Restart now" on the Windows first start
+
+| ID | Use case / requirement | Acceptance |
+| --- | --- | --- |
+| UC-1 | A Windows user whose WSL was off turns it on, then clicks "Restart now" | — |
+| REQ-1 | "Restart now" restarts Windows at once, from the app as it runs (unelevated) | AC-1: on a real Windows PC with WSL just turned on, "Restart now" restarts the PC; after sign-in AutoByteus opens by itself and continues setup (RunOnce, unchanged) |
+| REQ-2 | If Windows refuses the restart, the screen says so plainly and tells the user to restart from the Start menu; no raw "Error invoking remote method" | AC-2: with the restart call failing, the first-start screen shows the line and Copy details, keeps Restart now and Later, and the app keeps running |
+| REQ-3 | Nothing else in the setup changes | AC-3: the existing setup tests pass unchanged |
+
+Scope guardrail: only the restart call, its environment and its failure display. Not in scope: the RunOnce continuation itself (already working; verified by FU-792-11), the WSL install step, other setup steps.
+
+## Decisions
+
+| ID | Decision | Owner | Status |
+| --- | --- | --- | --- |
+| DEC-1 | A new beta after this fix | Founder 2026-12-14: "after it's fixed though then we can release a new beta they are no user for the beta" | Decided |
+| DEC-2 | The failure line's wording (en, zh-CN), under 792's DEC-009 UI delegation: "Windows did not restart. Restart your PC from the Start menu; AutoByteus continues after you sign in." / "Windows 未能重新启动。请从“开始”菜单重新启动电脑；登录后 AutoByteus 会继续。" | Solution Designer | Decided |

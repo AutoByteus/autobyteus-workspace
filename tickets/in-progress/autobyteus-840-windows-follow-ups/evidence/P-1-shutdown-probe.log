@@ -1,0 +1,10 @@
+Founder's PC (Windows 11, user happy), 2026-12-14, before any restart after Turn on WSL (boot 09:09:43).
+Run as the logged-on user, unelevated (scheduled task /IT /RL LIMITED), shutdown.exe /r /t 600 then shutdown /a each time.
+user DESKTOP-2SCELKI\happy elevated False
+SeShutdownPrivilege Disabled (as for every standard process; shutdown.exe enables it)
+reduced-env (WslHost.environment(): SystemRoot, USERPROFILE, LOCALAPPDATA, APPDATA, TEMP, TMP, SystemDrive, WINDIR, PATH=System32, WSL_UTF8, WSLENV) exit=203 err=[The system could not find the environment option that was entered.(203)]
+full-env exit=0 (aborted, exit 0)
+reduced+COMPUTERNAME exit=0 (aborted, exit 0)
+reduced+USERNAME / USERDOMAIN / ProgramData / ALLUSERSPROFILE / PUBLIC / ComSpec / PATHEXT / OS / PROCESSOR_ARCHITECTURE / NUMBER_OF_PROCESSORS / ProgramFiles / CommonProgramFiles / HOMEDRIVE / HOMEPATH / LOGONSERVER / SESSIONNAME / PSModulePath: each exit=203, same message
+System log: no event 1074 from the app's Restart now (only the 09:08:59 restart started by the Solution Designer's preparation).
+Probe task and files removed afterwards.
