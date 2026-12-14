@@ -477,3 +477,12 @@ L36 test detail: E tests :134–138 `installed()` preserves its setup calls, unl
 - Pre-existing and unchanged by SR-036: on the request-ID form an unauthenticated caller can still make the node probe chosen addresses, and a 409 after a 5 s probe against a quick one distinguishes filtered from closed. → FU-27-07.
 - C2: `refusalDetails` casts a peer's entry `code` to `RemoteCollaborationSettingsErrorCode` (:134) without checking it. No reader depends on it today.
 - → SR-037 ([design](design-spec.md)): reasons only on the grant form; the request-ID form keeps the pre-SR-036 fixed answer; a known-code check replaces the cast.
+
+### L53 · DEC-037: three concurrent first-start nodes are disk-bound, not stalled · 2026-12-14 UTC
+
+- API/E2E: `pairing-requests-real-servers` and `repro3.mjs` both fail at 120 s on all three nodes; a lone node takes about 13 s. SD in ab27/sd-repro:
+  - With a separate HOME per node, all three still fail at 120 s.
+  - At about 45 s each node is still in its Prisma `schema-engine` child (futex wait), with write syscalls rising about 30 per second.
+  - The disk is rotational (`/dev/sdb1`, ROTA=1).
+  - With a 600 s deadline all three are healthy at 180.1–180.8 s.
+- Cause: concurrent fsync-bound SQLite migrations on one spinning disk take about 180 s, against the test's 120 s start loop (:67) and hook timeout (:148). Startup includes none of the SR-036/037 files, so the base behaves the same. → [DEC-037](handoff-evidence-sr038.md), FU-27-11.
