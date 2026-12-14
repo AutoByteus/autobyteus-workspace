@@ -154,6 +154,25 @@ it('blames the port, with its owner, when a Windows program took it and the node
   })
 })
 
+it('raises nothing late when the app is stopped while an early exit is being diagnosed (CR-19)', async () => {
+  const { manager, host, listening, die } = fixture()
+  get.mockReset().mockRejectedValue(new Error('not listening'))
+  const errors = vi.fn()
+  manager.on('error', errors)
+  const stopped = expect(manager.startServer()).rejects.toThrow('Server startup stopped')
+  await vi.waitFor(() => expect(host.hold).toHaveBeenCalled())
+  let answer!: (value: string) => void
+  host.run.mockImplementationOnce(() => new Promise<string>(resolve => { answer = resolve }))
+  listening.push(listener('127.0.0.1', 912))
+  await die('failed')
+  await vi.waitFor(() => expect(answer).toBeTypeOf('function'))
+  await manager.stopServer()
+  answer(listener('127.0.0.1', 912))
+  await stopped
+  await new Promise(resolve => setImmediate(resolve))
+  expect(errors).not.toHaveBeenCalled()
+})
+
 it('raises nothing for a start that was stopped while the port was read', async () => {
   const { manager, host } = fixture()
   let answer!: (value: string) => void
