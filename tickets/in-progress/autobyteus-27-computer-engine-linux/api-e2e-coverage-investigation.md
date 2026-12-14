@@ -14,6 +14,10 @@ Reopened round 1 on independent **CRR-003**, Medium / High. No prior completed A
 - Server tests/e2e/computers (paths below), tests/e2e/applications/application-computers-live.e2e.test.ts, helpers/{engine-test-node,test-engine,engine-test-platform}.ts, helpers/test-engine-host.mjs, tests/fixtures/agy-failure-cli.mjs, test-support/live-e2e/test-runtime-bootstrap.mjs, server docker/system-level.json. Build in isolated short checkout: pnpm -C autobyteus-server-ts build, use dist/app.js with startBuiltTestServer, server listening on unused loopback, disposable owner session, in-memory signed test catalog, recording PATH docker, scripted evaluator. Use pnpm -C autobyteus-server-ts exec vitest run <file> --no-watch, serial, explicit opt-in only. No host credentials, vault, provider or .env keys.
 - E computer-engine/{extension.json,server/index.mjs,ui/index.html}, tests/computer-engine.test.mjs, scripts/lib/extension-package.mjs: contract v4 only. Backend host check, publication and transport, filesystem rights, QEMU/guest subprocesses, paired node network and renderer all require distinct evidence. Existing 770 four-hash-only setup intentionally disposable; valid three-pin + image record directly usable, marker recoverable, unknown/unreadable fails closed. Never preserve old broad grants or dual reader. No new core storage or shell API.
 
+## Independent Group Pick
+
+N/A — no test catalog (`TESTING.md` has none; checked 2026-12-14 after the skill update).
+
 ## Planned Cases and durable coverage inventory
 
 | ID | UC / AC (Linux unless qualified) | Validity, boundary and evidence |
@@ -255,3 +259,7 @@ SKL-L4 was written and type-checked (no new error in the file), and committed (5
 T1–T4 are `Add Durable Coverage` on the linux-x64 build: each asserts the unfinished record, the kept disk, no machine delete, and that the next Update finishes. They run after the live run ends (one job at a time).
 
 **Correction after API-14a (23:39 UTC).** My rules missed the update's maintenance boot: the engine starts the kept machine with no shared folders to replace Docker Engine (DS-015). For the rerun the monitor accepts exactly one such boot, only after the engine's "updating … the virtual machine is kept" line and only after the last planned folder set, and then checks in the guest: no 9p mounts, no 9p entries in `/etc/fstab`, nothing at the six removed paths. That boot removes six folders at once; whether it may show one failed mount per removed path, instead of one per start, is the Solution Designer's decision (asked).
+
+**SR-033 2026-12-14, option (a) (W 111a14da7f).** On the update's start only, at most one failed-mount line per path mounted on the previous start, each under the four conditions; a repeated path, a path not mounted before, any other `[FAILED]` or a second update start stops. Guest on that start: no 9p mounts, no 9p `/etc/fstab` entries, nothing at the previous paths. First normal start after the update: mounts equal its configuration, `/etc/fstab` rewritten to it, and any `[FAILED]` stops. All proven on synthetic input before the rerun (73 rows, in `API-14-preflight.txt`). One rerun of the whole chain.
+
+**API-14b result (00:12 UTC).** Stopped at the update's boot: the guest's `/etc/fstab` kept the previous six 9p entries (`API-14b-stop.txt`). No mounts and nothing at those paths. A product finding under the recorded rule; reported to the Solution Designer, whose decision is pending. No further API-14 run until then.

@@ -1,0 +1,64 @@
+API-14b · stop record · 2026-12-14 00:12:54 UTC
+
+Observed (boot 15, the update's boot with no shared folders)
+- Host side: lima.yaml "mounts: []"; the cidata user-data has no "mounts" key at all.
+- Guest, read after cloud-init had run: no 9p mounts; nothing at any of the six previous paths; /etc/fstab still holds the previous start's six 9p entries (comment=cloudconfig, nofail), not rewritten.
+- Console: six "[FAILED] Failed to mount" lines, one per previous path, each with "no channels available" for its tag. All six met SR-033 2026-12-14 (a)'s conditions.
+- Earlier starts that removed one folder (boots 4, 5, 10) did rewrite the table.
+
+Against the recorded rule
+- SR-033 2026-12-14 (a) expects no 9p fstab entries on the update boot; DEC-033 (20:05) makes a table that is not rewritten a product finding (Linux AC-007, 808 row 005).
+
+Likely mechanism (from source, not instrumented in the guest)
+- Guest cloud-init is 26.2-0ubuntu1~26.04.2. In cloud-init's main branch, cloudinit/config/cc_mounts.py handle() returns before writing /etc/fstab when there is no mount configuration at all, so earlier "comment=cloudconfig" lines stay. Lima writes no "mounts" key when there are none.
+- https://raw.githubusercontent.com/canonical/cloud-init/main/cloudinit/config/cc_mounts.py (main branch; the guest's own copy was not read)
+
+Not observed
+- The first normal start after the update (the run stopped before it): whether it rewrites the table and mounts exactly its configuration.
+- Whether the update completes (SKL-11, SKL-12).
+
+State at the stop
+- Peak scratch 17,090,097,152 B (tripwire 22 GB); lowest MemAvailable 17,474,838,528 B; swap used up to 3,518,005,248 B (observed only). No storage, I/O or memory fault.
+- Survivor check after the stop: API-14b-controllers.txt.
+
+== guest after boot 15 (from boot15-guest.json)
+problems ['guest fstab not rewritten'] | configured {'lima': {}, 'seed': {}} | guest 9p mounts []
+under previous paths {'/host/r<ab27>/api/tmp/skl-fixtures-5SC4FZ/outside-root/outside': [], '/host/r<ab27>/api/tmp/skl-home-IuSKX4/Docs/late': [], '/host/w<ab27>/api/tmp/skl-home-IuSKX4/AutoByteus-Shared': [], '/host/w<ab27>/api/tmp/skl-home-IuSKX4/Projects/alpha': [], '/host/w<ab27>/api/tmp/skl-home-IuSKX4/test disk/inputs': [], '/host/w<ab27>/w/autobyteus-server-ts/tests/.tmp/Nrjzuq/computers': []}
+fstab LABEL=cloudimg-rootfs / ext4 discard,commit=30,errors=remount-ro 0 1
+fstab LABEL=BOOT /boot ext4 defaults 0 2
+fstab LABEL=UEFI /boot/efi vfat umask=0077 0 1
+fstab lima-06166c8ccd24d7f5 /host/w<ab27>/api/tmp/skl-home-IuSKX4/AutoByteus-Shared 9p rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig 0 0
+fstab lima-b4de69f1adadeb9c /host/w<ab27>/api/tmp/skl-home-IuSKX4/Projects/alpha 9p rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig 0 0
+fstab lima-74cdf344dc93723d /host/w<ab27>/api/tmp/skl-home-IuSKX4/test\040disk/inputs 9p rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig 0 0
+fstab lima-0206ffe649ecefad /host/r<ab27>/api/tmp/skl-fixtures-5SC4FZ/outside-root/outside 9p ro,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig 0 0
+fstab lima-fedfb9a3effed999 /host/r<ab27>/api/tmp/skl-home-IuSKX4/Docs/late 9p ro,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig 0 0
+fstab lima-e9d9baee954b5c22 /host/w<ab27>/w/autobyteus-server-ts/tests/.tmp/Nrjzuq/computers 9p rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig 0 0
+== boot 15 lima.yaml and cidata user-data keys
+mounts: []
+cidata user-data top-level keys: ['growpart', 'timezone', 'users', 'write_files', 'manage_resolv_conf', 'resolv_conf', 'bootcmd']
+== boot 15 serial console: cloud-init stages
+[    6.829354] cloud-init[1107]: Cloud-init v. 26.2-0ubuntu1~26.04.2 running 'init-local' at Mon, 14 Dec 2026 00:12:43 +0000. Up 6.79 seconds.
+[    7.015916] cloud-init[1107]: Cloud-init v. 26.2-0ubuntu1~26.04.2 running 'init' at Mon, 14 Dec 2026 00:12:43 +0000. Up 7.00 seconds.
+[    8.190395] cloud-init[1107]: Cloud-init v. 26.2-0ubuntu1~26.04.2 running 'modules:config' at Mon, 14 Dec 2026 00:12:45 +0000. Up 8.14 seconds.
+lima-c login: [   15.660282] cloud-init[1107]: Cloud-init v. 26.2-0ubuntu1~26.04.2 running 'modules:final' at Mon, 14 Dec 2026 00:12:52 +0000. Up 15.60 seconds.
+[   17.242277] cloud-init[1107]: Cloud-init v. 26.2-0ubuntu1~26.04.2 finished at Mon, 14 Dec 2026 00:12:54 +0000. Datasource DataSourceNoCloud [seed=/dev/sr0].  Up 17.21 seconds
+== monitor, boot 15
+2026-12-14T00:12:32.654+00:00 update-started after boot 14
+2026-12-14T00:12:34.127+00:00 planned-configuration boot 15 update 0 folders; removed since the last boot ['/host/r<ab27>/api/tmp/skl-fixtures-5SC4FZ/outside-root/outside', '/host/r/home/ryan-ai/hdd_drive/ab2
+2026-12-14T00:12:43.374+00:00 console-mount boot 15 [FAILED] Failed to mount host-r-home-ryan\x…xtures-5SC4FZ/outside-root/outside.
+2026-12-14T00:12:43.460+00:00 console-mount boot 15 [FAILED] Failed to mount host-r-home-ryan\x…/api/tmp/skl-home-IuSKX4/Docs/late.
+2026-12-14T00:12:43.461+00:00 console-mount boot 15 [FAILED] Failed to mount host-w-home-ryan\x…/skl-home-IuSKX4/AutoByteus-Shared.
+2026-12-14T00:12:43.461+00:00 console-mount boot 15 [FAILED] Failed to mount host-w-home-ryan\x…tmp/skl-home-IuSKX4/Projects/alpha.
+2026-12-14T00:12:43.461+00:00 console-mount boot 15 [FAILED] Failed to mount host-w-home-ryan\x…p/skl-home-IuSKX4/test disk/inputs.
+2026-12-14T00:12:43.461+00:00 console-mount boot 15 [FAILED] Failed to mount host-w-home-ryan\x…ver-ts/tests/.tmp/Nrjzuq/computers.
+2026-12-14T00:12:54.049+00:00 single unprivileged observer 15 1254832
+2026-12-14T00:12:54.217+00:00 observer exit 1254832 0
+2026-12-14T00:12:54.217+00:00 after-boot 15 0 9p mounts; removed ['/host/r<ab27>/api/tmp/skl-fixtures-5SC4FZ/outside-root/outside', '/host/r<ab27>/api/tmp/skl-home-IuSKX4/Docs/late', '/h
+== engine extension log (last lines)
+2026-12-14T00:12:31.384Z stop: not stopped in time (timed out after 3000 ms); stopping it by force
+2026-12-14T00:12:31.595Z install: downloading Lima 2.3.1 from <ab27>/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+2026-12-14T00:12:31.987Z install: downloading Docker 29.10.2 from <ab27>/downloads/docker-29.10.2-linux-x86_64.tgz
+2026-12-14T00:12:32.602Z install: updating Lima 2.3.1, Docker 29.10.2, Docker 29.10.2; the virtual machine is kept
+== outer protector, stop and terminal lines
+2026-12-14T00:12:54.230+00:00 guard 1243086 STOP [(3, 470060148751720, 'observer or test monitor exit -15'), (4, 470060136501844, 'product finding at boot 15: guest fstab not rewritten')] TERM [(1243101, 46861668), (1243113, 46861694), (1253925, 47000388), (1254703, 47003974), (1254727, 47004003)] scratch 17090097152 swap 351800
+2026-12-14T00:12:54.586+00:00 guard 1243086 TERMINAL 470060503082550 0 [(3, 470060148751720, 'observer or test monitor exit -15'), (4, 470060136501844, 'product finding at boot 15: guest fstab not rewritten')] peak 17090097152 minRam 17474838528 maxSwap 3518005248 gap_ns 259775514 generations 15 terms [(1243101, 46861668), (1243
