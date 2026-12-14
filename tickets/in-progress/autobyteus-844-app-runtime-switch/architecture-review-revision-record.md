@@ -7,6 +7,7 @@ The latest `design-review-report.md` is authoritative. This record keeps one ent
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, the Solution Designer's handoff at `110b4635ce` | SR-002, SR-003 | N/A | Fail (Design Impact) | 9.5; 8 (categories 6, 8, 11) | AR-001, AR-002, AR-003 |
+| ARCH-REV-002 | Round 2, SR-004 at `fe3fe671e7` | SR-004 | Fail (Design Impact) | Pass | 10; 10 | AR-001, AR-002, AR-003 (resolved) |
 
 ## Revision Entries
 
@@ -43,3 +44,32 @@ None.
   - the `resetsAt` cost, to measure;
   - the Team path, proved by code read only;
   - 771 unmerged.
+
+### ARCH-REV-002 — Pass: all three round-1 findings resolved in SR-004
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch/tickets/in-progress/autobyteus-844-app-runtime-switch/design-review-report.md`
+- Review round and trigger: round 2, SR-004 (handoff round 2 section), head `fe3fe671e7`, documents only; base unchanged (`9d476b17dd`), so the import graph is reused
+- Triggering role, report path, and finding IDs: Solution Designer; this report; AR-001, AR-002, AR-003
+- Relevant solution revision IDs: SR-004
+- Prior authoritative decision: Fail (Design Impact)
+- Current authoritative decision: Pass
+- What changed: the options service was moved to `model-routing`; contract E gained the `switchingOffered` rule; the shared rule's shape is stated; the Team end state is in the walk; the `resetsAt` measurement is under Risks. No requirement changed.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (Medium, category 6) | Resolved | SR-004; design spec DS-002, Dependency Rules, file map | The options service is at `model-routing/services/conversation-switch-options.ts`. Its imports go to `available-agent-runtimes` and `llm-management` (existing directions) and to the `agent-presentation-contracts` package (already imported in `model-router.ts:10`). Its callers, `api/rest` and `application-orchestration/services`, have no reverse edge at depths 1–3. The back edge is listed as Forbidden. |
+| AR-002 | Open (Medium, category 11) | Resolved | SR-004; contract E "When the panel offers switching"; walk row | `switchingOffered` = version 2 AND (no custom `send` OR `continueTurn`). Otherwise the card keeps today's "Try again" display and the header has no switch. SDK component tests cover all four cases. |
+| AR-003 | Open (Medium, category 8) | Resolved | SR-004; Reusable Owned Structures and Shared Structure Tightness checks | `switchableModels(reading: RuntimeModelsReading, exclude \| null): SwitchableModel[]`, owned by the shared package. Both report types (server `available-agent-runtimes-report.ts:15-70`, web `types/availableAgentRuntimes.ts:23-58`) satisfy it structurally, with type tests on each side. Neutral output rows are mapped by each side. The header uses `exclude: null`. |
+
+- New or remaining finding IDs: none
+- Material classification changes: N/A
+- Score change: categories 6, 8 and 11 rose from 8 to 10 (AR-001, AR-003 and AR-002 resolved); overall 9.5 → 10.
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks:
+  - the `resetsAt` cost, to measure in the e2e;
+  - the Team path, proved in the built-server e2e;
+  - 771 unmerged;
+  - the Product Team's drawing, pending;
+  - the Risks section repeats the `resetsAt` bullet (wording only).
