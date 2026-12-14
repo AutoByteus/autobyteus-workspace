@@ -1,9 +1,9 @@
 # Requirements — autobyteus-840: Windows follow-ups of autobyteus-792
 
-- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). **Approved** for part 2 (840-F3), by the Solution Designer within the direction (DEC-4). The other parts are not yet engineered.
+- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). **Approved** for part 2 (840-F3), by the Solution Designer within the direction (DEC-4), and part 3 (the Linux's own files follow the app, from FU-792-01), within the founder's direction (DEC-7). The other parts are not yet engineered.
 - Requested by: `/project_task_manager` (Task autobyteus-840, Project project_a1377344-25db-482a-97cc-ecfdb0fb495a), on the founder's word.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups`, branch `codex/autobyteus-840-windows-follow-ups`, base `origin/personal` `960f5cdd2f`; finalization target `personal`.
-- Current solution revision: SR-002.
+- Current solution revision: SR-003.
 - Source: `source-follow-ups-792.md` (the 13 rows).
 
 ## Phasing
@@ -36,6 +36,18 @@ Scope guardrail: only the restart call, its environment and its failure display.
 
 Scope guardrail: only the order in which Your AutoByteus's desktop programs start on Windows. Not in scope: the underlying WSL mirrored-mode bug (a connect to a closed 127.0.0.1 port is not refused, P-6), which Microsoft acknowledged and is fixing; its workarounds change Windows security settings or break localhost access between Windows and the Linux (DEC-5, FU-840-02).
 
+## Part 3: the Linux's own files follow the app (from FU-792-01)
+
+| ID | Use case / requirement | Acceptance |
+| --- | --- | --- |
+| UC-3 | A Windows user who already has Your AutoByteus set up gets a newer app (automatic update or installer) and starts Your AutoByteus | — |
+| REQ-7 | The Linux's own files that AutoByteus writes (the root start script, WSL settings, the desktop's supervisor files and start scripts) are brought to the app's version before each start, keeping all data, without a new download | AC-7: on the founder's PC, a setup made from beta.2's or beta.3's archive, after updating to the next beta, runs the new files (part 2's wait among them) at its first start; data, sign-ins and shared folders unchanged |
+| REQ-8 | When the files already match, the start costs one short extra call and changes nothing | AC-8: a second start reports "unchanged" and writes nothing (test and PC log) |
+| REQ-9 | A failed update never leaves the Linux unable to start with its earlier files: files are checked before any is replaced, the version mark is written last, and a failure is logged and retried at the next start | AC-9: tests: a broken file in the bundle (fails the check) changes nothing; the start goes on with the earlier files |
+| REQ-10 | A new setup gets the same files from its archive, so its first start finds them unchanged | AC-10: the archive's mark equals the app's bundle (build check) |
+
+Scope guardrail: only the files the WSL build itself writes (the "Linux layer"). Not in scope: system packages, the base image, the in-image starter at `/opt/autobyteus/starter` and the built-in server package (the in-place update keeps the server current); replacing the base while keeping data stays FU-792-01, needed only when the system level moves, before stable (DEC-6).
+
 ## Decisions
 
 | ID | Decision | Owner | Status |
@@ -46,3 +58,4 @@ Scope guardrail: only the order in which Your AutoByteus's desktop programs star
 | DEC-4 | Fix the FU-792-11 findings in this Task as soon as the cause and fix are found; 840-F3 and 840-F1 next, for the beta after beta.3 | Founder 2026-12-14: "if you already found and you're able to find the solution fix it in the current ticket why not" | Decided |
 | DEC-5 | Do not work around the WSL mirrored-mode closed-port bug in AutoByteus. Microsoft acknowledged it on 2026-12-08 and is working on a fix with the vmswitch team. Every known workaround either needs administrator Windows filter changes from an unmaintained community script, adds a GPL eBPF module to the node, or reroutes 127.0.0.1, which cuts localhost access between Windows and the Linux, such as an Ollama on Windows. Our own trigger (the desktop start order) is fixed in part 2; the general wait goes to FU-840-02 | Solution Designer (within DEC-4: the founder asked to fix what we can) | Decided |
 | DEC-6 | Fix as many of the Windows problems as possible before the first stable release with the Windows Linux, FU-792-01 included; betas are for testing only (no users) | Founder 2026-12-14: "we should make sure that as much as a problems I've been fixed before we do the real release the stable release because the Beta I'm just a we are just trying to test it" | Decided |
+| DEC-7 | Bring the Linux layer update into this Task now, so the next beta updates existing installs (part 2's fix included); the full base swap (FU-792-01 proper) stays before stable | Founder 2026-12-14: "Updating the Linux so why don't you do it now"; "put it in the current tickets"; "the fixes will go in the next beta". Split: Solution Designer (a base swap downloads 2.4 GB and is needed only when system packages change; the layer covers what our fixes change) | Decided |

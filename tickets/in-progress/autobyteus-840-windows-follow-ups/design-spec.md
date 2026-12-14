@@ -56,3 +56,64 @@ Not changed: the Docker image and its `base.conf` (REQ-6), supervisord's config,
 ## Change scope
 
 Modifies: `autobyteus-server-ts/docker/wsl/{wait-for-x-wsl.sh (new), desktop-programs.mjs, autobyteus-wsl-start, Dockerfile.wsl, check-archive.sh}` and `docker/wsl/tests/`. Leaves alone: the Docker image, the app, supervisord's config, the WSL loopback bug (FU-840-02). Follow-ups: FU-840-02.
+
+# Part 3 — the Linux's own files follow the app (the Linux layer update, from FU-792-01)
+
+- Basis: requirements-doc.md part 3 (UC-3, REQ-7…10, AC-7…10; Approved, SR-003); investigation P-8; DEC-6, DEC-7. Builds on part 2 (its `wait-for-x-wsl.sh` and `desktop-programs.mjs` change become layer files). Authorities read: design-principles.md, DESIGN.md, 792's design-spec (DS-B2, DS-B4, DS-B5, CR-9).
+- Classification: **task_size Medium, architectural_risk High.** Evidence: about eight files in two packages and the Windows build, inside the existing owners (`WslHost`, `WindowsServerManager`, the WSL build). High because it adds a deployment path: at every start the app runs a root installer that replaces system files in the user's Linux. A mistake there could stop every existing install from starting. Escalation trigger: a need to change system packages, the base or the in-image starter through this path (that is FU-792-01's base swap), or any data move.
+
+## The layer
+
+The files the WSL build writes on top of the base image, all from one folder **`autobyteus-server-ts/docker/wsl/layer/`** (moved from `docker/wsl/`):
+
+| Source file | Installed as | Mode |
+| --- | --- | --- |
+| `wsl.conf` | `/etc/wsl.conf` | 644 |
+| `supervisord-wsl.conf` | `/etc/supervisor/wsl/supervisord.conf` | 644 |
+| `autobyteus-wsl-start` | `/usr/local/bin/autobyteus-wsl-start` | 755 |
+| `wait-for-x-wsl.sh` (part 2) | `/usr/local/bin/wait-for-x-wsl.sh` | 755 |
+| `desktop-programs.mjs` | not installed; makes `/etc/supervisor/wsl/desktop-wsl.conf` (644) from the base's `/etc/supervisor/conf.d/base.conf` | — |
+| (none) | `/usr/local/bin/start-vnc-wsl.sh` (755), made from the base's `start-vnc.sh` with today's `sed` | — |
+| `install-wsl-layer.sh` (new) | not installed; the installer | — |
+
+System packages, the vncuser groups (the apt `RUN` in `Dockerfile.wsl`), the in-image starter and the built-in server package stay in the image (system level; not in the layer).
+
+## `install-wsl-layer.sh <dir>` (new, runs as root in the Linux)
+
+1. **Its id:** `sha256sum` over the fixed list of source files above, in that order, hashed again (`--id <dir>` prints only this). A missing listed file fails.
+2. **Unchanged:** if `/etc/autobyteus/wsl-layer-id` holds the id, print `LAYER unchanged <id>` and exit 0, writing nothing (REQ-8).
+3. **Stage and check first (REQ-9):** in a new root-only folder `/etc/autobyteus/.layer-staging`, make every file: copies, `desktop-wsl.conf` with `node desktop-programs.mjs generate` then `check`, `start-vnc-wsl.sh` with the `sed` and its `grep`, `bash -n` on each shell script. Any failure exits non-zero before anything is replaced.
+4. **Replace:** for each file, `install -o root -g root -m <mode>` to `<target>.new` in the target's own folder, then `mv -fT` over the target (one rename each). Note whether `/etc/wsl.conf` changed (`cmp`).
+5. **Mark last:** write the id to `/etc/autobyteus/wsl-layer-id` the same way, remove the staging folder, print `LAYER installed <id>`, plus ` restart` when `wsl.conf` changed (WSL reads it only when the Linux boots).
+6. A `LAYER_ROOT` variable (default empty) prefixes every absolute path, for tests only.
+
+## The image build (REQ-10)
+
+`Dockerfile.wsl`: keep the apt `RUN`; replace the three `COPY` lines and the generate `RUN` with `RUN --mount=type=bind,source=layer,target=/tmp/layer bash /tmp/layer/install-wsl-layer.sh /tmp/layer`. `check-archive.sh`: also check `/etc/autobyteus/wsl-layer-id` equals `install-wsl-layer.sh --id` of the checkout's `layer/`, and that `wait-for-x-wsl.sh` is executable; the existing checks stay.
+
+## The app
+
+1. **Build (`autobyteus-web/build/scripts/build.ts`, Windows only):** pack `resources/wsl-layer.tar` from `../autobyteus-server-ts/docker/wsl/layer/` with the `tar` package (regular files only, no owners); `win.extraResources: [{ from: 'resources/wsl-layer.tar', to: 'wsl-layer.tar' }]`.
+2. **`WslHost` (`electron/windows/wslHost.ts`):** a new `rootWithInput(script: string, input: Buffer, timeout)` that spawns `wsl.exe -d <name> -u root --exec /bin/bash -c <script>` with the same reduced `environment()`, writes `input` to stdin, and resolves with stdout or rejects with exit code and stderr. It stays the one place Windows programs are started.
+3. **New `electron/windows/wslLayer.ts`:** `syncWslLayer(host, bundlePath)` reads the bundle and runs this fixed script (no user data in it):
+   `set -eu; umask 077; d=$(mktemp -d /run/autobyteus-layer.XXXXXX); trap 'rm -rf -- "$d"' EXIT; tar -x --no-same-owner -f - -C "$d"; bash "$d/install-wsl-layer.sh" "$d"`.
+   It uses only `bash`, `mktemp` and `tar`, which every earlier archive has. It returns `{ state: 'unchanged' | 'installed', id, restart }` from the `LAYER` line; anything else is an error. Timeout 120 s.
+4. **`WindowsServerManager.prepareStart` (`electron/server/windowsServerManager.ts`):** after its existing stop of a running node, call `syncWslLayer` with `join(process.resourcesPath, 'wsl-layer.tar')`. Log the result. On `restart`, `host.terminate()` before the hold, so WSL reads the new `wsl.conf`. On an error, log it (with stderr) and start with the earlier files; the next start tries again (REQ-9). No bundle (development run): log and skip. No new screen or text.
+
+**Order on an existing install after an app update:** app start → `prepareStart` (stop, layer sync) → hold `autobyteus-wsl-start --start` (now the new script) → health → DS-B4 updates the server to the app's version in place. On a new setup: import → first start → `LAYER unchanged` (REQ-10).
+
+**Trust:** the app already runs anything as root in this Linux through `wsl.exe -u root`, and only the Windows user can change the app's files, so the installer crosses no new boundary. The tar comes from the app's own resources; GNU tar refuses `..` members and strips leading `/`.
+
+## Tests
+
+- `docker/wsl/tests/layer.test.mjs` (new), with `LAYER_ROOT` in a temp tree holding a fake `base.conf` and `start-vnc.sh`: a first run installs every file with its mode and writes the id; a second run prints `unchanged` and changes no file (content and mtime); a bundle with a broken `autobyteus-wsl-start` (`bash -n` fails) or a `base.conf` the check rejects exits non-zero and leaves every target and the id as they were; a changed `wsl.conf` prints `restart`; `--id` equals the written id.
+- `desktop.test.mjs`, `start.test.mjs`: paths updated to `layer/`.
+- `wslLayer.spec.ts` (new): parses both `LAYER` lines; rejects other output; passes the fixed script and the bundle bytes.
+- `windowsServerManager.spec.ts`: the sync runs after the stop and before the hold; `restart` terminates before the hold; a failed sync is logged and the hold still runs; no bundle skips.
+- The build: the Windows build's `wsl-layer.tar` lists exactly the layer files.
+- The WSL archive build and `check-archive.sh` pass, with the id check (AC-10).
+- On the founder's PC (API/E2E): the existing setup (beta.2's archive, updated to beta.3) updated to the next beta: the first start logs `LAYER installed`, the files match, part 2's AC-4 passes without a reinstall, the data, sign-ins and shared folders are unchanged (AC-7); the next start logs `unchanged` (AC-8).
+
+## Change scope
+
+Modifies: `autobyteus-server-ts/docker/wsl/` (the files move into `layer/`; new `install-wsl-layer.sh`; `Dockerfile.wsl`; `check-archive.sh`; tests), `autobyteus-web/build/scripts/build.ts`, `autobyteus-web/electron/windows/{wslHost.ts, wslLayer.ts (new)}`, `autobyteus-web/electron/server/windowsServerManager.ts`, and their tests. Leaves alone: the Docker image, the setup's import, the server's in-place update, system packages and the base (FU-792-01's base swap, before stable). Part 2's design stands; its `Dockerfile.wsl` and `check-archive.sh` items are absorbed here.
