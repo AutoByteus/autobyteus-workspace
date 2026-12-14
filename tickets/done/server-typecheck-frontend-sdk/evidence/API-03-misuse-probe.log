@@ -1,0 +1,60 @@
+# API-03-misuse-probe | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T05:45:21Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98fu1/probes/misuse.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98fu1/gate/clone HEAD=f38743e5da8cdd386a698d589f84b7c4432f5d3b
+SDK dist before: absent
+tracked changes before the probe: 0
+--- temporary misuse (never committed):
+diff --git a/applications/brief-studio/frontend-src/generated/graphql-client.ts b/applications/brief-studio/frontend-src/generated/graphql-client.ts
+index 449078cf46..e3d227974d 100644
+--- a/applications/brief-studio/frontend-src/generated/graphql-client.ts
++++ b/applications/brief-studio/frontend-src/generated/graphql-client.ts
+@@ -143 +143 @@ export const createBriefStudioGraphqlClient = (applicationClient: ApplicationCli
+-      applicationClient.backend.graphql({ query, operationName, variables }),
++      applicationClient.backend.graphqlTypo({ query, operationName, variables }),
+$ pnpm -C autobyteus-server-ts typecheck
+
+> autobyteus-server-ts@0.1.1 pretypecheck /tmp/api98fu1/gate/clone/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /tmp/api98fu1/gate/clone/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /tmp/api98fu1/gate/clone/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 176ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+
+> autobyteus-server-ts@0.1.1 typecheck /tmp/api98fu1/gate/clone/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 24.9s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 70.1s
+
+Production files must have no type errors:
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(143,33): error TS2339: Property 'graphqlTypo' does not exist on type 'ApplicationBackendClient<ApplicationBackendCalls>'.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+gate exit code with the misuse: 1
+SDK dist after: absent
+reverted: git status --porcelain (tracked changes only):
+0
+# exit 1  (2026-12-14T05:47:09Z)

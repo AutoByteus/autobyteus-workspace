@@ -1,0 +1,57 @@
+# IMP-03-probe-misuse | 51ed07d940 | 2026-12-14T05:19:09Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env D=/tmp/98fu1-imp-P5Tdrt4p sh /tmp/98fu1-imp-P5Tdrt4p/probe.sh
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+--- probe applied (temporary, never committed):
+diff --git a/applications/brief-studio/frontend-src/generated/graphql-client.ts b/applications/brief-studio/frontend-src/generated/graphql-client.ts
+index 449078cf46..9b7e9b004b 100644
+--- a/applications/brief-studio/frontend-src/generated/graphql-client.ts
++++ b/applications/brief-studio/frontend-src/generated/graphql-client.ts
+@@ -143 +143 @@ export const createBriefStudioGraphqlClient = (applicationClient: ApplicationCli
+-      applicationClient.backend.graphql({ query, operationName, variables }),
++      applicationClient.backend.definitelyNotAMethod({ query, operationName, variables }),
+SDK dist before: absent (autobyteus-application-frontend-sdk/dist)
+
+> autobyteus-server-ts@0.1.1 pretypecheck /tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 118ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+
+> autobyteus-server-ts@0.1.1 typecheck /tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.2s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 62.6s
+
+Production files must have no type errors:
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(143,33): error TS2339: Property 'definitelyNotAMethod' does not exist on type 'ApplicationBackendClient<ApplicationBackendCalls>'.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+SDK dist after: absent (autobyteus-application-frontend-sdk/dist)
+--- probe reverted:
+tracked files changed after revert: none
+probe gate exit: 1
+# exit 1

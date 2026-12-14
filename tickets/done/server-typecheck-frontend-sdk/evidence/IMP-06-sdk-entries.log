@@ -1,0 +1,20 @@
+# IMP-06-sdk-entries | 13bcadd85f | 2026-12-14T05:22:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso env D=/tmp/98fu1-imp-P5Tdrt4p sh /tmp/98fu1-imp-P5Tdrt4p/entries.sh
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+--- temporary probe file (never committed):
+import type { ApplicationClient } from "@autobyteus/application-frontend-sdk";
+import * as screen from "@autobyteus/application-frontend-sdk/computer-screen";
+import * as chat from "@autobyteus/application-frontend-sdk/agent-chat";
+export const probe = [screen, chat] as const;
+export type ProbeClient = ApplicationClient;
+--- resolution of the three entries (tsc exit 0):
+      2 ======== Module name '@autobyteus/application-frontend-sdk' was successfully resolved to '<clone>/autobyteus-application-frontend-sdk/src/index.ts'. ========
+      1 ======== Module name '@autobyteus/application-frontend-sdk/agent-chat' was successfully resolved to '<clone>/autobyteus-application-frontend-sdk/src/agent-chat/index.ts'. ========
+      1 ======== Module name '@autobyteus/application-frontend-sdk/computer-screen' was successfully resolved to '<clone>/autobyteus-application-frontend-sdk/src/computer-screen.ts'. ========
+--- full check of the tests project with the probe file (errors that name the probe file or the SDK sources):
+tsc exit: 2; total error lines: 849
+../autobyteus-application-frontend-sdk/src/computer-screen.ts(1,17): error TS7016: Could not find a declaration file for module '@novnc/novnc'. '/tmp/98fu1-imp-P5Tdrt4p/fresh/node_modules/.pnpm/@novnc+novnc@1.7.0-g7c36fab/node_modules/@novnc/novnc/core/rfb.js' implicitly has an 'any' type.
+(lines naming the probe or the SDK: 1)
+--- probe removed:
+(empty above = tree clean for tests/)
+# exit 0

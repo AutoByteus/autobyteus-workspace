@@ -1,0 +1,6 @@
+# IMP-08b-licensing-final-tree | 6ec0ca7894 | 2026-12-14T05:27:11Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+Licensing is consistent.
+Tracked files scanned: 9825
+# exit 0

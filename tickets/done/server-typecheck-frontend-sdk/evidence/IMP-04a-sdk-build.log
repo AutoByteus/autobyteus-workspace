@@ -1,0 +1,8 @@
+# IMP-04a-sdk-build | 51ed07d940 | 2026-12-14T05:20:40Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm --filter @autobyteus/application-frontend-sdk build
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+
+> @autobyteus/application-frontend-sdk@0.4.2 build /tmp/98fu1-imp-P5Tdrt4p/fresh/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+# exit 0

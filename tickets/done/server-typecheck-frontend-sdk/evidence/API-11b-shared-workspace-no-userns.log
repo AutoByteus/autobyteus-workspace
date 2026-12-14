@@ -1,0 +1,13 @@
+# API-11b-shared-workspace-no-userns | f38743e5da8cdd386a698d589f84b7c4432f5d3b | 2026-12-14T06:07:07Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 WITHOUT the user namespace (no network namespace: the test uses only a fake docker and local files), disposable HOME
+# python3 -m unittest scripts/tests/test_public_docker_launcher_shared_workspace.py
+# why: the failing test makes a state delete fail with chmod 0o500; inside my user namespace the process holds the namespace's capabilities (DAC override), which bypasses that permission, so the test cannot see a failure. Plain uid 65534 has no such capability.
+uid=65534 caps: CapPrm:	0000000000000000 CapEff:	0000000000000000 
+....................s.....................
+----------------------------------------------------------------------
+Ran 42 tests in 29.592s
+
+OK (skipped=1)
+unittest exit: 0
+# also, inside the namespace used by the other cases:
+uid=65534 caps: CapPrm:	000001ffffffffff CapEff:	000001ffffffffff 
+# exit 0 (2026-12-14T06:07:37Z)
