@@ -384,8 +384,14 @@ describe.skipIf(!READY)("computers With AutoByteus in the real Computer Engine, 
     await until(async () => ((await node.rest("GET", "/computers")).body.computers as Json[]).find((e) => e.computerId === lab)?.state === "stopped", "Lab stops", 300_000, 500);
     expect((await node.rest("POST", `/computers/${lab}/start`)).status).toBeLessThan(300);
     await stage("after stop and start");
+    const urlBeforeRestart = node.url;
     await node.halt("SIGTERM");
-    await node.start();
+    // SR-039/DEC-038: the product's own host restart keeps its address (the desktop app's port is fixed); a kept
+    // computer pairs only on its first start and keeps that address for every later relayed call (computer-kept.ts
+    // :331-336), so this restart must bring the host back on the same port, not a fresh one, or the test would be
+    // exercising a restart shape the product never produces.
+    await node.start({}, { samePort: true });
+    expect(node.url, "the restarted host's own address must equal the first one").toBe(urlBeforeRestart);
     expect((await node.rest("POST", `/computers/${lab}/start`)).status).toBeLessThan(300);
     await stage("after the node's restart");
     evidence("RLY-06", { kind: first.kind, stages, seam: seamLines().length });

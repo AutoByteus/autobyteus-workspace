@@ -61,6 +61,7 @@ export class EngineTestNode {
   readonly toolLog: string;
   readonly runtimeRoot: string;
   private outputs = 0;
+  private lastPort: number | null = null;
 
   constructor(
     readonly name: string,
@@ -86,14 +87,21 @@ export class EngineTestNode {
   get shortDir(): string { return path.join(this.dataRoot, "vm", SHORT_HEX); }
   get child(): ChildProcess { return this.node!.child; }
 
-  /** Starts the node; `extra` adds to (or replaces) the environment given at construction for this start only. */
-  async start(extra: Record<string, string> = {}): Promise<void> {
+  /**
+   * Starts the node; `extra` adds to (or replaces) the environment given at construction for this start only.
+   * `samePort` (opt-in, default off): reuse the port this node last listened on instead of reserving a fresh one —
+   * for a restart case that means its own address to stay the same (SR-039), as the desktop app's own fixed-port
+   * restart does; the product's address never moves across a restart, so every other restart case keeps the
+   * default (a fresh port) and its already-recorded result stands unchanged.
+   */
+  async start(extra: Record<string, string> = {}, opts: Readonly<{ samePort?: boolean }> = {}): Promise<void> {
     const paths = checkMachinePaths(this.runtimeRoot, this.shortDir);
     ownedDirectory(this.home);
     ownedDirectory(this.fixtures);
     evidenceWriter(this.options.evidenceDir ?? "")(`${this.name}-paths`, paths);
     this.node = await startBuiltTestServer({
       runtimeRoot: this.runtimeRoot,
+      ...(opts.samePort && this.lastPort !== null ? { port: this.lastPort } : {}),
       environment: {
         HOME: this.home,
         PATH: `${this.shim}:${process.env.PATH ?? "/usr/bin:/bin"}`,
@@ -108,6 +116,7 @@ export class EngineTestNode {
       },
       timeoutMs: 180_000,
     });
+    this.lastPort = this.node.port;
     this.url = `http://127.0.0.1:${this.node.port}`;
     const definition = (await this.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
       input: { name: `evaluator-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer engine live e2e",
