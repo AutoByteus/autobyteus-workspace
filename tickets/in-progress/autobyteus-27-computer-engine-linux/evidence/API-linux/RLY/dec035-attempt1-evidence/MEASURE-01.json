@@ -1,0 +1,13 @@
+{
+  "installed": {
+    "state": "installed",
+    "installedVersion": "1.0.0"
+  },
+  "loaded": [
+    "failed to connect to the docker API at unix:///home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/jsM37a/vm/c8ce75/c/sock/docker.sock; check if the path is correct and if the daemon is running: dial unix /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/jsM37a/vm/c8ce75/c/sock/docker.sock: connect: no such file or directory"
+  ],
+  "image": {
+    "tag": "ab27-local/autobyteus-server:1.5.16-skl1",
+    "id": ""
+  }
+}

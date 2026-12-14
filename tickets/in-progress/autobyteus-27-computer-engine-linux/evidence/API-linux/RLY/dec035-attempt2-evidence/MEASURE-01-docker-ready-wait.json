@@ -1,0 +1,5 @@
+{
+  "finalCode": 1,
+  "waitedMs": 120000,
+  "stderr": "failed to connect to the docker API at unix:///home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/6qdGUR/vm/c8ce75/c/sock/docker.sock; check if the path is correct and if the daemon is running: dial unix /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/6qdGUR/vm/c8ce75/c/sock/docker.sock: connect: no such file or directory\n"
+}

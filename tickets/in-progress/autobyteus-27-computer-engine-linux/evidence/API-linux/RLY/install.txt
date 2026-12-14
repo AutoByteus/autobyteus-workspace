@@ -1,0 +1,349 @@
+installed guard.py 31971a5553b3f381b78896fb457592c6e4691a0c1be6c240b45f55f5cbbd6819
+installed monitor.py 2fdba4d5578b09d78939872c0a774021ce00f48449b16e292936a20cfbcab957
+installed controls.py 96aeadf4eb13c4696808d2ede0acf54de71b095259aaa7f97a87ddda5850ed1e
+installed observe.mjs 512bc77dfcedb02cfba33b20be7a62972277e5d46ffacad532007020403a0b8d
+installed inert.mjs 1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada
+head 21589b66 api 2065 786433 w 2065 27263300 entry 27559438 hook 786448
+== diff guard.py
+110a111,133
+> def cmdline(d,pid):
+>  # An exiting process reads as an empty command line before its pidfd signals: the same exit race as a vanished /proc
+>  # file, so it takes describe()'s bounded path for that (a process still there after 200 ms trips).
+>  raw=(d/"cmdline").read_bytes()
+>  if not raw:raise ProcessLookupError(pid)
+>  return raw
+> def gone(pid,b):
+>  """That process, and not a later one with its number, has exited."""
+>  if pid in pool and pool[pid][1][0]==b and not done(pool[pid][0]):return False
+>  try:return birth(pid)!=b or status(pid)[0] in ('Z','X')
+>  except (FileNotFoundError,ProcessLookupError):return True
+> def rebind_server(key):
+>  """The suite stops and restarts its node: a new server is bound only after the bound one is gone, on the same data."""
+>  global server_identity
+>  if server_identity is not None and server_identity!=key and server_identity[3:5]==key[3:5] and gone(*server_identity[:2]):
+>   event("server-released",*server_identity[:2]);server_identity=None
+> def release_instance():
+>  """A removed machine: a later one is bound, once no guest process lives."""
+>  global instance
+>  if instance is None or any(x[4].startswith('qemu-system') and not done(h) for h,x in pool.values()):return
+>  try:same=ident(T/instance[0]/'vm/c8ce75/c')==instance[1]
+>  except (FileNotFoundError,NotADirectoryError):same=False
+>  if not same:event("instance-released",*instance);instance=None
+119c142
+<  record=run/"API-11i/folders-paths.json"
+---
+>  record=run/"API-13/rly-paths.json"
+125c148
+<  must(ident(entry)==(2065,30049038) and ident(hook)==(2065,29793263),"server files changed")
+---
+>  must(ident(entry)==(2065,27559438) and ident(hook)==(2065,786448),"server files changed")
+130c153
+<  argv=(pd/"cmdline").read_bytes().split(b"\0")
+---
+>  argv=cmdline(pd,parent).split(b"\0")
+136a160
+>  rebind_server(key)
+141c165
+<  must(not done(ph) and birth(parent)==pb and scopeof(parent) and ancestry(parent) and ident(pd/"exe")==ident(node) and (pd/"cmdline").read_bytes().split(b"\0")==want,"server changed")
+---
+>  must(not done(ph) and birth(parent)==pb and scopeof(parent) and ancestry(parent) and ident(pd/"exe")==ident(node) and cmdline(pd,parent).split(b"\0")==want,"server changed")
+143c167
+<  raw=(d/"cmdline").read_bytes()
+---
+>  raw=cmdline(d,pid)
+182a207
+>  release_instance()
+198,199c223
+<    raw=(d/'cmdline').read_bytes()
+<    if not raw and done(h):return
+---
+>    raw=cmdline(d,pid)
+276c300
+<   must(0<v[BASE]<5000000000,'allocation')
+---
+>   must(0<v[BASE]<8000000000,'allocation')
+== diff monitor.py
+90a91
+> guest3="import json,os,re,sys\nassert os.geteuid()!=0\nremoved=json.loads(sys.argv[1])\nplain=lambda p:re.sub(r'\\\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)\nmounts=[];under={p:[] for p in removed}\nfor line in open('/proc/self/mountinfo'):\n left,_,right=line.rstrip().partition(' - ')\n fields=left.split();fs=right.split();at=plain(fields[4])\n for p in removed:\n  if at==p or at.startswith(p+'/'):under[p].append([fs[0],fs[1],at])\n if fs[0]=='9p':mounts.append([fs[1],fields[4],fields[5]])\nfstab=[l.split() for l in open('/etc/fstab') if l.strip() and not l.startswith('#')]\nfor p in removed:\n if os.path.isdir(p):under[p]+=sorted(os.listdir(p))\nboot_time=next(int(l.split()[1]) for l in open('/proc/stat') if l.startswith('btime '))\nprint('guest-after-boot',json.dumps({'uid':os.geteuid(),'removed':removed,'mounts':mounts,'fstab':fstab,'under':under,'fstabMtime':int(os.stat('/etc/fstab').st_mtime),'bootTime':boot_time}),flush=True)\n"
+93a95,267
+> # PLAN BEGIN
+> boot_mounts={}; nochannel={}; stale_allowed={}; stale_paths={}; heads={}; install_pending=False; update_pending=False; update_boot=None; state=0
+> storage=re.compile(rb'\bEIO\b|\bENOSPC\b|I/O error|[Ii]nput/output error')
+> # The engine's designed fallback when a graceful stop takes over 3 s; its own log line only (seen at a node's quit or restart).
+> forced=re.compile(rb'(?m)^(?:\d{4}-\d\d-\d\dT[\d:.]+Z )?stop: not stopped in time \(timed out after 3000 ms\); stopping it by force\r?$')
+> STATES=[['SHARED-w','COMPUTERS-w']]
+> # A machine file may vanish only during RLY-07's Remove: after RLY-06 has written its record.
+> REMOVAL_MARK='RLY-06.json'
+> REQUIRED=('RLY-01','RLY-02','RLY-03','RLY-04','RLY-05','RLY-06','RLY-07','RLY-cleanup','boot-final')
+> # No folder is ever added or removed and there is no update boot in this run: no stale mount line is allowed.
+> UPDATE_PLANNED=False; UPDATE_STALE_PER_PATH=False
+> # PLAN END
+> def plain(p):
+>  return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)
+> 
+> def seed_mounts(c):
+>  """The 9p shares this boot's cidata.iso gives cloud-init: {tag: guest mount point}."""
+>  f=c/'cidata.iso';ownedfile(f)
+>  fd=os.open(f,os.O_NOFOLLOW|os.O_RDONLY)
+>  a=new();entry=ptr()
+>  try:
+>   assert a and iso(a)==0 and openfd(a,fd,32768)==0
+>   while header(a,ct.byref(entry))==0:
+>    if pathof(entry) not in (b'user-data',b'./user-data',b'/user-data'):continue
+>    n=length(entry)
+>    assert filetype(entry)==stat.S_IFREG and 0<n<=1<<20
+>    buf=ct.create_string_buffer(n)
+>    assert read(a,buf,n)==n
+>    rows=[m for m in (yaml.safe_load(buf.raw).get('mounts') or []) if m[2]=='9p']
+>    tags={m[0]:plain(m[1]) for m in rows}
+>    assert len(tags)==len(rows)
+>    return tags
+>   raise ValueError('no user-data in cidata.iso')
+>  finally:
+>   release(a);os.close(fd)
+> 
+> def lima_mounts(cfg):
+>  """lima.yaml's own list: {guest mount point: host location}."""
+>  return {m['mountPoint']:m['location'] for m in cfg.get('mounts') or []}
+> 
+> def vanishing(what,read_it):
+>  """Remove deletes the machine while the monitor reads it: expected only once the step before Remove is recorded."""
+>  try:return read_it()
+>  except (FileNotFoundError,NotADirectoryError):
+>   if (run/case/REMOVAL_MARK).exists():note('vanished-during-remove',what);return None
+>   raise
+> 
+> def present(folder):
+>  """An owned directory, or already gone (Remove or the test's own cleanup deletes them)."""
+>  try:owned(folder);return True
+>  except (FileNotFoundError,NotADirectoryError):return False
+> 
+> def replaced(f,ident):
+>  """A new file under a reused inode: its first line is not the one read before."""
+>  f.seek(0);head=f.readline(512)
+>  old=heads.get(ident)
+>  if head.endswith(b'\n') or len(head)==512:heads[ident]=head
+>  return old is not None and head!=old
+> 
+> def log_fault(source,data):
+>  if source.endswith('extension.log'):
+>   n=len(forced.findall(data))
+>   if n:note('designed-forced-stop',n,'line(s)');data=forced.sub(b'',data)
+>  hit=storage.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+>  hit=watch.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+> 
+> def names():
+>  tmp=re.escape(str(run/'tmp'))
+>  return (('SHARED-w','/host/w'+tmp+'/rly-home-[A-Za-z0-9]{6}/AutoByteus-Shared'),
+>   ('COMPUTERS-w','/host/w'+re.escape(str(T))+'/[A-Za-z0-9]{6}/computers'))
+> 
+> def normal(p):
+>  for name,pattern in names():
+>   if re.fullmatch(pattern,p):return name
+>  return p
+> 
+> def baseline(n):
+>  """The start whose saved table the guest still holds: the previous one (no update boot in this run)."""
+>  return n-1
+> 
+> def removed_now(n):
+>  """Guest paths the baseline start's configuration had and boot n's does not. Always empty here: the folder set never
+>  changes, so any failed-mount console line this run sees is unexplained and stops it."""
+>  b=baseline(n)
+>  if n not in boot_mounts or b not in boot_mounts:return set()
+>  return set(boot_mounts[b]['seed'].values())-set(boot_mounts[n]['seed'].values())
+> 
+> def observe_due(n):
+>  """Starts read in the guest: after a removal. Never true in this run."""
+>  return bool(removed_now(n))
+> 
+> def check_config(n,spec,install_start,update_start=False):
+>  """Install's first start shares nothing; every other start shares the one constant set."""
+>  global state
+>  current=boot_mounts[n];lima,seed=current['lima'],current['seed']
+>  problems=[]
+>  if sorted(lima)!=sorted(seed.values()):problems.append('cidata differs from lima.yaml')
+>  if any(g not in ('/host/r'+h,'/host/w'+h) for g,h in lima.items()):problems.append('a mount point does not name its folder')
+>  if any(bool(m.get('writable'))!=m['mountPoint'].startswith('/host/w') for m in spec.get('mounts') or []):problems.append('access differs from the mount point')
+>  got=sorted(map(normal,lima))
+>  if install_start:
+>   if got:problems.append("an Install's first start shares folders")
+>  elif got!=sorted(STATES[state]):
+>   problems.append('not the planned folders')
+>  if problems:cease('unexpected configuration at boot %d: %s %s'%(n,problems,json.dumps(current)))
+>  note('planned-configuration boot',n,'install' if install_start else 'state %d'%state,len(lima),'folders; removed since the last boot',sorted(removed_now(n)))
+> 
+> def boot_config(c):
+>  global install_pending,update_pending
+>  def read_it():
+>   cfg=c/'lima.yaml';ownedfile(cfg)
+>   spec=yaml.safe_load(cfg.read_text())
+>   return spec,lima_mounts(spec),seed_mounts(c)
+>  got=vanishing('boot configuration',read_it)
+>  install_start,install_pending=install_pending,False
+>  update_start,update_pending=update_pending,False
+>  if got is None:return
+>  spec,lima,seed=got
+>  param=spec.get("param",{}).get("internal_netplanOptional")
+>  note("actual lima.yaml optional string",param=="true")
+>  if param!="true":cease("unexpected guest parameter")
+>  boot_mounts[boots]={'lima':lima,'seed':seed}
+>  note('configured-mounts boot',boots,json.dumps(boot_mounts[boots]))
+>  check_config(boots,spec,install_start,update_start)
+> 
+> def unit_of(path):
+>  return re.sub(r'[^A-Za-z0-9:_./]',lambda c:''.join('\\x%02x'%b for b in c[0].encode()),path[1:]).replace('/','-')+'.mount'
+> 
+> def stale_mount(s):
+>  """No path is ever removed in this run, so removed_now is always empty and no line is ever allowed."""
+>  m=re.fullmatch(r'\[FAILED\] Failed to mount ([^\u2026]+)\u2026([^\u2026]+)\.',s)
+>  if not m or boots in stale_allowed:return False
+>  gone=removed_now(boots)
+>  if not gone:return False
+>  before,current=boot_mounts[baseline(boots)],boot_mounts[boots]
+>  named=lambda p:unit_of(p).startswith(m[1]) and p.endswith(m[2])
+>  hits=[p for p in gone if named(p)]
+>  if len(hits)!=1 or any(named(p) for p in current['seed'].values()):return False
+>  path=hits[0]
+>  if path in stale_paths.get(boots,()):return False
+>  if path in current['lima'] or not m[2].endswith('/'+path.rsplit('/',1)[1]):return False
+>  tags=[t for t,p in before['seed'].items() if p==path]
+>  if len(tags)!=1 or tags[0] in current['seed'] or tags[0] not in nochannel.get(boots,()):return False
+>  stale_paths.setdefault(boots,set()).add(path)
+>  stale_allowed[boots]=tags[0]
+>  note('allowed-stale-mount boot',boots,'tag',tags[0],'path',path,'console',s)
+>  return True
+> 
+> def after_boot(n,o):
+>  """Never called in this run (observe_due is always False); kept only because boot_config/stale_mount share this
+>  module with install-14.py's generic plumbing."""
+>  current=boot_mounts[n];want=sorted([t,p] for t,p in current['seed'].items())
+>  gone=sorted(removed_now(n))
+>  problems=[]
+>  if o['removed']!=gone or sorted(o['under'])!=gone:problems.append('observed other removed paths')
+>  if sorted([m[0],plain(m[1])] for m in o['mounts'])!=want:problems.append('guest 9p mounts differ from the configuration')
+>  table=sorted([f[0],plain(f[1])] for f in o['fstab'] if len(f)>2 and f[2]=='9p')
+>  if table!=want:problems.append('guest fstab not rewritten')
+>  if any(o['under'].values()):problems.append('something at a removed path')
+>  with (run/case/('boot%d-guest.json'%n)).open('x') as f:
+>   json.dump({'boot':n,'removed':gone,'configured':current,'guest':o,'allowedStaleTag':stale_allowed.get(n),'problems':problems},f,indent=1)
+>  note('after-boot',n,len(o['mounts']),'9p mounts; removed',gone,problems or 'as configured')
+>  if problems:cease('product finding at boot %d: %s'%(n,'; '.join(problems)))
+> 
+> def boot_final():
+>  """At a clean end: every boot after Install's reached the one planned configuration."""
+>  missed=[n for n in boot_mounts if observe_due(n) and not (run/case/('boot%d-guest.json'%n)).exists()]
+>  if missed:cease('planned configurations not all reached or checked: unchecked boots %s'%missed)
+>  with (run/case/'boot-final.json').open('x') as f:
+>   json.dump({'boots':boots,'staleAllowed':stale_allowed},f,indent=1)
+> 
+96c270
+<  if boots not in (1,2) or observed_boot>=boots or not first_mac or not first_c:return
+---
+>  if observed_boot>=boots or not observe_due(boots) or not first_c:return
+105c279
+<  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest if boots==1 else guest2,first_mac],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+---
+>  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest3,json.dumps(sorted(removed_now(boots)))],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+114a289
+>   if line.startswith('guest-after-boot '):after_boot(observed_boot,json.loads(line.split(' ',1)[1]))
+151c326
+<  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published
+---
+>  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published,install_pending,update_pending
+159,160c334
+<   bad=watch.search(s.encode())
+<   if bad:cease(e.name+' '+bad[0].decode())
+---
+>   log_fault(e.name,s.encode())
+164c338,343
+<    if '[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s:
+---
+>    gone=re.search(r'9pnet_virtio: no channels available for device (lima-[0-9a-f]+)$',s)
+>    if gone:
+>     nochannel.setdefault(boots,set()).add(gone[1]);note('guest-9p-no-channel boot',boots,gone[1])
+>    if 'Mounting host-' in s or 'Mounted host-' in s or 'Failed to mount' in s:note('console-mount boot',boots,redact(s))
+>    at=s.find('Failed to mount ')
+>    if ('[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s or at>=0) and not (at>=0 and '[FAILED] '.endswith(s[:at]) and stale_mount('[FAILED] '+s[at:])):
+201,205c380
+<     cfg=e.parent/"lima.yaml"
+<     ownedfile(cfg)
+<     param=yaml.safe_load(cfg.read_text()).get("param",{}).get("internal_netplanOptional")
+<     note("actual lima.yaml optional string",param=="true")
+<     if param!="true":cease("unexpected guest parameter")
+---
+>     boot_config(e.parent)
+212c387
+<       getseed(first_c,first_mac)
+---
+>       vanishing('network seed',lambda:getseed(first_c,first_mac))
+231a407,408
+>    if re.search(r'install: updating .+; the virtual machine is kept$',s):update_pending=True;note('update-started after boot',boots)
+>    if 'install: updated; the virtual machine is kept and stopped' in s:update_pending=False
+235,236c412,414
+<     if 'install: computer-engine' in s:install=time.monotonic()
+<     if 'install: creating' in s:create_t=time.monotonic()
+---
+>     if re.search(r'install: computer-engine [0-9.]+ from ',s):install=time.monotonic()
+>     if 'install: creating' in s:create_t=time.monotonic();install_pending=True
+>     if 'set up and stopped' in s or re.search(r'install: computer-engine [0-9.]+ installed',s):install=None
+248c426
+< if case=="API-11i":
+---
+> if case=="API-13":
+254c432
+< assert av>=vm+5_000_000_000 and base<5_000_000_000 and load < 2*os.cpu_count()
+---
+> assert av>=vm+5_000_000_000 and base<8000000000 and load < 2*os.cpu_count()
+287c465
+<     if 'failure' in jsonfile.name:cease('failure marker '+jsonfile.name)
+---
+>     if re.search(r'failure|create-failed|-timeout|diagnose',jsonfile.name):cease('failure marker '+jsonfile.name)
+302c480
+<    owned(root)
+---
+>    if not present(root):continue
+304c482
+<     owned(c)
+---
+>     if not present(c):continue
+307,309c485,488
+<      if sock.exists():
+<       if sock.lstat().st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+<       signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+---
+>      try:info_=sock.lstat()
+>      except FileNotFoundError:continue
+>      if info_.st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+>      signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+317c496
+<      if os.fstat(f.fileno()).st_size<pos:pos=0;pending.pop(ident,None)
+---
+>      if os.fstat(f.fileno()).st_size<pos or replaced(f,ident):pos=0;pending.pop(ident,None)
+321,322c500
+<      error=watch.search(data)
+<      if error:cease(str(e)+': '+error[0].decode())
+---
+>      log_fault(str(e),data)
+344a523
+>  boot_final()
+347c526
+<  if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json')):cease('missing required evidence')
+---
+>  if not all((run/case/f).exists() for f in tuple(name+'.json' for name in REQUIRED)):cease('missing required evidence')
+== diff controls.py
+6c6
+< unit='ab27-7ad999d4-11i.scope'
+---
+> unit='ab27-21589b66-13.scope'
+14c14
+<  for d,ino in ((run,29753345),(W,29753346)):
+---
+>  for d,ino in ((run,786433),(W,27263300)):
+== diff observe.mjs
+69c69
+<   const fd=fs.openSync(base+'api/API-11i/response.ndjson','wx',0o600);
+---
+>   const fd=fs.openSync(base+'api/API-13/response.ndjson','a',0o600);

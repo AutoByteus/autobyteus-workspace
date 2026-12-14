@@ -1,0 +1,285 @@
+Platform detection: Windows=false
+App root directory: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+App data directory: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy
+Config file path: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/.env
+Loading environment from: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/.env
+◇ injected env (2) from tests/.tmp/BwRCJy/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:33339
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:33339
+APP ROOT DIRECTORY: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+APP DATA DIRECTORY: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy
+DB DIRECTORY: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/db
+LOGS DIRECTORY: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/logs
+DOWNLOAD DIRECTORY: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/download
+MEMORY DIRECTORY: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory
+============================================================
+AgentFactory (Singleton) initialized.
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /home/ryan-ai/hdd_drive/ab27/w/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-debian-openssl-3.0.x.so.node, schema=schema-engine-debian-openssl-3.0.x)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/db/test.db"
+
+SQLite database test.db created at file:/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/db/test.db
+
+27 migrations found in prisma/migrations
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+    └─ migration.sql
+    └─ migration.sql
+    └─ migration.sql
+    └─ migration.sql
+    └─ migration.sql
+    └─ migration.sql
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+Database migrations completed successfully.
+(node:1583821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+prisma:info Starting a sqlite pool with 9 connections.
+20261130_message_sender_marks: 0 trace file(s) scanned, 0 converted (0 work packet(s), 0 peer owner message(s)), 0 failed.
+Initialized server settings service with 39 predefined settings
+RELAY_SEAM_APPLIED upstream=http://127.0.0.1:34541
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+AgentRunManager initialized.
+Loading workspace packages to trigger registration...
+Successfully loaded workspace packages.
+Creating temp workspace at: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/temp_workspace
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/temp_workspace.
+Initialized TempWorkspace at /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+Registered required tool unit: Core Tools
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Project Task Tools
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+Registered required tool unit: Computer Tools
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+Registered required tool unit: Agent Discovery Tools
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+Registered required tool unit: Agent Communication Tools
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+Registered required tool unit: Agent Runtime Tools
+Successfully registered tool definition: 'publish_artifacts'
+Registered required tool unit: Published Artifact Tools
+Registered required tool unit: Browser Tools
+Successfully registered tool definition: 'search_memory'
+Registered required tool unit: Memory Tools
+Overwriting existing tool definition for name: 'search_web'
+Successfully registered tool definition: 'search_web'
+Registered required tool unit: Search Tools
+{"level":30,"time":1797275899367,"pid":1583821,"hostname":"ryan-ai-linux","msg":"Server listening at http://127.0.0.1:33625"}
+{"level":30,"time":1797275899408,"pid":1583821,"hostname":"ryan-ai-linux","msg":"Server listening at http://127.0.0.1:33339"}
+[2026-12-14T19:18:19.409Z] [INFO] [server.runtime] Server listening on 127.0.0.1:33339
+Scheduling Studio-only non-critical startup tasks...
+Background cache pre-loading process has started.
+Populating MCP server config cache for the first time...
+Running MCP tool registration background task...
+Loading and registering all MCP server configurations from file...
+Background task 'Memory Sync Worker' completed successfully.
+Background task 'Memory Hub Staging Sweep' completed successfully.
+Background task 'Memory Search' completed successfully.
+MCP server config cache populated with 0 items.
+Found 0 total MCP server configs.
+Synchronized cached configurations with the core MCP config service.
+Pre-loaded 0 MCP server configs into cache.
+Finished loading and registering all MCP server configurations.
+Background task 'MCP Tool Registration' completed successfully.
+Pre-loaded 33 LLM models into cache.
+Pre-loaded 7 image models into cache.
+Pre-loaded 3 audio models into cache.
+Background application cache pre-loading completed.
+Background task 'Cache Pre-loading' completed successfully.
+EXTENSIONS_CATALOG_UNREACHABLE: https://127.0.0.1:40605/extensions-catalog.json: Error: HTTP 404
+Agent Definition created successfully with ID: evaluator-f461f5
+Creating new workspace for rootPath: /home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr.
+Created and registered workspace ID: agent_ws_307ff04d5d1723ff332ab01f94876033a9ea6f057bd1b60c82aba35f24babcff
+Creating new workspace for rootPath: /home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr
+Created metadata-only FileSystemWorkspace at /home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr.
+Reusing registered workspace ID: agent_ws_307ff04d5d1723ff332ab01f94876033a9ea6f057bd1b60c82aba35f24babcff
+AGY compaction detection off for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf: CLI version agy version 1.2.11 is below 1.2.16 or unreadable.
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session d9346703-8b21-48dc-98f8-85fa342f154a for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=d9346703-8b21-48dc-98f8-85fa342f154a, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Closed agent session d9346703-8b21-48dc-98f8-85fa342f154a
+Agent WebSocket disconnected: d9346703-8b21-48dc-98f8-85fa342f154a
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 601ac671-e649-4635-9fdd-2837810ba6e9 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=601ac671-e649-4635-9fdd-2837810ba6e9, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session f89f4151-ab24-474b-a5ce-551375b69c89 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=f89f4151-ab24-474b-a5ce-551375b69c89, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session 601ac671-e649-4635-9fdd-2837810ba6e9
+Agent WebSocket disconnected: 601ac671-e649-4635-9fdd-2837810ba6e9
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 1c255e2e-365c-4e6f-a157-7575295c437f for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=1c255e2e-365c-4e6f-a157-7575295c437f, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session f89f4151-ab24-474b-a5ce-551375b69c89
+Agent WebSocket disconnected: f89f4151-ab24-474b-a5ce-551375b69c89
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session ac376b34-45ca-4e61-bdad-e09355b6cb03 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=ac376b34-45ca-4e61-bdad-e09355b6cb03, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session 1c255e2e-365c-4e6f-a157-7575295c437f
+Agent WebSocket disconnected: 1c255e2e-365c-4e6f-a157-7575295c437f
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 6893cba5-1df0-4f90-ba03-757fac12888a for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=6893cba5-1df0-4f90-ba03-757fac12888a, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session ac376b34-45ca-4e61-bdad-e09355b6cb03
+Agent WebSocket disconnected: ac376b34-45ca-4e61-bdad-e09355b6cb03
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 5328dfae-ba6e-44e7-ba61-52431349c297 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=5328dfae-ba6e-44e7-ba61-52431349c297, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session 6893cba5-1df0-4f90-ba03-757fac12888a
+Agent WebSocket disconnected: 6893cba5-1df0-4f90-ba03-757fac12888a
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session d984ccaf-1574-4c6c-b307-1ab748529126 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=d984ccaf-1574-4c6c-b307-1ab748529126, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session 5328dfae-ba6e-44e7-ba61-52431349c297
+Agent WebSocket disconnected: 5328dfae-ba6e-44e7-ba61-52431349c297
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 7c0ad84a-a388-43b3-96b9-d55cdcd357f3 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=7c0ad84a-a388-43b3-96b9-d55cdcd357f3, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session d984ccaf-1574-4c6c-b307-1ab748529126
+Agent WebSocket disconnected: d984ccaf-1574-4c6c-b307-1ab748529126
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session d053c12b-0b52-49f0-93fe-99f3d5b99f5e for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=d053c12b-0b52-49f0-93fe-99f3d5b99f5e, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session 7c0ad84a-a388-43b3-96b9-d55cdcd357f3
+Agent WebSocket disconnected: 7c0ad84a-a388-43b3-96b9-d55cdcd357f3
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 33b88221-89a1-4099-9e35-ac5f74532e6f for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=33b88221-89a1-4099-9e35-ac5f74532e6f, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Closed agent session d053c12b-0b52-49f0-93fe-99f3d5b99f5e
+Agent WebSocket disconnected: d053c12b-0b52-49f0-93fe-99f3d5b99f5e
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Closed agent session 33b88221-89a1-4099-9e35-ac5f74532e6f
+Agent WebSocket disconnected: 33b88221-89a1-4099-9e35-ac5f74532e6f
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 0e43bf05-6775-4084-9100-04efdb84bcdc for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=0e43bf05-6775-4084-9100-04efdb84bcdc, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Closed agent session 0e43bf05-6775-4084-9100-04efdb84bcdc
+Agent WebSocket disconnected: 0e43bf05-6775-4084-9100-04efdb84bcdc
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session a34091c4-c301-4e27-813d-59983ce9c66b for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=a34091c4-c301-4e27-813d-59983ce9c66b, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Closed agent session a34091c4-c301-4e27-813d-59983ce9c66b
+Agent WebSocket disconnected: a34091c4-c301-4e27-813d-59983ce9c66b
+Agent websocket attached for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Created agent session 034ab44f-6b57-4081-ae6e-a49a0711c9a7 for run evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Agent WebSocket connected: session=034ab44f-6b57-4081-ae6e-a49a0711c9a7, run=evaluator_f461f5_12daefa41b014778a493f981d91b1acf
+Memory file missing: /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/memory/agents/evaluator_f461f5_12daefa41b014778a493f981d91b1acf/raw_traces_manifest.json
+Closed agent session 034ab44f-6b57-4081-ae6e-a49a0711c9a7
+Agent WebSocket disconnected: 034ab44f-6b57-4081-ae6e-a49a0711c9a7
+[2026-12-14T19:40:14.389Z] [INFO] [computers] Computer Lab stops (user).
+

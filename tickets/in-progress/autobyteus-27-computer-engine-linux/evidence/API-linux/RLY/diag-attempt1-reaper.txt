@@ -1,0 +1,15 @@
+2026-12-14T05:54:20.656+00:00 monitor 1333138 root 1333137
+2026-12-14T05:56:02.289+00:00 waitpid 1333533 0
+2026-12-14T05:57:49.330+00:00 waitpid 1333854 0
+2026-12-14T05:57:54.243+00:00 waitpid 1333855 255
+2026-12-14T05:58:02.509+00:00 waitpid 1333708 0
+2026-12-14T05:58:03.948+00:00 waitpid 1333138 90
+2026-12-14T05:58:03.963+00:00 waitpid 1333139 -15
+2026-12-14T05:58:03.963+00:00 waitpid 1333151 -15
+2026-12-14T05:58:03.964+00:00 waitpid 1333164 -15
+2026-12-14T05:58:03.964+00:00 waitpid 1333379 -15
+2026-12-14T05:58:04.071+00:00 waitpid 1333636 -15
+2026-12-14T05:58:04.071+00:00 waitpid 1334005 -15
+2026-12-14T05:58:04.102+00:00 waitpid 1333403 1
+2026-12-14T05:58:04.179+00:00 waitpid 1334016 0
+2026-12-14T05:58:04.179+00:00 reaped all 490770098487853 [(3, 490769866984462, 'observer or test monitor exit 90'), (4, 490769845472741, 'unexpected configuration at boot 2: [\'not the planned folders\'] {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/diag-home-CAVfUI/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/diag-home-CAVfUI/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/jPJR5V/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/jPJR5V/computers"}, "seed": {"lima-b3d159b843')]
