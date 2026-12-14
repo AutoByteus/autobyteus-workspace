@@ -1,5 +1,18 @@
 # API/E2E Test Review Report: autobyteus-792 Part B
 
+## Round 2 — API-REV-011 (CRR-018): Not Applicable
+
+- **Trigger:** API-REV-011 `Pass` (95.1%) at `7def4fb3e0` (IR-014, the base merge `17e97c25ce`), from `/api_e2e_engineer`. Report committed at `262aaefc69`.
+- **No durable test was added, updated or removed by API/E2E this round:**
+  - `262aaefc69` changes only `tickets/`.
+  - The three server E2E files are unchanged since `52b85bf7c1`.
+  - The three web specs (`nativeFolderConsumers`, `ExtensionsManager`, `WindowsSetup`) only moved into catalog folders during the merge, with imports changed. CRR-017 reviewed those moves and IR-014's added `WindowsSetup.spec.ts` cases.
+- **Result:** `Not Applicable`. CRR-016's Pass for the six paths stands.
+- **CR-21** (CRR-017, Low): resolved in `c71112f874`. `settings` was added to IR-014's Picked groups, citing IMP-184.
+- **Recommended Recipient:** `delivery_engineer`.
+
+## Round 1 — API-REV-010 (CRR-016)
+
 ## Review Meta
 
 - Review Round: 1
@@ -74,8 +87,9 @@ None for the test code.
 
 ## Latest Authoritative Result
 
-- Result: `Pass`
+- Result (latest, round 2, CRR-018): `Not Applicable`. Round 1's `Pass` (CRR-016) stands for the six paths.
+- Result (round 1, CRR-016): `Pass`
 - Changed durable test paths reviewed: the six above
-- Unresolved finding IDs: none for the tests. O-1 is pending the Solution Designer's copy decision.
+- Unresolved finding IDs: none. O-1 is resolved by SR-031 and IR-014 (CRR-017), and CR-21 by `c71112f874`.
 - Recommended Recipient: `delivery_engineer`. O-1 goes to `solution_designer` separately, because it may add one small copy change before finalization.
 - Notes: AC-B2 and AC-B10 remain Accepted Unverified Risk (DEC-023(c)). A failed `netstat` read and non-English Windows are covered by unit tests only.

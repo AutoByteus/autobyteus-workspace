@@ -1198,6 +1198,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 ## Classification
 
 - CRR-017: Pass. CR-21 (Low, a test-plan record) is classed as an implementation `Local Fix`. It does not block.
+- CRR-018 (test review, Not Applicable): CR-21 is resolved in `c71112f874`.
 - CRR-015: Pass, so no classification applies.
 - **CRR-014:** CR-19 and CR-20 are both an implementation `Local Fix`. The design rule (DS-B2 step 0) already covers them, so no design change is needed. Task size `Large` and architectural risk `High` are unchanged.
 - **CRR-013 (failure-origin):**

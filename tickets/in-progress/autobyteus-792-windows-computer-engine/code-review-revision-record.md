@@ -591,3 +591,33 @@ None.
 - Material score or classification changes: category 11 is 9.5; overall 9.95 (Pass)
 - Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: fresh build_only runs are needed after the merge.
+
+### CRR-018 — API-REV-011 proportional test-code review: Not Applicable
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (round 2). It also notes in `code-review-report.md` that CR-21 is resolved.
+- Review entry point and round: proportional API/E2E test-code review, round 2
+- Review scope: the durable test changes API/E2E made after API-REV-010: none. `262aaefc69` changes only `tickets/`. The three server E2E files are unchanged. The three web specs only moved, in the merge reviewed in CRR-017.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-011 Pass, 95.1%)
+- Relevant solution revision IDs: up to SR-031
+- Relevant architecture-review revision IDs: up to ARCH-REV-011
+- Relevant implementation revision IDs: up to IR-014
+- Relevant API/E2E revision IDs: API-REV-011
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass, 9.95 (CRR-017); test review Pass (CRR-016)
+- Current authoritative result: test review `Not Applicable`. CRR-016 stands.
+- What changed in the review result and why: no durable test changed. CR-21 is resolved by the record line in `c71112f874`.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-21 | Open (Low) | Resolved | `c71112f874` | `implementation-handoff.md:47`: `settings` is in the Picked groups, citing IMP-184 |
+| CR-1…CR-20, O-1 | Resolved | Resolved | — | API-REV-011: B-UI-011 shows the O-1 text in the shipped renderer; build_only Desktop 49225904656 and Server Docker 49225908790 succeed |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: CRR-017's category 11 Low is resolved, so no Low findings are open
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - The new Windows guidance has not been seen inside the installed Windows app; B-UI-011 used a stubbed preload bridge.
+  - AC-B2 and AC-B10 remain Accepted Unverified Risk.
