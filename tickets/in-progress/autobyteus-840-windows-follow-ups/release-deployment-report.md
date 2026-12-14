@@ -190,3 +190,19 @@ risks: none.
 **Not decided.** Asked of the founder through the Solution Designer: a beta
 (v1.5.17-beta.4) now, and a Codex waiver for it (usage limit until 2026-12-19
 11:26). Nothing is tagged.
+
+### Repository finalization
+
+- Ticket branch pushed at `7cdd9a225e`.
+- `origin/personal` had moved to `6089fe93b0` (autobyteus-839 ticket records only; no product file, no overlap): nothing reruns.
+- On `finalize/autobyteus-840-windows-follow-ups` from it: autobyteus-792's closing records merged as `5bf59f2519`, this delivery `--no-ff` as `9f6359f1f8`.
+- Gates on that state: hygiene, licensing, test catalog (3595 files), Secret Gate (31 commits): passed. Pushed to `personal`; no workflow run was triggered.
+- The ticket folder stays in `tickets/in-progress/`.
+
+### After the merge
+
+- User's checkout: fast-forwarded after this record is pushed (result in the terminal message).
+- Ticket worktree and ticket branch (local and remote): kept. The remote branch holds this delivery's commits, which the local one lacks: merge `origin/personal` into the ticket branch before its next push.
+- Delivery worktree, `delivery/` and `finalize/` branches and scratch: removed after this record is pushed.
+
+**Status: merged; not released.** The beta waits for the founder's word.

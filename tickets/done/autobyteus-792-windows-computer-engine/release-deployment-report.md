@@ -1,5 +1,13 @@
 # Delivery report — autobyteus-792
 
+## DR-006 · Closing records after FU-792-11 · 2026-12-14
+
+- **Records.** `2098e20ab0`, `cec5fe7bf3` and `3fc68eab53` merged as `5bf59f2519`, pushed to `personal` with `9f6359f1f8`. Every file changed on the branch is identical in the merge; `personal`'s later delivery records are kept.
+- **Checked before publishing** (the repository is public): Secret Gate passed; the 32 new pictures opened, because the gate does not read images: no key, pairing code, QR code, email address or tailnet name. The JPEGs carry no location (one camera photo names the phone model). The PC and Windows account names they show were already in published ticket files.
+- **Beta.2 notes.** One line was added on 2026-12-14 under "Known gap in this beta", approved by the Solution Designer: "On Windows, if Restart now shows an error during the first start, restart the PC yourself from the Start menu." Notes only; tag and files unchanged.
+- **Cleanup.** The ticket worktree (only build and test leftovers in it), the local branch and the remote branch `codex/autobyteus-792-windows-computer-engine` (at `f42083a36b`, contained in `personal`) are removed.
+- **Open from the run**, tracked in autobyteus-840 (requirements, Phasing): 840-V1 to V3 and 840-F5.
+
 ## DR-005 · Part B final delivery · 2026-12-14
 
 Large / High, reviewed route. Candidate: ticket branch after IR-014
