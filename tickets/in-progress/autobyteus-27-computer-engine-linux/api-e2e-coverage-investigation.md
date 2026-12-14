@@ -465,9 +465,10 @@ cannot be decided from the approved artifacts, classify a `Requirement Gap` … 
 implementation changes" — reported to the SD, not resolved unilaterally, and not patched around in the probe
 (which would hide the real, demonstrated discrepancy rather than prove intended behavior). Evidence: the three
 attempts' `evidence.json`/`backend.log`/`R4-running.png`/`R4-failure.png` under
-`test-results/api-15-computer-engine-extensions-page{,-attempt4-superseded,-attempt5-superseded}/`, and the sixth
+`evidence/API-linux/API-15/api-15-computer-engine-extensions-page{,-attempt4-superseded,-attempt5-superseded}/`
+(copied from W `autobyteus-web/test-results/` per SR-040/DEC-039 item 4), and the sixth
 (current, canonical) attempt's full R1-R3/R5-R7 Pass plus R4 Fail, kept at
-`test-results/api-15-computer-engine-extensions-page/`.
+`evidence/API-linux/API-15/api-15-computer-engine-extensions-page/`.
 
 **DEC-036 resolution (2026-12-14, after the sixth attempt above):** the SD read AC-013 as satisfied by the status
 being correct when the card is opened — "Running" while a kept computer runs, "Stopped: starts when a computer
@@ -516,9 +517,10 @@ it reads `true` regardless of download history. My rounds-8/9 notes describing i
 completed" were a misreading of the field, not a finding about the product; R4's own pass used the computer's
 real `state` (`ready`/`stopped`), never this field, so no rerun was needed for this correction.
 
-Evidence (full trail kept, nothing overwritten): `test-results/api-15-computer-engine-extensions-page/` (canonical,
-tenth/final attempt — `evidence.json`, all screenshots, `backend.log`) plus nine superseded attempt folders
-(`-attempt4-superseded` … `-attempt9-superseded`) holding every prior attempt's own evidence.
+Evidence (full trail kept, nothing overwritten): `evidence/API-linux/API-15/api-15-computer-engine-extensions-page/`
+(canonical, tenth/final attempt — `evidence.json`, all screenshots, `backend.log`; copied from W
+`autobyteus-web/test-results/` into the ticket per SR-040/DEC-039 item 4, Secret Gate clean) plus nine superseded
+attempt folders (`-attempt4-superseded` … `-attempt9-superseded`) holding every prior attempt's own evidence.
 
 **Item 5 is complete**: API-15 + AC-001 (this case, full Pass), API-05/06 and API-09/10's plain-computer parts
 (already Pass — `api-e2e-test-progress.md` 08:50-09:55 UTC rows). RLY-02…07 and item 5's remaining
