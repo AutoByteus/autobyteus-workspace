@@ -37,6 +37,7 @@
 | SR-031 | Blocked: safety prerequisite | API-11h W 18cfa196df | L40 DEC-031 | DEC-030 dispatched | Host swap stop, fully disposed | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | No attribution, no accepted gap or new execution |
 | SR-032 | Evidence policy | Founder direct / API-11h | L41 DEC-032 | Swap-growth stop and insufficient time | Linux withdraws automatic delta stop only; no launch | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | No behavior, risk acceptance or release change |
 | SR-033 | Evidence Decision | Founder direct follow-up to DEC-032 | L42 DEC-033 | API-11h disposed | Resume Linux validation; swap observational, cumulative time cutoff superseded | UC-001/003/004/007; AC-001/002/003/007, QR-003, 808:AC-012 | Keep actual fault stops, product checks and isolation |
+| SR-034 | Evidence Decision | API-13 RLY-02 Fail | L49 DEC-034 | Pairing refused on Linux | Diagnostic before design | UC-003; AC-002 | Design revision expected after the result |
 
 ## Revision Entries
 
@@ -310,3 +311,7 @@ Founder directly instructed Linux SD to disregard the Mac-suggested swap thresho
 ### SR-033 — 2026-12-13 · Linux validation resumes
 
 [DEC-033](requirements-doc.md) by Linux SD on founder's direct instruction L42, [current notice](handoff-evidence-sr033.md), [gate](handoff-execution-gate.md). Replaces SR-031/032 execution hold only. No new behavior or design, SR-012 x64 and SR-027 Medium / High ARCH-REV-007, IR-005 CRR-006 source Pass stand. API-REV-001, CRR-005, FU-27-02 and F27-IMAGE unresolved. No automatic retry after genuine failures, acceptance or release authority.
+
+### SR-034 — 2026-12-14 · RLY-02 pairing diagnostic
+
+[L49](investigation-notes.md), [DEC-034](handoff-evidence-sr034.md). The computer node cannot reach the host node from its guest container. Code and pinned Lima analysis say `host.docker.internal` should resolve; the failing step is unknown. One held diagnostic is cleared. A design revision follows its result, with independent architecture review because it touches shared server and engine code.

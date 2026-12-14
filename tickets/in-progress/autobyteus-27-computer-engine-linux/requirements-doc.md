@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` for linux-x64 (SR-012); linux-arm64 (AC-008) waits for DEC-006
-- Current solution revision ID: SR-033 (Linux validation resumed under DEC-033; unchanged x64 intent SR-012, design SR-027, ARCH-REV-007 Pass).
+- Current solution revision ID: SR-034 (RLY-02 pairing diagnostic; unchanged x64 intent SR-012, design SR-027, ARCH-REV-007 Pass).
 - Package identifier: autobyteus-27-computer-engine-linux
 - Request / ticket: Project Task autobyteus-27 (the Linux part of autobyteus-770, DEC-013; the Mac's Task autobyteus-800)
 - Requested by: `/project_task_manager` (run `project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805`), for the founder
@@ -226,6 +226,7 @@ SR-003…010 history is indexed in the revision record. DEC-004/008 proposals we
 | DEC-031 | Host swap threshold during VM creation; Linux AC-001/002/003/007, QR-003 and 808:AC-012 | API-11h interrupted before any verified guest generation | No safe current environment and insufficient time; missing real evidence cannot be waived | [SR-031](handoff-blocked-sr031.md) records-only assessment and verified disposal. No host diagnostics, settings changes, further runs or reset of thresholds. | Linux SD 2026-12-13 L40 under founder limits DEC-015/028/030 | **Blocked**. Explicit safety clearance, adequate time and new SD gate required before further execution. |
 | DEC-032 | Linux-only validation · AC-001/002/003/007, QR-003 and 808:AC-012 | API-11h stopped on an aggregate counter with no attributable fault. Founder withdrew the Mac-suggested stop. | Do not enforce the 256 MB swap delta or substitute another arbitrary value | [Linux gate](handoff-execution-gate.md): keep resource evidence, real fault stops, headroom and HDD isolation. No host configuration change or release impact. | Founder directly, 2026-12-13, L41; applied by Linux SD | Decided. No new run or time approved. DEC-030 spent; insufficient time independently. |
 | DEC-033 | Linux real run after API-11h; AC-001/002/003/007, QR-003 and 808:AC-012 | Founder explicitly directed continuation independently, without the prior limits | Resume protected work with swap recorded only, no cumulative-minute barrier, actual safety stops and product deadlines intact | [SR-033](handoff-evidence-sr033.md) on reviewed E5 under dual supervision, synthetic HDD fixtures. No unrelated host changes or privileged access. | Founder direct 2026-12-13 L42; Linux SD, DEC-032 | Cleared for fresh preflight and supervised real validation, not a pass, waiver or release. |
+| DEC-034 | AC-002 With AutoByteus pairing on Linux (RLY-02) | API-13 PAIR_ADDRESS_UNREACHABLE; failing step unknown | Diagnose first, then design the fix | [SR-034](handoff-evidence-sr034.md): one held diagnostic in the isolated VM; no product change. Founder directed SD to own the design through to working pairing. | Linux SD 2026-12-14, founder direct | Diagnostic cleared |
 
 ## Traceability
 
