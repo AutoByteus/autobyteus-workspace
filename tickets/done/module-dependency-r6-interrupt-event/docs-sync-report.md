@@ -1,5 +1,11 @@
 # Round 6 · Docs sync · autobyteus-98 (autobyteus-99)
 
+## DR-002 · 2026-12-14 UTC · Docs synchronized, unchanged by finalization
+
+DEC-005 authorizes finalization only. No product or document change and no base movement since DR-001: `origin/personal` was `f386c171d3` at every fetch up to the push. The merge `d60a80eba4` carries the same tree as the ticket commit `8fac4e4b17`, which holds the two documentation clauses.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Docs synchronized
 
 ## Scope
