@@ -1,0 +1,44 @@
+# IMP-181-merged-electron 2026-12-14T04:41:42Z macOS 26.5.2 arm64 Node v22.23.1 load { 15.08 29.47 38.48 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 10564ed1127a1b25b82bcdbf487aeb9f772b14ac; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=2 electron/__tests__/nodeRegistryStore.spec.ts electron/__tests__/preload.spec.ts electron/application/__tests__/desktop-shell/startWindowsNode.spec.ts electron/application/__tests__/desktop-shell/windowsIpc.spec.ts electron/application/__tests__/remote-collaboration/ElectronNodeRemovalRevocation.spec.ts electron/application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts electron/application/__tests__/updates/ElectronInstallPreparation.spec.ts electron/launch-profile/__tests__/electronLaunchProfile.spec.ts electron/nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts electron/privateNetwork/__tests__/nodeRequestFetch.spec.ts electron/privateNetwork/__tests__/privateNetworkProxy.spec.ts electron/server/__tests__/BaseServerManager.spec.ts electron/server/__tests__/ServerForceStopTree.spec.ts electron/server/__tests__/ServerStatusManager.spec.ts electron/server/__tests__/StartupDelayLifecycle.spec.ts electron/server/__tests__/WindowsServerConnections.spec.ts electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts electron/server/__tests__/WindowsServerManagerShutdown.spec.ts electron/server/__tests__/platformServerEnvironment.spec.ts electron/server/services/__tests__/HealthChecker.spec.ts electron/windows/__tests__/desktop-shell/windowsPortHolder.spec.ts electron/windows/__tests__/desktop-shell/windowsSetup.spec.ts electron/windows/__tests__/desktop-shell/windowsStorage.spec.ts electron/windows/__tests__/desktop-shell/wslHost.spec.ts 
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.17-beta.1 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=2 electron/__tests__/nodeRegistryStore.spec.ts electron/__tests__/preload.spec.ts electron/application/__tests__/desktop-shell/startWindowsNode.spec.ts electron/application/__tests__/desktop-shell/windowsIpc.spec.ts electron/application/__tests__/remote-collaboration/ElectronNodeRemovalRevocation.spec.ts electron/application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts electron/application/__tests__/updates/ElectronInstallPreparation.spec.ts electron/launch-profile/__tests__/electronLaunchProfile.spec.ts electron/nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts electron/privateNetwork/__tests__/nodeRequestFetch.spec.ts electron/privateNetwork/__tests__/privateNetworkProxy.spec.ts electron/server/__tests__/BaseServerManager.spec.ts electron/server/__tests__/ServerForceStopTree.spec.ts electron/server/__tests__/ServerStatusManager.spec.ts electron/server/__tests__/StartupDelayLifecycle.spec.ts electron/server/__tests__/WindowsServerConnections.spec.ts electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts electron/server/__tests__/WindowsServerManagerShutdown.spec.ts electron/server/__tests__/platformServerEnvironment.spec.ts electron/server/services/__tests__/HealthChecker.spec.ts electron/windows/__tests__/desktop-shell/windowsPortHolder.spec.ts electron/windows/__tests__/desktop-shell/windowsSetup.spec.ts electron/windows/__tests__/desktop-shell/windowsStorage.spec.ts electron/windows/__tests__/desktop-shell/wslHost.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (11 tests) 328ms
+ ✓ windows/__tests__/desktop-shell/windowsSetup.spec.ts (15 tests) 15ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 264ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 251ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 96ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 71ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1968ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1967ms
+ ✓ nodeAutoUpdate/__tests__/nodeAutoUpdater.spec.ts (32 tests) 36ms
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 28ms
+ ✓ windows/__tests__/desktop-shell/windowsStorage.spec.ts (25 tests) 35ms
+ ✓ application/__tests__/updates/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 7ms
+ ✓ application/__tests__/remote-collaboration/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ windows/__tests__/desktop-shell/windowsPortHolder.spec.ts (18 tests) 5ms
+ ✓ __tests__/preload.spec.ts (6 tests) 21ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 91ms
+ ✓ launch-profile/__tests__/electronLaunchProfile.spec.ts (6 tests) 15ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 16ms
+ ✓ privateNetwork/__tests__/privateNetworkProxy.spec.ts (8 tests) 6ms
+ ✓ __tests__/nodeRegistryStore.spec.ts (9 tests) 8ms
+ ✓ application/__tests__/desktop-shell/windowsIpc.spec.ts (5 tests) 7ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 5ms
+ ✓ application/__tests__/updates/ElectronInstallPreparation.spec.ts (3 tests) 5ms
+ ✓ windows/__tests__/desktop-shell/wslHost.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/desktop-shell/startWindowsNode.spec.ts (4 tests) 5ms
+
+ Test Files  24 passed (24)
+      Tests  226 passed (226)
+   Start at  05:41:43
+   Duration  4.10s (transform 383ms, setup 0ms, collect 1.06s, tests 3.29s, environment 2ms, prepare 1.01s)
+
+# exit 0

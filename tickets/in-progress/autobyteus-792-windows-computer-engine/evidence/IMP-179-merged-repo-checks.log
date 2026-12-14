@@ -1,0 +1,40 @@
+# IMP-179-merged-repo-checks 2026-12-14T04:39:52Z macOS 26.5.2 arm64 Node v22.23.1 load { 15.27 36.32 41.88 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine e726860c7da97be41fe94c4927b036bd2438db05; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ for c in "pnpm check:test-catalog" "pnpm check:module-cycles" "pnpm check:module-cycles --ticket" "pnpm check:contract-dist" "pnpm -C autobyteus-web guard:web-boundary" "pnpm -C autobyteus-web guard:localization-boundary" "pnpm -C autobyteus-web audit:localization-literals" "pnpm -C autobyteus-web icons:check" "python3 scripts/check_licensing.py" "python3 scripts/check_repository_artifact_hygiene.py"; do echo "=== $c"; $c > "$TMPDIR/o" 2>&1; rc=$?; grep -E "new reciprocal|^result:|^review:|^candidate|^target|^base:|Passed|passed|consistent|current|OK$|problem|Error|FAIL|fail" "$TMPDIR/o" | cut -c1-200 | head -12; echo "=== exit $rc: $c"; done
+=== pnpm check:test-catalog
+check:test-catalog: 3588 test files in 65 groups, 718 folder lines; OK
+=== exit 0: pnpm check:test-catalog
+=== pnpm check:module-cycles
+ ELIFECYCLE  Command failed with exit code 2.
+=== exit 2: pnpm check:module-cycles
+=== pnpm check:module-cycles --ticket
+target:    origin/personal = b8485fcf1bd67ed3160addd48419ec5e629d9bc2
+base:      2102e534b943feff01527792b3dc798ce1ac588d
+candidate: e726860c7da97be41fe94c4927b036bd2438db05 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+result: no new reciprocal folder pair (exit 0)
+review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+=== exit 0: pnpm check:module-cycles --ticket
+=== pnpm check:contract-dist
+=== exit 0: pnpm check:contract-dist
+=== pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+=== exit 0: pnpm -C autobyteus-web guard:web-boundary
+=== pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+=== exit 0: pnpm -C autobyteus-web guard:localization-boundary
+=== pnpm -C autobyteus-web audit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+=== exit 0: pnpm -C autobyteus-web audit:localization-literals
+=== pnpm -C autobyteus-web icons:check
+[icons] the bundle is current.
+=== exit 0: pnpm -C autobyteus-web icons:check
+=== python3 scripts/check_licensing.py
+Licensing is consistent.
+=== exit 0: python3 scripts/check_licensing.py
+=== python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+=== exit 0: python3 scripts/check_repository_artifact_hygiene.py
+# exit 0
