@@ -7,3 +7,4 @@
 - Release: `v1.5.17-beta.4` → `86b9de4161`, pre-release, 30 assets (`gh release view`); stable still v1.5.16. Beta and the Codex waiver by DEC-10; Grok passed, its waiver unused.
 - Cleanup: delivery's worktrees removed; the ticket worktree and branch kept (correct, the Task continues).
 - Result: **parts 2-4 verified.** The Task stays open: AC-11's last clause on the founder's PC; 840-F1, 840-F6 (from FU-840-04), CR-1, 840-V1…V3, 840-F5 and the remaining 792 follow-ups. FU-840-03 sent to the PM (test tooling, outside this Task); FU-840-02 stays a pre-stable recheck in this Task.
+- Addendum 2026-12-14 16:42: AC-11's last clause proven on the founder's PC (investigation P-11): beta.3 → beta.4 by the app's update, then the starter's in-place server update succeeded; the desktop drew 1 s after Xvnc. 840-F6 also seen in real use (an unattended automatic update left the app closed).
