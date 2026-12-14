@@ -1,5 +1,19 @@
 # Delivery report — autobyteus-792
 
+## Part B · DEC-023(a) IR-014 branch checks · 2026-12-14
+
+**Build-only passed.** [Detailed receipt and digests](evidence/DEL-B-CI-r8.md)
+at `7def4fb3e0`, reviewed in CRR-017, with `origin/personal` `b8485fcf1b`
+merged. Desktop 49225904656, Server Docker 49225908790 and the verify-only
+SDK run 49225895207 passed on their first attempts. Chromium opened the local
+sign-in page and all three loopback listeners belonged to the server. Sent
+API/E2E the fresh Windows 16723711963 and WSL 16723344143 pair. This checks CI
+only. No separate signing, tag, publication, release or merge into `personal`.
+
+The earlier delivery round on this day is also recorded here: the base refresh
+after CRR-016 was blocked by test-only merge conflicts (Local Fix, sent to
+`/implementation_engineer`), which IR-014 resolved in `17e97c25ce`.
+
 ## Part B · DEC-023(a) IR-013 branch checks · 2026-12-14
 
 **Build-only passed.** [Detailed receipt and digests](evidence/DEL-B-CI-r7.md)
