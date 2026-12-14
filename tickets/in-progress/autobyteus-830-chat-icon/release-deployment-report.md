@@ -66,7 +66,7 @@ stays `1.5.16-beta.9`; AC-007 first). No stable AutoByteus release. No change to
 
 ## Release / Publication / Deployment
 
-Status 2026-12-14 04:10 CET: **Blocked** before the beta tag. Nothing is tagged or published.
+The smoke check failed on Codex at 04:08 CET and blocked the tag until the founder's waiver (below).
 
 ### Pre-tag checks for `v1.5.17-beta.1` on `49738e5299`
 
@@ -91,3 +91,27 @@ Status 2026-12-14 04:10 CET: **Blocked** before the beta tag. Nothing is tagged 
   AutoByteus release that carries the SDK sources.
 - Done while waiting: the isolated stable `v1.5.16` node for AC-007 is seeded with Lead Radar 1.2.0 from the live
   listing (2 searches, 6 drafts, stored key) and snapshotted.
+
+### Codex waiver (2026-12-14)
+
+The founder, verbatim: "Waive codex please". Applied to `v1.5.17-beta.1` only, usage-limit failures only
+(`codex-waiver.md`). `personal` was still the smoke-tested `49738e5299`, so the smoke stands: 11 of 14 rows passed, the
+three failures are Codex's usage limit. Known gap: Codex run start was not exercised for this beta.
+
+### AutoByteus beta `v1.5.17-beta.1`
+
+- `bash scripts/desktop-release.sh beta --branch finalize/autobyteus-830-chat-icon --no-push`: release commit
+  `6ae9c73e53` (version only), annotated tag; the script's signing-trust check passed again.
+- Secret Gate on the pushed commit passed; `personal` fast-forwarded `49738e5299..6ae9c73e53`; tag pushed.
+- The user's checkout: fast-forwarded to `6ae9c73e53`; its uncommitted entries were not touched.
+- Workflow runs: Desktop `49203681762`, Android `49203681743`, iOS `49203681805`, Server Docker `49203681810`.
+
+### Application SDK 0.4.2
+
+- Branch `codex/autobyteus-830-sdk-0.4.2` from `6ae9c73e53`: `pnpm application-sdk:version 0.4.2` (minimum
+  `1.5.17-beta.1`) and the compatibility-table row, `78c7186c83`; pushed for the dry run.
+- Dry run `49203775253`: **failed** in "Test the four packages" (devkit 114 of 116); publish skipped.
+  - Classification: ours (the same commit fails again). Two devkit tests use a fake installation hard-coded to
+    `1.5.16`, below the new minimum. Log: `evidence/delivery/sdk-verify-49203775253-failure.txt`.
+  - Action: sent to `/api_e2e_engineer` to reproduce and turn into a durable check; the fix follows its failure route.
+  - Result: open. Nothing published.
