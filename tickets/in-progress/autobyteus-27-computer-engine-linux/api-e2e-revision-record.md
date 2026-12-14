@@ -5,6 +5,7 @@
 | Revision ID | Trigger | Upstream | Prior | Current |
 | --- | --- | --- | --- | --- |
 | API-REV-001 | CRR-004 → DEC-020/021, DEC-022 single focused reproduction | SR-012/013, SR-015…022, ARCH-REV-005/006, IR-002…004, CRR-002…004; DR N/A | N/A | Fail · 47.1% |
+| API-REV-002 | CRR-008 Implementation Review Pass 10.0/10 (SR-036 DI-27-pair + SR-037); DEC-038/SR-039 (RLY-06 restart-port correction) | SR-036/037, ARCH-REV-010, IR-006/007, CRR-008; DR N/A | Fail · 47.1% (API-REV-001, unrelated boundary — relay/pairing not yet attempted then) | Pass · 93.3% (relay/pairing boundary) |
 
 ### API-REV-001 — first x64 v4 validation; desktop creation failed
 
@@ -13,6 +14,21 @@
 - Deltas: API-11c L1 and API-11d L1 installed and stopped; code, commands, thresholds and hash provenance in the report. API-11c L2 failed before desktop readiness. API-11d used an isolated launcher-only response observer after an inert check, same pinned image, no new connectivity request. Lost supervision; pulled stream aborted after safety intervention. All disposable trees removed and known exits accounted; no retry.
 - Prior result/confidence N/A. Current **Fail, 47.1%**. F27-IMAGE: unresolved real guest desktop image request, owner pending independent failure-origin review. F27-SUPERVISION: separate interruption, likely validation environment, recommend API/E2E pending review. Existing FU-27-02 separate typecheck failure. Mandatory paired, retained, version swap, node, lifecycle and renderer proof missing. No waiver or unresolved failed assertion treated as passing.
 - Route: code reviewer, focused origin only. SD authorizes **existing records/source and review documentation only** under STOP; no new tests, host or guest investigation, product edits, retry or release.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### API-REV-002 — CRR-008 retest: RLY-02…07 (relay/pairing over SR-036/037), item 4 and item 5 complete
+
+- Trigger: [CRR-008](code-review-report.md) Implementation Review Pass 10.0/10 for IR-006/IR-007 (SR-036 DI-27-pair + the SR-037 revision), ARCH-REV-010 Pass, W `663b65e549` + review commit `e7f46ae865` (docs only). Retest plan: rebuild node images from this W; RLY-02's 5x create-and-destroy with attempt/reason logging; RLY-03…07; `pairing-requests-real-servers`, `node-access-model`, a raw CR27-003 check. No prior completed round on this boundary (API-REV-001's Fail concerned the first x64 v4 validation round, before relay/pairing was attempted at all).
+- Coverage: [investigation](api-e2e-coverage-investigation.md) "CRR-008 full retest" section, [Cases, Acceptance-Criteria Proof and confidence](api-e2e-execution-coverage-report.md) "CRR-008 full retest" section, [progress](api-e2e-test-progress.md) 15:45…21:12 UTC rows, evidence `ab27/harness/logs-13/rly-final-evidence/` + `rly-final-*` (session-scratch per the SD's standing evidence-location decisions for this programme's live-VM rounds).
+- Deltas: three test-code faults found and fixed across four attempts, all self-resolved except one (RLY-06, an unexplained result stopped and reported, resolved by the SD's DEC-038/SR-039): RLY-02's throwaway repeats needed a real `agentPackages` (`d63fe6cdb8`); `EngineTestNode.start()` needed an opt-in `samePort` so RLY-06's restart keeps the kept computer's pinned address (`d38c2fc624`, per DEC-038/SR-039); RLY-07 needed to wait for the kept computer's peer, not just its record (`21589b6642`). Attempt 4: all 7 RLY cases Pass, 1,413.29 s, guard+primary TERMINAL with an empty stops list. Supplementary `pairing-requests-real-servers` (DEC-037/SR-038, timeouts raised in an uncommitted scratch copy only, PRQ-01…05 Pass), `node-access-model` (23/23 Pass unchanged) and the raw CR27-003 check (Pass) all completed before the heavy VM phase.
+- Prior result/confidence: this specific boundary (relay/pairing) had no prior completed round — API-REV-001's Fail concerned an unrelated earlier-round boundary issue (API-11c's image-download failure), not relay/pairing, which had not yet been reached. Current **Pass, 93.3%** (relay/pairing boundary only; the ticket's overall confidence across every boundary is tracked across all of this and the item-5 rounds together, not re-stated here). AC-002/AC-003's relay/pairing parts and AC-011's same-address-restart part now Proven (x64). FU-27-12 (Low, a kept computer's host-address change across a real restart, not this suite's design) stands as the one named residual gap on this boundary.
+- Route: normal proportionate code review of the RLY-02/RLY-06/RLY-07 test-code changes, per DEC-038's own closing direction — not yet requested as of this entry. Items 4 and 5 of the programme are both now complete; items 1–5 are all complete.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.

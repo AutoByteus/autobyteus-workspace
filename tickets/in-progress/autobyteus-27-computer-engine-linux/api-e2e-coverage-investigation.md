@@ -536,3 +536,31 @@ zero-cost Node execution (imports resolve, `webDir`/`serverDir` compute correctl
 `evidence.json`, and the process now stops only at the expected missing-`--extensions-repo` assertion) — no live
 VM rerun needed, since the fix changes no tested behavior from the already-fully-proven tenth attempt above.
 Full detail in `api-e2e-test-progress.md`'s 15:30/15:33 UTC rows.
+
+### CRR-008 full retest · API-13 RLY-02…07 complete, item 5's remaining paired-computer parts resolved · 2026-12-14 UTC
+
+**Plan (per CRR-008, code review Pass for SR-036/037, as recorded in `api-e2e-test-progress.md` 15:45 UTC):** rebuild the node images from reviewed W (`663b65e549` + docs commit `e7f46ae865`); run RLY-02's own "create a computer With AutoByteus at least 5 times in one run" requirement, recording every attempt and `pairing attempt` log line; then RLY-03…07; also run `pairing-requests-real-servers.e2e.test.ts` and `node-access-model.e2e.test.ts` (touch the changed pairing route, not run by implementation) and a cheap raw `POST /rest/remote/pair` check of CR27-003. Same rules as DEC-033 throughout: harness-only faults with a reproduced cause fixed/proven/recorded/rerun once by me; product findings or unexplained results stop and report.
+
+**Supplementary checks (done first, cheaper, before the heavy node-image/VM phase).** `pairing-requests-real-servers` initially produced an unexplained identical-across-all-3-nodes timeout (DEC-037's measured cause: three concurrent first-start SQLite migrations, fsync-bound on `ab27`'s rotational scratch disk, ≈180 s — longer than the test's own 120 s deadlines; not the framework, not the product, reproduces on base). Per DEC-037/SR-038: ran once from an uncommitted scratch copy with only the timeouts raised to 600 s (diff exactly 7 lines, deleted after) — PRQ-01…05 all passed on real built servers on SR-037's source (plain-address Pair→Accept with real key exchange, Reject, Cancel-then-refused-Accept, both NAS-53 raw-pair cases). `node-access-model` ran unchanged (in-process, no multi-spawn, not expected to share the signature, and did not): 23/23 passed. A cheap raw `POST /rest/remote/pair` check of CR27-003 (one real built node, request-ID form, no grant, unreachable address) returned exactly the fixed pre-SR-036 text (`409 PAIR_ADDRESS_UNREACHABLE`, no `addresses` field), confirmed against `peer-pairing.ts:311-313`'s request-ID branch. Full detail: `api-e2e-test-progress.md` 16:05…17:24 UTC rows.
+
+**Node-image rebuild.** `prep-sr036.sh`/`install-14.py API-14p` rebuilt the node images from the reviewed W (two of my own script's bugs found and fixed first: an overbroad symlink-ownership preflight, and a duplicate boot-file patch). Result: both roles reached TERMINAL cleanly, `changedOutsideTheOverlay:[]`, every compared package identical except the expected `release-identity.json`, `hostDockerCalls:[]`. Full detail: `api-e2e-test-progress.md` 17:33…18:42 UTC rows.
+
+**Primary retest — four attempts, three self-resolved faults, one SD decision, full Pass.**
+
+| Attempt | Result | Cause (owner) | Fix |
+| --- | --- | --- | --- |
+| 1 | RLY-01 Pass; RLY-02 Fail at its own first throwaway repeat, `COMPUTER_ARGUMENT_INVALID` | My own RLY-02 5x-repeat edit: `autobyteus: {}` omitted the `agentPackages` the schema requires once `autobyteus` is present at all — the product correctly refused it | Gave the 4 throwaway creates the same real `agentPackages` the kept 5th create uses. Committed `d63fe6cdb8`. |
+| 2 | RLY-01…05 Pass (confirms the fix); RLY-06 (AC-011) Fail at "after the node's restart" — `turn:{completed:true, replied:false, upstream:[], relay:[]}`, pairing and address intact | Unexplained at the time — stopped and reported to the SD per the standing rule rather than guess | SD's DEC-038/SR-039: `EngineTestNode.start()` always reserves a fresh port, breaking a kept computer's already-pinned host address across a restart; the product's own restart never moves its fixed port, so AC-011's "node's restart" is inherently same-address. Gave `start()` an opt-in `samePort` (remembers its own last port; every other caller's default unchanged) and asserted the restarted URL equals the first. Committed `d38c2fc624`. |
+| 3 | RLY-06 Pass (first-ever Pass, confirms DEC-038); RLY-07 Fail, `peers:1` instead of `0` right after Remove | My own diagnosis, not an SD decision: `engineRemoved()` forgets records then removes each peer as two sequential awaits inside one fire-and-forget background task; RLY-07 waited for records to settle but read peers exactly once with no wait | Added the same `until(...)` wait for the peer count, same idiom already used for records. Committed `21589b6642`. |
+| 4 | **All 7/7 Pass**, no bail, no rerun needed | — | — |
+
+Full per-attempt detail, exact assertions, JSON evidence and source citations: `api-e2e-test-progress.md`'s 19:02…21:12 UTC rows; the RLY-06/RLY-07 correction and direction themselves: `handoff-evidence-sr039.md` (DEC-038/SR-039).
+
+**Result.** RLY-01…07 all Pass (1,413.29 s total; guard+primary both TERMINAL with an empty stops list, reaper's last line `reaped all ... []`). This completes CRR-008's entire retest plan and resolves what item 5 was holding on (row 225 of the progress log: "RLY-02…07 and item 5's remaining paired-computer parts stay on hold pending SR-036" — RLY-02…07 was that remaining paired-computer part). Item 4 (API-13) and item 5 are both now complete; items 1–5 of the programme are all complete. The RLY-02/RLY-06/RLY-07 test-code changes go through normal proportionate code review per DEC-038's own closing direction.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
