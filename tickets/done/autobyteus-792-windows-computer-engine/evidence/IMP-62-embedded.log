@@ -1,0 +1,91 @@
+# IMP-62-embedded 2026-12-13T11:14:01Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 58b215dd36530684495d7b0302f7b7b47c69b020; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 DefinitionAvatar.spec.ts PersonAvatar.spec.ts ProfileSettings.spec.ts AgentEventMonitor.messageSender.spec.ts AgentEventMonitor.personAvatar.spec.ts useAvatarObjectUrl.spec.ts api.credentialRefusal.spec.ts api.nodeRouting.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 DefinitionAvatar.spec.ts PersonAvatar.spec.ts ProfileSettings.spec.ts AgentEventMonitor.messageSender.spec.ts AgentEventMonitor.personAvatar.spec.ts useAvatarObjectUrl.spec.ts api.credentialRefusal.spec.ts api.nodeRouting.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.messageSender.spec.ts (4 tests) 63ms
+stderr | composables/__tests__/useAvatarObjectUrl.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | composables/__tests__/useAvatarObjectUrl.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ composables/__tests__/useAvatarObjectUrl.spec.ts (8 tests) 27ms
+stderr | components/settings/profile/__tests__/ProfileSettings.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/profile/__tests__/ProfileSettings.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/profile/__tests__/ProfileSettings.spec.ts (4 tests) 41ms
+stderr | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/workspace/agent/__tests__/AgentEventMonitor.personAvatar.spec.ts (3 tests) 42ms
+stderr | services/__tests__/api.nodeRouting.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/__tests__/api.nodeRouting.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/__tests__/api.nodeRouting.spec.ts (3 tests) 107ms
+stderr | services/__tests__/api.credentialRefusal.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | services/__tests__/api.credentialRefusal.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ services/__tests__/api.credentialRefusal.spec.ts (2 tests) 90ms
+stderr | components/common/__tests__/DefinitionAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/common/__tests__/DefinitionAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/common/__tests__/DefinitionAvatar.spec.ts (6 tests) 20ms
+stderr | components/common/__tests__/PersonAvatar.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/common/__tests__/PersonAvatar.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/common/__tests__/PersonAvatar.spec.ts (5 tests) 15ms
+
+ Test Files  8 passed (8)
+      Tests  35 passed (35)
+   Start at  12:14:04
+   Duration  18.43s (transform 4.04s, setup 14.78s, collect 525ms, tests 406ms, environment 1.09s, prepare 636ms)
+
+# exit 0

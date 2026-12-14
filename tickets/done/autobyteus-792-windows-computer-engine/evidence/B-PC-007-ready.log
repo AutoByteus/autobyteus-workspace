@@ -1,0 +1,15 @@
+# B-PC-007-ready | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | read-only PC preflight
+# B-PC 007 05604f6fe0: Windows read-only identity, task/root/port checks and wsl.exe --list --verbose
+Sun Dec 13 15:43:59 UTC 2026
+{"interactive":true,"sameUser":true,"time":"2026-12-13T15:44:01.0961573Z"}
+[{"Name":"C","Free":20175437824},{"Name":"D","Free":126687023104}]
+{"newPathFree":true,"newTaskFree":true,"wslConfig":false,"nodeVersion":"v24.13.0","busyPorts":0,"nodePath":"C:\\Program Files\\nodejs\\node.exe"}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

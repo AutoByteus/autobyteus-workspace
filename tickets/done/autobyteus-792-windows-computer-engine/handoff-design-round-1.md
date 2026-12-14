@@ -1,0 +1,21 @@
+# Handoff — autobyteus-792 Part B, architecture design round 1 (SR-009)
+
+- Classification: `Architecture Design Complete`, task_size Large, architectural_risk High.
+- Package: autobyteus-792-windows-computer-engine. Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine`, branch `codex/autobyteus-792-windows-computer-engine`, base `origin/personal` `631ac539d6` (merged in at `ec356c376f`). Finalization target: `personal` (and extensions `main` only if the Linux engine needs nothing from us: it does not, by design).
+- Original request: Project Task autobyteus-792. The founder: "the currently the Windows user cannot really use our product". Part A/A2 are delivered (extensions `c279b6aa56`).
+- Approval basis:
+  - requirements Part B approved by the founder (SR-005; SR-006/SR-008 Windows 11 only; SR-008 shape B, DEC-014: "I think you know the best … make it work for Windows 11");
+  - an architecture review Pass counts as his design approval (global founder rule).
+- What to review: design-spec.md Part B (B.1…B.14). It has:
+  - four new Windows-side contracts (C-W1 the WSL archive description, C-W2 the desktop's Windows shared folders, C-W3 the path mapping, C-W4 the setup's place);
+  - no change to the extension contract, core's computer path or the node-update contracts.
+- Evidence: investigation-notes.md, W-01…W-17 and P-12…P-24 (the prototype: the published image exported and imported as a WSL Linux on D:, the node run as an ordinary user and reached from Windows; isolation; KVM in WSL).
+- Constraints: DESIGN.md and TESTING.md. On the founder's PC: nothing installed and no Windows setting changed without his word for that action; never fill C: (stop below 5 GB free); test data only, under `D:\autobyteus-test`; no keys; one heavy run at a time. No release.
+- Open risks:
+  - the drvfs mount namespace without systemd (B.14);
+  - the archive's measured size;
+  - AC-B2 (WSL off) needs an evidence decision;
+  - computers (UC-B6) are validated only once autobyteus-800's `linux-x64` engine is delivered (prerequisite noted in the requirements).
+- Follow-ups: FU-792-01…03 (follow-ups.md), not yet sent.
+- Product: B.12's two corrections go to the Product UI/UX Designer as a result correction.
+- Test leftovers on the founder's PC (the ticket's, kept until the end): WSL distributions `autobyteus-test` and `autobyteus-proto`, folder `D:\autobyteus-test`.

@@ -1,0 +1,11 @@
+# IMP-82-witness 2026-12-13T13:32:55Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 65dccd40aeba409bfb640ec593d489050f5fd8ae; env -i PATH=... HOME=TMPDIR=<scratch>
+# node --test scripts/desktop-package/desktop-signing-witness.test.mjs; excerpt of IMP-82-witness.log
+d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576  .github/workflows/release-desktop.yml
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 33 - (g) every reviewed version lists exactly the five signing files
+# tests 33
+# pass 33
+# fail 0
+# skipped 0
+# exit 0

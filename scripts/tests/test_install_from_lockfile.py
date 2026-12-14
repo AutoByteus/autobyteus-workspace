@@ -6,14 +6,13 @@ Source-only: no network, no Docker daemon, no package installs. Each rule is a f
 guards, so the mutation tests below can show that it fails on a changed copy (REQ-002, REQ-003, REQ-005, REQ-004).
 
 Rules:
-- no install of a release build re-resolves (`--no-frozen-lockfile`, `--frozen-lockfile=false`): the Dockerfile, both
-  prepare-server scripts and every `pnpm install` of the workflows. The Android Termux script (scripts/android-bootstrap-
+- no install of a release build re-resolves (`--no-frozen-lockfile`, `--frozen-lockfile=false`): the Dockerfile, the
+  prepare-server shell script and every `pnpm install` of the workflows. The Android Termux script (scripts/android-bootstrap-
   termux.sh) is not a release build and is left alone on purpose;
 - the Docker builder copies the manifests it installs AND every workspace package they link to (the lockfile's `link:`
   versions), so a frozen install in the builder sees the whole link closure;
 - every `pnpm deploy` of the server package is `--prod` (development packages stay out of the release);
-- both prepare-server scripts remove the folder `pnpm deploy` mirrors under the project folder, fail instead of skipping
-  when the Prisma CLI is missing (shell), and the Windows script bounds its npm install with `--before`.
+- native preparation removes the mirrored web folder, requires Prisma; Windows no longer stages a server.
 """
 import os
 import re
@@ -145,7 +144,7 @@ def deploys_without_prod(text: str, name: str, pattern: str) -> list[str]:
 
 class InstallFromLockfileTest(unittest.TestCase):
     def test_no_release_install_resolves_again(self) -> None:
-        for path in (DOCKERFILE, PREPARE_SH, PREPARE_MJS):
+        for path in (DOCKERFILE, PREPARE_SH):
             with self.subTest(file=path.name):
                 self.assertEqual(unfrozen_installs(read(path), path.name), [])
         for path in WORKFLOWS:
@@ -178,13 +177,11 @@ class InstallFromLockfileTest(unittest.TestCase):
     def test_the_server_package_is_deployed_production_only(self) -> None:
         self.assertEqual(deploys_without_prod(read(DOCKERFILE), "Dockerfile", r"pnpm .*--filter autobyteus-server-ts deploy"), [])
         self.assertEqual(deploys_without_prod(read(PREPARE_SH), "prepare-server.sh", r"\bdeploy\b.*--legacy"), [])
-        self.assertEqual(deploys_without_prod(read(PREPARE_MJS), "prepare-server.mjs", r"'deploy'"), [])
         self.assertTrue(deploys_without_prod("RUN pnpm --filter autobyteus-server-ts deploy /out --legacy\n", "x",
                                              r"pnpm .*--filter autobyteus-server-ts deploy"))
 
-    def test_both_prepare_scripts_remove_the_folder_pnpm_deploy_mirrors(self) -> None:
+    def test_prepare_script_removes_the_folder_pnpm_deploy_mirrors(self) -> None:
         self.assertIn('rm -rf "${SERVER_REPO_DIR}/autobyteus-web"', read(PREPARE_SH))
-        self.assertRegex(read(PREPARE_MJS), r"rm\(path\.join\(serverSourceRoot, 'autobyteus-web'\)")
         # and it is removed after the deploy, not before it
         sh = read(PREPARE_SH)
         self.assertLess(sh.index("--legacy --prod"), sh.index('rm -rf "${SERVER_REPO_DIR}/autobyteus-web"'))
@@ -194,12 +191,15 @@ class InstallFromLockfileTest(unittest.TestCase):
         self.assertNotIn("skipping generate", sh)
         self.assertRegex(sh, r'Prisma CLI not found[^\n]*\n\s*exit 1')
 
-    def test_the_windows_staging_install_is_bounded_and_not_pruned(self) -> None:
-        mjs = read(PREPARE_MJS)
-        self.assertIn("resolveNpmBefore", mjs)
-        self.assertRegex(mjs, r"'install', '--no-audit', '--no-fund', `--before=\$\{npmBefore\}`")
-        self.assertNotIn("'prune'", mjs)
-        self.assertNotIn("sourceManifest.devDependencies", mjs)
+    def test_windows_has_no_server_staging_or_bundle(self) -> None:
+        self.assertFalse(PREPARE_MJS.exists())
+        web = REPO_ROOT / "autobyteus-web"
+        windows = next(line for line in read(web / "package.json").splitlines() if '"build:electron:windows"' in line)
+        self.assertNotIn("prepare-server", windows)
+        build = read(web / "build/scripts/build.ts")
+        self.assertNotIn("resources/server", build.split("const options: Configuration")[1].split("  mac: {")[0])
+        for target in ("mac", "linux"):
+            self.assertIn('  ' + target + ': {\n    extraResources: [{ from: "resources/server", to: "server" }]', build)
 
 
 if __name__ == "__main__":

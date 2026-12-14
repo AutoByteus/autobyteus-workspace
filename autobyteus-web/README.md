@@ -75,14 +75,20 @@ AutoByteus supports two server operation modes: internal and external.
 The internal server is a bundled backend server that runs within the Electron application. This mode is:
 
 - **Default for desktop applications** (Electron builds)
-- Completely self-contained with no additional setup required
+- On macOS and Linux, completely self-contained with no additional setup required
 - Automatically started and managed by the application
+
+On Windows 11 x64 the app carries no server. Its first start sets up AutoByteus's
+own WSL Linux, downloaded from the release, which may need Windows's permission
+and one restart ([Windows: AutoByteus in its own Linux](docs/electron_packaging.md#windows-autobyteus-in-its-own-linux)).
 
 #### Default Production Data Storage Location
 
 An ordinary internal-server launch stores server data in the following locations:
 
-- **Windows**: `C:\Users\<username>\.autobyteus\server-data`
+- **Windows**: `/home/autobyteus/data`, inside the app's WSL Linux (server data of a
+  native Windows AutoByteus from before this stays in
+  `C:\Users\<username>\.autobyteus\server-data`, unused)
 - **macOS**: `~/.autobyteus/server-data`
 - **Linux**: `~/.autobyteus/server-data`
 
@@ -194,7 +200,7 @@ NO_TIMESTAMP=1 APPLE_TEAM_ID= DEBUG=electron-builder,electron-builder:* DEBUG=ap
 
 ### Desktop Application with Integrated Backend
 
-The Electron application includes the AutoByteus backend server, which is automatically started when the application launches.
+On macOS and Linux the Electron application includes the AutoByteus backend server, which is automatically started when the application launches. The Windows application includes none: `pnpm prepare-server` does nothing there, and the server comes with the release's WSL archive.
 
 #### Preparing the Server
 
@@ -221,7 +227,7 @@ pnpm build:electron:linux
 # Explicit Linux x64/ARM64 targets require matching native hosts/runners
 pnpm build:electron:linux:x64
 pnpm build:electron:linux:arm64
-# For Windows with integrated server
+# For Windows (no server inside; see above)
 pnpm build:electron:windows
 # For macOS with integrated server
 pnpm build:electron:mac

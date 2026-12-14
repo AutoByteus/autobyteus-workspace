@@ -1,0 +1,7 @@
+# IMP-154-windows-owners-green 2026-12-14T02:57:13Z macOS 26.5.2 arm64 Node v22.23.1 load { 21.70 13.18 9.02 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts components/server/__tests__ __tests__/app.spec.ts stores/__tests__/serverStore.spec.ts
+# excerpt: line numbers are from the full log
+865:  Test Files  8 passed (8)
+866:       Tests  47 passed (47)
+870: # exit 0

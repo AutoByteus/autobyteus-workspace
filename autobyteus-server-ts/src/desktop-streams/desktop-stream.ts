@@ -2,7 +2,7 @@ import net from "node:net";
 import { RfbViewerInputFilter, type DesktopMode } from "./rfb-viewer-input-filter.js";
 
 /** Where a desktop's RFB server listens: the node desktop's Xvnc, or a computer's published screen port. */
-export type DesktopTarget = Readonly<{ host: string; port: number }>;
+export type DesktopTarget = Readonly<{ host: string; port: number } | { path: string }>;
 
 /** The viewer's WebSocket as the stream uses it (a `ws` WebSocket satisfies it). */
 export type DesktopViewerSocket = {
@@ -52,7 +52,7 @@ export type DesktopStreamOptions = Readonly<{
 }>;
 
 /**
- * One viewer of a desktop: a WebSocket bridged to an RFB server's TCP port. Viewer bytes pass the
+ * One viewer of a desktop: a WebSocket bridged to an RFB server's TCP or Unix socket. Viewer bytes pass the
  * RFB input filter for the stream's mode; the server's bytes go to the viewer unchanged. Whichever side
  * ends first, the other is closed and one metadata-only line is logged (REQ-011). Construction
  * opens nothing; `start()` connects to the desktop. The node can end the stream with `close()`, and
@@ -75,9 +75,9 @@ export class DesktopStream {
   start(): void {
     const { socket, target } = this.options;
     this.startedAt = Date.now();
-    const tcp = net.connect({ host: target.host, port: target.port });
+    const tcp = net.connect(target);
     this.tcp = tcp;
-    tcp.setNoDelay(true);
+    if ("port" in target) tcp.setNoDelay(true);
     tcp.on("data", (chunk: Buffer) => this.toViewer(chunk));
     tcp.on("drain", () => socket.resume());
     tcp.on("end", () => this.end("desktop-closed"));

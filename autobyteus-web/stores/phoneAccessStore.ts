@@ -17,6 +17,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { normalizeNodeBaseUrl } from '~/utils/nodeEndpoints';
 import { probeNodeIdentity } from '~/utils/nodeIdentityProbe';
 import {
+  addressesToProbe,
   blockedReason as computeBlockedReason,
   composeConnectionWays,
   httpAcknowledgedFor,
@@ -94,6 +95,8 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
   const kind = ref<PhoneNodeKind>('embedded');
   const targetNodeId = ref<string | null>(null);
   const targetNetwork = ref<NodeNetwork | null>(null);
+  const wslNetworking = ref<NodeNetwork['wslNetworking']>(null);
+  const wslPort = computed(() => portOfBaseUrl(embeddedEntry.value?.baseUrl || targetBaseUrl.value));
   /** This computer's name, known only for a `local_container` entry (the embedded node's own report; D-5). */
   const hostComputerName = ref<string | null>(null);
   const composed = ref<ComposedWays | null>(null);
@@ -173,11 +176,13 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     const embeddedNetwork = !windowNodeContextStore.isEmbeddedWindow && response.data.network.runsInContainer && embeddedEntry.value
       ? (await requestEmbeddedNode<{ network: NodeNetwork }>(embeddedEntry.value.baseUrl, '/remote-access/network')).network
       : null;
+    const desktop = embeddedNetwork && typeof window !== 'undefined'
+      ? await window.electronAPI?.getThisComputerAddresses?.() : null;
     kind.value = recognizeNodeKind({
       isEmbeddedEntry: windowNodeContextStore.isEmbeddedWindow,
       targetBaseUrl: targetBaseUrl.value,
       targetNetwork: response.data.network,
-      thisComputerAddresses: thisComputerAddressesOf(embeddedNetwork),
+      thisComputerAddresses: desktop?.addresses ?? thisComputerAddressesOf(embeddedNetwork),
     });
     const hostNetwork = kind.value === 'local_container' ? embeddedNetwork : null;
     hostComputerName.value = hostNetwork?.computerName ?? null;
@@ -187,6 +192,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     // runs Tailscale (N-2: with no Tailscale facts, the port has no effect on the composed ways; a number is still
     // required, so the preferred port, or 8443 when there is none, without marking it unconfirmed).
     const facts = kind.value === 'local_container' ? hostNetwork : response.data.network;
+    wslNetworking.value = kind.value === 'remote' ? null : facts?.wslNetworking ?? null;
     if (kind.value === 'remote') {
       tailscaleServePort.value = 443;
       tailscaleServePortUnconfirmed.value = false;
@@ -220,7 +226,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
   async function checkAddresses(): Promise<void> {
     const ways = composed.value;
     if (!ways) return;
-    const all = [...new Set(Object.values(ways.candidates).flat())];
+    const all = addressesToProbe(ways);
     const results = await Promise.all(all.map((address) =>
       probeNodeIdentity(address, { timeoutMs: ADDRESS_CHECK_TIMEOUT_MS })));
     reachedAddresses.value = new Set(all.filter((_address, index) => {
@@ -231,7 +237,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
       const result = results[index];
       return !result.ok && result.cause === 'network_refused';
     }));
-    readiness.value = readinessFromChecks(ways.candidates, reachedAddresses.value);
+    readiness.value = readinessFromChecks(ways.candidates, reachedAddresses.value, ways);
   }
 
   async function refreshDevices(): Promise<void> {
@@ -258,7 +264,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
       await readNetworkFacts();
       isChecking.value = true;
       await checkAddresses();
-      selectedWay.value = recommendedWay.value ?? 'tailscale';
+      selectedWay.value = recommendedWay.value ?? (composed.value?.mirroredEmbedded && localNetworkAllowable.value ? 'local_network' : 'tailscale');
     } catch (error) {
       loadError.value = formatPhoneAccessRequestError(error);
     } finally {
@@ -489,7 +495,7 @@ export const usePhoneAccessStore = defineStore('phoneAccess', () => {
     revokedDevices,
     kind,
     nodeName,
-    nodePort,
+    nodePort, wslNetworking, wslPort,
     readiness,
     recommendedWay,
     blockedReason,

@@ -1,0 +1,15 @@
+# B-PC-010-ready | 2026-12-14T03:36:14Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | read-only check of the test PC before anything is created
+Mon Dec 14 03:25:34 UTC 2026
+UTC=2026-12-14T03:25:35.7441336Z
+console user matches: True
+Cfree=19559591936 Dfree=126672322560
+test root exists=False parent exists=True
+task exists=False
+wslconfig=False rule=0
+listeners 42817-42820=0
+NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
+exit=0

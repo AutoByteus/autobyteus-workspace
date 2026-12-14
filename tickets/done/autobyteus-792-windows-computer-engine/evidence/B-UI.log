@@ -1,0 +1,21 @@
+# B-UI • excerpts in order, raw exit 0
+Sun Dec 13 12:09:17 UTC 2026
+13:09  up  5:57, 8 users, load averages: 46.53 38.99 36.81
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD 24b90c1b321a61ff3ec93a277b7e2f14f6b86596
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/ui 12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
++ git diff --exit-code HEAD -- autobyteus-web/components
++ git fetch --no-tags --depth=2 origin 12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
++ git checkout --detach 12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
+HEAD is now at 12597c608 test(792): cover unavailable first-start engine and each remaining folder picker
++ git rev-parse HEAD
+12597c6080e5b668f8a4c23c5b4fd8fc4c30b5b6
++ pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 nativeFolderConsumers.spec.ts ExtensionsManager.spec.ts
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (9 tests) 58ms
+ ✓ components/folderPicker/__tests__/nativeFolderConsumers.spec.ts (8 tests) 55ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+   Start at  13:09:21
+   Duration  9.88s (transform 4.29s, setup 8.16s, collect 840ms, tests 112ms, environment 318ms, prepare 187ms)
+# exit 0

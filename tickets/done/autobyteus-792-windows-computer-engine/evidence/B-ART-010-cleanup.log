@@ -1,0 +1,56 @@
+# B-ART-010-cleanup | 2026-12-14T04:12:56Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | PC: verify identity, unregister the test Linux, delete the exact task and test folder; confirm no setting or rule is left and the other distributions are unchanged
+Mon Dec 14 04:12:56 UTC 2026
+UTC=2026-12-14T04:12:59.0328096Z before: Cfree=19495784448 Dfree=116919209984
+SUCCESS: The scheduled task "ab-api792r10" was successfully deleted.
+root exists=False task exists=False
+rule count=0 wslconfig=False
+NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
+UTC=2026-12-14T04:13:03.1397852Z after: Cfree=19493031936 Dfree=126674952192
+exit=0
+# second setup: quit, restore and cleanup after B-NET-010-clean | 2026-12-14T04:22:12Z
+Mon Dec 14 04:22:12 UTC 2026
+"window close requested 2026-12-14T04:22:13.632Z"
+UTC=2026-12-14T04:22:17.2063736Z app 5040 exited=True
+2026-12-14T04:22:16.998Z 21775 app exit 0 null Cfree=19482701824
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 04:22:17 UTC 2026
+after restoration: config=False; rule count=0
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 04:22:21 UTC 2026
+UTC=2026-12-14T04:22:24.2250174Z before: Cfree=19516768256 Dfree=117068845056
+SUCCESS: The scheduled task "ab-api792r10" was successfully deleted.
+root exists=False task exists=False
+rule count=0 wslconfig=False
+NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2
+UTC=2026-12-14T04:22:28.0766040Z after: Cfree=19517689856 Dfree=126674948096
+exit=0

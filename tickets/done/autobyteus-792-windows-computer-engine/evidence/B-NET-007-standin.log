@@ -1,0 +1,28 @@
+# B-NET-007-standin | 2026-12-13 | 05604f6fe0 | Windows 11 x64 WSL2 and Mac arm64 client | second registered test Linux: import, test mount/DNS, unregister
+Sun Dec 13 16:24:13 UTC 2026
+verified stand-in archive SHA=FB126334E7AB39D297E094E4D09D1E01042F8312A0C02D44F10A103AC09FDE78
+test stand-in registration verified Cfree=19834376192 Dfree=109109465088
+Sun Dec 13 16:25:08 UTC 2026
+stand-in mode: nat
+[automount]
+enabled=false
+mountFsTab=false
+/mnt/c D:\autobyteus-test\api792r7\readonly 9p
+stand-in test mount readable
+outbound DNS resolved
+{"status":"ok","message":"Server is running"}
+stand-in marker still present
+only the test stand-in stopped, test result=0
+Sun Dec 13 16:29:45 UTC 2026
+stand-in mode: mirrored
+[automount]
+enabled=false
+mountFsTab=false
+/mnt/c D:\autobyteus-test\api792r7\readonly 9p
+stand-in test mount readable
+outbound DNS resolved
+{"status":"ok","message":"Server is running"}
+stand-in marker still present
+only the test stand-in stopped, test result=0
+Sun Dec 13 16:29:55 UTC 2026
+test stand-in registration and its disk gone

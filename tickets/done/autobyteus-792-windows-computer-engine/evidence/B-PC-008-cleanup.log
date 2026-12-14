@@ -1,0 +1,30 @@
+# B-PC-008-cleanup | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Verify stopped task, guest identity, ports, disk; unregister only the test profile and delete exact owned staging and task.
+Sun Dec 13 17:57:54 UTC 2026
+root ownership verified; task ready; app and listeners absent; left=1; no links
+Unregister only AutoByteus-E2E-7c09fc1c38999e6a8ef3 from D:\autobyteus-test\api792r8\profile\AutoByteus-E2E-7c09fc1c38999e6a8ef3\Linux
+The operation completed successfully.
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+disk remaining=False
+Sun Dec 13 17:58:00 UTC 2026
+root ownership verified; task ready; app and listeners absent; left=0; no links
+SUCCESS: The scheduled task "ab-api792r8" was successfully deleted.
+{"taskRemaining":false,"rootRemaining":false,"wslConfig":false,"Cfree":19741523968,"Dfree":126682836992}
+NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2
+Match: owned private root, known inventory, archive manifest identity and copied evidence.
+/private/tmp/ab792r8.IUoggA exists? False

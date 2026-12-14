@@ -1,0 +1,100 @@
+# B-CI-010-linux | 2026-12-14T03:42:18Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | GitHub Actions Desktop build_only run 49205296751; gh api jobs/<id> and jobs/<id>/logs
+== Build Linux x64 job 151372600581
+head ab74281aebd4dc53683c52a84272fba3e3a69165 conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install Linux build deps
+  success	Install workspace dependencies
+  success	Setup pinned native toolchain
+  success	Prepare desktop public trust or disposable build-only identity
+  success	Check native and signed-record units
+  success	Build Electron Linux x64
+  success	Sign build-only final bytes with disposable trust
+  success	Verify Linux x64 AppImage and updater metadata
+  success	Verify Linux x64 AppImage runs in a clean Ubuntu image
+  success	Verify Linux x64 Prisma engines
+  success	Verify Linux x64 packaged server startup
+  success	Upload Linux x64 artifacts
+2138:2026-12-14T03:34:00.1606244Z Embedding runtime validation passed
+2561:2026-12-14T03:36:13.7889693Z Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+2807:2026-12-14T03:36:17.0178238Z Packaged server startup validation passed for /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron-dist/linux-unpacked/resources/server
+2874:2026-12-14T03:36:29.7312288Z SHA256 digest of uploaded artifact zip is 9468580e5b77eab26c9abaf9c758f5f553411ee4583641e7fa6f5c009abffe4f
+2876:2026-12-14T03:36:30.2434309Z Artifact linux-x64.zip successfully finalized. Artifact ID 16714931548
+2877:2026-12-14T03:36:30.2436006Z Artifact linux-x64 has been successfully uploaded! Final size is 360316458 bytes. Artifact ID is 16714931548
+== Build Linux ARM64 job 151372600584
+head ab74281aebd4dc53683c52a84272fba3e3a69165 conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install Linux build deps
+  success	Install workspace dependencies
+  success	Setup pinned native toolchain
+  success	Prepare desktop public trust or disposable build-only identity
+  success	Check native and signed-record units
+  success	Build Electron Linux ARM64
+  success	Sign build-only final bytes with disposable trust
+  success	Verify Linux ARM64 AppImage and updater metadata
+  success	Verify Linux ARM64 AppImage runs in a clean Ubuntu image
+  success	Verify Linux ARM64 Prisma engines
+  success	Verify Linux ARM64 packaged server startup
+  success	Upload Linux ARM64 artifacts
+2125:2026-12-14T03:31:56.4201280Z Embedding runtime validation passed
+2546:2026-12-14T03:33:15.9561411Z Verified the AppImage runtime loads and extracts AppRun in a clean ubuntu:24.04 image without libz.so
+2789:2026-12-14T03:33:18.6014097Z Packaged server startup validation passed for /home/runner/work/autobyteus-workspace/autobyteus-workspace/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+2855:2026-12-14T03:33:26.8504172Z SHA256 digest of uploaded artifact zip is 7c898d5a6793ed7385993dd45ffdd6e82f32af7a81ac250bf4eb79e436d9d2f2
+2857:2026-12-14T03:33:27.3546776Z Artifact linux-arm64.zip successfully finalized. Artifact ID 16714571666
+2858:2026-12-14T03:33:27.3547425Z Artifact linux-arm64 has been successfully uploaded! Final size is 350667023 bytes. Artifact ID is 16714571666
+== Build and verify Windows Linux archive job 151372600544
+head ab74281aebd4dc53683c52a84272fba3e3a69165 conclusion success
+  success	Run actions/checkout@v4
+  success	Run actions/setup-node@v4
+  success	Build the release image, export it for WSL and check the rejoined archive
+  success	Run actions/upload-artifact@v4
+1225:2026-12-14T03:31:50.3456578Z #47 15.89 Embedding runtime validation passed
+1530:2026-12-14T03:37:09.6693866Z Chromium opened the sign-in page; fixture listener closed.
+1865:2026-12-14T03:37:41.6276328Z SHA256 digest of uploaded artifact zip is 9715c19580dd435a9306249df69c38b8450e132801e5be5f0522be7989eaff09
+1867:2026-12-14T03:37:41.9876041Z Artifact wsl-x64.zip successfully finalized. Artifact ID 16715017259
+1868:2026-12-14T03:37:41.9876893Z Artifact wsl-x64 has been successfully uploaded! Final size is 2433234508 bytes. Artifact ID is 16715017259
+== Build Windows x64 job 151372600913
+head ab74281aebd4dc53683c52a84272fba3e3a69165 conclusion success
+  success	Checkout workspace + submodules
+  success	Setup pnpm
+  success	Setup Node
+  success	Install workspace dependencies
+  success	Install Python setuptools for node-gyp
+  success	Build Electron Windows x64
+  success	Upload Windows artifacts
+1435:2026-12-14T03:37:18.3972544Z SHA256 digest of uploaded artifact zip is 3082975024d7762417fe662616d9ca1d7baa328eb8d27947fea6d5b6023a8e98
+1437:2026-12-14T03:37:18.7246593Z Artifact windows-x64.zip successfully finalized. Artifact ID 16715340040
+1438:2026-12-14T03:37:18.7248268Z Artifact windows-x64 has been successfully uploaded! Final size is 144026570 bytes. Artifact ID is 16715340040
+== Windows Linux archive job 151372600544, lines 1520-1540 (archive check)
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${RELEASE_IMAGE} results in empty or invalid base image name (line 2)
+WSL desktop programs: copyq, dbus, disable_screensaver, fcitx, tigervnc, xfce
+[400:437:1214/033709.160345:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[400:437:1214/033709.265414:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[400:437:1214/033709.265833:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[400:437:1214/033709.265893:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[400:437:1214/033709.385069:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[400:437:1214/033709.386687:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+[400:400:1214/033709.399162:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: unknown error type:
+Chromium opened the sign-in page; fixture listener closed.
+LISTEN 0      511    127.0.0.1:40245 0.0.0.0:* users:(("node",pid=43,fd=40))
+LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=43,fd=42))
+LISTEN 0      511    127.0.0.1:43057 0.0.0.0:* users:(("node",pid=43,fd=41))
+
+127.0.0.1:40245 node pid=43 (server)
+127.0.0.1:29700 node pid=43 (server)
+127.0.0.1:43057 node pid=43 (server)
+{
+  version: '1.5.16',
+  format: 'tar.gz',
+== Server Docker run 49205299916
+head ab74281aebd4dc53683c52a84272fba3e3a69165 workflow_dispatch conclusion success
+  success	Resolve Release Metadata
+  success	Build Server Image (linux/arm64)
+  success	Build Server Image (linux/amd64)
+  success	Publish Server Image
+  success	Publish Server Package (linux/amd64)
+  success	Publish Server Package (linux/arm64)

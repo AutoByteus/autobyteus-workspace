@@ -1,0 +1,9 @@
+# IMP-184-web-whole 2026-12-14T04:47:38Z macOS 26.5.2 arm64 Node v22.23.1 load { 26.39 31.66 37.07 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 01057df23ee1f63176abffcfaf98cfedf9a4c9bd; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2
+# Excerpt: failures and totals only. Full log, gzip: IMP-184-web-whole.log.gz
+ Test Files  901 passed | 1 skipped (902)
+      Tests  7236 passed | 3 skipped (7239)
+   Duration  904.60s (transform 26.54s, setup 1295.69s, collect 100.47s, tests 89.37s, environment 127.91s, prepare 76.85s)
+# exit 0

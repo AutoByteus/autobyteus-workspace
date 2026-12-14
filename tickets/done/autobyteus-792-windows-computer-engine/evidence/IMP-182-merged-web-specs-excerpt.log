@@ -1,0 +1,11 @@
+# IMP-182-merged-web-specs 2026-12-14T04:41:53Z macOS 26.5.2 arm64 Node v22.23.1 load { 18.41 29.74 38.47 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 10564ed1127a1b25b82bcdbf487aeb9f772b14ac; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt --run --maxWorkers=2 __tests__/app.spec.ts components/agentInput/__tests__/AgentUserInputForm.skillTagging.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts components/agentInput/__tests__/ContextFilePathInputArea.spec.ts components/agentOrgs/__tests__/AgentOrgDetailRoleLabels.spec.ts components/a
+# Excerpt: failures and totals only. Full log, gzip: IMP-182-merged-web-specs.log.gz
+ FAIL  stores/__tests__/file-explorer/fileExplorerReopen.spec.ts > fileExplorerStore: an explicit open of an already-open file > reads an embedded window's local text file again through the desktop app
+AssertionError: expected null to be 'LOCAL-TWO' // Object.is equality
+ Test Files  1 failed | 217 passed (218)
+      Tests  1 failed | 2202 passed (2203)
+   Duration  253.79s (transform 14.13s, setup 338.89s, collect 34.30s, tests 51.00s, environment 31.71s, prepare 19.10s)
+# exit 1

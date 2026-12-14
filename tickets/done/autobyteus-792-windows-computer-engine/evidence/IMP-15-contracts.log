@@ -1,0 +1,19 @@
+# IMP-15 2026-12-13T09:05:00Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine @ fd2d8482e5c47971f0b8cfea1554572b3f7d84d9; synthetic inputs, no WSL; command from ticket directory:
+# env -i PATH="$PATH" HOME=<empty scratch> node --experimental-transform-types evidence/IMP-15-contracts.mjs
+F1 inherited marker after server intake: false ; separate desktop child: true
+(node:71996) ExperimentalWarning: Transform Types is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+F2 empty directory without mount: core missing = false
+F2 before record on downgrade: core writable = false ; C-W2 writable = true
+F2 before record on Remove: core entries = 0 ; onRemoved = Tax ; C-W2 = { windowsPath: 'D:\\Tax 2025', writable: true }
+F3 DS-B2 plain image known = true ; With AutoByteus image = null
+F3 with release setting: autobyteus/autobyteus-server:1.5.17
+F4 docker 127.0.0.1 nat: local_container mirrored: local_container
+F4 docker 192.168.1.20 nat: remote mirrored: local_container
+F4 docker 100.101.102.103 nat: remote mirrored: local_container
+F4 docker 192.168.1.50 nat: remote mirrored: remote
+(node:71996) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/package.json.
+# exit 0

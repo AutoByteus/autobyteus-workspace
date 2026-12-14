@@ -25,6 +25,8 @@ export type ComposedWays = {
   tailscaleHttpsUrl: string | null;
   /** Whether the target's computer runs Tailscale at all (the Advanced command is offered only then). */
   tailscaleDetected: boolean;
+  /** Only the PC's own app cannot probe its mirrored Wi-Fi address. */
+  mirroredEmbedded?: true;
   localNetwork: { networkId: string; allowed: boolean; keeper: AllowAnswerKeeper };
 };
 
@@ -171,6 +173,7 @@ export const composeConnectionWays = (input: {
     },
     tailscaleHttpsUrl,
     tailscaleDetected: Boolean(facts?.tailscale),
+    ...(input.kind === 'embedded' && input.targetNetwork.wslNetworking === 'mirrored' && { mirroredEmbedded: true as const }),
     localNetwork: {
       networkId: localFacts?.networkId ?? THIS_COMPUTER_NETWORK_ID,
       allowed: localFacts?.allowed ?? false,
@@ -179,13 +182,20 @@ export const composeConnectionWays = (input: {
   };
 };
 
-/** Each way's first candidate that reached the node. */
+export const addressesToProbe = (ways: ComposedWays) => [...new Set(
+  CONNECTION_WAY_PRIORITY.flatMap(way => way === 'local_network' && ways.mirroredEmbedded ? [] : ways.candidates[way]),
+)];
+
+/** The embedded mirrored address follows the node's admission, not a self-probe that can never work. */
 export const readinessFromChecks = (
   candidates: Record<ConnectionWay, string[]>,
   reached: ReadonlySet<string>,
+  ways?: ComposedWays,
 ): WayReadiness => {
   const entry = (way: ConnectionWay) => {
-    const address = candidates[way].find((candidate) => reached.has(candidate)) ?? null;
+    const address = way === 'local_network' && ways?.mirroredEmbedded
+      ? (ways.localNetwork.allowed ? candidates.local_network[0] ?? null : null)
+      : candidates[way].find((candidate) => reached.has(candidate)) ?? null;
     return { ready: address !== null, address };
   };
   return {
@@ -228,6 +238,9 @@ export const wifiAllowOffer = (input: {
 }): { address: string } | null => {
   if (input.readiness.local_network.ready) return null;
   if (input.composed.localNetwork.allowed) return null;
+  if (input.composed.mirroredEmbedded && input.composed.candidates.local_network.length) {
+    return { address: input.composed.candidates.local_network[0] };
+  }
   const refused = input.composed.candidates.local_network.find((address) => input.networkRefusedAddresses.has(address));
   return refused ? { address: refused } : null;
 };

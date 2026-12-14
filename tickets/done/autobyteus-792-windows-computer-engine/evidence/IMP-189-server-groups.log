@@ -1,0 +1,1265 @@
+# IMP-189-server-groups 2026-12-14T05:22:41Z macOS 26.5.2 arm64 Node v22.23.1 load { 16.33 17.13 24.20 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 6114da44cdea11854ae52f57c64ec52e9f5b106c; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes: 
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/agent-provider-composition-boundaries.test.ts tests/architecture/others/agent-tool-result-boundaries.test.ts tests/architecture/others/app-data-migration-boundaries.test.ts tests/architecture/others/application-agent-addressing-boundaries.test.ts tests/architecture/others/application-computers-dependency-rules.test.ts tests/architecture/others/application-database-opens.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/architecture/others/e2e-node-credential-paths.test.ts tests/architecture/others/node-access-boundaries.test.ts tests/architecture/others/person-profile-boundaries.test.ts tests/architecture/others/projects-boundaries.test.ts tests/architecture/others/runtime-labels-source-check.test.ts tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts tests/architecture/others/tracked-imports.test.ts tests/architecture/others/user-file-replies.test.ts tests/architecture/others/web-generated-graphql-current.test.ts tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts tests/e2e/node-access/node-access-model.e2e.test.ts tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts tests/integration/credential-proxy/credential-proxy-host.integration.test.ts tests/integration/credential-proxy/integration-catalog.integration.test.ts tests/integration/credential-proxy/integration-connection-service.integration.test.ts tests/integration/credential-proxy/provider-relay-peer.integration.test.ts tests/integration/credential-proxy/provider-relay.integration.test.ts tests/integration/desktop-streams/desktop-stream.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/unit/api/rest/computers/computers-route.test.ts tests/unit/api/rest/computers/shared-folders-route.test.ts tests/unit/api/websocket/computers/computer-desktop.test.ts tests/unit/api/websocket/computers/node-desktop.test.ts tests/unit/application-computers/application-computer-event-relay.test.ts tests/unit/application-computers/studio-application-computer-service.test.ts tests/unit/computers/computer-container-spec.test.ts tests/unit/computers/computer-docker-endpoint.test.ts tests/unit/computers/computer-docker-pull.test.ts tests/unit/computers/computer-engine-role.test.ts tests/unit/computers/computer-engine.test.ts tests/unit/computers/computer-folder-refusals.test.ts tests/unit/computers/computer-images-and-records.test.ts tests/unit/computers/computer-kept.test.ts tests/unit/computers/computer-manager.test.ts tests/unit/computers/computer-pairing.test.ts tests/unit/computers/computer-readiness.test.ts tests/unit/computers/shared-folders.test.ts tests/unit/credential-proxy/credential-proxy-core.test.ts tests/unit/credential-proxy/integration-manifest.test.ts tests/unit/credential-proxy/provider-relays.test.ts tests/unit/credential-proxy/relay-login-token-reader.test.ts tests/unit/credential-proxy/relayed-launch-shapes.test.ts tests/unit/desktop-streams/desktop-viewers.test.ts tests/unit/desktop-streams/rfb-viewer-input-filter.test.ts tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts tests/unit/e2e-helpers/agy-live-model.test.ts tests/unit/e2e-helpers/built-test-server-live-data.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts tests/unit/e2e-helpers/live-model-choice.test.ts tests/unit/e2e-helpers/os-file-event-probe.test.ts tests/unit/e2e-helpers/probe-timeout-evidence.test.ts tests/unit/e2e-helpers/process-liveness.test.ts tests/unit/e2e-helpers/released-build-gate.test.ts tests/unit/e2e-helpers/restore-by-member-message.test.ts tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts tests/unit/node-access/access-code.test.ts tests/unit/node-access/launch-credential-intake.test.ts tests/unit/node-access/local-control-socket.test.ts tests/unit/node-access/network-admission.test.ts tests/unit/node-access/node-credential-resolver.test.ts tests/unit/node-access/node-key-peer-verifier.test.ts tests/unit/node-access/node-route-permissions.test.ts tests/unit/node-access/owner-credential-service.test.ts tests/unit/node-desktop/node-desktop-availability.test.ts tests/unit/remote-access/client-facing-url-resolver.test.ts tests/unit/remote-access/default-route.test.ts tests/unit/remote-access/ip-address-ranges.test.ts tests/unit/remote-access/local-trust.test.ts tests/unit/remote-access/network-interface-classifier.test.ts tests/unit/remote-access/node-browser-access.test.ts tests/unit/remote-access/node-identity-service.test.ts tests/unit/remote-access/node-network-service.test.ts tests/unit/remote-access/paired-phone-host.test.ts tests/unit/remote-access/pairing-auth-service.test.ts tests/unit/remote-access/pairing-url-policy.test.ts tests/unit/remote-access/redact-sensitive-url.test.ts tests/unit/remote-access/remote-access-host-gate.test.ts tests/unit/remote-access/request-host.test.ts tests/unit/remote-access/request-origin.test.ts tests/unit/remote-access/tailscale-serve-status.test.ts tests/unit/remote-access/url-normalization.test.ts tests/unit/remote-access/vpn-facts.test.ts tests/unit/secret-management/node-access/editable-test-vault.test.ts tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts tests/unit/secret-management/node-access/local-environment-source-reader.test.ts tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts tests/unit/secret-management/node-access/provider-credential-catalog.test.ts tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts tests/unit/secret-management/node-access/test-vault-module-graph.test.ts tests/unit/secret-management/node-access/test-vault-policy.test.ts tests/unit/secret-management/node-access/test-vault-read-path.test.ts tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts tests/unit/secret-management/others/live-e2e-harness.test.ts tests/unit/server-addressing/listen-address.test.ts tests/unit/server-addressing/server-address-candidate-service.test.ts tests/unit/services/node-access/server-setting-secret-names.test.ts tests/unit/setup/test-environment-isolation.test.ts tests/unit/test-setup/test-environment-isolation.test.ts  --no-watch --maxWorkers=1
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 4477ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  743ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  1784ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  882ms
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-14T05:22:50.291Z] [INFO] [computers] Computer cmp_0b2578576c was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-14T05:22:50.307Z] [INFO] [computers] Computer cmp_f00d182028 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > Control input counts as use, at most one write a minute; the sweep runs once a minute once started
+[2026-12-14T05:22:50.427Z] [INFO] [computers] Computer cmp_c5a30effc9 was not used for 2 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > a failed listing of the containers left in the engine is logged; the create goes on
+[2026-12-14T05:22:50.719Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > the provider is stopping with no computer: released, nothing is announced; never rejects
+[2026-12-14T05:22:50.807Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > an engine stop that fails is logged; the next create starts it again
+[2026-12-14T05:22:51.051Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stdout | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > announces removed with each reason: destroyed by its agent, idle, asked by the application side
+[2026-12-14T05:22:51.168Z] [INFO] [computers] Computer cmp_d9e17f02ff was not used for 30 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > a listener that throws is logged and changes nothing: the computer is still ready
+[2026-12-14T05:22:51.624Z] [WARN] [computers] A computer ready announcement listener failed for cmp_7e618d5306: Error: listener failed
+
+ ✓ tests/unit/computers/computer-manager.test.ts (38 tests) 2063ms
+(node:45116) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ↓ tests/e2e/credential-proxy/github-credential-proxy-runtime-shells.e2e.test.ts (13 tests | 13 skipped)
+(node:45148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/node-access/node-access-model.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/e2e/node-access/node-access-model.e2e.test.ts (23 tests) 2050ms
+     ✓ NAS-01 the launch owner credential opens GraphQL, REST and a WebSocket route  1512ms
+ ✓ tests/architecture/others/agent-provider-composition-boundaries.test.ts (13 tests) 7873ms
+     ✓ closes retired symbols and provider-specific construction below supported roots  900ms
+     ✓ closes complete Agent manager and AgentRun construction to production roots  2251ms
+     ✓ selects one host validator and propagates it to the one process lifecycle root (autobyteus-80)  2211ms
+     ✓ keeps context translation provider-neutral and all path authority explicit  1942ms
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:45174) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+Custom app data directory set to: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm
+Updated config file path to /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/.env
+Loading environment from: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/.env
+◇ injected env (4) from ../../../../../../private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://studio-node.company.example:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://studio-node.company.example:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm
+DB DIRECTORY: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/memory
+============================================================
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+CachedMcpServerConfigProvider initialized with a full in-memory cache strategy.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+AgentRunManager initialized.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Loading workspace packages to trigger registration...
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully loaded workspace packages.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Creating temp workspace at: /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/temp_workspace
+Created metadata-only FileSystemWorkspace at /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/temp_workspace.
+Initialized TempWorkspace at /private/tmp/i792.RjVX0R/request-origin-and-phone-routes-4uQCMm/temp_workspace with fixed ID 'temp_ws_default'
+Temp workspace created and cached with ID: temp_ws_default
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registering agent customization processors...
+Input processor definition 'WorkspacePathSanitizationProcessor' (class: 'WorkspacePathSanitizationProcessor') registered successfully.
+Registered input processor 'WorkspacePathSanitizationProcessor'.
+Input processor definition 'UserInputContextBuildingProcessor' (class: 'UserInputContextBuildingProcessor') registered successfully.
+Registered input processor 'UserInputContextBuildingProcessor'.
+LLM response processor definition 'MediaUrlTransformerProcessor' (class: 'MediaUrlTransformerProcessor') registered successfully.
+Registered LLM response processor 'MediaUrlTransformerProcessor'.
+Agent customization processor registration complete.
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Core Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'get_project_task'
+Successfully registered tool definition: 'list_projects'
+Successfully registered tool definition: 'list_project_tasks'
+Successfully registered tool definition: 'search_project_tasks'
+Successfully registered tool definition: 'create_project'
+Successfully registered tool definition: 'update_project'
+Successfully registered tool definition: 'create_task'
+Successfully registered tool definition: 'update_task'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Project Task Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'create_computer'
+Successfully registered tool definition: 'run_in_computer'
+Successfully registered tool definition: 'destroy_computer'
+Successfully registered tool definition: 'list_computers'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Computer Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'search_memory'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Memory Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'delegate_task'
+Successfully registered tool definition: 'generate_image'
+Successfully registered tool definition: 'edit_image'
+Successfully registered tool definition: 'generate_speech'
+Successfully registered tool definition: 'generate_video'
+Registered required tool unit: Task Delegation Tools
+Registered required tool unit: Media Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'publish_artifacts'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Published Artifact Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'list_available_agents'
+Successfully registered tool definition: 'list_peer_nodes'
+Successfully registered tool definition: 'list_running_agents'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Agent Discovery Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'send_message_to'
+Successfully registered tool definition: 'get_handoff_rules'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Agent Communication Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'list_available_agent_runtimes'
+Successfully registered tool definition: 'submit_launch_choices'
+Successfully registered tool definition: 'submit_runtime_switch'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Agent Runtime Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Browser Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Successfully registered tool definition: 'search_web'
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes
+Registered required tool unit: Search Tools
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Agent websocket attached for run phone-probe
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Agent team websocket attached for team run phone-probe
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Created agent session 8303a846-20c7-4fcb-913f-6c12805b9c07 for run phone-probe
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+Closed agent session 8303a846-20c7-4fcb-913f-6c12805b9c07
+
+stdout | tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts > Node allowed-origin gate and phone WebSocket routes > NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path
+File explorer websocket attached for workspace phone-probe
+
+ ✓ tests/e2e/remote-access/request-origin-and-phone-routes.e2e.test.ts (11 tests) 1547ms
+     ✓ accepts each allowed-origin class and refuses near misses (AC-002)  415ms
+     ✓ NAS-05 accepts a phone credential on every phone WebSocket route (AC-005); NAS-72 an application page's WebSockets admit the phone and still need a real page path  416ms
+     ✓ accepts every allowed-host class, configured name and paired-phone host, and refuses other public names (416 AC-002, AC-003)  424ms
+(node:45185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/credential-proxy/provider-relay-peer.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/credential-proxy/provider-relay-peer.integration.test.ts > provider relay through a paired relay node (C4)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/integration/credential-proxy/provider-relay-peer.integration.test.ts (13 tests) 493ms
+stdout | tests/unit/secret-management/others/live-e2e-harness.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:45190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 211ms
+stdout | tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+[2026-12-14T05:23:21.122Z] [INFO] [computers] Computer Zwei stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[2026-12-14T05:23:21.236Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-14T05:23:21.390Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-14T05:23:21.538Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-14T05:23:21.694Z] [INFO] [computers] Computer Research stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-14T05:23:21.704Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-14T05:23:21.909Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-14T05:23:21.980Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[2026-12-14T05:23:22.156Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[2026-12-14T05:23:22.474Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-14T05:23:22.546Z] [INFO] [computers] Computer cmp_ec7a490a72 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-14T05:23:22.553Z] [INFO] [computers] Computer Books stops (idle).
+
+stdout | tests/unit/computers/computer-kept.test.ts > agents and kept computers (C-F, DS-013) > an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[2026-12-14T05:23:23.170Z] [INFO] [computers] Computer Books stops (user).
+
+ ✓ tests/unit/computers/computer-kept.test.ts (19 tests) 2593ms
+     ✓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run  337ms
+     ✓ a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start  305ms
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-VcjauJ
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/devices/revoked from 100.64.1.2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy
+Node request refused REMOTE_ACCESS_DEVICE_REVOKED /rest/protected-probe from 100.64.1.2
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-fUz8cN
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote-access/settings from 100.64.1.2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/protected-probe from 100.64.1.2
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > NAS-14 serves the status without a credential, and owner management and protected routes only with the owner credential
+Node request refused NODE_CREDENTIAL_REQUIRED /graphql from 100.64.1.2
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (nat) only outside containers (AC-B15)
+Config file path: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/.env
+Loading environment from: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/.env
+◇ injected env (1) from ../../../../../../private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl
+DB DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-QOlCUl/memory
+============================================================
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > reports the starter's active WSL mode (mirrored) only outside containers (AC-B15)
+Config file path: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/.env
+Loading environment from: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/.env
+◇ injected env (0) from ../../../../../../private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn
+DB DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-aqpiDn/memory
+============================================================
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe
+
+stdout | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Config file path: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/.env
+Loading environment from: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/.env
+◇ injected env (0) from ../../../../../../private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://127.0.0.1:29695
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://127.0.0.1:29695
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe
+DB DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/autobyteus-phone-access-routes-2MNCWe/memory
+============================================================
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network from 192.168.1.30
+
+stderr | tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts > Phone Access running REST route behavior > serves the node's network facts, remembers an allowed local network, discards a session by its ID and records each phone's way
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/remote-access/network/tailscale-serve from 192.168.1.30
+
+ ✓ tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts (5 tests) 492ms
+     ✓ keeps active and revoked device routes separate while proving HTTPS and trusted LAN HTTP QR policy  341ms
+(node:45207) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts (7 tests) 447ms
+ ✓ tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts (6 tests) 3183ms
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > GET /rest/node-desktop requires a starter to report a node desktop
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-Il7dQt
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-crQ5rB
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > streams the WSL starter desktop over its private socket (AC-B14)
+[node-desktop] stream ended mode=control viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-hNvsq4
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-01 streams the node desktop to the owner's desktop in either mode
+[node-desktop] stream ended mode=control viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses every other query with 4400 before any desktop connection (AC-003)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-m6ERNw
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > answers 4404 NODE_DESKTOP_UNAVAILABLE on a node without a node desktop
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-cUdLaj
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-12 NAS-10 refuses invalid, revoked and disabled phone credentials before any desktop connection (AC-005)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-DBu7w5
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-Uw4jUT
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=207 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=208 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=209 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 5th stream node-wide with 4429 before any desktop connection (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-yWuM4D
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[node-desktop] stream ended mode=view viewer=phone durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[node-desktop] stream ended mode=view viewer=phone durationMs=4 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > refuses a 3rd stream from one phone with 4429 while other viewers still fit (AC-021)
+[node-desktop] stream ended mode=view viewer=owner durationMs=2 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stderr | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+Remote Access: last-seen of paired device device_5af3e384e31c03d41e709f0b1b1a8d1e was not saved: Error: EINVAL: invalid argument, open '/private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-yWuM4D/remote-access/paired-devices.json.45225.1797225808492.54a4b2c2a00a.tmp'
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-xtQ5aW
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[node-desktop] stream ended mode=view viewer=owner durationMs=19 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends an open phone stream at once when the phone is revoked; a reconnect is refused (AC-012)
+[node-desktop] stream ended mode=view viewer=phone durationMs=20 toViewer=12 fromViewer=0 reason=viewer-closed
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/autobyteus-node-desktop-routes-HvsPD6
+
+stdout | tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts > node desktop routes > NAS-37 ends open phone streams at once when Phone Access is turned off (AC-012)
+[node-desktop] stream ended mode=view viewer=owner durationMs=11 toViewer=12 fromViewer=0 reason=viewer-closed
+
+ ✓ tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts (10 tests) 467ms
+ ✓ tests/unit/remote-access/pairing-auth-service.test.ts (15 tests) 231ms
+(node:45237) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts (6 tests) 20037ms
+     ✓ TVE-01 saves new and replaced provider keys into the vault; a read-only test server reads them and refuses a save  4607ms
+     ✓ TVE-02 saves a web-search provider key into the vault  2001ms
+     ✓ TVE-03 refuses an MCP secret with SECRET_VAULT_READ_ONLY and leaves the vault unchanged  2034ms
+     ✓ TVE-04 deleting a custom provider removes its key from the shared vault  2012ms
+     ✓ TVE-05 an invalid edit value, or the edit setting without a selector, stops startup  2989ms
+     ✓ TVE-06 (DI-001) a Settings-written .env line never makes a node editable and does not stop a node without a selector  5927ms
+ ✓ tests/unit/credential-proxy/provider-relays.test.ts (17 tests) 11ms
+stdout | tests/integration/credential-proxy/integration-catalog.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:45432) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/integration/credential-proxy/integration-catalog.integration.test.ts (13 tests) 210ms
+(node:45435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts (1 test) 5712ms
+     ✓ starts normally, keeps other providers working, lists the host key as deletable custom data, and leaves the vault row inert  5712ms
+(node:45481) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > one-database secret vault lifecycle > saves, reports status, resolves only for use, and removes idempotently
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > one-database secret vault lifecycle > applies no-overwrite and explicit-overwrite decisions inside one transaction
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > one-database secret vault lifecycle > rolls back the full batch on a later write failure
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > one-database secret vault lifecycle > rolls back the full batch on a later write failure
+prisma:error 
+Invalid `this.create()` invocation in
+/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/src/secret-management/persistence/secret-entry-repository.ts:56:16
+
+  53 }
+  54 
+  55 async createEntry(record: EncryptedSecretEntryRecord): Promise<void> {
+→ 56   await this.create(
+Foreign key constraint violated: `foreign key`
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > one-database secret vault lifecycle > rejects an unauthorized raw batch SecretId
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > one-database secret vault lifecycle > fails closed before repository access when the database permissions are unsafe
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > secret vault initialization interruption safety > resumes key-only first initialization despite a terminated initializer sentinel
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > secret vault initialization interruption safety > serializes two repository owners over the process-global package client
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > secret vault initialization interruption safety > does not regenerate a missing key for an established metadata domain
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts > secret vault initialization interruption safety > verifies an established vault without rewriting the database, key, or sidecars
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (9 tests) 312ms
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > carries the desktop's bytes to the viewer and Control input to the desktop
+[node-desktop] stream ended mode=control viewer=trusted_network durationMs=14 toViewer=12 fromViewer=30 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > filters View only input over TCP
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=65 toViewer=12 fromViewer=24 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > filters View only input over Unix
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=63 toViewer=12 fromViewer=24 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again
+[node-desktop] stream ended mode=view viewer=trusted_network durationMs=633 toViewer=50331660 fromViewer=0 reason=viewer-closed
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > reports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+[computer-desktop] stream ended mode=view viewer=trusted_network durationMs=107 toViewer=12 fromViewer=24 reason=viewer-closed computerId=cmp_0a1b2c3d4e
+
+stdout | tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > reports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+[computer-desktop] stream ended mode=control viewer=trusted_network durationMs=126 toViewer=12 fromViewer=30 reason=viewer-closed computerId=cmp_0a1b2c3d4e
+
+ ✓ tests/integration/desktop-streams/desktop-stream.integration.test.ts (9 tests) 1061ms
+     ✓ keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again  635ms
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > never creates a failed mount on list, host start, resolve, kept start or Add
+[2026-12-14T05:23:58.713Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > rejects a plain directory, its contents and partial mount matches, then sees the exact mount
+[2026-12-14T05:23:58.739Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-14T05:23:59.048Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-14T05:23:59.078Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-14T05:23:59.079Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-14T05:23:59.113Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 506ms
+stdout | tests/unit/credential-proxy/relayed-launch-shapes.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:45489) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/credential-proxy/relayed-launch-shapes.test.ts (13 tests) 9ms
+(node:45494) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/secret-management/node-access/test-vault-read-path.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/secret-management/node-access/test-vault-read-path.test.ts (33 tests) 63ms
+ ✓ tests/unit/remote-access/vpn-facts.test.ts (13 tests) 7ms
+(node:45496) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/credential-proxy/credential-proxy-host.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/credential-proxy/credential-proxy-host.integration.test.ts > credential proxy host > forwards an API call with the stored token as Bearer, dropping the caller's own credentials
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/integration/credential-proxy/credential-proxy-host.integration.test.ts (17 tests) 287ms
+ ✓ tests/unit/secret-management/node-access/local-environment-source-reader.test.ts (19 tests) 33ms
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-14T05:24:02.382Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-14T05:24:02.384Z] [WARN] [computers] Computer container cmp_a not removed at the engine's start: Error: rm failed
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > CRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now
+[2026-12-14T05:24:02.385Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > stop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)
+[2026-12-14T05:24:02.438Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 166ms
+(node:45500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/credential-proxy/provider-relay.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/credential-proxy/provider-relay.integration.test.ts > DeepSeek provider relay > forwards with the vault key, body and stream unchanged, and reports the call to the run's observers (DS-002, DS-003)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/integration/credential-proxy/provider-relay.integration.test.ts (5 tests) 154ms
+(node:45506) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/current-db-import-45506-1797225843981-1df073dcc2e03/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+stdout | tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Database migrations completed successfully.
+
+stdout | tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)
+prisma:info Starting a sqlite pool with 21 connections.
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/current-db-import-45506-1797225843981-1df073dcc2e03/db/test.db"
+
+27 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+stdout | tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)
+Running Prisma migrations...
+Using Prisma engine overrides from bundled: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines (query=libquery_engine-darwin-arm64.dylib.node, schema=schema-engine-darwin-arm64)
+Database migrations completed successfully.
+
+stdout | tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)
+prisma:error 
+Invalid `this.create()` invocation in
+/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/src/secret-management/persistence/secret-entry-repository.ts:56:16
+
+  53 }
+  54 
+  55 async createEntry(record: EncryptedSecretEntryRecord): Promise<void> {
+→ 56   await this.create(
+Foreign key constraint violated: `foreign key`
+
+stdout | tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts (1 test) 4645ms
+     ✓ ignores every implicit redirect, previews read-only, imports transactionally, reopens the explicit database, and a restarted server opens its data folder's own (autobyteus-623)  4644ms
+ ✓ tests/unit/desktop-streams/rfb-viewer-input-filter.test.ts (33 tests) 14ms
+stderr | tests/unit/credential-proxy/credential-proxy-core.test.ts > run passes and run access > reads a missing or malformed connections file as not connected, and keeps it until a save
+[2026-12-14T05:24:08.909Z] [WARN] [credential-proxy.connections] /private/tmp/i792.RjVX0R/credential-proxy-core-kzHkhx/connections.json is malformed (Expected property name or '}' in JSON at position 1 (line 1 column 2)); integrations read as not connected.
+
+stderr | tests/unit/credential-proxy/credential-proxy-core.test.ts > run passes and run access > reads a missing or malformed connections file as not connected, and keeps it until a save
+[2026-12-14T05:24:08.910Z] [WARN] [credential-proxy.connections] /private/tmp/i792.RjVX0R/credential-proxy-core-kzHkhx/connections.json is malformed (Expected property name or '}' in JSON at position 1 (line 1 column 2)); integrations read as not connected.
+[2026-12-14T05:24:08.910Z] [WARN] [credential-proxy.connections] /private/tmp/i792.RjVX0R/credential-proxy-core-kzHkhx/connections.json is malformed (Expected property name or '}' in JSON at position 1 (line 1 column 2)); integrations read as not connected.
+
+ ✓ tests/unit/credential-proxy/credential-proxy-core.test.ts (20 tests) 28ms
+stdout | tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:45567) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/secret-management/node-access/real-e2e-provider-capabilities.e2e.test.ts (0 test)
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 8ms
+(node:45570) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts > test vault selection E2E > an in-process live suite opts in through initializeLiveServerVault
+[2026-12-14T05:24:23.768Z] [INFO] [secret-management.vault] Secret vault: test vault /private/tmp/i792.RjVX0R/test-vault-e2e-iuvwOv/vault (read-only)
+
+ ✓ tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts (5 tests) 13485ms
+     ✓ a built test server started with the live opt-in reads the test vault read-only  2040ms
+     ✓ a selected vault that is missing stops the server with TEST_VAULT_NOT_FOUND; no fallback  1553ms
+     ✓ a built test server without the live opt-in keeps its own vault even with the selector exported  2135ms
+     ✓ the secret-lifecycle suites give the same results with the selector exported (AC-017)  7307ms
+ ✓ tests/architecture/others/app-data-migration-boundaries.test.ts (3 tests) 1134ms
+     ✓ allows no import between production code and migration code, nor between migration folders  728ms
+     ✓ reaches every frozen file from a migration folder  399ms
+ ✓ tests/unit/remote-access/node-network-service.test.ts (13 tests) 51ms
+(node:45992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts (6 tests) 27ms
+(node:46017) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts > git smart HTTP through the credential proxy
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/integration/credential-proxy/credential-proxy-git-smart-http.integration.test.ts (2 tests) 639ms
+     ✓ clones and pushes through the proxy, with GitHub's Basic format on every upstream call  321ms
+ ✓ tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts (5 tests) 2240ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 9ms
+ ✓ tests/unit/node-access/network-admission.test.ts (11 tests) 12ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (7 tests) 269ms
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:46155) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > deepseek.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > deepseek.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Created metadata-only FileSystemWorkspace at /private/tmp/i792.RjVX0R/live-e2e-compaction-agent-flow-awMN3X/workspace.
+
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > deepseek.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Closing FileSystemWorkspace live-e2e-compaction-agent-workspace
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > lmstudio.qwen36.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > lmstudio.qwen36.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Created metadata-only FileSystemWorkspace at /private/tmp/i792.RjVX0R/live-e2e-compaction-agent-flow-QRhmbD/workspace.
+
+{"event":"managed_compaction_all_exit","stage":"backend-construction","completedTurns":0,"error":{"category":"Error","code":null,"status":null,"condition":null},"parentRequests":[],"parentResponses":[],"summaryRequests":[],"summaryResponses":[],"events":[]}
+stdout | tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts > shared live compaction setup boundary (no provider calls) > lmstudio.qwen36.compaction-agent-flow reaches agent setup with no separate compaction model, retired assets or exports
+Closing FileSystemWorkspace live-e2e-compaction-agent-workspace
+
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 24ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 63ms
+ ✓ tests/architecture/others/application-agent-addressing-boundaries.test.ts (6 tests) 23ms
+ ✓ tests/unit/api/websocket/computers/computer-desktop.test.ts (8 tests) 7ms
+(node:46164) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts (1 test) 569ms
+     ✓ serializes two package compositions on one SQLite target and publishes one key/domain  569ms
+(node:46487) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/integration/credential-proxy/integration-connection-service.integration.test.ts > IntegrationConnectionService over a real vault > checks the token with GitHub, then stores it under the integration's vault id and the login in the file
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/integration/credential-proxy/integration-connection-service.integration.test.ts > IntegrationConnectionService over a real vault > stores nothing for a token GitHub rejects, or when GitHub can't be reached
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/integration/credential-proxy/integration-connection-service.integration.test.ts > IntegrationConnectionService over a real vault > tests the stored token again and refreshes the login
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/integration/credential-proxy/integration-connection-service.integration.test.ts > IntegrationConnectionService over a real vault > disconnects idempotently: the token and the login go
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/integration/credential-proxy/integration-connection-service.integration.test.ts > IntegrationConnectionService over a real vault > refuses to connect an integration this app has no delivery definition for, and reports it not connected
+prisma:info Starting a sqlite pool with 21 connections.
+
+stdout | tests/integration/credential-proxy/integration-connection-service.integration.test.ts > IntegrationConnectionService over a real vault > reports not connected when the file has a login but the vault entry is gone
+prisma:info Starting a sqlite pool with 21 connections.
+
+ ✓ tests/integration/credential-proxy/integration-connection-service.integration.test.ts (6 tests) 183ms
+ ✓ tests/unit/application-computers/studio-application-computer-service.test.ts (7 tests) 6ms
+stdout | tests/unit/secret-management/node-access/editable-test-vault.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:46489) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secret-management/node-access/editable-test-vault.test.ts (5 tests) 37ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (7 tests) 777ms
+     ✓ refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging  507ms
+(node:46495) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts (3 tests) 2336ms
+     ✓ the server turns the default off: a client without a resolver fails, the server resolvers follow its source (AC-018)  2021ms
+(node:46826) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts (25 tests) 7ms
+(node:46827) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts (4 tests) 98ms
+ ✓ tests/architecture/others/node-access-boundaries.test.ts (4 tests) 712ms
+     ✓ names every scenario of the contract's table (NAS-01…) in at least one test  569ms
+stderr | tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > a failure (binding gone, journal append failed) is given up and the next event is still journaled
+[2026-12-14T05:24:39.232Z] [WARN] [application-computers] The ready event of computer cmp_6 was not delivered to its application: Error: journal is locked
+
+stderr | tests/unit/application-computers/application-computer-event-relay.test.ts > ApplicationComputerEventRelay > a failure (binding gone, journal append failed) is given up and the next event is still journaled
+[2026-12-14T05:24:39.234Z] [WARN] [application-computers] The ready event of computer cmp_7 was not delivered to its application: Error: binding binding-gone of application pkg::app-a is not found
+
+ ✓ tests/unit/application-computers/application-computer-event-relay.test.ts (10 tests) 525ms
+ ✓ tests/unit/credential-proxy/integration-manifest.test.ts (14 tests) 23ms
+ ✓ tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts (1 test) 3974ms
+     ✓ materializes the immutable template, migrates, and reopens value-free  3974ms
+ ✓ tests/unit/remote-access/tailscale-serve-status.test.ts (11 tests) 6ms
+stdout | tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a .env line with no launch value gives undefined, although AppConfig copied it into process.env
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU
+Config file path: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/.env
+Loading environment from: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/.env
+◇ injected env (3) from ../../../../../../private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/.env // tip: ⌘ override existing { override: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU
+DB DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-FTtbEU/memory
+============================================================
+
+stdout | tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a selector-only start with the .env line stays read-only
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v
+Config file path: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/.env
+Loading environment from: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/.env
+◇ injected env (2) from ../../../../../../private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v
+DB DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-jUVF8v/memory
+============================================================
+
+stdout | tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a node without a selector still starts on the application vault with the .env line (any value)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs
+Config file path: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/.env
+Loading environment from: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/.env
+◇ injected env (1) from ../../../../../../private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/.env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs
+DB DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-Vn7xfs/memory
+============================================================
+
+stdout | tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > a node without a selector still starts on the application vault with the .env line (any value)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp
+Config file path: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/.env
+Loading environment from: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/.env
+◇ injected env (1) from ../../../../../../private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/.env // tip: ◈ encrypted .env [www.dotenvx.com]
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp
+DB DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-RbrtSp/memory
+============================================================
+
+stdout | tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts > DI-001 regression: a data-folder .env line never decides editing > the launch value still makes a selected start editable (the .env plays no part)
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF
+Config file path: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/.env
+Loading environment from: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/.env
+◇ injected env (1) from ../../../../../../private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/.env // tip: ⌘ enable debugging { debug: true }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF
+DB DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/edit-intake-di001-oYD1WF/memory
+============================================================
+
+ ✓ tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts (8 tests) 129ms
+ ✓ tests/unit/remote-access/network-interface-classifier.test.ts (7 tests) 4ms
+stdout | tests/unit/desktop-streams/desktop-viewers.test.ts > DesktopViewers > admits 4 streams node-wide and refuses the 5th
+[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=owner open=4 max=4
+[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=phone open=4 max=4
+
+stdout | tests/unit/desktop-streams/desktop-viewers.test.ts > DesktopViewers > admits 2 streams per phone and refuses its 3rd while other viewers still fit
+[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=phone mode=view viewer=phone open=2 max=2
+
+stdout | tests/unit/desktop-streams/desktop-viewers.test.ts > DesktopViewers > counts owner viewers node-wide only
+[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=phone open=4 max=4
+
+stdout | tests/unit/desktop-streams/desktop-viewers.test.ts > DesktopViewers > releases a place when a stream ends
+[node-desktop] stream refused reason=NODE_DESKTOP_TOO_MANY_VIEWERS limit=node mode=view viewer=owner open=4 max=4
+
+ ✓ tests/unit/desktop-streams/desktop-viewers.test.ts (6 tests) 5ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 6ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 469ms
+     ✓ an image the registry does not have is COMPUTER_IMAGE_UNKNOWN, and its download is no longer listed  304ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (7 tests) 80ms
+ ✓ tests/architecture/others/e2e-node-credential-paths.test.ts (4 tests) 103ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (4 tests) 3ms
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > leaves out an entry it cannot read (the released shape included) and keeps the others
+[2026-12-14T05:24:45.803Z] [WARN] [computers.records] Computer record 1 in computers.json cannot be read; it is left out.
+[2026-12-14T05:24:45.804Z] [WARN] [computers.records] Computer record 2 in computers.json cannot be read; it is left out.
+[2026-12-14T05:24:45.804Z] [WARN] [computers.records] Computer record 3 in computers.json cannot be read; it is left out.
+[2026-12-14T05:24:45.804Z] [WARN] [computers.records] Computer record 4 in computers.json cannot be read; it is left out.
+[2026-12-14T05:24:45.804Z] [WARN] [computers.records] Computer record 5 in computers.json cannot be read; it is left out.
+[2026-12-14T05:24:45.804Z] [WARN] [computers.records] Computer record 6 in computers.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > an unreadable file reads as no computers and is kept as it is until the next write
+[2026-12-14T05:24:45.805Z] [WARN] [computers.records] computers.json cannot be read; no computer is listed: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 17ms
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:47243) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > saves both relay login-token settings and lists them with their values and descriptions (AC-A1)
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES' updated
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS' updated
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > stores a saved list in the shape the node reads at its next start
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES' updated
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > accepts an empty runtime list (clears it) and false for the switch
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES' updated
+Server setting 'AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS' updated
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > refuses an unknown runtime with the message the node gives at startup, and saves nothing (AC-A1)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > refuses the switch value yes and saves nothing (AC-A1)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > refuses the switch value 1 and saves nothing (AC-A1)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > refuses the switch value on and saves nothing (AC-A1)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > refuses the switch value true,false and saves nothing (AC-A1)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss CUSTOM_ACCESS_TOKEN refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss OPENAI_API_KEY refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS_SECRET refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES_X refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss X_AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKENS refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/node-access/server-setting-secret-names.test.ts > server setting secret names and the relay login-token settings (autobyteus-22 item A) > keeps the near miss autobyteus_provider_relay_login_tokens refused and hidden (AC-A2)
+Initialized server settings service with 39 predefined settings
+
+ ✓ tests/unit/services/node-access/server-setting-secret-names.test.ts (18 tests) 8ms
+ ✓ tests/unit/secret-management/node-access/test-vault-module-graph.test.ts (7 tests) 152ms
+stdout | tests/unit/remote-access/remote-access-host-gate.test.ts > registerRemoteAccessHostGate > refuses a public name with 403 REMOTE_ACCESS_HOST_REFUSED before the handler, with or without Origin
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/remote-access/remote-access-host-gate.test.ts (5 tests) 62ms
+ ✓ tests/architecture/others/agent-tool-result-boundaries.test.ts (5 tests) 42ms
+stdout | tests/unit/secret-management/node-access/test-vault-policy.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/secret-management/node-access/test-vault-policy.test.ts (6 tests) 4ms
+ ✓ tests/unit/api/rest/computers/computers-route.test.ts (2 tests) 57ms
+ ✓ tests/unit/remote-access/request-origin.test.ts (10 tests) 3ms
+ ✓ tests/unit/e2e-helpers/team-stream-clients-wait-for-connected.test.ts (3 tests) 46ms
+ ✓ tests/architecture/others/user-file-replies.test.ts (3 tests) 73ms
+ ✓ tests/unit/e2e-helpers/agy-live-model.test.ts (7 tests) 7ms
+stdout | tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts > legacy source non-authority > preserves full dotenv projection while rejecting generic managed-credential writes
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y
+Config file path: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/.env
+Loading environment from: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/.env
+◇ injected env (4) from ../../../../../../private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/.env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Environment variables loaded successfully
+Server public base URL configured to: http://localhost:8000
+=== Starting logging configuration ===
+Logging config file is ignored in Node.js: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/logging_config.ini
+============================================================
+SERVER PUBLIC URL: http://localhost:8000
+APP ROOT DIRECTORY: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+APP DATA DIRECTORY: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y
+DB DIRECTORY: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/db
+LOGS DIRECTORY: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/logs
+DOWNLOAD DIRECTORY: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/download
+MEMORY DIRECTORY: /private/tmp/i792.RjVX0R/legacy-source-non-authority-IGsF5y/memory
+============================================================
+
+stdout | tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts > legacy source non-authority > keeps the current provider store V3-only without interpreting custom-provider V1
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /private/tmp/i792.RjVX0R/legacy-source-non-authority-0YySE4
+
+ ✓ tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts (2 tests) 12ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 13ms
+ ✓ tests/unit/remote-access/request-host.test.ts (49 tests) 11ms
+ ✓ tests/unit/secret-management/node-access/provider-credential-catalog.test.ts (27 tests) 5ms
+ ✓ tests/architecture/others/projects-boundaries.test.ts (4 tests) 50ms
+ ✓ tests/unit/api/rest/computers/shared-folders-route.test.ts (2 tests) 63ms
+ ✓ tests/unit/remote-access/paired-phone-host.test.ts (4 tests) 140ms
+ ✓ tests/unit/setup/test-environment-isolation.test.ts (6 tests) 5ms
+ ✓ tests/unit/api/websocket/computers/node-desktop.test.ts (5 tests) 5ms
+ ✓ tests/unit/credential-proxy/relay-login-token-reader.test.ts (3 tests) 7ms
+ ✓ tests/architecture/others/application-database-opens.test.ts (2 tests) 110ms
+ ✓ tests/unit/e2e-helpers/restore-by-member-message.test.ts (3 tests) 1440ms
+     ✓ an Org: resolves only after the acknowledgement of its own command, not when the run is active and live  1025ms
+ ✓ tests/unit/remote-access/node-identity-service.test.ts (4 tests) 27ms
+ ✓ tests/architecture/others/application-computers-dependency-rules.test.ts (3 tests) 141ms
+ ✓ tests/unit/e2e-helpers/os-file-event-probe.test.ts (4 tests) 435ms
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:47615) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Successfully registered tool definition: 'read_file'
+Successfully registered tool definition: 'write_file'
+Successfully registered tool definition: 'edit_file'
+Successfully registered tool definition: 'run_bash'
+Successfully registered tool definition: 'search_web'
+Successfully registered tool definition: 'download_media'
+Successfully registered tool definition: 'read_url'
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Created metadata-only FileSystemWorkspace at /private/tmp/i792.RjVX0R/live-e2e-compaction-agent-flow-rXWEbA/workspace.
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts > captures post failure before termination/deletion and rethrows original without provider traffic
+Closing FileSystemWorkspace live-e2e-compaction-agent-workspace
+
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 11ms
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2282ms
+     ✓ finds no tracked code importing an untracked file in this repository  2085ms
+stdout | tests/unit/remote-access/node-browser-access.test.ts > getNodeBrowserAccess > collects the hosts of the server URL, the allowed origins and the allowed hosts, once per process
+Platform detection: Windows=false
+App root directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts
+App data directory: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/remote-access/node-browser-access.test.ts (4 tests) 5ms
+ ✓ tests/unit/server-addressing/server-address-candidate-service.test.ts (2 tests) 3ms
+ ✓ tests/unit/remote-access/default-route.test.ts (3 tests) 3ms
+stdout | tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts (6 tests) 5ms
+ ✓ tests/unit/e2e-helpers/built-test-server-live-data.test.ts (4 tests) 7ms
+stdout | tests/architecture/others/web-generated-graphql-current.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:47661) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3773ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3682ms
+ ✓ tests/unit/computers/computer-docker-endpoint.test.ts (2 tests) 411ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 4ms
+ ✓ tests/unit/e2e-helpers/agent-runtimes-fake-dispose.test.ts (2 tests) 325ms
+     ✓ stops a fake that still runs, waits for its exit, then removes the root  317ms
+ ✓ tests/unit/remote-access/pairing-url-policy.test.ts (19 tests) 5ms
+stdout | tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:47725) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/e2e-helpers/process-liveness.test.ts (5 tests) 285ms
+ ✓ tests/unit/remote-access/redact-sensitive-url.test.ts (6 tests) 3ms
+ ✓ tests/architecture/others/person-profile-boundaries.test.ts (2 tests) 193ms
+ ✓ tests/architecture/others/studio-start-declares-mcp-startup-load.test.ts (2 tests) 2ms
+ ✓ tests/unit/e2e-helpers/probe-timeout-evidence.test.ts (2 tests) 3ms
+ ✓ tests/unit/e2e-helpers/live-model-choice.test.ts (5 tests) 3ms
+ ✓ tests/unit/server-addressing/listen-address.test.ts (6 tests) 6ms
+ ✓ tests/architecture/others/runtime-labels-source-check.test.ts (1 test) 1044ms
+     ✓ do not occur as string literals in current source outside the sealed migration area  1043ms
+ ✓ tests/unit/remote-access/url-normalization.test.ts (3 tests) 3ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 3ms
+ ✓ tests/unit/e2e-helpers/released-build-gate.test.ts (3 tests) 3ms
+ ✓ tests/unit/remote-access/client-facing-url-resolver.test.ts (2 tests) 2ms
+(node:47749) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 3ms
+ ✓ tests/unit/node-desktop/node-desktop-availability.test.ts (3 tests) 2ms
+ ✓ tests/unit/remote-access/local-trust.test.ts (12 tests) 7ms
+ ✓ tests/unit/remote-access/ip-address-ranges.test.ts (2 tests) 2ms
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 2ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 2ms
+
+ Test Files  125 passed | 2 skipped (127)
+      Tests  1025 passed | 13 skipped (1038)
+   Start at  06:22:43
+   Duration  148.10s (transform 8.68s, setup 4.39s, import 33.33s, tests 98.78s, environment 7ms)
+
+# exit 0

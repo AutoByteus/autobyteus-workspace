@@ -1,0 +1,89 @@
+# IMP-159-committed-gates 2026-12-14T03:00:37Z macOS 26.5.2 arm64 Node v22.23.1 load { 45.02 30.66 17.52 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine d7ed04af36b85d2d0ddfdbfd1afd8595ccaaf9b2; env -i PATH=... HOME=TMPDIR=<scratch>
+$ python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py && pnpm check:module-cycles --ticket
+Licensing is consistent.
+Tracked files scanned: 9866
+Repository artifact hygiene check passed.
+Tracked files scanned: 120064
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 49738e52995af351092b709d4a2600bbbcdd2f16
+base:      959831e764f14b06ea2024674937a9559b44c451
+candidate: d7ed04af36b85d2d0ddfdbfd1afd8595ccaaf9b2 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4756 source files in 17 scopes (base), 4783 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 49; depth 1 12/29/2; depth 2 12/29/2; depth 3 12/29/2
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 19 -> 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2366; depth 1 83/672/77; depth 2 305/1936/114; depth 3 396/2476/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 466; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1623 -> 1649; depth 1 21/72/11; depth 2 166/955/72 -> 169/977/73; depth 3 209/1200/81 -> 212/1227/82
+  total pairs: depth 1 94; depth 2 231 -> 232; depth 3 265 -> 266
+  package directions: 23
+
+new reciprocal folder pairs: 2
+  NEW autobyteus-web depth 2: components/server <-> components/windowsSetup
+    components/server -> components/windowsSetup  T/V/D 0/1/0  autobyteus-web/components/server/ServerLoading.vue:108 -> autobyteus-web/components/windowsSetup/WindowsSetup.vue (V)
+    components/windowsSetup -> components/server  T/V/D 0/1/0  autobyteus-web/components/windowsSetup/WindowsSetup.vue:41 -> autobyteus-web/components/server/PortConflictDetails.vue (V)
+  NEW autobyteus-web depth 3: components/server <-> components/windowsSetup
+    components/server -> components/windowsSetup  T/V/D 0/1/0  autobyteus-web/components/server/ServerLoading.vue:108 -> autobyteus-web/components/windowsSetup/WindowsSetup.vue (V)
+    components/windowsSetup -> components/server  T/V/D 0/1/0  autobyteus-web/components/windowsSetup/WindowsSetup.vue:41 -> autobyteus-web/components/server/PortConflictDetails.vue (V)
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (5)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 95 members; prior groups [93]; members that were in no cyclic group: components/folderPicker, components/windowsSetup
+    new edge inside the group: components/applications -> components/folderPicker  T/V/D 0/2/0  autobyteus-web/components/applications/ApplicationInstallDialog.vue:144 -> autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue (V)
+    new edge inside the group: components/chat -> components/folderPicker  T/V/D 0/1/0  autobyteus-web/components/chat/ChatWorkspaceMenu.vue:203 -> autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue (V)
+    new edge inside the group: components/folderPicker -> composables  T/V/D 0/1/0  autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue:14 -> autobyteus-web/composables/useLocalization.ts (V)
+    new edge inside the group: components/server -> components/windowsSetup  T/V/D 0/1/0  autobyteus-web/components/server/ServerLoading.vue:108 -> autobyteus-web/components/windowsSetup/WindowsSetup.vue (V)
+    new edge inside the group: components/server -> composables  T/V/D 0/1/0  autobyteus-web/components/server/PortConflictDetails.vue:12 -> autobyteus-web/composables/useLocalization.ts (V)
+    new edge inside the group: components/server -> types  T/V/D 1/0/0  autobyteus-web/components/server/PortConflictDetails.vue:13 -> autobyteus-web/types/serverStatus.ts (T)
+    new edge inside the group: components/skills -> components/folderPicker  T/V/D 0/1/0  autobyteus-web/components/skills/SkillSourcesModal.vue:93 -> autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue (V)
+    new edge inside the group: components/windowsSetup -> components/server  T/V/D 0/1/0  autobyteus-web/components/windowsSetup/WindowsSetup.vue:41 -> autobyteus-web/components/server/PortConflictDetails.vue (V)
+    new edge inside the group: components/windowsSetup -> composables  T/V/D 0/2/0  autobyteus-web/components/windowsSetup/WindowsFirstStartView.vue:104 -> autobyteus-web/composables/useLocalization.ts (V)
+    new edge inside the group: components/windowsSetup -> stores  T/V/D 0/4/0  autobyteus-web/components/windowsSetup/WindowsFirstStartView.vue:106 -> autobyteus-web/stores/windowsSetupStore.ts (V)
+  ... and 1 more (not shown)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 11 members; prior groups [10]; members that were in no cyclic group: electron/windows
+    new edge inside the group: electron/application -> electron/windows  T/V/D 1/6/0  autobyteus-web/electron/application/composeWindowsServices.ts:5 -> autobyteus-web/electron/windows/windowsIpc.ts (V)
+    new edge inside the group: electron/server -> electron/nodeAutoUpdate  T/V/D 0/1/0  autobyteus-web/electron/server/windowsServerManager.ts:11 -> autobyteus-web/electron/nodeAutoUpdate/nodeUpdateClient.ts (V)
+    new edge inside the group: electron/server -> electron/windows  T/V/D 2/1/0  autobyteus-web/electron/server/windowsServerManager.ts:13 -> autobyteus-web/electron/windows/windowsPortHolder.ts (V)
+    new edge inside the group: electron/windows -> electron  T/V/D 0/2/0  autobyteus-web/electron/windows/windowsIpc.ts:7 -> autobyteus-web/electron/nodeRegistryTypes.ts (V)
+    new edge inside the group: electron/windows -> electron/launch-profile  T/V/D 1/0/0  autobyteus-web/electron/windows/wslHost.ts:5 -> autobyteus-web/electron/launch-profile/windowsDistribution.ts (T)
+  folders at depth 3 of autobyteus-web: enlarged or merged, 109 members; prior groups [108]; members that were in no cyclic group: components/folderPicker
+    new edge inside the group: components/applications -> components/folderPicker  T/V/D 0/1/0  autobyteus-web/components/applications/ApplicationInstallDialog.vue:144 -> autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue (V)
+    new edge inside the group: components/applications/setup -> components/folderPicker  T/V/D 0/1/0  autobyteus-web/components/applications/setup/ApplicationWorkspaceRootSelector.vue:86 -> autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue (V)
+    new edge inside the group: components/chat -> components/folderPicker  T/V/D 0/1/0  autobyteus-web/components/chat/ChatWorkspaceMenu.vue:203 -> autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue (V)
+    new edge inside the group: components/folderPicker -> composables  T/V/D 0/1/0  autobyteus-web/components/folderPicker/WindowsFolderRefusal.vue:14 -> autobyteus-web/composables/useLocalization.ts (V)
+  folders at depth 3 of autobyteus-web: new, 2 members; prior groups [none]; members that were in no cyclic group: components/server, components/windowsSetup
+    new edge inside the group: components/server -> components/windowsSetup  T/V/D 0/1/0  autobyteus-web/components/server/ServerLoading.vue:108 -> autobyteus-web/components/windowsSetup/WindowsSetup.vue (V)
+    new edge inside the group: components/windowsSetup -> components/server  T/V/D 0/1/0  autobyteus-web/components/windowsSetup/WindowsSetup.vue:41 -> autobyteus-web/components/server/PortConflictDetails.vue (V)
+  folders at depth 3 of autobyteus-web: enlarged or merged, 12 members; prior groups [11]; members that were in no cyclic group: electron/windows
+    new edge inside the group: electron/application -> electron/windows  T/V/D 1/6/0  autobyteus-web/electron/application/composeWindowsServices.ts:5 -> autobyteus-web/electron/windows/windowsIpc.ts (V)
+    new edge inside the group: electron/server -> electron/nodeAutoUpdate  T/V/D 0/1/0  autobyteus-web/electron/server/windowsServerManager.ts:11 -> autobyteus-web/electron/nodeAutoUpdate/nodeUpdateClient.ts (V)
+    new edge inside the group: electron/server -> electron/windows  T/V/D 2/1/0  autobyteus-web/electron/server/windowsServerManager.ts:13 -> autobyteus-web/electron/windows/windowsPortHolder.ts (V)
+    new edge inside the group: electron/windows -> electron  T/V/D 0/2/0  autobyteus-web/electron/windows/windowsIpc.ts:7 -> autobyteus-web/electron/nodeRegistryTypes.ts (V)
+    new edge inside the group: electron/windows -> electron/launch-profile  T/V/D 1/0/0  autobyteus-web/electron/windows/wslHost.ts:5 -> autobyteus-web/electron/launch-profile/windowsDistribution.ts (T)
+
+result: 2 new reciprocal folder pair(s) (exit 1)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

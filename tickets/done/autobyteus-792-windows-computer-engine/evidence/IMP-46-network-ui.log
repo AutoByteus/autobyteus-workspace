@@ -1,0 +1,336 @@
+# IMP-46-network-ui 2026-12-13T10:42:57Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 7d5be090956b22e721b6e00c3b47eb4a4cfececc; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm test:nuxt --run --maxWorkers=1 WindowsSetup.spec.ts windowsSharedFoldersStore.spec.ts serverStore.spec.ts phoneAccessStore.spec.ts PhonesPanel.spec.ts ChatWorkspaceMenu.nativeFolder.spec.ts privateNetworkNodesStore.spec.ts
+
+> autobyteus@1.5.16-beta.11 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 WindowsSetup.spec.ts windowsSharedFoldersStore.spec.ts serverStore.spec.ts phoneAccessStore.spec.ts PhonesPanel.spec.ts ChatWorkspaceMenu.nativeFolder.spec.ts privateNetworkNodesStore.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | stores/__tests__/phoneAccessStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/phoneAccessStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/phoneAccessStore.spec.ts (34 tests) 2034ms
+   ✓ phoneAccessStore — remote node, Wi-Fi/LAN network refused (D-6, REQ-011) > AC-018: not confirmed within three rounds takes the allow back, shows no code, and says why  2001ms
+stderr | components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stderr | components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts > native folder input (REQ-001..005) > shows the Windows refusal and route to the list instead of a silent cancel
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink class="font-medium text-blue-800 underline" to="/settings?section=extensions&extension=computer-engine#shared-folders" > 
+  at <WindowsFolderRefusal key=0 path="D:\\Contracts" onAgain=fn<browseFolder> > 
+  at <ChatWorkspaceMenu workspace= { kind: [32m'existing'[39m, workspaceId: [32m'known'[39m } ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: RouterLink
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <NuxtLink class="font-medium text-blue-800 underline" to="/settings?section=extensions&extension=computer-engine#shared-folders" > 
+  at <WindowsFolderRefusal key=0 path="D:\\Contracts" onAgain=fn<browseFolder> > 
+  at <ChatWorkspaceMenu workspace= { kind: [32m'existing'[39m, workspaceId: [32m'known'[39m } ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ components/chat/__tests__/ChatWorkspaceMenu.nativeFolder.spec.ts (22 tests) 221ms
+stderr | components/settings/phone/__tests__/PhonesPanel.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/phone/__tests__/PhonesPanel.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/phone/__tests__/PhonesPanel.spec.ts (12 tests) 150ms
+stderr | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts (13 tests) 46ms
+stderr | stores/__tests__/windowsSharedFoldersStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/windowsSharedFoldersStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/windowsSharedFoldersStore.spec.ts (20 tests) 11ms
+stderr | stores/__tests__/privateNetworkNodesStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/privateNetworkNodesStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ stores/__tests__/privateNetworkNodesStore.spec.ts (7 tests) 11ms
+stderr | stores/__tests__/serverStore.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | stores/__tests__/serverStore.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops calling health in ERROR and clears the STARTING-era health text
+serverStore: Initializing server config
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops calling health in ERROR and clears the STARTING-era health text
+serverStore: Log file path: 
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops calling health in ERROR and clears the STARTING-era health text
+serverStore: Received server status: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops calling health in ERROR and clears the STARTING-era health text
+serverStore: Updating server status with: {
+  status: [32m'error'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [32m'Server startup failed'[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > resumes polling after a RESTARTING update
+serverStore: Initializing server config
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > resumes polling after a RESTARTING update
+serverStore: Log file path: 
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > resumes polling after a RESTARTING update
+serverStore: Received server status: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > resumes polling after a RESTARTING update
+serverStore: Updating server status with: {
+  status: [32m'error'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [32m'Server startup failed'[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+serverStore: Updating server status with: {
+  status: [32m'restarting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > resumes polling after a RESTARTING update
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops polling once RUNNING, as today
+serverStore: Initializing server config
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops polling once RUNNING, as today
+serverStore: Log file path: 
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops polling once RUNNING, as today
+serverStore: Received server status: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > stops polling once RUNNING, as today
+serverStore: Updating server status with: {
+  status: [32m'running'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > still polls while STARTING, unchanged
+serverStore: Initializing server config
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > still polls while STARTING, unchanged
+serverStore: Log file path: 
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > still polls while STARTING, unchanged
+serverStore: Received server status: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+stdout | stores/__tests__/serverStore.spec.ts > serverStore fallback health poller (REQ-004, AC-007) > still polls while STARTING, unchanged
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  baseUrl: [32m'http://127.0.0.1:8080'[39m,
+  urls: {
+    graphql: [32m'http://127.0.0.1:8080/graphql'[39m,
+    rest: [32m'http://127.0.0.1:8080/rest'[39m,
+    graphqlWs: [32m'ws://127.0.0.1:8080/graphql'[39m,
+    terminalWs: [32m'ws://127.0.0.1:8080/terminal'[39m,
+    health: [32m'http://127.0.0.1:8080/rest/health'[39m
+  },
+  message: [90mundefined[39m,
+  diagnostic: [90mundefined[39m,
+  healthCheckStatus: [32m''[39m
+}
+
+ ✓ stores/__tests__/serverStore.spec.ts (4 tests) 10ms
+
+ Test Files  7 passed (7)
+      Tests  112 passed (112)
+   Start at  11:43:00
+   Duration  23.25s (transform 5.19s, setup 17.24s, collect 758ms, tests 2.48s, environment 1.07s, prepare 632ms)
+
+# exit 0

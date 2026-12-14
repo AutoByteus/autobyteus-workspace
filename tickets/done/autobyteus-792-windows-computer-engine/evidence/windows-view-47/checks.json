@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "download",
+    "choice",
+    "blocked",
+    "import",
+    "rollback",
+    "phone",
+    "docker",
+    "phone-zh",
+    "menu-zh",
+    "confirm-zh"
+  ],
+  "errors": [],
+  "cleanup": {
+    "scratchRemoved": true,
+    "browserClosed": true
+  }
+}

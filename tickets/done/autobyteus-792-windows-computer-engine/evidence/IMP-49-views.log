@@ -1,0 +1,34 @@
+# IMP-49-views 2026-12-13T10:45:55Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web fc84bf20787aa82fcb24ad3ee360078c522850f6; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/windows-view.mjs windows-view-49
+PASS [
+  'download',
+  'choice',
+  'blocked',
+  'import',
+  'rollback',
+  'phone',
+  'docker',
+  'phone-zh',
+  'menu-zh',
+  'confirm-zh',
+  'file renderer lock across windows'
+]
+{
+  checks: [
+    'download',
+    'choice',
+    'blocked',
+    'import',
+    'rollback',
+    'phone',
+    'docker',
+    'phone-zh',
+    'menu-zh',
+    'confirm-zh',
+    'file renderer lock across windows'
+  ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0

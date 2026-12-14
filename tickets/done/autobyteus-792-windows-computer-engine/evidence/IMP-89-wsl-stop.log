@@ -1,0 +1,110 @@
+# IMP-89-wsl-stop 2026-12-13T14:25:56Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl 0360d85b63b5c178dcdc462aa36d2c068a28b8e2; env -i PATH=... HOME=TMPDIR=<scratch>
+# bash -n autobyteus-wsl-start && node --test tests/start.test.mjs
+TAP version 13
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 1 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 24.4445
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 2 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 21.388167
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 3 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 19.435083
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 4 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 87.95025
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 5 - no launch line refuses before starting anything
+  ---
+  duration_ms: 9.432542
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 6 - running mode: echo " mirrored "
+  ---
+  duration_ms: 604.894125
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 7 - running mode: echo nat
+  ---
+  duration_ms: 544.775708
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 8 - running mode: return 127
+  ---
+  duration_ms: 590.600875
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 9 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 584.381084
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 10 - running mode: echo mirrored-other
+  ---
+  duration_ms: 544.61225
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 11 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 612.112083
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 12 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 29.971416
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 13 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 594.039875
+  type: 'test'
+  ...
+# Subtest: links and non-root implicit targets are not mounted or repaired through the user path
+ok 14 - links and non-root implicit targets are not mounted or repaired through the user path
+  ---
+  duration_ms: 659.922
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 15 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 578.928583
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 16 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 661.336459
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6222.524625
+# exit 0

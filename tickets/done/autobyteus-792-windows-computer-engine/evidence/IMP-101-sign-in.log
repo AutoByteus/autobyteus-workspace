@@ -1,0 +1,15 @@
+# IMP-101-sign-in 2026-12-13T14:44:19Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737; env -i PATH=... HOME=TMPDIR=<scratch>
+# node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-100-sign-in.mjs desktop
+Mac: simulated opener, ss and proc; real Chromium and page
+Local fixture user agent: Chrome/158.0.8127.108
+Sandboxed Chrome: Sign in
+ Chromium opened the sign-in page; fixture listener closed.
+LISTEN 0 511 127.0.0.1:29700 0.0.0.0:* users:(("node",pid=41,fd=39))
+LISTEN 0 511 127.0.0.1:35743 0.0.0.0:* users:(("node",pid=41,fd=41))
+
+127.0.0.1:29700 node pid=41 (server)
+127.0.0.1:35743 node pid=41 (server)
+
+PASS: browser closed and both ownership decisions reported
+# exit 0

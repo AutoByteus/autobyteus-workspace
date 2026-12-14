@@ -1,0 +1,23 @@
+# IMP-123-root-view 2026-12-13T16:57:10Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine ec3edef2013b50043860259dc5fc0bbe40349bda; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-web && node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-123-root-view.mjs IMP-123
+{
+  checks: [ 'missing-en', 'restart cancelled', 'restored-en' ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByTestId('shared-folder-access-menu-root') to be hidden
+    29 × locator resolved to visible <div data-v-79220="" data-testid="shared-folder-access-menu-root" class="absolute right-0 top-full z-30 mt-1 w-72 rounded-lg border border-slate-200 bg-white py-1 shadow-lg max-sm:left-0 max-sm:right-auto">…</div>
+
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-123-root-view.mjs:145:46 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1
+# exit 1

@@ -1,0 +1,38 @@
+# B-SHELL-011-launch | 2026-12-14T06:50:13Z | 7def4fb3e076423f508339ddf4027e77e07a75ec | macOS arm64, CI app of Desktop run 49225904656, extracted to scratch
+# env -i PATH HOME=<scratch>/mac-home TMPDIR=<scratch>/mac-tmp node mac-launch.mjs <scratch>   (from autobyteus-web); load averages: 60.18 52.90 47.09
+2026-12-14T06:50:14.243Z contract 2 isolated e2e {
+  executablePath: '/private/tmp/ab792r11.lrmATg/mac/AutoByteus.app/Contents/MacOS/AutoByteus',
+  port: 54782,
+  dataRoot: '/private/tmp/ab792r11.lrmATg/mac-tmp/autobyteus-e2e-Djsc2f',
+  ownsDataRoot: true,
+  clientBaseUrl: 'http://127.0.0.1:54782',
+  healthUrl: 'http://127.0.0.1:54782/rest/health'
+}
+2026-12-14T06:50:20.718Z isolated desktop pid 21419
+2026-12-14T06:50:25.117Z original status [ 'running', '' ] diagnostic ok GET 200 ok listen [ 22705 ]
+2026-12-14T06:50:25.211Z click Nodes
+2026-12-14T06:50:25.296Z click node-manager-tab-phoneSetup
+2026-12-14T06:50:25.317Z Phone Setup Off network { code: 200, mode: null, container: false }
+2026-12-14T06:50:25.343Z click Settings
+2026-12-14T06:50:25.395Z click settings-nav-server-settings
+2026-12-14T06:50:25.442Z click settings-nav-server-settings-advanced
+2026-12-14T06:50:25.463Z click Server Status & Logs
+2026-12-14T06:50:25.484Z click server-monitor-refresh-button
+2026-12-14T06:50:25.503Z click server-monitor-restart-button
+2026-12-14T06:50:25.744Z transition restarting 260
+2026-12-14T06:50:28.650Z transition running 3166
+2026-12-14T06:50:29.205Z restarted status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 23591 ]
+2026-12-14T06:50:29.209Z old server gone; same port, different child
+2026-12-14T06:50:32.212Z page after restart #/settings restart button visible false
+2026-12-14T06:50:32.214Z visible ids settings-page-layout settings-page-navigation settings-nav-back settings-nav-profile settings-nav-agent-runtimes settings-nav-model-routing settings-nav-display settings-nav-language settings-nav-agent-packages settings-nav-server-settings settings-nav-extensions settings-nav-updates settings-navigation-separator-line settings-navigation-separator-feedback settings-navigation-resize-handle settings-page-content
+2026-12-14T06:50:32.241Z click settings-nav-server-settings
+2026-12-14T06:50:32.268Z click settings-nav-server-settings-advanced
+2026-12-14T06:50:32.293Z click Server Status & Logs
+2026-12-14T06:50:32.318Z click server-monitor-restart-button
+2026-12-14T06:50:32.333Z another program (node, pid 24795) holds the port
+2026-12-14T06:50:38.165Z error screen: ❌ | Application Error | Backend port 54782 is already in use. | node (PID 24795) | Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process. | Resetting server data will not free this port. Your data does not need to be reset. | Restart Server | Check Server Health | Show technical details
+2026-12-14T06:50:38.165Z Mac guidance is the original Restart Server sentence
+2026-12-14T06:50:38.762Z click Restart Server
+2026-12-14T06:50:41.564Z after the port was released status [ 'running', 'Healthy' ] diagnostic ok GET 200 ok listen [ 25796 ]
+2026-12-14T06:50:45.765Z closed complete forced false desktop exit 0 signal null port available listeners [] root gone true child pids gone true
+# exit 0

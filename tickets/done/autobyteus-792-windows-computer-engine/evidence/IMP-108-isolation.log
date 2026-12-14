@@ -1,0 +1,36 @@
+# IMP-108-isolation 2026-12-13T15:26:45Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7d064d36091b1119279288ae0a1e8e340c0e234c; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+file=autobyteus-server-ts/docker/wsl/check-archive.sh
+git diff --check 2c69130437 HEAD
+git diff --stat cee95ba020 HEAD -- ':!tickets'
+git diff --exit-code cee95ba020 HEAD -- . ':!tickets' ':!TESTING.md' ":!$file"
+git diff --exit-code 6bcf695aef...HEAD -- autobyteus-web/generated autobyteus-web/graphql 'autobyteus-*-contracts/**'
+git diff cee95ba020 HEAD -- "$file"
+git show "cee95ba020:$file" > "$TMPDIR/before"
+sed -n '1,/^CHECK$/p' "$file" | cmp - <(sed -n '1,/^CHECK$/p' "$TMPDIR/before")
+sed -n "/<<'DESKTOP'$/,$ p" "$file" | cmp - <(sed -n "/<<'DESKTOP'$/,$ p" "$TMPDIR/before")
+echo 'PASS: static check and desktop payload unchanged from cee95ba020; no other runtime, workflow or signing diff.'
+ TESTING.md                                       | 11 +++++++++++
+ autobyteus-server-ts/docker/wsl/check-archive.sh |  6 ++++--
+ 2 files changed, 15 insertions(+), 2 deletions(-)
+diff --git a/autobyteus-server-ts/docker/wsl/check-archive.sh b/autobyteus-server-ts/docker/wsl/check-archive.sh
+index 55c50603bc..952ea79080 100755
+--- a/autobyteus-server-ts/docker/wsl/check-archive.sh
++++ b/autobyteus-server-ts/docker/wsl/check-archive.sh
+@@ -45,9 +45,11 @@ JS
+ du -sx --block-size=1 --exclude=/archive-check / | cut -f1
+ CHECK
+
+-# Only the size goes to stdout. Give the DS-B2 start its packages mount
+-# without granting mount privileges, exposing a port or sharing any node data.
++# Only the size goes to stdout. In this disposable desktop check only, the
++# Docker-node profile stands in for WSL's kernel: Chromium needs user
++# namespaces for its sandbox. Keep the network off and node data ephemeral.
+ docker run --rm --init --network none --mount "$checks" --shm-size=256m \
++  --cap-add SYS_ADMIN --security-opt seccomp=unconfined \
+   --tmpfs /home/autobyteus/server-packages:rw,exec,mode=0755,uid=1000,gid=1000 \
+   -i "$image" /bin/bash -seu >&2 <<'DESKTOP'
+ rm -f /.dockerenv
+PASS: static check and desktop payload unchanged from cee95ba020; no other runtime, workflow or signing diff.
+# exit 0

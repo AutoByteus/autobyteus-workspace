@@ -1,0 +1,222 @@
+#!/bin/bash
+# AutoByteus distribution only. WSL invokes this file with --exec, never with a shell string.
+set -euo pipefail
+umask 022
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+readonly root=/run/autobyteus-root starter=/opt/autobyteus/starter/starter.mjs
+readonly desktop=/var/run/supervisord.pid shared=/home/vncuser/AutoByteus-Shared
+readonly data=/home/autobyteus/data packages=/home/autobyteus/server-packages
+as_user=(/usr/bin/setpriv --reuid=1000 --regid=1000 --init-groups)
+
+stop_desktop() {
+  local pid
+  [[ -f $desktop && ! -L $desktop ]] || return 0
+  read -r pid < "$desktop" || return 0
+  [[ $pid =~ ^[1-9][0-9]*$ && -r /proc/$pid/cmdline ]] || return 0
+  grep -Fqz -- /usr/local/bin/supervisord "/proc/$pid/cmdline" || return 0
+  kill -TERM "$pid" || return 0
+  for ((i=0;i<150;i++)); do
+    kill -0 "$pid" 2>/dev/null || return 0
+    sleep .1
+  done
+  return 1
+}
+
+# The desktop leaves agents in independent sessions. Only this distribution's
+# vncuser belongs to the session; never use a process name as a kill target.
+end_user_session() {
+  local tasks i
+  tasks=$(pgrep -l -U 1000) || { [[ $? == 1 ]]; return; }
+  printf 'Ending remaining vncuser processes:\n%s\n' "$tasks"
+  pkill -TERM -U 1000 || [[ $? == 1 ]]
+  for ((i=0;i<50;i++)); do
+    pgrep -U 1000 >/dev/null || { [[ $? == 1 ]]; return; }
+    sleep .1
+  done
+  pkill -KILL -U 1000 || [[ $? == 1 ]]
+}
+
+stop_node() {
+  local pid file=$root/starter.pid
+  if [[ ! -L $root && -f $file && ! -L $file ]] &&
+      read -r pid < "$file" && [[ $pid =~ ^[1-9][0-9]*$ ]] &&
+      [[ $(readlink "/proc/$pid/exe") == /usr/bin/node ]] &&
+      [[ $(stat -c %u "/proc/$pid") == 1000 ]] &&
+      cmp -s "/proc/$pid/cmdline" <(printf '%s\0' /usr/bin/node "$starter" --launch-credential-from-env); then
+    kill -TERM "$pid" || :
+    for ((i=0;i<1300;i++)); do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep .1
+    done
+    (( i < 1300 )) || return 1
+  fi
+  stop_desktop
+  end_user_session
+}
+
+# Detach before mounting, including after a quit/reopen in the same WSL mount namespace.
+detach() {
+  if mountpoint -q -- "$1"; then
+    if ! umount -- "$1"; then
+      umount -l -- "$1" || return 1
+      lazy=true
+    fi
+  fi
+}
+
+remove_empty() {
+  local dir=$1
+  while [[ $dir == /mnt/[a-z]/* ]]; do
+    rmdir -- "$dir" 2>/dev/null || break
+    dir=$(dirname -- "$dir")
+  done
+}
+
+clear_previous() {
+  local device dest other drive
+  while read -r device dest other; do
+    printf -v dest '%b' "$dest"
+    case "$dest" in
+      /mnt/[a-z]/*|"$shared") detach "$dest" ;;
+    esac
+  done < <(tac /proc/self/mounts)
+  for drive in /mnt/[a-z]; do
+    [[ -d $drive && ! -L $drive ]] || continue
+    chown root:root "$drive"
+    chmod 0755 "$drive"
+    find "$drive" -xdev -mindepth 1 -depth -type d -empty -delete
+  done
+}
+
+# Only this script creates the implicit mount point. Work on the directory
+# entry itself: no chown, chmod or recursive deletion in a user's home.
+prepare_home_share() {
+  local win=$1 owner first moved
+  if [[ ! -L $shared && -d $shared ]]; then
+    owner=$(stat -c '%u:%a' -- "$shared") || return 1
+    first=$(find -P "$shared" -mindepth 1 -maxdepth 1 -print -quit) || return 1
+    if [[ -z $first ]]; then
+      [[ $owner != 0:755 ]] || return 0
+      if [[ $owner != 0:* ]]; then rmdir -- "$shared" || return 1; fi
+    fi
+  fi
+  if [[ -L $shared || -e $shared ]]; then
+    moved="$shared.moved-$(date -u +%Y%m%dT%H%M%SZ)" || return 1
+    mv -nT -- "$shared" "$moved" || return 1
+    # mv -n can report success when the destination already existed.
+    [[ ! -L $shared && ! -e $shared ]] || return 1
+    /usr/bin/node -e 'console.log(JSON.stringify({share:process.argv[1],movedAside:process.argv[2]}))' "$win" "${moved##*/}" || return 1
+  fi
+  mkdir -m 0755 -- "$shared"
+}
+
+# Only clear_previous detaches the implicit share, from an actual mount record.
+# Its parent is vncuser's: pin the directory as this subshell's cwd, validate
+# that open directory, then keep it pinned until the mount helper returns.
+mount_home_share() (
+  local win=$1 target=/proc/$BASHPID/cwd
+  prepare_home_share "$win" || return 1
+  [[ ! -L $shared ]] || return 1
+  cd -P -- "$shared" || return 1
+  [[ $(/bin/pwd -P) == "$shared" && $(stat -c '%u:%a' .) == 0:755 ]] || return 1
+  if ! mount --no-canonicalize -t drvfs "$win" "$target" -o rw,uid=1000,gid=1000; then
+    # Also remove an empty mount point left by an earlier start. rmdir never follows a link.
+    if [[ . -ef $shared ]]; then rmdir -- "$shared" 2>/dev/null || :; fi
+    return 1
+  fi
+  # The mount cannot follow a replacement link. If the pinned directory moved,
+  # report the missing share rather than claiming success or chasing the new name.
+  [[ $(/bin/pwd -P) == "$shared" ]]
+)
+
+share() {
+  local access=$1 win=$2 dest=$3
+  [[ $access == ro || $access == rw ]] || return 1
+  if [[ $dest == "$shared" ]]; then
+    [[ $access == rw ]] || return 1
+    mount_home_share "$win"
+    return
+  fi
+  [[ $dest == /mnt/[a-z]/* ]] || return 1
+  [[ $dest == "$(realpath -m -- "$dest")" ]] || return 1
+  detach "$dest" || return 1
+  if ! install -d -o root -g root -m 0755 -- "$dest" ||
+      ! mount -t drvfs "$win" "$dest" -o "$access,uid=1000,gid=1000"; then
+    remove_empty "$dest"
+    return 1
+  fi
+}
+
+# Short calls do not carry the embedded launch environment or read stdin.
+case "${1:-}" in
+  --stop) stop_node; exit ;;
+  --unshare)
+    [[ $# == 2 && $2 == /mnt/[a-z]/* && $2 == "$(realpath -m -- "$2")" ]] || exit 2
+    lazy=false
+    detach "$2"
+    remove_empty "$2"
+    echo "{\"lazy\":$lazy}"
+    exit ;;
+  --share)
+    [[ $# == 4 && $4 == /mnt/[a-z]/* ]] || exit 2
+    share "$2" "$3" "$4"
+    exit ;;
+  --start) shift ;;
+  *) exit 2 ;;
+esac
+
+unset credential AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL
+if ! IFS= read -r -t 10 credential || [[ -z $credential ]]; then
+  echo NO_LAUNCH_CREDENTIAL >&2
+  exit 3
+fi
+credential=${credential%$'\r'}
+[[ -n $credential ]] || { echo NO_LAUNCH_CREDENTIAL >&2; exit 3; }
+stop_desktop
+end_user_session
+[[ ! -L $root && ! -L /run/autobyteus && ! -L /run/user/1000 ]]
+install -d -m 0700 -o root -g root "$root"
+install -d -m 0700 -o vncuser -g vncuser /run/autobyteus /run/user/1000
+detach /tmp/.X11-unix
+[[ ! -L /tmp/.X11-unix ]]
+install -d -m 1777 /tmp/.X11-unix
+for dir in /home/autobyteus "$data" "$packages"; do
+  [[ -d $dir && ! -L $dir ]]
+  chown -h vncuser:vncuser "$dir"
+done
+mountpoint -q "$packages" || mount --bind "$packages" "$packages"
+clear_previous
+while (( $# )); do
+  [[ $1 == --share && $# -ge 4 ]] || exit 2
+  if ! share "$2" "$3" "$4"; then
+    /usr/bin/node -e 'console.log(JSON.stringify({share:process.argv[1],error:"Mount failed"}))' "$3"
+  fi
+  shift 4
+done
+
+mode=nat
+if reported=$(wslinfo --networking-mode 2>/dev/null) && [[ $reported =~ ^[[:space:]]*mirrored[[:space:]]*$ ]]; then
+  mode=mirrored
+fi
+# Do not follow a user-controlled link as root. The node's own user owns its data.
+if [[ ! -e $data/.env ]]; then
+  "${as_user[@]}" /bin/bash -c 'set -C; umask 077; printf "APP_ENV=production\nAUTOBYTEUS_SERVER_HOST=%s\nLOG_LEVEL=INFO\n" "$1" > "$2/.env"' \
+    -- "$AUTOBYTEUS_SERVER_HOST" "$data"
+fi
+
+# Strip inherited variables before exporting either program's fixed set.
+while read -r key; do export -n "$key"; done < <(compgen -e)
+export PATH HOME=/home/vncuser XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:99 LANG=C.UTF-8
+/usr/local/bin/supervisord -c /etc/supervisor/wsl/supervisord.conf </dev/null
+pidfile=$(mktemp "$root/.pid.XXXXXXXX")
+printf '%s\n' "$$" > "$pidfile"
+mv -fT -- "$pidfile" "$root/starter.pid"
+
+export NODE_ENV=production BROWSER=/usr/local/bin/open-vnc-browser-url.sh
+export AUTOBYTEUS_DATA_DIR="$data" AUTOBYTEUS_NODE_DESKTOP_SOCKET=/run/autobyteus/vnc.sock
+export AUTOBYTEUS_DESKTOP_EMBEDDED_NODE AUTOBYTEUS_SERVER_HOST AUTOBYTEUS_SERVER_PORT
+export AUTOBYTEUS_WSL_NETWORKING=$mode AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1
+if [[ $mode == mirrored ]]; then export AUTOBYTEUS_BIND_HOST=0.0.0.0
+else export AUTOBYTEUS_BIND_HOST=127.0.0.1; fi
+export AUTOBYTEUS_LAUNCH_OWNER_CREDENTIAL="$credential"
+exec "${as_user[@]}" /usr/bin/node "$starter" --launch-credential-from-env </dev/null

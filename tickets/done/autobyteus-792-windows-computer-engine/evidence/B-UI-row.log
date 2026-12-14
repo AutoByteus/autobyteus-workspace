@@ -1,0 +1,22 @@
+# B-UI-row • excerpts in order, raw exit 0
+Sun Dec 13 12:12:39 UTC 2026
+13:12  up  6:01, 8 users, load averages: 41.14 38.66 37.09
+Darwin arm64
+cwd /private/tmp/b792-ylSiU9/w HEAD 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 --reporter=verbose ExtensionsManager.spec.ts
+> autobyteus@1.5.16-beta.11 test:nuxt /private/tmp/b792-ylSiU9/w/autobyteus-web
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > this computer's window: the node line, the cards of its node, no voice note (V1-01) 14ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > DS-B10: first start keeps Your AutoByteus on the card even without a Linux engine build 14ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > a Docker node's window: its address, its own list, and the note that Voice Input belongs to this computer (V1-02) 2ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > a node this desktop does not control: only the note with the link, and no request (V1-03) 3ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > a browser window: the desktop-app note and no list (V1-04) 3ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > says when the catalog could not be verified or reached; installed extensions are still listed (V13-01, V13-03) 5ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > autobyteus-737 AC-015: the network providers (by role, never by id) are grouped under "Network providers"; the others stay ungrouped 5ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > autobyteus-808 C-J: the failed Update of the Computer Engine > shows the steps with the version it tried, promising nothing about the installed one (SR-025) 3ms
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts > ExtensionsManager > autobyteus-808 C-J: the failed Update of the Computer Engine > shows no steps without a failed Update, nor for another extension that has one 3ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  13:12:42
+   Duration  7.89s (transform 4.42s, setup 6.83s, collect 547ms, tests 54ms, environment 205ms, prepare 111ms)
+# exit 0

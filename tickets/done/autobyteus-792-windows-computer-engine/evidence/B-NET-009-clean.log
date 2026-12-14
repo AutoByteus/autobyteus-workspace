@@ -1,0 +1,103 @@
+# B-NET-009-clean | 2026-12-13T19:19:20Z | 110d5077873a03486ddc71da9f6c64a73399a9c6 | mirrored | quit, wait for Stopped and VM shutdown, reopen
+Sun Dec 13 19:19:20 UTC 2026
+"window close requested 2026-12-13T19:19:21.236Z"
+UTC=2026-12-13T19:19:25.2029002Z app 13112 exited=True
+2026-12-13T19:19:25.176Z 36120 app exit 0 null Cfree=19665502208
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:19:30 UTC 2026
+19:19:31.2Z running=[AutoByteus-E2E-5338212bb0dad3229e5b] vm=True
+19:19:41.6Z running=[] vm=True
+19:20:41.6Z running=[] vm=False
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-5338212bb0dad3229e5b    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Sun Dec 13 19:20:45 UTC 2026
+app.out lines=1839
+[2026-12-13T19:02:09.202Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:09.199Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:02:09.278Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:02:09.277Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"sig
+[2026-12-13T19:02:09.292Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:02:11.101Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:08:10.080Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:08:10.077Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:08:10.130Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:08:10.127Z","starter":"server-exited","pid":77,"version":"1.5.16","code":0,"sig
+[2026-12-13T19:08:10.142Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:08:18.771Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:10:25.500Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:10:25.502Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:10:25.569Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:10:25.572Z","starter":"server-exited","pid":42,"version":"1.5.16","code":0,"sig
+[2026-12-13T19:10:25.580Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:10:28.695Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:11:19.246Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:11:19.244Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:11:19.313Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:11:19.312Z","starter":"server-exited","pid":226,"version":"1.5.16","code":0,"si
+[2026-12-13T19:11:19.325Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:11:22.545Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:16:56.660Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:16:56.660Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:16:56.714Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:16:56.714Z","starter":"server-exited","pid":413,"version":"1.5.16","code":0,"si
+[2026-12-13T19:16:56.725Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:17:05.277Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:18:42.862Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:18:42.874Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:18:42.934Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:18:42.948Z","starter":"server-exited","pid":1025,"version":"1.5.16","code":0,"s
+[2026-12-13T19:18:42.951Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:18:46.239Z] [INFO] [electron] Ending remaining vncuser processes:
+[2026-12-13T19:19:21.714Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:19:21.715Z","starter":"stopping","signal":"SIGTERM"}
+[2026-12-13T19:19:21.795Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:19:21.796Z","starter":"server-exited","pid":1300,"version":"1.5.16","code":0,"s
+[2026-12-13T19:19:21.812Z] [INFO] [electron.server.base-server-manager] Server process exited with code 0
+[2026-12-13T19:19:25.090Z] [INFO] [electron] Ending remaining vncuser processes:
+exit=0
+Sun Dec 13 19:20:46 UTC 2026
+UTC=2026-12-13T19:20:48.3479514Z before-launch Cfree=19699601408 Dfree=117057761280 entries42817=0
+SUCCESS: Attempted to run the scheduled task "ab-api792r9".
+2026-12-13T19:20:48.929Z 122 integrity=medium profile=e2e distribution=AutoByteus-E2E-5338212bb0dad3229e5b contract=2 Cfree=19699585024
+2026-12-13T19:20:48.954Z 146 app PID 11120
+2026-12-13T19:20:49.600Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=19699576832
+2026-12-13T19:20:50.053Z {"step":"start","status":"running","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":0,"total":0,"firstStart":false} Cfree=19699576832
+2026-12-13T19:20:58.285Z {"step":"ready","status":"done","drive":null,"drives":[],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":0,"total":0,"firstStart":false} Cfree=19661295616
+exit=0
+Sun Dec 13 19:21:02 UTC 2026
+marker present: RETAIN-792-009
+vncuser 600 14
+e49676ec430c0d03
+node .env exists
+exit=0
+Sun Dec 13 19:21:03 UTC 2026
+app.log lines=140 from=0
+[2026-12-13T19:20:52.823Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-13T19:20:52.819Z","starter":"server-started","pid":42,"version":"1.5.16","source":"builtIn"}
+exit=0
+Sun Dec 13 19:21:14 UTC 2026
+exit=1
+Sun Dec 13 19:21:15 UTC 2026
+"clicked Nodes"
+exit=0
+Sun Dec 13 19:21:16 UTC 2026
+{"clicked":"[data-testid=node-manager-tab-phoneSetup]","label":"Phone Setup"}
+exit=0
+Sun Dec 13 19:21:17 UTC 2026
+{"state":"On","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-allowed","phone-wifi-switch","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke","phones-active-row","phones-revoke"],"addr":[]}
+exit=0
+Sun Dec 13 19:21:22 UTC 2026
+{"clicked":"[data-testid=phone-wifi-switch]","label":""}
+exit=0
+Sun Dec 13 19:21:23 UTC 2026
+{"clicked":"[data-testid=phone-access-switch]","label":""}
+exit=0
+Sun Dec 13 19:21:24 UTC 2026
+{"state":"Off","ids":["phones-subtitle","phone-access","phone-access-state","phone-access-switch","phone-access-line","phone-tab-local_network","phone-recommended","phone-tab-tailscale","phone-tab-vpn","phone-tab-company_address","phone-panel-local_network","phone-way-status","phone-wifi-question","phone-show-qr","phone-how-it-works","phone-how-toggle","connected-phones","phones-revoke-all","phones-active-list","phones-active-row","phones-revoke","phones-active-row","phones-revoke"],"addr":[]}
+exit=0

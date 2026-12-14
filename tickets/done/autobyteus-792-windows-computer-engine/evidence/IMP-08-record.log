@@ -1,0 +1,147 @@
+# IMP-08-record 2026-12-13T04:18:57Z 26.5.2 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-stamp-read @ 5b097d97b5347cc5144d03ff65b84545239997be
+# env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> node --test --test-name-pattern="792 REQ-A1: an unreadable" tests/computer-engine.test.mjs
+TAP version 13
+# Subtest: 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+    # Subtest: EIO on the record only
+    ok 1 - EIO on the record only
+      ---
+      duration_ms: 3.794708
+      type: 'test'
+      ...
+    # Subtest: EACCES
+    ok 2 - EACCES
+      ---
+      duration_ms: 1.666834
+      type: 'test'
+      ...
+    # Subtest: EISDIR
+    ok 3 - EISDIR
+      ---
+      duration_ms: 2.744125
+      type: 'test'
+      ...
+    # Subtest: invalid JSON
+    ok 4 - invalid JSON
+      ---
+      duration_ms: 2.77325
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 5 - null
+      ---
+      duration_ms: 3.331291
+      type: 'test'
+      ...
+    # Subtest: null pins
+    ok 6 - null pins
+      ---
+      duration_ms: 2.977541
+      type: 'test'
+      ...
+    # Subtest: array pins
+    ok 7 - array pins
+      ---
+      duration_ms: 2.871792
+      type: 'test'
+      ...
+    # Subtest: bad image fields
+    ok 8 - bad image fields
+      ---
+      duration_ms: 2.052333
+      type: 'test'
+      ...
+    # Subtest: null top-level image
+    ok 9 - null top-level image
+      ---
+      duration_ms: 2.207333
+      type: 'test'
+      ...
+    # Subtest: missing programs with image
+    ok 10 - missing programs with image
+      ---
+      duration_ms: 1.940375
+      type: 'test'
+      ...
+    # Subtest: empty pins
+    ok 11 - empty pins
+      ---
+      duration_ms: 2.789042
+      type: 'test'
+      ...
+    # Subtest: three pins without image
+    ok 12 - three pins without image
+      ---
+      duration_ms: 1.451708
+      type: 'test'
+      ...
+    # Subtest: three pins with replacing but no image
+    ok 13 - three pins with replacing but no image
+      ---
+      duration_ms: 1.419
+      type: 'test'
+      ...
+    # Subtest: wrong fourth key
+    ok 14 - wrong fourth key
+      ---
+      duration_ms: 1.124667
+      type: 'test'
+      ...
+    # Subtest: null image pin
+    ok 15 - null image pin
+      ---
+      duration_ms: 1.336917
+      type: 'test'
+      ...
+    # Subtest: extra pin
+    ok 16 - extra pin
+      ---
+      duration_ms: 1.351416
+      type: 'test'
+      ...
+    # Subtest: replacing instead of hash
+    ok 17 - replacing instead of hash
+      ---
+      duration_ms: 0.843875
+      type: 'test'
+      ...
+    # Subtest: uppercase hash
+    ok 18 - uppercase hash
+      ---
+      duration_ms: 0.924542
+      type: 'test'
+      ...
+    # Subtest: short hash
+    ok 19 - short hash
+      ---
+      duration_ms: 0.887917
+      type: 'test'
+      ...
+    # Subtest: array instead of hash
+    ok 20 - array instead of hash
+      ---
+      duration_ms: 1.321875
+      type: 'test'
+      ...
+    # Subtest: extra top-level key
+    ok 21 - extra top-level key
+      ---
+      duration_ms: 0.871083
+      type: 'test'
+      ...
+    1..21
+ok 1 - 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+  ---
+  duration_ms: 563.529917
+  type: 'test'
+  ...
+1..1
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 629.244166
+# exit 0

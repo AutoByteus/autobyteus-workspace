@@ -1,0 +1,10 @@
+# B-UI-011 | 2026-12-14T06:40:50Z | renderer from the Windows installer of Desktop run 49225904656 (7def4fb3e0), app.asar dist/renderer loaded as file://, headless Chrome on macOS, preload bridge stubbed
+# env -i HOME/TMPDIR=<scratch>: node B-UI-011-harness.mjs <renderer> <evidence> <autobyteus-web>; renderer index.html SHA-256 2f62cc8955bf4ea741e1c366916035a5d9d07ea32503055cafa07f97f15f3c0f
+PASS first-en: overlay=1 button=1 pageErrors=0 | AutoByteus cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then click Try again. The identity shown is a current snapshot, not permission to stop an unfamiliar process.
+PASS first-zh-CN: overlay=1 button=1 pageErrors=0 | AutoByteus 无法停止其他应用的监听进程。请先确认占用端口的应用，停止该应用或更改其配置，然后点击“重试”。这里显示的身份信息只是当前快照，请勿据此停止不熟悉的进程。
+PASS card-en: overlay=1 button=1 pageErrors=0 | AutoByteus cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then click Restart AutoByteus. The identity shown is a current snapshot, not permission to stop an unfamiliar process.
+PASS card-zh-CN: overlay=1 button=1 pageErrors=0 | AutoByteus 无法停止其他应用的监听进程。请先确认占用端口的应用，停止该应用或更改其配置，然后点击“重启 AutoByteus”。这里显示的身份信息只是当前快照，请勿据此停止不熟悉的进程。
+PASS mac-en: overlay=0 button=n/a pageErrors=0 | Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.
+PASS mac-zh-CN: overlay=0 button=n/a pageErrors=0 | “重启服务器”仅控制本应用管理的后端，无法停止其他应用的监听进程。请先确认占用端口的应用，停止该应用或更改其配置，然后重试。这里显示的身份信息只是当前快照，请勿据此停止不熟悉的进程。
+ALL 6 PASSED
+# exit 0

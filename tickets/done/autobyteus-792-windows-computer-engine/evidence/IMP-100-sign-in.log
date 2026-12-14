@@ -1,0 +1,62 @@
+# IMP-100-sign-in 2026-12-13T14:43:23Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 7f7b6d3d8d8fb30d4355c7c5f111e1f2d9722737; env -i PATH=... HOME=TMPDIR=<scratch>
+# node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-100-sign-in.mjs
+Mac: simulated opener, ss and proc; real Chromium and page
+ node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://127.0.0.1:64231/sign-in
+Call log:
+  - navigating to "http://127.0.0.1:64231/sign-in", waiting until "load"
+
+    at /private/tmp/i792.At9XO2/sign-in-rGndv0/open:12:14 {
+  name: 'Error'
+}
+
+Node.js v22.23.1
+node:events:1007
+      reject(new AbortError(undefined, { cause: signal?.reason }));
+             ^
+
+AbortError: The operation was aborted
+    at AbortSignal.abortListener (node:events:1007:14)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:843:20)
+    at AbortSignal.dispatchEvent (node:internal/event_target:776:26)
+    at runAbort (node:internal/abort_controller:486:10)
+    at abortSignal (node:internal/abort_controller:457:3)
+    at Timeout._onTimeout (node:internal/abort_controller:153:7)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7) {
+  code: 'ABORT_ERR',
+  [cause]: DOMException [TimeoutError]: The operation was aborted due to timeout
+      at new DOMException (node:internal/per_context/domexception:76:18)
+      at Timeout._onTimeout (node:internal/abort_controller:155:9)
+      at listOnTimeout (node:internal/timers:585:17)
+      at process.processTimers (node:internal/timers:521:7)
+}
+
+Node.js v22.23.1
+
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 0
+
+    at file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/IMP-100-sign-in.mjs:49:10
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.1
+# exit 1

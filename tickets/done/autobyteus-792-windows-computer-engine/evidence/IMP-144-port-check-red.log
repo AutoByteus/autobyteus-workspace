@@ -1,0 +1,198 @@
+# IMP-144-port-check-red 2026-12-14T02:52:20Z macOS 26.5.2 arm64 Node v22.23.1 load { 21.50 11.53 7.34 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+stderr | server/__tests__/WindowsServerManagerPortCheck.spec.ts > raises nothing for a start that was stopped while the port was read
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts:120:31
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts (6 tests | 6 failed) 1028ms
+   × starts a WSL node although Windows refuses the bind, when only WSL itself listens 12ms
+     → expected [] to deeply equal [ Array(1) ]
+   × refuses, naming the Windows program that listens on 127.0.0.1 3ms
+     → expected { status: 'running', …(5) } to match object { status: 'error', …(2) }
+(8 matching properties omitted from actual)
+   × refuses, naming the Windows program that listens on [::1] 1ms
+     → expected { status: 'running', …(5) } to match object { status: 'error', …(2) }
+(8 matching properties omitted from actual)
+   × lets the Linux decide when netstat cannot be read 1ms
+     → expected [] to deeply equal [ Array(1) ]
+   × runs the same check on Restart Server and on restart-wsl 2ms
+     → expected { status: 'running', …(5) } to match object { status: 'error', …(1) }
+(9 matching properties omitted from actual)
+   × raises nothing for a start that was stopped while the port was read 1007ms
+     → expected "spy" to be called at least once
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > starts a WSL node although Windows refuses the bind, when only WSL itself listens
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "Windows listeners on port 54321: nothing",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:70:23
+     68|   expect(host.hold).toHaveBeenCalledOnce()
+     69|   expect(assertBackendPortAvailable).not.toHaveBeenCalled()
+     70|   expect(portLines()).toEqual(['Windows listeners on port 54321: nothi…
+       |                       ^
+     71|   await manager.stopServer()
+     72| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > refuses, naming the Windows program that listens on 127.0.0.1
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > refuses, naming the Windows program that listens on [::1]
+AssertionError: expected { status: 'running', …(5) } to match object { status: 'error', …(2) }
+(8 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "diagnostic": {[39m
+[32m-     "inspection": "available",[39m
+[32m-     "kind": "port-conflict",[39m
+[32m-     "observedAt": Any<String>,[39m
+[32m-     "owners": [[39m
+[32m-       {[39m
+[32m-         "executable": "node.exe",[39m
+[32m-         "pid": 912,[39m
+[32m-       },[39m
+[32m-     ],[39m
+[32m-     "port": 54321,[39m
+[32m-   },[39m
+[32m-   "message": "Backend port 54321 is in use",[39m
+[32m-   "status": "error",[39m
+[31m+   "diagnostic": undefined,[39m
+[31m+   "message": undefined,[39m
+[31m+   "status": "running",[39m
+[2m  }[22m
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:81:30
+     79|   listening.push(listener(address, pid))
+     80|   await bridge.initializeServer()
+     81|   expect(bridge.getStatus()).toMatchObject({
+       |                              ^
+     82|     status: ServerStatus.ERROR, message: 'Backend port 54321 is in use…
+     83|     diagnostic: { kind: 'port-conflict', port: 54321, owners: [owner],…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > lets the Linux decide when netstat cannot be read
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   StringContaining "netstat timed out",[39m
+[32m- ][39m
+[31m+ [][39m
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:95:23
+     93|   expect(bridge.getStatus().status).toBe(ServerStatus.RUNNING)
+     94|   expect(host.hold).toHaveBeenCalledOnce()
+     95|   expect(portLines()).toEqual([expect.stringContaining('netstat timed …
+       |                       ^
+     96|   await manager.stopServer()
+     97| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > runs the same check on Restart Server and on restart-wsl
+AssertionError: expected { status: 'running', …(5) } to match object { status: 'error', …(1) }
+(9 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "diagnostic": {[39m
+[32m-     "kind": "port-conflict",[39m
+[32m-     "port": 54321,[39m
+[32m-   },[39m
+[32m-   "status": "error",[39m
+[31m+   "diagnostic": undefined,[39m
+[31m+   "status": "running",[39m
+[2m  }[22m
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:105:30
+    103|   get.mockRejectedValueOnce(new Error('the node is stopped'))
+    104|   await bridge.restartServer()
+    105|   expect(bridge.getStatus()).toMatchObject({ status: ServerStatus.ERRO…
+       |                              ^
+    106|   get.mockRejectedValueOnce(new Error('the node is stopped'))
+    107|   await expect(manager.restartWsl()).resolves.toMatchObject({ ok: fals…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > raises nothing for a start that was stopped while the port was read
+AssertionError: expected "spy" to be called at least once
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:121:43
+    119|   const start = manager.startServer()
+    120|   const stopped = expect(start).rejects.toThrow('Server startup stoppe…
+    121|   await vi.waitFor(() => expect(host.run).toHaveBeenCalled())
+       |                                           ^
+    122|   await manager.stopServer()
+    123|   answer(listener('127.0.0.1', 912))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: promise resolved "undefined" instead of rejecting
+
+[32m- Expected:[39m 
+Error {
+  "message": "rejected promise",
+}
+
+[31m+ Received:[39m 
+undefined
+
+ ❯ _Assertion.__VITEST_REJECTS__ ../../node_modules/.pnpm/@vitest+expect@3.2.7/node_modules/@vitest/expect/dist/index.js:1610:17
+ ❯ _Assertion.propertyGetter ../../node_modules/.pnpm/chai@5.3.3/node_modules/chai/index.js:1557:27
+ ❯ Object.proxyGetter [as get] ../../node_modules/.pnpm/chai@5.3.3/node_modules/chai/index.js:1645:22
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:120:31
+    118|   manager.on('error', errors)
+    119|   const start = manager.startServer()
+    120|   const stopped = expect(start).rejects.toThrow('Server startup stoppe…
+       |                               ^
+    121|   await vi.waitFor(() => expect(host.run).toHaveBeenCalled())
+    122|   await manager.stopServer()
+ ❯ ../../node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+ ❯ ../../node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+ ❯ ../../node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+ ❯ runWithTimeout ../../node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10
+
+This error originated in "server/__tests__/WindowsServerManagerPortCheck.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "raises nothing for a start that was stopped while the port was read". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+     Errors  1 error
+   Start at  03:52:20
+   Duration  1.31s (transform 92ms, setup 0ms, collect 110ms, tests 1.03s, environment 0ms, prepare 46ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

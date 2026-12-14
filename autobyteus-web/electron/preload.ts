@@ -13,6 +13,8 @@ import type {
 } from '../types/browserShell'
 import type { ServerStatusSnapshot } from '../types/serverStatus'
 
+import type { WindowsDesktop } from '../shared/windows'
+
 type Cleanup = () => void
 
 function registerIpcListener<T>(
@@ -24,7 +26,23 @@ function registerIpcListener<T>(
   return () => ipcRenderer.removeListener(channel, listener as any)
 }
 
+const windowsDesktop: WindowsDesktop = {
+  getWindowsSetupState: () => ipcRenderer.invoke('windows-setup:get-state'),
+  onWindowsSetupState: listener => registerIpcListener('windows-setup:state', listener),
+  chooseWindowsDrive: drive => ipcRenderer.invoke('windows-setup:choose-drive', { drive }),
+  actWindowsSetup: action => ipcRenderer.invoke('windows-setup:act', { action }),
+  getYourAutoByteusInfo: () => ipcRenderer.invoke('your-autobyteus:get-info'),
+  restartWsl: () => ipcRenderer.invoke('your-autobyteus:restart-wsl'),
+  getThisComputerAddresses: () => ipcRenderer.invoke('this-computer:addresses'),
+  pickWindowsFolder: () => ipcRenderer.invoke('windows-shared-folders:pick', { purpose: 'add' }),
+  listWindowsFolders: () => ipcRenderer.invoke('windows-shared-folders:list'),
+  mountWindowsFolder: folder => ipcRenderer.invoke('windows-shared-folders:mount', folder),
+  unmountWindowsFolder: windowsPath => ipcRenderer.invoke('windows-shared-folders:unmount', { windowsPath }),
+  recordWindowsFolder: change => ipcRenderer.invoke('windows-shared-folders:record', change),
+}
+
 contextBridge.exposeInMainWorld('electronAPI', {
+  ...windowsDesktop,
   sendPing: (message: string) => ipcRenderer.send('ping', message),
   onPong: (callback: (response: string) => void) =>
     ipcRenderer.on('pong', (event, response) => callback(response)),

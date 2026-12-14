@@ -1,0 +1,10 @@
+# IMP-94-engine-view 2026-12-13T14:39:37Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 8c27d356567f3b906f848dc58c0ad59c867d5609; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; node /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/windows-engine-view.mjs windows-engine-view-94
+PASS [ 'missing-en', 'add-en', 'off-en', 'on-en', 'missing-zh' ]
+{
+  checks: [ 'missing-en', 'add-en', 'off-en', 'on-en', 'missing-zh' ],
+  errors: [],
+  cleanup: { scratchRemoved: true, browserClosed: true }
+}
+# exit 0

@@ -3,19 +3,22 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 
 /** Settings → Extensions for each kind of window (VIS-V1-01…V1-04, V13-01, V13-03; REQ-001, REQ-005, REQ-011). */
-const { open, windowNode, access, entry } = vi.hoisted(() => ({
+const { open, windowNode, access, entry, query } = vi.hoisted(() => ({
   open: vi.fn(),
-  windowNode: { isEmbeddedWindow: true, entryId: 'embedded-local' },
+  query: {} as { extension?: string },
+  windowNode: { isEmbeddedWindow: true, isWindowsOwnWindow: false, entryId: 'embedded-local' },
   access: { state: 'connected' as string | null },
   entry: { name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695' },
 }))
 vi.mock('~/stores/windowNodeContextStore', () => ({ useWindowNodeContextStore: () => windowNode }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ getEntryById: () => entry }) }))
-// autobyteus-808: `?extension=` opens a card; these windows open the page without one.
-vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('vue-router')>()), useRoute: () => ({ query: {} }) }))
+vi.mock('vue-router', async (original) => ({ ...(await original<typeof import('vue-router')>()), useRouter: () => ({ push: vi.fn() }), useRoute: () => ({ query }) }))
 vi.mock('~/stores/nodeAccessStore', () => ({ useNodeAccessStore: () => ({ initialize: vi.fn(async () => undefined), stateOf: () => access.state }) }))
 
+import { useSharedFoldersStore } from '~/stores/sharedFoldersStore'
+import { useManagedComputersStore } from '~/stores/managedComputersStore'
 import ExtensionsManager from '../../ExtensionsManager.vue'
+import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 
 const render = () => mount(ExtensionsManager, { global: { stubs: { ExtensionCard: { props: ['item'], template: '<div class="card">{{ item.id }}</div>' }, ExtensionDialogs: { template: '<div />' }, NuxtLink: { template: '<a><slot /></a>' } } } })
@@ -24,10 +27,11 @@ const list = (catalog: string, ids: string[]) => ({ catalog, platform: 'darwin-a
 describe('ExtensionsManager', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
-    Object.assign(windowNode, { isEmbeddedWindow: true, entryId: 'embedded-local' })
+    Object.assign(windowNode, { isEmbeddedWindow: true, isWindowsOwnWindow: false, entryId: 'embedded-local' })
     Object.assign(entry, { name: 'Embedded Node', baseUrl: 'http://127.0.0.1:29695' })
     access.state = 'connected'
     ;(window as any).electronAPI = {}
+    delete query.extension
     open.mockReset()
     vi.spyOn(useExtensionsStore(), 'open').mockImplementation(open)
   })
@@ -42,6 +46,95 @@ describe('ExtensionsManager', () => {
     expect(wrapper.get('[data-testid="extensions-node-line"]').findAll('span').map((span) => span.text())).toEqual(['Extensions of', 'Embedded Node', '· this computer'])
     expect(wrapper.findAll('.card').map((card) => card.text())).toEqual(['voice-input'])
     expect(wrapper.find('[data-testid="extensions-voice-note"]').exists()).toBe(false)
+  })
+
+  describe.each([true, false])('DS-B10 own window, Windows=%s', (windows) => {
+    it.each(['missing', 'no Linux build', 'off', 'on'])('engine: %s', async (scenario) => {
+      windowNode.isWindowsOwnWindow = windows
+      window.electronAPI.getYourAutoByteusInfo = vi.fn(async () => ({
+        drive: 'D', diskBytes: 2e9, version: '1.0.0', wslNetworkingRequested: 'nat' as const, wslConfigNewerThanVm: false,
+      }))
+      useWindowsSetupStore().state = {
+        step: 'ready', status: 'done', freshlySetUp: true, drive: 'D', drives: [], failure: null,
+        steps: { wsl: 'done', download: 'done', setUp: 'done', start: 'done' }, progress: { doneBytes: 1, totalBytes: 1 },
+      }
+      const store = useExtensionsStore()
+      const install = vi.spyOn(store, 'install').mockResolvedValue()
+      const observe = vi.spyOn(useManagedComputersStore(), 'observe').mockReturnValue(vi.fn())
+      const folders = useSharedFoldersStore()
+      const refresh = vi.spyOn(folders, 'refresh').mockResolvedValue()
+      const pick = vi.spyOn(folders, 'startPick').mockResolvedValue()
+      folders.list = { added: [], maxAdded: 10, sharedRoot: { path: '/home/vncuser/AutoByteus-Shared', writable: true, canBeWritable: true, missing: false } }
+      const missing = scenario === 'missing'
+      const on = scenario === 'on'
+      const installed = on || scenario === 'off'
+      store.list = { catalog: 'verified', platform: windows ? 'linux-x64' : 'darwin-arm64', extensions: missing ? [] : [{
+        id: 'computer-engine', provides: 'computer-engine', name: 'Catalog Engine', description: 'Computers',
+        platforms: installed ? ['linux-x64', 'darwin-arm64'] : ['darwin-x64'],
+        state: installed ? 'installed' : 'notAvailableHere', notAvailableReason: installed ? null : 'platform',
+        catalogVersion: '1.0.0', networkKind: null, translations: null, installedVersion: installed ? '1.0.0' : null,
+        progress: null, enabled: installed ? on : null, ready: installed ? on : null,
+        message: null, starting: false, update: null, updateFailure: null, failureMessage: null,
+      }] }
+      query.extension = 'computer-engine'
+      const originalScroll = Element.prototype.scrollIntoView
+      const scroll = vi.fn()
+      Element.prototype.scrollIntoView = scroll
+      const wrapper = mount(ExtensionsManager, { attachTo: document.body, global: { stubs: {
+        ExtensionDialogs: { template: '<div />' }, ExtensionPageFrame: true, ComputerDialogs: true,
+      } } })
+      try {
+        await flushPromises()
+        expect(open).toHaveBeenCalledOnce()
+        expect(install).not.toHaveBeenCalled()
+        expect(store.itemOf('computer-engine') === null).toBe(missing)
+        expect(Boolean(store.openPages['computer-engine'])).toBe(installed)
+        expect(wrapper.findAll('[data-testid="extension-card-computer-engine"]')).toHaveLength(Number(windows || !missing))
+        expect(wrapper.findAll('[data-testid="computer-own"]')).toHaveLength(Number(windows))
+        expect(wrapper.find('[data-testid="managed-computers"]').exists()).toBe(on)
+        expect(wrapper.find('[data-testid="computers-new"]').exists()).toBe(on)
+        expect(observe).toHaveBeenCalledTimes(Number(on))
+        expect(refresh).toHaveBeenCalledTimes(Number(windows || on))
+        expect(wrapper.find('[data-testid="shared-folders-list"]').exists()).toBe(windows || on)
+        if (windows || on) {
+          expect(scroll).toHaveBeenCalledWith({ block: 'start' })
+          expect(wrapper.get('[data-testid="shared-folders-list"]').text()).toContain('AutoByteus-Shared')
+          await wrapper.get('[data-testid="shared-folders-add"]').trigger('click')
+          expect(pick).toHaveBeenCalledOnce()
+        }
+        if (!windows && missing) return
+        const card = wrapper.get('[data-testid="extension-card-computer-engine"]')
+        expect(card.find('[data-testid="extension-install-computer-engine"]').exists()).toBe(false)
+        expect(card.find('[data-testid="extension-remove-computer-engine"]').exists()).toBe(installed)
+        if (windows) expect(card.get('[data-testid="computer-own"]').text()).toContain('Your AutoByteus')
+        if (missing) {
+          expect(card.get('h3').text()).toBe('Computer Engine')
+          expect(card.text()).toContain('Runs computers for you and your agents.')
+          expect(card.get('[data-testid="extension-state-computer-engine"]').text()).toBe('Not available on this computer')
+          expect(card.get('[data-testid="extension-not-available-computer-engine"]').text())
+            .toBe('The Computer Engine is not available for this computer yet.')
+        } else {
+          expect(card.get('h3').text()).toBe('Catalog Engine')
+          if (!installed) expect(card.get('[data-testid="extension-not-available-computer-engine"]').text())
+            .toContain(windows ? 'Linux (x64)' : 'macOS (Apple silicon)')
+        }
+        if (windows && missing) {
+          store.list = { catalog: 'unreachable', platform: 'linux-x64', extensions: [] }
+          await flushPromises()
+          expect(wrapper.find('[data-testid="extensions-catalog-offline"]').exists()).toBe(true)
+          expect(wrapper.findAll('[data-testid="shared-folders-list"]')).toHaveLength(1)
+          expect(store.itemOf('computer-engine')).toBeNull()
+        }
+        if (installed) {
+          await card.get('[data-testid="extension-toggle-page-computer-engine"]').trigger('click')
+          expect(card.find('[data-testid="shared-folders-list"]').exists()).toBe(windows)
+          expect(card.findAll('[data-testid="computer-own"]')).toHaveLength(Number(windows))
+        }
+      } finally {
+        wrapper.unmount()
+        Element.prototype.scrollIntoView = originalScroll
+      }
+    })
   })
 
   it('a Docker node\'s window: its address, its own list, and the note that Voice Input belongs to this computer (V1-02)', async () => {

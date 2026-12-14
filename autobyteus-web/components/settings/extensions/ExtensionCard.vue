@@ -38,10 +38,12 @@
           @click="onUpdate"
         >{{ t('extensions.card.update', { version: item.catalogVersion ?? '' }) }}</button>
         <p v-if="item.state === 'notAvailableHere'" class="mt-3 text-sm text-gray-500" :data-testid="`extension-not-available-${item.id}`">
-          {{ item.notAvailableReason === 'newerAutoByteus'
-            ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
-            : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer', { name: shown.name })
-            : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
+          <slot name="unavailable">
+            {{ item.notAvailableReason === 'newerAutoByteus'
+              ? t('extensions.card.needsNewerApp', { name: shown.name, version: item.catalogVersion ?? '' })
+              : item.notAvailableReason === 'container' ? t('extensions.card.notAvailableContainer', { name: shown.name })
+              : t('extensions.card.notAvailable', { platform: platformLabel(platform), platforms: item.platforms.map(platformLabel).join(', ') }) }}
+          </slot>
         </p>
         <div v-else-if="progress" class="mt-3 max-w-xl" :data-testid="`extension-progress-${item.id}`" role="status" aria-live="polite">
           <div class="flex items-center justify-between gap-3 text-sm">
@@ -151,6 +153,7 @@
       </div>
     </div>
 
+    <slot name="windows-node" />
     <div v-if="open && installed && !removing" :id="`extension-body-${item.id}`" class="border-t border-gray-100 px-5 py-5">
       <slot name="before-page" />
       <ExtensionPageFrame :extension-id="item.id" :title="t('extensions.page.title', { name: shown.name })" />

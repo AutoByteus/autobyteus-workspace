@@ -1,0 +1,24 @@
+# B-PC-007-start | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | actual profile bootstrap status and timing
+# B-PC 007 Windows x64 WSL on, 05604f6fe0, approved test copy only. LIMITED task ab-api792r7, contract 2; 42817 server, 42818 owned loopback renderer control, 42819 localhost release fixture. UTC; setup states from preload.
+Sun Dec 13 15:55:11 UTC 2026
+SUCCESS: The scheduled task "ab-api792r7" has successfully been created.
+{"LogonType":3,"RunLevel":0,"State":"Ready","Action":"/d /c D:\\autobyteus-test\\api792r7\\run.cmd"}
+Sun Dec 13 15:55:16 UTC 2026
+UTC=2026-12-13T15:55:18.5666606Z before-launch Cfree=20174782464 Dfree=123190059008
+SUCCESS: Attempted to run the scheduled task "ab-api792r7".
+2026-12-13T15:55:19.168Z 134 integrity=medium profile=e2e distribution=AutoByteus-E2E-01d6d18a9818ddf73de0 contract=2 Cfree=20174876672
+2026-12-13T15:55:19.274Z 239 app PID 10056
+2026-12-13T15:55:25.483Z null Cfree=20174340096
+2026-12-13T15:55:25.662Z {"step":"check","status":"running","drive":null,"drives":[],"steps":{"wsl":"waiting","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":0,"firstStart":false} Cfree=20174340096
+2026-12-13T15:55:26.826Z {"step":"wsl","status":"needsUser","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433241970,"firstStart":true,"line":"Needs about 10 GB of free space on D:."} Cfree=20174340096
+2026-12-13T15:55:28.372Z {"step":"wsl","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"waiting","setUp":"waiting","start":"waiting"},"bytes":0,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174340096
+2026-12-13T15:55:28.722Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":4325376,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174274560
+2026-12-13T15:55:33.563Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":514173652,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174348288
+2026-12-13T15:55:37.947Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1017605888,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174278656
+2026-12-13T15:55:41.999Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":1504359104,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174262272
+2026-12-13T15:55:46.223Z {"step":"download","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"running","setUp":"waiting","start":"waiting"},"bytes":2013080128,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174249984
+2026-12-13T15:56:25.974Z {"step":"setUp","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"running","start":"waiting"},"bytes":2433241970,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20174249984
+2026-12-13T15:57:06.243Z {"step":"start","status":"running","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"running"},"bytes":2433241970,"total":2433241970,"firstStart":true,"line":"Setting up on D: (about 10 GB)."} Cfree=20139126784
+2026-12-13T15:57:18.900Z {"step":"ready","status":"done","drive":"D","drives":[{"letter":"D","freeBytes":123180687360,"fits":true}],"steps":{"wsl":"done","download":"done","setUp":"done","start":"done"},"bytes":2433241970,"total":2433241970,"firstStart":false} Cfree=20100984832
+Sun Dec 13 15:57:24 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":{"status":"running","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"}}

@@ -1,0 +1,27 @@
+# IMP-11-validate 2026-12-13T06:18:05Z 26.5.2 Darwin arm64 Node v22.23.1 uid 501
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-netplan @ 8b1482dc2be817ffb62d5efb911100964f44d036
+# env -i PATH="$PATH" HOME=<temp> TMPDIR=<temp> TEST_LIMACTL=<temp>/lima/bin/limactl node --test --test-name-pattern=AC-A5 tests/computer-engine.test.mjs
+# archive from PINS.lima.url verified before extraction; SHA-256:
+79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1  /private/tmp/np792.dmH17ov9/lima.tgz
+limactl version 2.3.1
+TAP version 13
+# time="2026-12-13T07:18:06+01:00" level=info msg="`/tmp/ce-2h2ArW/case-1/data/vm.yaml`: OK"
+# time="2026-12-13T07:18:06+01:00" level=info msg="`/tmp/ce-2h2ArW/case-1/vm/a1b2c3/c/lima.yaml`: OK"
+# Subtest: 792 AC-A5: Ubuntu networking is optional for first setup and in-place update boots
+ok 1 - 792 AC-A5: Ubuntu networking is optional for first setup and in-place update boots
+  ---
+  duration_ms: 549.696417
+  type: 'test'
+  ...
+# limactl validate vm.yaml passed
+# limactl validate lima.yaml passed
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 607.460709
+# exit 0

@@ -1,0 +1,38 @@
+# IMP-141-scope 2026-12-13T18:26:39Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 5f2444b29975bd7a3e988435a5d18f1fc98ce40c; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+git diff --check 5f383d77fd HEAD -- . ':!tickets'
+git diff --exit-code 5f383d77fd HEAD -- autobyteus-server-ts/src/computers/computer-folders.ts .github/workflows/release-desktop.yml scripts/desktop-package autobyteus-server-ts/docker/wsl/ autobyteus-web/graphql autobyteus-web/generated 'autobyteus-*-contracts/**'
+git diff --cached --check
+echo 'Protected paths unchanged; patch whitespace OK'
+python3 - <<'PY'
+from pathlib import Path
+import subprocess
+for line in subprocess.check_output(['git', 'diff', '--numstat', '5f383d77fd', 'HEAD', '--', 'autobyteus-web', 'autobyteus-server-ts'],text=True).splitlines():
+    added,removed,path=line.split('\t')
+    if 'tests/' in path or '__tests__/' in path: continue
+    size=sum(bool(row.strip()) for row in Path(path).read_text().splitlines())
+    delta=int(added)+int(removed)
+    print(f'{path}: {size} nonempty lines; delta {delta}')
+    assert size <= 500 and delta <= 220
+PY
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+Protected paths unchanged; patch whitespace OK
+autobyteus-server-ts/docker/starter/server-process.mjs: 90 nonempty lines; delta 14
+autobyteus-server-ts/docker/starter/server-supervisor.mjs: 117 nonempty lines; delta 24
+autobyteus-server-ts/docker/starter/starter-paths.mjs: 36 nonempty lines; delta 4
+autobyteus-web/electron/application/electronApplication.ts: 500 nonempty lines; delta 6
+autobyteus-web/electron/privateNetwork/desktopPrivateNetwork.ts: 22 nonempty lines; delta 4
+autobyteus-web/electron/privateNetwork/privateNetworkProxy.ts: 163 nonempty lines; delta 24
+autobyteus-web/electron/server/baseServerManager.ts: 420 nonempty lines; delta 20
+autobyteus-web/electron/server/serverStatusManager.ts: 175 nonempty lines; delta 4
+autobyteus-web/electron/server/services/HealthChecker.ts: 72 nonempty lines; delta 15
+autobyteus-web/electron/server/windowsServerManager.ts: 201 nonempty lines; delta 60
+Licensing is consistent.
+Tracked files scanned: 9862
+Repository artifact hygiene check passed.
+Tracked files scanned: 120002
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0

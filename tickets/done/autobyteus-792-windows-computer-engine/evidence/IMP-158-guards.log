@@ -1,0 +1,38 @@
+# IMP-158-guards 2026-12-14T02:59:57Z macOS 26.5.2 arm64 Node v22.23.1 load { 46.16 29.08 16.44 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ cd autobyteus-web && pnpm guard:web-boundary && pnpm guard:localization-boundary && pnpm audit:localization-literals && pnpm icons:check && cd .. && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+
+> autobyteus@1.5.16 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.16 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+
+> autobyteus@1.5.16 audit:localization-literals /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:58111) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> autobyteus@1.5.16 icons:check /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> node scripts/build-icon-bundle.mjs --check
+
+[icons] the bundle is current.
+Licensing is consistent.
+Tracked files scanned: 9862
+Repository artifact hygiene check failed.
+Tracked files scanned: 120060
+Path-length threshold: 200
+
+Tracked code importing files that are not tracked: 2
+Action: Add the imported file to git (check `git check-ignore -v <file>`: an ignore rule may hide it), or fix the import. A clean checkout cannot build while these are missing.
+ - autobyteus-web/components/server/ServerLoading.vue -> ./PortConflictDetails.vue
+ - autobyteus-web/electron/server/windowsServerManager.ts -> ../windows/windowsPortHolder
+# exit 1

@@ -1,0 +1,12 @@
+# IMP-119-panels-red 2026-12-13T16:53:54Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine b760e354e7c842dee623e8c21885b6c1cc15a09c; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 SharedRoot.spec.ts
+# Red before production edits; test-only working changes for this case on the SHA above.
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts > DS-B3a: Windows implicit share > uses the node mount state despite the implicit Windows grant, then restores access on refresh
+Error: Unable to get [data-testid="shared-folder-missing"]
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts > DS-B3a: Windows implicit share > excludes a missing root from the new computer choices without forgetting a saved selection
+ FAIL  components/settings/sharedFolders/__tests__/SharedRoot.spec.ts > DS-B3a: Windows implicit share > excludes a missing root from the kept computer choices without forgetting a saved selection
+AssertionError: expected true to be false // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+# exit 1

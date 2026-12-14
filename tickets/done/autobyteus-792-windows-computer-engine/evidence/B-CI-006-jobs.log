@@ -1,0 +1,52 @@
+# B-CI 006: cee95ba020 gh api GET runs and /jobs; hosted branch runs requested through Delivery, no publication.
+Sun Dec 13 14:53:26 UTC 2026
+49124166445	Desktop Release	1	cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64	codex/autobyteus-792-windows-computer-engine	workflow_dispatch	in_progress	2026-12-13T14:53:00Z
+151112017510	Resolve Release Metadata	in_progress
+49124169120	Server Docker Release	1	cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64	codex/autobyteus-792-windows-computer-engine	workflow_dispatch	in_progress	2026-12-13T14:53:02Z
+151112024865	Resolve Release Metadata	completed	success
+151112047780	Build Server Image (linux/amd64)	in_progress
+151112047786	Build Server Image (linux/arm64)	in_progress
+Sun Dec 13 15:05:02 UTC 2026
+Server Docker build_only: gh api runs and /jobs
+49124169120	completed	cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64	success	2026-12-13T15:02:03Z
+151112024865	Resolve Release Metadata	success
+151112047780	Build Server Image (linux/amd64)	success
+151112047786	Build Server Image (linux/arm64)	success
+151114360018	Publish Server Image	success
+151114434622	Publish Server Package (linux/amd64)	success
+151114434623	Publish Server Package (linux/arm64)	success
+Independent Linux x64 and arm64: gh api actions/jobs/<id>/logs and step results
+151112488012
+Build Linux x64
+success
+Check native and signed-record units	success
+Verify Linux x64 packaged server startup	success
+1256:2026-12-13T14:56:42.6996243Z ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+1576:2026-12-13T14:56:43.1918449Z # pass 84
+1577:2026-12-13T14:56:43.1918673Z # fail 0
+151112488017
+Build Linux ARM64
+success
+Check native and signed-record units	success
+Verify Linux ARM64 packaged server startup	success
+1240:2026-12-13T14:57:02.5132179Z ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+1560:2026-12-13T14:57:03.0014400Z # pass 84
+1561:2026-12-13T14:57:03.0014583Z # fail 0
+2026-12-13T15:21:32Z 49124166445 cee95ba020991b3bfdf30cbb7c6ac8a8d9979f64 completed failure
+151112017510 Resolve Release Metadata completed success 2026-12-13T14:54:30Z
+151112487998 Build and verify Windows Linux archive completed failure 2026-12-13T15:03:44Z
+151112488012 Build Linux x64 completed success 2026-12-13T15:02:52Z
+151112488017 Build Linux ARM64 completed success 2026-12-13T15:03:46Z
+151112488022 Build macOS Intel x64 completed success 2026-12-13T15:21:18Z
+151112488035 Build macOS ARM64 completed success 2026-12-13T15:20:27Z
+151112488073 Build Windows x64 completed success 2026-12-13T15:05:48Z
+151115525516 Sign authenticated Linux desktop releases completed skipped 2026-12-13T15:03:47Z
+151121458338 Publish GitHub Release completed skipped 2026-12-13T15:21:19Z
+Artifacts (metadata only, not downloaded):
+16681646274 macos-arm64 791600674 sha256:d1b87674205a1805d61f8cc7c6ea7f25b99d6933c3df721cf0309143096eb3b5
+16681447304 macos-x64 839667322 sha256:56d41acb173d645b363b1f1e9cbfbe694839d4a778acc282bf122c6a5c5ffa88
+16680543797 windows-x64 144028060 sha256:5570855da1dc82f2f42e2df937eefe964a192643a8c29e63c4cb4df0923b1063
+16680198413 linux-arm64 350655759 sha256:1697b84cc5e82782c5d8bb6eee4b534f77e423b4b7534804fa625182445b0e05
+16680033998 linux-x64 360303488 sha256:e49e82f245220c127387b6f8105bba986cdbca31bbd12ac8809231b6b833a322
+wsl-x64 uploaded: False
+Server image/package job names use Publish even in build-only mode. No tag or publication in build_only (RELEASE.md).

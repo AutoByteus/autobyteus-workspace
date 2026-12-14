@@ -1,0 +1,58 @@
+# B-CI 2026-12-13, base 0c5c22e231 vs ae327b1f13: isolate the repository drift check.
+# B-CI drift isolation: Sun Dec 13 13:00:09 UTC 2026, Darwin arm64, v22.23.1, source /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine
+# git archive 0c5c22e231f9102a1842d1131cf37713bace8770 scripts/desktop-package scripts/validate_linux_updater_metadata.py .github/workflows/release-desktop.yml | tar -xf - -C /private/tmp/ab792_pc.jv5k8a/repro-0c5c22e231
+8eea9e62207fd17b973d7f65f5132b31c9e4a382dee71f7060ace6d14312db5b  .github/workflows/release-desktop.yml
+83cff12dc484912e2bc2379e9db56c514950f5293b5bdbe08a5101eeb221fa7d  scripts/desktop-package/check-release-trust.mjs
+b4163ed4d17e5d237587212036f9ae7f2243b804391ff10cdd5af6a219e340e1  scripts/desktop-package/desktop-signing-witness.test.mjs
+node --test --test-name-pattern="repository drift" scripts/desktop-package/desktop-signing-witness.test.mjs
+TAP version 13
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+ok 1 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 1.406334
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.007625
+exit=0
+# git archive ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 scripts/desktop-package scripts/validate_linux_updater_metadata.py .github/workflows/release-desktop.yml | tar -xf - -C /private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13
+d518d01c2975e5aacd29a917b5efee6fd7455bdcf8edf8f3ada74160475a2576  .github/workflows/release-desktop.yml
+83cff12dc484912e2bc2379e9db56c514950f5293b5bdbe08a5101eeb221fa7d  scripts/desktop-package/check-release-trust.mjs
+b4163ed4d17e5d237587212036f9ae7f2243b804391ff10cdd5af6a219e340e1  scripts/desktop-package/desktop-signing-witness.test.mjs
+node --test --test-name-pattern="repository drift" scripts/desktop-package/desktop-signing-witness.test.mjs
+TAP version 13
+# Subtest: (f) repository drift: the signing files on disk equal the latest reviewed version
+not ok 1 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  ---
+  duration_ms: 1.332666
+  type: 'test'
+  location: '/private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13/scripts/desktop-package/desktop-signing-witness.test.mjs:81:1'
+  failureType: 'testCodeFailure'
+  error: 'Signing code at the commit to tag is not the latest reviewed version: .github/workflows/release-desktop.yml. Review the change and append it to reviewedSigningCode; no tag created.'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    requireState (file:///private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13/scripts/desktop-package/desktop-trust-state.mjs:11:60)
+    checkSigningCodeToTag (file:///private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13/scripts/desktop-package/check-release-trust.mjs:42:3)
+    TestContext.<anonymous> (file:///private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13/scripts/desktop-package/desktop-signing-witness.test.mjs:83:16)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51.417458
+exit=1

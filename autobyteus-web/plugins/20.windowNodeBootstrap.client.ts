@@ -5,6 +5,7 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 function defaultEmbeddedContext(): WindowNodeContext {
   return {
     windowId: 0,
+    nodeSharesThisComputer: true,
     entryId: EMBEDDED_ENTRY_ID,
   };
 }

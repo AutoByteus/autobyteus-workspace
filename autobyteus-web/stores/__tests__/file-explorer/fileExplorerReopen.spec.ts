@@ -9,6 +9,8 @@ const { apolloClientMock, determineFileTypeMock, windowNodeContextStoreMock, rea
   determineFileTypeMock: vi.fn(),
   windowNodeContextStoreMock: {
     isEmbeddedWindow: false,
+    // A Mac or Linux embedded window shares this computer's files (Windows' own node, in WSL, does not).
+    get sharesThisComputersFiles() { return this.isEmbeddedWindow; },
     getBoundEndpoints: () => ({ rest: 'https://node.example/rest' }),
   },
   readLocalTextFile: vi.fn(),

@@ -1,0 +1,63 @@
+# B-NET-008-reopen | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Quit from error, verify socket and WSL state, time fresh mirrored opening independently and check Mac path.
+Sun Dec 13 17:53:52 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:53:55.0819240Z
+Elapsed=1.2245857 Task=Ready result=0 Cfree=19757867008
+exit=0
+2026-12-13T17:53:55.531Z 128255 app exit 0 null Cfree=19757867008
+[2026-12-13T17:53:38.778Z] [INFO] [electron.embedded-server.stdout] Ending remaining vncuser processes:
+[2026-12-13T17:53:43.390Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+wait=10.0803163 s after task Ready, running=True
+2026-12-13T17:54:29.5616167Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 17:54:32 UTC 2026
+2026-12-13T17:54:34.7037356Z
+State=TimeWait test-port-local=True count=11 owner=0 who=other/exited
+check complete
+2026-12-13T17:54:35.2515360Z task=Ready
+AutoByteus-E2E-7c09fc1c38999e6a8ef3
+Sun Dec 13 17:54:35 UTC 2026
+  UID   PID  PPID STAT COMMAND         ELAPSED
+    0     1     0 Sl+  init(AutoByteus     114
+    0   170     1 S    Relay(171)           61
+    0   239   170 Ss   supervisord          58
+ 1000   249   239 S    dbus-daemon          57
+ 1000   250   239 S    Xvnc                 57
+ 1000   251   239 S    sh                   57
+ 1000   252   239 S    sleep                57
+ 1000   256   239 Sl   copyq                57
+ 1000   263   251 S    xrdb                 57
+ 1000   287   256 Sl   copyq                57
+ 1000   292   256 S    copyq                57
+    0   369     1 Ss   SessionLeader         0
+    0   370   369 S    Relay(371)            0
+    0   371   370 Ss+  bash                  0
+    0   374   371 S+   bash                  0
+    0   375   374 R+   ps                    0
+    0   376   374 S+   head                  0
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+Sun Dec 13 17:54:40 UTC 2026
+only test guest stopped for isolated reset or cleanup
+2026-12-13T17:54:42.7473059Z
+task=Ready Cfree=19753975808
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

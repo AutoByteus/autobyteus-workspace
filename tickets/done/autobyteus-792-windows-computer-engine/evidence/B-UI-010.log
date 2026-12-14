@@ -1,0 +1,119 @@
+# B-UI-010 | 2026-12-14T04:23:58Z | 96499c4d5998f62e30c14e0d9ac76fce984397a1 (source = ab74281aebd4dc53683c52a84272fba3e3a69165) | env -i, scratch HOME/TMPDIR: pnpm -C autobyteus-web test:nuxt <3 specs> --run --maxWorkers=1
+
+> autobyteus@1.5.16 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> cross-env NUXT_TEST=true vitest --run --maxWorkers=1 components/folderPicker/__tests__/nativeFolderConsumers.spec.ts components/settings/__tests__/ExtensionsManager.spec.ts components/windowsSetup/__tests__/WindowsSetup.spec.ts
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/settings/__tests__/ExtensionsManager.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/settings/__tests__/ExtensionsManager.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/settings/__tests__/ExtensionsManager.spec.ts (16 tests) 124ms
+stderr | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > says from the start that restarting WSL can take about two minutes (CR-18)
+serverStore: Updating server status with: {
+  status: [32m'restarting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'starting'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a starting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'error'[39m, message: [32m'Backend port 42817 is in use'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'restarting'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: {
+  status: [32m'restarting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds a line once a restarting is reported slow, and drops it when it ends
+serverStore: Updating server status with: { status: [32m'error'[39m, message: [32m'Backend port 42817 is in use'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > shows no slow-start line while an update runs
+serverStore: Updating server status with: {
+  status: [32m'starting'[39m,
+  message: [32m'Startup is taking longer than usual. Waiting for the backend; see logs for details.'[39m
+}
+serverStore: Updating server status with: { status: [32m'updating'[39m, targetVersion: [32m'1.6.1'[39m }
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the Windows program that holds the port, as Mac and Linux do (CR-17)
+serverStore: Updating server status with: {
+  status: [32m'error'[39m,
+  message: [32m'Backend port 42817 is in use'[39m,
+  diagnostic: {
+    kind: [32m'port-conflict'[39m,
+    port: [33m42817[39m,
+    inspection: [32m'available'[39m,
+    observedAt: [32m'now'[39m,
+    owners: [ [36m[Object][39m, [36m[Object][39m ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > names the program that holds the port on a first install too (CR-20)
+serverStore: Updating server status with: {
+  status: [32m'error'[39m,
+  message: [32m'Backend port 42817 is in use'[39m,
+  diagnostic: {
+    kind: [32m'port-conflict'[39m,
+    port: [33m42817[39m,
+    inspection: [32m'available'[39m,
+    observedAt: [32m'now'[39m,
+    owners: [ [36m[Object][39m ]
+  }
+}
+
+stdout | components/windowsSetup/__tests__/WindowsSetup.spec.ts > adds nothing to a first install that failed for another reason (CR-20)
+serverStore: Updating server status with: {
+  status: [32m'error'[39m,
+  message: [32m'Backend port 42817 is in use'[39m,
+  diagnostic: [90mundefined[39m
+}
+
+ ✓ components/windowsSetup/__tests__/WindowsSetup.spec.ts (25 tests) 75ms
+stderr | components/folderPicker/__tests__/nativeFolderConsumers.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/folderPicker/__tests__/nativeFolderConsumers.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/folderPicker/__tests__/nativeFolderConsumers.spec.ts (8 tests) 60ms
+
+ Test Files  3 passed (3)
+      Tests  49 passed (49)
+   Start at  05:24:01
+   Duration  15.32s (transform 6.02s, setup 12.31s, collect 1.29s, tests 260ms, environment 619ms, prepare 357ms)
+
+exit=0

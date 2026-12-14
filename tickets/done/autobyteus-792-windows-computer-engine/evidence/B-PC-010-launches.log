@@ -1,0 +1,26 @@
+# B-PC-010-launches | 2026-12-14T04:12:53Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | every launch of the test copy this round: integrity, test-only precheck skips, exit codes
+Mon Dec 14 04:12:53 UTC 2026
+2026-12-14T03:49:07.663Z 127 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19555258368
+2026-12-14T03:49:07.665Z 128 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T03:49:07.759Z 222 app PID 13504
+2026-12-14T03:52:56.619Z 229082 app exit 0 null Cfree=19514871808
+2026-12-14T03:53:08.245Z 129 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19514867712
+2026-12-14T03:53:08.248Z 131 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T03:53:08.272Z 155 app PID 9992
+2026-12-14T03:54:08.610Z 60493 app exit 0 null Cfree=19510259712
+2026-12-14T03:54:32.609Z 117 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19510460416
+2026-12-14T03:54:32.612Z 119 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T03:54:32.634Z 141 app PID 13256
+2026-12-14T04:04:22.175Z 589682 app exit 0 null Cfree=19505266688
+2026-12-14T04:04:26.040Z 121 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19505786880
+2026-12-14T04:04:26.043Z 123 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T04:04:26.066Z 146 app PID 14716
+2026-12-14T04:04:45.274Z 19354 app exit 0 null Cfree=19505692672
+2026-12-14T04:08:24.118Z 123 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19539611648
+2026-12-14T04:08:24.120Z 124 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T04:08:24.143Z 147 app PID 15072
+2026-12-14T04:12:10.844Z 226848 app exit 0 null Cfree=19501092864
+2026-12-14T04:12:22.000Z 120 integrity=medium profile=e2e distribution=AutoByteus-E2E-876a0cd48c17237bba45 contract=2 Cfree=19535261696
+2026-12-14T04:12:22.025Z 144 app PID 10612
+2026-12-14T04:12:44.044Z 22163 app exit 0 null Cfree=19495735296
+exit=0

@@ -1,0 +1,94 @@
+# B-ART-010-starter-in-archive | 2026-12-14T03:47:28Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | macOS, archive from job 151372600544 (joined SHA-256 1bd9dbc32727558e38a7fef3d615ce4bd40b0ae5a2d931bb5aba7c61adcff564)
+# commands: tar -xzf <joined parts> <starter dir, root script, supervisor conf> into an empty directory; ls -lR; sha256 of each against git show <commit>:autobyteus-server-ts/docker/...
+## listing
+etc:
+total 0
+drwxr-xr-x@ 3 normy  wheel  96 Dec 14 04:47 supervisor
+
+etc/supervisor:
+total 0
+drwxr-xr-x@ 3 normy  wheel  96 Dec 14 04:47 conf.d
+
+etc/supervisor/conf.d:
+total 8
+-rw-r--r--@ 1 normy  wheel  774 Dec 14 04:28 supervisor-autobyteus-server.conf
+
+opt:
+total 0
+drwxr-xr-x@ 3 normy  wheel  96 Dec 14 04:47 autobyteus
+
+opt/autobyteus:
+total 0
+drwxr-xr-x@ 23 normy  wheel  736 Dec 14 04:32 starter
+
+opt/autobyteus/starter:
+total 232
+-rw-r--r--@ 1 normy  wheel  3118 Dec 14 04:28 cli.mjs
+-rw-r--r--@ 1 normy  wheel  2441 Dec 14 04:28 data-copy.mjs
+-rw-r--r--@ 1 normy  wheel  6541 Dec 14 04:28 node-starter.mjs
+-rw-r--r--@ 1 normy  wheel  7804 Dec 14 04:28 package-store.mjs
+-rw-r--r--@ 1 normy  wheel  4303 Dec 14 04:28 package-verifier.mjs
+-rw-r--r--@ 1 normy  wheel  4451 Dec 14 04:28 release-source.mjs
+-rw-r--r--@ 1 normy  wheel  1281 Dec 14 04:28 release-version.mjs
+-rw-r--r--@ 1 normy  wheel  3876 Dec 14 04:28 self-check.mjs
+-rw-r--r--@ 1 normy  wheel   113 Dec 14 04:28 server-package-signing-key.pem
+-rw-r--r--@ 1 normy  wheel  3723 Dec 14 04:28 server-process.mjs
+-rw-r--r--@ 1 normy  wheel  4715 Dec 14 04:28 server-supervisor.mjs
+-rw-r--r--@ 1 normy  wheel   354 Dec 14 04:28 starter-log.mjs
+-rw-r--r--@ 1 normy  wheel  2190 Dec 14 04:28 starter-paths.mjs
+-rw-r--r--@ 1 normy  wheel  3184 Dec 14 04:28 starter-socket.mjs
+-rw-r--r--@ 1 normy  wheel   540 Dec 14 04:28 starter.mjs
+-rw-r--r--@ 1 normy  wheel   827 Dec 14 04:28 state-file.mjs
+-rw-r--r--@ 1 normy  wheel  1953 Dec 14 04:28 system-facts.mjs
+-rw-r--r--@ 1 normy  wheel   584 Dec 14 04:28 update-error.mjs
+-rw-r--r--@ 1 normy  wheel  8700 Dec 14 04:28 update-run.mjs
+-rw-r--r--@ 1 normy  wheel  4527 Dec 14 04:28 update-service.mjs
+-rw-r--r--@ 1 normy  wheel  3545 Dec 14 04:28 update-status.mjs
+
+usr:
+total 0
+drwxr-xr-x@ 3 normy  wheel  96 Dec 14 04:47 local
+
+usr/local:
+total 0
+drwxr-xr-x@ 3 normy  wheel  96 Dec 14 04:47 bin
+
+usr/local/bin:
+total 16
+-rwxr-xr-x@ 1 normy  wheel  8118 Dec 14 04:28 autobyteus-wsl-start
+## compare (archive vs source commit)
+same   94c700e287f5a2890a6f576a2138abd520ef9ef44c5c00420f2c008d120524ee opt/autobyteus/starter/cli.mjs == autobyteus-server-ts/docker/starter/cli.mjs
+same   06d1e1774be772d4cb215f7e0595d07b2d2c8e13aa9e0255dbe3417859b78236 opt/autobyteus/starter/data-copy.mjs == autobyteus-server-ts/docker/starter/data-copy.mjs
+same   5f70a0bb998c9a35ad74d62ec45b261bbbe072f569a0399888860776efa3ca7f opt/autobyteus/starter/node-starter.mjs == autobyteus-server-ts/docker/starter/node-starter.mjs
+same   8c0825a4ea154c6f399916fc4815f030246ea6bcc0249e80c06ab39e565279a3 opt/autobyteus/starter/package-store.mjs == autobyteus-server-ts/docker/starter/package-store.mjs
+same   e7ae1d0e16e68178e62d9fa03fc0f8ec00959ce392cc96fc9cb85d013676bcd1 opt/autobyteus/starter/package-verifier.mjs == autobyteus-server-ts/docker/starter/package-verifier.mjs
+same   d3e0cb8d51dfb2c5514c311e269f67854cbd0a0fe67ac011dac04b785c3fdab2 opt/autobyteus/starter/release-source.mjs == autobyteus-server-ts/docker/starter/release-source.mjs
+same   9fb6d43762647c344178eb50ff8e82c336b0299e484bd38824516d77669bf09c opt/autobyteus/starter/release-version.mjs == autobyteus-server-ts/docker/starter/release-version.mjs
+same   7c6cb7ce72d6d100d4ebf9dfb2ab7fcf6222cf975f9a26a2144d767cfbf657eb opt/autobyteus/starter/self-check.mjs == autobyteus-server-ts/docker/starter/self-check.mjs
+same   4e413af775375237978735385b11b292dee22dfe6b0822a53ef654fdf3735dee opt/autobyteus/starter/server-process.mjs == autobyteus-server-ts/docker/starter/server-process.mjs
+same   4982d25f103f9602a7d6bda3c9e47aa9aae21786f6f38d1e5e226a97305bcdfd opt/autobyteus/starter/server-supervisor.mjs == autobyteus-server-ts/docker/starter/server-supervisor.mjs
+same   447ae5c0babc255b86b56a2358dee8767c94a1655d48a914fd2565898b5c8a03 opt/autobyteus/starter/starter-log.mjs == autobyteus-server-ts/docker/starter/starter-log.mjs
+same   d922d018857476c41705bc091eb16a8b279b0ab063942d1d3a72a4a5c704e617 opt/autobyteus/starter/starter-paths.mjs == autobyteus-server-ts/docker/starter/starter-paths.mjs
+same   e1d46f3e8bfebfdf735ef619e7068563342c9ba1d5f7441dcdf9edd8d4922cea opt/autobyteus/starter/starter-socket.mjs == autobyteus-server-ts/docker/starter/starter-socket.mjs
+same   a3bbdd754597424010a37c64a0b466d0088f03064c4fb734a47671024d056c34 opt/autobyteus/starter/starter.mjs == autobyteus-server-ts/docker/starter/starter.mjs
+same   d019f3729bbc63c722b49687344553d444d5b3b87ad117849c863d71daf0dc36 opt/autobyteus/starter/state-file.mjs == autobyteus-server-ts/docker/starter/state-file.mjs
+same   bccb60971f66110c0f4cbf86768c977a09a120c453827128beeaddb906f2be35 opt/autobyteus/starter/system-facts.mjs == autobyteus-server-ts/docker/starter/system-facts.mjs
+same   3338cb238919cb49a401f8c7a576fdc687ac48ac473a58ced741cdd798882b56 opt/autobyteus/starter/update-error.mjs == autobyteus-server-ts/docker/starter/update-error.mjs
+same   6345b7b5277fcc67e6d5ab9d243b13b3723c9ae13dd52eac963d40613d8fa1f8 opt/autobyteus/starter/update-run.mjs == autobyteus-server-ts/docker/starter/update-run.mjs
+same   bdc1191d626524eda63e63e36f2ac82057ca35009f34cf9b1cb5d1959a9ddea3 opt/autobyteus/starter/update-service.mjs == autobyteus-server-ts/docker/starter/update-service.mjs
+same   6af2ee110f48e37020032eef5efc8d1257e1954bc340c3069484317adc2f159d opt/autobyteus/starter/update-status.mjs == autobyteus-server-ts/docker/starter/update-status.mjs
+same   6791263e208c75c79c0401ff524c9f2f8896060c68068ad7ec5f300cdd1472ca usr/local/bin/autobyteus-wsl-start == autobyteus-server-ts/docker/wsl/autobyteus-wsl-start
+same   fbd332c8612be4fda10440d49115e2200117f2c7c32f1c415e45e2723747efb2 etc/supervisor/conf.d/supervisor-autobyteus-server.conf == autobyteus-server-ts/docker/supervisor-autobyteus-server.conf
+matched 22 of 22
+source .mjs outside tests/: 20
+2:; The starter chooses and runs the node's server package; it exits with the server's exit code, so
+6:command=/bin/bash -lc 'exec node /opt/autobyteus/starter/starter.mjs'
+7:directory=/opt/autobyteus/starter
+== 300 s WSL bind bound, in the shipped files
+opt/autobyteus/starter/node-starter.mjs:54:    this.#supervisor = new ServerSupervisor({ ...server, socketPath: paths.socket, stopMs: limits.stopMs, portFreeMs: limits.portFreeMs, log })
+opt/autobyteus/starter/server-supervisor.mjs:21:  #portFreeMs
+opt/autobyteus/starter/server-supervisor.mjs:31:  constructor({ launchCredential, host, port, dataDir, socketPath, stopMs, portFreeMs, log }) {
+opt/autobyteus/starter/server-supervisor.mjs:38:    this.#portFreeMs = portFreeMs
+opt/autobyteus/starter/server-supervisor.mjs:104:    const deadline = Date.now() + this.#portFreeMs
+opt/autobyteus/starter/server-supervisor.mjs:117:        this.#log('server-port-still-in-use', { port: this.#port, waitedMs: this.#portFreeMs })
+opt/autobyteus/starter/starter-paths.mjs:29:  portFreeMs: process.env.AUTOBYTEUS_WSL_NETWORKING === undefined ? 30_000 : 300_000,

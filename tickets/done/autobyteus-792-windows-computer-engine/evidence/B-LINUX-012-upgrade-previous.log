@@ -1,0 +1,36 @@
+# B-LINUX-012-upgrade-previous | 2026-12-14T07:27:29Z | 7def4fb3e0 build (run 49225904656 / 49225908790), app code equal to merged b6882cd23a | macOS arm64 host, Lima 2.3.1 vz VM, Ubuntu 24.04 arm64
+# previous release v1.5.17-beta.1 from a clean state: creates "Upgrade Check Agent", same journey, clean quit
+AppImage: previous release v1.5.17-beta.1 525a94ad3574d315226a23976b9677a57be8b5bb5b6006b933520cfed477a823  app.AppImage
+data folder before start: none
+2026-12-14T07:25:29.130Z started app.AppImage pid 9111
+2026-12-14T07:25:30.928Z server status starting
+2026-12-14T07:25:38.035Z server status running
+2026-12-14T07:25:38.104Z first start status [ 'running', 'Healthy' ] GET [ 200, 'ok' ] listen pids [ 9212 ]
+2026-12-14T07:25:38.134Z created {"data":{"createAgentDefinition":{"id":"upgrade-check-agent","name":"Upgrade Check Agent"}}}
+2026-12-14T07:25:42.417Z window title  | url file:#/chat
+2026-12-14T07:25:42.632Z click Nodes
+2026-12-14T07:25:42.756Z click node-manager-tab-phoneSetup
+2026-12-14T07:25:42.788Z Phone Setup Off network {"code":200,"network":{"computerName":"lima-lx","runsInContainer":false,"configuredBaseUrl":null,"tailscale":null,"vpnAddresses":[],"localNetwork":{"networkId":"gw_c48a0d7a197cc289","addresses":["192.168.5.15"],"allowed":false}}}
+2026-12-14T07:25:42.929Z click Settings
+2026-12-14T07:25:43.063Z click settings-nav-server-settings
+2026-12-14T07:25:43.189Z click settings-nav-server-settings-advanced
+2026-12-14T07:25:43.275Z click Server Status & Logs
+2026-12-14T07:25:43.858Z click server-monitor-restart-button
+2026-12-14T07:25:44.115Z transition restarting 412
+2026-12-14T07:25:49.345Z transition running 5642
+2026-12-14T07:25:49.353Z server status running
+2026-12-14T07:25:49.377Z after Settings restart status [ 'running', 'Healthy' ] GET [ 200, 'ok' ] listen pids [ 9341 ]
+2026-12-14T07:25:52.487Z click settings-nav-server-settings
+2026-12-14T07:25:52.572Z click settings-nav-server-settings-advanced
+2026-12-14T07:25:52.648Z click Server Status & Logs
+2026-12-14T07:25:52.732Z click server-monitor-restart-button
+2026-12-14T07:25:52.736Z another program (node, pid 9404 ) holds the port
+2026-12-14T07:26:03.154Z error screen: ❌ | Application Error | Backend port 29695 is already in use. | node (PID 9404) | Restart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process. | Resetting server data will not free this port. Your data does not need to be reset. | Restart Server | Check Server Health | Show technical details
+2026-12-14T07:26:04.271Z click Restart Server
+2026-12-14T07:26:04.273Z server status restarting
+2026-12-14T07:26:06.787Z server status running
+2026-12-14T07:26:06.801Z after the port was released status [ 'running', 'Healthy' ] GET [ 200, 'ok' ] listen pids [ 9421 ]
+2026-12-14T07:26:09.937Z windows ["0x00400003  0 9129   lima-lx autobyteus"]
+2026-12-14T07:26:13.460Z app exit {"code":0,"signal":null} | listeners 0 | server processes alive []
+2026-12-14T07:26:13.468Z PASS
+# exit 0

@@ -1,0 +1,9 @@
+2026-12-13T19:11:37Z # B-MAC-009 gh api run/jobs macos-arm64, fresh checkout + frozen-lockfile + build:electron:mac -- --arm64 49147711947 110d5077873a03486ddc71da9f6c64a73399a9c6 Darwin
+151187696613 Checkout workspace + submodules 2026-12-13T18:46:38Z 2026-12-13T18:49:09Z success
+151187696613 Install workspace dependencies 2026-12-13T18:49:33Z 2026-12-13T18:49:49Z success
+151187696613 Build Electron macOS ARM64 2026-12-13T18:49:53Z 2026-12-13T19:08:42Z success
+151187696613 Upload macOS artifacts 2026-12-13T19:09:06Z 2026-12-13T19:09:36Z success
+2026-12-13T19:11:37Z artifact 16691474094 791275035 sha256:edd8d39edeffd4d37ba395c08d8fbeb72c0f37c92d3407260616348c10bd8105
+2026-12-13T19:14:08Z macOS ZIP verified
+2026-12-13T19:14:09Z nested AutoByteus_personal_macos-arm64-1.5.16.zip 399704765 SHA512 verified via latest-mac.yml
+2026-12-13T19:14:20Z isolatedLaunchContract 2 /private/tmp/ab792r9.Q7Bc4o/mac/AutoByteus.app/Contents/MacOS/AutoByteus extracted only, no installation

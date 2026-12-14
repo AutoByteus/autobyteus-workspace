@@ -1,7 +1,11 @@
 <template>
   <!-- private-network-661 (design, D-6, REQ-018): this node's own switch for the local network, beside the private network's.
        It needs no extension: DNS-SD on the node's local network. Off by default. -->
-  <div class="border-t border-slate-100" data-testid="local-network-visibility">
+  <p v-if="network.wslNat" class="px-5 py-4 text-sm leading-6 text-slate-700" data-testid="wsl-local-not-ready">
+    {{ t('windowsNetwork.nodes.notYet') }}
+    <NuxtLink to="/nodes?nodeTab=phoneSetup" class="font-medium text-blue-700 underline">{{ t('windowsNetwork.nodes.setUp') }}</NuxtLink>
+  </p>
+  <div v-else class="border-t border-slate-100" data-testid="local-network-visibility">
     <div class="px-5 pb-1 pt-4">
       <h4 class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{ t('nodes.localNetwork.title') }}</h4>
     </div>

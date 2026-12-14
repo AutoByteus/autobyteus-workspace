@@ -1,0 +1,130 @@
+# B-PC-007-shares | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | system picker, grants, permissions and row Restart
+# B-PC 007 05604f6fe0: Windows own window. Settings through unavailable card. Native dialog scoped to app PID, exact D: test paths only.
+Sun Dec 13 16:00:39 UTC 2026
+"clicked Settings"
+Sun Dec 13 16:00:40 UTC 2026
+"clicked Extensions"
+Sun Dec 13 16:00:46 UTC 2026
+{"clicked":"[data-testid=\"shared-folders-add\"]","label":"Add folder"}
+Sun Dec 13 16:00:47 UTC 2026
+2026-12-13T16:00:50.111Z 29853 dialog error 1 #< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object<
+Sun Dec 13 16:01:37 UTC 2026
+ControlType.Pane:2:Button invoke=False value=False
+ControlType.Button:SearchBoxSearchButton:Button invoke=True value=True
+Sun Dec 13 16:01:45 UTC 2026
+ControlType.Button:SearchBoxSearchButton:Button invoke=True value=True
+2026-12-13T16:01:47.737Z 87479 dialog chosen readonly
+Sun Dec 13 16:01:51 UTC 2026
+{"text":"Shared folders\n\nFolders computers can use.\n\nAdd folder\nAutoByteus-Shared\n\nD:\\autobyteus-test\\api792r7\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen\nOTHER FOLDERS\n1 of 10\nreadonly\n\nD:\\autobyteus-test\\api792r7\\readonly\n\nRead\nOpen","ids":["shared-folders-add","shared-folder-access-root","shared-folder-open-root","shared-folder-root-more","shared-folder-access-readonly","shared-folder-open-readonly","shared-folder-readonly-more"]}
+Sun Dec 13 16:01:55 UTC 2026
+{"clicked":"[data-testid=\"shared-folders-add\"]","label":"Add folder"}
+Sun Dec 13 16:01:57 UTC 2026
+2026-12-13T16:01:47.737Z 87479 dialog chosen readonly
+2026-12-13T16:01:59.469Z 99211 dialog chosen writable
+Sun Dec 13 16:02:00 UTC 2026
+{"text":"Shared folders\n\nFolders computers can use.\n\nAdd folder\nAutoByteus-Shared\n\nD:\\autobyteus-test\\api792r7\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen\nOTHER FOLDERS\n2 of 10\nreadonly\n\nD:\\autobyteus-test\\api792r7\\readonly\n\nRead\nOpen\nwritable\n\nD:\\autobyteus-test\\api792r7\\writable\n\nRead\nOpen","ids":["shared-folders-add","shared-folder-access-root","shared-folder-open-root","shared-folder-root-more","shared-folder-access-readonly","shared-folder-open-readonly","shared-folder-readonly-more","shared-folder-access-writable","shared-folder-open-writable","shared-folder-writable-more"]}
+Sun Dec 13 16:02:03 UTC 2026
+{"clicked":"[data-testid=\"shared-folder-access-writable\"]","label":"Read"}
+Sun Dec 13 16:02:05 UTC 2026
+{"clicked":"[data-testid=\"shared-folder-access-option-change\"]","label":"Read, write\nComputers can change and delete files."}
+Sun Dec 13 16:02:06 UTC 2026
+{"text":"Shared folders\n\nFolders computers can use.\n\nAdd folder\nAutoByteus-Shared\n\nD:\\autobyteus-test\\api792r7\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen\nOTHER FOLDERS\n2 of 10\nreadonly\n\nD:\\autobyteus-test\\api792r7\\readonly\n\nRead\nOpen\nwritable\n\nD:\\autobyteus-test\\api792r7\\writable\n\nRead, write\nOpen","ids":["shared-folders-add","shared-folder-access-root","shared-folder-open-root","shared-folder-root-more","shared-folder-access-readonly","shared-folder-open-readonly","shared-folder-readonly-more","shared-folder-access-writable","shared-folder-open-writable","shared-folder-writable-more"]}
+Sun Dec 13 16:02:13 UTC 2026
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+Sun Dec 13 16:02:14 UTC 2026
+Sun Dec 13 16:02:21 UTC 2026
+{"ok":true,"folders":[{"implicit":true,"windowsPath":"D:\\autobyteus-test\\api792r7\\profile\\AutoByteus-Shared","linuxPath":"/home/vncuser/AutoByteus-Shared","writable":true},{"windowsPath":"D:\\autobyteus-test\\api792r7\\readonly","writable":false,"linuxPath":"/mnt/d/autobyteus-test/api792r7/readonly"},{"windowsPath":"D:\\autobyteus-test\\api792r7\\writable","writable":true,"linuxPath":"/mnt/d/autobyteus-test/api792r7/writable"}]}
+Sun Dec 13 16:02:22 UTC 2026
+self mnt:[4026532207]
+168 146 0:68 / /home/vncuser/AutoByteus-Shared rw,relatime
+1 mnt:[4026532218]
+130 80 0:69 / /home/vncuser/AutoByteus-Shared rw,relatime
+169 80 0:70 / /mnt/d/autobyteus-test/api792r7/readonly ro,relatime
+170 80 0:71 / /mnt/d/autobyteus-test/api792r7/writable rw,relatime
+818 mnt:[4026532218]
+130 80 0:69 / /home/vncuser/AutoByteus-Shared rw,relatime
+169 80 0:70 / /mnt/d/autobyteus-test/api792r7/readonly ro,relatime
+170 80 0:71 / /mnt/d/autobyteus-test/api792r7/writable rw,relatime
+851 mnt:[4026532218]
+130 80 0:69 / /home/vncuser/AutoByteus-Shared rw,relatime
+169 80 0:70 / /mnt/d/autobyteus-test/api792r7/readonly ro,relatime
+170 80 0:71 / /mnt/d/autobyteus-test/api792r7/writable rw,relatime
+/mnt/wsl tmpfs rw,relatime
+/mnt/wslg tmpfs rw,relatime
+/mnt/wslg/distro ext4 ro,relatime
+/mnt/wslg/versions.txt overlay rw,relatime
+/mnt/wslg/doc overlay rw,relatime
+/home/autobyteus/server-packages ext4 rw,relatime
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+drwxr-xr-x 3 root root 4096 Dec 13 17:01 /mnt/d
+drwxr-xr-x 2 root root 4096 Dec 13 17:01 /mnt/d/autobyteus-test/api792r7/readonly
+Probe corrections (no product edits): UIAutomation returned Pane rather than Edit ValuePattern. Used the same owned dialog PID and verified Edit id 1152, Button 1 and exact path with native dialog controls. The 16:02:13 UTC SSH vncuser observer then reported no test-read.txt (exit 1). The node had both grants: elevated SSH session saw a different mount namespace (4026532207 vs 4026532218). Repeat rights and content as vncuser via the app's same interactive LIMITED launcher, not the elevated session.
+Sun Dec 13 16:02:37 UTC 2026
+2026-12-13T16:02:39.146Z 138888 dialog line 17 Cannot run a document in the middle of a pipeline: C:\Windows\System32\wsl.exe.
+Sun Dec 13 16:02:47 UTC 2026
+2026-12-13T16:02:49.304Z 149046 dialog mnt:[4026532218]
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+/mnt/d/autobyteus-test/api792r7/readonly 9p ro,relatime
+/mnt/d/autobyteus-test/api792r7/writable 9p rw,relatime
+touch: cannot touch '/mnt/d/autobyteus-test/api792r7/readonly/denied.txt': Read-only file system
+both test files read, RO refusal, RW write succeeded, outside and copy absent
+exit=0
+Sun Dec 13 16:02:57 UTC 2026
+AB792R7_UPLOAD
+denied file exists=False
+temporary interop fixture: unmodified Windows where.exe help only
+Sun Dec 13 16:03:01 UTC 2026
+Sun Dec 13 16:03:07 UTC 2026
+touch: cannot touch '/mnt/d/autobyteus-test/api792r7/readonly/denied.txt': Read-only file system
+both test files read, RO refusal, RW write succeeded, outside and copy absent
+exit=0
+2026-12-13T16:03:06.845Z 166587 dialog mnt:[4026532218]
+uid 1000 Windows file b'MZ'
+line 34 Traceback (most recent call last):
+Sun Dec 13 16:03:11 UTC 2026
+    0     5     1 S    Relay(6)
+    0   817   816 S    Relay(818)
+    0  1383  1382 S    Relay(1384)
+Sun Dec 13 16:03:20 UTC 2026
+2026-12-13T16:03:30.798Z 190540 dialog mnt:[4026532218]
+uid 1000 Windows file b'MZ' interop environment set False
+timeout in /init
+exit -9 stdout bytes 0 stderr b''
+exit=0
+Sun Dec 13 16:03:37 UTC 2026
+removed exact interop fixture
+Sun Dec 13 16:03:40 UTC 2026
+{"clicked":"[data-testid=\"computer-own-more\"]","label":""}
+Sun Dec 13 16:03:41 UTC 2026
+{"clicked":"[data-testid=\"computer-own-restart\"]","label":"Restart"}
+Sun Dec 13 16:03:43 UTC 2026
+"Restart Your AutoByteus?\n\nThis window reconnects by itself. Your other computers keep running. It takes about 15 seconds.\n\nCancel\nRestart"
+Sun Dec 13 16:03:48 UTC 2026
+[{"now":"restarting/Healthy","ms":247},{"now":"running/Healthy","ms":6806}]
+Sun Dec 13 16:04:00 UTC 2026
+2026-12-13T16:04:02.389Z 222131 dialog mnt:[4026532218]
+AB792R7_UPLOAD
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+/mnt/d/autobyteus-test/api792r7/readonly 9p ro,relatime
+/mnt/d/autobyteus-test/api792r7/writable 9p rw,relatime
+touch: cannot touch '/mnt/d/autobyteus-test/api792r7/readonly/denied.txt': Read-only file system
+both test files read, RO refusal, RW write succeeded, outside and copy absent
+exit=0
+Sun Dec 13 16:04:04 UTC 2026
+{"info":{"drive":"D","diskBytes":6119489536,"version":"1.5.16","wslNetworkingRequested":"nat","wslConfigNewerThanVm":false},"status":{"status":"running","baseUrl":"http://localhost:42817","urls":{"graphql":"http://localhost:42817/graphql","rest":"http://localhost:42817/rest","graphqlWs":"ws://localhost:42817/graphql","terminalWs":"ws://localhost:42817/ws/terminal","health":"http://localhost:42817/rest/health"},"healthCheckStatus":"Healthy"},"folders":{"ok":true,"folders":[{"implicit":true,"windowsPath":"D:\\autobyteus-test\\api792r7\\profile\\AutoByteus-Shared","linuxPath":"/home/vncuser/AutoByteus-Shared","writable":true},{"windowsPath":"D:\\autobyteus-test\\api792r7\\readonly","writable":false,"linuxPath":"/mnt/d/autobyteus-test/api792r7/readonly"},{"windowsPath":"D:\\autobyteus-test\\api792r7\\writable","writable":true,"linuxPath":"/mnt/d/autobyteus-test/api792r7/writable"}]},"text":null,"own":0,"controls":[],"install":false}
+Sun Dec 13 16:04:05 UTC 2026
+Starter 1431
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=1483,fd=35))
+verified 127.0.0.1:42817 1483 server 1483
+LISTEN 0      511         127.0.0.1:37803 0.0.0.0:* users:(("node",pid=1483,fd=33))
+verified 127.0.0.1:37803 1483 server 1483
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:44723 0.0.0.0:* users:(("node",pid=1483,fd=34))
+verified 127.0.0.1:44723 1483 server 1483
+Sun Dec 13 16:04:09 UTC 2026
+{"text":"Back to Workspace\nProfile\nAPI Keys\nAgent Runtimes\nModel Routing\nToken Statistics\nDisplay\nLanguage\nLocal Tools\nMCP Servers\nAgent Packages\nServer Settings\nExtensions\nUpdates\nAPI Key Management\n\nManage provider keys and provider-specific model discovery\n\nPROVIDERS\nAnthropic\n7\nDeepSeek\n2\nGemini\n10\nGLM\n1\nGrok\n1\nKimi\n1\nLM Studio\n—\nMiniMax\n1\nMistral\n2\nOllama\n—\nOpenAI\n13\nQwen\n6\nNew Provider\n—\nAnthropic\nNot Configured\nSave Key\nModels\nLLM MODELS\nclaude-fable-5\nclaude-fable-5-1\nclaude-haiku-5-5\nclaude-opus-5\nclaude-opus-5-5\nclaude-sonnet-5\nclaude-sonnet-5-5"}
+Sun Dec 13 16:04:14 UTC 2026
+"clicked Extensions"
+Sun Dec 13 16:04:17 UTC 2026
+{"text":"Shared folders\n\nFolders computers can use.\n\nAdd folder\nAutoByteus-Shared\n\nD:\\autobyteus-test\\api792r7\\profile\\AutoByteus-Shared · always shared\n\nPut files or folders here, then tell your agent: “Use my folder …”.\n\nRead\nOpen\nOTHER FOLDERS\n2 of 10\nreadonly\n\nD:\\autobyteus-test\\api792r7\\readonly\n\nRead\nOpen\nwritable\n\nD:\\autobyteus-test\\api792r7\\writable\n\nRead, write\nOpen","ids":["shared-folders-add","shared-folder-access-root","shared-folder-open-root","shared-folder-root-more","shared-folder-access-readonly","shared-folder-open-readonly","shared-folder-readonly-more","shared-folder-access-writable","shared-folder-open-writable","shared-folder-writable-more"]}

@@ -1,0 +1,164 @@
+# IMP-90-programs 2026-12-13T14:35:07Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl cf81e6fcb280f5eac98a77d95b8e41ca503983c3; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eo pipefail; bash -n check-archive.sh; bash -n autobyteus-wsl-start; bash -n ../../../scripts/release/build-wsl-archive.sh; for end in CHECK DESKTOP; do sed -n "/<<'$end'$/,/^$end$/p" check-archive.sh | sed '1d;$d' | bash -n; done; node --check check-sign-in.mjs; node --test --test-concurrency=1 tests/*.test.mjs
+TAP version 13
+# Subtest: WSL build selects only the six named programs and rewrites only the TigerVNC command
+ok 1 - WSL build selects only the six named programs and rewrites only the TigerVNC command
+  ---
+  duration_ms: 66.369583
+  type: 'test'
+  ...
+# Subtest: build and archive reject missing
+ok 2 - build and archive reject missing
+  ---
+  duration_ms: 62.986583
+  type: 'test'
+  ...
+# Subtest: build and archive reject duplicate
+ok 3 - build and archive reject duplicate
+  ---
+  duration_ms: 63.397375
+  type: 'test'
+  ...
+# Subtest: build and archive reject wrong VNC command
+ok 4 - build and archive reject wrong VNC command
+  ---
+  duration_ms: 68.893083
+  type: 'test'
+  ...
+# Subtest: archive rejects extra sections including a prefix match or the original VNC command
+ok 5 - archive rejects extra sections including a prefix match or the original VNC command
+  ---
+  duration_ms: 166.622125
+  type: 'test'
+  ...
+# Subtest: archive names the server port, auxiliary loopback port and runtime callback by owner
+ok 6 - archive names the server port, auxiliary loopback port and runtime callback by owner
+  ---
+  duration_ms: 0.772542
+  type: 'test'
+  ...
+# Subtest: archive needs the actual server on its own port
+ok 7 - archive needs the actual server on its own port
+  ---
+  duration_ms: 1.080541
+  type: 'test'
+  ...
+# Subtest: even a server listener must stay on loopback and off desktop ports
+ok 8 - even a server listener must stay on loopback and off desktop ports
+  ---
+  duration_ms: 1.028375
+  type: 'test'
+  ...
+# Subtest: unidentified, desktop and unrelated node owners fail, including a shared socket
+ok 9 - unidentified, desktop and unrelated node owners fail, including a shared socket
+  ---
+  duration_ms: 0.52875
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 10 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 22.247625
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 11 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 17.931792
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 12 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 16.704333
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 13 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 44.820083
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 14 - no launch line refuses before starting anything
+  ---
+  duration_ms: 7.445458
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+ok 15 - running mode: echo " mirrored "
+  ---
+  duration_ms: 604.379542
+  type: 'test'
+  ...
+# Subtest: running mode: echo nat
+ok 16 - running mode: echo nat
+  ---
+  duration_ms: 592.973084
+  type: 'test'
+  ...
+# Subtest: running mode: return 127
+ok 17 - running mode: return 127
+  ---
+  duration_ms: 582.260375
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored; return 1
+ok 18 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 608.654916
+  type: 'test'
+  ...
+# Subtest: running mode: echo mirrored-other
+ok 19 - running mode: echo mirrored-other
+  ---
+  duration_ms: 578.267584
+  type: 'test'
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+ok 20 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 670.371667
+  type: 'test'
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 21 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 24.273334
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+ok 22 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 629.969916
+  type: 'test'
+  ...
+# Subtest: links and non-root implicit targets are not mounted or repaired through the user path
+ok 23 - links and non-root implicit targets are not mounted or repaired through the user path
+  ---
+  duration_ms: 710.188458
+  type: 'test'
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+ok 24 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 680.664916
+  type: 'test'
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+ok 25 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 732.414916
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7048.77725
+# exit 0

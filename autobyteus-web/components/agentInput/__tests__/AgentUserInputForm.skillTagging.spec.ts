@@ -1,3 +1,4 @@
+import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -25,11 +26,12 @@ const buildTarget = () => {
 
 const capability = { skills: [{ name: 'writer', description: 'Writes' }, { name: 'researcher', description: 'Finds' }], allInstalled: true, placeholder: 'Reply, or type / to use a skill' }
 
+const attachFiles = vi.fn()
 const mountForm = (skillTagging: typeof capability | null) => mount(AgentUserInputForm, {
   props: { skillTagging },
   attachTo: document.body,
   global: {
-    stubs: { ContextFilePathInputArea: true, VoiceInputButton: true, VoiceInputStatusRow: true, NuxtLink: true },
+    stubs: { ContextFilePathInputArea: { template: '<div data-test="context-files" />', methods: { attachFiles } }, VoiceInputButton: true, VoiceInputStatusRow: true, NuxtLink: true },
     mocks: { $t: (key: string) => key },
   },
 })
@@ -47,6 +49,18 @@ describe('AgentUserInputForm skill tagging (standalone runs)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     harness.target = buildTarget()
+  })
+
+  it('sends a Windows textarea drop to the same attachment area, not to the text', async () => {
+    useWindowNodeContextStore().nodeSharesThisComputer = false
+    const wrapper = mountForm(null)
+    const target = harness.target
+    const file = new File(['report'], 'report.txt')
+    await wrapper.get('textarea').trigger('drop', { dataTransfer: { files: [file], getData: () => '' } })
+    await flushPromises()
+    expect(attachFiles).toHaveBeenCalledWith([file])
+    expect(target.context.requirement).not.toContain('report.txt')
+    wrapper.unmount()
   })
 
   it('offers `/` skills, writes the chosen tag, and shows a removable chip', async () => {

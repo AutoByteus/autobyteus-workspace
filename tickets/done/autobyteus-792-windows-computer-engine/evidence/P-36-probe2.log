@@ -1,0 +1,25 @@
+19:09:26 NAT: server and 6 clients through the relay
+19:09:35 clients: 6
+19:09:35 close the clients FIRST, then mirrored + shutdown
+  TimeWait owner 0 local 61772 remote 18017
+  TimeWait owner 0 local 61771 remote 18017
+  TimeWait owner 0 local 61770 remote 18017
+  TimeWait owner 0 local 61769 remote 18017
+  TimeWait owner 0 local 61768 remote 18017
+  TimeWait owner 0 local 61767 remote 18017
+  Listen owner 13720 local 18017 remote 0
+19:09:40 after shutdown:
+  TimeWait owner 0 local 61772 remote 18017
+  TimeWait owner 0 local 61771 remote 18017
+  TimeWait owner 0 local 61770 remote 18017
+  TimeWait owner 0 local 61769 remote 18017
+  TimeWait owner 0 local 61768 remote 18017
+  TimeWait owner 0 local 61767 remote 18017
+19:09:42 guest bind 0.0.0.0:18017 -> bind ok
+19:09:42 restore
+wslconfig exists: False
+  NAME                STATE           VERSION
+* Ubuntu              Stopped         2
+  autobyteus-proto    Stopped         2
+  autobyteus-test     Stopped         2
+  docker-desktop      Stopped         2

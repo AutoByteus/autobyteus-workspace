@@ -1,0 +1,20 @@
+# B-PC 005, 2026-12-13, ace5b3d1dd, Windows via ssh: owner and drive guard, transfer and SHA verification of extracted test copy plus exact WSL parts.
+Sun Dec 13 14:02:19 UTC 2026
+owner=ace5b3d1dd4799afec5e9835f8f120e70fa9a32e directory=D:\autobyteus-test\api792r5 c=20227166208 d=126684397568
+Sun Dec 13 14:03:30 UTC 2026
+copy.tgz sha256=351C04CD0787C0E2D477D0503B836C349E990224F2C509090A20997BD9AFD526
+extraction completed, Cfree=20227067904 Dfree=123187449856
+Sun Dec 13 14:03:40 UTC 2026
+wsl-x64\autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.001 bytes=1900000000 SHA256=c417a92c07b00e738be43aa9959cf805ed7b04369166169f6960581e38c0d620 verified
+wsl-x64\autobyteus-wsl-1.5.16-beta.11-x64.tar.gz.002 bytes=533229770 SHA256=767c7743b9bc82fe087689ffe9adc1be3114c6727c7cc0f5f49c6e6cb7113c17 verified
+manifest exact, profile empty=True Cfree=20226981888 Dfree=123187449856
+{"isolatedLaunchContract":2}
+  NAME                STATE           VERSION
+
+* Ubuntu              Stopped         2
+
+  autobyteus-proto    Stopped         2
+
+  autobyteus-test     Stopped         2
+
+  docker-desktop      Stopped         2

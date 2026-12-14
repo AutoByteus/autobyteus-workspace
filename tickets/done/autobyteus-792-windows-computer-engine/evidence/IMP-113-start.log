@@ -1,0 +1,711 @@
+# IMP-113-start 2026-12-13T16:48:04Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 3f36881ffa793b28a65bfc19350b9bde0a6d1854; env -i PATH=... HOME=TMPDIR=<scratch>
+# cd autobyteus-server-ts/docker && bash -n wsl/autobyteus-wsl-start && node --test --test-concurrency=1 wsl/tests/start.test.mjs starter/tests/{server-supervisor,node-starter,update-flow}.test.mjs
+TAP version 13
+# Subtest: boots the built-in package, serves its status to cli.mjs, and stops it on request
+ok 1 - boots the built-in package, serves its status to cli.mjs, and stops it on request
+  ---
+  duration_ms: 115.987292
+  type: 'test'
+  ...
+# Subtest: the server exit ends the starter with the server exit code
+ok 2 - the server exit ends the starter with the server exit code
+  ---
+  duration_ms: 50.782584
+  type: 'test'
+  ...
+# Subtest: NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+ok 3 - NEEDS_NEW_IMAGE: no server runs, the starter stays up and its status says which image is needed
+  ---
+  duration_ms: 52.220875
+  type: 'test'
+  ...
+# Subtest: boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+ok 4 - boot rolls back an interrupted trial, restores its data copy and records INTERRUPTED
+  ---
+  duration_ms: 108.414292
+  type: 'test'
+  ...
+# Subtest: without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+ok 5 - without a trial, boot deletes a partial data copy and marks a running update INTERRUPTED
+  ---
+  duration_ms: 58.640084
+  type: 'test'
+  ...
+# Subtest: cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+ok 6 - cli.mjs: an unknown command and an unreachable starter are errors with one JSON line
+  ---
+  duration_ms: 87.47725
+  type: 'test'
+  ...
+# Subtest: the socket answers 400 INVALID_VERSION for a target that is not a release version
+ok 7 - the socket answers 400 INVALID_VERSION for a target that is not a release version
+  ---
+  duration_ms: 58.926917
+  type: 'test'
+  ...
+# Subtest: starts the package with the C4 arguments, its folder as working directory and the starter socket
+ok 8 - starts the package with the C4 arguments, its folder as working directory and the starter socket
+  ---
+  duration_ms: 83.189458
+  type: 'test'
+  ...
+# Subtest: reports the server exit with its code, and kills what it left in its process group
+ok 9 - reports the server exit with its code, and kills what it left in its process group
+  ---
+  duration_ms: 153.750125
+  type: 'test'
+  ...
+# Subtest: a server that ignores SIGTERM is killed with its group after the stop limit
+ok 10 - a server that ignores SIGTERM is killed with its group after the stop limit
+  ---
+  duration_ms: 361.323334
+  type: 'test'
+  ...
+# Subtest: a start waits for the server port to be free, then starts anyway after the limit
+ok 11 - a start waits for the server port to be free, then starts anyway after the limit
+  ---
+  duration_ms: 254.024917
+  type: 'test'
+  ...
+# Subtest: a loopback SYN that never answers releases the probe after one second
+ok 12 - a loopback SYN that never answers releases the probe after one second
+  ---
+  duration_ms: 0.758375
+  type: 'test'
+  ...
+# Subtest: exitCodeOf reports a signal as 128 + its number
+ok 13 - exitCodeOf reports a signal as 128 + its number
+  ---
+  duration_ms: 0.103875
+  type: 'test'
+  ...
+# Subtest: 792: only the running package receives launch access and its own release on boot, switch and rollback
+ok 14 - 792: only the running package receives launch access and its own release on boot, switch and rollback
+  ---
+  duration_ms: 3857.523959
+  type: 'test'
+  ...
+# Subtest: AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+ok 15 - AC-001/AC-002: a newer package is downloaded, verified, self-checked and switched to
+  ---
+  duration_ms: 2813.309916
+  type: 'test'
+  ...
+# Subtest: an update that brings a data migration copies the data first and deletes the copy once confirmed
+ok 16 - an update that brings a data migration copies the data first and deletes the copy once confirmed
+  ---
+  duration_ms: 2671.838875
+  type: 'test'
+  ...
+# Subtest: AC-004: a new version that fails after the switch is rolled back, with the data as before
+ok 17 - AC-004: a new version that fails after the switch is rolled back, with the data as before
+  ---
+  duration_ms: 1202.97225
+  type: 'test'
+  ...
+# Subtest: refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+    # Subtest: 1.5.19: NO_PACKAGE_FOR_VERSION
+    ok 1 - 1.5.19: NO_PACKAGE_FOR_VERSION
+      ---
+      duration_ms: 103.923708
+      type: 'test'
+      ...
+    # Subtest: 1.5.20: SIGNATURE_INVALID
+    ok 2 - 1.5.20: SIGNATURE_INVALID
+      ---
+      duration_ms: 104.3
+      type: 'test'
+      ...
+    # Subtest: 1.5.21: SIGNATURE_INVALID
+    ok 3 - 1.5.21: SIGNATURE_INVALID
+      ---
+      duration_ms: 100.393916
+      type: 'test'
+      ...
+    # Subtest: 1.5.22: DESCRIPTION_MISMATCH
+    ok 4 - 1.5.22: DESCRIPTION_MISMATCH
+      ---
+      duration_ms: 99.239625
+      type: 'test'
+      ...
+    # Subtest: 1.5.23: NEEDS_NEW_IMAGE
+    ok 5 - 1.5.23: NEEDS_NEW_IMAGE
+      ---
+      duration_ms: 102.386625
+      type: 'test'
+      ...
+    # Subtest: 1.5.24: ARCHIVE_MISMATCH
+    ok 6 - 1.5.24: ARCHIVE_MISMATCH
+      ---
+      duration_ms: 99.189125
+      type: 'test'
+      ...
+    # Subtest: 1.5.25: ARCHIVE_MISMATCH
+    ok 7 - 1.5.25: ARCHIVE_MISMATCH
+      ---
+      duration_ms: 100.333042
+      type: 'test'
+      ...
+    # Subtest: 1.5.26: SELF_CHECK_FAILED
+    ok 8 - 1.5.26: SELF_CHECK_FAILED
+      ---
+      duration_ms: 629.808916
+      type: 'test'
+      ...
+    # Subtest: 1.5.27: DESCRIPTION_MISMATCH
+    ok 9 - 1.5.27: DESCRIPTION_MISMATCH
+      ---
+      duration_ms: 107.357042
+      type: 'test'
+      ...
+    # Subtest: 1.5.28: DOWNLOAD_FAILED
+    ok 10 - 1.5.28: DOWNLOAD_FAILED
+      ---
+      duration_ms: 98.455542
+      type: 'test'
+      ...
+    1..10
+ok 18 - refusals before anything changes: the old server keeps serving with the same pid (AC-003, AC-005, AC-013)
+  ---
+  duration_ms: 1777.1725
+  type: 'test'
+  ...
+# Subtest: CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+ok 19 - CR3-N1: a candidate that exits says so, and its output reaches the starter log only
+  ---
+  duration_ms: 693.8355
+  type: 'test'
+  ...
+# Subtest: NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+ok 20 - NOT_ENOUGH_SPACE is refused before the stop, with what is needed and free
+  ---
+  duration_ms: 212.910709
+  type: 'test'
+  ...
+# Subtest: request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+ok 21 - request gates: INVALID_VERSION, NOT_NEWER, UPDATE_RUNNING, and the CLI exit code 2
+  ---
+  duration_ms: 5968.535125
+  type: 'test'
+  ...
+# Subtest: tracks: stable is the latest redirect, beta the newest recognized release in the feed
+ok 22 - tracks: stable is the latest redirect, beta the newest recognized release in the feed
+  ---
+  duration_ms: 258.341208
+  type: 'test'
+  ...
+# Subtest: NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+# (node:4158) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGTERM listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4158) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ok 23 - NO_PACKAGES_VOLUME: without its own volume the node refuses and says so in its status
+  ---
+  duration_ms: 219.272458
+  type: 'test'
+  ...
+# Subtest: NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+ok 24 - NEEDS_NEW_IMAGE at boot: the status blocker and a request give the same refusal
+  ---
+  duration_ms: 99.051875
+  type: 'test'
+  ...
+# Subtest: the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+ok 25 - the old server exiting by itself during an update aborts it: SERVER_EXITED_DURING_UPDATE, files removed
+  ---
+  duration_ms: 677.923334
+  type: 'test'
+  ...
+# Subtest: a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+ok 26 - a stop during the trial leaves the trial recorded; the next boot rolls it back (INTERRUPTED)
+  ---
+  duration_ms: 1834.105292
+  type: 'test'
+  ...
+# Subtest: a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+ok 27 - a stop before the point of no return aborts the update: INTERRUPTED, nothing changed
+  ---
+  duration_ms: 630.74325
+  type: 'test'
+  ...
+# Subtest: stop sweeps detached user sessions only after starter and desktop exit
+ok 28 - stop sweeps detached user sessions only after starter and desktop exit
+  ---
+  duration_ms: 30.977375
+  type: 'test'
+  ...
+# Subtest: only residual uid 1000 tasks get KILL after the five-second grace
+ok 29 - only residual uid 1000 tasks get KILL after the five-second grace
+  ---
+  duration_ms: 139.204667
+  type: 'test'
+  ...
+# Subtest: start clears and logs orphan names before mapping folders, never on a short share call
+not ok 30 - start clears and logs orphan names before mapping folders, never on a short share call
+  ---
+  duration_ms: 395.288625
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:147:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:153:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: stop signals the verified starter 6 before the desktop 9
+ok 31 - stop signals the verified starter 6 before the desktop 9
+  ---
+  duration_ms: 25.897
+  type: 'test'
+  ...
+# Subtest: stop signals the verified starter 192 before the desktop 23
+ok 32 - stop signals the verified starter 192 before the desktop 23
+  ---
+  duration_ms: 24.747875
+  type: 'test'
+  ...
+# Subtest: stop rejects zero or zero-padded PIDs even with matching identities
+ok 33 - stop rejects zero or zero-padded PIDs even with matching identities
+  ---
+  duration_ms: 20.086042
+  type: 'test'
+  ...
+# Subtest: stop skips a reused single-digit PID but still stops the verified desktop
+ok 34 - stop skips a reused single-digit PID but still stops the verified desktop
+  ---
+  duration_ms: 52.82775
+  type: 'test'
+  ...
+# Subtest: no launch line refuses before starting anything
+ok 35 - no launch line refuses before starting anything
+  ---
+  duration_ms: 8.115458
+  type: 'test'
+  ...
+# Subtest: running mode: echo " mirrored "
+not ok 36 - running mode: echo " mirrored "
+  ---
+  duration_ms: 338.786292
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:194:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:197:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: running mode: echo nat
+not ok 37 - running mode: echo nat
+  ---
+  duration_ms: 333.71325
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:194:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:197:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: running mode: return 127
+not ok 38 - running mode: return 127
+  ---
+  duration_ms: 333.616583
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:194:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:197:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: running mode: echo mirrored; return 1
+not ok 39 - running mode: echo mirrored; return 1
+  ---
+  duration_ms: 337.778667
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:194:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:197:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: running mode: echo mirrored-other
+not ok 40 - running mode: echo mirrored-other
+  ---
+  duration_ms: 323.2725
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:194:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:197:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: restart detaches only our shares, removes empty paths on failure and replaces pid links
+not ok 41 - restart detaches only our shares, removes empty paths on failure and replaces pid links
+  ---
+  duration_ms: 376.225416
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:213:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:219:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+ok 42 - short calls do not require stdin, detach busy folders lazily and refuse WSL paths
+  ---
+  duration_ms: 26.750584
+  type: 'test'
+  ...
+# Subtest: a same-session rename at mount cannot redirect the implicit share
+not ok 43 - a same-session rename at mount cannot redirect the implicit share
+  ---
+  duration_ms: 303.863
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:245:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:252:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preserves a planted link and mounts a new pinned directory
+not ok 44 - preserves a planted link and mounts a new pinned directory
+  ---
+  duration_ms: 352.096166
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:273:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preserves a planted file and mounts a new pinned directory
+not ok 45 - preserves a planted file and mounts a new pinned directory
+  ---
+  duration_ms: 337.705458
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:273:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: preserves a planted non-empty directory and mounts a new pinned directory
+not ok 46 - preserves a planted non-empty directory and mounts a new pinned directory
+  ---
+  duration_ms: 353.794458
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:273:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: replaces an empty user directory and keeps the new root-owned one
+not ok 47 - replaces an empty user directory and keeps the new root-owned one
+  ---
+  duration_ms: 360.623375
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:283:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    rmdir: $/private/tmp/i792.XaH5rs/wsl-biyHBf: No such file or directory
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:289:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a move-aside collision overwrites neither entry and does not mount
+not ok 48 - a move-aside collision overwrites neither entry and does not mount
+  ---
+  duration_ms: 404.568167
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:296:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:301:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: only --start holds a launch, independent of the order of shares
+not ok 49 - only --start holds a launch, independent of the order of shares
+  ---
+  duration_ms: 343.957041
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:308:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:314:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a failed implicit mount leaves no empty mount point on first start or restart
+not ok 50 - a failed implicit mount leaves no empty mount point on first start or restart
+  ---
+  duration_ms: 378.769667
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:321:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    usage: mv [-f | -i | -n] [-hv] source target
+           mv [-f | -i | -n] [-v] source ... directory
+
+
+    64 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 64
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-server-ts/docker/wsl/tests/start.test.mjs:326:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..50
+# tests 60
+# suites 0
+# pass 45
+# fail 15
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30161.207209
+# exit 1

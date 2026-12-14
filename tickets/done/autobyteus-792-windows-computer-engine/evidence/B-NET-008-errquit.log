@@ -1,0 +1,65 @@
+# B-NET-008-errquit | 2026-12-13 | c1d87651fd | Windows 11 x64 WSL2 / isolated e2e task and Mac | Confirm residual desktop after closing a fresh failed opening; hands off 32+ seconds after task exit.
+Sun Dec 13 17:55:18 UTC 2026
+2026-12-13T17:55:20.3705025Z
+State=TimeWait test-port-local=True count=6 owner=0 who=other/exited
+check complete
+Sun Dec 13 17:55:20 UTC 2026
+"test window close requested"
+Close request 2026-12-13T17:55:22.9130935Z
+Elapsed=1.2318516 Task=Ready result=0 Cfree=19752865792
+2026-12-13T17:54:50.731Z 152 app PID 12268
+2026-12-13T17:55:23.364Z 32785 app exit 0 null Cfree=19752882176
+[2026-12-13T17:54:58.920Z] [INFO] [electron.server.base-server-manager] Server process exited with code 1
+wait=10.0890191 s after task Ready, running=True
+2026-12-13T17:55:57.4051613Z
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+Sun Dec 13 17:55:57 UTC 2026
+2026-12-13T17:56:00.4789276Z
+check complete
+Sun Dec 13 17:56:00 UTC 2026
+  UID   PID  PPID STAT COMMAND         ELAPSED
+    0     1     0 Sl+  init(AutoByteus      70
+    0     5     1 S    Relay(6)             70
+    0    41     5 Ss   supervisord          69
+ 1000    51    41 S    dbus-daemon          68
+ 1000    52    41 S    Xvnc                 68
+ 1000    53    41 S    sh                   68
+ 1000    54    41 S    sleep                68
+ 1000    56    41 S    bash                 68
+ 1000    57    41 Sl   copyq                68
+ 1000    72    53 S    xrdb                 68
+ 1000    77    56 S    xset                 68
+ 1000    92    57 Sl   copyq                68
+ 1000    97    57 S    copyq                68
+    0   171     1 Ss   SessionLeader         0
+    0   172   171 S    Relay(173)            0
+    0   173   172 Ss+  bash                  0
+    0   176   173 S+   bash                  0
+    0   177   176 R+   ps                    0
+    0   178   176 S+   head                  0
+LISTEN 0      1000   10.255.255.254:53 0.0.0.0:*
+Sun Dec 13 17:56:05 UTC 2026
+only test guest stopped for isolated reset or cleanup
+2026-12-13T17:56:07.7036329Z
+task=Ready Cfree=19749396480
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-7c09fc1c38999e6a8ef3    Stopped         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2

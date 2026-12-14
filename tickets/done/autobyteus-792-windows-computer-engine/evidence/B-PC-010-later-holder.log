@@ -1,0 +1,95 @@
+# B-PC-010-later-holder | 2026-12-14T03:52:52Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | NAT, set-up node, app quit; a Windows program takes 42817, the app is opened again (e2e launch guard and launcher precheck skipped, test-only)
+Mon Dec 14 03:52:52 UTC 2026
+"window close requested 2026-12-14T03:52:53.814Z"
+UTC=2026-12-14T03:52:56.7228245Z app 13504 exited=True
+2026-12-14T03:52:56.619Z 229082 app exit 0 null Cfree=19514871808
+NAME                                   STATE           VERSION
+
+* Ubuntu                                 Stopped         2
+
+  AutoByteus-E2E-876a0cd48c17237bba45    Running         2
+
+  autobyteus-proto                       Stopped         2
+
+  autobyteus-test                        Stopped         2
+
+  docker-desktop                         Stopped         2
+exit=0
+Mon Dec 14 03:53:04 UTC 2026
+test guards skipped: e2e-guard=True launcher-precheck=True
+exit=0
+Mon Dec 14 03:53:05 UTC 2026
+program on 42817 before launch: pid=11216 address=0.0.0.0
+UTC=2026-12-14T03:53:07.5847441Z before-launch Cfree=19514753024 Dfree=116966793216 entries42817=4
+SUCCESS: Attempted to run the scheduled task "ab-api792r10".
+2026-12-14T03:53:08.248Z 131 TEST: 42817 precheck skipped for a port-holder case
+2026-12-14T03:53:08.272Z 155 app PID 9992
+exit=0
+Mon Dec 14 03:53:08 UTC 2026
+03:53:09.5Z "error ;  ; FAILED-SCREEN ; port-conflict ; Backend port 42817 is in use"
+watched 0 s
+exit=0
+Mon Dec 14 03:53:12 UTC 2026
+UTC=2026-12-14T03:53:13.4892334Z
+{"status":"error","diagnostic":{"kind":"port-conflict","port":42817,"inspection":"available","owners":[{"pid":11216,"executable":"port-holder-792.exe"}]},"screen":"AutoByteus isn’t responding\n\nBackend port 42817 is already in use.\n\nport-holder-792.exe (PID 11216)\n\nRestart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.\n\nShow details\nRestart AutoByteus","conflictBlock":true,"firstStart":false,"tryAgain":false,"restartButton":true,"note":null}
+netstat rows for local port 42817:
+  TCP 0.0.0.0:42817 LISTENING pid=11216 port-holder-792
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 FIN_WAIT_2 pid=11216 port-holder-792
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+exit=0
+Mon Dec 14 03:53:13 UTC 2026
+B-PC-010-later-holder 46212
+exit=0
+Mon Dec 14 03:53:15 UTC 2026
+app.log lines=69 from=500
+exit=0
+Mon Dec 14 03:53:21 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Mon Dec 14 03:53:22 UTC 2026
+UTC=2026-12-14T03:53:23.5832669Z
+{"status":"error","diagnostic":{"kind":"port-conflict","port":42817,"inspection":"available","owners":[{"pid":11216,"executable":"port-holder-792.exe"}]},"screen":"AutoByteus isn’t responding\n\nBackend port 42817 is already in use.\n\nport-holder-792.exe (PID 11216)\n\nRestart Server controls only this app’s managed backend. It cannot stop another application’s listener. Verify which application owns this port, stop or reconfigure it, then retry. The identity shown is a current snapshot, not permission to stop an unfamiliar process.\n\nShow details\nRestart AutoByteus","conflictBlock":true,"firstStart":false,"tryAgain":false,"restartButton":true,"note":null}
+netstat rows for local port 42817:
+  TCP 0.0.0.0:42817 LISTENING pid=11216 port-holder-792
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 FIN_WAIT_2 pid=11216 port-holder-792
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+  TCP 127.0.0.1:42817 TIME_WAIT pid=0 Idle
+exit=0
+Mon Dec 14 03:53:23 UTC 2026
+app.log lines=118 from=0
+[2026-12-14T03:53:09.275Z] [INFO] [electron] ServerStatusManager: Emitting status change: starting
+[2026-12-14T03:53:09.477Z] [INFO] [electron] Windows listeners on port 42817: port-holder-792.exe (pid 11216)
+[2026-12-14T03:53:09.478Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+[2026-12-14T03:53:22.808Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T03:53:22.921Z] [INFO] [electron] Windows listeners on port 42817: port-holder-792.exe (pid 11216)
+[2026-12-14T03:53:22.922Z] [INFO] [electron] ServerStatusManager: Emitting status change: error
+exit=0
+Mon Dec 14 03:53:28 UTC 2026
+UTC=2026-12-14T03:53:29.7856625Z stopping holder pid=11216
+holders left=0
+exit=0
+Mon Dec 14 03:53:30 UTC 2026
+{"clicked":"[data-testid=windows-restart]","label":"Restart AutoByteus"}
+exit=0
+Mon Dec 14 03:53:30 UTC 2026
+03:53:32.0Z "restarting ; Restarting AutoByteus… ;  ;  ; "
+03:53:38.8Z "running ;  ;  ;  ; "
+watched 7 s
+exit=0
+Mon Dec 14 03:53:38 UTC 2026
+app.log lines=250 from=118
+[2026-12-14T03:53:31.053Z] [INFO] [electron] ServerStatusManager: Emitting status change: restarting
+[2026-12-14T03:53:31.091Z] [INFO] [electron] Windows listeners on port 42817: nothing
+[2026-12-14T03:53:32.032Z] [INFO] [electron.embedded-server.stdout] {"time":"2026-12-14T03:53:32.028Z","starter":"server-started","pid":42,"version":"1.5.16","source":"builtIn"}
+[2026-12-14T03:53:38.280Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:53:38.362Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+[2026-12-14T03:53:38.637Z] [INFO] [electron] ServerStatusManager: Emitting status change: running
+exit=0
+Mon Dec 14 03:54:04 UTC 2026
+test guards restored: e2e-guard-skipped=False precheck-skipped=False
+exit=0

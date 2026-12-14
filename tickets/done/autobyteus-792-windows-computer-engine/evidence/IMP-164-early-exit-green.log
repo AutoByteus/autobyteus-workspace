@@ -1,0 +1,121 @@
+# IMP-164-early-exit-green 2026-12-14T03:14:26Z macOS 26.5.2 arm64 Node v22.23.1 load { 28.80 31.75 26.40 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine fb90605aa648e417aa7bbced179e43a80640f2ab; env -i PATH=... HOME=TMPDIR=<scratch>
+# uncommitted tracked changes:  M autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts  M autobyteus-web/electron/server/baseServerManager.ts  M autobyteus-web/electron/server/windowsServerManager.ts 
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/WindowsServerManagerPortCheck.spec.ts (10 tests) 278ms
+stdout | server/__tests__/PortOwnerInspectorFaults.spec.ts > actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child
+AC002 actual deadline receipt {"elapsedMs":1004,"pid":27787,"absent":true}
+
+ ✓ server/__tests__/PortOwnerInspectorFaults.spec.ts (11 tests) 3891ms
+   ✓ actual advisory inspector faults > enforces the real 1000ms subprocess deadline and reaps only its owned child  1008ms
+   ✓ actual advisory inspector faults > rejects over-32KiB output rather than publishing a truncated owner  671ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "" does not fabricate an owner  304ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p0\ncnode\n" does not fabricate an owner  311ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "pNaN\ncnode\n" does not fabricate an owner  313ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p9007199254740992\ncnode\n" does not fabricate an owner  302ms
+   ✓ actual advisory inspector faults > empty or malformed evidence "p12\ncnode\npbad\n" does not fabricate an owner  303ms
+   ✓ actual advisory inspector faults > discards racing/nonzero partial evidence, recovers fresh, then forgets vanished owners  367ms
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1975ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1974ms
+ ✓ server/__tests__/BackendPortAvailability.spec.ts (4 tests) 982ms
+   ✓ reports a conflict from an [::] dual-stack holder (the incident shape) without killing it; recovers once it exits (AC-005)  496ms
+   ✓ reports real loopback conflict without killing listener; fresh retry succeeds  484ms
+ ✓ server/__tests__/WindowsServerConnections.spec.ts (2 tests) 243ms
+ ✓ server/__tests__/serverOutputLogging.spec.ts (4 tests) 131ms
+ ✓ server/__tests__/serverProcessTree.spec.ts (5 tests) 105ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 88ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 65ms
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests | 1 failed) 5048ms
+   ✓ launches with argv and the three names only; the secret goes to stdin and changes on restart 5ms
+   ✓ releases both Chromium sessions around DS-B5: quit 1ms
+   ✓ releases both Chromium sessions around DS-B5: restart 1ms
+   ✓ releases both Chromium sessions around DS-B5: restart-wsl 1ms
+   ✓ releases both Chromium sessions around DS-B5: previous 1ms
+   ✓ does not open a WSL session on quit if nothing launched 0ms
+   × stops the desktop exactly once when its hold exited before health 5008ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ stops the desktop exactly once when its hold exited after health 3ms
+   ✓ forces only if the residual desktop cannot be stopped 4ms
+   ✓ does not skip cleanup or force a healthy stop if one session is already unavailable 2ms
+   ✓ logs detached desktop processes from a clean stop without terminating WSL 1ms
+   ✓ stops a previous healthy instance before even checking the port 1ms
+   ✓ terminates only AutoByteus on timeout 4ms
+   ✓ terminates only AutoByteus on nonzero 1ms
+   ✓ does not launch if stopped while reading shares 2ms
+   ✓ waits across update downtime before ready: succeeded 2ms
+   ✓ waits across update downtime before ready: failed 2ms
+   ✓ keeps the previous node usable on NEEDS_NEW_IMAGE 1ms
+   ✓ refuses restart during a share change; otherwise stops, shuts down WSL, then starts 1ms
+   ✓ stops at the failing restart stage: STOP_FAILED 1ms
+   ✓ stops at the failing restart stage: SHUTDOWN_FAILED 1ms
+   ✓ stops at the failing restart stage: START_FAILED 3ms
+   ✓ reads the requested setting only from wsl2 0ms
+   ✓ re-reads config age against the VM, even after an external restart and a later edit 1ms
+ ✓ server/__tests__/platformServerEnvironment.spec.ts (4 tests) 12ms
+ ✓ server/__tests__/ManagedBackendShutdown.spec.ts (7 tests) 9ms
+ ✓ server/__tests__/BackendPortBindFaults.spec.ts (5 tests) 7ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 4ms
+ ✓ server/__tests__/serverRuntimeEnv.spec.ts (20 tests) 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerManagerShutdown.spec.ts > stops the desktop exactly once when its hold exited before health
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts:118:28
+    116| })
+    117| 
+    118| it.each(['before', 'after'])('stops the desktop exactly once when its …
+       |                            ^
+    119|   const { manager, exit, host, calls } = fixture()
+    120|   if (timing === 'before') {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: host.run is not a function
+ ❯ windows/windowsPortHolder.ts:30:10
+     28| > {
+     29|   const reads = await Promise.allSettled(['TCP', 'TCPv6'].map(protocol…
+     30|     host.run('netstat.exe', ['-ano', '-p', protocol], READ_LIMIT_MS)))
+       |          ^
+     31|   const pids = new Set(reads.flatMap(read => read.status === 'fulfille…
+     32|   const holders = await Promise.all([...pids].slice(0, 8).map(async pi…
+ ❯ readWindowsPortHolders windows/windowsPortHolder.ts:29:59
+ ❯ Probe.findPortConflict server/windowsServerManager.ts:90:43
+ ❯ Probe.diagnoseExitedStartup server/baseServerManager.ts:390:52
+ ❯ EventEmitter.<anonymous> server/baseServerManager.ts:381:19
+ ❯ EventEmitter.emit ../node:events:531:35
+ ❯ exit server/__tests__/WindowsServerManagerShutdown.spec.ts:40:63
+ ❯ server/__tests__/WindowsServerManagerShutdown.spec.ts:124:5
+ ❯ ../../node_modules/.pnpm/@vitest+runner@3.2.7/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+This error originated in "server/__tests__/WindowsServerManagerShutdown.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "stops the desktop exactly once when its hold exited before health". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed | 14 passed (15)
+      Tests  1 failed | 120 passed (121)
+     Errors  1 error
+   Start at  04:14:28
+   Duration  15.54s (transform 193ms, setup 0ms, collect 547ms, tests 12.84s, environment 1ms, prepare 551ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

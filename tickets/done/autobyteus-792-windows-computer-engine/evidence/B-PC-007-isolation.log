@@ -1,0 +1,60 @@
+# B-PC-007-isolation | 2026-12-13 | 05604f6fe0 | Win11 x64, WSL2 / isolated e2e copy | privileges, mounts and listener inventory
+# B-PC 007 Real NAT guest, guard BasePath and sole running registration AutoByteus-E2E-01d6d18a9818ddf73de0. ss -ltnHp, server PID parentage, findmnt/marker, no unlisted drives.
+Sun Dec 13 15:57:32 UTC 2026
+Starter 6
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=41,fd=41))
+verified 127.0.0.1:42817 41 server 41
+LISTEN 0      511         127.0.0.1:41567 0.0.0.0:* users:(("node",pid=41,fd=38))
+verified 127.0.0.1:41567 41 server 41
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:43975 0.0.0.0:* users:(("node",pid=41,fd=40))
+verified 127.0.0.1:43975 41 server 41
+Sun Dec 13 15:57:36 UTC 2026
+uid=1000(vncuser) gid=1000(vncuser) groups=1000(vncuser),992(kvm)
+Mode: nat, owner / mode and programmed desktop:
+socket 600 vncuser
+[program:dbus]
+[program:tigervnc]
+[program:xfce]
+[program:fcitx]
+[program:disable_screensaver]
+[program:copyq]
+Guest listeners and memory:
+LISTEN 0      511         127.0.0.1:42817 0.0.0.0:* users:(("node",pid=41,fd=41))
+LISTEN 0      511         127.0.0.1:41567 0.0.0.0:* users:(("node",pid=41,fd=38))
+LISTEN 0      1000   10.255.255.254:53    0.0.0.0:*
+LISTEN 0      511         127.0.0.1:43975 0.0.0.0:* users:(("node",pid=41,fd=40))
+               total        used        free      shared  buff/cache   available
+Mem:      8246222848   911421440  6800056320     4075520   697593856  7334801408
+Swap:     2147483648           0  2147483648
+Managed mounts:
+/mnt/wsl tmpfs
+/mnt/wslg tmpfs
+/mnt/wslg/distro ext4
+/mnt/wslg/versions.txt overlay
+/mnt/wslg/doc overlay
+/home/autobyteus/server-packages ext4
+/home/vncuser/AutoByteus-Shared 9p
+/home/vncuser/AutoByteus-Shared 9p rw,relatime
+AB792R7_PC
+[automount]
+enabled=false
+mountFsTab=false
+[interop]
+enabled=false
+appendWindowsPath=false
+[user]
+default=vncuser
+[boot]
+systemd=false
+cmd.exe not on PATH
+no sudo
+mount: /tmp/tmp.84uLp8T4GY: must be superuser to use mount.
+       dmesg(1) may have more information after failed mount system call.
+<3>WSL (424 - ) ERROR: UtilCreateProcessAndWait:709: /bin/mount failed with status 0x2000
+initial inventory and marker done
+Sun Dec 13 15:57:39 UTC 2026
+Windows marker=AB792R7_PC
+127.0.0.1:5900 refused
+VmmemWSL working set=1757360128
+Cfree=20101046272

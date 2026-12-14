@@ -1,0 +1,23 @@
+# B-CI 2026-12-13, base 0c5c22e231 vs ae327b1f13: portable full desktop signing witness file.
+# Excerpts: commands, input, repository drift result, failure and totals; unrelated passing subtests omitted.
+# Sun Dec 13 13:03:03 UTC 2026, Darwin arm64, v22.23.1, clean git archive inputs per B-CI-repro.log
+# 0c5c22e231f9102a1842d1131cf37713bace8770 /private/tmp/ab792_pc.jv5k8a/repro-0c5c22e231
+node --test scripts/desktop-package/desktop-signing-witness.test.mjs
+ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+# tests 33
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+exit=0
+# ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 /private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13
+node --test scripts/desktop-package/desktop-signing-witness.test.mjs
+not ok 32 - (f) repository drift: the signing files on disk equal the latest reviewed version
+  location: '/private/tmp/ab792_pc.jv5k8a/repro-ae327b1f13/scripts/desktop-package/desktop-signing-witness.test.mjs:81:1'
+  error: 'Signing code at the commit to tag is not the latest reviewed version: .github/workflows/release-desktop.yml. Review the change and append it to reviewedSigningCode; no tag created.'
+# tests 33
+# pass 32
+# fail 1
+# cancelled 0
+# skipped 0
+exit=1

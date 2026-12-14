@@ -1,0 +1,46 @@
+# IMP-84-pc-stage 2026-12-13T13:34:02Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web 65dccd40aeba409bfb640ec593d489050f5fd8ae; env -i PATH=... HOME=TMPDIR=<scratch>
+# set -eu
+export COREPACK_HOME=/Users/normy/.cache/node/corepack; test "$(git rev-parse HEAD)" = "65dccd40aeba409bfb640ec593d489050f5fd8ae"
+git diff --exit-code HEAD -- electron/windows/wslArchive.ts
+pnpm exec tsc --target esnext --module commonjs --strict --esModuleInterop --skipLibCheck --outDir "$TMPDIR/main" electron/windows/wslArchive.ts
+cp "$TMPDIR/main/wslArchive.js" "$TMPDIR/B-PC-original.cjs"
+git show HEAD:tickets/in-progress/autobyteus-792-windows-computer-engine/evidence/B-PC-repro.mjs > "$TMPDIR/B-PC-repro.mjs"
+cd "$TMPDIR"
+cat > imp-run.cjs <<'JS'
+const fs = require('node:fs')
+const { spawnSync } = require('node:child_process')
+const path = require('node:path')
+const dir = process.cwd()
+const sys = process.env.SystemRoot
+const system = path.join(sys, 'System32')
+if (dir.toLowerCase() !== 'd:\\autobyteus-test\\imp792ir7-7e5824ad1e') throw Error('Wrong scratch root')
+const env = {SystemRoot:sys, WINDIR:sys, PATH:system, TEMP:dir, TMP:dir, HOME:dir, USERPROFILE:dir}
+const run = (exe,args) => spawnSync(exe,args,{env,encoding:'utf8',windowsHide:true,timeout:30000})
+const check = run(path.join(system, 'whoami.exe'), ['/groups'])
+if (check.status !== 0 || !check.stdout.includes('S-1-16-8192')) throw Error('Medium integrity required')
+const disk = fs.statfsSync('C:\\')
+if (disk.bavail * disk.bsize < 6000000000) throw Error('C space limit')
+const result = run(process.execPath,['B-PC-repro.mjs'])
+fs.writeFileSync('results.log','medium integrity verified\n' + result.stdout + result.stderr, {flag:'wx'})
+process.exitCode = result.status ?? 1
+JS
+node --check imp-run.cjs
+shasum -a 256 B-PC-original.cjs B-PC-repro.mjs imp-run.cjs
+node B-PC-repro.mjs
+# DEC-023b: Via SSH recheck preconditions, create the new folder on D: with owner.txt set to the commit.
+# Copy only B-PC-original.cjs (compiled fix), unmodified B-PC-repro.mjs and imp-run.cjs into it by scp. Transport omitted.
+5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a  B-PC-original.cjs
+a33d821ebd55f93daea94aaea2b4948fce151ffb1796b4a399f9fc02138b4d46  B-PC-repro.mjs
+c6649fbfa33c06048bce745659441a547f5b9ba9045c63628af2a98e1a19a57c  imp-run.cjs
+platform darwin arm64 v22.23.1 cwd /private/tmp/i792.TEWtY3
+original module SHA256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+control open a+ truncate(0) ok
+control open r+ truncate(0) ok
+fresh PASS part requests 1
+partial PASS part requests 1
+complete PASS part requests 0
+failed scenarios 0
+Made test directory D:\autobyteus-test\imp792ir7-7e5824ad1e CFree=20227915776 DFree=126684401664
+Three isolated test files staged.
+# exit 0

@@ -1,0 +1,62 @@
+# IMP-135-lifecycle 2026-12-13T18:20:45Z 26.5.2 Darwin arm64 Node v22.23.1
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 74d61e8c97ede07bf9a3b5e0ec6b703ff64d7c10; env -i PATH=... HOME=TMPDIR=<scratch>
+# export COREPACK_HOME=/Users/normy/.cache/node/corepack; export ELECTRON_OVERRIDE_DIST_PATH=/Users/normy/autobyteus_org/autobyteus-workspace-superrepo/autobyteus-web/node_modules/electron/dist/Electron.app/Contents/MacOS; pnpm -C autobyteus-web test:electron --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts HealthChecker.spec.ts ServerStatusManager.spec.ts BaseServerManager.spec.ts StartupDelayLifecycle.spec.ts ServerForceStopTree.spec.ts startWindowsNode.spec.ts wslHost.spec.ts nodeUpdateClient.spec.ts nodeRequestFetch.spec.ts ElectronInstallPreparation.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronNodeRemovalRevocation.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 WindowsServerConnections.spec.ts WindowsServerManagerShutdown.spec.ts HealthChecker.spec.ts ServerStatusManager.spec.ts BaseServerManager.spec.ts StartupDelayLifecycle.spec.ts ServerForceStopTree.spec.ts startWindowsNode.spec.ts wslHost.spec.ts nodeUpdateClient.spec.ts nodeRequestFetch.spec.ts ElectronInstallPreparation.spec.ts ElectronAutomaticUpdateWiring.spec.ts ElectronNodeRemovalRevocation.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+ ✓ server/__tests__/WindowsServerManagerShutdown.spec.ts (24 tests) 25ms
+ ✓ server/__tests__/StartupDelayLifecycle.spec.ts (14 tests) 90ms
+ ✓ server/__tests__/BaseServerManager.spec.ts (4 tests) 70ms
+ ✓ application/__tests__/ElectronAutomaticUpdateWiring.spec.ts (9 tests) 7ms
+ ✓ application/__tests__/ElectronNodeRemovalRevocation.spec.ts (3 tests) 5ms
+ ✓ server/__tests__/ServerStatusManager.spec.ts (5 tests) 5ms
+ ✓ privateNetwork/__tests__/nodeRequestFetch.spec.ts (4 tests) 264ms
+ ✓ nodeAutoUpdate/__tests__/nodeUpdateClient.spec.ts (8 tests) 415ms
+   ✓ nodeUpdateClient (C1) > gives up on a node that does not answer within the timeout (real fetch)  411ms
+ ✓ server/services/__tests__/HealthChecker.spec.ts (10 tests) 89ms
+ ❯ server/__tests__/WindowsServerConnections.spec.ts (2 tests | 1 failed) 137ms
+   ✓ uses one keep-alive connection for health and C1, drains twice (update refused: false) 126ms
+   × uses one keep-alive connection for health and C1, drains twice (update refused: true) 11ms
+     → expected undefined to match object { kind: 'update-failed', …(1) }
+ ✓ server/__tests__/ServerForceStopTree.spec.ts (2 tests) 1959ms
+   ✓ force-stops a wedged server and its whole tree, leaving no process behind  1958ms
+ ✓ windows/__tests__/wslHost.spec.ts (3 tests) 5ms
+ ✓ application/__tests__/startWindowsNode.spec.ts (4 tests) 4ms
+ ✓ application/__tests__/ElectronInstallPreparation.spec.ts (3 tests) 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerConnections.spec.ts > uses one keep-alive connection for health and C1, drains twice (update refused: true)
+AssertionError: expected undefined to match object { kind: 'update-failed', …(1) }
+
+- Expected:
+{
+  "kind": "update-failed",
+  "message": "New image required",
+}
+
++ Received:
+undefined
+
+ ❯ server/__tests__/WindowsServerConnections.spec.ts:81:45
+     79|     if (refused) {
+     80|       expect(JSON.parse(posted)).toEqual({ version })
+     81|       expect(bridge.getStatus().diagnostic).toMatchObject({ kind: 'upd…
+       |                                             ^
+     82|     }
+     83|     expect(requests).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 94 passed (95)
+   Start at  19:20:46
+   Duration  5.63s (transform 234ms, setup 0ms, collect 633ms, tests 3.08s, environment 1ms, prepare 520ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

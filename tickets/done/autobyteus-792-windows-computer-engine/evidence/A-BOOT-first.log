@@ -1,0 +1,16 @@
+# A-BOOT first 2026-12-13T06:25:45.316Z Darwin arm64 v22.23.1 X 8b1482dc2be817ffb62d5efb911100964f44d036
+# A-BOOT.mjs boot; scan full serial data, ANSI removed. Excerpts only; paths and keys excluded.
+load1 start 38.9013671875 end 40.64306640625
+bracket(ms) 14582.9 vs LIMITS.boot 180000 ms
+serialv.log bytes 617 previous prefix 0 new bytes 617 new SHA256 793a1e527702db77379eca53ec712ce2d9f45e32e4f26d688f6f41c253355706
+lines 4 wait-online mentions 0 failure matches 0 all failed starts 0
+guest read-only probe exit 0 boot ID hash prefix 3ad7c0cb7974
+guest: ActiveState=inactive
+guest: SubState=dead
+guest: Result=success
+guest: ExecMainStartTimestampMonotonic=0
+guest: ExecMainExitTimestampMonotonic=0
+guest: ExecMainStatus=0
+guest:       optional: true
+guest: [    0.572787] localhost systemd[1]: systemd-networkd-wait-online.service - Wait for Network to be Online skipped, unmet condition check ConditionPathExists=/run/networkd/initrd/neednet
+guest: [    3.581987] lima-c systemd[1]: systemd-networkd-wait-online.service - Wait for Network to be Online skipped, unmet condition check ConditionPathIsSymbolicLink=/run/systemd/generator/network-online.target.wants/systemd-networkd-wait-onlin

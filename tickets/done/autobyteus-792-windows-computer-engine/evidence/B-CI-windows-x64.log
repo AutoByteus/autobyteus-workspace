@@ -1,0 +1,14 @@
+# B-CI 2026-12-13 ae327b1f13 macOS arm64: gh api windows-x64 ZIP, checksum, extract and inspect test copy.
+Sun Dec 13 13:06:15 UTC 2026
+github.com/AutoByteus/autobyteus-workspace/actions/runs/49112241661 ae327b1f13abbcf6d7c26ca5eca3aa7d1afbcc66 windows-x64
+Artifact 16675164082 bytes=144001755 SHA-256=7d89e050ecc78792979896aaaa3afa5e13a5a9e1ab355c614c70d7fdee029de0
+windows-x64.zip: OK
+AutoByteus_personal_windows-1.5.16-beta.11.exe 144251417
+latest.yml 378
+Sun Dec 13 13:06:42 UTC 2026
+installer windows-x64/AutoByteus_personal_windows-1.5.16-beta.11.exe 144251417 confirmed latest.yml SHA512 /6HhQBqNmJl6mX9NZpddlOK4JJCmQVz27noqbMDhXtRcxlKduUug5vbkT/GF91z6jC/z9gx44t/HmjVG26VANw==
+NSIS app payload sizes [143410540]
+unpacked bytes 737990239 resources/server absent
+package autobyteus 1.5.16-beta.11 dist/electron/main.js
+WslArchive source candidates [ 'copy/resources/app/dist/electron/windows/wslArchive.js' ]
+Only test copy change: WslArchive download base -> http://127.0.0.1:42819/ isolatedLaunchContract=2

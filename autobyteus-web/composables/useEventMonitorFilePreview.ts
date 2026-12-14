@@ -114,7 +114,7 @@ export function useEventMonitorFilePreview(options: {
       if (!workspaceId) return failed();
 
       let locator: EventMonitorPreviewLocator | null = null;
-      if (windowNodeContextStore.isEmbeddedWindow && hasTrustedElectronLocalFileCapability()) {
+      if (windowNodeContextStore.sharesThisComputersFiles && hasTrustedElectronLocalFileCapability()) {
         locator = { kind: 'absolute', workspaceId, path: action.normalizedCandidate };
       } else {
         const mappedLocator = mapAbsolutePathToWorkspaceRelative(action.normalizedCandidate, {

@@ -1,0 +1,40 @@
+# B-PEER-base • excerpts in order, raw exit 1
+Sun Dec 13 12:13:49 UTC 2026
+13:13  up  6:02, 8 users, load averages: 37.20 38.24 37.07
+Darwin arm64
+cwd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine HEAD 5c6eef640a44f32cc4a4c87bb4c7f2a0b86b8e3b
+v22.23.1
+env -i HOME=/private/tmp/b792-ylSiU9/home TMPDIR=/private/tmp/b792-ylSiU9/tmp USER LOGNAME PATH COREPACK_HOME npm_config_store_dir bash /private/tmp/b792-ylSiU9/base /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine /private/tmp/b792-ylSiU9/b 0c5c22e231f9102a1842d1131cf37713bace8770
++ git clone --shared --no-checkout --no-tags /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine /private/tmp/b792-ylSiU9/b
+Cloning into '/private/tmp/b792-ylSiU9/b'...
++ cd /private/tmp/b792-ylSiU9/b
++ git sparse-checkout set --no-cone '/*' '!/tickets/'
++ git checkout --detach 0c5c22e231f9102a1842d1131cf37713bace8770
+HEAD is now at 0c5c22e231 docs(autobyteus-816): record beta.10, Proofline 0.3.0 and signed update verification
++ git rev-parse HEAD
+0c5c22e231f9102a1842d1131cf37713bace8770
++ pnpm install --frozen-lockfile
+Done in 8.2s using pnpm v10.28.2
++ pnpm -C autobyteus-server-ts build
+Built-in agents bootstrap smoke check passed.
++ env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/private/tmp/b792-ylSiU9/b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/private-network/private-network-two-server.e2e.test.ts --reporter=verbose --no-watch --maxWorkers=1
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-01 contract §1 provides / ctx.privateNetwork: the provider gets this node's caller socket and port; a second provider installs Off and is refused On (EXTENSION_ROLE_TAKEN) 379ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-02 NAS-54: the relay route gives the owner {port, credential} with no-store; a phone 403, an unknown credential 401; 502 while the extension cannot answer; 409 without a provider 68ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-03 AC-003, REQ-005, contract §2/§4: Found lists a node only while it is Visible (mine, or someone else's by its account); info answers only on the network the node is visible on, otherwise Fastify's exact 404 4671ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-04 contract §3 case 1, DS-3, DS-6: one click over the private network; both records keep the other's machine and private address; signed requests both ways only through each node's relay 80ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-05 NAS-47: A's own key presented from another machine is refused; the same request from machine-a is taken 7ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-06 DS-6: a machine record is unavailable with the reason while this node has no relay, and is never reached directly 18ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-07 contract §3 case 2 over the private network: Unpair tells the other node through the relay; Pair → B's owner sees the machine and its account → Accept stores both with their machines 74ms
+ × tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-08 DS-6 every sender: a delegation from A to B, messages both ways and A's run view of B's run, all through the relays (scripted AGY) 257ms
+   → a: [{"message":"Cannot query field \"getRunProjection\" on type \"Query\". Did you mean \"githubConnection\"?","locations":[{"line":1,"column":21}]}]
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-09 NAS-47 by provider (autobyteus-737 AC-014, REQ-013): both records keep the provider they were paired over; A's own key from machine-a, arriving through another provider, is refused as not that peer, and taken again through its own 385ms
+ ✓ tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4) > PN-10 autobyteus-737 AC-017, REQ-016: while another provider is on, a peer paired over this one is unavailable and the agent's answer names it ("Network Stand-in is not on"); with its provider on again it is reached 1499ms
+Error: a: [{"message":"Cannot query field \"getRunProjection\" on type \"Query\". Did you mean \"githubConnection\"?","locations":[{"line":1,"column":21}]}]
+ ❯ conversation tests/e2e/private-network/private-network-two-server.e2e.test.ts:280:64
+ ❯ called tests/e2e/private-network/private-network-two-server.e2e.test.ts:288:37
+ ❯ tests/e2e/private-network/private-network-two-server.e2e.test.ts:294:23
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+   Start at  13:14:23
+   Duration  12.06s (transform 189ms, setup 115ms, import 403ms, tests 11.10s, environment 0ms)
+# exit 1

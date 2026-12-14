@@ -1,0 +1,9 @@
+# B-ART-010-copy | 2026-12-14T03:39:15Z | ab74281aebd4dc53683c52a84272fba3e3a69165 | unpack NSIS payload, two test-only edits, pack for upload
+NSIS windows-x64/AutoByteus_personal_windows-1.5.16.exe 144276342 verified latest.yml SHA512 EQnkJId+g4Lng57otCLmjfehBv6TbQXYa0Z9/BIfnP9kxG5C2IMjpLgiVRRRjMQbsJ4CXkEtss2vJDTWQ5p4xg==
+payload 143435544 unpacked 738001074 resources/server absent
+unmodified WslArchive SHA-256 5960f52ec6785d9df78083d6b23eecf5d663d5ac61c489b1ad9290df886bd17a
+confirmed r+ exclusive wx+ and positional write loop
+unmodified e2eLaunchPreflight SHA-256 c9d367cd5b1045c19101e459023bab5d955af0fbcaf0fb120f54fada80c3feac
+second test edit: e2e launch port guard skipped only while skip-e2e-port-guard exists
+1.5.16 isolatedLaunchContract=2; application edits: WslArchive URL -> http://127.0.0.1:42819/ and the flag-gated e2e port guard
+exit=0
