@@ -4,7 +4,8 @@
 
 Large / High, reviewed route. Candidate: ticket branch after IR-014
 (`7def4fb3e0`), API-REV-011, CRR-017 and CRR-018. Release guide: `RELEASE.md`
-at the root (as this branch changes it). Deviations: none so far.
+at the root (as this branch changes it, merged as `b6882cd23a`). Deviations:
+none.
 
 ### Integration refresh
 
@@ -62,8 +63,9 @@ separate decisions and are not taken here.
 as `b6882cd23aeb8a0b4349c6494e119f317cfdb5fb` and pushed to `personal`. Secret
 gate passed on `origin/personal..HEAD` before both pushes.
 
-**Release: blocked before tagging.** Nothing is tagged or published. Next
-version: `v1.5.17-beta.2`.
+**Release: held before tagging at first** by the Codex rows below; tagged and
+published afterwards (*Tag, pipelines and published files*). Version:
+`v1.5.17-beta.2`.
 
 Checks before tagging on `b6882cd23a`:
 
@@ -111,10 +113,75 @@ Install path (unchanged code), any provider or agent run on Linux.
 The release smoke result for `b6882cd23a` stands for the tagged commit: only
 files under this ticket's folder differ.
 
-**After the release:** verify all assets and the WSL parts' byte counts and
-digests with the app's own `WslArchive`; prepend the user actions from
-`release-notes.md` to the beta's notes; then remove the finalize and ticket
-worktrees and local branches.
+### Tag, pipelines and published files
+
+**Release: completed.** `v1.5.17-beta.2` (annotated) at release commit
+`c1610584f068378db92d18791448a48ca588f413`, made by the release script (only
+`autobyteus-web/package.json` changed). Published as a
+[pre-release](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.17-beta.2);
+Stable is still v1.5.16.
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 49235763400 | Success on attempt 2 |
+| Android APK Release | 49235763413 | Success on attempt 2 |
+| iOS App Store Connect Release | 49235763446 | Success, attempt 1; uploaded to TestFlight |
+| Server Docker Release | 49235763397 | Success, attempt 1 |
+
+Failed jobs, triaged:
+
+| Job | Log line | Classification, action, result |
+| --- | --- | --- |
+| Android, Build Android APK (151471133524) | `Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.0.21/kotlin-stdlib-2.0.21.pom'. Received status code 429 from server: Too Many Requests` | Platform (Maven Central rate limit). Failed job rerun; passed, APK published |
+| Desktop, Publish GitHub Release (151483858844) | `##[error]Upload body timed out due to inactivity` | Platform (upload to GitHub). Failed job rerun once to decide; passed, the half-uploaded arm64 DMG replaced, updater files published |
+
+Observation: that publish job uploads every binary at once, from this release
+also the 2.4 GB Windows Linux archive (one part 1.9 GB). Nothing was changed; a
+second such timeout is ours.
+
+Published files checked:
+
+- 30 of 30 expected, all `uploaded`. The four `latest*.yml` (08:08:30Z) are
+  newer than all six server files (07:46Z).
+- **Windows Linux archive, from the published release with the app's own
+  `WslArchive`** (bundled from `electron/windows/wslArchive.ts`, run by Node on
+  this Mac): 2,433,237,263 bytes,
+  `875d3bb83ceafd6bdfc5103b55c04685924fa8b892c5d5b12d2670415a00a592`; part 001
+  1,900,000,000 bytes, `dae54c914469dd1061d8efc2146ff9fb375c0c7ea31517a52dcd0ee686faa0d7`;
+  part 002 533,237,263 bytes,
+  `62d4a1f3f75b58bee87f638d4ca6bce1dad5c72d5dd6ebe0b1089542e041854a`. Every part
+  and the joined file passed (391 s). This is the retrieval AC-B1 left to the
+  beta; it is not an install on Windows.
+- The arm64 DMG and the Windows `.exe` downloaded: SHA-512 equal to
+  `latest-mac.yml` and `latest.yml`. The sizes in the updater files equal the
+  uploaded files.
+- Docker Hub: `autobyteus/autobyteus-server:1.5.17-beta.2` for amd64 and arm64
+  (`sha256:9bbd50c1…`), `:beta` moved to it, `:latest` unchanged (1.5.16).
+- Notes: "What you need to do" and "Known gap in this beta" (autobyteus-792
+  only) put above the generated notes. Each publish step had appended the same
+  "Full Changelog" line (three copies); one is kept.
+- Seen on a real desktop: this Mac's installed AutoByteus updated to
+  1.5.17-beta.2 and restarted at 08:13 UTC (platform notice; its `Info.plist`),
+  and this delivery run resumed afterwards. The restart cut off the first
+  archive download, which was repeated from empty.
+
+### After the release
+
+- **User's checkout** (`autobyteus-workspace-superrepo`, `personal`):
+  fast-forwarded `b8485fcf1b` to `3ffdc89654` after the merge, then to
+  `90f0c0c3df`, its 50 uncommitted entries unchanged. It is fast-forwarded once
+  more after this record is pushed.
+- **Ticket worktree and branch: kept, in use.** From 08:19 UTC API/E2E has been
+  working there (FU-792-11, a clean-machine run on the founder's Windows PC set
+  up by the Solution Designer): `api-e2e-test-progress.md` and
+  `evidence/FU-792-11-CM-0-state.log` are uncommitted. Removing the worktree
+  would destroy that work. **Open:** when that run is reported, bring its
+  records into `personal`, then remove the worktree, the local branch and the
+  remote branch `codex/autobyteus-792-windows-computer-engine`.
+- The finalize worktree and its local branch, the scratch and download folders:
+  removed after this record is pushed.
+
+**Final status: Delivery Completed**, with the one cleanup item above open.
 
 ---
 

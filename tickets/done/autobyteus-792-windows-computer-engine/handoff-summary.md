@@ -2,12 +2,12 @@
 
 ## DR-005 · Part B — Windows: AutoByteus in its own WSL Linux
 
-**Status: merged to `personal` (`b6882cd23a`); the beta release is blocked
-before tagging.** The release smoke check's Codex cases were refused by the
-Codex account's usage limit. The founder waived Codex for this beta (2026-12-14)
-and asked to wait for API/E2E's Linux evidence, which passed (API-REV-012,
-Linux ARM64; x64 not run). The beta is being tagged
-(release-deployment-report.md DR-005).
+**Status: released.** Merged to `personal` (`b6882cd23a`) and published as the
+pre-release `v1.5.17-beta.2` (`c1610584f0`). All four release pipelines
+succeeded (Android and Desktop on a rerun after platform failures) and the 30
+files were checked (release-deployment-report.md DR-005). Codex was waived for
+this beta by the founder. The ticket worktree is kept: API/E2E is using it for
+FU-792-11.
 
 Large / High, reviewed route. SR-031, IR-014, API-REV-011 (Pass, 95.1%),
 CRR-017 (Pass, 9.95) and CRR-018 (test-code review Not Applicable; CRR-016
