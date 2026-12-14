@@ -94,6 +94,7 @@
   - F-5, F-6, F-7 and F-8 accepted.
 - Approval: the Solution Designer approves the UI by its logic (founder rule). The architecture Pass (ARCH-REV-002) stands; the design is unchanged.
 - Next action: the Product Team corrects the CONTINUED row and writes the final screenshots and `ui-ux-spec.md`. The implementation engineer builds the panel's visible part from them.
+- Result (same day): the Product Team applied the change and delivered the final package: `ui-ux-spec.md` and VIS-001..VIS-023 (39 desktop and phone screenshots) under `/Users/normy/autobyteus_org/lead-radar-design/tickets/done/app-chat-runtime-switch-844/` (design revision `9132df7`, main `fe06d54`). The Solution Designer opened every screenshot. All match the requirements and the decisions; the continue row is label-only (VIS-006, VIS-008). VIS-020's "Model changed …" row under the label "Agent runtime changed" is the main product's own label and the server's marker for a hand-over; a model change that keeps the same session writes no marker and shows no row. UC-014 (empty conversation) and UC-011 (a node without the switch) exist only as rules there and are covered by the SDK component tests.
 
 ### SR-006 — a second switch before the next message (DI-1)
 

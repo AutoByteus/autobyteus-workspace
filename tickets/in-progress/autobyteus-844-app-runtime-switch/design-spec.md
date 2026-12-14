@@ -4,7 +4,7 @@
 
 - Current solution revision ID: `SR-006` (DI-1 from implementation: a second switch before the next message; see `solution-revision-record.md`)
 - Approved requirements baseline: `requirements-doc.md` at SR-002, approved by the Solution Designer within the founder's direction (DEC-008), the founder informed. SR-003 clarifies REQ-004's mechanism wording (no behaviour change; see Data Contract, "Why two calls").
-- Behaviour-defining supplements: the Product Team's design (`product-design-request.md`; round 1 approved by the Solution Designer with one change, SR-005; final screenshots and `ui-ux-spec.md` follow).
+- Behaviour-defining supplements: the Product Team's final design, approved by the Solution Designer (SR-005): `ui-ux-spec.md` and `visual-references/` VIS-001..VIS-023 under `/Users/normy/autobyteus_org/lead-radar-design/tickets/done/app-chat-runtime-switch-844/` (Lead Radar design repository, main at `fe06d54`; design revision `9132df7`). Brief: `product-design-request.md`.
 - User approval of the design: `Approved` by the architecture-review Pass ARCH-REV-002 (founder rule 2026-12-08); the founder was shown the design on 2026-12-14. SR-006 is a design-only correction under re-review. The Task says "design first and show him before building"; an architecture-review Pass counts as his design approval (founder rule 2026-12-08), and he is shown the result.
 - Design status: `Ready` for review of SR-006 (ARCH-REV-002 passed SR-004). The Product Team's drawing does not change this contract or the owners below.
 - Canonical investigation notes: `investigation-notes.md` (I-01..I-24).

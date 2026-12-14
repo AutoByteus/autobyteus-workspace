@@ -97,5 +97,6 @@ No. Today an application's chat cannot switch the runtime, and the platform refu
 | Path | Purpose | Status |
 | --- | --- | --- |
 | Task context screenshots (`…/tasks/project_task_2b6acbab…/context/*.jpg`) | The founder's report | External; **never copied into a public repository** |
-| `product-design-request.md` | The Product Team's brief (card, picker, header; phone and desktop) | Sent 2026-12-14; their result pending, to be checked against the requirements |
+| `product-design-request.md` | The Product Team's brief (card, picker, header; phone and desktop) | Sent 2026-12-14; result approved (SR-005) |
+| Product Team final design (external: `/Users/normy/autobyteus_org/lead-radar-design/tickets/done/app-chat-runtime-switch-844/ui-ux-spec.md`, `visual-references/`) | Normative UI for the panel's visible part: strings, states, layout, phone sizes, VIS-001..VIS-023 | Approved by the Solution Designer 2026-12-14 (SR-005); design revision `9132df7` |
 | `prototype-844.patch` | The data-contract prototype (rule 13): throwaway server code and its built-server test | Ran 5/5 on 2026-12-14; removed from the branch; reproduction for the implementation |
