@@ -1,0 +1,17 @@
+#!/bin/bash
+set -u
+D=/tmp/api98r5
+E=/home/autobyteus/workspace/.codex/worktrees/module-dependency-r5-trace-types/tickets/in-progress/module-dependency-r5-trace-types/evidence
+name=$1; shift
+H=$(git -c safe.directory=$D/gate/clone -C $D/gate/clone rev-parse HEAD)
+{
+echo "# $name | $H | $(date -u +%FT%TZ) | Linux $(uname -m), Node $(env -i PATH=/usr/bin:/usr/local/bin node -v), pnpm 10.28.2 | CONTROL: uid 65534 in the same loopback-only user+network namespace with every capability dropped before the command (CapEff 0), disposable HOME"
+echo "# $*"
+"$D/bin/fresh-nocaps" gate "$@"
+rc=$?
+echo "# exit $rc  ($(date -u +%FT%TZ))"
+} > "$E/$name.log" 2>&1
+rc=$(tail -1 "$E/$name.log" | sed -E 's/^# exit ([0-9]+).*/\1/')
+echo "$name exit=$rc"
+tail -${TAILN:-8} "$E/$name.log" | cut -c1-260
+exit $rc

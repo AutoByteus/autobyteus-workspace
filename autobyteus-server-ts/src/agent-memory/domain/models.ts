@@ -1,6 +1,10 @@
 import type { MemoryRunSubject } from "./discovered-run.js";
 import type { ContextFileReference } from "autobyteus-ts/agent/message/context-file-reference.js";
 import type { RawTraceMedia } from "autobyteus-ts/memory/models/raw-trace-item.js";
+import type {
+  SYSTEM_INSTRUCTION_TRACE_TYPE,
+  SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT,
+} from "autobyteus-ts/memory/models/system-instruction-trace.js";
 
 type MemoryTraceEventBase = {
   id?: string | null;
@@ -38,8 +42,8 @@ export type MemoryTurnTraceEvent = MemoryTraceEventBase & {
 export type MemoryRunTraceEvent = MemoryTraceEventBase & {
   scope: "run";
   id: string;
-  traceType: "system_instruction";
-  sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED";
+  traceType: typeof SYSTEM_INSTRUCTION_TRACE_TYPE;
+  sourceEvent: typeof SYSTEM_INSTRUCTIONS_SUPPLIED_SOURCE_EVENT;
   content: string;
   turnId: null;
   seq: null;

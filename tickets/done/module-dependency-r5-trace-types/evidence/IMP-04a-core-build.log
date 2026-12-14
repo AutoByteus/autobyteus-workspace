@@ -1,0 +1,9 @@
+# IMP-04a-core-build | bfbb10975f | 2026-12-14T06:52:03Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-ts build
+Private net: lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+
+> autobyteus-ts@1.0.0 build /home/autobyteus/workspace/.codex/worktrees/module-dependency-r5-trace-types/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+# exit 0

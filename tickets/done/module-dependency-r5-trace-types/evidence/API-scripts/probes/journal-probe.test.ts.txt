@@ -1,0 +1,60 @@
+// API-07 temporary probe (api-e2e engineer): renders ONE fixed memory with the real renderer and the real journal switch.
+import { describe, it } from "vitest";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import { RuntimeKind } from "../../src/runtime-management/runtime-kind-enum.js";
+import { BASE_TS, RecordBuilder, render } from "./journal-record-fixtures.js";
+import { nonToolRecordLine } from "../../src/agent-work-journal/rendering/non-tool-record-lines.js";
+import type { MemoryTraceEvent } from "../../src/agent-memory/domain/models.js";
+
+const memory = (): MemoryTraceEvent[] => {
+  const t1 = new RecordBuilder("turn_0001");
+  const t2 = new RecordBuilder("turn_0002");
+  const runRecord = (id: string, ts: number): MemoryTraceEvent => ({
+    scope: "run", id, traceType: "system_instruction", sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED",
+    content: "RUN-SCOPE SYSTEM PROMPT must never appear", turnId: null, seq: null, ts,
+  } as MemoryTraceEvent);
+  return [
+    runRecord("run_sys_1", BASE_TS - 5),
+    t1.record("system_instruction", { content: "TURN-SCOPE SYSTEM PROMPT must never appear " + "x".repeat(600) }),
+    t1.user("Fix the bug"),
+    t1.record("llm_request_recovery", { content: "rolled back the request" }),
+    t1.record("reasoning", { content: "thinking" }),
+    t1.record("output_limit_recovery", { content: "the answer was cut off; continue" }),
+    ...t1.tool("Bash", { command: "ls" }, "a\nb"),
+    t1.record("provider_compaction_boundary", { toolResult: { status: "compacted", trigger: "auto" } }),
+    t1.record("tool_continuation", {}),
+    t1.record("operation_boundary", { content: "Turn interrupted. Reason: user_interrupt. Do not retry." }),
+    t1.record("future_record_type", { content: "kept" }),
+    t1.agent("Done."),
+    t2.record("llm_request_recovery", {}),
+    t2.record("output_limit_recovery", {}),
+    t2.record("system_instruction", { content: "second turn prompt" }),
+    t2.agent("Second turn"),
+    runRecord("run_sys_2", BASE_TS + 200),
+  ];
+};
+
+describe("API-07 journal probe", () => {
+  it("renders the fixed memory", () => {
+    const out: Record<string, unknown> = {};
+    for (const kind of [RuntimeKind.CLAUDE_AGENT_SDK, RuntimeKind.CODEX_APP_SERVER, RuntimeKind.AUTOBYTEUS]) {
+      const r = render(kind, memory());
+      out[kind] = {
+        sha256: crypto.createHash("sha256").update(r.markdown).digest("hex"),
+        bytes: Buffer.byteLength(r.markdown),
+        rendered: r.renderedRecordCount, omitted: r.omittedRecordCount, total: memory().length,
+        markdown: r.markdown,
+      };
+    }
+    // The journal switch itself, per type and scope (pure function; translation is not used for these types).
+    const lines: Record<string, unknown> = {};
+    for (const type of ["system_instruction", "llm_request_recovery", "output_limit_recovery", "operation_boundary", "tool_continuation", "provider_compaction_boundary", "user", "assistant", "reasoning", "system_task_notification", "future_record_type", ""]) {
+      const base = { id: "x", ts: BASE_TS, traceType: type, content: "C", scope: "turn", turnId: "t", seq: 1 };
+      lines[type || "(empty)"] = nonToolRecordLine(base as unknown as MemoryTraceEvent, {} as never);
+    }
+    lines["run-scope system_instruction"] = nonToolRecordLine({ scope: "run", id: "r", ts: BASE_TS, traceType: "system_instruction", sourceEvent: "SYSTEM_INSTRUCTIONS_SUPPLIED", content: "P", turnId: null, seq: null } as MemoryTraceEvent, {} as never);
+    out["switch"] = lines;
+    fs.writeFileSync(process.env.PROBE_OUT as string, JSON.stringify(out, null, 2));
+  });
+});

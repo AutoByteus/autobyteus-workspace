@@ -1,0 +1,18 @@
+# API-16-clone-final-state | c12461563f508230248f0cca15276ad174121d6d | 2026-12-14T07:33:29Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api98r5/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api98r5/gate/clone HEAD=c12461563f508230248f0cca15276ad174121d6d
+HEAD c12461563f508230248f0cca15276ad174121d6d
+tracked changes after all cases (git status --porcelain --untracked-files=no): 0
+staged changes (git diff --cached --name-only): 0
+probe leftovers (zz-api probe files, untracked or tracked): 0
+files that differ from the base, outside tickets (the product diff):
+M	autobyteus-server-ts/src/agent-memory/domain/models.ts
+M	autobyteus-server-ts/src/agent-work-journal/rendering/non-tool-record-lines.ts
+A	autobyteus-ts/src/memory/llm-request-recovery-trace.ts
+M	autobyteus-ts/src/memory/llm-request-recovery.ts
+untracked entries (build outputs of the cases; same kind as in the previous ticket's final state, not in the commit):
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+processes of this run (cwd under /tmp/api98r5) still running: 0 (other uid-65534 processes on this machine are not this run's)
+# exit 0  (2026-12-14T07:33:30Z)

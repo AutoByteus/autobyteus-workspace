@@ -161,7 +161,13 @@ Markdown. No clock and no filesystem; times come from the records.
   and interruptions. The journal holds what was said to the agent, what it said
   and what it did, so these are omitted on purpose: model reasoning, bookkeeping records, and
   runtime machinery (system instructions, compaction boundaries, model-request and output-limit
-  recoveries; a compaction shows as the boundary between journal files). A record type the
+  recoveries; a compaction shows as the boundary between journal files). `nonToolRecordLine`
+  recognizes the system-instruction, model-request-recovery and output-limit-recovery types by
+  the constants core memory defines
+  ([`SYSTEM_INSTRUCTION_TRACE_TYPE`](../../../autobyteus-ts/src/memory/models/system-instruction-trace.ts),
+  [`LLM_REQUEST_RECOVERY_TRACE_TYPE`](../../../autobyteus-ts/src/memory/llm-request-recovery-trace.ts),
+  [`OUTPUT_LIMIT_RECOVERY_TRACE_TYPE`](../../../autobyteus-ts/src/memory/output-limit-recovery-trace.ts));
+  it still spells the compaction-boundary and tool-continuation types itself. A record type the
   format does not name is shown as `Record (<type>)`, never dropped.
 - **Interruptions:** `nonToolRecordLine` matches the trace type
   [`OPERATION_BOUNDARY_TRACE_TYPE`](../../../autobyteus-ts/src/memory/operation-boundary-trace.ts)
