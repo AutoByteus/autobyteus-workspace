@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-102) | N/A | N/A | Approved | UC-001..UC-009, REQ-001..REQ-008, AC-001..AC-009 | Approved by the Solution Designer within the direction, user informed |
 | SR-002 | Mixed | Architecture investigation (AF-002) and the design | AF-002 | SR-001 Approved | Approved; design Ready | REQ-002 | REQ-002 narrowed; design-spec.md written |
 | SR-003 | Design | ARCH-REV-001 (Fail, Design Impact) | AR-001, AR-002, AR-003, AR-004 | Design Ready (SR-002) | Design Ready; requirements unchanged (SR-002) | None changed (protects REQ-001, REQ-002, REQ-005, AC-006) | Design revised |
+| SR-004 | Requirements | User request, 2026-12-14 ("There should be a beta release for this ticket write in the requirement please") | N/A | Requirements SR-002 Approved; design SR-003 Ready (ARCH-REV-002 Pass); implementation and code review passed | Requirements Approved by the user | REQ-009, AC-010, DEC-006 (new); scope | Beta release added to the ticket |
 
 ## Revision Entries
 
@@ -76,3 +77,20 @@
 - Downstream impact: the Anthropic renderer gets a one-line change (`await` removed); autobyteus-92 also changes that renderer: a trivial merge, noted for the manager.
 - Remaining gaps: none.
 - Next action: architecture re-review.
+
+### SR-004 — A beta release in this ticket
+
+- Phase and classification: Requirements, `Requirement Gap` decided by the user (delivery scope; no product behavior changes).
+- Trigger: the user in my conversation, 2026-12-14: "There should be a beta release for this ticket write in the requirement please".
+- Triggering finding IDs: N/A.
+- Prior status: requirements SR-002 Approved; design SR-003 Ready (ARCH-REV-002 Pass); implementation (4f386fb71d, IR-001) and code review (CRR-001 Pass) done. Current: requirements SR-004 Approved.
+- IDs affected: new REQ-009 (a beta per `RELEASE.md` after the merge), AC-010 (the tag and its pipelines), DEC-006 (beta, decided by the user); Scope Guardrail In Scope. The Task's "No release in this Task" is replaced by the user's decision.
+- Scenario validity: unchanged.
+- Why recorded: the user asked for it.
+- Canonical sections changed: `requirements-doc.md` (Document Status, In Scope, REQ-009, AC-010, DEC-006, Traceability, Readiness).
+- Intended behavior changed: `No` (product behavior); delivery scope `Yes`.
+- Approval: the user, 2026-12-14 (my conversation).
+- Design/review basis invalidated: none (the design, its reviews, the implementation and the code review do not depend on the release).
+- Classification changes: none.
+- Downstream impact: the delivery engineer cuts the beta after the merge (`RELEASE.md`); the manager is told the Task now includes a beta.
+- Next action: the ticket continues on its route; delivery carries out REQ-009.

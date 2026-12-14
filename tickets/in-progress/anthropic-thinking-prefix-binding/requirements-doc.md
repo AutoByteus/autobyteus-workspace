@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-002
+- Current solution revision ID: SR-004
 - Package identifier: `anthropic-thinking-prefix-binding`
 - Request / ticket: Project Task autobyteus-102 (project_f34a9537-07d7-449a-b78f-16368f1aa619)
 - Requested by: `/project_task_manager` (run `project_task_manager_5def73d0ea524e15bf96b1b228286a1b`), for the founder
 - Requirements owner: Solution Designer (software engineering team)
 - Date: 2026-12-14
-- Approved by and reference: Solution Designer within the direction (user informed). Reference: my conversation message of 2026-12-14 announcing SR-001 approval; SR-002 approved the same way (recorded in `solution-revision-record.md` and the design handoff). The Task says "Decide the design yourselves"; no decision below needs the user.
-- Exact approved requirements baseline / solution revision: this document at SR-002 (SR-001 baseline; SR-002 narrows REQ-002, see `solution-revision-record.md`)
+- Approved by and reference: Solution Designer within the direction (user informed). Reference: my conversation message of 2026-12-14 announcing SR-001 approval; SR-002 approved the same way (recorded in `solution-revision-record.md` and the design handoff). The Task says "Decide the design yourselves"; no decision below needs the user except DEC-006 (release), which the user decided: SR-004, the user in my conversation on 2026-12-14 ("There should be a beta release for this ticket write in the requirement please").
+- Exact approved requirements baseline / solution revision: this document at SR-004 (SR-001 baseline; SR-002 narrows REQ-002; SR-004 adds REQ-009 / AC-010 / DEC-006, a beta release, approved by the user; see `solution-revision-record.md`)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -53,7 +53,7 @@
 
 ### In Scope
 
-UC-001, UC-002, UC-003, UC-009, and keeping UC-004..UC-008 unchanged. Correcting project rule-file or doc sentences this change makes wrong (founder, 2026-12-07).
+UC-001, UC-002, UC-003, UC-009, and keeping UC-004..UC-008 unchanged. Correcting project rule-file or doc sentences this change makes wrong (founder, 2026-12-07). A beta release that carries this fix (REQ-009, DEC-006; the user, 2026-12-14). This replaces the Task's "No release in this Task".
 
 ### Out Of Scope
 
@@ -94,6 +94,7 @@ None.
 | REQ-006 | Pinned media stays on this node: memory sync does not export it (today screenshots are not synced, only their paths). | UC-001 | Must | No new exposure of personal screenshots | N/A | DEC-004 |
 | REQ-007 | Histories written before the upgrade load and run unchanged (their media paths stay as they are). | UC-003, UC-004 | Must | Data continuity | N/A | — |
 | REQ-008 | UC-004..UC-008 behave as today, also on other providers of the native runtime. | UC-004..UC-009 | Must | autobyteus-68 lesson | N/A | Task step 3 |
+| REQ-009 | After the fix is merged on `origin/personal`, a beta release (`vX.Y.Z-beta.N`, the next unused beta number per `RELEASE.md`) is cut from the merged state that contains it, following `RELEASE.md` (checks before tagging, cutting the release, watching the rollout). | UC-001..UC-003 | Must | The founder's node gets the fix through the beta channel | `RELEASE.md` Release Decision, Cutting The Release | The user, 2026-12-14 (DEC-006) |
 
 ## Acceptance Criteria
 
@@ -108,6 +109,7 @@ None.
 | AC-007 | REQ-006 | UC-001 | Memory sync scans a run with pinned media | The pinned media is not in the export list | — | Server unit test on the scanner/path policy |
 | AC-008 | REQ-007 | UC-003, UC-004 | A snapshot written by the base code with workspace image paths | Loads and runs; its paths unchanged | — | Unit test with a base-format snapshot |
 | AC-009 | REQ-008 | UC-004..UC-009 | Existing suites for compaction, intake, request recovery, runtime switch, restore, other providers' renderers | Pass unchanged (or updated only where AC-001 intends) | — | The suites TESTING.md names for these areas; one live non-Anthropic image request |
+| AC-010 | REQ-009 | UC-001..UC-003 | The fix is merged on `origin/personal` | A beta tag `vX.Y.Z-beta.N` exists on a commit that contains the fix's merge; its GitHub pre-release and release pipelines finished as `RELEASE.md` § Watching The Rollout requires | A failed pipeline is handled per `RELEASE.md` § Recovery before the ticket is reported done | Delivery engineer's release/deployment report: tag, commit, pre-release and pipeline results |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -154,6 +156,7 @@ None.
 | DEC-002 | Use Anthropic's `drop_block` beta setting instead of our own recovery? | The Task suggests it as an option | drop_block needs the beta header and a `thinking` object on every request (the product sends none for sonnet-5-5 by default), drops silently (hides our bugs), is not available through every Anthropic-compatible endpoint; the prompt-caching ticket rejected it for these reasons | Keep our own classified, recorded, one-time recovery; it is provider-neutral in memory and visible in traces. Do not use drop_block | Solution Designer | Decided |
 | DEC-003 | Which media is pinned? | Scope | Local files (observed); remote URLs (not observed, network at intake) | Local files only; remote URLs stay as today and are covered by REQ-003 | Solution Designer | Decided |
 | DEC-004 | Do pinned copies sync to the memory hub? | Screenshots can hold personal data; today only paths are synced | Sync them (a restored copy elsewhere would show images) vs keep them local | Keep today's exposure: not synced. A run copied to another node shows the old paths, as today | Solution Designer | Decided |
+| DEC-006 | Release this fix in this ticket? | The Task said "No release in this Task: tell the manager the commit and the first beta that will carry it" | No release (finalize only) vs. a beta vs. a stable | **Beta**, cut by the delivery engineer after the merge (REQ-009) | User (2026-12-14, my conversation) | Decided |
 | DEC-005 | How to prove AC-004 on a copy of the founder's run safely? | The copy is a computer-use operator in the middle of a real job application; a continued copy could act on the real machine (browser, desktop, files) | Copy the run's memory (and its team record) into a scratch data dir; scratch server built from the fix; tools must not run: start with tool approval required (or deny every tool call) so the first request proves acceptance and nothing executes; stop right after. No content goes into evidence | Required as stated; the API/E2E engineer arranges it | Solution Designer | Decided |
 
 ## Traceability
@@ -168,6 +171,7 @@ None.
 | REQ-006 | UC-001 | AC-007 | — |
 | REQ-007 | UC-003, UC-004 | AC-008 | — |
 | REQ-008 | UC-004..UC-009 | AC-009 | — |
+| REQ-009 | UC-001..UC-003 | AC-010 | `RELEASE.md` |
 
 ## Architecture Phase Input
 
@@ -194,6 +198,6 @@ None.
 ### Approved Basis Ready For Design
 
 - Approval recorded: `Yes` (Solution Designer within the direction; user informed in my conversation, 2026-12-14)
-- Exact requirements and supplement approval basis recorded: `Yes` (SR-002)
+- Exact requirements and supplement approval basis recorded: `Yes` (SR-004)
 - Approved requirements package ready for architecture design: `Yes`
 - Remaining blocker: none
