@@ -1,0 +1,16 @@
+# IMP-160-moved-component 2026-12-14T03:01:20Z macOS 26.5.2 arm64 Node v22.23.1 load { 41.67 31.68 18.57 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine b2d4aa385d3ea4352ea0559cb3360ca9c2236f7d; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm check:module-cycles --ticket && pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/windowsSetup/__tests__/WindowsSetup.spec.ts components/server/__tests__ __tests__/app.spec.ts && pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals && python3 scripts/check_repository_artifact_hygiene.py && python3 scripts/check_licensing.py
+# excerpt: line numbers are from the full log
+37: new reciprocal folder pairs: 0
+40: review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+72: result: no new reciprocal folder pair (exit 0)
+73: review: 4 finding(s) above need a recorded disposition; they do not change the exit status
+689:  Test Files  7 passed (7)
+690:       Tests  43 passed (43)
+698: [guard:web-boundary] Passed.
+703: [guard:localization-boundary] Passed.
+708: [audit:localization-literals] Passed with zero unresolved findings.
+713: Repository artifact hygiene check passed.
+717: Licensing is consistent.
+719: # exit 0

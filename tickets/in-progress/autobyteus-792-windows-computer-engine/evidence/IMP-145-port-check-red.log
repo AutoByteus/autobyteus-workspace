@@ -1,0 +1,90 @@
+# IMP-145-port-check-red 2026-12-14T02:52:33Z macOS 26.5.2 arm64 Node v22.23.1 load { 17.26 11.08 7.25 }
+# /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine 8a83d24dc47266381613f3e25f5363ed0783134b; env -i PATH=... HOME=TMPDIR=<scratch>
+$ pnpm -C autobyteus-web test:electron --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+> autobyteus@1.5.16 test:electron /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web
+> vitest --config ./electron/vitest.config.ts --run --maxWorkers=1 electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts
+
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron
+
+stderr | server/__tests__/WindowsServerManagerPortCheck.spec.ts > raises nothing for a start that was stopped while the port was read
+Promise returned by `expect(actual).rejects.toThrow(expected)` was not awaited. Vitest currently auto-awaits hanging assertions at the end of the test, but this will cause the test to fail in Vitest 3. Please remember to await the assertion.
+    at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-792-windows-computer-engine/autobyteus-web/electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts:121:31
+
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts (6 tests | 6 failed) 1015ms
+   × starts a WSL node although Windows refuses the bind, when only WSL itself listens 4ms
+     → Backend port 54321 is in use
+   × refuses, naming the Windows program that listens on 127.0.0.1 1ms
+     → Backend port 54321 is in use
+   × refuses, naming the Windows program that listens on [::1] 0ms
+     → Backend port 54321 is in use
+   × lets the Linux decide when netstat cannot be read 1ms
+     → Backend port 54321 is in use
+   × runs the same check on Restart Server and on restart-wsl 0ms
+     → Backend port 54321 is in use
+   × raises nothing for a start that was stopped while the port was read 1007ms
+     → expected "spy" to be called at least once
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > starts a WSL node although Windows refuses the bind, when only WSL itself listens
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > refuses, naming the Windows program that listens on 127.0.0.1
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > refuses, naming the Windows program that listens on [::1]
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > lets the Linux decide when netstat cannot be read
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > runs the same check on Restart Server and on restart-wsl
+PortConflictError: Backend port 54321 is in use
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:59:51
+     57|   get.mockRejectedValueOnce(new Error('no earlier process'))
+     58|   // The base check as it ended on the PC with the VM up: Windows refu…
+     59|   vi.mocked(waitForBackendPort).mockRejectedValue(new PortConflictErro…
+       |                                                   ^
+     60|     { kind: 'port-conflict', port: 54321, owners: [], inspection: 'una…
+     61| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  server/__tests__/WindowsServerManagerPortCheck.spec.ts > raises nothing for a start that was stopped while the port was read
+AssertionError: expected "spy" to be called at least once
+ ❯ server/__tests__/WindowsServerManagerPortCheck.spec.ts:122:43
+    120|   const start = manager.startServer()
+    121|   const stopped = expect(start).rejects.toThrow('Server startup stoppe…
+    122|   await vi.waitFor(() => expect(host.run).toHaveBeenCalled())
+       |                                           ^
+    123|   await manager.stopServer()
+    124|   answer(listener('127.0.0.1', 912))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+AssertionError: expected [Function] to throw error including 'Server startup stopped' but got 'Backend port 54321 is in use'
+
+Expected: [32m"Server startup stopped"[39m
+Received: [31m"Backend port 54321 is in use"[39m
+
+ ❯ _Assertion.<anonymous> ../../node_modules/.pnpm/@vitest+expect@3.2.7/node_modules/@vitest/expect/dist/index.js:1420:16
+ ❯ _Assertion.<anonymous> ../../node_modules/.pnpm/@vitest+expect@3.2.7/node_modules/@vitest/expect/dist/index.js:1029:14
+ ❯ _Assertion.methodWrapper ../../node_modules/.pnpm/chai@5.3.3/node_modules/chai/index.js:1686:25
+ ❯ ../../node_modules/.pnpm/@vitest+expect@3.2.7/node_modules/@vitest/expect/dist/index.js:1639:20
+ ❯ processTicksAndRejections ../node:internal/process/task_queues:103:5
+
+This error originated in "server/__tests__/WindowsServerManagerPortCheck.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "raises nothing for a start that was stopped while the port was read". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+     Errors  1 error
+   Start at  03:52:34
+   Duration  1.30s (transform 94ms, setup 0ms, collect 110ms, tests 1.01s, environment 0ms, prepare 44ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1
