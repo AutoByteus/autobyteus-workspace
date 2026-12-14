@@ -1,5 +1,11 @@
 # Round 7 · Docs sync · autobyteus-98 (autobyteus-100)
 
+## DR-002 · 2026-12-14 UTC · Docs synchronized, unchanged by finalization
+
+DEC-005 authorizes finalization only. No product or document change and no base movement since DR-001: `origin/personal` was `86b9de4161` at every fetch up to the push. The merge `10e3bea470` carries the same tree as the ticket commit `183958b435`, which holds the one path added in `chat.md`. The only text changed after the docs were written is a reworded line in the release report (a Secret Gate false positive, recorded there).
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Docs synchronized
 
 ## Scope

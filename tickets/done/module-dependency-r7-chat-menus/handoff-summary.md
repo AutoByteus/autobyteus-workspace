@@ -1,5 +1,23 @@
 # autobyteus-98 · Round 7 (autobyteus-100) · Chat composer menu helpers move to a `utils/chat` leaf
 
+## DR-002 · 2026-12-14 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 100 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was still `86b9de4161` at 12:54:04, 12:54:40, 12:55:48 and 12:56:20 UTC (fetched again immediately before the push), so the DR-001 results stand on the merged state.
+- Ticket archive commit **`183958b4355cb296ca5f2e81ce8b2135b01911ff`** moved the folder to `tickets/done/module-dependency-r7-chat-menus` (169 renames, 8 additions, 1 modification) and carries the one path added in `chat.md`. The `--no-ff` merge is **`10e3bea4702a9c3d0905bd205ecb4968ff10c1e5`** (first parent `86b9de4161`, second `183958b435`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager.**
+- On the merge commit: the strict `pnpm check:module-cycles` (94 / 229 / 263, 0 new, the four removed pairs listed, no finding), licensing, repository artifact hygiene, `pnpm check:test-catalog` (3,595 files, 65 groups) and the Secret Gate over 17 commits all passed. A first Secret Gate run on the earlier, local-only archive commit was blocked by one false positive in my own report (a commit id written right after an `API-01` label matched the generic key rule); I reworded the line, amended the unpushed commit and rebuilt the merge, and nothing superseded was ever pushed. A normal push (`86b9de4161..10e3bea470`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and 0 tracked modifications, and was fast-forwarded with `git merge --ff-only` (`4d7ac9f562` to the merge, 62 commits). Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: the merged `codex/module-dependency-r7-chat-menus` branch is deleted (never published); the dedicated worktree, the `finalize/` branch and the scratch folder are removed after the records-only commit. Generated `dist/` folders stay out of Git.
+- No release, tag, version change or deployment. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer: [FU-001](follow-ups.md) and [FU-002](follow-ups.md) (urgent, already sent; the stale browser probes, Task autobyteus-784), [FU-003](follow-ups.md) (not urgent: send it when the ticket leaves the team), [FU-004](follow-ups.md) (already sent as Task autobyteus-827; still red on the new base).
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round takes the first cut of the analysis's rank 4: two web composables imported pure menu helpers from a file inside `components/chat/`, while components import those composables, so `components/chat` and two composable folders depended on each other at depths 2 and 3.
