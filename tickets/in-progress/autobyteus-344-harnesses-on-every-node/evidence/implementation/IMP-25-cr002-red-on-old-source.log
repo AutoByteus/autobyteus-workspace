@@ -1,0 +1,13 @@
+# IMP-25 cr002-red-on-old-source
+# Command: The three changed source files reverted to 3260c9deb0 (the new tests kept), then: pnpm exec vitest run tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts -t 'CR-002|leaves no staging' --no-watch; the fixed source restored afterwards
+# Commit: new tests at 6405ebe65a over the source of 3260c9deb0
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2
+# Date: 2026-12-14 16:28
+# Round: IR-003 (CR-002)
+
+## /tmp/ab344-cr002-red.log (excerpt: 5 of 139 lines matching /✓|×|Tests  |AssertionError/; full log not committed)
+     × two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002) 456ms
+     × an install that throws leaves no staging folder behind and skips nothing 236ms
+AssertionError: expected '/var/folders/7w/9r4_s1_s42z3f7c136bpj…' not to be '/var/folders/7w/9r4_s1_s42z3f7c136bpj…' // Object.is equality
+AssertionError: expected [ 'codex-YUBLuq' ] to deeply equal []
+      Tests  2 failed | 1 passed | 23 skipped (26)

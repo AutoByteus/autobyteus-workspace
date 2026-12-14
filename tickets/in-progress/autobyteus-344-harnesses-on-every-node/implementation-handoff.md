@@ -16,21 +16,22 @@ Note: `design-review-report.md` and `architecture-review-revision-record.md` sho
 
 ## Current Implementation Summary
 
-- Implementation cycle: `Rework` (IR-002, CR-001 Local Fix)
+- Implementation cycle: `Rework` (IR-003, CR-002 Local Fix; IR-002 fixed CR-001)
 - Implementation revision record: [implementation-revision-record.md](implementation-revision-record.md)
-- Current implementation revision ID: `IR-002` (IR-001 is the baseline)
+- Current implementation revision ID: `IR-003` (IR-001 is the baseline)
 - Related solution revision IDs: SR-001, SR-003, SR-004
 - Related architecture-review revision IDs: ARCH-REV-001, ARCH-REV-002
-- Related code-review revision IDs: CRR-001
-- Related API/E2E revision IDs: N/A
+- Related code-review revision IDs: CRR-001, CRR-002, CRR-003
+- Related API/E2E revision IDs: API-REV-001
 - Related delivery revision IDs: N/A
-- Triggering finding IDs: CR-001 (fixed in `3260c9deb0`, see IR-002)
-- Commits: CR-001 fix `3260c9deb0`; implementation `0aa8dca914` on `codex/autobyteus-344-harnesses-on-every-node` (base `origin/personal` `76002e753d`, ticket docs up to `d9b010caa9`). This handoff, the revision record and the evidence are in the next commit. Nothing is pushed.
+- Triggering finding IDs: CR-002 (fixed in `6405ebe65a`, see IR-003); CR-001 (fixed in `3260c9deb0`, see IR-002)
+- Commits: CR-002 fix `6405ebe65a`; CR-001 fix `3260c9deb0`; implementation `0aa8dca914` on `codex/autobyteus-344-harnesses-on-every-node` (base `origin/personal` `76002e753d`, ticket docs up to `d9b010caa9`). This handoff, the revision record and the evidence are in the next commit. Nothing is pushed.
 
 What it does, in one pass:
 
 - **Node installs** (`autobyteus-server-ts/src/runtime-management/agent-runtime-installs/`). On a node with `/opt/autobyteus/system-level` (the image), the server owns `<data>/agent-runtimes/`.
   - At start (DS-001, `prepareAgentRuntimeNodeInstalls`, the first step of `buildStudioServer`) it reads `state.json`, finds the image copies on the start `PATH`, writes the five shims, and puts `bin` first on the process `PATH`.
+  - Installs of different commands run at the same time (one queue per command). Each npm install has its own cache beside its staging folder, and staging is removed on every path that does not hand it on (IR-003).
   - In the background (DS-002, `reconcile`) it refreshes image references, lets a newer image copy win, drops missing folders, applies the private Node pin and prunes. Each switch is told to the status service (DS-008).
   - An update or install (C-10) goes: private Node → `.staging/` → pre-switch `--version` → version folder → shim → state → `--version` through the shim. On a failed check it rolls back and records `skipped(failedCheck)`. "Use previous" swaps active and previous and records `skipped(wentBack)`; if the previous copy does not start, it switches back and settles `failed`.
 - **Installer port** `AgentRuntimeInstaller` (`agent-runtimes/agent-runtime-installer.ts`) with `UserInstalls` (today's vendor command and success rule, moved out of the status service) and `AgentRuntimeNodeInstalls`. `AgentRuntimeStatusService` applies one rule to both. It adds `VERSION_SKIPPED`, `install` (DS-009, a missing runtime on a check), `usePreviousVersion` (DS-004), the row's `previousVersion` / `skippedVersion`, the copies-changed re-check, and C-11 (what `latest` reports for a skipped version).
@@ -228,7 +229,7 @@ Coverage decisions:
 | `node scripts/server-package/check-system-level.mjs` | build-release | Still Valid (run) | T-1 | Level 3 unchanged |
 | migrations, projects, app-runtime groups | migrations, projects, app-runtime | Still Valid (run) | — | Kind 9; no code of theirs changes |
 
-- Selected to run: IMP-00 (the picked files), IMP-01…IMP-19; CR-001 round: IMP-20…IMP-23.
+- Selected to run: IMP-00 (the picked files), IMP-01…IMP-19; CR-001 round: IMP-20…IMP-23; CR-002 round: IMP-24…IMP-28.
 
 ## Checks Run
 
@@ -261,6 +262,11 @@ Evidence is in [evidence/implementation/](evidence/implementation/). Each file s
 | IMP-21 | CR-001: `pnpm -C autobyteus-server-ts typecheck`; `tests/unit/compositions`, `tests/architecture/others`, the migration-gate test | 3260c9deb0 | same | composition root, `buildStudioServer` readers | DS-001 | Pass | `IMP-21-cr001-typecheck-compositions-architecture.log` | `production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)`; `Tests  145 passed (145)` |
 | IMP-22 | CR-001: e2e shutdown, startup data-folder, update-notifications under `env -i` | 3260c9deb0 | same | studio server start, notifications gate | DS-001, DS-005 | Pass | `IMP-22-cr001-e2e-lifecycle-updates.log` | `Tests  18 passed \| 3 skipped (21)` (skips: own gates) |
 | IMP-23 | CR-001: `pnpm check:module-cycles --ticket` | 3260c9deb0 | same | module graph | — | Pass | `IMP-23-cr001-module-cycles.log` | `result: no new reciprocal folder pair (exit 0)`; same 3 review findings as IMP-16 (disposition unchanged, confirmed by CRR-001 C-01) |
+| IMP-24 | CR-002: agent-runtime-installs, agent-runtimes, update-notifications unit tests | 6405ebe65a | macOS 26.5.2 arm64, Node 22.23.1 | node installs, package install | C-10, DS-009, AC-001, AC-004 | Pass | `IMP-24-cr002-unit.log` | `Test Files  21 passed (21)`, `Tests  240 passed (240)` |
+| IMP-25 | CR-002: the new tests over the old source (3260c9deb0) | old source | same | the defect | CR-002 | Fails as expected (red) | `IMP-25-cr002-red-on-old-source.log` | `× two installs of different commands at once each use their own npm cache…` (`expected … not to be …`, one shared cache); `× an install that throws leaves no staging folder behind…` (`expected [ 'codex-YUBLuq' ] to deeply equal []`) |
+| IMP-26 | CR-002: `pnpm -C autobyteus-server-ts typecheck` | 6405ebe65a | same | server | — | Pass | `IMP-26-cr002-typecheck.log` | `production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)` |
+| IMP-27 | CR-002: runtime-management, GraphQL runtime-management, compositions, architecture/others, update-notifications | 6405ebe65a | same | server | — | Pass | `IMP-27-cr002-wide-unit.log` | `Test Files  79 passed (79)`, `Tests  617 passed (617)` |
+| IMP-28 | CR-002: `pnpm check:module-cycles --ticket` | 6405ebe65a | same | module graph | — | Pass | `IMP-28-cr002-module-cycles.log` | `result: no new reciprocal folder pair (exit 0)` |
 - Base merged this round: `No` (no merge or rebase; base `origin/personal` `76002e753d`. `check:module-cycles` reports target `origin/personal` = `86b9de4161`, newer than the base: the integration check against it is delivery's)
 
 - Not run, and why:

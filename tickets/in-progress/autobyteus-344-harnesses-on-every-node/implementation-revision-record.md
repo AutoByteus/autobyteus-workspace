@@ -8,6 +8,7 @@ The current code and [implementation-handoff.md](implementation-handoff.md) are 
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer, design-spec (SR-003, corrected by SR-004) after ARCH-REV-002 pass; round 1 | N/A | Initial Baseline | SR-001, SR-003, SR-004, ARCH-REV-001, ARCH-REV-002 | Implemented; routed to Code Review |
 | IR-002 | Code Reviewer, code-review-report.md (CRR-001); round 2 | CR-001 | Local Fix | CRR-001 | Fixed in `3260c9deb0`; routed to Code Review (delta) |
+| IR-003 | Code Reviewer, code-review-report.md (CRR-003, failure origin of API-REV-001: API-10, NI-02); round 3 | CR-002 | Local Fix | CRR-003, API-REV-001 | Fixed in `6405ebe65a`; routed to Code Review (targeted) |
 
 ## Revision Entries
 
@@ -62,5 +63,49 @@ The current code and [implementation-handoff.md](implementation-handoff.md) are 
 - Changed files or areas: `src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts`, `prepare-agent-runtime-node-installs.ts`, `src/compositions/update-notifications-composition.ts`, `build-studio-server.ts`; tests `agent-runtime-node-policy.test.ts`, `update-notifications-composition.test.ts`, `agent-runtimes-resolver.test.ts`.
 - Local validation and result: IMP-20…IMP-23, all Pass.
 - Next recipient or routing: `/code_reviewer` (delta review of CR-001).
+- Remaining limitations or risks: unchanged from IR-001.
+
+### IR-003 — CR-002: installs of different commands no longer share or remove each other's npm cache
+
+- Triggering role, report path, and round: Code Reviewer, [code-review-report.md](code-review-report.md) (CRR-003, failure-origin review of API-REV-001 API-10 and NI-02); round 3.
+- Triggering finding IDs: CR-002 (High, category 1)
+- Classification: Local Fix
+- Prior authoritative result: IR-002 at `3260c9deb0`. Every npm install used the shared `<store>/.npm-cache` and removed it when it ended, and installs of different commands run at once by design (one queue per command; DS-009 installs are not awaited by the pass). This caused three failures in API/E2E:
+  - an `ENOTEMPTY` failure that left 402 MB / 310 MB of staging;
+  - another npm failing on its cache rename (`ENOENT`);
+  - a copy damaged mid-install whose good version was skipped as `failedCheck`.
+- Current authoritative result: `6405ebe65a`.
+- Related solution revision IDs: N/A
+- Related architecture-review revision IDs: N/A
+- Related code-review revision IDs: CRR-003
+- Related API/E2E revision IDs: API-REV-001
+- Related delivery revision IDs: N/A
+- Why this revision is recorded: C-10's rule that an install touches only its own staging; DS-009 and the pass rely on concurrent installs of different commands.
+- Approved behavior or requirement IDs affected: none changed; AC-001 and AC-004 now hold under concurrent installs.
+- Implementation delta:
+  - `runtime-package-install.ts`:
+    - each npm install uses its own cache `npmCacheOf(stagingDir)` = `<staging>.npm-cache`, beside its staging folder in `.staging/`;
+    - the package install removes that cache in a `finally`, together with `.grok-home`;
+    - `PackageInstallRequest` has no `npmCacheDir`.
+  - `node-installs-layout.ts`: the shared `npmCache` path is gone.
+  - `agent-runtime-node-installs.ts`:
+    - `installIntoStaging` creates staging and removes it in a `finally` unless it hands it on. This covers a failed, cancelled or throwing install and a throwing pre-switch read.
+    - `installVersion` removes staging in a `finally`; that is a no-op once it is renamed into its version folder.
+    - It no longer touches any cache.
+    - A leftover `<command>-*.npm-cache` from a killed server goes with the command's other staging leftovers at the next start (`removeStaging`, matching `<command>-`).
+  - The per-command queues are unchanged.
+  - Docs: `docs/modules/agent_runtimes.md` (`.staging/` and concurrent installs).
+- Changed files or areas:
+  - Source: `src/runtime-management/agent-runtime-installs/runtime-package-install.ts`, `node-installs-layout.ts`, `agent-runtime-node-installs.ts`.
+  - Tests:
+    - `agent-runtime-node-installs.test.ts`: two overlapping installs of codex and grok through the real package installer over a fake npm that needs its cache to the end, plus a throwing install and a failed install leaving no staging;
+    - `node-installs-files.test.ts`: the cache beside staging, removed on success and on failure, and only its own;
+    - `node-installs-fixtures.ts`: the `packageInstaller` and `throws` options.
+  - Docs: `docs/modules/agent_runtimes.md`.
+- Local validation and result:
+  - IMP-24…IMP-28 pass.
+  - IMP-25 shows the overlap test and the throw test fail on the old source (shared cache, staging left behind).
+  - No real concurrent-install container proof this round: the machine load was 28–41. NI-02 on a rebuilt package is the end-to-end proof.
+- Next recipient or routing: `/code_reviewer` (targeted source review), then API/E2E reruns NI-02 and API-10.
 - Remaining limitations or risks: unchanged from IR-001.
 
