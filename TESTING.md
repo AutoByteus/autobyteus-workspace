@@ -923,6 +923,12 @@ is in [docs/android_mobile_access.md](docs/android_mobile_access.md).
     by the first real publish of a new package. The check covers the last of these statically
     (each package's `repository.url`); the rest is the release's own risk: record it as not tested.
 
+15. **A test never depends on a value a release rewrites.** It passes in the change that writes it
+    and fails in a later release's dry run. Run the suite with that value already moved, so it fails
+    at once: the application devkit's `test` runs with the recorded minimum AutoByteus version
+    raised above every real release (`tests/helpers/raised-minimum.mjs` says how a test builds an
+    installation).
+
 ## Evidence and cleanup
 
 - Keep test artifacts (screenshots, recordings, logs) in the ticket or a test output folder,
