@@ -89,6 +89,7 @@ type NodeNetwork = {
   tailscale: { address: string; dnsName: string | null } | null;
   vpnAddresses: string[];
   localNetwork: { networkId: string; addresses: string[]; allowed: boolean } | null;
+  wslNetworking: 'nat' | 'mirrored' | null; // the Windows app's WSL Linux: the active WSL networking mode
 };
 ```
 
@@ -102,6 +103,8 @@ The node reads ordinary network facts: `os.networkInterfaces()`, one reverse DNS
 The local network is recognised by its network ID: `gw_<first 16 hex of sha256>` of the router's hardware address (macOS `route -n get default` + `arp -n`; Linux `/proc/net/route` + `/proc/net/arp`), or `this-computer` when it cannot be read. `PUT /rest/remote-access/network/local-networks/:networkId` with `{ allowed: boolean }` remembers or forgets the owner's "Allow phones on this network" answer in `remote-access/allowed-local-networks.json` (`{ networkIds: string[] }`); another ID shape is refused with `REMOTE_ACCESS_NETWORK_ID_INVALID`.
 
 A node in a container sees only container-internal addresses, so it reports no addresses: `tailscale: null`, `vpnAddresses: []`, `localNetwork: { networkId: "this-computer", addresses: [], allowed }`. For a Docker node on the desktop's computer, the desktop takes the facts of its own embedded node and the Docker node's published port.
+
+The Windows app's own node runs in a WSL Linux (autobyteus-792), and its start script tells it the active mode (`AUTOBYTEUS_WSL_NETWORKING`). Under WSL's default `nat` mode no other device can reach it: it binds loopback only and reports `wslNetworking: "nat"` with `configuredBaseUrl: null`, `tailscale: null`, `vpnAddresses: []` and `localNetwork: null`, and Phone Setup shows the steps for mirrored networking instead of codes. Under `mirrored` it binds every address, reads the interfaces like any node and reports `wslNetworking: "mirrored"`. Every other node reports `null`.
 
 The desktop (Nodes › Phone Setup) turns these facts and the node's port into the four ways to connect (`company_address`, `tailscale`, `vpn`, `local_network`), checks each address with `GET <address>/rest/remote-access/status` (same `nodeId`), and makes a code for the chosen way's first checked address. The node never decides the way.
 
