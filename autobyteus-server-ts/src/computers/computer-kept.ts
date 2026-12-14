@@ -330,7 +330,7 @@ export class KeptComputers {
       }
       if (record.node && record.node.nodeId === null) {
         const session = await this.deps.pairing.connect(computerId, `http://127.0.0.1:${record.node.port}`, this.deps.now() + NODE_START_DEADLINE_MS, signal);
-        const nodeId = await this.deps.pairing.pair(session, name);
+        const nodeId = await this.deps.pairing.pair(session, name, signal);
         check();
         record = await this.write(computerId, signal, (current) => ({ ...current, node: current.node ? Object.freeze({ ...current.node, nodeId }) : null }));
       }

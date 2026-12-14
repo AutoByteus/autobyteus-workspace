@@ -5,7 +5,12 @@ import { normalizeNodeBaseUrl } from "../../remote-access/services/url-normaliza
 import { routeOf, type NetworkMachine, type PeerRoute } from "../channel/peer-connector.js";
 import type { PeerPairingClient } from "../channel/peer-pairing-client.js";
 import type { PeerNode, PeerRelation } from "../domain/peer-node.js";
-import { RemoteCollaborationSettingsError } from "../domain/remote-collaboration-settings-error.js";
+import {
+  RemoteCollaborationSettingsError,
+  type PairAddressFailure,
+  type RemoteCollaborationSettingsErrorCode,
+  type RemoteCollaborationSettingsErrorDetails,
+} from "../domain/remote-collaboration-settings-error.js";
 import {
   REMOTE_PAIR_ACCEPTED_PATH,
   REMOTE_PAIR_CONFIRM_PATH,
@@ -26,6 +31,13 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 export const PAIR_ADDRESSES_MAX = 8;
 /** One address of an asking node answers within this bound, so the pair message is answered within its own. */
 export const PAIR_ADDRESS_PROBE_TIMEOUT_MS = 5_000;
+/** autobyteus-27: bounds on a refusal's details, which come from another node. */
+const PAIR_FAILURE_MESSAGE_MAX = 300;
+const PAIR_FAILURES_ACCEPTED_MAX = 16;
+const REFUSED_CODE_MAX = 64;
+const FAILURE_REASONS: Readonly<Record<NonNullable<PairAddressFailure["reason"]>, true>> = Object.freeze({
+  refused: true, timeout: true, not_found: true, unreachable: true,
+});
 
 /**
  * The machine and account the private network proved for the connection a message came on, and the network provider
@@ -85,6 +97,47 @@ const refused = (status: number, code: string, message: string): PairingResponse
 const addressOf = (value: string): string => {
   try { return normalizeNodeBaseUrl(value); }
   catch (error) { throw new RemoteCollaborationSettingsError("PEER_URL_INVALID", error instanceof Error ? error.message : String(error)); }
+};
+
+const addressFailure = (address: string, code: RemoteCollaborationSettingsErrorCode, message: string,
+  reason?: PairAddressFailure["reason"]): PairAddressFailure =>
+  Object.freeze({ address, code, ...(reason ? { reason } : {}), message: message.slice(0, PAIR_FAILURE_MESSAGE_MAX) });
+
+/** An address whose identity probe failed: the probe's own code, reason and message, when it gave them. */
+const probeFailure = (address: string, error: unknown): PairAddressFailure => error instanceof RemoteCollaborationSettingsError
+  ? addressFailure(address, error.code, error.message, error.details.reason)
+  : addressFailure(address, "PEER_UNREACHABLE", `${address} could not be reached: ${error instanceof Error ? error.message : String(error)}.`);
+
+/** `receivePair`'s refusal when the asking node answered at none of its addresses: why, for each. */
+const noAddressAnswered = (failures: readonly PairAddressFailure[]): PairingResponse => Object.freeze({
+  status: 409,
+  answer: {
+    code: "PAIR_ADDRESS_UNREACHABLE",
+    message: `This node reaches the asking node at none of the addresses it gave: ${failures.map((failure) => failure.message).join("; ")}`,
+    addresses: failures,
+  },
+});
+
+type SentFailure = Readonly<{ address: string; code: string; message: string; reason?: unknown }>;
+const isSentFailure = (value: unknown): value is SentFailure => {
+  const entry = value as Partial<SentFailure> | null;
+  return typeof entry?.address === "string" && typeof entry.code === "string" && typeof entry.message === "string";
+};
+const isFailureReason = (value: unknown): value is NonNullable<PairAddressFailure["reason"]> =>
+  typeof value === "string" && Object.hasOwn(FAILURE_REASONS, value);
+
+/** What another node's refusal adds to the error, from its body: only what reads well, and never a throw. */
+const refusalDetails = (body: Readonly<Record<string, unknown>> | null): Pick<RemoteCollaborationSettingsErrorDetails, "refusedCode" | "addresses"> => {
+  const code = body?.code;
+  const sent = body?.addresses;
+  const addresses = Array.isArray(sent) && sent.length <= PAIR_FAILURES_ACCEPTED_MAX && sent.every(isSentFailure)
+    ? sent.map((entry: SentFailure) => addressFailure(entry.address, entry.code as RemoteCollaborationSettingsErrorCode, entry.message,
+      isFailureReason(entry.reason) ? entry.reason : undefined))
+    : null;
+  return {
+    ...(typeof code === "string" && code.length <= REFUSED_CODE_MAX ? { refusedCode: code } : {}),
+    ...(addresses ? { addresses: Object.freeze(addresses) } : {}),
+  };
 };
 
 /** The addresses a message offers (contract §2 `addresses`), valid ones normalized, each once, in its order. */
@@ -182,7 +235,7 @@ export class PeerPairing {
     // PC-F2: over the private network the other node is tried first at its private address (from this node's own machine
     // list): the addresses a window or a grant names may be ones the network relay cannot reach.
     const candidates = addressesOf([...(network?.machineAddress ? [network.machineAddress] : []), input.address, ...(input.addresses ?? [])]);
-    const address = input.nodeId ? await this.answeringAddress(input.nodeId, candidates, on) : candidates[0]!;
+    const address = input.nodeId ? (await this.answeringAddress(input.nodeId, candidates, on)).address : candidates[0]!;
     if (!address) {
       throw new RemoteCollaborationSettingsError("PEER_UNREACHABLE", `That node answers at none of its addresses from this node; the first tried was ${candidates[0]}.`,
         { address: candidates[0] });
@@ -245,10 +298,8 @@ export class PeerPairing {
         return refused(400, "PAIR_REQUEST_INVALID", "The pair request has neither a grant nor a request ID.");
       }
       // Over the private network the asking node is reached back through this node's relay, at its machine.
-      const address = await this.answeringAddress(asker.nodeId, offered, caller);
-      if (!address) {
-        return refused(409, "PAIR_ADDRESS_UNREACHABLE", "This node reaches the asking node at none of the addresses it gave.");
-      }
+      const { address, failures } = await this.answeringAddress(asker.nodeId, offered, caller);
+      if (!address) return noAddressAnswered(failures);
       if (withGrant) {
         const grant = this.grants.get(withGrant);
         // The grant is used once: a second request with it while the first was probing finds it gone.
@@ -378,12 +429,18 @@ export class PeerPairing {
 
   /**
    * The first of `addresses`, in their order, at which `nodeId` answers its identity route: all are asked at once,
-   * each within the probe bound; `null` when none answers as that node (another node, nothing, not AutoByteus).
+   * each within the probe bound; `null` when none answers as that node (another node, nothing, not AutoByteus). With
+   * it, why each address that did not answer as that node did not.
    */
-  private async answeringAddress(nodeId: string, addresses: readonly string[], on: NetworkMachine | null): Promise<string | null> {
-    const answers = await Promise.all(addresses.map((address) => this.dependencies.probe.fetchNodeId(address, PAIR_ADDRESS_PROBE_TIMEOUT_MS, on)
-      .then((answered) => answered === nodeId, () => false)));
-    return addresses[answers.indexOf(true)] ?? null;
+  private async answeringAddress(nodeId: string, addresses: readonly string[], on: NetworkMachine | null):
+    Promise<Readonly<{ address: string | null; failures: readonly PairAddressFailure[] }>> {
+    const outcomes = await Promise.all(addresses.map((address) => this.dependencies.probe.fetchNodeId(address, PAIR_ADDRESS_PROBE_TIMEOUT_MS, on)
+      .then((answered) => (answered === nodeId ? null : addressFailure(address, "PEER_IDENTITY_MISMATCH", `A different node answered at ${address}.`)),
+        (error: unknown) => probeFailure(address, error))));
+    return Object.freeze({
+      address: addresses[outcomes.indexOf(null)] ?? null,
+      failures: Object.freeze(outcomes.filter((outcome) => outcome !== null)),
+    });
   }
 
   /**
@@ -424,8 +481,9 @@ export class PeerPairing {
   }
 
   /**
-   * The other node's refusal as the settings error the Nodes page words (its message when it gave one). A node whose Host
-   * gate refuses the name it was addressed by says so (autobyteus-426 REQ-020), as for any address the owner gives.
+   * The other node's refusal as the settings error the Nodes page words (its message when it gave one, with its code and
+   * per-address reasons). A node whose Host gate refuses the name it was addressed by says so (autobyteus-426 REQ-020), as
+   * for any address the owner gives.
    */
   private refusalOf(answer: Readonly<{ status: number; body: Readonly<Record<string, unknown>> | null }>, address: string): RemoteCollaborationSettingsError {
     if (answer.status === 403 && answer.body?.code === "REMOTE_ACCESS_HOST_REFUSED") {
@@ -434,7 +492,7 @@ export class PeerPairing {
         `${address} refuses the name ${host}; add it to AUTOBYTEUS_ALLOWED_HOSTS on that node.`, { address, host });
     }
     const message = typeof answer.body?.message === "string" ? answer.body.message : `The node at ${address} refused the pairing (HTTP ${answer.status}).`;
-    return new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", message, { address });
+    return new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", message, { address, ...refusalDetails(answer.body) });
   }
 
   /** A settings refusal while answering (this node itself, identity held back) becomes a 409 with its code. */

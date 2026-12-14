@@ -5,9 +5,15 @@
  * (the node keeps the first of the host's addresses that answers it, contract §2). Dummy values only.
  * autobyteus-808 DS-012: the setup code is read with its expiry (an access code's parts); a start that ended stops the
  * waits at once (C-B); `waitUntilAnswering` follows a node rebuilt on a new port; the peer gets the name it is given.
+ * autobyteus-27 SR-036: a computer's node that reaches this node at none of its addresses is asked again with the same
+ * grant, up to 3 attempts, 2 s apart; every other refusal fails at once; the start's signal ends a pause at once.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ComputerPairing, ComputerPairingError } from "../../../src/computers/computer-pairing.js";
+import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
+
+const warn = vi.hoisted(() => vi.fn());
+vi.mock("../../../src/logging/server-app-logger.js", () => ({ createServerLogger: () => ({ warn }) }));
 
 const BASE = "http://127.0.0.1:47581";
 
@@ -122,5 +128,95 @@ describe("ComputerPairing.pair (autobyteus-661 AR-001)", () => {
     const refusing = vi.fn(async () => { throw new Error("This node reaches the asking node at none of the addresses it gave."); });
     await expect(pairingWith(vi.fn() as never, { pair: refusing }).pair(session(graphql), "cmp_1"))
       .rejects.toMatchObject({ code: "COMPUTER_START_FAILED", message: expect.stringContaining("none of the addresses") });
+  });
+});
+
+describe("ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036)", () => {
+  const PAUSE_MS = 2_000;
+  const MISSED = "This node reaches the asking node at none of the addresses it gave: "
+    + "http://host.docker.internal:8000 could not be reached: it did not answer in time.";
+  const INPUT = { address: BASE, grant: "grant-1", name: "Books", computer: true };
+  const PAIRED = { state: "paired", peer: { nodeId: "srv_computer", computer: true } };
+  const granting = () => vi.fn(async () => ({ createPairingGrant: { grant: "grant-1" } }));
+  const session = (graphql = granting()) => ({ baseUrl: BASE, graphql }) as never;
+  /** What `PeerPairing.pair` throws when the computer's node refuses the pair message with `refusedCode`. */
+  const refusedWith = (refusedCode: string, message = "refused") =>
+    new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", message, { address: BASE, refusedCode });
+  const missing = () => vi.fn(async () => { throw refusedWith("PAIR_ADDRESS_UNREACHABLE", MISSED); });
+  const pairWith = (pair: ReturnType<typeof vi.fn>, graphql = granting(), signal?: AbortSignal) =>
+    pairingWith(vi.fn() as never, { pair }).pair(session(graphql), "Books", signal);
+  const attempt = (n: number, reason: string) => [`Computer Books pairing attempt ${n}/3 refused: ${reason}`];
+
+  beforeEach(() => { warn.mockClear(); vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }); });
+  afterEach(() => vi.useRealTimers());
+
+  it("asks again after a 2 s pause with the same grant, and pairs on the second attempt", async () => {
+    const graphql = granting();
+    const pair = vi.fn().mockRejectedValueOnce(refusedWith("PAIR_ADDRESS_UNREACHABLE", MISSED)).mockResolvedValueOnce(PAIRED);
+    const pairing = pairWith(pair, graphql);
+    await vi.advanceTimersByTimeAsync(PAUSE_MS - 1);
+    expect(pair).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(pairing).resolves.toBe("srv_computer");
+    expect(graphql).toHaveBeenCalledTimes(1);
+    expect(pair.mock.calls).toEqual([[INPUT], [INPUT]]);
+    expect(warn.mock.calls).toEqual([attempt(1, MISSED)]);
+  });
+
+  it("gives up after 3 attempts with the reasons, each attempt logged", async () => {
+    const pair = missing();
+    const outcome = pairWith(pair).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(2 * PAUSE_MS);
+    await expect(outcome).resolves.toMatchObject({ code: "COMPUTER_START_FAILED", message: `The computer's node could not pair with this node: ${MISSED}` });
+    expect(pair.mock.calls).toEqual([[INPUT], [INPUT], [INPUT]]);
+    expect(warn.mock.calls).toEqual([attempt(1, MISSED), attempt(2, MISSED), attempt(3, MISSED)]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([
+    ["an invalid grant", () => Promise.reject(refusedWith("PAIRING_GRANT_INVALID"))],
+    ["a key conflict", () => Promise.reject(refusedWith("PEER_KEY_CONFLICT"))],
+    ["a refusal without a code", () => Promise.reject(new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", "refused", { address: BASE }))],
+    ["another node answering", () => Promise.reject(new RemoteCollaborationSettingsError("PEER_IDENTITY_MISMATCH", "refused", { address: BASE }))],
+    ["the computer's node not answering", () => Promise.reject(new RemoteCollaborationSettingsError("PEER_UNREACHABLE", "refused", { reason: "timeout", address: BASE }))],
+    ["any other error", () => Promise.reject(new Error("refused"))],
+  ])("does not ask again after %s", async (_label, answer) => {
+    const pair = vi.fn(answer);
+    await expect(pairWith(pair)).rejects.toMatchObject({ code: "COMPUTER_START_FAILED", message: "The computer's node could not pair with this node: refused" });
+    expect(pair).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls).toEqual([attempt(1, "refused")]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("an abort during the pause ends it at once with its reason, with no further attempt", async () => {
+    const pair = missing();
+    const start = new AbortController();
+    const outcome = pairWith(pair, granting(), start.signal).catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(PAUSE_MS / 2);
+    expect(vi.getTimerCount()).toBe(1);
+    start.abort("user");
+    // No timer is advanced: the abort alone ends the wait.
+    await expect(outcome).resolves.toBe("user");
+    expect(vi.getTimerCount()).toBe(0);
+    expect(pair).toHaveBeenCalledTimes(1);
+  });
+
+  it("an abort during an attempt does not cut it short: its miss ends the start before a pause; its pairing stands", async () => {
+    const missedStart = new AbortController();
+    const miss = vi.fn(async () => { missedStart.abort("engine"); throw refusedWith("PAIR_ADDRESS_UNREACHABLE", MISSED); });
+    await expect(pairWith(miss, granting(), missedStart.signal)).rejects.toBe("engine");
+    expect(miss).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+    const pairedStart = new AbortController();
+    const answer = vi.fn(async () => { pairedStart.abort("engine"); return PAIRED; });
+    await expect(pairWith(answer, granting(), pairedStart.signal)).resolves.toBe("srv_computer");
+  });
+
+  it("checks the signal before the first attempt: an ended start sends no pair message", async () => {
+    const ended = new AbortController();
+    ended.abort("engine");
+    const pair = vi.fn();
+    await expect(pairWith(pair, granting(), ended.signal)).rejects.toBe("engine");
+    expect(pair).not.toHaveBeenCalled();
   });
 });

@@ -114,7 +114,7 @@ export const harness = (root: string, overrides: Partial<ManagerDeps> & {
   const readiness = { waitForBrowser: vi.fn(async (_id: string, _deadline?: number, _signal?: AbortSignal) => undefined) };
   const pairing = {
     connect: vi.fn(async (_id: string, baseUrl: string, _deadline: number, _signal?: AbortSignal) => ({ baseUrl, graphql: vi.fn() })),
-    pair: vi.fn(async (_session: unknown, peerName: string) => {
+    pair: vi.fn(async (_session: unknown, peerName: string, _signal?: AbortSignal) => {
       const nodeId = `srv_${peerName.replace(/\W/g, "_")}`;
       peers.push(computerPeer(nodeId, peerName));
       return nodeId;
