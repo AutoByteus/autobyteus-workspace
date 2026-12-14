@@ -129,3 +129,64 @@ No failed job. Published files checked:
   removed after this record is pushed.
 
 **Final status: Delivery Completed for part 1.** The ticket stays open.
+
+## DR-002 · Parts 2 to 4 (840-F3, Linux layer update, 840-F4) · 2026-12-14
+
+Scope: merge parts 2 to 4 into `personal`. A release only on the founder's word
+(code review: "No release without the founder's approval"). Medium / High,
+reviewed route: source review CRR-001 (Pass 9.95), test-code review CRR-002 (not
+applicable, no durable test changed).
+
+### Release guide
+
+`RELEASE.md` at the repository root, last changed `e66d99f7f4`, the same as for
+DR-001. Deviations: none. Proposed guide fixes: none.
+
+### Integration refresh
+
+- `origin/personal` checked at `76002e753d` (merge base `6b662fb43d`): incoming
+  module-dependency-r6-interrupt-event, the 1.5.17-beta.3 version, one packaging
+  doc change and tickets. No file changed on both sides.
+- Merged into `delivery/autobyteus-840-parts-2-4` as `5465e547c6`; no conflict.
+- Rerun plan: the merged product files equal the tree API/E2E built and tested
+  (`git diff 51c036ad56 5465e547c6 -- . ':!tickets'` is empty). No code rerun;
+  API/E2E's build runs and PC results stand.
+- Run on the merged tree: `pnpm install --frozen-lockfile --offline`,
+  `check_licensing.py`, `check_repository_artifact_hygiene.py`,
+  `pnpm check:test-catalog` (3595 files, 65 groups), Secret Gate on
+  `origin/personal..HEAD` (22 commits): all passed.
+- Afterwards only documents: this delivery's docs commit `38682bb8d6` and the
+  Solution Designer's `94b5ccadc1`, merged as `5ac05bc94e`.
+
+### Verification
+
+Evidence judged **sufficient**. Relied on the execution report's proof table
+(API-REV-002, 94.6%) and these files, opened: the API-840-10, -11 (both logs and
+the screenshot), -09, -12 (all-users and declined), -07 and -15 files, and
+implementation's IMP-16, -18 and -23.
+
+| AC | Cases | What I saw | Judgement |
+| --- | --- | --- | --- |
+| AC-4 | API-840-11 | Before: `xfce4-panel` after 134 s, `xrdb` waiting on `127.0.0.1:6099`. After, mirrored: 1, 1, 2 s; NAT: 1 s; the screenshot shows the desktop under Computers | Proven |
+| AC-5 | API-840-13, -14 | Tests | Proven |
+| AC-6 | API-840-07, -08, -13 | Build-only runs succeeded; no file under `docker/` outside `wsl/` differs | Proven |
+| AC-7 | API-840-10 | Layer mark none, then `76c7a5d9…`; 26 of 27 data files identical, the 27th is the server's running-runs list | Proven, on a setup made from beta.3's archive |
+| AC-8 | API-840-10, -14 | "unchanged" on both later starts | Proven |
+| AC-9 | API-840-13, -14 | Tests, the method the criterion names | Proven |
+| AC-10 | API-840-09, -07 | The installer's layer id equals the checkout's; 0 CR bytes | Proven, on build-only artifacts |
+| AC-11 | API-840-12 | Per user: no window, back in 17 s. All users: the permission prompt, back 20 s later with normal rights. Declined: result 1223, app unchanged and closed | Proven except "the in-place server update follows" |
+| AC-12 | API-840-13, -07 | Suites passed | Proven |
+
+API-840-15 also closes DR-001's untested item: the founder pressed "Restart now"
+on the released beta.3 and the PC restarted and reopened AutoByteus.
+
+Not tested: AC-11's server update after the app update (needs a published newer
+version; the code is unchanged and worked from beta.2 to beta.3 on the founder's
+PC). More evidence requested: none. User check: not needed. Accepted unverified
+risks: none.
+
+### Release decision
+
+**Not decided.** Asked of the founder through the Solution Designer: a beta
+(v1.5.17-beta.4) now, and a Codex waiver for it (usage limit until 2026-12-19
+11:26). Nothing is tagged.
