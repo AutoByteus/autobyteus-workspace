@@ -2,6 +2,22 @@
 
 ## Review Round Meta
 
+### Round 14 — Implementation Review (CRR-014)
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-014`. Current Review Round: 14.
+- Review Scope: `Full Re-Audit` of the IR-012 delta; areas unchanged since CRR-012 carry. Why: the delta goes beyond CR-17 and CR-18's files:
+  - a new module (`windowsPortHolder.ts`);
+  - an override of a base-class start hook;
+  - a shared refusal block that now serves both the Mac/Linux and the Windows screens (`PortConflictDetails.vue`, used by `ServerLoading.vue` and `WindowsSetup.vue`).
+- Review Scope Evidence:
+  - IR-012 source: `67f8b88dfc`, `b2d4aa385d`, `2035660702`. The diff `5f2444b299..2035660702` has 12 files, +397/−11.
+  - Evidence `4dc0c44c3c`; handoff `a347a5383c`.
+  - Design basis: SR-029 and SR-030 (DS-B2 step 0, DS-B12, CR-18's note and its 300 s bound), with ARCH-REV-011 Pass.
+  - There is no merge; the merge base is `959831e764`, and delivery owns the merge.
+- Trigger: IR-012, after CRR-013
+- Prior Review Round Reviewed: 13 (CRR-013, failure-origin, Fail)
+- Relevant revision IDs: implementation IR-012; solution SR-029 and SR-030; architecture review ARCH-REV-011.
+
 ### Round 13 — API/E2E Failure-Origin Review (CRR-013)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`. There is no scorecard for this round. Review Scope: `N/A`. Current Code Review Revision ID: `CRR-013`.
@@ -355,7 +371,7 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Runtime Correctness And Behavioral Fidelity` | 10 | — (CR-1 resolved; CR-6, CR-7 resolved in CRR-004; CR-8 resolved in CRR-006; CR-12, CR-14 resolved in CRR-010; CR-15, CR-16 resolved in CRR-012) |
+| 1 | `Runtime Correctness And Behavioral Fidelity` | 8 | CR-19 (Medium), CR-20 (Low). CR-17 and CR-18 resolved in CRR-014; earlier: CR-1, CR-6…CR-8, CR-12, CR-14…CR-16 resolved |
 | 2 | `Data Contract And Data-Model Tightness` | 10 | — |
 | 3 | `Data-Flow Spine Clarity And Preservation` | 10 | — |
 | 4 | `Ownership Clarity And Boundary Encapsulation` | 10 | — |
@@ -367,9 +383,77 @@ No changed implementation source exceeds 500 non-empty lines (checked over all c
 | 10 | `Cleanup Completeness` | 10 | — (CR-2 resolved) |
 | 11 | `Tests And API/E2E Readiness` | 10 | — (CR-11 resolved in CRR-008) |
 
-- Overall: **10 / 10** (CRR-012, Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
+- Overall: **9.8 / 10** (CRR-014, Full Re-Audit of the IR-012 delta). **Fail:** category 1 is below the 9.2 bar because CR-19 (Medium) is open, along with CR-20 (Low). Every other category is 10. Earlier: CRR-012 scored 10 / 10 (Full Re-Audit of the IR-011 delta). CR-15 and CR-16 (category 1) are resolved. The transport-ownership, dependency, interface, size and test-readiness checks were rerun for the delta, with no new finding. Earlier: CRR-010 scored 10 / 10 (a Full Re-Audit of the IR-010 delta). CR-12 and CR-14 (category 1) and the design finding CR-13 are resolved. The data contract, ownership, dependency, interface, file and cleanup checks are rerun for the delta, with no new finding. Earlier: CRR-008 scored 10 / 10. CRR-007 reopened category 11 with CR-11; it is resolved, so the category returns to 10. Earlier: CRR-006 scored 10 / 10. CR-8 (category 1) and the design findings CR-9 and CR-10 are resolved. IR-008's new modules follow their owners: the archive checks live under `docker/wsl`, and the Windows card fallback is presentation-only. The changed source files are all small; the largest is `ExtensionCard.vue` at 245 lines. Test Plan And Placement: `N/A — no test catalog` (`TESTING.md` has none). Earlier: CRR-004 scored 10 / 10. CRR-003 reopened category 1 with CR-6 and CR-7; both are resolved and verified, so it returns to 10. Every other category carries from CRR-002, because IR-007 touches none of their checks. Earlier: CRR-002 scored 10 / 10. Round 1 (CRR-001) scored 9.1 and failed. Categories 2, 3, 4, 8, 9 and 11 carry from CRR-001.
 
 ## Findings
+
+CRR-014 status: **Fail, 9.8.**
+- **Resolved in the code:** CR-17 and CR-18.
+- **New findings:**
+  - **CR-19:** Medium, category 1. When a WSL node exits before it is healthy, the base class's diagnosis still runs the Windows-side bind check. An implementation `Local Fix`, plus an earlier review gap.
+  - **CR-20:** Low, category 1. On a first install, a port refusal does not show the owners. An implementation `Local Fix`.
+
+### Round 14 resolution and findings (CRR-014)
+
+**CR-17 resolved in the start path** (`67f8b88dfc`, `2035660702`), against DS-B2 step 0:
+- **The override:** `WindowsServerManager.waitForPortToBeFree` (`windowsServerManager.ts:87-99`) replaces the base class's exclusive bind with a single read of the Windows listeners. That read is `readWindowsPortHolders` (`windowsPortHolder.ts:25-38`). The start is refused only for a listener outside WSL, as a `PortConflictError` with `inspection: 'available'`. A failed read finds nothing, and the Linux decides. The check runs on every start path: the first opening, Restart Server, Restart AutoByteus and `restart-wsl`.
+- **How the read works:**
+  - A listening row is recognized by its fields (`:<port>`, a foreign address of `0.0.0.0:0` or `[::]:0`, and a non-zero pid), never by the localized state word.
+  - The image name comes from the first CSV field of `tasklist`. If no image can be read, the holder counts as foreign, named by its pid only.
+  - Each read has a 5 s limit, and it runs `System32` executables by absolute path (`wslHost.ts:38-47`).
+- **Dependencies:** the module imports only a type from `types/serverStatus` and a type from `wslHost`, so nothing from `electron/server`, as SR-030 requires.
+- **Tests:**
+  - parser: `windowsPortHolder.spec.ts`;
+  - start paths: `WindowsServerManagerPortCheck.spec.ts`, 6 cases.
+  - IMP-145 is red; IMP-147 and IMP-156 (210/210) are green.
+
+**CR-18 resolved** (`67f8b88dfc`), against DS-B12:
+- **The bound:** on WSL it is 300 s (`starter-paths.mjs:28-29`); Docker keeps 30 s.
+- **The note:** `WindowsSetup.vue` adds one note line.
+  - During `restart-wsl` it always shows `restartingWslNote`.
+  - During any other start or restart it shows `takingLonger`, but only once `startup-delayed` has reported a message. `serverStatusManager.ts:32-34` is the only STARTING/RESTARTING emit that carries a message (`serverStore.ts:325-327`).
+  - The en and zh-CN copy matches DS-B12.
+- **Tests and rendering:** IMP-149 and IMP-150 are red; IMP-151 is green (22/22 and 41/41). IMP-152 and IMP-155 render it in headless Chrome.
+
+**My view on the implementer's question 1** (`PortConflictDetails.vue`): accepted.
+- DS-B2 step 0 already promises the owners on Windows. The Windows app's own window renders `WindowsSetup` instead of `ServerLoading`'s markup (`ServerLoading.vue:2`), so the owners could never appear there.
+- Moving the existing owner list and guidance into `components/common` gives that block one owner, used by both screens, with no new copy.
+- The `common` placement avoids the reciprocal folder pair that IMP-159 caught.
+- On Mac and Linux, `ServerLoading` shows the same markup and keys as before.
+
+#### CR-19 — Medium — category 1 — when the node exits before health, the base's diagnosis still binds on the Windows side and can replace the real error with a port conflict that does not exist (UC-B3/B12, AC-B5/B9, DS-B2 step 0)
+
+- **Scenario:** supported. After the mirrored switch, a start fails before health. The VM stays up in the state CR-17 measured, where Windows refuses its own bind of 42817. Example causes:
+  - DS-B12's own residual: the 300 s bound ends and the server's bind fails;
+  - any server failure at startup.
+- **Forward path (Read):**
+  - The held process exits, and the exit handler sees `closedBeforeHealth` (`baseServerManager.ts:376-381`). It calls `diagnoseExitedStartup` (`:389-395`).
+  - That runs `assertBackendPortAvailable`, the same exclusive Windows bind that CR-17 found refused. On `EADDRINUSE`, it replaces the real error with `PortConflictError(inspectPortOwner(...))`.
+  - `inspectPortOwner` returns no owners on win32 (`portOwnerInspector.ts:20`).
+  - The real error is lost. That could be the platform-fatal message or the WSL detail.
+  - The screen then shows "port 42817 is in use", says the owners are unavailable, and gives the guidance for a port conflict, which this round's new `WindowsSetup` conflict block now displays.
+- **Why this ticket:** DS-B2 step 0 says that on Windows a WSL node's port is busy only when a Windows program outside WSL listens on it, "for every start path". The diagnosis is a second place in the start path that decides "port busy", and it was not covered.
+  - The three calls to `assertBackendPortAvailable` are the preflight (now overridden), this diagnosis, and `e2eLaunchPreflight.ts` (test profile only; see Residual Risks).
+- **Earlier review gap (mine):** CRR-013 named only the preflight, not every caller of the same host check in that file.
+- **Required action (Local Fix):**
+  - On Windows, the diagnosis after an early exit must follow the same rule: report a port conflict only when `readWindowsPortHolders` finds a holder outside WSL, with those owners; otherwise keep the original error.
+  - Mac and Linux keep the base class's diagnosis.
+  - Add a manager test where the host bind is refused, the held process exits before health, and the original error is kept.
+
+#### CR-20 — Low — category 1 — on a first install, a port refusal shows "Your AutoByteus didn't start." without the owners (DS-B2 step 0; the implementer's question 2)
+
+- **Scenario:** a supported but rare edge case: a first install while a Windows program holds 42817.
+- **What happens:** `first` stays true while drives are offered (`WindowsSetup.vue:60-64`). So `WindowsFirstStartView` shows the generic `START_FAILED` line, and the error detail can be copied ("Backend port 42817 is in use"), but no owners are shown.
+- **A correction to the handoff:** the BIOS hint is added only for a Hyper-V error (`WindowsFirstStartView.vue:138`), not for a port refusal.
+- **Required action (Local Fix, existing copy only):** when the server's diagnostic is a `port-conflict`, show `PortConflictDetails` at the start step. Its copy already exists.
+
+**Re-audit notes** (structural checks for this delta):
+- **Ownership and spine:** the Windows "port busy" decision has one owner (the manager's override, through `windowsPortHolder`). CR-19 is the remaining second place that decides it.
+- **Dependencies:** IMP-159 caught and fixed a new folder pair, and the final gates pass with no new pair. The four earlier group dispositions stand.
+- **Interface:** `WindowsServices.host` adds `run`. `PortConflictDiagnostic` is reused, as AR-025 asks.
+- **Sizes:** all files are under 500 lines. `windowsServerManager.ts` is about 234 lines, and `electronApplication.ts` is unchanged at 500 non-empty lines.
+- **Checks rerun by impact:** IMP-156 (Electron 210/210), IMP-151 (starter 41/41), setup and server component specs 43/43, both type gates at their baselines, and the guards.
+- **Test Plan And Placement:** `N/A — no test catalog`.
 
 CRR-013 status: **two new findings from API-REV-009, both `Design Impact`.**
 - **CR-17:** High, category 1, with an earlier review gap.
@@ -1006,6 +1090,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Follow-ups
 
+- CRR-014 added no follow-ups.
 - CRR-013 added no follow-ups: CR-17 and CR-18 are AC-B5 and AC-B15 in this ticket.
 - CRR-012 added no follow-ups.
 - CRR-011 added no follow-ups: CR-15 and CR-16 are AC-B15/B5 and AC-B6 in this ticket.
@@ -1017,6 +1102,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Classification
 
+- **CRR-014:** CR-19 and CR-20 are both an implementation `Local Fix`. The design rule (DS-B2 step 0) already covers them, so no design change is needed. Task size `Large` and architectural risk `High` are unchanged.
 - **CRR-013 (failure-origin):**
   - **CR-17 (F-792-B5-restart):** `Design Impact`. A host-side check, written for a server on the host, now gates a WSL node, and the design does not decide it. There is also an earlier review gap.
   - **CR-18 (F-792-B15-ws):** `Design Impact`. The design's premises about `closeAllConnections()` and the Windows screen do not hold.
@@ -1053,6 +1139,7 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Recommended Recipient
 
+- CRR-014: `/implementation_engineer`.
 - CRR-013: `/solution_designer` (Design Impact).
 - CRR-012: `/api_e2e_engineer` (the pass rule), then an informational note to `/implementation_engineer`.
 - CRR-011: `/solution_designer` (Design Impact), with CR-16 for the next implementation handoff.
@@ -1068,6 +1155,9 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Residual Risks
 
+- CRR-014:
+  - `windowsPortHolder` has never read real `netstat` or `tasklist` output. API/E2E proves it on the PC, including a real Windows program holding 42817, which must be refused by its name.
+  - The test-only `e2eLaunchPreflight.ts` still does the host bind. In the state CR-17 measured, it will refuse an e2e launch; API/E2E already noted this. It is not product code.
 - CRR-013:
   - Why Windows refuses (CR-17) is not established, so a fix must not depend on it.
   - CR-18's 150 s bound has about 30 s of margin.
@@ -1109,7 +1199,21 @@ So the held start is a start only because `WindowsSharedFolders.shareArguments()
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail: `Design Impact` (CR-17, CR-18)** (CRR-013, round 13, API/E2E Failure-Origin Review)
+- Review Decision: **Fail: implementation `Local Fix` (CR-19 Medium, CR-20 Low)** (CRR-014, round 14, Full Re-Audit of the IR-012 delta)
+- Review Entry Point: `Implementation Review`
+- Supported Product Scenario Gate: `Pass`
+- Material-Premise Gate: `Pass`. DS-B2 step 0 rests on CRR-013's PC evidence.
+- Score: 9.8 / 10. Category 1 scores 8 (CR-19, CR-20); every other category scores 10. CR-17 and CR-18 are resolved in the code.
+- Recommended Recipient: `/implementation_engineer`
+- Next: fix CR-19 and CR-20, then a targeted review, then API/E2E on a fresh matched pair:
+  - Restart Server after the switch;
+  - Restart AutoByteus with the VM held up;
+  - a real Windows program holding 42817, refused by its name;
+  - the switch's bind time, and the note;
+  - a start that fails after the switch, which must show the real error.
+
+Previous result (CRR-013, failure-origin): Fail, `Design Impact` (CR-17, CR-18); sent to `/solution_designer`.
+- Review Decision (CRR-013): **Fail: `Design Impact` (CR-17, CR-18)** (round 13, API/E2E Failure-Origin Review)
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Supported Product Scenario Gate: `Pass`. Both failures come from real triggers: Restart Server from Settings, and the Phone Setup switch.
 - Material-Premise Gate: `Fail` for three premises:

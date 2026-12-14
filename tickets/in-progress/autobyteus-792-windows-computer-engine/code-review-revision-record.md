@@ -458,3 +458,38 @@ None.
   - Why Windows refuses in CR-17 is not established.
   - The cold-open variant is inferred, not run.
   - CR-18's 150 s bound leaves about 30 s of margin.
+
+### CRR-014 — IR-012 review: Fail 9.8 (CR-19 Medium, CR-20 Low)
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 14
+- Review scope: `Full Re-Audit` of the IR-012 delta (`5f2444b299..2035660702`, 12 files). Why: a new module, a base-hook override, and a shared refusal block on both the Mac/Linux and the Windows screens.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` at `a347a5383c` (IR-012); CR-17, CR-18
+- Relevant solution revision IDs: SR-029, SR-030
+- Relevant architecture-review revision IDs: ARCH-REV-011
+- Relevant implementation revision IDs: IR-012
+- Relevant API/E2E revision IDs: API-REV-009
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-013, failure-origin)
+- Current authoritative result: Fail, 9.8/10. Category 1 scores 8.
+- What changed in the review result and why:
+  - CR-17's start-path check and CR-18's bound and note are fixed as designed.
+  - **CR-19:** the base class's diagnosis after an early exit (`baseServerManager.ts:389-395`) still binds on the Windows side. In the state CR-17 measured, it can replace a real startup error with a port conflict that does not exist. This is also an earlier review gap in CRR-013.
+  - **CR-20:** the first-start screen shows no owners for a port refusal.
+  - The implementer's `PortConflictDetails` extraction is accepted.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-17 | Open (High, Design Impact) | Resolved (start path) | SR-029, SR-030, IR-012, `67f8b88dfc`, `2035660702` | `windowsServerManager.ts:87-99`, `windowsPortHolder.ts`; IMP-145 red, IMP-147 and IMP-156 green. The diagnosis path is CR-19 |
+| CR-18 | Open (Medium, Design Impact) | Resolved | SR-029, IR-012, `67f8b88dfc` | `starter-paths.mjs:28-29` (300 s); the `WindowsSetup.vue` note; IMP-149 and IMP-150 red, IMP-151 green; IMP-152 and IMP-155 rendered |
+| CR-1…CR-16 | Resolved | Resolved | — | Unchanged |
+
+- New or remaining finding IDs: CR-19 (Medium), CR-20 (Low)
+- Material score or classification changes: overall 9.8; category 1 scores 8; Fail
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - `netstat` and `tasklist` are not yet proven on the real PC.
+  - The test-only `e2eLaunchPreflight` still does the host bind.
