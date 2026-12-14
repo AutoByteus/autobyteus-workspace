@@ -15,6 +15,7 @@
 | IR-009 | Code Reviewer, CRR-007 after API-REV-006 | CR-11 / F-792-B14-CI | Local Fix, Large / High | ARCH-REV-007, SR-021/022, CRR-006/007 | Ready for targeted re-review |
 | IR-010 | CRR-009 after API-REV-007; Solution Designer and Architecture Reviewer | CR-12 / F-792-B6-residual, CR-13 / F-792-B3-display, CR-14 / B-NET-007 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-008, SR-023…025, CRR-008/009 | Ready for targeted re-review |
 | IR-011 | CRR-011 after API-REV-008; Solution Designer and Architecture Reviewer | CR-15 / F-792-B15-bind, CR-16 / F-792-B6-error, AR-023 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-009, SR-026/027, CRR-010/011 | Ready for targeted re-review |
+| IR-012 | CRR-013 after API-REV-009; Solution Designer and Architecture Reviewer | CR-17 / F-792-B5-restart, CR-18 / F-792-B15-ws | Resolved Design Impact, Large / High | ARCH-REV-011, SR-029/030, CRR-012/013, API-REV-009 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -92,3 +93,10 @@
 - CR-15 / F-792-B15-bind (UC-B3/B12, AC-B5/B15): `27ec7fa98d` replaces connect and timeout in docker/starter with exact bind, close and bounded EADDRINUSE retry (30 s; WSL 150 s). `74d61e8c97` drains both Electron sessions and a single manager-owned HTTP agent around DS-B5, including C1 and health. `5f2444b299` includes the embedded private network discovery poll. No Connection: close header or changes to remote traffic. `aaf261785f` corrected the refusal test's observation point. IMP-132 → 133, IMP-134 → 135/136 and IMP-138 → 139.
 - CR-16 / F-792-B6-error (UC-B3/B5, AC-B6): `74d61e8c97` makes WindowsServerManager track a launched hold's pending stop independently of a live child. Covers quit before/after health, concurrent and repeated stops, no launch and failed stop. IMP-134 → 135/139.
 - Targeted code review ready. Gates: IMP-137 → 140 (web), IMP-141…143 (scope, graph, server). No base merge. [Handoff](implementation-handoff.md) lists evidence at `94fe6ddc35`, the pending matched CI rebuild, real mirrored restart/reopen and error-quit proof. No independent Windows acceptance claimed.
+
+## IR-012 — Check Windows listeners for a WSL node's port, and say why a start waits
+
+- [CRR-013](code-review-revision-record.md), failure origin after [API-REV-009](api-e2e-revision-record.md) Fail: CR-17 and CR-18, both Design Impact. SR-029/SR-030, ARCH-REV-011 Pass (10/10). Prior result: IR-011 passed CRR-012. Large / High unchanged; DR N/A for B.
+- CR-17 (UC-B1/B3/B12, AC-B5): `67f8b88dfc` overrides the port preflight in `WindowsServerManager` with a `netstat`/`tasklist` read (`electron/windows/windowsPortHolder.ts`) and shows the owners on the Windows card; `b2d4aa385d` moves the shared block to `components/common` (a new folder cycle otherwise); `2035660702` takes the owner shape from the diagnostic's type. IMP-145 → 147, IMP-153 → 154, IMP-159 → 160 → 162.
+- CR-18 (AC-B15): `67f8b88dfc` sets the WSL port wait to 300 s and adds the note line in `WindowsSetup.vue` (en, zh-CN). IMP-149/150 → 151; rendered in IMP-152/155.
+- Gates: Electron 210 (IMP-156), type gates (IMP-161/162), cycles (IMP-162). No base merge. Limits: the first-start screen shows no port owners; no real Windows output parsed. [Handoff](implementation-handoff.md), evidence at `4dc0c44c3c`.

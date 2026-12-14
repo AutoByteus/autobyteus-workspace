@@ -1,6 +1,6 @@
-# Implementation handoff — autobyteus-792 Part B • IR-011
+# Implementation handoff — autobyteus-792 Part B • IR-012
 
-**Ready for targeted independent implementation review after CRR-011 and ARCH-REV-009. Large / High, confirmed.** Windows now uses an app-owned WSL distribution instead of a bundled native node. The implementation and local checks are on `codex/autobyteus-792-windows-computer-engine` through `5f2444b299` (target `origin/personal`, integrated through `959831e764`). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003; no Part B change there.
+**Ready for targeted independent implementation review after CRR-013 and ARCH-REV-011. Large / High, confirmed.** Windows uses an app-owned WSL distribution instead of a bundled native node. Source and local checks are on `codex/autobyteus-792-windows-computer-engine`: source through `2035660702`, evidence at `4dc0c44c3c`. Target `origin/personal`; merge base `959831e764`, **not merged this round** (see Test Impact Plan). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003.
 
 ## Basis, round and routing
 
@@ -9,7 +9,68 @@
 - IR-005: rework after IR-004 Design Impact, `implementation-revision-record.md` IR-005. Triggers IR4-F1…F4 and AR-018; AR-008/019/020 constraints included. CRR, API-REV and DR were N/A at that handoff. B.3 confirmed by the distribution and mount boundary, cross-process owner handoff, platform lifecycle and release pipeline. No downgrade or direct-route self-review. No new design decision pending.
 - Primary IR-005 commits: `a77cd4272a` starter; `c9c916bd75` server/desktop/network; `e8eff1636c` packaging/devkit; `91b14ac990` WSL layer/archive; `f50b0e0b26` Electron lifecycle; `e2def35ba7` test profile; `cd982944b9` and `e3ebd9c48d` renderer; `fc84bf2078` VM/config comparison, transaction guard and corrected Phone UI; `bddc68be31` text-box drops; `3766033872` application composition; `58b215dd36` distribution identity in launch-profile.
 
-## IR-011 — Release the node port and clean up failed launches
+## IR-012 — Check Windows listeners for a WSL node's port, and say why a start waits
+
+**Rework after CRR-013.** IR-011 passed CRR-012 (10/10). [API-REV-009](api-e2e-execution-coverage-report.md) then failed: Restart Server after the mirrored switch was refused with "Backend port 42817 is in use" although nothing held the port (F-792-B5-restart), and each switch waited about 120 s with no notice (F-792-B15-ws). [CRR-013](code-review-report.md) made both Design Impact (CR-17, CR-18). [SR-029/SR-030](solution-revision-record.md), [ARCH-REV-011](design-review-report.md) Pass 10/10 at `804f5292d2`. See [IR-012](implementation-revision-record.md). DR N/A for B.
+
+**Route:** Large / High, confirmed per B.3. Targeted independent Code Review; no direct-route self-review. No open design decision.
+
+| Cases and findings | Implementation and preserved behavior |
+| --- | --- |
+| CR-17 / F-792-B5-restart · UC-B1/B3/B12, AC-B5, DS-B2 step 0 | `67f8b88dfc`, `2035660702`. `WindowsServerManager.waitForPortToBeFree` replaces the base's exclusive-bind preflight for a WSL node. The new `electron/windows/windowsPortHolder.ts` reads `netstat.exe -ano -p TCP` and `TCPv6`, knows a listener by its fields only, de-duplicates pids (at most 8), reads each image name with `tasklist` and drops `wslrelay.exe`, `wslservice.exe` and `wslhost.exe`. A failed `netstat` read finds nothing; a pid without a readable name counts as a holder. The refusal is `PortConflictError` with the existing diagnostic. One read, no retry; a stopped start raises nothing. One log line per start: the owners, "nothing", or the failed read. It is the same path for the first opening, Restart Server, Restart AutoByteus and restart-wsl. Mac and Linux keep the base check and `portOwnerInspector.ts`. |
+| CR-17, the refusal on screen · DS-B2 step 0 | `67f8b88dfc`, `b2d4aa385d`. **Beyond B.5's list:** see choice 1 below. The Windows card shows the existing summary, owners and guidance in place of "Restarting it usually helps". |
+| CR-18 / F-792-B15-ws · AC-B15, DS-B12 | `67f8b88dfc`. Starter: `portFreeMs` on a WSL node 150 s → 300 s; Docker nodes keep 30 s. `WindowsSetup.vue`, one line under the progress line: during restart-wsl always "This can take about two minutes."; during another start or restart, once `startup-delayed` has reached `serverStore.statusMessage`, "Still starting. This can take a few minutes."; none while updating, on failure or in the first-run view. en and zh-CN as in DS-B12. No client-side WebSocket close. |
+| AR-023 | Transports unchanged. |
+
+**Design health, removals, stored data:** the reviewed correction only; no wider refactor. "Port busy" for a WSL node has one owner on the desktop (the Windows manager); the wait stays with the starter. The owner list left `ServerLoading.vue` for a shared component, so there is one presentation. No dead or compatibility code left in the touched files. B.7 Not Affected: no stored shape. No change to the WSL script, IPC, GraphQL, signing or workflows. Largest changed source file: `windowsServerManager.ts`, 216 nonempty lines; largest delta 38 (new `windowsPortHolder.ts`). `electronApplication.ts` untouched.
+
+**Implementation choices for the reviewer to judge**
+
+1. **Owner details on the Windows window.** DS-B2 step 0 says the window shows "Backend port {port} is in use" and its owner details "as on Mac and Linux". It did not: `ServerLoading.vue:2` renders `WindowsSetup.vue` instead of its own markup on that window, the same premise CR-18 found for the slow-start notice. Without this, API/E2E's "refused with its name" could only be met in the log. No new copy and no new behavior; B.5 lists `WindowsSetup.vue` for the note only.
+2. **`components/common/PortConflictDetails.vue`.** First placed in `components/server`; that made a new reciprocal folder pair with `components/windowsSetup` (IMP-159, fail), because `ServerLoading` already imports `WindowsSetup`.
+3. **`netstat` and `tasklist` run through `WslHost.run`,** the existing System32 runner (`execFile`, no shell, `windowsHide`, 5 s passed in), not a second wrapper. `maxBuffer` is Node's 1 MiB default.
+4. **One family's read failing** leaves the other family's listeners counted.
+
+**Known limits, not changed**
+
+- **First-run setup:** when its start step fails on a port conflict, the first-start screen still shows "Your AutoByteus didn't start." with the BIOS hint, and Copy details carries the message without the owners (they are in the log). DS-B2 names "the first opening" among the starts that run the check; the design says nothing about this screen, so I did not change it.
+- The reused guidance says "Restart Server"; the button on the Windows card says "Restart AutoByteus".
+- **No real Windows output was parsed.** The fixtures follow `netstat -ano` and `tasklist /FO CSV` formats; only the `TIME_WAIT` rows are copied from the PC (B-NET-009-repeat).
+- Accepted residual (design): under NAT, a failed `netstat` read plus a real holder leaves the window on Starting.
+
+### Test Impact Plan — IR-012
+
+N/A — no test catalog on this branch. [Pre-edit investigation](implementation-coverage-investigation.md) IR-012. **No merge:** `origin/personal` (`49738e5299` at handoff) is 68 commits past the merge base and carries autobyteus-823's test catalog. The PM note in [handoff-design-round-2.md](handoff-design-round-2.md) leaves that merge, its conflicts and file moves to delivery. The base changed none of this round's source or test files. **For delivery:** this round adds one more spec to move into a group folder, `autobyteus-web/electron/windows/__tests__/windowsPortHolder.spec.ts`; `electron/server/__tests__/WindowsServerManagerPortCheck.spec.ts` already sits in the `desktop-shell` folder line.
+
+### Checks Run — IR-012
+
+macOS 26.5.2 arm64, Node 22.23.1, `env -i` with scratch HOME/TMPDIR, one heavy run at a time; the Mac was busy (load up to 45). Commands, times, load and HEAD are in each log. Runs up to IMP-158 were made before the source commit, on `8a83d24dc4` plus the working changes later committed as `67f8b88dfc`; the red runs hold test changes only.
+
+| Check and evidence | Commit | Steps and code exercised | Result and locator |
+| --- | --- | --- | --- |
+| [IMP-145](evidence/IMP-145-port-check-red.log) | `8a83d24dc4` + spec | New manager start-path spec against the base check, mocked to refuse as on the PC | Expected Fail 6/6. IMP-144 before it is my fixture error: the mock missed the base's internal call. |
+| [IMP-147](evidence/IMP-147-port-check-green.log) | working | `WindowsServerManagerPortCheck.spec.ts`, AC-B5 | Pass 6/6. IMP-146: 4 pass, 2 fail on a missing expected rejection in the spec. |
+| [IMP-149](evidence/IMP-149-note-bound-red-excerpt.log) · [full](evidence/IMP-149-note-bound-red.log), [IMP-150](evidence/IMP-150-note-red.log) | `8a83d24dc4` + specs | Note cases and the starter limit case before the change, AC-B15 | Expected Fail: IMP-149 "# fail 1" (bound); IMP-150 "3 failed \| 19 passed" (note). IMP-149's note failures were my fixture's first-run state. |
+| [IMP-151](evidence/IMP-151-note-bound-green-excerpt.log) · [full](evidence/IMP-151-note-bound-green.log) | working | `WindowsSetup.spec.ts`; `node --test` server-supervisor, node-starter, update-flow | Pass 22/22 and 41/41. |
+| [IMP-152](evidence/IMP-152-setup-view.log) · [script](evidence/IMP-152-setup-view.mjs) | working | Real `WindowsSetup.vue` and stores in headless Chrome, B.12 | Pass, 12 checkpoints, `errors: []`. |
+| [IMP-153](evidence/IMP-153-windows-owners-red.log) → [IMP-154](evidence/IMP-154-windows-owners-green-excerpt.log) · [full](evidence/IMP-154-windows-owners-green.log) | working | Owners on the Windows card; setup, server components, app and server store specs | Expected Fail 1, then Pass 47/47, with Mac/Linux conflict presentation unchanged. |
+| [IMP-155](evidence/IMP-155-setup-view.log) · [script](evidence/IMP-155-setup-view.mjs) | working | IMP-152 plus the refusal card, 1024×640 en and 440×640 zh-CN | Pass, 13 checkpoints, `errors: []`. The component moved afterwards without a content change (`b2d4aa385d`); not rendered again. |
+| [IMP-156](evidence/IMP-156-electron.log) | working | `test:electron` on `electron/server/`, `electron/windows/`, `startWindowsNode` and `windowsIpc` specs, AC-B5/B6/B11/B15 | Pass, "23 passed (23)", "210 passed (210)". Includes the manager shutdown and loopback connection specs (AR-023) and the Mac/Linux port-check specs. |
+| [IMP-158](evidence/IMP-158-guards.log) | working | Web boundary, localization boundary and literals, icons, licensing, hygiene | All pass except hygiene, "Tracked code importing files that are not tracked: 2" (the two new files, not yet added). Cleared in IMP-159. |
+| [IMP-159](evidence/IMP-159-committed-gates.log) | `d7ed04af36` | Licensing, hygiene, `check:module-cycles --ticket` | Licensing and hygiene pass; cycles **Fail**, "new reciprocal folder pairs: 2" (choice 2). |
+| [IMP-160](evidence/IMP-160-moved-component-excerpt.log) · [full](evidence/IMP-160-moved-component.log) | `b2d4aa385d` | Cycles, setup/server/app specs, boundary and localization guards, hygiene, licensing | Pass: "no new reciprocal folder pair", "43 passed (43)". |
+| [IMP-161](evidence/IMP-161-type-gates.log) | `b2d4aa385d` | Web and server type gates, AC-B11 | Pass: 0 production errors; 85 (35 files) and 848 (275 files), both at baseline. |
+| [IMP-162](evidence/IMP-162-owner-shape.log) | `2035660702` | After the owner type came from `types/serverStatus`: the two port specs, web type gate, cycles, hygiene | Pass 24/24, gate at baseline, no new pair. |
+
+**Module-cycle dispositions** (IMP-160/162): the same four group findings as IMP-142. In the large web group the shared block adds one-way edges only (both screens → `components/common` → a type). The Electron group gains the value import `electron/server` → `electron/windows/windowsPortHolder`; `electron/windows` imports nothing from `electron/server`.
+
+**Rendered result:** checked in IMP-152/155. [restart-wsl note](evidence/IMP-152-restart-wsl-en.png), [delayed restart, zh-CN](evidence/IMP-152-restarting-delayed-zh.png), [refusal, en](evidence/IMP-155-conflict-en.png), [refusal, zh-CN](evidence/IMP-155-conflict-zh.png), [with details](evidence/IMP-155-conflict-details-en.png). The note sits under the progress bar in the secondary text style; the refusal wraps without clipping and keeps Show details and Restart. This is a component preview, not the Windows app.
+
+**Not run:** real Windows, WSL, `netstat`/`tasklist`, the PC, Docker, the desktop app, CI builds, live providers, the rest of the Nuxt and server suites.
+
+**Next:** targeted source review of CR-17 and CR-18. API/E2E then needs a fresh matched build and, on the PC under DEC-023(b)'s isolated e2e profile: Restart Server after the mirrored switch (failed 5 of 5), Restart AutoByteus with the VM held up, a cold open while another program keeps the VM up, a Windows program really holding 42817 (refused with its name, on screen and in the log line), the real `netstat`/`tasklist` output in the PC's display language, and the note during restart-wsl and a slow start with the measured wait.
+
+## IR-011 — historical CR-15/16 rework (CRR-012 Pass): release the node port and clean up failed launches
 
 **Rework after CRR-011.** The previous source at `f5e0ffba17` passed [CRR-010](code-review-revision-record.md) at `c1d87651fd`, 10/10. [API-REV-008](api-e2e-execution-coverage-report.md) at `b395ef0f9d` proved ordinary clean/idle shutdown and implicit-share repair on Windows but failed overall (80.4%). [CRR-011](code-review-report.md) at `f220a2e3f5` reopened category 1 for two High findings (failure origin, no new scorecard). CR-15 was a Design Impact, CR-16 a Local Fix. [Investigation P-36](investigation-notes.md), SR-026 `9b5e510031`, [ARCH-REV-009](design-review-report.md) Pass 9.95/10 recorded at `7e9af6faf3`. [SR-027](solution-revision-record.md) `fe63cbafab`/`5f383d77fd` and final clarification `8aad66ac71` resolve AR-023, specifying desktop-initiated close, not a Connection: close header. See [IR-011](implementation-revision-record.md). DR N/A for B.
 
