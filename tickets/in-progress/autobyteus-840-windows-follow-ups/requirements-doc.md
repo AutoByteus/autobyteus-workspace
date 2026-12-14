@@ -31,3 +31,5 @@ Scope guardrail: only the restart call, its environment and its failure display.
 | --- | --- | --- | --- |
 | DEC-1 | A new beta after this fix | Founder 2026-12-14: "after it's fixed though then we can release a new beta they are no user for the beta" | Decided |
 | DEC-2 | The failure line's wording (en, zh-CN), under 792's DEC-009 UI delegation: "Windows did not restart. Restart your PC from the Start menu; AutoByteus continues after you sign in." / "Windows 未能重新启动。请从“开始”菜单重新启动电脑；登录后 AutoByteus 会继续。" | Solution Designer | Decided |
+| DEC-3 | Waive the Codex release smoke check for v1.5.17-beta.3 (Codex usage limit until 2026-12-19; beta.3 changes nothing about how a Codex run starts) | Founder 2026-12-14: "of course I waive codex" | Decided |
+| DEC-4 | Fix the FU-792-11 findings in this Task as soon as the cause and fix are found; 840-F3 and 840-F1 next, for the beta after beta.3 | Founder 2026-12-14: "if you already found and you're able to find the solution fix it in the current ticket why not" | Decided |
