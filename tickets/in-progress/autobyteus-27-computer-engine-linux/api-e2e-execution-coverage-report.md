@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-27 / Mac -800
 
-**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open under the DEC-033 programme (SR-033 20:30 UTC): item 1, the folder run [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1), passed on real Linux on 2026-12-13; item 2, the lifecycle run [API-08](#dec-033--api-08--2026-12-13-utc-programme-item-2), passed CEL-02…13 on real Linux and recorded **QR-001 Fail** (first computer from a stopped engine 34.3 s, limit 30 s; SD decides at the end); items 3–5 (API-14, API-13, API-15/09/10/05/06) are not yet run. The acceptance-criteria table is current; the confidence scores are API-REV-001's and are rescored when the round completes. Earlier checkpoints below are chronological.**
+**Latest completed result: API-REV-001 Fail, 47.1% ([details](#preliminary-classification-and-latest-authoritative-result)). Round still open under the DEC-033 programme (SR-033 20:30 UTC): item 1, the folder run [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1), passed on real Linux on 2026-12-13; item 2, the lifecycle run [API-08](#dec-033--api-08--2026-12-13-utc-programme-item-2), passed CEL-02…13 on real Linux and recorded **QR-001 Fail** (first computer from a stopped engine 34.3 s, limit 30 s; SD decides at the end); item 3, kept computers across the older-program update ([API-14](#dec-033--api-14--2026-12-14-utc-programme-item-3)), passed SKL-01…12 on real Linux on 2026-12-14; items 4 and 5 (API-13, API-15/09/10/05/06) are not yet run. The acceptance-criteria table is current; the confidence scores are API-REV-001's and are rescored when the round completes. Earlier checkpoints below are chronological.**
 
 ## Round and routing classification
 
@@ -96,7 +96,7 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 | API-09/10 | 003,005,006 | PLC/DSK/RDC/SMG/CFA | Not Tested yet: programme item 5. CEL-03's limited command passed (API-08); PLC-02 and RDC-03 intentional cases not executed. |
 | API-11 remaining | 004,007 | L3 capacity/Remove, aliases, unavailable/pending, access changes, warm timings | Done: passed in [API-11l](#dec-033--api-11l--2026-12-13-utc-programme-item-1). |
 | API-13 | 003,008 | private node + relay, peer and import | Not Tested: network unresolved, no approved equivalent overlays prepared; DEC-017/018 constraints in force. |
-| API-14 | 005,008,009 | retained cases, older-program upgrade and actual daemon swap | Not Tested: no paired setup, no earlier pins fetched or validated, no overlap budget established. Only CPU x64 planned. |
+| API-14 | 005,008,009 | retained cases, older-program upgrade and actual daemon swap | Done: SKL-01…12 passed in [API-14](#dec-033--api-14--2026-12-14-utc-programme-item-3). Only CPU x64. |
 | API-15 | 001,002,005,007…009 | card, dialogs, bridge and page en/zh-CN | Not Tested: DEC-016 renderer method not executed before STOP. No full Electron proof. |
 
 ## Acceptance-Criteria Proof
@@ -106,17 +106,17 @@ Critical for x64 unless stated. Cases and specific file markers are in the table
 | Criterion | Cases | Result | Direct observation and limit |
 | --- | --- | --- | --- |
 | AC-001 | API-01,07,11c/d L1, 11k/11l SKL-L1, 08 CEL-02 | Not Proven (partial) | Signed Install to installed, enabled, ready and stopped with progress, no prompt, no host Docker call (API-11l 87.7 s, API-08c CEL-02 86.7 s). Engine inputs from the verified local cache; a live or failed download not run (item 5). |
-| AC-002 | API-04, 08 CEL-03, 09/10, 11k, 11l, 13 | Not Proven (partial) | Plain computer proven (API-08c CEL-03): ready, its folders, Chrome 156 answering, screen View (keys dropped) and Control (keys typed) at 1920×1080, a command limited to 2 s answered `timedOut: true`. With AutoByteus, pairing, relay call, package import (item 4) and the PLC, RDC, CMP and CFA suites (item 5) not run. A failed engine start was not forced live in this run. API-11c's create failure has not recurred; its origin stays unknown. |
+| AC-002 | API-04, 08 CEL-03, 09/10, 11k, 11l, 13, 14 SKL-10 | Not Proven (partial) | Plain computer proven (API-08c CEL-03): ready, its folders, Chrome 156 answering, screen View (keys dropped) and Control (keys typed) at 1920×1080, a command limited to 2 s answered `timedOut: true`. API-14d SKL-10: a computer With AutoByteus is ready, paired under its own node id, its access code exchanged once for a credential, and it survives a release change. Its relay call and package import (item 4) and the PLC, RDC, CMP and CFA suites (item 5) not run. A failed engine start was not forced live. API-11c's create failure has not recurred; its origin stays unknown. |
 | AC-003 | API-02, 08 CEL-03, 11k/11l SKL-L2, 11l SKL-L4 | **Proven (x64)**, plain computers, with the unproven places below | Exact exports and per-computer binds for two computers with different choices (SKL-L2/L4); the host user owns written files, in a Read, write folder, AutoByteus-Shared and the computer's own workspace (CEL-03 `ownedByNodeUser` true); guest root cannot write a Read folder even after remount (SKL-L2), and a computer cannot write it (CEL-03 `touch=1`). |
-| AC-004 | API-01, 08 CEL-04/05/10/11/13, 11k, 11l, 14, 16 | Not Proven (partial) | API-08c: destroying the last computer left the machine Stopped; node SIGTERM with a computer exited 0 in 3.7 s (limit 5 s), and the next start cleared the record and the old container; creates interrupted by Off, Remove and Update were refused `COMPUTER_REMOVED_WHILE_STARTING` with no record or process left. Kept computers (just-written data, restart intact, kept stopped) not run (item 3). |
-| AC-005 | API-01,02, 08 CEL-06/07/08/10/11/12/13, 11l SKL-L3, 14 | Not Proven (partial) | Temporary computers proven on real Linux (API-08c): Off removes them and stops the machine; Update keeps the machine and works after; Remove leaves no computer, machine, process, extension folder or Lima folder in the node home; Off, Remove and Update during a start cancel it. Host files and the folder list kept at Remove (SKL-L3). Kept computers, the confirmation naming them and a cancelled or failed Remove not run (items 3 and 5). |
+| AC-004 | API-01, 08 CEL-04/05/10/11/13, 14 SKL-05/06/07 | **Proven (x64)** | Last computer closed leaves the machine Stopped (CEL-04). Node SIGTERM with a kept computer running exited 0 in 3,856 ms (limit 5 s) with no engine, QEMU or Lima process left; after the node's next start the computer is listed stopped and starts with the same container, its files (one written just before the quit) and its login (SKL-07); with a temporary one, its record and old container are cleared (CEL-05). Creates interrupted by Off, Remove and Update were refused `COMPUTER_REMOVED_WHILE_STARTING` with no record or process left (CEL-10/11/13). |
+| AC-005 | API-01,02, 08 CEL-06/07/08/10/11/12/13, 11l SKL-L3, 14 SKL-11/12 | Not Proven (partial) | Temporary computers: Off, Update and Remove proven (API-08c), including during a start. Kept computers (API-14d): Update leaves them stopped and they come back; Remove of the engine forgets the record (cleared 50 ms after the answer), removes the machine and extension folders and keeps the workspace. Not run: the confirmation naming the kept computers (item 5), a cancelled or failed Remove, Off with a kept computer, and Remove while a kept computer With AutoByteus still exists (its peer; unit-tested only). |
 | AC-006 | API-01,04–06, 08 | Not Proven (partial) | CEL-01 seven refusals, no host calls; scripted checks do not replace isolated missing-tool and access-loss coverage (item 5). |
 | AC-007 | API-02 (reused IMP-07 W08), 11k SKL-L2, 11l SKL-L2/L4/L3 | **Proven (x64)**, with the unproven places below | All five 808 checks on real QEMU (below). Refusals live: 25 refused adds by reason, 12 refused creates by code, no grant for an unlisted, missing, refused or waiting folder. Capacity: the 11th added folder refused, 12 shares start. Unit-level evidence (accepted as covered, SR-033 21:05): a bind-mounted second name and a `.ssh` copy on another disk, refused by host-side path resolution (server unit suite on this host); no live VM case. |
 | AC-008 | DEC-006 | Not Proven, outside x64 approval | Linux arm64 deferred separately; no inference. |
 | AC-009 | API-07a/b; IR-004 IMP-13 E08 | Proven (x64) | v4 listing, Linux x64 and Darwin platform array, licences and pins verified. See API-07b-pins.txt and API-11d-pack.txt. |
-| AC-010 | API-01,02,11k,11l SKL-L4,15 | Not Proven (partial) | Server and VM side proven (API-11l): add, remove, Read → Read, write and back; a waiting change is refused until the machine restarts; Later (last close) and Restart now apply it; change-and-change-back interrupts nothing; AutoByteus-Shared contents and access reach new computers on the same boot. Write → Read was made by remove and add again. The card's Confirm/Later/Cancel not run (API-15). |
-| AC-011 | API-02,09/10,13,14 | Not Proven | Both kept lifecycles, rebuilt identity, pairing and sweeps pending. |
-| AC-012 (Linux) | API-01,14 | Not Proven | No actual old→new transition, same-image retention, daemon swap, marker recovery or UI proof. |
+| AC-010 | API-01,02,11k,11l SKL-L4,14 SKL-05,15 | Not Proven (partial) | Server and VM side proven (API-11l, API-14d SKL-05): add, remove, Read → Read, write and back to Read; a waiting change is refused until the machine restarts; Later (last close) and Restart now apply it; change-and-change-back interrupts nothing; AutoByteus-Shared contents and access reach new computers on the same boot. After each change the guest had exactly the configured mounts and a rewritten table. The card's Confirm/Later/Cancel not run (API-15). |
+| AC-011 | API-02,08 CEL-05,09/10,13,14 SKL-06/07/08/10/12 | Not Proven (partial) | API-14d, both kinds: stop and start keep the system layer, files and login; Restart now keeps the computer; a folder edit rebuilds it at the next start with its home kept and its system layer not; a release change rebuilds the AutoByteus computer with its data, agents, node id and address; Delete removes its container and volumes. Not run live: idle stop of a kept computer, delete while the engine is off, the sweep of unkept owned leftovers beside foreign ones, a lost folder omitted at a start. |
+| AC-012 (Linux) | API-01,14 SKL-02/11; unit (E b837020) | Not Proven (partial) | Real transition from Lima 2.3.0 / Docker 29.10.1 to 2.3.1 / 29.10.2 (SKL-11): same disk (inode and birth time), same Ubuntu image pin, both computers kept (images, volumes, node id, files, login), both stopped after it and starting again. Same pins: CEL-07 kept the machine. Partial failures (copy, unpack, Docker not answering, clean-up) with scripted `limactl`/`docker`, 86 of 86, not on a VM. Image alone: unit only. The card not run (item 5). |
 | AC-013 | API-02,07,15 | Not Proven | Static pack and unit fixtures, no isolated renderer, card control effects or frame fit. |
 | QR-001 | API-08c CEL-03, CEL-04, CEL-13 | **Fail** | CEL-04, the first computer from a stopped engine with the image present, was ready in 34,254 ms (limit 30,000): VM start 25.9 s (QEMU to running 25.4 s) + computer start 8.4 s. The earlier run of the same case (API-08b) took 31.9 s (about 24.5 + 7.3). Within the limit: CEL-03, engine running, 5.6 s; CEL-13, another start from a stopped engine, 24.8 s (20.3 + 4.6). CEL-04 is the first machine start after the image pull; no cause is established. Recorded as SD decided (SR-033 21:05); not a stop. |
 | QR-002 | API-07b, 11k | Proven (x64) | 963,742,513 B of engine inputs; no engine process and no VM after Install and after the last computer closed. |
@@ -517,6 +517,50 @@ Medium / High reviewed route unchanged. W 2967f25906 (test and helper sources as
 **Cleanup.** Vitest 11 passed, 1 failed (QR-001), 2 skipped (CEL-01, CEL-09). Monitor and both protectors exit 0; none of 501 recorded PIDs present, no port, socket, mount or unit. `api` and `w` removed and rechecked; `downloads` unchanged (963,760,128 B); scripts kept in `ab27/harness`.
 
 **Durable coverage.** Committed at cfe6024d96 (`Needs Update`, [plan](api-e2e-coverage-investigation.md)): `computer-engine-live.e2e.test.ts` (window markers, View and Control in CEL-03, QR-001 judged by a last case), new `helpers/rfb-viewer.ts`, and `computer-desktop-live.e2e.test.ts` importing it (DSK itself runs in item 5). For proportional test-code review with this round's result.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+### DEC-033 · API-14 · 2026-12-14 UTC (programme item 3)
+
+**SKL-01…12 passed on real Linux (API-14d, 12 of 12): kept computers of both kinds across the in-place update from Lima 2.3.0 / Docker 29.10.1 to 2.3.1 / 29.10.2.** [Plan and stop rules](api-e2e-coverage-investigation.md) · [results](evidence/API-linux/API-14d-results.txt) · [test output](evidence/API-linux/API-14d-vitest.txt) · [preflight and launch](evidence/API-linux/API-14d-preflight.txt) · [protector streams, survivor check](evidence/API-linux/API-14d-controllers.txt).
+
+Medium / High reviewed route unchanged. W 250d07722d (product = 1e919e0bee); E b837020 (`computer-engine/` = d633531330); real KVM; test-signed catalog; one serial job, one VM. Node images: the released beta.9 amd64 digest with this build copied over it (API-14p).
+
+| Run | Result | Why |
+| --- | --- | --- |
+| API-14p | Pass | Two node images built and checked; a first attempt was stopped by my scratch test ([record](evidence/API-linux/API-14p-stop.txt)). |
+| API-14a | Stopped at SKL-11 | My monitor had no rule for the update's start, which shares no folders by design (808 DS-015). |
+| API-14b | Stopped at SKL-11 | On that start the guest's `/etc/fstab` kept the previous six entries ([record](evidence/API-linux/API-14b-stop.txt)). SD: not a defect in this ticket (FU-27-05). |
+| API-14c | SKL-01…11 pass, SKL-12 fail | Test fault: SKL-12 read the records before the node forgot them ([record and proof](evidence/API-linux/API-14c-stop.txt)). |
+| API-14d | **Pass** | The one rerun. |
+
+| Case | Result | What to look for (`SKL-*.json` in the results) |
+| --- | --- | --- |
+| SKL-01 | Pass | 14 refused adds by reason, access rules, 11th folder refused. |
+| SKL-02 | Pass | Install of the older pins: `limactl version 2.3.0`, no machine process after. |
+| SKL-03 | Pass | Two computers, exact VM exports and per-computer binds, guest root cannot write a Read folder, `hostDockerCalls` []. |
+| SKL-04 | Pass | Names and paths; the agent's refusals by code. |
+| SKL-05 | Pass | Waiting change refused `COMPUTER_SHARED_FOLDER_PENDING`; last close and Restart now apply it; Read, write and back to Read. |
+| SKL-06 | Pass | Stop and Start: same container, system marker, file and login. |
+| SKL-07 | Pass | Quit in 3,856 ms, no process left; a file written just before it is there. |
+| SKL-08 | Pass | Folder edit: rebuilt at next start, home kept, system layer not. |
+| SKL-09 | Pass | The agent lists and starts Research by name; destroy refused `COMPUTER_NOT_YOURS`. |
+| SKL-10 | Pass | Computer With AutoByteus: paired, access code exchanged once (second 401), release change keeps data, node id, address; unknown image refused. |
+| SKL-11 | Pass | Versions 2.3.1 / 29.10.2; disk inode and birth time equal; both computers' identities equal; files and login back. |
+| SKL-12 | Pass | Delete: 4 volumes → 0; Remove: records [], listed 0, machine and extension folders gone, workspace kept (waited 50 ms). |
+
+**Guest checks at the 16 boots.** Every boot matched its planned configuration. After a folder change (boots 4, 5, 10): one failed mount of the removed path, six 9p mounts as configured, table rewritten 8 s after boot. The update's start (15): no shared folders, one failed mount per previous path (six), no 9p mounts, nothing at those paths; the six old table entries stay, recorded. The first normal start after it (16): six mounts and six entries equal to its configuration, table rewritten 8 s after boot, no failed line.
+
+**Faults of my harness found here,** each fixed and proven without a VM: the missing rule for the update's start; SKL-12's immediate read (the node answers Remove first and forgets the kept computers 50–120 ms later, 808 DS-016b; reproduced on the built server 8 of 8, fixed test passes 3 of 3 and fails when forgetting is removed); and, in API-14c, one `[FAILED]` console line split from its prefix that the stop rule did not judge (an allowed case; now judged, and in API-14d every failed-mount line was).
+
+**Cleanup.** Protectors, monitor and test exit 0; none of 825 recorded PIDs present, no port, socket, mount or unit. `api` and `w` removed. Peak scratch 17.07 GB (tripwire 22 GB); swap up to 3.95 GB, observed only. Kept for item 4: `downloads` (1.08 GB), `images` (2.31 GB), `harness`.
+
+**Durable coverage** (`Needs Update`): `computer-engine-shared-kept-live.e2e.test.ts`, SKL-11 kept identity and pins (dfb928e6ba) and SKL-12's wait (250d07722d); extensions `tests/computer-engine.test.mjs`, four update partial-failure cases (b837020). For proportional test-code review with this round's result.
 
 Unproven on real Linux: writable folder under /mnt or /media.
 Unproven on real Linux: folder under /opt.
