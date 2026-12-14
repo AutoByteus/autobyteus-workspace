@@ -317,7 +317,7 @@ export class KeptComputers {
         await this.deps.docker.remove(computerId);
         check();
         const moved = portsFree ? null : await this.newPorts(record);
-        if (moved) desired = { ...desired, environment: environmentOf(moved, hostNodeId, record.node ? await this.deps.relayOffer() : {}) };
+        if (moved) desired = { ...desired, environment: environmentOf({ owner: record.owner, ...moved }, hostNodeId, record.node ? await this.deps.relayOffer() : {}) };
         record = await this.write(computerId, signal, (current) => ({
           ...current, ...(moved ?? {}), image: desired.image, applied: Object.freeze({ folders: desired.folders, environment: desired.environment }),
         }));

@@ -5,6 +5,7 @@ import {
 import { isSignInBrowserAvailable } from "../../../../src/runtime-management/agent-runtimes/sign-in-browser-availability.js";
 import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeKind } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
+import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
 import { AGY, build, CLAUDE, CODEX, deferred, GROK, settle, strategy } from "./agent-runtime-status-fixtures.js";
 
 describe("AgentRuntimeStatusService checks", () => {
@@ -95,7 +96,7 @@ describe("AgentRuntimeStatusService checks", () => {
 });
 
 describe("AgentRuntimeStatusService sign-in browser", () => {
-  const dependencies = { strategies: [], signInReader: { read: vi.fn() }, countRunningAgents: () => 0 };
+  const dependencies = { strategies: [], signInReader: { read: vi.fn() }, countRunningAgents: () => 0, installer: new UserInstalls() };
 
   it("reports the node fact it was given, without starting work", () => {
     const { strategies } = build();
@@ -111,9 +112,10 @@ describe("AgentRuntimeStatusService sign-in browser", () => {
 });
 
 describe("AgentRuntimeStatusService update", () => {
-  const readyToUpdate = async (versions: string[], agents: Partial<Record<AgentRuntimeKind, number>> = {}) => {
+  const readyToUpdate = async (
+    versions: string[], agents: Partial<Record<AgentRuntimeKind, number>> = {}, latest = versions.at(-1)!,
+  ) => {
     const queue = [...versions];
-    const latest = versions.at(-1)!;
     const built = build({
       agents,
       strategies: {
@@ -169,7 +171,7 @@ describe("AgentRuntimeStatusService update", () => {
   });
 
   it("fails with the vendor's output when the update exits 0 without a newer version (e.g. Homebrew)", async () => {
-    const { service, row, processes } = await readyToUpdate(["2.1.302", "2.1.302", "2.1.304"]);
+    const { service, row, processes } = await readyToUpdate(["2.1.302"], {}, "2.1.304");
     service.startUpdate(CLAUDE);
     processes[0]!.exit(0, "Claude is up to date!");
     await settle();
@@ -213,6 +215,7 @@ describe("AgentRuntimeStatusService update", () => {
       strategies: [strategy(CLAUDE)],
       signInReader: { read: async () => ({ state: "signedIn" }) },
       countRunningAgents: () => { throw new Error("count unavailable"); },
+      installer: new UserInstalls(createProcess),
       createProcess,
     });
     await failing.checkAll();

@@ -769,6 +769,27 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   the user's `~/.dsh` is never used. Its **dsh provider route** is dsh's own name
   for its route to DeepSeek's API (`deepseek-official`), held only as
   `DSH_PROVIDER_ROUTE`.
+- **Node installs** (autobyteus-344): a node that runs the AutoByteus server
+  image installs and updates its own agent runtimes (`agentRuntimeInstallMode`
+  `NODE`); elsewhere the user installs them (**user installs**, `USER`). Say
+  "agent runtime", not "harness", for what is installed.
+- **Agent runtime store:** the node installs' folder `<data>/agent-runtimes/`:
+  the shims, the store copies, the private Node and `state.json`.
+- **Shim:** the small script `bin/<command>` in the store that runs the copy in
+  use, with the vendor's self-update switched off. The server and login shells
+  run agent runtimes only through it.
+- **Image copy / store copy:** an agent runtime the image carries, or one the
+  node installed into its store (`<command>/<version>/`).
+- **Previous version:** the one copy kept besides the one in use, for **Use
+  previous version**.
+- **Skipped version:** a version the node does not install again until a newer
+  one appears: one that did not start on the node (`FAILED_CHECK`), or one the
+  owner went back from (`WENT_BACK`).
+- **Private Node:** the Node.js the node installs (pinned version and SHA-256)
+  to run Codex and DeepSeek Harness from its store.
+- **Temporary computer (node side):** the node of a computer started for a run,
+  marked `AUTOBYTEUS_TEMPORARY_COMPUTER=1`: it uses the image's agent runtimes and
+  never checks, installs or updates them.
 - **Agent runtime switch:** replacing the agent runtime, model and model settings
   of a stopped Agent, keeping its run (same run ID, chat, history row, workspace).
   It applies to a standalone Agent run, a Team member, an Org member (a direct Agent

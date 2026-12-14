@@ -1,0 +1,112 @@
+# IMP-18 agy-switch-u05
+# Command: docker run --rm --pull=never --network none --entrypoint /bin/bash -v /tmp/ab344-scripts:/probe:ro autobyteus/autobyteus-server:beta /probe/agy-u05.sh (and agy-u05b.sh): agy -p with HTTPS_PROXY to a local logger that records each CONNECT and refuses it; fresh HOME per run
+# Commit: N/A (probe of the image's agy binary)
+# Environment: throwaway container from autobyteus/autobyteus-server:beta, --network none, fresh HOME; no sign-in, no keys
+# Date: 2026-12-14 14:26, 2026-12-14 14:28 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+# Note: Sign-in URLs are redacted. Result: AGY_CLI_DISABLE_AUTO_UPDATE=1 still starts the updater (CONNECT antigravity-cli-auto-updater-...); =true logs 'Auto-update disabled via environment variable' and makes no updater request. SR-004 sets the value to true.
+
+## /tmp/ab344-u05.log (full)
+agy: /usr/local/bin/agy sha256 f313f88961530f5f version 1.5.26
+binary mentions the switch: 1
+== without the switch
+-- proxy requests:
+      1 CONNECT antigravity-cli-auto-updater-974169037036.us-central1.run.app:443 HTTP/1.1
+     11 CONNECT play.googleapis.com:443 HTTP/1.1
+-- output (first 5 lines):
+Authentication required. Please visit the URL to log in:
+  <sign-in URL redacted>
+
+Waiting for authentication (timeout 60s)...
+Or, paste the authorization code here and press Enter:
+-- files under HOME:
+.
+./.gemini
+./.gemini/antigravity-cli
+./.gemini/antigravity-cli/cache
+./.gemini/antigravity-cli/cache/default_project_id.txt
+./.gemini/antigravity-cli/conversations
+./.gemini/antigravity-cli/conversation_summaries.db
+./.gemini/antigravity-cli/builtin
+./.gemini/antigravity-cli/builtin/.checksum
+./.gemini/antigravity-cli/builtin/plugins
+./.gemini/antigravity-cli/builtin/skills
+./.gemini/antigravity-cli/builtin/.manifest
+./.gemini/antigravity-cli/builtin/contrib
+./.gemini/antigravity-cli/builtin/keep.txt
+./.gemini/antigravity-cli/updater
+./.gemini/antigravity-cli/updater/update_status.json
+./.gemini/antigravity-cli/updater/update.lock
+./.gemini/antigravity-cli/log
+./.gemini/antigravity-cli/log/cli-20261214_132601.log
+./.gemini/antigravity-cli/last_check.timestamp
+-- agy binary sha256 now: f313f88961530f5f
+== with AGY_CLI_DISABLE_AUTO_UPDATE=1
+-- proxy requests:
+      1 CONNECT antigravity-cli-auto-updater-974169037036.us-central1.run.app:443 HTTP/1.1
+     11 CONNECT play.googleapis.com:443 HTTP/1.1
+-- output (first 5 lines):
+Authentication required. Please visit the URL to log in:
+  <sign-in URL redacted>
+
+Waiting for authentication (timeout 60s)...
+Or, paste the authorization code here and press Enter:
+-- files under HOME:
+.
+./.gemini
+./.gemini/antigravity-cli
+./.gemini/antigravity-cli/cache
+./.gemini/antigravity-cli/cache/default_project_id.txt
+./.gemini/antigravity-cli/conversations
+./.gemini/antigravity-cli/conversation_summaries.db
+./.gemini/antigravity-cli/builtin
+./.gemini/antigravity-cli/builtin/.checksum
+./.gemini/antigravity-cli/builtin/plugins
+./.gemini/antigravity-cli/builtin/skills
+./.gemini/antigravity-cli/builtin/.manifest
+./.gemini/antigravity-cli/builtin/contrib
+./.gemini/antigravity-cli/builtin/keep.txt
+./.gemini/antigravity-cli/updater
+./.gemini/antigravity-cli/updater/update_status.json
+./.gemini/antigravity-cli/updater/update.lock
+./.gemini/antigravity-cli/log
+./.gemini/antigravity-cli/log/cli-20261214_132628.log
+./.gemini/antigravity-cli/last_check.timestamp
+-- agy binary sha256 now: f313f88961530f5f
+
+## /tmp/ab344-u05b.log (full)
+-- strings near the switch:
+      2 auto-updater
+      1 wAuto-update
+      1 JB_AUTO_UPDATED
+      1 commandsAUTO_UPDATER_TEST_MODEShort
+      1 AutoUpdateTime
+      1 auto_updater_unix
+      1 auto-updaterHeadless
+      1 auto_updater
+      1 autoupdatePE
+      1 AutoUpdate
+      1 AGY_CLI_DISABLE_AUTO_UPDATEFailed
+== without the switch
+      1 CONNECT antigravity-cli-auto-updater-974169037036.us-central1.run.app:443 HTTP/1.1
+-- update_status.json:
+{"success":false,"message":"Update failed, please install from website"}
+-- log lines about update:
+I1214 13:27:08.534404       1 auto_updater.go:372] Spawned background update process with PID 40
+I1214 13:27:08.536198       1 server.go:2456] Backend project ID updated dynamically to: default-cli-project
+I1214 13:27:08.537832     333 manager.go:1793] Slash commands unchanged, skipping update
+== with AGY_CLI_DISABLE_AUTO_UPDATE=1
+      1 CONNECT antigravity-cli-auto-updater-974169037036.us-central1.run.app:443 HTTP/1.1
+-- update_status.json:
+{"success":false,"message":"Update failed, please install from website"}
+-- log lines about update:
+I1214 13:27:35.552593       1 auto_updater.go:372] Spawned background update process with PID 204
+I1214 13:27:35.553590       1 server.go:2456] Backend project ID updated dynamically to: default-cli-project
+I1214 13:27:35.554897     326 manager.go:1793] Slash commands unchanged, skipping update
+== with AGY_CLI_DISABLE_AUTO_UPDATE=true
+-- update_status.json:
+
+-- log lines about update:
+I1214 13:28:02.639407       1 auto_updater.go:285] Auto-update disabled via environment variable AGY_CLI_DISABLE_AUTO_UPDATE
+I1214 13:28:02.640511       1 server.go:2456] Backend project ID updated dynamically to: default-cli-project
+I1214 13:28:02.642072     310 manager.go:1793] Slash commands unchanged, skipping update

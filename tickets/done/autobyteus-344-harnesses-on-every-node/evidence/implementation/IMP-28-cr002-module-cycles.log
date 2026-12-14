@@ -1,0 +1,18 @@
+# IMP-28 cr002-module-cycles
+# Command: pnpm check:module-cycles --ticket
+# Commit: 6405ebe65a
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2
+# Date: 2026-12-14 16:32
+# Round: IR-003 (CR-002)
+
+## /tmp/ab344-cr002-cycles.log (excerpt: 10 of 61 lines matching /^result|^review|reciprocal|candidate|target|base:/; full log not committed)
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+target:    origin/personal = 2bd95c6998750fdf118f10490f58db23273f50f1
+base:      76002e753db9fb40b108a62c10ee7f408b003950
+candidate: 6405ebe65aa59f956017b8624fc6fc8b1c6f702b (HEAD)
+inputs:    4785 source files in 17 scopes (base), 4797 in 17 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status

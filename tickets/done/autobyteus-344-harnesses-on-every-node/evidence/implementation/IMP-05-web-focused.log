@@ -1,0 +1,24 @@
+# IMP-05 web-focused
+# Command: cd autobyteus-web && NUXT_TEST=true pnpm exec vitest run components/settings/agent-runtimes utils/__tests__/remote-collaboration/ownNodeWindow.spec.ts components/settings/__tests__/updates stores/__tests__/updates components/notifications/__tests__ composables/settings --maxWorkers=2
+# Commit: 0aa8dca914 (run on the uncommitted working tree over d9b010caa9; no file this check reads changed before the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 13:48 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-web-focused.log (excerpt: 16 of 123 lines matching /Test Files|Tests  |Start at|FAIL|✓ |× |↓ |passed|failed|skipped/; full log not committed)
+ ✓ components/notifications/__tests__/NotificationCenter.automation.spec.ts (11 tests) 135ms
+ ✓ components/notifications/__tests__/NotificationCenter.appAutomatic.spec.ts (14 tests) 142ms
+ ✓ composables/settings/__tests__/useAgentRuntimes.readOnly.spec.ts (2 tests) 3ms
+ ✓ components/notifications/__tests__/NotificationCenter.spec.ts (11 tests) 143ms
+ ✓ stores/__tests__/updates/appUpdateStore.autoCheck.spec.ts (3 tests) 4ms
+ ✓ stores/__tests__/updates/appUpdateStore.automatic.spec.ts (7 tests) 6ms
+ ✓ stores/__tests__/updates/appUpdateStore.spec.ts (19 tests) 11ms
+ ✓ stores/__tests__/updates/updateAutomationStore.spec.ts (5 tests) 6ms
+ ✓ stores/__tests__/updates/updateNotificationsStore.spec.ts (12 tests) 19ms
+ ✓ utils/__tests__/remote-collaboration/ownNodeWindow.spec.ts (2 tests) 2ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.githubWait.spec.ts (1 test) 35ms
+ ✓ components/settings/agent-runtimes/__tests__/AgentRuntimesManager.spec.ts (21 tests) 150ms
+ ✓ components/settings/__tests__/updates/UpdateChecksCard.spec.ts (8 tests) 91ms
+ Test Files  13 passed (13)
+      Tests  116 passed (116)
+   Start at  13:47:49

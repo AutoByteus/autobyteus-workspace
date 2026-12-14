@@ -1,0 +1,12 @@
+AGY_CLI_DISABLE_AUTO_UPDATEF
+DISABLE_AUTOUPDATER
+GROK_DISABLE_AUTOUPDATER
+== /tmp/s/grok/node_modules/@xai-official/grok/bin/grok-native
+== /tmp/s/codex/node_modules/@openai/codex-linux-arm64/vendor/aarch64-unknown-linux-musl/bin/codex
+== /tmp/s/claude/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+== /tmp/s/agy/agy
+== agy help
+  update          Update CLI
+== grok help
+== codex config keys
+check_for_update_on_startup

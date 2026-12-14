@@ -1,0 +1,18 @@
+# API-03b: the PowerShell launcher's Write-LauncherRevisionNotice (FU-009, AC-011) under pwsh, against a local server publishing revision 2, revision 1, bad JSON, and an unreachable address
+# Command: docker run --rm -v <worktree>/scripts/public/docker:/launcher:ro -v <probe>:/probe:ro -e PROBE_BASE=http://host.docker.internal:<port> mcr.microsoft.com/powershell:latest pwsh -NoProfile -File /probe/probe.ps1 (probe kept as API-03b-probe.ps1)
+# Commit: 9eb7b53e5b; Date: 2026-12-14T14:33:59Z
+7.4.2
+
+An error has occurred that was not properly handled. Additional information is shown below. The PowerShell process will exit.
+Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
+   at InvokeStub_Hashtable..ctor(Object, Span`1)
+   at System.Collections.Hashtable..ctor(Int32 capacity, IEqualityComparer equalityComparer)
+qemu: uncaught target signal 6 (Aborted) - core dumped
+EXIT 137
+# Attempt 1 above: mcr.microsoft.com/powershell:latest resolved to amd64 and aborted under emulation. Attempt 2: PowerShell 7.4.6 linux-arm64 (GitHub release) inside a throwaway container of the server image
+7.4.6
+CASE revision 2 published: 1 line(s): [AutoByteus Docker] A newer AutoByteus Docker launcher is available (revision 2; this one is 1). Reinstall it: powershell -NoProfile -ExecutionPolicy Bypass -Command "irm http://host.docker.internal:58224/r2/autobyteus-docker.ps1 | iex; autobyteus-docker install"
+CASE revision 1 published: 0 line(s)
+CASE bad JSON: 0 line(s)
+CASE unreachable: 0 line(s)
+EXIT 0

@@ -97,6 +97,22 @@ State:
 
 function Write-LauncherInfo([string]$Message) { Write-Host "[AutoByteus Docker] $Message" }
 function Fail-Launcher([string]$Message) { throw "error: $Message" }
+
+# One line when a newer launcher is published (autobyteus-344 FU-009): upgrade, update and status read
+# launcher-revision.json from the launcher's source (3 s at most, no API quota). A failed read prints nothing.
+function Write-LauncherRevisionNotice {
+  $own = if ($Script:AUTOBYTEUS_DOCKER_LAUNCHER_REVISION) { [int]$Script:AUTOBYTEUS_DOCKER_LAUNCHER_REVISION } else { 0 }
+  $base = if ($env:AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE) { $env:AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE } else { $Script:AutoByteusDockerPublicSourceBaseDefault }
+  if (-not $base) { return }
+  $base = $base.TrimEnd('/')
+  try {
+    $published = Invoke-RestMethod -Uri "$base/launcher-revision.json" -TimeoutSec 3 -ErrorAction Stop
+    $revision = [int]$published.revision
+  } catch { return }
+  if ($revision -gt $own) {
+    Write-LauncherInfo "A newer AutoByteus Docker launcher is available (revision $revision; this one is $own). Reinstall it: powershell -NoProfile -ExecutionPolicy Bypass -Command `"irm $base/autobyteus-docker.ps1 | iex; autobyteus-docker install`""
+  }
+}
 function Get-NowUtc { (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
 
 function Get-StateRoot {

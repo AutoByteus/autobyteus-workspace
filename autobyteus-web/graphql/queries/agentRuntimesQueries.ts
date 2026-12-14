@@ -1,8 +1,8 @@
 import gql from 'graphql-tag'
 
 /**
- * The node's four agent runtimes as the server holds them now, and whether their own logins can open a browser on the
- * node's desktop. Read-only: it never starts a check.
+ * The node's agent runtimes as the server holds them now, whether their own logins can open a browser on the node's
+ * desktop, and who installs them (the user, or the node itself). Read-only: it never starts a check.
  */
 export const AgentRuntimes = gql`
   query AgentRuntimes {
@@ -11,6 +11,8 @@ export const AgentRuntimes = gql`
       installed
       installedVersion
       updates { state latestVersion }
+      previousVersion
+      skippedVersion { version reason }
       account { state }
       signInRoute
       installInstructionsUrl
@@ -19,5 +21,6 @@ export const AgentRuntimes = gql`
       checkedAt
     }
     agentRuntimeSignInBrowserAvailable
+    agentRuntimeInstallMode
   }
 `

@@ -1,0 +1,12 @@
+# IMP-26 cr002-typecheck
+# Command: pnpm -C autobyteus-server-ts typecheck
+# Commit: 6405ebe65a (run on the working tree whose content equals the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2
+# Date: 2026-12-14 16:29
+# Round: IR-003 (CR-002)
+
+## /tmp/ab344-cr002-typecheck.log (excerpt: 4 of 36 lines matching /\[typecheck\]/; full log not committed)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.3s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 35.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS

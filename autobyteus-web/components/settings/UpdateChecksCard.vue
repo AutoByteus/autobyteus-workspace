@@ -34,7 +34,7 @@
         <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $t('settings.notifications.setting.network.title') }}</p>
         <ul class="mt-1 space-y-0.5 text-[0.8125rem] leading-5 text-gray-600">
           <li class="flex gap-2"><span class="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true" />{{ $t('settings.notifications.setting.network.packages') }}</li>
-          <li v-if="ownsRuntimes" class="flex gap-2" data-testid="update-checks-network-runtimes"><span class="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true" />{{ $t('settings.notifications.setting.network.runtimes') }}</li>
+          <li v-if="ownsRuntimes" class="flex gap-2" data-testid="update-checks-network-runtimes"><span class="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true" />{{ $t(automation.installMode === 'NODE' ? 'settings.notifications.setting.network.runtimesNode' : 'settings.notifications.setting.network.runtimes') }}</li>
           <li class="flex gap-2"><span class="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-gray-400" aria-hidden="true" />{{ $t('settings.notifications.setting.network.updates') }}</li>
         </ul>
       </div>
@@ -53,7 +53,7 @@
       <div class="mt-2 divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4" :class="enabled ? '' : 'bg-slate-50/40'">
         <UpdateIntervalField class="py-3" test-key="packages" :minutes="automation.resolved?.intervals.agentPackages ?? null" :save="(minutes) => automation.setInterval('agent_package', minutes)" :label="$t('settings.notifications.interval.agent_package')" :muted="!enabled" />
         <UpdateIntervalField class="py-3" test-key="skills" :minutes="automation.resolved?.intervals.skillSources ?? null" :save="(minutes) => automation.setInterval('skill_source', minutes)" :label="$t('settings.notifications.interval.skill_source')" :muted="!enabled" />
-        <UpdateIntervalField v-if="ownsRuntimes" class="py-3" test-key="runtimes" :minutes="automation.resolved?.intervals.agentRuntimes ?? null" :save="(minutes) => automation.setInterval('agent_runtime', minutes)" :label="$t('settings.notifications.interval.agent_runtime')" :muted="!enabled" />
+        <UpdateIntervalField v-if="ownsRuntimes" class="py-3" test-key="runtimes" :minutes="automation.resolved?.intervals.agentRuntimes ?? null" :save="(minutes) => automation.setInterval('agent_runtime', minutes)" :label="$t(automation.installMode === 'NODE' ? 'settings.notifications.interval.agent_runtimeNode' : 'settings.notifications.interval.agent_runtime')" :muted="!enabled" />
       </div>
       <p class="mt-2 text-xs leading-5 text-gray-500" data-testid="update-checks-github-note">{{ $t('settings.notifications.interval.range') }} {{ $t('settings.notifications.setting.interval.githubNote') }}</p>
     </div>
@@ -93,8 +93,8 @@ const labelId = `update-checks-label-${useId()}`
 const descriptionId = `update-checks-description-${useId()}`
 const saving = ref(false)
 const enabled = computed(() => capability.isEnabled)
-/** Agent runtimes are checked and updated on the desktop's own node only (DEC-020, AR-005). */
-const ownsRuntimes = computed(() => showsAgentRuntimeUpdates(node, automation.resolved))
+/** Agent runtimes are checked and updated where the node checks them: its own window, or any window of an image node. */
+const ownsRuntimes = computed(() => showsAgentRuntimeUpdates(node, automation.resolved, automation.installMode))
 
 /** Re-reads the time now and then, so the wait banner goes when the wait ends. */
 const now = ref(Date.now())

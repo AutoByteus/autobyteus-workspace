@@ -6,6 +6,8 @@ import {
   AgentRuntimeStatusService, configureAgentRuntimeStatusService,
 } from "../runtime-management/agent-runtimes/agent-runtime-status-service.js";
 import type { AgentRuntimeKind } from "../runtime-management/agent-runtimes/agent-runtime-types.js";
+import { UserInstalls } from "../runtime-management/agent-runtimes/user-installs.js";
+import type { AgentRuntimeNodeInstalls } from "../runtime-management/agent-runtime-installs/agent-runtime-node-installs.js";
 import { createAgentRuntimeStrategies } from "../runtime-management/agent-runtimes/strategies/create-agent-runtime-strategies.js";
 import {
   AvailableAgentRuntimesService, configureAvailableAgentRuntimesService,
@@ -31,19 +33,27 @@ const countProcessAgentRuns = (runtimeKind: AgentRuntimeKind): number => {
 
 /**
  * Settings → Agent Runtimes for the studio server: the status service with its sign-in reader
- * (the same Codex client manager as agent runs) and the process's running-agent count (SR-011). Also "what can run on this node now" (autobyteus-303) from the same
+ * (the same Codex client manager as agent runs), the process's running-agent count (SR-011) and its
+ * installer: the node installs prepared at start (an image node), else the user's own installs. A copy
+ * the node switched at start re-checks its row (DS-008). Also "what can run on this node now" (autobyteus-303) from the same
  * strategies and sign-in reader, for `list_available_agent_runtimes` and Settings → Model Routing. Both are bound
  * for their callers until `close()`.
  */
 export const composeAgentRuntimeStatus = (input: Readonly<{
   codexClientManager: CodexAppServerClientManager;
+  nodeInstalls: AgentRuntimeNodeInstalls | null;
 }>): AgentRuntimeStatusHandle => {
   const strategies = createAgentRuntimeStrategies({ codexClientManager: input.codexClientManager });
   const signInReader = new AgentRuntimeSignInReader(strategies, getProcessProviderRelayAccess);
+  const installer = input.nodeInstalls ?? new UserInstalls();
   const service = new AgentRuntimeStatusService({
     strategies,
     signInReader,
     countRunningAgents: countProcessAgentRuns,
+    installer,
+  });
+  installer.setCopiesChangedListener((runtimeKind) => {
+    void service.checkInBackground(runtimeKind).catch((error) => console.warn("AGENT_RUNTIME_RECHECK_FAILED", error));
   });
   const binding = configureAgentRuntimeStatusService(service);
   const availableBinding = configureAvailableAgentRuntimesService(new AvailableAgentRuntimesService({
@@ -56,6 +66,7 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
   return Object.freeze({
     service,
     close: async () => {
+      installer.setCopiesChangedListener(null);
       availableBinding.close();
       await binding.close();
     },

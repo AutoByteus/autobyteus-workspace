@@ -26,21 +26,37 @@ publish_addresses() {
 
 publish_text() { publish_addresses | paste -sd ',' -; }
 
+# The old `<node>-workspace` volume, when this node already has it (FU-004, autobyteus-344). Only such a node mounts it
+# and names it in its config hash and storage text, so an existing node keeps its hash and is not recreated; a new
+# node gets none. Nothing else reads the volume.
+legacy_workspace_volume() {
+  local volume
+  volume="$(volume_prefix_for "$1")-workspace"
+  if docker volume inspect "$volume" >/dev/null 2>&1; then printf '%s\n' "$volume"; fi
+  return 0
+}
+
 desired_config_hash() {
-  local node_name="$1" image_ref="$2" volume_prefix workspace_root node_workspace_host shared_host
+  local node_name="$1" image_ref="$2" volume_prefix workspace_volume workspace_root node_workspace_host shared_host
   volume_prefix="$(volume_prefix_for "$node_name")"
+  workspace_volume="$(legacy_workspace_volume "$node_name")"
   workspace_root="$(shared_workspace_root)"
   node_workspace_host="$(node_workspace_host_path "$node_name")"
   shared_host="$(shared_workspace_host_path)"
-  { printf 'version=%s\nstate=%s\nnode=%s\nimage=%s\nbackend=%s\nworkspace_volume=%s-workspace\ndata_volume=%s-data\nroot_volume=%s-root-home\nchromium_profile_volume=%s-chromium-profile\nchromium_profile_target=%s\nserver_packages_volume=%s-server-packages\nserver_packages_target=%s\nshared_workspace_root=%s\nnode_workspace_host=%s\nnode_workspace_target=%s\nshared_workspace_host=%s\nshared_workspace_target=%s\ntemp_workspace_env=AUTOBYTEUS_TEMP_WORKSPACE_DIR=%s\nserver_host=http://localhost:%s\npublish=%s\n' \
-    "$CONFIG_HASH_VERSION" "$(state_identity)" "$node_name" "$image_ref" "$BACKEND_PORT" "$volume_prefix" "$volume_prefix" "$volume_prefix" "$volume_prefix" "$CHROMIUM_PROFILE_CONTAINER_PATH" "$volume_prefix" "$SERVER_PACKAGES_CONTAINER_PATH" "$workspace_root" "$node_workspace_host" "$WORKSPACE_CONTAINER_PATH" "$shared_host" "$SHARED_CONTAINER_PATH" "$TEMP_WORKSPACE_ENV_VALUE" "$BACKEND_PORT" "$(publish_text)"
+  { printf 'version=%s\nstate=%s\nnode=%s\nimage=%s\nbackend=%s\n' \
+      "$CONFIG_HASH_VERSION" "$(state_identity)" "$node_name" "$image_ref" "$BACKEND_PORT"
+    [[ -z "$workspace_volume" ]] || printf 'workspace_volume=%s\n' "$workspace_volume"
+    printf 'data_volume=%s-data\nroot_volume=%s-root-home\nchromium_profile_volume=%s-chromium-profile\nchromium_profile_target=%s\nserver_packages_volume=%s-server-packages\nserver_packages_target=%s\nshared_workspace_root=%s\nnode_workspace_host=%s\nnode_workspace_target=%s\nshared_workspace_host=%s\nshared_workspace_target=%s\ntemp_workspace_env=AUTOBYTEUS_TEMP_WORKSPACE_DIR=%s\nserver_host=http://localhost:%s\npublish=%s\n' \
+      "$volume_prefix" "$volume_prefix" "$volume_prefix" "$CHROMIUM_PROFILE_CONTAINER_PATH" "$volume_prefix" "$SERVER_PACKAGES_CONTAINER_PATH" "$workspace_root" "$node_workspace_host" "$WORKSPACE_CONTAINER_PATH" "$shared_host" "$SHARED_CONTAINER_PATH" "$TEMP_WORKSPACE_ENV_VALUE" "$BACKEND_PORT" "$(publish_text)"
   } | hash_text
 }
 
 run_container() {
   local node_name="$1" container_name="$2" image_ref="$3" config_hash="$4" output volume_prefix node_workspace_host shared_host
-  local address publish_args=()
+  local address workspace_volume publish_args=() workspace_args=()
   volume_prefix="$(volume_prefix_for "$node_name")"
+  workspace_volume="$(legacy_workspace_volume "$node_name")"
+  [[ -z "$workspace_volume" ]] || workspace_args=(-v "${workspace_volume}:/app/autobyteus-server-ts/workspace")
   ensure_shared_workspace_dirs "$node_name"
   while IFS= read -r address; do
     [[ -n "$address" ]] || continue
@@ -62,7 +78,7 @@ run_container() {
     -e APP_ENV=production \
     -e LOG_LEVEL=INFO \
     -e "AUTOBYTEUS_TEMP_WORKSPACE_DIR=${TEMP_WORKSPACE_ENV_VALUE}" \
-    -v "${volume_prefix}-workspace:/app/autobyteus-server-ts/workspace" \
+    ${workspace_args[@]+"${workspace_args[@]}"} \
     -v "${volume_prefix}-data:/home/autobyteus/data" \
     -v "${volume_prefix}-root-home:/root" \
     -v "${volume_prefix}-chromium-profile:${CHROMIUM_PROFILE_CONTAINER_PATH}" \
@@ -79,16 +95,17 @@ run_container() {
 }
 
 print_storage_for_node() {
-  local node_name="$1" volume_prefix
+  local node_name="$1" volume_prefix workspace_volume workspace_line=""
   volume_prefix="$(volume_prefix_for "$node_name")"
+  workspace_volume="$(legacy_workspace_volume "$node_name")"
+  [[ -z "$workspace_volume" ]] || workspace_line=$'\n'"  ${workspace_volume} -> /app/autobyteus-server-ts/workspace (existing build/runtime workspace volume)"
   cat <<STORAGE
 AutoByteus Docker storage: ${node_name}
 Private Docker named volumes (kept during recreate/destroy/reset):
   ${volume_prefix}-data -> /home/autobyteus/data (private server app state: DB, logs, memory, media, agents, skills)
   ${volume_prefix}-root-home -> /root (Codex/Claude auth and root home settings)
   ${volume_prefix}-chromium-profile -> ${CHROMIUM_PROFILE_CONTAINER_PATH} (private Chromium browser profile state: cookies, local storage, preferences)
-  ${volume_prefix}-server-packages -> ${SERVER_PACKAGES_CONTAINER_PATH} (server packages the node installed in place, and the starter's update state)
-  ${volume_prefix}-workspace -> /app/autobyteus-server-ts/workspace (existing build/runtime workspace volume)
+  ${volume_prefix}-server-packages -> ${SERVER_PACKAGES_CONTAINER_PATH} (server packages the node installed in place, and the starter's update state)${workspace_line}
 Host bind mounts (host-visible user files):
   $(node_workspace_host_path "$node_name") -> ${WORKSPACE_CONTAINER_PATH} (this node's user workspace and default temp workspace)
   $(shared_workspace_host_path) -> ${SHARED_CONTAINER_PATH} (shared across launcher-managed Docker nodes)

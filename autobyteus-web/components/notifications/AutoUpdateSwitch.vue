@@ -90,7 +90,9 @@ const noEffectId = `auto-update-note-${useId()}`
 const isApp = computed(() => props.kind === 'app')
 const explanation = computed(() => {
   const mode = appUpdate.activationMode
-  const subject = isApp.value && mode === 'managed-quit' ? 'managedApp' : props.kind
+  const subject = isApp.value && mode === 'managed-quit' ? 'managedApp'
+    // An image node installs and switches copies itself (autobyteus-344), not the vendor's own update.
+    : props.kind === 'agent_runtime' && settings.installMode === 'NODE' ? 'nodeAgentRuntime' : props.kind
   return t(`settings.notifications.auto.${enabled.value ? 'explainOn' : 'explain'}.${subject}`)
 })
 const enabled = computed(() => props.kind === 'app'

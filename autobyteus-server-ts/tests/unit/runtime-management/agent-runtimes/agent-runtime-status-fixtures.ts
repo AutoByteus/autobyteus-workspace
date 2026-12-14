@@ -5,8 +5,13 @@ import type { AgentRuntimeStrategy } from "../../../../src/runtime-management/ag
 import type { SignInReading } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeKind, AgentRuntimeStatus } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-types.js";
 import type { RuntimeProcessResult } from "../../../../src/runtime-management/agent-runtimes/runtime-process-operation.js";
+import type { AgentRuntimeInstaller } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-installer.js";
+import { UserInstalls } from "../../../../src/runtime-management/agent-runtimes/user-installs.js";
 
-/** The status service over fake strategies, sign-in reader and vendor processes (no real runtime). */
+/**
+ * The status service over fake strategies, sign-in reader and vendor processes (no real runtime). By default it runs
+ * user installs over the fake processes; `installer` replaces them (node installs).
+ */
 export const CODEX = RuntimeKind.CODEX_APP_SERVER as AgentRuntimeKind;
 export const CLAUDE = RuntimeKind.CLAUDE_AGENT_SDK as AgentRuntimeKind;
 export const AGY = RuntimeKind.ANTIGRAVITY_CLI as AgentRuntimeKind;
@@ -57,6 +62,7 @@ export const build = (input: {
   strategies?: Partial<Record<AgentRuntimeKind, FakeStrategyInput>>;
   readings?: Partial<Record<AgentRuntimeKind, SignInReading | (() => Promise<SignInReading>)>>;
   agents?: Partial<Record<AgentRuntimeKind, number>>;
+  installer?: AgentRuntimeInstaller;
 } = {}) => {
   const strategies = [CODEX, CLAUDE, AGY, GROK].map((kind) => strategy(kind, input.strategies?.[kind]));
   const processes: FakeProcess[] = [];
@@ -65,16 +71,18 @@ export const build = (input: {
     return typeof reading === "function" ? reading() : reading;
   });
   const agents = { ...input.agents };
+  const createProcess = (argv: readonly string[], options: Readonly<{ timeoutMs: number }>) => {
+    const process = new FakeProcess(argv, options.timeoutMs);
+    processes.push(process);
+    return process as never;
+  };
   const service = new AgentRuntimeStatusService({
     strategies,
     signInReader: { read },
     countRunningAgents: (kind) => agents[kind] ?? 0,
     homeDirectory: "/home/user",
-    createProcess: (argv, options) => {
-      const process = new FakeProcess(argv, options.timeoutMs);
-      processes.push(process);
-      return process as never;
-    },
+    installer: input.installer ?? new UserInstalls(createProcess),
+    createProcess,
   });
   const row = (kind: AgentRuntimeKind): AgentRuntimeStatus => service.list().find((entry) => entry.runtimeKind === kind)!;
   return { service, strategies, processes, read, agents, row };

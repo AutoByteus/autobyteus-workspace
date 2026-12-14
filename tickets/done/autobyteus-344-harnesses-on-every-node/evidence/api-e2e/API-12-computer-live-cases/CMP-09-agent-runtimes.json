@@ -1,0 +1,95 @@
+{
+  "mode": "NODE",
+  "settings": {
+    "checksAgentRuntimes": true,
+    "automaticUpdates": {
+      "agentRuntimes": true
+    }
+  },
+  "rows": [
+    {
+      "runtimeKind": "codex_app_server",
+      "installed": true,
+      "installedVersion": "0.177.4",
+      "updates": {
+        "state": "CHECKING"
+      },
+      "operation": null
+    },
+    {
+      "runtimeKind": "claude_agent_sdk",
+      "installed": true,
+      "installedVersion": "2.1.346",
+      "updates": {
+        "state": "CHECKING"
+      },
+      "operation": null
+    },
+    {
+      "runtimeKind": "antigravity_cli",
+      "installed": true,
+      "installedVersion": "1.5.30",
+      "updates": {
+        "state": "CHECKING"
+      },
+      "operation": null
+    },
+    {
+      "runtimeKind": "grok_build",
+      "installed": true,
+      "installedVersion": "1.0.112",
+      "updates": {
+        "state": "CHECKING"
+      },
+      "operation": null
+    },
+    {
+      "runtimeKind": "deepseek_harness",
+      "installed": true,
+      "installedVersion": "0.3.0-rc.2",
+      "updates": {
+        "state": "CHECKING"
+      },
+      "operation": null
+    }
+  ],
+  "flag": null,
+  "store": [
+    "bin",
+    "state.json"
+  ],
+  "state": {
+    "runtimes": {
+      "codex": {
+        "active": {
+          "source": "image",
+          "version": "0.177.4"
+        }
+      },
+      "claude": {
+        "active": {
+          "source": "image",
+          "version": "2.1.346"
+        }
+      },
+      "agy": {
+        "active": {
+          "source": "image",
+          "version": "1.5.30"
+        }
+      },
+      "grok": {
+        "active": {
+          "source": "image",
+          "version": "1.0.112"
+        }
+      },
+      "dsh": {
+        "active": {
+          "source": "image",
+          "version": "0.3.0-rc.2"
+        }
+      }
+    }
+  }
+}
