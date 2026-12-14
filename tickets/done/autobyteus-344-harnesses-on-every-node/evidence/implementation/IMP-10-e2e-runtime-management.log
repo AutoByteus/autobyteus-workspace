@@ -1,0 +1,75 @@
+# IMP-10 e2e-runtime-management
+# Command: pnpm -C autobyteus-server-ts test:integration:prepare; H=$(mktemp -d); env -i PATH="$PATH" HOME="$H" TMPDIR="$TMPDIR" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-management --no-watch (first run; running-agents failed for the missing Brief Studio package, then prepared and rerun alone)
+# Commit: 0aa8dca914 content except one line: run before agent-runtime-install-catalog.ts:58 changed agy's switch value "1" -> "true" (SR-004); these tests do not read that value
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 13:56, 2026-12-14 13:57 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-e2e-runtime-mgmt.log (excerpt: 13 of 1124 lines matching /Test Files|Tests  |Start at| FAIL |✓ tests|× tests|↓ tests|brief-studio|Brief Studio/; full log not committed)
+ ✓ tests/e2e/runtime/runtime-management/available-agent-runtimes-graphql.e2e.test.ts (6 tests) 95543ms
+ ↓ tests/e2e/runtime/runtime-management/available-agent-runtimes-live-agents.e2e.test.ts (12 tests | 12 skipped)
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-graphql.e2e.test.ts (14 tests) 20493ms
+     ↓ RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-sign-in-before-check.e2e.test.ts (3 tests) 893ms
+ ✓ tests/e2e/runtime/runtime-management/runtime-capability-graphql.e2e.test.ts (4 tests) 1633ms
+ FAIL  tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+Error: Brief Studio importable package missing (/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node/applications/brief-studio/dist/importable-package); build it with: pnpm -C autobyteus-server-ts test:integration:prepare
+ ❯ Module.assertBriefStudioPackageBuilt tests/e2e/helpers/brief-studio-package.ts:13:11
+     14|       `Brief Studio importable package missing (${BRIEF_STUDIO_PACKAGE…
+ Test Files  1 failed | 4 passed | 1 skipped (6)
+      Tests  27 passed | 16 skipped (43)
+   Start at  13:54:11
+
+## /tmp/ab344-e2e-running-agents.log (excerpt: 52 of 306 lines matching /Test Files|Tests  |Start at| FAIL |✓ tests|× tests|↓ tests|brief-studio|Brief Studio/; full log not committed)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-03 Update is refused while a standalone Codex agent runs and allowed once it has ended (AC-004)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-sdGraR/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-sdGraR/data/applications/brief-studio/workspace.
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+Creating new workspace for rootPath: /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-sdGraR/data/applications/brief-studio/workspace
+Created metadata-only FileSystemWorkspace at /private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/agent-runtimes-agents-e2e-sdGraR/data/applications/brief-studio/workspace.
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stdout | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+stderr | tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts > Agent Runtimes running-agent count and Application launch readiness (real studio server, Brief Studio, scripted CLIs) > RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)
+ ✓ tests/e2e/runtime/runtime-management/agent-runtimes-running-agents.e2e.test.ts (4 tests) 11438ms
+     ✓ RA-04 a live Application team member counts too: Brief Studio's drafting run blocks Codex's Update, alone and with a standalone agent (AC-004, SR-011/AR-008)  2808ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:57:03

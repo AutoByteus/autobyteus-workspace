@@ -1,0 +1,2 @@
+isolated install exit 0
+codex-cli 0.177.4

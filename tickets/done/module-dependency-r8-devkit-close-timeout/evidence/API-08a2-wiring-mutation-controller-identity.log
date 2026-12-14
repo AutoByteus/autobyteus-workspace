@@ -1,0 +1,21 @@
+# API-08a2-wiring-mutation-controller-identity | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:51:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/wiring-w3b.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== control (unmutated)
+   result: # tests 37 # pass 37 # fail 0 # skipped 0 
+   NO CASE FAILED (the mutation is not caught by these two files)
+
+=== W3b: controller gets its own copy of the error class (class identity split: instanceof is false for the real timeout error, force-stop path)
+   diff: -  ProcessShutdownTimeoutError, +class ProcessShutdownTimeoutError extends Error {} 
+   result: # tests 37 # pass 34 # fail 3 # skipped 0 
+   KILLED BY: Ctrl-C on dev and on start force-stops an engine whose close never yields, and leaves no process
+   KILLED BY: an engine that never finishes closing is force-killed after the stop timeout
+   KILLED BY: terminal close with an engine that never finishes closing: the devkit stays to force-kill it, then exits
+   reverted; tracked changes: 0
+
+=== restore + control
+   result: # tests 37 # pass 37 # fail 0 # skipped 0 
+   NO CASE FAILED (the mutation is not caught by these two files)
+final: HEAD 62483d16e6d972849215e1e9ce6f0de3f208a626; tracked changes 0
+# exit 0  (2026-12-14T13:53:54Z)

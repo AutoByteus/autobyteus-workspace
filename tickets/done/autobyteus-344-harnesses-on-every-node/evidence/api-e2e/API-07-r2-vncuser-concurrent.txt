@@ -1,0 +1,21 @@
+== vncuser node, default settings, first pass (fixed package)
+{'runtimeKind': 'codex_app_server', 'installedVersion': '0.177.4', 'previousVersion': '0.174.0', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'claude_agent_sdk', 'installedVersion': '2.1.346', 'previousVersion': '2.1.337', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'antigravity_cli', 'installedVersion': '1.5.30', 'previousVersion': '1.5.26', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'grok_build', 'installedVersion': '1.0.112', 'previousVersion': '1.0.106', 'skippedVersion': None, 'operation': {'kind': 'UPDATE', 'state': 'SUCCEEDED', 'error': None}}
+{'runtimeKind': 'deepseek_harness', 'installedVersion': '0.3.0-rc.2', 'previousVersion': None, 'skippedVersion': None, 'operation': {'kind': 'INSTALL', 'state': 'SUCCEEDED', 'error': None}}
+uid=1000(vncuser) gid=1000(vncuser) groups=1000(vncuser)
+staging: []
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:48 agy
+drwxr-xr-x 2 1000 1000 4096 Dec 14 15:48 bin
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:48 claude
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:47 codex
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:48 dsh
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:48 grok
+drwxr-xr-x 3 1000 1000 4096 Dec 14 15:47 node
+-rw------- 1 1000 1000  880 Dec 14 15:48 state.json
+codex: codex-cli 0.177.4
+claude: 2.1.346 (Claude Code)
+agy: 1.5.30
+grok: grok 1.0.112 (87734434fd21)
+dsh: 0.3.0-rc.2

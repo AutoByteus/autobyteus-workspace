@@ -1,0 +1,67 @@
+# API-08-type-drift-mutations | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:19:18Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/drift.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+=== control: unmutated
+   devkit build exit: 0
+   error TS lines: 0; files with errors:
+
+=== D-P: the PRODUCER renames outputPackageRoot -> outputRoot (state type, its constructor and the Studio session; the standalone resolver and its three callers untouched): the callers must fail
+   diff: -  outputPackageRoot: string; +  outputRoot: string; -    outputPackageRoot: path.resolve( +    outputRoot: path.resolve( -      packageRoot: state.outputPackageRoot, +      packageRoot: state.outputRoot, -      state.outputPackageRoot, +      state.outputRoot, 
+   devkit build exit: 2
+   error TS lines: 3; files with errors:
+     src/commands/config.ts:102
+     src/commands/start.ts:36
+     src/development/standalone-development-session.ts:61
+   first error: src/commands/config.ts(102,5): error TS2741: Property 'outputPackageRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputRoot: string; }>'
+   first error: src/commands/start.ts(36,5): error TS2741: Property 'outputPackageRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputRoot: string; }>' b
+   first error: src/development/standalone-development-session.ts(61,70): error TS2741: Property 'outputPackageRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManife
+   first error:  ELIFECYCLE  Command failed with exit code 2.
+   reverted; tracked changes: 0
+
+=== D-A: the narrow type renames outputPackageRoot -> outputRoot (type and the one read): the three callers must fail
+   diff: -  outputPackageRoot: string; +  outputRoot: string; -    packageRoot: path.resolve(input.packageRoot ?? input.state.outputPackageRoot), +    packageRoot: path.resolve(input.packageRoot ?? input.state.outputRoot), 
+   devkit build exit: 2
+   error TS lines: 3; files with errors:
+     src/commands/config.ts:102
+     src/commands/start.ts:36
+     src/development/standalone-development-session.ts:61
+   first error: src/commands/config.ts(102,5): error TS2741: Property 'outputRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>'
+   first error: src/commands/start.ts(36,5): error TS2741: Property 'outputRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' b
+   first error: src/development/standalone-development-session.ts(61,70): error TS2741: Property 'outputRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; out
+   first error:  ELIFECYCLE  Command failed with exit code 2.
+   reverted; tracked changes: 0
+
+=== D-B: the narrow type says manifest.id is a number: the callers (string id) must fail
+   diff: -  manifest: Readonly<{ id: string }>; +  manifest: Readonly<{ id: number }>; 
+   devkit build exit: 2
+   error TS lines: 5; files with errors:
+     src/commands/config.ts:102
+     src/commands/start.ts:36
+     src/development/standalone-development-session.ts:61
+     src/standalone/standalone-application-target.ts:35
+     src/standalone/standalone-application-target.ts:41
+   first error: src/commands/config.ts(102,5): error TS2322: Type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' is not assignable to type 'Readonly
+   first error:   The types of 'manifest.id' are incompatible between these types.
+   first error:     Type 'string' is not assignable to type 'number'.
+   first error: src/commands/start.ts(36,5): error TS2322: Type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' is not assignable to type 'Readonly<{
+   reverted; tracked changes: 0
+
+=== D-C: the narrow type asks for a field the project state does not have (extra: string): the callers must fail
+   diff: +  extra: string; 
+   devkit build exit: 2
+   error TS lines: 3; files with errors:
+     src/commands/config.ts:102
+     src/commands/start.ts:36
+     src/development/standalone-development-session.ts:61
+   first error: src/commands/config.ts(102,5): error TS2741: Property 'extra' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' but 
+   first error: src/commands/start.ts(36,5): error TS2741: Property 'extra' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' but re
+   first error: src/development/standalone-development-session.ts(61,70): error TS2741: Property 'extra' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPa
+   first error:  ELIFECYCLE  Command failed with exit code 2.
+   reverted; tracked changes: 0
+
+=== restore: rebuild at HEAD
+   devkit build exit: 0
+   error TS lines: 0; files with errors:
+final: HEAD 655c6c05bd81de64a19e734174951feda9fd465d; tracked changes 0
+# exit 0  (2026-12-14T16:19:31Z)

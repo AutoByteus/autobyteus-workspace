@@ -1,0 +1,67 @@
+# IMP-01-inventory-before | 71be76c51c | 2026-12-14T15:35:02Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r9-devkit-standalone-target/tickets/in-progress/module-dependency-r9-devkit-standalone-target/evidence/IMP-scripts/imp-inventory.sh
+HEAD: 71be76c51c
+
+## development/ mentions in autobyteus-application-devkit/src/standalone (AC-001 first clause)
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:2:import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+
+## the type ApplicationDevelopmentProjectState: every use outside tickets/
+autobyteus-application-devkit/src/commands/config.ts:3:import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+autobyteus-application-devkit/src/commands/config.ts:102:    state: await resolveApplicationDevelopmentProjectState(projectRoot),
+autobyteus-application-devkit/src/commands/start.ts:8:import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+autobyteus-application-devkit/src/commands/start.ts:28:  const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/development/application-development-project-state.ts:11:export type ApplicationDevelopmentProjectState = Readonly<{
+autobyteus-application-devkit/src/development/application-development-project-state.ts:17:export const resolveApplicationDevelopmentProjectState = async (
+autobyteus-application-devkit/src/development/application-development-project-state.ts:19:): Promise<ApplicationDevelopmentProjectState> => {
+autobyteus-application-devkit/src/development/standalone-development-session.ts:9:import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
+autobyteus-application-devkit/src/development/standalone-development-session.ts:51:    const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/development/studio-development-session.ts:2:import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
+autobyteus-application-devkit/src/development/studio-development-session.ts:17:    const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:2:import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:20:  state: ApplicationDevelopmentProjectState;
+autobyteus-application-devkit/tests/application-devkit.test.mjs:479:    resolveApplicationDevelopmentProjectState,
+autobyteus-application-devkit/tests/application-devkit.test.mjs:533:    const state = await resolveApplicationDevelopmentProjectState(target);
+
+## users of the resolver (import and call sites)
+autobyteus-application-devkit/src/commands/config.ts:11:import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+autobyteus-application-devkit/src/commands/config.ts:100:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/commands/start.ts:9:import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+autobyteus-application-devkit/src/commands/start.ts:34:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/development/standalone-development-session.ts:10:import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+autobyteus-application-devkit/src/development/standalone-development-session.ts:61:    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:18:export const resolveStandaloneApplicationTarget = (input: {
+
+## the resolver file: imports and the input type
+     1	import path from 'node:path';
+     2	import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+     3	
+     4	/** The standalone application a devkit command works on: its package, its standalone data dir and its local id. */
+     5	export type StandaloneApplicationTarget = Readonly<{
+     6	  packageRoot: string;
+     7	  appDataDir: string;
+     8	  localApplicationId: string;
+     9	}>;
+    10	
+    11	/**
+    12	 * The one owner of the standalone target paths (autobyteus-39):
+    13	 * - `start`: the project's built package (`output.packageRoot`) and `.autobyteus/standalone-data`, each overridable;
+    14	 * - `dev`: the `dev` session's own package and data dir, `.autobyteus/dev/package` and `.autobyteus/dev/data`.
+    15	 * It reads nothing: the caller passes the project state it resolved once for its action, so the config and the manifest
+    16	 * are read once per `start`, per `config` run and per `dev` rebuild.
+    17	 */
+    18	export const resolveStandaloneApplicationTarget = (input: {
+    19	  projectRoot: string;
+    20	  state: ApplicationDevelopmentProjectState;
+    21	  mode: 'start' | 'dev';
+    22	  packageRoot?: string | null;
+    23	  dataDir?: string | null;
+    24	}): StandaloneApplicationTarget => {
+    25	  const projectRoot = path.resolve(input.projectRoot);
+    26	  if (input.mode === 'dev' && (input.packageRoot || input.dataDir)) {
+    27	    throw new Error('--dev cannot be combined with --package-root or --data-dir.');
+    28	  }
+    29	  if (input.mode === 'dev') {
+    30	    return Object.freeze({
+
+lines: 41; import statements: 2
+# exit 0

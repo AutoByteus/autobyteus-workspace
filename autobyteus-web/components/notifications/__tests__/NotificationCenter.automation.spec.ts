@@ -40,13 +40,14 @@ const runtimeRecord = (overrides: Partial<NodeUpdateNotification> = {}): NodeUpd
 })
 const runtime = (overrides: Partial<AgentRuntime> = {}): AgentRuntime => ({
   runtimeKind: 'claude_agent_sdk', installed: true, installedVersion: '2.1.302',
-  updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304' }, account: { state: 'SIGNED_IN' }, signInRoute: 'COMMAND_LINE',
+  updates: { state: 'UPDATE_AVAILABLE', latestVersion: '2.1.304' }, previousVersion: null, skippedVersion: null,
+  account: { state: 'SIGNED_IN' }, signInRoute: 'COMMAND_LINE',
   installInstructionsUrl: 'https://install.example', runningAgentCount: 0, operation: null, checkedAt: hourAgo(), ...overrides,
 })
 const settings = (overrides: Partial<UpdateAutomationSettings> = {}): UpdateAutomationSettings => ({
   intervals: { agentPackages: 30, skillSources: 30, agentRuntimes: 60 },
   automaticUpdates: { agentPackages: false, skillSources: false, agentRuntimes: false },
-  githubWaitUntil: null, desktopEmbeddedNode: true, ...overrides,
+  githubWaitUntil: null, checksAgentRuntimes: true, ...overrides,
 })
 
 let notifications: NodeUpdateNotification[]
@@ -206,7 +207,7 @@ describe('agent runtimes in the Notification Center (REQ-020..022)', () => {
 
   it('has no runtime category in a window of another node, nor when the node is not the desktop\'s own (AC-022)', async () => {
     notifications = [runtimeRecord(), record('p1')]
-    automation = settings({ desktopEmbeddedNode: false })
+    automation = settings({ checksAgentRuntimes: false })
     await mountHost()
     expect($('[data-test="sidebar-notifications-updates"]')!.textContent).toContain('1 update')
     await openPanel()

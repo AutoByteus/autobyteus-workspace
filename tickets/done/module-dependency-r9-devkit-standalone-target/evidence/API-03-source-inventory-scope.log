@@ -1,0 +1,156 @@
+# API-03-source-inventory-scope | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:13:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+=== HEAD 655c6c05bd81de64a19e734174951feda9fd465d; base 2bd95c6998750fdf118f10490f58db23273f50f1
+
+== 1. standalone imports nothing from development, type imports included (AC-001, REQ-001)
+-- the task's own grep: git grep -n "development/" -- autobyteus-application-devkit/src/standalone
+grep exit 1 (1 = nothing found)
+-- wider: any 'development' mention, any quoting, in src/standalone:
+grep exit 1 (1 = nothing found)
+-- every import/export-from/require/dynamic import in src/standalone (the only allowed one: node:path):
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:1:import path from 'node:path';
+files in src/standalone: 1
+-- at the base the same grep:
+2bd95c6998750fdf118f10490f58db23273f50f1:autobyteus-application-devkit/src/standalone/standalone-application-target.ts:1:import path from 'node:path';
+2bd95c6998750fdf118f10490f58db23273f50f1:autobyteus-application-devkit/src/standalone/standalone-application-target.ts:2:import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+
+== 2. the new input type: exactly the two fields the resolver reads; not exported
+import path from 'node:path';
+
+/** The standalone application a devkit command works on: its package, its standalone data dir and its local id. */
+export type StandaloneApplicationTarget = Readonly<{
+  packageRoot: string;
+  appDataDir: string;
+  localApplicationId: string;
+}>;
+
+/** What the target needs from the project state the caller resolved: the manifest's id and the built package's root. */
+type StandaloneTargetProjectState = Readonly<{
+  manifest: Readonly<{ id: string }>;
+  outputPackageRoot: string;
+}>;
+
+/**
+ * The one owner of the standalone target paths (autobyteus-39):
+ * - `start`: the project's built package (`output.packageRoot`) and `.autobyteus/standalone-data`, each overridable;
+ * - `dev`: the `dev` session's own package and data dir, `.autobyteus/dev/package` and `.autobyteus/dev/data`.
+ * It reads nothing: the caller passes the project state it resolved once for its action, so the config and the manifest
+ * are read once per `start`, per `config` run and per `dev` rebuild.
+ */
+export const resolveStandaloneApplicationTarget = (input: {
+  projectRoot: string;
+  state: StandaloneTargetProjectState;
+-- fields the resolver body reads from input.state (unique):
+      2 input.state.manifest.id
+      1 input.state.outputPackageRoot
+-- export lines in the file:
+4:export type StandaloneApplicationTarget = Readonly<{
+23:export const resolveStandaloneApplicationTarget = (input: {
+-- other names of the type or of the old type in the whole source tree:
+autobyteus-application-devkit/src/commands/config.ts:3:import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+autobyteus-application-devkit/src/commands/config.ts:102:    state: await resolveApplicationDevelopmentProjectState(projectRoot),
+autobyteus-application-devkit/src/commands/start.ts:8:import { resolveApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
+autobyteus-application-devkit/src/commands/start.ts:28:  const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/development/application-development-project-state.ts:11:export type ApplicationDevelopmentProjectState = Readonly<{
+autobyteus-application-devkit/src/development/application-development-project-state.ts:17:export const resolveApplicationDevelopmentProjectState = async (
+autobyteus-application-devkit/src/development/application-development-project-state.ts:19:): Promise<ApplicationDevelopmentProjectState> => {
+autobyteus-application-devkit/src/development/standalone-development-session.ts:9:import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
+autobyteus-application-devkit/src/development/standalone-development-session.ts:51:    const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/development/studio-development-session.ts:2:import { resolveApplicationDevelopmentProjectState } from './application-development-project-state.js';
+autobyteus-application-devkit/src/development/studio-development-session.ts:17:    const state = await resolveApplicationDevelopmentProjectState(projectRoot);
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:11:type StandaloneTargetProjectState = Readonly<{
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:25:  state: StandaloneTargetProjectState;
+
+== 3. the resolver source diff against the base (U0): removed and added lines
+-import type { ApplicationDevelopmentProjectState } from '../development/application-development-project-state.js';
++/** What the target needs from the project state the caller resolved: the manifest's id and the built package's root. */
++type StandaloneTargetProjectState = Readonly<{
++  manifest: Readonly<{ id: string }>;
++  outputPackageRoot: string;
++}>;
+-  state: ApplicationDevelopmentProjectState;
++  state: StandaloneTargetProjectState;
+numstat (added removed): 7	2	autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+-- the file below the type block is the same code: base lines 4-end (after the import and blank) vs HEAD lines with the body
+cmp: the function (from 'export const resolveStandaloneApplicationTarget' to the end) is identical apart from the type name on the state line
+function lines: base 24 HEAD 24
+
+== 4. the users: three callers, unchanged
+-- every mention outside tickets/ of the resolver, its module path or the output type:
+autobyteus-application-devkit/src/commands/config.ts:11:import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+autobyteus-application-devkit/src/commands/config.ts:100:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/commands/start.ts:9:import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+autobyteus-application-devkit/src/commands/start.ts:34:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/development/standalone-development-session.ts:10:import { resolveStandaloneApplicationTarget } from '../standalone/standalone-application-target.js';
+autobyteus-application-devkit/src/development/standalone-development-session.ts:61:    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:4:export type StandaloneApplicationTarget = Readonly<{
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:23:export const resolveStandaloneApplicationTarget = (input: {
+autobyteus-application-devkit/src/standalone/standalone-application-target.ts:29:}): StandaloneApplicationTarget => {
+autobyteus-application-devkit/tests/application-devkit.test.mjs:14:import { resolveStandaloneApplicationTarget } from '../dist/standalone/standalone-application-target.js';
+autobyteus-application-devkit/tests/application-devkit.test.mjs:764:const resolveTarget = (input) => resolveStandaloneApplicationTarget({ projectRoot: targetProjectRoot, state: targetState, ...input }
+-- diff of the three callers and of every other src file against the base (only the resolver may appear):
+M	autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+-- callers' diff lines: 0 (0 = untouched)
+-- the three call sites at HEAD:
+autobyteus-application-devkit/src/commands/start.ts-33-  }
+autobyteus-application-devkit/src/commands/start.ts:34:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/commands/start.ts-35-    projectRoot,
+autobyteus-application-devkit/src/commands/start.ts-36-    state,
+autobyteus-application-devkit/src/commands/start.ts-37-    mode: 'start',
+autobyteus-application-devkit/src/commands/start.ts-38-    packageRoot: readStringFlag(options, 'package-root'),
+autobyteus-application-devkit/src/commands/start.ts-39-    dataDir: readStringFlag(options, 'data-dir'),
+autobyteus-application-devkit/src/commands/start.ts-40-  });
+--
+autobyteus-application-devkit/src/commands/config.ts-99-  const projectRoot = path.resolve(readStringFlag(options, 'project-root') ?? process.cwd());
+autobyteus-application-devkit/src/commands/config.ts:100:  const target = resolveStandaloneApplicationTarget({
+autobyteus-application-devkit/src/commands/config.ts-101-    projectRoot,
+autobyteus-application-devkit/src/commands/config.ts-102-    state: await resolveApplicationDevelopmentProjectState(projectRoot),
+autobyteus-application-devkit/src/commands/config.ts-103-    mode: dev ? 'dev' : 'start',
+autobyteus-application-devkit/src/commands/config.ts-104-    packageRoot: readStringFlag(options, 'package-root'),
+autobyteus-application-devkit/src/commands/config.ts-105-    dataDir: readStringFlag(options, 'data-dir'),
+autobyteus-application-devkit/src/commands/config.ts-106-  });
+--
+autobyteus-application-devkit/src/development/standalone-development-session.ts-60-    }
+autobyteus-application-devkit/src/development/standalone-development-session.ts:61:    const target = resolveStandaloneApplicationTarget({ projectRoot, state, mode: 'dev' });
+autobyteus-application-devkit/src/development/standalone-development-session.ts-62-    await packApplicationProjectAtomically({ projectRoot, packageRoot: target.packageRoot });
+autobyteus-application-devkit/src/development/standalone-development-session.ts-63-    const host = await startEngineHost(installation, {
+autobyteus-application-devkit/src/development/standalone-development-session.ts-64-      packageRoot: target.packageRoot,
+autobyteus-application-devkit/src/development/standalone-development-session.ts-65-      localApplicationId: target.localApplicationId,
+autobyteus-application-devkit/src/development/standalone-development-session.ts-66-      appDataDir: target.appDataDir,
+autobyteus-application-devkit/src/development/standalone-development-session.ts-67-      host: input.host,
+-- the full state type the callers pass (unchanged):
+11:export type ApplicationDevelopmentProjectState = Readonly<{
+12-  config: LoadedApplicationDevkitConfig;
+13-  manifest: ApplicationSourceManifest;
+14-  outputPackageRoot: string;
+15-}>;
+16-
+17-export const resolveApplicationDevelopmentProjectState = async (
+
+== 5. published surface and manifests
+src/index.ts mentions of the resolver, the target types or development's project state: 0 (0 = not exported)
+package.json exports: {".":{"import":"./dist/index.js","types":"./dist/index.d.ts"}}
+devkit version at HEAD:   "version": "0.4.2",  base:   "version": "0.4.2",
+git diff 2bd95c6998750fdf118f10490f58db23273f50f1 HEAD -- autobyteus-application-devkit/package.json lines: 0
+
+== 6. scope: the product diff against the base is exactly two paths
+M	autobyteus-application-devkit/src/standalone/standalone-application-target.ts
+M	autobyteus-application-devkit/tests/application-devkit.test.mjs
+paths: 2
+package.json / lockfile / tsconfig / workflow / template / script / doc paths changed: 0
+shortstat:  2 files changed, 74 insertions(+), 2 deletions(-)
+product tree vs 094187f893 (files differing outside tickets/): 0
+test file: removed lines: 0; added: 67
+test file: the only deleted lines (U0):
+(none above = the existing cases are untouched)
+
+== 7. documents that describe the paths the resolver decides (must still be true; no edit expected)
+GLOSSARY.md:545:  (`.autobyteus/standalone-data` for `autobyteus-app start`,
+GLOSSARY.md:546:  `.autobyteus/dev/data` for `dev`). `autobyteus-app config` writes an
+autobyteus-application-devkit/README.md:72:- It works on the data dir `start` uses (`.autobyteus/standalone-data`, or `--package-root`/`--data-dir` as you give
+autobyteus-server-ts/docs/modules/applications.md:273:  dir with the host's own parts (`standalone-data-dir.ts`: Part 1 `loadStandaloneDataDirConfig`, Part 2
+docs/custom-application-development.md:257:`start` validates `dist/importable-package` and runs it, in your AutoByteus installation's engine, without rebuilding or watching. Ctrl-C stops it, and an engine that stops by i
+-- docs that name the module path or the type: 0 (0 = none)
+# exit 0  (2026-12-14T16:13:27Z)

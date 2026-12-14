@@ -1,0 +1,83 @@
+# API-03-source-inventory-scope | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:42:56Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== HEAD 62483d16e6d972849215e1e9ce6f0de3f208a626; base 0de9c32a7c04ade59cd30a387ae02a91406ffc99
+
+== 1. engine imports nothing from development (AC-001): git grep "from '../development/" -- autobyteus-application-devkit/src/engine
+grep exit 1 (1 = nothing found)
+-- any import of ../development or development/ in src/engine, any quoting:
+grep exit 1 (1 = nothing found)
+
+== 2. the new module has no import and exports the two names
+lines: 27; import/require/export-from lines: 0
+1:export class ProcessShutdownTimeoutError extends Error {
+8:export const closeWithinTimeout = async (
+
+== 3. verbatim: new file == base lines 1-27 of development-process-lifetime.ts
+cmp: identical
+sha256 base lines 1-27: c39142b0084a40ae914f2506d16f9abd7ceccfa1ab2079d09cbd7be27e515633
+sha256 new file:        c39142b0084a40ae914f2506d16f9abd7ceccfa1ab2079d09cbd7be27e515633
+base line 28 (must be blank, the separator): []
+-- the rest of the development file: base lines 29-66 vs HEAD lines 3-end (HEAD line 2 is blank, line 1 the import):
+cmp: identical (ignoreOutputErrors and waitForDevelopmentShutdown unchanged)
+HEAD line 1: import { closeWithinTimeout, ProcessShutdownTimeoutError } from '../engine/close-within-timeout.js';
+HEAD line 2 blank: []
+
+== 4. one definition of each name; no re-export; importers
+definitions (class/const) of the two names:
+autobyteus-application-devkit/src/engine/close-within-timeout.ts:1:export class ProcessShutdownTimeoutError extends Error {
+autobyteus-application-devkit/src/engine/close-within-timeout.ts:8:export const closeWithinTimeout = async (
+re-exports of the two names anywhere (export {...} from / export * from), outside the new module:
+grep exit 1 (1 = none)
+importers of the new module:
+autobyteus-application-devkit/src/development/development-process-lifetime.ts:1:import { closeWithinTimeout, ProcessShutdownTimeoutError } from '../engine/close-within-timeout.js';
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:7:} from './close-within-timeout.js';
+development file still defines the names? 0 (0 = no)
+src/index.ts mentions: 0 (0 = unchanged surface)
+
+== 5. controller diff = the specifier only
+-} from '../development/development-process-lifetime.js';
++} from './close-within-timeout.js';
+
+== 6. scope: the product diff against the base is exactly four paths; manifests untouched
+M	autobyteus-application-devkit/src/development/development-process-lifetime.ts
+M	autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
+A	autobyteus-application-devkit/src/engine/close-within-timeout.ts
+M	autobyteus-application-devkit/tests/autobyteus-engine.test.mjs
+paths: 4
+package.json / lockfile / tsconfig / workflow / template / script paths changed: 0
+devkit version at HEAD:   "version": "0.4.2",  base:   "version": "0.4.2",
+git diff 0de9c32a7c04ade59cd30a387ae02a91406ffc99 HEAD -- autobyteus-application-devkit/package.json lines: 0
+test file: lines removed from tests/autobyteus-engine.test.mjs: 0; added: 56
+
+== 7. documents that name the module or the names (outside tickets/)
+DESIGN.md:504:and `development-process-lifetime.ts` follow this).
+DESIGN.md:504 context: write end its close (rule 9's engine exception, `autobyteus-engine-runner.ts`, and `development-process-lifetime.ts` follow this). 
+development-process-lifetime.ts exists at HEAD: yes
+
+== 8. every file under src/engine and src/development that mentions the two names at the base vs HEAD
+base:
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/development/development-process-lifetime.ts:1:export class ProcessShutdownTimeoutError extends 
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/development/development-process-lifetime.ts:4:    this.name = 'ProcessShutdownTimeoutError';
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/development/development-process-lifetime.ts:8:export const closeWithinTimeout = async (
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/development/development-process-lifetime.ts:19:          () => reject(new ProcessShutdownTimeou
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/development/development-process-lifetime.ts:55:    void closeWithinTimeout(close, 'Application 
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/development/development-process-lifetime.ts:56:      if (error instanceof ProcessShutdownTimeou
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:5:  closeWithinTimeout,
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:6:  ProcessShutdownTimeoutError,
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:257:      await closeWithinTimeout(
+0de9c32a7c04ade59cd30a387ae02a91406ffc99:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:263:      if (!(error instanceof ProcessShutdownTimeoutE
+HEAD:
+HEAD:autobyteus-application-devkit/src/development/development-process-lifetime.ts:1:import { closeWithinTimeout, ProcessShutdownTimeoutError } from '../engine/close-with
+HEAD:autobyteus-application-devkit/src/development/development-process-lifetime.ts:29:    void closeWithinTimeout(close, 'Application process', timeoutMs).then(resolve, (
+HEAD:autobyteus-application-devkit/src/development/development-process-lifetime.ts:30:      if (error instanceof ProcessShutdownTimeoutError) {
+HEAD:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:5:  closeWithinTimeout,
+HEAD:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:6:  ProcessShutdownTimeoutError,
+HEAD:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:257:      await closeWithinTimeout(
+HEAD:autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts:263:      if (!(error instanceof ProcessShutdownTimeoutError)) {
+HEAD:autobyteus-application-devkit/src/engine/close-within-timeout.ts:1:export class ProcessShutdownTimeoutError extends Error {
+HEAD:autobyteus-application-devkit/src/engine/close-within-timeout.ts:4:    this.name = 'ProcessShutdownTimeoutError';
+HEAD:autobyteus-application-devkit/src/engine/close-within-timeout.ts:8:export const closeWithinTimeout = async (
+HEAD:autobyteus-application-devkit/src/engine/close-within-timeout.ts:19:          () => reject(new ProcessShutdownTimeoutError(label, timeoutMs)),
+# exit 0  (2026-12-14T13:42:56Z)

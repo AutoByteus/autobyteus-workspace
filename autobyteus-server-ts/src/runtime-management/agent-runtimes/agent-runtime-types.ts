@@ -19,11 +19,20 @@ export type AgentRuntimeAccountState = "checking" | "signedIn" | "signedOut" | "
  */
 export type AgentRuntimeSignInRoute = "browser" | "commandLine" | "apiKeySetting";
 
+/** A version this node will not install until a newer one appears: it failed its check, or the owner went back from it. */
+export type RuntimeSkippedVersion = Readonly<{ version: string; reason: "failedCheck" | "wentBack" }>;
+
+/**
+ * `update` and `usePrevious` change the installed version; `install` installs a missing runtime (node installs).
+ * `error`: the installer's text (a vendor's or package manager's own output, ANSI stripped, at most 4 KB).
+ */
 export type AgentRuntimeOperation =
-  | Readonly<{ kind: "update"; state: "running"; command: string; step: string | null; fromVersion: string }>
-  | Readonly<{ kind: "update"; state: "succeeded"; command: string; fromVersion: string; toVersion: string }>
-  /** `error`: the vendor's own output (ANSI stripped, at most 4 KB). */
-  | Readonly<{ kind: "update"; state: "failed"; command: string; fromVersion: string; error: string }>
+  | Readonly<{ kind: "update" | "usePrevious"; state: "running"; command: string; step: string | null; fromVersion: string }>
+  | Readonly<{ kind: "update" | "usePrevious"; state: "succeeded"; command: string; fromVersion: string; toVersion: string }>
+  | Readonly<{ kind: "update" | "usePrevious"; state: "failed"; command: string; fromVersion: string; error: string }>
+  | Readonly<{ kind: "install"; state: "running"; command: string; step: string | null }>
+  | Readonly<{ kind: "install"; state: "succeeded"; command: string; toVersion: string }>
+  | Readonly<{ kind: "install"; state: "failed"; command: string; error: string }>
   | Readonly<{ kind: "signIn"; state: "running" }>
   | Readonly<{ kind: "signIn"; state: "didNotFinish" }>;
 
@@ -34,6 +43,10 @@ export type AgentRuntimeStatus = Readonly<{
   installedVersion: string | null;
   updateState: AgentRuntimeUpdateState;
   latestVersion: string | null;
+  /** Node installs: the kept copy "Use previous version" returns to; null on user installs. */
+  previousVersion: string | null;
+  /** Node installs: the version not installed until a newer one appears; null on user installs. */
+  skippedVersion: RuntimeSkippedVersion | null;
   accountState: AgentRuntimeAccountState;
   signInRoute: AgentRuntimeSignInRoute;
   installInstructionsUrl: string;
@@ -52,14 +65,18 @@ export type RuntimeUpdateState = Readonly<{
   checked: boolean;
   /** Null when not installed (or not checked yet). */
   installedVersion: string | null;
-  /** The newest version when newer than the installed one, else the installed one; null when unknown. */
+  /**
+   * The newest version when newer than the installed one, else the installed one; null when unknown. A newest version
+   * the owner went back from reads as the installed one; one that failed its check stays the newest (C-11).
+   */
   latestVersion: string | null;
   /** The last check could not read the newest version; the installed one is current. */
   checkFailed: boolean;
   lastCheckedAt: Date | null;
 }>;
 
-export type RuntimeUpdateRefusalReason = "NOT_INSTALLED" | "BUSY" | "AGENTS_RUNNING";
+/** `VERSION_SKIPPED`: the newest version is the node's skipped version (C-11). */
+export type RuntimeUpdateRefusalReason = "NOT_INSTALLED" | "BUSY" | "AGENTS_RUNNING" | "VERSION_SKIPPED";
 
 /** A refused update: nothing was started. */
 export type RuntimeUpdateRefusal = Readonly<{ result: "refused"; reason: RuntimeUpdateRefusalReason; runningAgents: number }>;
@@ -68,5 +85,5 @@ export type RuntimeUpdateRefusal = Readonly<{ result: "refused"; reason: Runtime
 export type RuntimeUpdateResult =
   | RuntimeUpdateRefusal
   | Readonly<{ result: "updated"; fromVersion: string; toVersion: string }>
-  /** `error`: the vendor's own output, as the page shows it. */
+  /** `error`: the installer's text, as the page shows it. */
   | Readonly<{ result: "failed"; error: string }>;

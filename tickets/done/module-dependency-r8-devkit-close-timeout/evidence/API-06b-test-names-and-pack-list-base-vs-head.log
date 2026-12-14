@@ -1,0 +1,23 @@
+# API-06b-test-names-and-pack-list-base-vs-head | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:46:42Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/compare-names.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== API-06b: test names HEAD vs base (TAP top-level lines of the two devkit test runs)
+names at HEAD: 121; at base: 117; duplicates HEAD: 0, base: 0
+--- only at HEAD (added):
+closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+closeWithinTimeout: without a budget the close gets 15000 ms
+--- only at base (lost):
+(end)
+
+=== pack file list HEAD vs base (diff of tar listings)
+106a107,110
+> package/dist/engine/close-within-timeout.d.ts
+> package/dist/engine/close-within-timeout.d.ts.map
+> package/dist/engine/close-within-timeout.js
+> package/dist/engine/close-within-timeout.js.map
+diff exit 1 (1 = differences listed above)
+files base: 219; HEAD: 223
+# exit 0  (2026-12-14T13:46:42Z)

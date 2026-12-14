@@ -4,6 +4,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# This launcher's revision. scripts/public/docker/launcher-revision.json publishes the newest one; raise both together
+# when the launcher's files change (test_public_docker_launcher_revision.py checks it). autobyteus-344 FU-009.
+$Script:AUTOBYTEUS_DOCKER_LAUNCHER_REVISION = 1
 $Script:AutoByteusDockerPowerShellModules = @('Core.ps1', 'StateOwnership.ps1', 'ContainerConfig.ps1', 'DockerRuntime.ps1', 'NodeUpdate.ps1', 'Commands.ps1')
 $Script:AutoByteusDockerPublicSourceBaseDefault = 'https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/scripts/public/docker'
 $Script:AutoByteusDockerPowerShellEntryName = 'autobyteus-docker.ps1'

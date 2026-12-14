@@ -1,0 +1,10 @@
+# IMP-07-cycles-after | 36959d699f | 2026-12-14T13:19:48Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm check:module-cycles --ticket
+Private net: loopback only
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/README.md, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/application.json, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/package.json, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/pnpm-workspace.yaml, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/src/backend/index.ts, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/src/frontend/app.ts, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/src/frontend/icon.svg, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/src/frontend/index.html, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/src/frontend/styles.css, autobyteus-application-devkit/.tmp-tests/1797254256414-79915-create/sample-app/tsconfig.backend.json, and 336 more; commit or stash them and rerun
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2

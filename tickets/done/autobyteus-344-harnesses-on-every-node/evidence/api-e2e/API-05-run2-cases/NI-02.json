@@ -1,0 +1,92 @@
+{
+  "kinds": [
+    "claude_agent_sdk",
+    "grok_build",
+    "antigravity_cli"
+  ],
+  "operations": [
+    {
+      "kind": "UPDATE",
+      "state": "SUCCEEDED",
+      "fromVersion": "2.1.337",
+      "toVersion": "2.1.346",
+      "error": null
+    },
+    {
+      "kind": "UPDATE",
+      "state": "SUCCEEDED",
+      "fromVersion": "1.0.106",
+      "toVersion": "1.0.112",
+      "error": null
+    },
+    {
+      "kind": "UPDATE",
+      "state": "SUCCEEDED",
+      "fromVersion": "1.5.26",
+      "toVersion": "1.5.30",
+      "error": null
+    }
+  ],
+  "rows": [
+    {
+      "runtimeKind": "claude_agent_sdk",
+      "installed": true,
+      "installedVersion": "2.1.346",
+      "previousVersion": "2.1.337",
+      "skippedVersion": null,
+      "updates": {
+        "state": "CHECKING",
+        "latestVersion": "2.1.346"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "SUCCEEDED",
+        "fromVersion": "2.1.337",
+        "toVersion": "2.1.346",
+        "error": null
+      }
+    },
+    {
+      "runtimeKind": "grok_build",
+      "installed": true,
+      "installedVersion": "1.0.112",
+      "previousVersion": "1.0.106",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.0.112"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "SUCCEEDED",
+        "fromVersion": "1.0.106",
+        "toVersion": "1.0.112",
+        "error": null
+      }
+    },
+    {
+      "runtimeKind": "antigravity_cli",
+      "installed": true,
+      "installedVersion": "1.5.30",
+      "previousVersion": "1.5.26",
+      "skippedVersion": null,
+      "updates": {
+        "state": "UP_TO_DATE",
+        "latestVersion": "1.5.30"
+      },
+      "operation": {
+        "kind": "UPDATE",
+        "state": "SUCCEEDED",
+        "fromVersion": "1.5.26",
+        "toVersion": "1.5.30",
+        "error": null
+      }
+    }
+  ],
+  "shims": {
+    "claude_agent_sdk": "2.1.346 (Claude Code)",
+    "grok_build": "grok 1.0.112 (87734434fd21)",
+    "antigravity_cli": "1.5.30"
+  },
+  "left": []
+}

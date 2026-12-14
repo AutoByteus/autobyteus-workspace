@@ -1,0 +1,127 @@
+# DR-002 finalization evidence | autobyteus-98 Round 10 (autobyteus-105) | module-dependency-r10-gemini-helper-endpoint | delivery engineer | 2026-12-14 UTC
+# Authority: DEC-005 (standing user rule) and the Task 105 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit). No release, publish, version change or tag (DEC-001).
+
+=== 1. SDK workflow dry run: not applicable
+the ticket changes autobyteus-ts only; the SDK workflow's path filter (autobyteus-application-*, scripts/application-sdk/**, its workflow file, pnpm-lock.yaml) matches 0 paths of the ticket (DR-001-integration.log section 2); the ticket branch was never pushed; the push to personal started no workflow run (gh run list --branch personal shows no run for 7e62e0bacd)
+
+=== 2. Archive
+archive commit c22ba9bf7ce127869a5c59607171e4b4e52cd2dc: tickets/in-progress/module-dependency-r10-gemini-helper-endpoint moved to tickets/done/module-dependency-r10-gemini-helper-endpoint (103 renames, 6 additions: the five delivery records and the DR-001 integration log); only ticket paths staged; untracked dist/ folders not staged
+
+=== 3. Final merge
+fetch 19:54:41 UTC: origin/personal = 1100d70291c82896d3e051a2c9c9ba0439d86be2 (unchanged; base at the start of the delivery 19:49:55 and after the gates 19:52:53)
+git status clean and git stash create exit 0 before and after 'git checkout -b finalize/module-dependency-r10-gemini-helper-endpoint origin/personal' (no modification listed this time)
+git merge --no-ff -F <msg> codex/module-dependency-r10-gemini-helper-endpoint: exit 0; parents checked BEFORE any gate
+merge: 7e62e0bacd0ed8b1689a27300f61e39ed2c232bd
+  HEAD^1 = 1100d70291c82896d3e051a2c9c9ba0439d86be2
+  HEAD^2 = c22ba9bf7ce127869a5c59607171e4b4e52cd2dc
+  merge tree 1104dd6f906d = ticket tree 1104dd6f906d
+
+=== 4. Gates on the final merge 7e62e0bacd (origin/personal 1100d70291). Raw run logs follow.
+
+--- gate log: f-cycles
+Mon Dec 14 19:54:57 UTC 2026
+7e62e0bacd0ed8b1689a27300f61e39ed2c232bd
+# pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 1100d70291c82896d3e051a2c9c9ba0439d86be2
+base:      1100d70291c82896d3e051a2c9c9ba0439d86be2
+candidate: 7e62e0bacd0ed8b1689a27300f61e39ed2c232bd (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4799 source files in 17 scopes (base), 4799 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2378; depth 1 83/673/77; depth 2 306/1944/114; depth 3 397/2485/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3 -> 11/29/2; depth 2 64/299/42 -> 64/298/41; depth 3 78/348/47 -> 78/347/46
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/977/70; depth 3 212/1227/79
+  total pairs: depth 1 92 -> 91; depth 2 227 -> 226; depth 3 261 -> 260
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-ts/src depth 1: llm <-> utils
+  gone autobyteus-ts/src depth 2: llm <-> utils
+  gone autobyteus-ts/src depth 3: llm <-> utils
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0
+Mon Dec 14 19:55:06 UTC 2026
+
+--- gate log: f-licensing
+Mon Dec 14 19:55:06 UTC 2026
+7e62e0bacd0ed8b1689a27300f61e39ed2c232bd
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9916
+# exit 0
+Mon Dec 14 19:55:08 UTC 2026
+
+--- gate log: f-hygiene
+Mon Dec 14 19:55:08 UTC 2026
+7e62e0bacd0ed8b1689a27300f61e39ed2c232bd
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 122730
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
+Mon Dec 14 19:55:11 UTC 2026
+
+--- gate log: f-catalog
+Mon Dec 14 19:55:11 UTC 2026
+7e62e0bacd0ed8b1689a27300f61e39ed2c232bd
+# pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3606 test files in 65 groups, 718 folder lines; OK
+# exit 0
+Mon Dec 14 19:55:15 UTC 2026
+
+--- gate log: f-secrets
+Mon Dec 14 19:55:15 UTC 2026
+7e62e0bacd0ed8b1689a27300f61e39ed2c232bd
+# scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 15 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+# exit 0
+Mon Dec 14 19:55:15 UTC 2026
+
+--- scope oracle: git diff --name-status -M origin/personal HEAD -- . ':!tickets'
+--- typechecks: not rerun on the final merge: nothing came in and its tree differs from the validated product commit only in tickets/ (0 paths outside tickets/); both passed on c99476756515 (API-09a, API-09b)
+
+=== 5. Push
+fetch 19:55:22 UTC: origin/personal = 1100d70291c82896d3e051a2c9c9ba0439d86be2 (unchanged)
+git push origin HEAD:personal (normal push, no force): 1100d70291..7e62e0bacd  exit 0
+git ls-remote origin refs/heads/personal: 7e62e0bacd0ed8b1689a27300f61e39ed2c232bd (19:55:26 UTC)
+
+=== 6. The user's checkout /home/autobyteus/workspace/autobyteus-workspace
+before: branch personal, HEAD 1100d70291, local-only commits 0; tracked status: none; untracked .claude/ autobyteus-application-sdk-contracts/dist/ task-plans/ web-ui-sites/
+git merge --ff-only origin/personal: succeeded (1100d70291 to 7e62e0bacd)
+after: HEAD 7e62e0bacd0ed8b1689a27300f61e39ed2c232bd; tracked modifications 0; git stash list empty; the same four untracked paths
+
+=== 7. Branches
+the ticket branch was never pushed (git ls-remote --heads origin codex/module-dependency-r10-gemini-helper-endpoint: 0 lines); git branch -d codex/module-dependency-r10-gemini-helper-endpoint (tip c22ba9bf7c is an ancestor of personal)
+
+=== 8. Incidents
+none: the merge printed no error, both parents and the tree were checked before any gate, and no tracked modification was listed at checkout or in the user's checkout.

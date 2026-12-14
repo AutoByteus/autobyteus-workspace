@@ -1,0 +1,26 @@
+# API-05g-verify-packed-attempt | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:45:00Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/verify-packed.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== pnpm application-sdk:verify-packed --installed-pnpm-only --keep $TMPDIR/tarballs   (the job runs it without --installed-pnpm-only, with the registry)
+
+> autobyteus-workspace@ application-sdk:verify-packed /tmp/api101r8/gate/clone
+> node scripts/application-sdk/verify-packed-packages.mjs --installed-pnpm-only --keep /tmp/api101r8/gate/tmp/tarballs
+
+[verify-packed] packing the four packages at 0.4.2
+[verify-packed] npm: installing the devkit into an empty folder
+verify-packed: npm install failed (exit 1) in /tmp/api101r8/gate/tmp/abx-verify-packed-6g4FeM/npm-aGTtm6/tools:
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/chokidar failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /tmp/api101r8/gate/home/.npm/_logs/2026-12-14T13_45_02_050Z-debug-0.log
+
+ ELIFECYCLE  Command failed with exit code 1.
+verify-packed exit 1
+total 244
+drwxr-xr-x  2 nobody nogroup  4096 Dec 14 13:45 .
+drwx------ 59 nobody nogroup  4096 Dec 14 13:45 ..
+-rw-r--r--  1 nobody nogroup 14874 Dec 14 13:45 autobyteus-application-backend-sdk-0.4.2.tgz
+-rw-r--r--  1 nobody nogroup 93088 Dec 14 13:45 autobyteus-application-devkit-0.4.2.tgz
+-rw-r--r--  1 nobody nogroup 81012 Dec 14 13:45 autobyteus-application-frontend-sdk-0.4.2.tgz
+-rw-r--r--  1 nobody nogroup 48658 Dec 14 13:45 autobyteus-application-sdk-contracts-0.4.2.tgz
+# exit 0  (2026-12-14T13:45:02Z)

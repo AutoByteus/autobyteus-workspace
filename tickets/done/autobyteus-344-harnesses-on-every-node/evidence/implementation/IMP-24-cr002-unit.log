@@ -1,0 +1,10 @@
+# IMP-24 cr002-unit
+# Command: cd autobyteus-server-ts && pnpm exec vitest run tests/unit/runtime-management/agent-runtime-installs tests/unit/runtime-management/agent-runtimes tests/unit/update-notifications --no-watch
+# Commit: 6405ebe65a (run on the working tree whose content equals the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2
+# Date: 2026-12-14 16:28
+# Round: IR-003 (CR-002)
+
+## /tmp/ab344-cr002-unit.log (excerpt: 2 of 114 lines matching /Test Files|Tests  | FAIL |✓ |× /; full log not committed)
+ Test Files  21 passed (21)
+      Tests  240 passed (240)

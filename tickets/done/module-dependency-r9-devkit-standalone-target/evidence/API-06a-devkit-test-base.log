@@ -1,0 +1,33 @@
+# API-06a-devkit-test-base | 655c6c05bd81de64a19e734174951feda9fd465d | 2026-12-14T16:16:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api103r9/probes/base-test.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api103r9/gate/clone HEAD=655c6c05bd81de64a19e734174951feda9fd465d
+detached at 2bd95c6998750fdf118f10490f58db23273f50f1
+base resolver imports from development? 1 (1 = yes, the type import)
+=== pnpm -C autobyteus-application-devkit test   (at the base)
+devkit test at base exit 0
+# tests 121
+# suites 0
+# pass 121
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+--- not ok lines: 0
+test names at base: 121
+=== emit hashes of the base build (the devkit test script builds before it tests)
+emit hashes written: js 50, d.ts 50, maps 100
+=== pack list at the base
+dist/standalone/standalone-application-target.d.ts
+dist/standalone/standalone-application-target.d.ts.map
+dist/standalone/standalone-application-target.js
+dist/standalone/standalone-application-target.js.map
+tarball: autobyteus-application-devkit-0.4.2.tgz 93090 bytes
+files in the tarball: 223
+package/dist/standalone/standalone-application-target.d.ts
+package/dist/standalone/standalone-application-target.d.ts.map
+package/dist/standalone/standalone-application-target.js
+package/dist/standalone/standalone-application-target.js.map
+--- package.json fields in the tarball: version=0.4.2 name=@autobyteus/application-devkit exports={".":{"import":"./dist/index.js","types":"./dist/index.d.ts"}} files=["dist","templates","README.md","LICENSE"]
+returned to 655c6c05bd81de64a19e734174951feda9fd465d; tracked changes: 0
+# exit 0  (2026-12-14T16:16:52Z)

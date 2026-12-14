@@ -1,0 +1,52 @@
+{
+  "saved": {
+    "apiKeyConfigured": true
+  },
+  "availability": {
+    "enabled": true,
+    "reason": null
+  },
+  "models": [
+    "deepseek-v4-flash",
+    "deepseek-v4-pro",
+    "deepseek-flash"
+  ],
+  "model": "deepseek-v4-flash",
+  "created": {
+    "success": true,
+    "message": "Agent run created successfully."
+  },
+  "processes": [
+    "  708    96 /opt/autobyteus/agent-runtimes/node/bin/node /opt/autobyteus/agent-runtimes/dsh/node_modules/@deepseek-ai/dsh/lib/bin.js --profile acp",
+    "  720     0 sh -c ps -eo pid,ppid,args | grep -E \"[d]sh|agent-runtimes\" | cut -c1-220",
+    "  727   720 grep -E [d]sh|agent-runtimes"
+  ],
+  "turnEnd": {
+    "type": "TURN_COMPLETED",
+    "payload": {
+      "turn_id": "802888cc-82e4-4825-a0bb-4fff5b55619e",
+      "provider_stop_reason": "end_turn"
+    },
+    "sequence": 14
+  },
+  "text": "AB344-DSH-OK",
+  "frameTypes": [
+    "CONNECTED",
+    "AGENT_STATUS",
+    "AGENT_STREAM_SNAPSHOT",
+    "AGENT_INPUT_STATE",
+    "AGENT_COMMAND_ACK",
+    "SYSTEM_INSTRUCTIONS_SUPPLIED",
+    "TURN_STARTED",
+    "USER_MESSAGE",
+    "TOKEN_USAGE_UPDATED",
+    "SEGMENT_START",
+    "SEGMENT_CONTENT",
+    "SEGMENT_END",
+    "TURN_COMPLETED"
+  ],
+  "errors": [],
+  "terminated": {
+    "success": true
+  }
+}

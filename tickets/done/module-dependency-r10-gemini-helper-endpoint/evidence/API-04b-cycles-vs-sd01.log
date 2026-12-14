@@ -1,0 +1,13 @@
+# API-04b-cycles-vs-sd01 | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:29:42Z | host shell, diff of two committed logs (the designer's experiment SD-01 and my API-04 run), no repository access
+# diff <(count/result lines of SD-01) <(count/result lines of API-04)
+## SD-01 experiment header: # Round 10 experiment at origin/personal 1100d70291c82896d3e051a2c9c9ba0439d86be2 (GeminiLLM computes its relay address; gemini-helper takes baseUrl, no llm imp
+## lines compared (autobyteus-ts rows, total pairs, new reciprocal pairs, gone lines, result, review):
+  autobyteus-ts/src: files 468; depth 1 11/30/3 -> 11/29/2; depth 2 64/299/42 -> 64/298/41; depth 3 78/348/47 -> 78/347/46
+  total pairs: depth 1 92 -> 91; depth 2 227 -> 226; depth 3 261 -> 260
+new reciprocal folder pairs: 0
+  gone autobyteus-ts/src depth 1: llm <-> utils
+  gone autobyteus-ts/src depth 2: llm <-> utils
+  gone autobyteus-ts/src depth 3: llm <-> utils
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# diff exit 0 (0 = identical)

@@ -193,7 +193,11 @@ This is a temporary computer's creation (`create_computer`); a kept one's is in 
    its own process sandbox (a container without `SYS_ADMIN` cannot give it one; the container is the boundary). The
    node kind also publishes its server (`127.0.0.1:<free port>` → 8000), binds the run-memory folder at
    `/home/autobyteus/data/memory`, and gets the relay settings (`AUTOBYTEUS_PROVIDER_RELAY_PEER` = this node, and
-   the relays and login-token runtimes this node offers now); never a key, token or credential.
+   the relays and login-token runtimes this node offers now); never a key, token or credential. It also gets
+   `AUTOBYTEUS_TEMPORARY_COMPUTER=1` (autobyteus-344): its node runs the image's agent runtimes as they are and never
+   checks, installs or updates them (a kept computer's node does, as every node of the image; see
+   [Agent Runtimes](agent_runtimes.md#node-installs)). A kept computer's node keeps its runtimes in its data volume,
+   about 2 GB for the five and up to about 4 GB while previous versions are kept.
 5. For the node kind: its setup code over `docker exec`; once its published port answers `GET /rest/health`, the
    code is exchanged once for an owner credential kept in memory for the creation only. Pairing under node keys,
    this node driving both sides (a grant made on the computer's node for this node, then `POST /rest/remote/pair`);

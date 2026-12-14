@@ -1,0 +1,11 @@
+== applications listing
+builtin: MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+repo:    MCowBQYDK2VwAyEAgsaGQcwMzFpzWOcWRd12o5ok30B6OqTTtKazPD/Ltpk=
+keys EQUAL
+["applications-listing.json","applications-listing.json.sig"]
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.2.2
+PASS: a built node verifies the released listing
+exit=0

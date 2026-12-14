@@ -1,0 +1,146 @@
+# IMP-08 mutations of the standalone target resolver | HEAD 094187f893
+baseline (no mutation):
+ok 1 - standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+ok 3 - standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+ok 4 - standalone target: dev refuses a package root or a data dir, each alone and together
+ok 5 - standalone target: the resolved target is frozen in both modes
+# tests 5
+# pass 5
+# fail 0
+
+=== M1: start default data dir renamed
+-    appDataDir: path.resolve(input.dataDir ?? path.join(projectRoot, '.autobyteus', 'standalone-data')),
++    appDataDir: path.resolve(input.dataDir ?? path.join(projectRoot, '.autobyteus', 'data')),
+not ok 1 - standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+not ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+# tests 5
+# pass 3
+# fail 2
+RESULT: killed (2 case(s) failed; expected /start without overrides/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M2: start default package root ignores the state
+-    packageRoot: path.resolve(input.packageRoot ?? input.state.outputPackageRoot),
++    packageRoot: path.resolve(input.packageRoot ?? path.join(projectRoot, 'dist')),
+not ok 1 - standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+not ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+# tests 5
+# pass 3
+# fail 2
+RESULT: killed (2 case(s) failed; expected /start without overrides|start overrides/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M3: dev data dir renamed
+-      appDataDir: path.join(projectRoot, '.autobyteus', 'dev', 'data'),
++      appDataDir: path.join(projectRoot, '.autobyteus', 'dev', 'dev-data'),
+not ok 3 - standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /dev uses its own/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M4: dev refuses a package root but not a data dir
+-  if (input.mode === 'dev' && (input.packageRoot || input.dataDir)) {
++  if (input.mode === 'dev' && input.packageRoot) {
+not ok 4 - standalone target: dev refuses a package root or a data dir, each alone and together
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /dev refuses/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M5: refusal message changed
+-    throw new Error('--dev cannot be combined with --package-root or --data-dir.');
++    throw new Error('--dev cannot be combined with --package-root.');
+not ok 4 - standalone target: dev refuses a package root or a data dir, each alone and together
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /dev refuses/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M6: start result is not frozen
+-  return Object.freeze({
++  return ({
+not ok 5 - standalone target: the resolved target is frozen in both modes
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /is frozen/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M7: dev result is not frozen
+-    return Object.freeze({
++    return ({
+not ok 5 - standalone target: the resolved target is frozen in both modes
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /is frozen/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M8: a start package override is not made absolute
+-    packageRoot: path.resolve(input.packageRoot ?? input.state.outputPackageRoot),
++    packageRoot: (input.packageRoot ?? input.state.outputPackageRoot),
+not ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /start overrides/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M9: a start data dir override is not made absolute
+-    appDataDir: path.resolve(input.dataDir ?? path.join(projectRoot, '.autobyteus', 'standalone-data')),
++    appDataDir: (input.dataDir ?? path.join(projectRoot, '.autobyteus', 'standalone-data')),
+not ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /start overrides/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M10: dev local id is not the manifest id
+-      localApplicationId: input.state.manifest.id,
++      localApplicationId: 'dev-app',
+not ok 3 - standalone target: dev uses its own package and data dir under .autobyteus/dev and the manifest id
+# tests 5
+# pass 4
+# fail 1
+RESULT: killed (1 case(s) failed; expected /dev uses its own/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== M11: start local id is not the manifest id
+-    localApplicationId: input.state.manifest.id,
++    localApplicationId: 'start-app',
+not ok 1 - standalone target: start without overrides uses the built package, the standalone data dir and the manifest id
+not ok 2 - standalone target: start overrides replace each path on its own and are made absolute against the working directory
+# tests 5
+# pass 3
+# fail 2
+RESULT: killed (2 case(s) failed; expected /start without overrides|start overrides/ among them)
+reverted: tracked tree clean (git diff --quiet)
+
+=== D1: the narrow type renames outputPackageRoot (a drift from the project state)
+-  outputPackageRoot: string;
++  outputRoot: string;
+src/commands/config.ts(102,5): error TS2741: Property 'outputRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' but required in type 'Rea
+src/commands/start.ts(36,5): error TS2741: Property 'outputRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' but required in type 'Reado
+src/development/standalone-development-session.ts(61,70): error TS2741: Property 'outputRoot' is missing in type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>
+src/standalone/standalone-application-target.ts(42,64): error TS2339: Property 'outputPackageRoot' does not exist on type 'Readonly<{ manifest: Readonly<{ id: string; }>; outputRoot: string; }>'.
+RESULT: the build fails in all three callers (config.ts, standalone-application-target.ts, standalone-development-session.ts, start.ts)
+reverted: tracked tree clean (git diff --quiet)
+
+=== D2: the narrow type makes the manifest id a number
+-  manifest: Readonly<{ id: string }>;
++  manifest: Readonly<{ id: number }>;
+src/commands/config.ts(102,5): error TS2322: Type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' is not assignable to type 'Readonly<{ manifest: Readonly<{ id
+src/commands/start.ts(36,5): error TS2322: Type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' is not assignable to type 'Readonly<{ manifest: Readonly<{ id: 
+src/development/standalone-development-session.ts(61,70): error TS2322: Type 'Readonly<{ config: LoadedApplicationDevkitConfig; manifest: ApplicationSourceManifest; outputPackageRoot: string; }>' is not assignable to type 'Readonl
+src/standalone/standalone-application-target.ts(35,5): error TS2322: Type 'Readonly<{ packageRoot: string; appDataDir: string; localApplicationId: number; }>' is not assignable to type 'Readonly<{ packageRoot: string; appDataDir: 
+src/standalone/standalone-application-target.ts(41,3): error TS2322: Type 'Readonly<{ packageRoot: string; appDataDir: string; localApplicationId: number; }>' is not assignable to type 'Readonly<{ packageRoot: string; appDataDir: 
+RESULT: the build fails in all three callers (config.ts, standalone-application-target.ts, standalone-development-session.ts, start.ts)
+reverted: tracked tree clean (git diff --quiet)
+
+mutations and drift probes: all killed or caught, tree clean

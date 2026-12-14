@@ -1,0 +1,9 @@
+# IMP-10-test-catalog | 735c89f767 | 2026-12-14T19:05:45Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: iso pnpm check:test-catalog
+Private net: loopback only
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/module-dependency-r10-gemini-helper-endpoint
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3606 test files in 65 groups, 718 folder lines; OK
+# exit 0

@@ -1,0 +1,66 @@
+Testing sha256:01841871c8d1a7fa9836e387055fd57b3f47c98ed274a8cef9f893a9b54ddd7a (linux/arm64)
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-4efd2f --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+NATIVE agy /usr/local/bin/agy
+NATIVE grok /usr/lib/node_modules/@xai-official/grok/bin/grok-native
+VERSION agy 1.5.30
+VERSION grok grok 1.0.112 (87734434fd21)
+VERSION codex codex-cli 0.177.4
+VERSION claude 2.1.346 (Claude Code)
+VERSION dsh 0.3.0-rc.2
+v22.23.5
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-568a73 --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+NATIVE agy /usr/local/bin/agy
+NATIVE grok /usr/lib/node_modules/@xai-official/grok/bin/grok-native
+VERSION agy 1.5.30
+VERSION grok grok 1.0.112 (87734434fd21)
+VERSION codex codex-cli 0.177.4
+VERSION claude 2.1.346 (Claude Code)
+VERSION dsh 0.3.0-rc.2
+v22.23.5
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-8c355c --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+PATHHEAD /usr/local/sbin
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-04c9ad --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+PATHHEAD /home/autobyteus/data/agent-runtimes/bin
+$ docker volume create --label autobyteus.validation=cli-smoke cli-smoke-d6ff8c3321bf-home
+cli-smoke-d6ff8c3321bf-home
+$ docker volume create --label autobyteus.validation=cli-smoke cli-smoke-d6ff8c3321bf-data
+cli-smoke-d6ff8c3321bf-data
+$ docker volume create --label autobyteus.validation=cli-smoke cli-smoke-d6ff8c3321bf-browser
+cli-smoke-d6ff8c3321bf-browser
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-689c30 --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-dd497f --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+NATIVE agy /usr/local/bin/agy
+NATIVE grok /usr/lib/node_modules/@xai-official/grok/bin/grok-native
+VERSION agy 1.5.30
+VERSION grok grok 1.0.112 (87734434fd21)
+VERSION codex codex-cli 0.177.4
+VERSION claude 2.1.346 (Claude Code)
+VERSION dsh 0.3.0-rc.2
+v22.23.5
+/root/.local/bin/agy: OK
+/root/.local/bin/grok: OK
+/root/.grok/bin/grok: OK
+/root/.gemini/antigravity-cli/settings.json: OK
+/root/.grok/config.toml: OK
+$ docker run --pull=never --rm --name cli-smoke-d6ff8c3321bf-56cdbc --network none --user 0 --entrypoint /bin/bash --platform linux/arm64
+NATIVE agy /usr/local/bin/agy
+NATIVE grok /usr/lib/node_modules/@xai-official/grok/bin/grok-native
+VERSION agy 1.5.30
+VERSION grok grok 1.0.112 (87734434fd21)
+VERSION codex codex-cli 0.177.4
+VERSION claude 2.1.346 (Claude Code)
+VERSION dsh 0.3.0-rc.2
+v22.23.5
+/root/.local/bin/agy: OK
+/root/.local/bin/grok: OK
+/root/.grok/bin/grok: OK
+/root/.gemini/antigravity-cli/settings.json: OK
+/root/.grok/config.toml: OK
+PASS: clean/reused-home default and login shells; offline versions; preserved fixtures
+$ docker volume rm cli-smoke-d6ff8c3321bf-browser
+cli-smoke-d6ff8c3321bf-browser
+$ docker volume rm cli-smoke-d6ff8c3321bf-data
+cli-smoke-d6ff8c3321bf-data
+$ docker volume rm cli-smoke-d6ff8c3321bf-home
+cli-smoke-d6ff8c3321bf-home
+exit 0

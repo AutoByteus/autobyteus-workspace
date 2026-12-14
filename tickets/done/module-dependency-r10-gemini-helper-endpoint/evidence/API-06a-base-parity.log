@@ -1,0 +1,49 @@
+# API-06a-base-parity | c99476756515eceb44732f53150971c1d4168a02 | 2026-12-14T19:30:18Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api105r10/probes/base-parity.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api105r10/gate/clone HEAD=c99476756515eceb44732f53150971c1d4168a02
+detached at 1100d70291c82896d3e051a2c9c9ba0439d86be2 (the base)
+=== P1: the base's own tests, the 11 named files at the base (control: the base-side count to compare)
+exit 0
+ Test Files  11 passed (11)
+      Tests  194 passed (194)
+test lines at base: 194
+=== P2: HEAD's new helper cases against the BASE helper (old option 'endpoint'); the option name mapped, nothing else changed
+--- the mapping applied to HEAD's helper test (only the transport arguments change):
+-      { baseUrl: RELAY },
++      { endpoint: { baseUrl: RELAY } },
+-      { singleAttempt: true, baseUrl: RELAY },
++      { singleAttempt: true, endpoint: { baseUrl: RELAY } },
+-      initializeGeminiClientWithRuntime(selection, resolver, { baseUrl: RELAY }),
++      initializeGeminiClientWithRuntime(selection, resolver, { endpoint: { baseUrl: RELAY } }),
+-      { singleAttempt: false, baseUrl: undefined },
++      { singleAttempt: false, endpoint: undefined },
+-      { baseUrl: '' },
++      { endpoint: { baseUrl: '' } },
+-      initializeGeminiClientWithRuntime({ kind: 'vertexExpress' }, resolver, { baseUrl: '' }),
++      initializeGeminiClientWithRuntime({ kind: 'vertexExpress' }, resolver, { endpoint: { baseUrl: '' } }),
+remaining 'baseUrl:' on a transport argument line (must be 0): 0
+exit 0
+ Test Files  2 passed (2)
+      Tests  27 passed (27)
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves only its slot
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the base URL
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolving a key or constructing a 
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolving a key or constructing a 
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime before resolving a key or constr
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on AI Studio without a base URL
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Express without a bas
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on Vertex Project without a bas
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > treats an explicit single attempt of false and no base URL as no transport
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes it on
+ ✓ tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses it
+=== P3: HEAD's seam test at the BASE (GeminiLLM passes 'endpoint' there, not 'baseUrl'): informational, expected to fail where it reads the address
+exit 1
+ × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin replaced, trailing slashes dro
+ × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+ × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not absent)
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes no base URL without an endpoint, not Google's own address
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+returned to c99476756515eceb44732f53150971c1d4168a02; tracked changes: 0
+# exit 0  (2026-12-14T19:30:23Z)

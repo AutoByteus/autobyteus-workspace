@@ -1,6 +1,8 @@
 import { getServerSettingsService, type ServerSettingsService } from "../../services/server-settings-service.js";
 import { getGitHubRateLimitGate, type GitHubRateLimitGate } from "../../integrations/github/github-rate-limit-gate.js";
-import { isDesktopEmbeddedNode } from "../../config/desktop-embedded-node.js";
+import {
+  checksAgentRuntimes, installsAgentRuntimesByDefault,
+} from "../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
 import { getUpdateNotificationChangeHub } from "../changes/update-notification-change-messages.js";
 import { UPDATE_NOTIFICATION_KINDS, type UpdateNotificationKind } from "../domain/update-notification.js";
 import {
@@ -16,8 +18,8 @@ export type UpdateAutomationSettings = Readonly<{
   automaticUpdates: Readonly<Record<UpdateNotificationKind, boolean>>;
   /** Until when GitHub asked this node to wait (the later of its two host families); null when it did not. */
   githubWaitUntil: Date | null;
-  /** This node is the desktop's embedded node: the only one that checks and updates agent runtimes. */
-  desktopEmbeddedNode: boolean;
+  /** This node checks and updates its agent runtimes: the desktop's own node, or a node with node installs that is not temporary. */
+  checksAgentRuntimes: boolean;
 }>;
 
 export class UpdateCheckIntervalOutOfRangeError extends Error {
@@ -35,7 +37,7 @@ const recordOf = <T>(read: (kind: UpdateNotificationKind) => T): Record<UpdateNo
 
 /**
  * The node's update automation settings: one check interval and one automatic-update switch per
- * kind, stored as app config keys (absent = the default). The one reader and writer of those
+ * kind, stored as app config keys (absent = the default; for agent runtimes, the node's default). The one reader and writer of those
  * keys; a change is broadcast so every window of the node re-reads it.
  */
 export class UpdateAutomationSettingsService {
@@ -56,7 +58,8 @@ export class UpdateAutomationSettingsService {
     settings?: SettingsAccess;
     gate?: () => Pick<GitHubRateLimitGate, "blockedUntil">;
     publish?: () => void;
-    isDesktopEmbeddedNode?: () => boolean;
+    checksAgentRuntimes?: () => boolean;
+    installsAgentRuntimesByDefault?: () => boolean;
   } = {}) {}
 
   /** The kind's interval; a stored value that is not a whole number from 15 to 1440 reads as the default. */
@@ -70,11 +73,15 @@ export class UpdateAutomationSettingsService {
     return DEFAULT_UPDATE_CHECK_INTERVAL_MINUTES[kind];
   }
 
-  /** Whether the kind updates automatically; a stored value other than `true`/`false` reads as off. */
+  /**
+   * Whether the kind updates automatically. Absent reads as off, except agent runtimes on a node with node installs
+   * that is not temporary (on); a stored value other than `true`/`false` reads as off.
+   */
   isAutomatic(kind: UpdateNotificationKind): boolean {
     const key = AUTO_UPDATE_SETTING_KEYS[kind];
     const stored = this.settings.getSettingValue(key)?.toLowerCase() ?? null;
-    if (stored === null || stored === "false") return false;
+    if (stored === null) return kind === "AGENT_RUNTIME" && (this.deps.installsAgentRuntimesByDefault ?? installsAgentRuntimesByDefault)();
+    if (stored === "false") return false;
     if (stored === "true") return true;
     this.reportInvalid(key, stored);
     return false;
@@ -87,7 +94,7 @@ export class UpdateAutomationSettingsService {
       intervals: recordOf((kind) => this.intervalMinutes(kind)),
       automaticUpdates: recordOf((kind) => this.isAutomatic(kind)),
       githubWaitUntil: waits.length ? new Date(Math.max(...waits.map((time) => time.getTime()))) : null,
-      desktopEmbeddedNode: (this.deps.isDesktopEmbeddedNode ?? isDesktopEmbeddedNode)(),
+      checksAgentRuntimes: (this.deps.checksAgentRuntimes ?? checksAgentRuntimes)(),
     };
   }
 

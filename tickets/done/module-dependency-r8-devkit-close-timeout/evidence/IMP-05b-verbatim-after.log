@@ -1,0 +1,41 @@
+# IMP-05b-verbatim-after | 36959d699f | 2026-12-14T13:19:43Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout/tickets/in-progress/module-dependency-r8-devkit-close-timeout/evidence/IMP-scripts/imp-verbatim.sh 0de9c32a7c
+base: 0de9c32a7c   HEAD: 36959d699f
+
+PASS  new module == base autobyteus-application-devkit/src/development/development-process-lifetime.ts lines 1-27, byte for byte (27 lines, sha256 c39142b0084a40ae...)
+PASS  new module has no import statement (0 found)
+
+      dev file line: import { closeWithinTimeout, ProcessShutdownTimeoutError } from '../engine/close-within-timeout.js';
+      dev file line: 
+PASS  development-process-lifetime.ts line 1 is the single import from '../engine/close-within-timeout.js'
+PASS  development-process-lifetime.ts line 2 is blank
+PASS  development-process-lifetime.ts from line 3 == base lines 29-66 (waitForDevelopmentShutdown and ignoreOutputErrors untouched)
+
+--- controller diff (only the import path may change)
+diff --git a/autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts b/autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
+index 425e67d081..14c236846a 100644
+--- a/autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
++++ b/autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
+@@ -4,7 +4,7 @@ import semver from 'semver';
+ import {
+   closeWithinTimeout,
+   ProcessShutdownTimeoutError,
+-} from '../development/development-process-lifetime.js';
++} from './close-within-timeout.js';
+ import type { AutoByteusInstallation } from './autobyteus-installation.js';
+ import type {
+   EngineConfigureRequest,
+PASS  controller: exactly 1 line added and 1 removed (1 1)
+PASS  controller: the only changed lines are the module specifier
+
+--- no engine -> development import, one definition of each name
+PASS  engine/ imports nothing from development/
+PASS  'export class ProcessShutdownTimeoutError' defined once (1)
+PASS  'export const closeWithinTimeout' defined once (1)
+
+--- package.json and exports untouched
+PASS  devkit package.json, root package.json, DESIGN.md and src/index.ts unchanged
+PASS  no devkit version change
+
+verbatim check: PASS
+# exit 0

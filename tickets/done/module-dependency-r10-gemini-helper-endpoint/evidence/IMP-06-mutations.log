@@ -1,0 +1,99 @@
+# IMP-06 mutations | base-commit 735c89f767 | 2026-12-14T19:02:36Z | env -i, private network namespace (loopback only)
+# each mutant: one exact-once source edit, the four named test files, the failing tests, then `git checkout --` of the file
+## control (unmutated): exit 0; Test Files  5 passed (5) / Tests  98 passed (98)
+## M1 presence test in the refusal becomes a truthiness test [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses i
+   expected case caught: True
+   reverted: clean
+## M2 presence test for the AI Studio options becomes a truthiness test [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes
+   expected case caught: True
+   reverted: clean
+## M3 Vertex Express refusal moved after its key resolution [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  2 failed | 96 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses i
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolvi
+   expected case caught: True
+   reverted: clean
+## M4 Vertex Project is no longer refused [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolvi
+   expected case caught: True
+   reverted: clean
+## M5 an unconfigured runtime is no longer refused first [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime befor
+   expected case caught: True
+   reverted: clean
+## M6 the refusal is dropped [gemini-helper.ts]
+   exit 1; Test Files  2 failed | 3 passed (5) / Tests  5 failed | 93 passed (98)
+   FAILED × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: Vertex refuses i
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Express before resolvi
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on Vertex Project before resolvi
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > refuses a base URL on an unconfigured runtime befor
+   expected case caught: True
+   reverted: clean
+## M7 AI Studio ignores the base URL [gemini-helper.ts]
+   exit 1; Test Files  2 failed | 3 passed (5) / Tests  5 failed | 93 passed (98)
+   FAILED × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   FAILED × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the r
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > counts an empty base URL as given: AI Studio passes
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the 
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sends AI Studio calls to the base URL and resolves 
+   expected case caught: True
+   reverted: clean
+## M8 the single-attempt retry options are dropped next to a base URL [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the 
+   expected case caught: True
+   reverted: clean
+## M9 single attempt is ignored when there is no base URL [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  3 failed | 95 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on A
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on V
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on V
+   expected case caught: True
+   reverted: clean
+## M10 the single-attempt retry count changes to 2 [gemini-helper.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  4 failed | 94 passed (98)
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > keeps the single-attempt retry options next to the 
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on A
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on V
+   FAILED × tests/unit/utils/gemini-helper.test.ts > Gemini client transport: a base URL (a provider relay) and single attempt > sets only the retry options for single attempt on V
+   expected case caught: True
+   reverted: clean
+## M11 GeminiLLM passes no base URL [gemini-llm.ts]
+   exit 1; Test Files  2 failed | 3 passed (5) / Tests  6 failed | 92 passed (98)
+   FAILED × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin re
+   FAILED × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not ab
+   FAILED × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes the single-attempt flag with the same address
+   FAILED × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio)' calls the endpoint under its own path with the resolver value
+   FAILED × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > 'Gemini (AI Studio, base ending in a s…' calls the endpoint under its own path with the r
+   FAILED × tests/unit/llm/api/llm-endpoint-requests.test.ts > a client with an endpoint > Gemini refuses an endpoint on Vertex (the relay serves AI Studio only)
+   expected case caught: True
+   reverted: clean
+## M12 GeminiLLM passes the raw base URL (no trailing-slash handling) [gemini-llm.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > computes the address from its endpoint: the AI Studio origin re
+   expected case caught: True
+   reverted: clean
+## M13 GeminiLLM passes Google's own address when it has no endpoint [gemini-llm.ts]
+   exit 1; Test Files  2 failed | 3 passed (5) / Tests  7 failed | 91 passed (98)
+   FAILED × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 401 makes one SDK fetch
+   FAILED × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 429 makes one SDK fetch
+   FAILED × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiExpress' status 503 makes one SDK fetch
+   FAILED × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 401 makes one SDK fetch
+   FAILED × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 429 makes one SDK fetch
+   FAILED × tests/unit/llm/api/compaction-single-attempt-transport.test.ts > compaction invocation-local SDK retry bound > 'geminiProject' status 503 makes one SDK fetch
+   FAILED × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes no base URL without an endpoint, not Google's own addres
+   expected case caught: True
+   reverted: clean
+## M14 GeminiLLM tests the endpoint base for truthiness (an empty base is dropped) [gemini-llm.ts]
+   exit 1; Test Files  1 failed | 4 passed (5) / Tests  1 failed | 97 passed (98)
+   FAILED × tests/unit/llm/api/gemini-llm-helper-transport.test.ts > what GeminiLLM hands the Gemini client helper > passes an empty endpoint base as given (an empty string, not ab
+   expected case caught: True
+   reverted: clean
+## survivors: none (of 14 mutants)

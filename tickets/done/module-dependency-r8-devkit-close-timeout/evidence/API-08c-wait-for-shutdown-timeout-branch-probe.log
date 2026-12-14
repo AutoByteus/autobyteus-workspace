@@ -1,0 +1,32 @@
+# API-08c-wait-for-shutdown-timeout-branch-probe | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:54:31Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/probe-wait.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+=== at HEAD 62483d16e6d972849215e1e9ce6f0de3f208a626 (dist built from HEAD: has engine/close-within-timeout.js)
+{"scenario":"never","signal":"SIGINT","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+{"scenario":"never","signal":"SIGTERM","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+{"scenario":"never","signal":"SIGHUP","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+{"scenario":"fails","signal":"SIGINT","exitCode":7,"exitSignal":null,"stdout":"REJECTED close failed","stderr":""}
+{"scenario":"fails","signal":"SIGTERM","exitCode":7,"exitSignal":null,"stdout":"REJECTED close failed","stderr":""}
+{"scenario":"fails","signal":"SIGHUP","exitCode":7,"exitSignal":null,"stdout":"REJECTED close failed","stderr":""}
+{"scenario":"in-time","signal":"SIGINT","exitCode":0,"exitSignal":null,"stdout":"RESOLVED","stderr":""}
+{"scenario":"in-time","signal":"SIGTERM","exitCode":0,"exitSignal":null,"stdout":"RESOLVED","stderr":""}
+{"scenario":"in-time","signal":"SIGHUP","exitCode":0,"exitSignal":null,"stdout":"RESOLVED","stderr":""}
+runs: 9; any run over 4 s (the 300 ms budget did not fire): 0
+
+=== at the base 0de9c32a7c04ade59cd30a387ae02a91406ffc99 (dist built from the base: no engine/close-within-timeout.js)
+{"scenario":"never","signal":"SIGINT","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+{"scenario":"never","signal":"SIGTERM","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+{"scenario":"never","signal":"SIGHUP","exitCode":1,"exitSignal":null,"stdout":"READY","stderr":"Application process did not close within 300ms."}
+{"scenario":"fails","signal":"SIGINT","exitCode":7,"exitSignal":null,"stdout":"REJECTED close failed","stderr":""}
+{"scenario":"fails","signal":"SIGTERM","exitCode":7,"exitSignal":null,"stdout":"REJECTED close failed","stderr":""}
+{"scenario":"fails","signal":"SIGHUP","exitCode":7,"exitSignal":null,"stdout":"REJECTED close failed","stderr":""}
+{"scenario":"in-time","signal":"SIGINT","exitCode":0,"exitSignal":null,"stdout":"RESOLVED","stderr":""}
+{"scenario":"in-time","signal":"SIGTERM","exitCode":0,"exitSignal":null,"stdout":"RESOLVED","stderr":""}
+{"scenario":"in-time","signal":"SIGHUP","exitCode":0,"exitSignal":null,"stdout":"RESOLVED","stderr":""}
+runs: 9; any run over 4 s (the 300 ms budget did not fire): 0
+
+=== comparison (every line except the 'runs:' summary)
+IDENTICAL: 9 scenario/signal outcomes equal at HEAD and base
+returned to 62483d16e6d972849215e1e9ce6f0de3f208a626, dist rebuilt at HEAD; tracked changes: 0
+# exit 0  (2026-12-14T13:54:39Z)

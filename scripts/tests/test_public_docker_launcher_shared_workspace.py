@@ -234,7 +234,9 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             self.assertIn("/home/autobyteus/workspace", result.stdout)
             self.assertIn("/home/autobyteus/shared", result.stdout)
             run_args = read_last_run_args(env)
-            self.assertIn("autobyteus-server-0-workspace:/app/autobyteus-server-ts/workspace", run_args)
+            # FU-004 (autobyteus-344): a new node gets no `<node>-workspace` volume.
+            self.assertFalse(any(arg.endswith(":/app/autobyteus-server-ts/workspace") for arg in run_args), run_args)
+            self.assertNotIn("autobyteus-server-0-workspace", fake_volume_names(env))
             self.assertIn("autobyteus-server-0-data:/home/autobyteus/data", run_args)
             self.assertIn("autobyteus-server-0-root-home:/root", run_args)
             self.assertIn("autobyteus-server-0-chromium-profile:/home/vncuser/.config/chromium", run_args)
@@ -411,10 +413,40 @@ class PublicDockerLauncherSharedWorkspaceTest(unittest.TestCase):
             self.assertIn("my-node-root-home -> /root", storage)
             self.assertIn("my-node-chromium-profile -> /home/vncuser/.config/chromium", storage)
             self.assertIn("my-node-server-packages -> /home/autobyteus/server-packages", storage)
-            self.assertIn("my-node-workspace -> /app/autobyteus-server-ts/workspace", storage)
+            self.assertNotIn("my-node-workspace", storage)
             self.assertIn(f"{shared_root / 'nodes' / 'my-node'} -> /home/autobyteus/workspace", storage)
             self.assertIn(f"{shared_root / 'shared'} -> /home/autobyteus/shared", storage)
             self.assertIn("workspace apply keeps the named volumes", storage)
+
+            # A node that already has the old volume lists it, on its own line after the other named volumes.
+            write_fake_volume(env, "my-node-workspace")
+            storage = run_launcher(env, "storage", "--name", "My Node").stdout
+            self.assertIn(
+                "my-node-server-packages -> /home/autobyteus/server-packages (server packages the node installed in place, "
+                "and the starter's update state)\n  my-node-workspace -> /app/autobyteus-server-ts/workspace "
+                "(existing build/runtime workspace volume)\nHost bind mounts",
+                storage,
+            )
+
+    def test_an_existing_node_keeps_its_workspace_volume_and_config_hash_fu004(self) -> None:
+        """autobyteus-344 FU-004: the volume, the hash line and the storage line stay for a node that has the volume."""
+        with fake_docker_environment() as env:
+            write_fake_volume(env, "autobyteus-server-0-workspace")
+            run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
+            run_args = read_last_run_args(env)
+            self.assertIn("autobyteus-server-0-workspace:/app/autobyteus-server-ts/workspace", run_args)
+            label_with_volume = next(arg for arg in run_args if arg.startswith("com.autobyteus.configHash="))
+
+            # Its next upgrade finds the same configuration: no recreation.
+            result = run_launcher(env, "upgrade", "--all")
+            self.assertNotIn("Recreating the container of autobyteus-server-0", result.stdout)
+            self.assertEqual(1, len(read_run_arg_records(env)))
+            assert_no_volume_or_prune_calls(self, env)
+
+        with fake_docker_environment() as env:
+            run_launcher(env, "new-container", "--image", "autobyteus/test", "--tag", "v1")
+            label_without_volume = next(arg for arg in read_last_run_args(env) if arg.startswith("com.autobyteus.configHash="))
+            self.assertNotEqual(label_with_volume, label_without_volume)
 
     def test_workspace_apply_all_recreates_stale_containers_with_current_bind_mounts(self) -> None:
         with fake_docker_environment() as env:
@@ -1017,6 +1049,7 @@ def write_v8_node(env: dict[str, str], node_name: str, backend_port: int) -> Non
         encoding="utf-8",
     )
     write_fake_container(env, node_name, node_name, config_hash="v8-config-hash")
+    write_fake_volume(env, f"{node_name}-workspace")  # every node before autobyteus-344 has it
 
 
 def entry_shell_quote(value: str) -> str:
@@ -1051,9 +1084,10 @@ def read_call_records_or_empty(env: dict[str, str]) -> list[list[str]]:
 
 
 def assert_no_volume_or_prune_calls(test_case: unittest.TestCase, env: dict[str, str]) -> None:
+    """No call creates, removes or prunes a volume; `volume inspect` only reads whether one exists (FU-004)."""
     test_case.assertFalse(
         any(
-            record[:1] == ["volume"] or "prune" in record
+            (record[:1] == ["volume"] and record[1:2] != ["inspect"]) or "prune" in record
             for record in read_call_records_or_empty(env)
         )
     )
@@ -1193,6 +1227,8 @@ class fake_docker_environment:
         home = root / "home"
         shared_root = root / "shared workspace"
         docker_config = root / "docker-config"
+        published = root / "published-launcher"
+        published.mkdir()
         self.fake_root.mkdir()
         fake_bin.mkdir()
         home.mkdir()
@@ -1215,6 +1251,9 @@ class fake_docker_environment:
                 "HOME": str(home),
                 "SHELL": "/bin/bash",
                 "AUTOBYTEUS_DOCKER_SHARED_WORKSPACE_DIR": str(shared_root),
+                # The launcher's published files (FU-009 reads launcher-revision.json there): a local folder, never
+                # the network. A test writes the file there to publish a revision.
+                "AUTOBYTEUS_DOCKER_PUBLIC_SOURCE_BASE": published.as_uri(),
             }
         )
         if self.state == "default":

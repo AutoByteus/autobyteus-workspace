@@ -1,0 +1,27 @@
+# API-01-fresh-clone-state | 62483d16e6d972849215e1e9ce6f0de3f208a626 | 2026-12-14T13:37:56Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api101r8/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api101r8/gate/clone HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+HEAD=62483d16e6d972849215e1e9ce6f0de3f208a626
+branch: HEAD
+base 0de9c32a7c04ade59cd30a387ae02a91406ffc99 present in the clone: commit
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-application-devkit/node_modules
+absent  autobyteus-application-devkit/dist
+absent  autobyteus-application-devkit/.tmp-tests
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+the moved module: old path src/development/close-within-timeout.ts absent; new path src/engine/close-within-timeout.ts present
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-application-devkit/src/development/development-process-lifetime.ts
+M	autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
+A	autobyteus-application-devkit/src/engine/close-within-timeout.ts
+M	autobyteus-application-devkit/tests/autobyteus-engine.test.mjs
+--- shortstat:
+ 4 files changed, 85 insertions(+), 28 deletions(-)
+# exit 0  (2026-12-14T13:37:56Z)

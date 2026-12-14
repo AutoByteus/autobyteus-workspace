@@ -135,7 +135,7 @@ describe("Agent-runtime update notifications and automatic runtime updates (real
 
   it("API-20 (AC-018, AC-005 runtimes, AR-007): the first tick checks the installed runtimes in the background; newer versions are notified, nothing is updated", async () => {
     expect((await gql(docs.GET_UPDATE_AUTOMATION_SETTINGS!)).updateAutomationSettings)
-      .toMatchObject({ desktopEmbeddedNode: true, intervals: { agentRuntimes: 60 }, automaticUpdates: { agentRuntimes: false } });
+      .toMatchObject({ checksAgentRuntimes: true, intervals: { agentRuntimes: 60 }, automaticUpdates: { agentRuntimes: false } });
     await vi.advanceTimersByTimeAsync(FIRST_TICK_DELAY_MS);
     await until(async () => (await notifications()).filter((row) => row.kind === "AGENT_RUNTIME").length === 2, "two runtime notifications");
     await settle();

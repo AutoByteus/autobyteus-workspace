@@ -1,0 +1,12 @@
+# IMP-07 web-electron-picked
+# Command: cd autobyteus-web && pnpm exec vitest run --config ./electron/vitest.config.ts <the web-electron files of IMP-00> --maxWorkers=2
+# Commit: 0aa8dca914 (run on the uncommitted working tree over d9b010caa9; no file this check reads changed before the commit)
+# Environment: macOS 26.5.2 (Darwin 25.5.0) arm64, Node v22.23.1, pnpm 10.28.2, Python 3.9.6, Docker 29.0.1
+# Date: 2026-12-14 14:46 (local time, log written)
+# Worktree: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-344-harnesses-on-every-node
+
+## /tmp/ab344-web-electron.log (excerpt: 4 of 34 lines matching /Test Files|Tests  |Start at|Duration| FAIL /; full log not committed)
+ Test Files  23 passed (23)
+      Tests  295 passed (295)
+   Start at  14:46:20
+   Duration  5.33s (transform 395ms, setup 0ms, collect 898ms, tests 3.95s, environment 2ms, prepare 964ms)

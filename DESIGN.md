@@ -185,12 +185,15 @@ how to apply them; they do not replace user-approved product requirements.
      source: `autobyteus-server-ts` `prepare:source`) instead of a second list
      that drifts when the first one grows;
    - proves it on a fresh start: a clean clone with `pnpm install
-     --frozen-lockfile` only, running the gate; and, for a change to a build
-     step or gate, the build-only release run on the ticket branch before it
-     is merged (`pnpm release:test --ref <branch>` for the desktop build, the
-     Server Docker Release's own `build_only` run for the server image;
-     RELEASE.md). Local runs and clean clones that built the packages first
-     do not count.
+     --frozen-lockfile` only, running the gate; and, when a release path runs
+     the changed build step or gate (a release workflow, a Dockerfile, or the
+     desktop or server release build; `git grep` over `.github/workflows`, the
+     Dockerfiles and the release scripts shows which), the build-only release
+     run on the ticket branch before it is merged (`pnpm release:test --ref
+     <branch>` for the desktop build, the Server Docker Release's own
+     `build_only` run for the server image; RELEASE.md). A gate that no release
+     path runs is proved by the fresh start alone. Local runs and clean clones
+     that built the packages first do not count.
 
    Two releases failed this way: `v1.5.9-beta.14` and `v1.5.11-beta.11`
    (records: `tickets/done/test-and-tooling-hygiene-294/release-deployment-report.md`,
