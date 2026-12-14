@@ -1,6 +1,6 @@
 # API/E2E execution coverage report — autobyteus-792 — Parts A and B
 
-Current assessment: API-REV-011 (Part B, IR-014 and the base merge) **Pass, 95.1%**. Every release build job passes on the merged tree; the two Windows screens name their own button; the Mac app is unchanged. API-REV-010 holds the real Windows PC evidence. See the last two sections. API-REV-003 covers Part A2. API-REV-002 covers the prior setup-record refusal boundary. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
+Current assessment: API-REV-012 **Pass, 95.0%**. The Linux desktop app, an upgrade from the previous release and the Linux server container run on the merged code (Ubuntu 24.04 arm64 VM). x64 Linux was built but not run. API-REV-011 covers the base merge, API-REV-010 the real Windows PC. API-REV-003 covers Part A2. The SR-001 interpretation of AC-A2 was too broad; do not use the earlier result as clearance for d46741823d.
 
 ## Round and routing — historical baseline
 
@@ -1042,7 +1042,7 @@ Only the criteria the merge or IR-014 reaches are re-proven; every other row of 
 | AC | Status | Cases and evidence, limits |
 | --- | --- | --- |
 | B9 | Proven; Windows installed app not re-run | B-UI-011: the shipped Windows renderer, each screen names its own button and the holder. Refusal and recovery themselves on the real PC: API-REV-010 (B-PC-010-first-holder, -later-holder), source unchanged. |
-| B11 | Proven | B-CI-011 (all platforms build and start), B-SHELL-011 (merged Mac app), B-PNET-011, B-REUSE-011 (web 7236, Electron 688). `entrypoint.sh` in a real container stays Not Tested, accepted by DEC-026. |
+| B11 | Proven | B-CI-011 (all platforms build; on Linux the packaged server starts; the Linux app itself was not opened here, see API-REV-012), B-SHELL-011 (merged Mac app), B-PNET-011, B-REUSE-011 (web 7236, Electron 688). `entrypoint.sh` in a real container stays Not Tested, accepted by DEC-026. |
 | B12 | Proven | B-ART-011: installer 144,280,580 B, no resources/server. |
 | B14 | Proven by DEC-022 | B-CI-011: WSL archive check on the runner; B-ART-011: the archive’s starter equals the commit. |
 
@@ -1059,3 +1059,44 @@ Only the criteria the merge or IR-014 reaches are re-proven; every other row of 
 | Durable regressions | 95 | Specs assert each screen’s button name in both languages and that Mac/Linux text is unchanged; they pass in the whole suites. |
 
 **Pass — 666/7 = 95.1%; no category below 90%. Broader validation Required and executed.** No durable test changed, so no further test-code review is requested; CRR-016 stands. Next: delivery.
+
+## API-REV-012 • 2026-12-14 • Linux desktop app, upgrade and server container
+
+Requested by the user after API-REV-011; Delivery holds the v1.5.17-beta.2 tag on it. Same build as API-REV-011 (7def4fb3e0; app code equal to merged b6882cd23a, which differs only in documents and `tsconfig.tests.json`). Paths relative to evidence/.
+
+### Cases
+
+| Case | Command / environment | Result | Evidence / interpretation |
+| --- | --- | --- | --- |
+| B-LINUX-012 | CI linux-arm64 AppImage in a Lima VM, Ubuntu 24.04.5 arm64, virtual screen (Xvfb + openbox), default profile and port, no data: first start, Phone Setup, Settings restart, another program takes 29695 during a restart, release, Restart Server, close the window (B-LINUX-012-journey.mjs, -run-journey.sh) | Pass | B-LINUX-012-desktop.log: running, health 200 three times, listener is the app's child; wslNetworking null, no wsl card; conflict screen names node and keeps "Restart Server controls only this app's managed backend…"; exit 0, no listener or server process left. Screens -desktop-1…5 (the square on the error screen is a missing emoji font in the minimal VM) |
+| B-LINUX-012 (first run) | the same AppImage with no permission given | Expected behaviour | -first-run.log, -first-run-dialog.png: Ubuntu 24.04 blocks the portable sandbox, the launcher shows its "Install AutoByteus" dialog; Cancel closes the app. `linux-install` has no change in this ticket |
+| B-LINUX-012-upgrade | previous release v1.5.17-beta.1 AppImage from clean (creates an agent), then the ticket build on that data | Pass | -upgrade-previous.log and -upgrade-new.log: both full journeys pass; the agent is still there; same conflict message (-previous-release-port-conflict.png). The one difference: the network answer has the new field `wslNetworking: null` (additive) |
+| B-LINUX-012-docker | `autobyteus-docker.sh new-container --image autobyteus/autobyteus-server@sha256:5dc816b8…` with Docker inside the VM, then health, processes, `docker restart` | Pass | -docker.log: entrypoint.sh → supervisord → starter.mjs → server 1.5.17-beta.1; health 200, again 6 s after restart; no port-busy or exit error; 20/20 starter files equal the merged commit |
+
+### How it differs from a user's machine, and what is not shown
+
+- arm64 only. The x64 AppImage and image are built by CI (packaged-server startup passed on x64) but were not run here.
+- A virtual screen with a small window manager, not the GNOME desktop.
+- The app-specific AppArmor permission was added by hand with the product's own profile text. The dialog's Install path downloads the published release, which this build is not; that path's code is unchanged by the ticket and was not run.
+- No model provider, key or agent run on Linux.
+- Script errors on the way: the first two journey attempts stopped on a too-early "running" wait and a request made outside the window; the previous release's first journey stopped on the new network field. Each was fixed and rerun from clean.
+
+### Acceptance-Criteria Proof — API-REV-012
+
+| AC | Status | Cases and evidence, limits |
+| --- | --- | --- |
+| B11 | Proven; Linux x64 app not run | B-LINUX-012, -upgrade, -docker, with API-REV-011's suites and Mac run. `entrypoint.sh` in a real container (accepted untested by DEC-026) is now run on arm64. |
+
+### Final confidence and result — API-REV-012
+
+| Category | % | Basis and gap |
+| --- | ---: | --- |
+| Requirements and acceptance | 96 | Linux behaviour shown running, not only by suites. x64 app not run. |
+| Boundary directness | 96 | The CI AppImage and server image themselves, on a real Linux kernel. |
+| Cross-boundary integration | 95 | App to its server, upgrade on old data, public launcher to the container. |
+| Environment and identity | 92 | arm64 VM, virtual screen, permission granted by hand. |
+| Failure, lifecycle and recovery | 96 | Port conflict and recovery, restart, quit, upgrade, container restart. |
+| User surface | 95 | Real windows captured; no GNOME desktop. |
+| Durable regressions | 95 | Unchanged from API-REV-011. |
+
+**Pass — 665/7 = 95.0%; no category below 90%.** No failure from this ticket's change. No durable test changed. No follow-up.

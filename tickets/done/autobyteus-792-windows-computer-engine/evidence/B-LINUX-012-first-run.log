@@ -1,0 +1,4 @@
+# B-LINUX-012-first-run | 2026-12-14T07:27:29Z | 7def4fb3e0 build (run 49225904656 / 49225908790), app code equal to merged b6882cd23a | macOS arm64 host, Lima 2.3.1 vz VM, Ubuntu 24.04 arm64
+# consent.sh: stock restriction, no permission: the AppImage cannot sandbox, shows the install dialog (screenshot), Cancel closes it
+[4768:1214/081753.519389:FATAL:sandbox/linux/suid/client/setuid_sandbox_host.cc:166] The SUID sandbox helper binary was found, but is not configured correctly. Rather than run without sandboxing I'm aborting now. You need to make sure that /tmp/.mount_app.ApgabCnE/chrome-sandbox is owned by root and has mode 4755.
+installation cancelled or dialog unavailable; open the AppImage from a terminal to retry
