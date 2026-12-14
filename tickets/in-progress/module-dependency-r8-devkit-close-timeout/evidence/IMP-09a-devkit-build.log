@@ -1,0 +1,8 @@
+# IMP-09a-devkit-build | 36959d699f | 2026-12-14T13:23:49Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-application-devkit build
+Private net: loopback only
+
+> @autobyteus/application-devkit@0.4.2 build /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout/autobyteus-application-devkit
+> tsc -p tsconfig.build.json
+
+# exit 0

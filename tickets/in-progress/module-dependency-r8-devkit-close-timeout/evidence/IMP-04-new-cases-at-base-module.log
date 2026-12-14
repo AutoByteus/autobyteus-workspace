@@ -1,0 +1,40 @@
+# IMP-04-new-cases-at-base-module | bf1eb1a396 | 2026-12-14T13:19:16Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm -C autobyteus-application-devkit exec node --import ./tests/helpers/raised-minimum.mjs --test --test-name-pattern closeWithinTimeout tests/autobyteus-engine.test.mjs
+Private net: loopback only
+TAP version 13
+# Subtest: closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+ok 1 - closeWithinTimeout: a close that finishes in time resolves and leaves no timer pending
+  ---
+  duration_ms: 0.996166
+  type: 'test'
+  ...
+# Subtest: closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+# (node:82145) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+ok 2 - closeWithinTimeout: a close that never finishes rejects with a ProcessShutdownTimeoutError naming the label and the budget
+  ---
+  duration_ms: 20.799333
+  type: 'test'
+  ...
+# Subtest: closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+ok 3 - closeWithinTimeout: a close that fails with another error rejects with that same error and leaves no timer pending
+  ---
+  duration_ms: 0.304625
+  type: 'test'
+  ...
+# Subtest: closeWithinTimeout: without a budget the close gets 15000 ms
+ok 4 - closeWithinTimeout: without a budget the close gets 15000 ms
+  ---
+  duration_ms: 1.559667
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.91775
+# exit 0

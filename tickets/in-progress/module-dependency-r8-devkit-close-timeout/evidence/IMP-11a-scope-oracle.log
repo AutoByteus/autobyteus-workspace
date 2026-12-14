@@ -1,0 +1,33 @@
+# IMP-11a-scope-oracle | 36959d699f | 2026-12-14T13:28:35Z | Linux aarch64, node v22.23.5
+# cmd: bash /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout/tickets/in-progress/module-dependency-r8-devkit-close-timeout/evidence/IMP-scripts/imp-scope-oracle.sh 0de9c32a7c
+base: 0de9c32a7c   HEAD: 36959d699f
+
+--- changed paths outside tickets/ (name-status)
+M	autobyteus-application-devkit/src/development/development-process-lifetime.ts
+M	autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
+A	autobyteus-application-devkit/src/engine/close-within-timeout.ts
+M	autobyteus-application-devkit/tests/autobyteus-engine.test.mjs
+PASS  exactly the four planned paths, kinds A, M, M, M
+
+--- numstat
+1	27	autobyteus-application-devkit/src/development/development-process-lifetime.ts
+1	1	autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts
+27	0	autobyteus-application-devkit/src/engine/close-within-timeout.ts
+56	0	autobyteus-application-devkit/tests/autobyteus-engine.test.mjs
+
+PASS  test file: no line removed (0)
+PASS  test file: exactly four closeWithinTimeout cases added (4)
+PASS  test file: its only new module import is ../dist/engine/close-within-timeout.js
+
+PASS  no manifest, script, tsconfig, doc, rule file or other package changed (0 other paths)
+
+--- file size guardrail (effective non-empty lines, source files the change touched)
+autobyteus-application-devkit/src/engine/close-within-timeout.ts: 26 non-empty lines (base: 0)
+PASS    not taken above 500 and not grown while already above it
+autobyteus-application-devkit/src/development/development-process-lifetime.ts: 38 non-empty lines (base: 63)
+PASS    not taken above 500 and not grown while already above it
+autobyteus-application-devkit/src/engine/autobyteus-engine-controller.ts: 333 non-empty lines (base: 333)
+PASS    not taken above 500 and not grown while already above it
+
+scope oracle: PASS
+# exit 0

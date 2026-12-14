@@ -1,0 +1,9 @@
+# IMP-10a-sdk-verify | 36959d699f | 2026-12-14T13:24:26Z | Linux aarch64, node v22.23.5
+# cmd: iso pnpm application-sdk:verify
+Private net: loopback only
+
+> autobyteus-workspace@ application-sdk:verify /home/autobyteus/workspace/.codex/worktrees/module-dependency-r8-devkit-close-timeout
+> node scripts/application-sdk/application-sdk-release.mjs verify
+
+Application SDK versions are consistent.
+# exit 0
