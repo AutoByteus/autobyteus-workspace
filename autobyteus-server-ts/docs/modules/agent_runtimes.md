@@ -196,12 +196,14 @@ The store is `<data>/agent-runtimes/`:
   "<command> is not installed on this node yet.".
 - `<command>/<version>/` — store copies; `node/<version>/` — the private Node
   (pinned version and SHA-256 per platform, `private-node.ts`); `.staging/` —
-  an install in progress.
+  installs in progress, each with its own npm cache beside its folder
+  (`<folder>.npm-cache`), removed with it whatever the outcome.
 - `state.json` — per command `active`, `previous` and `skipped`
   (`node-installs-state.ts`; read tolerantly, written atomically).
 
 `AgentRuntimeNodeInstalls` (`agent-runtime-node-installs.ts`) owns it, one
-queue per command:
+queue per command. Installs of different commands run at the same time, so no
+install shares or removes another's files:
 
 - At start it writes the shims and records the image copies, then in the
   background refreshes image references to the image's versions, switches to a

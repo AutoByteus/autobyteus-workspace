@@ -1,7 +1,40 @@
 import fs from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { installEntryOfCommand } from "../../../../src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.js";
+import {
+  createPackageInstaller, type PackageProcessFactory,
+} from "../../../../src/runtime-management/agent-runtime-installs/runtime-package-install.js";
 import { harness, versionProgram, type Harness } from "./node-installs-fixtures.js";
+
+/**
+ * A fake npm for the real package installer: it fills its cache, waits until released, and needs its cache to the
+ * end, as npm does (a cache removed under it fails the install, NI-02); then it writes the copy into `--prefix`.
+ */
+const fakeNpm = () => {
+  const running = new Map<string, Readonly<{ cache: string; release: () => void }>>();
+  const factory: PackageProcessFactory = (argv, options) => {
+    const staging = argv[argv.indexOf("--prefix") + 1]!;
+    const spec = argv[argv.length - 1]!;
+    const command = (["codex", "claude", "grok", "dsh"] as const).find((name) => {
+      const source = installEntryOfCommand(name).source;
+      return source.kind === "npm" && spec.startsWith(`${source.packageName}@`);
+    })!;
+    const cache = options.env.npm_config_cache!;
+    fs.mkdirSync(cache, { recursive: true });
+    fs.writeFileSync(path.join(cache, "index"), command);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    running.set(command, { cache, release });
+    const finished = gate.then(() => {
+      if (fs.readFileSync(path.join(cache, "index"), "utf8") !== command) throw new Error("cache changed");
+      versionProgram(path.join(staging, installEntryOfCommand(command).entry), command, spec.slice(spec.lastIndexOf("@") + 1));
+      return { exitCode: 0, output: "", cancelled: false, timedOut: false };
+    }).catch((error: Error) => ({ exitCode: 1, output: `npm error ${error.message}`, cancelled: false, timedOut: false }));
+    return { latestLine: () => null, cancel: () => undefined, finished };
+  };
+  return { factory, running };
+};
 
 let h: Harness | null = null;
 afterEach(() => { h?.cleanup(); h = null; });
@@ -203,6 +236,52 @@ describe("AgentRuntimeNodeInstalls: update (C-10)", () => {
     expect(outcome).toEqual({ result: "failed", error: "Could not install the private Node: network down" });
     expect(packageInstalls).toEqual([]);
     expect(state().runtimes).toEqual({ codex: { active: { source: "image", version: "0.177.4" } } });
+  });
+
+  it("two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002)", async () => {
+    const npm = fakeNpm();
+    const { installs, strategyOf, run, store } = await open({
+      images: { codex: "0.177.4", grok: "1.0.106" }, packageInstaller: createPackageInstaller(npm.factory),
+    });
+    await installs.reconcile();
+    const codex = installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0");
+    const grok = installs.startUpdate(strategyOf("grok"), "grok", "1.0.106", "1.0.112");
+    await vi.waitFor(() => expect([...npm.running.keys()].sort()).toEqual(["codex", "grok"]));
+    const codexCache = npm.running.get("codex")!.cache;
+    const grokCache = npm.running.get("grok")!.cache;
+    expect(codexCache).not.toBe(grokCache);
+
+    npm.running.get("codex")!.release();
+    expect(await codex.finished).toEqual({ result: "installed", version: "0.178.0" });
+    expect(fs.existsSync(codexCache)).toBe(false);
+    expect(fs.readFileSync(path.join(grokCache, "index"), "utf8")).toBe("grok");
+
+    npm.running.get("grok")!.release();
+    expect(await grok.finished).toEqual({ result: "installed", version: "1.0.112" });
+    expect(await run("codex")).toBe("0.178.0");
+    expect(await run("grok")).toBe("1.0.112");
+    expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
+  });
+
+  it("an install that throws leaves no staging folder behind and skips nothing", async () => {
+    const { installs, state, strategyOf, store } = await open({
+      images: { codex: "0.177.4" }, installs: () => ({ throws: "disk unplugged" }),
+    });
+    await installs.reconcile();
+    expect(await installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0").finished)
+      .toEqual({ result: "failed", error: "disk unplugged" });
+    expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
+    expect(state().runtimes).toEqual({ codex: { active: { source: "image", version: "0.177.4" } } });
+  });
+
+  it("a failed install leaves no staging folder behind", async () => {
+    const { installs, strategyOf, store } = await open({
+      images: { codex: "0.177.4" }, installs: () => ({ fail: "npm error E404" }),
+    });
+    await installs.reconcile();
+    expect(await installs.startUpdate(strategyOf("codex"), "codex", "0.177.4", "0.178.0").finished)
+      .toEqual({ result: "failed", error: "npm error E404" });
+    expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
   });
 
   it("agy installs with its vendor script, without a Node, into the version folder it reports", async () => {

@@ -11,8 +11,14 @@ export type PackageInstallRequest = Readonly<{
   version: string;
   stagingDir: string;
   nodeDir: string | null;
-  npmCacheDir: string;
 }>;
+
+/**
+ * The npm cache of one install, beside its staging folder (CR-002): installs of different commands run at the same
+ * time, so none shares or removes another's files. Removed when its install ends; a leftover goes with the command's
+ * other staging leftovers at the next start.
+ */
+export const npmCacheOf = (stagingDir: string): string => `${stagingDir}.npm-cache`;
 
 /** A running install: its progress line, cancel, and its result (never rejects). */
 export type PackageInstall = Readonly<{
@@ -39,7 +45,7 @@ const describe = (result: RuntimeProcessResult, label: string): Readonly<{ ok: b
 
 /**
  * The exact install command per source kind: `npm install --prefix <staging> <package>@<version>` with the private
- * Node's npm (its cache in the store, the Node first on `PATH` for install scripts, `GROK_HOME` in staging), or the
+ * Node's npm (its own cache beside the staging folder, the Node first on `PATH` for install scripts, `GROK_HOME` in staging), or the
  * vendor's script with `--dir <staging>` (it installs its newest version).
  */
 export const createPackageInstaller = (
@@ -52,22 +58,26 @@ export const createPackageInstaller = (
   const run = async (): Promise<Readonly<{ ok: boolean; output: string }>> => {
     if (entry.source.kind === "npm") {
       if (!request.nodeDir) return { ok: false, output: "No private Node to install with." };
+      const npmCache = npmCacheOf(request.stagingDir);
       const env = {
         ...process.env,
         ...entry.installEnvironment,
         PATH: [path.join(request.nodeDir, "bin"), process.env.PATH ?? ""].join(path.delimiter),
-        npm_config_cache: request.npmCacheDir,
+        npm_config_cache: npmCache,
         npm_config_update_notifier: "false",
         GROK_HOME: path.join(request.stagingDir, ".grok-home"),
       };
-      current = createProcess([
-        nodeExecutable(request.nodeDir), npmCli(request.nodeDir), "install", "--prefix", request.stagingDir,
-        "--no-fund", "--no-audit", "--loglevel=error", `${entry.source.packageName}@${request.version}`,
-      ], { timeoutMs: OPERATION_TIMEOUT_MS, env });
-      if (cancelled) current.cancel();
-      const result = describe(await current.finished, `npm install ${entry.source.packageName}@${request.version}`);
-      fs.rmSync(path.join(request.stagingDir, ".grok-home"), { recursive: true, force: true });
-      return result;
+      try {
+        current = createProcess([
+          nodeExecutable(request.nodeDir), npmCli(request.nodeDir), "install", "--prefix", request.stagingDir,
+          "--no-fund", "--no-audit", "--loglevel=error", `${entry.source.packageName}@${request.version}`,
+        ], { timeoutMs: OPERATION_TIMEOUT_MS, env });
+        if (cancelled) current.cancel();
+        return describe(await current.finished, `npm install ${entry.source.packageName}@${request.version}`);
+      } finally {
+        fs.rmSync(path.join(request.stagingDir, ".grok-home"), { recursive: true, force: true });
+        fs.rmSync(npmCache, { recursive: true, force: true });
+      }
     }
     let script: string;
     try {

@@ -11,7 +11,7 @@ import { findCommandOnPath, shimText } from "../../../../src/runtime-management/
 import {
   installPrivateNode, nodeDirForShims, nodePlatformKey, PRIVATE_NODE_PIN,
 } from "../../../../src/runtime-management/agent-runtime-installs/private-node.js";
-import { createPackageInstaller } from "../../../../src/runtime-management/agent-runtime-installs/runtime-package-install.js";
+import { createPackageInstaller, npmCacheOf } from "../../../../src/runtime-management/agent-runtime-installs/runtime-package-install.js";
 import { compareRuntimeVersions } from "../../../../src/runtime-management/agent-runtimes/runtime-version.js";
 import { fakeNodeTarball, script } from "./node-installs-fixtures.js";
 
@@ -160,23 +160,42 @@ describe("the catalog and the private Node pin (C-5, C-6)", () => {
 });
 
 describe("package installs (RuntimePackageInstall)", () => {
-  it("runs npm with the private Node into staging, its cache in the store and the Node first on PATH", async () => {
+  it("runs npm with the private Node into staging, its own cache beside staging and the Node first on PATH", async () => {
+    const staging = path.join(folder, "grok-1");
     const calls: { argv: readonly string[]; env: NodeJS.ProcessEnv }[] = [];
     const start = createPackageInstaller((argv, options) => {
       calls.push({ argv, env: options.env });
+      fs.mkdirSync(options.env.npm_config_cache!, { recursive: true });
+      fs.writeFileSync(path.join(options.env.npm_config_cache!, "index"), "cached");
       return { latestLine: () => "added 2 packages", cancel: () => undefined, finished: Promise.resolve({ exitCode: 0, output: "", cancelled: false, timedOut: false }) };
     });
-    const install = start({ entry: installEntryOfCommand("grok"), version: "1.0.112", stagingDir: "/s/grok-1", nodeDir: "/n/24.24.0", npmCacheDir: "/s/.npm-cache" });
+    const install = start({ entry: installEntryOfCommand("grok"), version: "1.0.112", stagingDir: staging, nodeDir: "/n/24.24.0" });
     expect(await install.finished).toEqual({ ok: true, output: "" });
     expect(calls[0]!.argv).toEqual([
-      "/n/24.24.0/bin/node", "/n/24.24.0/lib/node_modules/npm/bin/npm-cli.js", "install", "--prefix", "/s/grok-1",
+      "/n/24.24.0/bin/node", "/n/24.24.0/lib/node_modules/npm/bin/npm-cli.js", "install", "--prefix", staging,
       "--no-fund", "--no-audit", "--loglevel=error", "@xai-official/grok@1.0.112",
     ]);
     expect(calls[0]!.env).toMatchObject({
-      npm_config_cache: "/s/.npm-cache", GROK_HOME: "/s/grok-1/.grok-home", npm_config_ignore_scripts: "false",
+      npm_config_cache: `${staging}.npm-cache`, GROK_HOME: `${staging}/.grok-home`, npm_config_ignore_scripts: "false",
     });
+    expect(npmCacheOf(staging)).toBe(`${staging}.npm-cache`);
     expect(calls[0]!.env.PATH!.startsWith("/n/24.24.0/bin")).toBe(true);
     expect(install.latestLine()).toBe("added 2 packages");
+    expect(fs.existsSync(npmCacheOf(staging))).toBe(false);
+  });
+
+  it("removes its own npm cache when npm fails, and only its own (CR-002)", async () => {
+    const staging = path.join(folder, "codex-1");
+    const other = npmCacheOf(path.join(folder, "grok-2"));
+    fs.mkdirSync(other, { recursive: true });
+    const start = createPackageInstaller((_argv, options) => {
+      fs.mkdirSync(options.env.npm_config_cache!, { recursive: true });
+      return { latestLine: () => null, cancel: () => undefined, finished: Promise.resolve({ exitCode: 1, output: "npm error", cancelled: false, timedOut: false }) };
+    });
+    const result = await start({ entry: installEntryOfCommand("codex"), version: "0.178.0", stagingDir: staging, nodeDir: "/n/24.24.0" }).finished;
+    expect(result).toEqual({ ok: false, output: "npm error" });
+    expect(fs.existsSync(npmCacheOf(staging))).toBe(false);
+    expect(fs.existsSync(other)).toBe(true);
   });
 
   it("runs the vendor script with --dir and reports its failure output", async () => {
@@ -187,7 +206,7 @@ describe("package installs (RuntimePackageInstall)", () => {
       expect(fs.readFileSync(argv[1]!, "utf8")).toBe("#!/bin/bash\necho hi\n");
       return { latestLine: () => null, cancel: () => undefined, finished: Promise.resolve({ exitCode: 1, output: "Fatal: Unsupported", cancelled: false, timedOut: false }) };
     }, async () => "#!/bin/bash\necho hi\n");
-    const result = await start({ entry: installEntryOfCommand("agy"), version: "1.5.31", stagingDir: staging, nodeDir: null, npmCacheDir: "/c" }).finished;
+    const result = await start({ entry: installEntryOfCommand("agy"), version: "1.5.31", stagingDir: staging, nodeDir: null }).finished;
     expect(result).toEqual({ ok: false, output: "Fatal: Unsupported" });
     expect(calls[0]!.slice(0, 1).concat(calls[0]!.slice(2))).toEqual(["bash", "--dir", staging]);
     expect(fs.existsSync(calls[0]![1]!)).toBe(false);

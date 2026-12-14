@@ -6,7 +6,7 @@ import { create } from "tar";
 import { vi } from "vitest";
 import { AgentRuntimeNodeInstalls } from "../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.js";
 import { installEntryOfCommand, type NodeInstallCommand } from "../../../../src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.js";
-import type { PackageInstallRequest } from "../../../../src/runtime-management/agent-runtime-installs/runtime-package-install.js";
+import type { PackageInstallRequest, StartPackageInstall } from "../../../../src/runtime-management/agent-runtime-installs/runtime-package-install.js";
 import type { AgentRuntimeStrategy } from "../../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
 import { readRuntimeVersion } from "../../../../src/runtime-management/agent-runtimes/runtime-version.js";
 
@@ -41,7 +41,9 @@ export const harness = async (input: Readonly<{
   images?: Partial<Record<NodeInstallCommand, string>>;
   newest?: Partial<Record<NodeInstallCommand, string>>;
   /** What a package install of a version writes: the printed version (default: the requested one), or a failure. */
-  installs?: (request: PackageInstallRequest) => Readonly<{ prints?: string; fail?: string }>;
+  installs?: (request: PackageInstallRequest) => Readonly<{ prints?: string; fail?: string; throws?: string }>;
+  /** Replaces the fake package install (e.g. the real installer over a fake npm process). */
+  packageInstaller?: StartPackageInstall;
   automatic?: boolean;
   temporary?: boolean;
   /** Breaks the download of the private Node. */
@@ -88,8 +90,10 @@ export const harness = async (input: Readonly<{
     },
     startPackageInstall: (request) => {
       packageInstalls.push(request);
+      if (input.packageInstaller) return input.packageInstaller(request);
       const plan = input.installs?.(request) ?? {};
       const finished = (async () => {
+        if (plan.throws) throw new Error(plan.throws);
         if (plan.fail) return { ok: false, output: plan.fail };
         const program = path.join(request.stagingDir, request.entry.entry);
         versionProgram(program, request.entry.command, plan.prints ?? request.version);

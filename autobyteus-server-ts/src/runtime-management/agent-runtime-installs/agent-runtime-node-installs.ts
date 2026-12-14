@@ -196,28 +196,31 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     const installed = await this.installIntoStaging(entry, version, control);
     if (!installed.ok) return { result: "failed", error: installed.error };
     const staging = installed.stagingDir;
-    const copyVersion = installed.version;
-    if (copyVersion === null) {
-      removeFolder(staging);
-      this.setSkipped(entry.command, { version, reason: "failedCheck" });
-      return { result: "failed", error: `${entry.command} ${version} did not start on this node; ${kept}.` };
-    }
-    const folder = this.layout.versionDir(entry.command, copyVersion);
-    fs.mkdirSync(this.layout.commandDir(entry.command), { recursive: true });
-    removeFolder(folder);
-    fs.renameSync(staging, folder);
-    const copy: CopyRef = { source: "store", version: copyVersion };
-    const keepSkip = before.skipped && compareRuntimeVersions(copyVersion, before.skipped.version) <= 0 ? before.skipped : null;
-    this.switchTo(entry.command, commandState({ active: copy, previous: before.active, skipped: keepSkip }));
-    const read = await strategy.readVersion(this.layout.shim(entry.command)).catch(() => null);
-    if (read !== copyVersion) {
-      this.switchTo(entry.command, commandState({ ...before, skipped: { version: copyVersion, reason: "failedCheck" } }));
+    try {
+      const copyVersion = installed.version;
+      if (copyVersion === null) {
+        this.setSkipped(entry.command, { version, reason: "failedCheck" });
+        return { result: "failed", error: `${entry.command} ${version} did not start on this node; ${kept}.` };
+      }
+      const folder = this.layout.versionDir(entry.command, copyVersion);
+      fs.mkdirSync(this.layout.commandDir(entry.command), { recursive: true });
       removeFolder(folder);
-      const back = before.active ? `${before.active.version} is in use again` : "nothing is installed";
-      return { result: "failed", error: `${entry.command} ${copyVersion} did not start on this node; ${back}.` };
+      fs.renameSync(staging, folder);
+      const copy: CopyRef = { source: "store", version: copyVersion };
+      const keepSkip = before.skipped && compareRuntimeVersions(copyVersion, before.skipped.version) <= 0 ? before.skipped : null;
+      this.switchTo(entry.command, commandState({ active: copy, previous: before.active, skipped: keepSkip }));
+      const read = await strategy.readVersion(this.layout.shim(entry.command)).catch(() => null);
+      if (read !== copyVersion) {
+        this.switchTo(entry.command, commandState({ ...before, skipped: { version: copyVersion, reason: "failedCheck" } }));
+        removeFolder(folder);
+        const back = before.active ? `${before.active.version} is in use again` : "nothing is installed";
+        return { result: "failed", error: `${entry.command} ${copyVersion} did not start on this node; ${back}.` };
+      }
+      this.prune(entry.command);
+      return { result: "installed", version: copyVersion };
+    } finally {
+      removeFolder(staging); // Gone already once renamed into its version folder.
     }
-    this.prune(entry.command);
-    return { result: "installed", version: copyVersion };
   }
 
   /**
@@ -238,21 +241,24 @@ export class AgentRuntimeNodeInstalls implements AgentRuntimeInstaller {
     }
     if (control.cancelled) return { ok: false, error: "Cancelled." };
     const stagingDir = makeStagingFolder(this.layout, entry.command);
-    const install = this.startPackageInstall({ entry, version, stagingDir, nodeDir, npmCacheDir: this.layout.npmCache });
-    control.child = install;
-    if (control.cancelled) install.cancel();
-    const result = await install.finished;
-    control.child = null;
-    removeFolder(this.layout.npmCache);
-    if (!result.ok || control.cancelled) {
-      removeFolder(stagingDir);
-      return { ok: false, error: control.cancelled ? "Cancelled." : result.output };
+    let handedOn = false;
+    try {
+      const install = this.startPackageInstall({ entry, version, stagingDir, nodeDir });
+      control.child = install;
+      if (control.cancelled) install.cancel();
+      const result = await install.finished;
+      control.child = null;
+      if (!result.ok || control.cancelled) return { ok: false, error: control.cancelled ? "Cancelled." : result.output };
+      const read = await this.readVersionOf(this.runArgv(entry, stagingDir, nodeDir ?? nodeDirForShims(this.layout, this.pin)));
+      const accepted = read !== null && (entry.source.kind === "npm"
+        ? read === version
+        : compareRuntimeVersions(read, version) >= 0);
+      handedOn = true;
+      return { ok: true, stagingDir, version: accepted ? read : null };
+    } finally {
+      control.child = null;
+      if (!handedOn) removeFolder(stagingDir);
     }
-    const read = await this.readVersionOf(this.runArgv(entry, stagingDir, nodeDir ?? nodeDirForShims(this.layout, this.pin)));
-    const accepted = read !== null && (entry.source.kind === "npm"
-      ? read === version
-      : compareRuntimeVersions(read, version) >= 0);
-    return { ok: true, stagingDir, version: accepted ? read : null };
   }
 
   private async reconcileCommand(command: NodeInstallCommand): Promise<void> {

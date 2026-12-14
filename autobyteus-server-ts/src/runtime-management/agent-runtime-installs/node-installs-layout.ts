@@ -4,7 +4,8 @@ import type { NodeInstallCommand } from "./agent-runtime-install-catalog.js";
 
 /**
  * The store's paths (C-1): `state.json`, the shims in `bin/`, the private Node in `node/<version>/`, each copy in
- * `<command>/<version>/`, and installs in progress in `.staging/` (the npm cache of an install in `.npm-cache/`). Paths only; the store's owner decides what is in them.
+ * `<command>/<version>/`, and installs in progress in `.staging/` (each with its own npm cache and install script
+ * beside its folder). Paths only; the store's owner decides what is in them.
  */
 export type NodeInstallsLayout = Readonly<{
   root: string;
@@ -12,7 +13,6 @@ export type NodeInstallsLayout = Readonly<{
   binDir: string;
   nodeRoot: string;
   stagingRoot: string;
-  npmCache: string;
   shim(command: NodeInstallCommand): string;
   nodeDir(version: string): string;
   commandDir(command: NodeInstallCommand): string;
@@ -25,7 +25,6 @@ export const nodeInstallsLayout = (root: string): NodeInstallsLayout => Object.f
   binDir: path.join(root, "bin"),
   nodeRoot: path.join(root, "node"),
   stagingRoot: path.join(root, ".staging"),
-  npmCache: path.join(root, ".npm-cache"),
   shim: (command: NodeInstallCommand) => path.join(root, "bin", command),
   nodeDir: (version: string) => path.join(root, "node", version),
   commandDir: (command: NodeInstallCommand) => path.join(root, command),
