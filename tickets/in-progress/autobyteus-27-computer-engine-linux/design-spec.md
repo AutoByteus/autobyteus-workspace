@@ -83,7 +83,7 @@ No change to the Computer Engine extension, lima.yaml, the probe timeout or the 
 
 **Real proof after review and implementation.** API/E2E rebuilds the node images from the implemented W, so the answering side carries Change 1. In one run, create a computer With AutoByteus **at least five times** (RLY-02 repeated), recording attempts per creation and every logged reason. Then run RLY-03…07 and programme item 5. Pass means every creation pairs, and any miss is shown with its reason.
 
-**Classification.** task_size Small (two source files and their tests). The change is additive and bounded, but it is on the shared cross-platform pairing path inside a Medium / High package, so it goes to independent architecture review as SR-027 did.
+**Classification.** task_size Small (four source files and their tests; AR27-012). The change is additive and bounded, but it is on the shared cross-platform pairing path inside a Medium / High package, so it goes to independent architecture review as SR-027 did.
 
 ## SR-027 · DI-27-probe · Guest Docker readiness without host plugin discovery
 
