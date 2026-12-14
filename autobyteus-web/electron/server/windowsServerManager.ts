@@ -85,17 +85,22 @@ export class WindowsServerManager extends BaseServerManager {
   }
 
   /** A WSL node's port is busy only when a Windows program listens on it. Windows can refuse the
-   * base's exclusive bind while the VM is up, although the Linux can bind and serve the port. One
-   * read, no wait: the starter waits for the Linux's own bind. */
-  protected override async waitForPortToBeFree(_timeoutMs?: number, signal?: AbortSignal) {
+   * base's exclusive bind while the VM is up, although the Linux can bind and serve the port. */
+  protected override async findPortConflict() {
     const { owners, readFailure } = await readWindowsPortHolders(this.services.host, this.serverPort)
-    signal?.throwIfAborted()
     const found = [...owners.map(owner => `${owner.executable ?? 'unnamed program'} (pid ${owner.pid})`), readFailure]
     logger.info(`Windows listeners on port ${this.serverPort}: ${found.filter(Boolean).join(', ') || 'nothing'}`)
-    if (!owners.length) return
-    throw new PortConflictError({
+    if (!owners.length) return undefined
+    return new PortConflictError({
       kind: 'port-conflict', port: this.serverPort, owners, inspection: 'available', observedAt: new Date().toISOString(),
     })
+  }
+
+  /** One read, no wait: the starter waits for the Linux's own bind. */
+  protected override async waitForPortToBeFree(_timeoutMs?: number, signal?: AbortSignal) {
+    const conflict = await this.findPortConflict()
+    signal?.throwIfAborted()
+    if (conflict) throw conflict
   }
 
   protected async launchServerProcess(signal: AbortSignal) {

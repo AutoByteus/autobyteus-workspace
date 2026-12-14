@@ -387,11 +387,16 @@ export abstract class BaseServerManager extends EventEmitter {
   }
 
   private async diagnoseExitedStartup(generation: number, error: Error): Promise<void> {
+    this.settleStartupError(generation, await this.findPortConflict() ?? error)
+  }
+
+  /** The conflict on the server's port, if something else holds it now. */
+  protected async findPortConflict(): Promise<PortConflictError | undefined> {
     try { await assertBackendPortAvailable(this.serverPort) }
     catch (bindError) {
-      if (isAddressInUse(bindError)) error = new PortConflictError(await inspectPortOwner(this.serverPort))
+      if (isAddressInUse(bindError)) return new PortConflictError(await inspectPortOwner(this.serverPort))
     }
-    this.settleStartupError(generation, error)
+    return undefined
   }
 
   private settleStartupError(generation: number, error: Error): void {

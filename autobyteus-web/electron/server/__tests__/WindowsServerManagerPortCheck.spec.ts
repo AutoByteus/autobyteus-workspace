@@ -1,7 +1,7 @@
 import { it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
-import { PortConflictError, waitForBackendPort } from '../backendPortAvailability'
+import { assertBackendPortAvailable, PortConflictError, waitForBackendPort } from '../backendPortAvailability'
 import { WindowsServerManager } from '../windowsServerManager'
 import { ServerStatusManager } from '../serverStatusManager'
 import { ServerStatus } from '../../../types/serverStatus'
@@ -12,7 +12,11 @@ vi.mock('electron', () => {
   return { session: { defaultSession: session, fromPartition: () => session } }
 })
 vi.mock('../backendPortAvailability', async original => ({
-  ...await original<typeof import('../backendPortAvailability')>(), waitForBackendPort: vi.fn(),
+  ...await original<typeof import('../backendPortAvailability')>(), waitForBackendPort: vi.fn(), assertBackendPortAvailable: vi.fn(),
+}))
+// What the base's diagnosis reads on win32, where it can name no owner.
+vi.mock('../portOwnerInspector', () => ({
+  inspectPortOwner: async (port: number) => ({ kind: 'port-conflict', port, owners: [], inspection: 'unavailable', observedAt: 'test' }),
 }))
 const { get, log } = vi.hoisted(() => ({ get: vi.fn(), log: { child: vi.fn(), info: vi.fn(), error: vi.fn(), warn: vi.fn() } }))
 vi.mock('axios', () => ({ default: { get } }))
@@ -46,7 +50,14 @@ function fixture() {
   const updates = { getStatus: vi.fn().mockResolvedValue({ version: '1.5.17' }), requestUpdate: vi.fn() }
   const manager = new WindowsServerManager(config, { host, folders: { shareArguments: async () => [] }, busy: () => false } as any, updates)
   const bridge = new ServerStatusManager(manager)
-  return { manager, bridge, host, listening }
+  /** The held process ends before health, as after a failed server start. */
+  const die = async (detail: string) => {
+    active.stderr.write(detail)
+    await new Promise(resolve => setImmediate(resolve))
+    active.exitCode = 1
+    active.emit('exit', 1)
+  }
+  return { manager, bridge, host, listening, die }
 }
 
 const portLines = () => [...log.info.mock.calls, ...log.warn.mock.calls].map(([line]) => String(line)).filter(line => line.startsWith('Windows listeners'))
@@ -58,6 +69,7 @@ beforeEach(() => {
   // The base check as it ended on the PC with the VM up: Windows refused the bind although nothing held the port.
   vi.mocked(waitForBackendPort).mockRejectedValue(new PortConflictError(
     { kind: 'port-conflict', port: 54321, owners: [], inspection: 'unavailable', observedAt: 'test' }))
+  vi.mocked(assertBackendPortAvailable).mockRejectedValue(Object.assign(new Error('listen EADDRINUSE'), { code: 'EADDRINUSE' }))
 })
 afterEach(() => { vi.useRealTimers() })
 
@@ -109,6 +121,37 @@ it('runs the same check on Restart Server and on restart-wsl', async () => {
   expect(host.command).toHaveBeenCalledExactlyOnceWith(['--shutdown'])
   expect(host.hold).toHaveBeenCalledOnce()
   expect(portLines()).toHaveLength(3)
+})
+
+it.each([
+  ['nothing listens on Windows', (_: ReturnType<typeof fixture>) => {}],
+  ["only WSL's relay listens", ({ listening }: ReturnType<typeof fixture>) => { listening.push(listener('127.0.0.1', 4160)) }],
+  ['netstat cannot be read', ({ host }: ReturnType<typeof fixture>) => { host.run.mockRejectedValue(new Error('netstat timed out')) }],
+])("keeps the node's own error when it exits before health and %s (CR-19)", async (_case, arrange) => {
+  const node = fixture()
+  get.mockReset().mockRejectedValue(new Error('not listening'))
+  const start = expect(node.bridge.initializeServer()).rejects.toThrow('exited before health was available (code 1)')
+  await vi.waitFor(() => expect(node.host.hold).toHaveBeenCalled())
+  arrange(node)
+  await node.die('the server could not open its database')
+  await start
+  expect(node.bridge.getStatus()).toMatchObject({ status: ServerStatus.ERROR, message: expect.stringContaining('the server could not open its database') })
+  expect(node.bridge.getStatus().diagnostic).toBeUndefined()
+  expect(assertBackendPortAvailable).not.toHaveBeenCalled()
+})
+
+it('blames the port, with its owner, when a Windows program took it and the node exits before health (CR-19)', async () => {
+  const { bridge, host, listening, die } = fixture()
+  get.mockReset().mockRejectedValue(new Error('not listening'))
+  const start = expect(bridge.initializeServer()).rejects.toBeInstanceOf(PortConflictError)
+  await vi.waitFor(() => expect(host.hold).toHaveBeenCalled())
+  listening.push(listener('127.0.0.1', 912))
+  await die('EADDRINUSE')
+  await start
+  expect(bridge.getStatus()).toMatchObject({
+    status: ServerStatus.ERROR, message: 'Backend port 54321 is in use',
+    diagnostic: { kind: 'port-conflict', port: 54321, owners: [{ pid: 912, executable: 'node.exe' }], inspection: 'available' },
+  })
 })
 
 it('raises nothing for a start that was stopped while the port was read', async () => {

@@ -45,6 +45,8 @@ function fixture() {
     command: vi.fn(async ([action]) => { calls.push(action); if (action === '--terminate') exit(1); return '' }),
     distribution: vi.fn(),
     vmStartedAt: vi.fn(),
+    // Windows' own programs, read when the node exits before health: nothing listens on the port.
+    run: vi.fn(async () => ''),
   }
   const updates = {
     getStatus: vi.fn().mockResolvedValue({ version: '1.5.17' }),
