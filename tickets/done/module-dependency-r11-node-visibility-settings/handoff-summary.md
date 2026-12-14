@@ -1,5 +1,25 @@
 # autobyteus-98 · Round 11 (autobyteus-106) · The server's node visibility stops importing the settings service
 
+## DR-002 · 2026-12-14 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 106 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was `f8e276e709` at every fetch after the integration merge (21:42, 21:43, 21:51 twice and 21:52 UTC, the last one immediately before the push), so the DR-001 results stand on the merged state; nothing further was integrated or rerun.
+- **No SDK dry run.** RELEASE.md asks for it only when a change touches one of the four SDK packages; this ticket touches `autobyteus-server-ts`, and the SDK workflow's path filter matches none of its paths. The ticket branch was never pushed, and the push to `personal` started no workflow run. Nothing was published and no tag was created.
+- Ticket archive commit **`5782b1d652bd85165b4f78ef719995a546adcd2c`** moved the folder to `tickets/done/module-dependency-r11-node-visibility-settings` (127 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not. The `--no-ff` merge is **`2ad3fbc71b2d414420ed32a2ce6b55a1dacd089f`** (first parent `f8e276e709`, second `5782b1d652`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager.**
+- On the merge commit: the strict `pnpm check:module-cycles` (server `src` 83/673/77 to 83/672/76, 306/1944/114 to 306/1943/113, 397/2485/134 to 397/2484/133; 91 / 226 / 260 to 90 / 225 / 259; `private-network <-> services` gone at all three depths; 0 new; no finding), licensing (9,926 files), repository artifact hygiene (123,007 files), `pnpm check:test-catalog` (3,614 files, 65 groups), the Secret Gate over 13 commits and the scope oracle (two paths) all passed. Both typechecks were not rerun on the merge: its product tree is the integration merge's tree they passed on (0 product paths differ). A normal push (`f8e276e709..2ad3fbc71b`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- No incident this time: the parents and the tree of the merge were checked before any gate, `git stash create` exited 0 before the merge, and no tracked modification showed at checkout.
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and no tracked modification, and was fast-forwarded with `git merge --ff-only` (`f8e276e709` to the merge). Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched; its status was identical before and after; no stash exists. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: the merged local `codex/module-dependency-r11-node-visibility-settings` branch is deleted (it was never pushed); the dedicated worktree, the `finalize/` branch and the scratch folder are removed after the records-only commit.
+- No release, publish, version change or tag. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer: [FU-001](follow-ups.md) (already sent in earlier tickets, Task autobyteus-16; red on the base in any container) and [FU-002](follow-ups.md) (not urgent). Round 9's FU-003 (the tracked-symlink status flicker) is still for the Solution Designer to send.
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-14 UTC · Verified locally on the integrated base; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round takes the server's smallest module-dependency leaf of the analysis (rank 4, type-only leaves): `autobyteus-server-ts/src/private-network/node-visibility.ts` imported the type `ServerSettingsService` from `services/server-settings-service.js`, and `services/server-settings-service.ts` imports the two key constants from `private-network/node-visibility.js`, so `private-network` and `services` depended on each other.
