@@ -1,9 +1,9 @@
 # Requirements — autobyteus-840: Windows follow-ups of autobyteus-792
 
-- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). **Approved** for part 2 (840-F3), by the Solution Designer within the direction (DEC-4), and part 3 (the Linux's own files follow the app, from FU-792-01), within the founder's direction (DEC-7). The other parts are not yet engineered.
+- Status: **Approved** for part 1 (FU-792-14), by the Solution Designer within the direction (the Task's first priority; the founder 2026-12-14: "we needed to work on this back fix right now after it's fixed though then we can release a new beta"). **Approved** for part 2 (840-F3), by the Solution Designer within the direction (DEC-4), and part 3 (the Linux's own files follow the app, from FU-792-01), within the founder's direction (DEC-7), and part 4 (840-F4, a silent Windows update), on the founder's word (DEC-9). The other parts are not yet engineered.
 - Requested by: `/project_task_manager` (Task autobyteus-840, Project project_a1377344-25db-482a-97cc-ecfdb0fb495a), on the founder's word.
 - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-840-windows-follow-ups`, branch `codex/autobyteus-840-windows-follow-ups`, base `origin/personal` `960f5cdd2f`; finalization target `personal`.
-- Current solution revision: SR-004.
+- Current solution revision: SR-006.
 - Source: `source-follow-ups-792.md` (the 13 rows).
 
 ## Phasing
@@ -49,6 +49,16 @@ Scope guardrail: only the order in which Your AutoByteus's desktop programs star
 
 Scope guardrail: only the files the WSL build itself writes (the "Linux layer"). Not in scope: system packages, the base image, the in-image starter at `/opt/autobyteus/starter` and the built-in server package (the in-place update keeps the server current); replacing the base while keeping data stays FU-792-01, needed only when the system level moves, after the stable release (DEC-8).
 
+## Part 4: the Windows update installs without the setup window (840-F4)
+
+| ID | Use case / requirement | Acceptance |
+| --- | --- | --- |
+| UC-4 | A Windows user accepts an app update (automatic or "Restart to update") | — |
+| REQ-11 | The update installs without the installer's setup pages and reopens AutoByteus by itself. For an install for all users, Windows' own permission prompt may appear; nothing else does | AC-11: on the founder's PC (installed for all users in `D:\Program Files`), the update from beta.3 to the next beta shows no setup page, at most Windows' permission prompt, then AutoByteus reopens on the new version and the in-place server update follows. Test: the install call is silent and runs the app after |
+| REQ-12 | macOS and Linux updates behave as today | AC-12: the existing updater tests pass; the flag has no effect on macOS and AppImage (electron-updater) |
+
+Scope guardrail: only how the downloaded update is started. Not in scope: the installer's own pages on first install, per-user versus per-machine choice, signing.
+
 ## Decisions
 
 | ID | Decision | Owner | Status |
@@ -61,3 +71,4 @@ Scope guardrail: only the files the WSL build itself writes (the "Linux layer").
 | DEC-6 | Fix as many of the Windows problems as possible before the first stable release with the Windows Linux, FU-792-01 included; betas are for testing only (no users) | Founder 2026-12-14: "we should make sure that as much as a problems I've been fixed before we do the real release the stable release because the Beta I'm just a we are just trying to test it" | Decided |
 | DEC-7 | Bring the Linux layer update into this Task now, so the next beta updates existing installs (part 2's fix included); the full base swap (FU-792-01 proper) stays before stable | Founder 2026-12-14: "Updating the Linux so why don't you do it now"; "put it in the current tickets"; "the fixes will go in the next beta". Split: Solution Designer (a base swap downloads 2.4 GB and is needed only when system packages change; the layer covers what our fixes change) | Decided |
 | DEC-8 | The full base swap (FU-792-01 proper) is not needed before stable: fixes go through the Linux layer (part 3); the stable Windows release comes first, the base swap after it if ever needed. Amends DEC-6 and DEC-7 for the base swap only | Founder 2026-12-14: "if we don't have to replace the based on and we can just replace anything that we add … that's the way to go … if really replacing the installed the Linux, and then … I would rather first … do the stable release, because the users are waiting for the windows" | Decided |
+| DEC-9 | Fix 840-F4 now, in the same build as parts 2 and 3 | Founder 2026-12-14: "let's fix it right now immediately because the implementation engineers still working right let's add it in the current requirement as well" | Decided |

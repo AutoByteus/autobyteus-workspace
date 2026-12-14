@@ -122,3 +122,21 @@ System packages, the vncuser groups (the apt `RUN` in `Dockerfile.wsl`), the in-
 ## Change scope
 
 Modifies: the root `.gitattributes` (new, one line), `autobyteus-server-ts/docker/wsl/` (the files move into `layer/`; new `install-wsl-layer.sh`; `Dockerfile.wsl`; `check-archive.sh`; tests), `autobyteus-web/build/scripts/build.ts`, `autobyteus-web/electron/windows/{wslHost.ts, wslLayer.ts (new)}`, `autobyteus-web/electron/server/windowsServerManager.ts`, and their tests. Leaves alone: the Docker image, the setup's import, the server's in-place update, system packages and the base (FU-792-01's base swap, after stable per DEC-8). Part 2's design stands; its `Dockerfile.wsl` and `check-archive.sh` items are absorbed here.
+
+# Part 4 — the Windows update installs without the setup window (840-F4)
+
+- Basis: requirements-doc.md part 4 (UC-4, REQ-11, REQ-12, AC-11, AC-12; Approved on the founder's word, DEC-9); investigation P-9.
+- Classification: **task_size Small, architectural_risk Low.** One argument in the updater's one install call, no contract or data change. Escalation trigger: a need to change the installer type, per-machine handling or signing.
+
+## Change
+
+`autobyteus-web/electron/updater/appUpdater.ts` l.331: `quitAndInstall: () => autoUpdater.quitAndInstall(true, true)`, with a comment: silent, so Windows' assisted installer skips its pages (840-F4); `--force-run` reopens the app; a per-machine install still gets Windows' permission prompt; macOS and AppImage ignore the flag. Every install path (automatic and "Restart to update") goes through this one call (`appUpdateInstallAttempt.ts`), so nothing else changes. If the user declines the permission prompt, the installer ends without changes and the next opening offers the update again (electron-updater's existing behavior).
+
+## Tests
+
+- `appUpdater.spec.ts`: the install step calls `quitAndInstall(true, true)`.
+- On the founder's PC (API/E2E, AC-11): beta.3 → the next beta with automatic update: no setup page; Windows' permission prompt only (his install is for all users); AutoByteus reopens on the new version; the in-place server update follows; this is also part 3's AC-7 run.
+
+## Change scope
+
+Modifies `appUpdater.ts` and its spec. Leaves alone: the installer's configuration, first install, macOS and Linux updates.
