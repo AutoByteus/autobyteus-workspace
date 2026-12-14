@@ -16,6 +16,7 @@
 | IR-010 | CRR-009 after API-REV-007; Solution Designer and Architecture Reviewer | CR-12 / F-792-B6-residual, CR-13 / F-792-B3-display, CR-14 / B-NET-007 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-008, SR-023…025, CRR-008/009 | Ready for targeted re-review |
 | IR-011 | CRR-011 after API-REV-008; Solution Designer and Architecture Reviewer | CR-15 / F-792-B15-bind, CR-16 / F-792-B6-error, AR-023 | Local Fix and resolved Design Impact, Large / High | ARCH-REV-009, SR-026/027, CRR-010/011 | Ready for targeted re-review |
 | IR-012 | CRR-013 after API-REV-009; Solution Designer and Architecture Reviewer | CR-17 / F-792-B5-restart, CR-18 / F-792-B15-ws | Resolved Design Impact, Large / High | ARCH-REV-011, SR-029/030, CRR-012/013, API-REV-009 | Ready for targeted re-review |
+| IR-013 | Code Reviewer, CRR-014 on IR-012 | CR-19, CR-20 | Local Fix, Large / High | ARCH-REV-011, SR-029/030, CRR-014 | Ready for targeted re-review |
 
 ## IR-001 — Protect the machine on a failed setup-record read
 
@@ -100,3 +101,11 @@
 - CR-17 (UC-B1/B3/B12, AC-B5): `67f8b88dfc` overrides the port preflight in `WindowsServerManager` with a `netstat`/`tasklist` read (`electron/windows/windowsPortHolder.ts`) and shows the owners on the Windows card; `b2d4aa385d` moves the shared block to `components/common` (a new folder cycle otherwise); `2035660702` takes the owner shape from the diagnostic's type. IMP-145 → 147, IMP-153 → 154, IMP-159 → 160 → 162.
 - CR-18 (AC-B15): `67f8b88dfc` sets the WSL port wait to 300 s and adds the note line in `WindowsSetup.vue` (en, zh-CN). IMP-149/150 → 151; rendered in IMP-152/155.
 - Gates: Electron 210 (IMP-156), type gates (IMP-161/162), cycles (IMP-162). No base merge. Limits: the first-start screen shows no port owners; no real Windows output parsed. [Handoff](implementation-handoff.md), evidence at `4dc0c44c3c`.
+
+## IR-013 — Keep the node's own error after an early exit; name the port holder on a first install
+
+- Trigger: [CRR-014](code-review-revision-record.md), [review report](code-review-report.md), Fail 9.8: CR-19 (Medium), CR-20 (Low). Prior result: IR-012. SR-029/SR-030, ARCH-REV-011 unchanged; API-REV and DR N/A. Local Fix, Large / High unchanged.
+- CR-19 (UC-B3/B12, AC-B5/B9): after an exit before health, the base still ran the Windows-side bind and replaced the node's error with a port conflict. `8f9cc05d04` makes `findPortConflict()` the one rule for preflight and diagnosis, overridden on Windows by the listener read; `ce37ed5c8e` tests a stop during it. IMP-163 → 165, 172.
+- CR-20 (UC-B1, AC-B9): `0a0ad3e5bd` shows the existing summary and `PortConflictDetails` under the first-start view's failed start step. IMP-166 → 167; rendered in IMP-168.
+- Why both were missed in IR-012: the bind check had a second caller that I did not search for, and I left the first-start screen as a question instead of fixing it. IR-012 also wrongly said a port refusal shows the BIOS hint.
+- Gates: Electron 214 (IMP-165), web specs 45 (IMP-171), cycles and guards (IMP-170), web type gate (IMP-173). Limits: no real Windows output parsed; guidance copy names "Restart Server". [Handoff](implementation-handoff.md), evidence at `f5f60c7b0c`.

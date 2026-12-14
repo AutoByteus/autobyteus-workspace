@@ -1,6 +1,6 @@
-# Implementation handoff — autobyteus-792 Part B • IR-012
+# Implementation handoff — autobyteus-792 Part B • IR-013
 
-**Ready for targeted independent implementation review after CRR-013 and ARCH-REV-011. Large / High, confirmed.** Windows uses an app-owned WSL distribution instead of a bundled native node. Source and local checks are on `codex/autobyteus-792-windows-computer-engine`: source through `2035660702`, evidence at `4dc0c44c3c`. Target `origin/personal`; merge base `959831e764`, **not merged this round** (see Test Impact Plan). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003.
+**Ready for targeted independent implementation review of the CRR-014 fixes (CR-19, CR-20). Large / High, confirmed.** Windows uses an app-owned WSL distribution instead of a bundled native node. Source and local checks are on `codex/autobyteus-792-windows-computer-engine`: source and tests through `ce37ed5c8e`, evidence at `f5f60c7b0c`. Target `origin/personal`; merge base `959831e764`, **not merged** (see Test Impact Plan). This is not a release or full Windows acceptance. Parts A and A2 were delivered separately through extensions main `c279b6aa56` / DR-003.
 
 ## Basis, round and routing
 
@@ -9,7 +9,60 @@
 - IR-005: rework after IR-004 Design Impact, `implementation-revision-record.md` IR-005. Triggers IR4-F1…F4 and AR-018; AR-008/019/020 constraints included. CRR, API-REV and DR were N/A at that handoff. B.3 confirmed by the distribution and mount boundary, cross-process owner handoff, platform lifecycle and release pipeline. No downgrade or direct-route self-review. No new design decision pending.
 - Primary IR-005 commits: `a77cd4272a` starter; `c9c916bd75` server/desktop/network; `e8eff1636c` packaging/devkit; `91b14ac990` WSL layer/archive; `f50b0e0b26` Electron lifecycle; `e2def35ba7` test profile; `cd982944b9` and `e3ebd9c48d` renderer; `fc84bf2078` VM/config comparison, transaction guard and corrected Phone UI; `bddc68be31` text-box drops; `3766033872` application composition; `58b215dd36` distribution identity in launch-profile.
 
-## IR-012 — Check Windows listeners for a WSL node's port, and say why a start waits
+## IR-013 — Keep the node's own error after an early exit, and name the port holder on a first install
+
+**Rework after CRR-014** ([review](code-review-report.md), [record](code-review-revision-record.md)): Fail 9.8, CR-19 (Medium) and CR-20 (Low), from a Full Re-Audit of the IR-012 delta. Local Fix: DS-B2 step 0 already covers both. See [IR-013](implementation-revision-record.md). API-REV and DR: N/A for this round.
+
+**Route:** Large / High, confirmed. Targeted independent Code Review, then API/E2E. No open design decision.
+
+| Cases and findings | Implementation and preserved behavior |
+| --- | --- |
+| CR-19 · UC-B3/B12, AC-B5/B9, DS-B2 step 0 | `8f9cc05d04`, `ce37ed5c8e`. A protected `findPortConflict()` now answers "is the port held" for the diagnosis after an early exit. The base body is its former bind check, so Mac and Linux behave as before. `WindowsServerManager` overrides it with the listener read, and its `waitForPortToBeFree` calls the same method, so the preflight and the diagnosis share one rule. A WSL node that exits before health keeps its own error (platform-fatal message or WSL detail) unless a Windows program outside WSL listens on the port; then it is a port conflict with that owner. |
+| CR-19, timing | On Windows the diagnosis now takes as long as `netstat` and `tasklist` (5 s limit each), not milliseconds. A Quit or Restart meanwhile supersedes it through the base's existing settle guard; tested for stop. |
+| CR-20 · UC-B1, AC-B9, DS-B2 step 0 | `0a0ad3e5bd`. `WindowsSetup.vue` passes its conflict to `WindowsFirstStartView`, which adds `server.conflict.summary` and `PortConflictDetails` under the failed start step. Existing copy only; other first-install failures look as before; the block goes at the next start. |
+
+**Design health, removals, stored data:** one owner decides "port busy" per node kind. No new module, no dead or compatibility code, B.7 Not Affected. Nonempty lines: `baseServerManager.ts` 424, `windowsServerManager.ts` 220, `WindowsSetup.vue` 98, `WindowsFirstStartView.vue` 158; largest source delta 17.
+
+**Correction to IR-012's limits:** a port refusal on a first install never got the BIOS hint. It is added only for a Hyper-V error (`WindowsFirstStartView.vue`).
+
+**Known limits, not changed**
+
+- The reused guidance says "Restart Server"; the buttons beside it say "Restart AutoByteus" (refusal card) and "Try again" (first install).
+- `e2eLaunchPreflight.ts` still binds on the Windows side. It serves the test profile only (CRR-014, Residual Risks).
+- No real Windows output was parsed; under NAT, a failed `netstat` read plus a real holder leaves the window on Starting (accepted in the design).
+
+### Test Impact Plan — IR-013
+
+N/A — no test catalog on this branch. [Pre-edit investigation](implementation-coverage-investigation.md) IR-013. `WindowsServerManagerShutdown.spec.ts` turned out **Needs Update**: its fake WSL host had no `run`, which the diagnosis now uses (IMP-164). Added: five cases in `WindowsServerManagerPortCheck.spec.ts` and two in `WindowsSetup.spec.ts`; no new spec file. **No merge:** `origin/personal` (`6ae9c73e53` at handoff) is 69 commits past the merge base; it changed none of this round's files. Delivery owns that merge, as recorded under IR-012.
+
+### Checks Run — IR-013
+
+macOS 26.5.2 arm64, Node 22.23.1, `env -i` with scratch HOME/TMPDIR, one run at a time; load about 30. Commands, time, load, HEAD and any uncommitted source files are in each log. "working" = `fb90605aa6` plus the changes committed as `8f9cc05d04` and `0a0ad3e5bd`.
+
+| Check and evidence | Commit | Steps and code exercised | Result and locator |
+| --- | --- | --- | --- |
+| [IMP-163](evidence/IMP-163-early-exit-red.log) | `fb90605aa6` + spec | Early-exit cases against the old diagnosis: host bind refused, hold exits before health | Expected Fail: "4 failed \| 6 passed (10)", "got 'Backend port 54321 is in use'" |
+| [IMP-164](evidence/IMP-164-early-exit-green.log) | working | `electron/server/` after the fix | Fail, "1 failed \| 120 passed", "host.run is not a function" (the shutdown spec's fake host) |
+| [IMP-165](evidence/IMP-165-early-exit-green.log) | working, electron as `8f9cc05d04` | `electron/server/`, `electron/windows/`, `startWindowsNode`, `windowsIpc`; AC-B5/B6/B11/B15 | Pass, "23 passed (23)", "214 passed (214)", including the base manager, startup-delay and port-fault specs |
+| [IMP-166](evidence/IMP-166-first-start-red.log) | `fb90605aa6` + changes + spec | First-install refusal before the change | Expected Fail, "1 failed \| 24 passed (25)" |
+| [IMP-167](evidence/IMP-167-first-start-green.log) | working | Setup, port-conflict presentation and `ServerLoading` specs | Pass, "29 passed (29)" |
+| [IMP-168](evidence/IMP-168-setup-view.log) · [script](evidence/IMP-168-setup-view.mjs) | working | Real `WindowsSetup.vue`, first-start view and stores in headless Chrome, 1024×640 en and 440×640 zh-CN | Pass, 4 checkpoints, `errors: []` |
+| [IMP-170](evidence/IMP-170-committed-gates.log) | `0a0ad3e5bd` | `check:module-cycles --ticket`, web and localization boundaries and literals, icons, licensing, hygiene, sizes | Pass: "no new reciprocal folder pair" |
+| [IMP-171](evidence/IMP-171-web-specs.log) | `0a0ad3e5bd` | `components/windowsSetup/`, `components/server/__tests__`, `app.spec.ts` | Pass, "45 passed (45)" |
+| [IMP-172](evidence/IMP-172-stop-during-diagnosis.log) | `0a0ad3e5bd` + spec (as `ce37ed5c8e`) | Port-check spec with a stop during the diagnosis | Pass, "11 passed (11)". IMP-169 is the typecheck before this test. |
+| [IMP-173](evidence/IMP-173-web-typecheck.log) | `ce37ed5c8e` | Web type gate, which covers Electron main; AC-B11 | Pass: "production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)" |
+
+**Not rerun:** server type gate and starter tests (no server or starter source changed; IMP-161 and IMP-151 stand).
+
+**Module-cycle dispositions:** the four group findings are line for line those of IR-012 (IMP-160); this round adds a second use of the `components/windowsSetup` → `components/common` edge.
+
+**Rendered result:** [first install, en](evidence/IMP-168-first-conflict-en.png), [zh-CN narrow](evidence/IMP-168-first-conflict-zh.png), [another failure, unchanged](evidence/IMP-168-first-other-failure-en.png). Owners and guidance sit under the failed step in the step text's size; Try again and Copy details stay reachable. A component preview, not the Windows app.
+
+**Not run:** real Windows, WSL, `netstat`/`tasklist`, the PC, Docker, the desktop app, CI builds, live providers, the rest of the Nuxt and server suites.
+
+**Next:** targeted review of CR-19 and CR-20, then API/E2E on a fresh matched build: IR-012's PC cases below, plus a node that fails to start after the mirrored switch (its own error, not a port conflict) and a first install while a Windows program holds 42817 (named on the start step).
+
+## IR-012 — historical CR-17/18 rework (CRR-014 Fail 9.8; CR-19/20 fixed in IR-013): Windows listeners and the waiting note
 
 **Rework after CRR-013.** IR-011 passed CRR-012 (10/10). [API-REV-009](api-e2e-execution-coverage-report.md) then failed: Restart Server after the mirrored switch was refused with "Backend port 42817 is in use" although nothing held the port (F-792-B5-restart), and each switch waited about 120 s with no notice (F-792-B15-ws). [CRR-013](code-review-report.md) made both Design Impact (CR-17, CR-18). [SR-029/SR-030](solution-revision-record.md), [ARCH-REV-011](design-review-report.md) Pass 10/10 at `804f5292d2`. See [IR-012](implementation-revision-record.md). DR N/A for B.
 
@@ -33,7 +86,7 @@
 
 **Known limits, not changed**
 
-- **First-run setup:** when its start step fails on a port conflict, the first-start screen still shows "Your AutoByteus didn't start." with the BIOS hint, and Copy details carries the message without the owners (they are in the log). DS-B2 names "the first opening" among the starts that run the check; the design says nothing about this screen, so I did not change it.
+- **First-run setup:** its failed start step showed no owners (CR-20, fixed in IR-013).
 - The reused guidance says "Restart Server"; the button on the Windows card says "Restart AutoByteus".
 - **No real Windows output was parsed.** The fixtures follow `netstat -ano` and `tasklist /FO CSV` formats; only the `TIME_WAIT` rows are copied from the PC (B-NET-009-repeat).
 - Accepted residual (design): under NAT, a failed `netstat` read plus a real holder leaves the window on Starting.
