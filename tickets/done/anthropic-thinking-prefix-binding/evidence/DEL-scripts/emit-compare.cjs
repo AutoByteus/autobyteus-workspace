@@ -1,0 +1,13 @@
+const ts = require(process.argv[2]);
+const fs = require('fs');
+const crypto = require('crypto');
+const opts = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, removeComments: true, sourceMap: false };
+const emit = (p) => ts.transpileModule(fs.readFileSync(p, 'utf8'), { compilerOptions: opts, fileName: p }).outputText;
+const before = emit(process.argv[3]);
+const after = emit(process.argv[4]);
+const h = (s) => crypto.createHash('sha256').update(s).digest('hex');
+console.log('typescript', ts.version);
+console.log('before emit sha256', h(before), before.length, 'bytes');
+console.log('after  emit sha256', h(after), after.length, 'bytes');
+console.log(before === after ? 'IDENTICAL emitted JavaScript (comments removed)' : 'DIFFERENT emitted JavaScript');
+process.exit(before === after ? 0 : 1);

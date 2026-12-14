@@ -1,0 +1,538 @@
+{
+ "_header": {
+  "case": "TR-001",
+  "command": "PM102-E2E-003 alone x18 (TFILTER) plus the final full file, receipts per run (PM102_E2E_EVIDENCE_DIR)",
+  "commit": "code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence",
+  "environment": "built server; real test vault (Anthropic key only), RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1, live claude-haiku-5-5",
+  "date": "2026-12-14T20:36:29Z"
+ },
+ "data": {
+  "note": "PM102-E2E-003 alone, live Haiku 5.5, real test vault; per probe: result line, and from the case receipt the requests (status, kept thinking blocks, panel of the old-path image). Probes 1-12 ran the case with the TR-001 vault edit only (assertions \"exactly one refusal\", \"only the new image is pinned\"); probes 13-18 and final-full ran the hardened assertions.",
+  "probes": {
+   "probe1": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe2": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe3": {
+    "requests": 3,
+    "status": [
+     200,
+     400,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe4": {
+    "requests": 6,
+    "status": [
+     200,
+     400,
+     200,
+     200,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1,
+     2,
+     3
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 2,
+    "vitest": "1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af"
+   },
+   "probe5": {
+    "requests": 3,
+    "status": [
+     200,
+     400,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe6": {
+    "requests": 5,
+    "status": [
+     200,
+     400,
+     200,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1,
+     2
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe7": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe8": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe9": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe10": {
+    "requests": 5,
+    "status": [
+     200,
+     400,
+     200,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1,
+     2
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe11": {
+    "requests": 5,
+    "status": [
+     200,
+     400,
+     200,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1,
+     2
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe12": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe13": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe14": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe15": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe16": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe17": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "probe18": {
+    "requests": 5,
+    "status": [
+     200,
+     400,
+     200,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1,
+     2
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1,
+    "vitest": "1 passed | 2 skipped (3)"
+   },
+   "final-full": {
+    "requests": 4,
+    "status": [
+     200,
+     400,
+     200,
+     200
+    ],
+    "keptThinking": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "oldPathImagePanel": [
+     0,
+     1,
+     1,
+     1
+    ],
+    "refusedRequests": [
+     1
+    ],
+    "reasoningRefusedTraces": 1,
+    "pinnedFilesAfter": 1
+   }
+  }
+ }
+}

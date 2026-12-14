@@ -1,0 +1,14 @@
+# Case ID: API-05
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts --no-watch
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development
+# Date: 2026-12-14T17:17:36Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (849 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-tool-search.e2e.test.ts (1 test) 67700ms
+     ✓ NTS-E2E-001…005: search and call a found tool with approval, restore, add and remove a tool; history names the real tools  7182ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:16:13
+   Duration  82.85s (transform 10.80s, setup 197ms, import 14.33s, tests 67.70s, environment 0ms)
+exit=0

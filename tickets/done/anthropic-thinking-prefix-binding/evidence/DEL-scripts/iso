@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+D=$(dirname "$0")
+outer=$(readlink /proc/self/ns/net)
+exec env -i HOME="$D/home" TMPDIR="$D/tmp" PATH="/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 npm_config_offline=true NUXT_TELEMETRY_DISABLED=1 NO_COLOR=1 unshare --user --map-root-user --net bash -ceu '
+  test "$(readlink /proc/self/ns/net)" != "$0"
+  ip link set lo up
+  test "$(ip -o link show up | cut -d: -f2 | xargs)" = lo
+  test -z "$(ip route show)"
+  test -z "$(ip -6 route show)"
+  test "$(ip -o addr show | awk "{print \$2}" | sort -u)" = lo
+  ip -br addr show up
+  printf "outer=%s private=%s HOME=%s node=%s pnpm=%s\n" "$0" "$(readlink /proc/self/ns/net)" "$HOME" "$(node -v)" "$(pnpm -v)"
+  exec "$@"
+' "$outer" "$@"

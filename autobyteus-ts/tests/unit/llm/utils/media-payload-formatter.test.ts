@@ -43,17 +43,17 @@ describe('media_payload_formatter', () => {
     vi.clearAllMocks();
   });
 
-  it('isValidMediaPath detects valid media files', async () => {
-    expect(await isValidMediaPath(imageFile)).toBe(true);
-    expect(await isValidMediaPath(audioFile)).toBe(true);
-    expect(await isValidMediaPath(audioM4aFile)).toBe(true);
-    expect(await isValidMediaPath(videoFile)).toBe(true);
-    expect(await isValidMediaPath('non_existent_file.jpg')).toBe(false);
-    expect(await isValidMediaPath(tempDir)).toBe(false);
+  it('isValidMediaPath detects valid media files (synchronously: a boolean, not a promise)', async () => {
+    expect(isValidMediaPath(imageFile)).toBe(true);
+    expect(isValidMediaPath(audioFile)).toBe(true);
+    expect(isValidMediaPath(audioM4aFile)).toBe(true);
+    expect(isValidMediaPath(videoFile)).toBe(true);
+    expect(isValidMediaPath('non_existent_file.jpg')).toBe(false);
+    expect(isValidMediaPath(tempDir)).toBe(false);
 
     const nonMediaFile = path.join(tempDir, 'test.txt');
     await fs.writeFile(nonMediaFile, 'hello');
-    expect(await isValidMediaPath(nonMediaFile)).toBe(false);
+    expect(isValidMediaPath(nonMediaFile)).toBe(false);
   });
 
   it('isBase64 validates correctly', () => {

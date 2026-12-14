@@ -15,7 +15,8 @@ import { AgentInputPipeline } from '../pipelines/agent-input-pipeline.js';
 import { LLMResponsePipeline } from '../pipelines/llm-response-pipeline.js';
 import { ToolResultPipeline } from '../pipelines/tool-result-pipeline.js';
 import { ToolContinuationInputBuilder } from './tool-continuation-input-builder.js';
-import { LlmPhase, type LlmPhaseOutcome } from './llm-phase.js';
+import { LlmPhase } from './llm-phase.js';
+import type { LlmPhaseOutcome } from './llm-phase-outcome.js';
 import { CompleteResponse } from '../../llm/utils/response-types.js';
 import { OPERATION_BOUNDARY_TRACE_TYPE } from '../../memory/operation-boundary-trace.js';
 import { AGENT_TURN_INTERRUPTED_SOURCE_EVENT } from '../../memory/turn-interruption-trace.js';
@@ -83,6 +84,11 @@ export class AgentTurnRunner {
             // No compaction requested (none configured, no token budget): the same request would be refused again.
             if (!llmOutcome.compactionRequested || consecutiveSizeRefusals > 1) return await this.completeWithSizeRefused(llmOutcome);
             // The inputs are in the context; the next call's boundary compacts, then sends again.
+            nextInput = { llmUserMessage: null, turnId, sourceEvent: nextInput.sourceEvent, inputRawTraceIds: null };
+            continue;
+          case 'reasoning_refused':
+            // The phase removed all kept reasoning and kept the inputs: send again with the context as it is.
+            // No counter: the phase returns this only after removing some, and only a successful call adds more.
             nextInput = { llmUserMessage: null, turnId, sourceEvent: nextInput.sourceEvent, inputRawTraceIds: null };
             continue;
           case 'compaction_blocked':

@@ -1,0 +1,42 @@
+# Check ID: IMP-04 (server unit suite, and its failures compared with the base)
+# Command: pnpm -C autobyteus-server-ts test:unit ; then the failing files alone at HEAD and on the base production code (git checkout 6f7a8654d9 -- autobyteus-ts/src autobyteus-server-ts/src, then restored)
+# Commit: 4f386fb71d (working tree identical); base 6f7a8654d9 for the comparison
+# Environment: Linux 6.12.54-linuxkit (root), node v22.23.5, pnpm 10.28.2, NODE_ENV=development
+# Date: 2026-12-14
+
+## full suite at HEAD
+ Test Files  6 failed | 1241 passed | 5 skipped (1252)
+      Tests  12 failed | 10764 passed | 15 skipped (10791)
+   Duration  1607.35s (transform 40.96s, setup 68.31s, import 913.06s, tests 377.13s, environment 85ms)
+
+## failing tests (full suite, at HEAD)
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+
+## the six files rerun alone at HEAD: the architecture file passes alone (26 tests; its two failures in the full run were timeouts under load: 8359ms and 7256ms against the default 5 s)
+five files still fail alone: 7 failed, 105 passed (user-file-routes failures vary run to run: a same-size same-mtime ETag race)
+
+## the five files on the base production code (nothing of this ticket)
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ FAIL  tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ Test Files  5 failed (5)
+      Tests  9 failed | 77 passed (86)
+
+## reading: none of these touches memory, memory sync, the LLM layer or the agent loop; the failures are the root user reading unreadable folders/files, private-network and an mtime race, and they fail the same way on the base. Memory-sync unit tests (16 files, 70 tests, including the new scanner media test) pass.

@@ -1,4 +1,5 @@
 import { WorkingContext } from '../../../src/memory/working-context.js';
+import { WorkingContextSnapshotSerializer } from '../../../src/memory/working-context-snapshot-serializer.js';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -64,7 +65,11 @@ describe('system instruction trace persistence', () => {
 
     const prepared = store.prepareCompactionArchive(['selected-turn-trace']);
     expect(store.listRawTraceDicts()).toHaveLength(3);
-    store.writeWorkingContextSnapshotState(new WorkingContext(), { agentId: 'agent' });
+    // The compaction commit's snapshot, as a fixture file: pruning needs a committed snapshot.
+    await fs.writeFile(
+      store.getWorkingContextSnapshotPath(),
+      JSON.stringify(WorkingContextSnapshotSerializer.serialize(new WorkingContext(), { agent_id: 'agent' })),
+    );
     store.prunePreparedCompactionArchive(prepared, ['kept-turn-trace']);
 
     expect(store.listRawTraceDicts().map((row) => row.id)).toEqual(['kept-turn-trace']);

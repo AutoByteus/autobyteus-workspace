@@ -1,0 +1,7 @@
+Mon Dec 14 09:04:45 PM UTC 2026
+# gates on the final merge 3cf1b29c90 before the push (run by hand, outputs as printed)
+scripts/check_secrets.sh origin/personal..HEAD: secret gate: scanning 18 commit(s) in origin/personal..HEAD; secret gate: PASS (no secrets found)
+python3 scripts/check_licensing.py: Licensing is consistent.
+python3 scripts/check_repository_artifact_hygiene.py: Repository artifact hygiene check passed.
+git diff --check 5b7bc71aea HEAD -- . ':!tickets/done/anthropic-thinking-prefix-binding/evidence': exit 0
+push: 5b7bc71aea..3cf1b29c90 HEAD -> personal; ls-remote refs/heads/personal = 3cf1b29c90ea0deed4da08154f29e3be33fe211f (2026-12-14 20:57:22 UTC)

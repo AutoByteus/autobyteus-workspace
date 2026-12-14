@@ -1,0 +1,14 @@
+#!/bin/bash
+set -eo pipefail
+D=$(dirname "$0")
+name=$1; shift
+test ! -e "$D/logs/$name"
+{
+ date -u; git rev-parse HEAD; echo "# $*"
+ set +e
+ "$@"
+ status=$?
+ echo "# exit $status"
+ date -u
+ exit "$status"
+} 2>&1 | tee "$D/logs/$name"

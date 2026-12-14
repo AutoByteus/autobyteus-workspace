@@ -1,0 +1,7 @@
+Mon Dec 14 09:00:43 PM UTC 2026
+3cf1b29c90ea0deed4da08154f29e3be33fe211f
+# extensions catalog check (RELEASE.md): built-in key vs the extensions repository's key; release 'catalog' assets; catalog lists voice-input
+["extensions-catalog.json","extensions-catalog.json.sig"]
+built-in key non-empty: True ; equals catalog-public-key.pem: True
+catalog entries: ['voice-input', 'private-network-tailscale', 'private-network-own-vpn'] ; lists voice-input: True
+# exit 0

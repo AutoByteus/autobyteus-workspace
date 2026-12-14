@@ -74,3 +74,12 @@ export const extractProviderErrorEvidence = (error: unknown): ProviderErrorEvide
     ...(detailCandidate ? { details: detailCandidate } : {}),
   };
 };
+
+/** Every message an error carries: its own, its details, the provider's nested error and its cause's. */
+export const providerErrorTexts = (error: unknown): string[] => {
+  const root = asRecord(error);
+  const nested = [root?.error, asRecord(asRecord(root?.response)?.data)?.error, root?.cause].map(asRecord);
+  const evidence = extractProviderErrorEvidence(error);
+  const texts = [evidence.message, evidence.details, ...nested.map((value) => value?.message)];
+  return texts.filter((text): text is string => typeof text === 'string' && text.length > 0);
+};

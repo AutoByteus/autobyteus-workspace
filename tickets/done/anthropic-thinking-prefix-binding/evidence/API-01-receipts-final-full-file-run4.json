@@ -1,0 +1,931 @@
+{
+ "_header": {
+  "case": "API-01, API-02, API-03",
+  "command": "PM102_E2E_EVIDENCE_DIR=<dir> vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts (request summaries: panel index per image, 12-hex sha256 digests, thinking-block counts, statuses; never image payloads or keys)",
+  "commit": "code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence",
+  "environment": "Linux (root container), node v22.23.5; built server from 'pnpm -C autobyteus-server-ts build'; env -i, NODE_ENV=development; live gate + test vault (Anthropic key only)",
+  "date": "2026-12-14T17:09:56Z"
+ },
+ "data": {
+  "PM102_E2E_001": {
+   "provider": "OpenAI-compatible custom provider (scripted endpoint)",
+   "panelsSeenPerRequest": [
+    [],
+    [],
+    [
+     0
+    ],
+    [
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     2
+    ]
+   ],
+   "requestMessages": [
+    2,
+    4,
+    7,
+    9,
+    12,
+    14,
+    17
+   ],
+   "syncExport": {
+    "files": 7,
+    "snapshotListed": true,
+    "mediaListed": false
+   },
+   "panelsSeenAfterRestore": [
+    0,
+    1,
+    2
+   ],
+   "afterDelete": {
+    "runFolderExists": false,
+    "mediaFolderExists": false
+   }
+  },
+  "PM102_E2E_002": {
+   "model": "claude-haiku-5-5",
+   "calls": [
+    {
+     "index": 0,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 1
+    },
+    {
+     "index": 1,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 3
+    },
+    {
+     "index": 2,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      }
+     ],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 6
+    },
+    {
+     "index": 3,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      }
+     ],
+     "thinkingBlocks": 2,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 8
+    },
+    {
+     "index": 4,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 3,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 11
+    },
+    {
+     "index": 5,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 4,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 13
+    },
+    {
+     "index": 6,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 2,
+       "digest": "ecb8b036a7f0"
+      }
+     ],
+     "thinkingBlocks": 5,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 16
+    },
+    {
+     "index": 7,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 2,
+       "digest": "ecb8b036a7f0"
+      }
+     ],
+     "thinkingBlocks": 6,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 18
+    },
+    {
+     "index": 8,
+     "status": 200,
+     "stopReasons": [
+      "end_turn"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 2,
+       "digest": "ecb8b036a7f0"
+      },
+      {
+       "panel": 3,
+       "digest": "65ffc1eb5741"
+      }
+     ],
+     "thinkingBlocks": 6,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 21
+    }
+   ],
+   "frames": [
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_COMMAND_ACK",
+     "status": {
+      "status": "initializing",
+      "background_tasks_running": 0,
+      "last_turn_failed": false,
+      "recoverableBlock": null,
+      "agent_id": "pm102_live_1797268159581_7b8fd5049b0d47f18e9968e91c6cc85c"
+     }
+    },
+    {
+     "type": "SYSTEM_INSTRUCTIONS_SUPPLIED"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "running",
+     "last_turn_failed": false
+    },
+    {
+     "type": "TURN_STARTED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "USER_MESSAGE",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0001",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "ASSISTANT_COMPLETE"
+    },
+    {
+     "type": "TURN_COMPLETED",
+     "turn_id": "turn_0001"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "idle",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "idle",
+     "last_turn_failed": false
+    }
+   ],
+   "pinned": 4,
+   "mediaStrings": [
+    "working_context_media/faa8434c951ee8d26a41b9ffd05df3c630b5cb3a1de20ff9b54ab9d428a061a9.png",
+    "working_context_media/2973f72387e2e7b20004b62027bb634ea4e2ad453ea86a5a9853dc85fd0d1922.png",
+    "working_context_media/ecb8b036a7f0505c89baaff30331dde0de7df04954aa46e3819ede7655459d6b.png",
+    "working_context_media/65ffc1eb57414b5aa69dd07edf883b8c9e941ac2f9711eefe7989cefd7864b1d.png"
+   ]
+  },
+  "PM102_E2E_003": {
+   "model": "claude-haiku-5-5",
+   "calls": [
+    {
+     "index": 0,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      }
+     ],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 8
+    },
+    {
+     "index": 1,
+     "status": 400,
+     "stopReasons": [],
+     "errorBody": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.8.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \\\"drop_block\\\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content before this block differs from when it was created.\"},\"request_id\":\"req_011Ci1zGXXdEQGKbcWJYoQej\"}",
+     "images": [
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 10
+    },
+    {
+     "index": 2,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 10
+    },
+    {
+     "index": 3,
+     "status": 200,
+     "stopReasons": [
+      "end_turn"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      },
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 13
+    }
+   ],
+   "frames": [
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_COMMAND_ACK",
+     "status": {
+      "status": "initializing",
+      "background_tasks_running": 0,
+      "last_turn_failed": false,
+      "recoverableBlock": null,
+      "agent_id": "pm102_upgrade_1797268177092_7d71b6941d72491cb5f950a5b8606ea2"
+     }
+    },
+    {
+     "type": "AGENT_STREAM_SNAPSHOT"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "running",
+     "last_turn_failed": false
+    },
+    {
+     "type": "TURN_STARTED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "USER_MESSAGE",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0002",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0002",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "read_file"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "ASSISTANT_COMPLETE"
+    },
+    {
+     "type": "TURN_COMPLETED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "idle",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "idle",
+     "last_turn_failed": false
+    }
+   ],
+   "refusedCalls": [
+    1
+   ],
+   "refusalTraces": 1,
+   "mediaStringsAfter": [
+    "workspace-003/screen.png",
+    "working_context_media/2973f72387e2e7b20004b62027bb634ea4e2ad453ea86a5a9853dc85fd0d1922.png"
+   ],
+   "pinnedAfter": 1
+  }
+ }
+}

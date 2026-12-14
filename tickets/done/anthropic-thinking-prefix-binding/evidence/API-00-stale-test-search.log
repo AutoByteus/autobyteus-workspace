@@ -1,0 +1,71 @@
+# Case ID: API-00 (stale-test search and code-delta check)
+# Commands: git diff --name-only 4f386fb71d HEAD -- . ':!tickets'; git grep for removed/renamed names (frozen migration copies excluded)
+# Commit: HEAD 99e6201a5e (code commit 4f386fb71d)
+# Environment: Linux (root), node v22.23.5
+# Date: 2026-12-14T16:44:24Z
+
+## code delta since the implementation's tested commit (expect empty)
+(end of delta, exit 0)
+
+## git grep -n 'writeWorkingContextSnapshot' (src + tests of autobyteus-ts, autobyteus-server-ts, test-support; excluding frozen migration copies)
+(hits: 0)
+
+## git grep -n 'writeWorkingContextSnapshotState' (src + tests of autobyteus-ts, autobyteus-server-ts, test-support; excluding frozen migration copies)
+(hits: 0)
+
+## git grep -n 'WorkingContextSnapshotWriteOptions' (src + tests of autobyteus-ts, autobyteus-server-ts, test-support; excluding frozen migration copies)
+(hits: 0)
+
+## git grep -n 'await isValidMediaPath' (src + tests of autobyteus-ts, autobyteus-server-ts, test-support; excluding frozen migration copies)
+(hits: 0)
+
+## git grep -n 'textsOf(' (src + tests of autobyteus-ts, autobyteus-server-ts, test-support; excluding frozen migration copies)
+(hits: 0)
+
+## LlmPhaseOutcome importers
+autobyteus-ts/docs/agent_memory_design.md:671:loop is bounded by the data. The outcome contract (`LlmPhaseOutcome`) lives in
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:19:import type { LlmPhaseOutcome } from './llm-phase-outcome.js';
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:107:            // A new LlmPhaseOutcome without a handler is a compile error here, never a silent re-run.
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:185:    outcome: Extract<LlmPhaseOutcome, { kind: 'output_limited' }>,
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:211:    outcome: Extract<LlmPhaseOutcome, { kind: 'tool_invocations' }>,
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:269:  private recordOutputLimitRecoveryNote(outcome: Extract<LlmPhaseOutcome, { kind: 'output_limited' }>): vo
+autobyteus-ts/src/agent/loop/agent-turn-runner.ts:295:  private async completeWithSizeRefused(refusal: Extract<LlmPhaseOutcome, { kind: 'size_refused' }>): Prom
+autobyteus-ts/src/agent/loop/llm-phase-outcome.ts:5:export type LlmPhaseOutcome =
+autobyteus-ts/src/agent/loop/llm-phase.ts:32:import type { LlmPhaseOutcome } from './llm-phase-outcome.js';
+autobyteus-ts/src/agent/loop/llm-phase.ts:105:  ): Promise<LlmPhaseOutcome> {
+autobyteus-ts/src/agent/loop/llm-phase.ts:207:  ): Promise<{ request: RequestPackage } | { outcome: LlmPhaseOutcome }> {
+autobyteus-ts/src/agent/loop/llm-phase.ts:254:  private applyCompactionOutcome(call: LlmCall, outcome: PendingCompactionOutcome): LlmPhaseOutcome | null {
+autobyteus-ts/src/agent/loop/llm-phase.ts:375:  ): LlmPhaseOutcome {
+autobyteus-ts/src/agent/loop/llm-phase.ts:427:  ): Promise<LlmPhaseOutcome> {
+
+## 2-argument snapshotStore.write( calls (any '.write(agentId, payload)' without a third argument)
+autobyteus-server-ts/src/agent-team-execution/services/agent-team-run-manager.ts:209:      if (stored && (await this.executionTreeStore.write(teamMemoryDir, stored.tree)).outcome !== "committed") {
+autobyteus-server-ts/src/agent-team-execution/services/agent-team-run-manager.ts:311:      const write = await this.executionTreeStore.write(this.teamMemoryDir(teamRunId), nextTree);
+autobyteus-server-ts/src/agent-team-execution/services/team-root-materializer.ts:134:      await requireCommitted(input.executionTreeStore.write(input.teamMemoryDir, tree), "execution tree");
+autobyteus-server-ts/src/agent-team-execution/services/team-root-materializer.ts:135:      await requireCommitted(input.communicationStore.write(input.teamMemoryDir, input.messages), "communication me
+autobyteus-server-ts/src/agent-team-execution/services/team-run-persistence-coordinator.ts:54:      const result = await this.options.executionTreeStore.write(
+autobyteus-server-ts/src/agent-team-execution/services/team-run-persistence-coordinator.ts:90:    const result = await this.options.executionTreeStore.write(this.options.teamMemoryDir, plan.nextTree);
+autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts:200:          const write = await this.treeStore.write(identity.teamDirPath, next);
+autobyteus-server-ts/src/run-history/services/team-run-history-catalog-service.ts:255:      const write = await this.treeStore.write(identity.teamDirPath, originalTree);
+autobyteus-server-ts/tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts:79:      expect((await treeStore.write(teamDir, tree)).outcome).toBe("committed");
+autobyteus-server-ts/tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts:456:      expect((await teamExecutionTreeStore.write(teamDir, tree)).outcome).toBe("committed");
+autobyteus-server-ts/tests/fixtures/configured-root-first-work-fixture.ts:117:    const result = await actualStore.write(dir, tree);
+autobyteus-server-ts/tests/fixtures/configured-root-first-work-fixture.ts:137:    await actualStore.write(memoryDir, tree as never);
+autobyteus-ts/src/memory/compaction/accepted-compaction-committer.ts:29:    this.snapshotStore.write(this.agentId, payload, mediaSourcesOf(context.buildMessages()));
+autobyteus-ts/src/memory/memory-manager-working-context-controller.ts:102:    storage.snapshotStore.write(storage.agentId, WorkingContextSnapshotSerializer.serialize(this.context, {
+autobyteus-ts/tests/integration/agent/incomplete-tool-call-resume-recovery.test.ts:78:      snapshotStore.write(agentId, invalidPayload, []);
+autobyteus-ts/tests/integration/agent/working-context-snapshot-restore-flow.test.ts:111:    snapshotStore.write(agentId, payload, []);
+autobyteus-ts/tests/unit/memory/working-context-snapshot-bootstrapper.test.ts:48:    snapshotStore.write(agentId, { schema_version: 5, ...WorkingContextSnapshotSerializer.serialize(expected, {
+autobyteus-ts/tests/unit/memory/working-context-snapshot-bootstrapper.test.ts:68:    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }), []);
+autobyteus-ts/tests/unit/memory/working-context-snapshot-bootstrapper.test.ts:81:    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(stored, { agent_id: agentId }), []);
+autobyteus-ts/tests/unit/memory/working-context-snapshot-bootstrapper.test.ts:100:    snapshotStore.write(agentId, {
+autobyteus-ts/tests/unit/memory/working-context-snapshot-bootstrapper.test.ts:120:    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(inconsistent, {
+autobyteus-ts/tests/unit/memory/working-context-snapshot-bootstrapper.test.ts:135:    snapshotStore.write(agentId, WorkingContextSnapshotSerializer.serialize(expected, {
+## working-context-snapshot-bootstrapper.test.ts:48 (multi-line call; its third argument)
+    snapshotStore.write(agentId, { schema_version: 5, ...WorkingContextSnapshotSerializer.serialize(expected, {
+      agent_id: agentId,
+    }) }, []);
+
+    new WorkingContextSnapshotBootstrapper(snapshotStore).bootstrap(
+      manager,
+Result: no stale hit; the 8 (6 listed here: 2 integration, 3 bootstrapper + the multi-line one) store writes pass the media list; only src callers are the controller and the compaction committer.

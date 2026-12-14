@@ -1,0 +1,17 @@
+# Case ID: API-05
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts --no-watch (RUN_NATIVE_LONG_TURN_LIVE_E2E=1)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; built server per case; env -i; live gate + vault
+# Date: 2026-12-14T17:12:19Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (111 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-native-long-turn-live-built-server.e2e.test.ts (4 tests) 107351ms
+     ✓ LT90-E2E-001: a tool loop that crosses the trigger is compacted inside the running turn; Anthropic accepts the next request; the card is in that turn  26069ms
+     ✓ LT90-E2E-002: Team member messages sent during the native member's tool call and during its model stream are taken into the running turn, once each, in order; one sent during the final answer starts the next turn  40688ms
+     ✓ LT90-E2E-004: the user's message and a Team member's note sent during one tool call are offered one at a time: the user's message in the next request, the note in the request after it, in the same turn, once each  21995ms
+     ✓ LT90-E2E-003: the refusal ends the turn at once with the size message; nothing is resent; the next message is answered with the refused text kept  453ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:10:13
+   Duration  126.20s (transform 13.07s, setup 195ms, import 18.00s, tests 107.35s, environment 0ms)
+exit=0
