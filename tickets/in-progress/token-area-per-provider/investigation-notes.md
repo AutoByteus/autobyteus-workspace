@@ -79,3 +79,13 @@ See requirements-doc.md once written; the list as reported to the founder on 202
 - 2026-12-02, PM: quiet window over (13:57 CET). TESTING.md load rule: one heavy run at a time, no wait loops.
 - 2026-12-03, PM: release freeze for v1.5.15-beta.8 — merge nothing into origin/personal until the PM ends it; branch work continues.
 - 2026-12-03, PM: release freeze over (beta.8 published; origin/personal 251999bb7f).
+
+## Founder Input 2026-12-14: Cost Management
+
+- Words (voice): "we should rethink … token management, cost management now … for subscriptions user has no worries at all but when I'm using my API I have a lot of worries … I should be able to set … if I'm using API key … what is the budget for example $200 and when $200 is used up … it should stop that agent … and I'm able to switch … for companies … for employees … I need to set up a hard limit for the token usage."
+- Facts checked (Read, 2026-12-14, origin/personal b8485fcf1b):
+  - No budget or cost-limit feature exists (no code, no GLOSSARY entry); autobyteus-668 (token-cost budget) is a separate Task, unreadable from this Task; FU-646-01 (usage-limit-fallback-646 follow-ups) sketched a cost detector on the run event hub that publishes `cost_budget_reached` for the Model Router.
+  - Provider keys live in the node's vault, one per provider (`provider.<name>.api-key`).
+  - Provider relay (GLOSSARY): a relayed node holds no provider credential; its runtimes' calls go through its relay node, which attaches the key. This is where a company's key can sit while employees use relayed nodes: the only place a limit cannot be bypassed by the employee's own node. Whether the relay can read usage from the provider responses it forwards is not yet known (needs a probe).
+  - Usage and cost are known only after a call (per-call usage); a limit can stop the next call, not the one already running.
+- Classification: new behavior beyond the approved 687 scope (Out of Scope lists the budget, 668) → scope decision for the founder (DEC-009).
