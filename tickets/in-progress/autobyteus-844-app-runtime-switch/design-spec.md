@@ -529,6 +529,7 @@ Every file stays in its existing subsystem folder; one new file in `model-routin
 4. Web imports the shared rule.
 5. Lead Radar (its own repository), against the new SDK.
 6. Release order for the founder: AutoByteus (server) → SDK packages → Lead Radar → listing.
+   - SDK version: `0.5.0` for the four packages (decided 2026-12-15). The change is additive and no contract version changes, so it is not breaking under RELEASE.md, but it adds API, so it is a minor version. The minimum AutoByteus version is the first `v*` release (a beta suffices) that carries this branch. Lead Radar is validated on local SDK builds; its `package.json` / lockfile move to `^0.5.0` in delivery, after the SDK is published (no path dependencies, no broken lockfile).
 
 ### Pending switch (SR-006, DI-1)
 
