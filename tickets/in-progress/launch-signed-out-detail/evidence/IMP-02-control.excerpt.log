@@ -1,0 +1,14 @@
+# IMP-02-control | 74a7dba764 | 2026-12-15T21:45:09Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/launch-preferences/launch-usability-check.test.ts -t "reports the exact launch detail" --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-124-ehVg82/home TMPDIR=/tmp/imp-124-ehVg82/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-124-ehVg82/IMP-02-control.log
+# Test-only mutation: one extra space in the expected Grok Build detail (not committed).
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/launch-signed-out-detail/autobyteus-server-ts
+AssertionError: grok_build: expected [ { usable: false, …(2) } ] to deeply equal [ { usable: false, …(2) } ]
+-     "detail": "Grok Build isn't  signed in on the node the agent would run on (sign in to Grok Build in Settings → Agent Runtimes for that node).",
++     "detail": "Grok Build isn't signed in on the node the agent would run on (sign in to Grok Build in Settings → Agent Runtimes for that node).",
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+# expected nonzero mutant exit: 1
+# negative control caught one extra space and test restored
+# exit 0

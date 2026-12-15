@@ -1,0 +1,15 @@
+# IMP-05-extra | 55fd331024 | 2026-12-15T21:46:01Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/backends/claude/events/claude-session-event-converter.test.ts tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-124-ehVg82/home TMPDIR=/tmp/imp-124-ehVg82/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-124-ehVg82/IMP-05-extra.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/launch-signed-out-detail/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 02 tests/architecture/others/tracked-imports.test.ts
+# 38 tests/unit/agent-execution/backends/claude/events/claude-session-event-converter.test.ts
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2446ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 74ms
+ Test Files  2 passed (2)
+      Tests  40 passed (40)
+   Start at  21:46:02
+   Duration  3.77s (transform 292ms, setup 245ms, import 170ms, tests 2.53s, environment 0ms)
+# exit 0
