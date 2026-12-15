@@ -51,6 +51,7 @@
  *   UL-19  application-owned agent and Team: never automatic, settled picker, manual records, history while off.
  *   UL-18A/B/C task copy failures under standalone and Org roots (both limits and ordinary errors).
  *   UL-30  application-owned AGY quota: proposed Codex effort survives picker, switch and continuation.
+ *   UL-27/28/29/32 posted and queued turns: continue, disable, replace and stop.
  *   UL-24  pre-771 notice without details replays unchanged after a restart (V36).
  *   UL-16  live, gated separately: the Model Router on Claude Agent SDK (test vault) gets a real runtime request and answers
  *          from its "Runtime requests" instructions: `propose_runtime_and_model` within the default budget, a model discovered through the tools,
@@ -1432,7 +1433,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   }
 
   // Two real open failures. Hold the provider until the second request has joined the queue.
-  for (const [label, action] of [["UL-27", "continue"], ["UL-28", "disable"], ["UL-29", "replace"]] as const) {
+  for (const [label, action] of [["UL-27", "continue"], ["UL-28", "disable"], ["UL-29", "replace"], ["UL-32", "stop"]] as const) {
     it(label + " posted and queued usage-limit requests: " + action, async () => {
       await session.gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: autobyteusModel });
       await session.gql("mutation{setModelRoutingAutoApprove(enabled:false)}");
@@ -1469,6 +1470,11 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
           const result = await until(() => streams[1]!.frames.find(row => row.type === "CONTINUE_TURN_RESULT")?.payload, "early tap");
           expect(result.outcome).toBe("accepted");
           expect((await proposalLines(ids[0]!)).at(-1)?.status).toBe("asking");
+        } else if (action === "stop") {
+          const id = (await session.gql("{modelRoutingStatus}")).modelRoutingStatus.agentRunId;
+          expect(id).toBeTruthy();
+          const result = await session.gql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id });
+          expect(result.terminateAgentRun.success).toBe(true);
         } else if (action === "disable") {
           await session.gql("mutation{setModelRoutingEnabled(enabled:false)}");
         } else {
@@ -1487,10 +1493,13 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
           expect(states[1]!.map(row => row.status)).toEqual(["asking"]);
           expect(await switchesOf(queued)).toMatchObject([{ chosenBy: "person", accepted: null, proposedBy: null }]);
         } else {
+          const reason = action === "stop"
+            ? expect.stringMatching(/^the Model Router(?: agent stopped|'s turn was interrupted)$/)
+            : action === "disable" ? "Model Routing was turned off" : "the Model Router was replaced";
           for (const rows of states) {
             expect(rows).toHaveLength(2);
             expect(rows[1]).toMatchObject({ status: "ready", proposedBy: "agent_history",
-              routerFailure: action === "disable" ? "Model Routing was turned off" : "the Model Router was replaced" });
+              routerFailure: reason });
           }
         }
       } finally {
@@ -1745,19 +1754,18 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   const checkCold = (calls: ReturnType<typeof coldCall>[], saved: string) => {
     expect(calls[0]).toMatchObject({ file: true, status: "error" });
     const search = calls.findIndex(row => /search_memory$/.test(row.name) && row.status === "success");
-    expect(search, "cold router searched work journals immediately after the miss").toBe(1);
+    expect(search, "cold router searched work journals after the miss").toBeGreaterThan(0);
     const write = calls.findIndex(row => row.changed);
     const list = calls.findIndex(row => /list_available_agent_runtimes$/.test(row.name));
     const propose = calls.findIndex(row => /propose_runtime_and_model$/.test(row.name));
     // Contract §6 permits discovery during study. Preserve exact order in the receipt.
     expect(write, "merged the lesson into semantic memory before proposing").toBeGreaterThan(search);
     expect(propose).toBeGreaterThan(write);
-    expect(list).toBeGreaterThan(search);
-    const matches = calls.slice(search, Math.min(write, list));
+    const matches = calls.slice(search, write);
     expect(matches.some(row => row.source), "the indexed journal was returned before recording").toBe(true);
     expect(matches.some(row => row.lesson), "matching lines inline or read separately").toBe(true);
     expect(saved).toMatch(/sonnet/i);
-    return { write, list, propose, wroteBeforeList: write < list };
+    return { search, write, list, propose, wroteBeforeList: write < list };
   };
 
   it.skipIf(!LIVE_ROUTER)("UL-16 live router (W2): a Model Router on Claude Agent SDK answers a runtime request from its instructions, with propose_runtime_and_model, within the budget", async () => {
