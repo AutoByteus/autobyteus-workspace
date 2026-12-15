@@ -61,6 +61,7 @@ Environment as above; see logs for exact commands, paths and timestamps. V = `pn
 | [IMP-09c](evidence/IMP-09c-hygiene.log) | `python3 scripts/check_repository_artifact_hygiene.py` | 0d8dcabe35 / worktree | artifacts | Pass, 125474 files |
 | [IMP-10](evidence/IMP-10-proof.log) | Diff, imports, references, JS and declaration checks above | 0d8dcabe35 / vs bc38f3d7e6 and f98de4c797 | scope and emit, AC-001/002 | Pass, no back import; one source blob `24aaf9722c` and two matchers only; both outputs and actual build identical (11 bytes) |
 | [IMP-11](evidence/IMP-11-types.log) | Scratch exact subject type and negative control as above | 0d8dcabe35 / build project | type contract, AC-002 | Pass, line 4 equal; sole diagnostic TS2322 at 5:7 (negative control) |
+| [IMP-12](evidence/IMP-12-secret.log) | `bash scripts/check_secrets.sh bc38f3d7e6..HEAD` | 6d2c0acc4e / worktree | seven commits through IR-001 and IMP-00–11 evidence | Pass, `secret gate: PASS (no secrets found)` |
 
 ## Remaining validation
 
