@@ -1,4 +1,123 @@
-# Code Review Report — autobyteus-843 round 1 (Windows installs for the current user only)
+# Code Review Report — autobyteus-843 (round 2: Tailscale recognition; round 1: the installer)
+
+**Latest: round 2 (CRR-002), Implementation Review of change 6 (IR-002): `Fail`, 9.7.** The round 2 section below is authoritative for change 6. Round 1's sections after it still hold for the installer: `git diff 1fd774d875..4180ec274b` touches no file under `autobyteus-web/build`, `scripts` or `electron`.
+
+## Round 2 — Implementation Review of change 6, Tailscale recognition (CRR-002)
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-002`. Current Review Round: 2.
+- Context reviewed:
+  - requirements-doc.md (UC-5, REQ-8, AC-8, DEC-5; SR-003);
+  - design-spec.md change 6 (SR-004);
+  - investigation-notes.md P-7 and `evidence/FU-843-01-tailscale-greyed.txt`;
+  - design-review-report.md (ARCH-REV-003, ARCH-REV-004, working-tree copy);
+  - implementation-handoff.md and implementation-revision-record.md (IR-002);
+  - evidence IMP-06…IMP-10.
+- Reviewed commits: `92f464617c` (code, tests, docs); `4180ec274b` (ticket documents). Prior round: CRR-001 at `1fd774d875`.
+- Review Scope: `Full Re-Audit` of change 6. It changes data the node's security gate reads (`NetworkAdmissionFacts.tailscaleAddresses`) and spreads to files no prior round reviewed. All structural checks were rerun for change 6. The installer's results are carried from CRR-001, unchanged.
+- Task size `Small`, architectural risk `High`: confirmed.
+
+### Use Cases And Behavior Basis
+
+| UC ID | Status | Implementation Path And Lifecycle Evidence |
+| --- | --- | --- |
+| UC-5 (REQ-8, AC-8) | Confirmed for the founder's shape | `readComputerInterfaces` (`node-network-service.ts:211-225`) looks up every considered `100.64/10` address (`network-interface-classifier.ts:101-104`). In `classifyInterfaces`, a `100.64/10` address is Tailscale on any one mark (`:130-138`): a `.ts.net` reverse name, a `tailscale*` name, or a Tailscale-range IPv6 on the same interface through `tailscaleRangeAddressesOf` (`:89-94`). The address then reaches Phone Setup (`getNodeNetwork` → `tailscale`) and admission (`readAdmissionFacts` → `tailscaleAddresses`, `:169-187`; `network-admission.ts:104-106`). An unconfirmed address with a hardware address is excluded; without one it goes to the local network (`:139-141`). The founder's `eth2` (hardware address, `100.94.167.5/32`, `fd7a:115c:a1e0::8829:a706`, `.ts.net` name) is classified as Tailscale (unit test "UC-5: the mirrored WSL shape…"). |
+| REQ-8 "does not take another network … for Tailscale" | **Contradicted** for a network that supplies the marks itself (CR-2) | See C-2-1 |
+
+### Supported Product Scenario And Reachability Gate
+
+| Scenario ID | Related IDs | Kind | Initiator | Entry | Shape | Expected Outcome | Validity | Use |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-6 | UC-5, REQ-8 | User | Windows user with Tailscale on, mirrored WSL | Nodes › Phone Setup | Normal | The Tailscale way is offered for `eth2` | Supported Normal | Use |
+| S-7 | REQ-8; the network-admission contract (`network-admission.ts` NA-3/NA-4; web `docs/remote_access.md:89,94`: a local network is admitted only after the owner answers "Allow phones on this network?") | Contract | The operator of a Wi-Fi or LAN the node's computer joins (café, hotel, rogue access point) | DHCP / router advertisements / DNS of that network | Explicit Edge | That network is never taken for Tailscale, so it is admitted only after the owner allows it | Supported Explicit Edge: untrusted local networks are the case admission exists for, and their operator controls their addressing and DNS | Use |
+
+### Candidate Finding And Mechanism Gate
+
+| Candidate ID | Observation | Scenario / Contract | Independent Trigger | Forward Path / Consequence | Evidence | Disposition | Scope | Reason |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| C-2-1 | On an interface **with a hardware address** (Wi-Fi, Ethernet), both new marks come from the network the interface is joined to. (1) The reverse name comes from that network's resolver. (2) A Tailscale-range IPv6 can be handed out by that network's router advertisement (any `/64` inside `fd7a:115c:a1e0::/48`). Only the interface-name mark stays local. | S-7 | A network hands out a `100.64/10` IPv4 and a `.ts.net` PTR, or an RA prefix inside `fd7a:115c:a1e0::/48`. It does not need to target AutoByteus beyond that. | The physical interface is classified as Tailscale (`network-interface-classifier.ts:131-138`). Its IPv4 and IPv6 become `tailscaleAddresses` (`node-network-service.ts:180`). `NetworkAdmission.matches` then admits any `100.64/10` or `fd7a:115c:a1e0::/48` client that reaches those addresses (`network-admission.ts:104-106`) without the owner's "Allow phones on this network?" decision. So other devices on that network reach the exempt routes (`node-route-permissions.ts:58-67,123-127`: pairing exchanges, `/rest/remote/pair`, `/rest/remote/info`, `/mobile`) and can present any credential they obtain. Phone Setup also offers that network as **Tailscale**, whose trust row says "None: Tailscale encrypts device to device" (web `docs/remote_access.md:87`). An owner pairing there sends the QR's credential over plain HTTP on that network. | Before this change such an interface was always excluded (base `classifyInterfaces`: `if (hasHardwareAddress(entry)) continue;`). The resolver is the system one (`node-network-service.ts:53-60`, `new dns.Resolver`). The unit test "carrier-grade NAT … stays excluded" covers only a network that supplies **no** mark. | Promote → CR-2 | This ticket | The change opens the hole; REQ-8 says no other network is taken for Tailscale. |
+| C-2-2 | Every `100.64/10` address with a hardware address now gets one reverse lookup (1 s, parallel) | S-6 | — | At most one extra lookup per such address | Design change 6 accepts it | Reject | — | Approved and bounded |
+| C-2-3 | `isIpv4TailscaleRange` (`ip-address-ranges.ts`) is a second owner of the IPv4 range | — | — | — | FU-843-03 (architecture review) | Reject (follow-up already recorded) | Follow-up | Older than this change; the change only keeps it |
+| C-2-4 | `tailscaleRangeAddressesOf` now accepts only IPv4/IPv6 families, where the old local helper accepted any | S-6 | — | `flattenNetworkInterfaces` yields only "IPv4"/"IPv6" for real entries (`:173`) | — | Reject | — | No reachable difference |
+
+### Structural / Design Checks (change 6)
+
+| Check | Category | Result | Evidence |
+| --- | --- | --- | --- |
+| Runtime correctness | 1 | **Fail** | CR-2. The founder's shape works (S-6). |
+| Data contract | 2 | Pass | `ClassifiedInterfaces` and `NetworkAdmissionFacts` keep their shapes. `dnsName` is still the `.ts.net` name or `null`. |
+| Spines | 3 | Pass | interfaces → lookups → `classifyInterfaces` → Phone Setup / admission, unchanged |
+| Ownership, duplication | 4 | Pass | One owner of "this interface's Tailscale-range addresses" (`tailscaleRangeAddressesOf`), from the one owner of the ranges (`TAILSCALE_NETWORKS`). The local copy in `node-network-service.ts` is gone (AR-002 resolved). |
+| Dependency graph | 5 | Pass | New edge `remote-access/services/network-interface-classifier → node-access/domain/ip-network`. `ip-network.ts` imports only `node:net`. IMP-07 module cycles: no new pair. |
+| Interface clarity | 6 | Pass | `tailscaleRangeAddressesOf(entries, interfaceName)` has one subject |
+| SoC, placement | 7 | Pass | — |
+| Naming | 8 | Pass | `listTailscaleRangeAddresses` follows its new meaning; every caller was renamed (`git grep`: 0 old names) |
+| Legacy, cleanup | 9, 10 | Pass | — |
+| Tests | 11 | Pass | 10 new classifier cases and 2 service cases name the AC-8 shapes. IMP-10: 9 one-rule mutations each fail their owning case. The hostile-network case is missing, but that follows from CR-2, not a test defect; its test comes with CR-2's fix. |
+| Test Plan And Placement | 11 | Pass | Both test files are existing `server-unit` tests in `tests/unit/remote-access/`. Catalog OK (IMP-07). |
+
+### Source File Size (change 6)
+
+| Source File | Before | After | `>500` | `>220` Delta |
+| --- | --- | --- | --- | --- |
+| `remote-access/services/network-interface-classifier.ts` | 146 | 161 | Pass | No |
+| `remote-access/services/node-network-service.ts` | 215 | 210 | Pass | No |
+
+### Findings
+
+#### CR-2 — `High`, category 1: on a Wi-Fi or Ethernet interface, the network itself can make the node take it for Tailscale and skip the owner's "Allow phones on this network?"
+
+- **Protects:**
+  - REQ-8: "does not take another network (carrier-grade NAT, another VPN in `100.64/10`) for Tailscale";
+  - the network-admission contract: a local network is admitted only after the owner allows it.
+- **Candidate:** C-2-1, scenario S-7.
+- **Problem:** `network-interface-classifier.ts:131-141` now accepts a `.ts.net` reverse name or a Tailscale-range IPv6 as proof on an interface with a hardware address. For such an interface, both are under the control of the network it is joined to:
+  - the PTR answer comes from that network's DNS (`node-network-service.ts:53-60`);
+  - the IPv6 can come from its router advertisement.
+- **Result:** on any network that hands out a `100.64/10` address, its operator can turn the computer's Wi-Fi or Ethernet into "Tailscale". That has two effects:
+  1. **Admission.** Devices on that network in `100.64/10` or `fd7a:115c:a1e0::/48` are admitted without the owner's decision (`network-admission.ts:104-106`).
+  2. **Phone Setup.** It offers that network as the Tailscale way with "None: Tailscale encrypts device to device", so a phone's pairing travels in plain HTTP over it.
+- **What changed:** before this change, an interface with a hardware address was never Tailscale. The case affects macOS and Linux nodes as well as Windows, which contradicts AC-8's "macOS/Linux shapes unchanged" for this case.
+- **Required action:** a design decision by the Solution Designer. Options, with evidence:
+  - (a) Accept the marks on a hardware-address interface only where the founder's case lives: the node's Linux in mirrored mode. `AUTOBYTEUS_WSL_NETWORKING === "mirrored"` is already read at `node-network-service.ts:132`. Everywhere else, keep today's exclusion. macOS and Linux would then be truly unchanged, and the exposure on mirrored WSL would be limited to Windows' adapters.
+  - (b) On a hardware-address interface, also require a single-address IPv4 (`/32`). Tailscale assigns `/32` (`eth2 100.94.167.5/32`, `evidence/FU-843-01-tailscale-greyed.txt:10`); a DHCP network practically never does. `cidr` is already in `InterfaceAddress`.
+  - (c) Accept the risk explicitly, with the founder's word and a recorded reason.
+  - (a) together with (b) is the narrowest. Whichever is chosen, a unit test of a network that supplies the marks on a hardware interface belongs with it.
+- **Classification:** `Design Impact`, owner `/solution_designer`. The design (change 6) and ARCH-REV-004 did not weigh who supplies the marks on a hardware interface. The implementation follows the design exactly.
+
+### Docs-Impact Verdict (change 6)
+
+`Yes`, already done in this commit: server `docs/features/remote_access.md` rules 1, 2 and 4; web `docs/remote_access.md` way table. They follow CR-2's fix.
+
+### Review Scorecard (round 2: change 6 re-audited; installer carried from CRR-001)
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 7 | CR-2 |
+| 2 | Data Contract And Data-Model Tightness | 10 | — |
+| 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
+| 4 | Ownership Clarity And Boundary Encapsulation | 10 | — |
+| 5 | Dependency Graph And Direction | 10 | — |
+| 6 | API / Interface / Query / Command Clarity | 10 | — |
+| 7 | Separation Of Concerns And File Placement | 10 | — |
+| 8 | Naming Quality And Local Readability | 10 | — |
+| 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
+| 10 | Cleanup Completeness | 10 | — |
+| 11 | Tests And API/E2E Readiness | 10 | — |
+
+Overall: **9.7 / 10**. Category 1 is below the bar (High).
+
+### Latest Authoritative Result (round 2)
+
+- Review Decision: **Fail**
+- Classification: `Design Impact` (CR-2, High, category 1)
+- Recommended Recipient: `/solution_designer`
+- The installer (round 1, CRR-001 Pass) is unaffected and can proceed through API/E2E independently. Change 6 returns through design, implementation and this review.
+
+---
+
+## Round 1 — Windows installs for the current user only (CRR-001)
 
 ## Review Round Meta
 

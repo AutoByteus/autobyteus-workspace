@@ -7,6 +7,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass 10 | None |
+| CRR-002 | `code-review-report.md` (Round 2 section) | Implementation Review, round 2: change 6, Tailscale recognition (IR-002) | Pass 10 (CRR-001, installer) | Fail 9.7 | CR-2 (High, Design Impact) |
 
 ## Revision Entries
 
@@ -41,3 +42,38 @@ None.
 - Remaining risks or uncertainty:
   - Nothing has run on Windows; AC-1…AC-6 are for the isolated runners. The go-back in AC-2 has only been read in the NSIS source.
   - Docs impact (`electron_packaging.md`) is for delivery.
+
+### CRR-002 — Change 6 (Tailscale recognition): Fail, CR-2 Design Impact
+
+- Canonical review report updated: `code-review-report.md`, "Round 2" section (prepended; round 1 kept below it)
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Full Re-Audit` of change 6. It changes data that the node's network admission reads (`tailscaleAddresses`) and touches files no prior round reviewed. The installer is carried from CRR-001: no installer file changed since `1fd774d875`.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-002), commits `92f464617c`, `4180ec274b`
+- Relevant solution revision IDs: SR-003, SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass 10 (CRR-001, the installer)
+- Current authoritative result: **Fail**, 9.7. Category 1 is 7 (CR-2, High); the other categories are 10.
+- What changed in the review result and why: the change accepts a `.ts.net` reverse name or a Tailscale-range IPv6 as proof of Tailscale on an interface **with a hardware address**. On such an interface both come from the joined network (its DNS, its router advertisement).
+  - An operator of any network that hands out `100.64/10` can therefore make the node's Wi-Fi or Ethernet "Tailscale".
+  - Network admission then admits that network's `100.64/10` clients without the owner's "Allow phones on this network?" decision.
+  - Phone Setup offers that network as the Tailscale way ("None: Tailscale encrypts device to device").
+  - Before this change, an interface with a hardware address was never Tailscale. The case contradicts REQ-8 ("does not take another network … for Tailscale"), on macOS and Linux as well as Windows.
+  - The code follows the design exactly and is otherwise clean (one owner of the ranges, no new cycle, AC-8 tests and mutations), so this is a design gap: `Design Impact`.
+- Supported product scenario / material-premise basis changes: new contract scenario S-7 (an untrusted local network's operator controls its addressing and DNS; network admission exists for that case).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| (CRR-001) | No findings | — | — | Installer files unchanged since `1fd774d875` |
+
+- New or remaining finding IDs: CR-2 (High, category 1, `Design Impact`)
+- Material score or classification changes: overall 10 → 9.7 (category 1: 10 → 7)
+- Recommended recipient: `/solution_designer`. Options offered in the report:
+  - (a) marks on a hardware interface only in mirrored WSL (`AUTOBYTEUS_WSL_NETWORKING`);
+  - (b) also require a `/32` IPv4 on a hardware interface;
+  - (c) the founder accepts the risk.
+- Remaining risks or uncertainty: the installer (CRR-001 Pass) is independent of CR-2 and may proceed through API/E2E.
