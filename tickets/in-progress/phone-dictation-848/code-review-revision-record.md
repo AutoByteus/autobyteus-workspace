@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-002 from `/implementation_engineer` | N/A | Fail (9.5/10; category 1 at 7, category 9 at 8) | CR-848-01, CR-848-02 |
+| CRR-002 | [code-review-report.md](code-review-report.md) (§ Round 2) | Recheck of IR-003 (`e4c05cb9b7`) from `/implementation_engineer` | Fail | Pass (10/10) | CR-848-01, CR-848-02 resolved |
 
 ## Revision Entries
 
@@ -36,3 +37,37 @@ None
 - Material score or classification changes: N/A
 - Recommended recipient: `/solution_designer` (CR-848-02); `/implementation_engineer` (CR-848-01 and the required evidence)
 - Remaining risks or uncertainty: native device behavior for API/E2E (DEC-006); an iOS audio route change (held for evidence)
+
+### CRR-002 — Recheck of the CRR-001 fixes (IR-003)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 2)
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review` of `e4c05cb9b7`: the parser, its spec and the voice button only
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-003); CR-848-01, CR-848-02
+- Relevant solution revision IDs: DEC-011 (`49677d2906`)
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The parser rejects unknown bridge values.
+  - The voice button is the desktop's own (DEC-011).
+  - The required evidence is present: the iOS hosted 10-minute receipt on a simulator (IMP-13), and the web typecheck on the final source (IMP-17).
+  - 33 specs pass on the reviewer's run.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-848-01 | Open | Resolved | `e4c05cb9b7` | `parseRecordingMessage` returns `null` for unknown values; `shellBridge.spec.ts` |
+| CR-848-02 | Open | Resolved | `49677d2906` (DEC-011), `e4c05cb9b7` | `VoiceInputButton.vue` identical to `98662474cf` |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: 9.5 → 10; category 1 at 10, category 9 at 10
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - Native device journeys for API/E2E (DEC-006), including the iOS route change (CF-6).
+  - FU-001 is outside the ticket.

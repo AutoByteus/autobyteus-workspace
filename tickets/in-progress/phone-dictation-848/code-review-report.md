@@ -16,13 +16,13 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2 (round 1: CRR-001, `Full Review`)
+- Review Scope: `Targeted Delta Review` (round 2)
+- Review Scope Evidence (round >1): the fix `e4c05cb9b7` changes only the files of the two findings: `shellBridge.ts`, its spec, and `VoiceInputButton.vue` (identical to `98662474cf`). No data-flow spine, shared interface or other file changed
 - Trigger: `/implementation_engineer`, Implementation Ready IR-002, Large / High
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Latest Authoritative Round: 2
 - Failure-origin fields: N/A
 
 **Reviewed:** `fffc6a9fa7..ab5a2774f4` (source; handoff and evidence `7dc50668fc`). 63 files, +2,379/−1,365, of which 35 are source across the server, web, Android and iOS. The architecture reviewer's two uncommitted report edits and the generated SDK `dist/` folders are not part of the review.
@@ -234,13 +234,36 @@ Run both when the load allows (TESTING.md: the load was 38-43 throughout this re
 - Native device behavior is for API/E2E (DEC-006): permission prompts and their dismissal, background, interruption, route changes (CF-6), media playback, node switch, and a real 10-minute recording's memory on a device.
 - The iOS demo and a plain browser must stay without the button (API/E2E).
 
+## Round 2 — Recheck of CRR-001 (IR-003, `e4c05cb9b7`)
+
+- Trigger: `/implementation_engineer`, IR-003 Local Fix (fix `e4c05cb9b7`; handoff and evidence `b498e92093`). The Solution Designer decided CR-848-02 as DEC-011 (`49677d2906`): no phone-only glyph, and the two-Stop ambiguity is FU-001, for desktop and phone together.
+
+| Finding | Status | Verification |
+| --- | --- | --- |
+| CR-848-01 | Resolved | `parseRecordingMessage` returns `null` for a `recordingFailed.code` other than `PERMISSION_DENIED`, `MICROPHONE_UNAVAILABLE` or `BUSY`, and for a `recordingEnded.reason` other than `BACKGROUND` or `INTERRUPTED`. Missing and non-string values are included, with no coercion or cast. The spec checks the five valid values and the rejected ones |
+| CR-848-02 | Resolved | `VoiceInputButton.vue` is identical to `98662474cf` (`git diff --quiet`): no phone-only glyph, the desktop's own button (DEC-011) |
+
+**Required evidence from round 1, now present:**
+- **IMP-13:** `VoiceReplySizeTests/testTenMinutesReachThePageIntact` passed on a fresh isolated iPhone 17 / iOS 26.1 simulator (1.289 s, a 19,200,044-byte WKWebView receipt). The simulator was deleted afterwards. The iOS sources are unchanged since `ab5a2774f4`.
+- **IMP-17:** `pnpm -C autobyteus-web typecheck` on the final `e4c05cb9b7`: production 0, tests 85 in 35 files at the baseline, PASS.
+
+**Reviewer's run** (load 16-18, `--maxWorkers=2`, `env -i`): `shellBridge.spec.ts` and `phoneDictation.spec.ts`, 33 tests pass.
+
+**Scorecard after round 2:**
+- Category 1: 7 → 10 (CR-848-02 resolved).
+- Category 9: 8 → 10 (CR-848-01 resolved).
+- The other categories are carried from CRR-001 at 10. Overall 10.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (round 2)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.5 / 10. Below 10: category 1 at 7 (CR-848-02, High), category 9 at 8 (CR-848-01, Medium).
+- Score: overall 10 / 10. No category below 10, and no `Low` finding is passed with.
 - Failure Origin: N/A
-- Recommended Recipient: `/solution_designer` (CR-848-02), `/implementation_engineer` (CR-848-01 and the required evidence)
-- Notes: everything else traces correctly. The server permission boundary, the flow, both captures, both apps' lifetimes, the docs and the tests are sound.
+- Recommended Recipient: `/api_e2e_engineer`, then the informational notice to `/implementation_engineer`
+- Notes:
+  - API/E2E proves AC-001…AC-008 per DEC-006 on an Android emulator and an iOS simulator against an isolated test node with synthesized speech. That includes native prompt dismissal and denial, background, interruption, media playback, node and member switch, a late stop, off/not ready/removed, no speech and unreachable.
+  - It also covers the iOS audio route change held in CF-6, the iOS demo and a plain browser staying without the button, MSP-848-1 (the phone composer's 44 px actions and padding), and the desktop's composer-voice and projects probes (AC-008).
+  - FU-001 (the two red Stops) is outside the ticket.
