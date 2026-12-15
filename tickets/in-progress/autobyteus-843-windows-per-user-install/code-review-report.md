@@ -1,6 +1,94 @@
-# Code Review Report — autobyteus-843 (round 2: Tailscale recognition; round 1: the installer)
+# Code Review Report — autobyteus-843 (round 3: Tailscale recognition reworked; round 2; round 1: the installer)
 
-**Latest: round 2 (CRR-002), Implementation Review of change 6 (IR-002): `Fail`, 9.7.** The round 2 section below is authoritative for change 6. Round 1's sections after it still hold for the installer: `git diff 1fd774d875..4180ec274b` touches no file under `autobyteus-web/build`, `scripts` or `electron`.
+**Latest: round 3 (CRR-003), Implementation Review of change 6 (IR-003): `Pass`, 10.** CR-2 is resolved. The installer (round 1, CRR-001 Pass) is unchanged: `git diff 0f916bcf47..0dcdedbd18` touches no file under `autobyteus-web/build`, `scripts` or `electron`.
+
+## Round 3 — Implementation Review of change 6 after CR-2 (CRR-003)
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-003`. Current Review Round: 3.
+- Context reviewed:
+  - requirements-doc.md (REQ-8, AC-8, DEC-6);
+  - design-spec.md change 6 (SR-005);
+  - solution-revision-record.md SR-005;
+  - design-review-report.md (ARCH-REV-005 Pass 9.95, working-tree copy);
+  - implementation-handoff.md and implementation-revision-record.md (IR-003);
+  - evidence IMP-11…IMP-14.
+- Reviewed commits: `6e1d7cbafd` (code, tests, docs); `dd4f5c9b70` (two test cases); `0dcdedbd18` (ticket documents). Prior: CRR-002 at `0f916bcf47`.
+- Review Scope: `Full Re-Audit` of change 6. It stays within CR-2's files, but it changes two interfaces: `NodeNetworkFactsSource` gains `wslNetworking()`, and `listTailscaleRangeAddresses`/`classifyInterfaces` take the mode. All of change 6's structural checks were rerun; the installer is carried from CRR-001.
+- Task size `Small`, architectural risk `High`: confirmed.
+
+### CR-2 recheck
+
+| Finding | Prior | Current | Evidence |
+| --- | --- | --- | --- |
+| CR-2 (High, cat. 1) | Open | **Resolved** | See the list below |
+
+CR-2 evidence:
+- **One gate for a hardware-address `100.64/10` address.** `isTailscaleCandidate` (`network-interface-classifier.ts:68-69`) lets such an address be Tailscale only when the mode is `mirrored` and its `cidr` ends in `/32`; a `null` cidr does not count. Elsewhere it is not even looked up, and both callers use the same gate:
+  - the lookup list (`:113-116`);
+  - the classifier (`:145-147`, `continue` before any mark is read).
+- **A network can no longer supply the marks on macOS, Linux, Docker or NAT-mode WSL.** Those hardware-address interfaces return to the pre-843 exclusion, so CR-2's admission and Phone Setup consequences are gone there.
+- **One reader of the mode.** `process.env.AUTOBYTEUS_WSL_NETWORKING` is read once (`node-network-service.ts:66-71`, `parseWslNetworking`). `getNodeNetwork` (`:139`) and `readComputerInterfaces` (`:220-230`) both take it from the facts source, so the report, admission (`readAdmissionFacts` → `readComputerInterfaces`) and Phone Setup agree. `git grep AUTOBYTEUS_WSL_NETWORKING autobyteus-server-ts/src`: that one line only.
+- **The founder's shape still works:** `eth2` with a hardware address, `100.94.167.5/32`, Tailscale IPv6 and a `.ts.net` name, in mirrored mode (tests "UC-5: in mirrored WSL the founder's shape…", classifier and service).
+- **Hostile shapes are tested:**
+  - no mode, NAT, a `/24` lease and a `null` cidr are each excluded, with no lookup and no Tailscale admission address (service test "UC-5 (CR-2): … no Tailscale admission address");
+  - another interface's Tailscale IPv6 proves nothing (`dd4f5c9b70`).
+  - IMP-14: twelve one-rule mutations each fail their owning cases. M11 survived at first and was killed by `dd4f5c9b70`.
+- **Remaining case:** a deliberately crafted `/32` lease with forged marks on mirrored WSL. It is accepted by DEC-6, the Solution Designer's decision within REQ-8, with the founder told. It is a recorded decision, not a finding.
+
+### Candidate Finding And Mechanism Gate (round 3)
+
+| Candidate ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-3-1 | A hostile network serving a `/32` lease with forged marks on mirrored WSL | Reject (recorded decision) | DEC-6 accepts it explicitly. In practice no DHCP network leases `/32`. |
+| C-3-2 | `readComputerInterfaces` maps `nat` to `null` for the classifier (`:220`) while `getNodeNetwork` returns early on `nat` | Reject | Intended (handoff). NAT mode has no hardware-address candidate, which a service test holds. |
+| C-3-3 | `NodeNetworkFactsSource` gains a required member: are there other fakes? | Reject (verified) | `git grep NodeNetworkFactsSource`: the one test fake (`node-network-service.test.ts:17-32`) sets `wslNetworking: () => null`. The type gate is at baseline (IMP-12). |
+
+### Structural / Design Checks (change 6, round 3)
+
+| Check | Category | Result | Evidence |
+| --- | --- | --- | --- |
+| Runtime correctness | 1 | Pass | CR-2 recheck above |
+| Data contract | 2 | Pass | `NodeNetwork.wslNetworking`'s values are unchanged. `ClassifiedInterfaces` and `NetworkAdmissionFacts` keep their shapes. |
+| Spines | 3 | Pass | Mode → candidates → lookups → classification → report / admission, from one reader |
+| Ownership | 4 | Pass | One owner of the candidate rule (`isTailscaleCandidate`), of the mode (`parseWslNetworking` through the facts source) and of the ranges (`TAILSCALE_NETWORKS`) |
+| Dependencies | 5 | Pass | No new import. The mode is passed in, not read inside the classifier. IMP-12: no new module cycle. |
+| Interfaces | 6 | Pass | `wslNetworking: MirroredWsl` on both functions, documented to agree |
+| SoC, placement, naming | 7, 8 | Pass | — |
+| Legacy, cleanup | 9, 10 | Pass | The direct `process.env` read in `getNodeNetwork` is gone |
+| Tests | 11 | Pass | Classifier 20 cases, service 17. CR-2 shapes added. Existing `server-unit` files in `tests/unit/remote-access/`; catalog OK (IMP-12). |
+| Docs | — | Pass | Server `remote_access.md` (lookup sentence, rules 1, 2, 4) and the web Tailscale row name the mirrored `/32` condition |
+
+### Source File Size (change 6)
+
+| Source File | CRR-002 | Now | `>500` | `>220` Delta |
+| --- | --- | --- | --- | --- |
+| `network-interface-classifier.ts` | 161 | 177 | Pass | No |
+| `node-network-service.ts` | 210 | 218 | Pass | No |
+
+### Review Scorecard (round 3: change 6 re-audited; installer carried from CRR-001)
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | — (CR-2 resolved) |
+| 2–11 | All other categories | 10 | — |
+
+Overall: **10 / 10**.
+
+### Findings
+
+None open.
+
+### Latest Authoritative Result (round 3)
+
+- Review Decision: **Pass**
+- Recommended Recipient: `/api_e2e_engineer`
+- Not provable here: a phone over a real tailnet, and the Windows app on mirrored WSL (the founder's PC after the beta, with his word). The mirrored-WSL runner check of AC-8 ("node starts and reports as before") is API/E2E's.
+
+---
+
+**Round 2 (CRR-002), Implementation Review of change 6 (IR-002): `Fail`, 9.7 (superseded by round 3).** The round 2 section below is authoritative for change 6. Round 1's sections after it still hold for the installer: `git diff 1fd774d875..4180ec274b` touches no file under `autobyteus-web/build`, `scripts` or `electron`.
 
 ## Round 2 — Implementation Review of change 6, Tailscale recognition (CRR-002)
 

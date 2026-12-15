@@ -8,6 +8,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass 10 | None |
 | CRR-002 | `code-review-report.md` (Round 2 section) | Implementation Review, round 2: change 6, Tailscale recognition (IR-002) | Pass 10 (CRR-001, installer) | Fail 9.7 | CR-2 (High, Design Impact) |
+| CRR-003 | `code-review-report.md` (Round 3 section) | Implementation Review, round 3: change 6 reworked (IR-003) | Fail 9.7 (CRR-002) | Pass 10 | CR-2 resolved |
 
 ## Revision Entries
 
@@ -77,3 +78,32 @@ None.
   - (b) also require a `/32` IPv4 on a hardware interface;
   - (c) the founder accepts the risk.
 - Remaining risks or uncertainty: the installer (CRR-001 Pass) is independent of CR-2 and may proceed through API/E2E.
+
+### CRR-003 — Change 6 reworked: Pass, CR-2 resolved
+
+- Canonical review report updated: `code-review-report.md`, "Round 3" section (prepended)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit` of change 6. It changes two interfaces (`NodeNetworkFactsSource.wslNetworking()`, the classifier's mode parameter) within CR-2's files. The installer is carried from CRR-001, unchanged.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-003), commits `6e1d7cbafd`, `dd4f5c9b70`, `0dcdedbd18`; CR-2
+- Relevant solution revision IDs: SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-005
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail 9.7 (CRR-002)
+- Current authoritative result: **Pass**, 10
+- What changed in the review result and why: a hardware-address `100.64/10` address is now a Tailscale candidate only in mirrored WSL with a `/32` lease (`isTailscaleCandidate`). Elsewhere it is excluded before any lookup or mark. The mode has one reader. The hostile-network shapes are tested and mutation-checked (IMP-14).
+- Supported product scenario / material-premise basis changes: S-7's remaining case (a crafted `/32` lease on mirrored WSL) is accepted by DEC-6
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-2 | Open (High, Design Impact) | Resolved | SR-005, ARCH-REV-005, IR-003, DEC-6 | `network-interface-classifier.ts:68-69,113-116,145-147`; `node-network-service.ts:66-71,139,220-230`; CR-2 tests in both specs; IMP-14 |
+
+- New or remaining finding IDs: none
+- Material score or classification changes: 9.7 → 10 (category 1: 7 → 10)
+- Recommended recipient: `/api_e2e_engineer`; informational note to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - The DEC-6 residual.
+  - A phone over a real tailnet and the Windows app on mirrored WSL are not shown (the founder's PC after the beta, with his word).
