@@ -1,3 +1,5 @@
+import type { ChosenLaunchRequest, RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import type { DelegatingRunRef } from "../../run-history/store/agent-run-metadata-types.js";
 import { NodeIdentityNotMigratedError } from "../../remote-access/services/node-identity-service.js";
 import { parseDelegatingRunRef } from "../../run-history/store/delegated-from-schema.js";
@@ -13,6 +15,9 @@ import { REMOTE_REFUSAL } from "../domain/remote-refusals.js";
 import type {
   AgentProjectionRequest,
   AvailabilityAnswer,
+  AvailableAgentRuntimesAnswer,
+  AvailableAgentRuntimesRequest,
+  NeedsLaunchEntry,
   AvailableAgentsAnswer,
   DeliverRemoteMessageAnswer,
   DeliverRemoteMessageRequest,
@@ -71,6 +76,8 @@ export type StartedRunAnswer =
 export type PeerHandlerRefusal = Readonly<{
   accepted: false; code: string; message: string; target?: RemoteRefusalTarget;
   modelRouting?: RemoteModelRoutingState; agentName?: string;
+  /** autobyteus-771: a start refused for want of a launch names every agent without one (`RemoteRefusalAnswer.needsLaunch`). */
+  needsLaunch?: readonly NeedsLaunchEntry[];
 }>;
 
 export type DelegatedRunHandler = Readonly<{
@@ -84,6 +91,10 @@ export type RemoteMessageHandler = Readonly<{
 /** autobyteus-261: what this node offers a peer for delegation. */
 export type AvailableAgentsHandler = Readonly<{
   list(): Promise<Readonly<{ accepted: true; agents: readonly AvailableCollaboratorEntry[] }> | PeerHandlerRefusal>;
+}>;
+/** autobyteus-771 DEC-017: what this node can run now, for a peer. */
+export type AvailableAgentRuntimesHandler = Readonly<{
+  list(request: AvailableAgentRuntimesRequest): Promise<Readonly<{ accepted: true; report: AvailableAgentRuntimesReport }> | PeerHandlerRefusal>;
 }>;
 /** autobyteus-492: this node's running runs a person started, for a peer (`RunningAgentsListing` with no caller). */
 export type RunningAgentsHandler = Readonly<{
@@ -184,6 +195,37 @@ const parseStartRequest = (value: unknown): StartDelegatedRunRequest => {
     delegator: runRef(body.delegator, "delegator"),
     delegatingRun: runRefOf(body.delegatingRun, "delegatingRun"),
     task: parseStartTask(body.task),
+    ...(body.launches === undefined || body.launches === null ? {} : { launches: parseLaunches(body.launches) }),
+  };
+};
+
+/** autobyteus-771 DEC-017: the envelope and an optional runtime ID. */
+const parseAvailableAgentRuntimesRequest = (value: unknown): AvailableAgentRuntimesRequest => {
+  const body = field(() => objectRecord(value, "request"));
+  if (body.runtime !== undefined && (typeof body.runtime !== "string" || !body.runtime.trim())) throw new MalformedRequestError("runtime must be a runtime ID.");
+  return { ...parseEnvelope(body), ...(typeof body.runtime === "string" ? { runtime: body.runtime.trim() } : {}) };
+};
+
+/** autobyteus-771: the explicit launches of a start, in the delegator's choice shape (`RuntimeChoice`). */
+const parseLaunches = (value: unknown): RuntimeChoice => {
+  const launches = field(() => objectRecord(value, "launches"));
+  const request = (item: unknown, label: string): ChosenLaunchRequest => {
+    const entry = field(() => objectRecord(item, label));
+    const settings = entry.settings;
+    if (settings !== undefined && settings !== null && (typeof settings !== "object" || Array.isArray(settings))) {
+      throw new MalformedRequestError(`${label}.settings must be an object.`);
+    }
+    return { runtime: field(() => requiredString(entry.runtime, `${label}.runtime`)), model: field(() => requiredString(entry.model, `${label}.model`)),
+      ...(settings ? { settings: settings as Record<string, unknown> } : {}) };
+  };
+  if (!Array.isArray(launches.members)) throw new MalformedRequestError("launches.members must be a list.");
+  return {
+    chooser: field(() => requiredString(launches.chooser, "launches.chooser")),
+    whole: launches.whole === null || launches.whole === undefined ? null : request(launches.whole, "launches.whole"),
+    members: launches.members.map((member, index) => {
+      const entry = field(() => objectRecord(member, `launches.members[${index}]`));
+      return { name: field(() => requiredString(entry.name, `launches.members[${index}].name`)), request: request(entry.request, `launches.members[${index}].request`) };
+    }),
   };
 };
 
@@ -324,6 +366,7 @@ export class PeerGateway {
     delegatedRuns: DelegatedRunHandler;
     messages: RemoteMessageHandler;
     availableAgents: AvailableAgentsHandler;
+    availableAgentRuntimes: AvailableAgentRuntimesHandler;
     runningAgents: RunningAgentsHandler;
     runViews: RemoteRunViewHandler;
     receivedFiles: ReceivedFilesHandler;
@@ -342,6 +385,11 @@ export class PeerGateway {
   /** autobyteus-261: a peer asks what this node offers for delegation (read-only; nothing is created or written). */
   listAvailableAgents(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<AvailableAgentsAnswer>> {
     return this.admit(body, caller, parseEnvelopeRequest, () => this.dependencies.availableAgents.list());
+  }
+
+  /** autobyteus-771 DEC-017: a peer asks what this node can run now (read-only), with one runtime's settings when named. */
+  listAvailableAgentRuntimes(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<AvailableAgentRuntimesAnswer>> {
+    return this.admit(body, caller, parseAvailableAgentRuntimesRequest, (request) => this.dependencies.availableAgentRuntimes.list(request));
   }
 
   startDelegatedRun(body: unknown, caller: ClientIdentity | null): Promise<PeerGatewayResponse<StartDelegatedRunAnswer>> {

@@ -4,17 +4,19 @@ import {
   type AvailableAgentRuntimesService,
 } from "../../available-agent-runtimes/available-agent-runtimes-service.js";
 import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+import type { PeerDiscoveryChannel } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 
 export const LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME = "list_available_agent_runtimes";
 
 /** The same wording on every runtime (local tool and Agent Tools MCP). */
 export const LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION =
-  "List the agent runtimes available on this node now (Codex, Claude, Antigravity, Grok, and AutoByteus with each API provider that has a key), each with its models and its live usage limits: name, remaining percent and reset time (each when known). A model that cannot run now has blocked: {by, until}, until only when the reset time is known. \"unknown: <reason>\" means a value could not be read; \"not reported\" means the runtime or provider does not report it. Reading spends no tokens. Omit runtime for the full list. Pass one runtime ID for its usage, model IDs and settings (allowed values and defaults) before choosing runtime_model in delegate_task.";
+  "List the agent runtimes available on this node now (Codex, Claude, Antigravity, Grok, and AutoByteus with each API provider that has a key), each with its models and its live usage limits: name, remaining percent and reset time (each when known). A model that cannot run now has blocked: {by, until}, until only when the reset time is known. \"unknown: <reason>\" means a value could not be read; \"not reported\" means the runtime or provider does not report it. Reading spends no tokens. Omit runtime for the full list. Pass one runtime ID for its usage, model IDs and settings (allowed values and defaults) before choosing runtime_model in delegate_task. Pass node (a name from list_peer_nodes) for what that node can run now, before delegate_task with node and runtime_model.";
 
 export const LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE = `${LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME} is not available on this server.`;
 
 export const buildListAvailableAgentRuntimesParameterSchema = (): ParameterSchema => new ParameterSchema([
   new ParameterDefinition({ name: "runtime", type: ParameterType.STRING, required: false, description: "One runtime ID from this list, e.g. codex_app_server." }),
+  new ParameterDefinition({ name: "node", type: ParameterType.STRING, required: false, description: "Optional: a peer node's name from list_peer_nodes; omit for this node." }),
 ]);
 
 /** The node's report through its bound service; null where the server does not compose it. */
@@ -30,4 +32,21 @@ export const listAvailableAgentRuntimes = async (
   if (reading.signedOutRuntimes.has(kind)) return `${kind} is signed out. Sign in and try again.`;
   if (!reading.report.agentRuntimes.length) return `${kind} is not available on this node.`;
   return reading.report;
+};
+
+/**
+ * The tool's answer (autobyteus-771 DEC-017): with `node`, that peer's report through this host's discovery (its words
+ * when it refuses; a host without remote collaboration passes `REMOTE_COLLABORATION_OFF_DISCOVERY`); without, this node's. A string is the text the agent reads as the error; null, not composed here.
+ */
+export const listAvailableAgentRuntimesFor = async (
+  args: Readonly<Record<string, unknown>>,
+  discovery: PeerDiscoveryChannel,
+): Promise<AvailableAgentRuntimesReport | string | null> => {
+  if (args.node === undefined || args.node === null) return listAvailableAgentRuntimes(undefined, args.runtime);
+  const node = typeof args.node === "string" ? args.node.trim() : "";
+  if (!node) return "node must be a peer node's name from list_peer_nodes.";
+  if (args.runtime !== undefined && typeof args.runtime !== "string") return "runtime must be one runtime ID.";
+  const runtime = typeof args.runtime === "string" ? args.runtime.trim() : undefined;
+  const answer = await discovery.listAvailableAgentRuntimes(node, runtime);
+  return "accepted" in answer ? answer.message : answer;
 };

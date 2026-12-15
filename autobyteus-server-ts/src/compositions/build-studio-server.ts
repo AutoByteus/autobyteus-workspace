@@ -298,7 +298,8 @@ export const buildStudioServer = async (input: {
     releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
-    const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(), taskSide,
+    const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),
+      appDataDir: input.appConfig.getAppDataDir(), taskSide,
       runs: processRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
       outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationHost: applicationRuns });
     // autobyteus-587 RF-10: the startup sweep of received files no run uses and of uploads abandoned for 24 hours.

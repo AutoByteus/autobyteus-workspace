@@ -89,7 +89,6 @@ export const parseDelegateTaskInput = (
   rawArguments: Record<string, unknown>,
 ): DelegateTaskToolInput => {
   if (!Object.hasOwn(rawArguments, "runtime_model")) return parseWork(rawArguments);
-  if (Object.hasOwn(rawArguments, "node")) return refused("A runtime choice applies only on this node. Omit node or delegate to the peer without runtime_model.");
   if (Object.hasOwn(rawArguments, "target_team_run_id") || Object.hasOwn(rawArguments, "target_agent_run_id")) {
     return refused("A runtime choice applies only when a new delegated run starts. Use recipient_address or assign without runtime_model.");
   }

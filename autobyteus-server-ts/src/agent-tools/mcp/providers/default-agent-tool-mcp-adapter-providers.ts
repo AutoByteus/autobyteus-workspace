@@ -27,7 +27,7 @@ export const buildDefaultAgentToolMcpAdapterProviders = (input: Readonly<{ peerD
   new ListAvailableAgentsMcpAdapterProvider(input.peerDiscovery),
   new ListPeerNodesMcpAdapterProvider(input.peerDiscovery),
   new ListRunningAgentsMcpAdapterProvider(input.peerDiscovery),
-  new ListAvailableAgentRuntimesMcpAdapterProvider(),
+  new ListAvailableAgentRuntimesMcpAdapterProvider(input.peerDiscovery),
   new ModelRoutingToolsMcpAdapterProvider(),
   new ProjectTaskToolsMcpAdapterProvider(),
   new MemoryToolsMcpAdapterProvider(),

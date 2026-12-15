@@ -271,7 +271,8 @@ export const startStandaloneApplicationHost = async (
         peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
         receivedFiles: files.receivedFiles, applicationHost,
       });
-    collaboration = await composeCollaboration({ memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,
+    collaboration = await composeCollaboration({ appDataDir: processResources.appConfig.getAppDataDir(),
+      memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,
       rootResolver: createCollaborationRootResolver({ standaloneRoots: processRunSupervisor.standaloneRootManager,
         teamRuns: processRunSupervisor.teamRunService, orgRuns: processRunSupervisor.agentOrgRunService }),
       activeRoots: getActiveCollaborationRootDirectory(),

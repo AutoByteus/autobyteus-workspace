@@ -1,3 +1,6 @@
+import type { NeedsLaunchEntry } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import type { AvailableCollaboratorEntry } from "../../agent-collaboration/collaborators/available-collaborator-entry.js";
 import type {
   RemoteAgentLaunch,
@@ -21,6 +24,8 @@ export const REMOTE_MESSAGES_PATH = "/rest/remote/messages";
 export const REMOTE_AVAILABILITY_PATH = "/rest/remote/availability";
 /** autobyteus-261: what the called node offers for delegation (the envelope only). */
 export const REMOTE_AVAILABLE_AGENTS_PATH = "/rest/remote/available-agents";
+/** autobyteus-771 DEC-017: what the called node can run now. */
+export const REMOTE_AVAILABLE_AGENT_RUNTIMES_PATH = "/rest/remote/available-agent-runtimes";
 /**
  * autobyteus-492: a message to a running agent of the called node by its run ID only (no link; `run_message`). Unlike
  * `messages` (a linked run, its root named, which may wake it), it names no root and reaches only an agent that runs now.
@@ -85,6 +90,12 @@ export type StartDelegatedRunRequest = RemoteEnvelope & Readonly<{
    * name the Task. `taskId` is null when the caller creates the Task only after the start.
    */
   task: Readonly<{ text: string; title: string; taskKey: string | null; projectId: string | null; taskId: string | null }>;
+  /**
+   * autobyteus-771 (UC-007, UC-008): explicit launches, layer 1 on the called node, checked usable there: the delegator's
+   * `runtime_model` with `node`, or the person's choice on the delegation card. The delegator's choice shape
+   * (`RuntimeChoice`): `whole` for the target, `members` by name for a Team, `chooser` who chose (its launch source).
+   */
+  launches?: RuntimeChoice;
 }>;
 
 /**
@@ -145,7 +156,19 @@ export type RemoteRefusalAnswer = Readonly<{
   modelRouting?: RemoteModelRoutingState;
   /** `MODEL_ROUTER_FAILED`: the agent the router could not choose for. */
   agentName?: string;
+  /**
+   * autobyteus-771 (UC-007): a start refused for want of a launch (`NO_DEFAULT_RUNTIME`, `AGENT_CANNOT_RUN` for a target
+   * no layer covers, `MODEL_ROUTER_FAILED`, `AGENT_NEEDS_LAUNCH`): every agent of the copy without one, with why and the
+   * called node's proposal. The delegating node holds the delegation and shows its card.
+   */
+  needsLaunch?: readonly NeedsLaunchEntry[];
 }>;
+
+export type { NeedsLaunchEntry };
+
+/** autobyteus-771 DEC-017: what the called node can run now, its own `list_available_agent_runtimes` answer. */
+export type AvailableAgentRuntimesRequest = RemoteEnvelope & Readonly<{ runtime?: string }>;
+export type AvailableAgentRuntimesAnswer = Readonly<{ accepted: true; nodeId: string; report: AvailableAgentRuntimesReport }> | RemoteRefusalAnswer;
 
 /** The called node's Model Routing for a refused target: off, or on but not active (with why). */
 export type RemoteModelRoutingState = Readonly<{ state: "off" }> | Readonly<{ state: "not_active"; reason: string }>;

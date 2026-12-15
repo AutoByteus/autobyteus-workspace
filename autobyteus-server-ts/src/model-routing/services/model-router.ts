@@ -150,7 +150,8 @@ export class ModelRouter implements ModelRouterPort {
    * the uncovered agents (a start request). Effectively off (not configured included): null, with nothing read (DEC-012).
    */
   async openDelegation(): Promise<DelegationRouting | null> {
-    if (!readModelRoutingMode().enabled) return null;
+    const mode = readModelRoutingMode();
+    if (!mode.enabled) return null;
     const deadlineAt = this.now() + ROUTING_BUDGET_MS;
     const facts = await this.readFacts(deadlineAt);
     const launch = readModelRouterLaunch();
@@ -158,6 +159,7 @@ export class ModelRouter implements ModelRouterPort {
     return Object.freeze({
       facts,
       notActiveReason: inactive?.text ?? null,
+      autoApprove: mode.autoApprove,
       route: async (request: RoutingRequest): Promise<ModelRoutingOutcome> => {
         if (inactive || !facts) return { kind: "not_active", reason: inactive?.text ?? "the router is not active" };
         const outcome = await this.requestRuntimeChoices(startRequest(request, usableRuntimesNow(facts, this.dependencies.exhaustion), deadlineAt));

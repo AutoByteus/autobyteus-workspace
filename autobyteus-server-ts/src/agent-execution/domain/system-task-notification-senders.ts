@@ -75,3 +75,9 @@ export const FAILED_TURN_CONTINUE_SENDER_ID = "system.failed_turn_continue";
  * records it.
  */
 export const TASK_DELEGATION_NOTICE_SENDER_ID = "system.task_delegation";
+
+/**
+ * `sender_id` of the notice that tells a delegating agent what became of a delegation that waited at the delegation card
+ * (autobyteus-771 UC-007): started on the other node (with the run IDs), or cancelled by the person.
+ */
+export const DELEGATION_NOTICE_SENDER_ID = "system.delegation";

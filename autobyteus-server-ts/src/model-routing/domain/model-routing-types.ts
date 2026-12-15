@@ -82,6 +82,11 @@ export type DelegationRouting = Readonly<{
    * active. A runtime-only default is routed on its runtime only while the router is active (§ 3.2).
    */
   notActiveReason: string | null;
+  /**
+   * Auto-approve, as `openDelegation` read the mode (one read per delegation; autobyteus-771 SR-016): off, a start for a
+   * peer node only asks the router for a proposal and the delegating node's card decides (DEC-019).
+   */
+  autoApprove: boolean;
   /** `not_active` with `notActiveReason` when the router is not active. */
   route(request: RoutingRequest): Promise<ModelRoutingOutcome>;
 }>;

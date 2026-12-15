@@ -24,6 +24,8 @@ import { LIST_PEER_NODES_TOOL_NAME } from "../../../agent-tools/agent-discovery/
 import { createBoundListPeerNodesTool } from "../../../agent-tools/agent-discovery/list-peer-nodes-tool.js";
 import { LIST_RUNNING_AGENTS_TOOL_NAME } from "../../../agent-tools/agent-discovery/list-running-agents-contract.js";
 import { createBoundListRunningAgentsTool } from "../../../agent-tools/agent-discovery/list-running-agents-tool.js";
+import { LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME } from "../../../agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js";
+import { createBoundListAvailableAgentRuntimesTool } from "../../../agent-tools/agent-runtimes/list-available-agent-runtimes-tool.js";
 import { GET_PROJECT_TASK_TOOL_NAME } from "../../../agent-tools/project-tasks/project-task-tool-contract.js";
 import { createBoundGetProjectTaskTool } from "../../../agent-tools/project-tasks/project-task-native-tools.js";
 
@@ -126,6 +128,13 @@ export const resolveAutoByteusAgentTools = (input: {
           `Failed to create tool instance for '${name}' from agent definition '${agentDefinition.name}': ${String(error)}`,
         );
       }
+      continue;
+    }
+
+    // autobyteus-771 DEC-017: `list_available_agent_runtimes` needs no member context; `node` reads through the host's discovery.
+    if (name.trim() === LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME) {
+      tools.push(createBoundListAvailableAgentRuntimesTool(input.peerDiscovery));
+      actualToolNames.push(name);
       continue;
     }
 

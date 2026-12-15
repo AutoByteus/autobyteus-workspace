@@ -18,6 +18,7 @@ import type {
   DelegationRouting,
   DelegationWork,
   ModelRouterPort,
+  ModelRoutingOutcome,
   RoutingAgentToChoose,
   RoutingCoveredAgent,
 } from "../../model-routing/domain/model-routing-types.js";
@@ -34,9 +35,13 @@ import type {
 } from "./collaborator-entry-builder.js";
 import {
   CollaboratorAddError,
+  CollaboratorNeedsLaunchError,
   CollaboratorNoDefaultLaunchError,
   CollaboratorRouterFailedError,
   type DelegatedRunRouterState,
+  type LaunchSuggestion,
+  type UnlaunchedAgent,
+  withUnlaunched,
 } from "./collaborator-errors.js";
 import type { CollaboratorLaunchBase } from "./collaborator-root-port.js";
 
@@ -175,15 +180,21 @@ export class CollaboratorLaunchResolver {
         // A launch usability check without a workspace reads the catalog in the process's folder (as `LaunchUsabilityCheck`).
         workspaceRootPath: launchContextOf(base).workspaceRootPath ?? process.cwd(),
       });
+      // DEC-019 (SR-016): a start for a peer node with auto-approve off here only proposes; the delegating node's card decides.
+      if (base.kind === "defaults_only" && !routing.autoApprove) throw await this.needsLaunch(plans[0]!.name, uncovered, outcome);
       if (outcome.kind === "chosen") outcome.choices.forEach((choice) => choices.set(choice.address, choice));
       else if (outcome.kind === "not_active") routerFailure = routerFallback("router_not_active", outcome.reason);
       else {
-        if (base.kind === "defaults_only") throw new CollaboratorRouterFailedError(plans[0]!.name, uncovered[0]!.name, outcome.reason);
+        if (base.kind === "defaults_only") {
+          throw withUnlaunched(new CollaboratorRouterFailedError(plans[0]!.name, uncovered[0]!.name, outcome.reason), uncovered.map(unlaunchedOf));
+        }
         routerFailure = routerFallback("router_failed", outcome.reason);
       }
     }
     const historyLaunches = await this.fallbackLaunches(uncovered.filter((slot) => !choices.has(slot.address)), slots, verdicts,
       inherited !== null && verdicts.inherited?.usable !== false);
+    // A `defaults_only` refusal names every agent left without a launch (UC-007: the delegating node's card asks for each).
+    const unlaunched = uncovered.filter((slot) => !choices.has(slot.address) && !historyLaunches.has(slot.key)).map(unlaunchedOf);
     const routerState: DelegatedRunRouterState = !routing ? { kind: "off" } : { kind: "not_active", reason: routerFailure?.detail ?? routing.notActiveReason ?? "" };
     // A routed launch takes the workspace and auto-approve every candidate takes (§ 3.3), with the router's checked settings
     // (autobyteus-771 AR-008); a history launch with the model's default settings.
@@ -202,7 +213,7 @@ export class CollaboratorLaunchResolver {
         return { launch: Object.freeze({ runtimeKind: fromHistory.runtimeKind as RuntimeKind, llmModelIdentifier: fromHistory.llmModelIdentifier,
           llmConfig: null, ...context }), source: source(fromHistory.chosenBy, fallbacks) };
       }
-      if (!inherited) return noUsableLayer(plan, planned.fallbacks, routerState);
+      if (!inherited) return noUsableLayer(plan, planned.fallbacks, routerState, unlaunched);
       if (verdicts.inherited?.usable === false) throw inheritedLayerRefusal(plan, inherited, verdicts.inherited);
       return { launch: inherited, source: source("inherited", fallbacks) };
     };
@@ -284,6 +295,25 @@ export class CollaboratorLaunchResolver {
         ? Object.freeze({ ...coordinatorSource, fallbacks: Object.freeze(fallbacks) })
         : source("agent_default", fallbacks),
     };
+  }
+
+  /**
+   * The proposal-only outcome of step 3 (autobyteus-771 SR-016): per uncovered agent the router's choice, or, when the
+   * router could not choose, its history pick with the router's failure. Nothing is applied and no decision is recorded.
+   */
+  private async needsLaunch(collaboratorName: string, uncovered: readonly AgentSlot[], outcome: ModelRoutingOutcome): Promise<CollaboratorNeedsLaunchError> {
+    const routerFailure = outcome.kind === "chosen" ? null : outcome.reason;
+    const needs = await Promise.all(uncovered.map(async (slot) => {
+      const choice = outcome.kind === "chosen" ? outcome.choices.find((candidate) => candidate.address === slot.address) : undefined;
+      const picked = choice ? null : await this.dependencies.fallback?.fallbackLaunch(slot.agentDefinitionId, true).catch(() => null);
+      const suggestion: LaunchSuggestion | null = choice
+        ? { runtimeKind: choice.runtimeKind, llmModelIdentifier: choice.llmModelIdentifier,
+          llmConfig: Object.keys(choice.llmConfig).length ? structuredClone(choice.llmConfig) : null, proposedBy: "model_router", reason: choice.reason }
+        : picked ? { runtimeKind: picked.runtimeKind, llmModelIdentifier: picked.llmModelIdentifier, llmConfig: null, proposedBy: picked.chosenBy, reason: null }
+          : null;
+      return Object.freeze({ address: slot.address, name: slot.name, suggestion, routerFailure });
+    }));
+    return new CollaboratorNeedsLaunchError(collaboratorName, needs);
   }
 
   /**
@@ -414,14 +444,17 @@ const inheritedLayerRefusal = (plan: CollaboratorDefinitionPlan, launch: AgentLa
  * No layer covers an agent of `plan` (`defaults_only`): a complete configured layer that could not be used gives its
  * reason; nothing complete configured is "no default runtime". Both carry why the Model Router did not choose.
  */
-const noUsableLayer = (plan: CollaboratorDefinitionPlan, fallbacks: readonly LaunchConfigurationFallback[], routerState: DelegatedRunRouterState): never => {
+const noUsableLayer = (plan: CollaboratorDefinitionPlan, fallbacks: readonly LaunchConfigurationFallback[], routerState: DelegatedRunRouterState,
+  unlaunched: readonly UnlaunchedAgent[]): never => {
   for (const fallback of fallbacks) {
     if (fallback.reason === "model_unavailable") {
       // FU-030 (DLP-005): what happened and why (the model check's own words), then what to do.
-      throw new CollaboratorAddError(plan.name, `its default model cannot be used: ${fallback.detail.replace(/\.$/, "")}`, routerState,
-        `Choose another model for ${plan.name} in its settings, or delegate to another agent.`);
+      throw withUnlaunched(new CollaboratorAddError(plan.name, `its default model cannot be used: ${fallback.detail.replace(/\.$/, "")}`, routerState,
+        `Choose another model for ${plan.name} in its settings, or delegate to another agent.`), unlaunched);
     }
-    if (fallback.reason !== "incomplete") throw new CollaboratorAddError(plan.name, fallback.detail, routerState);
+    if (fallback.reason !== "incomplete") throw withUnlaunched(new CollaboratorAddError(plan.name, fallback.detail, routerState), unlaunched);
   }
-  throw new CollaboratorNoDefaultLaunchError(plan.name, plan.kind, routerState);
+  throw withUnlaunched(new CollaboratorNoDefaultLaunchError(plan.name, plan.kind, routerState), unlaunched);
 };
+
+const unlaunchedOf = (slot: AgentSlot): UnlaunchedAgent => Object.freeze({ address: slot.address, name: slot.name, agentDefinitionId: slot.agentDefinitionId });

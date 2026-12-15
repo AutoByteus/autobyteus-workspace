@@ -16,6 +16,11 @@ export class CollaboratorMentionError extends Error {
  */
 export class CollaboratorAddError extends Error {
   readonly code = "COLLABORATOR_ADD_FAILED";
+  /**
+   * A `defaults_only` start's refusal for want of a launch (autobyteus-771 UC-007): every agent of the copy without one, so
+   * the delegating node's card can ask for each; empty for every other refusal.
+   */
+  unlaunched: readonly UnlaunchedAgent[] = [];
   constructor(
     readonly collaboratorName: string,
     readonly reason: string,
@@ -34,6 +39,15 @@ export class CollaboratorAddError extends Error {
     this.name = "CollaboratorAddError";
   }
 }
+
+/** An agent of a copy that got no launch on this node: its address in the copy, name and agent definition. */
+export type UnlaunchedAgent = Readonly<{ address: string; name: string; agentDefinitionId: string }>;
+
+/** `error` with the agents of its copy that got no launch (a `defaults_only` start's launch refusal). */
+export const withUnlaunched = <E extends CollaboratorAddError>(error: E, agents: readonly UnlaunchedAgent[]): E => {
+  error.unlaunched = Object.freeze([...agents]);
+  return error;
+};
 
 /** Why the node's Model Router did not choose for an agent no layer covers: Model Routing is off, or why it is not active. */
 export type DelegatedRunRouterState = Readonly<{ kind: "off" }> | Readonly<{ kind: "not_active"; reason: string }>;
@@ -58,6 +72,32 @@ export class CollaboratorRouterFailedError extends CollaboratorAddError {
   constructor(collaboratorName: string, readonly agentName: string, readonly failure: string) {
     super(collaboratorName, failure);
     this.name = "CollaboratorRouterFailedError";
+  }
+}
+
+/** What a peer node proposes for one agent that needs a launch (autobyteus-771 SR-016): the router's choice, or a history pick. */
+export type LaunchSuggestion = Readonly<{
+  runtimeKind: string;
+  llmModelIdentifier: string;
+  /** The router's checked settings; null for none (a history pick, or a model without settings). */
+  llmConfig: Readonly<Record<string, unknown>> | null;
+  proposedBy: "model_router" | "agent_history" | "node_fallback";
+  /** The router's one sentence; null for a history pick. */
+  reason: string | null;
+}>;
+
+/**
+ * A `defaults_only` delegated run (a start for a peer node) with Model Routing on and auto-approve off on this node
+ * (autobyteus-771 DEC-019, SR-016): the router was asked for a proposal only, and nothing starts. One entry per agent no
+ * explicit launch or default covers, with the router's proposal, or its history pick and the router's failure. The
+ * receiver words it as `AGENT_NEEDS_LAUNCH`; the delegating node's card decides.
+ */
+export class CollaboratorNeedsLaunchError extends CollaboratorAddError {
+  constructor(collaboratorName: string, readonly needs: readonly Readonly<{
+    address: string; name: string; suggestion: LaunchSuggestion | null; routerFailure: string | null;
+  }>[]) {
+    super(collaboratorName, `${needs.length === 1 ? "An agent needs" : `${needs.length} agents need`} a launch chosen on the delegating node: auto-approve is off here.`);
+    this.name = "CollaboratorNeedsLaunchError";
   }
 }
 

@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
 import { OrgUnitMemberViews } from "../run-history/services/org-unit-member-views.js";
 import { AgentOrgContainerStore } from "../run-history/store/agent-org-container-store.js";
@@ -94,6 +95,11 @@ import { getAgentStreamSequences } from "../services/agent-streaming/agent-strea
 import type { RunningAgentsComposition } from "./running-agents-composition.js";
 import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
 import { turnFailedOf } from "../agent-execution/turn-failures/turn-failure-records.js";
+import { DelegationNotices } from "../agent-collaboration/execution/remote/delegation-notices.js";
+import { PendingRemoteStartLog } from "../agent-collaboration/execution/remote/pending-remote-start-log.js";
+import { PendingRemoteStarts } from "../agent-collaboration/execution/remote/pending-remote-starts.js";
+import { configurePendingRemoteStarts } from "../agent-collaboration/execution/remote/pending-remote-starts-binding.js";
+import { agentInputTargetOf } from "./live-agent-root-of.js";
 
 /**
  * The Task service's post-commit marks: the `/ws/projects` publisher, and Project Task search for Task writes and
@@ -185,6 +191,8 @@ export type Collaboration = Readonly<{
  */
 export const composeCollaboration = async (input: Readonly<{
   memoryDir: string;
+  /** `<appData>`: the held delegations of the delegation card are kept under `agent-collaboration/` (autobyteus-771). */
+  appDataDir: string;
   taskSide: TaskSide;
   runs: Pick<ProcessRunSupervisor, "agentRunService" | "teamRunService" | "agentOrgRunService" | "standaloneRootManager" | "teamRunHistoryService" | "delegatedWorkGuard">;
   rootResolver: CollaborationRootResolver;
@@ -364,8 +372,32 @@ export const composeCollaboration = async (input: Readonly<{
       unitRunsOf: (orgRunId) => taskSide.containers.unitRunsOf(orgRunId), loadContainer: (orgRunId) => taskSide.containers.loadContainer(orgRunId) });
 
     // 8. Their consumers. Older singletons (their getters are FU-011) return the instance created here.
+    // autobyteus-771 UC-007: delegations a peer could not start for want of a launch wait at the delegation card; the
+    // delegating agent is told what became of each, restored and woken as a message wakes it (AR-016, AR-021).
+    const noticeMetadata = new AgentRunMetadataStore(memoryDir);
+    const noticeLocations = new AgentMemoryLocationService({ memoryDir });
+    const noticeMemoryDir = async (agentRunId: string): Promise<string | null> => {
+      const stored = await noticeMetadata.readMetadata(agentRunId);
+      return stored ? noticeLocations.getStandaloneLocation({ agentRunId, storedMemoryDir: stored.memoryDir }).memoryDir : null;
+    };
+    const runFolders = new AgentMemoryLayout(memoryDir);
+    const pendingStarts = new PendingRemoteStarts({
+      log: new PendingRemoteStartLog({ dir: path.join(input.appDataDir, "agent-collaboration") }),
+      delegation, channel: input.remoteChannel,
+      delegatingRunExists: (run) => fs.stat(run.rootSubjectKind === "agent" ? runFolders.getStandaloneRunDirPath(run.rootRunId)
+        : run.rootSubjectKind === "agent_team" ? runFolders.getTeamDirPath({ rootTeamRunId: run.rootRunId, ancestorTeamRunIds: [] })
+          : runFolders.getOrgDirPath(run.rootRunId)).then((stat) => stat.isDirectory(), () => false),
+      notices: new DelegationNotices({ restorability, noticeTargetOf: async (run, agentRunId) => {
+        const resolved = await input.rootResolver.resolveOrRestore(run);
+        if (!resolved) return null;
+        const holder = resolved.kind === "agent_org" ? await resolved.root.unitRootOf(agentRunId, { restore: true }) : resolved;
+        return holder ? agentInputTargetOf(holder, agentRunId, noticeMemoryDir, (changed) => feed.rowChanged(changed)) : null;
+      } }),
+    });
+    await pendingStarts.load();
+    releases.push(configurePendingRemoteStarts(pendingStarts).close);
     releases.push(setProcessTaskDelegationToolService(new TaskDelegationToolService({ delegation,
-      remote: new RemoteDelegation({ delegation, tree, channel: input.remoteChannel }) })));
+      remote: new RemoteDelegation({ delegation, tree, channel: input.remoteChannel, pendingStarts }) })));
     releases.push(SendMessageToDispatcher.setProcessInstance(new SendMessageToDispatcher({
       globalRouter: new GlobalAgentRunMessageRouter({ crossRun, nodes, outgoing: input.outgoingFiles, coordinators: tree, channel: input.remoteChannel,
         running: input.running.runningAgents }), tree })));

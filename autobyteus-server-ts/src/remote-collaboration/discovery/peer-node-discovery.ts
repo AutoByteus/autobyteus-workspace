@@ -2,6 +2,7 @@ import type { AvailableCollaboratorEntry } from "../../agent-collaboration/colla
 import { onNode, type RunningAgentEntry } from "../../agent-collaboration/running/running-agent-entry.js";
 import type { PeerNodeStatus, PeerDiscoveryChannel } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import type { RemoteChannelRefusal } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
+import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import type { PeerClient } from "../channel/peer-client.js";
 import type { PeerNode } from "../domain/peer-node.js";
 import type { PeerRefusal } from "../domain/peer-refusal.js";
@@ -15,13 +16,14 @@ import type { PeerRefusal } from "../domain/peer-refusal.js";
  *   timeout) is `unavailable`: `listAvailableAgents` with that node says why.
  * - `listAvailableAgents`: the peer by name (the same refusals as `delegate_task`), then its *available agents*.
  * - `listRunningAgents` (autobyteus-492): the peer by name, then its *running agents*.
+ * - `listAvailableAgentRuntimes` (autobyteus-771 DEC-017): the peer by name, then what it can run now.
  * - `listAvailableAgentsOf`, `checkAvailabilityOf`: one peer by its node ID, for the Nodes page (autobyteus-267,
  *   one-nodes-tab DS-004); an unreachable peer's refusal carries the classified `reason`.
  */
 export class PeerNodeDiscovery implements PeerDiscoveryChannel {
   constructor(private readonly dependencies: Readonly<{
     peers: Readonly<{ list(): Promise<readonly PeerNode[]> }>;
-    client: Pick<PeerClient, "findPeer" | "checkAvailability" | "listAvailableAgents" | "runningAgents">;
+    client: Pick<PeerClient, "findPeer" | "checkAvailability" | "listAvailableAgents" | "runningAgents" | "availableAgentRuntimes">;
   }>) {}
 
   async listPeerNodes(): Promise<readonly PeerNodeStatus[] | RemoteChannelRefusal> {
@@ -46,6 +48,13 @@ export class PeerNodeDiscovery implements PeerDiscoveryChannel {
     if ("accepted" in peer) return peer;
     const answer = await this.dependencies.client.runningAgents(peer.nodeId);
     return answer.accepted ? Object.freeze(answer.agents.map((entry) => onNode(entry, peer.name))) : answer;
+  }
+
+  async listAvailableAgentRuntimes(node: string, runtime?: string): Promise<AvailableAgentRuntimesReport | RemoteChannelRefusal> {
+    const peer = await this.dependencies.client.findPeer(node);
+    if ("accepted" in peer) return peer;
+    const answer = await this.dependencies.client.availableAgentRuntimes(peer.nodeId, runtime);
+    return answer.accepted ? answer.report : answer;
   }
 
   /**

@@ -1,7 +1,10 @@
 import type { CatalogTaskSource, CollaboratorAdmission } from "../../agent-collaboration/collaborators/collaborator-admission.js";
 import {
-  CollaboratorAddError, CollaboratorNoDefaultLaunchError, CollaboratorRouterFailedError, type DelegatedRunRouterState,
+  CollaboratorAddError, CollaboratorNeedsLaunchError, CollaboratorNoDefaultLaunchError, CollaboratorRouterFailedError, type DelegatedRunRouterState,
+  type LaunchSuggestion, type UnlaunchedAgent,
 } from "../../agent-collaboration/collaborators/collaborator-errors.js";
+import { RuntimeChoiceError } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+import type { FallbackLaunchPort } from "../../launch-preferences/launch-fallback-ports.js";
 import { effectiveMemberLaunchSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type { RemoteAgentLaunch } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
@@ -12,13 +15,13 @@ import type { DelegatedRunStarter } from "../../agent-collaboration/execution/de
 import type { DelegatedRunHandler, PeerHandlerRefusal } from "../channel/peer-gateway.js";
 import type { PeerNode } from "../domain/peer-node.js";
 import { REMOTE_REFUSAL } from "../domain/remote-refusals.js";
-import type { RemoteModelRoutingState, RemoteRefusalTarget, StartDelegatedRunRequest } from "../domain/remote-requests.js";
-import { assertAgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
+import type { NeedsLaunchEntry, RemoteModelRoutingState, RemoteRefusalTarget, StartDelegatedRunRequest } from "../domain/remote-requests.js";
+import { assertAgentTeamAddress, getAgentTeamAddressBasename } from "../../agent-collaboration/domain/agent-team-address.js";
 import type { RemoteTeamRunStarter } from "./remote-team-run-starter.js";
 
 type Admission = Pick<CollaboratorAdmission, "catalogDefinitionAt" | "catalogTaskSourceOf">;
 
-const refuse = (code: string, message: string, target?: RemoteRefusalTarget, routing: Pick<PeerHandlerRefusal, "modelRouting" | "agentName"> = {}): PeerHandlerRefusal =>
+const refuse = (code: string, message: string, target?: RemoteRefusalTarget, routing: Pick<PeerHandlerRefusal, "modelRouting" | "agentName" | "needsLaunch"> = {}): PeerHandlerRefusal =>
   Object.freeze({ accepted: false, code, message, ...(target ? { target: Object.freeze({ kind: target.kind, name: target.name }) } : {}), ...routing });
 
 const modelRoutingOf = (state: DelegatedRunRouterState | undefined): Pick<PeerHandlerRefusal, "modelRouting"> => !state ? {}
@@ -52,7 +55,20 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
     teams: Pick<RemoteTeamRunStarter, "start">;
     /** Decision records of a copy resolved while Model Routing is on, written when its work packet arrives. */
     decisions: Pick<PeerStartedRunDecisions, "hold">;
+    /** This node's history pick for an agent a refused start needs a launch for (autobyteus-771 SR-010: the card's preselection). */
+    suggestions: Pick<FallbackLaunchPort, "fallbackLaunch">;
   }>) {}
+
+  /** Every agent a launch refusal names, with why and this node's history pick (SR-010). */
+  private async needsLaunchOf(agents: readonly UnlaunchedAgent[], why: NeedsLaunchEntry["why"], detail: string): Promise<readonly NeedsLaunchEntry[]> {
+    return Object.freeze(await Promise.all(agents.map(async (agent) => {
+      const picked = await this.dependencies.suggestions.fallbackLaunch(agent.agentDefinitionId, true).catch(() => null);
+      const suggestion: LaunchSuggestion | null = picked
+        ? { runtimeKind: picked.runtimeKind, llmModelIdentifier: picked.llmModelIdentifier, llmConfig: null, proposedBy: picked.chosenBy, reason: null }
+        : null;
+      return Object.freeze({ address: agent.address, name: agent.name, why, detail, suggestion });
+    })));
+  }
 
   async start(request: StartDelegatedRunRequest, from: PeerNode) {
     const admission = this.dependencies.admission();
@@ -64,14 +80,27 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
       projectId: request.task.projectId, title: request.task.title } };
     let resolved: CatalogTaskSource;
     try {
-      resolved = await admission.catalogTaskSourceOf(port, { ref, address: request.address, work, choice: null });
+      // autobyteus-771: the delegator's or the person's explicit launches are layer 1 here, checked usable on this node.
+      resolved = await admission.catalogTaskSourceOf(port, { ref, address: request.address, work, choice: request.launches ?? null });
     } catch (error) {
+      // An explicit launch this node cannot use: the delegator's (or the person's) choice to correct (W12).
+      if (error instanceof RuntimeChoiceError) return refuse(REMOTE_REFUSAL.AGENT_CANNOT_RUN, error.message, { kind: ref.kind, name: getAgentTeamAddressBasename(request.address) ?? request.address });
       if (!(error instanceof CollaboratorAddError)) throw error;
       const target = { kind: ref.kind, name: error.collaboratorName };
-      if (error instanceof CollaboratorRouterFailedError) return refuse(REMOTE_REFUSAL.MODEL_ROUTER_FAILED, error.failure, target, { agentName: error.agentName });
+      // DEC-019 (SR-016), before the generic mapping: the router only proposed; nothing started.
+      if (error instanceof CollaboratorNeedsLaunchError) {
+        return refuse(REMOTE_REFUSAL.AGENT_NEEDS_LAUNCH, error.reason, target, { needsLaunch: Object.freeze(error.needs.map((need) => Object.freeze({
+          address: need.address, name: need.name, why: "auto_approve_off" as const, detail: need.routerFailure ?? "", suggestion: need.suggestion,
+        }))) });
+      }
+      if (error instanceof CollaboratorRouterFailedError) {
+        return refuse(REMOTE_REFUSAL.MODEL_ROUTER_FAILED, error.failure, target,
+          { agentName: error.agentName, needsLaunch: await this.needsLaunchOf(error.unlaunched, "router_failed", error.failure) });
+      }
       // The target's kind is the resolved definition's (autobyteus-261 DEC-407): the delegating node words it.
       const code = error instanceof CollaboratorNoDefaultLaunchError ? REMOTE_REFUSAL.NO_DEFAULT_RUNTIME : REMOTE_REFUSAL.AGENT_CANNOT_RUN;
-      return refuse(code, error.reason, target, modelRoutingOf(error.routerState));
+      return refuse(code, error.reason, target, { ...modelRoutingOf(error.routerState),
+        ...(error.unlaunched.length ? { needsLaunch: await this.needsLaunchOf(error.unlaunched, "no_usable_default", error.reason) } : {}) });
     }
     const source = resolved.source;
     const delegatedFrom = {

@@ -18,7 +18,7 @@ import {
 } from "../../agent-collaboration/domain/agent-team-collaboration-llm-contract.js";
 
 const launchFields = (required: boolean) => [
-  new ParameterDefinition({ name: "runtime", type: ParameterType.STRING, description: "Runtime ID on this node.", required }),
+  new ParameterDefinition({ name: "runtime", type: ParameterType.STRING, description: "Runtime ID on the node the run starts on.", required }),
   new ParameterDefinition({ name: "model", type: ParameterType.STRING, description: "Exact model ID offered by that runtime.", required }),
   new ParameterDefinition({ name: "settings", type: ParameterType.OBJECT, description: "Model settings by name. Omit for model defaults.", required: false }),
 ];
@@ -27,7 +27,7 @@ const runtimeModel = () => new ParameterDefinition({
   name: "runtime_model",
   type: ParameterType.OBJECT,
   required: false,
-  description: "Launch a new local delegated run on runtime + model, optionally with settings. For a team, named members take precedence over a whole-team choice; omit both to keep normal selection.",
+  description: "Launch a new delegated run on runtime + model, optionally with settings (with node, on that node). For a team, named members take precedence over a whole-team choice; omit both to keep normal selection.",
   objectSchema: new ParameterSchema([
     ...launchFields(false),
     new ParameterDefinition({

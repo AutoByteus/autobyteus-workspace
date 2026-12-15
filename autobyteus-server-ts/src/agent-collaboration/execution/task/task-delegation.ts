@@ -150,6 +150,8 @@ export class TaskDelegation {
     senderRun: RootExecutionIdentity;
     spawn: SpawnTaskInput;
     placement: Omit<RemoteAgentPlacement, "work">;
+    /** autobyteus-771: explicit launches for the peer (layer 1 there): the delegator's `runtime_model`, or the person's card. */
+    launches?: RuntimeChoice | null;
   }>): Promise<Readonly<{ outcome: TaskDelegationOutcome; launches: readonly RemoteAgentLaunch[] }>> {
     const refused = (text: string) => ({ outcome: { delegated: false as const, message: text }, launches: [] });
     const channel = this.dependencies.channel();
@@ -164,8 +166,13 @@ export class TaskDelegation {
       peerName: placement.peer.name, referenceFiles: work.referenceFiles, ...(work.task ? { taskContextFiles: work.referenceFiles } : {}) });
     if (!sent.ok) return refused(sent.refusal.message);
     const started = await channel.startDelegatedRun({ nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
-      delegatingRun: { kind: input.senderRun.rootSubjectKind, runId: input.senderRun.rootRunId }, work: work.delegation });
-    if (!started.accepted) return refused(started.message);
+      delegatingRun: { kind: input.senderRun.rootSubjectKind, runId: input.senderRun.rootRunId }, work: work.delegation, launches: input.launches ?? null });
+    if (!started.accepted) {
+      // autobyteus-771 UC-007: a refusal for want of a launch, which a person can resolve on the delegating node's card.
+      return "needsLaunch" in started
+        ? { outcome: { delegated: false as const, message: started.message, launchNeeded: { node: placement.peer.name, needsLaunch: started.needsLaunch } }, launches: [] }
+        : refused(started.message);
+    }
     const team = started.kind === "agent_team";
     const coordinator = team ? started.members.find((member) => member.address === started.coordinatorAddress) : null;
     if (team && !coordinator) return refused(`The team on ${placement.peer.name} named no coordinator among its members.`);

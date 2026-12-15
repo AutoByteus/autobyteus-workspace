@@ -1,3 +1,6 @@
+import type { RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
+import type { AvailableAgentRuntimesReport } from "../../../available-agent-runtimes/available-agent-runtimes-report.js";
+import type { LaunchSuggestion } from "../../collaborators/collaborator-errors.js";
 import type { AgentPresentationMessage } from "@autobyteus/agent-presentation-contracts";
 import type { RunAgentStatusEntry } from "./run-agent-access.js";
 import type { DelegatingRunRef } from "../../../run-history/store/agent-run-metadata-types.js";
@@ -10,6 +13,23 @@ export type PeerNodeRef = Readonly<{ nodeId: string; name: string }>;
 
 /** A refusal by this node's channel or by the peer; `message` is the text the agent reads. */
 export type RemoteChannelRefusal = Readonly<{ accepted: false; code: string; message: string }>;
+
+/**
+ * One agent a peer's refused start needs a launch for (autobyteus-771 SR-010, SR-015): owned with the channel port so
+ * the delegating node's collaboration code and remote collaboration share it.
+ */
+export type NeedsLaunchEntry = Readonly<{
+  address: string;
+  name: string;
+  why: "no_usable_default" | "router_failed" | "auto_approve_off";
+  /** The called node's words; empty when there is nothing to add. */
+  detail: string;
+  /** The called node's proposal: its router's (auto-approve off there), or its history pick; null when none. */
+  suggestion: LaunchSuggestion | null;
+}>;
+
+/** A peer refused a start for want of a launch: every agent that needs one (the delegating node's card asks for each). */
+export type RemoteLaunchRefusal = RemoteChannelRefusal & Readonly<{ needsLaunch: readonly NeedsLaunchEntry[] }>;
 
 /** The root that receives a message on the other node: a standalone, Team or Org run, by its run ID. */
 export type RemoteTargetRoot = DelegatingRunRef;
@@ -26,6 +46,7 @@ export type RemoteStartedRun =
       accepted: true; kind: "agent_team"; teamRunId: string; coordinatorAddress: string; members: readonly RemoteStartedTeamMember[];
       launches: readonly RemoteAgentLaunch[];
     }>
+  | RemoteLaunchRefusal
   | RemoteChannelRefusal;
 export type RemoteDeliveryReceipt = Readonly<{ accepted: true }> | RemoteChannelRefusal;
 /**
@@ -144,7 +165,14 @@ export interface RemoteRunChannel {
     delegatingRun: DelegatingRunRef;
     /** The work and its Task: the peer's Model Router is told it (DS-002). */
     work: DelegationWork;
+    /** autobyteus-771: explicit launches, layer 1 on the peer: the delegator's `runtime_model`, or the person's card. */
+    launches?: RuntimeChoice | null;
   }>): Promise<RemoteStartedRun>;
+  /**
+   * autobyteus-771 DEC-017: what that node can run now (its own `list_available_agent_runtimes` answer), with one
+   * runtime's models and settings when named; a refusal says why it could not be read.
+   */
+  availableAgentRuntimes(nodeId: string, runtime?: string): Promise<Readonly<{ accepted: true; report: AvailableAgentRuntimesReport }> | RemoteChannelRefusal>;
   deliverMessage(input: RemoteMessageTransmission): Promise<RemoteMessageReceipt>;
   /** autobyteus-587 (RF-11): what that node holds of these files, and its per-file limit (RF-4). */
   receivedFilesStatus(nodeId: string, files: readonly Readonly<{ sha256: string; size: number }>[]): Promise<ReceivedFilesStatusReceipt>;
