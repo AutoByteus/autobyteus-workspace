@@ -530,6 +530,7 @@ class World:
         if kind == "agent": res["target_agent_run_id"] = run_id
         else: res.update({"target_team_run_id": run_id, "target_team_coordinator_agent_run_id": agent_run["coordinatorAgentRunId"]})
         if role == "assigned" and not task_key: res["task_id"] = task["taskId"]
+        res["launches"] = ELL  # what each started run launched with (ad23a1cde5); its values are the launch's, not the contract's
         self.result = res; self.receiver_sees = None
         return role
     def delegate_existing(self, sender, target_run, task_key, message_id, at):
