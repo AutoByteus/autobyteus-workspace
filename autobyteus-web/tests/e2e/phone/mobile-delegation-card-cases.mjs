@@ -6,7 +6,7 @@ import { attachToBrowserContext, pairNodes } from '../fixtures/probe-node-access
 
 export const runDelegationCardCases = async ({
   runCase, page, stack, alpha, root, serverAt, freePort, serverDir, browser, desktopRunsView,
-  startFromRunList, openRow, pickId, shot, waitFor, assert,
+  startFromRunList, openRow, shot, waitFor, assert,
 }) => {
   await runCase('MSP-771-1', async () => {
     const name = 'proofreader-node';
@@ -20,7 +20,7 @@ export const runDelegationCardCases = async ({
       AGY_FAKE_ROUTER_PLAN: plan, CODEX_FAKE_MODEL: model, CODEX_FAKE_LOG: log,
       CODEX_APP_SERVER_COMMAND: path.join(serverDir, 'tests/fixtures/codex-usage-limit-app-server.mjs'),
     });
-    let context;
+    let context, desktop;
     try {
       await pairNodes({ granter: { gql: peer.gql, address: peer.baseUrl }, asker: { gql: alpha.gql, address: alpha.baseUrl },
         granterName: name, askerName: 'alpha-node' });
@@ -33,17 +33,17 @@ export const runDelegationCardCases = async ({
       const created = (await alpha.gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
         { i: { agentDefinitionId: stack.ids.ptm, ...stack.runConfig } })).createAgentRun;
       assert(created.success, created.message);
-      const result = await stack.agentCall(created.runId, 'delegate_task',
-        { node: name, recipient_address: '/proofreader', description: 'Check the draft.' });
-      const pendingId = pickId(result, 'pending_start_id');
-      assert(pendingId, 'a pending delegation', result);
+      await stack.agentSay(created.runId, 'DELEGATION_STEP:' + JSON.stringify({
+        node: name, recipient_address: '/proofreader', description: 'Check the draft.',
+      }));
+      await waitFor('streamed delegation in history', async () => (await stack.projection(created.runId)).includes('Delegation requested.'));
       const state = async () => (await alpha.gql('query($a:String!){pendingRemoteStarts(agentRunId:$a){id status startedRunId}}',
-        { a: created.runId })).pendingRemoteStarts.find(row => row.id === pendingId);
-      assert((await state()).status === 'WAITING', 'no automatic start');
+        { a: created.runId })).pendingRemoteStarts[0];
+      assert((await state())?.status === 'WAITING', 'no automatic start');
       context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US' });
       await attachToBrowserContext(context);
       await context.addInitScript(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en'));
-      const desktop = await context.newPage();
+      desktop = await context.newPage();
       await desktop.goto(stack.frontendUrl, { waitUntil: 'networkidle', timeout: 120_000 }).catch(() => undefined);
       await desktop.goto(stack.frontendUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 });
       await desktopRunsView(desktop);
@@ -81,6 +81,10 @@ export const runDelegationCardCases = async ({
       }
       await shot(desktop, 'MSP-771-1-won');
       return { views, launches, started };
+    } catch (error) {
+      if (desktop) await shot(desktop, 'MSP-771-1-desktop-failure');
+      await shot(page, 'MSP-771-1-phone-failure');
+      throw error;
     } finally {
       await context?.close();
       await alpha.gql('mutation($id:String!){unpairPeerNode(nodeId:$id)}', { id: peer.nodeId }).catch(() => undefined);

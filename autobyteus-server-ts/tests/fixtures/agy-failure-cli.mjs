@@ -290,22 +290,32 @@ if (arg === "--version") {
         step_type: "tool", tool_name: "call_mcp_tool", tool_info: { name: "call_mcp_tool", parameters } } });
       return;
     }
+    // Emit the tool result in the conversation as AGY does, not just as a string in a CALLED: reply.
+    const step = async (ToolName, Arguments, index) => {
+      const parameters = { ToolName, Arguments, ServerName: "autobyteus_agent_tools" };
+      const frame = { conversation_id, step_index: turns * 10 + index, step_type: "tool", tool_name: "call_mcp_tool" };
+      const tool = { name: frame.tool_name, parameters };
+      emit({ event: "step_update", step_update: { ...frame, state: "ACTIVE", tool_info: tool } });
+      const result = await callAgentTool(ToolName, Arguments);
+      const output = result.content[0].text;
+      emit({ event: "step_update", step_update: { ...frame, state: "DONE", tool_info: { ...tool, output } } });
+      if (result.isError) throw new Error(`${ToolName} refused`);
+      return result.structuredContent;
+    };
+    // autobyteus-771: stream a real delegation and its own-MCP result, including a held launch.
+    const streamed = /DELEGATION_STEP:(\{.*\})/.exec(content);
+    if (streamed) {
+      await step("delegate_task", JSON.parse(streamed[1]), 1);
+      const text = "Delegation requested.";
+      reply(turns * 10 + 2, text);
+      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
+      return;
+    }
     // autobyteus-778: the user requests work; the linked test skill supplies the launch policy.
     if (content.includes("Please assign the copy edit. [proof-778]")) {
       const skill = readCapsuleSkills().find(entry => entry.name === "choose-editor");
       const policy = JSON.parse(/Editor policy: (\{.*\})/.exec(skill?.skillMd ?? "")?.[1] ?? "null");
       if (!policy) throw new Error("Missing editor policy in linked skill");
-      const step = async (ToolName, Arguments, index) => {
-        const parameters = { ToolName, Arguments, ServerName: "autobyteus_agent_tools" };
-        const frame = { conversation_id, step_index: turns * 10 + index, step_type: "tool", tool_name: "call_mcp_tool" };
-        const tool = { name: frame.tool_name, parameters };
-        emit({ event: "step_update", step_update: { ...frame, state: "ACTIVE", tool_info: tool } });
-        const result = await callAgentTool(ToolName, Arguments);
-        const output = result.content[0].text;
-        emit({ event: "step_update", step_update: { ...frame, state: "DONE", tool_info: { ...tool, output } } });
-        if (result.isError) throw new Error(`${ToolName} refused`);
-        return result.structuredContent;
-      };
       const report = await step("list_available_agent_runtimes", { runtime: policy.runtime }, 1);
       const roster = await step("list_available_agents", { team: policy.team }, 2);
       const model = report.agentRuntimes[0].models.find(row => row.id === policy.model && !row.blocked);

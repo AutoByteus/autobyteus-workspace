@@ -3,6 +3,7 @@
 // Filter: --settings=agent,team,org,copy,dirty,draft,crew. One device switches, the other holds Settings.
 // The two browsers never share credentials. Only the scripted provider and Codex process are fakes.
 // test-catalog-run: --settings=all
+// Separate catalog, autobyteus-771: --settings=proposal (late AGY usage limit, two simultaneous readers).
 import { ownerHeaders } from '../fixtures/probe-node-access.mjs';
 import { readRunTree } from '../fixtures/run-tree.mjs';
 
@@ -40,9 +41,9 @@ export async function runSwitchSettings({
     const config = { ...launch, autoExecuteTools: true, workspaceRootPath: workspaceDir };
     const define = async (name, toolNames = []) => (await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
       { i: { name, role: 'editor', description: 'Read drafts', instructions: 'Edit.', toolNames, defaultLaunchConfig: launch } })).createAgentDefinition.id;
-    const start = async id => {
+    const start = async (id, override = {}) => {
       const created = (await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
-        { i: { agentDefinitionId: id, ...config } })).createAgentRun;
+        { i: { agentDefinitionId: id, ...config, ...override } })).createAgentRun;
       assert(created.success, created.message);
       return created.runId;
     };
@@ -284,6 +285,61 @@ export async function runSwitchSettings({
     await phone.goto(pairing.mobileUrl, { waitUntil: 'domcontentloaded' });
     await device('mobile-pair-button').click();
     await device('mobile-pair-button').waitFor({ state: 'hidden' });
+    if (settings === 'proposal') {
+      // Both real clients see history while asking. A local edit survives the eventual answer.
+      await runCase('SW-proposal', async () => {
+        const codexLaunch = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' };
+        const target = await define('proofreader');
+        const prior = await start(target, codexLaunch);
+        await openPhone({ key: 'agent:' + prior, children: [] });
+        await send('Earlier review.');
+        await phone.getByText(/CODEX_OK/).first().waitFor();
+        await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: provider.model });
+        const status = (await gql('mutation{setModelRoutingAutoApprove(enabled:false)}')).setModelRoutingAutoApprove;
+        assert(status.active && !status.autoApprove, 'router available, manual approval', status);
+        provider.choice = { runtime: codexLaunch.runtimeKind, model: codexLaunch.llmModelIdentifier, settings: { reasoning_effort: 'low' } };
+        let answer;
+        provider.hold = new Promise(resolve => { answer = resolve; });
+        try {
+          const id = await start(target, { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'agy-limited' });
+          await openPhone({ key: 'agent:' + id, children: [] });
+          await openDesk({ route: '/chat?id=' + id });
+          await send('Report runtime case: quota');
+          const both = [page, phone];
+          const line = surface => picker(surface).getByTestId('turn-failure-picker-proposal');
+          await Promise.all(both.map(async surface => {
+            await surface.getByTestId('turn-failure-switch').last().click();
+            await waitFor('asking', async () => await line(surface).getAttribute('data-status') === 'asking', 25_000);
+          }));
+          const initial = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
+          assert(initial.every(text => codex.test(text) && /medium/i.test(text)), 'Codex history on both', initial);
+          await shot('proposal-asking', phone);
+          const effort = device('mobile-run-model-setting-reasoning_effort-toggle');
+          await effort.click();
+          await device('mobile-run-model-setting-reasoning_effort-option').filter({ hasText: /^high$/i }).click();
+          await waitFor('edit while asking', async () => /high/i.test(await effort.innerText()));
+          answer();
+          await Promise.all(both.map(surface => waitFor('same reason', async () => (await line(surface).innerText()).includes(provider.reason))));
+          const ready = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
+          assert(/low/i.test(await picker(page).locator(test('chat-thinking-trigger')).innerText()) &&
+            /high/i.test(await effort.innerText()), 'untouched picker follows, edited picker preserves', ready);
+          await shot('proposal-ready');
+          await shot('proposal-edited', phone);
+          const before = (await turnsOf()).length;
+          assert(before === 1, 'only history before the action', before);
+          await picker(phone).getByTestId('turn-failure-picker-submit').click();
+          await Promise.all(both.map(surface => picker(surface).waitFor({ state: 'hidden' })));
+          const turn = await waitFor('Codex turn', async () => (await turnsOf())[before]);
+          assert(turn.effort === 'high' && turn.model === 'gpt-e2e' && (await turnsOf()).length === before + 1,
+            'phone wins, one continuation', turn.effort);
+          return { id, initial, ready, applied: turn.effort };
+        } catch (error) {
+          await shot('proposal-fail-phone', phone);
+          throw error;
+        } finally { answer(); }
+      });
+      return;
+    }
     for (const kind of ['agent', 'team', 'org', 'copy', 'dirty', 'draft', 'crew']) {
       if (settings !== 'all' && !settings.split(',').includes(kind)) continue;
       await runCase('SW-' + kind, async () => {

@@ -2750,7 +2750,7 @@ const runCases = async () => {
   await runDefinitionAvatarPeerCases({ runCase, page, stack, alpha, beta, toList, openRow, rowsOf, shot, waitFor, sleep, assert, selected, browser, desktopRunsView, outputDir });
   // autobyteus-771: the peer's proposal and settings, a phone edit and both screens' result.
   await runDelegationCardCases({ runCase, page, stack, alpha, root, serverAt, freePort, serverDir, browser, desktopRunsView,
-    startFromRunList, openRow, pickId, shot, waitFor, assert });
+    startFromRunList, openRow, shot, waitFor, assert });
   // autobyteus-778: a skill chooses one member's launch; compare the live and reopened cards.
   await runDelegatedLaunchCases({ runCase, page, stack, alpha, startFromRunList, openRow, composerSend, sel, shot, waitFor, assert });
   // autobyteus-673: the Project Task tools' local context copies have no size limit and no setting (`mobile-task-context-tool-cases.mjs`), before MSP-13.

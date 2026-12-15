@@ -21,8 +21,10 @@ export const startSwitchModel = async () => {
     if (tools?.length && messages.at(-1)?.role !== 'tool') {
       if (requestId) {
         const agent = /^- (.+?) — /m.exec(input)?.[1];
+        if (state.hold) await state.hold;
+        const choice = state.choice ?? { runtime: 'autobyteus', model: state.model, settings: {} };
         call = ['propose_runtime_and_model', { requestId, choices: [
-          { agent, runtime: 'autobyteus', model: state.model, settings: {}, taskKind: 'writing', reason: state.reason },
+          { agent, ...choice, taskKind: 'writing', reason: state.reason },
         ] }];
       } else if (state.delegate && input.includes('Assign this review')) {
         call = ['delegate_task', { recipient_address: state.delegate, description: 'Check the draft.' }];
