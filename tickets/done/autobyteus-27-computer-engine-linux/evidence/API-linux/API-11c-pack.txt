@@ -1,0 +1,40 @@
+API-11c | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations only, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-020/021 changed-build attempt. Launch in API-11c-supervisor.txt.
+date -u -Is;cd "$E";env -i HOME="$A/api/home" TMPDIR="$A/api/tmp" PATH="$N:/usr/bin:/bin" A="$A" node --input-type=module -e '
+import { packExtension } from "./scripts/pack.mjs";
+import { readTarGz } from "./scripts/lib/tar-gz.mjs";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import assert from "node:assert/strict";
+const {file,sha256}=await packExtension("computer-engine",{outDir:process.env.A+"/api/pack",expectVersion:"1.0.0"});
+const raw=await readFile(file), hash=data=>createHash("sha256").update(data).digest("hex");
+console.log(file,hash(raw),sha256);
+assert.equal(hash(raw),"f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3");
+const files=readTarGz(raw);
+assert.deepEqual([...files.keys()].sort(),["extension.json","server/index.mjs","ui/index.html"]);
+for(const [name,data] of files){console.log(name,data.length,hash(data));assert.deepEqual(data,await readFile("computer-engine/"+name))}
+assert.equal(hash(files.get("server/index.mjs")),"0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53");
+const desc=JSON.parse(files.get("extension.json"));console.log(desc.id,desc.version,desc.contractVersion,desc.platforms);
+assert.equal(desc.contractVersion,4);
+';du -sxB1 "$A";date -u -Is
+2026-12-13T06:52:03+00:00
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3 f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43085 0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+computer-engine 1.0.0 4 [ 'darwin-arm64', 'linux-x64' ]
+3107233792	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T06:52:03+00:00
+
+Test-signed bytes from SKL-L-package.json (test signs per-run tar, same server and page, reserialized test manifest):
+{
+  "id": "computer-engine",
+  "version": "1.0.0",
+  "contractVersion": 4,
+  "signedInput": "f4edca3d42d873e8efd283a9b2eb3924aacf42b6c5b86352c5aaf6aa9354bf8d",
+  "server": "0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53",
+  "testManifest": "7a7735efca73292962b6512460e98c89379e3f0f737b1fceef332c15456374ae",
+  "page": "ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59"
+}
+2026-12-13T06:57:01+00:00
+MemAvailable:   22215924 kB
+SwapFree:        8383652 kB

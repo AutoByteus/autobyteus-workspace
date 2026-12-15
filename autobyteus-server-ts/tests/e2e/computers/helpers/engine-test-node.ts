@@ -13,8 +13,11 @@ import path from "node:path";
 import { promisify } from "node:util";
 import WebSocket from "ws";
 import { buildTestPackage, type TestDescription } from "../../../fixtures/extension-packages.js";
-import { startBuiltTestServer, testRuntimeRoot } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { startBuiltTestServer } from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { allocateRuntime, checkMachinePaths, ownedDirectory } from "./engine-test-paths.js";
+import { qemuShares } from "./qemu-shares.js";
 import { COMPUTER_ENGINE_ID, dockerCallsOf, engineDocker, recordingDockerShim, type EngineEndpoint, type TestExtensionCatalog } from "./test-engine.js";
+import { ENGINE_TEST_PLATFORM } from "./engine-test-platform.js";
 
 export type Json = Record<string, any>;
 type Frame = { type: string; payload: Json };
@@ -58,16 +61,22 @@ export class EngineTestNode {
   readonly toolLog: string;
   readonly runtimeRoot: string;
   private outputs = 0;
+  private lastPort: number | null = null;
 
   constructor(
     readonly name: string,
     readonly catalog: TestExtensionCatalog,
     readonly extra: Record<string, string> = {},
-    readonly options: Readonly<{ evidenceDir?: string; toolNames?: string[] }> = {},
+    readonly options: Readonly<{ evidenceDir?: string; toolNames?: string[]; fixtureParent?: string }> = {},
   ) {
     // A short data root: the machine's sockets live under it (ARCH-REV-003 note 5).
-    this.runtimeRoot = path.join(testRuntimeRoot, `${name}-${randomUUID().slice(0, 6)}`);
-    this.home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-home-`)));
+    this.runtimeRoot = allocateRuntime(name);
+    if (options.fixtureParent) {
+      this.home = path.join(ownedDirectory(options.fixtureParent), "home");
+      fs.mkdirSync(this.home, { mode: 0o700 });
+    } else {
+      this.home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-home-`)));
+    }
     this.fixtures = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${name}-fixtures-`)));
     this.shim = recordingDockerShim(path.join(this.fixtures, "docker-bin"));
     this.toolLog = path.join(this.fixtures, "agy-tool-calls.jsonl");
@@ -78,10 +87,21 @@ export class EngineTestNode {
   get shortDir(): string { return path.join(this.dataRoot, "vm", SHORT_HEX); }
   get child(): ChildProcess { return this.node!.child; }
 
-  /** Starts the node; `extra` adds to (or replaces) the environment given at construction for this start only. */
-  async start(extra: Record<string, string> = {}): Promise<void> {
+  /**
+   * Starts the node; `extra` adds to (or replaces) the environment given at construction for this start only.
+   * `samePort` (opt-in, default off): reuse the port this node last listened on instead of reserving a fresh one —
+   * for a restart case that means its own address to stay the same (SR-039), as the desktop app's own fixed-port
+   * restart does; the product's address never moves across a restart, so every other restart case keeps the
+   * default (a fresh port) and its already-recorded result stands unchanged.
+   */
+  async start(extra: Record<string, string> = {}, opts: Readonly<{ samePort?: boolean }> = {}): Promise<void> {
+    const paths = checkMachinePaths(this.runtimeRoot, this.shortDir);
+    ownedDirectory(this.home);
+    ownedDirectory(this.fixtures);
+    evidenceWriter(this.options.evidenceDir ?? "")(`${this.name}-paths`, paths);
     this.node = await startBuiltTestServer({
       runtimeRoot: this.runtimeRoot,
+      ...(opts.samePort && this.lastPort !== null ? { port: this.lastPort } : {}),
       environment: {
         HOME: this.home,
         PATH: `${this.shim}:${process.env.PATH ?? "/usr/bin:/bin"}`,
@@ -96,6 +116,7 @@ export class EngineTestNode {
       },
       timeoutMs: 180_000,
     });
+    this.lastPort = this.node.port;
     this.url = `http://127.0.0.1:${this.node.port}`;
     const definition = (await this.gql("mutation($input: CreateAgentDefinitionInput!) { createAgentDefinition(input: $input) { id } }", {
       input: { name: `evaluator-${randomUUID().slice(0, 6)}`, role: "assistant", description: "computer engine live e2e",
@@ -200,7 +221,7 @@ export class EngineTestNode {
     return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).computers : [];
   }
 
-  /** Every call the node made to a PATH `docker` (the recording one answers as a Mac without Docker). */
+  /** Every call the node made to a PATH `docker` (the recording one answers as a host without Docker). */
   hostDockerCalls(): string[] { return dockerCallsOf(this.shim); }
 
   dispose(): void { for (const dir of [this.home, this.fixtures]) fs.rmSync(dir, { recursive: true, force: true }); }
@@ -208,6 +229,8 @@ export class EngineTestNode {
 
 /** The node's engine as a test reads it: its own `docker` and `limactl`, its processes, and its machine's logs. */
 export const engineOf = (node: EngineTestNode, evidenceDir = "") => {
+  const platform = ENGINE_TEST_PLATFORM;
+  if (!platform) throw new Error("The test engine needs an Apple silicon Mac or Linux x86_64");
   const endpoint = (): EngineEndpoint => ({
     dockerCommand: path.join(node.extensionFolder, "data", "docker", "docker"),
     dockerHost: `unix://${path.join(node.shortDir, "c", "sock", "docker.sock")}`,
@@ -234,23 +257,43 @@ export const engineOf = (node: EngineTestNode, evidenceDir = "") => {
     return execFileSync("ps", ["-axww", "-o", "pid=,args="], { encoding: "utf8" }).split("\n")
       .map((line) => line.trim()).filter((line) => markers.some((marker) => line.includes(marker)));
   };
-  const virtualMachineCount = (): number => execFileSync("ps", ["-axww", "-o", "args="], { encoding: "utf8" }).split("\n")
-    .filter((line) => line.includes("com.apple.Virtualization.VirtualMachine")).length;
+  const virtualMachineCount = (): number => {
+    const commands = execFileSync("ps", ["-axww", "-o", "args="], { encoding: "utf8" }).split("\n");
+    if (platform.id === "darwin-arm64") return commands.filter((line) => line.includes("com.apple.Virtualization.VirtualMachine")).length;
+    const machine = path.join(node.shortDir, "c") + path.sep;
+    return commands.filter((line) => /^\s*(?:\S*\/)?qemu-system-x86_64\s/.test(line) && line.includes(machine)).length;
+  };
   /** Keeps the machine's own logs (Lima's host agent and the serial console, their last 400 lines) in the evidence folder. */
   const keepMachineLogs = (label: string) => {
     if (!evidenceDir) return;
     fs.mkdirSync(evidenceDir, { recursive: true });
-    for (const file of ["ha.stderr.log", "ha.stdout.log", "serialv.log"]) {
+    for (const file of ["ha.stderr.log", "ha.stdout.log", platform.serialLog]) {
       const source = path.join(node.shortDir, "c", file);
       if (!fs.existsSync(source)) continue;
       const lines = fs.readFileSync(source, "utf8").split("\n").slice(-400).join("\n");
       fs.writeFileSync(path.join(evidenceDir, `${label}-${file}`), lines);
     }
   };
-  /** The machine's virtiofs mounts: target and whether read-only. */
-  const vmMounts = async () => (await limactl("shell", "--workdir", "/", "c", "findmnt", "-rn", "-t", "virtiofs", "-o", "TARGET,OPTIONS")).stdout
-    .trim().split("\n").filter(Boolean).map((line) => { const [target, options] = line.split(" "); return { target: target!, readOnly: /(^|,)ro(,|$)/.test(options ?? "") }; })
-    .sort((a, b) => a.target.localeCompare(b.target));
+  /** Raw findmnt escapes spaces and other unsafe bytes as \xNN. Split the columns before decoding. */
+  const vmMounts = async () => {
+    const result = await limactl("shell", "--workdir", "/", "c", "findmnt", "-rn", "-t", platform.mountType, "-o", "SOURCE,TARGET,OPTIONS");
+    if (result.code !== 0) throw new Error(`Could not read the machine's ${platform.mountType} mounts (exit ${result.code})`);
+    const exports = platform.id === "linux-x64" ? qemuShares(node.shortDir, machineProcesses()) : null;
+    const mounts = result.stdout.trim().split("\n").filter(Boolean).map((line) => {
+      const [tag, encoded, options] = line.split(/\s+/);
+      const modes = options?.split(",").filter((flag) => flag === "ro" || flag === "rw");
+      if (!encoded || modes?.length !== 1) throw new Error("Missing target or ambiguous access in findmnt result");
+      const target = encoded.replace(/(?:\\x[0-9a-fA-F]{2})+/g, (bytes) =>
+        Buffer.from(bytes.replaceAll("\\x", ""), "hex").toString("utf8"));
+      if (!exports) return { target, readOnly: modes[0] === "ro" };
+      const source = exports.get(tag!);
+      if (!source) throw new Error(`No unique QEMU export for ${tag}`);
+      exports.delete(tag!);
+      return { target, source, readOnly: modes[0] === "ro" };
+    }).sort((a, b) => a.target.localeCompare(b.target));
+    if (exports?.size) throw new Error("QEMU exported additional folders");
+    return mounts;
+  };
   return { endpoint, docker, limactl, machineProcesses, virtualMachineCount, keepMachineLogs, vmMounts };
 };
 

@@ -1,0 +1,44 @@
+API-11d | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-022 single focused reproduction. See API-11d-method.txt.
+
+Scoped temporary diagnostics under /home/ryan-ai/hdd_drive/ab27/api only. Synthetic command from ab27/w with clean wrapper in API-03c-build.txt: node ../api/inert.mjs.
+2026-12-13T07:24:57+00:00
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  /home/ryan-ai/hdd_drive/ab27/api/inert.mjs
+8c8cb48d6626c809a178272d6ab0f0001715e6941bd1a542dd3f141bea423bb9  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+2026-12-13T07:24:57+00:00
+
+Scratch test-support/live-e2e/test-runtime-bootstrap.mjs spawn only: add --import /home/ryan-ai/hdd_drive/ab27/api/observe.mjs to child argv before builtServerEntry. Not NODE_OPTIONS. No W, E or dist edit. Subscriber active only for main thread of private built app with owned direct .tmp runtime. Subscribe http.client.response.finish scoped to exact runtime Docker socket, POST /images/create and exact encoded plain image pin. Register after product response callback on the already-consumed stream (assert data/end handlers, UTF-8). Max 65536 chars per line/refusal. Classify refusal message or streamed error/detail in memory; no request, header, credential or raw body retention. Only fixed classes, timestamp, stage, guest Engine API status and reason length via owned event file; separate supervisor guard. Inert test covered wrong method/path/socket, consumer absence, original callback order, unmodified delivery, split JSON longer than 300, streamed error/errorDetail, normal end, limit, text, synthetic redaction. No temporary source committed.
+
+Launch from W. A=/home/ryan-ai/hdd_drive/ab27 E=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions. Clean wrapper as API-03c-build.txt; cwd A/w from W 8e3612b0ed archive plus the same pending SKL observation file as API-11c; no change to W source. Test-node dist built from isolated fresh archive with existing dependencies.
+"$A/api/bin/clean" python3 -B "$A/api/monitor.py" API-11d RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR="$A/api/API-11d" COMPUTER_ENGINE_LIVE_E2E_PACKAGE="$E/computer-engine" COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS="$A/downloads" COMPUTER_ENGINE_LIVE_E2E_FIXTURES="$A" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --no-watch --bail=1
+Supervisor based on API-11c-supervisor.txt, changed only in scratch: check diagnostic events between short samples, stop at first fault including explicit stream/refusal marker; stop by 08:42 UTC. Arm before catalog. Retain all other failure, unit, swap and error checks. Register one read-only single-shell observation on first non-degraded readiness for aggregate + exact check tuple, link/address and routes; one equivalent link/address/route and DNS presence observation on first desktop readiness. No connectivity probe. No raw fields or guest credentials retained. Sample available and used swap from /proc/meminfo kB*1024; one baseline; 22 GB tripwire vs 25 GB physical limit, 3.16 GB stable + 4 GB engine, 1.2 GB archive, 5 GB unpacked, 3 GB extra disk growth, 2 GB tool reserve. Short output polling, supervisor independent. Temporary observers not committed.
+
+Exact launch and observed limits · 2026-12-13 UTC
+cwd /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux, bash command:
+set -eu; umask 077; D=tickets/in-progress/autobyteus-27-computer-engine-linux; W=$PWD; A=/home/ryan-ai/hdd_drive/ab27; N=/home/ryan-ai/.nvm/versions/node/v22.23.2/bin; E=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions; V=$D/evidence/API-linux; S=autobyteus-server-ts; C=$S/tests/e2e/computers; "$A/api/bin/clean" python3 -B "$A/api/monitor.py" API-11d RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR="$A/api/API-11d" COMPUTER_ENGINE_LIVE_E2E_PACKAGE="$E/computer-engine" COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS="$A/downloads" COMPUTER_ENGINE_LIVE_E2E_FIXTURES="$A" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --no-watch --bail=1
+exec_command yield_time_ms 1600 (non-interactive, no requested time limit); session 58990 started. functions.exec cell g5:326, first yield 2000 ms; internal write_stdin polls session 58990 with empty chars, yield_time_ms 1000, no input, no cancellation. Repeated functions.wait requested 5–10 s yields. Launch response:
+2026-12-13T07:28:34.980+00:00 API-11d W/E test launch scratch_B 3156983808 MemAvailable_B 23072714752 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 1.65380859375
+
+Python supervisor spawned private clean pnpm in a new session. 08:42 UTC reserve and case limits in preflight; none logged as reached. Last observed poll result: {"exit_code":143}. No platform timeout, limit or cause notice received. No final monitor STOP or exit marker, no captured return code from Python's job.wait(), no Vitest exit summary in captured output. Do not attribute 143 to the child, claim monitoring after the last sample, or infer who/what terminated it. No diagnosis after this point. No PID-only action. Wrapper files at launch (clean then pnpm), scoped runner notice, SSH records and watch tail:
+#!/bin/bash
+set -eu
+umask 077
+A=/home/ryan-ai/hdd_drive/ab27
+P=$A/api
+cd "$A/w"
+exec env -i PATH="$P/bin:/home/ryan-ai/.nvm/versions/node/v22.23.2/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$P/home" TMPDIR="$P/tmp" TMP="$P/tmp" TEMP="$P/tmp" XDG_CACHE_HOME="$P/cache" XDG_CONFIG_HOME="$P/config" XDG_STATE_HOME="$P/home/.local/state" npm_config_cache="$P/cache/npm" npm_config_offline=true PRISMA_HIDE_UPDATE_MESSAGE=1 CHECKPOINT_DISABLE=1 CI=1 USER=ryan-ai LOGNAME=ryan-ai LANG=C.UTF-8 "$@"
+#!/bin/sh
+exec node /home/ryan-ai/.cache/node/corepack/v1/pnpm/10.28.2/bin/pnpm.cjs "$@"
+(node:969693) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-13T07:31:58.792+00:00 lima-status 0 {'sshLocalPort': 36211}
+2026-12-13T07:33:24.132+00:00 lima-status 1 {'sshLocalPort': 36211}
+2026-12-13T07:33:28.504+00:00 lima-status 1 {'running': True, 'sshLocalPort': 36211}
+2026-12-13T07:34:10.217+00:00 lima-status 1 {'sshLocalPort': 46451}
+2026-12-13T07:34:50.419+00:00 lima-status 2 {'sshLocalPort': 46451}
+2026-12-13T07:34:51.548+00:00 lima-status 2 {'running': True, 'sshLocalPort': 46451}
+2026-12-13T07:34:52.205+00:00 guest-observation 2 guest-route eth0 192.168.5.3 None dhcp
+2026-12-13T07:34:52.206+00:00 guest-observation 2 guest-dns eth0 configured
+2026-12-13T07:34:54.032+00:00 engine-response 2026-12-13T07:34:53.957Z response status 200 length 0 classes []
+2026-12-13T07:34:55.682+00:00 sample (5429862400, 21068828672, 5070848) peak 5429862400 elapsed_s 380
+2026-12-13T07:35:15.802+00:00 sample (5433806848, 21300224000, 5070848) peak 5433806848 elapsed_s 400
+2026-12-13T07:36:18+00:00

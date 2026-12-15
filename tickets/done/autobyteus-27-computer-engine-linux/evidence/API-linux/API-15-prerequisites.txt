@@ -1,0 +1,17 @@
+API-15 / API-13 | W 83ff948238 Linux x86_64 | 2026-12-13 05:18 UTC
+Static review: command -v Xvfb xvfb-run weston Xorg chromium google-chrome firefox (each checked separately)
+Xvfb not on PATH
+xvfb-run not on PATH
+weston not on PATH
+/usr/bin/Xorg
+chromium not on PATH
+/usr/bin/google-chrome
+/usr/bin/firefox
+rg -n 'install|pnpm' autobyteus-web/scripts/prepare-server.sh
+161:pnpm -C "$SERVER_REPO_DIR" install --frozen-lockfile
+162:pnpm -C "$SERVER_REPO_DIR" exec prisma generate --schema prisma/schema.prisma
+163:pnpm -C "$SERVER_REPO_DIR" build
+166:pnpm -C "$WEB_ROOT" build:mobile-web
+rg -n 'install' autobyteus-server-ts/docker/Dockerfile.monorepo
+32:RUN pnpm install --frozen-lockfile
+No fresh installs authorized. No user DISPLAY or founder app access. API-13/14 cannot use a second host Docker or an unverified release package. TESTING.md:477–490,522–530 requires this worktree's server in an amd64 image. No image archive in ab27 at intake.

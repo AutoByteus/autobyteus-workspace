@@ -1,0 +1,108 @@
+{
+  "startedAt": "2026-12-14T10:32:59.287Z",
+  "result": "Pass",
+  "platform": "linux-x64",
+  "node": "v22.23.2",
+  "cases": {
+    "R1": {
+      "title": "This computer's Extensions: Not installed, platform download cost and the Linux prerequisite named before Install (REQ-006, UC-002)",
+      "result": "Pass",
+      "ms": 6061
+    },
+    "R2": {
+      "title": "Install with a corrupted Lima pin: Failed with the exact SHA-256 reason, nothing half-installed (AC-001, part of AC-013)",
+      "result": "Pass",
+      "ms": 1879
+    },
+    "R3": {
+      "title": "Install again with the pin restored: phase progression, no stuck Loading overlay, On and Stopped (AC-013, DEC-016)",
+      "result": "Pass",
+      "ms": 81478
+    },
+    "R4": {
+      "title": "Running vs Stopped: opening the card shows the real current state, en and zh-CN (REQ-006, AC-013, DEC-036)",
+      "result": "Pass",
+      "ms": 359838
+    },
+    "R5": {
+      "title": "Package page: both sections load in the frame, height follows its resize contract, no stuck Loading overlay (AC-013)",
+      "result": "Pass",
+      "ms": 2899
+    },
+    "R6": {
+      "title": "Chinese app: translated card title and description; the package page still loads and resizes (its own content stays English by design)",
+      "result": "Pass",
+      "ms": 3706
+    },
+    "R7": {
+      "title": "Remove: the confirmation names the kept computer before confirming (UC-005, autobyteus-808 DS-016b), then Not installed and the extension folder gone",
+      "result": "Pass",
+      "ms": 38728
+    }
+  },
+  "browserErrors": [],
+  "refusedRequests": [],
+  "timings": {
+    "installSeconds": 81
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:1423962",
+    "backend": "terminated:1423697",
+    "catalog": "closed",
+    "workDir": "removed"
+  },
+  "error": null,
+  "catalog": {
+    "url": "http://127.0.0.1:44433/extensions-catalog.json",
+    "packageSha256": "8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9"
+  },
+  "isolation": {
+    "workDir": "/home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK",
+    "backend": "http://127.0.0.1:35953",
+    "frontend": "http://127.0.0.1:32889",
+    "downloadsFolder": "/home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK/downloads"
+  },
+  "browserVersion": "151.0.7922.173",
+  "r2FailureMessage": "Lima 2.3.1: the download does not match its SHA-256 pin; nothing was changed.",
+  "r2Log": [
+    "2026-12-14T10:34:36.700Z install: computer-engine 1.0.0 from http://127.0.0.1:44433/computer-engine-1.0.0.tar.gz",
+    "2026-12-14T10:34:36.723Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-14T10:34:36.745Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK/downloads/lima-2.3.1-Linux-x86_64.tar.gz",
+    "2026-12-14T10:34:36.876Z install failed: Lima 2.3.1: the download does not match its SHA-256 pin; nothing was changed."
+  ],
+  "installPhases": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 3)\n28%",
+    "Downloading Ubuntu 26.04 (2 of 3)\n67%",
+    "Downloading Docker 29.10.2 (3 of 3)\n87%",
+    "Downloading Docker 29.10.2 (3 of 3)\n100%",
+    "Creating the virtual machine"
+  ],
+  "computerId": "cmp_e3372bc078",
+  "r4RunningLastSeen": {
+    "state": "ready",
+    "progress": null,
+    "note": null
+  },
+  "r4StoppedLastSeen": {
+    "state": "stopped",
+    "progress": null,
+    "note": null
+  },
+  "frameHeight": 263,
+  "logExcerpt": "2026-12-14T10:34:36.700Z install: computer-engine 1.0.0 from http://127.0.0.1:44433/computer-engine-1.0.0.tar.gz 2026-12-14T10:34:36.723Z package verified: its SHA-256 matches the signed list of extensions 2026-12-14T10:34:36.745Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK/downloads/lima-2.3.1-Linux-x86_64.tar.gz 2026-12-14T10:34:36.876Z install failed: Lima 2.3.1: the download does not match its SHA-256 pin; nothing was changed. 2026-12-14T10:34:38.743Z install: computer-engine 1.0.0 from http://127.0.0.1:44433/computer-engine-1.0.0.tar.gz 2026-12-14T10:34:38.772Z package verified: its SHA-256 matches the signed list of extensions 2026-12-14T10:34:38.798Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK/downloads/lima-2.3.1-Linux-x86_64.tar.gz 2026-12-14T10:34:38.952Z install: downloading Ubuntu 26.04 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img 2026-12-14T10:34:41.599Z install: downloading Docker 29.10.2 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-D9sgcK/downloads/docker-29.10.2-linux-x86_64.tgz 2026-12-14T10:34:43.037Z install: creating the virtual machine 2026-12-14T10:35:45.748Z install: installing Docker in the virtual machine 2026-12-14T10:35:50.165Z install: Docker 29.10.2 answers in the virtual machine 2026-12-14T10:35:58.679Z install: the virtual machine is set up and stopped 2026-12-14T10:35:58.681Z install: computer-engine 1.0.0 installed and turned on 2026-12-14T10:36:00.123Z start: starting the virtual machine with 1 shared folder(s)",
+  "removeDialogText": "Remove Computer Engine? This removes its virtual machine from Embedded Node, with the computers you made: api-15-probe Their workspace folders stay on this computer. Your shared folders and their files stay. Cancel Remove",
+  "computersAfterRemove": {
+    "computers": [],
+    "limits": {
+      "running": 4,
+      "kept": 4
+    },
+    "firstDownload": {
+      "plain": true,
+      "autobyteus": true
+    }
+  },
+  "finishedAt": "2026-12-14T10:42:45.490Z"
+}

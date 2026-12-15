@@ -1,0 +1,50 @@
+IMP-06 / 2026-12-13 UTC / Linux x64 / Node 22.23.2, pnpm 10.28.2
+pnpm -C autobyteus-server-ts typecheck. W clone under ab27/ir002/w, env -i, existing dependencies only.
+W06 was a scratch setup failure: incomplete workspace links, not admissible as product evidence.
+W06b and W06base used the same single scratch clone with all three applications' existing
+node_modules included; no borrowed SDK dist and no install. Explicit checkout of origin/personal
+for W06base only. Comparing with base isolates the application dependency from the Linux test delta.
+Excerpts: UTC time, SHA, command, diagnostics and gate counts. No IO incident or timeout.
+
+W06
+2026-12-13T04:37:07Z
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-server-ts typecheck
+../applications/brief-studio/backend-src/agent-tools/get-brief-context.ts(3,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-artifact.ts(1,49): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-run-failed.ts(1,46): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 54; test-file errors: 847 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
+2026-12-13T04:38:31Z
+
+W06b
+2026-12-13T04:39:13Z
+257da7a922483612fba5fc2fde88e6a30d07f969
+pnpm -C autobyteus-server-ts typecheck
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
+2026-12-13T04:40:36Z
+
+W06base
+2026-12-13T04:41:03Z
+631ac539d605f14134c66cd90d0b150687379dfc
+pnpm -C autobyteus-server-ts typecheck
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+exit=1
+2026-12-13T04:42:26Z
+
+Cause: tests/integration/application-backend/brief-studio-imported-package.integration.test.ts:131
+imports the generated Brief Studio GraphQL client. Its first line imports ApplicationClient from
+@autobyteus/application-frontend-sdk. That workspace link exists and its types export points to
+dist/index.d.ts. The frontend dist is not tracked. autobyteus-server-ts/package.json:15–20
+pretypecheck calls prepare:source and prepare:shared builds autobyteus-ts, application-sdk-contracts
+and application-backend-sdk, not application-frontend-sdk. No change to those inputs on the ticket.
+No baseline change or application fix performed.

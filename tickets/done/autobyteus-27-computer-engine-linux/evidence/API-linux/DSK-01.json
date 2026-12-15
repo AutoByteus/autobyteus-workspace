@@ -1,0 +1,24 @@
+{
+  "readyMs": 5022,
+  "result": {
+    "computerId": "cmp_e536a35c78",
+    "workspaceFolder": "/home/ryan-ai/hdd_drive/ab27/api/API-0910/tmp/computer-desktop-live-home-nCYMRy/data-khqXzH/computers/cmp_e536a35c78/workspace"
+  },
+  "ownList": {
+    "status": 200,
+    "body": {
+      "computers": [
+        {
+          "computerId": "cmp_e536a35c78",
+          "state": "ready"
+        }
+      ]
+    }
+  },
+  "otherRunList": {
+    "status": 200,
+    "body": {
+      "computers": []
+    }
+  }
+}

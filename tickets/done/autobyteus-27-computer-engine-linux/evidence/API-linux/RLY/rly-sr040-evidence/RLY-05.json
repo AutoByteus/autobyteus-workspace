@@ -1,0 +1,38 @@
+{
+  "roots": 5,
+  "scans": {
+    "files": {
+      "found": false,
+      "bytes": 629893120
+    },
+    "processes": {
+      "found": false,
+      "bytes": 12812
+    },
+    "containerSettings": {
+      "found": false,
+      "bytes": 12969
+    },
+    "workspace": {
+      "found": false,
+      "files": 1
+    },
+    "runMemory": {
+      "found": false,
+      "files": 21
+    },
+    "hostData": {
+      "found": false,
+      "files": 153
+    },
+    "hostNodeOutput": {
+      "found": false
+    }
+  },
+  "destroyed": true,
+  "left": {
+    "container": false,
+    "peers": 0,
+    "records": []
+  }
+}

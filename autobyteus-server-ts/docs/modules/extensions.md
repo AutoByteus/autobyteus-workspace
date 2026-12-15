@@ -122,13 +122,14 @@ boots. The part's `stop(ctx)` waits behind no action at all: it also joins a `st
 that action then answers with it (autobyteus-770 SR-008, SR-009):
 
 - **`start`** `{ "hostFolders": [{ "path", "writable", "mountPoint" }] }` → `{ "dockerCommand", "dockerHost",
-  "dockerConfig" }`. The engine runs when it answers (it starts its machine when stopped, at once when running).
+  "dockerConfig" }`. The engine runs with the requested folders when it answers.
   `hostFolders` are absolute folders of this computer its machine sees, nothing else: AutoByteus-Shared and the node's
   computers folder writable, and the folders the user added to the Shared folders list with their access
   (autobyteus-808). Each is at its `mountPoint` in the machine: `/host/w<path>` when writable, `/host/r<path>` when not
-  (an absolute, normalized path under `/host/r/` or `/host/w/` without `..`; anything else refuses the start). A machine
-  running with other folders (the `mounts` of its `lima.yaml`) is stopped and started with these; with the same ones it
-  answers at once. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
+  (an absolute, normalized path under `/host/r/` or `/host/w/` without `..`; anything else refuses the start). The
+  engine reuses a running machine only when the sources, access and mount points in `lima.yaml` match. Otherwise
+  it stops the machine before applying the new list and starting again. In either case it waits for Docker to
+  answer. `dockerCommand` is the Docker CLI it brought, `dockerHost` its
   Docker socket (`unix://…`), `dockerConfig` a CLI config folder of its own (the user's `~/.docker` never applies). A
   start that cannot start the engine throws with the reason.
 - **`stop`** `{}` → `{}`: stops the machine; every container in it stops with it. A stopped engine answers at once.
@@ -136,10 +137,11 @@ that action then answers with it (autobyteus-770 SR-008, SR-009):
 
 `ctx.shortDir` (introduced in version 3, SR-007) gives this provider a second extension folder with a
 short path, `<data dir>/vm/<first 6 hex digits of SHA-256 of its id>`, for files whose full path has a length limit (a
-virtual machine's UNIX sockets: 104 bytes on macOS, measured after symbolic links are resolved; `ctx.dir` is too long
-for them). Core neither creates nor fills it; it is kept on update and deleted on remove (before `<id>/`) and by the
-start sweep of an unfinished install. The provider refuses at Install, before any download, when even this folder is
-too long (an account name over 34 characters with the default data folder, or a longer data folder).
+virtual machine's Unix socket path must be shorter than 104 bytes on macOS or 108 bytes on Linux, after resolving
+symbolic links; `ctx.dir` is too long for it). Core neither creates nor fills it; it is kept on update and deleted
+on remove (before `<id>/`) and by the start sweep of an unfinished install. If even this folder is too long, the
+provider refuses Install before downloading any engine files. The resolved data directory can take at most
+65 bytes on macOS (34 characters for an ASCII account name with the default path) or 69 bytes on Linux.
 
 What the role guarantees: containers reach this computer's loopback as `host.docker.internal`; a port a container
 publishes on `127.0.0.1` is reachable on this computer's `127.0.0.1`; files a container writes into a writable host
@@ -289,20 +291,36 @@ and interface on the VPN, the other connected VPNs, and Stop using.
 
 ## Computer Engine (`computer-engine`)
 
-Offered on every node not in a container, on Apple silicon Macs (`darwin-arm64`), contract version 4, `provides:
-"computer-engine"` (autobyteus-770, 808): the engine agents' computers run in, without Docker Desktop. Its server part runs a
-Lima (vz) virtual machine with rootful Docker Engine inside, the machine in `ctx.shortDir` and everything else in
-`ctx.dir`, no administrator password. Install
-downloads about 1 GB, each file pinned by SHA-256 (Lima, the Ubuntu cloud image, Docker Engine and CLI), and sets the
-machine up offline; the stamp `engine.json` (`{ pins: { lima, cli, engine }, image: { file, sha256 } }`: the programs
-set up and the image the machine was made from) is written last, so an install cut short is cleared at the next one;
-every stamp write is a temporary file renamed over it, so a write cut short leaves the earlier stamp.
-An Update keeps the machine, its disk and the kept computers' volumes (autobyteus-808): it downloads only the changed
-programs, puts Lima and the Docker CLI in place beside the old ones and renames them over, and for a newer Docker
-Engine starts the machine without shared folders, replaces Docker in it and stops it. Before the first replacement the
-stamp marks the programs being replaced `"replacing"` (SR-025), so no version reads as set up ("Not set up: update it
-again in Settings → Extensions.") until the full stamp, last; an Update cut short is done again by the next one, and
-one whose download fails leaves the old version working. A new Ubuntu image
-applies only to a new install. Core starts it with the first computer and stops
-it after the last ([computers.md](./computers.md#the-computer-engine)). Package: `AutoByteus/autobyteus-extensions`,
-`computer-engine/`.
+The `computer-engine` package in `AutoByteus/autobyteus-extensions` provides this role under contract version 4
+on nodes outside containers. It runs both temporary and kept computers in a Lima virtual machine with Docker Engine
+inside, without Docker Desktop. The machine lives in `ctx.shortDir`, the other engine files in `ctx.dir`.
+
+- **Apple silicon Mac (`darwin-arm64`):** vz and virtiofs. No administrator password is needed.
+- **Linux x86_64 (`linux-x64`):** QEMU with KVM, SeaBIOS and 9p. The node user needs read/write access to
+  `/dev/kvm` and the distribution's `qemu-system-x86_64` (6.2 or newer), `qemu-img` and OpenSSH client (`ssh`).
+  The extension checks before downloading engine files, before each required boot (including Update) and when
+  reporting the status of a stopped machine. It names missing prerequisites, with package instructions for
+  Debian/Ubuntu, Fedora or Arch, tool names for other distributions, and firmware guidance if KVM is absent.
+  It shows at most one administrator command line (including KVM group access if needed), never runs `sudo`
+  and tells the user which action to retry. Remove leaves system packages alone.
+
+**Install** downloads about 1 GB (about 0.90 GiB on Linux) and checks each file against its SHA-256 pin.
+On Linux one Docker archive supplies both the CLI on the host and Docker Engine in the machine; only the CLI
+is unpacked on the host. The extension provisions the machine offline and writes `engine.json` last:
+`{ pins: { lima, cli, engine }, image: { file, sha256 } }`. The image is the Ubuntu cloud image used to create
+this machine. A newer base image applies only to new machines. A fresh setup cut short before the stamp is written
+is cleared on the next Install. Only the exact unreleased 770 record is also disposable: its sole field is
+`pins`, with exactly four lowercase SHA-256 hashes (`lima`, `image`, `engine`, `cli`). A missing top-level
+`image` alone does not establish that format. Unknown or unreadable records block setup without deletion.
+
+**Update** keeps the machine, disk and kept computers' volumes. It downloads only changed programs. Before
+replacing any of them, it marks all changing pins `"replacing"` in the stamp. It stages Lima and the CLI beside
+the installed copies and renames them into place. For a changed Docker Engine it boots the same machine without
+shared folders, stops Docker, replaces its binaries, starts Docker, waits for it to answer and stops the machine.
+Only then does it commit the new hashes. Each stamp write renames a temporary file over the stamp. An interruption
+during replacement leaves the marker, so neither version can start the machine until a retry completes the update
+("Not set up: update it again in Settings → Extensions."). A failed download leaves the prior stamp intact.
+An unreadable stamp is not permission to discard the machine.
+
+Core starts the engine with the first computer and stops it after the last
+([computers.md](./computers.md#the-computer-engine)).

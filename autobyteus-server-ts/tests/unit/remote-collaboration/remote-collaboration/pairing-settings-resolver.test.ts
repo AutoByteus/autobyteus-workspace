@@ -69,4 +69,12 @@ describe("pairing GraphQL (autobyteus-661)", () => {
     await expect(new RemoteCollaborationSettingsResolver().pairWithNode("http://lvh.me:1", null, null, null, null, null, context("owner")))
       .rejects.toMatchObject({ message: "refused", extensions: { code: "PEER_HOST_REFUSED", address: "http://lvh.me:1", host: "lvh.me" } });
   });
+
+  it("autobyteus-27: a pair the other node refused carries its code and why each address did not answer", async () => {
+    const details = { address: "http://localhost:8001", refusedCode: "PAIR_ADDRESS_UNREACHABLE",
+      addresses: [{ address: "http://192.168.1.10:29695", code: "PEER_UNREACHABLE" as const, reason: "timeout" as const, message: "late" }] };
+    withPairing({ pair: vi.fn(async () => { throw new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", "No.", details); }) });
+    await expect(new RemoteCollaborationSettingsResolver().pairWithNode("http://localhost:8001", null, "g", null, null, null, context("owner")))
+      .rejects.toMatchObject({ message: "No.", extensions: { code: "PEER_PAIRING_REFUSED", ...details } });
+  });
 });

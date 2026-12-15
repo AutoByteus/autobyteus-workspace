@@ -1,0 +1,184 @@
+API-08b | DEC-033 item 2, the rerun after API-08a's harness stop · 2026-12-13 UTC · W 551d49b7b9 (sources as cfe6024d96; product = 1e919e0bee); E d633531330; fresh isolated candidate. Selection: CEL-02…13 and QR-001.
+Result: CEL-02, CEL-03 and CEL-04 ran and passed. The run was then STOPPED by the in-scope protector during CEL-05 (node stop and restart); CEL-05 did not complete and CEL-06…13 and QR-001 did not run.
+Cause, harness-only: the protectors classify each process in the scope. The restarted node server ran 'qemu-system-x86_64 --version' (pid 1198804). The outer protector verified it, exact command line included, and bound the server. The in-scope protector read the same process 2.2 ms later, while it was exiting: an exiting process's command line reads empty before its pidfd reports the exit, and the guard took the empty read for a wrong argument vector ('probe argv or binary') instead of the exit race it already handles for vanishing /proc files. Reproduced without the product in 1,500 of 1,500 runs (window up to 13 ms). No product fault was observed.
+Observed for QR-001 (not judged: the judging case did not run): CEL-03 second computer 5,412 ms (engine running); CEL-04 first computer from a stopped engine 31,852 ms.
+== the two protectors' records of the restarted server and its version probe (monotonic ns)
+-- guard.txt (outer protector, role 1)
+460943068307342 server-bound 1196228 46085962 40607 lKZGSv (2065, 1082492)
+461452345481565 server-released 1196228 46085962
+461452346575150 server-bound 1198626 46144477 45915 lKZGSv (2065, 1082492)
+461452346694104 track 1198804 46145233 1198626 1198804 1198804 server-qemu-version (2082, 1311693)
+461452381729995 exit 1198804 46145233 server-qemu-version
+-- primary.txt (in-scope protector, role 2)
+460943068122726 server-bound 1196228 46085962 40607 lKZGSv (2065, 1082492)
+461452347981233 server-released 1196228 46085962
+461452348919244 helper-refusal 1198804 46145233 1198626 version
+-- reaper.txt
+2026-12-13T21:49:26.569+00:00 reaped all 461452488461587 [(1, 461452348943202, "RuntimeError('probe argv or binary')"), (3, 461452364745548, 'observer or test monitor exit -15')]
+== the guard's two reads that decide (guard.py 70f39748…)
+161: raw=(d/"cmdline").read_bytes()
+163: must(raw==bytes(q)+b"\0--version\0" and os.readlink(d/"exe")==str(q) and ident(d/"exe")==ident(q),"probe argv or binary")
+217: raw=(d/'cmdline').read_bytes()
+== reproduction without the product (logs-08b/reproduce_exit_race.py)
+runs 1500; runs where the command line read empty before the pidfd signalled: 1500; longest such window 0.013121 s
+# Reproduces API-08b's stop without the product: an exiting process reads as an empty command line, with its executable
+# already verified and its pidfd not yet signalled. Subject: the host's `qemu-system-x86_64 --version` (prints and exits).
+import os, select, subprocess
+Q = "/usr/bin/qemu-system-x86_64"
+done = lambda h: bool(select.select([h], [], [], 0)[0])
+seen = dict(runs=0, empty_before_signal=0, longest_s=0.0)
+import time
+for i in range(1500):
+    p = subprocess.Popen([Q, "--version"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    h = os.pidfd_open(p.pid)
+    seen["runs"] += 1
+    first = None
+    while not done(h):
+        try:
+            raw = open("/proc/%d/cmdline" % p.pid, "rb").read()
+        except (FileNotFoundError, ProcessLookupError):
+            break
+        if raw == b"" and not done(h):
+            first = first or time.monotonic()
+        elif raw not in (b"", Q.encode() + b"\0--version\0"):
+            pass  # before exec the child still shows the parent's arguments
+    if first is not None:
+        select.select([h], [], [], 5)
+        seen["empty_before_signal"] += 1
+        seen["longest_s"] = max(seen["longest_s"], time.monotonic() - first)
+    os.close(h)
+    p.wait()
+print("runs %(runs)d; runs where the command line read empty before the pidfd signalled: %(empty_before_signal)d; "
+      "longest such window %(longest_s).6f s" % seen)
+== CEL-disk.json
+{"os": {"target": "/", "device": "/dev/sdc2", "fsType": "ext4", "majorMinor": "8:34", "parent": "sdc"}, "test": {"target": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces", "device": "/dev/sdb1", "fsType": "ext4", "majorMinor": "8:17", "parent": "sdb"}}
+== cel-paths.json
+{"data": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv", "dataBytes": 69, "sockets": ["/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c/ssh.sock.1234567890123456", "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c/sock/docker.sock"], "bytes": [107, 98], "limit": 108}
+== CEL-02.json
+{"installMs": 86181, "progress": ["Downloading Computer Engine 1.0.0", "Downloading Ubuntu 26.04 (2 of 3)", "Downloading Docker 29.10.2 (3 of 3)", "Creating the virtual machine", "Installing Docker in the virtual machine"], "item": {"state": "installed", "enabled": true, "ready": true, "message": "Stopped: starts when a computer starts", "installedVersion": "1.0.0"}, "log": ["2026-12-13T21:40:57.119Z install: computer-engine 1.0.0 from https://127.0.0.1:40365/computer-engine-1.0.0-2b9ce089.tar.gz", "2026-12-13T21:40:57.134Z package verified: its SHA-256 matches the signed list of extensions", "2026-12-13T21:40:57.173Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz", "2026-12-13T21:40:57.310Z install: downloading Ubuntu 26.04 from /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img", "2026-12-13T21:40:59.476Z install: downloading Docker 29.10.2 from /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz", "2026-12-13T21:41:00.856Z install: creating the virtual machine", "2026-12-13T21:42:09.761Z install: installing Docker in the virtual machine", "2026-12-13T21:42:14.457Z install: Docker 29.10.2 answers in the virtual machine", "2026-12-13T21:42:22.940Z install: the virtual machine is set up and stopped", "2026-12-13T21:42:22.942Z install: computer-engine 1.0.0 installed and turned on"], "sizesKiB": {"downloads": 941172, "lima": 85784, "machine": 1148696}, "shortDir": "<data>/vm/c8ce75", "limaList": "{\"name\":\"c\",\"hostname\":\"lima-c\",\"status\":\"Stopped\",\"dir\":\"/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c\",\"vmType\":\"qemu\",\"arch\":\"x86_64\",\"cpus\":8,\"memory\":16106127360,\"disk\":107374182400,\"sshLocalPort\":43583,\"sshConfigFile\":\"/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c/ssh.config\",\"config\":{\"vmType\":\"qemu\",\"os\":\"Linux\",\"arch\":\"x86_64\",\"images\":[{\"location\":\"/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/extensions/computer-engine/data/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img\",\"arch\":\"x86_64\",\"digest\":\"sha256:28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d\"}],\"cpus\":8,\"memory\":\"15GiB\",\"disk\":\"100GiB\",\"mountType\":\"9p\",\"mountInotify\":false,\"ssh\":{\"localPort\":0,\"loadDotSSHPubKeys\":false,\"forwardAgent\":false,\"forwardX11\":false,\"forwardX11Trusted\":false},\"firmware\":{\"legacyBIOS\":true},\"audio\":{\"device\":\"\",\"interface\":\"\",\"microphone\":false},\"video\":{\"display\":\"none\"},\"upgradePackages\":false,\"containerd\":{\"system\":false,\"user\":false,\"archives\":[{\"location\":\"https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-amd64.tar.gz\",\"arch\":\"x86_64\",\"digest\":\"sha256:6147145ab338c5ab599491160e9257c5bffe0b038412a09e54e2cf31fdfd098d\"},{\"location\":\"https://github.com/containerd/nerdctl/releases/download/v2.4.3/nerdctl-full-2.4.3-linux-arm64.tar.gz\",\"arch\":\"aarch64\",\"digest\":\"sha256:9f62470ce6ed42ec72db5389f861d7af35b67dfb66ff123c5827fac64eda6162\"}]},\"guestInstallPrefix\":\"/usr/local\",\"portForwards\":[{\"guestIPMustBeZero\":false,\"guestIP\":\"127.0.0.1\",\"guestPortRange\":[1,65535],\"guestSocket\":\"/var/run/docker.sock\",\"hostIP\":\"127.0.0.1\",\"hostPortRange\":[0,0],\"hostSocket\":\"/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c/sock/docker.sock\",\"proto\":\"any\"}],\"networkOpts\":{\"hostLoopback\":true},\"param\":{\"internal_netplanOptional\":\"true\"},\"hostResolver\":{\"ipv6\":false,\"hosts\":{\"host.docker.internal\":\"host.lima.internal\"}},\"propagateProxyEnv\":true,\"caCerts\":{\"removeDefaults\":false},\"plain\":false,\"timezone\":\"Europe/Berlin\",\"nestedVirtualization\":false,\"user\":{\"name\":\"ryan-ai\",\"comment\":\"ryan-ai\",\"home\":\"/home/ryan-ai.guest\",\"shell\":\"/bin/bash\",\"uid\":1000,\"passwordlessSudo\":true},\"tpm\":false},\"sshAddress\":\"127.0.0.1\",\"protected\":false,\"limaVersion\":\"v2.3.1\",\"param\":{\"internal_netplanOptional\":\"true\"},\"HostOS\":\"linux\",\"HostArch\":\"x86_64\",\"LimaHome\":\"/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75\",\"IdentityFile\":\"/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/_config/user\"}", "machineProcesses": [], "nodeHomeLima": [{"path": "<home>/.lima", "exists": false}, {"path": "<home>/.cache/lima", "exists": false}], "hostDockerCalls": []}
+== CEL-03.json
+{"firstReadyMs": 350560, "firstReadyIncludesImagePull": true, "secondReadyMs": 5412, "result": {"computerId": "cmp_3201ed5ab0", "workspaceFolder": "<data>/computers/<id>/workspace", "sharedFolders": [{"name": "inputs", "pathInComputer": "/home/autobyteus/shared/inputs", "access": "read"}], "readyMs": 350560, "startedAt": "2026-12-13T21:42:23.462Z"}, "machineProcesses": 3, "virtualMachines": {"before": 0, "during": 1}, "vmMounts": [{"target": "/host/r/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs", "source": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs", "readOnly": true}, {"target": "/host/w<home>/AutoByteus-Shared", "source": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared", "readOnly": false}, {"target": "/host/w<data>/computers", "source": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers", "readOnly": false}], "containerMounts": [{"type": "bind", "source": "/host/r<volume>/inputs", "destination": "/home/autobyteus/shared/inputs", "readOnly": true}, {"type": "bind", "source": "/host/w<data>/computers/cmp_3201ed5ab0/workspace", "destination": "/home/autobyteus/workspace", "readOnly": false}], "shared": "shared from a volume\ntouch=1\nls: cannot access '/Users': No such file or directory\nls: cannot access '/Volumes': No such file or directory\nls: cannot access '/private': No such file or directory\nls=0\n", "ownedByNodeUser": true, "limit": {"limitMs": 2407, "timedOut": true}, "chromium": "Chrome/156.0.8078.129", "rfb": "RFB 003.008\\n", "screen": {"width": 1920, "height": 1080, "viewTyped": false, "controlTyped": true}, "hostDockerCalls": []}
+== CEL-04.json
+{"processesBefore": 3, "stopMs": 5178, "status": "Stopped: starts when a computer starts", "limaStatus": "Stopped", "forcedStopOfStopped": {"code": 0, "stderr": ["time=\"2026-12-13T22:48:43+01:00\" level=info msg=\"The host agent process seems already stopped\"", "time=\"2026-12-13T22:48:43+01:00\" level=info msg=\"Removing *.pid *.sock *.tmp under `/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c`\"", "time=\"2026-12-13T22:48:43+01:00\" level=info msg=\"Removing `/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c/boot-session.tmp`\""]}, "nextReadyMs": 31852, "records": 1, "hostDockerCalls": []}
+== window-open-CEL-05.json
+{"at": "2026-12-13T21:49:14.970Z"}
+== window-closed-CEL-05.json
+{"at": "2026-12-13T21:49:25.828Z"}
+== response.ndjson (guest engine image create)
+{"time":"2026-12-13T21:39:33.733Z","stage":"armed","status":0,"length":0,"classes":[]}
+{"time":"2026-12-13T21:42:49.417Z","stage":"response","status":200,"length":0,"classes":[]}
+{"time":"2026-12-13T21:47:52.874Z","stage":"end","status":200,"length":0,"classes":[]}
+{"time":"2026-12-13T21:49:18.889Z","stage":"armed","status":0,"length":0,"classes":[]}
+== extension.log as it stood at the stop
+2026-12-13T21:40:57.119Z install: computer-engine 1.0.0 from https://127.0.0.1:40365/computer-engine-1.0.0-2b9ce089.tar.gz
+2026-12-13T21:40:57.134Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-13T21:40:57.173Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+2026-12-13T21:40:57.310Z install: downloading Ubuntu 26.04 from /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+2026-12-13T21:40:59.476Z install: downloading Docker 29.10.2 from /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+2026-12-13T21:41:00.856Z install: creating the virtual machine
+2026-12-13T21:42:09.761Z install: installing Docker in the virtual machine
+2026-12-13T21:42:14.457Z install: Docker 29.10.2 answers in the virtual machine
+2026-12-13T21:42:22.940Z install: the virtual machine is set up and stopped
+2026-12-13T21:42:22.942Z install: computer-engine 1.0.0 installed and turned on
+2026-12-13T21:42:23.880Z start: starting the virtual machine with 3 shared folder(s)
+2026-12-13T21:48:43.151Z start: starting the virtual machine with 3 shared folder(s)
+2026-12-13T21:49:18.149Z stop: not stopped in time (timed out after 3000 ms); stopping it by force
+2026-12-13T21:49:26.432Z start: starting the virtual machine with 3 shared folder(s)
+== monitor milestones, windows, mount lines and samples (scratch bytes, MemAvailable bytes, swap used bytes)
+2026-12-13T21:38:43.167+00:00 API-08b W/E test launch scratch_B 3157798912 MemAvailable_B 25617297408 swapUsed_B 1498562560 swapPolicy observe-only vm_B 16106127360 load 0.44873046875
+2026-12-13T21:39:04.224+00:00 sample (3160444928, 25465131008, 1498546176) peak 3160444928 elapsed_s 21
+2026-12-13T21:39:24.127+00:00 sample (3160469504, 25468043264, 1498546176) peak 3160469504 elapsed_s 40
+2026-12-13T21:39:33.760+00:00 engine-response 2026-12-13T21:39:33.733Z armed status 0 length 0 classes []
+2026-12-13T21:39:33.760+00:00 event cel-paths.json
+2026-12-13T21:39:44.240+00:00 sample (3161604096, 25117970432, 1498546176) peak 3161604096 elapsed_s 61
+2026-12-13T21:40:03.545+00:00 sample (3161677824, 25186017280, 1498546176) peak 3161677824 elapsed_s 80
+2026-12-13T21:40:23.887+00:00 sample (3161751552, 25234251776, 1498480640) peak 3161751552 elapsed_s 100
+2026-12-13T21:40:43.176+00:00 sample (3161964544, 25269481472, 1498480640) peak 3161964544 elapsed_s 120
+2026-12-13T21:40:57.108+00:00 event CEL-disk.json
+2026-12-13T21:40:57.189+00:00 extension 2026-12-13T21:40:57.119Z install: computer-engine 1.0.0
+2026-12-13T21:40:57.190+00:00 extension 2026-12-13T21:40:57.173Z install: downloading Lima 2.3.1
+2026-12-13T21:40:57.351+00:00 extension 2026-12-13T21:40:57.310Z install: downloading Ubuntu 26.04
+2026-12-13T21:40:59.533+00:00 extension 2026-12-13T21:40:59.476Z install: downloading Docker 29.10.2
+2026-12-13T21:41:00.906+00:00 extension 2026-12-13T21:41:00.856Z install: creating the virtual machine
+2026-12-13T21:41:03.432+00:00 sample (4248846336, 25028198400, 1498480640) peak 4248846336 elapsed_s 140
+2026-12-13T21:41:16.441+00:00 lima-status 0 {'sshLocalPort': 43583}
+2026-12-13T21:41:16.441+00:00 boot 1 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c inode 1082893
+2026-12-13T21:41:16.446+00:00 configured-mounts boot 1 {"lima": {}, "seed": {}}
+2026-12-13T21:41:16.446+00:00 planned-configuration boot 1 0 folders (an Install's first start)
+2026-12-13T21:41:23.268+00:00 sample (5117407232, 24238342144, 1498480640) peak 5117407232 elapsed_s 160
+2026-12-13T21:41:32.024+00:00 guest-net guest_s=13.000454 cloud-init rename failure busy ('52:55:55:4c:26:18', 'enp0s4', 'eth0')
+2026-12-13T21:41:32.024+00:00 guest-net guest_s=13.004753 cloud-init rename failure busy ('52:55:55:4c:26:18', 'enp0s4', 'eth0')
+2026-12-13T21:41:33.427+00:00 guest-net guest_s=14.400527 cloud-init rename failure busy ('52:55:55:4c:26:18', 'enp0s4', 'eth0')
+2026-12-13T21:41:33.427+00:00 guest-net guest_s=14.404972 cloud-init rename failure busy ('52:55:55:4c:26:18', 'enp0s4', 'eth0')
+2026-12-13T21:41:44.013+00:00 sample (5143650304, 23842082816, 1498009600) peak 5143650304 elapsed_s 180
+2026-12-13T21:41:44.341+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-13T21:42:00.820+00:00 lima-status 1 {'sshLocalPort': 43583}
+2026-12-13T21:42:03.496+00:00 sample (5170294784, 23691591680, 1497907200) peak 5170294784 elapsed_s 200
+2026-12-13T21:42:08.238+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-13T21:42:09.742+00:00 socket docker 98
+2026-12-13T21:42:09.830+00:00 extension 2026-12-13T21:42:09.761Z install: installing Docker in the virtual machine
+2026-12-13T21:42:09.830+00:00 lima-status 1 {'running': True, 'sshLocalPort': 43583}
+2026-12-13T21:42:09.830+00:00 Lima running 1 observed seconds since QEMU command 53.389
+2026-12-13T21:42:22.443+00:00 lima-status 1 {'exiting': True}
+2026-12-13T21:42:22.948+00:00 extension 2026-12-13T21:42:22.940Z install: the virtual machine is set up and stopped
+2026-12-13T21:42:22.948+00:00 extension 2026-12-13T21:42:22.942Z install: computer-engine 1.0.0
+2026-12-13T21:42:23.286+00:00 sample (5425123328, 25252548608, 1497714688) peak 5425123328 elapsed_s 220
+2026-12-13T21:42:23.367+00:00 event CEL-02.json
+2026-12-13T21:42:24.262+00:00 lima-status 1 {'sshLocalPort': 41373}
+2026-12-13T21:42:24.263+00:00 boot 2 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c inode 1082893
+2026-12-13T21:42:24.270+00:00 configured-mounts boot 2 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared", "/host/r/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers"}, "seed": {"lima-5ade274b7c5df031": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared", "lima-8768db3a4099d9a7": "/host/r/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs", "lima-e965493e425e1c2c": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers"}}
+2026-12-13T21:42:24.270+00:00 planned-configuration boot 2 3 folders 
+2026-12-13T21:42:35.841+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-13T21:42:38.068+00:00 lima-status 2 {'sshLocalPort': 41373}
+2026-12-13T21:42:43.220+00:00 sample (5429313536, 23649165312, 1497628672) peak 5429313536 elapsed_s 240
+2026-12-13T21:42:44.786+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-13T21:42:47.374+00:00 socket docker 98
+2026-12-13T21:42:47.375+00:00 lima-status 2 {'running': True, 'sshLocalPort': 41373}
+2026-12-13T21:42:47.375+00:00 Lima running 2 observed seconds since QEMU command 23.112
+2026-12-13T21:42:49.496+00:00 engine-response 2026-12-13T21:42:49.417Z response status 200 length 0 classes []
+2026-12-13T21:43:03.760+00:00 sample (5435719680, 23609491456, 1497628672) peak 5435719680 elapsed_s 260
+2026-12-13T21:43:23.383+00:00 sample (5435981824, 23525351424, 1497624576) peak 5435981824 elapsed_s 280
+2026-12-13T21:43:43.870+00:00 sample (5606047744, 23399747584, 1497616384) peak 5606047744 elapsed_s 300
+2026-12-13T21:44:03.811+00:00 sample (5771591680, 23304929280, 1497616384) peak 5771591680 elapsed_s 320
+2026-12-13T21:44:23.716+00:00 sample (5812092928, 22813863936, 1497542656) peak 5812092928 elapsed_s 340
+2026-12-13T21:44:43.409+00:00 sample (5963087872, 22658707456, 1497427968) peak 5963087872 elapsed_s 360
+2026-12-13T21:45:03.936+00:00 sample (6311157760, 22590566400, 1497419776) peak 6311157760 elapsed_s 380
+2026-12-13T21:45:23.620+00:00 sample (6459334656, 22510206976, 1497419776) peak 6459334656 elapsed_s 400
+2026-12-13T21:45:43.464+00:00 sample (6621929472, 22413561856, 1497419776) peak 6621929472 elapsed_s 420
+2026-12-13T21:46:03.926+00:00 sample (6621995008, 22345408512, 1497419776) peak 6621995008 elapsed_s 440
+2026-12-13T21:46:23.446+00:00 sample (6779346944, 22244741120, 1497419776) peak 6779346944 elapsed_s 460
+2026-12-13T21:46:44.078+00:00 sample (6939787264, 22127919104, 1497415680) peak 6939787264 elapsed_s 480
+2026-12-13T21:47:04.084+00:00 sample (7338332160, 20009598976, 1497415680) peak 7338332160 elapsed_s 500
+2026-12-13T21:47:23.713+00:00 sample (8517664768, 19258310656, 1498947584) peak 8517664768 elapsed_s 520
+2026-12-13T21:47:43.404+00:00 sample (8959729664, 18739871744, 1498947584) peak 8959729664 elapsed_s 540
+2026-12-13T21:47:52.904+00:00 engine-response 2026-12-13T21:47:52.874Z end status 200 length 0 classes []
+2026-12-13T21:48:03.908+00:00 sample (10038267904, 18718318592, 1499770880) peak 10038267904 elapsed_s 560
+2026-12-13T21:48:11.019+00:00 Lima running 2 observed seconds since QEMU command 346.756
+2026-12-13T21:48:23.606+00:00 sample (10214944768, 18080780288, 1499955200) peak 10214944768 elapsed_s 580
+2026-12-13T21:48:29.914+00:00 Lima running 2 observed seconds since QEMU command 365.651
+2026-12-13T21:48:33.701+00:00 Lima running 2 observed seconds since QEMU command 369.437
+2026-12-13T21:48:35.631+00:00 event CEL-03.json
+2026-12-13T21:48:36.215+00:00 Lima running 2 observed seconds since QEMU command 371.951
+2026-12-13T21:48:42.284+00:00 lima-status 2 {'exiting': True}
+2026-12-13T21:48:43.289+00:00 sample (10224799744, 25095299072, 1500147712) peak 10224799744 elapsed_s 600
+2026-12-13T21:48:43.945+00:00 lima-status 2 {'sshLocalPort': 36299}
+2026-12-13T21:48:43.946+00:00 boot 3 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/vm/c8ce75/c inode 1082893
+2026-12-13T21:48:43.952+00:00 configured-mounts boot 3 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared", "/host/r/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs": "/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers"}, "seed": {"lima-5ade274b7c5df031": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-home-aWixNM/AutoByteus-Shared", "lima-8768db3a4099d9a7": "/host/r/home/ryan-ai/hdd_drive/ab27/api/tmp/cel-fixtures-7gLorQ/disk with spaces/inputs", "lima-e965493e425e1c2c": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/computers"}}
+2026-12-13T21:48:43.952+00:00 planned-configuration boot 3 3 folders 
+2026-12-13T21:48:57.887+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-13T21:49:03.454+00:00 sample (10224799744, 23674585088, 1500143616) peak 10224799744 elapsed_s 620
+2026-12-13T21:49:05.859+00:00 lima-status 3 {'sshLocalPort': 36299}
+2026-12-13T21:49:07.588+00:00 socket docker 98
+2026-12-13T21:49:07.673+00:00 lima-status 3 {'running': True, 'sshLocalPort': 36299}
+2026-12-13T21:49:07.673+00:00 Lima running 3 observed seconds since QEMU command 23.728
+2026-12-13T21:49:07.760+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-13T21:49:10.294+00:00 Lima running 3 observed seconds since QEMU command 26.348
+2026-12-13T21:49:14.998+00:00 event window-open-CEL-05.json
+2026-12-13T21:49:14.998+00:00 event CEL-04.json
+2026-12-13T21:49:15.000+00:00 window open CEL-05
+2026-12-13T21:49:18.196+00:00 interruption CEL-05 guest-timeout extension.log timed out
+2026-12-13T21:49:18.196+00:00 interruption CEL-05 guest-timeout /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/lKZGSv/extensions/computer-engine/extension.log timed out
+2026-12-13T21:49:18.949+00:00 engine-response 2026-12-13T21:49:18.889Z armed status 0 length 0 classes []
+2026-12-13T21:49:23.639+00:00 sample (10224799744, 25271136256, 1500094464) peak 10224799744 elapsed_s 640
+2026-12-13T21:49:25.845+00:00 event window-closed-CEL-05.json
+2026-12-13T21:49:25.846+00:00 window closed CEL-05

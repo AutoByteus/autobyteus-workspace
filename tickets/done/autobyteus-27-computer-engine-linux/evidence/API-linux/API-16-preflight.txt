@@ -1,0 +1,41 @@
+API-16 | W 6d1915f83e / E 93885237a9 | Linux x64 | 2026-12-13T05:07:49+00:00
+preflight: id, namei -l, findmnt, du -B1, df -B1, uptime, nproc, /proc/meminfo; no VM
+1000
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+ryan-ai d /home/ryan-ai/hdd_drive/ab27
+ryan-ai d /home/ryan-ai/hdd_drive/ab27/downloads
+ryan-ai f /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+ryan-ai f /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+ryan-ai f /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+/dev/sdc2 ext4   8:34
+/dev/sdb1 ext4   8:17
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66473684992 399610707968  15% /home/ryan-ai/hdd_drive
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+ 06:07:49 up 4 days, 15:29,  1 user,  load average: 0.92, 1.07, 1.10
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 23414407168 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 8584859648 bytes
+KVM access yes; SSH and QEMU present
+05:08:26–05:09:49 UTC: exclusive mkdir w and api, umask 077; git archive 6d1915f83e excluding tickets, frontend-execution-evidence, test-results, ui-prototypes and .local -> tar -xf - -C w.
+rsync -aR --exclude=.cache --exclude=.vite --exclude=.vite-temp --exclude=.pnpm-store node_modules */node_modules applications/*/node_modules "$A/w/"
+Node 22.23.2 from .nvm; pnpm via existing .cache/node/corepack/v1/pnpm/10.28.2/bin/pnpm.cjs. No new install.
+du -B1 --max-depth=1 "$A"
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+2142519296	/home/ryan-ai/hdd_drive/ab27/w
+897024	/home/ryan-ai/hdd_drive/ab27/api
+3107180544	/home/ryan-ai/hdd_drive/ab27
+05:10:08 UTC: lstat UID, type and link resolution over api,w (os.walk; no following links):
+/home/ryan-ai/hdd_drive/ab27/w owned; external symlinks: 0. internal links 5119
+/home/ryan-ai/hdd_drive/ab27/api owned; external symlinks: 0. internal links 0
+Copied generated pnpm .bin shims include absolute W paths in NODE_PATH; relocate only these in the scratch copy before use.
+05:17 UTC VM plan | W 83ff948238, E 93885237a9 | API-11 Linux SKL companion.
+Stable scratch incl. downloads ≈3.16 GB. One guest: allow 4 GB engine, 1.2 GB compressed plain desktop, 5 GB unpacked, 3 GB extra disk growth, 2 GB tool reserve ≈18.4 GB total under 22 GB monitoring tripwire. No node image/archive overlap. Continuous sample of meminfo in bytes before and through VM, same baseline over all reboots; VM 16,106,127,360 B + minimum 5,000,000,000 B reserve before launch, stop at swapUsed growth >=256,000,000 B or available <2,500,000,000 B. Supervisor records conservative high estimate from du of all prelaunch scratch plus runtime growth, PID-scoped stop with QEMU path verified. Early stop by 08:12 UTC. No retry.

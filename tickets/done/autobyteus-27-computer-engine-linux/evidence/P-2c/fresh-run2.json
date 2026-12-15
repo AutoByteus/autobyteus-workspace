@@ -1,0 +1,333 @@
+{
+  "started": "2026-12-12T05:52:40.071Z",
+  "host": {
+    "kernel": "7.0.0-44-generic",
+    "cpus": 8
+  },
+  "modes": {
+    "1-mmap": {
+      "requested": "mmap",
+      "startSeconds": 20.73,
+      "vmMountOfHome": "lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,cache=0x5,access=client,msize=131072,trans=virtio 0 0",
+      "vmFstabOfHome": "",
+      "newFileListed": {
+        "seconds": 0.084,
+        "polls": 1
+      },
+      "newFileRead": {
+        "seconds": 0.077,
+        "polls": 1
+      },
+      "changedContents": {
+        "seconds": 0.079,
+        "polls": 1
+      },
+      "sameSizeChange": {
+        "seconds": 0.098,
+        "polls": 1
+      },
+      "renamedOver": {
+        "seconds": 0.078,
+        "polls": 1
+      },
+      "deletedGone": {
+        "seconds": 0.08,
+        "polls": 1
+      },
+      "workspaceNewFile": {
+        "seconds": 0.079,
+        "polls": 1
+      },
+      "execOverhead": {
+        "seconds": 0.074,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbFirst": {
+        "seconds": 0.167,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbSecond": {
+        "seconds": 0.175,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbChecksumMatches": true
+    },
+    "2-mmap": {
+      "requested": "mmap",
+      "startSeconds": 17.757,
+      "vmMountOfHome": "lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,cache=0x5,access=client,msize=131072,trans=virtio 0 0",
+      "vmFstabOfHome": "",
+      "newFileListed": {
+        "seconds": 0.094,
+        "polls": 1
+      },
+      "newFileRead": {
+        "seconds": 0.076,
+        "polls": 1
+      },
+      "changedContents": {
+        "seconds": 0.078,
+        "polls": 1
+      },
+      "sameSizeChange": {
+        "seconds": 0.079,
+        "polls": 1
+      },
+      "renamedOver": {
+        "seconds": 0.089,
+        "polls": 1
+      },
+      "deletedGone": {
+        "seconds": 0.083,
+        "polls": 1
+      },
+      "workspaceNewFile": {
+        "seconds": 0.117,
+        "polls": 1
+      },
+      "execOverhead": {
+        "seconds": 0.07,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbFirst": {
+        "seconds": 0.171,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbSecond": {
+        "seconds": 0.17,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbChecksumMatches": true
+    },
+    "3-none": {
+      "requested": "none",
+      "startSeconds": 20.865,
+      "vmMountOfHome": "lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,cache=0x5,access=client,msize=131072,trans=virtio 0 0",
+      "vmFstabOfHome": "",
+      "newFileListed": {
+        "seconds": 0.088,
+        "polls": 1
+      },
+      "newFileRead": {
+        "seconds": 0.072,
+        "polls": 1
+      },
+      "changedContents": {
+        "seconds": 0.076,
+        "polls": 1
+      },
+      "sameSizeChange": {
+        "seconds": 0.077,
+        "polls": 1
+      },
+      "renamedOver": {
+        "seconds": 0.081,
+        "polls": 1
+      },
+      "deletedGone": {
+        "seconds": 0.077,
+        "polls": 1
+      },
+      "workspaceNewFile": {
+        "seconds": 0.079,
+        "polls": 1
+      },
+      "execOverhead": {
+        "seconds": 0.071,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbFirst": {
+        "seconds": 0.17,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbSecond": {
+        "seconds": 0.174,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbChecksumMatches": true
+    },
+    "4-none": {
+      "requested": "none",
+      "startSeconds": 21.444,
+      "vmMountOfHome": "lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,access=client,msize=131072,trans=virtio 0 0",
+      "vmFstabOfHome": "",
+      "newFileListed": {
+        "seconds": 0.083,
+        "polls": 1
+      },
+      "newFileRead": {
+        "seconds": 0.073,
+        "polls": 1
+      },
+      "changedContents": {
+        "seconds": 0.077,
+        "polls": 1
+      },
+      "sameSizeChange": {
+        "seconds": 0.081,
+        "polls": 1
+      },
+      "renamedOver": {
+        "seconds": 0.082,
+        "polls": 1
+      },
+      "deletedGone": {
+        "seconds": 0.078,
+        "polls": 1
+      },
+      "workspaceNewFile": {
+        "seconds": 0.08,
+        "polls": 1
+      },
+      "execOverhead": {
+        "seconds": 0.072,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbFirst": {
+        "seconds": 1.09,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbSecond": {
+        "seconds": 1.101,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbChecksumMatches": true
+    },
+    "5-fscache": {
+      "requested": "fscache",
+      "startSeconds": 22.771,
+      "vmMountOfHome": "lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,access=client,msize=131072,trans=virtio 0 0",
+      "vmFstabOfHome": "",
+      "newFileListed": {
+        "seconds": 0.089,
+        "polls": 1
+      },
+      "newFileRead": {
+        "seconds": 0.075,
+        "polls": 1
+      },
+      "changedContents": {
+        "seconds": 0.083,
+        "polls": 1
+      },
+      "sameSizeChange": {
+        "seconds": 0.107,
+        "polls": 1
+      },
+      "renamedOver": {
+        "seconds": 0.078,
+        "polls": 1
+      },
+      "deletedGone": {
+        "seconds": 0.08,
+        "polls": 1
+      },
+      "workspaceNewFile": {
+        "seconds": 0.079,
+        "polls": 1
+      },
+      "execOverhead": {
+        "seconds": 0.07,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbFirst": {
+        "seconds": 1.085,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbSecond": {
+        "seconds": 1.158,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbChecksumMatches": true
+    },
+    "6-fscache": {
+      "requested": "fscache",
+      "startSeconds": 19.848,
+      "vmMountOfHome": "lima-02e2aba2f34b2a73 /host/home 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio 0 0",
+      "vmFstabOfHome": "",
+      "newFileListed": {
+        "seconds": 0.089,
+        "polls": 1
+      },
+      "newFileRead": {
+        "seconds": 0.073,
+        "polls": 1
+      },
+      "changedContents": {
+        "seconds": null,
+        "last": "v1"
+      },
+      "sameSizeChange": {
+        "seconds": null,
+        "last": "AAAA"
+      },
+      "renamedOver": {
+        "seconds": null,
+        "last": "old"
+      },
+      "deletedGone": {
+        "seconds": 0.08,
+        "polls": 1
+      },
+      "workspaceNewFile": {
+        "seconds": 0.085,
+        "polls": 1
+      },
+      "execOverhead": {
+        "seconds": 0.07,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbFirst": {
+        "seconds": 0.16,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbSecond": {
+        "seconds": 0.076,
+        "code": 0,
+        "out": "",
+        "err": ""
+      },
+      "read100MbChecksumMatches": true
+    }
+  },
+  "installSeconds": 187.318,
+  "cleanup": {
+    "left": "",
+    "rootGone": true
+  },
+  "finished": "2026-12-12T06:00:45.606Z"
+}

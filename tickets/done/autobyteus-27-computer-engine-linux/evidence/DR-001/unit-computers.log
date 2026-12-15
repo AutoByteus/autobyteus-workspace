@@ -1,0 +1,60 @@
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-14T20:41:12.892Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-14T20:41:13.082Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-14T20:41:13.083Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-14T20:41:13.382Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-14T20:41:13.467Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-14T20:41:13.562Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 2843ms
+     ✓ holds at most 10 added folders, also when two adds race  938ms
+     ✓ hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access  477ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (18 tests) 806ms
+     ✓ refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging  504ms
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-14T20:41:15.380Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-14T20:41:15.381Z] [WARN] [computers] Computer container cmp_a not removed at the engine's start: Error: rm failed
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > CRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now
+[2026-12-14T20:41:15.383Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > stop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)
+[2026-12-14T20:41:15.437Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 170ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (10 tests) 71ms
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > leaves out an entry it cannot read (the released shape included) and keeps the others
+[2026-12-14T20:41:16.074Z] [WARN] [computers.records] Computer record 1 in computers.json cannot be read; it is left out.
+[2026-12-14T20:41:16.075Z] [WARN] [computers.records] Computer record 2 in computers.json cannot be read; it is left out.
+[2026-12-14T20:41:16.075Z] [WARN] [computers.records] Computer record 3 in computers.json cannot be read; it is left out.
+[2026-12-14T20:41:16.075Z] [WARN] [computers.records] Computer record 4 in computers.json cannot be read; it is left out.
+[2026-12-14T20:41:16.075Z] [WARN] [computers.records] Computer record 5 in computers.json cannot be read; it is left out.
+[2026-12-14T20:41:16.075Z] [WARN] [computers.records] Computer record 6 in computers.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > an unreadable file reads as no computers and is kept as it is until the next write
+[2026-12-14T20:41:16.077Z] [WARN] [computers.records] computers.json cannot be read; no computer is listed: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 91ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 40ms
+ ✓ tests/unit/computers/computer-docker-endpoint.test.ts (2 tests) 19ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 16ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 8ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (5 tests) 7ms
+
+ Test Files  12 passed (12)
+      Tests  158 passed (158)
+   Start at  21:39:47
+   Duration  89.59s (transform 557ms, setup 740ms, import 579ms, tests 35.58s, environment 1ms)
+

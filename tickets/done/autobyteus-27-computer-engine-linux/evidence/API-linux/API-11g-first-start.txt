@@ -1,0 +1,3 @@
+API-11g | SR-029 DEC-029 · 2026-12-13 UTC · W fb15acfd34 after CRR-006 + pending Linux SKL-L, E d633531330. One changed-build attempt; no attribution for previous results.
+2026-12-13T10:50:54.986+00:00 guard 1055795 GUARD-READY 3157000192 22908796928 5070848 16106127360
+2026-12-13T10:53:33.561+00:00 qemu [1058601] swapUsed_B 5070848 available_B 22837760000

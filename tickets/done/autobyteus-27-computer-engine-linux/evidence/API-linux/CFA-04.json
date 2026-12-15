@@ -1,0 +1,116 @@
+{
+  "crossApp": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_86b3e390aa."
+    }
+  },
+  "unknown": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_0000000000."
+    }
+  },
+  "removed": {
+    "removed": true
+  },
+  "viewerEnd": {
+    "code": 4502,
+    "reason": "COMPUTER_DESKTOP_DISCONNECTED"
+  },
+  "yEvents": [
+    {
+      "eventId": "54781b76-d1e0-4cc0-90cc-f4ba35949b51",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616232372532466170692532464150492d30393130253246746d702532466366612d706b672d612d64493678636e2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "5157339e-98ad-4732-af4a-0309819c5f4e",
+      "producer": {
+        "agentRunId": "operator_2be6d3e6f7e043b896ff3db993ec3ec2",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_86b3e390aa",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-14T08:37:27.878Z",
+      "deliveredAt": "2026-12-14T08:37:29.913Z"
+    },
+    {
+      "eventId": "33d28979-687b-4be1-9489-26730c7129e8",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616232372532466170692532464150492d30393130253246746d702532466366612d706b672d612d64493678636e2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "5157339e-98ad-4732-af4a-0309819c5f4e",
+      "producer": {
+        "agentRunId": "operator_2be6d3e6f7e043b896ff3db993ec3ec2",
+        "displayName": "operator"
+      },
+      "payload": {
+        "computerId": "cmp_86b3e390aa",
+        "kind": "plain",
+        "reason": "removed_by_application"
+      },
+      "publishedAt": "2026-12-14T08:38:51.196Z",
+      "deliveredAt": "2026-12-14T08:38:52.237Z"
+    }
+  ],
+  "yContainerGone": true,
+  "listAfterY": [
+    {
+      "computerId": "cmp_9fe15a49d2",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_478fe33233d942a4bc467fea30599ce1",
+      "bindingId": "3258bb1a-534e-40f5-9302-1e120eecb44d"
+    }
+  ],
+  "removedAgain": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_86b3e390aa."
+    }
+  },
+  "destroyed": {
+    "ok": true,
+    "code": null
+  },
+  "xEvents": [
+    {
+      "eventId": "837e6ea8-4567-4326-b72a-9b6f7e08de9d",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616232372532466170692532464150492d30393130253246746d702532466366612d706b672d612d64493678636e2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "3258bb1a-534e-40f5-9302-1e120eecb44d",
+      "producer": {
+        "agentRunId": "computer_agent_478fe33233d942a4bc467fea30599ce1",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_9fe15a49d2",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-14T08:37:10.535Z",
+      "deliveredAt": "2026-12-14T08:37:13.051Z"
+    },
+    {
+      "eventId": "fd97c6d9-dabc-4c36-97b7-df8b146896da",
+      "family": "COMPUTER_REMOVED",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616232372532466170692532464150492d30393130253246746d702532466366612d706b672d612d64493678636e2532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "3258bb1a-534e-40f5-9302-1e120eecb44d",
+      "producer": {
+        "agentRunId": "computer_agent_478fe33233d942a4bc467fea30599ce1",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_9fe15a49d2",
+        "kind": "plain",
+        "reason": "destroyed_by_agent"
+      },
+      "publishedAt": "2026-12-14T08:38:55.728Z",
+      "deliveredAt": "2026-12-14T08:38:56.735Z"
+    }
+  ],
+  "xContainerGone": true,
+  "bEvents": []
+}

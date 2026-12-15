@@ -1,0 +1,668 @@
+API-14p | preparation · commands: harness/prep-14.sh, harness/install-14.py, harness/checks-14.sh (inert checks and replay-14.py), harness/verify-14.sh, each with argument API-14p.
+== preparation
+== preflight
+2026-12-13T22:49:57+00:00
+dfb928e6ba445789ddab53d2d409df1bc0cc5f6a
+d63353133069c0f6256da309d08c3618c7a91551
+20739ebd584fa6b652a15dc7c8e59f089f12a6688683b30d90d737d9a4e52399  autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+0e434c81c61638be0d6e1e82e8787fb6d10b8f58845c15696f6975c829e19006  autobyteus-server-ts/tests/e2e/computers/helpers/engine-older-pins.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts: OK
+0 2082 1311693 /usr/bin/qemu-system-x86_64
+1000 2082 3541943 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17 
+/dev/sdc2 ext4   8:34 
+1081257984	/home/ryan-ai/hdd_drive/ab27
+Dateisystem       1B-Blöcke     Benutzt    Verfügbar Verw% Eingehängt auf
+/dev/sdb1      491106508800 66998226944 399086166016   15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 23:49:57 up 5 days,  9:11,  1 user,  load average: 1,04, 3,27, 3,08
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 26424946688 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 6185934848 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+docker-29.10.1-linux-x86_64.tgz: OK
+lima-2.3.0-Linux-x86_64.tar.gz: OK
+== copy
+2026-12-13T22:50:03+00:00
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786437 700 /home/ryan-ai/hdd_drive/ab27/w
+1203138560	/home/ryan-ai/hdd_drive/ab27
+3223855104	/home/ryan-ai/hdd_drive/ab27
+== links
+2026-12-13T22:51:13+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+20739ebd584fa6b652a15dc7c8e59f089f12a6688683b30d90d737d9a4e52399  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+0e434c81c61638be0d6e1e82e8787fb6d10b8f58845c15696f6975c829e19006  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-older-pins.ts
+5c35e64c1037bbedf8fca35fc7937928a2a7a39db79cd256235533d8905ec46b  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-node.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+e0c724d474b6fa8ce73c5ff5dd4cd1ba0807176d0c773c517e711411b1411997  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/zz-prep-node-images.e2e.test.ts
+== build
+2026-12-13T22:51:16+00:00
+ 23:51:16 up 5 days,  9:12,  1 user,  load average: 1,31, 2,87, 2,95
+(node:1218380) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+3274444800	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T22:51:50+00:00
+PREP OK
+== installed scripts and their diffs from the API-11i originals
+installed guard.py 967be68d50bb5e665b9569f7a944df46067b3a805e1ee9190154a2ad99d66bb5
+installed monitor.py b6f6555ad1c47c2d29e85dc1f8d9d9d1c6fb66a2d71d6a23d4c0f853b0344601
+installed controls.py 88ac4c959fe534da58e1e954c83faa53dbaf0d515cd69b5d847359986539b3e6
+installed observe.mjs dc13f156f7906bbb197f04e72a5782f67af9bc59413821ff57726cd344d5f1b6
+installed inert.mjs 1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada
+head dfb928e6 api 2065 786433 w 2065 786437 entry 1082104 hook 821763
+== diff guard.py
+110a111,133
+> def cmdline(d,pid):
+>  # An exiting process reads as an empty command line before its pidfd signals: the same exit race as a vanished /proc
+>  # file, so it takes describe()'s bounded path for that (a process still there after 200 ms trips).
+>  raw=(d/"cmdline").read_bytes()
+>  if not raw:raise ProcessLookupError(pid)
+>  return raw
+> def gone(pid,b):
+>  """That process, and not a later one with its number, has exited."""
+>  if pid in pool and pool[pid][1][0]==b and not done(pool[pid][0]):return False
+>  try:return birth(pid)!=b or status(pid)[0] in ('Z','X')
+>  except (FileNotFoundError,ProcessLookupError):return True
+> def rebind_server(key):
+>  """The suite stops and restarts its node: a new server is bound only after the bound one is gone, on the same data."""
+>  global server_identity
+>  if server_identity is not None and server_identity!=key and server_identity[3:5]==key[3:5] and gone(*server_identity[:2]):
+>   event("server-released",*server_identity[:2]);server_identity=None
+> def release_instance():
+>  """A removed machine: a later one is bound, once no guest process lives."""
+>  global instance
+>  if instance is None or any(x[4].startswith('qemu-system') and not done(h) for h,x in pool.values()):return
+>  try:same=ident(T/instance[0]/'vm/c8ce75/c')==instance[1]
+>  except (FileNotFoundError,NotADirectoryError):same=False
+>  if not same:event("instance-released",*instance);instance=None
+119c142
+<  record=run/"API-11i/folders-paths.json"
+---
+>  record=run/"API-14p/img-paths.json"
+125c148
+<  must(ident(entry)==(2065,30049038) and ident(hook)==(2065,29793263),"server files changed")
+---
+>  must(ident(entry)==(2065,1082104) and ident(hook)==(2065,821763),"server files changed")
+130c153
+<  argv=(pd/"cmdline").read_bytes().split(b"\0")
+---
+>  argv=cmdline(pd,parent).split(b"\0")
+136a160
+>  rebind_server(key)
+141c165
+<  must(not done(ph) and birth(parent)==pb and scopeof(parent) and ancestry(parent) and ident(pd/"exe")==ident(node) and (pd/"cmdline").read_bytes().split(b"\0")==want,"server changed")
+---
+>  must(not done(ph) and birth(parent)==pb and scopeof(parent) and ancestry(parent) and ident(pd/"exe")==ident(node) and cmdline(pd,parent).split(b"\0")==want,"server changed")
+143c167
+<  raw=(d/"cmdline").read_bytes()
+---
+>  raw=cmdline(d,pid)
+182a207
+>  release_instance()
+198,199c223
+<    raw=(d/'cmdline').read_bytes()
+<    if not raw and done(h):return
+---
+>    raw=cmdline(d,pid)
+== diff monitor.py
+90a91
+> guest3="import json,os,re,sys\nassert os.geteuid()!=0\nremoved=json.loads(sys.argv[1])\nplain=lambda p:re.sub(r'\\\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)\nmounts=[];under={p:[] for p in removed}\nfor line in open('/proc/self/mountinfo'):\n left,_,right=line.rstrip().partition(' - ')\n fields=left.split();fs=right.split();at=plain(fields[4])\n for p in removed:\n  if at==p or at.startswith(p+'/'):under[p].append([fs[0],fs[1],at])\n if fs[0]=='9p':mounts.append([fs[1],fields[4],fields[5]])\nfstab=[l.split() for l in open('/etc/fstab') if l.strip() and not l.startswith('#')]\nfor p in removed:\n if os.path.isdir(p):under[p]+=sorted(os.listdir(p))\nprint('guest-after-boot',json.dumps({'uid':os.geteuid(),'removed':removed,'mounts':mounts,'fstab':fstab,'under':under}),flush=True)\n"
+93a95,250
+> # PLAN BEGIN
+> boot_mounts={}; nochannel={}; stale_allowed={}; heads={}; install_pending=False; state=0
+> storage=re.compile(rb'\bEIO\b|\bENOSPC\b|I/O error|[Ii]nput/output error')
+> # The engine's designed fallback when a graceful stop takes over 3 s; its own log line only (seen at CEL-05, 06, 07, 11).
+> forced=re.compile(rb'(?m)^(?:\d{4}-\d\d-\d\dT[\d:.]+Z )?stop: not stopped in time \(timed out after 3000 ms\); stopping it by force\r?$')
+> STATES=[['SHARED-w','COMPUTERS-w']]
+> REMOVAL_MARK='PREP-images.json'
+> REQUIRED=('PREP-base','PREP-images','boot-final')
+> # PLAN END
+> def plain(p):
+>  return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)
+> 
+> def seed_mounts(c):
+>  """The 9p shares this boot's cidata.iso gives cloud-init: {tag: guest mount point}."""
+>  f=c/'cidata.iso';ownedfile(f)
+>  fd=os.open(f,os.O_NOFOLLOW|os.O_RDONLY)
+>  a=new();entry=ptr()
+>  try:
+>   assert a and iso(a)==0 and openfd(a,fd,32768)==0
+>   while header(a,ct.byref(entry))==0:
+>    if pathof(entry) not in (b'user-data',b'./user-data',b'/user-data'):continue
+>    n=length(entry)
+>    assert filetype(entry)==stat.S_IFREG and 0<n<=1<<20
+>    buf=ct.create_string_buffer(n)
+>    assert read(a,buf,n)==n
+>    rows=[m for m in (yaml.safe_load(buf.raw).get('mounts') or []) if m[2]=='9p']
+>    tags={m[0]:plain(m[1]) for m in rows}
+>    assert len(tags)==len(rows)
+>    return tags
+>   raise ValueError('no user-data in cidata.iso')
+>  finally:
+>   release(a);os.close(fd)
+> 
+> def lima_mounts(cfg):
+>  """lima.yaml's own list: {guest mount point: host location}."""
+>  return {m['mountPoint']:m['location'] for m in cfg.get('mounts') or []}
+> 
+> def vanishing(what,read_it):
+>  """Remove deletes the machine while the monitor reads it: expected only once the step before Remove is recorded."""
+>  try:return read_it()
+>  except (FileNotFoundError,NotADirectoryError):
+>   if (run/case/REMOVAL_MARK).exists():note('vanished-during-remove',what);return None
+>   raise
+> 
+> def present(folder):
+>  """An owned directory, or already gone (Remove or the test's own cleanup deletes them)."""
+>  try:owned(folder);return True
+>  except (FileNotFoundError,NotADirectoryError):return False
+> 
+> def replaced(f,ident):
+>  """A new file under a reused inode: its first line is not the one read before."""
+>  f.seek(0);head=f.readline(512)
+>  old=heads.get(ident)
+>  if head.endswith(b'\n') or len(head)==512:heads[ident]=head
+>  return old is not None and head!=old
+> 
+> def log_fault(source,data):
+>  if source.endswith('extension.log'):
+>   n=len(forced.findall(data))
+>   if n:note('designed-forced-stop',n,'line(s)');data=forced.sub(b'',data)
+>  hit=storage.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+>  hit=watch.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+> 
+> def names():
+>  tmp=re.escape(str(run/'tmp'))
+>  return (('SHARED-w','/host/w'+tmp+'/img-home-[A-Za-z0-9]{6}/AutoByteus-Shared'),
+>   ('COMPUTERS-w','/host/w'+re.escape(str(T))+'/[A-Za-z0-9]{6}/computers'))
+> 
+> def normal(p):
+>  for name,pattern in names():
+>   if re.fullmatch(pattern,p):return name
+>  return p
+> 
+> def removed_now(n):
+>  """Guest paths the previous boot's configuration had and boot n's does not."""
+>  if n not in boot_mounts or n-1 not in boot_mounts:return set()
+>  return set(boot_mounts[n-1]['seed'].values())-set(boot_mounts[n]['seed'].values())
+> 
+> def check_config(n,spec,install_start):
+>  """An Install's first start shares nothing; every other start shares the current planned set or the next one."""
+>  global state
+>  current=boot_mounts[n];lima,seed=current['lima'],current['seed']
+>  problems=[]
+>  if sorted(lima)!=sorted(seed.values()):problems.append('cidata differs from lima.yaml')
+>  if any(g not in ('/host/r'+h,'/host/w'+h) for g,h in lima.items()):problems.append('a mount point does not name its folder')
+>  if any(bool(m.get('writable'))!=m['mountPoint'].startswith('/host/w') for m in spec.get('mounts') or []):problems.append('access differs from the mount point')
+>  got=sorted(map(normal,lima))
+>  if install_start:
+>   if got:problems.append("an Install's first start shares folders")
+>  elif got!=sorted(STATES[state]):
+>   if state+1<len(STATES) and got==sorted(STATES[state+1]):state+=1
+>   else:problems.append('not the planned folders')
+>  if problems:cease('unexpected configuration at boot %d: %s %s'%(n,problems,json.dumps(current)))
+>  note('planned-configuration boot',n,'install' if install_start else 'state %d'%state,len(lima),'folders; removed since the last boot',sorted(removed_now(n)))
+> 
+> def boot_config(c):
+>  global install_pending
+>  def read_it():
+>   cfg=c/'lima.yaml';ownedfile(cfg)
+>   spec=yaml.safe_load(cfg.read_text())
+>   return spec,lima_mounts(spec),seed_mounts(c)
+>  got=vanishing('boot configuration',read_it)
+>  install_start,install_pending=install_pending,False
+>  if got is None:return
+>  spec,lima,seed=got
+>  param=spec.get("param",{}).get("internal_netplanOptional")
+>  note("actual lima.yaml optional string",param=="true")
+>  if param!="true":cease("unexpected guest parameter")
+>  boot_mounts[boots]={'lima':lima,'seed':seed}
+>  note('configured-mounts boot',boots,json.dumps(boot_mounts[boots]))
+>  check_config(boots,spec,install_start)
+> 
+> def unit_of(path):
+>  return re.sub(r'[^A-Za-z0-9:_./]',lambda c:''.join('\\x%02x'%b for b in c[0].encode()),path[1:]).replace('/','-')+'.mount'
+> 
+> def stale_mount(s):
+>  """DEC-033: per start that follows a removal, the one failed mount of the removed guest path, from the guest's saved table."""
+>  m=re.fullmatch(r'\[FAILED\] Failed to mount ([^\u2026]+)\u2026([^\u2026]+)\.',s)
+>  if not m or boots in stale_allowed:return False
+>  gone=removed_now(boots)
+>  if not gone:return False
+>  before,current=boot_mounts[boots-1],boot_mounts[boots]
+>  named=lambda p:unit_of(p).startswith(m[1]) and p.endswith(m[2])
+>  hits=[p for p in gone if named(p)]
+>  if len(hits)!=1 or any(named(p) for p in current['seed'].values()):return False
+>  path=hits[0]
+>  if path in current['lima'] or not m[2].endswith('/'+path.rsplit('/',1)[1]):return False
+>  tags=[t for t,p in before['seed'].items() if p==path]
+>  if len(tags)!=1 or tags[0] in current['seed'] or tags[0] not in nochannel.get(boots,()):return False
+>  stale_allowed[boots]=tags[0]
+>  note('allowed-stale-mount boot',boots,'tag',tags[0],'path',path,'console',s)
+>  return True
+> 
+> def after_boot(n,o):
+>  """A start that follows a removal: exactly the configured shares, a rewritten table, nothing at the removed paths."""
+>  current=boot_mounts[n];want=sorted([t,p] for t,p in current['seed'].items())
+>  gone=sorted(removed_now(n))
+>  problems=[]
+>  if o['removed']!=gone or sorted(o['under'])!=gone:problems.append('observed other removed paths')
+>  if sorted([m[0],plain(m[1])] for m in o['mounts'])!=want:problems.append('guest 9p mounts differ from the configuration')
+>  if sorted([f[0],plain(f[1])] for f in o['fstab'] if len(f)>2 and f[2]=='9p')!=want:problems.append('guest fstab not rewritten')
+>  if any(o['under'].values()):problems.append('something at a removed path')
+>  with (run/case/('boot%d-guest.json'%n)).open('x') as f:
+>   json.dump({'boot':n,'removed':gone,'configured':current,'guest':o,'allowedStaleTag':stale_allowed.get(n),'problems':problems},f,indent=1)
+>  note('after-boot',n,len(o['mounts']),'9p mounts; removed',gone,problems or 'as configured')
+>  if problems:cease('product finding at boot %d: %s'%(n,'; '.join(problems)))
+> 
+> def boot_final():
+>  """At a clean end: every planned configuration was reached and every start after a removal was checked in the guest."""
+>  missed=[n for n in boot_mounts if removed_now(n) and not (run/case/('boot%d-guest.json'%n)).exists()]
+>  if state!=len(STATES)-1 or missed:cease('planned configurations not all reached or checked: state %d, unchecked boots %s'%(state,missed))
+>  with (run/case/'boot-final.json').open('x') as f:
+>   json.dump({'boots':boots,'finalState':state,'staleAllowed':stale_allowed,'removalBoots':sorted(n for n in boot_mounts if removed_now(n))},f,indent=1)
+> 
+96c253
+<  if boots not in (1,2) or observed_boot>=boots or not first_mac or not first_c:return
+---
+>  if observed_boot>=boots or not removed_now(boots) or not first_c:return
+105c262
+<  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest if boots==1 else guest2,first_mac],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+---
+>  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest3,json.dumps(sorted(removed_now(boots)))],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+114a272
+>   if line.startswith('guest-after-boot '):after_boot(observed_boot,json.loads(line.split(' ',1)[1]))
+151c309
+<  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published
+---
+>  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published,install_pending
+159,160c317
+<   bad=watch.search(s.encode())
+<   if bad:cease(e.name+' '+bad[0].decode())
+---
+>   log_fault(e.name,s.encode())
+164c321,325
+<    if '[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s:
+---
+>    gone=re.search(r'9pnet_virtio: no channels available for device (lima-[0-9a-f]+)$',s)
+>    if gone:
+>     nochannel.setdefault(boots,set()).add(gone[1]);note('guest-9p-no-channel boot',boots,gone[1])
+>    if 'Mounting host-' in s or 'Mounted host-' in s or 'Failed to mount' in s:note('console-mount boot',boots,redact(s))
+>    if ('[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s) and not (s.startswith('[FAILED] Failed to mount ') and stale_mount(s)):
+201,205c362
+<     cfg=e.parent/"lima.yaml"
+<     ownedfile(cfg)
+<     param=yaml.safe_load(cfg.read_text()).get("param",{}).get("internal_netplanOptional")
+<     note("actual lima.yaml optional string",param=="true")
+<     if param!="true":cease("unexpected guest parameter")
+---
+>     boot_config(e.parent)
+212c369
+<       getseed(first_c,first_mac)
+---
+>       vanishing('network seed',lambda:getseed(first_c,first_mac))
+235,236c392,394
+<     if 'install: computer-engine' in s:install=time.monotonic()
+<     if 'install: creating' in s:create_t=time.monotonic()
+---
+>     if re.search(r'install: computer-engine [0-9.]+ from ',s):install=time.monotonic()
+>     if 'install: creating' in s:create_t=time.monotonic();install_pending=True
+>     if 'set up and stopped' in s or re.search(r'install: computer-engine [0-9.]+ installed',s):install=None
+248c406
+< if case=="API-11i":
+---
+> if case=="API-14p":
+287c445
+<     if 'failure' in jsonfile.name:cease('failure marker '+jsonfile.name)
+---
+>     if re.search(r'failure|create-failed|-timeout|diagnose',jsonfile.name):cease('failure marker '+jsonfile.name)
+302c460
+<    owned(root)
+---
+>    if not present(root):continue
+304c462
+<     owned(c)
+---
+>     if not present(c):continue
+307,309c465,468
+<      if sock.exists():
+<       if sock.lstat().st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+<       signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+---
+>      try:info_=sock.lstat()
+>      except FileNotFoundError:continue
+>      if info_.st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+>      signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+317c476
+<      if os.fstat(f.fileno()).st_size<pos:pos=0;pending.pop(ident,None)
+---
+>      if os.fstat(f.fileno()).st_size<pos or replaced(f,ident):pos=0;pending.pop(ident,None)
+321,322c480
+<      error=watch.search(data)
+<      if error:cease(str(e)+': '+error[0].decode())
+---
+>      log_fault(str(e),data)
+344a503
+>  boot_final()
+347c506
+<  if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json')):cease('missing required evidence')
+---
+>  if not all((run/case/f).exists() for f in tuple(name+'.json' for name in REQUIRED)):cease('missing required evidence')
+== diff controls.py
+6c6
+< unit='ab27-7ad999d4-11i.scope'
+---
+> unit='ab27-dfb928e6-14p.scope'
+14c14
+<  for d,ino in ((run,29753345),(W,29753346)):
+---
+>  for d,ino in ((run,786433),(W,786437)):
+== diff observe.mjs
+69c69
+<   const fd=fs.openSync(base+'api/API-11i/response.ndjson','wx',0o600);
+---
+>   const fd=fs.openSync(base+'api/API-14p/response.ndjson','a',0o600);
+== inert observer, syntax, guard, fault and observer-append checks
+== observer inert test
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+rc 0
+== monitor AST test
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+rc 0
+== guard precheck
+decision precheck: peer/owner/stale/trigger independently cancel without ACK, intent, live injection or workload
+rc 0
+1000 2065 826359 600 4096 control
+== fault preflight
+role 1 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 1 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+role 2 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 2 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+rc 0
+== observer appends for a second server process (synthetic: no server, no request)
+PASS two opens of one response file
+rc 0
+== inert proof of the item 3 monitor rules (replay-14.py)
+PASS normal(): SHARED-w is recognised                                                             continues
+PASS normal(): COMPUTERS-w is recognised                                                          continues
+PASS normal(): a foreign folder stays itself (/host/w/home/ryan-ai)                               continues
+PASS normal(): a foreign folder stays itself (sj/r1/tmp/skl-home-Ab12Cd/.ssh)                     continues
+PASS normal(): a foreign folder stays itself (/w/home/ryan-ai/hdd_drive/ab27)                     continues
+PASS boot 1: an Install's first start shares nothing                                              continues
+PASS planned set 0, start 1 of it                                                                 continues
+PASS planned set 0, start 2 of it                                                                 continues
+PASS a later start with no folders                                                                STOP
+PASS an Install's first start with folders                                                        STOP
+PASS one folder too many                                                                          STOP
+PASS a planned folder missing                                                                     STOP
+PASS access differs from the mount point                                                          STOP
+PASS cidata differs from lima.yaml                                                                STOP
+PASS API-08c's recorded extension log (3 forced stops)                                            continues
+PASS the forced-stop line, one line at a time                                                     continues
+PASS the same line in a guest console                                                             STOP
+PASS another 'timed out' line in the engine's log                                                 STOP
+PASS a stop with another limit                                                                    STOP
+PASS the forced line followed by another fault                                                    STOP
+PASS a machine file gone before the removal step                                                  STOP
+PASS a machine file gone during the removal step                                                  continues
+API-14p inert replay: 22 checks PASS
+== package repack, source equality and pre-launch state
+== package repack
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43447 a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+== source equality
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+2522 archived W server src, computers (with the committed kept-suite checks), fixtures and package files equal
+== pre-launch state
+2026-12-13T22:51:51+00:00
+1000 2065 1082104 600 2908 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+1000 2065 821763 600 3831 /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+dc13f156f7906bbb197f04e72a5782f67af9bc59413821ff57726cd344d5f1b6  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+1000 2082 3541943 755 124836408 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+3517c2df0b2f8cd7f422b4b8450ef81c6889f08eb03e281d6de9079b15e6a327  /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786437 700 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 826359 600 control
+967be68d50bb5e665b9569f7a944df46067b3a805e1ee9190154a2ad99d66bb5  guard.py
+b6f6555ad1c47c2d29e85dc1f8d9d9d1c6fb66a2d71d6a23d4c0f853b0344601  monitor.py
+88ac4c959fe534da58e1e954c83faa53dbaf0d515cd69b5d847359986539b3e6  controls.py
+dc13f156f7906bbb197f04e72a5782f67af9bc59413821ff57726cd344d5f1b6  observe.mjs
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+d5257ec2e69660864bd102703db662ab47d0160ba82b2d4f9654f71f63d603ed  bin/clean
+745e215b4db6a0bf542f69e943d549216dab4f904fa178661316a4c1748ddc8d  logs/build.log
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/ui/index.html
+20739ebd584fa6b652a15dc7c8e59f089f12a6688683b30d90d737d9a4e52399  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+0e434c81c61638be0d6e1e82e8787fb6d10b8f58845c15696f6975c829e19006  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-older-pins.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+MemTotal: 32513863680 bytes
+MemAvailable: 26285678592 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 6185971712 bytes
+ 23:51:51 up 5 days,  9:13,  1 user,  load average: 1,95, 2,86, 2,95
+3274579968	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T22:51:52+00:00
+PRE-LAUNCH OK
+== scratch test that makes the images (zz-prep-node-images.e2e.test.ts, not committed)
+/**
+ * API-14p (scratch only, never committed): makes the two test node images the kept-computer suite loads, inside the
+ * test's own virtual machine (DEC-018): the pinned 1.5.16-beta.9 amd64 image with this worktree's server and workspace
+ * builds laid over it, two release identities, saved to one archive. No host Docker, nothing pushed.
+ */
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { disposeHarness } from "../applications/helpers/listing-harness.js";
+import { removeOwnedTestRuntime } from "../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { COMPUTER_ENGINE_ID, TestExtensionCatalog, extensionItem, extensionList, extensionMutation, settledExtension } from "./helpers/test-engine.js";
+import { EngineTestNode, engineOf, enginePackage, evidenceWriter, until, type Json } from "./helpers/engine-test-node.js";
+
+const PACKAGE = process.env.COMPUTER_ENGINE_LIVE_E2E_PACKAGE ?? "";
+const DOWNLOADS = process.env.COMPUTER_ENGINE_LIVE_E2E_DOWNLOADS ?? "";
+const EVIDENCE = process.env.COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR ?? "";
+const ARCHIVE = process.env.AB27_NODE_IMAGES_OUT ?? "";
+const WORKTREE = path.resolve(import.meta.dirname, "../../../..");
+const BASE = "autobyteus/autobyteus-server@sha256:93960e0a3ec668bcc327ba0b858a02d404ad15adf1e656135d26f00ad994e28e";
+const P = "/opt/autobyteus/server-package";
+const T1 = "ab27-local/autobyteus-server:overlay";
+const TAGS = [1, 2].map((n) => `ab27-local/autobyteus-server:1.5.16-skl${n}`);
+const evidence = evidenceWriter(EVIDENCE);
+const sha = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+// The archive is over 2 GiB, more than one read can hold.
+const shaStream = async (file: string) => {
+  const hash = createHash("sha256");
+  for await (const chunk of fs.createReadStream(file)) hash.update(chunk as Buffer);
+  return hash.digest("hex");
+};
+
+/** Every regular file and link under a folder, as `relative path -> SHA-256 or link target`. */
+const tree = (root: string): Map<string, string> => {
+  const files = new Map<string, string>();
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else files.set(path.relative(root, file), entry.isSymbolicLink() ? `-> ${fs.readlinkSync(file)}` : sha(file));
+    }
+  };
+  walk(root);
+  return files;
+};
+const digestOfTree = (files: Map<string, string>) =>
+  createHash("sha256").update([...files].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${v}  ${k}\n`).join("")).digest("hex");
+const differences = (a: Map<string, string>, b: Map<string, string>) =>
+  [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key)).sort();
+
+describe("API-14p: node test images in the engine's own virtual machine", () => {
+  const catalog = new TestExtensionCatalog();
+  let node: EngineTestNode;
+  const docker = async (...args: string[]) => engineOf(node, EVIDENCE).docker(...args);
+  const ok = async (...args: string[]) => {
+    const result = await docker(...args);
+    expect(result.code, `docker ${args.slice(0, 3).join(" ")}: ${result.stderr.slice(-600)}`).toBe(0);
+    return result.stdout.trim();
+  };
+  const inImage = (image: string, script: string) => ok("run", "--rm", "--network", "none", "--entrypoint", "sh", image, "-c", script);
+
+  beforeAll(async () => {
+    await catalog.start();
+    node = new EngineTestNode("img", catalog, { AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS: DOWNLOADS }, { evidenceDir: EVIDENCE });
+    await node.start();
+  }, 300_000);
+
+  afterAll(async () => {
+    if (node?.node) await node.halt().catch(() => undefined);
+    await removeOwnedTestRuntime(node?.runtimeRoot).catch(() => undefined);
+    node?.dispose();
+    await catalog.stop().catch(() => undefined);
+    await disposeHarness().catch(() => undefined);
+  }, 300_000);
+
+  it("PREP-images: overlays this build on the pinned base, names two releases and saves them", async () => {
+    expect(path.isAbsolute(ARCHIVE) && !fs.existsSync(ARCHIVE)).toBe(true);
+    const { description, built } = await enginePackage(PACKAGE, "1.0.0");
+    catalog.publish([catalog.entry(description, built.bytes)]);
+    await extensionList(node.url, true);
+    await extensionMutation(node.url, "installExtension", COMPUTER_ENGINE_ID);
+    expect(await settledExtension(node.url, COMPUTER_ENGINE_ID, 900_000)).toMatchObject({ state: "installed", ready: true });
+    // A plain computer keeps the machine running while the images are made (its image is a part of the node image).
+    const created = await node.callTool("create_computer", {});
+    expect(created.ok, `${created.code}: ${created.message}`).toBe(true);
+    const computerId = created.result!.computerId as string;
+
+    await ok("pull", "-q", BASE);
+    const base = JSON.parse(await ok("image", "inspect", BASE))[0] as Json;
+    const entrypoint = JSON.stringify(base.Config.Entrypoint ?? []);
+    const command = JSON.stringify(base.Config.Cmd ?? []);
+    const commit = async (container: string, tag: string) =>
+      ok("commit", "--change", `ENTRYPOINT ${entrypoint}`, "--change", `CMD ${command}`, container, tag);
+
+    // pnpm also links a package's workspace dependencies beside it: resolve each entry and keep every real folder once,
+    // or a second copy through a link would nest `dist/dist` (API-14p's first attempt).
+    const listed = [...new Set((await inImage(BASE, `cd ${P}/node_modules/.pnpm && for d in autobyteus-ts@file*/node_modules/autobyteus-ts @autobyteus+*@file*/node_modules/@autobyteus/*; do readlink -f "$d"; done`))
+      .split("\n").filter(Boolean).map((real) => path.relative(`${P}/node_modules/.pnpm`, real)))].sort();
+    expect(listed.every((dir) => !dir.startsWith("..")), listed.join()).toBe(true);
+    expect(new Set(listed.map((dir) => path.basename(dir))).size, listed.join()).toBe(listed.length);
+    const packages: Json[] = [];
+    for (const dir of listed) {
+      const name = path.basename(dir);
+      const source = [path.join(WORKTREE, name), path.join(WORKTREE, `autobyteus-${name}`)].find((folder) => fs.existsSync(path.join(folder, "package.json")));
+      expect(source, `a source folder for ${name}`).toBeDefined();
+      const imagePackage = JSON.parse(await inImage(BASE, `cat ${P}/node_modules/.pnpm/${dir}/package.json`)) as Json;
+      const ownPackage = JSON.parse(fs.readFileSync(path.join(source!, "package.json"), "utf8")) as Json;
+      expect(ownPackage.name, name).toBe(imagePackage.name);
+      expect(fs.existsSync(path.join(source!, "dist")), `${name} is built`).toBe(true);
+      const comparable = (value: Json) => JSON.stringify(Object.keys(value ?? {}).sort());
+      packages.push({ dir, name: ownPackage.name, source: path.relative(WORKTREE, source!), imageVersion: imagePackage.version, version: ownPackage.version,
+        sameDependencyNames: comparable(imagePackage.dependencies) === comparable(ownPackage.dependencies),
+        sameExports: JSON.stringify(imagePackage.exports ?? null) === JSON.stringify(ownPackage.exports ?? null) });
+    }
+    const serverImagePackage = JSON.parse(await inImage(BASE, `cat ${P}/package.json`)) as Json;
+    const serverOwnPackage = JSON.parse(fs.readFileSync(path.join(WORKTREE, "autobyteus-server-ts", "package.json"), "utf8")) as Json;
+    const imageTop = (await inImage(BASE, `ls -A ${P}/dist`)).split("\n").sort();
+    const ownTop = fs.readdirSync(path.join(WORKTREE, "autobyteus-server-ts", "dist")).sort();
+    const baseIdentity = JSON.parse(await inImage(BASE, `cat ${P}/dist/release-identity.json`)) as Json;
+    const onlyInImage = imageTop.filter((entry) => !ownTop.includes(entry));
+    evidence("PREP-base", { base: BASE, imageId: base.Id, repoDigests: base.RepoDigests, architecture: base.Architecture, entrypoint, command,
+      layers: base.RootFS.Layers.length, baseIdentity, packages, serverVersion: { image: serverImagePackage.version, own: serverOwnPackage.version },
+      serverDist: { onlyInImage, onlyInWorktree: ownTop.filter((entry) => !imageTop.includes(entry)) } });
+    // Anything the base's server dist holds that this build does not make is a question, not something to drop.
+    expect(onlyInImage.filter((entry) => entry !== "release-identity.json")).toEqual([]);
+
+    const replaced = [`${P}/dist`, ...packages.map((entry) => `${P}/node_modules/.pnpm/${entry.dir}/dist`)];
+    const container = await ok("create", "--network", "none", "--entrypoint", "sh", BASE, "-c", `rm -rf ${replaced.join(" ")}`);
+    await ok("start", "-a", container);
+    await ok("cp", path.join(WORKTREE, "autobyteus-server-ts", "dist"), `${container}:${P}/dist`);
+    for (const entry of packages) {
+      await ok("cp", path.join(WORKTREE, entry.source, "dist"), `${container}:${P}/node_modules/.pnpm/${entry.dir}/dist`);
+      if (entry.version !== entry.imageVersion) {
+        await ok("cp", path.join(WORKTREE, entry.source, "package.json"), `${container}:${P}/node_modules/.pnpm/${entry.dir}/package.json`);
+      }
+    }
+    // What the overlay changed, by path: nothing may lie outside the replaced builds and package files.
+    const changed = (await ok("diff", container)).split("\n").filter(Boolean);
+    const packageFiles = packages.filter((entry) => entry.version !== entry.imageVersion).map((entry) => `${P}/node_modules/.pnpm/${entry.dir}/package.json`);
+    const outside = changed.map((line) => line.slice(2)).filter((file) => !packageFiles.includes(file)
+      && !replaced.some((root) => file === root || file.startsWith(`${root}/`) || root.startsWith(`${file}/`)));
+    await commit(container, T1);
+    await ok("rm", container);
+
+    for (const [index, tag] of TAGS.entries()) {
+      const identity = JSON.stringify({ ...baseIdentity, version: `1.5.16-skl${index + 1}` });
+      const named = await ok("create", "--network", "none", "--entrypoint", "sh", T1, "-c", `printf '%s\\n' '${identity}' > ${P}/dist/release-identity.json`);
+      await ok("start", "-a", named);
+      await commit(named, tag);
+      await ok("rm", named);
+    }
+
+    // Read the overlaid builds back out of the first image and compare every file with this worktree's.
+    const back = fs.mkdtempSync(path.join(node.fixtures, "back-"));
+    const reader = await ok("create", "--network", "none", TAGS[0]!);
+    const compared: Json[] = [];
+    for (const [label, inside, own] of [["server dist", `${P}/dist`, path.join(WORKTREE, "autobyteus-server-ts", "dist")],
+      ...packages.map((entry) => [entry.name, `${P}/node_modules/.pnpm/${entry.dir}/dist`, path.join(WORKTREE, entry.source, "dist")])] as [string, string, string][]) {
+      const out = path.join(back, String(compared.length));
+      await ok("cp", `${reader}:${inside}`, out);
+      const theirs = tree(out);
+      const ours = tree(own);
+      compared.push({ label, imageFiles: theirs.size, worktreeFiles: ours.size, worktreeTreeSha256: digestOfTree(ours), different: differences(theirs, ours) });
+      fs.rmSync(out, { recursive: true, force: true });
+    }
+    await ok("rm", reader);
+    fs.rmSync(back, { recursive: true, force: true });
+
+    const images = await Promise.all(TAGS.map(async (tag) => {
+      const image = JSON.parse(await ok("image", "inspect", tag))[0] as Json;
+      return { tag, id: image.Id, layers: image.RootFS.Layers.length, sharesBaseLayers: base.RootFS.Layers.every((layer: string, i: number) => image.RootFS.Layers[i] === layer),
+        entrypoint: image.Config.Entrypoint, cmd: image.Config.Cmd, identity: JSON.parse(await inImage(tag, `cat ${P}/dist/release-identity.json`)) };
+    }));
+    const disk = await ok("system", "df");
+    await ok("save", "-o", ARCHIVE, ...TAGS);
+    const archive = { bytes: fs.statSync(ARCHIVE).size, sha256: await shaStream(ARCHIVE) };
+    evidence("PREP-images", { changedPaths: changed.length, changedSample: changed.slice(0, 40), changedOutsideTheOverlay: outside, compared, images, disk, archive,
+      hostDockerCalls: node.hostDockerCalls() });
+
+    expect(outside).toEqual([]);
+    for (const entry of compared) expect(entry.different, entry.label).toEqual(entry.label === "server dist" ? ["release-identity.json"] : []);
+    for (const image of images) expect(image.sharesBaseLayers).toBe(true);
+    expect(node.hostDockerCalls()).toEqual([]);
+
+    const destroyed = await node.callTool("destroy_computer", { computerId });
+    expect(destroyed.ok, `${destroyed.code}: ${destroyed.message}`).toBe(true);
+    await extensionMutation(node.url, "removeExtension", COMPUTER_ENGINE_ID);
+    await until(async () => (await extensionItem(node.url, COMPUTER_ENGINE_ID))?.state === "notInstalled", "the engine is removed", 300_000);
+    expect(fs.existsSync(node.shortDir)).toBe(false);
+  }, 2_400_000);
+});

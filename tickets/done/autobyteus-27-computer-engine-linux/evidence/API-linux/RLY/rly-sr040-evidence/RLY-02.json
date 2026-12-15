@@ -1,0 +1,82 @@
+{
+  "repeats": [
+    {
+      "n": 1,
+      "ok": true,
+      "readyMs": 94358,
+      "pairingAttemptLines": [],
+      "destroyed": true
+    },
+    {
+      "n": 2,
+      "ok": true,
+      "readyMs": 83939,
+      "pairingAttemptLines": [],
+      "destroyed": true
+    },
+    {
+      "n": 3,
+      "ok": true,
+      "readyMs": 84739,
+      "pairingAttemptLines": [],
+      "destroyed": true
+    },
+    {
+      "n": 4,
+      "ok": true,
+      "readyMs": 116379,
+      "pairingAttemptLines": [],
+      "destroyed": true
+    }
+  ],
+  "attempt5": {
+    "readyMs": 122394,
+    "pairingAttemptLines": []
+  },
+  "plainDestroyed": true,
+  "state": "ready",
+  "image": "ab27-local/autobyteus-server:1.5.16-skl1",
+  "release": "{\"version\":\"1.5.16-skl1\"}",
+  "agents": [
+    {
+      "name": "Relay Worker",
+      "address": "/relay_worker"
+    }
+  ],
+  "sharedFolders": [
+    {
+      "name": "inputs",
+      "pathInComputer": "/home/autobyteus/shared/inputs",
+      "access": "read"
+    }
+  ],
+  "hostPeers": [
+    {
+      "nodeId": "srv_fxVI2KIdrUFC51U62pEyEYMT4013j4lk",
+      "name": "cmp_32b76b0da4",
+      "paired": true,
+      "relation": "own",
+      "computer": true
+    }
+  ],
+  "computerPeers": [
+    {
+      "nodeId": "srv_gIT68ECY3o9XRaFl6S03V_0WuWDiiQPQ",
+      "name": "host",
+      "paired": true,
+      "relation": "own",
+      "computer": false
+    }
+  ],
+  "availability": {
+    "available": true,
+    "refusalCode": null
+  },
+  "relayVariables": [
+    "AUTOBYTEUS_PROVIDER_RELAYS=anthropic",
+    "AUTOBYTEUS_PROVIDER_RELAY_LOGIN_TOKEN_RUNTIMES=",
+    "AUTOBYTEUS_PROVIDER_RELAY_PEER=<host node>"
+  ],
+  "shared": "shared input\ntouch=1\n",
+  "hasRelayModel": true
+}

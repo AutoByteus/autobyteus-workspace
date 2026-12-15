@@ -1,0 +1,126 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:1303520) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+seam ["RELAY_SEAM_APPLIED upstream=http://127.0.0.1:40143"] B seam 0
+model listed true [ 'claude-haiku-5-5' ]
+turn true [] true
+upstream [{"at":"2026-12-14T03:01:24.673Z","method":"POST","path":"/v1/messages","credential":"synthetic","authorizationHeader":false,"autobyteusHeaders":[],"model":"claude-haiku-5-5","stream":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"],"script":"turn","tag":"abc123","toolErrors":0,"status":200}]
+relay [{"at":"2026-12-14T03:01:24.660Z","peerNodeId":"srv_EQzicer9ToYEtNq2QqUYZW4NL-TkxmcJ","relayId":"anthropic","relayCredentialKind":"apiKey","method":"POST","path":"/v1/messages","status":200,"durationMs":19}]
+listed true {"name":"list_available_agents","arguments":{"node":"cmp_rehearsal"},"result":{"content":[{"type":"text","text":"{\"agents\":[{\"name\":\"Daily Assistant\",\"kind\":\"agent\",\"address\":\"/daily_assistant\",\"description\":\"General-purpose agent for practical tasks, with awareness of available specialist agents and teams.\"},{\"name\":\"evaluator-e4bcac\",\"kind\":\"agent\",\"address\":\"/evaluator_e4bcac\",\"description\":\"computer engine live e2e\"},{\"name\":\"turn-fd13dc\",\"kind\":\"agent\",\"address\":\"/turn_fd13dc\",\"description\":\"keyless relay live e2e\"},{\"name\":\"Relay Worke
+delegated true {"name":"delegate_task","arguments":{"recipient_address":"/relay_worker","node":"cmp_rehearsal","description":"Write a file at /home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md whose whole content is the single line report-tok1. Then reply to the run that delegated this task with send_message_to, with the content 'done' and that file's path in reference_files. Do nothing else."},"result":{"content":[{"type":"text","text":"{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"relay_worker_728500488cdf43a09c42f1beb919d7e5\",\"node\":\"cmp_rehearsal\",\"task_id
+diag-upstream [["POST","/v1/messages","synthetic","task-write","report-tok1",0,true,"run_bash+read_file+edit_file+write_file+search_tools+call_tool",200],["POST","/v1/messages","synthetic","task-send","report-tok1",0,true,"run_bash+read_file+edit_file+write_file+search_tools+call_tool",200],["POST","/v1/messages","synthetic","task-done","report-tok1",0,true,"run_bash+read_file+edit_file+write_file+search_tools+call_tool",200]]
+diag-file true diag-B ["(node:1303871) ExperimentalWarning: SQLite is an experimental feature and might change at any time","(Use `node --trace-warnings ...` to show where the warning was created)","EXTENSIONS_CATALOG_UNREACHABLE: https://127.0.0.1:43351/extensions-catalog.json: Error: HTTP 404"]
+diag-trace relay_worker_728500488cdf43a09c42f1beb919d7e5 {"id":"rt_1797217287170_5b5a7363-4104-4c4f-9354-9fd063c6576f","ts":1797217287.17,"trace_type":"system_instruction","content":"## Agent Identity\n\n- Name: Relay Worker\n- Description: Does one small task and reports it.\n\n### Responsibilities and Boundaries\n\nDo the task you are given exactly. Use your tools for files and messages.\n\n## Working With Other Agents\n\nYou can delegate tasks to other agents and agent teams.\n\n- To delegate a task, use `delegate_task` with the address of an agent or agent team. This creates a new task agent (or task agent team) that works on your task, and you get back its run id. Your task description becomes the task agent's first message, together with your run id so it can reply; don't send it again with `send_message_to`.\n- Every delegation to an address creates a new task agent or task agent team, so you can delegate several tasks at the same time.
+diag-trace relay_worker_728500488cdf43a09c42f1beb919d7e5 {"id":"rt_1797217287368_024f775d-12c7-4f25-8838-bba3230d4c4a","ts":1797217287.368,"turn_id":"turn_0001","seq":1,"trace_type":"system_task_notification","content":"You have a new task from the agent with sender run id \"evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5\" on node \"host\".\nWhen you finish, or need something you can't get yourself, tell that agent using send_message_to with target_agent_run_id set to that sender run id and node set to \"host\".\n\nDescription:\nWrite a file at /home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md whose whole content is the single line report-tok1. Then reply to the run that delegated this task with send_message_to, with the content 'done' and that file's path in reference_files. Do nothing else.","source_event":"LLMUserMessageReadyEvent","sender_id":"system.task_delegation","message_id":"f40436da-6f88-450c-9c5e-50e2d2dde7cb"}
+diag-trace relay_worker_728500488cdf43a09c42f1beb919d7e5 {"id":"rt_1797217287752_turn_0001_toolu_scripted_2_call","ts":1797217287.752,"turn_id":"turn_0001","seq":3,"trace_type":"tool_call","content":"","source_event":"PendingToolInvocationEvent","tool_name":"write_file","tool_call_id":"toolu_scripted_2","tool_args":{"path":"/home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md","content":"report-tok1\n"}}
+diag-trace relay_worker_728500488cdf43a09c42f1beb919d7e5 {"id":"rt_1797217287839_turn_0001_toolu_scripted_2_result","ts":1797217287.839,"turn_id":"turn_0001","seq":4,"trace_type":"tool_result","content":"","source_event":"native_api_ordered_batch","tool_name":"write_file","tool_call_id":"toolu_scripted_2","tool_args":{"path":"/home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md","content":"report-tok1\n"},"tool_result":"File created/updated at /home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md","tool_error":null}
+diag-trace relay_worker_728500488cdf43a09c42f1beb919d7e5 {"id":"rt_1797217288185_turn_0001_toolu_scripted_3_call","ts":1797217288.185,"turn_id":"turn_0001","seq":6,"trace_type":"tool_call","content":"","source_event":"PendingToolInvocationEvent","tool_name":"send_message_to","tool_call_id":"toolu_scripted_3","tool_args":{"target_agent_run_id":"evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5","node":"host","content":"done","reference_files":["/home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md"]},"called_through":"call_tool"}
+diag-trace relay_worker_728500488cdf43a09c42f1beb919d7e5 {"id":"rt_1797217288796_turn_0001_toolu_scripted_3_result","ts":1797217288.796,"turn_id":"turn_0001","seq":7,"trace_type":"tool_result","content":"","source_event":"native_api_ordered_batch","tool_name":"send_message_to","tool_call_id":"toolu_scripted_3","tool_args":{"target_agent_run_id":"evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5","node":"host","content":"done","reference_files":["/home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-ZJdJap/report-tok1.md"]},"tool_result":"{\"accepted\":true,\"code\":\"DELIVERED\",\"message\":\"Delivered message to evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5 on node \\\"host\\\".\",\"target_agent_run_id\":\"evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5\",\"files_sent\":1}","tool_error":null}
+diag-trace turn_fd13dc_13128d61f3e34816a590f62de77f05fa {"id":"rt_1797217284288_27250671-8f3b-4104-83ae-9a1b7faf4717","ts":1797217284.288,"trace_type":"system_instruction","content":"## Agent Identity\n\n- Name: turn-fd13dc\n- Description: keyless relay live e2e\n\n### Responsibilities and Boundaries\n\nAnswer in one short line.\n\n## Working With Other Agents\n\nYou can delegate tasks to other agents and agent teams.\n\n- To delegate a task, use `delegate_task` with the address of an agent or agent team. This creates a new task agent (or task agent team) that works on your task, and you get back its run id. Your task description becomes the task agent's first message, together with your run id so it can reply; don't send it again with `send_message_to`.\n- Every delegation to an address creates a new task agent or task agent team, so you can delegate several tasks at the same time.\n- To talk with a task agent, use `send_message_to` with its
+diag-A-messages {"messages":[{"messageId":"collabmsg_DAW7TzMjFxAJbuNM9lIRFc2FLTA-Pup_","senderAgentRunId":"relay_worker_728500488cdf43a09c42f1beb919d7e5","receiverAgentRunId":"evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5","content":"done","messageType":"agent_message","referenceFiles":["/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/xcUVDW/memory/agents/evaluator_9e7fa6_7734cc44ae5c4dbaa75058ba785109e5/received_files/relay_worker_728500488cdf43a09c42f1beb919d7e5/report-tok1.md"],"createdAt":"2026-12-14T03:01:28.447Z"}],"counterparts":[{"kind":"remote","agentRunId":"relay_worker_728500488cdf43a09c42f1beb919d7e5","address":"/relay_worker","nodeName":"cmp_rehearsal"}],"hasMore":false}
+reply {"content":"done","files":1,"status":200,"text":"report-tok1\n"} file report-tok1
+
+upstream [["/v1/messages","synthetic","task-write","report-tok1",0,true],["/v1/messages","synthetic","task-send","report-tok1",0,true],["/v1/messages","synthetic","task-done","report-tok1",0,true]]
+relay 3 [["anthropic","apiKey","/v1/messages",200,true],["anthropic","apiKey","/v1/messages",200,true],["anthropic","apiKey","/v1/messages",200,true]]
+needles 3 in A output false in B output false
+ [32m✓[39m tests/e2e/computers/zz-rehearse-relay.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 193970[2mms[22m[39m
+     [33m[2m✓[22m[39m relays a turn and a delegated task from B through A to the scripted provider [33m 193427[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 03:57:43
+[2m   Duration [22m 245.24s[2m (transform 238ms, setup 202ms, import 148ms, tests 193.97s, environment 0ms)[22m
+

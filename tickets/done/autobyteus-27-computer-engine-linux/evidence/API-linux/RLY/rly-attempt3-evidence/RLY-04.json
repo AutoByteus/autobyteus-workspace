@@ -1,0 +1,27 @@
+{
+  "reply": {
+    "content": "done",
+    "files": 1,
+    "status": 200,
+    "textIsTheLine": true
+  },
+  "workspaceFile": {
+    "exists": true,
+    "isTheLine": true,
+    "ownedByNodeUser": true
+  },
+  "scripts": [
+    "task-write",
+    "task-send",
+    "task-done"
+  ],
+  "toolErrors": 0,
+  "upstream": {
+    "POST /v1/messages synthetic task-write": 1,
+    "POST /v1/messages synthetic task-send": 1,
+    "POST /v1/messages synthetic task-done": 1
+  },
+  "relay": {
+    "anthropic/apiKey /v1/messages -> 200 from the computer": 3
+  }
+}

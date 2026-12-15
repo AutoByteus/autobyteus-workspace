@@ -1,0 +1,10 @@
+{
+  "installed": {
+    "state": "installed",
+    "installedVersion": "1.0.0"
+  },
+  "image": {
+    "tag": "ab27-local/autobyteus-server:1.5.16-skl1",
+    "id": ""
+  }
+}

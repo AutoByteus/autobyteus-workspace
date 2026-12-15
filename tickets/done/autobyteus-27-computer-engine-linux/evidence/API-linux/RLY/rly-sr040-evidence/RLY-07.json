@@ -1,0 +1,10 @@
+{
+  "errors": [],
+  "left": {
+    "records": [],
+    "peers": 0,
+    "machineFolder": false,
+    "extensionFolder": false
+  },
+  "hostDockerCalls": []
+}

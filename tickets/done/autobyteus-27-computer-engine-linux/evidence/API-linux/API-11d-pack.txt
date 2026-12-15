@@ -1,0 +1,10 @@
+API-11d | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-022 single focused reproduction. See API-11d-method.txt.
+Same command and exact asserts as API-11c-pack.txt
+2026-12-13T07:24:28+00:00
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3 f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43085 0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+computer-engine 1.0.0 4 [ 'darwin-arm64', 'linux-x64' ]
+3107233792	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T07:24:29+00:00

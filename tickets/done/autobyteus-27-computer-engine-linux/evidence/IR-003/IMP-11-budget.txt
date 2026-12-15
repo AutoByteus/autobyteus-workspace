@@ -1,0 +1,52 @@
+IMP-11 / IR-003 · UTC 2026-12-13 · Linux x64 Node 22.23.2 · physical bytes
+du -B1 --max-depth=1 /home/ryan-ai/hdd_drive/ab27 before/after each listing check and removal
+W 9a17ec5fc7 · E 9b8450be79 → 93885237a9. SR-016 / DEC-014 and DEC-015.
+IR-002 18 min + CRR-002 11 min = 29 min prior. IR-003 intake 04:58:15, cleanup 04:59:16;
+reserve 4 min (04:58:10–05:02:10 incl. documentation/handoff, intentionally overcounts overlap).
+Cumulative 33 min reserved; ≤3 h 27 min of 4 h less any other active use. No retries.
+Before work: verified owned HDD root and resolved path, /dev/sdb1 free 399610957824,
+load averages 1.50, 1.06, 1.03. No clone. Created exclusive owned ir003 mode 700 for private
+HOME/temp/cache, logs and local tar only. No system data, network, install, real tests, sockets,
+servers or VM. No new I/O fault or timeout. Peak sampled total 963825664 incl. ir003 61440;
+prior IR-002 maximum observed 10625433600, aggregate cap 25000000000. Samples, not telemetry.
+
+2026-12-13T04:58:23Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:58:37Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+24576	/home/ryan-ai/hdd_drive/ab27/ir003
+963788800	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:58:37Z
+2026-12-13T04:58:37Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+28672	/home/ryan-ai/hdd_drive/ab27/ir003
+963792896	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:58:37Z
+2026-12-13T04:58:57Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+28672	/home/ryan-ai/hdd_drive/ab27/ir003
+963792896	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:58:57Z
+2026-12-13T04:58:57Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+32768	/home/ryan-ai/hdd_drive/ab27/ir003
+963796992	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:58:57Z
+2026-12-13T04:58:57Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+61440	/home/ryan-ai/hdd_drive/ab27/ir003
+963825664	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:58:57Z
+
+Verified no foreign paths, symlinks or sockets. Exact cleanup, rm -rf --one-file-system only on
+owned resolved ir003; verified absence including links. No pending jobs. Existing downloads retained.
+2026-12-13T04:59:16Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+61440	/home/ryan-ai/hdd_drive/ab27/ir003
+963825664	/home/ryan-ai/hdd_drive/ab27
+removed only /home/ryan-ai/hdd_drive/ab27/ir003
+2026-12-13T04:59:16Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T04:59:16Z

@@ -1,0 +1,88 @@
+{
+  "startedAt": "2026-12-14T09:29:00.725Z",
+  "result": "Fail",
+  "platform": "linux-x64",
+  "node": "v22.23.2",
+  "cases": {
+    "R1": {
+      "title": "This computer's Extensions: Not installed, platform download cost and the Linux prerequisite named before Install (REQ-006, UC-002)",
+      "result": "Pass",
+      "ms": 6076
+    },
+    "R2": {
+      "title": "Install with a corrupted Lima pin: Failed with the exact SHA-256 reason, nothing half-installed (AC-001, part of AC-013)",
+      "result": "Pass",
+      "ms": 1781
+    },
+    "R3": {
+      "title": "Install again with the pin restored: phase progression, no stuck Loading overlay, On and Stopped (AC-013, DEC-016)",
+      "result": "Pass",
+      "ms": 76356
+    },
+    "R4": {
+      "title": "Running vs Stopped: a real kept computer starts the virtual machine, the card follows it both ways (REQ-006)",
+      "result": "Fail",
+      "ms": 173723,
+      "error": "Timed out waiting for stopped again"
+    },
+    "R5": {
+      "title": "Package page: both sections load in the frame, height follows its resize contract, no stuck Loading overlay (AC-013)",
+      "result": "Pass",
+      "ms": 2938
+    },
+    "R6": {
+      "title": "Chinese app: translated card title and description; the package page still loads and resizes (its own content stays English by design)",
+      "result": "Pass",
+      "ms": 3232
+    },
+    "R7": {
+      "title": "Remove: the confirmation names the kept computer before confirming (UC-005, autobyteus-808 DS-016b), then Not installed and the extension folder gone",
+      "result": "Fail",
+      "ms": 32265,
+      "error": "the kept computer is named before confirming: Remove Computer Engine? This removes its virtual machine from Embedded Node. Their workspace folders stay on this computer. Your shared folders and their files stay. Cancel Remove"
+    }
+  },
+  "browserErrors": [],
+  "refusedRequests": [],
+  "timings": {
+    "installSeconds": 76
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:1404139",
+    "backend": "terminated:1403822",
+    "catalog": "closed",
+    "workDir": "removed"
+  },
+  "error": null,
+  "catalog": {
+    "url": "http://127.0.0.1:43457/extensions-catalog.json",
+    "packageSha256": "8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9"
+  },
+  "isolation": {
+    "workDir": "/home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-xDOto7",
+    "backend": "http://127.0.0.1:46585",
+    "frontend": "http://127.0.0.1:42209",
+    "downloadsFolder": "/home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-xDOto7/downloads"
+  },
+  "browserVersion": "151.0.7922.173",
+  "r2FailureMessage": "Lima 2.3.1: the download does not match its SHA-256 pin; nothing was changed.",
+  "r2Log": [
+    "2026-12-14T09:30:33.617Z install: computer-engine 1.0.0 from http://127.0.0.1:43457/computer-engine-1.0.0.tar.gz",
+    "2026-12-14T09:30:33.644Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-14T09:30:33.667Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-xDOto7/downloads/lima-2.3.1-Linux-x86_64.tar.gz",
+    "2026-12-14T09:30:33.800Z install failed: Lima 2.3.1: the download does not match its SHA-256 pin; nothing was changed."
+  ],
+  "installPhases": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 3)\n32%",
+    "Downloading Ubuntu 26.04 (2 of 3)\n79%",
+    "Downloading Docker 29.10.2 (3 of 3)\n100%",
+    "Creating the virtual machine"
+  ],
+  "computerId": "cmp_8e40c4ce21",
+  "frameHeight": 263,
+  "logExcerpt": "2026-12-14T09:30:33.617Z install: computer-engine 1.0.0 from http://127.0.0.1:43457/computer-engine-1.0.0.tar.gz 2026-12-14T09:30:33.644Z package verified: its SHA-256 matches the signed list of extensions 2026-12-14T09:30:33.667Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/api/API-15/ce15-xDOto7/downloads/lima-2.3.1-Linux-x86_64.tar.gz 2026-12-14T09:30:33.800Z install failed: Lima 2.3.1: the download does not match its SHA-256 pin; nothing was changed. 2026-12-14T09:30:35.540Z install: computer-engine 1.0.0 from http://127.0.0.1:43457/computer-engine-1.0.0.tar.gz 2026-12",
+  "removeDialogText": "Remove Computer Engine? This removes its virtual machine from Embedded Node. Their workspace folders stay on this computer. Your shared folders and their files stay. Cancel Remove",
+  "finishedAt": "2026-12-14T09:35:25.386Z"
+}

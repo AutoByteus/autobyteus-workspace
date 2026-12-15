@@ -1,0 +1,271 @@
+API-11k | DEC-033 second-start decision (SR-033, 20:05 UTC) · 2026-12-13 UTC · W 7b6c164d3c (product and tests = 1e919e0bee) + pending SKL-L a94955ac…d59488; E d633531330. Fresh isolated candidate, not a result for earlier attempts.
+Commands: harness/prep-11k.sh (the API-11i preflight, copy, shim relocation and build), harness/install-11k.py (API-11i supervision scripts with run name, scope name and file identities changed, plus the decided monitor change; full diff below), the recorded inert, AST, precheck and fault preflights, then harness/replay-11k.py on the recorded API-11j third boot. Launch: guard.py guard 3157372928; systemd-run --user --scope --unit=ab27-7b6c164d-11k.scope guard.py primary API-11k RUN_COMPUTER_ENGINE_LIVE_E2E=1 … vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --no-watch --bail=1.
+== preparation
+== preflight
+2026-12-13T20:08:55+00:00
+7b6c164d3c88d023c2423eb0e8285ccfb903ac54
+d63353133069c0f6256da309d08c3618c7a91551
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts: OK
+0 2082 1311693 /usr/bin/qemu-system-x86_64
+1000 2082 3541943 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17 
+/dev/sdc2 ext4   8:34 
+964050944	/home/ryan-ai/hdd_drive/ab27
+Dateisystem       1B-Blöcke     Benutzt    Verfügbar Verw% Eingehängt auf
+/dev/sdb1      491106508800 66849730560 399234662400   15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 21:08:55 up 5 days,  6:30,  1 user,  load average: 0,29, 0,66, 1,25
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 25734602752 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 7094894592 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+== copy
+2026-12-13T20:09:00+00:00
+1000 2065 30277633 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 30277634 700 /home/ryan-ai/hdd_drive/ab27/w
+1085911040	/home/ryan-ai/hdd_drive/ab27
+3106660352	/home/ryan-ai/hdd_drive/ab27
+== links
+2026-12-13T20:10:16+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+== build
+2026-12-13T20:10:21+00:00
+ 21:10:21 up 5 days,  6:31,  1 user,  load average: 1,49, 0,96, 1,30
+(node:1174039) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+3157241856	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T20:10:54+00:00
+PREP OK
+== installed scripts (from the API-11i hashes guard 7a905f5e…, monitor 8a13a5ce…, controls 98356f77…, observe 59aee8a8…, inert 1e5b2f5e…)
+installed guard.py 17df90d1c90892a3df4782d93c06a10bbbad59dbc7ae5bfc663d1a435149dd57
+installed monitor.py 3c22db4ebfaf0704bd4471c627438f242a22a4460681824f0ee4af529ecc9d0f
+installed controls.py 0004025811bf6cc210ed1286fb2638a17be5e5c4a0dc5d620be90e1810de561d
+installed observe.mjs 5a0a928c752514772aa988a25e5978ebcd5fff36c21fbabe2431e60e324ae4b5
+installed inert.mjs 1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada
+api 2065 30277633 w 2065 30277634 entry 432944 hook 30312958
+== diff guard.py
+119c119
+<  record=run/"API-11i/folders-paths.json"
+---
+>  record=run/"API-11k/folders-paths.json"
+125c125
+<  must(ident(entry)==(2065,30049038) and ident(hook)==(2065,29793263),"server files changed")
+---
+>  must(ident(entry)==(2065,432944) and ident(hook)==(2065,30312958),"server files changed")
+== diff monitor.py
+90a91
+> guest3="import json,os,sys\nassert os.geteuid()!=0\nremoved=sys.argv[1]\nmounts=[];under=[]\nfor line in open('/proc/self/mountinfo'):\n left,_,right=line.rstrip().partition(' - ')\n fields=left.split();fs=right.split()\n if fields[4]==removed or fields[4].startswith(removed+'/'):under.append([fs[0],fs[1],fields[4]])\n if fs[0]=='9p':mounts.append([fs[1],fields[4],fields[5]])\nfstab=[l.split() for l in open('/etc/fstab') if l.strip() and not l.startswith('#')]\nentries=sorted(os.listdir(removed)) if os.path.isdir(removed) else None\nprint('guest-after-removal',json.dumps({'uid':os.geteuid(),'mounts':mounts,'fstab':fstab,'underRemoved':under,'removedPathExists':os.path.lexists(removed),'removedEntries':entries}),flush=True)\n"
+93a95,149
+> REMOVED_HOST=str(A/'fx/home/projects'); REMOVED='/host/w'+REMOVED_HOST
+> boot_mounts={}; nochannel={}; stale_allowed=[]
+> def seed_mounts(c):
+>  """The 9p shares this boot's cidata.iso gives cloud-init: {tag: guest mount point}."""
+>  f=c/'cidata.iso';ownedfile(f)
+>  fd=os.open(f,os.O_NOFOLLOW|os.O_RDONLY)
+>  a=new();entry=ptr()
+>  try:
+>   assert a and iso(a)==0 and openfd(a,fd,32768)==0
+>   while header(a,ct.byref(entry))==0:
+>    if pathof(entry) not in (b'user-data',b'./user-data',b'/user-data'):continue
+>    n=length(entry)
+>    assert filetype(entry)==stat.S_IFREG and 0<n<=1<<20
+>    buf=ct.create_string_buffer(n)
+>    assert read(a,buf,n)==n
+>    rows=[m for m in (yaml.safe_load(buf.raw).get('mounts') or []) if m[2]=='9p']
+>    tags={m[0]:m[1] for m in rows}
+>    assert len(tags)==len(rows)
+>    return tags
+>   raise ValueError('no user-data in cidata.iso')
+>  finally:
+>   release(a);os.close(fd)
+> 
+> def lima_mounts(cfg):
+>  """lima.yaml's own list: {guest mount point: host location}."""
+>  return {m['mountPoint']:m['location'] for m in cfg.get('mounts') or []}
+> 
+> def stale_mount(s):
+>  """DEC-033 (SR-033 20:05): the one failed mount of the just-removed folder, from the guest's saved table."""
+>  m=re.fullmatch(r'\[FAILED\] Failed to mount ([^\u2026]+)\u2026([^\u2026]+)\.',s)
+>  if stale_allowed or boots!=3 or not m or 2 not in boot_mounts or 3 not in boot_mounts:return False
+>  before,current=boot_mounts[2],boot_mounts[3]
+>  removed=set(before['seed'].values())-set(current['seed'].values())
+>  if removed!={REMOVED} or REMOVED in current['lima'] or REMOVED_HOST in current['lima'].values():return False
+>  tags=[t for t,p in before['seed'].items() if p==REMOVED]
+>  if len(tags)!=1 or tags[0] in current['seed'] or tags[0] not in nochannel.get(3,()):return False
+>  unit=re.sub(r'[^A-Za-z0-9:_./]',lambda c:'\\x%02x'%ord(c[0]),REMOVED[1:]).replace('/','-')+'.mount'
+>  if not (unit.startswith(m[1]) and REMOVED.endswith(m[2]) and m[2].endswith('/fx/home/projects')):return False
+>  stale_allowed.append(tags[0])
+>  note('allowed-stale-mount boot',boots,'tag',tags[0],'path',REMOVED,'console',s)
+>  return True
+> 
+> def after_removal(o):
+>  """The start after the removal: exactly the three configured shares and a rewritten table."""
+>  current=boot_mounts[3];want=sorted([t,p] for t,p in current['seed'].items())
+>  problems=[]
+>  if len(want)!=3 or sorted(current['lima'])!=sorted(current['seed'].values()) or REMOVED in current['lima']:problems.append('configured set')
+>  if sorted([m[0],m[1]] for m in o['mounts'])!=want:problems.append('guest 9p mounts differ from the configuration')
+>  if sorted([f[0],f[1]] for f in o['fstab'] if len(f)>2 and f[2]=='9p')!=want:problems.append('guest fstab not rewritten')
+>  if o['underRemoved'] or o['removedEntries']:problems.append('something at the removed path')
+>  with (run/case/'boot3-guest.json').open('x') as f:
+>   json.dump({'configured':current,'guest':o,'allowedStaleTag':stale_allowed,'problems':problems},f,indent=1)
+>  note('after-removal',len(o['mounts']),'9p mounts;',problems or 'as configured')
+>  if problems:cease('product finding after removal: '+'; '.join(problems))
+> 
+96c152
+<  if boots not in (1,2) or observed_boot>=boots or not first_mac or not first_c:return
+---
+>  if boots not in (1,2,3) or observed_boot>=boots or not first_mac or not first_c:return
+105c161
+<  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest if boots==1 else guest2,first_mac],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+---
+>  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',*([guest,first_mac] if boots==1 else [guest2,first_mac] if boots==2 else [guest3,REMOVED])],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+114a171
+>   if line.startswith('guest-after-removal '):after_removal(json.loads(line.split(' ',1)[1]))
+164c221,225
+<    if '[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s:
+---
+>    gone=re.search(r'9pnet_virtio: no channels available for device (lima-[0-9a-f]+)$',s)
+>    if gone:
+>     nochannel.setdefault(boots,set()).add(gone[1]);note('guest-9p-no-channel boot',boots,gone[1])
+>    if 'Mounting host-' in s or 'Mounted host-' in s or 'Failed to mount' in s:note('console-mount boot',boots,redact(s))
+>    if ('[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s) and not (s.startswith('[FAILED] Failed to mount ') and stale_mount(s)):
+205a267,268
+>     boot_mounts[boots]={'lima':lima_mounts(yaml.safe_load(cfg.read_text())),'seed':seed_mounts(e.parent)}
+>     note('configured-mounts boot',boots,json.dumps(boot_mounts[boots]))
+248c311
+< if case=="API-11i":
+---
+> if case=="API-11k":
+347c410
+<  if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json')):cease('missing required evidence')
+---
+>  if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json','boot3-guest.json')):cease('missing required evidence')
+== diff controls.py
+6c6
+< unit='ab27-7ad999d4-11i.scope'
+---
+> unit='ab27-7b6c164d-11k.scope'
+14c14
+<  for d,ino in ((run,29753345),(W,29753346)):
+---
+>  for d,ino in ((run,30277633),(W,30277634)):
+== diff observe.mjs
+69c69
+<   const fd=fs.openSync(base+'api/API-11i/response.ndjson','wx',0o600);
+---
+>   const fd=fs.openSync(base+'api/API-11k/response.ndjson','wx',0o600);
+== checks
+== observer inert test
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+rc 0
+== monitor AST test
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+rc 0
+== guard precheck
+decision precheck: peer/owner/stale/trigger independently cancel without ACK, intent, live injection or workload
+rc 0
+1000 2065 30317553 600 4096 control
+== fault preflight
+role 1 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 1 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+role 2 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 2 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+rc 0
+== narrowed-rule replay on the recorded API-11j third boot
+recorded input: 14 console lines; stale tag lima-b12c87e341a4e50b
+PASS recorded API-11j third boot                                    allowed, no stop
+PASS different target (same unit head, other folder)                STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS different target (Read share unit)                             STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS folder still in this boot's cidata                             STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS tag reused by another mount in this boot's cidata              STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS folder still in this boot's lima.yaml                          STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS second failed-mount line                                       STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS first-start boot (boot 1)                                      STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS first folder start (boot 2)                                    STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS third boot without a removal                                   STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS non-mount [FAILED] (service)                                   STOP: serial.log guest_s=- Failed to start cloud-final.service - C
+PASS non-mount [FAILED] (generic)                                   STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS dependency failure                                             STOP: serial.log guest_s=- Dependency failed for local-fs.target -
+PASS no 'no channels available' line                                STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS 'no channels available' for another tag only                   STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS 'no channels available' only on an earlier boot                STOP: serial.log guest_s=- [FAILED] guest service ; Install comple
+PASS I/O error still stops                                          STOP: serial.log I/O error
+PASS cidata.iso reader returns the three recorded mounts
+PASS after removal: three mounts, rewritten table                   as configured
+PASS after removal: fourth 9p mount                                 STOP: product finding after removal: guest 9p mounts differ from the configuration; something at
+PASS after removal: saved table still has four entries              STOP: product finding after removal: guest fstab not rewritten
+PASS after removal: a configured share is missing                   STOP: product finding after removal: guest 9p mounts differ from the configuration
+PASS after removal: content at the removed path                     STOP: product finding after removal: something at the removed path
+PASS inert replay only
+rc 0
+control still zero
+evidence folder still empty
+node-compile-cache
+2026-12-13T20:11:05+00:00
+== package, sources and pre-launch state
+== package repack
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43447 a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+== source equality
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+2520 archived W server src, computers (pending SKL-L separately by SHA), fixtures and package files equal
+== pre-launch state
+2026-12-13T20:11:19+00:00
+1000 2065 432944 600 2908 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+1000 2065 30312958 600 3832 /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+5a0a928c752514772aa988a25e5978ebcd5fff36c21fbabe2431e60e324ae4b5  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+1000 2082 3541943 755 124836408 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+3517c2df0b2f8cd7f422b4b8450ef81c6889f08eb03e281d6de9079b15e6a327  /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+1000 2065 30277633 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 30277634 700 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 30317553 600 control
+17df90d1c90892a3df4782d93c06a10bbbad59dbc7ae5bfc663d1a435149dd57  guard.py
+3c22db4ebfaf0704bd4471c627438f242a22a4460681824f0ee4af529ecc9d0f  monitor.py
+0004025811bf6cc210ed1286fb2638a17be5e5c4a0dc5d620be90e1810de561d  controls.py
+5a0a928c752514772aa988a25e5978ebcd5fff36c21fbabe2431e60e324ae4b5  observe.mjs
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+d5257ec2e69660864bd102703db662ab47d0160ba82b2d4f9654f71f63d603ed  bin/clean
+1a994db8393a563c3b1c695e1a5e8f9615059373afb082ac0d5e965e8ee9a418  logs/build.log
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/ui/index.html
+a94955ac2a5da026f499def5ffedb858a1a09af13d1b57e103669962dfd59488  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+MemTotal: 32513863680 bytes
+MemAvailable: 25656868864 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 7096647680 bytes
+ 21:11:20 up 5 days,  6:32,  1 user,  load average: 1,30, 1,03, 1,31
+3157372928	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T20:11:20+00:00
+PRE-LAUNCH OK

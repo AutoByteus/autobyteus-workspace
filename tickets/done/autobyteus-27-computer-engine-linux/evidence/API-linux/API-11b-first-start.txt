@@ -1,0 +1,3 @@
+API-11b | W 83ff948238 + E 93885237a9 Linux x64 | 2026-12-13 UTC | DEC-019 only. Launch: API-11b-supervisor.txt. Clock = UTC observer, guest_s = kernel elapsed when logged; Lima times include UTC offset. Observations from owned logs only.
+2026-12-13T06:08:13.403+00:00 API-11b W/E test launch scratch_B 3156926464 MemAvailable_B 23389335552 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 1.1201171875
+2026-12-13T06:10:45.424+00:00 qemu [923850] swapUsed_B 5070848 available_B 22679158784

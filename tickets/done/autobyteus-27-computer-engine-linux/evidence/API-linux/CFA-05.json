@@ -1,0 +1,75 @@
+{
+  "userComputerKind": "plain",
+  "aList": [],
+  "aBackend": [],
+  "bList": [
+    {
+      "computerId": "cmp_568083a801",
+      "state": "ready",
+      "kind": "plain",
+      "agentRunId": "computer_agent_b08321fb0b4a429aa166b4a1c4fa7c59",
+      "bindingId": "704e30c3-f06d-450f-b061-656397d87296"
+    }
+  ],
+  "aStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "bStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4404,
+    "reason": "COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "aRemove": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_cede1be52b."
+    }
+  },
+  "bRemoveUser": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_cede1be52b."
+    }
+  },
+  "aRemoveB": {
+    "error": {
+      "name": "ApplicationComputersError",
+      "code": "COMPUTER_NOT_FOUND",
+      "message": "This application has no computer cmp_568083a801."
+    }
+  },
+  "studioList": {
+    "computers": [
+      {
+        "computerId": "cmp_cede1be52b",
+        "state": "ready"
+      }
+    ]
+  },
+  "userDestroyed": true,
+  "aEventsForUser": [],
+  "bEvents": [
+    {
+      "eventId": "c6d3c0d4-cc76-4ace-a0c9-fbdae3c1ca9b",
+      "family": "COMPUTER_READY",
+      "applicationId": "bundle-app__6170706c69636174696f6e2d6c6f63616c3a253246686f6d652532467279616e2d61692532466864645f6472697665253246616232372532466170692532464150492d30393130253246746d702532466366612d706b672d622d61497a6a71362532467061636b616765__636f6d70757465722d70726f6265",
+      "bindingId": "704e30c3-f06d-450f-b061-656397d87296",
+      "producer": {
+        "agentRunId": "computer_agent_b08321fb0b4a429aa166b4a1c4fa7c59",
+        "displayName": null
+      },
+      "payload": {
+        "computerId": "cmp_568083a801",
+        "kind": "plain"
+      },
+      "publishedAt": "2026-12-14T08:39:19.086Z",
+      "deliveredAt": "2026-12-14T08:39:21.093Z"
+    }
+  ]
+}
