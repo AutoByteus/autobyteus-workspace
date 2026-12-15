@@ -1,0 +1,12 @@
+# IMP-02-before | 0845c925f4 | 2026-12-15T19:58:51Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-121-qk1AhU/home TMPDIR=/tmp/imp-121-qk1AhU/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-121-qk1AhU/IMP-02-before.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/collaboration-org-definition-type/autobyteus-server-ts
+ ✓ tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts > CollaborationHandoffCompiler.compileOrg > compiles an Org handoff between two agents 2ms
+ ✓ tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts > CollaborationHandoffCompiler.compileOrg > names the Org and the handoff when its rules are empty 0ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  19:58:52
+   Duration  1.10s (transform 311ms, setup 330ms, import 38ms, tests 3ms, environment 0ms)
+# exit 0
