@@ -125,3 +125,93 @@ Optional wall-clock probe: extract source after marker in API-03W-wall.log as sp
 | Durable regressions | 50% | 50% | New red regression; stale UL/browser harness work outstanding. |
 
 **Fail, 53.6%** (375/7 both phases). **Broader validation Required** after rework, not performed. Host load limited heavy runs, not the reason for the failure. No permanent environment exemption needed. Preliminary Implementation Defect for implementation_engineer after code_reviewer focused failure-origin review. Temporary sources removed; test-owned clock state removed by tests. SDK outputs restored to private round-1 scratch after use. No live sessions or process left by this round.
+
+## Round 3 — API-REV-003
+
+IR-004 cb7ab28b17 reviewed CRR-006, handoff b97312175c. Same E1. Prior rounds historical.
+
+| ID | Boundary / command | Environment | Result | Evidence and signal |
+|---|---|---|---|---|
+| API-03D/W | Exact tests reused, source unchanged since IR-004 | E1 | Pass | IMP-18-deadline.log 111 passed, IMP-19-wall.log storedMs 35000, accepted true. No live provider. |
+| API-02 | Paired built server; prepare, RC-03 RC-771A/B as above | E1 loopback, capturing proxies, scripted AGY | Pass selected | API-02-peer.log 3 passed: both refusal addresses, no card; one router request, WAITING → STARTED and notice, correct 3 launches. |
+| API-03 UL-17 | Built limit / scripted inference; filter UL-17 | E1 | Pass | API-03-manual.log ASKING history → READY router (confirmed on second read), no prior switch, actual CONTINUE_TURN outcome accepted; person, model_router, accepted true. |
+| API-03 UL-03/14 | Built limit / scripted inference; filter UL-03 or UL-14 | E1 | Pass | API-03-auto.log actual tool result, automatic marker and record; silence switched from agent history ≥35 and <40 s with the new reason. |
+| API-01 | MR-01…09/778, then MR-02 and 04 twice | E1 | Pass across runs | API-01-routing.log: initial 9 pass, MR-04 test harness Grok catalog + billing not answered. Corrected discovery-only simulation, same time bounds, both pass. 3 quick then 2 of 3 slow sent, 1 busy. |
+| API-06 UL-18A | Real task Team under standalone, active task copy stream and GraphQL from its Team root | E1 | Pass | API-06-roots.log; 2 pass after fixing harness: outer agent is not a valid member-stream root. |
+| API-06 UL-18B/C | Real Org → task agent and Org → task Team, each limit and ordinary failure | E1 | Pass | API-06-roots.log; 4 pass. Each limit ASKING with history → READY router; failures READY with history; no automatic record. Server/transport, not browser. |
+| API-05 UL-19 | Imported configuration probe → real app binding → conversation REST failure → shared proposal GraphQL (underlying turn from replay group) | E1 | Pass | API-05-app.log: auto on, active, one event, ASKING → READY router; still Codex, no switch. Excludes 844 panel/commit. |
+| API-02 RC-771C/D/E | Same pair fixture, RC-03 setup and RC-771[CDE] | E1 | Pass | API-02-restart.log: peer-only model, stale choice refusal + retry, one of two Start requests wins, interrupted Start recovered with warning and no replay, cancel. |
+| API-03 UL-01/02/04/05/07/09/15 | Built scripted baseline | E1 | Pass | API-03-baseline.log; blocked router, no launch, Team restart, off READY history and no event, old setting ignored. |
+| API-03 UL-06/08/10–13 | UL-01 exhaustion seed, then remaining baseline | E1 | Pass | API-03-baseline.log; AGY late classification, node fallback and history in copies, idle switch; 7/7. |
+| API-02 RC-771F/G | Pair setup RC-03 plus 771F/G | E1 | Pass | API-02-restart.log: W8 after delete closes both; W15 40 s peer silence + fallback and cancel notice, W16 covered Team starts. |
+| API-02 peer baseline | RC-02…05/09/17/26 | E1 | Pass | API-02-baseline.log 7 passed. |
+| API-02 peer baseline | RC-03 and RC-39–41 | E1 | Pass | API-02-baseline.log 4 passed; peer inactive, automatic, slow and silent. |
+| API-03 ULP | usage-limit-switch-peer-run built pair | E1 | Pass | API-03-peer.log 2/2; Alpha sees peer history switch, next peer copy node fallback. |
+| API-03 TFC | Built turn-failure-continue cases, filter in log | E1 | Pass | API-03-continue.log 12 selected including stopped/restarted Team and Org, both client orders, invalid settings, automatic direct Org, archive and no usable model. |
+| API-03 UL-20 | Late AGY error, proposed low, edited to high, second switch automatic | E1 | Pass | API-03-settings.log actual Codex efforts high then low, accepted false and feedback in next request. |
+| API-03 UL-21 | Kill only test server during ASKING, restart same root, restored WS snapshot and switch | E1 | Pass | API-03-settings.log: initial harness awaited a live frame; corrected to read nested snapshot. Same failed turn ASKING then READY at ≥40 s, switch with null proposedBy and accepted. |
+| API-08 schema | MCP delegation-runtime-schema.integration | E1 | Pass | API-08-checks.log 3 passed. |
+| API-08 / API-08D | Unmodified web source operation check + mobile case IDs; then independent tracked archives on both revisions | E1 | **Fail** | API-08-demo.log: 12 passed including all 5 case-ID tests; 1 failed, 5 unanswered. Base 277 operations 0 gaps, reviewed 282 operations 5 gaps. |
+| API-08C | pnpm check:test-catalog; node --check web test scripts; git diff --check | E1 | Pass | API-08-checks.log 3631 files, 65 groups. |
+| API-00 | IR-002…004 unchanged focused unit / GUI component / prior gates | Same as rounds 1–2 | Reused scoped | IMP-10/11/12/14, 16, 18–20. Not acceptance of changed test files or compiled demo. |
+| API-01/02 remaining | Integrated MR sweep if needed after Grok discovery-only change, peer full-suite audit RC-20 | E1 | Next Round | RC-20 requires unrelated capture prerequisites (file, state, message and observation cases); re-evaluate after F-771-03 fix on a host suitable for the long suite. |
+| API-03/04 remaining | V22 concurrent usage-limit targets, UL-16 vault-gated live router auto/manual (injected terminal failure, no deliberate exhaustion) | E1 | Next Round | Exact source gate failed before live/large stages. Preflight same built CLI as pnpm test-vault status confirmed Anthropic configured (no secret values). Recheck with pnpm test-vault status before live, post-fix. |
+| API-07 | Browser probes, production phone and desktop views, edits + second client + stale refresh, long text/locales | E1 | Next Round | After F-771-03, prepare mobile bundle and run MSP-771-1, failure and settings journeys and model-routing-decisions. Scripts prepared (syntax + case-ID checks only); no browser result. |
+| API-08 remaining | Demo build, typechecks on cumulative tests, codegen:check, remaining gates including module cycles, clean release build | E1 | Next Round | Fix operation coverage first; retry exact source guard, then autobyteus-ios/scripts/prepare-demo-web.sh --build. Fresh clone frozen unsigned macOS and Prisma/terminal checks still required per plan. No signing or deployment attempted. |
+| API-09 | Isolated desktop application | E1 dedicated root | Next Round | After gate repair and repository checks. Not covered by scripted API tests. |
+
+### F-771-03 — new web operations missing from demo coverage
+
+**Fail**, API-08 / API-08D, UC-007, UC-008 and the shared Auto-approve setting for UC-001/002, REQ-001. TESTING.md line 196 requires the demo operation coverage check for changed GraphQL operations and demo code. The five names are all new in this change. This is a source-gate failure, **not** a claim that the compiled iOS build was run or that ordinary peer APIs failed.
+
+Reproduce from the ticket worktree root on prepared web dependencies in E1 (env -i PATH, resolved disposable HOME, TMPDIR, USER, LANG=en_US.UTF-8):
+
+    NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts --maxWorkers=2
+
+Exact assertion: mobileBuildChecks.spec.ts:89 expected empty unanswered, stale and unexplained arrays. Actual unanswered: CancelPendingRemoteStart, PendingRemoteStarts, RemoteLaunchOptions, SetModelRoutingAutoApprove, StartPendingRemoteStart. The other arrays are empty. In API-08-demo.log inspect the archive A/B comparison (same checker, no E2E changes), assertion diff, and paths/lines defining the operations. See autobyteus-web/demo/graphql/operations.ts (SwitchProposal is covered); demo/graphql/unreachable-operations.json unchanged. scripts/mobile-build-checks.mjs:53–90 excludes tests and generated sources. scripts/build-mobile-web.mjs:75–82 applies the rule to compiled operations. The independent clean comparison excludes local edits and timing as the cause.
+
+Preliminary **Implementation Defect** → code_reviewer focused failure-origin review; recommended owner implementation_engineer. Classify each operation by actual demo reachability; implement needed handlers and account for truly unreachable operations with defined reasons. Do not weaken the guard. Repeat source and build checks after correction. No persisted-data change needed to explain this finding.
+
+### Acceptance-Criteria Proof (round 3)
+
+No separate AC numbering. Current results replace earlier scoped conclusions; see Cases above for command, environment and evidence files.
+
+| Criterion | Proof / limit |
+|---|---|
+| UC-001/002, REQ-001/003/004 V1–4,6–7,12–13 | API-03-manual/auto/settings/continue, IMP-18/19: ASKING with history, shared READY, WS acceptance, changed effort rejected as proposed (actual high rather than low), feedback on next request, automatic low, timed silent fallback at +35151 ms. On crash same turn ASKING at +5628, READY read +40481 ms then null attribution. TFC-06 first action wins, both orderings. **Proven server paths**; desktop/phone render, live inference Not Proven yet. Demo gate Fail. |
+| UC-003/005 V5,8–10,23–24; REQ-006 S-01 | API-03-baseline and continue: history while off, no event or switch; unconfigured/effectively off, stopped/restarted Team and Org; AGY late error and actual continuation. API-06-roots: 6/6 real delegated task targets, separate enclosing and execution IDs. Same API as card, not a component invocation. Late picker refresh on screen Not Proven. |
+| UC-004 W9,18 V11 | API-01-routing and API-01-local: no router when unconfigured, one request for uncovered members when active, launches without a card even with auto-approve off. MR-778 named choices bypass routing. |
+| UC-006 REQ-006 V14,19–21 | API-05-app: imported package, real failed application binding, proposal despite auto on; no switch. Shared service exercised via GraphQL after resolving public replay group to underlying turn ID. V19 binding/UI deferred to 844 per design; no 844 implementation claimed. IMP-10 recorder and no-open-failure scope only for V20–21. |
+| UC-007 W1–8,10,13–17 | API-02-peer, restart and baseline: pending + Start, actual roster notice, correction on missing peer model, competing Start, Cancel, restart from waiting/starting with no replay, deleted sender, silent fallback and covered Team. Peer contract proven through servers. Phone/desktop rendering Not Proven and four pending-start operations fail demo gate. |
+| UC-008 W11–12, DEC-017/021 | RC-771A and C, RC-26 + IMP-16: peer-only catalog, explicit correction and no card, both omitted names and addresses. F-771-01 confirmed resolved. Renderer and demo caveat above. |
+| REQ-002 V15–16,22 | API-01 MR-03 invalid then corrected, MR-04 queue, MR-08 tool list. API-03 real settings and attribution; IMP-10 validation and IMP-18 queue/deadline. F-771-02 confirmed resolved incl. IMP-19. Concurrent Team usage-limit burst and live-inference acceptance Not Proven yet. |
+| REQ-005, DEC-011, V17–18,25 | Reuse IMP-04 journal, IMP-10 and IMP-18 unit coverage and prior static inspection. Own-router exclusion at detector scope, no new knowledge-file path or migration. No live upgrade journey claimed. |
+
+### Coverage changes, environment and cleanup
+
+Commands in the corresponding logs, all from worktree root in E1 except the archive comparison whose command and working directory are in API-08-demo.log. Real loopback services use isolated test databases, disposable homes, project owner credentials, temporary package, real invitations and scripted model/CLI boundaries. No live provider request this round. No unresolved credential or user-only decision. Machine load repeatedly exceeded TESTING.md's threshold; selected narrow cases under load. This is not the reason for the Fail.
+
+Durable changes (paths relative to repo):
+- 4c1511359c autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts: short Grok discovery and billing answered instead of hanging behind a conversation. Both MR-04 artificial delays and product bounds unchanged.
+- 07fe685fc5 autobyteus-server-ts/tests/e2e/{remote-collaboration/remote-delegation-two-server.e2e.test.ts,run-events/usage-limit-switch-peer-run.e2e.test.ts}: peer report, refresh, claim, cancel, restart, deletion, silence and blocked switches; peer policy and envelope audit.
+- 7c71d5b44f autobyteus-server-ts/tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts: actual root/turn reads and explicit mode.
+- 4241b4e0ff autobyteus-server-ts/tests/{e2e/run-events/usage-limit-switch-built-server.e2e.test.ts,fixtures/codex-usage-limit-app-server.mjs}: UL-17…21, ordinary error fixture, mode/schema/35 s correction and live case refresh.
+- e5b09e0a9b autobyteus-web/tests/e2e/{fixtures/switch-settings-model.mjs,settings/switch-settings-cases.mjs,llm-providers/model-routing-decisions-probe.mjs,phone/mobile-shell-probe.mjs,phone/mobile-delegation-card-cases.mjs}: prepared web coverage, execution pending. Earlier round changes remain. No production edits or test deletion.
+
+Current ordinary readers used on restart (UL-04/21, TFC-03/04e, RC-771E), not an upgrade shim. Existing unrelated settings as data verified UL-15. Preserve prior journal converters; no runtime compatibility branch added. Servers stopped, test data roots cleaned by fixtures, captured receipts show no AGY leftovers, no live app started. Build-only untracked SDK and Brief Studio outputs moved to owned private scratch. Sanitized durable extracts in evidence; private scratch /private/tmp/771-api.KWuxcXXJ contains raw logs and receipts, not release artifacts. Other roles' dirty documents left unchanged.
+
+### Confidence and decision
+
+| Category | Repository | Final | Signal / uncertainty |
+|---|---:|---:|---|
+| Requirements | 50% | 50% | Required demo contract fails; core server cases strong. |
+| Directness | 90% | 90% | Real APIs, transport and records; client action simulated on wire. |
+| Integration realism | 75% | 75% | Built pair and imported application, provider and CLI inference scripted. |
+| Environment | 75% | 75% | Real isolated processes, not fresh packaged shell or live router. |
+| Failure/lifecycle | 90% | 90% | Race, cold and silent, interrupted Start, deletion, switch recovery. Thrown peer call remains a risk until restart. |
+| User surfaces | 50% | 50% | Production phone and desktop evidence missing; demo red. |
+| Durable regressions | 75% | 75% | Added meaningful executable tests. Web scripts, full peer audit and cumulative gates pending. |
+
+**Fail, 72.1% (505/7 both phases).** Broader validation **Required**, not executed: after correction, gated live inference and isolated application on the prepared worktree to address automation and real client risk beyond the API evidence. No risk accepted as unverified. Route: focused failure-origin review only, not a pass or successful-test review.
+
+**Scope update after execution:** Solution Designer's SR-018 notice (844 merged first) makes the actual app picker and person-switch binding part of 771's upcoming integrated implementation. API-05 above covers IR-004 only. V14/V19 and V26–30 **Next Round / Not Proven integrated** pending merge, implementation and review, not a second failure. Rerun plan in coverage investigation. The independent F-771-03 comparison used neither the later base nor its demo files.
