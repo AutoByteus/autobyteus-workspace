@@ -99,6 +99,8 @@
 
 None found. autobyteus-771 is related work, not a prerequisite: until it merges, the card's pick is today's suggestion (DEC-002).
 
+- **PRQ-001 (found 2026-12-15 by the delivery engineer; blocks REQ-013 steps 3 and 4 only).** Lead Radar's release rule (its `RELEASE.md`, Release Decision; DEC-021 there) requires one real search with a real Tavily key before any release. Its live script (`tests/e2e/live/live-full-run.ts`, lines 37-38) takes the key only from the environment variable `LEAD_RADAR_TAVILY_KEY`. This workspace's rules allow real keys only through the test vault, never from the environment. The test vault has no Tavily secret ID: `pnpm test-vault status` lists none, and `secret-management` has no Tavily entry. The existing pattern for a test-only secret is `test.github.token`, with the source alias `AUTOBYTEUS_TEST_GITHUB_TOKEN` and `readLiveTestSecret` (`autobyteus-server-ts/docs/modules/secret_management.md`, Test-only secret IDs). Needed: a Tavily test-only secret ID in the test vault, and Lead Radar's live script reading it through the vault. That script runs in another repository and stores the key in the node's application vault, which is read-only when the test vault is selected, so this needs design. The founder must also put a Tavily key assigned for testing into the test vault, and agree to spend 20-30 Tavily credits. Requested as its own Task from the PM on 2026-12-15. Steps 1 and 2 of REQ-013 (the AutoByteus beta, SDK 0.5.0) do not depend on it and go ahead.
+
 ### Review Authority
 
 - Every blocking finding cites a REQ, AC or UC ID.
