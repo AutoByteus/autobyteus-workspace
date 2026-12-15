@@ -13,3 +13,6 @@ Checked API-REV-001 against the integrated diff and evidence/:
 ## Integration
 Validated 9c94113b35, handoff dcc22d5605 based on ef1543f079. Merged origin/personal 940936fd26 into ticket as e0c23e7a46. Rerun plan: repository gates only. Incoming 17 archive paths, no manual resolutions, affected ticket cases, incoming tests, shared inputs or code changes. Reuse typechecks, guards and behavioral checks on identical non-ticket tree. No operation or contract trigger.
 pnpm check:module-cycles strict target/base origin/personal 940936fd26 HEAD e0c23e7a46 zero new pairs, no findings; python3 scripts/check_licensing.py, python3 scripts/check_repository_artifact_hygiene.py, pnpm check:test-catalog and scripts/check_secrets.sh origin/personal..HEAD passed.
+
+## Finalization
+Refetched, merged ccf8efffd8 into 940936fd26 with --no-ff as 1afbb5246db2aad16501a23cefa10714dd729a61 in finalize/user-file-routes-etag-tests. Tree equals ticket; repeated all five integration commands on merge, passed without cycle findings. Refetched and pushed HEAD:personal; ls-remote confirmed. Main personal checkout fast-forwarded from ef1543f079 to 1afbb5246d with identical porcelain. Records SHA and cleanup in terminal receipt. Revert with git revert -m 1 1afbb5246d; no external rollback.
