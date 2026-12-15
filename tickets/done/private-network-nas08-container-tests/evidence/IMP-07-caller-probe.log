@@ -1,0 +1,14 @@
+# IMP-07-caller-probe | c8acf93153 (code = base, the probe edits the file temporarily and restores it) | 2026-12-14T22:37Z | Linux aarch64 container, marker /.dockerenv present; env -i, scratch HOME and TMPDIR, private loopback-only namespace
+# cmd: python3 -I evidence/IMP-scripts/imp-probe.py
+## A: the recording stand-in is in place; fs.existsSync('/.dockerenv') calls are logged
+   vitest: Test Files  1 passed (1) | Tests  6 passed (6) (exit 0)
+   the stand-in was asked 2 time(s); callers (innermost two frames), by count:
+       2  autobyteus-server-ts/src/private-network/private-network-role.ts:229:27) <- autobyteus-server-ts/src/api/graphql/types/private-network.ts:173:70)
+   fs.existsSync('/.dockerenv') calls: 0
+
+## B (positive control): no stand-in; the same fs.existsSync log
+   vitest: Test Files  1 failed (1) | Tests  2 failed | 4 passed (6) (exit 1)
+   fs.existsSync('/.dockerenv') calls: 1
+
+## result: the log sees the real check when the stand-in is absent (B), and the real check never runs when it is present (A)
+# exit 0

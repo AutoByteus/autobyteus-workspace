@@ -1,0 +1,17 @@
+# IMP-15-scope-oracle | 0529a7fe98 | 2026-12-14T22:39Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/private-network-nas08-container-tests/evidence/IMP-scripts/imp-scope-oracle.sh
+PASS  the diff outside tickets/ is exactly the resolver test file
+PASS  no path under autobyteus-server-ts/src changed
+PASS  no package.json, lockfile, docs, TEST-CATALOG.md or rule file (DESIGN/TESTING/RELEASE/AGENTS) changed
+PASS  numstat is 5 added, 0 removed
+PASS  the added lines are exactly the three comment lines, the one vi.mock line and one blank line
+PASS  the vi.mock of runs-in-container.js appears once, and it is the only vi.mock in the file
+PASS  the stand-in answers false and exports only runsInContainer (the module has one export)
+PASS  the mock follows the last import and precedes every test
+PASS  the role test (the container state) is unchanged
+PASS  no other test file changed
+PASS  origin/personal is still the base (re-fetched before this check)
+PASS  no untracked file outside tickets/ and the ignored build output (dist/) is tracked or staged
+
+RESULT all checks pass
+# exit 0

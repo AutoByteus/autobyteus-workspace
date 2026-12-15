@@ -1,0 +1,5 @@
+# SD-01 Round 12 feasibility check at origin/personal 81bc988980ce46447d3f459b7851a5b041da470b, 2026-12-14T22:03:42Z, Linux aarch64 container
+-rwxr-xr-x 1 root root 0 Dec  8 15:07 /.dockerenv
+## base file: 2 failed | 4 passed (6) — the two NAS-08 cases (:65, :76)
+## with vi.mock('../../../src/server-addressing/runs-in-container.js', () => ({ runsInContainer: () => false })) after the imports: 6 passed (6)
+## the test file was restored afterwards (git status clean); prisma client generated locally (gitignored)

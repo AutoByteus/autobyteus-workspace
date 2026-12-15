@@ -1,0 +1,15 @@
+# API-15b-final-state | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-15T00:09:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+HEAD 070d4f121e367cdfc4735fc2bb9739aaf8015bb3; detached: HEAD
+tracked changes: 0
+untracked entries (build output only is expected):
+  ?? autobyteus-application-backend-sdk/dist/
+  ?? autobyteus-application-sdk-contracts/dist/
+untracked source or test paths under autobyteus-server-ts/src or tests (must be 0): 0
+product diff against the base (non-ticket): 1 path(s): autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts 
+source diff against the base: 0 path(s)
+stray scratch files left by my probes in the tests folder (zz-*): 0
+the machine's /.dockerenv untouched: -rwxr-xr-x 1 nobody nogroup 0 2026-12-08 15:07 /.dockerenv
+# exit 0  (2026-12-15T00:09:47Z)

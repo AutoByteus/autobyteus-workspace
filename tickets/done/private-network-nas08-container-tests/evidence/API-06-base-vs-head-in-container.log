@@ -1,0 +1,49 @@
+# API-06-base-vs-head-in-container | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:15:32Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/base-vs-head.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+=== the machine fact the failing cases read: /.dockerenv exists? yes
+=== node view of the same fact: fs.existsSync('/.dockerenv') = true
+
+######## A: the file AT THE BASE 81bc988980ce46447d3f459b7851a5b041da470b (code and test as they were), in this container
+HEAD now 81bc988980ce46447d3f459b7851a5b041da470b; the file has the stand-in: 0
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 8ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 9ms
+   → expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+ × tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 4ms
+   → expected { …(6) } to deeply equal { state: 'joined', …(5) }
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal kee
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else c
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { …(6) } to deeply equal { state: 'notSetUp', …(5) }
+    "state": "notSetUp",
+-     "state": "notRouted",
++     "state": "container",
+AssertionError: expected { …(6) } to deeply equal { state: 'joined', …(5) }
+    "state": "joined",
+-     "state": "notRouted",
++     "state": "container",
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+
+######## B: the file AT HEAD 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 (the stand-in), in this container
+HEAD now 070d4f121e367cdfc4735fc2bb9739aaf8015bb3; the file has the stand-in: 1
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on 8ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 2ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 1ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal kee
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else c
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+######## comparison by case
+cases at base: 6, at HEAD: 6
+failing at base: 2  failing at HEAD: 0
+--- failing at base (names):
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+--- names without the status mark, identical at base and HEAD: yes
+returned to 070d4f121e367cdfc4735fc2bb9739aaf8015bb3; tracked changes: 0
+# exit 0  (2026-12-14T23:15:42Z)

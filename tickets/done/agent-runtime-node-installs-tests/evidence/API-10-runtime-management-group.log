@@ -1,0 +1,24 @@
+# API-10-runtime-management-group | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:38:55Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/group.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== layers of the group runtime-management (catalog: node scripts/test-catalog/files.mjs runtime-management)
+  server-e2e: 7 files
+  server-integration: 4 files
+  server-unit: 48 files
+  web-nuxt: 7 files
+  web-probe: 1 files
+=== server-unit layer: 48 files; includes the three node-installs files: 3
+$ pnpm exec vitest run <runtime-management server-unit files> --no-watch --reporter=verbose
+exit 0
+Test Files  48 passed (48)
+Tests  458 passed (458)
+failing cases: 0
+
+=== the folder tests/unit/runtime-management (everything under it)
+exit 0
+Test Files  42 passed (42)
+Tests  413 passed (413)
+failing cases: 0
+node-installs cases in the folder run: 51 passed
+# exit 0  (2026-12-15T01:41:28Z)

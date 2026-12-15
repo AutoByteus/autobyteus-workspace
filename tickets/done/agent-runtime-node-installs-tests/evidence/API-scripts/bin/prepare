@@ -1,0 +1,18 @@
+#!/bin/bash
+# Disposable HOME for the unprivileged user: offline caches only (no network in the namespace).
+set -eu
+D=/tmp/api108r13
+F=$D/$1
+umask 077
+mkdir -p $F/home/.cache/node/corepack/v1/pnpm $F/tmp $F/home/.local/share/pnpm $F/home/.cache/pnpm
+cp -a /root/.cache/node/corepack/v1/pnpm/{10.28.1,10.28.2} $F/home/.cache/node/corepack/v1/pnpm/
+cp -a /root/.cache/node/corepack/lastKnownGood.json $F/home/.cache/node/corepack/ 2>/dev/null || true
+cp -a /root/.cache/{electron,electron-builder,node-gyp} $F/home/.cache/
+cp -a /root/.local/share/pnpm/store $F/home/.local/share/pnpm/
+cp -a /root/.cache/pnpm/metadata-v1.3 $F/home/.cache/pnpm/
+rev=605197351a3c8bdd595af2d2a9bc3025bca48ea2
+mkdir -p $F/home/.cache/prisma/master
+cp -R /root/.cache/prisma/master/$rev $F/home/.cache/prisma/master/
+( cd $F/home/.cache/prisma/master/$rev; for f in */libquery-engine */schema-engine; do echo "$(cat "$f.sha256")  $f" | sha256sum -c -; done )
+chown -R 65534:65534 "$F"; chmod 700 "$F"
+echo "Prepared $1 tool caches"; du -sh $F/home

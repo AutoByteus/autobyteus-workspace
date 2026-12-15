@@ -1,0 +1,14 @@
+# IMP-09-other-files | a73084b7e9 | 2026-12-15T00:57Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/agent-runtime-node-installs-tests/evidence/IMP-scripts/imp-other-files.sh
+## node-installs-files.test.ts against the base: 0 changed file(s) (0 = unchanged)
+## agent-runtime-node-policy.test.ts against the base: 0 changed file(s) (0 = unchanged)
+## agent-runtime-node-installs.test.ts against the base: 0 changed file(s) (0 = unchanged)
+## the lookup's own case:
+87:  it("finds an image copy on the start PATH, never the store's own bin", () => {
+## run: node-installs-files.test.ts
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+## run: agent-runtime-node-policy.test.ts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+# exit 0

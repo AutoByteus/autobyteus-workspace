@@ -1,0 +1,49 @@
+# API-08a-marker-absent-mount-namespace | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:18:03Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/marker.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+=== the machine's own marker before: -rwxr-xr-x 1 nobody nogroup 0 Dec  8 15:07 /.dockerenv
+
+######## METHOD 1: a private mount namespace in which /.dockerenv does not exist (the machine's root is not changed)
+hide-marker: leaving out /entrypoint.sh
+hide-marker: leaving out /.dockerenv
+inside the private mount namespace: ls /.dockerenv -> ls: cannot access '/.dockerenv': No such file or directory
+inside: fs.existsSync('/.dockerenv') = false
+
+## A: the file AT HEAD (with the stand-in), marker absent
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing
+Test Files  1 passed (1)
+Tests  6 passed (6)
+
+## B: the file AS AT THE BASE (no stand-in), marker absent
+✓ zz-base-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+✓ zz-base-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists
+✓ zz-base-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+✓ zz-base-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+✓ zz-base-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code
+✓ zz-base-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing
+Test Files  1 passed (1)
+Tests  6 passed (6)
+
+## C: HEAD file with the stand-in answering true (a container), marker absent: the stand-in, not the machine, drives the answer
+1
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists
+× private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+× private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code
+✓ private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed (1)
+Tests  2 failed | 4 passed (6)
+
+restored: tracked changes 0; scratch file removed: yes
+(method 1 exit: 0)
+
+=== the machine's own marker after: -rwxr-xr-x 1 nobody nogroup 0 Dec  8 15:07 /.dockerenv
+# exit 0  (2026-12-14T23:18:17Z)

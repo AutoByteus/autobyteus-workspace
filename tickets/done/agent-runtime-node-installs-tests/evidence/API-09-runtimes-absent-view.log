@@ -1,0 +1,39 @@
+# API-09-runtimes-absent-view | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:38:29Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# unshare --mount bash /tmp/api108r13/probes/view-usr-bin.sh bash /tmp/api108r13/probes/in-view.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== the view (this namespace only)
+entries in /usr/bin: view 1171; the machine's original (bind-mounted): 1174; names only in the original: claude codex grok 
+absent  /usr/bin/codex
+absent  /bin/codex
+absent  /usr/bin/claude
+absent  /bin/claude
+absent  /usr/bin/grok
+absent  /bin/grok
+absent  /usr/bin/dsh
+absent  /bin/dsh
+the old harness PATH finds none of the five: <end>
+(agy lives in /usr/local/bin on this machine, never on the harness PATH)
+node still works through the view: v22.23.5; sh: ok
+
+=== A: the target file AT HEAD (harness with its empty stand-in folder) in the runtime-less view
+harness line: 81:    startPath: [imageBin, systemBin].join(path.delimiter),
+Test Files  1 passed (1)
+Tests  26 passed (26)
+
+=== B: the target file with the BASE's fixtures ([imageBin, /usr/bin, /bin]) in the same view
+harness line: 78:    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter),
+Test Files  1 passed (1)
+Tests  26 passed (26)
+restored; tracked changes: 0
+
+=== C: the three files AT HEAD in the view (policy test too)
+Test Files  3 passed (3)
+Tests  51 passed (51)
+
+=== D: child processes the policy test starts in the view (preload recorder)
+Test Files  1 passed (1)
+Tests  13 passed (13)
+    no child process recorded
+restored; tracked changes: 0
+# exit 0  (2026-12-15T01:38:40Z)

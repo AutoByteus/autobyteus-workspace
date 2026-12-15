@@ -1,0 +1,15 @@
+# IMP-15-scope-oracle | a73084b7e9 | 2026-12-15T00:59Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/agent-runtime-node-installs-tests/evidence/IMP-scripts/imp-scope-oracle.sh
+PASS  the diff outside tickets/ is exactly the fixtures file
+PASS  no path under autobyteus-server-ts/src changed
+PASS  no package.json, lockfile, docs, TEST-CATALOG.md or rule file (DESIGN/TESTING/RELEASE/AGENTS) changed
+PASS  numstat is 4 added, 1 removed
+PASS  the added lines are exactly the comment, the two systemBin lines and the new startPath line
+PASS  the one removed line is the old startPath line
+PASS  the fixtures file no longer mentions /usr/bin or /bin outside the comment
+PASS  no test case file changed (the three test files are untouched)
+PASS  origin/personal is still the base (re-fetched before this check)
+PASS  no untracked file outside tickets/ and the ignored build output (dist/)
+
+RESULT all checks pass
+# exit 0

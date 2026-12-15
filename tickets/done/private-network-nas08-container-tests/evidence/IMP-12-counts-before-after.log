@@ -1,0 +1,9 @@
+# IMP-12c | 0529a7fe98 | 2026-12-14T22:39Z | everything after 'counts' in IMP-12-cycles-after.log compared with IMP-02-cycles-before.log (read-only text comparison; the base is the first side)
+# cmd: diff <(sed -n '/^counts/,$p' IMP-02-cycles-before.log | grep -v '^# exit') <(sed -n '/^counts/,$p' IMP-12-cycles-after.log | grep -v '^# exit')
+counts, totals, new pairs and result identical before and after: yes
+  autobyteus-server-ts/src: files 2378; depth 1 83/672/76; depth 2 306/1943/113; depth 3 397/2484/133
+  total pairs: depth 1 90; depth 2 225; depth 3 259
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0

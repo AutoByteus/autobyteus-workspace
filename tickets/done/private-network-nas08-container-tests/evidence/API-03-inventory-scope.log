@@ -1,0 +1,82 @@
+# API-03-inventory-scope | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:11:20Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+=== the diff against the base outside tickets/ (names, then numstat)
+M	autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts
+5	0	autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts
+paths under autobyteus-server-ts/src changed: 0
+package.json / lockfile / tsconfig / workflow / scripts / docs / md paths changed (non-ticket): 0
+other test files changed: 0
+=== the exact diff of the test file
+diff --git a/autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts b/autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts
+index c2078a27a3..0055a6ccdb 100644
+--- a/autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts
++++ b/autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts
+@@ -12,4 +12,9 @@ import { PrivateNetworkReachability } from "../../../src/remote-collaboration/ch
+ import { bindProcessRemoteCollaboration, releaseProcessRemoteCollaboration } from "../../../src/remote-collaboration/remote-collaboration-services.js";
+ 
++// This server asks whether it runs in a container (/.dockerenv): for the VPN overview, the admission facts and the
++// peer directory. These tests are about the resolver, not the machine, so the whole file runs as on an ordinary
++// machine; the container state has its own test (private-network-role.test.ts).
++vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
++
+ /** autobyteus-661: the visibility switches through GraphQL are owner actions (NA-7); a refusal keeps its code. */
+ 
+=== lines removed from the file (must be 0): 0
+=== the module under mock: autobyteus-server-ts/src/server-addressing/runs-in-container.ts
+import fs from "node:fs";
+
+let cached: boolean | null = null;
+
+/**
+ * Whether this server runs in a container (one-nodes-tab REQ-708): Docker creates `/.dockerenv` in every container.
+ * Read once per process. It decides only the loopback hint, never a request.
+ */
+export const runsInContainer = (): boolean => {
+  cached ??= fs.existsSync("/.dockerenv");
+  return cached;
+};
+exports of the module (a mock factory must provide every named export the importers use):
+9:export const runsInContainer = (): boolean => {
+=== importers of the module in src (their import specifier and the name used)
+autobyteus-server-ts/src/compositions/extensions-composition.ts:14:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/node-access-composition.ts:23:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:19:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-access/services/node-network-service.ts:10:import { runsInContainer } from "../../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:30:import { runsInContainer as processRunsInContainer } from "../server-addressing/runs-in-container.js";
+=== resolution: the specifier of the mock and the composition's specifier name the same file
+mock    -> /tmp/api107r12/gate/clone/autobyteus-server-ts/src/server-addressing/runs-in-container.js
+compose -> /tmp/api107r12/gate/clone/autobyteus-server-ts/src/server-addressing/runs-in-container.js
+same path: true
+the .js specifier maps to the .ts source that exists: true
+=== who mocks this module in any test (must be only the changed file)
+autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts:17:vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
+=== vitest isolation settings (the module registry is per file only when files are isolated)
+15:    pool: "forks",
+16:    fileParallelism: false,
+21:    setupFiles: [
+an 'isolate:' option in the server vitest config (0 = default, files isolated): 0
+an '--isolate' / '--no-isolate' flag in any package.json script of the server or the root (0 = none): autobyteus-server-ts/package.json:0 package.json:0 
+test:unit script: 25:    "test:unit": "vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude \"**/*.integration.test.ts\"",
+=== the stand-in is a plain function, so vi.restoreAllMocks() in afterEach does not reset it
+25:afterEach(async () => { await composed?.close(); composed = null; if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); vi.restoreAllMocks(); });
+=== the container state's own test is untouched and asserts the state
+role test changed vs base: 0
+72:    const routedRole = (input: { provider?: string | null; status?: unknown; vpns?: typeof VPN[]; container?: boolean; kind?: "routed" | null }) => {
+79:        hostVpns: async () => input.vpns ?? [VPN], runsInContainer: () => input.container === true, changed,
+93:    it("the card's VPN state, in the rule order container → not routed → in use → changed → off → offer → none", async () => {
+95:      await expect(vpnState({ container: true, status: IN_USE })).resolves.toEqual({ state: "container", vpns: [], inUse: null, previous: null });
+=== the role asks first (src, unchanged)
+autobyteus-server-ts/src/private-network/private-network-role.ts:108:    runsInContainer?(): boolean;
+autobyteus-server-ts/src/private-network/private-network-role.ts:229:    if (this.dependencies.runsInContainer?.()) return overview("container");
+autobyteus-server-ts/src/compositions/private-network-composition.ts:19:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:136:  const role = new PrivateNetworkRole({ extensions: input.extensions, hostVpns: () => readHostVpns(), runsInContainer, changed });
+=== cases of the file (names, in order)
+33:  it("NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on", async () => {
+52:  it("NAS-08 Found is the owner's: a phone is refused; the owner reads both lists", async () => {
+70:  it("NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines", async () => {
+81:  it("NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers", async () => {
+105:  it("autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code", async () => {
+128:  it("autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing", async () => {
+# exit 0  (2026-12-14T23:11:20Z)

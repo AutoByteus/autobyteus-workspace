@@ -1,0 +1,16 @@
+# IMP-07-startpath-probe | a73084b7e9 | 2026-12-15T00:56Z | Linux aarch64 container; env -i, scratch HOME and TMPDIR, private loopback-only namespace (TMPDIR is the scratch temp, so the harness roots are under it)
+# cmd: python3 -I evidence/IMP-scripts/imp-probe.py
+## A the changed harness: vitest Tests  26 passed (26)
+   AgentRuntimeNodeInstalls built 35 time(s) over 28 distinct temporary root(s); the folders it was given, by count:
+       35  <root>/image-bin
+       35  <root>/system-bin
+   folders outside the harness call's temporary root, or /usr/bin or /bin: 0
+## B positive control: the base's PATH: vitest Tests  14 failed | 12 passed (26)
+   AgentRuntimeNodeInstalls built 35 time(s) over 28 distinct temporary root(s); the folders it was given, by count:
+       35  <root>/image-bin
+       35  /usr/bin
+       35  /bin
+   folders outside the harness call's temporary root, or /usr/bin or /bin: 70
+
+## result: the changed harness's PATH holds only folders under its own temporary root; the probe sees the machine's folders when they are there
+# exit 0

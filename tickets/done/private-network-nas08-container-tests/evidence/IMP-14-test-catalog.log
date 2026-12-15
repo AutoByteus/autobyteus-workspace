@@ -1,0 +1,9 @@
+# IMP-14-test-catalog | 0529a7fe98 | 2026-12-14T22:39Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: iso pnpm check:test-catalog
+Private net: loopback only
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/private-network-nas08-container-tests
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3614 test files in 65 groups, 718 folder lines; OK
+# exit 0

@@ -11,6 +11,11 @@ import type { RemovedExtension } from "../../../src/extensions/services/extensio
 import { PrivateNetworkReachability } from "../../../src/remote-collaboration/channel/private-network-reachability.js";
 import { bindProcessRemoteCollaboration, releaseProcessRemoteCollaboration } from "../../../src/remote-collaboration/remote-collaboration-services.js";
 
+// This server asks whether it runs in a container (/.dockerenv): for the VPN overview, the admission facts and the
+// peer directory. These tests are about the resolver, not the machine, so the whole file runs as on an ordinary
+// machine; the container state has its own test (private-network-role.test.ts).
+vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
+
 /** autobyteus-661: the visibility switches through GraphQL are owner actions (NA-7); a refusal keeps its code. */
 
 const NOT_ROUTED = { state: "notRouted", vpns: [], inUse: null, previous: null };
