@@ -1,0 +1,37 @@
+# API-09 Tue Dec 15 17:21:09 UTC 2026 baseline 95ab764bdb on Linux arm64 v22.23.5 pnpm via Corepack 10.28.2; archive in private namespace. bash base '§5[.][12]'
+# git show 95ab764bdb:autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts | sha256sum
+b02b0a30868d6b0f98e5c75dcfef0cb77bda16cb064ebc1b1907710432141d91  -
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+S=autobyteus-server-ts
+mkdir -p "$D/baseview" "$D/basehome" "$D/basetmp" "$D/receipts9"
+git archive 95ab764bdb "$S" | tar -xf - -C "$D/baseview"
+cp -a "$S/node_modules" "$D/baseview/$S/"
+exec env -i HOME=$D/basehome TMPDIR=$D/basetmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --mount --net bash -ec '
+ D=$1; S=autobyteus-server-ts
+ ip link set lo up
+ mount --bind "$D/baseview/$S" "$S"
+ cd "$S"
+ echo "Base source hash:"; sha256sum src/agent-collaboration/domain/launch-configuration-source.ts
+ test ! -e src/launch-preferences/launch-unusable-reason.ts
+ pnpm run build:full
+ grep -F "export const CONFIGURED_LAUNCH_LAYERS" dist/agent-collaboration/domain/launch-configuration-source.js
+ cd ..
+ exec env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/$S/tests/fixtures/agy-failure-cli.mjs CONTRACT_STORIES_EVIDENCE_DIR=$D/receipts9 pnpm -C "$S" exec vitest run tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --no-watch --reporter=verbose --maxWorkers=1 -t "$2"
+' bash "$D" "$1"
+Base source hash:
+b02b0a30868d6b0f98e5c75dcfef0cb77bda16cb064ebc1b1907710432141d91  src/agent-collaboration/domain/launch-configuration-source.ts
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+export const CONFIGURED_LAUNCH_LAYERS = ["agent_default", "team_default"];
+ × tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node 75326ms
+ × tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.2 U0 … U11: a team the user starts delegates 142298ms
+ ↓ tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates
+ FAIL  tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node
++   "result[0].launches: not in the contract ([{\"name\":\"solution_designer\",\"runtime\":\"antigravity_cli\",\"model\":\"gemini-3.8-flash-low\",\"chosen_by\":\"agent_default\"},{\"n)",
+ FAIL  tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.2 U0 … U11: a team the user starts delegates
++   "result[0].launches: not in the contract ([{\"name\":\"image_maker\",\"runtime\":\"antigravity_cli\",\"model\":\"gemini-3.8-flash-low\",\"chosen_by\":\"agent_default\"}])",
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 skipped (3)
+   Duration  237.53s (transform 12.72s, setup 215ms, import 17.84s, tests 218.02s, environment 0ms)
+exit 1

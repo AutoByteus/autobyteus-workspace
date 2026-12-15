@@ -1,0 +1,81 @@
+# IMP-08-scope | b94d7beae3 | 2026-12-15T16:52:31Z | Linux aarch64, Node v22.23.5
+# iso env W=/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner S=autobyteus-server-ts T=tickets/in-progress/launch-unusable-reason-owner D=/tmp/leaf-118-FKr9qs bash /tmp/leaf-118-FKr9qs/scope
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+git diff --name-status 95ab764bdb HEAD -- . :!tickets/in-progress/launch-unusable-reason-owner
+M	autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+A	autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+M	autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+Only the three approved paths differ outside the ticket.
+PASS: frozen snapshots, run history schema and tests untouched
+Variant B vs HEAD outside ticket records (AR-001 only):
+diff --git a/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts b/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+index 4b923795b9..314feb8435 100644
+--- a/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
++++ b/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+@@ -1,6 +1,6 @@
+ /**
+- * Why a candidate launch cannot be used: the reasons the launch usability check decides. A skipped layer records one
+- * of these, or the Model Router's own reason (`LaunchConfigurationFallbackReason`).
++ * Why a launch candidate cannot be used (`LaunchVerdict` with `usable: false`). A skipped layer records
++ * one of these reasons or a Model Router reason (`LaunchConfigurationFallbackReason`).
+  */
+ export type LaunchUnusableReason =
+   | "incomplete"
+PASS: identical to SD-01 variant B except for the leaf's opening comment.
+Before:
+95ab764bdb:src/launch-preferences/launch-usability-check.ts:3:import type { LaunchConfigurationFallbackReason } from "../agent-collaboration/domain/launch-configuration-source.js";
+After: grep -rn agent-collaboration src/launch-preferences
+grep exit 1 (1 = no match)
+After: incoming references to the new type
+HEAD:src/agent-collaboration/domain/launch-configuration-source.ts:1:import type { LaunchUnusableReason } from "../../launch-preferences/launch-unusable-reason.js";
+HEAD:src/launch-preferences/launch-usability-check.ts:3:import type { LaunchUnusableReason } from "./launch-unusable-reason.js";
+Test files for AC-004 (git grep -lE launch-usability-check|LaunchUsabilityCheck|launch-configuration-source|LaunchConfigurationFallback):
+tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts
+tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts
+tests/unit/agent-collaboration/delegation/delegator-source.test.ts
+tests/unit/launch-preferences/launch-usability-check.test.ts
+Tests calling the gated project suites:
+tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:34:const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
+tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts:35:const suite = enabled ? describe : describe.skip;
+tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts:65:const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
+tests/e2e/projects/projects/delegated-launch-config-defaults.e2e.test.ts:66:const suite = enabled ? describe : describe.skip;
+Coverage: reason literals in IMP-03 selection
+reason: "blocked"
+reason: "incomplete"
+reason: "model_settings_invalid"
+reason: "model_unavailable"
+reason: "router_failed"
+reason: "router_not_active"
+reason: "runtime_unavailable"
+reason: "signed_out"
+PASS: stored list text byte-identical: export const LAUNCH_CONFIGURATION_FALLBACK_REASONS: readonly LaunchConfigurationFallbackReason[] = [
+  "incomplete", "runtime_unavailable", "signed_out", "model_unavailable", "blocked", "model_settings_invalid",
+  "router_not_active", "router_failed",
+];
+PASS: leaf has zero imports and a single type declaration.
+Non-empty lines src/launch-preferences/launch-unusable-reason.ts 11
+TypeScript 5.9.3 ts.transpileModule, tsconfig.build.json options, removeComments: true
+Virtual extension .mts for package ESM
+src/launch-preferences/launch-usability-check.ts non-empty lines 231 -> 231
+base 9065 bytes, SHA-256 f137c4757400f7a972f2f868c8c6ceb96578469ec5a9f62ecdade7e23a868e6b
+HEAD 9065 bytes, SHA-256 f137c4757400f7a972f2f868c8c6ceb96578469ec5a9f62ecdade7e23a868e6b
+PASS: emitted JavaScript identical
+src/agent-collaboration/domain/launch-configuration-source.ts non-empty lines 72 -> 66
+base 783 bytes, SHA-256 8dcddca405f666b4b92053ce7eee1431a89e0cdafd4b6aa225cb28f8db1be084
+HEAD 783 bytes, SHA-256 8dcddca405f666b4b92053ce7eee1431a89e0cdafd4b6aa225cb28f8db1be084
+PASS: emitted JavaScript identical
+PASS: leaf emits only export {};
+Virtual extension .ts for standalone NodeNext
+src/launch-preferences/launch-usability-check.ts non-empty lines 231 -> 231
+base 9949 bytes, SHA-256 1d8435c62a6440cd9480f069e3adde786d61c362ff940f5d69046810b66e5be9
+HEAD 9949 bytes, SHA-256 1d8435c62a6440cd9480f069e3adde786d61c362ff940f5d69046810b66e5be9
+PASS: emitted JavaScript identical
+src/agent-collaboration/domain/launch-configuration-source.ts non-empty lines 72 -> 66
+base 1130 bytes, SHA-256 5039c90897a830cbd4f64e3ad295861b0fcd162897cde2381713c5b66ae8ca4b
+HEAD 1130 bytes, SHA-256 5039c90897a830cbd4f64e3ad295861b0fcd162897cde2381713c5b66ae8ca4b
+PASS: emitted JavaScript identical
+# exit 0

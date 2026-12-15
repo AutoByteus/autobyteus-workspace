@@ -1,0 +1,25 @@
+# SD-02 type-level probe: LaunchConfigurationFallbackReason keeps exactly its 8 values (2026-12-15T16:37:25Z)
+Scratch program (not committed): the new launch-unusable-reason.ts, launch-configuration-source.ts from base 95ab764bdb with the union changed as designed, and a probe asserting Equal<New, Old8>.
+
+## /tmp/r21-probe/launch-preferences/launch-unusable-reason.ts
+export type LaunchUnusableReason =
+  | "incomplete"
+  | "runtime_unavailable"
+  | "signed_out"
+  | "model_unavailable"
+  | "blocked"
+  | "model_settings_invalid";
+
+## /tmp/r21-probe/probe.ts
+import type { LaunchConfigurationFallbackReason as New } from "./agent-collaboration/domain/launch-configuration-source.js";
+type Old = "incomplete" | "runtime_unavailable" | "signed_out" | "model_unavailable" | "blocked" | "model_settings_invalid" | "router_not_active" | "router_failed";
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+export const same: Equal<New, Old> = true;
+// negative control: a 7-value union must not be equal
+type Seven = Exclude<Old, "blocked">;
+export const notSame: Equal<New, Seven> = true;
+
+## result (probe as first written: Equal<New,Old8> = true and Equal<New,Seven> = false)
+typescript 5.9.3 | source files 3 | diagnostics 0
+## negative control (probe edited to claim Equal<New,Seven> = true)
+mutant (claims 7 == 8): diagnostics 1 Type 'true' is not assignable to type 'false'.

@@ -1,0 +1,36 @@
+# IMP-10-layers | b94d7beae3 | 2026-12-15T16:54:33Z | Linux aarch64, Node v22.23.5
+# iso env W=/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner S=autobyteus-server-ts T=tickets/in-progress/launch-unusable-reason-owner D=/tmp/leaf-118-FKr9qs bash /tmp/leaf-118-FKr9qs/layers
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+Touched file check (Principle 17). Tracked files without tickets: git grep -n -w CONFIGURED_LAUNCH_LAYERS HEAD -- . :!tickets
+HEAD:autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts:67:export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:8:  CONFIGURED_LAUNCH_LAYERS,
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:38:        layer: oneOf(fallback.layer, CONFIGURED_LAUNCH_LAYERS, `${at}.layer`),
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/agent-collaboration/domain/launch-configuration-source.ts:35:export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/run-history/store/launch-configuration-source-schema.ts:3:  CONFIGURED_LAUNCH_LAYERS,
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/run-history/store/launch-configuration-source-schema.ts:32:        layer: oneOf(fallback.layer, CONFIGURED_LAUNCH_LAYERS, `${at}.layer`),
+Only live hit: declaration itself. Baseline:
+95ab764bdb:autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts:72:export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];
+Migration readers' resolution: both in frozen/server, not the current file
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:12:} from "../../server/agent-collaboration/domain/launch-configuration-source.js";
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/run-history/store/launch-configuration-source-schema.ts:7:} from "../../agent-collaboration/domain/launch-configuration-source.js";
+History: d384968700 changed the current schema to use SKIPPABLE_LAUNCH_LAYERS
+-  CONFIGURED_LAUNCH_LAYERS,
++  SKIPPABLE_LAUNCH_LAYERS,
+-        layer: oneOf(fallback.layer, CONFIGURED_LAUNCH_LAYERS, `${at}.layer`),
++        layer: oneOf(fallback.layer, SKIPPABLE_LAUNCH_LAYERS, `${at}.layer`),
+HEAD:autobyteus-server-ts/src/run-history/store/launch-configuration-source-schema.ts:6:  SKIPPABLE_LAUNCH_LAYERS,
+HEAD:autobyteus-server-ts/src/run-history/store/launch-configuration-source-schema.ts:30:        layer: oneOf(fallback.layer, SKIPPABLE_LAUNCH_LAYERS, `${at}.layer`),
+Server package boundary
+HEAD:autobyteus-server-ts/package.json:4:  "private": true,
+HEAD:autobyteus-server-ts/package.json:6:  "main": "dist/index.js",
+HEAD:autobyteus-server-ts/package.json:7:  "types": "dist/index.d.ts",
+Launch source re-export, namespace, dynamic import or package entry?
+None. Current ConfiguredLaunchLayer (type) is used; not a removal candidate.
+HEAD:autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:25:  ConfiguredLaunchLayer,
+HEAD:autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:58:  | Readonly<{ kind: "covered"; layer: ConfiguredLaunchLayer; launch: AgentLaunchConfiguration; fallbacks: readonly LaunchConfigurationFallback[] }>
+HEAD:autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:82:const configuredFallback = (layer: ConfiguredLaunchLayer, value: DefaultLaunchConfig, verdict: Extract<LaunchVerdict, { usable: false }>): LaunchConfigurationFallback =>
+HEAD:autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:327:    const candidates: { key: object; layer: ConfiguredLaunchLayer; value: DefaultLaunchConfig }[] = [];
+HEAD:autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-launch-resolver.ts:328:    const consider = (key: object, layer: ConfiguredLaunchLayer, value: DefaultLaunchConfig | null) => {
+In-memory only (no source edits): removing just the unused current constant breaks AC-003 exact JS equality.
+ESM removeComments: 783 -> 708 bytes. Only delta: delete export const CONFIGURED_LAUNCH_LAYERS = ["agent_default", "team_default"];
+# exit 0
