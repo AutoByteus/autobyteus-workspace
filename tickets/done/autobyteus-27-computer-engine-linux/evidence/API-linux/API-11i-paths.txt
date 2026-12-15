@@ -1,0 +1,52 @@
+API-11i | DEC-033 · 2026-12-13 UTC · W 7ad999d403 + pending SKL-L; E d633531330. Fresh isolated candidate, not a result for earlier attempts.
+2026-12-13T18:34:54.921+00:00 guard 1146444 GUARD-READY 3157012480 23425138688 308342784 16106127360
+2026-12-13T18:35:52+00:00
+{
+  "data": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/RmEasM",
+  "dataBytes": 69,
+  "sockets": [
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/RmEasM/vm/c8ce75/c/ssh.sock.1234567890123456",
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/RmEasM/vm/c8ce75/c/sock/docker.sock"
+  ],
+  "bytes": [
+    107,
+    98
+  ],
+  "limit": 108
+}
+{
+  "read": {
+    "os": {
+      "target": "/",
+      "device": "/dev/sdc2",
+      "fsType": "ext4",
+      "majorMinor": "8:34",
+      "parent": "sdc"
+    },
+    "test": {
+      "target": "/home/ryan-ai/hdd_drive/ab27/fx/ro",
+      "device": "/dev/sdb1",
+      "fsType": "ext4",
+      "majorMinor": "8:17",
+      "parent": "sdb"
+    }
+  },
+  "write": {
+    "os": {
+      "target": "/",
+      "device": "/dev/sdc2",
+      "fsType": "ext4",
+      "majorMinor": "8:34",
+      "parent": "sdc"
+    },
+    "test": {
+      "target": "/home/ryan-ai/hdd_drive/ab27/fx/home/projects",
+      "device": "/dev/sdb1",
+      "fsType": "ext4",
+      "majorMinor": "8:17",
+      "parent": "sdb"
+    }
+  },
+  "uid": 1000
+}
+1000 2065 30049397 700 /home/ryan-ai/hdd_drive/ab27/fx

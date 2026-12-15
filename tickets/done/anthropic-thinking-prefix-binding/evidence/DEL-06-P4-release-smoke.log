@@ -1,0 +1,30 @@
+Mon Dec 14 09:00:26 PM UTC 2026
+3cf1b29c90ea0deed4da08154f29e3be33fe211f
+# python3 scripts/release_smoke.py
+running live (claude, codex, grok): tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a2765c-da11-76a0-93c3-672677043db6","oc
+codex       brand-new team member                    FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a2765c-e5a6-7f30-9317-214c8dd6d7df","oc
+codex       different same-named skill               FAIL    failed: AssertionError: turn errors: {"code":"RUNTIME_ERROR","message":"You’ve hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.","error_scope":"turn","error_effect":"terminal","turn_id":"01a2765c-f12e-7bc1-863e-eff537747bd0","oc
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    3cf1b29c90ea0deed4da08154f29e3be33fe211f
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 82s, antigravity 23s, autobyteus 12s
+result    FAIL
+logs      /tmp/release-smoke-f4xhv7t9
+# exit 1
+Mon Dec 14 09:03:32 PM UTC 2026

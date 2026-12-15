@@ -14,7 +14,7 @@ describe('WorkingContextSnapshotStore', () => {
       expect(store.exists('agent_1')).toBe(false);
 
       const payload = { schema_version: 1, agent_id: 'agent_1', messages: [] };
-      store.write('agent_1', payload);
+      store.write('agent_1', payload, []);
 
       expect(store.exists('agent_1')).toBe(true);
       expect(store.read('agent_1')).toEqual(payload);
@@ -33,7 +33,7 @@ describe('WorkingContextSnapshotStore', () => {
       });
 
       const payload = { schema_version: 1, agent_id: 'member_student_abc', messages: [] };
-      store.write('member_student_abc', payload);
+      store.write('member_student_abc', payload, []);
 
       expect(store.exists('member_student_abc')).toBe(true);
       expect(store.read('member_student_abc')).toEqual(payload);

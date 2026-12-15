@@ -1,0 +1,47 @@
+Tue Dec 15 04:12:22 AM UTC 2026
+# gh run list for tag v1.5.17-beta.6 (head sha 6e736a7a8a)
+49452644155	Desktop Release	attempt 2	completed	success	6e736a7a8a46b0cfc46c1b70c39ab576dc129f17
+49452644267	Android APK Release	attempt 1	completed	success	6e736a7a8a46b0cfc46c1b70c39ab576dc129f17
+49452644216	iOS App Store Connect Release	attempt 1	completed	success	6e736a7a8a46b0cfc46c1b70c39ab576dc129f17
+49452644206	Server Docker Release	attempt 1	completed	success	6e736a7a8a46b0cfc46c1b70c39ab576dc129f17
+
+# Desktop Release attempt 1 failed job (before the rerun)
+job 152230844931 'Build macOS Intel x64': cancelled; annotation: The job was not acquired by Runner of type hosted even after multiple attempts
+# gh run rerun 49452644155 --failed at 2026-12-15 03:42:10 UTC; attempt 2 all jobs success (Build macOS Intel x64 success, Publish GitHub Release success)
+
+# release assets (createdAt, name, size)
+2026-12-15T03:16:51Z	AutoByteus_personal_android-1.5.17-beta.6-release.apk	4669384
+2026-12-15T03:16:51Z	AutoByteus_personal_android-1.5.17-beta.6-release.apk.sha256	120
+2026-12-15T03:19:54Z	autobyteus-server-1.5.17-beta.6-linux-arm64.tar.gz	150266078
+2026-12-15T03:19:58Z	autobyteus-server-1.5.17-beta.6-linux-x64.tar.gz	151071206
+2026-12-15T03:19:59Z	autobyteus-server-1.5.17-beta.6-linux-arm64.json	4068
+2026-12-15T03:20:01Z	autobyteus-server-1.5.17-beta.6-linux-arm64.json.sig	88
+2026-12-15T03:20:04Z	autobyteus-server-1.5.17-beta.6-linux-x64.json	4064
+2026-12-15T03:20:05Z	autobyteus-server-1.5.17-beta.6-linux-x64.json.sig	88
+2026-12-15T04:10:34Z	AutoByteus_personal_linux-arm64-1.5.17-beta.6.AppImage.release.json	253
+2026-12-15T04:10:34Z	AutoByteus_personal_linux-arm64-1.5.17-beta.6.AppImage.release.json.sig	88
+2026-12-15T04:10:34Z	AutoByteus_personal_linux-x64-1.5.17-beta.6.AppImage.release.json	251
+2026-12-15T04:10:34Z	AutoByteus_personal_linux-x64-1.5.17-beta.6.AppImage.release.json.sig	88
+2026-12-15T04:10:34Z	AutoByteus_personal_macos-arm64-1.5.17-beta.6.dmg	403165964
+2026-12-15T04:10:34Z	AutoByteus_personal_macos-arm64-1.5.17-beta.6.zip	399776895
+2026-12-15T04:10:34Z	AutoByteus_personal_macos-x64-1.5.17-beta.6.dmg	427132799
+2026-12-15T04:10:34Z	AutoByteus_personal_macos-x64-1.5.17-beta.6.dmg.blockmap	446280
+2026-12-15T04:10:34Z	AutoByteus_personal_macos-x64-1.5.17-beta.6.zip	423542952
+2026-12-15T04:10:34Z	AutoByteus_personal_macos-x64-1.5.17-beta.6.zip.blockmap	431093
+2026-12-15T04:10:34Z	AutoByteus_personal_windows-1.5.17-beta.6.exe	144287020
+2026-12-15T04:10:34Z	autobyteus-wsl-1.5.17-beta.6-x64.json	573
+2026-12-15T04:10:34Z	autobyteus-wsl-1.5.17-beta.6-x64.tar.gz.001	1900000000
+2026-12-15T04:10:35Z	AutoByteus_personal_linux-arm64-1.5.17-beta.6.AppImage	352191563
+2026-12-15T04:10:35Z	AutoByteus_personal_linux-x64-1.5.17-beta.6.AppImage	361507565
+2026-12-15T04:10:35Z	AutoByteus_personal_macos-arm64-1.5.17-beta.6.dmg.blockmap	420347
+2026-12-15T04:10:35Z	AutoByteus_personal_macos-arm64-1.5.17-beta.6.zip.blockmap	408829
+2026-12-15T04:10:35Z	autobyteus-wsl-1.5.17-beta.6-x64.tar.gz.002	877653682
+2026-12-15T04:11:41Z	latest-linux-arm64.yml	438
+2026-12-15T04:11:41Z	latest-linux.yml	434
+2026-12-15T04:11:41Z	latest-mac.yml	939
+2026-12-15T04:11:41Z	latest.yml	375
+
+# docker hub autobyteus/autobyteus-server
+1.5.17-beta.6 and beta: sha256:ecb99927687572364ccae48b0047d71ea16eccb8ec8c5f0571d217a34d918883, amd64 + arm64 (last_updated 2026-12-15T03:18:23Z / 03:18:30Z)
+
+# release notes after edit: known-gap paragraph for Codex, then the generated changelog

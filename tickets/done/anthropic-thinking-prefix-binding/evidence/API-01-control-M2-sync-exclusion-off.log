@@ -1,0 +1,134 @@
+# Case ID: API-01
+# Command: mutation M2 (memory-sync-path-policy: media-folder exclusion disabled, restored with cmp) then cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts --no-watch -t PM102-E2E-001
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence
+# Environment: Linux (root container), node v22.23.5; built server dist/app.js from 'pnpm -C autobyteus-server-ts build' (exit 0); run under env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; no key, no gate
+# Date: 2026-12-14T16:49:00Z
+
+mutation m2-sync-exclusion-off: pattern found 1 time(s) in autobyteus-server-ts/src/memory-sync/shared/memory-sync-path-policy.ts
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts (3 tests | 1 failed | 2 skipped) 5950ms
+     × PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it 723ms
+     ↓ PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen
+     ↓ PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media on the built server, OpenAI-compatible provider (autobyteus-102 PM102-E2E-001) > PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it
+AssertionError: no pinned media is exported: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "agents/pm102_oai_1797266940116_4fff1199ca8e4aa8b4e3390bab01879a/working_context_media/0bb9f35ae8408c70d95b6c135be0b397fc16a31a1376e7a797eb7c1ef0d9a520.png",
++   "agents/pm102_oai_1797266940116_4fff1199ca8e4aa8b4e3390bab01879a/working_context_media/632d4a3a94453e8b02c8dfa3abb5a218abeb0228789b4ab75388cecea11605f1.png",
++   "agents/pm102_oai_1797266940116_4fff1199ca8e4aa8b4e3390bab01879a/working_context_media/8623b33ed4d2876f90ee9627b03246ec2c400101af91013fb6172a1744654228.png",
++ ]
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts:345:102
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  16:48:53
+   Duration  7.53s (transform 469ms, setup 299ms, import 544ms, tests 5.95s, environment 0ms)
+
+exit=1
+restored autobyteus-server-ts/src/memory-sync/shared/memory-sync-path-policy.ts: identical (cmp)

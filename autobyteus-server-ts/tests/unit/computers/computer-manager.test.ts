@@ -14,8 +14,10 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CreateComputerInput } from "../../../src/computers/computer-calls.js";
 import type { ComputerManager } from "../../../src/computers/computer-manager.js";
+import { ComputerPairing } from "../../../src/computers/computer-pairing.js";
 import { ComputerRefusal } from "../../../src/computers/computer-refusal.js";
 import type { PeerNode } from "../../../src/remote-collaboration/domain/peer-node.js";
+import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
 import {
   CALLER, ENDPOINT, HOST, MINUTE, NODE_IMAGE, OTHER, PLAIN_IMAGE, START, deferred, drained, harness as harnessIn, listen, plain,
   refusalOf, withNode as withNodeIn,
@@ -184,6 +186,24 @@ describe("ComputerManager.create", () => {
       .toBe(`The folder ${outside} is not in the Shared folders list. Ask the user to add it in Settings → Extensions → Computer Engine → Shared folders.`);
     expect(h.started).toEqual([]);
     expect(await h.records.read()).toEqual([]);
+  });
+
+  it("a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)", async () => {
+    const h = harness();
+    const missed = vi.fn(async () => {
+      throw new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", "it did not answer in time.", { refusedCode: "PAIR_ADDRESS_UNREACHABLE" });
+    });
+    const real = new ComputerPairing({ docker: {} as never, pairing: { pair: missed }, discovery: {} as never, hostNodeId: async () => HOST });
+    h.pairing.connect.mockResolvedValueOnce({ baseUrl: "http://127.0.0.1:1", graphql: vi.fn(async () => ({ createPairingGrant: { grant: "g" } })) } as never);
+    h.pairing.pair.mockImplementationOnce((session: unknown, name: string, signal?: AbortSignal) => real.pair(session as never, name, signal));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const refused = refusalOf(h.manager.create(CALLER, withNode()));
+    await vi.waitFor(() => expect(missed).toHaveBeenCalledTimes(3), { timeout: 10_000, interval: 200 });
+    expect(await refused).toMatchObject({ code: "COMPUTER_START_FAILED", message: "The computer's node could not pair with this node: it did not answer in time." });
+    expect(h.pairing.pair.mock.calls[0]).toHaveLength(2);
+    expect(h.removed).toHaveLength(1);
+    expect(await h.records.read()).toEqual([]);
+    expect(h.pairing.importPackages).not.toHaveBeenCalled();
   });
 
   it("a failed start removes the container, the pairing, the record and its new folders: import or Chromium never answering", async () => {

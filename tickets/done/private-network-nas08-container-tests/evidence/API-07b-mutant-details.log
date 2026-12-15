@@ -1,0 +1,18 @@
+# API-07b-mutant-details | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:17:15Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/mutations-b.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+=== M7 again, with its error text: the mock factory has no runsInContainer export
+Error: [vitest] No "runsInContainer" export is defined on the "../../../src/server-addressing/runs-in-container.js" mock. Did you forget to return it from "vi.mock"?
+FAIL  tests/unit/private-network/private-network-resolver.test.ts [ tests/unit/private-network/private-network-resolver.test.ts ]
+Test Files  1 failed (1)
+Tests  no tests
+reverted; tracked changes: 0
+
+=== S3 again against every unit file that reaches the private-network composition or the role (git grep: resolver, role, provider-switch, peer-connector) and the whole private-network unit folder
+-  const role = new PrivateNetworkRole({ extensions: input.extensions, hostVpns: () => readHostVpns(), runsInContainer, changed });
++  const role = new PrivateNetworkRole({ extensions: input.extensions, hostVpns: () => readHostVpns(), changed });
+Test Files  10 passed (10)
+Tests  67 passed (67)
+reverted; tracked changes: 0
+# exit 0  (2026-12-14T23:17:25Z)

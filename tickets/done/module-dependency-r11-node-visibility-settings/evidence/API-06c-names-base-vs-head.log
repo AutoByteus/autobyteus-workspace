@@ -1,0 +1,12 @@
+# API-06c | 2026-12-14T20:53:03Z | host-side comparison of test names (no repo code run): the base's 11-file run (API-06 P1) against HEAD's (API-06b); both lists re-sorted with LC_ALL=C (the first attempt mixed locales: comm reported unsorted input and its diff was invalid)
+names at base: 110; at HEAD: 114; duplicates HEAD: 0
+--- only at HEAD (added):
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing
+✓ tests/unit/private-network/node-info.test.ts > NodeVisibility > REQ-018 the local network check is asked only when the local switch is being turned on
+--- only at base (lost or renamed) (empty = none):
+(end)
+--- failing at base: 2; at HEAD: 2; skipped at base: 0; at HEAD: 0
+--- failing lines identical base vs HEAD: yes
+# exit 0

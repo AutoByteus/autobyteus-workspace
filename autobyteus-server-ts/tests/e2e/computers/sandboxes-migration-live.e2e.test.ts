@@ -9,7 +9,7 @@
  * sandbox peer, moves both folders under `computers/` with their files, and renames the key with its value; a second
  * start changes nothing.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, a built server (`pnpm -C autobyteus-server-ts build`), the test engine
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64, a built server (`pnpm -C autobyteus-server-ts build`), the test engine
  * (COMPUTER_LIVE_E2E_DOCKER_HOST and COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them)
  * and SANDBOXES_MIGRATION_LIVE_E2E_IMAGE: any image in that engine with `sleep` (the stale container only sleeps). Command:
  *   RUN_COMPUTER_LIVE_E2E=1 SANDBOXES_MIGRATION_LIVE_E2E_IMAGE=<image> \
@@ -34,7 +34,7 @@ const GATE = process.env.RUN_COMPUTER_LIVE_E2E === "1";
 const IMAGE = process.env.SANDBOXES_MIGRATION_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.SANDBOXES_MIGRATION_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const ENGINE = testEngineEndpoint();
-const READY = GATE && Boolean(IMAGE) && ENGINE !== null && process.platform === "darwin";
+const READY = GATE && Boolean(IMAGE) && ENGINE !== null;
 const ROOT = path.join(testRuntimeRoot, `sandboxes-migration-live-${randomBytes(4).toString("hex")}`);
 const NODE_ID = `srv_${randomBytes(24).toString("base64url")}`;
 const SBX_A = `sbx_${randomBytes(5).toString("hex")}`;
@@ -141,8 +141,11 @@ describe.skipIf(!READY)("the upgrade from sandboxes, live (autobyteus-739 AC-010
       fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
       fs.writeFileSync(path.join(EVIDENCE_DIR, "MIG-01.json"), `${JSON.stringify(summary, null, 2)}\n`);
     }
+    // The migration removes a sandbox container only on macOS (sandboxes never ran elsewhere, sandboxes-to-computers-migration.ts);
+    // on another platform it is correctly left as this test created it, and only the records-side migration is proven.
+    const containerRemovable = process.platform === "darwin";
     expect(after).toEqual({
-      container: false, volume: false, recordsFile: false, sandboxesFolder: false,
+      container: !containerRemovable, volume: !containerRemovable, recordsFile: false, sandboxesFolder: false,
       results: [{ workspace: true, transcript: true }, { workspace: true, transcript: true }],
       peers: ["lan-peer"],
       env: ["AUTOBYTEUS_COMPUTER_NODE_IMAGE=<the old value>"],

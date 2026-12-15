@@ -1,0 +1,20 @@
+[
+  {"label": "ex1-ubuntu-no-qemu", "facts": "no-qemu",
+   "expected": "The Computer Engine needs QEMU (qemu-system-x86_64 and qemu-img in /usr/bin). Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils, and Install again."},
+  {"label": "ex2-debian-denied-no-qemu-no-ssh", "facts": "kvm-denied,no-qemu,no-ssh,os=@/os-release/debian-12",
+   "expected": "The Computer Engine needs access to /dev/kvm, QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) and the OpenSSH client (ssh). Run: sudo apt install --no-install-recommends qemu-system-x86 qemu-utils openssh-client && sudo usermod -aG kvm $USER, then log out and back in, and Install again."},
+  {"label": "ex3-qemu-4.2.1-denied", "facts": "kvm-denied,old-qemu=4.2.1",
+   "expected": "The Computer Engine needs access to /dev/kvm and QEMU 6.2 or newer (this computer has 4.2.1). Update to a release of your distribution with QEMU 6.2 or newer (for example Ubuntu 22.04, Debian 12 or Fedora 36); then run: sudo usermod -aG kvm $USER, then log out and back in, and Install again."},
+  {"label": "ex4-fedora-absent-no-qemu", "facts": "kvm-absent,no-qemu,os=@/os-release/fedora-41",
+   "expected": "The Computer Engine needs hardware virtualization (/dev/kvm is missing) and QEMU (qemu-system-x86_64 and qemu-img in /usr/bin). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings; then run: sudo dnf install qemu-system-x86-core qemu-img, and Install again."},
+  {"label": "ex5-opensuse-no-qemu-no-ssh", "facts": "no-qemu,no-ssh,os=@/os-release/opensuse-tumbleweed",
+   "expected": "The Computer Engine needs QEMU (qemu-system-x86_64 and qemu-img in /usr/bin) and the OpenSSH client (ssh). Install QEMU (qemu-system-x86_64 and qemu-img) and the OpenSSH client with your distribution's packages, and Install again."},
+  {"label": "ex6-arch-no-ssh", "facts": "no-ssh,os=@/os-release/arch",
+   "expected": "The Computer Engine needs the OpenSSH client (ssh). Run: sudo pacman -S openssh, and Install again."},
+  {"label": "kvm-denied", "facts": "kvm-denied",
+   "expected": "The Computer Engine needs access to /dev/kvm. Run: sudo usermod -aG kvm $USER, then log out and back in, and Install again."},
+  {"label": "kvm-absent", "facts": "kvm-absent",
+   "expected": "The Computer Engine needs hardware virtualization (/dev/kvm is missing). Turn on virtualization (Intel VT-x or AMD-V) in this computer's firmware settings, and Install again."},
+  {"label": "qemu-6.1.0", "facts": "old-qemu=6.1.0",
+   "expected": "The Computer Engine needs QEMU 6.2 or newer (this computer has 6.1.0). Update to a release of your distribution with QEMU 6.2 or newer (for example Ubuntu 22.04, Debian 12 or Fedora 36), and Install again."}
+]

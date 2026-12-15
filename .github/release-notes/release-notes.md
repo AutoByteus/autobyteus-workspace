@@ -1,24 +1,28 @@
 ## What you need to do
 
-- **If you rely on Mac sandboxes, wait before upgrading.** This version removes the Docker Desktop sandbox tools. The replacement Computer Engine is not in the extension catalog. Neither Apple silicon nor Intel Macs can install it today. The engine is designed for Apple silicon only. Windows and Linux could not host the old sandboxes either.
-- **Save your work first.** Copy anything you need out of a running sandbox before you quit. Its container and temporary volumes are disposable. The update removes leftover sandbox containers and pairings. Files already saved to result folders stay on your Mac, under `computers` instead of `sandboxes`. Your own shared folders are not deleted. Remove the old sandbox tools from each agent’s tool list and the old skill from its instructions. The update does not rewrite these settings. Do not rely on computer tools until you have a working engine.
-- **Update the desktop app and every node together.** Back up first. On each Docker host run `autobyteus-docker upgrade --all --tag latest` to get the new stable image. An in-place server update alone is not enough. After the first start, do not install an older version over converted data. Contact support if you need to go back.
-- **Update your installed applications without removing them.** Older applications appear grey until updated. On your computer open **Applications → Installed** as the node owner. Choose **Update** for Lead Radar 1.2.0 or Proofline 0.3.0. This keeps your data, settings and saved keys. Removing the application clears saved keys. For a file or folder install, choose **Reinstall** with a compatible package or updated folder. If no compatible version is available, check with the publisher before upgrading.
-- **On your phone**, reconnect to the updated node to see Applications. The node supplies the new page. You do not need a new phone app for this feature. Manage installs and updates on your computer.
+- **Back up first.** Update the desktop app and all your nodes to 1.5.17 together. **On Windows, read the next section before updating:** the new local node starts empty.
+- **Lead Radar and Proofline:** on each updated node, open **Applications → Installed** on your computer as the owner. Choose **Update** for Lead Radar 1.2.2 and Proofline 0.3.1. If you're already using Lead Radar 1.2.0 and Proofline 0.3.0, they still open before you update. Updating in place keeps your data, settings and saved keys; removing an application clears its keys. If you installed from a file or folder, use **Reinstall** with the newer package or folder.
+- **Docker nodes:** a node on the 1.5.16 image can take the server update without replacing the image. Keep the existing volumes. To get the new image as well, run `autobyteus-docker upgrade --all --tag latest` on the Docker host. If a node asks for a newer image, use that command.
+- **Phone:** reconnect to your updated node to load the new pages. If the node was on Windows, set up phone access again and pair with the new node.
 
-## What's New
+## Before updating Windows from 1.5.16
 
-- When a turn fails, choose **Continue** or **Switch model**. You can adjust options such as Thinking before you continue. Open Settings follows manual and automatic switches on both desktop and phone. If a switch affects a draft, use **Refresh** before reselecting your old model.
-- Agents can choose a model and settings when delegating local work. The conversation shows which model each agent started with and who chose it.
-- **Applications** brings installed and available apps together. You can configure their agents and teams like other runs and open your applications from a paired phone.
-- **Your VPN** lets nodes find each other on a private network you already use. Choose it in **Settings → Extensions → Network providers**.
+- You need **Windows 11 on an Intel or AMD PC**, with virtualization enabled. Windows 10 and Arm PCs cannot run this version.
+- AutoByteus now sets up its own Linux using Windows Subsystem for Linux (WSL). **It does not import your earlier local agents, runs, installed applications, settings or keys.** The old data stays in your Windows user folder under `.autobyteus`. If you need that history in the app, stay on 1.5.16 for now. This does not reset separate remote nodes.
+- On first start, choose a drive. Allow about 11 GB free for setup, including a download of about 3 GB, plus 10 GB left over if you choose C:. If WSL is off, approve the Windows prompt and restart when asked. After setup, add your keys, sign in to your runtimes and install your applications again. Use **Phone Setup** to turn on mirrored networking for access from another device.
+- Share files through `AutoByteus-Shared` in your user folder, or add folders in **Settings → Extensions → Computer Engine → Shared folders**. Your other Linux distributions and Docker Desktop stay separate.
+- With mirrored networking, checking a local service that isn't running can take about two minutes to fail. We couldn't recheck that delay on the newest WSL.
 
-## Improvements
+## What's new
 
-- Attach files of any type to a conversation. Native agents can take in new messages during long turns.
-- Application developers: rebuild for frontend contract 7 with the current SDK and devkit. A failed turn ends with `ERROR`; do not wait for a later `TURN_COMPLETED`.
+- Docker nodes can now manage Codex, Claude Code, Antigravity, Grok and DeepSeek Harness. The new image includes all five. On an older image, a missing runtime may first show **Not installed**. The next check installs it if automatic runtime updates are on, as they are by default. Allow space for downloads and sign in separately on each node.
+- In **Settings → Agent Runtimes**, you can go back to a previous version. The node checks that an update starts before switching to it.
+- Updated applications have more room for their content. Lead Radar's chat button shows a spinner while the agent works and a dot for an unread reply.
+- If two nodes cannot pair, the error now explains what happened at each address tried.
 
-## Fixes
+## Fixes and limits
 
-- Fixed a Windows startup problem that could stop the server before the app opened. If 1.5.15 will not open, download the Windows installer and install it over the existing version.
-- Application chat shows completed turns even when the panel connected late.
+- Fixed a problem resuming Anthropic conversations with thinking enabled after local media changed.
+- **Mac and Linux:** you can use the desktop app and connect to existing nodes. There is no Computer Engine to install from the extension catalog, including on Apple silicon and Linux x64. This release does not enable local computer creation or bring back Docker Desktop sandboxes. The Windows Linux setup is not a Computer Engine either.
+- **Application developers:** SDK 0.4.2 needs AutoByteus 1.5.17 or newer on the stable channel. The Windows app no longer includes a standalone server for the development kit. Use a Mac or Linux installation or your own server build.
+- The release check for starting Codex runs was skipped because the test account had reached its usage limit.

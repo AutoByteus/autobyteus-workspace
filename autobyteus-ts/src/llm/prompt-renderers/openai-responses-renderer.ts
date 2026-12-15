@@ -72,7 +72,7 @@ export class OpenAIResponsesRenderer extends BasePromptRenderer {
             continue;
           }
 
-          const hasLocalPath = source ? await isValidMediaPath(source) : false;
+          const hasLocalPath = source ? isValidMediaPath(source) : false;
           const mimeType = hasLocalPath ? getMimeType(source) : 'image/jpeg';
           const dataUri = createDataUri(mimeType, result.value).image_url.url;
           contentParts.push({

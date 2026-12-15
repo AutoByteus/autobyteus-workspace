@@ -1,0 +1,165 @@
+# IMP-05-files-after | a73084b7e9 | 2026-12-15T00:56Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts --no-watch --reporter=verbose
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > writes the five shims at open: image copies run directly with their self-update switch; a missing one exits 127 20ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, and writes the exact state shape 19ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous 35ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > switches to a newer image copy, keeps the store copy as previous and re-checks the row (DS-008) 33ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished 26ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers 31ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image 18ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous 25ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versions back 36ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check) 21ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and skipped (post-switch check) 22ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again 16ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one installs and ends the skip 24ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs nothing 11ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002) 85ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing 17ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed install leaves no staging folder behind 18ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > agy installs with its vendor script, without a Node, into the version folder it reports 18ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left 26ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > switches back and fails when the previous copy does not report its version 26ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed 21ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs nothing on a temporary computer or with automatic updates off 8ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > fails with the reason when the newest version cannot be read, and leaves no copy 8ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > moves node-runner copies to a new pin at the next start and removes the old Node 51ms
+stderr | tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps the old Node when the new pin cannot be downloaded; the shims keep using it
+AGENT_RUNTIME_PRIVATE_NODE_FAILED Error: network down
+    at Object.downloadFile [as download] (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts:90:38)
+    at installPrivateNode (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/private-node.ts:78:32)
+    at AgentRuntimeNodeInstalls.ensureNode (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:316:26)
+    at AgentRuntimeNodeInstalls.applyNodePin (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:307:16)
+    at AgentRuntimeNodeInstalls.reconcile (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:117:16)
+    at /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:391:5
+    at file:///home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps the old Node when the new pin cannot be downloaded; the shims keep using it 40ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps no Node without a node-runner store copy 14ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker false, environment {}: mode user, temporary false 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment {}: mode node, temporary false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: '1' }: mode node, temporary true 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: 'true' }: mode node, temporary false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker false, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: '1' }: mode user, temporary true 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'user', temporary: false } on the desktop's own node false: checks false, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'user', temporary: false } on the desktop's own node true: checks true, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: false } on the desktop's own node false: checks true, installs by default true 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: true } on the desktop's own node false: checks false, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: true } on the desktop's own node true: checks true, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > reads node installs from the image marker of this process 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > prepareAgentRuntimeNodeInstalls (DS-001) > does nothing on user installs 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > prepareAgentRuntimeNodeInstalls (DS-001) > on node installs writes the shims and puts the store's bin first on PATH 73ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > state.json (C-2) > writes exactly { runtimes: { <command>: { active?, previous?, skipped? } } } 4ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > state.json (C-2) > reads tolerantly: invalid fields read as absent, unknown fields and commands are dropped, a bad file is empty 2ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > shims (C-4) > quotes paths, exports the switch, and passes the arguments on 3ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > shims (C-4) > without a copy prints that it is not installed and exits 127 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > shims (C-4) > finds an image copy on the start PATH, never the store's own bin 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > the pin satisfies the Node engine range of every npm entry 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > the image's Node for dsh has the same pin, and dsh's wrapper runs the catalog's entry 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > names the five commands once, with node runners only for JS entries 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > refuses a Node tarball whose SHA-256 differs from the pin and leaves nothing behind 17ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > runs npm with the private Node into staging, its own cache beside staging and the Node first on PATH 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > removes its own npm cache when npm fails, and only its own (CR-002) 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > runs the vendor script with --dir and reports its failure output 0ms
+
+ Test Files  3 passed (3)
+      Tests  51 passed (51)
+   Start at  00:56:11
+   Duration  2.28s (transform 339ms, setup 275ms, import 268ms, tests 783ms, environment 0ms)
+
+# exit 0

@@ -20,6 +20,7 @@ import type { LlmTokenUsageObservation } from '../../llm/utils/llm-token-usage-o
 import { MissingApiKeyError } from '../../secrets/provider-api-key-error.js';
 import { extractProviderErrorEvidence } from '../../llm/errors/provider-error.js';
 import { classifyContextLengthRefusal } from '../../llm/errors/context-length-refusal.js';
+import { isPrefixBoundReasoningRefusal } from '../../llm/errors/prefix-bound-reasoning-refusal.js';
 import type { LlmResponseFinish } from '../../llm/utils/llm-response-finish.js';
 import { resolveRequestMaxOutputTokens } from '../../llm/utils/max-output-tokens.js';
 import { OUTPUT_LIMIT_DISCARDED_TOOL_CALL_ERROR } from './output-limit-recovery.js';
@@ -28,19 +29,7 @@ import { estimateMessagesTokens, estimateToolSchemaTokens } from '../../memory/c
 import type { CompactionRequestEstimate } from '../../memory/compaction/compaction-planning-budget.js';
 import type { PendingCompactionOutcome } from '../../memory/compaction/pending-compaction-executor.js';
 import { compactionCannotFitMessage } from './turn-failure-messages.js';
-
-export type LlmPhaseOutcome =
-  | { kind: 'compaction_blocked' }
-  | { kind: 'final'; response: CompleteResponse; isError?: boolean }
-  | { kind: 'tool_invocations'; response: CompleteResponse; toolInvocations: ToolInvocation[] }
-  /** The response hit the output limit. Its text (if any) is kept; its tool calls were discarded. */
-  | { kind: 'output_limited'; response: CompleteResponse; truncatedToolNames: string[]; outputTokenLimit: number | null }
-  /**
-   * The provider refused the request as too long (DS-005): the inputs stay with their media and a
-   * hard-cap compaction is requested when one can be (`compactionRequested`); the runner sends
-   * again once only after one was requested.
-   */
-  | { kind: 'size_refused'; promptTokens: number | null; limitTokens: number | null; compactionRequested: boolean };
+import type { LlmPhaseOutcome } from './llm-phase-outcome.js';
 
 /** Content-filter and context-window stops throw a coded error; no tool runs. `settleFailed` takes the context-window one as a size refusal (DS-005). */
 const buildResponseStopError = (finish: LlmResponseFinish): Error => {
@@ -392,6 +381,15 @@ export class LlmPhase {
         turnId: call.turn.turnId, refusal, requestEstimate: requestEstimateOf(request),
       }) ?? false;
       return { kind: 'size_refused', ...refusal, compactionRequested };
+    }
+    // Kept reasoning that no longer matches its history (REQ-003): the media did not cause it, so the inputs keep it.
+    // The send is repeated only when some reasoning was removed, which bounds the loop by the data.
+    if (!call.recoverySettled && !(error instanceof MissingApiKeyError) && isPrefixBoundReasoningRefusal(error)) {
+      this.restoreRequest(call, request, 'the provider refused kept reasoning that no longer matches the history before it', 'LlmPhase.reasoningRefused', 'keep');
+      if (call.memoryManager.discardPrefixBoundReasoning()) {
+        collector.abandonFailed(extractProviderErrorEvidence(error).message);
+        return { kind: 'reasoning_refused' };
+      }
     }
     const evidence = error instanceof MissingApiKeyError
       ? { message: error.message, providerCode: error.kind }

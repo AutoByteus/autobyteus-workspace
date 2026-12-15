@@ -1,0 +1,33 @@
+# Case ID: TR-001
+# Command: same as above, plus AUTOBYTEUS_LIVE_STRICT=1 and -t 'live Anthropic'
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the durable test file carries the TR-001 fix (vault open + per-case key check), committed with API-REV-002
+# Environment: same key-less vault; strict mode turns the missing capability into a failure (exit 1 is the expected result)
+# Date: 2026-12-14T20:17:34Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (139 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media on the built server, OpenAI-compatible provider (autobyteus-102 PM102-E2E-001) > PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it
+ × tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen 6ms
+ × tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn 1ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn
+Error: LIVE_PROVIDER_UNAVAILABLE: missing capability provider.anthropic.api-key (test vault <e2e-scratch>/tmp/keyless-vault); add it with pnpm test-vault setup
+ ❯ requireLiveCapability ../test-support/test-vault/live-server-vault.ts:87:52
+     85|   const reason = `missing capability ${id} (${describeSource()}); add …
+     86|   console.warn(`[live provider skip] ${reason}`);
+     87|   if (process.env[LIVE_STRICT_GATE] === '1') throw new Error(`LIVE_PRO…
+       |                                                    ^
+     88|   context.skip(reason);
+     89| };
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts:426:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 skipped (3)
+   Start at  20:17:32
+   Duration  1.79s (transform 448ms, setup 204ms, import 522ms, tests 13ms, environment 0ms)
+
+exit=1

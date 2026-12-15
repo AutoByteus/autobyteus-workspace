@@ -1,0 +1,32 @@
+# autobyteus-27 / Mac -800 · 2026-12-13 · Linux SD A2 clearance (SR-020)
+
+**Lift the A2 implementation hold on ARCH-REV-006’s existing assignment.** Not a second architecture handoff or a source pass. Both conditions met: [review](design-review-report.md) SR-019 W c63c5298a2 Pass, 10.0/10, no findings; [exact E landing/rebase](evidence/P-20-792-A2-rebase.md) independently verified. SR-012 x64 intent, Medium / High, design SR-019 and DEC-020 unchanged.
+
+- Request: Project project_de48ed0e-f4a2-43d7-b22a-4c162c9b1dda, Task autobyteus-27, /project_task_manager run project_task_manager_cc9f793c7e8c4d0ab0f38c5097b48805; Computer Engine on this Linux x64 host without host Docker. PTM confirms proceed without waiting on separate Mac results. No release authority.
+- E /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions · feat/autobyteus-27-computer-engine-linux · verified origin/main c279b6aa56a791280c6424fb7d74684b047e7d0b (corrected A → 8b1482dc2b → A2 docs), clean Linux rebase **612257306ef6f8aa02c726c776b2fdb20ee26d0f**, backup backup/autobyteus-27-pre-792-A2. No conflict; verified identical change sets in both directions. No rebase or manual setting injection needed. W /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux · design/autobyteus-27-computer-engine-linux · on personal 631ac539d6. Keep unrelated unstaged SKL-11/reviewer work and existing SDK outputs untouched.
+- Single root string in E computer-engine/server/index.mjs:321–322 between ssh and hostResolver, shared by :609/648/750. Inline containerd still disables both. Linux inherits it; **no extra runtime edit**. E nonempty 586 on A2 and 776 rebased, ceiling 790. Mac AC-A5 E tests/computer-engine.test.mjs:222–239 covers scripted Darwin first/update, optional TEST_LIMACTL parse. Preserve it. It does not prove a guest or Linux paths.
+- Implementation: complete Linux checks per D SR-019 (test anchors after AC-A5 move +19), assert unique root and exact quoted setting for fresh, populated/changed and maintenance descriptions; preserve existing stamp, grant, cache, failure and lifecycle tests. Check generated Linux files with verified pinned Linux parser under isolation; preserve Mac-specific proof separately. Verify 2.3.0 fixture with retained image before that later live step, not a substitute for 2.3.1. Only missing verified files under limits; flag unavailable prerequisites. Align E README:82 with both outputs, keep network enabled and describe scope of validator accurately. Run affected units, pack/read and regression checks. Record exact resulting hashes, line counts and active use. No new dependency install, baseline change or FU-27-02 waiver.
+- Fresh **independent source review** of reconciled implementation required; report outcome via Linux SD to PTM. No old pass applies. Only API/E2E after routed Pass and refreshed plan: one changed-build, monitored API-11 attempt (DEC-020); real startup, useful guest networking, same-machine paired folders, retention and actual guest swap still unproven. No stale runs. No change to DEC-013 split, DEC-016…018 proof, overlay conditions or timing.
+- [Execution gate](handoff-execution-gate.md) binding: **95/240 active minutes** carried, not 74 at teardown. ≤25,000,000,000 B simultaneous scratch under /home/ryan-ai/hdd_drive/ab27 only, private synthetic keyless, one heavy job/VM, no overlapping clones. No host changes, founder data/services, SSD, credentials, Docker on host, host elevation or extra guest privileges. STOP immediately and alert SD on any actual I/O issue, ambiguous storage, genuine timeout, failed unit, unexpected result, fallback or swap growth ≥256,000,000 B. Preserve evidence and clean verified own resources only. No automatic retry. Immediate notice of design impact including refused grants, different guest swap or unmet AC. Separate first start, guest swap and 808:AC-012 messages. No merge/tag/catalog/publication/release without separate founder authorization via Mac PTM and all checks.
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+## References
+
+Ticket /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-implementation-a2-clearance.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/evidence/P-20-792-A2-rebase.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/handoff-execution-gate.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/requirements-doc.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/investigation-notes.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/solution-revision-record.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/design-spec.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/design-review-report.md
+- /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/architecture-review-revision-record.md
+
+Route: 2026-12-13 get_handoff_rules — no new route for a landing receipt. Notify /implementation_engineer only of fulfillment of the outstanding condition on the existing ARCH-REV-006 route. Return the requested rebase and review report to /project_task_manager.

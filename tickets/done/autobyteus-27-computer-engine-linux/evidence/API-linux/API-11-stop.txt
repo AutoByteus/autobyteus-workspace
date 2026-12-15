@@ -1,0 +1,78 @@
+API-11 | UTC 2026-12-13 | SKL-L1 first Install | W 83ff948238 + E 93885237a9 | STOP DEC-015, not a pass
+Command and supervisor: API-16-supervisor.txt. See API-11-first-start.txt, API-11-paths.txt.
+Observation from already collected serial.log, clock as shown; only sanitized boot milestones retained:
+[ OK ] Reached target network.target - Network.
+[FAILED] Failed to start systemd-networkd-w…ce - Wait for Network to be Online.
+Observed 05:22:06 UTC while in first install. Observer supplied the exact failed line to the supervisor as observer-failure.json. Stopped without waiting for outer test result. No causal inference or timeout classification; unexpected service failure is sufficient. No retry.
+Supervisor exit 90, +/-295 s elapsed, ~57 min cumulative as of STOP. Sent immediate alert to SD for PTM.
+05:22:18 UTC: /proc entries for the four specified owned IDs absent. 05:22:34 UTC: absent; path match attempt encountered PermissionError [Errno 13] on /proc/5449/cwd; not a known owned ID, no further access.
+2026-12-13T05:22:41+00:00
+908134 absent
+905858 absent
+907746 absent
+908024 absent
+catalog 38385 LISTEN count: 0
+run-path live Unix socket count: 0
+3084288	/home/ryan-ai/hdd_drive/ab27/api
+28672	/home/ryan-ai/hdd_drive/ab27/fx
+4172718080	/home/ryan-ai/hdd_drive/ab27/w
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+
+Recorded observer event, then complete supervisor watch (bytes: scratch, available RAM, used swap):
+{"stop":"\u001b[K[\u001b[0;1;31mFAILED\u001b[0m] Failed to start \u001b[0;1;39msystemd-networkd-w…ce\u001b[0m - Wait for Network to be Online."}
+2026-12-13T05:17:11.727+00:00 API-11 W/E test launch scratch_B 3157008384 MemAvailable_B 23441641472 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 0.3232421875
+2026-12-13T05:17:32.111+00:00 sample (3159601152, 23045402624, 5070848) peak 3159601152 elapsed_s 20
+2026-12-13T05:17:52.672+00:00 sample (3159625728, 23062241280, 5070848) peak 3159625728 elapsed_s 40
+2026-12-13T05:18:01.966+00:00 event folders-paths.json
+2026-12-13T05:18:01.966+00:00 event SKL-L-device.json
+2026-12-13T05:18:12.645+00:00 sample (3160662016, 22833172480, 5070848) peak 3160662016 elapsed_s 60
+2026-12-13T05:18:32.515+00:00 sample (3160727552, 22901903360, 5070848) peak 3160727552 elapsed_s 80
+2026-12-13T05:18:52.421+00:00 sample (3160793088, 22588579840, 5070848) peak 3160793088 elapsed_s 100
+2026-12-13T05:19:12.271+00:00 sample (3161001984, 22702460928, 5070848) peak 3161001984 elapsed_s 120
+2026-12-13T05:19:32.103+00:00 sample (5093507072, 23026647040, 5070848) peak 5093507072 elapsed_s 140
+2026-12-13T05:19:44.650+00:00 qemu [908134] swapUsed_B 5070848 available_B 22562922496
+2026-12-13T05:19:51.842+00:00 sample (5116456960, 21928390656, 5070848) peak 5116456960 elapsed_s 160
+2026-12-13T05:20:12.713+00:00 sample (5129318400, 21291970560, 5070848) peak 5129318400 elapsed_s 180
+2026-12-13T05:20:32.832+00:00 sample (5129654272, 21403320320, 5070848) peak 5129654272 elapsed_s 201
+2026-12-13T05:20:51.755+00:00 sample (5130510336, 21403705344, 5070848) peak 5130510336 elapsed_s 220
+2026-12-13T05:21:12.746+00:00 sample (5130579968, 21728501760, 5070848) peak 5130579968 elapsed_s 240
+2026-12-13T05:21:32.647+00:00 sample (5130584064, 21321203712, 5070848) peak 5130584064 elapsed_s 260
+2026-12-13T05:21:52.560+00:00 sample (5130592256, 21202538496, 5070848) peak 5130592256 elapsed_s 280
+2026-12-13T05:22:06.242+00:00 event observer-failure.json
+2026-12-13T05:22:06.255+00:00 STOP {"stop":"\u001b[K[\u001b[0;1;31mFAILED\u001b[0m] Failed to start \u001b[0;1;39msystemd-networkd-w…ce\u001b[0m - Wait for Network to be Online."}
+ last sample (5134004224, 21280923648, 5070848) owned active [(905858, 'node'), (907746, 'limactl'), (908024, 'limactl'), (908134, 'qemu-system-x86')]
+
+Teardown verification (UTC, exact scoped process paths excluding unrelated 5449, listener IDs derived from test logs, own mount paths):
+2026-12-13T05:23:06+00:00
+run-command processes: []
+exact run-path mount count: 0
+run-path Unix sockets: 0
+Known loopback listener ports from test logs: [33379, 33694, 38385, 45271]
+Still LISTEN: []
+
+2026-12-13T05:23:22 UTC: run-created private root IDs under /home/ryan-ai/hdd_drive/ab27, st_dev 2065 UID 1000: api 27262978, fx 27559186, w 27262977. Physical check 5,139,595,264 B inclusive pre-existing downloads and parent. Non-following inventory: no foreign UID, redirect outside, crossing, inaccessible directories or unresolved hardlink groups. Only two stale UID 1000 Unix socket files; no active run Unix sockets. No access to unknown PID after initial permission refusal. Exact file references and matching serial lines (ANSI stripped, no unrelated contents):
+2026-12-13T05:23:28+00:00
+27559313 1000 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/R8ChNz/private-network/caller.sock
+27559310 1000 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/R8ChNz/node-access/local-control.sock
+[  OK  ] Reached target network.target - Network.
+[  OK  ] Reached target network.target - Network.
+[FAILED] Failed to start systemd-networkd-w…ce - Wait for Network to be Online.
+
+
+DEC-015 safe teardown only after preservation. Confirmed no tracked process IDs, known open listener ports, in-use run Unix sockets or run mounts immediately before cleanup. Exact inode-checked private trees only, fd-relative, no link traversal. Last line bytes allocated; back to pre-existing total.
+2026-12-13T05:23:43+00:00
+unresolved hardlink groups 0 exceptions {'residual socket file': 2} fd safe True
+Removing exact disposable fx 27559186
+absent True
+Removing exact disposable w 27262977
+absent True
+Removing exact disposable api 27262978
+absent True
+2026-12-13T05:23:46+00:00
+963764224	/home/ryan-ai/hdd_drive/ab27
+
+Cumulative active allowance charged through 05:23:46 UTC: 36 min through CRR-003 + 22 min 01 s API including review/teardown from 05:01:45 UTC (~59 min rounded upward). Highest observed API total including post-stop check 5,139,595,264 B; upstream recorded peak 10,625,433,600 B. No further work until explicit clearance. No conclusion on root cause.

@@ -1,0 +1,27 @@
+# IMP-07-mutations | 0db333f960 | 2026-12-15T03:12:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r14-imp-chuX/scripts/imp-mutations.py
+
+## U-control (the committed file, unmutated): exit 0; passed 2 of 2
+
+## R-control (the committed file, unmutated): exit 0; passed 7 of 7
+
+## M1 U: the stand-in is never installed (the `0o000` branch only restores): exit 1; passed 0 of 2
+   failed: an unreadable registered package folder does not block population: other packages, admission and Teams stay av :: AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ] at /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folde
+   failed: an unreadable registered package folder keeps the folder's definitions at their last loaded version with an is :: AssertionError: expected null to match object { …(3) } at Proxy.<anonymous> (file:///home/autobyteus/workspace/.codex/worktrees/package-root-and-compu
+
+## M2 U: the stand-in is never restored when the folder is made readable again: exit 1; passed 1 of 2
+   failed: an unreadable registered package folder keeps the folder's definitions at their last loaded version with an is :: AssertionError: expected { …(4) } to be null at /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autobyteus-server-t
+
+## M3 U: the stand-in lets the folder's own listing through (`readdir` of the folder itself not refused): exit 1; passed 1 of 2
+   failed: an unreadable registered package folder keeps the folder's definitions at their last loaded version with an is :: AssertionError: expected { …(4) } to match object { …(3) } (1 matching property omitted from actual) at Proxy.<anonymous> (file:///home/autobyteus/wor
+
+## M4 R: the `/System` stand-in is not wired (the mock returns the real module): exit 1; passed 6 of 7
+   failed: checkShareable refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path  :: AssertionError: expected 'notAFolder' to be 'system' // Object.is equality at /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-fo
+
+## M5 R: the stand-in folder is the test root, an ancestor of the home: `/System` reads containsHome and the whole test root reads as the system folder (identity chains): exit 1; passed 4 of 7
+   failed: checkShareable accepts a folder in the home and answers its real path, also when given through a link or `..` :: FolderRefusal: it belongs to the operating system. at refuse (/home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autob
+   failed: checkShareable refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path  :: AssertionError: expected 'containsHome' to be 'system' // Object.is equality at /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-
+   failed: isWithin and canBeWritable isWithin holds for a folder and its parent under any name :: FolderRefusal: it belongs to the operating system. at refuse (/home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autob
+
+## result: every mutant fails the file as expected and the controls pass
+# exit 0

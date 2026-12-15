@@ -1,0 +1,21 @@
+# IMP-04a-base-schema-root | 610e442a6a | 2026-12-15T05:45:30Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/graphql/updates/update-notifications-schema.test.ts --no-watch --reporter=verbose
+Private net: loopback only
+# Excerpt: Vitest results and failure text
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists, marks read and refuses to clear a waiting notification 24ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > serves multi-argument mutations correctly from a second schema built in the same process 54ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists package notifications while the skill source registry is unreadable (CR-001) 12ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads and switches the Update checks setting (on by default) 4ms
+ × tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range 6ms
+ FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range
+AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) }
+-     "agentRuntimes": false,
++     "agentRuntimes": true,
+-   "checksAgentRuntimes": false,
++   "checksAgentRuntimes": true,
+ ❯ tests/unit/api/graphql/updates/update-notifications-schema.test.ts:126:93
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  05:45:30
+   Duration  14.51s (transform 9.24s, setup 231ms, import 13.26s, tests 198ms, environment 0ms)
+# exit 1

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Run a command as REAL root (uid 0, all capabilities, as in the build container) under env -i, a scratch HOME/TMPDIR (the same disposable HOME as the unprivileged runs) and a private network namespace with no interface up (offline, nothing reachable). The caller chowns the clone back to uid 65534 afterwards (bin/own-back).
+set -eu
+D=/tmp/api109r14
+F=$D/$1; shift
+cd "$D"
+mkdir -p $F/rtmp
+exec env -i HOME=$F/home TMPDIR=$F/rtmp USER=root LOGNAME=root GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace CI=true npm_config_offline=true PATH=/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin GOTOOLCHAIN=local COREPACK_ENABLE_NETWORK=0 COREPACK_HOME=$F/home/.cache/node/corepack NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 API109R14=1 unshare --net -- bash -ec 'echo "Private net (no interface up): $(grep -v "^Inter\|face" /proc/net/dev | cut -d: -f1 | tr -d " " | tr "\n" " ")"; cd "$HOME/../clone"; echo "uid=$(id -u) gid=$(id -g) $(grep CapEff /proc/self/status) cwd=$PWD HEAD=$(git -c safe.directory=$PWD rev-parse HEAD)"; exec "$@"' iso "$@"

@@ -1,0 +1,4 @@
+#!/bin/bash
+# progress CASE EVENT RESULT NOTE : append one row to the ticket's progress log
+P=/home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/tickets/in-progress/package-root-and-computer-folder-tests/api-e2e-test-progress.md
+printf '| %s | %s | %s | %s | %s |\n' "$(date -u +%FT%TZ)" "$1" "$2" "${3:--}" "$4" >> "$P"

@@ -1,0 +1,43 @@
+# API-10b-e2e-negative-controls | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T21:02:04Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/e2e-controls.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+original sha256: d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd (expected d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd)
+=== control: unedited built module, same command
+   result: exit 0; Test Files  1 passed (1) Tests  8 passed | 2 skipped (10) 
+â PN-08;â PN-10;
+
+=== X1: built module: the refusal is dropped
+   edited line(s): >         if (false) { 
+   result: exit 1; Test Files  1 failed (1) Tests  1 failed | 7 passed | 2 skipped (10) 
+Ã PN-03;â PN-08;â PN-10;
+   â†’ expected undefined to be 'LOCAL_NETWORK_NOT_ALLOWED' // Object.is equality
+AssertionError: expected undefined to be 'LOCAL_NETWORK_NOT_ALLOWED' // Object.is equality
+   restored; sha256 d7c9d3d76950cfb1
+
+=== X2: built module: a stored null reads the private switch as on
+   edited line(s): >             privateNetwork: this.dependencies.settings.getBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING) !== false, 
+   result: exit 1; Test Files  1 failed (1) Tests  1 failed | 7 passed | 2 skipped (10) 
+Ã PN-03;â PN-08;â PN-10;
+   â†’ expected { status: 200, body: { â€¦(2) } } to deeply equal { status: 404, body: { â€¦(3) } }
+AssertionError: expected { status: 200, body: { â€¦(2) } } to deeply equal { status: 404, body: { â€¦(3) } }
+   restored; sha256 d7c9d3d76950cfb1
+
+=== X3: built module: the private switch is never written
+   edited line(s): >             void 0; 
+   result: exit 1; Test Files  1 failed (1) Tests  1 failed | 7 passed | 2 skipped (10) 
+Ã PN-03;â PN-08;â PN-10;
+   â†’ expected { â€¦(3) } to deeply equal { â€¦(2) }
+AssertionError: expected { â€¦(3) } to deeply equal { â€¦(2) }
+   restored; sha256 d7c9d3d76950cfb1
+
+=== X4: built module: the private switch is written inverted
+   edited line(s): >             this.dependencies.settings.setBooleanSetting(PRIVATE_NETWORK_VISIBLE_SETTING, !change.privateNetwork); 
+   result: exit 1; Test Files  1 failed (1) Tests  1 failed | 7 passed | 2 skipped (10) 
+Ã PN-03;â PN-08;â PN-10;
+   â†’ expected { â€¦(3) } to deeply equal { â€¦(2) }
+AssertionError: expected { â€¦(3) } to deeply equal { â€¦(2) }
+   restored; sha256 d7c9d3d76950cfb1
+
+=== final: sha256 d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd (expected d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd): restored
+# exit 0  (2026-12-14T21:02:52Z)

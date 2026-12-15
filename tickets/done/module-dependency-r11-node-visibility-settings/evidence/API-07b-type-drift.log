@@ -1,0 +1,55 @@
+# API-07b-type-drift | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:57:15Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/drift.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+=== control: unedited HEAD
+   tsc production errors: 0
+   NOT CAUGHT (no production error)
+
+=== T1: service side: getBooleanSetting also returns undefined
+   diff: -  getBooleanSetting(key: string): boolean | null { +  getBooleanSetting(key: string): boolean | null | undefined { 
+   tsc production errors: 2
+src/compositions/private-network-composition.ts(142,43): error TS2322: Type 'ServerSettingsService' is not assignable to type 'Readonly<{ getBooleanSetting(key: string): boolean | null; setBooleanSetting(key: string, enabled: boolean): void; }>'.
+src/update-notifications/services/update-checks-capability-service.ts(35,11): error TS2322: Type 'boolean | undefined' is not assignable to type 'boolean'.
+   CAUGHT
+   reverted; tracked changes: 0
+
+=== T2: service side: setBooleanSetting renamed (the composition no longer fits the narrow type)
+   diff: -  setBooleanSetting(key: string, enabled: boolean): void { +  writeBooleanSetting(key: string, enabled: boolean): void { 
+   tsc production errors: 4
+src/compositions/private-network-composition.ts(142,43): error TS2741: Property 'setBooleanSetting' is missing in type 'ServerSettingsService' but required in type 'Readonly<{ getBooleanSetting(key: string): boolean | null; setBooleanSetting(key: string, enabled: boolean): void; }>'.
+src/update-notifications/services/update-checks-capability-service.ts(12,51): error TS2344: Type '"getBooleanSetting" | "setBooleanSetting"' does not satisfy the constraint 'keyof ServerSettingsService'.
+src/update-notifications/services/update-checks-capability-service.ts(28,5): error TS2322: Type 'ServerSettingsService | SettingsAccess' is not assignable to type 'SettingsAccess'.
+src/update-notifications/services/update-checks-capability-service.ts(39,5): error TS2571: Object is of type 'unknown'.
+   CAUGHT
+   reverted; tracked changes: 0
+
+=== T3: service side: setBooleanSetting takes a third required argument
+   diff: -  setBooleanSetting(key: string, enabled: boolean): void { +  setBooleanSetting(key: string, enabled: boolean, source: string): void { 
+   tsc production errors: 2
+src/compositions/private-network-composition.ts(142,43): error TS2322: Type 'ServerSettingsService' is not assignable to type 'Readonly<{ getBooleanSetting(key: string): boolean | null; setBooleanSetting(key: string, enabled: boolean): void; }>'.
+src/update-notifications/services/update-checks-capability-service.ts(39,19): error TS2554: Expected 3 arguments, but got 2.
+   CAUGHT
+   reverted; tracked changes: 0
+
+=== T4: type side: the narrow type asks for a method the service does not have
+   diff: +  flushSetting(): void; 
+   tsc production errors: 1
+src/compositions/private-network-composition.ts(142,43): error TS2741: Property 'flushSetting' is missing in type 'ServerSettingsService' but required in type 'Readonly<{ getBooleanSetting(key: string): boolean | null; setBooleanSetting(key: string, enabled: boolean): void; flushSetting():
+   CAUGHT
+   reverted; tracked changes: 0
+
+=== T5: type side: the narrow type's getter returns a plain boolean (service returns boolean | null)
+   diff: -  getBooleanSetting(key: string): boolean | null; +  getBooleanSetting(key: string): boolean; 
+   tsc production errors: 1
+src/compositions/private-network-composition.ts(142,43): error TS2322: Type 'ServerSettingsService' is not assignable to type 'Readonly<{ getBooleanSetting(key: string): boolean; setBooleanSetting(key: string, enabled: boolean): void; }>'.
+   CAUGHT
+   reverted; tracked changes: 0
+
+=== informational (not an edit): a setter returning Promise<void> stays assignable to a void-returning type (code review C-2): the base's Pick<...> had the same property
+
+=== restore: control again
+   tsc production errors: 0
+   NOT CAUGHT (no production error)
+final: HEAD 7e539c2497a35d77621f97bcebb1eb90098c54c0; tracked changes 0
+# exit 0  (2026-12-14T20:59:13Z)

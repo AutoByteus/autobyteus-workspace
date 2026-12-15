@@ -1,0 +1,30 @@
+# Published image autobyteus/autobyteus-server:1.5.17-beta.5 index sha256:36d96ed27ab6c6b4c1e48400751e30160762364566ea21069d5065d48877ae4c
+== linux/amd64 manifest sha256:d7d470b8b138… layers 73
+   @openai/codex                1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   @anthropic-ai/claude-code    1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   antigravity                  1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   @xai-official/grok           1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   @deepseek-ai/dsh             1 layer(s): RUN |5 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 AGENT_RUNTIME_NODE_VERSION=24.24.0 DSH_VERSION=latest 
+   agent-runtimes               1 layer(s): RUN |5 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 AGENT_RUNTIME_NODE_VERSION=24.24.0 DSH_VERSION=latest 
+   system-level                 1 layer(s): COPY /out/system-level /opt/autobyteus/system-level # buildkit
+== linux/arm64 manifest sha256:0f391dd5788b… layers 73
+   @openai/codex                1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   @anthropic-ai/claude-code    1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   antigravity                  1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   @xai-official/grok           1 layer(s): RUN |3 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 /bin/sh -c echo "CLI install cache buster: ${CLI_INSTA
+   @deepseek-ai/dsh             1 layer(s): RUN |5 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 AGENT_RUNTIME_NODE_VERSION=24.24.0 DSH_VERSION=latest 
+   agent-runtimes               1 layer(s): RUN |5 CODEX_CLI_VERSION=latest CLAUDE_CODE_VERSION=latest CLI_INSTALL_CACHE_BUSTER=49349052807 AGENT_RUNTIME_NODE_VERSION=24.24.0 DSH_VERSION=latest 
+   system-level                 1 layer(s): COPY /out/system-level /opt/autobyteus/system-level # buildkit
+== arm64: version checks inside the install build steps
+   codex  no --version in this step
+   claude no --version in this step
+   agy    agy_version="$(HOME="${cli_scratch}/home" timeout 30s "${cli_scratch}/agy-bin/agy" --version)"
+   grok   grok_version="$(HOME="$probe_home" timeout 30s grok --version)"
+   dsh    no --version in this step
+   ---
+   codex  no --version in this step
+   claude no --version in this step
+   agy    no --version in this step
+   grok   no --version in this step
+   dsh    dsh_version="$(HOME="${scratch}/home" timeout 30s dsh --version)"
+   ---

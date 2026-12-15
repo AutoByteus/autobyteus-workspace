@@ -1,0 +1,14 @@
+# API-11c-etag-flake-base-vs-head | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:55:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/flaky.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+the test file and what it imports reach the changed files or the mocked module? (git grep, 0 = no)
+  imports of node-installs / agent-runtime-installs in the test file: 0 (0 = none)
+run 1 at base e6a31694c9: Tests  2 failed | 22 passed (24); failing: F10 F13 
+run 1 at HEAD a59fca8395: Tests  3 failed | 21 passed (24); failing: F3 F9 F14 
+run 2 at base e6a31694c9: Tests  2 failed | 22 passed (24); failing: F9 F11 
+run 2 at HEAD a59fca8395: Tests  3 failed | 21 passed (24); failing: F9 F11 F15 
+run 3 at base e6a31694c9: Tests  3 failed | 21 passed (24); failing: F10 F11 F15 
+run 3 at HEAD a59fca8395: Tests  2 failed | 22 passed (24); failing: F11 F14 
+returned to a59fca83958b2e001a290ffc61d51dbad4cdd49d; tracked changes: 0
+# exit 0  (2026-12-15T01:56:17Z)

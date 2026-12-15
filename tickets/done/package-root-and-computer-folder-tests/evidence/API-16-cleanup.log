@@ -1,0 +1,18 @@
+# API-16-cleanup | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T05:13:12Z | host shell | the sandbox is removed after its scripts were archived (evidence/API-scripts)
+# before removal
+processes with the sandbox in their command line or cwd: 0
+processes named vitest/pnpm/nsenter/unshare or 'sleep 36000': 0
+mounts mentioning the sandbox: 0
+size: 15G
+scripts archived: 9 runners, 27 probes, README.md: /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/tickets/in-progress/package-root-and-computer-folder-tests/evidence/API-scripts/README.md
+host /usr/bin entries: 1174; /bin is usr/bin; host /.dockerenv: -rwxr-xr-x root 2026-12-08 15:07
+port 8000 listener (the user's node, not mine): 0.0.0.0:8000 users:(("node",pid=75762,fd=35))
+# removing
+rm exit 0
+# after removal
+ls -d /tmp/api109r14: ls: cannot access '/tmp/api109r14': No such file or directory
+other /tmp/api* directories (earlier rounds' leftovers, not mine this round): /tmp/api98 /tmp/api98r2 /tmp/api98r3 
+mounts mentioning the sandbox: 0
+processes mentioning the sandbox: 0
+host /usr/bin entries: 1174; /.dockerenv: -rwxr-xr-x root 2026-12-08 15:07
+worktree tracked changes outside the ticket folder: 0; untracked non-ticket: ?? autobyteus-application-backend-sdk/dist/ ?? autobyteus-application-sdk-contracts/dist/ 

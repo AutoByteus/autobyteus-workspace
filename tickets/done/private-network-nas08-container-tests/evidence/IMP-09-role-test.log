@@ -1,0 +1,18 @@
+# IMP-09-role-test | 0529a7fe98 | 2026-12-14T22:38Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/private-network-nas08-container-tests/evidence/IMP-scripts/imp-role-test.sh
+## the role test file against the base: 0 changed file(s) (0 = unchanged)
+## the assertion in the role test:
+95:      await expect(vpnState({ container: true, status: IN_USE })).resolves.toEqual({ state: "container", vpns: [], inUse: null, previous: null });
+## the role test, run
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > autobyteus-737: names the provider that is on, and a provider by its item's name, else by its id 2ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > says no private network is set up when no extension that is on provides it 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > calls the provider's role actions and reads their answers 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > refuses an answer in another form instead of guessing 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > T-6 overview: state, this machine and the network's machines while joined; never throws 1ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > knows a provider's kind from its installed description 0ms
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the card's VPN state, in the rule order container → not routed → 
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the VPN in use takes its accepted ranges from core's facts, matched b
+ ✓ tests/unit/private-network/private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > useNetwork and stopUsing: only a connected VPN, only on a routed prov
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+# exit 0

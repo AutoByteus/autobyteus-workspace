@@ -1,0 +1,35 @@
+# IMP-08-runtime-less-view | a73084b7e9 | 2026-12-15T00:56Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/agent-runtime-node-installs-tests/evidence/IMP-scripts/imp-runtime-less-view.sh
+## the machine's own runtimes before:
+lrwxrwxrwx 1 root root 60 Dec 10 20:33 /usr/bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+lrwxrwxrwx 1 root root 46 Dec 12 10:34 /usr/bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 root root 47 Dec  8 13:33 /usr/bin/grok -> ../lib/node_modules/@xai-official/grok/bin/grok
+## inside the private mount namespace:
+Private net: loopback only; private mount namespace: /usr/bin without codex, claude, agy, grok, dsh
+absent: /usr/bin/codex
+absent: /bin/codex
+absent: /usr/bin/claude
+absent: /bin/claude
+absent: /usr/bin/agy
+absent: /bin/agy
+absent: /usr/bin/grok
+absent: /bin/grok
+absent: /usr/bin/dsh
+absent: /bin/dsh
+sh: /usr/bin/sh ; node: v22.23.5 ; /usr/bin entries: 1171
+
+## A: the changed file, runtime-less /usr/bin
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+
+## B: the base's PATH put back, runtime-less /usr/bin
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+## restored: tree clean
+
+## the machine's own runtimes after (unchanged):
+lrwxrwxrwx 1 root root 60 Dec 10 20:33 /usr/bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+lrwxrwxrwx 1 root root 46 Dec 12 10:34 /usr/bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 root root 47 Dec  8 13:33 /usr/bin/grok -> ../lib/node_modules/@xai-official/grok/bin/grok
+# exit 0

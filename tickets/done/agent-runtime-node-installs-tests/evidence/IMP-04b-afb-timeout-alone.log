@@ -1,0 +1,12 @@
+# IMP-04b-afb-timeout-alone | a73084b7e9 | 2026-12-15T01:22Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/agent-runtime-node-installs-tests/evidence/IMP-scripts/imp-flaky-afb.sh
+## run 1
+✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1711ms
+      Tests  26 passed (26)
+## run 2
+✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1739ms
+      Tests  26 passed (26)
+## run 3
+✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 1751ms
+      Tests  26 passed (26)
+# exit 0

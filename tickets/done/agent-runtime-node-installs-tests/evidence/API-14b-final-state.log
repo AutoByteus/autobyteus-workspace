@@ -1,0 +1,15 @@
+# API-14b-final-state | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:58:21Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+HEAD a59fca83958b2e001a290ffc61d51dbad4cdd49d; detached: HEAD
+tracked changes: 0
+untracked entries (build output only is expected):
+  ?? autobyteus-application-backend-sdk/dist/
+  ?? autobyteus-application-sdk-contracts/dist/
+untracked source or test paths under autobyteus-server-ts/src or tests (must be 0): 0
+product diff against the base (non-ticket): 1 path(s): autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts 
+source diff against the base: 0 path(s)
+stray scratch files left by my probes in the tests folder (zz-*): 0
+the machine's /.dockerenv untouched: -rwxr-xr-x 1 nobody nogroup 0 2026-12-08 15:07 /.dockerenv
+# exit 0  (2026-12-15T01:58:22Z)

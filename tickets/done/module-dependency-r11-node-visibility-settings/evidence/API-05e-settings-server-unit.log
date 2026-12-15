@@ -1,0 +1,468 @@
+# API-05e-settings-server-unit | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T20:52:07Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/group-layer.sh settings server-unit
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+group settings layer server-unit: 7 files (the catalog's list)
+  tests/unit/api/graphql/types/settings/server-settings.test.ts
+  tests/unit/api/rest/settings/person-picture-access.test.ts
+  tests/unit/person-profile/person-profile-service.test.ts
+  tests/unit/personal-settings/personal-setting-record.test.ts
+  tests/unit/personal-settings/personal-settings-service.test.ts
+  tests/unit/personal-settings/personal-settings-write-forms.test.ts
+  tests/unit/services/settings/server-settings-service.test.ts
+$ pnpm exec vitest run <settings server-unit files> --no-watch --reporter=verbose
+
+ RUN  v4.1.12 /tmp/api106r11/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api106r11/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:43219) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists available settings excluding API keys
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > sorts settings by key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > includes predefined settings from effective runtime values even when not persisted in config data
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes compaction predefined settings with typed descriptions
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > saves and reads the nonsecret numeric context override, including clearing it
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting OPENAI_API_KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_APIKEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_API-KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_ACCESS_TOKEN write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting customPassword write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_SECRET write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE_KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE-KEY write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_CREDENTIAL write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_TOKENS write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE_SECRET write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting PREFIX_AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE write-only and absent from ordinary reads
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes Codex sandbox mode as predefined editable metadata
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes media default model settings as predefined editable metadata
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes and validates the live response update interval
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > updates settings successfully
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > treats a leftover compaction-model value as an inert, deletable custom setting
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: AUTOBYTEUS_COMPACTION_MODEL_SETTINGS
+Server setting 'AUTOBYTEUS_COMPACTION_MODEL_SETTINGS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined)
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined)
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover remote AutoByteus host value as an ordinary deletable custom setting
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_LLM_SERVER_HOSTS' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes the Claude one-hour prompt cache toggle and accepts only true or false
+Initialized server settings service with 39 predefined settings
+Server setting 'CLAUDE_AGENT_SDK_ONE_HOUR_PROMPT_CACHE' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes "Show internal agents" (autobyteus-308) and persists only true or false
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_SHOW_INTERNAL_AGENTS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid predefined Codex sandbox values before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > preserves custom setting values without predefined normalization
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists dynamic media model identifiers without static allowed-value validation
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes featured catalog items as predefined editable metadata
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > normalizes valid featured catalog settings before persistence
+Initialized server settings service with 39 predefined settings
+Server setting 'AUTOBYTEUS_FEATURED_CATALOG_ITEMS' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects duplicate featured catalog identities before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid featured catalog JSON before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_EDIT_MODEL
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_IMAGE_EDIT_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_GENERATION_MODEL
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_IMAGE_GENERATION_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_SPEECH_GENERATION_MODEL
+Initialized server settings service with 39 predefined settings
+Server setting 'DEFAULT_SPEECH_GENERATION_MODEL' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas after successful unrelated setting updates
+Initialized server settings service with 39 predefined settings
+Added new custom server setting: CUSTOM_SETTING
+Server setting 'CUSTOM_SETTING' updated
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when an update fails before persistence
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when media default persistence fails
+Initialized server settings service with 39 predefined settings
+
+stderr | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when media default persistence fails
+Error updating server setting 'DEFAULT_IMAGE_GENERATION_MODEL'
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when update fails
+Initialized server settings service with 39 predefined settings
+
+stderr | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when update fails
+Error updating server setting 'CUSTOM_SETTING'
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects updating system-managed settings
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > accepts any setting key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > deletes custom settings successfully
+Initialized server settings service with 39 predefined settings
+Server setting 'CUSTOM_SETTING' deleted
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects deleting predefined settings
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when deleting missing settings
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reads a boolean setting as true, false, or null for the requested key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists a boolean setting as normalized strings for the requested key
+Initialized server settings service with 39 predefined settings
+
+stdout | tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a stored retired ENABLE_PROJECTS value as an ordinary, deletable custom setting
+Initialized server settings service with 39 predefined settings
+Server setting 'ENABLE_PROJECTS' deleted
+
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists available settings excluding API keys 3ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > sorts settings by key 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > includes predefined settings from effective runtime values even when not persisted in config data 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes compaction predefined settings with typed descriptions 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > saves and reads the nonsecret numeric context override, including clearing it 2ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting OPENAI_API_KEY write-only and absent from ordinary reads 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_APIKEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_API-KEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_ACCESS_TOKEN write-only and absent from ordinary reads 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting customPassword write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_SECRET write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE_KEY write-only and absent from ordinary reads 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_PRIVATE-KEY write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_CREDENTIAL write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting CUSTOM_TOKENS write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE_SECRET write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > keeps credential-like setting PREFIX_AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE write-only and absent from ordinary reads 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes Codex sandbox mode as predefined editable metadata 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes media default model settings as predefined editable metadata 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes and validates the live response update interval 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > updates settings successfully 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > treats a leftover compaction-model value as an inert, deletable custom setting 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_OTHER_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined) 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover AUTOBYTEUS_CONTEXT_FILE_AUDIO_VIDEO_MAX_MB value as an ordinary deletable custom setting (no size-limit setting is predefined) 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a leftover remote AutoByteus host value as an ordinary deletable custom setting 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes the Claude one-hour prompt cache toggle and accepts only true or false 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes "Show internal agents" (autobyteus-308) and persists only true or false 1ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid predefined Codex sandbox values before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > preserves custom setting values without predefined normalization 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists dynamic media model identifiers without static allowed-value validation 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > exposes featured catalog items as predefined editable metadata 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > normalizes valid featured catalog settings before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects duplicate featured catalog identities before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects invalid featured catalog JSON before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_EDIT_MODEL 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_IMAGE_GENERATION_MODEL 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reloads media tool schemas after successful media default update for DEFAULT_SPEECH_GENERATION_MODEL 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas after successful unrelated setting updates 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when an update fails before persistence 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > does not reload media tool schemas when media default persistence fails 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when update fails 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects updating system-managed settings 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > accepts any setting key 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > deletes custom settings successfully 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > rejects deleting predefined settings 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > returns error when deleting missing settings 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > reads a boolean setting as true, false, or null for the requested key 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > persists a boolean setting as normalized strings for the requested key 0ms
+ ✓ tests/unit/services/settings/server-settings-service.test.ts > ServerSettingsService > lists a stored retired ENABLE_PROJECTS value as an ordinary, deletable custom setting 0ms
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:43236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a personal-only save writes no package file; the effective definition has the personal tool (AC-001)
+Agent Definition with ID solution-designer updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a description change with a personal tool writes the description; the file keeps the base tools
+Agent Definition with ID solution-designer updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a description change with a personal tool writes the description; the file keeps the base tools
+Agent Definition with ID solution-designer updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > reset removes the field; the effective value is the base again (AC-005)
+Agent Definition with ID solution-designer updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > team-local and Org-owned agents use personal settings; an Org-owned personal-only save now succeeds (R-7)
+Agent Definition with ID team-local-agent:se-team:lead updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > team-local and Org-owned agents use personal settings; an Org-owned personal-only save now succeeds (R-7)
+Agent Definition with ID agent-org-owned-agent:my-org:helper updated successfully.
+
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a personal-only save writes no package file; the effective definition has the personal tool (AC-001) 41ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a description change with a personal tool writes the description; the file keeps the base tools 28ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > reset removes the field; the effective value is the base again (AC-005) 19ms
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a built-in agent keeps its tools personally; the user's own agent is written to its files as before
+Agent Definition with ID autobyteus-daily-assistant updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a built-in agent keeps its tools personally; the user's own agent is written to its files as before
+Agent Definition with ID my-agent updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > no semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003) > the user's own agent with a stored true loads without it, and a save drops the key and keeps every other one
+Agent Definition with ID my-agent updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > no semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003) > the user's own agent with a stored false loads without it, and a save drops the key and keeps every other one
+Agent Definition with ID my-agent updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > no semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003) > a package agent's file with the key is read without it, and a save writes no semantic memory personal setting and drops the key
+Agent Definition with ID solution-designer updated successfully.
+
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > team-local and Org-owned agents use personal settings; an Org-owned personal-only save now succeeds (R-7) 27ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > agents (shared, team-local, Org-owned; built-in; the user's own) > a built-in agent keeps its tools personally; the user's own agent is written to its files as before 25ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > no semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003) > the user's own agent with a stored true loads without it, and a save drops the key and keeps every other one 24ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > no semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003) > the user's own agent with a stored false loads without it, and a save drops the key and keeps every other one 25ms
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > an avatar-only save writes no file; the avatar is personal
+Agent Team Definition with ID se-team updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > a personal avatar with a description change: team-config.json keeps the base avatar (MP-001)
+Agent Team Definition with ID se-team updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > a personal avatar with a description change: team-config.json keeps the base avatar (MP-001)
+Agent Team Definition with ID se-team updated successfully.
+
+stdout | tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > admission (the GraphQL lists and run starts) reads the effective Team
+Agent Team Definition with ID se-team updated successfully.
+
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > no semantic memory switch (autobyteus-554 REQ-002, REQ-003, AC-003) > a package agent's file with the key is read without it, and a save writes no semantic memory personal setting and drops the key 24ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > an avatar-only save writes no file; the avatar is personal 36ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > a personal avatar with a description change: team-config.json keeps the base avatar (MP-001) 30ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > Teams > admission (the GraphQL lists and run starts) reads the effective Team 14ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > Orgs > an avatar-only save from the editor payload writes no file; the avatar is personal (MP-002) 48ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > Orgs > a personal avatar with a member change: org-config.json keeps the base avatar 51ms
+ ✓ tests/unit/personal-settings/personal-settings-write-forms.test.ts > Orgs > reset of the avatar returns to the package's 24ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > scope (contract §8) > applies to registered packages and to the built-in agents, not to the user's own definitions 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > apply (contract §5) > returns the base value unchanged when there is no record (V-D) 1ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > apply (contract §5) > removes, then appends added names; replaces avatar and runtime/model as one unit 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > apply (contract §5) > never applies to a definition outside the scope, even with a record under its key 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > apply (contract §5) > applies avatar and runtime/model to Teams 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > stores differences from the base only, and writes nothing for a save equal to the base 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > removes a field when the value returns to the base, and the record when it becomes empty 4ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > clears the user's picture for null, storing nothing 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > clears the user's picture for "", storing nothing 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > clears the user's picture for "  ", storing nothing 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > clears the user's picture for "/rest/definition-avatars/agent/solution-designer?v=0123456789ab", storing nothing 4ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > clears the user's picture for "http://127.0.0.1:1/rest/definition-avatars/agent/x?v=old", storing nothing 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > never stores a package-picture address as the user's picture 0ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > leaves an absent field as it is, and drops a runtime/model that does not name both 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > resets one setting; refuses tools on a Team 4ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > has no semantic memory setting: every agent has semantic memory (autobyteus-554 REQ-002) 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > edits and resets (contract §6) > announces only the lists of the changed kinds 1ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > capture of package-file edits (contract §7.2, V-C) > turns the user's edits on the installed revision into a record, applied on top of the new revision 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > capture of package-file edits (contract §7.2, V-C) > yields nothing for an unchanged file and keeps an existing record (safe at every update) 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > capture of package-file edits (contract §7.2, V-C) > merges lists into the record and never overwrites an existing personal avatar or runtime/model 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > capture of package-file edits (contract §7.2, V-C) > is idempotent: disk [a, c], installed [a, b] → +c −b, the same again on the next update 1ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > the file (contract §2, §4) > is 2-space JSON with a trailing newline 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > the file (contract §2, §4) > an unreadable file means no personal settings, a warning, and a copy kept before the first rewrite (AC-007) 3ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > the file (contract §2, §4) > skips a stored semanticMemoryEnabled, applies the record's other fields, and drops it at the record's next write (autobyteus-554 REQ-003, DEC-006) 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > the file (contract §2, §4) > keeps entries it skips when it writes another record 2ms
+ ✓ tests/unit/personal-settings/personal-settings-service.test.ts > the file (contract §2, §4) > without a publisher, changes are written and not announced 2ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > maps available server settings from service 2ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > forwards updateServerSetting to service 1ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > forwards deleteServerSetting to service 0ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > returns the rich, value-free search configuration status 1ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > rejects removed or unsupported search providers without provisioning 0ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > forwards only the selected provider credential and serving configuration 0ms
+ ✓ tests/unit/api/graphql/types/settings/server-settings.test.ts > ServerSettingsResolver > returns a value-free stable rejection when provisioning fails 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > personal setting keys (contract §3.1, V-A) > builds and splits keys at the first ':' (IDs may contain ':') 1ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > personal setting keys (contract §3.1, V-A) > refuses an unknown kind, an empty ID and a key without a separator 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > keeps the valid records of the contract's sample 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only a field not allowed on its kind 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only an empty list 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only a duplicated list 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only the same name added and removed 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only an incomplete launch config 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only a launch config with an extra key 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only a non-object record 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips a record with only an empty avatar 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > tolerant record reader (contract §4, V-B) > skips only the invalid fields and both lists of an overlapping kind 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > record shape > orders fields as the file does and drops empty lists 0ms
+ ✓ tests/unit/personal-settings/personal-setting-record.test.ts > record shape > allows tools and skills on agents only; there is no semantic memory setting (autobyteus-554) 0ms
+ ✓ tests/unit/api/rest/settings/person-picture-access.test.ts > the person's picture behind the node's request gate > sends the picture to Bearer owner 10ms
+ ✓ tests/unit/api/rest/settings/person-picture-access.test.ts > the person's picture behind the node's request gate > sends the picture to Bearer phone 1ms
+ ✓ tests/unit/api/rest/settings/person-picture-access.test.ts > the person's picture behind the node's request gate > refuses a peer node's credential (403) and a request with none (401) 1ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > has no picture until one is set (no file), and reads nothing else 2ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > stores the picture's address, trimmed, and reads it back; the write leaves no temporary file 2ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > clears the picture for null: the file holds nothing 2ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > clears the picture for "": the file holds nothing 2ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > clears the picture for "   ": the file holds nothing 4ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > clears the picture for undefined: the file holds nothing 3ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > never stores a definition's package picture as the person's: /rest/definition-avatars/agent/writer?v=0123456789ab clears (669's input rule) 2ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > never stores a definition's package picture as the person's: http://127.0.0.1:1/rest/definition-avatars/agent_team/crew clears (669's input rule) 2ms
+ ✓ tests/unit/person-profile/person-profile-service.test.ts > PersonProfileService > reads a malformed or wrong-shaped file as no picture, with a warning, and the next save replaces it 3ms
+
+ Test Files  7 passed (7)
+      Tests  122 passed (122)
+   Start at  20:52:08
+   Duration  7.36s (transform 2.96s, setup 474ms, import 4.77s, tests 587ms, environment 0ms)
+
+# exit 0  (2026-12-14T20:52:15Z)

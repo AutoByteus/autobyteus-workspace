@@ -5,7 +5,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { NodeKeyPeerVerifier } from "../../../../src/remote-collaboration/channel/node-key-peer-verifier.js";
 import type { PeerPairingAnswer, PeerPairingClient } from "../../../../src/remote-collaboration/channel/peer-pairing-client.js";
 import type { NetworkMachine, PeerRoute } from "../../../../src/remote-collaboration/channel/peer-connector.js";
-import { RemoteCollaborationSettingsError } from "../../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
+import {
+  RemoteCollaborationSettingsError,
+  type RemoteCollaborationSettingsErrorCode,
+  type RemoteCollaborationSettingsErrorDetails,
+} from "../../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
 import { PeerPairing, PENDING_PAIR_REQUESTS_MAX, type PairingResponse } from "../../../../src/remote-collaboration/pairing/peer-pairing.js";
 import { PeerDirectory } from "../../../../src/remote-collaboration/settings/peer-directory.js";
 import { PeerStore } from "../../../../src/remote-collaboration/settings/peer-store.js";
@@ -67,7 +71,9 @@ const transport = (sender: () => TestNode): Pick<PeerPairingClient, "send" | "se
 const OWN_VPN = "private-network-own-vpn";
 const inTestVpn = (address: string): boolean => new URL(address).hostname.startsWith("10.77.0.");
 
-const makeNode = async (label: string, options: { now?: () => number; addresses?: string[]; machine?: TestMachine; vpnAddress?: string } = {}): Promise<TestNode> => {
+const makeNode = async (label: string, options: { now?: () => number; addresses?: string[]; machine?: TestMachine; vpnAddress?: string;
+  /** Replaces the identity probe: what each address this node asks answers. */
+  probe?: (at: string) => Promise<string> } = {}): Promise<TestNode> => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), `pairing-${label}-`)); roots.push(dir);
   const nodeId = nodeIdOf(label);
   const address = `http://${label}:29700`;
@@ -83,6 +89,7 @@ const makeNode = async (label: string, options: { now?: () => number; addresses?
       const machine = on?.machine ?? null;
       if (on && on.provider !== TS) throw new Error("not this network");
       probes.push({ address: at, machine });
+      if (options.probe) return options.probe(at);
       const there = network.get(at);
       if (!there || (there.machine?.privateAddress === at) !== (machine !== null) || (machine !== null && there.machine!.id !== machine)) throw new Error("refused");
       return there.nodeId;
@@ -198,9 +205,18 @@ describe("PeerPairing: your own nodes, one click (contract §3 case 1)", () => {
     const a = await makeNode("alpha", { addresses: ["http://nowhere:1", other.address] });
     const b = await makeNode("beta");
     const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    // The asking node keeps the other node's code and why each of its addresses did not answer there (autobyteus-27).
     await expect(a.pairing.pair({ address: b.address, grant })).rejects.toMatchObject({ code: "PEER_PAIRING_REFUSED",
-      message: "This node reaches the asking node at none of the addresses it gave." });
-    await expect(a.pairing.pair({ address: b.address })).rejects.toMatchObject({ code: "PEER_PAIRING_REFUSED" });
+      message: "This node reaches the asking node at none of the addresses it gave: "
+        + `http://nowhere:1 could not be reached: refused.; A different node answered at ${other.address}.`,
+      details: { address: b.address, refusedCode: "PAIR_ADDRESS_UNREACHABLE", addresses: [
+        { address: "http://nowhere:1", code: "PEER_UNREACHABLE", message: "http://nowhere:1 could not be reached: refused." },
+        { address: other.address, code: "PEER_IDENTITY_MISMATCH", message: `A different node answered at ${other.address}.` },
+      ] } });
+    // Without a grant the other node says only that it did not reach the asker (CR27-003).
+    const asked = await a.pairing.pair({ address: b.address }).catch((error: unknown) => error);
+    expect(asked).toMatchObject({ code: "PEER_PAIRING_REFUSED", message: "This node reaches the asking node at none of the addresses it gave." });
+    expect((asked as RemoteCollaborationSettingsError).details).toStrictEqual({ address: b.address, refusedCode: "PAIR_ADDRESS_UNREACHABLE" });
     expect([...await a.peers.list(), ...await b.peers.list(), ...b.pairing.pendingRequests(), ...a.pairing.outstandingRequests()]).toEqual([]);
     // The grant was not spent by the refused request: offered an address that answers as A, it still pairs.
     await expect(b.pairing.receivePair({ nodeId: a.nodeId, name: "alpha", publicKey: a.key.publicKeyText, addresses: ["http://alpha:29700"], grant }, null))
@@ -431,5 +447,133 @@ describe("PeerPairing: over Your VPN (autobyteus-736 C-4, DS-4)", () => {
     const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
     await expect(a.pairing.pair({ address: b.address, nodeId: b.nodeId, grant })).resolves.toMatchObject({
       state: "paired", peer: { address: b.address, machine: null, provider: null } });
+  });
+});
+
+describe("PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036)", () => {
+  const fails = (code: RemoteCollaborationSettingsErrorCode, message: string, details: RemoteCollaborationSettingsErrorDetails) =>
+    async (): Promise<string> => { throw new RemoteCollaborationSettingsError(code, message, details); };
+
+  it("B's 409 names each offered address with the probe's own code, reason and message, over the private network too", async () => {
+    const slow = "http://slow:1"; const relayDown = "http://relay-down:1"; const another = "http://another:1";
+    const notNode = "http://not-a-node:1"; const hostRefused = "http://host-refused:1"; const migrating = "http://migrating:1";
+    const broken = "http://broken:1"; const odd = "http://odd:1";
+    const probes: Record<string, () => Promise<string>> = {
+      [slow]: fails("PEER_UNREACHABLE", `${slow} could not be reached: it did not answer in time.`, { reason: "timeout", address: slow }),
+      [relayDown]: fails("PEER_UNREACHABLE", `${relayDown} could not be reached: the network relay is not running.`, { address: relayDown }),
+      [another]: async () => nodeIdOf("another"),
+      [notNode]: fails("PEER_NOT_AUTOBYTEUS", `${notNode} is not an AutoByteus node.`, { address: notNode }),
+      [hostRefused]: fails("PEER_HOST_REFUSED", `${hostRefused} refuses the name host-refused.`, { address: hostRefused, host: "host-refused" }),
+      [migrating]: fails("NODE_IDENTITY_NOT_MIGRATED", `${migrating}: its identity waits for its data migration.`, { address: migrating }),
+      [broken]: async () => { throw new TypeError("Invalid URL"); },
+      [odd]: async () => { throw "x".repeat(400); },
+    };
+    const a = await makeNode("alpha");
+    const b = await makeNode("beta", { probe: (at) => probes[at]!() });
+    const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    const failures = [
+      { address: slow, code: "PEER_UNREACHABLE", reason: "timeout", message: `${slow} could not be reached: it did not answer in time.` },
+      { address: relayDown, code: "PEER_UNREACHABLE", message: `${relayDown} could not be reached: the network relay is not running.` },
+      { address: another, code: "PEER_IDENTITY_MISMATCH", message: `A different node answered at ${another}.` },
+      { address: notNode, code: "PEER_NOT_AUTOBYTEUS", message: `${notNode} is not an AutoByteus node.` },
+      { address: hostRefused, code: "PEER_HOST_REFUSED", message: `${hostRefused} refuses the name host-refused.` },
+      { address: migrating, code: "NODE_IDENTITY_NOT_MIGRATED", message: `${migrating}: its identity waits for its data migration.` },
+      { address: broken, code: "PEER_UNREACHABLE", message: `${broken} could not be reached: Invalid URL.` },
+      { address: odd, code: "PEER_UNREACHABLE", message: `${odd} could not be reached: ${"x".repeat(400)}.`.slice(0, 300) },
+    ];
+    await expect(b.pairing.receivePair({ nodeId: a.nodeId, name: "alpha", publicKey: a.key.publicKeyText, addresses: Object.keys(probes), grant },
+      { provider: TS, machine: "machine-alpha", account: null })).resolves.toStrictEqual({ status: 409, answer: {
+        code: "PAIR_ADDRESS_UNREACHABLE",
+        message: `This node reaches the asking node at none of the addresses it gave: ${failures.map((failure) => failure.message).join("; ")}`,
+        addresses: failures,
+      } });
+    expect(await b.peers.list()).toEqual([]);
+  });
+
+  it("CR27-003: only a grant holder learns why; a request-ID pair gets the fixed answer, on any connection, and nothing is kept", async () => {
+    const slow = "http://slow:1"; const another = "http://another:1";
+    const probes: Record<string, () => Promise<string>> = {
+      [slow]: fails("PEER_UNREACHABLE", `${slow} could not be reached: it did not answer in time.`, { reason: "timeout", address: slow }),
+      [another]: async () => nodeIdOf("another"),
+    };
+    const a = await makeNode("alpha");
+    const b = await makeNode("beta", { probe: (at) => probes[at]!() });
+    const asks = { nodeId: a.nodeId, name: "alpha", publicKey: a.key.publicKeyText, addresses: [slow, another] };
+    const { grant } = b.pairing.createGrant({ relation: "own", forNodeId: a.nodeId });
+    await expect(b.pairing.receivePair({ ...asks, grant }, null)).resolves.toStrictEqual({ status: 409, answer: {
+      code: "PAIR_ADDRESS_UNREACHABLE",
+      message: "This node reaches the asking node at none of the addresses it gave: "
+        + `${slow} could not be reached: it did not answer in time.; A different node answered at ${another}.`,
+      addresses: [
+        { address: slow, code: "PEER_UNREACHABLE", reason: "timeout", message: `${slow} could not be reached: it did not answer in time.` },
+        { address: another, code: "PEER_IDENTITY_MISMATCH", message: `A different node answered at ${another}.` },
+      ],
+    } });
+    for (const caller of [null, { provider: TS, machine: "machine-alpha", account: null }]) {
+      await expect(b.pairing.receivePair({ ...asks, requestId: "r".repeat(22) }, caller)).resolves.toStrictEqual({ status: 409, answer: {
+        code: "PAIR_ADDRESS_UNREACHABLE", message: "This node reaches the asking node at none of the addresses it gave.",
+      } });
+    }
+    // The two forms ask the same addresses; only what the answer says differs.
+    expect(b.probes.map((probe) => probe.address)).toEqual([slow, another, slow, another, slow, another]);
+    expect([...await b.peers.list(), ...b.pairing.pendingRequests()]).toEqual([]);
+  });
+
+  it("a grant that is not valid here is refused before any address is asked", async () => {
+    const a = await makeNode("alpha"); const b = await makeNode("beta");
+    const asks = { nodeId: a.nodeId, name: "alpha", publicKey: a.key.publicKeyText, addresses: ["http://nowhere:1"] };
+    const forAnother = b.pairing.createGrant({ relation: "own", forNodeId: nodeIdOf("other") }).grant;
+    for (const grant of ["not-a-grant", forAnother]) {
+      await expect(b.pairing.receivePair({ ...asks, grant }, null)).resolves.toStrictEqual({ status: 403, answer: {
+        code: "PAIRING_GRANT_INVALID", message: "This pairing grant is not valid here. Pair again.",
+      } });
+    }
+    expect(b.probes).toEqual([]);
+  });
+
+  /** A node at `http://other:1` that answers every pair message 409 with `body`; A's refusal after asking it. */
+  const refusalFrom = async (body: Record<string, unknown> | null) => {
+    network.set("http://other:1", { machine: null, pairing: { receivePair: async () => ({ status: 409, answer: body }) } } as unknown as TestNode);
+    const a = await makeNode("alpha");
+    const refusal = await a.pairing.pair({ address: "http://other:1", grant: "g" }).catch((error: unknown) => error);
+    expect(refusal).toBeInstanceOf(RemoteCollaborationSettingsError);
+    expect(refusal).toMatchObject({ code: "PEER_PAIRING_REFUSED" });
+    return refusal as RemoteCollaborationSettingsError;
+  };
+  const detailsAfter = async (body: Record<string, unknown> | null) => (await refusalFrom(body)).details;
+  const ENTRY = { address: "http://x:1", code: "PEER_UNREACHABLE", reason: "timeout", message: "late" };
+
+  it("A takes the other node's code and entries, cutting a long message and dropping an unknown reason or field", async () => {
+    await expect(detailsAfter({ code: "PAIR_ADDRESS_UNREACHABLE", message: "No.", addresses: [
+      ENTRY, { address: "http://y:1", code: "PEER_UNREACHABLE", reason: "sunspots", message: "m".repeat(400), secret: "s" },
+    ] })).resolves.toStrictEqual({ address: "http://other:1", refusedCode: "PAIR_ADDRESS_UNREACHABLE", addresses: [
+      ENTRY, { address: "http://y:1", code: "PEER_UNREACHABLE", message: "m".repeat(300) },
+    ] });
+    await expect(detailsAfter({ code: "C".repeat(64), addresses: Array(16).fill(ENTRY) }))
+      .resolves.toMatchObject({ refusedCode: "C".repeat(64), addresses: Array(16).fill(ENTRY) });
+  });
+
+  it.each([
+    ["not an array", "http://x:1"],
+    ["an object", { 0: ENTRY }],
+    ["17 entries", Array(17).fill(ENTRY)],
+    ["an entry that is no object", [ENTRY, null]],
+    ["an entry without a message string", [{ ...ENTRY, message: 1 }]],
+    ["an entry without an address string", [{ ...ENTRY, address: undefined }]],
+  ])("A drops `addresses` that are %s, and keeps the refusal and its code", async (_label, addresses) => {
+    await expect(detailsAfter({ code: "PAIR_ADDRESS_UNREACHABLE", message: "No.", addresses }))
+      .resolves.toStrictEqual({ address: "http://other:1", refusedCode: "PAIR_ADDRESS_UNREACHABLE" });
+  });
+
+  it.each(["PEER_ON_FIRE", "constructor"])("one entry with the unknown code %s drops `addresses`; the refusal keeps its code and message", async (code) => {
+    const refusal = await refusalFrom({ code: "PAIR_ADDRESS_UNREACHABLE", message: "No.", addresses: [ENTRY, { ...ENTRY, code }] });
+    expect(refusal.message).toBe("No.");
+    expect(refusal.details).toStrictEqual({ address: "http://other:1", refusedCode: "PAIR_ADDRESS_UNREACHABLE" });
+  });
+
+  it("A drops a code that is no short string, and a refusal without a body still reads as refused", async () => {
+    await expect(detailsAfter({ code: 42 })).resolves.toStrictEqual({ address: "http://other:1" });
+    await expect(detailsAfter({ code: "C".repeat(65) })).resolves.toStrictEqual({ address: "http://other:1" });
+    await expect(detailsAfter(null)).resolves.toStrictEqual({ address: "http://other:1" });
   });
 });

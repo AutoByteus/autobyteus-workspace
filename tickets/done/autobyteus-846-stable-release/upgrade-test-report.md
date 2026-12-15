@@ -1,0 +1,26 @@
+# Upgrading from 1.5.16 to 1.5.17
+
+## Windows: native node to setup, not an import
+
+[Isolated Windows Actions job](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49481298670/job/152325180904), diagnostic 88a145afe6. See evidence/windows-upgrade.log.txt and windows-upgrade.yml.txt. Installed released 1.5.16 in a clean runner, saw server listening and health after 15 seconds and a clean exit with code 0. Added a test marker alongside the native server data. Installed released beta.6 over it. Both installer hashes verified. Windows setup, Electron, installer sources unchanged from beta.6 through 243af4955b (the four web paths are tests). This was not a stable installer test.
+
+The actual window said “Setting up your AutoByteus…”, WSL already on, download (2,777,653,682 bytes), set up on D: (about 10 GB), then start. The native SQLite hash and marker were unchanged before launch, on that screen and after quitting. No action to proceed on this Server 2025 runner. No Windows 11 user device touched. The founder reports beta works on his PC.
+
+The installer leaves the old files; the node does **not** import them (FU-792-02). windowsSetup.ts checks for the app's WSL distribution, not the native data. windowsDistribution.ts and wslHost.ts use the separate AutoByteus distribution. docker/wsl/layer/autobyteus-wsl-start creates the new data area under /home/autobyteus/data; windowsSharedFolders.ts excludes .autobyteus. No native data importer in the path. Old agents, runs, installed apps, settings and keys remain under the user's .autobyteus on Windows; the new local node starts empty. Re-add keys, log in, install apps and pair again. This is different from an existing WSL user: see 840 API-840-10, real Windows layer update on a beta.3 installation. Not evidence of native import or a fresh Windows 11 setup in this run.
+
+FU-840-02 recheck waived, not proven or mitigated (DR-002/003). Separate from the installer diagnostic. Both disposable diagnostic branches deleted on GitHub and locally. No secrets or release jobs on these branches.
+
+## Application data: direct update, no intermediate beta
+
+evidence/apps.log.txt. On macOS arm64 used the real packaged server in the SHA-256 verified released 1.5.16 ZIP, not the running app, with an empty isolated home, database and files. Adapted the 816 API-05 fixture and Lead Radar harness 245a813 for contract 7, request rather than target, current packages and comparison before as well as after updates. Local signed test listing of checksum-verified public tarballs, scripted model and search service, three synthetic secrets. No customer data or real API credentials. Production listing verified separately without overrides (evidence/catalog.log.txt); both newest package hashes match it.
+
+1. Installed Lead Radar 1.2.0 and Proofline 0.3.0 on released 1.5.16. Configured both; created three searches with nine leads and nine drafts. Stopped the node.
+2. On the same path restored the stopped snapshot, ran the built 243af4955b server. Both apps remained available without updating. Two updates offered. Compared the full captured state before accepting updates.
+3. As owner, updated to Lead Radar 1.2.2 and Proofline 0.3.1 through updateListedApplication. Compared all preexisting search, lead and draft fields, settings (including the Proofline model), IDs, folder names and vault row digest. Repeated after a second start. All matched. Read-only SQLite check across the stopped roots: every prior row retained in all populated tables (27 Prisma, 79 data migrations, 3 encrypted credentials, 1 encryption metadata, 1 usage coverage). No app-data migration source delta since stable. This proves listing installs and node storage, not manual folder imports, every user workflow or real provider calls.
+
+## Existing Docker node
+
+Level 3 on both versions, identical system-level.json and verified system part. The 1.5.16 Dockerfile already sets /opt/autobyteus/system-level. Its marker selects node installs in agent-runtime-node-policy.ts. No system-level raise, Windows base replacement or engine publication.
+
+- evidence/old-node.log.txt: exported the **1.5.16** starter from Git. Adapted only its test fixtures (level 3, 1.5.16 → 1.5.17) and its update-flow test including a second image at level 2. Real starter, socket, signed fixture tar, child processes and health check, not production-signed software. Level 3 accepted and switched after self-check. Level 2 refused NEEDS_NEW_IMAGE with the image upgrade command and kept the existing server PID.
+- 344 evidence/api-e2e/API-07-r2-vncuser-concurrent.txt on an older image with newer server: four UPDATE successes, missing DeepSeek Harness INSTALL succeeded under uid 1000. API-04b-agent-runtimes-page.txt covers the missing entry with automatic updates off. API-06-upgrade.txt shows all five versions after replacing the image with the same volumes; the four home markers survive. Reused the real-image results: no change under docker or src/runtime-management between beta.5 and 243af4955b. This run didn't touch any Docker daemon. An in-place server update does not replace the base image. Allow time for the first check; a missing runtime installs when automatic updates are on. Runtime availability is not a provider sign-in.

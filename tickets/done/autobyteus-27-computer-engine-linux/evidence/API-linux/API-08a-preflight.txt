@@ -1,0 +1,589 @@
+API-08a | DEC-033 item 2 preparation · 2026-12-13 UTC · W cfe6024d96 (test-only commit: rfb-viewer helper, CEL windows, View/Control, QR-001 case); E d633531330.
+Commands: harness/prep-08a.sh, harness/install-08a.py, harness/replay-08a.py. The stop rules are recorded in api-e2e-coverage-investigation.md, 'API-08 CEL-02…13 plan'. Gap found by the run itself: the inert proof did not include the Install's own end line, so it missed the timer fault recorded in API-08a-stop.txt.
+== server typecheck after the test edits
+
+> autobyteus-server-ts@0.1.1 pretypecheck /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 785ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+
+> autobyteus-server-ts@0.1.1 typecheck /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 18.0s
+[typecheck] server tests (tsconfig.tests.json): 849 errors, exit 2, 53.9s
+
+Production files must have no type errors:
+../applications/brief-studio/frontend-src/generated/graphql-client.ts(1,40): error TS2307: Cannot find module '@autobyteus/application-frontend-sdk' or its corresponding type declarations.
+[typecheck] production errors: 1; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+== preparation (prep-08a.sh)
+== preflight
+2026-12-13T21:16:39+00:00
+cfe6024d96a023d5c9e93250a37b8be03ee17ef0
+d63353133069c0f6256da309d08c3618c7a91551
+5932f152395041935f535fcf3eb35349eefa36c06001bba3f357102a9f5f0c43  autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts
+4690ca8a2a3d9a27f4878024baf17f8fb5f914f410842f785d9b4dbbb6a1967f  autobyteus-server-ts/tests/e2e/computers/helpers/rfb-viewer.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts: OK
+autobyteus-server-ts/tests/e2e/computers/helpers/rfb-viewer.ts: OK
+0 2082 1311693 /usr/bin/qemu-system-x86_64
+1000 2082 3541943 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17 
+/dev/sdc2 ext4   8:34 
+964296704	/home/ryan-ai/hdd_drive/ab27
+Dateisystem       1B-Blöcke     Benutzt    Verfügbar Verw% Eingehängt auf
+/dev/sdb1      491106508800 66851086336 399233306624   15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 22:16:39 up 5 days,  7:38,  1 user,  load average: 0,21, 0,55, 1,17
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 25694060544 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 7067316224 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+== copy
+2026-12-13T21:16:44+00:00
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786434 700 /home/ryan-ai/hdd_drive/ab27/w
+1086173184	/home/ryan-ai/hdd_drive/ab27
+3106897920	/home/ryan-ai/hdd_drive/ab27
+== links
+2026-12-13T21:17:27+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+5932f152395041935f535fcf3eb35349eefa36c06001bba3f357102a9f5f0c43  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts
+4690ca8a2a3d9a27f4878024baf17f8fb5f914f410842f785d9b4dbbb6a1967f  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/rfb-viewer.ts
+5c35e64c1037bbedf8fca35fc7937928a2a7a39db79cd256235533d8905ec46b  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-node.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+== build
+2026-12-13T21:17:28+00:00
+ 22:17:28 up 5 days,  7:38,  1 user,  load average: 0,83, 0,67, 1,18
+(node:1191392) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+3157471232	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T21:18:04+00:00
+PREP OK
+== installed scripts and their diffs from the API-11i originals (install-08a.py)
+installed guard.py 440c2bafe866fb12dfe59ba74e3eacbf169811bb3b0d098d1be2a6b68b934d7b
+installed monitor.py 8fe24fac9dd97b8a0e0fb9da97e0a0be821fc43a723123e0d796899046295135
+installed controls.py a6f31eeb4214d03fae353b61314e380a80e079fe2342c34d630fd1f8c4e7368e
+installed observe.mjs 7655978cf79ecbf00001f91dd87b358e135f26849d7649913fe993988229fc2f
+installed inert.mjs 1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada
+head cfe6024d api 2065 786433 w 2065 786434 entry 1082104 hook 821759
+== diff guard.py
+110a111,127
+> def gone(pid,b):
+>  """That process, and not a later one with its number, has exited."""
+>  if pid in pool and pool[pid][1][0]==b and not done(pool[pid][0]):return False
+>  try:return birth(pid)!=b or status(pid)[0] in ('Z','X')
+>  except (FileNotFoundError,ProcessLookupError):return True
+> def rebind_server(key):
+>  """CEL stops and restarts its node: a new server is bound only after the bound one is gone, on the same data."""
+>  global server_identity
+>  if server_identity is not None and server_identity!=key and server_identity[3:5]==key[3:5] and gone(*server_identity[:2]):
+>   event("server-released",*server_identity[:2]);server_identity=None
+> def release_instance():
+>  """A removed machine (Remove, or an unfinished Install cleared): a later one is bound, once no guest process lives."""
+>  global instance
+>  if instance is None or any(x[4].startswith('qemu-system') and not done(h) for h,x in pool.values()):return
+>  try:same=ident(T/instance[0]/'vm/c8ce75/c')==instance[1]
+>  except (FileNotFoundError,NotADirectoryError):same=False
+>  if not same:event("instance-released",*instance);instance=None
+119c136
+<  record=run/"API-11i/folders-paths.json"
+---
+>  record=run/"API-08a/cel-paths.json"
+125c142
+<  must(ident(entry)==(2065,30049038) and ident(hook)==(2065,29793263),"server files changed")
+---
+>  must(ident(entry)==(2065,1082104) and ident(hook)==(2065,821759),"server files changed")
+136a154
+>  rebind_server(key)
+182a201
+>  release_instance()
+== diff monitor.py
+93a94,233
+> # CEL PLAN BEGIN
+> GRACE=10.0
+> ANY=frozenset({'lima-fatal','guest-failed','guest-timeout'})
+> # What a case's own forced stop may leave behind, only between its two markers (plus GRACE after it closes).
+> ALLOWED={'CEL-09-SIGTERM':ANY|{'vanished','install-cancelled'},'CEL-09-SIGKILL':ANY|{'vanished','install-cancelled'},
+>  'CEL-05':ANY,'CEL-06':ANY,'CEL-07':ANY,'CEL-12':ANY,'CEL-13':ANY,'CEL-08':ANY|{'vanished'},
+>  'CEL-11':ANY|{'engine-aborted'},'CEL-10':ANY|{'vanished'}}
+> SHARES=('SHARED','ADDED','COMPUTERS')
+> REQUIRED=('CEL-disk','CEL-09','CEL-02','CEL-03','CEL-04','CEL-05','CEL-06','CEL-07','CEL-12','CEL-13','CEL-08','CEL-11',
+>  'CEL-10','CEL-QR-001','CEL-cleanup',*('window-%s-%s'%(edge,label) for label in ALLOWED for edge in ('open','closed')))
+> storage=re.compile(rb'\bEIO\b|\bENOSPC\b|I/O error|[Ii]nput/output error')
+> install_pending=False;windows={};heads={}
+> # CEL PLAN END
+> def plain(p):
+>  return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)
+> 
+> def seed_mounts(c):
+>  """The 9p shares this boot's cidata.iso gives cloud-init: {tag: guest mount point}."""
+>  f=c/'cidata.iso';ownedfile(f)
+>  fd=os.open(f,os.O_NOFOLLOW|os.O_RDONLY)
+>  a=new();entry=ptr()
+>  try:
+>   assert a and iso(a)==0 and openfd(a,fd,32768)==0
+>   while header(a,ct.byref(entry))==0:
+>    if pathof(entry) not in (b'user-data',b'./user-data',b'/user-data'):continue
+>    n=length(entry)
+>    assert filetype(entry)==stat.S_IFREG and 0<n<=1<<20
+>    buf=ct.create_string_buffer(n)
+>    assert read(a,buf,n)==n
+>    rows=[m for m in (yaml.safe_load(buf.raw).get('mounts') or []) if m[2]=='9p']
+>    tags={m[0]:plain(m[1]) for m in rows}
+>    assert len(tags)==len(rows)
+>    return tags
+>   raise ValueError('no user-data in cidata.iso')
+>  finally:
+>   release(a);os.close(fd)
+> 
+> def lima_mounts(cfg):
+>  """lima.yaml's own list: {guest mount point: host location}."""
+>  return {m['mountPoint']:m['location'] for m in cfg.get('mounts') or []}
+> 
+> def read_windows():
+>  """Notes each marker file a case wrote around its deliberate interruption."""
+>  global install
+>  for f in sorted((run/case).glob('window-*.json')):
+>   m=re.fullmatch(r'window-(open|closed)-(CEL-[0-9A-Z-]+)\.json',f.name)
+>   if not m or m[2] not in ALLOWED:cease('unplanned window marker '+f.name)
+>   edge,label=m.groups()
+>   marked=windows.setdefault(label,{})
+>   if edge not in marked:
+>    marked[edge]=time.monotonic();note('window',edge,label)
+>    install=None # an Install the case halts itself has no end to wait for
+> 
+> def excused(kind,detail):
+>  """A forced stop's own trace, tolerated only inside that case's window; anything else stops the run."""
+>  read_windows()
+>  now=time.monotonic()
+>  for label,marked in windows.items():
+>   if 'open' in marked and ('closed' not in marked or now-marked['closed']<=GRACE) and kind in ALLOWED[label]:
+>    note('interruption',label,kind,redact(detail));return True
+>  return False
+> 
+> def vanishing(what,read_it):
+>  """Remove and an unfinished Install's clearing delete the machine while the monitor reads it."""
+>  try:return read_it()
+>  except (FileNotFoundError,NotADirectoryError):
+>   if excused('vanished',what):return None
+>   raise
+> 
+> def present(folder):
+>  """An owned directory, or already gone (a case or the test's own cleanup deletes them)."""
+>  try:owned(folder);return True
+>  except (FileNotFoundError,NotADirectoryError):return False
+> 
+> def replaced(f,ident):
+>  """A new file under a reused inode: its first line is not the one read before."""
+>  f.seek(0);head=f.readline(512)
+>  old=heads.get(ident)
+>  if head.endswith(b'\n') or len(head)==512:heads[ident]=head
+>  return old is not None and head!=old
+> 
+> def log_fault(source,data):
+>  hit=storage.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+>  hit=watch.search(data)
+>  if hit and not excused('guest-timeout',source+' '+hit[0].decode()):cease(source+' '+hit[0].decode())
+> 
+> def normal(p):
+>  tmp=re.escape(str(run/'tmp'))
+>  for name,pattern in (('SHARED','/host/w'+tmp+'/cel-home-[A-Za-z0-9]{6}/AutoByteus-Shared'),
+>    ('ADDED','/host/r'+tmp+'/cel-fixtures-[A-Za-z0-9]{6}/disk with spaces/inputs'),
+>    ('COMPUTERS','/host/w'+re.escape(str(T))+'/[A-Za-z0-9]{6}/computers')):
+>   if re.fullmatch(pattern,p):return name
+>  return p
+> 
+> def check_config(spec,lima,seed,install_start):
+>  """An Install's first start shares nothing; every other start shares exactly the three planned folders."""
+>  problems=[]
+>  if sorted(lima)!=sorted(seed.values()):problems.append('cidata differs from lima.yaml')
+>  if any(g not in ('/host/r'+h,'/host/w'+h) for g,h in lima.items()):problems.append('a mount point does not name its folder')
+>  if any(bool(m.get('writable'))!=m['mountPoint'].startswith('/host/w') for m in spec.get('mounts') or []):problems.append('access differs from the mount point')
+>  if sorted(map(normal,lima))!=([] if install_start else sorted(SHARES)):problems.append('not the planned folders')
+>  if problems:cease('unexpected configuration at boot %d: %s %s'%(boots,problems,json.dumps(lima)))
+>  note('planned-configuration boot',boots,len(lima),'folders',"(an Install's first start)" if install_start else '')
+> 
+> def boot_config(c):
+>  global install_pending
+>  def read_it():
+>   cfg=c/'lima.yaml';ownedfile(cfg)
+>   spec=yaml.safe_load(cfg.read_text())
+>   return spec,lima_mounts(spec),seed_mounts(c)
+>  got=vanishing('boot configuration',read_it)
+>  install_start,install_pending=install_pending,False
+>  if got is None:return
+>  spec,lima,seed=got
+>  param=spec.get("param",{}).get("internal_netplanOptional")
+>  note("actual lima.yaml optional string",param=="true")
+>  if param!="true":cease("unexpected guest parameter")
+>  note('configured-mounts boot',boots,json.dumps({'lima':lima,'seed':seed}))
+>  check_config(spec,lima,seed,install_start)
+> 
+> def unplanned_assertion(tail):
+>  """A failed assertion other than QR-001's own (whole lines only), or an unhandled rejection."""
+>  text=ansi.sub('',tail.decode(errors='replace'))
+>  text=text[:text.rfind('\n')+1]
+>  return 'UnhandledPromiseRejection' in text or any('AssertionError:' in l and 'AssertionError: QR-001:' not in l for l in text.splitlines())
+> 
+> def only_timing_misses():
+>  """The one failure that is a result and not a stop: QR-001's own assertions in the last case (SR-033 21:05)."""
+>  output=(run/'logs'/(case+'-vitest.txt')).read_bytes()
+>  text=ansi.sub('',output.decode(errors='replace'))
+>  failed_lines=[l for l in text.splitlines() if re.match(r'\s*FAIL\s',l)]
+>  record_file=run/case/'CEL-QR-001.json'
+>  if not record_file.exists():return False
+>  late=[t for t in json.loads(record_file.read_text())['timings'] if t['readyMs']>30000]
+>  ok=(bool(failed_lines) and all('> QR-001 (' in l for l in failed_lines) and bool(re.search(r'Tests\s+1 failed',text))
+>      and bool(late) and not unplanned_assertion(output))
+>  if ok:note('QR-001 timing miss recorded as a result',late)
+>  return ok
+> 
+96c236
+<  if boots not in (1,2) or observed_boot>=boots or not first_mac or not first_c:return
+---
+>  return # CEL: no guest observers; the cases read the guest themselves
+134c274
+<    if o['stage'] not in ('armed','response','end'):
+---
+>    if o['stage'] not in ('armed','response','end') and not (o['stage']=='aborted' and excused('engine-aborted','guestHTTP '+str(o['status']))):
+151c291
+<  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published
+---
+>  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published,install_pending
+159,160c299
+<   bad=watch.search(s.encode())
+<   if bad:cease(e.name+' '+bad[0].decode())
+---
+>   log_fault(e.name,s.encode())
+164c303
+<    if '[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s:
+---
+>    if ('[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s) and not excused('guest-failed',s):
+201,205c340
+<     cfg=e.parent/"lima.yaml"
+<     ownedfile(cfg)
+<     param=yaml.safe_load(cfg.read_text()).get("param",{}).get("internal_netplanOptional")
+<     note("actual lima.yaml optional string",param=="true")
+<     if param!="true":cease("unexpected guest parameter")
+---
+>     boot_config(e.parent)
+212c347
+<       getseed(first_c,first_mac)
+---
+>       vanishing('network seed',lambda:getseed(first_c,first_mac))
+226c361
+<      if status.get('degraded'):cease("Lima degraded")
+---
+>      if status.get('degraded') and not excused('lima-fatal','degraded'):cease("Lima degraded")
+230c365
+<    if info.get('level') in ('fatal','panic'):cease(e.name+' fatal')
+---
+>    if info.get('level') in ('fatal','panic') and not excused('lima-fatal',e.name+' '+str(info.get('msg',''))):cease(e.name+' fatal')
+236c371,372
+<     if 'install: creating' in s:create_t=time.monotonic()
+---
+>     if 'install: creating' in s:create_t=time.monotonic();install_pending=True
+>     if 'set up and stopped' in s:install=None
+240c376
+<    if re.search(r'(?i)install:.*failed|could not be created|installation failed',s):cease('extension: install failure')
+---
+>    if re.search(r'(?i)install:.*failed|could not be created|installation failed',s) and not excused('install-cancelled',s):cease('extension: install failure')
+248c384
+< if case=="API-11i":
+---
+> if case=="API-08a":
+268a405
+>   read_windows()
+277c414
+<     if b'AssertionError:' in tail or b'UnhandledPromiseRejection' in tail:cease('runner assertion/rejection')
+---
+>     if unplanned_assertion(tail):cease('runner assertion/rejection')
+287c424
+<     if 'failure' in jsonfile.name:cease('failure marker '+jsonfile.name)
+---
+>     if re.search(r'failure|create-failed|-timeout',jsonfile.name):cease('failure marker '+jsonfile.name)
+302c439
+<    owned(root)
+---
+>    if not present(root):continue
+304c441
+<     owned(c)
+---
+>     if not present(c):continue
+307,309c444,447
+<      if sock.exists():
+<       if sock.lstat().st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+<       signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+---
+>      try:info_=sock.lstat()
+>      except FileNotFoundError:continue
+>      if info_.st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+>      signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+317c455
+<      if os.fstat(f.fileno()).st_size<pos:pos=0;pending.pop(ident,None)
+---
+>      if os.fstat(f.fileno()).st_size<pos or replaced(f,ident):pos=0;pending.pop(ident,None)
+321,322c459
+<      error=watch.search(data)
+<      if error:cease(str(e)+': '+error[0].decode())
+---
+>      log_fault(str(e),data)
+344c481
+<  if code:cease('test exit '+str(code))
+---
+>  if code and not only_timing_misses():cease('test exit '+str(code))
+347c484
+<  if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json')):cease('missing required evidence')
+---
+>  if not all((run/case/f).exists() for f in tuple(name+'.json' for name in REQUIRED)):cease('missing required evidence')
+== diff controls.py
+6c6
+< unit='ab27-7ad999d4-11i.scope'
+---
+> unit='ab27-cfe6024d-08a.scope'
+14c14
+<  for d,ino in ((run,29753345),(W,29753346)):
+---
+>  for d,ino in ((run,786433),(W,786434)):
+== diff observe.mjs
+69c69
+<   const fd=fs.openSync(base+'api/API-11i/response.ndjson','wx',0o600);
+---
+>   const fd=fs.openSync(base+'api/API-08a/response.ndjson','a',0o600);
+== inert observer, AST, guard and fault checks
+== observer inert test
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+rc 0
+== monitor AST test
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+rc 0
+== guard precheck
+decision precheck: peer/owner/stale/trigger independently cancel without ACK, intent, live injection or workload
+rc 0
+1000 2065 826354 600 4096 control
+== fault preflight
+role 1 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 1 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+role 2 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 2 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+rc 0
+== observer appends for a second server process (synthetic: no server, no request)
+PASS two armed rows, no EEXIST
+rc 0
+== inert proof of the CEL stop rules (replay-08a.py)
+PASS guest [FAILED], no window                                                              STOP
+PASS guest [FAILED], inside each of the 10 windows                                          continues
+PASS guest [FAILED], 9 s after the window closed                                            continues
+PASS guest [FAILED], 11 s after the window closed                                           STOP
+PASS guest 'timed out', no window                                                           STOP
+PASS guest 'timed out', inside each of the 10 windows                                       continues
+PASS guest 'timed out', 9 s after the window closed                                         continues
+PASS guest 'timed out', 11 s after the window closed                                        STOP
+PASS Lima fatal, no window                                                                  STOP
+PASS Lima fatal, inside each of the 10 windows                                              continues
+PASS Lima fatal, 9 s after the window closed                                                continues
+PASS Lima fatal, 11 s after the window closed                                               STOP
+PASS Lima degraded, no window                                                               STOP
+PASS Lima degraded, inside each of the 10 windows                                           continues
+PASS Lima degraded, 9 s after the window closed                                             continues
+PASS Lima degraded, 11 s after the window closed                                            STOP
+PASS storage 'blk_update_request: I/O error,' inside CEL-09-SIGKILL                         STOP
+PASS storage 'blk_update_request: I/O error,' inside CEL-11                                 STOP
+PASS storage 'write failed: ENOSPC' inside CEL-09-SIGKILL                                   STOP
+PASS storage 'write failed: ENOSPC' inside CEL-11                                           STOP
+PASS storage 'EXT4-fs: EIO while writing' inside CEL-09-SIGKILL                             STOP
+PASS storage 'EXT4-fs: EIO while writing' inside CEL-11                                     STOP
+PASS storage 'cp: Input/output error' inside CEL-09-SIGKILL                                 STOP
+PASS storage 'cp: Input/output error' inside CEL-11                                         STOP
+PASS unplanned marker window-open-CEL-04.json                                               STOP
+PASS unplanned marker window-open-CEL-99.json                                               STOP
+PASS unplanned marker window-half-CEL-05.json                                               STOP
+PASS a window opening ends the wait for the Install the case halts                          continues
+PASS image pull stage 'aborted', window None                                                STOP
+PASS image pull stage 'aborted', window CEL-11                                              continues
+PASS image pull stage 'aborted', window CEL-05                                              STOP
+PASS image pull stage 'aborted', window CEL-10                                              STOP
+PASS image pull stage 'stream-error', window CEL-11                                         STOP
+PASS image pull stage 'refused', window CEL-11                                              STOP
+PASS image pull stage 'end', window None                                                    continues
+PASS image pull stage 'armed', window None                                                  continues
+PASS extension 'could not be created', window None                                          STOP
+PASS extension 'could not be created', window CEL-09-SIGTERM                                continues
+PASS extension 'could not be created', window CEL-09-SIGKILL                                continues
+PASS extension 'could not be created', window CEL-10                                        STOP
+PASS extension 'could not be created', window CEL-13                                        STOP
+PASS an Install's first start with no folder                                                continues
+PASS an Install's first start with a folder                                                 STOP
+PASS a start with the three planned folders                                                 continues
+PASS a start with no folder outside an Install                                              STOP
+PASS the second start after an Install's, with no folder                                    STOP
+PASS a start lacking the added folder                                                       STOP
+PASS a start with a fourth folder                                                           STOP
+PASS the added folder writable                                                              STOP
+PASS AutoByteus-Shared read-only                                                            STOP
+PASS a mount point naming another folder                                                    STOP
+PASS writable flags that differ from the mount points                                       STOP
+PASS cidata that differs from lima.yaml                                                     STOP
+PASS boot configuration gone while read, window None                                        STOP
+PASS boot configuration gone while read, window CEL-08                                      continues
+PASS boot configuration gone while read, window CEL-09-SIGKILL                              continues
+PASS boot configuration gone while read, window CEL-10                                      continues
+PASS boot configuration gone while read, window CEL-05                                      STOP
+PASS boot configuration gone while read, window CEL-13                                      STOP
+PASS a deleted directory is skipped, an owned one is read                                   continues
+PASS a grown log is read on; a new log under the same number is read from its start         continues
+PASS QR-001 assertion lines only                                                            continues
+PASS any other assertion                                                                    STOP
+PASS an unhandled rejection                                                                 STOP
+PASS QR-002 label is not excused                                                            STOP
+PASS an unfinished last line waits                                                          continues
+PASS exit 1 from QR-001's own assertions, with a late timing (result)                       result, no stop
+PASS the same output without a late timing                                                  STOP (test exit)
+PASS a second failed case beside QR-001                                                     STOP (test exit)
+PASS two failed tests in the summary                                                        STOP (test exit)
+PASS a hook failure with no FAIL line                                                       STOP (test exit)
+PASS no QR-001 record                                                                       STOP (test exit)
+PASS the bound server still runs                                                            stays bound (a second server then trips the guard)
+PASS the bound server runs, not yet in the pool                                             stays bound (a second server then trips the guard)
+PASS the bound server has exited                                                            rebinds
+PASS the bound server is a zombie                                                           rebinds
+PASS its number now names a later process                                                   rebinds
+PASS a new server on other data                                                             stays bound (a second server then trips the guard)
+PASS a new server on a replaced data folder                                                 stays bound (a second server then trips the guard)
+PASS same machine folder                                                                    stays bound
+PASS machine folder removed                                                                 released
+PASS machine folder replaced                                                                released
+PASS folder removed while its guest still lives                                             stays bound
+PASS folder removed, its guest has exited                                                   released
+PASS inert replay only
+== real Vitest output shape for a soft assertion
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/ab27/api/tmp/fmt[39m
+
+ [31m❯[39m a.test.js [2m([22m[2m3 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m1 skipped[39m[2m)[22m[32m 8[2mms[22m[39m
+     [32m✓[39m CEL-02 (x): passes[32m 2[2mms[22m[39m
+[31m     [31m×[31m QR-001 (770 QR-001/002): a plain computer is ready in at most 30 s, with the engine running and from a stopped engine[39m[32m 3[2mms[22m[39m
+     [2m[90m↓[39m[22m CEL-01: skipped
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m a.test.js[2m > [22mthe Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13)[2m > [22mQR-001 (770 QR-001/002): a plain computer is ready in at most 30 s, with the engine running and from a stopped engine
+[31m[1mAssertionError[22m: QR-001: CEL-03, engine running: expected 31000 to be less than or equal to 30000[39m
+[36m [2m❯[22m a.test.js:[2m4:58[22m[39m
+    [90m  2|[39m   [34mit[39m([32m'CEL-02 (x): passes'[39m[33m,[39m () [33m=>[39m { [34mexpect[39m([34m1[39m)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m })[33m;[39m
+    [90m  3|[39m   it('QR-001 (770 QR-001/002): a plain computer is ready in at most 30…
+    [90m  4|[39m     expect.soft(31000, 'QR-001: CEL-03, engine running').toBeLessThanO…
+    [90m   |[39m                                                          [31m^[39m
+    [90m  5|[39m     expect.soft(32000, 'QR-001: CEL-04, engine stopped').toBeLessThanO…
+    [90m  6|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m a.test.js[2m > [22mthe Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13)[2m > [22mQR-001 (770 QR-001/002): a plain computer is ready in at most 30 s, with the engine running and from a stopped engine
+[31m[1mAssertionError[22m: QR-001: CEL-04, engine stopped: expected 32000 to be less than or equal to 30000[39m
+[36m [2m❯[22m a.test.js:[2m5:58[22m[39m
+    [90m  3|[39m   it('QR-001 (770 QR-001/002): a plain computer is ready in at most 30…
+    [90m  4|[39m     expect.soft(31000, 'QR-001: CEL-03, engine running').toBeLessThanO…
+    [90m  5|[39m     expect.soft(32000, 'QR-001: CEL-04, engine stopped').toBeLessThanO…
+    [90m   |[39m                                                          [31m^[39m
+    [90m  6|[39m   })[33m;[39m
+    [90m  7|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (3)[39m
+[2m   Start at [22m 22:19:20
+[2m   Duration [22m 158ms[2m (transform 17ms, setup 0ms, import 24ms, tests 8ms, environment 0ms)[22m
+== package repack, source equality and pre-launch state
+== package repack
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43447 a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+== source equality
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+2522 archived W server src, computers (with the committed CEL test), fixtures and package files equal
+== pre-launch state
+2026-12-13T21:21:08+00:00
+1000 2065 1082104 600 2908 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+1000 2065 821759 600 3831 /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+7655978cf79ecbf00001f91dd87b358e135f26849d7649913fe993988229fc2f  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+1000 2082 3541943 755 124836408 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+3517c2df0b2f8cd7f422b4b8450ef81c6889f08eb03e281d6de9079b15e6a327  /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786434 700 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 826354 600 control
+440c2bafe866fb12dfe59ba74e3eacbf169811bb3b0d098d1be2a6b68b934d7b  guard.py
+8fe24fac9dd97b8a0e0fb9da97e0a0be821fc43a723123e0d796899046295135  monitor.py
+a6f31eeb4214d03fae353b61314e380a80e079fe2342c34d630fd1f8c4e7368e  controls.py
+7655978cf79ecbf00001f91dd87b358e135f26849d7649913fe993988229fc2f  observe.mjs
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+d5257ec2e69660864bd102703db662ab47d0160ba82b2d4f9654f71f63d603ed  bin/clean
+5a804d356ff7a08086dd918dba5ec2c89fa0dd8de7711d5c0b9bc55bf76c5b78  logs/build.log
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/ui/index.html
+5932f152395041935f535fcf3eb35349eefa36c06001bba3f357102a9f5f0c43  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts
+4690ca8a2a3d9a27f4878024baf17f8fb5f914f410842f785d9b4dbbb6a1967f  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/rfb-viewer.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+MemTotal: 32513863680 bytes
+MemAvailable: 25638309888 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 7067545600 bytes
+ 22:21:09 up 5 days,  7:42,  1 user,  load average: 0,19, 0,54, 1,03
+3157663744	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T21:21:09+00:00
+PRE-LAUNCH OK

@@ -1,0 +1,14 @@
+b2185d41a4 Tue Dec 15 06:52:37 AM UTC 2026 Linux arm64 node 22
+const fs=require('fs'),p=process.env.TMPDIR+'/mode-'+process.pid;
+fs.writeFileSync(p,'',{mode:0o400}); fs.writeFileSync(p,'ok');fs.unlinkSync(p);
+console.log('MODE',process.pid,process.getuid(),fs.readFileSync('/proc/self/status','utf8').match(/CapEff:.*/)[0],'0400 rewrite OK')
++ env -i HOME=/tmp/tmp.QeBnAyvxwb TMPDIR=/tmp/tmp.QeBnAyvxwb PATH=/usr/bin:/bin NODE_OPTIONS=--require=/tmp/tmp.QeBnAyvxwb/check.cjs setpriv --reuid=65534 --regid=65534 --clear-groups --inh-caps=+dac_override --ambient-caps=+dac_override node_modules/.bin/vitest run tests/unit/api/graphql/updates/update-notifications-schema.test.ts tests/unit/config/app-config.test.ts --no-watch --no-cache --reporter=verbose
+MODE 69387 65534 CapEff:	0000000000000002 0400 rewrite OK
+MODE 69413 65534 CapEff:	0000000000000002 0400 rewrite OK
+MODE 69477 65534 CapEff:	0000000000000002 0400 rewrite OK
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only 3ms
+MODE 69495 65534 CapEff:	0000000000000002 0400 rewrite OK
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range 8ms
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+exit 0

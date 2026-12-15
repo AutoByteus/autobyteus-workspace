@@ -1,0 +1,282 @@
+2026-12-14T07:22:47.257+00:00 API-13 W/E test launch scratch_B 5590343680 MemAvailable_B 27733426176 swapUsed_B 3532648448 swapPolicy observe-only vm_B 16106127360 load 0.8359375
+2026-12-14T07:23:07.260+00:00 sample (5593858048, 27522056192, 3532648448) peak 5593858048 elapsed_s 20
+2026-12-14T07:23:28.186+00:00 sample (5593903104, 27523305472, 3532648448) peak 5593903104 elapsed_s 40
+2026-12-14T07:23:34.842+00:00 engine-response 2026-12-14T07:23:34.840Z armed status 0 length 0 classes []
+2026-12-14T07:23:34.843+00:00 event rly-paths.json
+2026-12-14T07:23:48.252+00:00 sample (5594865664, 27301400576, 3532648448) peak 5594865664 elapsed_s 60
+2026-12-14T07:24:07.525+00:00 sample (5594963968, 27340550144, 3532648448) peak 5594963968 elapsed_s 80
+2026-12-14T07:24:27.868+00:00 sample (5595029504, 27342041088, 3532648448) peak 5595029504 elapsed_s 100
+2026-12-14T07:24:48.185+00:00 sample (5595222016, 27229569024, 3532566528) peak 5595222016 elapsed_s 120
+2026-12-14T07:25:03.323+00:00 extension 2026-12-14T07:25:03.259Z install: computer-engine 1.0.0
+2026-12-14T07:25:03.323+00:00 extension 2026-12-14T07:25:03.309Z install: downloading Lima 2.3.1
+2026-12-14T07:25:03.485+00:00 extension 2026-12-14T07:25:03.455Z install: downloading Ubuntu 26.04
+2026-12-14T07:25:05.829+00:00 extension 2026-12-14T07:25:05.763Z install: downloading Docker 29.10.2
+2026-12-14T07:25:07.204+00:00 extension 2026-12-14T07:25:07.144Z install: creating the virtual machine
+2026-12-14T07:25:07.366+00:00 sample (6647398400, 26972823552, 3532566528) peak 6647398400 elapsed_s 140
+2026-12-14T07:25:20.923+00:00 lima 2026-12-14T08:25:20+01:00 ['guestagent']
+2026-12-14T07:25:21.168+00:00 lima 2026-12-14T08:25:21+01:00 ['SSH']
+2026-12-14T07:25:21.168+00:00 lima 2026-12-14T08:25:21+01:00 ['ssh', 'ssh']
+2026-12-14T07:25:21.250+00:00 lima-status 0 {'sshLocalPort': 40991}
+2026-12-14T07:25:21.250+00:00 lima 2026-12-14T08:25:21+01:00 ['Starting QEMU']
+2026-12-14T07:25:21.250+00:00 boot 1 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/aG1Ode/vm/c8ce75/c inode 1082956
+2026-12-14T07:25:21.254+00:00 actual lima.yaml optional string True
+2026-12-14T07:25:21.255+00:00 configured-mounts boot 1 {"lima": {}, "seed": {}}
+2026-12-14T07:25:21.255+00:00 planned-configuration boot 1 install 0 folders; removed since the last boot []
+2026-12-14T07:25:21.256+00:00 supplied network-config seed inode 1082969 matching QEMU MAC 52:55:55:56:b9:1b optional True dhcp4 True
+2026-12-14T07:25:21.256+00:00 lima-net 2026-12-14T08:25:21+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:56:b9:1b'] backend ['user']
+2026-12-14T07:25:22.068+00:00 qemu [1354026] swapUsed_B 3532566528 available_B 26988011520
+2026-12-14T07:25:25.759+00:00 guest-unit guest_s=2.050366 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T07:25:25.759+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T07:25:25.760+00:00 guest-unit guest_s=2.104864 Starting systemd-network-gener
+2026-12-14T07:25:25.844+00:00 guest-unit guest_s=2.121333 Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+2026-12-14T07:25:25.844+00:00 guest-unit guest_s=- Finished systemd-network-generator…ork Units from Kernel Command Line.
+2026-12-14T07:25:25.844+00:00 guest-unit guest_s=2.131733 Reached target network-pre.target
+2026-12-14T07:25:25.844+00:00 guest-unit guest_s=2.134821 Listening on systemd-networkd-reso
+2026-12-14T07:25:26.092+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T07:25:26.173+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T07:25:26.174+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T07:25:26.828+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T07:25:27.080+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T07:25:27.417+00:00 sample (7550660608, 26162544640, 3532566528) peak 7550660608 elapsed_s 160
+2026-12-14T07:25:28.986+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T07:25:28.986+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T07:25:28.986+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T07:25:29.071+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T07:25:29.397+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T07:25:29.479+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T07:25:29.479+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T07:25:30.559+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T07:25:31.382+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T07:25:34.781+00:00 cloud-init guest_s=10.887496 init-local
+2026-12-14T07:25:37.242+00:00 guest-net guest_s=13.363077 cloud-init rename failure busy ('52:55:55:56:b9:1b', 'enp0s4', 'eth0')
+2026-12-14T07:25:37.242+00:00 cloud-init guest_s=13.363077 warning/error
+2026-12-14T07:25:37.242+00:00 guest-net guest_s=13.373607 cloud-init rename failure busy ('52:55:55:56:b9:1b', 'enp0s4', 'eth0')
+2026-12-14T07:25:37.242+00:00 cloud-init guest_s=13.373607 warning/error
+2026-12-14T07:25:41.416+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T07:25:41.416+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T07:25:41.416+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T07:25:41.416+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T07:25:41.663+00:00 cloud-init guest_s=17.783238 init
+2026-12-14T07:25:41.745+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.854129 | Device |  Up  |           Address            |    Mask   | Scope |     Hw-Address    |
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.858020 | enp0s4 | True | fe80::5055:55ff:fe56:b91b/64 |     .     |  link | 52:55:55:56:b9:1b |
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.860036 |   lo   | True |          127.0.0.1           | 255.0.0.0 |  host |         .         |
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.862112 |   lo   | True |           ::1/128            |     .     |  host |         .         |
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.869366 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.872569 |   0   |  fe80::/64  |    ::   |   enp0s4  |   U   |
+2026-12-14T07:25:41.745+00:00 guest-net guest_s=17.873990 |   2   |    local    |    ::   |   enp0s4  |   U   |
+2026-12-14T07:25:41.746+00:00 guest-net guest_s=17.874089 |   3   |  multicast  |    ::   |   enp0s4  |   U   |
+2026-12-14T07:25:41.746+00:00 guest-net guest_s=17.874506 cloud-init rename failure busy ('52:55:55:56:b9:1b', 'enp0s4', 'eth0')
+2026-12-14T07:25:41.746+00:00 cloud-init guest_s=17.874506 warning/error
+2026-12-14T07:25:41.746+00:00 guest-net guest_s=17.874695 cloud-init rename failure busy ('52:55:55:56:b9:1b', 'enp0s4', 'eth0')
+2026-12-14T07:25:41.746+00:00 cloud-init guest_s=17.874695 warning/error
+2026-12-14T07:25:41.746+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T07:25:47.282+00:00 sample (7565246464, 25863413760, 3532566528) peak 7565246464 elapsed_s 180
+2026-12-14T07:25:59.572+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T07:25:59.572+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T07:25:59.572+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T07:25:59.654+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T07:25:59.654+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T07:25:59.654+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T07:25:59.654+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T07:25:59.655+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T07:25:59.737+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T07:25:59.740+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T07:25:59.830+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T07:26:00.405+00:00 guest-unit guest_s=- Finished cloud-config.service - Cloud-init
+2026-12-14T07:26:00.568+00:00 lima 2026-12-14T08:26:00+01:00 ['SSH', 'ssh']
+2026-12-14T07:26:00.568+00:00 lima 2026-12-14T08:26:00+01:00 ['SSH']
+2026-12-14T07:26:00.568+00:00 lima 2026-12-14T08:26:00+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:02.074+00:00 guest-unit guest_s=- Started networkd-dispatcher.servic…atcher daemon for systemd-networkd.
+2026-12-14T07:26:08.146+00:00 sample (7582781440, 25698414592, 3532566528) peak 7582781440 elapsed_s 200
+2026-12-14T07:26:09.386+00:00 lima-status 1 {'sshLocalPort': 40991}
+2026-12-14T07:26:09.386+00:00 lima 2026-12-14T08:26:09+01:00 ['ready', 'SSH']
+2026-12-14T07:26:09.387+00:00 lima 2026-12-14T08:26:09+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:09.797+00:00 lima 2026-12-14T08:26:09+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T07:26:11.440+00:00 guest-link guest_s=47.545104 [] ['lease']
+2026-12-14T07:26:11.440+00:00 guest-link guest_s=47.555936 [] ['lease']
+2026-12-14T07:26:12.178+00:00 guest-link guest_s=48.284162 ['eth0'] []
+2026-12-14T07:26:12.261+00:00 guest-link guest_s=48.374194 [] ['lease']
+2026-12-14T07:26:12.674+00:00 guest-link guest_s=48.735027 ['eth0'] []
+2026-12-14T07:26:12.674+00:00 guest-link guest_s=48.735236 ['lo'] []
+2026-12-14T07:26:12.675+00:00 guest-link guest_s=48.735685 ['eth0'] []
+2026-12-14T07:26:12.675+00:00 guest-link guest_s=48.735918 ['lo'] []
+2026-12-14T07:26:12.675+00:00 guest-link guest_s=48.736853 ['eth0'] []
+2026-12-14T07:26:12.675+00:00 guest-link guest_s=48.737349 ['lo'] []
+2026-12-14T07:26:13.409+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T07:26:13.496+00:00 cloud-init guest_s=49.581567 finished
+2026-12-14T07:26:13.581+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T07:26:13.581+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T07:26:14.163+00:00 lima 2026-12-14T08:26:14+01:00 ['ssh', 'ready']
+2026-12-14T07:26:14.164+00:00 lima 2026-12-14T08:26:14+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:14.410+00:00 socket docker 98
+2026-12-14T07:26:14.411+00:00 lima 2026-12-14T08:26:14+01:00 ['Forwarding']
+2026-12-14T07:26:14.411+00:00 lima 2026-12-14T08:26:14+01:00 ['forwarding', 'guestagent']
+2026-12-14T07:26:14.411+00:00 lima 2026-12-14T08:26:14+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T07:26:14.412+00:00 lima 2026-12-14T08:26:14+01:00 ['Forwarding', 'guestagent']
+2026-12-14T07:26:14.494+00:00 extension 2026-12-14T07:26:14.457Z install: installing Docker in the virtual machine
+2026-12-14T07:26:14.494+00:00 creation-to-provisioning bound seconds 67.29
+2026-12-14T07:26:14.494+00:00 lima-status 1 {'running': True, 'sshLocalPort': 40991}
+2026-12-14T07:26:14.494+00:00 Lima running 1 observed seconds since QEMU command 53.244
+2026-12-14T07:26:14.495+00:00 lima 2026-12-14T08:26:14+01:00 ['Guest agent', 'running']
+2026-12-14T07:26:14.495+00:00 lima 2026-12-14T08:26:14+01:00 ['guest agent']
+2026-12-14T07:26:14.495+00:00 lima 2026-12-14T08:26:14+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:14.496+00:00 lima 2026-12-14T08:26:14+01:00 ['forwarding']
+2026-12-14T07:26:16.299+00:00 lima 2026-12-14T08:26:16+01:00 ['closing']
+2026-12-14T07:26:18.776+00:00 lima 2026-12-14T08:26:18+01:00 ['closing']
+2026-12-14T07:26:22.718+00:00 lima 2026-12-14T08:26:22+01:00 ['closing']
+2026-12-14T07:26:22.800+00:00 lima 2026-12-14T08:26:22+01:00 ['forwarding']
+2026-12-14T07:26:22.801+00:00 lima 2026-12-14T08:26:22+01:00 ['SSH master']
+2026-12-14T07:26:28.085+00:00 sample (7858057216, 25305391104, 3532558336) peak 7858057216 elapsed_s 220
+2026-12-14T07:26:28.418+00:00 lima-status 1 {'exiting': True}
+2026-12-14T07:26:28.418+00:00 lima 2026-12-14T08:26:28+01:00 ['exited']
+2026-12-14T07:26:29.001+00:00 extension 2026-12-14T07:26:28.935Z install: the virtual machine is set up and stopped
+2026-12-14T07:26:29.001+00:00 extension 2026-12-14T07:26:28.936Z install: computer-engine 1.0.0
+2026-12-14T07:26:29.090+00:00 qemu [] swapUsed_B 3532558336 available_B 27242508288
+2026-12-14T07:26:30.077+00:00 lima 2026-12-14T08:26:30+01:00 ['guestagent']
+2026-12-14T07:26:30.241+00:00 lima 2026-12-14T08:26:30+01:00 ['ssh', 'ssh']
+2026-12-14T07:26:30.322+00:00 lima-status 1 {'sshLocalPort': 41369}
+2026-12-14T07:26:30.322+00:00 lima 2026-12-14T08:26:30+01:00 ['Starting QEMU']
+2026-12-14T07:26:30.323+00:00 boot 2 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/aG1Ode/vm/c8ce75/c inode 1082956
+2026-12-14T07:26:30.328+00:00 actual lima.yaml optional string True
+2026-12-14T07:26:30.328+00:00 configured-mounts boot 2 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-Qrzfit/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-Qrzfit/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/aG1Ode/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/aG1Ode/computers"}, "seed": {"lima-0a2491cda6f1a8b0": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-Qrzfit/AutoByteus-Shared", "lima-9e29fee95f2a067d": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/aG1Ode/computers"}}
+2026-12-14T07:26:30.328+00:00 planned-configuration boot 2 state 0 2 folders; removed since the last boot []
+2026-12-14T07:26:30.328+00:00 lima-net 2026-12-14T08:26:30+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:56:b9:1b'] backend ['user']
+2026-12-14T07:26:31.224+00:00 qemu [1354646] swapUsed_B 3532558336 available_B 27059818496
+2026-12-14T07:26:34.832+00:00 guest-unit guest_s=2.036136 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T07:26:34.833+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T07:26:34.833+00:00 guest-unit guest_s=- Starting systemd-network-generator…k Units from Kernel Command Line...
+2026-12-14T07:26:34.834+00:00 guest-unit guest_s=2.091604 Starting systemd-network-generator.service - Generate Network Units from Kernel Command Line...
+2026-12-14T07:26:34.834+00:00 guest-unit guest_s=2.116089 Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+2026-12-14T07:26:34.834+00:00 guest-unit guest_s=- Finished systemd-network-generator…ork Units from Kernel Command Line.
+2026-12-14T07:26:34.916+00:00 guest-unit guest_s=2.120963 Reached target network-pre.target - Preparation for Network.
+2026-12-14T07:26:34.916+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T07:26:35.163+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T07:26:35.244+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T07:26:35.245+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T07:26:35.902+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T07:26:35.984+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T07:26:37.803+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T07:26:37.803+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T07:26:37.804+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T07:26:37.889+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T07:26:37.971+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T07:26:38.217+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T07:26:38.217+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T07:26:38.877+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T07:26:38.959+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T07:26:39.125+00:00 cloud-init guest_s=6.210900 init-local
+2026-12-14T07:26:39.370+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T07:26:39.370+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T07:26:39.370+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T07:26:39.370+00:00 cloud-init guest_s=6.439137 init
+2026-12-14T07:26:39.452+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T07:26:39.452+00:00 guest-net guest_s=6.484727 | Device |  Up  |           Address            |    Mask   | Scope |     Hw-Address    |
+2026-12-14T07:26:39.452+00:00 guest-net guest_s=6.488723 |  eth0  | True | fe80::5055:55ff:fe56:b91b/64 |     .     |  link | 52:55:55:56:b9:1b |
+2026-12-14T07:26:39.452+00:00 guest-net guest_s=6.490868 |   lo   | True |          127.0.0.1           | 255.0.0.0 |  host |         .         |
+2026-12-14T07:26:39.452+00:00 guest-net guest_s=6.493448 |   lo   | True |           ::1/128            |     .     |  host |         .         |
+2026-12-14T07:26:39.452+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T07:26:39.452+00:00 guest-net guest_s=6.503818 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T07:26:39.453+00:00 guest-net guest_s=6.507581 |   0   |  fe80::/64  |    ::   |    eth0   |   U   |
+2026-12-14T07:26:39.453+00:00 guest-net guest_s=6.509466 |   2   |    local    |    ::   |    eth0   |   U   |
+2026-12-14T07:26:39.453+00:00 guest-net guest_s=6.511336 |   3   |  multicast  |    ::   |    eth0   |   U   |
+2026-12-14T07:26:40.367+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T07:26:40.367+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T07:26:40.367+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T07:26:40.454+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T07:26:40.538+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T07:26:40.538+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T07:26:40.538+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T07:26:40.622+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T07:26:40.622+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T07:26:40.622+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T07:26:40.704+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T07:26:41.113+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T07:26:41.525+00:00 guest-unit guest_s=- Finished cloud-config.service - Cloud-init
+2026-12-14T07:26:42.016+00:00 guest-unit guest_s=- Started networkd-dispatcher.servic…atcher daemon for systemd-networkd.
+2026-12-14T07:26:42.675+00:00 lima 2026-12-14T08:26:42+01:00 ['SSH']
+2026-12-14T07:26:42.675+00:00 lima 2026-12-14T08:26:42+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:43.587+00:00 lima-status 2 {'sshLocalPort': 41369}
+2026-12-14T07:26:43.588+00:00 lima 2026-12-14T08:26:43+01:00 ['ready', 'SSH']
+2026-12-14T07:26:43.589+00:00 lima 2026-12-14T08:26:43+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:44.427+00:00 lima 2026-12-14T08:26:44+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T07:26:48.075+00:00 sample (7861833728, 25679953920, 3532558336) peak 7861833728 elapsed_s 240
+2026-12-14T07:26:50.068+00:00 guest-link guest_s=17.166922 [] ['lease']
+2026-12-14T07:26:50.068+00:00 guest-link guest_s=17.174590 [] ['lease']
+2026-12-14T07:26:50.733+00:00 guest-link guest_s=17.878988 ['eth0'] []
+2026-12-14T07:26:50.897+00:00 lima 2026-12-14T08:26:50+01:00 ['ssh', 'ready']
+2026-12-14T07:26:50.897+00:00 lima 2026-12-14T08:26:50+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:51.061+00:00 socket docker 98
+2026-12-14T07:26:51.062+00:00 lima 2026-12-14T08:26:51+01:00 ['Forwarding']
+2026-12-14T07:26:51.062+00:00 lima 2026-12-14T08:26:51+01:00 ['forwarding', 'guestagent']
+2026-12-14T07:26:51.063+00:00 lima 2026-12-14T08:26:51+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T07:26:51.063+00:00 lima 2026-12-14T08:26:51+01:00 ['Forwarding', 'guestagent']
+2026-12-14T07:26:51.064+00:00 guest-link guest_s=18.136808 [] ['lease']
+2026-12-14T07:26:51.147+00:00 lima 2026-12-14T08:26:51+01:00 ['Guest agent', 'running']
+2026-12-14T07:26:51.147+00:00 lima 2026-12-14T08:26:51+01:00 ['guest agent']
+2026-12-14T07:26:51.148+00:00 lima 2026-12-14T08:26:51+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T07:26:51.149+00:00 lima 2026-12-14T08:26:51+01:00 ['forwarding']
+2026-12-14T07:26:51.808+00:00 cloud-init guest_s=18.924470 finished
+2026-12-14T07:26:51.808+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T07:26:51.808+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T07:26:51.890+00:00 lima-status 2 {'running': True, 'sshLocalPort': 41369}
+2026-12-14T07:26:51.890+00:00 Lima running 2 observed seconds since QEMU command 21.567
+2026-12-14T07:26:51.890+00:00 lima 2026-12-14T08:26:51+01:00 ['closing']
+2026-12-14T07:26:52.134+00:00 lima 2026-12-14T08:26:52+01:00 ['closing']
+2026-12-14T07:26:54.104+00:00 engine-response 2026-12-14T07:26:54.051Z response status 200 length 0 classes []
+2026-12-14T07:27:07.583+00:00 sample (7867133952, 25642676224, 3532558336) peak 7867133952 elapsed_s 260
+2026-12-14T07:27:28.078+00:00 sample (7897878528, 25589178368, 3532558336) peak 7897878528 elapsed_s 280
+2026-12-14T07:27:47.770+00:00 sample (7999655936, 25444462592, 3532550144) peak 7999655936 elapsed_s 300
+2026-12-14T07:28:07.583+00:00 sample (8152748032, 25348530176, 3532550144) peak 8152748032 elapsed_s 320
+2026-12-14T07:28:27.359+00:00 sample (8209240064, 24986624000, 3532550144) peak 8209240064 elapsed_s 340
+2026-12-14T07:28:48.183+00:00 sample (8647094272, 24879779840, 3532541952) peak 8647094272 elapsed_s 360
+2026-12-14T07:29:07.878+00:00 sample (8787079168, 24670396416, 3532533760) peak 8787079168 elapsed_s 380
+2026-12-14T07:29:27.957+00:00 sample (8787144704, 24611758080, 3532533760) peak 8787144704 elapsed_s 400
+2026-12-14T07:29:47.788+00:00 sample (8915202048, 24428298240, 3532533760) peak 8915202048 elapsed_s 420
+2026-12-14T07:30:07.859+00:00 sample (9059909632, 24357384192, 3532533760) peak 9059909632 elapsed_s 440
+2026-12-14T07:30:27.770+00:00 sample (9059909632, 24303550464, 3532533760) peak 9059909632 elapsed_s 460
+2026-12-14T07:30:47.757+00:00 sample (9197338624, 24245161984, 3532529664) peak 9197338624 elapsed_s 480
+2026-12-14T07:31:07.513+00:00 sample (9197412352, 24150446080, 3532529664) peak 9197412352 elapsed_s 500
+2026-12-14T07:31:28.115+00:00 sample (9413222400, 23519780864, 3532525568) peak 9413222400 elapsed_s 520
+2026-12-14T07:31:47.993+00:00 sample (10043166720, 21671157760, 3532525568) peak 10043166720 elapsed_s 540
+2026-12-14T07:32:07.709+00:00 sample (11007479808, 20985176064, 3532525568) peak 11007479808 elapsed_s 560
+2026-12-14T07:32:28.210+00:00 sample (12168003584, 20855779328, 3532525568) peak 12168003584 elapsed_s 580
+2026-12-14T07:32:40.505+00:00 engine-response 2026-12-14T07:32:40.474Z end status 200 length 0 classes []
+2026-12-14T07:32:45.551+00:00 lima 2026-12-14T08:32:45+01:00 ['closing']
+2026-12-14T07:32:47.567+00:00 sample (12646494208, 20721750016, 3532525568) peak 12646494208 elapsed_s 600
+2026-12-14T07:32:47.730+00:00 Lima running 2 observed seconds since QEMU command 377.407
+2026-12-14T07:32:47.730+00:00 lima 2026-12-14T08:32:47+01:00 ['Forwarding']
+2026-12-14T07:32:48.139+00:00 lima 2026-12-14T08:32:48+01:00 ['closing']
+2026-12-14T07:32:49.301+00:00 lima 2026-12-14T08:32:49+01:00 ['closing']
+2026-12-14T07:33:07.290+00:00 sample (12832579584, 19029196800, 3532525568) peak 12832579584 elapsed_s 620
+2026-12-14T07:33:28.141+00:00 sample (13134766080, 17880838144, 3668500480) peak 13134766080 elapsed_s 640
+2026-12-14T07:33:47.799+00:00 sample (13748248576, 17773355008, 3669577728) peak 13748248576 elapsed_s 660
+2026-12-14T07:34:07.503+00:00 sample (13786259456, 17744138240, 3669577728) peak 13786259456 elapsed_s 680
+2026-12-14T07:34:28.210+00:00 sample (14299869184, 16007270400, 3669577728) peak 14299869184 elapsed_s 700
+2026-12-14T07:34:47.810+00:00 sample (14839562240, 15269380096, 3669573632) peak 14839562240 elapsed_s 720
+2026-12-14T07:34:53.835+00:00 lima 2026-12-14T08:34:53+01:00 ['closing']
+2026-12-14T07:34:53.915+00:00 event MEASURE-01.json
+2026-12-14T07:34:54.079+00:00 lima 2026-12-14T08:34:54+01:00 ['closing']
+2026-12-14T07:35:07.341+00:00 sample (15919542272, 15278120960, 3670016000) peak 15919542272 elapsed_s 740
+2026-12-14T07:35:15.326+00:00 lima 2026-12-14T08:35:15+01:00 ['closing']
+2026-12-14T07:35:16.304+00:00 lima 2026-12-14T08:35:16+01:00 ['closing']
+2026-12-14T07:35:18.212+00:00 lima 2026-12-14T08:35:18+01:00 ['closing']
+2026-12-14T07:35:20.783+00:00 lima 2026-12-14T08:35:20+01:00 ['closing']
+2026-12-14T07:35:21.680+00:00 lima 2026-12-14T08:35:21+01:00 ['closing']
+2026-12-14T07:35:23.568+00:00 lima 2026-12-14T08:35:23+01:00 ['closing']
+2026-12-14T07:35:26.222+00:00 lima 2026-12-14T08:35:26+01:00 ['closing']
+2026-12-14T07:35:28.272+00:00 sample (16161189888, 15176261632, 3670081536) peak 16161189888 elapsed_s 761
+2026-12-14T07:35:29.112+00:00 lima 2026-12-14T08:35:29+01:00 ['closing']
+2026-12-14T07:35:31.677+00:00 lima 2026-12-14T08:35:31+01:00 ['closing']
+2026-12-14T07:35:32.656+00:00 lima 2026-12-14T08:35:32+01:00 ['closing']
+2026-12-14T07:35:34.708+00:00 event DEC035-measure.json
+2026-12-14T07:35:34.709+00:00 lima 2026-12-14T08:35:34+01:00 ['closing']
+2026-12-14T07:35:35.197+00:00 Lima running 2 observed seconds since QEMU command 544.874
+2026-12-14T07:35:35.197+00:00 lima 2026-12-14T08:35:35+01:00 ['forwarding']
+2026-12-14T07:35:36.773+00:00 lima 2026-12-14T08:35:36+01:00 ['closing']
+2026-12-14T07:35:37.181+00:00 lima 2026-12-14T08:35:37+01:00 ['forwarding']
+2026-12-14T07:35:37.181+00:00 lima 2026-12-14T08:35:37+01:00 ['SSH master']
+2026-12-14T07:35:40.163+00:00 designed-forced-stop 1 line(s)
+2026-12-14T07:35:40.163+00:00 designed-forced-stop 1 line(s)
+2026-12-14T07:35:40.901+00:00 event DEC035-cleanup.json
+2026-12-14T07:35:40.902+00:00 qemu [] swapUsed_B 3670081536 available_B 27608928256

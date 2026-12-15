@@ -1,0 +1,30 @@
+{
+ "_header": {
+  "case": "API-04",
+  "command": "node api04-prepare.mjs (builds the scratch copy from the founder's operator folder + team record; read-only on the source; counts and checksums only)",
+  "commit": "code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence",
+  "environment": "Linux (root container), node v22.23.5; scratch node = built server (dist/app.js, fix at 4f386fb71d) on a scratch data dir under tests/.tmp (deleted after); HOME=<scratch>/home; live test vault (Anthropic key only); every member autoExecuteTools=false in the COPY",
+  "date": "2026-12-14T17:07:23Z"
+ },
+ "data": {
+  "scratch": "autobyteus-server-ts/tests/.tmp/api04-scratch",
+  "teamRunId": "job_application_team_6d8ce7da9f0f4b77845114b2c0c01d2b",
+  "operatorRunId": "computer_use_operator_3ac50820b8ae409a9116a647f68d494b",
+  "copied": {
+   "snapshotMessages": 326,
+   "imageStrings": 20,
+   "imageStringsInsideRunFolder": 0,
+   "imageFilesPresentOnDisk": 20,
+   "thinkingBlocksInStoredTurns": 2
+  },
+  "sourceChecksumsBefore": {
+   "working_context_snapshot.json": "ea7b4a01f6424566",
+   "raw_traces_active.jsonl": "1b1bea25b17943ec",
+   "raw_traces_manifest.json": "20c701b026c1ed10"
+  },
+  "edited": {
+   "autoExecuteTools": 4,
+   "workspaceRootPath": 4
+  }
+ }
+}

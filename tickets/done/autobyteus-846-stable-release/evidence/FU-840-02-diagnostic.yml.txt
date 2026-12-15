@@ -1,0 +1,80 @@
+name: Isolated WSL mirrored loopback check
+on:
+  push:
+    branches: ['diag/autobyteus-846-wsl']
+permissions:
+  contents: read
+jobs:
+  mirrored:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - name: Check newest Microsoft WSL in a disposable guest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $os = Get-CimInstance Win32_OperatingSystem
+          Write-Host "OS=$($os.Caption) build=$($os.BuildNumber) architecture=$($os.OSArchitecture)"
+          Get-CimInstance Win32_Processor | Select-Object Name,VirtualizationFirmwareEnabled,SecondLevelAddressTranslationExtensions,VMMonitorModeExtensions
+          foreach ($name in @("VirtualMachinePlatform","Microsoft-Windows-Subsystem-Linux")) {
+            $info = Get-WindowsOptionalFeature -Online -FeatureName $name
+            Write-Host "$name=$($info.State)"
+          }
+          function Fetch([string]$url,[string]$path,[string]$hash) {
+            curl.exe --retry 3 -fsSL $url -o $path
+            if ($LASTEXITCODE -or (Get-FileHash $path -Algorithm SHA256).Hash -ne $hash) { throw 'download or checksum failed' }
+            Write-Host "Verified SHA256 $hash"
+          }
+          cd $env:RUNNER_TEMP
+          $msi = Join-Path $PWD 'wsl-x64.msi'
+          Fetch 'https://github.com/microsoft/WSL/releases/download/3.1.0/wsl.3.1.0.0.x64.msi' $msi '8af82a61a0745b6528c5cad4a17c5f399a0d01508a14730ebaa28b54c859dd42'
+          $p = Start-Process msiexec.exe -ArgumentList @('/i',$msi,'/qn','/norestart') -PassThru -Wait
+          Write-Host "WSL install result=$($p.ExitCode)"
+          if ($p.ExitCode -notin @(0,3010)) {throw 'WSL install unavailable'}
+          $env:WSL_UTF8 = '1'
+          $v = (wsl.exe --version | Out-String) -replace '\x00',''
+          Write-Host $v
+          if ($v -notmatch '3\.1\.0\.0') { throw 'Required WSL version not active' }
+          $vm = Get-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform
+          if ($vm.State -ne 'Enabled') {
+            $feature = Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -All -NoRestart
+            Write-Host "VMP restart needed=$($feature.RestartNeeded)"
+          }
+          Fetch 'https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/x86_64/alpine-minirootfs-3.22.1-x86_64.tar.gz' 'guest.tar.gz' '0e5cc5702ad72a4e151f219976ba946d50161c3acce210ef3b122a529aba1270'
+          $config = Join-Path $env:USERPROFILE '.wslconfig'
+          if (Test-Path $config) {throw 'Unexpected existing WSL settings'}
+          @('[wsl2]', 'networkingMode=mirrored', 'processors=2','memory=2GB') | Set-Content -Encoding ascii $config
+          $guest = 'AutoByteusLoopbackCheck'
+          try {
+            wsl.exe --import $guest "$PWD\guest" "$PWD\guest.tar.gz" --version 2
+            if ($LASTEXITCODE) {throw 'Cannot start WSL 2 guest on this runner. No networking verdict.'}
+            $network = (wsl.exe -d $guest --exec /usr/lib/wsl/lib/wslinfo --networking-mode | Out-String).Trim()
+            Write-Host "Effective networking mode=$network"
+            if ($network -ne 'mirrored') {throw 'Not mirrored; no verdict.'}
+            $socket = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,0)
+            $socket.Start()
+            try {
+              $port = $socket.LocalEndpoint.Port
+              wsl.exe -d $guest --exec sh -c "echo test | nc -w 3 127.0.0.1 $port" &
+              $job = Get-Job | Select-Object -Last 1
+              for($i=0; $i -lt 100 -and !$socket.Pending(); $i++){Start-Sleep -Milliseconds 100}
+              if (!$socket.Pending()) {throw 'Open Windows listener control failed'}
+              $peer = $socket.AcceptTcpClient()
+              $peer.Dispose()
+              $job | Wait-Job -Timeout 10 | Out-Null
+              Write-Host "Open control connected on $port"
+            } finally { $socket.Stop() }
+            Start-Sleep -Seconds 1
+            if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {throw 'Port still listening'}
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $message = (wsl.exe -d $guest --exec nc -w 155 127.0.0.1 $port 2>&1 | Out-String).Trim()
+            $rc=$LASTEXITCODE
+            $elapsed=$clock.Elapsed.TotalSeconds
+            Write-Host "Closed control exit=$rc elapsed=$elapsed result=$message"
+            if ($rc -eq 0 -or $elapsed -gt 5 -or $message -notmatch 'refused') {throw 'Closed control not promptly refused. Hold stable.'}
+            Write-Host 'Closed port promptly refused on newest WSL, mirrored.'
+          } finally {
+            wsl.exe --unregister $guest
+            Remove-Item -LiteralPath $config
+          }

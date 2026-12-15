@@ -1,0 +1,8 @@
+catalog public key matches, signed assets: ['extensions-catalog.json', 'extensions-catalog.json.sig']
+extensions: ['voice-input', 'private-network-tailscale', 'private-network-own-vpn']
+listing public key matches, signed assets: ['applications-listing.json', 'applications-listing.json.sig']
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.2.2
+PASS: a built node verifies the released listing

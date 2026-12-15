@@ -1,0 +1,34 @@
+Licensing is consistent.
+Tracked files scanned: 9938
+Repository artifact hygiene check passed.
+Tracked files scanned: 124084
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+secret gate: scanning 827 commit(s) in v1.5.16..HEAD
+secret gate: PASS (no secrets found)
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.17-beta.6',
+  sha: '6e736a7a8a46b0cfc46c1b70c39ab576dc129f17',
+  runId: 49452644155,
+  attempt: 2,
+  signingCode: '2be8978256'
+}
+Licensing is consistent.
+Tracked files scanned: 9938
+Repository artifact hygiene check passed.
+Tracked files scanned: 124084
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+secret gate: scanning 828 commit(s) in v1.5.16..HEAD
+secret gate: PASS (no secrets found)
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  tag: 'v1.5.17-beta.6',
+  runId: 49452644155,
+  attempt: 2,
+  signingCode: '2be8978256'
+}
+> RECORD_RELEASED_MIGRATION_ORDER=1 vitest run --no-watch tests/release/record-released-migration-order.test.ts
+      Tests  1 passed (1)

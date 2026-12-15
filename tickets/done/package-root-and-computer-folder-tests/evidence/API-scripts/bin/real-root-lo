@@ -1,0 +1,12 @@
+#!/bin/bash
+# Like real-root, but with a loopback interface that is up: uid 0 mapped to host root (and 65534 to itself) in a fresh user+net namespace, entered with nsenter, so the runner has CAP_NET_ADMIN over its own network namespace only (the container's real root lacks it).
+set -eu
+D=/tmp/api109r14
+F=$D/$1; shift
+cd "$D"
+mkdir -p $F/rtmp
+unshare --user --net -- sleep 36000 & HP=$!
+trap 'kill $HP 2>/dev/null || true' EXIT
+for i in 1 2 3 4 5 6 7 8 9 10; do [ -e /proc/$HP/ns/user ] && [ "$(readlink /proc/$HP/ns/user)" != "$(readlink /proc/self/ns/user)" ] && break; sleep 0.2; done
+python3 -I -c 'import os,sys; [os.write(os.open(f"/proc/{sys.argv[1]}/{m}", os.O_WRONLY), b"0 0 1\n65534 65534 1\n") for m in ("uid_map", "gid_map")]' $HP
+env -i HOME=$F/home TMPDIR=$F/rtmp USER=root LOGNAME=root GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace CI=true npm_config_offline=true PATH=/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin GOTOOLCHAIN=local COREPACK_ENABLE_NETWORK=0 COREPACK_HOME=$F/home/.cache/node/corepack NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 API109R14=1 nsenter --user --net --target $HP -- bash -ec 'ip link set lo up; echo "Private net: $(ip -br link show up | tr -s " ")"; test "$(ip -o link show up |cut -d: -f2 |xargs)" = lo; test -z "$(ip route list)"; cd "$HOME/../clone"; echo "uid=$(id -u) gid=$(id -g) $(grep CapEff /proc/self/status) cwd=$PWD HEAD=$(git -c safe.directory=$PWD rev-parse HEAD)"; echo "userns map: $(tr -s " " < /proc/self/uid_map | tr "\n" ";")"; "$@"' iso "$@"

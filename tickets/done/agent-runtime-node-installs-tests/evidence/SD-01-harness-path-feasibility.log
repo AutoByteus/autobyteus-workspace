@@ -1,0 +1,10 @@
+# SD-01 Round 13 feasibility at origin/personal e6a31694c938ad2eb11b6416fc85313342c0f71c, 2026-12-15T00:29:45Z, Linux aarch64 container, uid 0
+## this machine has real agent runtimes on the system folders the harness puts on its start PATH:
+lrwxrwxrwx 1 root root 46 Dec 12 10:34 /bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 root root 47 Dec  8 13:33 /bin/grok -> ../lib/node_modules/@xai-official/grok/bin/grok
+lrwxrwxrwx 1 root root 60 Dec 10 20:33 /usr/bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+lrwxrwxrwx 1 root root 46 Dec 12 10:34 /usr/bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 root root 47 Dec  8 13:33 /usr/bin/grok -> ../lib/node_modules/@xai-official/grok/bin/grok
+## base: tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts -> Tests 14 failed | 12 passed (26); received state includes codex 0.177.3 and grok 1.0.106 as image copies
+## with node-installs-fixtures.ts startPath = [imageBin, <root>/system-bin (empty, test-owned)]: 26 passed (26); node-installs-files.test.ts 12 passed (12) (also 12/12 at base)
+## fixtures file restored afterwards

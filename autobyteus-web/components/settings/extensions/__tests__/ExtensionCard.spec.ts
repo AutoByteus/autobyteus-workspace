@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import ExtensionCard from '../ExtensionCard.vue'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 import { useOwnVpnStore } from '~/stores/ownVpnStore'
+import { useManagedComputersStore } from '~/stores/managedComputersStore'
 import type { ExtensionItem } from '~/types/extensions'
 
 /** The common extension card in each state of the list payload (VIS-V1…V13; ui-ux-spec card component). */
@@ -72,9 +73,24 @@ describe('ExtensionCard', () => {
     expect(text(available, 'extension-update-voice-input')).toBe('Update to 1.1.0')
     const failed = render(installed({ update: 'available', catalogVersion: '1.1.0', message: 'Update to 1.1.0 failed: model download failed' }))
     expect(text(failed, 'extension-message-voice-input')).toBe('Update to 1.1.0 failed: model download failed')
+    // The failed attempt keeps state and offers the same retry (AC-012 "no success on failure; explain, keep state and retry").
+    expect(text(failed, 'extension-update-voice-input')).toBe('Update to 1.1.0')
     const newer = render(installed({ update: 'needsNewerAutoByteus', catalogVersion: '2.0.0' }))
     expect(text(newer, 'extension-update-needs-newer-app-voice-input')).toBe('2.0.0 needs a newer AutoByteus')
     expect(newer.find('[data-testid="extension-update-voice-input"]').exists()).toBe(false)
+  })
+
+  it('autobyteus-808 flow 5.9, AC-012: an ordinary extension\'s Update goes straight to the store; the Computer Engine\'s opens its confirm card instead', async () => {
+    const update = vi.spyOn(useExtensionsStore(), 'update').mockResolvedValue()
+    const ordinary = render(installed({ update: 'available', catalogVersion: '1.1.0' }))
+    await ordinary.get('[data-testid="extension-update-voice-input"]').trigger('click')
+    expect(update).toHaveBeenCalledWith('voice-input')
+    const computers = useManagedComputersStore()
+    expect(computers.updateAsk).toBe(false)
+    const engine = render(installed({ id: 'computer-engine', name: 'Computer Engine', update: 'available', catalogVersion: '1.1.0' }))
+    await engine.get('[data-testid="extension-update-computer-engine"]').trigger('click')
+    expect(computers.updateAsk).toBe(true)
+    expect(update).toHaveBeenCalledTimes(1)
   })
 
   it('Failed: the reason, Install again, View log and Remove; no settings (V13-02, V12-01)', () => {

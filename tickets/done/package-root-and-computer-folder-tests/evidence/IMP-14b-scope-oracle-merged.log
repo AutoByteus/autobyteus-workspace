@@ -1,0 +1,18 @@
+# IMP-14b-scope-oracle-merged | 837f5d521d | 2026-12-15T03:43:14Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r14-imp-chuX/scripts/imp-scope-oracle-merged.sh
+PASS  origin/personal is still the merged tip 21ca4244b7 (re-fetched before this check) and HEAD contains it
+PASS  the diff against the tip outside tickets/ is exactly the one test file
+PASS  no path under autobyteus-server-ts/src changed
+PASS  no helper, package.json, lockfile, docs, TEST-CATALOG.md or rule file (DESIGN/TESTING/RELEASE/AGENTS) changed
+PASS  computer-folder-refusals.test.ts is identical to the tip's version (the merge took the tip's)
+## numstat against the tip (added, removed, file):
+46	2	autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+PASS  unreadable-package-root.test.ts: the multiset of lines starting with expect( is identical to the base's (9 lines)
+PASS  unreadable-package-root.test.ts: the number of cases is unchanged
+PASS  unreadable-package-root.test.ts: no added line holds an expect(
+PASS  the removed lines are exactly the vitest import and the old chmod helper
+PASS  the pre-merge product commit 0db333f960 changed exactly the two test files (the old-base result, IMP-14a)
+PASS  no untracked file outside tickets/ and the ignored build output (dist/)
+
+RESULT all checks pass
+# exit 0

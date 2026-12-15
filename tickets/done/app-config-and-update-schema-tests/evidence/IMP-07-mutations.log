@@ -1,0 +1,25 @@
+# IMP-07-mutations | 0c2b25fa85 | 2026-12-15T06:14:01Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r15-imp-iwQb/scripts/imp-mutations.py
+
+## SCH-control (the committed file, unmutated): exit 0; passed 5 of 5
+
+## APP-control (the committed file, unmutated): exit 0; passed 47 of 47
+
+## M1 SCH: the node-policy mock is removed (the real image-node answers): exit 1; passed 4 of 5
+   failed: Update notifications through the renderer's GraphQL documents reads the automation settings (default :: AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) } at /home/autobyteus/workspace/.codex/wo
+
+## M2 SCH: the mock answers the image node's `true` for the two defaults (the opposite): exit 1; passed 4 of 5
+   failed: Update notifications through the renderer's GraphQL documents reads the automation settings (default :: AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) } at /home/autobyteus/workspace/.codex/wo
+
+## M3 SCH (control): the mock keeps only the two answers the case reads (AR-001's other two removed): the case still passes: exit 0; passed 5 of 5
+
+## M4 APP: the helper is never called (no refusal of the write): exit 1; passed 46 of 47
+   failed: AppConfig keeps the retired key inert in-session when its persisted file is read-only :: AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json' at /home/autobyteus/workspace/.
+
+## M5 APP: the probe says modes are honoured while the process is root (the helper returns null): exit 1; passed 46 of 47
+   failed: AppConfig keeps the retired key inert in-session when its persisted file is read-only :: AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json' at /home/autobyteus/workspace/.
+
+## M6 APP (control): the case does not lift the spy itself (the file's afterEach lifts it): the case still passes: exit 0; passed 47 of 47
+
+## result: every mutant behaves as expected (failing mutants fail only the case under repair; controls pass) and the controls pass
+# exit 0

@@ -1,0 +1,24 @@
+# IMP-08-probes | 0c2b25fa85 | 2026-12-15T06:16:40Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r15-imp-iwQb/scripts/imp-probes.py
+## A-root root, this machine: exit 0; Private net: loopback only | Test Files  1 passed (1) | Tests  47 passed (47)
+   mode probe: writesIgnoreMode=true
+   helper calls: 1; spy installed: 1; refused writes of the case's .env: 1; other writes passed through while the spy was on: 0
+
+## A-user ordinary user, no capabilities: exit 0; Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; CapEff=0000000000000000 CapBnd=0000000000000000; network interfaces (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 | Test Files  1 passed (1) | Tests  47 passed (47)
+   mode probe: writesIgnoreMode=false
+   helper calls: 1; spy installed: 0; refused writes of the case's .env: 0; other writes passed through while the spy was on: 0
+
+## S-image root, this image: exit 0; Private net: loopback only | Test Files  1 passed (1) | Tests  5 passed (5)
+   real policy on this machine: installsAgentRuntimesByDefault=true checksAgentRuntimes=true agentRuntimeInstallMode=node isTemporaryComputer=false
+   the mock answers: installsAgentRuntimesByDefault=false checksAgentRuntimes=false agentRuntimeInstallMode=user isTemporaryComputer=false
+
+## S-user ordinary user, no capabilities, this image: exit 0; Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; CapEff=0000000000000000 CapBnd=0000000000000000; network interfaces (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 | Test Files  1 passed (1) | Tests  5 passed (5)
+   real policy on this machine: installsAgentRuntimesByDefault=true checksAgentRuntimes=true agentRuntimeInstallMode=node isTemporaryComputer=false
+   the mock answers: installsAgentRuntimesByDefault=false checksAgentRuntimes=false agentRuntimeInstallMode=user isTemporaryComputer=false
+
+## S-node root, image marker hidden (an ordinary node): exit 0; Private net: loopback only; image marker: ls: cannot access '/opt/autobyteus/system-level': No such file or directory | Test Files  1 passed (1) | Tests  5 passed (5)
+   real policy on this machine: installsAgentRuntimesByDefault=false checksAgentRuntimes=false agentRuntimeInstallMode=user isTemporaryComputer=false
+   the mock answers: installsAgentRuntimesByDefault=false checksAgentRuntimes=false agentRuntimeInstallMode=user isTemporaryComputer=false
+
+## result: all probes as expected
+# exit 0

@@ -1,0 +1,51 @@
+# API-10b-groups-unprivileged | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:09:04Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash -c for g in agent-packages computers; do echo; echo "################ group $g"; bash /tmp/api109r14/probes/group.sh $g "server-unit server-integration"; done
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+
+################ group agent-packages
+=== environment: uid 65534, CapEff:	0000000000000000, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== layers of the group agent-packages (catalog: node scripts/test-catalog/files.mjs agent-packages)
+  server-e2e: 3 files
+  server-integration: 2 files
+  server-unit: 20 files
+  web-nuxt: 4 files
+
+=== layer server-unit: 20 files; includes unreadable-package-root.test.ts: 1; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  20 passed (20)
+Tests  200 passed (200)
+failing cases: 0
+skipped cases: 0
+
+=== layer server-integration: 2 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  1 passed | 1 skipped (2)
+Tests  15 passed | 1 skipped (16)
+failing cases: 0
+skipped cases: 1
+↓ tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts > GitHub agent package import integration (live) > imports AutoByteus/autobyteus-agents into managed storage, exposes it through
+
+################ group computers
+=== environment: uid 65534, CapEff:	0000000000000000, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== layers of the group computers (catalog: node scripts/test-catalog/files.mjs computers)
+  server-e2e: 11 files
+  server-integration: 2 files
+  server-unit: 21 files
+  web-nuxt: 21 files
+  web-probe: 3 files
+
+=== layer server-unit: 21 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 1
+exit 0
+Test Files  21 passed (21)
+Tests  234 passed (234)
+failing cases: 0
+skipped cases: 0
+
+=== layer server-integration: 2 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  2 passed (2)
+Tests  16 passed (16)
+failing cases: 0
+skipped cases: 0
+# exit 0  (2026-12-15T04:09:58Z)

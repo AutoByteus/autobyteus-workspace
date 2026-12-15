@@ -1,0 +1,55 @@
+# Case ID: API-05-extra
+# Command: cd autobyteus-server-ts && ./node_modules/.bin/vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts --no-watch (RUN_CLAUDE_5_5_E2E=1)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; in-process studio server harness (vitest); env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development; AUTOBYTEUS_TEST_VAULT=<test-vault> (Anthropic key only)
+# Date: 2026-12-14T17:58:11Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (1586 lines in the full log, kept in the run's scratch folder) is not committed
+
+     ✓ C55-E2E-001: the catalog lists each model once with 1M/1M/128K limits and its thinking schema defaults 2ms
+     × C55-E2E-002: claude-sonnet-5-5 thinking Off tool turn sends {"type":"between_tools"} and replays thinking unchanged 615986ms
+     ✓ C55-E2E-003: claude-sonnet-5-5 thinking On tool turn sends {"type":"adaptive"} and replays thinking unchanged  22786ms
+     ✓ C55-E2E-004: claude-haiku-5-5 thinking Off tool turn sends {"type":"disabled"} and replays thinking unchanged  7651ms
+     ✓ C55-E2E-005: claude-haiku-5-5 thinking On tool turn sends {"type":"adaptive"} and replays thinking unchanged  23416ms
+     × C55-E2E-006: Haiku 5.5 Token Meter prices each call at its prompt-size tier (≤100K and >100K gross input) 1906ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts > AutoByteus native runtime: Claude Sonnet 5.5 and Haiku 5.5 (live) > C55-E2E-002: claude-sonnet-5-5 thinking Off tool turn sends {"type":"between_tools"} and replays thinking unchanged
+Error: Timed out waiting for C55-E2E-002 idle. Recent frames: SEGMENT_CONTENT:{"id":"toolu_01TeJQBFAWmhfGJWW5chJc7o","turn_id":"turn_0001","segment_type":"tool_call","occurred_at":"2026-12-14T17:47:10.707Z","delta":"{\"command\": \"cat >  | SEGMENT_END:{"id":"turn_a989f273487947c7abdf9401cdce63a0:1f654a28b8054585ae0f05af905f4d12","turn_id":"turn_0001","metadata":null,"interrupted":false,"reason":null,"failed": | SEGMENT_END:{"id":"toolu_01TeJQBFAWmhfGJWW5chJc7o","turn_id":"turn_0001","metadata":{"tool_name":"run_bash","arguments":{"command":"cat > /tmp/c.py <<'E'\nimport re,glob\ne | TOKEN_USAGE_UPDATED:{"usage_event_id":"ef004113-3c1e-41af-8a82-07c8ea3b6762","idempotency_key":"claude_5_5_e2e_audit_08adca92_c2eab2f71a3941a58a652fe0d8512f7a:turn_0001:llm:4","obs | TOOL_EXECUTION_STARTED:{"agent_id":"claude_5_5_e2e_audit_08adca92_c2eab2f71a3941a58a652fe0d8512f7a","tool_name":"run_bash","invocation_id":"toolu_01TeJQBFAWmhfGJWW5chJc7o","turn_id":" | TOOL_LOG:{"log_entry":"[TOOL_CALL] Agent_ID: claude_5_5_e2e_audit_08adca92_c2eab2f71a3941a58a652fe0d8512f7a, Tool: run_bash, Invocation_ID: toolu_01TeJQBFAWmhfGJWW5chJc7 | TOOL_LOG:{"log_entry":"[TOOL_RESULT] exitCode: 0\neffectiveCwd: <e2e-scratch>/tmp/claude-5-5-e2e-ws-BGJMOW\nstdout:\n  1 11 3\n  2 22 32\n  3 33 303\n  [0,  | TOOL_EXECUTION_SUCCEEDED:{"agent_id":"claude_5_5_e2e_audit_08adca92_c2eab2f71a3941a58a652fe0d8512f7a","tool_name":"run_bash","invocation_id":"toolu_01TeJQBFAWmhfGJWW5chJc7o","turn_id":" | TOOL_LOG:{"log_entry":"[TOOL_RESULT_SUCCESS_PROCESSED] Agent_ID: claude_5_5_e2e_audit_08adca92_c2eab2f71a3941a58a652fe0d8512f7a, Tool: run_bash, Invocation_ID: toolu_01T | ERROR:{"code":"LLM_RESPONSE_REFUSED","message":"The model refused, or a content filter stopped, the response (provider reason: refusal). No tool was run.","provider_c | TURN_FAILED:{"turn_id":"turn_0001","code":"LLM_RESPONSE_REFUSED","message":"The model refused, or a content filter stopped, the response (provider reason: refusal). No tool | ASSISTANT_COMPLETE:{"content":"The model refused, or a content filter stopped, the response (provider reason: refusal). No tool was run.","image_urls":[],"audio_urls":[],"video_ur | TURN_COMPLETED:{"turn_id":"turn_0001"} | AGENT_STATUS:{"status":"error","background_tasks_running":0,"last_turn_failed":true,"recoverableBlock":null,"agent_id":"claude_5_5_e2e_audit_08adca92_c2eab2f71a3941a58a652fe | AGENT_INPUT_STATE:{"run_instance_id":"4f5e70ef-bddd-4682-afbf-739e2273e9e7","revision":5,"entries":[],"recoverableBlock":null}
+ ❯ NativeRuntimeLiveHarness.waitFor tests/e2e/helpers/native-runtime-live-harness.ts:435:11
+    433|     }
+    434|     const tail = session.frames.slice(-15).map((frame) => `${frame.typ…
+    435|     throw new Error(`Timed out waiting for ${label}. Recent frames: ${…
+       |           ^
+    436|   }
+    437|
+ ❯ NativeRuntimeLiveHarness.runTurn tests/e2e/helpers/native-runtime-live-harness.ts:445:5
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts:230:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts > AutoByteus native runtime: Claude Sonnet 5.5 and Haiku 5.5 (live) > C55-E2E-006: Haiku 5.5 Token Meter prices each call at its prompt-size tier (≤100K and >100K gross input)
+AssertionError: one call at >100K gross input: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-claude-5-5-live.e2e.test.ts:335:105
+    333|     expect(error, `ERROR frame: ${JSON.stringify(error?.payload)}`).to…
+    334|     expect(perCall.some((entry) => entry.tierId === "prompt_le_100k"),…
+    335|     expect(perCall.some((entry) => entry.tierId === "prompt_gt_100k"),…
+       |                                                                                                         ^
+    336|     expect(summary!.usageReportCount).toBe(phaseCalls.length);
+    337|     expect(summary!.standardInputTokens).toBe(usages.reduce((sum, usag…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  17:46:39
+   Duration  691.73s (transform 11.09s, setup 204ms, import 15.42s, tests 675.27s, environment 0ms)
+
+exit=1

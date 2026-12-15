@@ -1,0 +1,16 @@
+Mon Dec 14 20:51:39 UTC 2026
+98c9fdcead6dec7dd348ec3c71ecd3517e77297a
+# pnpm -C autobyteus-ts exec vitest run tests/unit/llm/api/gemini-llm-helper-transport.test.ts tests/unit/llm/api/llm-endpoint-requests.test.ts --no-watch
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding/autobyteus-ts
+
+ ✓ tests/unit/llm/api/gemini-llm-helper-transport.test.ts (4 tests) 6ms
+ ✓ tests/unit/llm/api/llm-endpoint-requests.test.ts (11 tests) 33ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  20:51:40
+   Duration  1.84s (transform 581ms, setup 186ms, import 2.07s, tests 38ms, environment 0ms)
+
+# exit 0
+Mon Dec 14 20:51:42 UTC 2026

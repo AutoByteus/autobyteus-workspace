@@ -25,6 +25,17 @@ export type RemoteCollaborationSettingsErrorCode =
   /** autobyteus-661 DS-3: pairing over the private network while this node has not joined it. */
   | "PRIVATE_NETWORK_NOT_JOINED";
 
+/** autobyteus-27: why one offered address of an asking node did not answer as that node. */
+export type PairAddressFailure = Readonly<{
+  /** The offered address, as normalized. */
+  address: string;
+  code: RemoteCollaborationSettingsErrorCode;
+  /** Only when the probe's error carries one. */
+  reason?: TransportFailureReason;
+  /** The probe error's own message, at most 300 characters. */
+  message: string;
+}>;
+
 /**
  * What the Nodes page words itself (one-nodes-tab REQ-707, REQ-708): the transport `reason` and the `address` of an
  * unreachable node; `loopbackInContainer` when this node runs in a container and the address is a loopback address.
@@ -35,6 +46,10 @@ export type RemoteCollaborationSettingsErrorDetails = Readonly<{
   loopbackInContainer?: boolean;
   /** The host name a node refused (`PEER_HOST_REFUSED`). */
   host?: string;
+  /** autobyteus-27: the answering node's own code when it refused a pairing message (`PEER_PAIRING_REFUSED`). */
+  refusedCode?: string;
+  /** autobyteus-27: with `PAIR_ADDRESS_UNREACHABLE`, why each offered address did not answer, as that node saw it. */
+  addresses?: readonly PairAddressFailure[];
 }>;
 
 export class RemoteCollaborationSettingsError extends Error {

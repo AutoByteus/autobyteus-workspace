@@ -178,6 +178,9 @@ The scanner lists regular files with their size and modification time; it reads 
 symlinks and temporary leaves such as `.tmp`, `.partial`, `.lock`, `.swp`, `.swx`, and `.DS_Store`. It also skips
 every `received_files` folder with everything in it (autobyteus-587): files another node sent to an agent are copies of that
 node's files, not the run's memory, so they are never uploaded to the hub (the message lines that name them are).
+It likewise skips every `working_context_media` folder (autobyteus-102): the pinned copies of the local images, audio and
+video a native run's history refers to (screenshots, for example) stay in the run's folder on this node and are never
+uploaded to the hub.
 
 **Change detection.** A file whose size and modification time equal its last synced record is
 unchanged and is not read. A changed file is hashed (SHA-256) by streaming, so memory use does not

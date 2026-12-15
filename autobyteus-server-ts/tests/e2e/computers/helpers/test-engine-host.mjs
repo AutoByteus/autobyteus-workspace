@@ -2,18 +2,20 @@
 /**
  * Runs a test engine for the computers' live suites (autobyteus-770; `test-engine.ts`): it loads a Computer Engine
  * package's server part (`<package>/server/index.mjs`) as a node would, installs it into `--dir` (its `ctx.dir`) and
- * `--short-dir` (its `ctx.shortDir`; the real path of its parent must leave Lima's sockets under macOS's 104 bytes), and
+ * `--short-dir` (its `ctx.shortDir`; resolved socket paths must be under 104 bytes on Apple silicon Macs or 108 bytes
+ * on Linux x86_64; Linux also needs QEMU, access to KVM and an SSH client), and
  * starts the engine with the shared folders given: `--share-ro <folder>` (read-only) and `--share-rw <folder>` (writable),
  * each at the mount point a node gives it (autobyteus-808 C-2, `vmPathOf`): `/host/r<real path>` or `/host/w<real path>`.
  * A node binds a computer's folders from there: its computers folder (in its data root) and AutoByteus-Shared (in its
- * HOME) from `/host/w`, an added "Read" folder from `/host/r`; so share writable the folders the suites' data roots and
- * test homes are in. It prints the three settings the suites read, then keeps the engine
+ * HOME) from `/host/w`, an added "Read" folder from `/host/r`. Use dedicated, disposable test directories only. Never
+ * export the host's temporary directory, user home, worktree, private app data or vault. These stand-ins do not
+ * prove the real provider's exact grants. It prints the three settings the suites read, then keeps the engine
  * running until it gets SIGINT or SIGTERM, when it stops the engine (the part's own bounded stop). With `--remove` it
  * also deletes the machine and both folders then (by their exact paths).
  *
  *   AUTOBYTEUS_COMPUTER_ENGINE_DOWNLOADS=<folder of the pinned files, optional> \
  *     node test-engine-host.mjs --package <extensions repo>/computer-engine --dir <dir> --short-dir <short dir> \
- *       --share-rw <the data roots' folder> --share-rw <the test homes' folder (os.tmpdir())> [--share-ro <folder>]… [--remove]
+ *       --share-rw <test computers folder> --share-rw <test AutoByteus-Shared> [--share-ro <test input>]… [--remove]
  *
  * It runs nothing on the host's Docker. Everything it creates is in the two folders.
  */

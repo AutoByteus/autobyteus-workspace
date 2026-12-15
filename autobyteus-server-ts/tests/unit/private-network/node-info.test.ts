@@ -24,9 +24,11 @@ const NO_SWITCH = { preview: async () => { throw new Error("not asked"); }, star
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 
-const settingsStore = (initial: Record<string, boolean> = {}) => {
-  const values = new Map(Object.entries(initial));
-  return { values, settings: { getBooleanSetting: (key: string) => values.get(key) ?? null, setBooleanSetting: (key: string, on: boolean) => { values.set(key, on); } } };
+/** A settings store that can hold `null` (a setting that is not set) and logs every write. */
+const settingsStore = (initial: Record<string, boolean | null> = {}) => {
+  const values = new Map<string, boolean | null>(Object.entries(initial));
+  const writes: Array<[string, boolean]> = [];
+  return { values, writes, settings: { getBooleanSetting: (key: string) => values.get(key) ?? null, setBooleanSetting: (key: string, on: boolean) => { writes.push([key, on]); values.set(key, on); } } };
 };
 
 describe("NodeVisibility", () => {
@@ -44,6 +46,49 @@ describe("NodeVisibility", () => {
     const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => false });
     await expect(visibility.set({ localNetwork: true })).rejects.toMatchObject({ code: "LOCAL_NETWORK_NOT_ALLOWED" });
     await expect(visibility.set({ localNetwork: false, privateNetwork: true })).resolves.toEqual({ privateNetwork: true, localNetwork: false });
+  });
+
+  it("REQ-005 a switch whose stored value is null reads as off on its own, and the state is frozen", () => {
+    const f = settingsStore({ [PRIVATE_NETWORK_VISIBLE_SETTING]: null, [LOCAL_NETWORK_VISIBLE_SETTING]: true });
+    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => true });
+    const state = visibility.state();
+    expect(state).toEqual({ privateNetwork: false, localNetwork: true });
+    expect(Object.isFrozen(state)).toBe(true);
+    f.values.set(PRIVATE_NETWORK_VISIBLE_SETTING, true);
+    f.values.set(LOCAL_NETWORK_VISIBLE_SETTING, null);
+    expect(visibility.state()).toEqual({ privateNetwork: true, localNetwork: false });
+  });
+
+  it("REQ-005 a switch given as null or left out is not written, and the change is still announced with the unchanged state", async () => {
+    const f = settingsStore({ [LOCAL_NETWORK_VISIBLE_SETTING]: true });
+    const changes: unknown[] = [];
+    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => true, changed: (state) => { changes.push(state); } });
+    await expect(visibility.set({ privateNetwork: null, localNetwork: undefined })).resolves.toEqual({ privateNetwork: false, localNetwork: true });
+    await expect(visibility.set({ privateNetwork: undefined, localNetwork: null })).resolves.toEqual({ privateNetwork: false, localNetwork: true });
+    expect(f.writes).toEqual([]);
+    expect(changes).toEqual([{ privateNetwork: false, localNetwork: true }, { privateNetwork: false, localNetwork: true }]);
+  });
+
+  it("REQ-018 a refused local switch writes nothing, not even a private switch given with it, and announces nothing", async () => {
+    const f = settingsStore();
+    const changes: unknown[] = [];
+    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => false, changed: (state) => { changes.push(state); } });
+    await expect(visibility.set({ privateNetwork: true, localNetwork: true })).rejects.toMatchObject({ code: "LOCAL_NETWORK_NOT_ALLOWED" });
+    expect(f.writes).toEqual([]);
+    expect(changes).toEqual([]);
+    expect(visibility.state()).toEqual({ privateNetwork: false, localNetwork: false });
+  });
+
+  it("REQ-018 the local network check is asked only when the local switch is being turned on", async () => {
+    const f = settingsStore();
+    let asked = 0;
+    const visibility = new NodeVisibility({ settings: f.settings, localNetworkAllowed: async () => { asked += 1; return true; } });
+    await visibility.set({ privateNetwork: true });
+    await visibility.set({ localNetwork: false });
+    await visibility.set({ privateNetwork: false, localNetwork: null });
+    expect(asked).toBe(0);
+    await visibility.set({ localNetwork: true });
+    expect(asked).toBe(1);
   });
 });
 

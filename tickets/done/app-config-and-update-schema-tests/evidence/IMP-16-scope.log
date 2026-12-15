@@ -1,0 +1,25 @@
+# IMP-16-scope | 6d66a29b1c | 2026-12-15T06:42:02Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r15-imp-iwQb/scripts/imp-scope-oracle.sh
+PASS  the diff outside tickets/ is exactly the two test files
+PASS  no path under autobyteus-server-ts/src changed
+PASS  no helper, package.json, lockfile, docs, TEST-CATALOG.md or rule file (DESIGN/TESTING/RELEASE/AGENTS) changed
+## numstat (added, removed, file):
+9	0	autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+33	0	autobyteus-server-ts/tests/unit/config/app-config.test.ts
+PASS  update-notifications-schema.test.ts: the multiset of lines starting with expect( is identical to the base (20 lines)
+PASS  update-notifications-schema.test.ts: the number of cases is unchanged (5)
+PASS  update-notifications-schema.test.ts: the number of describe blocks is unchanged (1)
+PASS  update-notifications-schema.test.ts: no added line holds an expect(
+PASS  app-config.test.ts: the multiset of lines starting with expect( is identical to the base (103 lines)
+PASS  app-config.test.ts: the number of cases is unchanged (30)
+PASS  app-config.test.ts: the number of describe blocks is unchanged (2)
+PASS  app-config.test.ts: no added line holds an expect(
+## removed lines, SCH (expected: none):
+## removed lines, APP (expected: none):
+PASS  SCH: no removed line
+PASS  APP: no removed line
+PASS  origin/personal is still the base (re-fetched before this check)
+PASS  no untracked file outside tickets/ and the ignored build output (dist/)
+
+RESULT all checks pass
+# exit 0

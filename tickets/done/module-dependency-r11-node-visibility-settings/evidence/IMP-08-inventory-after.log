@@ -1,0 +1,23 @@
+# IMP-08-inventory-after | e846f0ec03 | 2026-12-14T20:24:14Z | env -i, private network namespace (loopback only), synthetic keys, no real provider
+# cmd: bash -c 
+echo "## private-network -> services imports (AC-001: none)"; git grep -n -E "from [\"'](\.\./)+services/" -- autobyteus-server-ts/src/private-network; echo "git grep exit $? (1 = no match)"
+echo "## the settings type now"; git grep -n "VisibilitySettings\|settings:" -- autobyteus-server-ts/src/private-network/node-visibility.ts
+echo "## the reverse edge (unchanged)"; git grep -n "private-network/node-visibility" -- autobyteus-server-ts/src/services
+echo "## product diff against the base"; git diff --stat 5b7bc71aea HEAD -- . ":!tickets"
+echo "## src diff against the base"; git diff --stat 5b7bc71aea HEAD -- autobyteus-server-ts/src
+
+## private-network -> services imports (AC-001: none)
+git grep exit 1 (1 = no match)
+## the settings type now
+autobyteus-server-ts/src/private-network/node-visibility.ts:16:type VisibilitySettings = Readonly<{
+autobyteus-server-ts/src/private-network/node-visibility.ts:28:    settings: VisibilitySettings;
+## the reverse edge (unchanged)
+autobyteus-server-ts/src/services/server-settings-service.ts:12:import { LOCAL_NETWORK_VISIBLE_SETTING, PRIVATE_NETWORK_VISIBLE_SETTING } from "../private-network/node-visibility.js";
+## product diff against the base
+ .../src/private-network/node-visibility.ts         | 10 +++--
+ .../tests/unit/private-network/node-info.test.ts   | 51 ++++++++++++++++++++--
+ 2 files changed, 55 insertions(+), 6 deletions(-)
+## src diff against the base
+ autobyteus-server-ts/src/private-network/node-visibility.ts | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+# exit 0

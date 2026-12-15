@@ -39,7 +39,7 @@
  * page's screen is read and driven by a minimal RFB client over the real WebSocket route, as the SDK's noVNC does. No
  * model, no account, no key; nothing value-bearing is printed or stored.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS with the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64 with the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `../../computers/helpers/test-engine-host.mjs` prints them; the pinned desktop image
  * is pulled into it at the first computer). Prerequisite: `pnpm -C autobyteus-server-ts build`.
  * Run (repository root; about 20 minutes):
@@ -77,7 +77,7 @@ type RunningServer = Awaited<ReturnType<typeof startBuiltTestServer>>;
 type Json = Record<string, any>;
 
 const ENGINE = testEngineEndpoint();
-const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null && process.platform === "darwin";
+const READY = process.env.RUN_COMPUTER_LIVE_E2E === "1" && ENGINE !== null;
 const AGY_CLI = path.resolve(import.meta.dirname, "../../../fixtures/agy-failure-cli.mjs");
 const SHORT_IDLE_HOOK = path.resolve(import.meta.dirname, "../../../fixtures/application-computers/short-idle-hook.mjs");
 const IDLE_MINUTES = Number(process.env.COMPUTER_PROBE_IDLE_MINUTES ?? "3");

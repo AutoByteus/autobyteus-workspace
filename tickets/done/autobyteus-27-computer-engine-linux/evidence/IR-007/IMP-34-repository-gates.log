@@ -1,0 +1,15 @@
+Check: IMP-34 (IR-007) test catalog, module cycles (ticket scope), licensing, artifact hygiene
+Command: rc=0; node scripts/test-catalog/check.mjs || rc=1; node scripts/module-cycles/check.mjs --ticket || rc=$?; python3 scripts/check_licensing.py || rc=1; python3 scripts/check_repository_artifact_hygiene.py || rc=1; exit $rc
+Commit: f7b6777596
+Environment: Linux x64, Node 22.23.2; env -i, private HOME and TMPDIR under /home/ryan-ai/hdd_drive/ab27/ir007
+Date (UTC, run finished): 2026-12-14T14:53Z
+Exit: 2
+
+check:test-catalog: 3598 test files in 65 groups, 718 folder lines; OK
+module-cycles: cannot compare (exit 2): uncommitted changes in files the check reads (it reads committed trees only): autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R1-not-installed.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R2-failed.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R2-installing.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R3-installed-stopped.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R3-installing.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R4-failure.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R4-running.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R5-page.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R6-zh-page.png, autobyteus-web/test-results/api-15-computer-engine-extensions-page-attempt4-superseded/R7-failure.png, and 74 more; commit or stash them and rerun
+Licensing is consistent.
+Tracked files scanned: 9900
+Repository artifact hygiene check passed.
+Tracked files scanned: 122512
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js

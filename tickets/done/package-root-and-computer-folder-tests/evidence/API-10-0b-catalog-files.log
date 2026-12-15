@@ -1,0 +1,53 @@
+# API-10-0b-catalog-files | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:08:00Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash -c cd /tmp/api109r14/gate/clone && for g in agent-packages computers; do echo "## $g"; node scripts/test-catalog/files.mjs $g | awk "/^[^ ]/ {cur=\$1; next} /^  / {if (cur!=\"server-unit\") print cur \" \" \$1}"; done
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+## agent-packages
+server-e2e autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-package-private-skills.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+server-integration autobyteus-server-ts/tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts
+server-integration autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts
+web-nuxt autobyteus-web/components/settings/__tests__/agent-packages/AgentPackagesManager.spec.ts
+web-nuxt autobyteus-web/services/agentPackages/__tests__/agentPackageDefinitionChangeFeed.spec.ts
+web-nuxt autobyteus-web/stores/__tests__/agent-packages/agentPackagesStore.spec.ts
+web-nuxt autobyteus-web/utils/agentPackages/__tests__/loadedListReloader.spec.ts
+## computers
+server-e2e autobyteus-server-ts/tests/e2e/applications/computers/application-computers-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/computer-desktop-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/computer-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/plain-computer-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/computers/sandboxes-migration-live.e2e.test.ts
+server-e2e autobyteus-server-ts/tests/e2e/node-desktop/node-desktop-routes.e2e.test.ts
+server-integration autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+server-integration autobyteus-server-ts/tests/integration/desktop-streams/desktop-stream.integration.test.ts
+web-nuxt autobyteus-web/components/settings/__tests__/computers/DockerNodeStartGuideCard.spec.ts
+web-nuxt autobyteus-web/components/settings/__tests__/computers/NfsGuideCard.spec.ts
+web-nuxt autobyteus-web/components/settings/sharedFolders/__tests__/EngineRestartDialog.spec.ts
+web-nuxt autobyteus-web/components/settings/sharedFolders/__tests__/SharedFolderRow.spec.ts
+web-nuxt autobyteus-web/components/settings/sharedFolders/__tests__/SharedRoot.spec.ts
+web-nuxt autobyteus-web/components/workspace/tools/__tests__/computers/ComputersPanel.spec.ts
+web-nuxt autobyteus-web/components/workspace/tools/__tests__/computers/DesktopTile.spec.ts
+web-nuxt autobyteus-web/composables/__tests__/computers/useControlledComputerNodes.spec.ts
+web-nuxt autobyteus-web/composables/__tests__/computers/useDesktopConnection.spec.ts
+web-nuxt autobyteus-web/composables/__tests__/computers/useNodeDesktopAvailability.spec.ts
+web-nuxt autobyteus-web/composables/__tests__/computers/useVncSession.spec.ts
+web-nuxt autobyteus-web/stores/__tests__/computers/managedComputersStore.spec.ts
+web-nuxt autobyteus-web/stores/__tests__/computers/sharedFoldersStore.spec.ts
+web-nuxt autobyteus-web/stores/__tests__/computers/windowsSharedFoldersStore.spec.ts
+web-nuxt autobyteus-web/tests/integration/computers/novnc-desktop-stream-filter-contract.integration.test.ts
+web-nuxt autobyteus-web/tests/integration/computers/novnc-package-contract.integration.test.ts
+web-nuxt autobyteus-web/utils/__tests__/computers/computerToolResult.spec.ts
+web-nuxt autobyteus-web/utils/__tests__/computers/computersClient.spec.ts
+web-nuxt autobyteus-web/utils/__tests__/computers/desktopStreamClient.spec.ts
+web-nuxt autobyteus-web/utils/__tests__/computers/dockerNodeLauncherCommands.spec.ts
+web-nuxt autobyteus-web/utils/__tests__/computers/nfsLauncherCommands.spec.ts
+web-probe autobyteus-web/tests/e2e/computers/computers-panel-probe.mjs
+web-probe autobyteus-web/tests/e2e/computers/nodes-docker-address-probe.mjs
+web-probe autobyteus-web/tests/e2e/computers/vnc-live-probe.mjs
+# exit 0  (2026-12-15T04:08:00Z)

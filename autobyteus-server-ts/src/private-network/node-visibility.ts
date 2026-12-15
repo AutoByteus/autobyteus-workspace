@@ -1,5 +1,3 @@
-import type { ServerSettingsService } from "../services/server-settings-service.js";
-
 /** "Visible on my private network" (contract §1 `visible`). Absent means off. */
 export const PRIVATE_NETWORK_VISIBLE_SETTING = "PRIVATE_NETWORK_VISIBLE";
 /** "Visible on my local network" (contract §1 `visibleOnLocalNetwork`, D-6). Absent means off. */
@@ -14,6 +12,12 @@ export class NodeVisibilityError extends Error {
 
 export type NodeVisibilityState = Readonly<{ privateNetwork: boolean; localNetwork: boolean }>;
 
+/** The two settings NodeVisibility reads and writes (the server settings service provides them). */
+type VisibilitySettings = Readonly<{
+  getBooleanSetting(key: string): boolean | null;
+  setBooleanSetting(key: string, enabled: boolean): void;
+}>;
+
 /**
  * Whether other nodes may find this node (autobyteus-661 contract §1, §4, §4b; REQ-005, REQ-018): two owner
  * switches in `<data>/.env`, off by default. Turning the local one on needs this node to accept connections from its
@@ -21,7 +25,7 @@ export type NodeVisibilityState = Readonly<{ privateNetwork: boolean; localNetwo
  */
 export class NodeVisibility {
   constructor(private readonly dependencies: Readonly<{
-    settings: Pick<ServerSettingsService, "getBooleanSetting" | "setBooleanSetting">;
+    settings: VisibilitySettings;
     /** Whether this node accepts connections from the local network it is on now. */
     localNetworkAllowed(): Promise<boolean>;
     /** Told after every change (the local network announcement follows the switch). */

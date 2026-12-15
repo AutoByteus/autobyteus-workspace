@@ -1,0 +1,1264 @@
+2026-12-14T19:16:04.980+00:00 API-13 W/E test launch scratch_B 5621682176 MemAvailable_B 27673944064 swapUsed_B 3624984576 swapPolicy observe-only vm_B 16106127360 load 1.43798828125
+2026-12-14T19:16:25.852+00:00 sample (5649723392, 27587121152, 3624984576) peak 5649723392 elapsed_s 20
+2026-12-14T19:16:45.812+00:00 sample (5649747968, 27567534080, 3624984576) peak 5649747968 elapsed_s 40
+2026-12-14T19:16:56.101+00:00 event rly-paths.json
+2026-12-14T19:16:56.182+00:00 engine-response 2026-12-14T19:16:56.112Z armed status 0 length 0 classes []
+2026-12-14T19:17:05.841+00:00 sample (5650825216, 27184640000, 3624980480) peak 5650825216 elapsed_s 60
+2026-12-14T19:17:25.114+00:00 sample (5650931712, 27265273856, 3624980480) peak 5650931712 elapsed_s 80
+2026-12-14T19:17:45.441+00:00 sample (5650997248, 27243806720, 3624980480) peak 5650997248 elapsed_s 100
+2026-12-14T19:18:05.799+00:00 sample (5651169280, 27333193728, 3624980480) peak 5651169280 elapsed_s 120
+2026-12-14T19:18:21.593+00:00 extension 2026-12-14T19:18:21.553Z install: computer-engine 1.0.0
+2026-12-14T19:18:21.674+00:00 extension 2026-12-14T19:18:21.591Z install: downloading Lima 2.3.1
+2026-12-14T19:18:22.001+00:00 extension 2026-12-14T19:18:21.922Z install: downloading Ubuntu 26.04
+2026-12-14T19:18:25.009+00:00 sample (6038577152, 27317039104, 3624980480) peak 6038577152 elapsed_s 140
+2026-12-14T19:18:28.675+00:00 extension 2026-12-14T19:18:28.619Z install: downloading Docker 29.10.2
+2026-12-14T19:18:30.948+00:00 extension 2026-12-14T19:18:30.928Z install: creating the virtual machine
+2026-12-14T19:18:39.613+00:00 lima 2026-12-14T20:18:39+01:00 ['guestagent']
+2026-12-14T19:18:39.775+00:00 lima 2026-12-14T20:18:39+01:00 ['SSH']
+2026-12-14T19:18:39.776+00:00 lima 2026-12-14T20:18:39+01:00 ['ssh', 'ssh']
+2026-12-14T19:18:39.857+00:00 lima-status 0 {'sshLocalPort': 33671}
+2026-12-14T19:18:39.857+00:00 lima 2026-12-14T20:18:39+01:00 ['Starting QEMU']
+2026-12-14T19:18:39.857+00:00 boot 1 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/vm/c8ce75/c inode 27560171
+2026-12-14T19:18:39.862+00:00 actual lima.yaml optional string True
+2026-12-14T19:18:39.862+00:00 configured-mounts boot 1 {"lima": {}, "seed": {}}
+2026-12-14T19:18:39.862+00:00 planned-configuration boot 1 install 0 folders; removed since the last boot []
+2026-12-14T19:18:39.863+00:00 supplied network-config seed inode 27560184 matching QEMU MAC 52:55:55:be:ff:61 optional True dhcp4 True
+2026-12-14T19:18:39.863+00:00 lima-net 2026-12-14T20:18:39+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:be:ff:61'] backend ['user']
+2026-12-14T19:18:40.756+00:00 qemu [1584222] swapUsed_B 3624980480 available_B 26952495104
+2026-12-14T19:18:44.305+00:00 guest-unit guest_s=2.038704 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T19:18:44.305+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T19:18:44.388+00:00 guest-unit guest_s=2.126214 Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:18:44.388+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:18:44.633+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T19:18:44.715+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T19:18:44.715+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T19:18:45.371+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T19:18:45.617+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T19:18:46.047+00:00 sample (7606624256, 26179641344, 3624980480) peak 7606624256 elapsed_s 161
+2026-12-14T19:18:47.705+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T19:18:47.705+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T19:18:47.705+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T19:18:47.869+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T19:18:48.281+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T19:18:48.444+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T19:18:48.444+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T19:18:49.189+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T19:18:50.007+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T19:18:52.931+00:00 cloud-init guest_s=10.491576 init-local
+2026-12-14T19:18:53.996+00:00 guest-net guest_s=11.582119 cloud-init rename failure busy ('52:55:55:be:ff:61', 'enp0s4', 'eth0')
+2026-12-14T19:18:53.996+00:00 cloud-init guest_s=11.582119 warning/error
+2026-12-14T19:18:54.077+00:00 guest-net guest_s=11.588213 cloud-init rename failure busy ('52:55:55:be:ff:61', 'enp0s4', 'eth0')
+2026-12-14T19:18:54.077+00:00 cloud-init guest_s=11.588213 warning/error
+2026-12-14T19:18:56.310+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T19:18:56.310+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T19:18:56.310+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T19:18:56.392+00:00 cloud-init guest_s=13.948930 init
+2026-12-14T19:18:56.392+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T19:18:56.393+00:00 guest-net guest_s=13.981908 | Device |  Up  |           Address            |      Mask     | Scope  |     Hw-Address    |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=13.985907 | enp0s4 | True |         192.168.5.15         | 255.255.255.0 | global | 52:55:55:be:ff:61 |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=13.988339 | enp0s4 | True | fe80::5055:55ff:febe:ff61/64 |       .       |  link  | 52:55:55:be:ff:61 |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=13.991115 |   lo   | True |          127.0.0.1           |   255.0.0.0   |  host  |         .         |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=13.993247 |   lo   | True |           ::1/128            |       .       |  host  |         .         |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=14.000017 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=14.002894 |   0   |  fe80::/64  |    ::   |   enp0s4  |   U   |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=14.004274 |   2   |    local    |    ::   |   enp0s4  |   U   |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=14.005717 |   3   |  multicast  |    ::   |   enp0s4  |   U   |
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=14.008529 cloud-init rename failure busy ('52:55:55:be:ff:61', 'enp0s4', 'eth0')
+2026-12-14T19:18:56.475+00:00 cloud-init guest_s=14.008529 warning/error
+2026-12-14T19:18:56.475+00:00 guest-net guest_s=14.011785 cloud-init rename failure busy ('52:55:55:be:ff:61', 'enp0s4', 'eth0')
+2026-12-14T19:18:56.475+00:00 cloud-init guest_s=14.011785 warning/error
+2026-12-14T19:18:56.476+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T19:19:05.795+00:00 sample (7632281600, 25854078976, 3624980480) peak 7632281600 elapsed_s 180
+2026-12-14T19:19:07.294+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T19:19:07.294+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T19:19:07.294+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T19:19:07.295+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T19:19:07.295+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T19:19:07.295+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T19:19:07.377+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T19:19:07.378+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T19:19:07.379+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T19:19:07.462+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T19:19:07.625+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T19:19:13.971+00:00 lima 2026-12-14T20:19:13+01:00 ['SSH', 'ssh']
+2026-12-14T19:19:14.635+00:00 lima 2026-12-14T20:19:13+01:00 ['SSH']
+2026-12-14T19:19:14.635+00:00 lima 2026-12-14T20:19:14+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:19:25.159+00:00 lima-status 1 {'sshLocalPort': 33671}
+2026-12-14T19:19:25.160+00:00 lima 2026-12-14T20:19:25+01:00 ['ready', 'SSH']
+2026-12-14T19:19:25.160+00:00 lima 2026-12-14T20:19:25+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:19:25.575+00:00 sample (7640309760, 25800089600, 3624980480) peak 7640309760 elapsed_s 200
+2026-12-14T19:19:25.658+00:00 lima 2026-12-14T20:19:25+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T19:19:27.569+00:00 guest-link guest_s=45.581871 [] ['lease']
+2026-12-14T19:19:27.569+00:00 guest-link guest_s=45.588743 [] ['lease']
+2026-12-14T19:19:28.224+00:00 guest-link guest_s=46.340101 ['eth0'] []
+2026-12-14T19:19:28.390+00:00 guest-link guest_s=46.483583 [] ['lease']
+2026-12-14T19:19:28.799+00:00 guest-link guest_s=46.876292 ['eth0'] []
+2026-12-14T19:19:28.799+00:00 guest-link guest_s=46.876761 ['lo'] []
+2026-12-14T19:19:28.800+00:00 guest-link guest_s=46.877704 ['eth0'] []
+2026-12-14T19:19:28.800+00:00 guest-link guest_s=46.878383 ['lo'] []
+2026-12-14T19:19:28.800+00:00 guest-link guest_s=46.879337 ['eth0'] []
+2026-12-14T19:19:28.800+00:00 guest-link guest_s=46.879785 ['lo'] []
+2026-12-14T19:19:29.534+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T19:19:29.702+00:00 cloud-init guest_s=47.746934 finished
+2026-12-14T19:19:29.702+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T19:19:29.702+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T19:19:29.951+00:00 lima 2026-12-14T20:19:29+01:00 ['ssh', 'ready']
+2026-12-14T19:19:29.951+00:00 lima 2026-12-14T20:19:29+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:19:30.195+00:00 socket docker 98
+2026-12-14T19:19:30.196+00:00 lima-status 1 {'running': True, 'sshLocalPort': 33671}
+2026-12-14T19:19:30.196+00:00 Lima running 1 observed seconds since QEMU command 50.339
+2026-12-14T19:19:30.197+00:00 lima 2026-12-14T20:19:30+01:00 ['Forwarding']
+2026-12-14T19:19:30.197+00:00 lima 2026-12-14T20:19:30+01:00 ['forwarding', 'guestagent']
+2026-12-14T19:19:30.198+00:00 lima 2026-12-14T20:19:30+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T19:19:30.198+00:00 lima 2026-12-14T20:19:30+01:00 ['Forwarding', 'guestagent']
+2026-12-14T19:19:30.198+00:00 lima 2026-12-14T20:19:30+01:00 ['Guest agent', 'running']
+2026-12-14T19:19:30.199+00:00 lima 2026-12-14T20:19:30+01:00 ['guest agent']
+2026-12-14T19:19:30.199+00:00 lima 2026-12-14T20:19:30+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:19:30.200+00:00 lima 2026-12-14T20:19:30+01:00 ['forwarding']
+2026-12-14T19:19:30.283+00:00 extension 2026-12-14T19:19:30.199Z install: installing Docker in the virtual machine
+2026-12-14T19:19:30.283+00:00 creation-to-provisioning bound seconds 59.334
+2026-12-14T19:19:31.912+00:00 lima 2026-12-14T20:19:31+01:00 ['closing']
+2026-12-14T19:19:34.481+00:00 lima 2026-12-14T20:19:34+01:00 ['closing']
+2026-12-14T19:19:34.562+00:00 lima 2026-12-14T20:19:34+01:00 ['forwarding']
+2026-12-14T19:19:34.563+00:00 lima 2026-12-14T20:19:34+01:00 ['SSH master']
+2026-12-14T19:19:41.953+00:00 lima-status 1 {'exiting': True}
+2026-12-14T19:19:41.953+00:00 lima 2026-12-14T20:19:41+01:00 ['exited']
+2026-12-14T19:19:42.205+00:00 qemu [] swapUsed_B 3624980480 available_B 27233677312
+2026-12-14T19:19:42.454+00:00 extension 2026-12-14T19:19:42.420Z install: the virtual machine is set up and stopped
+2026-12-14T19:19:42.454+00:00 extension 2026-12-14T19:19:42.422Z install: computer-engine 1.0.0
+2026-12-14T19:19:43.190+00:00 lima 2026-12-14T20:19:43+01:00 ['guestagent']
+2026-12-14T19:19:43.353+00:00 lima 2026-12-14T20:19:43+01:00 ['ssh', 'ssh']
+2026-12-14T19:19:43.435+00:00 lima-status 1 {'sshLocalPort': 38657}
+2026-12-14T19:19:43.436+00:00 lima 2026-12-14T20:19:43+01:00 ['Starting QEMU']
+2026-12-14T19:19:43.436+00:00 boot 2 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/vm/c8ce75/c inode 27560171
+2026-12-14T19:19:43.446+00:00 actual lima.yaml optional string True
+2026-12-14T19:19:43.446+00:00 configured-mounts boot 2 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}, "seed": {"lima-a57f138c67fe6947": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "lima-1abceac96780299f": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}}
+2026-12-14T19:19:43.446+00:00 planned-configuration boot 2 state 0 2 folders; removed since the last boot []
+2026-12-14T19:19:43.446+00:00 lima-net 2026-12-14T20:19:43+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:be:ff:61'] backend ['user']
+2026-12-14T19:19:44.342+00:00 qemu [1584584] swapUsed_B 3624980480 available_B 26974969856
+2026-12-14T19:19:45.398+00:00 sample (7914741760, 26874990592, 3624980480) peak 7914741760 elapsed_s 220
+2026-12-14T19:19:48.029+00:00 guest-unit guest_s=2.058677 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T19:19:48.029+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T19:19:48.030+00:00 guest-unit guest_s=2.105853 Starting systemd-network-gener
+2026-12-14T19:19:48.030+00:00 guest-unit guest_s=- Finished systemd-network-generator…ork Units from Kernel Command Line.
+2026-12-14T19:19:48.030+00:00 guest-unit guest_s=2.132487 Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+2026-12-14T19:19:48.112+00:00 guest-unit guest_s=2.136758 Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:19:48.112+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:19:48.112+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T19:19:48.112+00:00 guest-unit guest_s=2.140369 Listening on systemd-networkd-resolve-hook.socket - Network Management Resolve Hook Socket.
+2026-12-14T19:19:48.276+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T19:19:48.440+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T19:19:48.440+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T19:19:49.098+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T19:19:49.266+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T19:19:51.091+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T19:19:51.091+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T19:19:51.173+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T19:19:51.256+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T19:19:51.338+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T19:19:51.420+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T19:19:51.420+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T19:19:52.247+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T19:19:52.413+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T19:19:52.494+00:00 cloud-init guest_s=6.351328 init-local
+2026-12-14T19:19:52.657+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T19:19:52.657+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T19:19:52.740+00:00 cloud-init guest_s=6.588557 init
+2026-12-14T19:19:53.158+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.067833 | Device |  Up  |           Address            |    Mask   | Scope |     Hw-Address    |
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.073921 |  eth0  | True | fe80::5055:55ff:febe:ff61/64 |     .     |  link | 52:55:55:be:ff:61 |
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.076726 |   lo   | True |          127.0.0.1           | 255.0.0.0 |  host |         .         |
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.079511 |   lo   | True |           ::1/128            |     .     |  host |         .         |
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.089237 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.093188 |   0   |  fe80::/64  |    ::   |    eth0   |   U   |
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.095311 |   2   |    local    |    ::   |    eth0   |   U   |
+2026-12-14T19:19:53.240+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T19:19:53.240+00:00 guest-net guest_s=7.097491 |   3   |  multicast  |    ::   |    eth0   |   U   |
+2026-12-14T19:19:54.486+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T19:19:54.487+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T19:19:54.487+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T19:19:54.654+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T19:19:54.655+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T19:19:54.655+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T19:19:54.655+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T19:19:54.737+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T19:19:54.738+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T19:19:54.821+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T19:19:54.821+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T19:19:54.989+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T19:19:56.317+00:00 guest-unit guest_s=- Finished cloud-config.service - Cloud-init
+2026-12-14T19:19:56.484+00:00 lima 2026-12-14T20:19:56+01:00 ['SSH']
+2026-12-14T19:19:56.485+00:00 lima 2026-12-14T20:19:56+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:19:56.813+00:00 guest-unit guest_s=- Started networkd-dispatcher.servic…atcher daemon for systemd-networkd.
+2026-12-14T19:19:58.620+00:00 lima-status 2 {'sshLocalPort': 38657}
+2026-12-14T19:19:58.620+00:00 lima 2026-12-14T20:19:58+01:00 ['ready', 'SSH']
+2026-12-14T19:19:58.621+00:00 lima 2026-12-14T20:19:58+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:19:59.113+00:00 lima 2026-12-14T20:19:59+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T19:20:03.178+00:00 guest-link guest_s=17.075807 [] ['lease']
+2026-12-14T19:20:03.179+00:00 guest-link guest_s=17.118017 [] ['lease']
+2026-12-14T19:20:03.428+00:00 guest-link guest_s=17.402613 ['eth0'] []
+2026-12-14T19:20:03.512+00:00 guest-link guest_s=17.488179 [] ['lease']
+2026-12-14T19:20:04.084+00:00 lima 2026-12-14T20:20:04+01:00 ['ssh', 'ready']
+2026-12-14T19:20:04.084+00:00 lima 2026-12-14T20:20:04+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:20:04.253+00:00 cloud-init guest_s=18.283389 finished
+2026-12-14T19:20:04.253+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T19:20:04.334+00:00 socket docker 98
+2026-12-14T19:20:04.335+00:00 lima 2026-12-14T20:20:04+01:00 ['Forwarding']
+2026-12-14T19:20:04.335+00:00 lima 2026-12-14T20:20:04+01:00 ['forwarding', 'guestagent']
+2026-12-14T19:20:04.335+00:00 lima 2026-12-14T20:20:04+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T19:20:04.336+00:00 lima 2026-12-14T20:20:04+01:00 ['Forwarding', 'guestagent']
+2026-12-14T19:20:04.336+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T19:20:04.418+00:00 lima-status 2 {'running': True, 'sshLocalPort': 38657}
+2026-12-14T19:20:04.418+00:00 Lima running 2 observed seconds since QEMU command 20.982
+2026-12-14T19:20:04.418+00:00 lima 2026-12-14T20:20:04+01:00 ['Guest agent', 'running']
+2026-12-14T19:20:04.418+00:00 lima 2026-12-14T20:20:04+01:00 ['guest agent']
+2026-12-14T19:20:04.419+00:00 lima 2026-12-14T20:20:04+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:20:04.419+00:00 lima 2026-12-14T20:20:04+01:00 ['forwarding']
+2026-12-14T19:20:04.419+00:00 lima 2026-12-14T20:20:04+01:00 ['closing']
+2026-12-14T19:20:05.562+00:00 sample (7919538176, 25545408512, 3624972288) peak 7919538176 elapsed_s 240
+2026-12-14T19:20:06.455+00:00 engine-response 2026-12-14T19:20:06.408Z response status 200 length 0 classes []
+2026-12-14T19:20:25.141+00:00 sample (7923277824, 25500712960, 3624972288) peak 7923277824 elapsed_s 260
+2026-12-14T19:20:45.131+00:00 sample (8008802304, 25282134016, 3624964096) peak 8008802304 elapsed_s 280
+2026-12-14T19:21:05.107+00:00 sample (8191651840, 25252986880, 3624964096) peak 8191651840 elapsed_s 300
+2026-12-14T19:21:25.953+00:00 sample (8295526400, 25185366016, 3624960000) peak 8295526400 elapsed_s 320
+2026-12-14T19:21:45.882+00:00 sample (8371679232, 24868888576, 3624960000) peak 8371679232 elapsed_s 340
+2026-12-14T19:22:05.626+00:00 sample (8494370816, 24661475328, 3624960000) peak 8494370816 elapsed_s 360
+2026-12-14T19:22:25.537+00:00 sample (8751206400, 24604700672, 3624960000) peak 8751206400 elapsed_s 380
+2026-12-14T19:22:45.454+00:00 sample (8899776512, 24528437248, 3624960000) peak 8899776512 elapsed_s 400
+2026-12-14T19:23:05.083+00:00 sample (8899776512, 24448278528, 3624960000) peak 8899776512 elapsed_s 420
+2026-12-14T19:23:25.708+00:00 sample (9022525440, 24379547648, 3624960000) peak 9022525440 elapsed_s 440
+2026-12-14T19:23:45.474+00:00 sample (9134788608, 24352288768, 3624960000) peak 9134788608 elapsed_s 460
+2026-12-14T19:24:05.943+00:00 sample (9134788608, 24280023040, 3624960000) peak 9134788608 elapsed_s 480
+2026-12-14T19:24:25.384+00:00 sample (9234468864, 24144113664, 3624960000) peak 9234468864 elapsed_s 500
+2026-12-14T19:24:45.885+00:00 sample (9341489152, 23969927168, 3624960000) peak 9341489152 elapsed_s 520
+2026-12-14T19:25:05.565+00:00 sample (9341554688, 23912873984, 3624943616) peak 9341554688 elapsed_s 540
+2026-12-14T19:25:25.596+00:00 sample (9470398464, 22622674944, 3624939520) peak 9470398464 elapsed_s 560
+2026-12-14T19:25:45.264+00:00 sample (10873483264, 21170511872, 3624935424) peak 10873483264 elapsed_s 580
+2026-12-14T19:26:05.964+00:00 sample (11482271744, 20639830016, 3624927232) peak 11482271744 elapsed_s 600
+2026-12-14T19:26:11.857+00:00 engine-response 2026-12-14T19:26:11.798Z end status 200 length 0 classes []
+2026-12-14T19:26:16.861+00:00 lima 2026-12-14T20:26:16+01:00 ['closing']
+2026-12-14T19:26:25.445+00:00 sample (12702388224, 20663115776, 3624927232) peak 12702388224 elapsed_s 620
+2026-12-14T19:26:27.278+00:00 Lima running 2 observed seconds since QEMU command 403.842
+2026-12-14T19:26:27.279+00:00 lima 2026-12-14T20:26:27+01:00 ['Forwarding']
+2026-12-14T19:26:27.780+00:00 lima 2026-12-14T20:26:27+01:00 ['closing']
+2026-12-14T19:26:28.442+00:00 lima 2026-12-14T20:26:28+01:00 ['closing']
+2026-12-14T19:26:29.184+00:00 lima 2026-12-14T20:26:29+01:00 ['closing']
+2026-12-14T19:26:45.335+00:00 sample (12893454336, 18999185408, 3624927232) peak 12893454336 elapsed_s 640
+2026-12-14T19:27:05.352+00:00 sample (13145899008, 17544970240, 3624927232) peak 13145899008 elapsed_s 660
+2026-12-14T19:27:25.962+00:00 sample (13839335424, 17465995264, 3624923136) peak 13839335424 elapsed_s 680
+2026-12-14T19:27:45.791+00:00 sample (14064975872, 15796056064, 3624923136) peak 14064975872 elapsed_s 700
+2026-12-14T19:28:05.402+00:00 sample (14959616000, 15025168384, 3624923136) peak 14959616000 elapsed_s 720
+2026-12-14T19:28:10.976+00:00 lima 2026-12-14T20:28:10+01:00 ['closing']
+2026-12-14T19:28:11.305+00:00 event RLY-01.json
+2026-12-14T19:28:11.306+00:00 lima 2026-12-14T20:28:11+01:00 ['closing']
+2026-12-14T19:28:25.948+00:00 sample (16587522048, 14526988288, 3624919040) peak 16587522048 elapsed_s 740
+2026-12-14T19:28:31.004+00:00 Lima running 2 observed seconds since QEMU command 527.568
+2026-12-14T19:28:31.004+00:00 Lima running 2 observed seconds since QEMU command 527.568
+2026-12-14T19:28:31.005+00:00 lima 2026-12-14T20:28:30+01:00 ['Forwarding']
+2026-12-14T19:28:31.414+00:00 lima 2026-12-14T20:28:31+01:00 ['closing']
+2026-12-14T19:28:32.591+00:00 lima 2026-12-14T20:28:32+01:00 ['closing']
+2026-12-14T19:28:33.750+00:00 lima 2026-12-14T20:28:33+01:00 ['closing']
+2026-12-14T19:28:35.469+00:00 lima 2026-12-14T20:28:35+01:00 ['closing']
+2026-12-14T19:28:36.617+00:00 lima 2026-12-14T20:28:36+01:00 ['closing']
+2026-12-14T19:28:37.686+00:00 lima 2026-12-14T20:28:37+01:00 ['closing']
+2026-12-14T19:28:38.843+00:00 lima 2026-12-14T20:28:38+01:00 ['closing']
+2026-12-14T19:28:39.941+00:00 lima 2026-12-14T20:28:39+01:00 ['closing']
+2026-12-14T19:28:40.022+00:00 lima 2026-12-14T20:28:40+01:00 ['closing']
+2026-12-14T19:28:41.113+00:00 lima 2026-12-14T20:28:41+01:00 ['closing']
+2026-12-14T19:28:42.211+00:00 lima 2026-12-14T20:28:42+01:00 ['closing']
+2026-12-14T19:28:43.297+00:00 lima 2026-12-14T20:28:43+01:00 ['closing']
+2026-12-14T19:28:44.460+00:00 lima 2026-12-14T20:28:44+01:00 ['closing']
+2026-12-14T19:28:45.556+00:00 lima 2026-12-14T20:28:45+01:00 ['closing']
+2026-12-14T19:28:45.724+00:00 sample (16726863872, 13392261120, 3629301760) peak 16726863872 elapsed_s 760
+2026-12-14T19:28:46.649+00:00 lima 2026-12-14T20:28:46+01:00 ['closing']
+2026-12-14T19:28:47.803+00:00 lima 2026-12-14T20:28:47+01:00 ['closing']
+2026-12-14T19:28:48.898+00:00 lima 2026-12-14T20:28:48+01:00 ['closing']
+2026-12-14T19:28:50.002+00:00 lima 2026-12-14T20:28:49+01:00 ['closing']
+2026-12-14T19:28:50.083+00:00 lima 2026-12-14T20:28:50+01:00 ['closing']
+2026-12-14T19:28:51.093+00:00 lima 2026-12-14T20:28:51+01:00 ['closing']
+2026-12-14T19:28:52.248+00:00 lima 2026-12-14T20:28:52+01:00 ['closing']
+2026-12-14T19:28:53.331+00:00 lima 2026-12-14T20:28:53+01:00 ['closing']
+2026-12-14T19:28:54.412+00:00 lima 2026-12-14T20:28:54+01:00 ['closing']
+2026-12-14T19:28:55.581+00:00 lima 2026-12-14T20:28:55+01:00 ['closing']
+2026-12-14T19:28:56.674+00:00 lima 2026-12-14T20:28:56+01:00 ['closing']
+2026-12-14T19:28:57.755+00:00 lima 2026-12-14T20:28:57+01:00 ['closing']
+2026-12-14T19:28:58.841+00:00 lima 2026-12-14T20:28:58+01:00 ['closing']
+2026-12-14T19:29:00.009+00:00 lima 2026-12-14T20:28:59+01:00 ['closing']
+2026-12-14T19:29:00.092+00:00 lima 2026-12-14T20:29:00+01:00 ['closing']
+2026-12-14T19:29:01.091+00:00 lima 2026-12-14T20:29:01+01:00 ['closing']
+2026-12-14T19:29:02.188+00:00 lima 2026-12-14T20:29:02+01:00 ['closing']
+2026-12-14T19:29:03.274+00:00 lima 2026-12-14T20:29:03+01:00 ['closing']
+2026-12-14T19:29:04.439+00:00 lima 2026-12-14T20:29:04+01:00 ['closing']
+2026-12-14T19:29:05.366+00:00 sample (16727085056, 13318770688, 3629314048) peak 16727085056 elapsed_s 780
+2026-12-14T19:29:05.530+00:00 lima 2026-12-14T20:29:05+01:00 ['closing']
+2026-12-14T19:29:06.624+00:00 lima 2026-12-14T20:29:06+01:00 ['closing']
+2026-12-14T19:29:07.711+00:00 lima 2026-12-14T20:29:07+01:00 ['closing']
+2026-12-14T19:29:08.882+00:00 lima 2026-12-14T20:29:08+01:00 ['closing']
+2026-12-14T19:29:09.974+00:00 lima 2026-12-14T20:29:09+01:00 ['closing']
+2026-12-14T19:29:11.071+00:00 lima 2026-12-14T20:29:11+01:00 ['closing']
+2026-12-14T19:29:12.199+00:00 lima 2026-12-14T20:29:12+01:00 ['closing']
+2026-12-14T19:29:13.273+00:00 lima 2026-12-14T20:29:13+01:00 ['closing']
+2026-12-14T19:29:14.368+00:00 lima 2026-12-14T20:29:14+01:00 ['closing']
+2026-12-14T19:29:15.459+00:00 lima 2026-12-14T20:29:15+01:00 ['closing']
+2026-12-14T19:29:16.624+00:00 lima 2026-12-14T20:29:16+01:00 ['closing']
+2026-12-14T19:29:17.716+00:00 lima 2026-12-14T20:29:17+01:00 ['closing']
+2026-12-14T19:29:18.800+00:00 lima 2026-12-14T20:29:18+01:00 ['closing']
+2026-12-14T19:29:19.888+00:00 lima 2026-12-14T20:29:19+01:00 ['closing']
+2026-12-14T19:29:21.041+00:00 lima 2026-12-14T20:29:20+01:00 ['closing']
+2026-12-14T19:29:21.122+00:00 lima 2026-12-14T20:29:21+01:00 ['closing']
+2026-12-14T19:29:22.128+00:00 lima 2026-12-14T20:29:22+01:00 ['closing']
+2026-12-14T19:29:23.215+00:00 lima 2026-12-14T20:29:23+01:00 ['closing']
+2026-12-14T19:29:24.387+00:00 lima 2026-12-14T20:29:24+01:00 ['closing']
+2026-12-14T19:29:25.476+00:00 lima 2026-12-14T20:29:25+01:00 ['closing']
+2026-12-14T19:29:25.974+00:00 sample (16789626880, 13606944768, 3629371392) peak 16789626880 elapsed_s 800
+2026-12-14T19:29:26.567+00:00 lima 2026-12-14T20:29:26+01:00 ['closing']
+2026-12-14T19:29:27.737+00:00 lima 2026-12-14T20:29:27+01:00 ['closing']
+2026-12-14T19:29:28.823+00:00 lima 2026-12-14T20:29:28+01:00 ['closing']
+2026-12-14T19:29:29.905+00:00 lima 2026-12-14T20:29:29+01:00 ['closing']
+2026-12-14T19:29:31.043+00:00 lima 2026-12-14T20:29:30+01:00 ['closing']
+2026-12-14T19:29:31.127+00:00 lima 2026-12-14T20:29:31+01:00 ['closing']
+2026-12-14T19:29:32.144+00:00 lima 2026-12-14T20:29:32+01:00 ['closing']
+2026-12-14T19:29:33.252+00:00 lima 2026-12-14T20:29:33+01:00 ['closing']
+2026-12-14T19:29:34.357+00:00 lima 2026-12-14T20:29:34+01:00 ['closing']
+2026-12-14T19:29:35.446+00:00 lima 2026-12-14T20:29:35+01:00 ['closing']
+2026-12-14T19:29:36.619+00:00 lima 2026-12-14T20:29:36+01:00 ['closing']
+2026-12-14T19:29:37.715+00:00 lima 2026-12-14T20:29:37+01:00 ['closing']
+2026-12-14T19:29:38.801+00:00 lima 2026-12-14T20:29:38+01:00 ['closing']
+2026-12-14T19:29:39.891+00:00 lima 2026-12-14T20:29:39+01:00 ['closing']
+2026-12-14T19:29:41.063+00:00 lima 2026-12-14T20:29:40+01:00 ['closing']
+2026-12-14T19:29:41.145+00:00 lima 2026-12-14T20:29:41+01:00 ['closing']
+2026-12-14T19:29:42.132+00:00 lima 2026-12-14T20:29:42+01:00 ['closing']
+2026-12-14T19:29:43.220+00:00 lima 2026-12-14T20:29:43+01:00 ['closing']
+2026-12-14T19:29:44.387+00:00 lima 2026-12-14T20:29:44+01:00 ['closing']
+2026-12-14T19:29:45.375+00:00 sample (16790704128, 13550690304, 3629371392) peak 16790704128 elapsed_s 820
+2026-12-14T19:29:45.456+00:00 lima 2026-12-14T20:29:45+01:00 ['closing']
+2026-12-14T19:29:46.552+00:00 lima 2026-12-14T20:29:46+01:00 ['closing']
+2026-12-14T19:29:47.657+00:00 lima 2026-12-14T20:29:47+01:00 ['closing']
+2026-12-14T19:29:48.753+00:00 lima 2026-12-14T20:29:48+01:00 ['closing']
+2026-12-14T19:29:49.933+00:00 lima 2026-12-14T20:29:49+01:00 ['closing']
+2026-12-14T19:29:51.048+00:00 lima 2026-12-14T20:29:50+01:00 ['closing']
+2026-12-14T19:29:51.129+00:00 lima 2026-12-14T20:29:51+01:00 ['closing']
+2026-12-14T19:29:52.153+00:00 lima 2026-12-14T20:29:52+01:00 ['closing']
+2026-12-14T19:29:53.245+00:00 lima 2026-12-14T20:29:53+01:00 ['closing']
+2026-12-14T19:29:54.341+00:00 lima 2026-12-14T20:29:54+01:00 ['closing']
+2026-12-14T19:29:55.437+00:00 lima 2026-12-14T20:29:55+01:00 ['closing']
+2026-12-14T19:29:56.537+00:00 lima 2026-12-14T20:29:56+01:00 ['closing']
+2026-12-14T19:29:57.720+00:00 lima 2026-12-14T20:29:57+01:00 ['closing']
+2026-12-14T19:29:58.816+00:00 lima 2026-12-14T20:29:58+01:00 ['closing']
+2026-12-14T19:29:59.913+00:00 lima 2026-12-14T20:29:59+01:00 ['closing']
+2026-12-14T19:30:01.015+00:00 lima 2026-12-14T20:30:00+01:00 ['closing']
+2026-12-14T19:30:01.096+00:00 lima 2026-12-14T20:30:01+01:00 ['closing']
+2026-12-14T19:30:02.108+00:00 lima 2026-12-14T20:30:02+01:00 ['closing']
+2026-12-14T19:30:03.205+00:00 lima 2026-12-14T20:30:03+01:00 ['closing']
+2026-12-14T19:30:04.291+00:00 lima 2026-12-14T20:30:04+01:00 ['closing']
+2026-12-14T19:30:05.463+00:00 lima 2026-12-14T20:30:05+01:00 ['closing']
+2026-12-14T19:30:05.634+00:00 sample (16792502272, 13556199424, 3629371392) peak 16792502272 elapsed_s 840
+2026-12-14T19:30:06.558+00:00 lima 2026-12-14T20:30:06+01:00 ['closing']
+2026-12-14T19:30:07.654+00:00 lima 2026-12-14T20:30:07+01:00 ['closing']
+2026-12-14T19:30:08.804+00:00 lima 2026-12-14T20:30:08+01:00 ['closing']
+2026-12-14T19:30:11.003+00:00 lima 2026-12-14T20:30:10+01:00 ['closing']
+2026-12-14T19:30:11.506+00:00 lima 2026-12-14T20:30:11+01:00 ['closing']
+2026-12-14T19:30:12.172+00:00 lima 2026-12-14T20:30:12+01:00 ['closing']
+2026-12-14T19:30:13.153+00:00 Lima running 2 observed seconds since QEMU command 629.717
+2026-12-14T19:30:13.153+00:00 Lima running 2 observed seconds since QEMU command 629.717
+2026-12-14T19:30:13.153+00:00 lima 2026-12-14T20:30:13+01:00 ['forwarding']
+2026-12-14T19:30:15.138+00:00 lima 2026-12-14T20:30:15+01:00 ['closing']
+2026-12-14T19:30:22.611+00:00 Lima running 2 observed seconds since QEMU command 639.175
+2026-12-14T19:30:22.611+00:00 Lima running 2 observed seconds since QEMU command 639.175
+2026-12-14T19:30:22.611+00:00 lima 2026-12-14T20:30:22+01:00 ['Forwarding']
+2026-12-14T19:30:23.020+00:00 lima 2026-12-14T20:30:22+01:00 ['closing']
+2026-12-14T19:30:23.021+00:00 lima 2026-12-14T20:30:23+01:00 ['closing']
+2026-12-14T19:30:24.190+00:00 lima 2026-12-14T20:30:24+01:00 ['closing']
+2026-12-14T19:30:25.258+00:00 sample (16794243072, 13598519296, 3631656960) peak 16794243072 elapsed_s 860
+2026-12-14T19:30:25.421+00:00 lima 2026-12-14T20:30:25+01:00 ['closing']
+2026-12-14T19:30:26.485+00:00 lima 2026-12-14T20:30:26+01:00 ['closing']
+2026-12-14T19:30:27.628+00:00 lima 2026-12-14T20:30:27+01:00 ['closing']
+2026-12-14T19:30:28.772+00:00 lima 2026-12-14T20:30:28+01:00 ['closing']
+2026-12-14T19:30:29.943+00:00 lima 2026-12-14T20:30:29+01:00 ['closing']
+2026-12-14T19:30:31.030+00:00 lima 2026-12-14T20:30:30+01:00 ['closing']
+2026-12-14T19:30:31.112+00:00 lima 2026-12-14T20:30:31+01:00 ['closing']
+2026-12-14T19:30:32.127+00:00 lima 2026-12-14T20:30:32+01:00 ['closing']
+2026-12-14T19:30:33.227+00:00 lima 2026-12-14T20:30:33+01:00 ['closing']
+2026-12-14T19:30:34.318+00:00 lima 2026-12-14T20:30:34+01:00 ['closing']
+2026-12-14T19:30:35.409+00:00 lima 2026-12-14T20:30:35+01:00 ['closing']
+2026-12-14T19:30:36.574+00:00 lima 2026-12-14T20:30:36+01:00 ['closing']
+2026-12-14T19:30:37.667+00:00 lima 2026-12-14T20:30:37+01:00 ['closing']
+2026-12-14T19:30:38.756+00:00 lima 2026-12-14T20:30:38+01:00 ['closing']
+2026-12-14T19:30:39.841+00:00 lima 2026-12-14T20:30:39+01:00 ['closing']
+2026-12-14T19:30:41.012+00:00 lima 2026-12-14T20:30:40+01:00 ['closing']
+2026-12-14T19:30:41.094+00:00 lima 2026-12-14T20:30:41+01:00 ['closing']
+2026-12-14T19:30:42.105+00:00 lima 2026-12-14T20:30:42+01:00 ['closing']
+2026-12-14T19:30:43.197+00:00 lima 2026-12-14T20:30:43+01:00 ['closing']
+2026-12-14T19:30:44.312+00:00 lima 2026-12-14T20:30:44+01:00 ['closing']
+2026-12-14T19:30:45.401+00:00 lima 2026-12-14T20:30:45+01:00 ['closing']
+2026-12-14T19:30:45.737+00:00 sample (16794243072, 13572648960, 3631652864) peak 16794243072 elapsed_s 880
+2026-12-14T19:30:46.574+00:00 lima 2026-12-14T20:30:46+01:00 ['closing']
+2026-12-14T19:30:47.673+00:00 lima 2026-12-14T20:30:47+01:00 ['closing']
+2026-12-14T19:30:48.751+00:00 lima 2026-12-14T20:30:48+01:00 ['closing']
+2026-12-14T19:30:49.845+00:00 lima 2026-12-14T20:30:49+01:00 ['closing']
+2026-12-14T19:30:51.006+00:00 lima 2026-12-14T20:30:50+01:00 ['closing']
+2026-12-14T19:30:51.088+00:00 lima 2026-12-14T20:30:51+01:00 ['closing']
+2026-12-14T19:30:52.106+00:00 lima 2026-12-14T20:30:52+01:00 ['closing']
+2026-12-14T19:30:53.201+00:00 lima 2026-12-14T20:30:53+01:00 ['closing']
+2026-12-14T19:30:54.295+00:00 lima 2026-12-14T20:30:54+01:00 ['closing']
+2026-12-14T19:30:55.461+00:00 lima 2026-12-14T20:30:55+01:00 ['closing']
+2026-12-14T19:30:56.556+00:00 lima 2026-12-14T20:30:56+01:00 ['closing']
+2026-12-14T19:30:57.649+00:00 lima 2026-12-14T20:30:57+01:00 ['closing']
+2026-12-14T19:30:58.736+00:00 lima 2026-12-14T20:30:58+01:00 ['closing']
+2026-12-14T19:30:59.909+00:00 lima 2026-12-14T20:30:59+01:00 ['closing']
+2026-12-14T19:31:01.003+00:00 lima 2026-12-14T20:31:00+01:00 ['closing']
+2026-12-14T19:31:01.086+00:00 lima 2026-12-14T20:31:01+01:00 ['closing']
+2026-12-14T19:31:02.102+00:00 lima 2026-12-14T20:31:02+01:00 ['closing']
+2026-12-14T19:31:03.191+00:00 lima 2026-12-14T20:31:03+01:00 ['closing']
+2026-12-14T19:31:04.363+00:00 lima 2026-12-14T20:31:04+01:00 ['closing']
+2026-12-14T19:31:05.112+00:00 sample (16794243072, 13625827328, 3631648768) peak 16794243072 elapsed_s 900
+2026-12-14T19:31:05.441+00:00 lima 2026-12-14T20:31:05+01:00 ['closing']
+2026-12-14T19:31:06.523+00:00 lima 2026-12-14T20:31:06+01:00 ['closing']
+2026-12-14T19:31:07.696+00:00 lima 2026-12-14T20:31:07+01:00 ['closing']
+2026-12-14T19:31:08.775+00:00 lima 2026-12-14T20:31:08+01:00 ['closing']
+2026-12-14T19:31:09.871+00:00 lima 2026-12-14T20:31:09+01:00 ['closing']
+2026-12-14T19:31:11.048+00:00 lima 2026-12-14T20:31:10+01:00 ['closing']
+2026-12-14T19:31:11.048+00:00 lima 2026-12-14T20:31:11+01:00 ['closing']
+2026-12-14T19:31:12.147+00:00 lima 2026-12-14T20:31:12+01:00 ['closing']
+2026-12-14T19:31:13.240+00:00 lima 2026-12-14T20:31:13+01:00 ['closing']
+2026-12-14T19:31:14.324+00:00 lima 2026-12-14T20:31:14+01:00 ['closing']
+2026-12-14T19:31:15.471+00:00 lima 2026-12-14T20:31:15+01:00 ['closing']
+2026-12-14T19:31:16.567+00:00 lima 2026-12-14T20:31:16+01:00 ['closing']
+2026-12-14T19:31:17.664+00:00 lima 2026-12-14T20:31:17+01:00 ['closing']
+2026-12-14T19:31:18.756+00:00 lima 2026-12-14T20:31:18+01:00 ['closing']
+2026-12-14T19:31:19.844+00:00 lima 2026-12-14T20:31:19+01:00 ['closing']
+2026-12-14T19:31:20.952+00:00 lima 2026-12-14T20:31:20+01:00 ['closing']
+2026-12-14T19:31:21.034+00:00 lima 2026-12-14T20:31:21+01:00 ['closing']
+2026-12-14T19:31:22.131+00:00 lima 2026-12-14T20:31:22+01:00 ['closing']
+2026-12-14T19:31:23.220+00:00 lima 2026-12-14T20:31:23+01:00 ['closing']
+2026-12-14T19:31:24.310+00:00 lima 2026-12-14T20:31:24+01:00 ['closing']
+2026-12-14T19:31:25.399+00:00 lima 2026-12-14T20:31:25+01:00 ['closing']
+2026-12-14T19:31:25.567+00:00 sample (16794243072, 13643792384, 3631628288) peak 16794243072 elapsed_s 920
+2026-12-14T19:31:26.558+00:00 lima 2026-12-14T20:31:26+01:00 ['closing']
+2026-12-14T19:31:27.655+00:00 lima 2026-12-14T20:31:27+01:00 ['closing']
+2026-12-14T19:31:28.743+00:00 lima 2026-12-14T20:31:28+01:00 ['closing']
+2026-12-14T19:31:29.844+00:00 lima 2026-12-14T20:31:29+01:00 ['closing']
+2026-12-14T19:31:30.937+00:00 lima 2026-12-14T20:31:30+01:00 ['closing']
+2026-12-14T19:31:31.018+00:00 lima 2026-12-14T20:31:31+01:00 ['closing']
+2026-12-14T19:31:32.108+00:00 lima 2026-12-14T20:31:32+01:00 ['closing']
+2026-12-14T19:31:33.198+00:00 lima 2026-12-14T20:31:33+01:00 ['closing']
+2026-12-14T19:31:34.290+00:00 lima 2026-12-14T20:31:34+01:00 ['closing']
+2026-12-14T19:31:35.454+00:00 lima 2026-12-14T20:31:35+01:00 ['closing']
+2026-12-14T19:31:36.545+00:00 lima 2026-12-14T20:31:36+01:00 ['closing']
+2026-12-14T19:31:37.613+00:00 lima 2026-12-14T20:31:37+01:00 ['closing']
+2026-12-14T19:31:40.114+00:00 lima 2026-12-14T20:31:40+01:00 ['closing']
+2026-12-14T19:31:41.023+00:00 lima 2026-12-14T20:31:41+01:00 ['closing']
+2026-12-14T19:31:41.845+00:00 Lima running 2 observed seconds since QEMU command 718.409
+2026-12-14T19:31:41.845+00:00 Lima running 2 observed seconds since QEMU command 718.409
+2026-12-14T19:31:41.846+00:00 lima 2026-12-14T20:31:41+01:00 ['forwarding']
+2026-12-14T19:31:44.608+00:00 lima 2026-12-14T20:31:44+01:00 ['closing']
+2026-12-14T19:31:45.022+00:00 lima 2026-12-14T20:31:45+01:00 ['closing']
+2026-12-14T19:31:45.105+00:00 sample (16832835584, 13574549504, 3631628288) peak 16832835584 elapsed_s 940
+2026-12-14T19:31:52.321+00:00 Lima running 2 observed seconds since QEMU command 728.885
+2026-12-14T19:31:52.321+00:00 Lima running 2 observed seconds since QEMU command 728.885
+2026-12-14T19:31:52.321+00:00 lima 2026-12-14T20:31:52+01:00 ['Forwarding']
+2026-12-14T19:31:52.812+00:00 lima 2026-12-14T20:31:52+01:00 ['closing']
+2026-12-14T19:31:53.986+00:00 lima 2026-12-14T20:31:53+01:00 ['closing']
+2026-12-14T19:31:54.150+00:00 lima 2026-12-14T20:31:54+01:00 ['closing']
+2026-12-14T19:31:55.139+00:00 lima 2026-12-14T20:31:55+01:00 ['closing']
+2026-12-14T19:31:56.287+00:00 lima 2026-12-14T20:31:56+01:00 ['closing']
+2026-12-14T19:31:57.435+00:00 lima 2026-12-14T20:31:57+01:00 ['closing']
+2026-12-14T19:31:58.583+00:00 lima 2026-12-14T20:31:58+01:00 ['closing']
+2026-12-14T19:31:59.655+00:00 lima 2026-12-14T20:31:59+01:00 ['closing']
+2026-12-14T19:32:00.742+00:00 lima 2026-12-14T20:32:00+01:00 ['closing']
+2026-12-14T19:32:01.911+00:00 lima 2026-12-14T20:32:01+01:00 ['closing']
+2026-12-14T19:32:02.998+00:00 lima 2026-12-14T20:32:02+01:00 ['closing']
+2026-12-14T19:32:03.079+00:00 lima 2026-12-14T20:32:03+01:00 ['closing']
+2026-12-14T19:32:04.079+00:00 lima 2026-12-14T20:32:04+01:00 ['closing']
+2026-12-14T19:32:05.238+00:00 lima 2026-12-14T20:32:05+01:00 ['closing']
+2026-12-14T19:32:05.662+00:00 sample (16832835584, 13665947648, 3631550464) peak 16832835584 elapsed_s 960
+2026-12-14T19:32:06.335+00:00 lima 2026-12-14T20:32:06+01:00 ['closing']
+2026-12-14T19:32:07.434+00:00 lima 2026-12-14T20:32:07+01:00 ['closing']
+2026-12-14T19:32:08.524+00:00 lima 2026-12-14T20:32:08+01:00 ['closing']
+2026-12-14T19:32:09.688+00:00 lima 2026-12-14T20:32:09+01:00 ['closing']
+2026-12-14T19:32:10.792+00:00 lima 2026-12-14T20:32:10+01:00 ['closing']
+2026-12-14T19:32:11.901+00:00 lima 2026-12-14T20:32:11+01:00 ['closing']
+2026-12-14T19:32:12.990+00:00 lima 2026-12-14T20:32:12+01:00 ['closing']
+2026-12-14T19:32:13.071+00:00 lima 2026-12-14T20:32:13+01:00 ['closing']
+2026-12-14T19:32:14.072+00:00 lima 2026-12-14T20:32:14+01:00 ['closing']
+2026-12-14T19:32:15.164+00:00 lima 2026-12-14T20:32:15+01:00 ['closing']
+2026-12-14T19:32:16.333+00:00 lima 2026-12-14T20:32:16+01:00 ['closing']
+2026-12-14T19:32:17.432+00:00 lima 2026-12-14T20:32:17+01:00 ['closing']
+2026-12-14T19:32:18.530+00:00 lima 2026-12-14T20:32:18+01:00 ['closing']
+2026-12-14T19:32:19.620+00:00 lima 2026-12-14T20:32:19+01:00 ['closing']
+2026-12-14T19:32:20.780+00:00 lima 2026-12-14T20:32:20+01:00 ['closing']
+2026-12-14T19:32:21.876+00:00 lima 2026-12-14T20:32:21+01:00 ['closing']
+2026-12-14T19:32:22.966+00:00 lima 2026-12-14T20:32:22+01:00 ['closing']
+2026-12-14T19:32:23.048+00:00 lima 2026-12-14T20:32:23+01:00 ['closing']
+2026-12-14T19:32:24.124+00:00 lima 2026-12-14T20:32:24+01:00 ['closing']
+2026-12-14T19:32:25.056+00:00 sample (16832835584, 13583425536, 3631550464) peak 16832835584 elapsed_s 980
+2026-12-14T19:32:25.219+00:00 lima 2026-12-14T20:32:25+01:00 ['closing']
+2026-12-14T19:32:26.312+00:00 lima 2026-12-14T20:32:26+01:00 ['closing']
+2026-12-14T19:32:27.417+00:00 lima 2026-12-14T20:32:27+01:00 ['closing']
+2026-12-14T19:32:28.513+00:00 lima 2026-12-14T20:32:28+01:00 ['closing']
+2026-12-14T19:32:29.693+00:00 lima 2026-12-14T20:32:29+01:00 ['closing']
+2026-12-14T19:32:30.715+00:00 lima 2026-12-14T20:32:30+01:00 ['closing']
+2026-12-14T19:32:31.801+00:00 lima 2026-12-14T20:32:31+01:00 ['closing']
+2026-12-14T19:32:32.970+00:00 lima 2026-12-14T20:32:32+01:00 ['closing']
+2026-12-14T19:32:34.066+00:00 lima 2026-12-14T20:32:34+01:00 ['closing']
+2026-12-14T19:32:35.163+00:00 lima 2026-12-14T20:32:35+01:00 ['closing']
+2026-12-14T19:32:36.253+00:00 lima 2026-12-14T20:32:36+01:00 ['closing']
+2026-12-14T19:32:37.421+00:00 lima 2026-12-14T20:32:37+01:00 ['closing']
+2026-12-14T19:32:38.525+00:00 lima 2026-12-14T20:32:38+01:00 ['closing']
+2026-12-14T19:32:39.619+00:00 lima 2026-12-14T20:32:39+01:00 ['closing']
+2026-12-14T19:32:40.752+00:00 lima 2026-12-14T20:32:40+01:00 ['closing']
+2026-12-14T19:32:41.854+00:00 lima 2026-12-14T20:32:41+01:00 ['closing']
+2026-12-14T19:32:42.930+00:00 lima 2026-12-14T20:32:42+01:00 ['closing']
+2026-12-14T19:32:44.079+00:00 lima 2026-12-14T20:32:44+01:00 ['closing']
+2026-12-14T19:32:45.175+00:00 lima 2026-12-14T20:32:45+01:00 ['closing']
+2026-12-14T19:32:45.419+00:00 sample (16832835584, 13598900224, 3631550464) peak 16832835584 elapsed_s 1000
+2026-12-14T19:32:46.247+00:00 lima 2026-12-14T20:32:46+01:00 ['closing']
+2026-12-14T19:32:47.421+00:00 lima 2026-12-14T20:32:47+01:00 ['closing']
+2026-12-14T19:32:48.504+00:00 lima 2026-12-14T20:32:48+01:00 ['closing']
+2026-12-14T19:32:49.581+00:00 lima 2026-12-14T20:32:49+01:00 ['closing']
+2026-12-14T19:32:50.761+00:00 lima 2026-12-14T20:32:50+01:00 ['closing']
+2026-12-14T19:32:51.865+00:00 lima 2026-12-14T20:32:51+01:00 ['closing']
+2026-12-14T19:32:52.972+00:00 lima 2026-12-14T20:32:52+01:00 ['closing']
+2026-12-14T19:32:54.064+00:00 lima 2026-12-14T20:32:54+01:00 ['closing']
+2026-12-14T19:32:55.154+00:00 lima 2026-12-14T20:32:55+01:00 ['closing']
+2026-12-14T19:32:56.317+00:00 lima 2026-12-14T20:32:56+01:00 ['closing']
+2026-12-14T19:32:57.413+00:00 lima 2026-12-14T20:32:57+01:00 ['closing']
+2026-12-14T19:32:58.484+00:00 lima 2026-12-14T20:32:58+01:00 ['closing']
+2026-12-14T19:32:59.582+00:00 lima 2026-12-14T20:32:59+01:00 ['closing']
+2026-12-14T19:33:00.754+00:00 lima 2026-12-14T20:33:00+01:00 ['closing']
+2026-12-14T19:33:01.836+00:00 lima 2026-12-14T20:33:01+01:00 ['closing']
+2026-12-14T19:33:02.929+00:00 lima 2026-12-14T20:33:02+01:00 ['closing']
+2026-12-14T19:33:03.012+00:00 lima 2026-12-14T20:33:03+01:00 ['closing']
+2026-12-14T19:33:04.087+00:00 lima 2026-12-14T20:33:04+01:00 ['closing']
+2026-12-14T19:33:05.016+00:00 sample (16832835584, 13619376128, 3631513600) peak 16832835584 elapsed_s 1020
+2026-12-14T19:33:05.184+00:00 lima 2026-12-14T20:33:05+01:00 ['closing']
+2026-12-14T19:33:06.280+00:00 lima 2026-12-14T20:33:06+01:00 ['closing']
+2026-12-14T19:33:07.411+00:00 lima 2026-12-14T20:33:07+01:00 ['closing']
+2026-12-14T19:33:08.500+00:00 lima 2026-12-14T20:33:08+01:00 ['closing']
+2026-12-14T19:33:09.589+00:00 lima 2026-12-14T20:33:09+01:00 ['closing']
+2026-12-14T19:33:10.753+00:00 lima 2026-12-14T20:33:10+01:00 ['closing']
+2026-12-14T19:33:11.848+00:00 lima 2026-12-14T20:33:11+01:00 ['closing']
+2026-12-14T19:33:12.938+00:00 lima 2026-12-14T20:33:12+01:00 ['closing']
+2026-12-14T19:33:13.019+00:00 lima 2026-12-14T20:33:13+01:00 ['closing']
+2026-12-14T19:33:14.105+00:00 lima 2026-12-14T20:33:14+01:00 ['closing']
+2026-12-14T19:33:15.194+00:00 lima 2026-12-14T20:33:15+01:00 ['closing']
+2026-12-14T19:33:16.290+00:00 lima 2026-12-14T20:33:16+01:00 ['closing']
+2026-12-14T19:33:17.376+00:00 lima 2026-12-14T20:33:17+01:00 ['closing']
+2026-12-14T19:33:18.478+00:00 lima 2026-12-14T20:33:18+01:00 ['closing']
+2026-12-14T19:33:19.651+00:00 lima 2026-12-14T20:33:19+01:00 ['closing']
+2026-12-14T19:33:20.736+00:00 lima 2026-12-14T20:33:20+01:00 ['closing']
+2026-12-14T19:33:21.830+00:00 lima 2026-12-14T20:33:21+01:00 ['closing']
+2026-12-14T19:33:23.932+00:00 lima 2026-12-14T20:33:23+01:00 ['closing']
+2026-12-14T19:33:24.431+00:00 lima 2026-12-14T20:33:24+01:00 ['closing']
+2026-12-14T19:33:25.519+00:00 sample (16832835584, 13605060608, 3631513600) peak 16832835584 elapsed_s 1040
+2026-12-14T19:33:25.682+00:00 lima 2026-12-14T20:33:25+01:00 ['closing']
+2026-12-14T19:33:25.930+00:00 Lima running 2 observed seconds since QEMU command 822.494
+2026-12-14T19:33:25.930+00:00 Lima running 2 observed seconds since QEMU command 822.494
+2026-12-14T19:33:25.931+00:00 lima 2026-12-14T20:33:25+01:00 ['forwarding']
+2026-12-14T19:33:26.179+00:00 Lima running 2 observed seconds since QEMU command 822.743
+2026-12-14T19:33:26.179+00:00 lima 2026-12-14T20:33:26+01:00 ['Forwarding']
+2026-12-14T19:33:26.261+00:00 Lima running 2 observed seconds since QEMU command 822.825
+2026-12-14T19:33:26.261+00:00 lima 2026-12-14T20:33:26+01:00 ['forwarding']
+2026-12-14T19:33:28.433+00:00 lima 2026-12-14T20:33:28+01:00 ['closing']
+2026-12-14T19:33:36.052+00:00 Lima running 2 observed seconds since QEMU command 832.616
+2026-12-14T19:33:36.052+00:00 Lima running 2 observed seconds since QEMU command 832.616
+2026-12-14T19:33:36.052+00:00 lima 2026-12-14T20:33:35+01:00 ['Forwarding']
+2026-12-14T19:33:36.459+00:00 lima 2026-12-14T20:33:36+01:00 ['closing']
+2026-12-14T19:33:37.638+00:00 lima 2026-12-14T20:33:37+01:00 ['closing']
+2026-12-14T19:33:38.870+00:00 lima 2026-12-14T20:33:38+01:00 ['closing']
+2026-12-14T19:33:40.104+00:00 lima 2026-12-14T20:33:40+01:00 ['closing']
+2026-12-14T19:33:41.170+00:00 lima 2026-12-14T20:33:41+01:00 ['closing']
+2026-12-14T19:33:42.320+00:00 lima 2026-12-14T20:33:42+01:00 ['closing']
+2026-12-14T19:33:43.418+00:00 lima 2026-12-14T20:33:43+01:00 ['closing']
+2026-12-14T19:33:44.512+00:00 lima 2026-12-14T20:33:44+01:00 ['closing']
+2026-12-14T19:33:45.185+00:00 sample (16838488064, 13585022976, 3631656960) peak 16838488064 elapsed_s 1060
+2026-12-14T19:33:45.692+00:00 lima 2026-12-14T20:33:45+01:00 ['closing']
+2026-12-14T19:33:46.784+00:00 lima 2026-12-14T20:33:46+01:00 ['closing']
+2026-12-14T19:33:47.864+00:00 lima 2026-12-14T20:33:47+01:00 ['closing']
+2026-12-14T19:33:48.959+00:00 lima 2026-12-14T20:33:48+01:00 ['closing']
+2026-12-14T19:33:49.041+00:00 lima 2026-12-14T20:33:49+01:00 ['closing']
+2026-12-14T19:33:50.061+00:00 lima 2026-12-14T20:33:50+01:00 ['closing']
+2026-12-14T19:33:51.232+00:00 lima 2026-12-14T20:33:51+01:00 ['closing']
+2026-12-14T19:33:52.325+00:00 lima 2026-12-14T20:33:52+01:00 ['closing']
+2026-12-14T19:33:53.421+00:00 lima 2026-12-14T20:33:53+01:00 ['closing']
+2026-12-14T19:33:54.496+00:00 lima 2026-12-14T20:33:54+01:00 ['closing']
+2026-12-14T19:33:55.676+00:00 lima 2026-12-14T20:33:55+01:00 ['closing']
+2026-12-14T19:33:56.765+00:00 lima 2026-12-14T20:33:56+01:00 ['closing']
+2026-12-14T19:33:57.854+00:00 lima 2026-12-14T20:33:57+01:00 ['closing']
+2026-12-14T19:33:58.945+00:00 lima 2026-12-14T20:33:58+01:00 ['closing']
+2026-12-14T19:33:59.027+00:00 lima 2026-12-14T20:33:59+01:00 ['closing']
+2026-12-14T19:34:00.118+00:00 lima 2026-12-14T20:34:00+01:00 ['closing']
+2026-12-14T19:34:01.219+00:00 lima 2026-12-14T20:34:01+01:00 ['closing']
+2026-12-14T19:34:02.311+00:00 lima 2026-12-14T20:34:02+01:00 ['closing']
+2026-12-14T19:34:03.414+00:00 lima 2026-12-14T20:34:03+01:00 ['closing']
+2026-12-14T19:34:04.529+00:00 lima 2026-12-14T20:34:04+01:00 ['closing']
+2026-12-14T19:34:05.615+00:00 sample (16838488064, 13648957440, 3631656960) peak 16838488064 elapsed_s 1080
+2026-12-14T19:34:05.696+00:00 lima 2026-12-14T20:34:05+01:00 ['closing']
+2026-12-14T19:34:06.794+00:00 lima 2026-12-14T20:34:06+01:00 ['closing']
+2026-12-14T19:34:07.886+00:00 lima 2026-12-14T20:34:07+01:00 ['closing']
+2026-12-14T19:34:08.975+00:00 lima 2026-12-14T20:34:08+01:00 ['closing']
+2026-12-14T19:34:09.056+00:00 lima 2026-12-14T20:34:09+01:00 ['closing']
+2026-12-14T19:34:10.069+00:00 lima 2026-12-14T20:34:10+01:00 ['closing']
+2026-12-14T19:34:11.238+00:00 lima 2026-12-14T20:34:11+01:00 ['closing']
+2026-12-14T19:34:12.337+00:00 lima 2026-12-14T20:34:12+01:00 ['closing']
+2026-12-14T19:34:13.424+00:00 lima 2026-12-14T20:34:13+01:00 ['closing']
+2026-12-14T19:34:14.534+00:00 lima 2026-12-14T20:34:14+01:00 ['closing']
+2026-12-14T19:34:15.617+00:00 lima 2026-12-14T20:34:15+01:00 ['closing']
+2026-12-14T19:34:16.774+00:00 lima 2026-12-14T20:34:16+01:00 ['closing']
+2026-12-14T19:34:17.862+00:00 lima 2026-12-14T20:34:17+01:00 ['closing']
+2026-12-14T19:34:18.960+00:00 lima 2026-12-14T20:34:18+01:00 ['closing']
+2026-12-14T19:34:19.041+00:00 lima 2026-12-14T20:34:19+01:00 ['closing']
+2026-12-14T19:34:20.049+00:00 lima 2026-12-14T20:34:20+01:00 ['closing']
+2026-12-14T19:34:21.221+00:00 lima 2026-12-14T20:34:21+01:00 ['closing']
+2026-12-14T19:34:22.320+00:00 lima 2026-12-14T20:34:22+01:00 ['closing']
+2026-12-14T19:34:23.419+00:00 lima 2026-12-14T20:34:23+01:00 ['closing']
+2026-12-14T19:34:24.520+00:00 lima 2026-12-14T20:34:24+01:00 ['closing']
+2026-12-14T19:34:25.605+00:00 lima 2026-12-14T20:34:25+01:00 ['closing']
+2026-12-14T19:34:25.939+00:00 sample (16838488064, 13673439232, 3631656960) peak 16838488064 elapsed_s 1100
+2026-12-14T19:34:26.784+00:00 lima 2026-12-14T20:34:26+01:00 ['closing']
+2026-12-14T19:34:27.869+00:00 lima 2026-12-14T20:34:27+01:00 ['closing']
+2026-12-14T19:34:28.955+00:00 lima 2026-12-14T20:34:28+01:00 ['closing']
+2026-12-14T19:34:29.037+00:00 lima 2026-12-14T20:34:29+01:00 ['closing']
+2026-12-14T19:34:30.131+00:00 lima 2026-12-14T20:34:30+01:00 ['closing']
+2026-12-14T19:34:31.221+00:00 lima 2026-12-14T20:34:31+01:00 ['closing']
+2026-12-14T19:34:32.317+00:00 lima 2026-12-14T20:34:32+01:00 ['closing']
+2026-12-14T19:34:33.428+00:00 lima 2026-12-14T20:34:33+01:00 ['closing']
+2026-12-14T19:34:34.572+00:00 lima 2026-12-14T20:34:34+01:00 ['closing']
+2026-12-14T19:34:35.673+00:00 lima 2026-12-14T20:34:35+01:00 ['closing']
+2026-12-14T19:34:36.772+00:00 lima 2026-12-14T20:34:36+01:00 ['closing']
+2026-12-14T19:34:37.866+00:00 lima 2026-12-14T20:34:37+01:00 ['closing']
+2026-12-14T19:34:38.963+00:00 lima 2026-12-14T20:34:38+01:00 ['closing']
+2026-12-14T19:34:39.045+00:00 lima 2026-12-14T20:34:39+01:00 ['closing']
+2026-12-14T19:34:40.135+00:00 lima 2026-12-14T20:34:40+01:00 ['closing']
+2026-12-14T19:34:41.217+00:00 lima 2026-12-14T20:34:41+01:00 ['closing']
+2026-12-14T19:34:42.328+00:00 lima 2026-12-14T20:34:42+01:00 ['closing']
+2026-12-14T19:34:43.488+00:00 lima 2026-12-14T20:34:43+01:00 ['closing']
+2026-12-14T19:34:44.578+00:00 lima 2026-12-14T20:34:44+01:00 ['closing']
+2026-12-14T19:34:45.397+00:00 sample (16838488064, 13493313536, 3631656960) peak 16838488064 elapsed_s 1120
+2026-12-14T19:34:45.727+00:00 lima 2026-12-14T20:34:45+01:00 ['closing']
+2026-12-14T19:34:46.811+00:00 lima 2026-12-14T20:34:46+01:00 ['closing']
+2026-12-14T19:34:47.899+00:00 lima 2026-12-14T20:34:47+01:00 ['closing']
+2026-12-14T19:34:48.997+00:00 lima 2026-12-14T20:34:48+01:00 ['closing']
+2026-12-14T19:34:49.079+00:00 lima 2026-12-14T20:34:49+01:00 ['closing']
+2026-12-14T19:34:50.166+00:00 lima 2026-12-14T20:34:50+01:00 ['closing']
+2026-12-14T19:34:51.262+00:00 lima 2026-12-14T20:34:51+01:00 ['closing']
+2026-12-14T19:34:52.343+00:00 lima 2026-12-14T20:34:52+01:00 ['closing']
+2026-12-14T19:34:53.509+00:00 lima 2026-12-14T20:34:53+01:00 ['closing']
+2026-12-14T19:34:54.601+00:00 lima 2026-12-14T20:34:54+01:00 ['closing']
+2026-12-14T19:34:55.703+00:00 lima 2026-12-14T20:34:55+01:00 ['closing']
+2026-12-14T19:34:56.769+00:00 lima 2026-12-14T20:34:56+01:00 ['closing']
+2026-12-14T19:34:58.367+00:00 lima 2026-12-14T20:34:58+01:00 ['closing']
+2026-12-14T19:34:59.122+00:00 lima 2026-12-14T20:34:59+01:00 ['closing']
+2026-12-14T19:35:00.033+00:00 Lima running 2 observed seconds since QEMU command 916.597
+2026-12-14T19:35:00.033+00:00 Lima running 2 observed seconds since QEMU command 916.597
+2026-12-14T19:35:00.033+00:00 lima 2026-12-14T20:34:59+01:00 ['forwarding']
+2026-12-14T19:35:02.453+00:00 lima 2026-12-14T20:35:02+01:00 ['closing']
+2026-12-14T19:35:05.967+00:00 sample (16838488064, 13477482496, 3631632384) peak 16838488064 elapsed_s 1140
+2026-12-14T19:35:09.752+00:00 Lima running 2 observed seconds since QEMU command 926.316
+2026-12-14T19:35:09.753+00:00 Lima running 2 observed seconds since QEMU command 926.317
+2026-12-14T19:35:09.753+00:00 lima 2026-12-14T20:35:09+01:00 ['Forwarding']
+2026-12-14T19:35:10.329+00:00 lima 2026-12-14T20:35:10+01:00 ['closing']
+2026-12-14T19:35:11.431+00:00 lima 2026-12-14T20:35:11+01:00 ['closing']
+2026-12-14T19:35:12.664+00:00 lima 2026-12-14T20:35:12+01:00 ['closing']
+2026-12-14T19:35:13.807+00:00 lima 2026-12-14T20:35:13+01:00 ['closing']
+2026-12-14T19:35:14.953+00:00 lima 2026-12-14T20:35:14+01:00 ['closing']
+2026-12-14T19:35:15.278+00:00 lima 2026-12-14T20:35:15+01:00 ['closing']
+2026-12-14T19:35:16.098+00:00 lima 2026-12-14T20:35:16+01:00 ['closing']
+2026-12-14T19:35:17.178+00:00 lima 2026-12-14T20:35:17+01:00 ['closing']
+2026-12-14T19:35:18.274+00:00 lima 2026-12-14T20:35:18+01:00 ['closing']
+2026-12-14T19:35:19.451+00:00 lima 2026-12-14T20:35:19+01:00 ['closing']
+2026-12-14T19:35:20.542+00:00 lima 2026-12-14T20:35:20+01:00 ['closing']
+2026-12-14T19:35:21.628+00:00 lima 2026-12-14T20:35:21+01:00 ['closing']
+2026-12-14T19:35:22.708+00:00 lima 2026-12-14T20:35:22+01:00 ['closing']
+2026-12-14T19:35:23.884+00:00 lima 2026-12-14T20:35:23+01:00 ['closing']
+2026-12-14T19:35:24.970+00:00 lima 2026-12-14T20:35:24+01:00 ['closing']
+2026-12-14T19:35:25.722+00:00 sample (16838488064, 13545345024, 3631632384) peak 16838488064 elapsed_s 1160
+2026-12-14T19:35:26.059+00:00 lima 2026-12-14T20:35:26+01:00 ['closing']
+2026-12-14T19:35:27.146+00:00 lima 2026-12-14T20:35:27+01:00 ['closing']
+2026-12-14T19:35:28.312+00:00 lima 2026-12-14T20:35:28+01:00 ['closing']
+2026-12-14T19:35:29.409+00:00 lima 2026-12-14T20:35:29+01:00 ['closing']
+2026-12-14T19:35:30.513+00:00 lima 2026-12-14T20:35:30+01:00 ['closing']
+2026-12-14T19:35:31.603+00:00 lima 2026-12-14T20:35:31+01:00 ['closing']
+2026-12-14T19:35:32.693+00:00 lima 2026-12-14T20:35:32+01:00 ['closing']
+2026-12-14T19:35:33.865+00:00 lima 2026-12-14T20:35:33+01:00 ['closing']
+2026-12-14T19:35:34.957+00:00 lima 2026-12-14T20:35:34+01:00 ['closing']
+2026-12-14T19:35:36.062+00:00 lima 2026-12-14T20:35:36+01:00 ['closing']
+2026-12-14T19:35:37.175+00:00 lima 2026-12-14T20:35:37+01:00 ['closing']
+2026-12-14T19:35:38.262+00:00 lima 2026-12-14T20:35:38+01:00 ['closing']
+2026-12-14T19:35:39.340+00:00 lima 2026-12-14T20:35:39+01:00 ['closing']
+2026-12-14T19:35:40.511+00:00 lima 2026-12-14T20:35:40+01:00 ['closing']
+2026-12-14T19:35:41.602+00:00 lima 2026-12-14T20:35:41+01:00 ['closing']
+2026-12-14T19:35:42.700+00:00 lima 2026-12-14T20:35:42+01:00 ['closing']
+2026-12-14T19:35:43.787+00:00 lima 2026-12-14T20:35:43+01:00 ['closing']
+2026-12-14T19:35:44.954+00:00 lima 2026-12-14T20:35:44+01:00 ['closing']
+2026-12-14T19:35:45.878+00:00 sample (16838488064, 13525942272, 3631632384) peak 16838488064 elapsed_s 1180
+2026-12-14T19:35:46.044+00:00 lima 2026-12-14T20:35:45+01:00 ['closing']
+2026-12-14T19:35:46.125+00:00 lima 2026-12-14T20:35:46+01:00 ['closing']
+2026-12-14T19:35:47.132+00:00 lima 2026-12-14T20:35:47+01:00 ['closing']
+2026-12-14T19:35:48.230+00:00 lima 2026-12-14T20:35:48+01:00 ['closing']
+2026-12-14T19:35:49.394+00:00 lima 2026-12-14T20:35:49+01:00 ['closing']
+2026-12-14T19:35:50.479+00:00 lima 2026-12-14T20:35:50+01:00 ['closing']
+2026-12-14T19:35:51.557+00:00 lima 2026-12-14T20:35:51+01:00 ['closing']
+2026-12-14T19:35:52.727+00:00 lima 2026-12-14T20:35:52+01:00 ['closing']
+2026-12-14T19:35:53.810+00:00 lima 2026-12-14T20:35:53+01:00 ['closing']
+2026-12-14T19:35:54.904+00:00 lima 2026-12-14T20:35:54+01:00 ['closing']
+2026-12-14T19:35:55.993+00:00 lima 2026-12-14T20:35:55+01:00 ['closing']
+2026-12-14T19:35:56.074+00:00 lima 2026-12-14T20:35:56+01:00 ['closing']
+2026-12-14T19:35:57.164+00:00 lima 2026-12-14T20:35:57+01:00 ['closing']
+2026-12-14T19:35:58.260+00:00 lima 2026-12-14T20:35:58+01:00 ['closing']
+2026-12-14T19:35:59.349+00:00 lima 2026-12-14T20:35:59+01:00 ['closing']
+2026-12-14T19:36:00.482+00:00 lima 2026-12-14T20:36:00+01:00 ['closing']
+2026-12-14T19:36:01.578+00:00 lima 2026-12-14T20:36:01+01:00 ['closing']
+2026-12-14T19:36:02.676+00:00 lima 2026-12-14T20:36:02+01:00 ['closing']
+2026-12-14T19:36:03.773+00:00 lima 2026-12-14T20:36:03+01:00 ['closing']
+2026-12-14T19:36:04.947+00:00 lima 2026-12-14T20:36:04+01:00 ['closing']
+2026-12-14T19:36:05.275+00:00 sample (16838488064, 13557809152, 3631632384) peak 16838488064 elapsed_s 1200
+2026-12-14T19:36:06.024+00:00 lima 2026-12-14T20:36:06+01:00 ['closing']
+2026-12-14T19:36:07.131+00:00 lima 2026-12-14T20:36:07+01:00 ['closing']
+2026-12-14T19:36:08.230+00:00 lima 2026-12-14T20:36:08+01:00 ['closing']
+2026-12-14T19:36:09.332+00:00 lima 2026-12-14T20:36:09+01:00 ['closing']
+2026-12-14T19:36:10.491+00:00 lima 2026-12-14T20:36:10+01:00 ['closing']
+2026-12-14T19:36:11.593+00:00 lima 2026-12-14T20:36:11+01:00 ['closing']
+2026-12-14T19:36:12.688+00:00 lima 2026-12-14T20:36:12+01:00 ['closing']
+2026-12-14T19:36:13.858+00:00 lima 2026-12-14T20:36:13+01:00 ['closing']
+2026-12-14T19:36:14.945+00:00 lima 2026-12-14T20:36:14+01:00 ['closing']
+2026-12-14T19:36:16.036+00:00 lima 2026-12-14T20:36:16+01:00 ['closing']
+2026-12-14T19:36:17.133+00:00 lima 2026-12-14T20:36:17+01:00 ['closing']
+2026-12-14T19:36:18.311+00:00 lima 2026-12-14T20:36:18+01:00 ['closing']
+2026-12-14T19:36:19.391+00:00 lima 2026-12-14T20:36:19+01:00 ['closing']
+2026-12-14T19:36:20.490+00:00 lima 2026-12-14T20:36:20+01:00 ['closing']
+2026-12-14T19:36:21.579+00:00 lima 2026-12-14T20:36:21+01:00 ['closing']
+2026-12-14T19:36:22.669+00:00 lima 2026-12-14T20:36:22+01:00 ['closing']
+2026-12-14T19:36:23.832+00:00 lima 2026-12-14T20:36:23+01:00 ['closing']
+2026-12-14T19:36:24.919+00:00 lima 2026-12-14T20:36:24+01:00 ['closing']
+2026-12-14T19:36:25.778+00:00 sample (16838488064, 13642731520, 3631628288) peak 16838488064 elapsed_s 1220
+2026-12-14T19:36:26.030+00:00 lima 2026-12-14T20:36:26+01:00 ['closing']
+2026-12-14T19:36:27.128+00:00 lima 2026-12-14T20:36:27+01:00 ['closing']
+2026-12-14T19:36:28.221+00:00 lima 2026-12-14T20:36:28+01:00 ['closing']
+2026-12-14T19:36:29.385+00:00 lima 2026-12-14T20:36:29+01:00 ['closing']
+2026-12-14T19:36:30.461+00:00 lima 2026-12-14T20:36:30+01:00 ['closing']
+2026-12-14T19:36:31.622+00:00 lima 2026-12-14T20:36:31+01:00 ['closing']
+2026-12-14T19:36:32.722+00:00 lima 2026-12-14T20:36:32+01:00 ['closing']
+2026-12-14T19:36:33.820+00:00 lima 2026-12-14T20:36:33+01:00 ['closing']
+2026-12-14T19:36:34.974+00:00 lima 2026-12-14T20:36:34+01:00 ['closing']
+2026-12-14T19:36:35.983+00:00 lima 2026-12-14T20:36:35+01:00 ['closing']
+2026-12-14T19:36:36.064+00:00 lima 2026-12-14T20:36:36+01:00 ['closing']
+2026-12-14T19:36:37.154+00:00 lima 2026-12-14T20:36:37+01:00 ['closing']
+2026-12-14T19:36:38.256+00:00 lima 2026-12-14T20:36:38+01:00 ['closing']
+2026-12-14T19:36:40.375+00:00 lima 2026-12-14T20:36:40+01:00 ['closing']
+2026-12-14T19:36:41.123+00:00 lima 2026-12-14T20:36:41+01:00 ['closing']
+2026-12-14T19:36:41.949+00:00 Lima running 2 observed seconds since QEMU command 1018.513
+2026-12-14T19:36:41.950+00:00 lima 2026-12-14T20:36:41+01:00 ['forwarding']
+2026-12-14T19:36:43.961+00:00 lima 2026-12-14T20:36:43+01:00 ['closing']
+2026-12-14T19:36:44.212+00:00 lima 2026-12-14T20:36:44+01:00 ['closing']
+2026-12-14T19:36:45.034+00:00 event RLY-02.json
+2026-12-14T19:36:45.117+00:00 lima 2026-12-14T20:36:45+01:00 ['closing']
+2026-12-14T19:36:45.369+00:00 sample (16838488064, 13540511744, 3631611904) peak 16838488064 elapsed_s 1240
+2026-12-14T19:36:47.478+00:00 lima 2026-12-14T20:36:47+01:00 ['closing']
+2026-12-14T19:36:48.411+00:00 event RLY-03.json
+2026-12-14T19:36:48.670+00:00 lima 2026-12-14T20:36:48+01:00 ['closing']
+2026-12-14T19:36:49.337+00:00 lima 2026-12-14T20:36:49+01:00 ['closing']
+2026-12-14T19:36:52.722+00:00 event RLY-04.json
+2026-12-14T19:36:56.652+00:00 lima 2026-12-14T20:36:56+01:00 ['closing']
+2026-12-14T19:37:02.479+00:00 lima 2026-12-14T20:37:02+01:00 ['closing']
+2026-12-14T19:37:03.301+00:00 lima 2026-12-14T20:37:03+01:00 ['closing']
+2026-12-14T19:37:03.383+00:00 Lima running 2 observed seconds since QEMU command 1039.947
+2026-12-14T19:37:03.383+00:00 Lima running 2 observed seconds since QEMU command 1039.947
+2026-12-14T19:37:03.384+00:00 lima 2026-12-14T20:37:03+01:00 ['forwarding']
+2026-12-14T19:37:05.277+00:00 sample (16838488064, 13365186560, 3631611904) peak 16838488064 elapsed_s 1260
+2026-12-14T19:37:05.443+00:00 lima 2026-12-14T20:37:05+01:00 ['closing']
+2026-12-14T19:37:05.774+00:00 lima 2026-12-14T20:37:05+01:00 ['forwarding']
+2026-12-14T19:37:05.774+00:00 lima 2026-12-14T20:37:05+01:00 ['SSH master']
+2026-12-14T19:37:05.856+00:00 event RLY-05.json
+2026-12-14T19:37:11.143+00:00 lima-status 2 {'exiting': True}
+2026-12-14T19:37:11.144+00:00 lima 2026-12-14T20:37:11+01:00 ['exited']
+2026-12-14T19:37:11.725+00:00 qemu [] swapUsed_B 3631611904 available_B 27105185792
+2026-12-14T19:37:11.888+00:00 lima 2026-12-14T20:37:11+01:00 ['guestagent']
+2026-12-14T19:37:12.051+00:00 lima 2026-12-14T20:37:12+01:00 ['ssh', 'ssh']
+2026-12-14T19:37:12.132+00:00 lima-status 2 {'sshLocalPort': 39825}
+2026-12-14T19:37:12.133+00:00 lima 2026-12-14T20:37:12+01:00 ['Starting QEMU']
+2026-12-14T19:37:12.133+00:00 boot 3 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/vm/c8ce75/c inode 27560171
+2026-12-14T19:37:12.138+00:00 actual lima.yaml optional string True
+2026-12-14T19:37:12.138+00:00 configured-mounts boot 3 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}, "seed": {"lima-a57f138c67fe6947": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "lima-1abceac96780299f": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}}
+2026-12-14T19:37:12.138+00:00 planned-configuration boot 3 state 0 2 folders; removed since the last boot []
+2026-12-14T19:37:12.138+00:00 lima-net 2026-12-14T20:37:12+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:be:ff:61'] backend ['user']
+2026-12-14T19:37:12.788+00:00 qemu [1592547] swapUsed_B 3631611904 available_B 27036897280
+2026-12-14T19:37:16.888+00:00 guest-unit guest_s=2.082119 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T19:37:16.888+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T19:37:16.971+00:00 guest-unit guest_s=2.144765 Starting systemd-network-gener
+2026-12-14T19:37:16.972+00:00 guest-unit guest_s=2.171300 Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+2026-12-14T19:37:16.972+00:00 guest-unit guest_s=- Finished systemd-network-generator…ork Units from Kernel Command Line.
+2026-12-14T19:37:16.972+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:37:16.972+00:00 guest-unit guest_s=2.175485 Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:37:16.972+00:00 guest-unit guest_s=2.177740 Listening on systemd-networkd-resolve-hook.socket - Network Management Resolve Hook Socket.
+2026-12-14T19:37:16.972+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T19:37:17.218+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T19:37:17.381+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T19:37:17.381+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T19:37:17.952+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T19:37:18.035+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T19:37:21.114+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T19:37:21.196+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T19:37:21.196+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T19:37:21.279+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T19:37:21.852+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T19:37:22.509+00:00 console-mount boot 3 Mounting host-w-home-ryan\x2dai-hd…ly-home-vRfNjr/AutoByteus-Shared...
+2026-12-14T19:37:22.509+00:00 console-mount boot 3 Mounting host-w-home-ryan\x2dai-hd…r-ts/tests/.tmp/BwRCJy/computers...
+2026-12-14T19:37:22.592+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T19:37:22.592+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T19:37:22.674+00:00 console-mount boot 3 [  OK  ] Mounted host-w-home-ryan\x2dai-hdd…ver-ts/tests/.tmp/BwRCJy/computers.
+2026-12-14T19:37:22.674+00:00 console-mount boot 3 [  OK  ] Mounted host-w-home-ryan\x2dai-hdd…/rly-home-vRfNjr/AutoByteus-Shared.
+2026-12-14T19:37:24.074+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T19:37:24.074+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T19:37:24.156+00:00 cloud-init guest_s=9.168849 init-local
+2026-12-14T19:37:24.665+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T19:37:24.749+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T19:37:24.831+00:00 cloud-init guest_s=9.772855 init
+2026-12-14T19:37:24.831+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T19:37:24.913+00:00 guest-net guest_s=9.853253 | Device |  Up  |           Address            |      Mask     | Scope  |     Hw-Address    |
+2026-12-14T19:37:24.913+00:00 guest-net guest_s=9.858545 |  eth0  | True |         192.168.5.15         | 255.255.255.0 | global | 52:55:55:be:ff:61 |
+2026-12-14T19:37:24.913+00:00 guest-net guest_s=9.860572 |  eth0  | True | fe80::5055:55ff:febe:ff61/64 |       .       |  link  | 52:55:55:be:ff:61 |
+2026-12-14T19:37:24.914+00:00 guest-net guest_s=9.862926 |   lo   | True |          127.0.0.1           |   255.0.0.0   |  host  |         .         |
+2026-12-14T19:37:24.914+00:00 guest-net guest_s=9.865131 |   lo   | True |           ::1/128            |       .       |  host  |         .         |
+2026-12-14T19:37:24.914+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T19:37:24.914+00:00 guest-net guest_s=9.875079 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T19:37:24.914+00:00 guest-net guest_s=9.878489 |   0   |  fe80::/64  |    ::   |    eth0   |   U   |
+2026-12-14T19:37:24.914+00:00 guest-net guest_s=9.880204 |   2   |    local    |    ::   |    eth0   |   U   |
+2026-12-14T19:37:24.914+00:00 guest-net guest_s=9.881752 |   3   |  multicast  |    ::   |    eth0   |   U   |
+2026-12-14T19:37:25.495+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T19:37:25.496+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T19:37:25.496+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T19:37:25.497+00:00 sample (16838488064, 25991360512, 3631611904) peak 16838488064 elapsed_s 1280
+2026-12-14T19:37:25.580+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T19:37:25.580+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T19:37:25.580+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T19:37:25.581+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T19:37:25.664+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T19:37:25.664+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T19:37:25.746+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T19:37:25.747+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T19:37:25.832+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T19:37:25.914+00:00 guest-unit guest_s=- Finished cloud-config.service - Cloud-init
+2026-12-14T19:37:27.588+00:00 guest-unit guest_s=- Started networkd-dispatcher.servic…atcher daemon for systemd-networkd.
+2026-12-14T19:37:29.006+00:00 lima 2026-12-14T20:37:28+01:00 ['SSH']
+2026-12-14T19:37:29.007+00:00 lima 2026-12-14T20:37:28+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:37:32.434+00:00 lima-status 3 {'sshLocalPort': 39825}
+2026-12-14T19:37:32.435+00:00 lima 2026-12-14T20:37:32+01:00 ['ready', 'SSH']
+2026-12-14T19:37:32.435+00:00 lima 2026-12-14T20:37:32+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:37:32.854+00:00 lima 2026-12-14T20:37:32+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T19:37:35.768+00:00 guest-link guest_s=20.932141 [] ['lease']
+2026-12-14T19:37:35.849+00:00 guest-link guest_s=20.936987 [] ['lease']
+2026-12-14T19:37:36.263+00:00 guest-link guest_s=21.411727 ['eth0'] []
+2026-12-14T19:37:36.356+00:00 guest-link guest_s=21.511217 [] ['lease']
+2026-12-14T19:37:37.180+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T19:37:37.180+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T19:37:37.180+00:00 cloud-init guest_s=22.298181 finished
+2026-12-14T19:37:37.920+00:00 lima 2026-12-14T20:37:37+01:00 ['ssh', 'ready']
+2026-12-14T19:37:37.921+00:00 lima 2026-12-14T20:37:37+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:37:38.168+00:00 socket docker 98
+2026-12-14T19:37:38.169+00:00 lima-status 3 {'running': True, 'sshLocalPort': 39825}
+2026-12-14T19:37:38.169+00:00 Lima running 3 observed seconds since QEMU command 26.036
+2026-12-14T19:37:38.169+00:00 lima 2026-12-14T20:37:38+01:00 ['Forwarding']
+2026-12-14T19:37:38.169+00:00 lima 2026-12-14T20:37:38+01:00 ['forwarding', 'guestagent']
+2026-12-14T19:37:38.170+00:00 lima 2026-12-14T20:37:38+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T19:37:38.170+00:00 lima 2026-12-14T20:37:38+01:00 ['Forwarding', 'guestagent']
+2026-12-14T19:37:38.170+00:00 lima 2026-12-14T20:37:38+01:00 ['Guest agent', 'running']
+2026-12-14T19:37:38.170+00:00 lima 2026-12-14T20:37:38+01:00 ['guest agent']
+2026-12-14T19:37:38.171+00:00 lima 2026-12-14T20:37:38+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:37:38.171+00:00 lima 2026-12-14T20:37:38+01:00 ['forwarding']
+2026-12-14T19:37:38.253+00:00 lima 2026-12-14T20:37:38+01:00 ['closing']
+2026-12-14T19:37:45.195+00:00 sample (16838488064, 24972460032, 3631611904) peak 16838488064 elapsed_s 1300
+2026-12-14T19:37:53.044+00:00 Lima running 3 observed seconds since QEMU command 40.911
+2026-12-14T19:37:53.044+00:00 Lima running 3 observed seconds since QEMU command 40.911
+2026-12-14T19:37:53.045+00:00 lima 2026-12-14T20:37:53+01:00 ['Forwarding']
+2026-12-14T19:37:53.621+00:00 lima 2026-12-14T20:37:53+01:00 ['closing']
+2026-12-14T19:37:55.727+00:00 lima 2026-12-14T20:37:55+01:00 ['closing']
+2026-12-14T19:37:56.834+00:00 lima 2026-12-14T20:37:56+01:00 ['closing']
+2026-12-14T19:37:57.930+00:00 lima 2026-12-14T20:37:57+01:00 ['closing']
+2026-12-14T19:37:59.007+00:00 lima 2026-12-14T20:37:58+01:00 ['closing']
+2026-12-14T19:37:59.088+00:00 lima 2026-12-14T20:37:59+01:00 ['closing']
+2026-12-14T19:38:00.105+00:00 lima 2026-12-14T20:38:00+01:00 ['closing']
+2026-12-14T19:38:01.268+00:00 lima 2026-12-14T20:38:01+01:00 ['closing']
+2026-12-14T19:38:02.369+00:00 lima 2026-12-14T20:38:02+01:00 ['closing']
+2026-12-14T19:38:03.459+00:00 lima 2026-12-14T20:38:03+01:00 ['closing']
+2026-12-14T19:38:04.544+00:00 lima 2026-12-14T20:38:04+01:00 ['closing']
+2026-12-14T19:38:05.551+00:00 sample (16838488064, 24094961664, 3631611904) peak 16838488064 elapsed_s 1320
+2026-12-14T19:38:05.633+00:00 lima 2026-12-14T20:38:05+01:00 ['closing']
+2026-12-14T19:38:06.807+00:00 lima 2026-12-14T20:38:06+01:00 ['closing']
+2026-12-14T19:38:07.901+00:00 lima 2026-12-14T20:38:07+01:00 ['closing']
+2026-12-14T19:38:08.996+00:00 lima 2026-12-14T20:38:08+01:00 ['closing']
+2026-12-14T19:38:09.077+00:00 lima 2026-12-14T20:38:09+01:00 ['closing']
+2026-12-14T19:38:10.094+00:00 lima 2026-12-14T20:38:10+01:00 ['closing']
+2026-12-14T19:38:11.182+00:00 lima 2026-12-14T20:38:11+01:00 ['closing']
+2026-12-14T19:38:12.356+00:00 lima 2026-12-14T20:38:12+01:00 ['closing']
+2026-12-14T19:38:13.444+00:00 lima 2026-12-14T20:38:13+01:00 ['closing']
+2026-12-14T19:38:14.524+00:00 lima 2026-12-14T20:38:14+01:00 ['closing']
+2026-12-14T19:38:15.682+00:00 lima 2026-12-14T20:38:15+01:00 ['closing']
+2026-12-14T19:38:16.736+00:00 lima 2026-12-14T20:38:16+01:00 ['closing']
+2026-12-14T19:38:17.894+00:00 lima 2026-12-14T20:38:17+01:00 ['closing']
+2026-12-14T19:38:18.972+00:00 lima 2026-12-14T20:38:18+01:00 ['closing']
+2026-12-14T19:38:19.054+00:00 lima 2026-12-14T20:38:19+01:00 ['closing']
+2026-12-14T19:38:20.139+00:00 lima 2026-12-14T20:38:20+01:00 ['closing']
+2026-12-14T19:38:21.217+00:00 lima 2026-12-14T20:38:21+01:00 ['closing']
+2026-12-14T19:38:22.310+00:00 lima 2026-12-14T20:38:22+01:00 ['closing']
+2026-12-14T19:38:23.415+00:00 lima 2026-12-14T20:38:23+01:00 ['closing']
+2026-12-14T19:38:24.578+00:00 lima 2026-12-14T20:38:24+01:00 ['closing']
+2026-12-14T19:38:25.237+00:00 sample (16838488064, 23345860608, 3631611904) peak 16838488064 elapsed_s 1340
+2026-12-14T19:38:25.734+00:00 lima 2026-12-14T20:38:25+01:00 ['closing']
+2026-12-14T19:38:26.830+00:00 lima 2026-12-14T20:38:26+01:00 ['closing']
+2026-12-14T19:38:27.895+00:00 lima 2026-12-14T20:38:27+01:00 ['closing']
+2026-12-14T19:38:29.057+00:00 lima 2026-12-14T20:38:28+01:00 ['closing']
+2026-12-14T19:38:29.138+00:00 lima 2026-12-14T20:38:29+01:00 ['closing']
+2026-12-14T19:38:30.132+00:00 lima 2026-12-14T20:38:30+01:00 ['closing']
+2026-12-14T19:38:31.300+00:00 lima 2026-12-14T20:38:31+01:00 ['closing']
+2026-12-14T19:38:32.389+00:00 lima 2026-12-14T20:38:32+01:00 ['closing']
+2026-12-14T19:38:33.472+00:00 lima 2026-12-14T20:38:33+01:00 ['closing']
+2026-12-14T19:38:34.624+00:00 lima 2026-12-14T20:38:34+01:00 ['closing']
+2026-12-14T19:38:35.706+00:00 lima 2026-12-14T20:38:35+01:00 ['closing']
+2026-12-14T19:38:36.873+00:00 lima 2026-12-14T20:38:36+01:00 ['closing']
+2026-12-14T19:38:37.965+00:00 lima 2026-12-14T20:38:37+01:00 ['closing']
+2026-12-14T19:38:38.046+00:00 lima 2026-12-14T20:38:38+01:00 ['closing']
+2026-12-14T19:38:39.053+00:00 lima 2026-12-14T20:38:39+01:00 ['closing']
+2026-12-14T19:38:40.218+00:00 lima 2026-12-14T20:38:40+01:00 ['closing']
+2026-12-14T19:38:41.300+00:00 lima 2026-12-14T20:38:41+01:00 ['closing']
+2026-12-14T19:38:42.377+00:00 lima 2026-12-14T20:38:42+01:00 ['closing']
+2026-12-14T19:38:43.606+00:00 lima 2026-12-14T20:38:43+01:00 ['closing']
+2026-12-14T19:38:44.604+00:00 lima 2026-12-14T20:38:44+01:00 ['closing']
+2026-12-14T19:38:45.698+00:00 lima 2026-12-14T20:38:45+01:00 ['closing']
+2026-12-14T19:38:45.943+00:00 sample (16838488064, 22828961792, 3631611904) peak 16838488064 elapsed_s 1360
+2026-12-14T19:38:46.866+00:00 lima 2026-12-14T20:38:46+01:00 ['closing']
+2026-12-14T19:38:47.959+00:00 lima 2026-12-14T20:38:47+01:00 ['closing']
+2026-12-14T19:38:49.034+00:00 lima 2026-12-14T20:38:49+01:00 ['closing']
+2026-12-14T19:38:50.198+00:00 lima 2026-12-14T20:38:50+01:00 ['closing']
+2026-12-14T19:38:51.285+00:00 lima 2026-12-14T20:38:51+01:00 ['closing']
+2026-12-14T19:38:52.366+00:00 lima 2026-12-14T20:38:52+01:00 ['closing']
+2026-12-14T19:38:53.544+00:00 lima 2026-12-14T20:38:53+01:00 ['closing']
+2026-12-14T19:38:54.619+00:00 lima 2026-12-14T20:38:54+01:00 ['closing']
+2026-12-14T19:38:55.702+00:00 lima 2026-12-14T20:38:55+01:00 ['closing']
+2026-12-14T19:38:56.788+00:00 lima 2026-12-14T20:38:56+01:00 ['closing']
+2026-12-14T19:38:57.887+00:00 lima 2026-12-14T20:38:57+01:00 ['closing']
+2026-12-14T19:38:59.054+00:00 lima 2026-12-14T20:38:58+01:00 ['closing']
+2026-12-14T19:38:59.135+00:00 lima 2026-12-14T20:38:59+01:00 ['closing']
+2026-12-14T19:39:00.152+00:00 lima 2026-12-14T20:39:00+01:00 ['closing']
+2026-12-14T19:39:01.232+00:00 lima 2026-12-14T20:39:01+01:00 ['closing']
+2026-12-14T19:39:02.332+00:00 lima 2026-12-14T20:39:02+01:00 ['closing']
+2026-12-14T19:39:03.430+00:00 lima 2026-12-14T20:39:03+01:00 ['closing']
+2026-12-14T19:39:04.513+00:00 lima 2026-12-14T20:39:04+01:00 ['closing']
+2026-12-14T19:39:05.518+00:00 sample (16838488064, 22839549952, 3631611904) peak 16838488064 elapsed_s 1380
+2026-12-14T19:39:05.681+00:00 lima 2026-12-14T20:39:05+01:00 ['closing']
+2026-12-14T19:39:06.776+00:00 lima 2026-12-14T20:39:06+01:00 ['closing']
+2026-12-14T19:39:07.873+00:00 lima 2026-12-14T20:39:07+01:00 ['closing']
+2026-12-14T19:39:08.947+00:00 lima 2026-12-14T20:39:08+01:00 ['closing']
+2026-12-14T19:39:09.029+00:00 lima 2026-12-14T20:39:09+01:00 ['closing']
+2026-12-14T19:39:10.115+00:00 lima 2026-12-14T20:39:10+01:00 ['closing']
+2026-12-14T19:39:11.205+00:00 lima 2026-12-14T20:39:11+01:00 ['closing']
+2026-12-14T19:39:12.283+00:00 lima 2026-12-14T20:39:12+01:00 ['closing']
+2026-12-14T19:39:13.446+00:00 lima 2026-12-14T20:39:13+01:00 ['closing']
+2026-12-14T19:39:14.530+00:00 lima 2026-12-14T20:39:14+01:00 ['closing']
+2026-12-14T19:39:15.613+00:00 lima 2026-12-14T20:39:15+01:00 ['closing']
+2026-12-14T19:39:16.700+00:00 lima 2026-12-14T20:39:16+01:00 ['closing']
+2026-12-14T19:39:17.872+00:00 lima 2026-12-14T20:39:17+01:00 ['closing']
+2026-12-14T19:39:18.954+00:00 lima 2026-12-14T20:39:18+01:00 ['closing']
+2026-12-14T19:39:19.036+00:00 lima 2026-12-14T20:39:19+01:00 ['closing']
+2026-12-14T19:39:20.107+00:00 lima 2026-12-14T20:39:20+01:00 ['closing']
+2026-12-14T19:39:21.203+00:00 lima 2026-12-14T20:39:21+01:00 ['closing']
+2026-12-14T19:39:22.297+00:00 lima 2026-12-14T20:39:22+01:00 ['closing']
+2026-12-14T19:39:23.392+00:00 lima 2026-12-14T20:39:23+01:00 ['closing']
+2026-12-14T19:39:24.560+00:00 lima 2026-12-14T20:39:24+01:00 ['closing']
+2026-12-14T19:39:25.056+00:00 sample (16838488064, 22836424704, 3631611904) peak 16838488064 elapsed_s 1400
+2026-12-14T19:39:25.645+00:00 lima 2026-12-14T20:39:25+01:00 ['closing']
+2026-12-14T19:39:26.742+00:00 lima 2026-12-14T20:39:26+01:00 ['closing']
+2026-12-14T19:39:27.835+00:00 lima 2026-12-14T20:39:27+01:00 ['closing']
+2026-12-14T19:39:28.996+00:00 lima 2026-12-14T20:39:28+01:00 ['closing']
+2026-12-14T19:39:29.077+00:00 lima 2026-12-14T20:39:29+01:00 ['closing']
+2026-12-14T19:39:30.085+00:00 lima 2026-12-14T20:39:30+01:00 ['closing']
+2026-12-14T19:39:31.170+00:00 lima 2026-12-14T20:39:31+01:00 ['closing']
+2026-12-14T19:39:32.316+00:00 lima 2026-12-14T20:39:32+01:00 ['closing']
+2026-12-14T19:39:33.413+00:00 lima 2026-12-14T20:39:33+01:00 ['closing']
+2026-12-14T19:39:34.505+00:00 lima 2026-12-14T20:39:34+01:00 ['closing']
+2026-12-14T19:39:35.610+00:00 lima 2026-12-14T20:39:35+01:00 ['closing']
+2026-12-14T19:39:36.694+00:00 lima 2026-12-14T20:39:36+01:00 ['closing']
+2026-12-14T19:39:37.861+00:00 lima 2026-12-14T20:39:37+01:00 ['closing']
+2026-12-14T19:39:38.950+00:00 lima 2026-12-14T20:39:38+01:00 ['closing']
+2026-12-14T19:39:40.036+00:00 lima 2026-12-14T20:39:40+01:00 ['closing']
+2026-12-14T19:39:41.204+00:00 lima 2026-12-14T20:39:41+01:00 ['closing']
+2026-12-14T19:39:42.297+00:00 lima 2026-12-14T20:39:42+01:00 ['closing']
+2026-12-14T19:39:43.387+00:00 lima 2026-12-14T20:39:43+01:00 ['closing']
+2026-12-14T19:39:44.483+00:00 lima 2026-12-14T20:39:44+01:00 ['closing']
+2026-12-14T19:39:45.552+00:00 sample (16838488064, 22766837760, 3631611904) peak 16838488064 elapsed_s 1420
+2026-12-14T19:39:45.633+00:00 lima 2026-12-14T20:39:45+01:00 ['closing']
+2026-12-14T19:39:46.730+00:00 lima 2026-12-14T20:39:46+01:00 ['closing']
+2026-12-14T19:39:47.820+00:00 lima 2026-12-14T20:39:47+01:00 ['closing']
+2026-12-14T19:39:48.922+00:00 lima 2026-12-14T20:39:48+01:00 ['closing']
+2026-12-14T19:39:50.019+00:00 lima 2026-12-14T20:39:49+01:00 ['closing']
+2026-12-14T19:39:50.100+00:00 lima 2026-12-14T20:39:50+01:00 ['closing']
+2026-12-14T19:39:51.124+00:00 lima 2026-12-14T20:39:51+01:00 ['closing']
+2026-12-14T19:39:52.225+00:00 lima 2026-12-14T20:39:52+01:00 ['closing']
+2026-12-14T19:39:53.398+00:00 lima 2026-12-14T20:39:53+01:00 ['closing']
+2026-12-14T19:39:54.481+00:00 lima 2026-12-14T20:39:54+01:00 ['closing']
+2026-12-14T19:39:55.558+00:00 lima 2026-12-14T20:39:55+01:00 ['closing']
+2026-12-14T19:39:56.662+00:00 lima 2026-12-14T20:39:56+01:00 ['closing']
+2026-12-14T19:39:57.760+00:00 lima 2026-12-14T20:39:57+01:00 ['closing']
+2026-12-14T19:39:58.856+00:00 lima 2026-12-14T20:39:58+01:00 ['closing']
+2026-12-14T19:40:00.031+00:00 lima 2026-12-14T20:39:59+01:00 ['closing']
+2026-12-14T19:40:00.112+00:00 lima 2026-12-14T20:40:00+01:00 ['closing']
+2026-12-14T19:40:01.123+00:00 lima 2026-12-14T20:40:01+01:00 ['closing']
+2026-12-14T19:40:02.215+00:00 lima 2026-12-14T20:40:02+01:00 ['closing']
+2026-12-14T19:40:03.392+00:00 lima 2026-12-14T20:40:03+01:00 ['closing']
+2026-12-14T19:40:04.479+00:00 lima 2026-12-14T20:40:04+01:00 ['closing']
+2026-12-14T19:40:05.566+00:00 lima 2026-12-14T20:40:05+01:00 ['closing']
+2026-12-14T19:40:05.983+00:00 sample (16838488064, 22799765504, 3631558656) peak 16838488064 elapsed_s 1440
+2026-12-14T19:40:06.654+00:00 lima 2026-12-14T20:40:06+01:00 ['closing']
+2026-12-14T19:40:07.747+00:00 lima 2026-12-14T20:40:07+01:00 ['closing']
+2026-12-14T19:40:10.162+00:00 lima 2026-12-14T20:40:10+01:00 ['closing']
+2026-12-14T19:40:11.162+00:00 lima 2026-12-14T20:40:11+01:00 ['closing']
+2026-12-14T19:40:13.423+00:00 lima 2026-12-14T20:40:13+01:00 ['closing']
+2026-12-14T19:40:15.526+00:00 lima 2026-12-14T20:40:15+01:00 ['closing']
+2026-12-14T19:40:19.410+00:00 Lima running 3 observed seconds since QEMU command 187.277
+2026-12-14T19:40:19.410+00:00 Lima running 3 observed seconds since QEMU command 187.277
+2026-12-14T19:40:19.411+00:00 lima 2026-12-14T20:40:19+01:00 ['forwarding']
+2026-12-14T19:40:20.908+00:00 lima 2026-12-14T20:40:20+01:00 ['closing']
+2026-12-14T19:40:20.989+00:00 lima 2026-12-14T20:40:20+01:00 ['forwarding']
+2026-12-14T19:40:21.158+00:00 lima 2026-12-14T20:40:20+01:00 ['SSH master']
+2026-12-14T19:40:24.978+00:00 lima-status 3 {'exiting': True}
+2026-12-14T19:40:24.978+00:00 lima 2026-12-14T20:40:24+01:00 ['exited']
+2026-12-14T19:40:25.482+00:00 qemu [] swapUsed_B 3631558656 available_B 27108212736
+2026-12-14T19:40:25.482+00:00 sample (16838488064, 27108212736, 3631558656) peak 16838488064 elapsed_s 1460
+2026-12-14T19:40:25.563+00:00 lima 2026-12-14T20:40:25+01:00 ['guestagent']
+2026-12-14T19:40:25.726+00:00 lima 2026-12-14T20:40:25+01:00 ['ssh', 'ssh']
+2026-12-14T19:40:25.807+00:00 lima-status 3 {'sshLocalPort': 33271}
+2026-12-14T19:40:25.807+00:00 lima 2026-12-14T20:40:25+01:00 ['Starting QEMU']
+2026-12-14T19:40:25.808+00:00 boot 4 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/vm/c8ce75/c inode 27560171
+2026-12-14T19:40:25.812+00:00 actual lima.yaml optional string True
+2026-12-14T19:40:25.813+00:00 configured-mounts boot 4 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}, "seed": {"lima-a57f138c67fe6947": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "lima-1abceac96780299f": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}}
+2026-12-14T19:40:25.813+00:00 planned-configuration boot 4 state 0 2 folders; removed since the last boot []
+2026-12-14T19:40:25.813+00:00 lima-net 2026-12-14T20:40:25+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:be:ff:61'] backend ['user']
+2026-12-14T19:40:26.546+00:00 qemu [1594740] swapUsed_B 3631558656 available_B 26996076544
+2026-12-14T19:40:30.228+00:00 guest-unit guest_s=2.045912 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T19:40:30.228+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=2.095771 Starting systemd-network-generator.service - Generate Network Units from Kernel Command Line...
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=- Starting systemd-network-generator…k Units from Kernel Command Line...
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=- Finished systemd-network-generator…ork Units from Kernel Command Line.
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=2.121641 Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=2.129493 Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:40:30.311+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T19:40:30.312+00:00 guest-unit guest_s=2.132789 Listening on systemd-networkd-resolve-hook.socket - Network Management Resolve Hook Socket.
+2026-12-14T19:40:30.557+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T19:40:30.638+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T19:40:30.639+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T19:40:31.293+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T19:40:31.376+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T19:40:33.291+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T19:40:33.373+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T19:40:33.373+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T19:40:33.455+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T19:40:33.537+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T19:40:33.943+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T19:40:33.944+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T19:40:34.273+00:00 console-mount boot 4 Mounting host-w-home-ryan\x2dai-hd…ly-home-vRfNjr/AutoByteus-Shared...
+2026-12-14T19:40:34.274+00:00 console-mount boot 4 Mounting host-w-home-ryan\x2dai-hd…r-ts/tests/.tmp/BwRCJy/computers...
+2026-12-14T19:40:34.356+00:00 console-mount boot 4 [  OK  ] Mounted host-w-home-ryan\x2dai-hdd…/rly-home-vRfNjr/AutoByteus-Shared.
+2026-12-14T19:40:34.356+00:00 console-mount boot 4 [  OK  ] Mounted host-w-home-ryan\x2dai-hdd…ver-ts/tests/.tmp/BwRCJy/computers.
+2026-12-14T19:40:34.520+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T19:40:35.420+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T19:40:35.504+00:00 cloud-init guest_s=7.095497 init-local
+2026-12-14T19:40:35.667+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T19:40:35.667+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T19:40:35.667+00:00 cloud-init guest_s=7.294692 init
+2026-12-14T19:40:35.748+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.339766 | Device |  Up  |           Address            |      Mask     | Scope  |     Hw-Address    |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.344761 |  eth0  | True |         192.168.5.15         | 255.255.255.0 | global | 52:55:55:be:ff:61 |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.347281 |  eth0  | True | fe80::5055:55ff:febe:ff61/64 |       .       |  link  | 52:55:55:be:ff:61 |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.349794 |   lo   | True |          127.0.0.1           |   255.0.0.0   |  host  |         .         |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.352287 |   lo   | True |           ::1/128            |       .       |  host  |         .         |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.362031 | Route | Destination |   Gateway   |     Genmask     | Interface | Flags |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.366642 |   0   |   0.0.0.0   | 192.168.5.2 |     0.0.0.0     |    eth0   |   UG  |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.368920 |   1   | 192.168.5.0 |   0.0.0.0   |  255.255.255.0  |    eth0   |   U   |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.370926 |   2   | 192.168.5.2 |   0.0.0.0   | 255.255.255.255 |    eth0   |   UH  |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.372946 |   3   | 192.168.5.3 |   0.0.0.0   | 255.255.255.255 |    eth0   |   UH  |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.380771 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.384366 |   0   |  fe80::/64  |    ::   |    eth0   |   U   |
+2026-12-14T19:40:35.749+00:00 guest-net guest_s=7.386378 |   2   |    local    |    ::   |    eth0   |   U   |
+2026-12-14T19:40:35.831+00:00 guest-net guest_s=7.388249 |   3   |  multicast  |    ::   |    eth0   |   U   |
+2026-12-14T19:40:35.831+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T19:40:36.330+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T19:40:36.331+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T19:40:36.331+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T19:40:36.416+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T19:40:36.417+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T19:40:36.417+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T19:40:36.417+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T19:40:36.500+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T19:40:36.583+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T19:40:36.583+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T19:40:36.583+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T19:40:37.241+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T19:40:37.323+00:00 guest-unit guest_s=- Finished cloud-config.service - Cloud-init
+2026-12-14T19:40:38.224+00:00 lima 2026-12-14T20:40:38+01:00 ['SSH']
+2026-12-14T19:40:38.225+00:00 lima 2026-12-14T20:40:38+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:40:38.225+00:00 guest-unit guest_s=- Started networkd-dispatcher.servic…atcher daemon for systemd-networkd.
+2026-12-14T19:40:40.619+00:00 lima-status 4 {'sshLocalPort': 33271}
+2026-12-14T19:40:40.619+00:00 lima 2026-12-14T20:40:40+01:00 ['ready', 'SSH']
+2026-12-14T19:40:40.621+00:00 lima 2026-12-14T20:40:40+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:40:40.948+00:00 lima 2026-12-14T20:40:40+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T19:40:45.013+00:00 guest-link guest_s=16.774273 [] ['lease']
+2026-12-14T19:40:45.095+00:00 guest-link guest_s=16.786219 [] ['lease']
+2026-12-14T19:40:45.261+00:00 guest-link guest_s=16.967936 ['eth0'] []
+2026-12-14T19:40:45.262+00:00 guest-link guest_s=17.036820 [] ['lease']
+2026-12-14T19:40:45.751+00:00 sample (16838488064, 25547644928, 3631558656) peak 16838488064 elapsed_s 1480
+2026-12-14T19:40:45.999+00:00 cloud-init guest_s=17.761394 finished
+2026-12-14T19:40:45.999+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T19:40:46.000+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T19:40:46.081+00:00 lima 2026-12-14T20:40:46+01:00 ['ssh', 'ready']
+2026-12-14T19:40:46.082+00:00 lima 2026-12-14T20:40:46+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:40:46.326+00:00 socket docker 98
+2026-12-14T19:40:46.327+00:00 lima 2026-12-14T20:40:46+01:00 ['Forwarding']
+2026-12-14T19:40:46.327+00:00 lima 2026-12-14T20:40:46+01:00 ['forwarding', 'guestagent']
+2026-12-14T19:40:46.327+00:00 lima 2026-12-14T20:40:46+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T19:40:46.328+00:00 lima 2026-12-14T20:40:46+01:00 ['Forwarding', 'guestagent']
+2026-12-14T19:40:46.328+00:00 lima 2026-12-14T20:40:46+01:00 ['Guest agent', 'running']
+2026-12-14T19:40:46.328+00:00 lima 2026-12-14T20:40:46+01:00 ['guest agent']
+2026-12-14T19:40:46.329+00:00 lima 2026-12-14T20:40:46+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:40:46.329+00:00 lima 2026-12-14T20:40:46+01:00 ['forwarding']
+2026-12-14T19:40:46.411+00:00 lima-status 4 {'running': True, 'sshLocalPort': 33271}
+2026-12-14T19:40:46.411+00:00 Lima running 4 observed seconds since QEMU command 20.604
+2026-12-14T19:40:46.411+00:00 lima 2026-12-14T20:40:46+01:00 ['closing']
+2026-12-14T19:40:47.227+00:00 Lima running 4 observed seconds since QEMU command 21.419
+2026-12-14T19:40:47.227+00:00 Lima running 4 observed seconds since QEMU command 21.419
+2026-12-14T19:40:47.227+00:00 lima 2026-12-14T20:40:47+01:00 ['Forwarding']
+2026-12-14T19:40:47.716+00:00 lima 2026-12-14T20:40:47+01:00 ['closing']
+2026-12-14T19:40:48.367+00:00 lima 2026-12-14T20:40:48+01:00 ['closing']
+2026-12-14T19:40:49.188+00:00 lima 2026-12-14T20:40:49+01:00 ['closing']
+2026-12-14T19:40:50.259+00:00 lima 2026-12-14T20:40:50+01:00 ['closing']
+2026-12-14T19:40:51.240+00:00 lima 2026-12-14T20:40:51+01:00 ['closing']
+2026-12-14T19:40:52.304+00:00 lima 2026-12-14T20:40:52+01:00 ['closing']
+2026-12-14T19:40:53.283+00:00 lima 2026-12-14T20:40:53+01:00 ['closing']
+2026-12-14T19:40:54.261+00:00 lima 2026-12-14T20:40:54+01:00 ['closing']
+2026-12-14T19:40:57.427+00:00 lima 2026-12-14T20:40:57+01:00 ['closing']
+2026-12-14T19:40:58.589+00:00 lima 2026-12-14T20:40:58+01:00 ['closing']
+2026-12-14T19:40:58.589+00:00 lima 2026-12-14T20:40:58+01:00 ['forwarding']
+2026-12-14T19:40:58.590+00:00 lima 2026-12-14T20:40:58+01:00 ['SSH master']
+2026-12-14T19:41:01.575+00:00 designed-forced-stop 1 line(s)
+2026-12-14T19:41:01.575+00:00 designed-forced-stop 1 line(s)
+2026-12-14T19:41:01.901+00:00 engine-response 2026-12-14T19:41:01.867Z armed status 0 length 0 classes []
+2026-12-14T19:41:02.551+00:00 qemu [] swapUsed_B 3631558656 available_B 27354132480
+2026-12-14T19:41:05.720+00:00 lima 2026-12-14T20:41:05+01:00 ['guestagent']
+2026-12-14T19:41:05.721+00:00 sample (16838488064, 27090386944, 3631558656) peak 16838488064 elapsed_s 1500
+2026-12-14T19:41:05.883+00:00 lima 2026-12-14T20:41:05+01:00 ['ssh', 'ssh']
+2026-12-14T19:41:05.965+00:00 lima-status 4 {'sshLocalPort': 34229}
+2026-12-14T19:41:05.965+00:00 lima 2026-12-14T20:41:05+01:00 ['Starting QEMU']
+2026-12-14T19:41:05.965+00:00 boot 5 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/vm/c8ce75/c inode 27560171
+2026-12-14T19:41:05.970+00:00 actual lima.yaml optional string True
+2026-12-14T19:41:05.970+00:00 configured-mounts boot 5 {"lima": {"/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared": "/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}, "seed": {"lima-a57f138c67fe6947": "/host/w/home/ryan-ai/hdd_drive/ab27/api/tmp/rly-home-vRfNjr/AutoByteus-Shared", "lima-1abceac96780299f": "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/BwRCJy/computers"}}
+2026-12-14T19:41:05.971+00:00 planned-configuration boot 5 state 0 2 folders; removed since the last boot []
+2026-12-14T19:41:05.971+00:00 lima-net 2026-12-14T20:41:05+01:00 nic ['virtio-net-pci', 'netdev=net0', 'mac=52:55:55:be:ff:61'] backend ['user']
+2026-12-14T19:41:06.785+00:00 qemu [1595209] swapUsed_B 3631558656 available_B 26995859456
+2026-12-14T19:41:10.397+00:00 guest-unit guest_s=2.024602 Listening on systemd-networkd.socket - Network Management Netlink Socket.
+2026-12-14T19:41:10.397+00:00 guest-unit guest_s=- Listening on systemd-networkd.sock… Network Management Netlink Socket.
+2026-12-14T19:41:10.480+00:00 guest-unit guest_s=2.072463 Starting systemd-network-gener
+2026-12-14T19:41:10.481+00:00 guest-unit guest_s=2.096167 Finished systemd-network-generator.service - Generate Network Units from Kernel Command Line.
+2026-12-14T19:41:10.481+00:00 guest-unit guest_s=- Finished systemd-network-generator…ork Units from Kernel Command Line.
+2026-12-14T19:41:10.481+00:00 guest-unit guest_s=2.099988 Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:41:10.481+00:00 guest-unit guest_s=- Reached target network-pre.target - Preparation for Network.
+2026-12-14T19:41:10.481+00:00 guest-unit guest_s=2.102974 Listening on systemd-networkd-resolve-hook.socket - Network Management Resolve Hook Socket.
+2026-12-14T19:41:10.481+00:00 guest-unit guest_s=- Listening on systemd-networkd-reso…ork Management Resolve Hook Socket.
+2026-12-14T19:41:10.727+00:00 guest-unit guest_s=- Starting systemd-networkd.service - Network Management...
+2026-12-14T19:41:10.808+00:00 guest-unit guest_s=- Started systemd-networkd.service - Network Management.
+2026-12-14T19:41:10.808+00:00 guest-unit guest_s=- Reached target network.target - Network.
+2026-12-14T19:41:11.466+00:00 guest-unit guest_s=- Starting systemd-fsck-root.service…ev/disk/by-label/cloudimg-rootfs...
+2026-12-14T19:41:12.209+00:00 guest-unit guest_s=- Finished systemd-fsck-root.service…/dev/disk/by-label/cloudimg-rootfs.
+2026-12-14T19:41:13.938+00:00 guest-unit guest_s=- Listening on systemd-networkd-varl… Network Management Varlink Socket.
+2026-12-14T19:41:13.938+00:00 guest-unit guest_s=- Listening on systemd-resolved-moni…t - Resolve Monitor Varlink Socket.
+2026-12-14T19:41:13.938+00:00 guest-unit guest_s=- Listening on systemd-resolved-varl…t - Resolve Service Varlink Socket.
+2026-12-14T19:41:14.103+00:00 guest-unit guest_s=- Starting cloud-init-main.service - Cloud-init
+2026-12-14T19:41:14.103+00:00 guest-unit guest_s=- Starting systemd-resolved.service - Network Name Resolution...
+2026-12-14T19:41:14.186+00:00 guest-unit guest_s=- Started systemd-resolved.service - Network Name Resolution.
+2026-12-14T19:41:14.186+00:00 guest-unit guest_s=- Reached target nss-lookup.target - Host and Network Name Lookups.
+2026-12-14T19:41:14.924+00:00 console-mount boot 5 Mounting host-w-home-ryan\x2dai-hd…ly-home-vRfNjr/AutoByteus-Shared...
+2026-12-14T19:41:14.924+00:00 console-mount boot 5 Mounting host-w-home-ryan\x2dai-hd…r-ts/tests/.tmp/BwRCJy/computers...
+2026-12-14T19:41:14.924+00:00 console-mount boot 5 [  OK  ] Mounted host-w-home-ryan\x2dai-hdd…ver-ts/tests/.tmp/BwRCJy/computers.
+2026-12-14T19:41:14.924+00:00 console-mount boot 5 [  OK  ] Mounted host-w-home-ryan\x2dai-hdd…/rly-home-vRfNjr/AutoByteus-Shared.
+2026-12-14T19:41:15.088+00:00 guest-unit guest_s=- Started cloud-init-main.service - Cloud-init
+2026-12-14T19:41:15.252+00:00 guest-unit guest_s=- Starting cloud-init-local.service …-init
+2026-12-14T19:41:15.333+00:00 cloud-init guest_s=6.722256 init-local
+2026-12-14T19:41:15.497+00:00 guest-unit guest_s=- Finished cloud-init-local.service …ud-init
+2026-12-14T19:41:15.497+00:00 guest-unit guest_s=- Starting cloud-init-network.service - Cloud-init
+2026-12-14T19:41:15.497+00:00 cloud-init guest_s=6.916267 init
+2026-12-14T19:41:16.071+00:00 guest-unit guest_s=- Starting systemd-networkd-persiste…tent Storage in systemd-networkd...
+2026-12-14T19:41:16.071+00:00 guest-net guest_s=7.487403 | Device |  Up  |           Address            |      Mask     | Scope  |     Hw-Address    |
+2026-12-14T19:41:16.071+00:00 guest-net guest_s=7.493565 |  eth0  | True |         192.168.5.15         | 255.255.255.0 | global | 52:55:55:be:ff:61 |
+2026-12-14T19:41:16.071+00:00 guest-net guest_s=7.496679 |  eth0  | True | fe80::5055:55ff:febe:ff61/64 |       .       |  link  | 52:55:55:be:ff:61 |
+2026-12-14T19:41:16.071+00:00 guest-net guest_s=7.500075 |   lo   | True |          127.0.0.1           |   255.0.0.0   |  host  |         .         |
+2026-12-14T19:41:16.071+00:00 guest-unit guest_s=- Finished systemd-networkd-persiste…istent Storage in systemd-networkd.
+2026-12-14T19:41:16.071+00:00 guest-net guest_s=7.504088 |   lo   | True |           ::1/128            |       .       |  host  |         .         |
+2026-12-14T19:41:16.071+00:00 guest-net guest_s=7.520303 | Route | Destination |   Gateway   |     Genmask     | Interface | Flags |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.525166 |   0   |   0.0.0.0   | 192.168.5.2 |     0.0.0.0     |    eth0   |   UG  |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.527727 |   1   | 192.168.5.0 |   0.0.0.0   |  255.255.255.0  |    eth0   |   U   |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.530083 |   2   | 192.168.5.2 |   0.0.0.0   | 255.255.255.255 |    eth0   |   UH  |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.532423 |   3   | 192.168.5.3 |   0.0.0.0   | 255.255.255.255 |    eth0   |   UH  |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.541150 | Route | Destination | Gateway | Interface | Flags |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.545064 |   0   |  fe80::/64  |    ::   |    eth0   |   U   |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.547459 |   2   |    local    |    ::   |    eth0   |   U   |
+2026-12-14T19:41:16.153+00:00 guest-net guest_s=7.549785 |   3   |  multicast  |    ::   |    eth0   |   U   |
+2026-12-14T19:41:16.652+00:00 guest-unit guest_s=- Finished cloud-init-network.service - Cloud-init
+2026-12-14T19:41:16.653+00:00 guest-unit guest_s=- Reached target cloud-config.target - Cloud-config availability.
+2026-12-14T19:41:16.653+00:00 guest-unit guest_s=- Reached target network-online.target - Network is Online.
+2026-12-14T19:41:16.744+00:00 guest-unit guest_s=- Listening on cloud-init-hotplugd.s…t - cloud-init hotplug hook socket.
+2026-12-14T19:41:16.745+00:00 guest-unit guest_s=- Listening on polkit-agent-helper.s…Authorization Manager Agent Helper.
+2026-12-14T19:41:16.745+00:00 guest-unit guest_s=- Listening on ssh.socket - OpenBSD Secure Shell server socket.
+2026-12-14T19:41:16.746+00:00 guest-unit guest_s=- Listening on sshd-unix-local.socke…temd-ssh-generator
+2026-12-14T19:41:16.831+00:00 guest-unit guest_s=- Starting cloud-config.service - Cloud-init
+2026-12-14T19:41:16.916+00:00 guest-unit guest_s=- Started lima-guestagent.service - lima-guestagent.
+2026-12-14T19:41:16.916+00:00 guest-unit guest_s=- Starting networkd-dispatcher.servi…cher daemon for systemd-networkd...
+2026-12-14T19:41:16.916+00:00 guest-unit guest_s=- Starting ssh.service - OpenBSD Secure Shell server...
+2026-12-14T19:41:17.081+00:00 guest-unit guest_s=- Started ssh.service - OpenBSD Secure Shell server.
+2026-12-14T19:41:17.410+00:00 guest-unit guest_s=- Finished cloud-config.service - Cloud-init
+2026-12-14T19:41:17.494+00:00 guest-unit guest_s=- Started networkd-dispatcher.servic…atcher daemon for systemd-networkd.
+2026-12-14T19:41:18.486+00:00 lima 2026-12-14T20:41:18+01:00 ['SSH']
+2026-12-14T19:41:18.486+00:00 lima 2026-12-14T20:41:18+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:41:19.476+00:00 lima-status 5 {'sshLocalPort': 34229}
+2026-12-14T19:41:19.476+00:00 lima 2026-12-14T20:41:19+01:00 ['ready', 'SSH']
+2026-12-14T19:41:19.477+00:00 lima 2026-12-14T20:41:19+01:00 ['ssh', 'ready', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:41:19.726+00:00 lima 2026-12-14T20:41:19+01:00 ['ssh', 'ready', 'ready', 'SSH', 'ssh', 'ready']
+2026-12-14T19:41:23.452+00:00 guest-link guest_s=14.832523 [] ['lease']
+2026-12-14T19:41:23.452+00:00 guest-link guest_s=14.838081 [] ['lease']
+2026-12-14T19:41:23.618+00:00 guest-link guest_s=14.991670 ['eth0'] []
+2026-12-14T19:41:23.620+00:00 guest-link guest_s=15.047037 [] ['lease']
+2026-12-14T19:41:24.439+00:00 cloud-init guest_s=15.835672 finished
+2026-12-14T19:41:24.440+00:00 guest-unit guest_s=- Finished cloud-final.service - Cloud-init
+2026-12-14T19:41:24.440+00:00 guest-unit guest_s=- Reached target cloud-init.target - Cloud-init target.
+2026-12-14T19:41:24.767+00:00 lima 2026-12-14T20:41:24+01:00 ['ssh', 'ready']
+2026-12-14T19:41:24.768+00:00 lima 2026-12-14T20:41:24+01:00 ['ssh', 'SSH', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:41:25.014+00:00 socket docker 98
+2026-12-14T19:41:25.015+00:00 lima 2026-12-14T20:41:24+01:00 ['Forwarding']
+2026-12-14T19:41:25.015+00:00 lima 2026-12-14T20:41:24+01:00 ['forwarding', 'guestagent']
+2026-12-14T19:41:25.015+00:00 lima 2026-12-14T20:41:24+01:00 ['Running', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'guestagent']
+2026-12-14T19:41:25.015+00:00 lima 2026-12-14T20:41:24+01:00 ['Forwarding', 'guestagent']
+2026-12-14T19:41:25.016+00:00 lima 2026-12-14T20:41:24+01:00 ['Guest agent', 'running']
+2026-12-14T19:41:25.016+00:00 lima 2026-12-14T20:41:24+01:00 ['guest agent']
+2026-12-14T19:41:25.016+00:00 lima 2026-12-14T20:41:24+01:00 ['ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh', 'ssh']
+2026-12-14T19:41:25.017+00:00 lima 2026-12-14T20:41:25+01:00 ['forwarding']
+2026-12-14T19:41:25.017+00:00 lima 2026-12-14T20:41:25+01:00 ['Forwarding']
+2026-12-14T19:41:25.099+00:00 lima-status 5 {'running': True, 'sshLocalPort': 34229}
+2026-12-14T19:41:25.099+00:00 Lima running 5 observed seconds since QEMU command 19.134
+2026-12-14T19:41:25.099+00:00 lima 2026-12-14T20:41:25+01:00 ['closing']
+2026-12-14T19:41:25.915+00:00 sample (16838488064, 25631567872, 3631550464) peak 16838488064 elapsed_s 1520
+2026-12-14T19:41:25.996+00:00 Lima running 5 observed seconds since QEMU command 20.031
+2026-12-14T19:41:25.996+00:00 Lima running 5 observed seconds since QEMU command 20.031
+2026-12-14T19:41:26.405+00:00 lima 2026-12-14T20:41:26+01:00 ['closing']
+2026-12-14T19:41:27.057+00:00 lima 2026-12-14T20:41:27+01:00 ['closing']
+2026-12-14T19:41:28.203+00:00 lima 2026-12-14T20:41:28+01:00 ['closing']
+2026-12-14T19:41:29.280+00:00 lima 2026-12-14T20:41:29+01:00 ['closing']
+2026-12-14T19:41:30.345+00:00 lima 2026-12-14T20:41:30+01:00 ['closing']
+2026-12-14T19:41:31.323+00:00 lima 2026-12-14T20:41:31+01:00 ['closing']
+2026-12-14T19:41:32.299+00:00 lima 2026-12-14T20:41:32+01:00 ['closing']
+2026-12-14T19:41:33.359+00:00 lima 2026-12-14T20:41:33+01:00 ['closing']
+2026-12-14T19:41:36.183+00:00 lima 2026-12-14T20:41:36+01:00 ['closing']
+2026-12-14T19:41:37.187+00:00 event RLY-06.json
+2026-12-14T19:41:37.269+00:00 lima 2026-12-14T20:41:37+01:00 ['closing']
+2026-12-14T19:41:37.269+00:00 lima 2026-12-14T20:41:37+01:00 ['forwarding']
+2026-12-14T19:41:37.270+00:00 lima 2026-12-14T20:41:37+01:00 ['SSH master']
+2026-12-14T19:41:40.415+00:00 event RLY-07.json
+2026-12-14T19:41:40.658+00:00 qemu [] swapUsed_B 3631497216 available_B 27241697280
+2026-12-14T19:41:40.805+00:00 event RLY-cleanup.json

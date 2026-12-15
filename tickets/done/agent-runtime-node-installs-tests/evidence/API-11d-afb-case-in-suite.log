@@ -1,0 +1,10 @@
+# API-11d-afb-case-in-suite | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T02:00:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/afb-case.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+saved output: 3666535 bytes
+the case in the saved verbose output:
+✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 769ms
+cases of application-framework-boundaries.test.ts: 26 total, failing: 0
+any 'timed out' line in the whole-suite output: 0
+# exit 0  (2026-12-15T02:00:10Z)

@@ -1,0 +1,23 @@
+TAP version 13
+# Subtest: 1.5.16 level 3 to 1.5.17 level 3: a newer package is downloaded, verified, self-checked and switched to
+ok 1 - 1.5.16 level 3 to 1.5.17 level 3: a newer package is downloaded, verified, self-checked and switched to
+  ---
+  duration_ms: 3015.8995
+  type: 'test'
+  ...
+# refused NEEDS_NEW_IMAGE This update needs a new Docker image: it needs system level 3, this image provides 2. Get it with: autobyteus-docker upgrade --all --tag 1.5.17
+# Subtest: level 2 image refuses the level 3 package without stopping the current server
+ok 2 - level 2 image refuses the level 3 package without stopping the current server
+  ---
+  duration_ms: 231.995416
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3359.915875

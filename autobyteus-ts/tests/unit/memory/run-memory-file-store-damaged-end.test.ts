@@ -196,11 +196,7 @@ describe('RunMemoryFileStore whole-file rewrites (AC-007)', () => {
   it('syncs the working-context snapshot before it replaces the old one', () => {
     const dir = runDir();
     const events = recordFsCalls();
-    new RunMemoryFileStore(dir).writeWorkingContextSnapshot({ messages: [] });
-    new WorkingContextSnapshotStore(dir, 'agent-1').write('agent-1', { messages: [] });
-    expect(events()).toEqual([
-      'fsync', 'rename:working_context_snapshot.json', 'fsync',
-      'fsync', 'rename:working_context_snapshot.json', 'fsync',
-    ]);
+    new WorkingContextSnapshotStore(dir, 'agent-1').write('agent-1', { messages: [] }, []);
+    expect(events()).toEqual(['fsync', 'rename:working_context_snapshot.json', 'fsync']);
   });
 });

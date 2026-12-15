@@ -1,0 +1,44 @@
+# Case ID: API-07
+# Command: per file: cd autobyteus-server-ts && ./node_modules/.bin/vitest run <file> --no-watch, after 'pnpm -C autobyteus-server-ts test:integration:prepare' (exit 0)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development
+# Date: 2026-12-14T19:15:39Z (assembled; the files ran on 2026-12-14)
+# Excerpt: per file, the vitest report lines (passed/skipped/failed cases, summary, exit marker); the stdout/stderr noise of each run stays in the run's scratch folder
+
+## tests/integration/run-history/memory-layout-and-projection.integration.test.ts  [no gate]
+ ✓ tests/integration/run-history/memory-layout-and-projection.integration.test.ts (6 tests) 79ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+
+## tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts  [no gate]
+ ✓ tests/integration/run-history/application-owned-studio-run-model-config.integration.test.ts (3 tests) 196ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+exit=0
+
+## tests/integration/run-history/application-run-visibility.integration.test.ts  [no gate]
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts (5 tests) 257ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+exit=0
+
+## tests/integration/api/rest/restart-resume/workspace-content-after-restart.integration.test.ts  [no gate]
+ ✓ tests/integration/api/rest/restart-resume/workspace-content-after-restart.integration.test.ts (1 test) 5937ms
+     ✓ the first read of a registered folder's file after a restart answers 200; an unknown ID 404; a path out of the folder is refused  382ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts  [no gate]
+ ✓ tests/integration/agent-execution/agent-runs/agent-run-manager.memory-layout.real.integration.test.ts (1 test) 205ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/integration/others/prompt-engineering-removal.integration.test.ts  [no gate]
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+

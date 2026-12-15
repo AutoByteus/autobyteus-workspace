@@ -1,0 +1,13 @@
+Check: IMP-26 (IR-006) licensing and repository artifact hygiene
+Command: python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py
+Commit: ba5ed1d174751c56c3a90f2bacd1be52e4f89029
+Environment: Linux x64, Node 22.23.2; env -i, HOME=user home, TMPDIR=/tmp (against the execution gate scratch rule; see IMP-22 for the private-scratch run)
+Date (UTC, run finished): 2026-12-14T13:58Z
+Note: Both pass.
+
+Licensing is consistent.
+Tracked files scanned: 9806
+Repository artifact hygiene check passed.
+Tracked files scanned: 119464
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js

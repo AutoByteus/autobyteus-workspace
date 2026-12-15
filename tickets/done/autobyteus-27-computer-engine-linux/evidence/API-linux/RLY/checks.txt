@@ -1,0 +1,25 @@
+== observer inert test
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+rc 0
+== monitor AST test
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+rc 0
+== guard precheck
+decision precheck: peer/owner/stale/trigger independently cancel without ACK, intent, live injection or workload
+rc 0
+1000 2065 786454 600 4096 control
+== fault preflight
+role 1 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 1 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+role 2 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 2 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+rc 0
+== observer appends for a second server process (synthetic: no server, no request)
+PASS two opens of one response file
+rc 0

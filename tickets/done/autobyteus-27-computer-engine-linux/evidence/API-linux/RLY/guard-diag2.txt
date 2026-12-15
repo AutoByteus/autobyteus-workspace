@@ -1,0 +1,2 @@
+2026-12-14T05:52:13.265+00:00 guard 1332821 GUARD-READY 5588824064 27809034240 3381014528 16106127360
+2026-12-14T05:52:15.523+00:00 guard 1332821 STOP [(1, 490421440993760, "controller RuntimeError('controller identity')"), (2, 490421442302010, "controller RuntimeError('initial membership')")] targets []

@@ -1,0 +1,23 @@
+# IMP-08-probes | 0db333f960 | 2026-12-15T03:14:15Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r14-imp-chuX/scripts/imp-probes.py
+## U-A root, this machine: exit 0; Private net: loopback only | Test Files  1 passed (1) | Tests  2 passed (2)
+   chmod calls (mode, probe answer): ['chmod mode=0 ignoresPermissions=true', 'chmod mode=755 ignoresPermissions=true', 'chmod mode=0 ignoresPermissions=true', 'chmod mode=755 ignoresPermissions=true', 'chmod mode=755 ignoresPermissions=true']
+   denyReads calls: 2; refused reads (the stand-in's EACCES): 3
+   refused reader kinds: ['readdir']
+
+## U-B ordinary user uid 65534: exit 0; Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; network interfaces seen by this namespace (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   chmod calls (mode, probe answer): ['chmod mode=0 ignoresPermissions=false', 'chmod mode=755 ignoresPermissions=false', 'chmod mode=0 ignoresPermissions=false', 'chmod mode=755 ignoresPermissions=false', 'chmod mode=755 ignoresPermissions=false']
+   denyReads calls: 0; refused reads (the stand-in's EACCES): 0
+   refused reader kinds: []
+
+## R-A this machine (no /System): exit 0; Private net: loopback only | Test Files  1 passed (1) | Tests  7 passed (7)
+   ['factory machineHasSystem=false']; stand-in used (mapped /System… calls): 10
+
+## R-B private mount namespace with a test-owned /System: exit 0; Private net: loopback only; /System: drwxr-xr-x (test-owned) | Test Files  1 passed (1) | Tests  7 passed (7)
+   ['factory machineHasSystem=true']; stand-in used (mapped /System… calls): 0
+
+## R-C R-B with the existsSync gate removed (control): exit 0; Private net: loopback only; /System: drwxr-xr-x (test-owned) | Test Files  1 passed (1) | Tests  7 passed (7)
+   ['factory machineHasSystem=true']; stand-in used (mapped /System… calls): 10
+
+## result: all probes as expected
+# exit 0

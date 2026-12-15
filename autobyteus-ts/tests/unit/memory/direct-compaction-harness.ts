@@ -21,7 +21,8 @@ const unusedSummaryPort: ConversationSummaryPort = {
 };
 
 export const summary = COMPACTION_SUMMARY_HEADINGS.map((h) => `## ${h}\n- Preserve the approved scope; /repo/check.ts is unrun.`).join('\n\n');
-export const makeHarness = () => {
+/** `userImages(turn, snapshotStore)`: the media urls of turn `turn`'s user message (pin them through the store); none by default. */
+export const makeHarness = (options: { userImages?: (turn: number, snapshotStore: WorkingContextSnapshotStore) => string[] } = {}) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'direct-compaction-'));
   const store = new FileMemoryStore(dir, 'agent');
   const snapshotStore = new WorkingContextSnapshotStore(dir, 'agent');
@@ -29,7 +30,7 @@ export const makeHarness = () => {
   for (let i = 0; i < 12; i++) {
     const id = `raw-${i}`; const turnId = `turn-${i}`; const content = `request-${i}: ` + 'x'.repeat(1500);
     store.add([new RawTraceItem({ id, ts: i+1, turnId, seq: 1, traceType: 'user', content, sourceEvent: 'test' })]);
-    messages.push(createNaturalUserMessageProvenance(new Message(MessageRole.USER, { content }), { kind: 'current_user', rawTraceIds: [id], turnId }));
+    messages.push(createNaturalUserMessageProvenance(new Message(MessageRole.USER, { content, image_urls: options.userImages?.(i, snapshotStore) ?? [] }), { kind: 'current_user', rawTraceIds: [id], turnId }));
     messages.push(new Message(MessageRole.ASSISTANT, { content: `ack-${i}` }));
   }
   const manager = new MemoryManager({ store, agentId: 'agent', workingContextSnapshotStore: snapshotStore,

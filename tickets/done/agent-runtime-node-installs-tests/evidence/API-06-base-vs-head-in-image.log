@@ -1,0 +1,52 @@
+# API-06-base-vs-head-in-image | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:34:22Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/base-vs-head.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== the machine fact the base harness reads: runtimes found on the old harness PATH /usr/bin:/bin
+  codex @ /usr/bin
+  claude @ /usr/bin
+  grok @ /usr/bin
+
+######## A: the three files AT THE BASE e6a31694c938ad2eb11b6416fc85313342c0f71c, in this container
+HEAD now e6a31694c938ad2eb11b6416fc85313342c0f71c; harness startPath line: 78:    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter),
+vitest exit: 1
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed | 2 passed (3)
+Tests  14 failed | 37 passed (51)
+
+######## B: the three files AT HEAD a59fca83958b2e001a290ffc61d51dbad4cdd49d, in the same container
+HEAD now a59fca83958b2e001a290ffc61d51dbad4cdd49d; harness startPath line: 81:    startPath: [imageBin, systemBin].join(path.delimiter),
+vitest exit: 0
+Test Files  3 passed (3)
+Tests  51 passed (51)
+
+######## comparison by case
+cases at base: 51, at HEAD: 51
+per file at base: agent-runtime-node-installs 26 cases/14 failing; node-installs-files 12 cases/0 failing; agent-runtime-node-policy 13 cases/0 failing; 
+per file at HEAD: agent-runtime-node-installs 26 cases/0 failing; node-installs-files 12 cases/0 failing; agent-runtime-node-policy 13 cases/0 failing; 
+failing at base: 14  failing at HEAD: 0
+--- failing at base (names, status mark removed), all in one file? files: tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts 
+     1	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are a
+     2	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to
+     3	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is m
+     4	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it fro
+     5	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, 
+     6	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again
+     7	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and
+     8	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the activ
+     9	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing
+    10	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs noth
+    11	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the shim, a
+    12	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versions back
+    13	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one ins
+    14	× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left
+--- names without the status mark identical at base and HEAD: yes
+--- failing at base and passing at HEAD: 0
+--- passing at base and failing at HEAD (must be 0): 0
+--- the 12 target-file cases passing at base (names):
+--- the failure at base, first assertion message of one failing case (what the machine's runtimes change):
+   → expected { runtimes: { codex: { …(1) }, …(3) } } to deeply equal { Object (runtimes) }
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+returned to a59fca83958b2e001a290ffc61d51dbad4cdd49d; tracked changes: 0
+# exit 0  (2026-12-15T01:34:30Z)

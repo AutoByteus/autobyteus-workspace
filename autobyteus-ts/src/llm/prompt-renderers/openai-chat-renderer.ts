@@ -49,7 +49,7 @@ export class OpenAIChatRenderer extends BasePromptRenderer {
             continue;
           }
 
-          const hasLocalPath = source ? await isValidMediaPath(source) : false;
+          const hasLocalPath = source ? isValidMediaPath(source) : false;
           const mimeType = hasLocalPath ? getMimeType(source) : 'image/jpeg';
           const imagePart = createDataUri(mimeType, result.value);
           contentParts.push({

@@ -1,0 +1,529 @@
+TAP version 13
+# Subtest: the description: contract version 4, provides computer-engine, every node, Apple silicon and Linux x86_64
+ok 1 - the description: contract version 4, provides computer-engine, every node, Apple silicon and Linux x86_64
+  ---
+  duration_ms: 38.789401
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+  ---
+  duration_ms: 15.971998
+  type: 'test'
+  ...
+# Subtest: Docker readiness ignores nonzero exit with plausible output and waits for the server version
+ok 3 - Docker readiness ignores nonzero exit with plausible output and waits for the server version
+  ---
+  duration_ms: 578.971896
+  type: 'test'
+  ...
+# Subtest: Docker readiness ignores blank and waits for the server version
+ok 4 - Docker readiness ignores blank and waits for the server version
+  ---
+  duration_ms: 579.307232
+  type: 'test'
+  ...
+# Subtest: Docker readiness ignores placeholder and waits for the server version
+ok 5 - Docker readiness ignores placeholder and waits for the server version
+  ---
+  duration_ms: 579.539966
+  type: 'test'
+  ...
+# Subtest: Docker readiness ignores incomplete and waits for the server version
+ok 6 - Docker readiness ignores incomplete and waits for the server version
+  ---
+  duration_ms: 580.327532
+  type: 'test'
+  ...
+# Subtest: Docker readiness ignores multiple lines and waits for the server version
+ok 7 - Docker readiness ignores multiple lines and waits for the server version
+  ---
+  duration_ms: 582.459447
+  type: 'test'
+  ...
+# Subtest: a lifecycle stop wins even after a successful Docker reply, before setup publishes readiness
+ok 8 - a lifecycle stop wins even after a successful Docker reply, before setup publishes readiness
+  ---
+  duration_ms: 57.177601
+  type: 'test'
+  ...
+# Subtest: install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+ok 9 - install: every pin downloaded and checked, the machine created and Docker installed offline, stopped, then the stamp
+  ---
+  duration_ms: 75.713061
+  type: 'test'
+  ...
+# Subtest: 792 AC-A5: Ubuntu networking is optional for first setup and in-place update boots
+ok 10 - 792 AC-A5: Ubuntu networking is optional for first setup and in-place update boots
+  ---
+  duration_ms: 123.513676
+  type: 'test'
+  ...
+# Subtest: a download that does not match its pin: refused, nothing created, no partial file
+ok 11 - a download that does not match its pin: refused, nothing created, no partial file
+  ---
+  duration_ms: 3.96244
+  type: 'test'
+  ...
+# Subtest: a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+ok 12 - a failed set-up leaves no machine; the next install clears what an unfinished one left, reusing the checked downloads
+  ---
+  duration_ms: 150.933295
+  type: 'test'
+  ...
+# Subtest: an Update whose download fails leaves the old machine and stamp; the old version still starts
+ok 13 - an Update whose download fails leaves the old machine and stamp; the old version still starts
+  ---
+  duration_ms: 81.394331
+  type: 'test'
+  ...
+# Subtest: DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+ok 14 - DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+  ---
+  duration_ms: 139.289869
+  type: 'test'
+  ...
+# Subtest: an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+ok 15 - an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+  ---
+  duration_ms: 65.187057
+  type: 'test'
+  ...
+# Subtest: an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+ok 16 - an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+  ---
+  duration_ms: 169.727753
+  type: 'test'
+  ...
+# Subtest: SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+ok 17 - SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+  ---
+  duration_ms: 88.977702
+  type: 'test'
+  ...
+# Subtest: SR-025: a new engine alone: the stamp is marked before the machine boots; a machine that does not boot is kept, and the retry boots it and finishes
+ok 18 - SR-025: a new engine alone: the stamp is marked before the machine boots; a machine that does not boot is kept, and the retry boots it and finishes
+  ---
+  duration_ms: 142.491832
+  type: 'test'
+  ...
+# Subtest: SR-025: the stamp is replaced by a rename, never written in place; a write cut short leaves the earlier stamp
+ok 19 - SR-025: the stamp is replaced by a rename, never written in place; a write cut short leaves the earlier stamp
+  ---
+  duration_ms: 87.338384
+  type: 'test'
+  ...
+# Subtest: 792 AC-A2: the genuine 770 record with four hashes is cleared and set up again
+ok 20 - 792 AC-A2: the genuine 770 record with four hashes is cleared and set up again
+  ---
+  duration_ms: 112.032354
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+    # Subtest: EIO on the record only
+    ok 1 - EIO on the record only
+      ---
+      duration_ms: 1.761613
+      type: 'test'
+      ...
+    # Subtest: EACCES
+    ok 2 - EACCES
+      ---
+      duration_ms: 1.470407
+      type: 'test'
+      ...
+    # Subtest: EISDIR
+    ok 3 - EISDIR
+      ---
+      duration_ms: 1.76736
+      type: 'test'
+      ...
+    # Subtest: invalid JSON
+    ok 4 - invalid JSON
+      ---
+      duration_ms: 1.662422
+      type: 'test'
+      ...
+    # Subtest: null
+    ok 5 - null
+      ---
+      duration_ms: 1.578477
+      type: 'test'
+      ...
+    # Subtest: null pins
+    ok 6 - null pins
+      ---
+      duration_ms: 1.421258
+      type: 'test'
+      ...
+    # Subtest: array pins
+    ok 7 - array pins
+      ---
+      duration_ms: 1.350499
+      type: 'test'
+      ...
+    # Subtest: bad image fields
+    ok 8 - bad image fields
+      ---
+      duration_ms: 1.321962
+      type: 'test'
+      ...
+    # Subtest: null top-level image
+    ok 9 - null top-level image
+      ---
+      duration_ms: 1.553087
+      type: 'test'
+      ...
+    # Subtest: missing programs with image
+    ok 10 - missing programs with image
+      ---
+      duration_ms: 3.799002
+      type: 'test'
+      ...
+    # Subtest: empty pins
+    ok 11 - empty pins
+      ---
+      duration_ms: 1.251973
+      type: 'test'
+      ...
+    # Subtest: three pins without image
+    ok 12 - three pins without image
+      ---
+      duration_ms: 1.389861
+      type: 'test'
+      ...
+    # Subtest: three pins with replacing but no image
+    ok 13 - three pins with replacing but no image
+      ---
+      duration_ms: 1.188513
+      type: 'test'
+      ...
+    # Subtest: wrong fourth key
+    ok 14 - wrong fourth key
+      ---
+      duration_ms: 1.210044
+      type: 'test'
+      ...
+    # Subtest: null image pin
+    ok 15 - null image pin
+      ---
+      duration_ms: 1.221781
+      type: 'test'
+      ...
+    # Subtest: extra pin
+    ok 16 - extra pin
+      ---
+      duration_ms: 1.311362
+      type: 'test'
+      ...
+    # Subtest: replacing instead of hash
+    ok 17 - replacing instead of hash
+      ---
+      duration_ms: 1.34203
+      type: 'test'
+      ...
+    # Subtest: uppercase hash
+    ok 18 - uppercase hash
+      ---
+      duration_ms: 1.487726
+      type: 'test'
+      ...
+    # Subtest: short hash
+    ok 19 - short hash
+      ---
+      duration_ms: 1.2336
+      type: 'test'
+      ...
+    # Subtest: array instead of hash
+    ok 20 - array instead of hash
+      ---
+      duration_ms: 1.254336
+      type: 'test'
+      ...
+    # Subtest: extra top-level key
+    ok 21 - extra top-level key
+      ---
+      duration_ms: 1.360494
+      type: 'test'
+      ...
+    1..21
+ok 21 - 792 REQ-A1: an unreadable setup record blocks install, status and start without touching the machine
+  ---
+  duration_ms: 88.359318
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A1: status still propagates a machine query failure after reading a valid record
+ok 22 - 792 REQ-A1: status still propagates a machine query failure after reading a valid record
+  ---
+  duration_ms: 65.686042
+  type: 'test'
+  ...
+# Subtest: 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+ok 23 - 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+  ---
+  duration_ms: 105.745161
+  type: 'test'
+  ...
+# Subtest: start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+ok 24 - start shares the host folders and answers the endpoint; a running machine answers at once; stop stops it
+  ---
+  duration_ms: 113.445855
+  type: 'test'
+  ...
+# Subtest: CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+ok 25 - CRR-003 CR-6: a running machine with other folders stops, gets its new lima.yaml and boots; with the same folders it answers at once
+  ---
+  duration_ms: 195.748719
+  type: 'test'
+  ...
+# Subtest: C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+ok 26 - C-2: a mount point that is not a normalized path under /host/r/ or /host/w/ refuses the start before the machine starts
+  ---
+  duration_ms: 72.229989
+  type: 'test'
+  ...
+# Subtest: a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+ok 27 - a stop during a start cancels it: limactl's process group killed, the machine stopped by force, the start rejects (SR-008)
+  ---
+  duration_ms: 167.799443
+  type: 'test'
+  ...
+# Subtest: a stop while the start waits for Docker in the machine ends the wait at once
+ok 28 - a stop while the start waits for Docker in the machine ends the wait at once
+  ---
+  duration_ms: 122.441664
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop during a start cancels it within the bound, behind no action
+ok 29 - the lifecycle stop during a start cancels it within the bound, behind no action
+  ---
+  duration_ms: 111.677849
+  type: 'test'
+  ...
+# Subtest: the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+ok 30 - the lifecycle stop joins a stop action in flight and forces it: both answer within the bound (AR-010)
+  ---
+  duration_ms: 114.54463
+  type: 'test'
+  ...
+# Subtest: start and stop otherwise run in call order: a start after a stop waits for it
+ok 31 - start and stop otherwise run in call order: a start after a stop waits for it
+  ---
+  duration_ms: 105.369975
+  type: 'test'
+  ...
+# Subtest: the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+ok 32 - the node stop is bounded: graceful for 3 s, then forced, inside core's 5 s
+  ---
+  duration_ms: 3094.19681
+  type: 'test'
+  ...
+# Subtest: a start that fails says why; another platform is refused at install
+ok 33 - a start that fails says why; another platform is refused at install
+  ---
+  duration_ms: 80.5169
+  type: 'test'
+  ...
+# Subtest: SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+ok 34 - SR-007: the machine is in ctx.shortDir, so a long ctx.dir installs; nothing of it is in ctx.dir
+  ---
+  duration_ms: 68.960871
+  type: 'test'
+  ...
+# Subtest: an AutoByteus that gives no ctx.shortDir: refused with what to do
+ok 35 - an AutoByteus that gives no ctx.shortDir: refused with what to do
+  ---
+  duration_ms: 0.808371
+  type: 'test'
+  ...
+# Subtest: linux-x64: every pin https with a SHA-256; the engine and the CLI are one Docker file
+ok 36 - linux-x64: every pin https with a SHA-256; the engine and the CLI are one Docker file
+  ---
+  duration_ms: 0.148609
+  type: 'test'
+  ...
+# Subtest: the host check: the exact line for each example of the design (examples 1–6), before anything is created
+ok 37 - the host check: the exact line for each example of the design (examples 1–6), before anything is created
+  ---
+  duration_ms: 8.133717
+  type: 'test'
+  ...
+# Subtest: the host check: KVM denied alone; QEMU 6.1 too old, 6.2.0 accepted; an unreadable version accepted; read within 1 s
+ok 38 - the host check: KVM denied alone; QEMU 6.1 too old, 6.2.0 accepted; an unreadable version accepted; read within 1 s
+  ---
+  duration_ms: 152.756455
+  type: 'test'
+  ...
+# Subtest: the host check: the distribution family from os-release, by whole words of ID and ID_LIKE
+ok 39 - the host check: the distribution family from os-release, by whole words of ID and ID_LIKE
+  ---
+  duration_ms: 3.673852
+  type: 'test'
+  ...
+# Subtest: darwin-arm64: socket limits count bytes, the NUL and resolved symlinks before download and boot
+ok 40 - darwin-arm64: socket limits count bytes, the NUL and resolved symlinks before download and boot
+  ---
+  duration_ms: 51.409346
+  type: 'test'
+  ...
+# Subtest: linux-x64: socket limits count bytes, the NUL and resolved symlinks before download and boot
+ok 41 - linux-x64: socket limits count bytes, the NUL and resolved symlinks before download and boot
+  ---
+  duration_ms: 50.818561
+  type: 'test'
+  ...
+# Subtest: Linux setup: three checked files for four roles, only the CLI on the host; QEMU with SeaBIOS
+ok 42 - Linux setup: three checked files for four roles, only the CLI on the host; QEMU with SeaBIOS
+  ---
+  duration_ms: 79.540008
+  type: 'test'
+  ...
+# Subtest: Linux: conflicting file identities fail before changes; a corrupted shared archive never provisions
+ok 43 - Linux: conflicting file identities fail before changes; a corrupted shared archive never provisions
+  ---
+  duration_ms: 4.573158
+  type: 'test'
+  ...
+# Subtest: Linux DS-004: recheck after staging on fresh setup, no machine or stamp on access loss
+ok 44 - Linux DS-004: recheck after staging on fresh setup, no machine or stamp on access loss
+  ---
+  duration_ms: 10.93597
+  type: 'test'
+  ...
+# Subtest: Linux CR-6: KVM loss blocks a boot, not a running machine with identical triples
+ok 45 - Linux CR-6: KVM loss blocks a boot, not a running machine with identical triples
+  ---
+  duration_ms: 185.063826
+  type: 'test'
+  ...
+# Subtest: Linux: a failed forced stop cannot rewrite a broken machine; uncertain list never returns ready
+ok 46 - Linux: a failed forced stop cannot rewrite a broken machine; uncertain list never returns ready
+  ---
+  duration_ms: 88.201093
+  type: 'test'
+  ...
+# Subtest: Linux DS-015: no unchanged transfers, one shared transfer for two placements, original image and disk
+ok 47 - Linux DS-015: no unchanged transfers, one shared transfer for two placements, original image and disk
+  ---
+  duration_ms: 148.297427
+  type: 'test'
+  ...
+# Subtest: Linux: retained hook explains the right retry before downloads and after host program placement
+ok 48 - Linux: retained hook explains the right retry before downloads and after host program placement
+  ---
+  duration_ms: 135.492432
+  type: 'test'
+  ...
+# Subtest: Linux: refusal on a v4 stamp without image wins over missing host prerequisites, preserves evidence and permits repair
+ok 49 - Linux: refusal on a v4 stamp without image wins over missing host prerequisites, preserves evidence and permits repair
+  ---
+  duration_ms: 52.253251
+  type: 'test'
+  ...
+# Subtest: Linux: a missing retained machine is not a fresh setup or a usable endpoint
+ok 50 - Linux: a missing retained machine is not a fresh setup or a usable endpoint
+  ---
+  duration_ms: 61.245392
+  type: 'test'
+  ...
+# Subtest: Linux: maintenance cannot rewrite a live machine or commit if it fails to stop
+ok 51 - Linux: maintenance cannot rewrite a live machine or commit if it fails to stop
+  ---
+  duration_ms: 227.256694
+  type: 'test'
+  ...
+# Subtest: Linux: failed marker stamp rename keeps the prior readable state and retries in place
+ok 52 - Linux: failed marker stamp rename keeps the prior readable state and retries in place
+  ---
+  duration_ms: 134.355231
+  type: 'test'
+  ...
+# Subtest: Linux: failed final stamp rename keeps the prior readable state and retries in place
+ok 53 - Linux: failed final stamp rename keeps the prior readable state and retries in place
+  ---
+  duration_ms: 184.920944
+  type: 'test'
+  ...
+# Subtest: Linux lifecycle stop at the second host check invalidates a prepared fresh boot
+ok 54 - Linux lifecycle stop at the second host check invalidates a prepared fresh boot
+  ---
+  duration_ms: 16.53777
+  type: 'test'
+  ...
+# Subtest: Linux lifecycle stop during maintenance boot leaves the marker, never certifies the update
+ok 55 - Linux lifecycle stop during maintenance boot leaves the marker, never certifies the update
+  ---
+  duration_ms: 166.601917
+  type: 'test'
+  ...
+# Subtest: Linux lifecycle stop during maintenance readiness leaves the marker, never certifies the update
+ok 56 - Linux lifecycle stop during maintenance readiness leaves the marker, never certifies the update
+  ---
+  duration_ms: 193.682041
+  type: 'test'
+  ...
+# Subtest: Linux: an action stop while checking the host cannot publish an endpoint or boot afterwards
+ok 57 - Linux: an action stop while checking the host cannot publish an endpoint or boot afterwards
+  ---
+  duration_ms: 76.602462
+  type: 'test'
+  ...
+# Subtest: Linux: a changed program cannot overwrite the retained image even when the candidate image changed
+ok 58 - Linux: a changed program cannot overwrite the retained image even when the candidate image changed
+  ---
+  duration_ms: 56.848776
+  type: 'test'
+  ...
+# Subtest: Linux: retry only the marked cli from the shared archive without fetching Lima or changing the image
+ok 59 - Linux: retry only the marked cli from the shared archive without fetching Lima or changing the image
+  ---
+  duration_ms: 69.91262
+  type: 'test'
+  ...
+# Subtest: Linux: retry only the marked engine from the shared archive without fetching Lima or changing the image
+ok 60 - Linux: retry only the marked engine from the shared archive without fetching Lima or changing the image
+  ---
+  duration_ms: 111.594243
+  type: 'test'
+  ...
+# Subtest: Linux: interrupted guest script keeps both Docker roles marked and forces a stop
+ok 61 - Linux: interrupted guest script keeps both Docker roles marked and forces a stop
+  ---
+  duration_ms: 257.632468
+  type: 'test'
+  ...
+# Subtest: Linux: the new Docker cannot be copied into the machine: no guest step runs, the machine is stopped by force and kept, the retry finishes
+ok 62 - Linux: the new Docker cannot be copied into the machine: no guest step runs, the machine is stopped by force and kept, the retry finishes
+  ---
+  duration_ms: 158.02894
+  type: 'test'
+  ...
+# Subtest: Linux: a new program archive that cannot be unpacked leaves the old program in place and the machine stopped; the retry finishes
+ok 63 - Linux: a new program archive that cannot be unpacked leaves the old program in place and the machine stopped; the retry finishes
+  ---
+  duration_ms: 124.680617
+  type: 'test'
+  ...
+# (node:1362268) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Linux: Docker that does not answer after the swap: the machine stopped by force and kept, the update unfinished; the retry finishes
+ok 64 - Linux: Docker that does not answer after the swap: the machine stopped by force and kept, the update unfinished; the retry finishes
+  ---
+  duration_ms: 167.51337
+  type: 'test'
+  ...
+# Subtest: Linux: the replaced program cannot be removed after the swap: the update stays unfinished; the retry clears it and finishes
+ok 65 - Linux: the replaced program cannot be removed after the swap: the update stays unfinished; the retry clears it and finishes
+  ---
+  duration_ms: 124.378788
+  type: 'test'
+  ...
+1..65
+# tests 86
+# suites 0
+# pass 86
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11969.229271

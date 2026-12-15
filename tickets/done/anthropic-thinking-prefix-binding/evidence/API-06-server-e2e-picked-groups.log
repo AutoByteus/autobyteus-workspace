@@ -1,0 +1,186 @@
+# Case ID: API-06
+# Command: per file: cd autobyteus-server-ts && ./node_modules/.bin/vitest run <file> --no-watch, one file at a time (scripts/api06.sh, api06b.sh)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files)
+# Environment: Linux (root container), node v22.23.5; built server (dist/app.js) for the built-server files; env -i PATH HOME=<scratch> TMPDIR=<scratch> NODE_ENV=development USER=tester; gates listed per file; scripted AGY CLI fixture tests/fixtures/agy-failure-cli.mjs where named
+# Date: 2026-12-14T19:15:39Z (assembled; the files ran on 2026-12-14)
+# Excerpt: per file, the vitest report lines (passed/skipped/failed cases, summary, exit marker); the stdout/stderr noise of each run stays in the run's scratch folder
+
+## tests/e2e/memory-sync/memory-sync-api.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory-sync/memory-sync-api.e2e.test.ts (1 test) 513ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/memory-sync/memory-sync-held-back-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory-sync/memory-sync-held-back-graphql.e2e.test.ts (1 test) 582ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory-sync/memory-sync-large-files.e2e.test.ts (4 tests) 66570ms
+     ✓ syncs a 40 MiB attachment, two 20 MiB files and many small files in one run, every request within the limits (AC-001, AC-002)  1815ms
+     ✓ imports the same attachment under two runs and uploads its content once (AR-001)  359ms
+     ✓ resumes an interrupted upload from what the hub holds, and shows nothing partial in the imports (AC-005, AC-009)  347ms
+     ✓ keeps syncing the other files when the hub refuses one, lists it with its reason, and retries it on Sync now (AC-004, AC-010)  1756ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0
+
+## tests/e2e/memory-sync/memory-sync-multiprocess.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory-sync/memory-sync-multiprocess.e2e.test.ts (1 test) 44970ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory-sync/raw-trace-manifest-runtime-names-sync.e2e.test.ts (1 test) 11642ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory/memory/memory-view-graphql.e2e.test.ts (6 tests) 132ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+
+## tests/e2e/memory/memory/memory-explorer-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory/memory/memory-explorer-graphql.e2e.test.ts (3 tests) 188ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+exit=0
+
+## tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory/memory/memory-collaboration-graphql.e2e.test.ts (8 tests) 382ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit=0
+
+## tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory/memory/imported-team-memory-graphql.e2e.test.ts (1 test) 145ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/memory/memory/memory-search-graphql.e2e.test.ts (2 tests) 162ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0
+
+## tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/run-history/stopped-run-model-config-graphql.e2e.test.ts (5 tests) 38441ms
+     ✓ updates only a stopped standalone run config and restores the same current package after restart  10591ms
+     ✓ updates exact stopped Team scopes and preserves the current V2 package across restart  10296ms
+     ✓ MSR-001: a stopped agent and a stopped Team member saved onto the Claude Agent SDK runtime follow the CLI's current model list  6040ms
+     ✓ MSR-002: a new agent run and a new Team run store only the settings the model declares  5572ms
+     ✓ MSR-003: a stopped agent run's and Team run's options say whether the runtime's model list could be read  5941ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+exit=0
+
+## tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/run-history/removed-remote-provider-saved-selection-graphql.e2e.test.ts (2 tests) 23600ms
+     ✓ refuses a native runtime launch with a remote identifier and still launches with a current model  5538ms
+     ✓ keeps a stopped run that saved a remote model visible with its value and blocks its restore  18061ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0
+
+## tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/run-history/recent-run-projection-graphql.e2e.test.ts (10 tests) 516ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+exit=0
+
+## tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/run-history/run-projection-toolcalls-graphql.e2e.test.ts (6 tests) 180ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+
+## tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts  [no gate]
+ ✓ tests/e2e/run-history/removed-skill-access-mode-history-graphql.e2e.test.ts (1 test) 14680ms
+     ✓ opens stored agent, team and agent-org history through a GraphQL contract that no longer has the field  14679ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts  [RUN_AGY_FAILURE_E2E=1, ANTIGRAVITY_CLI_COMMAND=<worktree>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs (the first, ungated run: all skipped, api-06-rh-unreadable-tree-containment.log)]
+ ✓ tests/e2e/run-history/standalone-unreadable-tree-containment.e2e.test.ts (2 tests) 10092ms
+     ✓ UC-2 a new server process starts with the unreadable run file present and the same holds  7101ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit=0
+
+## tests/e2e/run-history/large-run-activation-timing.e2e.test.ts  [the same AGY gate + RUN_LARGE_RUN_ACTIVATION_TIMING=1]
+ ✓ tests/e2e/run-history/large-run-activation-timing.e2e.test.ts (1 test) 16083ms
+     ✓ records restore, stream-open and first-turn times for a small and a several-MB run  15441ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+exit=0
+
+## tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts  [RUN_RUNNING_RUNS_E2E=1]
+ ✓ tests/e2e/restart-resume/running-runs-built-server.e2e.test.ts (4 tests) 135886ms
+     ✓ RUN-01: graceful restart: the idle Agent run and Team come back running, listed and reachable; the stopped run does not  17885ms
+     ✓ RUN-02: forced kill: the same from the live record  23909ms
+     ✓ RUN-03: a graceful stop during the restore loses no run: the record keeps all seven and the next start brings them back  54835ms
+     ✓ RUN-04: a kill during the restore: the same  39227ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+exit=0
+
+## tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts  [RUN_RESTART_REMINDER_E2E=1 (the LIVE variant is not enabled: its 4 cases skip)]
+ ✓ tests/e2e/restart-resume/restart-reminder-built-server.e2e.test.ts (12 tests | 4 skipped) 307235ms
+     ✓ RR-01: graceful restart: recorded live, reminded once with the next input as 'a restart', nothing woken; an idle run without a task gets nothing  27227ms
+     ✓ RR-02: forced kill: no shutdownAt; the next input carries 'an unexpected stop'  24556ms
+     ✓ RR-03: update: the idle run is woken with 'an update to' this release, and its next input carries nothing  36205ms
+     ✓ RR-04: update with a run mid-turn that also has a background task: one reminder with the interrupted-turn line  44071ms
+     ✓ RR-05: update with input sent the moment the node answers: exactly one reminder between the wake and the input  53415ms
+     ✓ RR-12: update: a Team member idle with a background task is woken once with 'an update to' this release; its next input carries nothing (autobyteus-500 round 5, the member path of the merged restart resumer)  36747ms
+     ✓ RR-06: Antigravity idle with an open daemon step is recorded and reminded with its next input  32220ms
+     ✓ RR-10: a native run restarted twice keeps one id per turn; each reminder and each reply has its own turn in the conversation (autobyteus-526)  44023ms
+ Test Files  1 passed (1)
+      Tests  8 passed | 4 skipped (12)
+exit=0
+
+## tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts  [the AGY gate (the Claude and Codex CLI cases skip: no CLI/login here)]
+ ✓ tests/e2e/restart-resume/configured-mcp-tools-after-restart.e2e.test.ts (7 tests | 2 skipped) 80627ms
+     ✓ CMR-01: a restored run gets its configured MCP tool after the background load, with no false removal; a new run hears it came  21421ms
+     ✓ CMR-02: a server that fails at the restart: held while not settled, then a confirmed removal  11806ms
+     ✓ CMR-03: re-discovery gives the tool back with "Now available"; a re-discovery with no change says nothing  9459ms
+     ✓ CMR-04: disable, enable and delete reach the running agent with true notices  13522ms
+     ✓ CMR-05: a definition save during a held re-discovery: the removal waits until settled  14021ms
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+exit=0
+
+## tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts  [the AGY gate]
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts (10 tests) 123938ms
+     ✓ RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own instruction opens the new file after the marker, the reopened chat shows everything  2344m
+     ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravit
+     ✓ RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message makes it  1910ms
+     ✓ RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own runtime  1796ms
+     ✓ RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart  19893ms
+     ✓ RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as it was; the retry completes  1931ms
+     ✓ RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes  4973ms
+     ✓ RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice  25888ms
+     ✓ RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model), and the first message runs on it  1187ms
+     ✓ RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch  33761ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+exit=0
+
+## tests/e2e/runtime/runtime-switch/native-model-handover-built-server.e2e.test.ts  [the AGY gate]
+ ✓ tests/e2e/runtime/runtime-switch/native-model-handover-built-server.e2e.test.ts (6 tests) 20659ms
+     ✓ MH-01: a stopped native run whose model was removed: the menu lists the offered models, Save is a pending model hand-over, the next message hands over to a fresh session of the new model with the marker and the notice, and the chat
+     ✓ MH-02: re-edits of a native run: on a model with a verified capacity (a custom endpoint's) an equal model keeps the session; while a hand-over is pending (a) the first model again undoes it, (b) a smaller third model stays pending 
+     ✓ MH-03: a Team member on a removed model hands over (that member only); the Team's default row on a removed model accepts any offered model directly  1670ms
+     ✓ MH-04: Org members on removed models, a direct Agent and an Agent of a mounted Team, saved in one Org save: UPDATED (no internal error), the session is persisted in the Org's tree, and each hands over by its own first message  2825
+     ✓ MH-05: an LM Studio model has no verified capacity in the real catalog, so even an equal-window LM Studio model is a hand-over (the user's rule: unknown capacity hands over)  611ms
+     ✓ MH-06: a pending native model hand-over survives a server restart; a first message whose archive step fails leaves the previous agent's file as it was and the hand-over pending; the retry completes with one marker and one segment  
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+

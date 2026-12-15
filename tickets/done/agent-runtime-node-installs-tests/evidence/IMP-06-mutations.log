@@ -1,0 +1,63 @@
+# IMP-06-mutations | a73084b7e9 | 2026-12-15T00:56Z | Linux aarch64 container, machine runtimes present in /usr/bin and /bin; env -i, scratch HOME and TMPDIR, private loopback-only namespace
+# cmd: python3 -I evidence/IMP-scripts/imp-mutations.py
+## the shipped line the harness mutants start from: startPath: [imageBin, systemBin].join(path.delimiter),
+## control (unmutated target file): exit 0; passed 26 of 26; failed: []
+
+## M1 the base's start PATH: image-bin, /usr/bin, /bin: exit 1; passed 12 of 26
+   failed: AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) installs the newest version when installs are allowed
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) reads an unreadable state file as empty state and rebuilds it from the image
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) records the image copies with their versions on the first start, and writes the exact state shape
+   failed: AgentRuntimeNodeInstalls: update (C-10) a failed download sets no skip, so the version is tried again
+   failed: AgentRuntimeNodeInstalls: update (C-10) a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+   failed: AgentRuntimeNodeInstalls: update (C-10) a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+   failed: AgentRuntimeNodeInstalls: update (C-10) an install that throws leaves no staging folder behind and skips nothing
+   failed: AgentRuntimeNodeInstalls: update (C-10) an update without the private Node fails with the reason and installs nothing
+   failed: AgentRuntimeNodeInstalls: update (C-10) installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous
+   failed: AgentRuntimeNodeInstalls: update (C-10) keeps one previous copy: a second update prunes the copy two versions back
+   failed: AgentRuntimeNodeInstalls: update (C-10) never installs a skipped version; a newer version than the skipped one installs and ends the skip
+   failed: AgentRuntimeNodeInstalls: use previous (DS-004) swaps active and previous and skips the version left
+
+## M2 image-bin and /usr/bin: exit 1; passed 12 of 26
+   failed: AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) installs the newest version when installs are allowed
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) reads an unreadable state file as empty state and rebuilds it from the image
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) records the image copies with their versions on the first start, and writes the exact state shape
+   failed: AgentRuntimeNodeInstalls: update (C-10) a failed download sets no skip, so the version is tried again
+   failed: AgentRuntimeNodeInstalls: update (C-10) a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+   failed: AgentRuntimeNodeInstalls: update (C-10) a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+   failed: AgentRuntimeNodeInstalls: update (C-10) an install that throws leaves no staging folder behind and skips nothing
+   failed: AgentRuntimeNodeInstalls: update (C-10) an update without the private Node fails with the reason and installs nothing
+   failed: AgentRuntimeNodeInstalls: update (C-10) installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous
+   failed: AgentRuntimeNodeInstalls: update (C-10) keeps one previous copy: a second update prunes the copy two versions back
+   failed: AgentRuntimeNodeInstalls: update (C-10) never installs a skipped version; a newer version than the skipped one installs and ends the skip
+   failed: AgentRuntimeNodeInstalls: use previous (DS-004) swaps active and previous and skips the version left
+
+## M3 image-bin and /bin: exit 1; passed 12 of 26
+   failed: AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) installs the newest version when installs are allowed
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) reads an unreadable state file as empty state and rebuilds it from the image
+   failed: AgentRuntimeNodeInstalls: start (DS-001, DS-002) records the image copies with their versions on the first start, and writes the exact state shape
+   failed: AgentRuntimeNodeInstalls: update (C-10) a failed download sets no skip, so the version is tried again
+   failed: AgentRuntimeNodeInstalls: update (C-10) a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+   failed: AgentRuntimeNodeInstalls: update (C-10) a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+   failed: AgentRuntimeNodeInstalls: update (C-10) an install that throws leaves no staging folder behind and skips nothing
+   failed: AgentRuntimeNodeInstalls: update (C-10) an update without the private Node fails with the reason and installs nothing
+   failed: AgentRuntimeNodeInstalls: update (C-10) installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous
+   failed: AgentRuntimeNodeInstalls: update (C-10) keeps one previous copy: a second update prunes the copy two versions back
+   failed: AgentRuntimeNodeInstalls: update (C-10) never installs a skipped version; a newer version than the skipped one installs and ends the skip
+   failed: AgentRuntimeNodeInstalls: use previous (DS-004) swaps active and previous and skips the version left
+
+## M4 image-bin alone (control: the empty second folder is only the PATH's shape): exit 0; passed 26 of 26
+
+## M1 fails 14 cases (the base's 14); M2 and M3 fail the same set: True; M4 fails 0
+
+## node-installs-files.test.ts control: exit 0; passed 12 of 12
+## M5 findCommandOnPath reads only the first PATH folder (src, scratch): exit 1; passed 11 of 12
+   failed: shims (C-4) finds an image copy on the start PATH, never the store's own bin
+
+## mutants not caught: none
+# exit 0

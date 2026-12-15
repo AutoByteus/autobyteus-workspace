@@ -1,0 +1,20 @@
+# API-16-final-state | 7e539c2497a35d77621f97bcebb1eb90098c54c0 | 2026-12-14T21:29:42Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api106r11/probes/final-state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api106r11/gate/clone HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+HEAD=7e539c2497a35d77621f97bcebb1eb90098c54c0
+tracked changes: 0
+untracked entries (build output and test debris only): 6
+      1 ?? applications/brief-studio/dist
+      1 ?? autobyteus-application-backend-sdk/dist
+      1 ?? autobyteus-application-devkit/dist
+      1 ?? autobyteus-application-frontend-sdk/dist
+      1 ?? autobyteus-application-sdk-contracts/dist
+      1 ?? autobyteus-server-ts/dist-base
+untracked source/test paths under autobyteus-server-ts/src or tests (must be 0): 0
+dist-base left behind (removed by the cleanup step): autobyteus-server-ts/dist-base 
+product diff against the base (non-ticket): 2 paths (the two planned)
+source diff against the base: autobyteus-server-ts/src/private-network/node-visibility.ts 
+node-visibility.js in dist: d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd (expected d7c9d3d76950cfb1dc616e5f0b9c1b36976b59752505d563aac58071ad26bacd)
+processes with a cwd under the sandbox (excluding this probe): 1
+# exit 0  (2026-12-14T21:29:43Z)

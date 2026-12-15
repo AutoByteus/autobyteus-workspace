@@ -1,0 +1,36 @@
+# IMP-08-marker-absent | 0529a7fe98 | 2026-12-14T22:38Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/private-network-nas08-container-tests/evidence/IMP-scripts/imp-hidden-marker.sh
+## machine marker before: -rwxr-xr-x 1 root root 0 Dec  8 15:07 /.dockerenv
+## inside the private mount namespace:
+Private net: loopback only; private mount namespace without /.dockerenv
+hide-marker: leaving out /entrypoint.sh
+hide-marker: leaving out /.dockerenv
+/.dockerenv does not exist
+node: v22.23.5
+
+## A: the file with the stand-in (as committed), marker absent
+Private net: loopback only; private mount namespace without /.dockerenv
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot t
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a r
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anyth
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+## B: the file without the stand-in (the mock line removed = the base's file), marker absent
+ 1 file changed, 1 deletion(-)
+Private net: loopback only; private mount namespace without /.dockerenv
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot t
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists 2ms
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a r
+ ✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anyth
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+## restored: tree clean
+
+## machine marker after (unchanged): -rwxr-xr-x 1 root root 0 Dec  8 15:07 /.dockerenv
+# exit 0

@@ -1,0 +1,53 @@
+# IMP-01-inventory | 81c86e034f | 2026-12-15T02:30:27Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r14-imp-chuX/scripts/imp-inventory.sh
+## who runs here
+uid=0(root) gid=0(root) groups=0(root)
+uid via node: 0
+## /System on this machine (macOS's folder; expected absent on Linux)
+ls: cannot access '/System': No such file or directory
+## /dev on this machine
+drwxr-xr-x 5 root root 340 Dec 13 10:12 /dev
+## uname
+Linux 6.12.54-linuxkit aarch64
+## tools for a non-root run and a private mount view
+/usr/bin/setpriv
+/usr/bin/su
+/usr/bin/unshare
+/usr/bin/nsenter
+/usr/bin/mount
+## the stand-in's reads: package-definition src readers (shared fs.promises object)
+autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts:2:import { constants as fsConstants, type Stats } from "node:fs";
+autobyteus-server-ts/src/agent-package-definitions/domain/definition-avatar-file.ts:3:import fs from "node:fs/promises";
+autobyteus-server-ts/src/agent-package-definitions/domain/definition-files.ts:2:import fs from "node:fs/promises";
+autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:1:import fs from "node:fs";
+autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-folder-watcher.ts:2:import fsPromises from "node:fs/promises";
+autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts:1:import type { Dirent } from "node:fs";
+autobyteus-server-ts/src/agent-package-definitions/monitor/agent-package-layout.ts:2:import fsPromises from "node:fs/promises";
+autobyteus-server-ts/src/agent-package-definitions/services/agent-package-definition-reloader.ts:1:import fs from "node:fs/promises";
+## the never-list in the refusals module
+autobyteus-server-ts/src/computers/computer-folder-refusals.ts:47:const NEVER_LISTED: Readonly<Partial<Record<NodeJS.Platform, readonly string[]>>> = Object.freeze({
+autobyteus-server-ts/src/computers/computer-folder-refusals.ts:48:  darwin: Object.freeze(["/System", "/dev", "/cores", "/home", "/net"]),
+autobyteus-server-ts/src/computers/computer-folder-refusals.ts:53:  darwin: Object.freeze(["/Volumes"]),
+autobyteus-server-ts/src/computers/computer-folder-refusals.ts:136:  for (const root of NEVER_LISTED[platform] ?? []) {
+## the refusals module's imports from node:fs/promises (by name: a module mock is needed)
+autobyteus-server-ts/src/computers/computer-folder-refusals.ts:1:import { readdir, realpath, stat } from "node:fs/promises";
+## importers of the refusals module
+autobyteus-server-ts/src/computers/computer-inputs.ts:1:import { checkShareable, FolderRefusal, type ProtectedPlaces } from "./computer-folder-refusals.js";
+autobyteus-server-ts/src/computers/shared-folders.ts:8:} from "./computer-folder-refusals.js";
+autobyteus-server-ts/tests/unit/computers/computer-folder-refusals.test.ts:9:import { canBeWritable, checkShareable, FolderRefusal, isWithin, type ProtectedPlaces } from "../../../src/computers/computer-folder-refusals.js";
+## the /System strings in server tests
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:308:    await refused("~/.ssh through /System/Volumes/Data", path.join("/System/Volumes/Data", home, ".ssh"), "credentials");
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:314:    await refused("/System/Library", "/System/Library", "system");
+autobyteus-server-ts/tests/unit/computers/computer-folder-refusals.test.ts:68:    expect(await reasonOf("/System")).toBe("system");
+## 0o000 users in server tests
+autobyteus-server-ts/tests/app-data-migrations/raw-trace-manifest-runtime-names/raw-trace-manifest-runtime-names-migration.test.ts:250:    await fs.chmod(bad, 0o000);
+autobyteus-server-ts/tests/e2e/projects/projects/project-task-boundaries.e2e.test.ts:622:    const unreadable = path.join(sources, "secret.txt"); await fs.writeFile(unreadable, "secret"); await fs.chmod(unreadable, 0o000);
+autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts:54:    await chmod(0o000);
+autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts:62:    await chmod(0o000);
+autobyteus-server-ts/tests/unit/projects/project-task-local-context-files.test.ts:155:    await fs.chmod(locked, 0o000);
+## the root-aware skips next to the unreadable-root test
+autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:77:const RUNS_AS_ROOT = process.getuid?.() === 0;
+autobyteus-server-ts/tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts:355:  it.skipIf(RUNS_AS_ROOT)("CR-001/REQ-015: an unreadable package folder at startup does not block startup or other packages", async () => {
+autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:149:const RUNS_AS_ROOT = process.getuid?.() === 0;
+autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:304:  it.skipIf(RUNS_AS_ROOT)("reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can", async () => {
+# exit 0

@@ -1,0 +1,40 @@
+# Case ID: TR-001
+# Command: same with -t PM102-E2E-003 and PM102_E2E_EVIDENCE_DIR; probe 4 of the not-yet-hardened file
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the durable test file carries the TR-001 fix (vault open + per-case key check) and, where stated, the hardened PM102-E2E-003 assertions; committed with API-REV-002
+# Environment: built server; real test vault (Anthropic key only), RUN_NATIVE_PINNED_MEDIA_LIVE_E2E=1, live claude-haiku-5-5. Result: 003 failed 'only the new image is pinned' because the model took 6 requests and read a third image; the recovery itself worked (1 refusal, 0-thinking resend 200, 1 trace)
+# Date: 2026-12-14T20:21:50Z
+# Excerpt: the vitest report lines (passed/skipped/failed cases, summary, exit marker) and the failure block; the per-frame stdout/stderr noise of the run (139 lines in the full log, kept in the run's scratch folder) is not committed
+
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media on the built server, OpenAI-compatible provider (autobyteus-102 PM102-E2E-001) > PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it
+ ↓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-002: Anthropic accepts every request of an overwrite workload with kept thinking, and each request carries the panels as first seen
+ × tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn 31616ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media and reasoning-refusal recovery on the built server, live Anthropic (autobyteus-102) > PM102-E2E-003: a run written before the upgrade is restored, overwrites its old image path under fresh thinking, is refused by Anthropic, and continues in the same turn
+AssertionError: only the new image is pinned: expected [ …(2) ] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+  [
+    "2973f72387e2e7b20004b62027bb634ea4e2ad453ea86a5a9853dc85fd0d1922.png",
++   "faa8434c951ee8d26a41b9ffd05df3c630b5cb3a1de20ff9b54ab9d428a061a9.png",
+  ]
+
+ ❯ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts:546:74
+    544|     expect(stringsAfter[0], "the pre-upgrade message is unchanged").to…
+    545|     expect(stringsAfter.slice(1).every((entry) => entry.includes(PINNE…
+    546|     expect(await pinnedFiles(runFolder), "only the new image is pinned…
+       |                                                                          ^
+    547|   }, 4 * STEP_MS);
+    548| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  20:21:16
+   Duration  33.66s (transform 759ms, setup 229ms, import 757ms, tests 31.72s, environment 0ms)
+
+exit=1

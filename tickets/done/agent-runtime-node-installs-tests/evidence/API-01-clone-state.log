@@ -1,0 +1,55 @@
+# API-01-clone-state | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:29:33Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+branch: HEAD
+base e6a31694c938ad2eb11b6416fc85313342c0f71c present in the clone: commit
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+product tree equals the implementer's only product commit a73084b7e9 (files differing outside tickets/): 0
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts
+--- shortstat (all product):
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+--- shortstat (src only; empty = none):
+--- the product diff itself:
+diff --git a/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts b/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts
+index f14b001b64..bbc263cd13 100644
+--- a/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts
++++ b/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts
+@@ -55,2 +55,5 @@ export const harness = async (input: Readonly<{
+   fs.mkdirSync(imageBin);
++  /** Stands in for the machine's system folders (`/usr/bin`, `/bin`): empty, so no agent runtime of the machine is found. */
++  const systemBin = path.join(root, "system-bin");
++  fs.mkdirSync(systemBin);
+   for (const [command, version] of Object.entries(input.images ?? {})) versionProgram(path.join(imageBin, command), command, version!);
+@@ -77,3 +80,3 @@ export const harness = async (input: Readonly<{
+     storeDir: path.join(root, "data", "agent-runtimes"),
+-    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter),
++    startPath: [imageBin, systemBin].join(path.delimiter),
+     isAutomatic: () => settings.automatic,
+--- commits base..HEAD:
+a59fca8395 AutoByteus Code Reviewer docs(agent-runtime-node-installs-tests): code review CRR-001 Pass 10/10
+d875776dd1 AutoByteus Implementation Engineer docs(agent-runtime-node-installs-tests): [implementation] handoff, revision record IR-001 and secret-gat
+265601a3bc AutoByteus Implementation Engineer docs(agent-runtime-node-installs-tests): [implementation] evidence logs, scripts, follow-up FU-001 and c
+a73084b7e9 AutoByteus Implementation Engineer test(autobyteus-server-ts): [implementation] the node-installs harness searches only test-owned folders 
+4a97949460 AutoByteus Implementation Engineer docs(agent-runtime-node-installs-tests): [implementation] coverage investigation before any check
+d4024fdc7e AutoByteus Delivery Engineer docs(agent-runtime-node-installs-tests): [architecture-review] ARCH-REV-001 Pass
+4cdb091ce5 AutoByteus Delivery Engineer docs(ticket): Round 13 node-installs harness PATH solution package (autobyteus-108)
+--- files the commits change outside tickets/, per commit:
+4cdb091ce5: 
+d4024fdc7e: 
+4a97949460: 
+a73084b7e9: autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts 
+265601a3bc: 
+d875776dd1: 
+a59fca8395: 
+--- the machine marker (container) is read-only for me: -rwxr-xr-x 1 nobody nogroup 0 Dec  8 15:07 /.dockerenv
+# exit 0  (2026-12-15T01:29:33Z)

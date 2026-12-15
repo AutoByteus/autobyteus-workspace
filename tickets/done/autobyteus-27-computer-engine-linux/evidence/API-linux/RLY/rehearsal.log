@@ -1,0 +1,128 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts[39m
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+(node:1292086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+seam ["RELAY_SEAM_APPLIED upstream=http://127.0.0.1:39609"] B seam 0
+model listed true [ 'claude-haiku-5-5' ]
+turn true [] true
+upstream [{"at":"2026-12-14T01:44:51.992Z","method":"POST","path":"/v1/messages","credential":"synthetic","authorizationHeader":false,"autobyteusHeaders":[],"model":"claude-haiku-5-5","stream":true,"tools":["run_bash","read_file","edit_file","write_file","search_tools","call_tool"],"script":"turn","tag":"abc123","toolErrors":0,"status":200}]
+relay [{"at":"2026-12-14T01:44:51.971Z","peerNodeId":"srv_oBb5oZq2Fwp8yFUbiwvOCWU-lkxucATo","relayId":"anthropic","relayCredentialKind":"apiKey","method":"POST","path":"/v1/messages","status":200,"durationMs":30}]
+listed true {"name":"list_available_agents","arguments":{"node":"cmp_rehearsal"},"result":{"content":[{"type":"text","text":"{\"agents\":[{\"name\":\"Daily Assistant\",\"kind\":\"agent\",\"address\":\"/daily_assistant\",\"description\":\"General-purpose agent for practical tasks, with awareness of available specialist agents and teams.\"},{\"name\":\"evaluator-d13c5d\",\"kind\":\"agent\",\"address\":\"/evaluator_d13c5d\",\"description\":\"computer engine live e2e\"},{\"name\":\"turn-6850d7\",\"kind\":\"agent\",\"address\":\"/turn_6850d7\",\"description\":\"keyless relay live e2e\"},{\"name\":\"Relay Worke
+delegated true {"name":"delegate_task","arguments":{"recipient_address":"/relay_worker","node":"cmp_rehearsal","description":"Write a file at /home/ryan-ai/hdd_drive/ab27/api/tmp/rhb-home-0ppQIt/report-tok1.md whose whole content is the single line report-tok1. Then reply to the run that delegated this task with send_message_to, with the content 'done' and that file's path in reference_files. Do nothing else."},"result":{"content":[{"type":"text","text":"{\"delegated\":true,\"target_kind\":\"agent\",\"target_agent_run_id\":\"relay_worker_421bff91fa7b474c98ac36a54883559b\",\"node\":\"cmp_rehearsal\",\"task_id
+ [31m❯[39m tests/e2e/computers/zz-rehearse-relay.e2e.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 464522[2mms[22m[39m
+[31m     [31m×[31m relays a turn and a delegated task from B through A to the scripted provider[39m[33m 464011[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/e2e/computers/zz-rehearse-relay.e2e.test.ts[2m > [22mrehearsal[2m > [22mrelays a turn and a delegated task from B through A to the scripted provider
+[31m[1mError[22m: Timed out: the delegated agent's reply with its file[39m
+[36m [2m❯[22m until tests/e2e/computers/helpers/engine-test-node.ts:[2m39:9[22m[39m
+    [90m 37|[39m     [35mawait[39m [34mwait[39m(everyMs)[33m;[39m
+    [90m 38|[39m   }
+    [90m 39|[39m   throw new Error(`Timed out: ${label}${last ? ` (${String(last).slice…
+    [90m   |[39m         [31m^[39m
+    [90m 40|[39m }[33m;[39m
+    [90m 41|[39m /** Writes one value-free JSON summary per case into `dir` (nothing wi…
+[90m [2m❯[22m replyWithFile tests/e2e/computers/helpers/relayed-node-client.ts:[2m82:3[22m[39m
+[90m [2m❯[22m tests/e2e/computers/zz-rehearse-relay.e2e.test.ts:[2m70:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 02:41:21
+[2m   Duration [22m 514.00s[2m (transform 249ms, setup 221ms, import 143ms, tests 464.52s, environment 0ms)[22m
+

@@ -1,4 +1,4 @@
-import { extractProviderErrorEvidence } from './provider-error.js';
+import { extractProviderErrorEvidence, providerErrorTexts } from './provider-error.js';
 
 /** A provider refused a request as too long for the model's context: its numbers, when it gave them. */
 export type ContextLengthRefusal = Readonly<{
@@ -34,18 +34,6 @@ const REFUSAL_PATTERNS: readonly Pattern[] = [
 
 const REFUSAL_CODES = new Set(['context_length_exceeded', 'llm_context_window_exceeded']);
 
-const record = (value: unknown): Record<string, unknown> | null =>
-  value !== null && typeof value === 'object' ? value as Record<string, unknown> : null;
-
-/** Every message the error carries: its own, the provider's nested error and its cause's. */
-const textsOf = (error: unknown): string[] => {
-  const root = record(error);
-  const nested = [root?.error, record(record(root?.response)?.data)?.error, root?.cause].map(record);
-  const evidence = extractProviderErrorEvidence(error);
-  const texts = [evidence.message, evidence.details, ...nested.map((value) => value?.message)];
-  return texts.filter((text): text is string => typeof text === 'string' && text.length > 0);
-};
-
 /**
  * Whether `error` is a provider's refusal of a request as too long for the model's context
  * (REQ-003), with the numbers it states. A finish reason `context_window_exceeded` reaches here as
@@ -53,7 +41,7 @@ const textsOf = (error: unknown): string[] => {
  */
 export const classifyContextLengthRefusal = (error: unknown): ContextLengthRefusal | null => {
   const code = extractProviderErrorEvidence(error).providerCode?.toLowerCase() ?? null;
-  for (const text of textsOf(error)) {
+  for (const text of providerErrorTexts(error)) {
     for (const pattern of REFUSAL_PATTERNS) {
       const found = pattern.match.exec(text);
       if (!found) continue;

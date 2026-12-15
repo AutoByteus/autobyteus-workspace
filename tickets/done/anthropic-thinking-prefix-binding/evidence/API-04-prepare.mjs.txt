@@ -1,0 +1,58 @@
+# Case ID: API-04
+# Command: (script text)
+# Commit: code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence
+# Environment: Linux (root container), node v22.23.5; scratch node = built server (dist/app.js, fix at 4f386fb71d) on a scratch data dir under tests/.tmp (deleted after); HOME=<scratch>/home; live test vault (Anthropic key only); every member autoExecuteTools=false in the COPY
+# Date: 2026-12-14T17:04:59Z
+
+// API-04 prepare: build the scratch data root from a COPY of the founder's operator run (read-only on the source).
+// Prints only ids, counts and checksums. Never prints content or paths of the founder's workspace.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const WT = '<worktree>';
+const SRC_TEAM = '<live-data-dir>/memory/agent_teams/job_application_team_6d8ce7da9f0f4b77845114b2c0c01d2b';
+const OPERATOR = 'computer_use_operator_3ac50820b8ae409a9116a647f68d494b';
+const TEAM = path.basename(SRC_TEAM);
+const SCRATCH = path.join(WT, 'autobyteus-server-ts/tests/.tmp/api04-scratch');
+const PKG = path.join(SCRATCH, 'pkg');
+const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
+
+fs.rmSync(SCRATCH, { recursive: true, force: true });
+fs.mkdirSync(path.join(SCRATCH, 'memory/agent_teams', TEAM), { recursive: true });
+fs.mkdirSync(path.join(SCRATCH, 'home'), { recursive: true });
+fs.mkdirSync(path.join(SCRATCH, 'workspace'), { recursive: true });
+
+const sources = ['working_context_snapshot.json', 'raw_traces_active.jsonl', 'raw_traces_manifest.json'].map((name) => path.join(SRC_TEAM, OPERATOR, name));
+const before = Object.fromEntries(sources.map((file) => [path.basename(file), sha(file)]));
+// copy the operator member folder (raw traces of every segment, the snapshot, its context files, journal) and the team record
+fs.cpSync(path.join(SRC_TEAM, OPERATOR), path.join(SCRATCH, 'memory/agent_teams', TEAM, OPERATOR), { recursive: true });
+fs.copyFileSync(path.join(SRC_TEAM, 'team_communication_messages_active.jsonl'), path.join(SCRATCH, 'memory/agent_teams', TEAM, 'team_communication_messages_active.jsonl'));
+const tree = JSON.parse(fs.readFileSync(path.join(SRC_TEAM, 'team_run_execution_tree.json'), 'utf8'));
+// safety edits to the COPY only: every member asks before any tool runs; every workspace is the scratch one
+const scratchWorkspace = path.join(SCRATCH, 'workspace');
+const edited = { autoExecuteTools: 0, workspaceRootPath: 0 };
+const fix = (launch) => { if (!launch) return; if (launch.autoExecuteTools !== false) { launch.autoExecuteTools = false; edited.autoExecuteTools += 1; } if ('workspaceRootPath' in launch) { launch.workspaceRootPath = scratchWorkspace; edited.workspaceRootPath += 1; } };
+fix(tree.rootTeam.defaultLaunchConfiguration);
+for (const member of tree.rootTeam.members) fix(member.launchConfiguration);
+fs.writeFileSync(path.join(SCRATCH, 'memory/agent_teams', TEAM, 'team_run_execution_tree.json'), JSON.stringify(tree));
+// the definitions the tree names, copied into a scratch package the scratch node loads (no other package is loaded)
+fs.mkdirSync(path.join(PKG, 'agent-teams'), { recursive: true });
+fs.mkdirSync(path.join(PKG, 'agents'), { recursive: true });
+fs.cpSync('<home>/workspace/autobyteus-private-agents/agent-teams/job-application-team', path.join(PKG, 'agent-teams/job-application-team'), { recursive: true });
+fs.cpSync('<home>/workspace/autobyteus-agents/agents/computer-use-operator', path.join(PKG, 'agents/computer-use-operator'), { recursive: true });
+
+const snap = JSON.parse(fs.readFileSync(path.join(SCRATCH, 'memory/agent_teams', TEAM, OPERATOR, 'working_context_snapshot.json'), 'utf8'));
+const msgs = snap.messages ?? [];
+const imageStrings = msgs.flatMap((m) => m.image_urls ?? []);
+const count = (pred) => msgs.filter(pred).length;
+let thinking = 0;
+for (const m of msgs) for (const b of (m.metadata?.provider_native_assistant_turn?.content ?? m.metadata?.provider_native_assistant_turn?.blocks ?? [])) if (b?.type === 'thinking' || b?.type === 'redacted_thinking') thinking += 1;
+const out = {
+  scratch: path.relative(WT, SCRATCH), teamRunId: TEAM, operatorRunId: OPERATOR,
+  copied: { snapshotMessages: msgs.length, imageStrings: imageStrings.length, imageStringsInsideRunFolder: imageStrings.filter((s) => s.includes('working_context_media')).length,
+    imageFilesPresentOnDisk: imageStrings.filter((s) => { try { return fs.statSync(s).isFile(); } catch { return false; } }).length, thinkingBlocksInStoredTurns: thinking },
+  sourceChecksumsBefore: before, edited,
+};
+console.log(JSON.stringify(out, null, 1));
+fs.writeFileSync('<e2e-scratch>/api04/prepare.json', JSON.stringify(out, null, 1));

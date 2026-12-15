@@ -1,0 +1,9 @@
+# API-13b-no-multicast-control | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-15T00:07:24Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/multicast-control.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+interfaces up in this namespace: lo
+lo flags: <LOOPBACK,UP,LOWER_UP>   MULTICAST flag present: 0 (0 = none)
+mDNS group route (224.0.0.251) usable: RTNETLINK answers: Network is unreachable
+the test passes a plain { state() } stub as 'visibility' (it never constructs NodeVisibility): 0 NodeVisibility constructions in the test (0 = none)
+# exit 0  (2026-12-15T00:07:24Z)

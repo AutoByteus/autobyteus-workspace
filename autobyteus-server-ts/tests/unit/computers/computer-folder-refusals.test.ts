@@ -1,12 +1,29 @@
 /**
  * autobyteus-808 REQ-002, REQ-004, REQ-014 (AC-002): which folders may be shared with computers, decided on real
  * temporary folders under every name they have (a symbolic link, `..`), and where "Read, write" is allowed.
+ * System paths and mount aliases use simulated directory identities, not the host's mount table.
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { canBeWritable, checkShareable, FolderRefusal, isWithin, type ProtectedPlaces } from "../../../src/computers/computer-folder-refusals.js";
+
+// Only the platform-policy cases use this map. Other cases still resolve and stat real files and links.
+let inodes: Map<string, bigint> | undefined;
+vi.mock("node:fs/promises", async (original) => {
+  const real = await original<typeof import("node:fs/promises")>();
+  return {
+    ...real,
+    realpath: async (folder: string) => inodes ? folder : real.realpath(folder),
+    readdir: async (folder: string) => inodes ? [] : real.readdir(folder),
+    stat: async (folder: string, options?: { bigint: true }) => {
+      if (!inodes) return real.stat(folder, options);
+      if (!inodes.has(folder)) inodes.set(folder, BigInt(inodes.size + 1));
+      return { isDirectory: () => true, dev: folder.startsWith("/media/") ? 2n : 1n, ino: inodes.get(folder) };
+    },
+  };
+});
 
 let root = "";
 let home = "";
@@ -22,14 +39,17 @@ const reasonOf = async (given: unknown, at: ProtectedPlaces = places) => {
   return (error as FolderRefusal).reason;
 };
 
-beforeEach(() => {
+const useTemporaryFolders = () => {
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "folder-refusals-")));
   home = make("home", "ann");
-  places = { appDataDir: make("home", "ann", ".autobyteus", "server-data"), testVault: make("vault"), home, platform: "darwin" };
-});
-afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
+  places = { appDataDir: make("home", "ann", ".autobyteus", "server-data"), testVault: make("vault"), home };
+};
+const removeTemporaryFolders = () => { fs.rmSync(root, { recursive: true, force: true }); };
 
 describe("checkShareable", () => {
+  beforeEach(useTemporaryFolders);
+  afterEach(removeTemporaryFolders);
+
   it("accepts a folder in the home and answers its real path, also when given through a link or `..`", async () => {
     const tax = make("home", "ann", "Documents", "Tax 2025");
     fs.symlinkSync(tax, path.join(root, "tax-link"));
@@ -63,9 +83,9 @@ describe("checkShareable", () => {
     expect(await reasonOf(make("disk", "autobyteus-data", "computers"), elsewhere)).toBe("appData");
   });
 
-  it("refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder", async () => {
+  it("refuses /dev; a missing path or a file is not a folder", async () => {
     expect(await reasonOf("/dev")).toBe("system");
-    expect(await reasonOf("/System")).toBe("system");
+    if (process.platform === "darwin") expect(await reasonOf("/System")).toBe("system");
     fs.writeFileSync(path.join(root, "file.txt"), "x");
     expect(await reasonOf(path.join(root, "file.txt"))).toBe("notAFolder");
     expect(await reasonOf(path.join(root, "missing"))).toBe("notAFolder");
@@ -80,7 +100,46 @@ describe("checkShareable", () => {
   });
 });
 
+describe("platform policy on simulated folders", () => {
+  const testHome = "/home/runner/drive/fx/home";
+  const linux = { home: testHome, platform: "linux", appDataDir: "/home/runner/drive/data", testVault: "/private-vault" } as const;
+  // The bind alias has /proc's identity; the USB disk has the same inode on a different device.
+  beforeEach(() => { inodes = new Map([["/proc", 1n], ["/mnt/alias", 1n], ["/media/usb", 1n]]); });
+  afterEach(() => { inodes = undefined; });
+
+  it("distinguishes readable Linux folders from eligible write locations (DEC-013)", async () => {
+    const readOnly = ["/opt/my app", "/tmp/input", "/home/runner/drive/fx/ro", "/media", "/mnt", "/mnt-extra/data",
+      "/media2/data", "/mnt/disk/.settings", `${testHome}/Applications/Tool`];
+    const writable = [`${testHome}/projects`, "/mnt/disk/Tax 2025", "/media/usb/files"];
+    for (const candidate of [...readOnly, ...writable]) {
+      const checked = await checkShareable(candidate, linux);
+      expect(checked.path).toBe(candidate);
+      expect(canBeWritable(checked.path, testHome, "linux"), candidate).toBe(writable.includes(candidate));
+    }
+  });
+
+  it("refuses Linux system roots and their descendants, including an alias by device and inode", async () => {
+    for (const system of ["/proc", "/sys", "/dev", "/run", "/boot", "/root", "/lost+found", "/cdrom"]) {
+      expect(await reasonOf(system, linux), system).toBe("system");
+      expect(await reasonOf(`${system}/child`, linux), system).toBe("system");
+    }
+    expect(await reasonOf("/mnt/alias/child", linux)).toBe("system");
+    expect(await reasonOf("/mnt/disk/.ssh/keys", linux)).toBe("credentials");
+    expect(await reasonOf("/media/disk/.autobyteus-backup", linux)).toBe("appData");
+  });
+
+  it("keeps the macOS exclusions independent of the test host", async () => {
+    const mac = { ...linux, platform: "darwin", home: "/Users/ann", appDataDir: "/Users/ann/.autobyteus" } as const;
+    for (const system of ["/System", "/dev", "/cores", "/home", "/net", "/.hidden"]) {
+      expect(await reasonOf(system, mac), system).toBe("system");
+    }
+  });
+});
+
 describe("isWithin and canBeWritable", () => {
+  beforeEach(useTemporaryFolders);
+  afterEach(removeTemporaryFolders);
+
   it("isWithin holds for a folder and its parent under any name", async () => {
     const inner = make("home", "ann", "Projects", "a");
     fs.symlinkSync(path.join(home, "Projects"), path.join(root, "projects-link"));

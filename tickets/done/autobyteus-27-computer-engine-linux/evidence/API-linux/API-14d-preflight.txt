@@ -1,0 +1,601 @@
+API-14 | preparation · commands: harness/prep-14.sh, harness/install-14.py, harness/checks-14.sh (inert checks and replay-14.py), harness/verify-14.sh, each with argument API-14.
+== preparation
+== preflight
+2026-12-14T01:03:01+00:00
+5b5fca65388769f0200a8648c19c48d8d6ed2a3a
+b837020e3cbb3d8c6c46be04401c573a72889543
+5cb4c07b7dc85a6f384c1a285ec12feac208bd7626602070452c8d5f7a67cc0a  autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+0e434c81c61638be0d6e1e82e8787fb6d10b8f58845c15696f6975c829e19006  autobyteus-server-ts/tests/e2e/computers/helpers/engine-older-pins.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts: OK
+0 2082 1311693 /usr/bin/qemu-system-x86_64
+1000 2082 3541943 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17 
+/dev/sdc2 ext4   8:34 
+3395018752	/home/ryan-ai/hdd_drive/ab27
+Dateisystem       1B-Blöcke     Benutzt    Verfügbar Verw% Eingehängt auf
+/dev/sdb1      491106508800 69314068480 396770324480   15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 02:03:01 up 5 days, 11:24,  1 user,  load average: 0,41, 1,21, 1,75
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 27748503552 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 5007765504 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+docker-29.10.1-linux-x86_64.tgz: OK
+lima-2.3.0-Linux-x86_64.tar.gz: OK
+== copy
+2026-12-14T01:03:06+00:00
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786437 700 /home/ryan-ai/hdd_drive/ab27/w
+3516895232	/home/ryan-ai/hdd_drive/ab27
+5537624064	/home/ryan-ai/hdd_drive/ab27
+== links
+2026-12-14T01:03:12+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+5cb4c07b7dc85a6f384c1a285ec12feac208bd7626602070452c8d5f7a67cc0a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+0e434c81c61638be0d6e1e82e8787fb6d10b8f58845c15696f6975c829e19006  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-older-pins.ts
+5c35e64c1037bbedf8fca35fc7937928a2a7a39db79cd256235533d8905ec46b  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-node.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+== build
+2026-12-14T01:03:13+00:00
+ 02:03:13 up 5 days, 11:24,  1 user,  load average: 0,66, 1,24, 1,75
+(node:1276482) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+5588197376	/home/ryan-ai/hdd_drive/ab27
+2026-12-14T01:03:47+00:00
+PREP OK
+== installed scripts and their diffs from the API-11i originals
+installed guard.py 5dcc5c708f45118cf88adc85b355b91994bb650cb1850c01c1d5f16f1060b428
+installed monitor.py 99b0250b05714cc2779a98d5218b72db45a13a169bc42c89436323fa98a3abdb
+installed controls.py 91ea9ae65072e67046eb81cfbc92db2fe64d15f8c1e9f45167c21aff8e68bb76
+installed observe.mjs 475a1bf47c899332355d8ce176b46d19f5c59d1c55e083505baa17456a56bbfd
+installed inert.mjs 1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada
+head 5b5fca65 api 2065 786433 w 2065 786437 entry 1082163 hook 821763
+== diff guard.py
+110a111,133
+> def cmdline(d,pid):
+>  # An exiting process reads as an empty command line before its pidfd signals: the same exit race as a vanished /proc
+>  # file, so it takes describe()'s bounded path for that (a process still there after 200 ms trips).
+>  raw=(d/"cmdline").read_bytes()
+>  if not raw:raise ProcessLookupError(pid)
+>  return raw
+> def gone(pid,b):
+>  """That process, and not a later one with its number, has exited."""
+>  if pid in pool and pool[pid][1][0]==b and not done(pool[pid][0]):return False
+>  try:return birth(pid)!=b or status(pid)[0] in ('Z','X')
+>  except (FileNotFoundError,ProcessLookupError):return True
+> def rebind_server(key):
+>  """The suite stops and restarts its node: a new server is bound only after the bound one is gone, on the same data."""
+>  global server_identity
+>  if server_identity is not None and server_identity!=key and server_identity[3:5]==key[3:5] and gone(*server_identity[:2]):
+>   event("server-released",*server_identity[:2]);server_identity=None
+> def release_instance():
+>  """A removed machine: a later one is bound, once no guest process lives."""
+>  global instance
+>  if instance is None or any(x[4].startswith('qemu-system') and not done(h) for h,x in pool.values()):return
+>  try:same=ident(T/instance[0]/'vm/c8ce75/c')==instance[1]
+>  except (FileNotFoundError,NotADirectoryError):same=False
+>  if not same:event("instance-released",*instance);instance=None
+119c142
+<  record=run/"API-11i/folders-paths.json"
+---
+>  record=run/"API-14/skl-paths.json"
+125c148
+<  must(ident(entry)==(2065,30049038) and ident(hook)==(2065,29793263),"server files changed")
+---
+>  must(ident(entry)==(2065,1082163) and ident(hook)==(2065,821763),"server files changed")
+130c153
+<  argv=(pd/"cmdline").read_bytes().split(b"\0")
+---
+>  argv=cmdline(pd,parent).split(b"\0")
+136a160
+>  rebind_server(key)
+141c165
+<  must(not done(ph) and birth(parent)==pb and scopeof(parent) and ancestry(parent) and ident(pd/"exe")==ident(node) and (pd/"cmdline").read_bytes().split(b"\0")==want,"server changed")
+---
+>  must(not done(ph) and birth(parent)==pb and scopeof(parent) and ancestry(parent) and ident(pd/"exe")==ident(node) and cmdline(pd,parent).split(b"\0")==want,"server changed")
+143c167
+<  raw=(d/"cmdline").read_bytes()
+---
+>  raw=cmdline(d,pid)
+182a207
+>  release_instance()
+198,199c223
+<    raw=(d/'cmdline').read_bytes()
+<    if not raw and done(h):return
+---
+>    raw=cmdline(d,pid)
+276c300
+<   must(0<v[BASE]<5000000000,'allocation')
+---
+>   must(0<v[BASE]<8000000000,'allocation')
+== diff monitor.py
+90a91
+> guest3="import json,os,re,sys\nassert os.geteuid()!=0\nremoved=json.loads(sys.argv[1])\nplain=lambda p:re.sub(r'\\\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)\nmounts=[];under={p:[] for p in removed}\nfor line in open('/proc/self/mountinfo'):\n left,_,right=line.rstrip().partition(' - ')\n fields=left.split();fs=right.split();at=plain(fields[4])\n for p in removed:\n  if at==p or at.startswith(p+'/'):under[p].append([fs[0],fs[1],at])\n if fs[0]=='9p':mounts.append([fs[1],fields[4],fields[5]])\nfstab=[l.split() for l in open('/etc/fstab') if l.strip() and not l.startswith('#')]\nfor p in removed:\n if os.path.isdir(p):under[p]+=sorted(os.listdir(p))\nboot_time=next(int(l.split()[1]) for l in open('/proc/stat') if l.startswith('btime '))\nprint('guest-after-boot',json.dumps({'uid':os.geteuid(),'removed':removed,'mounts':mounts,'fstab':fstab,'under':under,'fstabMtime':int(os.stat('/etc/fstab').st_mtime),'bootTime':boot_time}),flush=True)\n"
+93a95,283
+> # PLAN BEGIN
+> boot_mounts={}; nochannel={}; stale_allowed={}; stale_paths={}; heads={}; install_pending=False; update_pending=False; update_boot=None; state=0
+> storage=re.compile(rb'\bEIO\b|\bENOSPC\b|I/O error|[Ii]nput/output error')
+> # The engine's designed fallback when a graceful stop takes over 3 s; its own log line only (seen at CEL-05, 06, 07, 11).
+> forced=re.compile(rb'(?m)^(?:\d{4}-\d\d-\d\dT[\d:.]+Z )?stop: not stopped in time \(timed out after 3000 ms\); stopping it by force\r?$')
+> _B=['SHARED-w','ALPHA-r','INPUTS-w','OUTSIDE-r','COMPUTERS-w']
+> # SKL-03, then SKL-05 (late added "Read", then "Read, write", then "Read" again), then SKL-08 (alpha "Read, write").
+> STATES=[_B,_B+['LATE-r'],_B+['LATE-w'],_B+['LATE-r'],[x for x in _B if x!='ALPHA-r']+['ALPHA-w','LATE-r']]
+> # A machine file may vanish only during the last case's Remove: after SKL-11 has written its record.
+> REMOVAL_MARK='SKL-11.json'
+> REQUIRED=('SKL-disk',*('SKL-%02d'%i for i in range(1,13)),'SKL-cleanup','boot-final')
+> # SR-033 2026-12-14 (a): the update's start may show one failed mount per path mounted on the previous start.
+> UPDATE_PLANNED=True; UPDATE_STALE_PER_PATH=True
+> # PLAN END
+> def plain(p):
+>  return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),p)
+> 
+> def seed_mounts(c):
+>  """The 9p shares this boot's cidata.iso gives cloud-init: {tag: guest mount point}."""
+>  f=c/'cidata.iso';ownedfile(f)
+>  fd=os.open(f,os.O_NOFOLLOW|os.O_RDONLY)
+>  a=new();entry=ptr()
+>  try:
+>   assert a and iso(a)==0 and openfd(a,fd,32768)==0
+>   while header(a,ct.byref(entry))==0:
+>    if pathof(entry) not in (b'user-data',b'./user-data',b'/user-data'):continue
+>    n=length(entry)
+>    assert filetype(entry)==stat.S_IFREG and 0<n<=1<<20
+>    buf=ct.create_string_buffer(n)
+>    assert read(a,buf,n)==n
+>    rows=[m for m in (yaml.safe_load(buf.raw).get('mounts') or []) if m[2]=='9p']
+>    tags={m[0]:plain(m[1]) for m in rows}
+>    assert len(tags)==len(rows)
+>    return tags
+>   raise ValueError('no user-data in cidata.iso')
+>  finally:
+>   release(a);os.close(fd)
+> 
+> def lima_mounts(cfg):
+>  """lima.yaml's own list: {guest mount point: host location}."""
+>  return {m['mountPoint']:m['location'] for m in cfg.get('mounts') or []}
+> 
+> def vanishing(what,read_it):
+>  """Remove deletes the machine while the monitor reads it: expected only once the step before Remove is recorded."""
+>  try:return read_it()
+>  except (FileNotFoundError,NotADirectoryError):
+>   if (run/case/REMOVAL_MARK).exists():note('vanished-during-remove',what);return None
+>   raise
+> 
+> def present(folder):
+>  """An owned directory, or already gone (Remove or the test's own cleanup deletes them)."""
+>  try:owned(folder);return True
+>  except (FileNotFoundError,NotADirectoryError):return False
+> 
+> def replaced(f,ident):
+>  """A new file under a reused inode: its first line is not the one read before."""
+>  f.seek(0);head=f.readline(512)
+>  old=heads.get(ident)
+>  if head.endswith(b'\n') or len(head)==512:heads[ident]=head
+>  return old is not None and head!=old
+> 
+> def log_fault(source,data):
+>  if source.endswith('extension.log'):
+>   n=len(forced.findall(data))
+>   if n:note('designed-forced-stop',n,'line(s)');data=forced.sub(b'',data)
+>  hit=storage.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+>  hit=watch.search(data)
+>  if hit:cease(source+' '+hit[0].decode())
+> 
+> def names():
+>  tmp=re.escape(str(run/'tmp'));home=tmp+'/skl-home-[A-Za-z0-9]{6}';fx=tmp+'/skl-fixtures-[A-Za-z0-9]{6}'
+>  return (('SHARED-w','/host/w'+home+'/AutoByteus-Shared'),('ALPHA-r','/host/r'+home+'/Projects/alpha'),
+>   ('ALPHA-w','/host/w'+home+'/Projects/alpha'),('INPUTS-w','/host/w'+home+'/test disk/inputs'),
+>   ('OUTSIDE-r','/host/r'+fx+'/outside-root/outside'),('LATE-r','/host/r'+home+'/Docs/late'),
+>   ('LATE-w','/host/w'+home+'/Docs/late'),('COMPUTERS-w','/host/w'+re.escape(str(T))+'/[A-Za-z0-9]{6}/computers'))
+> 
+> def normal(p):
+>  for name,pattern in names():
+>   if re.fullmatch(pattern,p):return name
+>  return p
+> 
+> def baseline(n):
+>  """The start whose saved table the guest still holds: the previous one; for the first normal start after the update, the
+>  last normal start before it, because the update's start has no mount configuration and leaves the table as it was."""
+>  return update_boot-1 if update_boot is not None and n==update_boot+1 else n-1
+> 
+> def removed_now(n):
+>  """Guest paths the baseline start's configuration had and boot n's does not."""
+>  b=baseline(n)
+>  if n not in boot_mounts or b not in boot_mounts:return set()
+>  return set(boot_mounts[b]['seed'].values())-set(boot_mounts[n]['seed'].values())
+> 
+> def observe_due(n):
+>  """Starts read in the guest: after a removal, and the first normal start after the update."""
+>  return bool(removed_now(n)) or (update_boot is not None and n==update_boot+1 and n in boot_mounts)
+> 
+> def check_config(n,spec,install_start,update_start=False):
+>  """An Install's first start and the update's one maintenance start share nothing; every other start shares the current
+>  planned set or the next one."""
+>  global state,update_boot
+>  current=boot_mounts[n];lima,seed=current['lima'],current['seed']
+>  problems=[]
+>  if sorted(lima)!=sorted(seed.values()):problems.append('cidata differs from lima.yaml')
+>  if any(g not in ('/host/r'+h,'/host/w'+h) for g,h in lima.items()):problems.append('a mount point does not name its folder')
+>  if any(bool(m.get('writable'))!=m['mountPoint'].startswith('/host/w') for m in spec.get('mounts') or []):problems.append('access differs from the mount point')
+>  got=sorted(map(normal,lima))
+>  if install_start:
+>   if got:problems.append("an Install's first start shares folders")
+>  elif update_start:
+>   if lima or seed or spec.get('mounts'):problems.append("the update's start shares folders")
+>   if not UPDATE_PLANNED or update_boot is not None or state!=len(STATES)-1:problems.append("the update's start is not the planned one")
+>   update_boot=n
+>  elif got!=sorted(STATES[state]):
+>   if state+1<len(STATES) and got==sorted(STATES[state+1]):state+=1
+>   else:problems.append('not the planned folders')
+>  if problems:cease('unexpected configuration at boot %d: %s %s'%(n,problems,json.dumps(current)))
+>  note('planned-configuration boot',n,'install' if install_start else 'update' if update_start else 'state %d'%state,len(lima),'folders; removed since the last boot',sorted(removed_now(n)))
+> 
+> def boot_config(c):
+>  global install_pending,update_pending
+>  def read_it():
+>   cfg=c/'lima.yaml';ownedfile(cfg)
+>   spec=yaml.safe_load(cfg.read_text())
+>   return spec,lima_mounts(spec),seed_mounts(c)
+>  got=vanishing('boot configuration',read_it)
+>  install_start,install_pending=install_pending,False
+>  update_start,update_pending=update_pending,False
+>  if got is None:return
+>  spec,lima,seed=got
+>  param=spec.get("param",{}).get("internal_netplanOptional")
+>  note("actual lima.yaml optional string",param=="true")
+>  if param!="true":cease("unexpected guest parameter")
+>  boot_mounts[boots]={'lima':lima,'seed':seed}
+>  note('configured-mounts boot',boots,json.dumps(boot_mounts[boots]))
+>  check_config(boots,spec,install_start,update_start)
+> 
+> def unit_of(path):
+>  return re.sub(r'[^A-Za-z0-9:_./]',lambda c:''.join('\\x%02x'%b for b in c[0].encode()),path[1:]).replace('/','-')+'.mount'
+> 
+> def stale_mount(s):
+>  """DEC-033: per start that follows a removal, the one failed mount of the removed guest path, from the guest's saved table.
+>  The update's start and the first normal start after it: one such line per removed path (SR-033, API-14a and API-14b)."""
+>  m=re.fullmatch(r'\[FAILED\] Failed to mount ([^\u2026]+)\u2026([^\u2026]+)\.',s)
+>  per_path=UPDATE_STALE_PER_PATH and update_boot is not None and boots in (update_boot,update_boot+1)
+>  if not m or (boots in stale_allowed and not per_path):return False
+>  gone=removed_now(boots)
+>  if not gone:return False
+>  before,current=boot_mounts[baseline(boots)],boot_mounts[boots]
+>  named=lambda p:unit_of(p).startswith(m[1]) and p.endswith(m[2])
+>  hits=[p for p in gone if named(p)]
+>  if len(hits)!=1 or any(named(p) for p in current['seed'].values()):return False
+>  path=hits[0]
+>  if path in stale_paths.get(boots,()):return False
+>  if path in current['lima'] or not m[2].endswith('/'+path.rsplit('/',1)[1]):return False
+>  tags=[t for t,p in before['seed'].items() if p==path]
+>  if len(tags)!=1 or tags[0] in current['seed'] or tags[0] not in nochannel.get(boots,()):return False
+>  stale_paths.setdefault(boots,set()).add(path)
+>  if per_path:stale_allowed.setdefault(boots,[]).append(tags[0])
+>  else:stale_allowed[boots]=tags[0]
+>  note('allowed-stale-mount boot',boots,'tag',tags[0],'path',path,'console',s)
+>  return True
+> 
+> def after_boot(n,o):
+>  """A start that follows a removal: exactly the configured shares, a rewritten table, nothing at the removed paths."""
+>  current=boot_mounts[n];want=sorted([t,p] for t,p in current['seed'].items())
+>  gone=sorted(removed_now(n))
+>  problems=[]
+>  if o['removed']!=gone or sorted(o['under'])!=gone:problems.append('observed other removed paths')
+>  if sorted([m[0],plain(m[1])] for m in o['mounts'])!=want:problems.append('guest 9p mounts differ from the configuration')
+>  table=sorted([f[0],plain(f[1])] for f in o['fstab'] if len(f)>2 and f[2]=='9p');left=None
+>  if n==update_boot:
+>   # SR-033 (API-14b): the update's start has no mount configuration; the previous start's entries may stay, recorded.
+>   left=table;previous=sorted([t,p] for t,p in boot_mounts[baseline(n)]['seed'].items())
+>   if any(e not in previous for e in table):problems.append('a saved 9p entry the previous start did not have')
+>  elif table!=want:problems.append('guest fstab not rewritten')
+>  if any(o['under'].values()):problems.append('something at a removed path')
+>  with (run/case/('boot%d-guest.json'%n)).open('x') as f:
+>   json.dump({'boot':n,'removed':gone,'configured':current,'guest':o,'allowedStaleTag':stale_allowed.get(n),'leftoverEntries':left,'problems':problems},f,indent=1)
+>  note('after-boot',n,len(o['mounts']),'9p mounts; removed',gone,problems or 'as configured')
+>  if problems:cease('product finding at boot %d: %s'%(n,'; '.join(problems)))
+> 
+> def boot_final():
+>  """At a clean end: every planned configuration was reached and every start after a removal was checked in the guest."""
+>  missed=[n for n in boot_mounts if observe_due(n) and not (run/case/('boot%d-guest.json'%n)).exists()]
+>  if state!=len(STATES)-1 or missed or (UPDATE_PLANNED and (update_boot is None or update_boot+1 not in boot_mounts)):cease('planned configurations not all reached or checked: state %d, unchecked boots %s, update start %s'%(state,missed,update_boot))
+>  with (run/case/'boot-final.json').open('x') as f:
+>   json.dump({'boots':boots,'finalState':state,'updateStart':update_boot,'staleAllowed':stale_allowed,'removalBoots':sorted(n for n in boot_mounts if removed_now(n))},f,indent=1)
+> 
+96c286
+<  if boots not in (1,2) or observed_boot>=boots or not first_mac or not first_c:return
+---
+>  if observed_boot>=boots or not observe_due(boots) or not first_c:return
+105c295
+<  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest if boots==1 else guest2,first_mac],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+---
+>  observer=sp.Popen([str(lima),'shell','--workdir','/','c','python3','-I','-B','-c',guest3,json.dumps(sorted(removed_now(boots)))],stdin=sp.DEVNULL,stdout=sp.PIPE,stderr=sp.PIPE,env={'PATH':'/usr/bin:/bin:/usr/sbin:/sbin','HOME':str(data/'home'),'LIMA_HOME':str(first_c.parent)},start_new_session=True)
+114a305
+>   if line.startswith('guest-after-boot '):after_boot(observed_boot,json.loads(line.split(' ',1)[1]))
+151c342
+<  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published
+---
+>  global install,create_t,first_mac,first_c,boots,observed_start,wait_start,published,install_pending,update_pending
+159,160c350
+<   bad=watch.search(s.encode())
+<   if bad:cease(e.name+' '+bad[0].decode())
+---
+>   log_fault(e.name,s.encode())
+164c354,359
+<    if '[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s:
+---
+>    gone=re.search(r'9pnet_virtio: no channels available for device (lima-[0-9a-f]+)$',s)
+>    if gone:
+>     nochannel.setdefault(boots,set()).add(gone[1]);note('guest-9p-no-channel boot',boots,gone[1])
+>    if 'Mounting host-' in s or 'Mounted host-' in s or 'Failed to mount' in s:note('console-mount boot',boots,redact(s))
+>    at=s.find('Failed to mount ')
+>    if ('[FAILED]' in s or 'Failed to start ' in s or 'Dependency failed for ' in s or at>=0) and not (at>=0 and '[FAILED] '.endswith(s[:at]) and stale_mount('[FAILED] '+s[at:])):
+201,205c396
+<     cfg=e.parent/"lima.yaml"
+<     ownedfile(cfg)
+<     param=yaml.safe_load(cfg.read_text()).get("param",{}).get("internal_netplanOptional")
+<     note("actual lima.yaml optional string",param=="true")
+<     if param!="true":cease("unexpected guest parameter")
+---
+>     boot_config(e.parent)
+212c403
+<       getseed(first_c,first_mac)
+---
+>       vanishing('network seed',lambda:getseed(first_c,first_mac))
+231a423,424
+>    if re.search(r'install: updating .+; the virtual machine is kept$',s):update_pending=True;note('update-started after boot',boots)
+>    if 'install: updated; the virtual machine is kept and stopped' in s:update_pending=False
+235,236c428,430
+<     if 'install: computer-engine' in s:install=time.monotonic()
+<     if 'install: creating' in s:create_t=time.monotonic()
+---
+>     if re.search(r'install: computer-engine [0-9.]+ from ',s):install=time.monotonic()
+>     if 'install: creating' in s:create_t=time.monotonic();install_pending=True
+>     if 'set up and stopped' in s or re.search(r'install: computer-engine [0-9.]+ installed',s):install=None
+248c442
+< if case=="API-11i":
+---
+> if case=="API-14":
+254c448
+< assert av>=vm+5_000_000_000 and base<5_000_000_000 and load < 2*os.cpu_count()
+---
+> assert av>=vm+5_000_000_000 and base<8000000000 and load < 2*os.cpu_count()
+287c481
+<     if 'failure' in jsonfile.name:cease('failure marker '+jsonfile.name)
+---
+>     if re.search(r'failure|create-failed|-timeout|diagnose',jsonfile.name):cease('failure marker '+jsonfile.name)
+302c496
+<    owned(root)
+---
+>    if not present(root):continue
+304c498
+<     owned(c)
+---
+>     if not present(c):continue
+307,309c501,504
+<      if sock.exists():
+<       if sock.lstat().st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+<       signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+---
+>      try:info_=sock.lstat()
+>      except FileNotFoundError:continue
+>      if info_.st_uid!=uid or sock.resolve()!=sock:cease('socket identity')
+>      signal_event("socket",sock.name.split('.')[0],len(bytes(sock)))
+317c512
+<      if os.fstat(f.fileno()).st_size<pos:pos=0;pending.pop(ident,None)
+---
+>      if os.fstat(f.fileno()).st_size<pos or replaced(f,ident):pos=0;pending.pop(ident,None)
+321,322c516
+<      error=watch.search(data)
+<      if error:cease(str(e)+': '+error[0].decode())
+---
+>      log_fault(str(e),data)
+344a539
+>  boot_final()
+347c542
+<  if not all((run/case/f).exists() for f in ('SKL-L1.json','SKL-L2-three.json','SKL-L2-four.json','SKL-L-cleanup.json')):cease('missing required evidence')
+---
+>  if not all((run/case/f).exists() for f in tuple(name+'.json' for name in REQUIRED)):cease('missing required evidence')
+== diff controls.py
+6c6
+< unit='ab27-7ad999d4-11i.scope'
+---
+> unit='ab27-5b5fca65-14.scope'
+14c14
+<  for d,ino in ((run,29753345),(W,29753346)):
+---
+>  for d,ino in ((run,786433),(W,786437)):
+== diff observe.mjs
+69c69
+<   const fd=fs.openSync(base+'api/API-11i/response.ndjson','wx',0o600);
+---
+>   const fd=fs.openSync(base+'api/API-14/response.ndjson','a',0o600);
+== inert observer, syntax, guard, fault and observer-append checks
+== observer inert test
+PASS inert diagnostics_channel: 3 exclusion guards; inactive consumer; split non-200 over 300; streamed error/detail; end; bound; text; no early listener; delivery preserved; redaction. No socket or request.
+rc 0
+== monitor AST test
+syntax and two observers, image/unit/failure checks present, no PID-only or group signals
+PASS inert monitor AST: first and unchanged empty, changed and unchanged guest, restart, updated size each, tripwire, multiple guest, clean and nonzero exit
+rc 0
+== guard precheck
+decision precheck: peer/owner/stale/trigger independently cancel without ACK, intent, live injection or workload
+rc 0
+1000 2065 826358 600 4096 control
+== fault preflight
+role 1 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 1 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 1 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 1 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+role 2 PASS five verified helpers separately tracked, previous refusal on all five, zero guests, extra/unknown/missing/foreign/wrong executable refused, positive TERM
+role 2 PASS old parent refusal vs direct exact version before/after instance, zero guest count, binary/cwd/script/role/argv/data/generation/parent/lineage denials, positive and unsafe TERM paths
+role 2 PASS enrollment, empty/unchanged, transient setdefault/pop, disappearance, adoption, birth mismatch, ambiguous refusal, selected executables, QEMU instance/session restart, one TERM, dead cleanup
+role 2 PASS 11h swap replay 5066752 -> 266629120,271671296,308531200 with 360min elapsed after old UTC deadline, no abort; pressure both paths, stale, peer, disk, unexpected role, ancestry, service, I/O and timeout still STOP, verified TERM only, terminal reaped
+PASS synthetic only; no scope, signal, real target, runner, guest, network or altered live control
+rc 0
+== observer appends for a second server process (synthetic: no server, no request)
+PASS two opens of one response file
+rc 0
+== inert proof of the item 3 monitor rules (replay-14.py)
+PASS normal(): SHARED-w is recognised                                                             continues
+PASS normal(): ALPHA-r is recognised                                                              continues
+PASS normal(): ALPHA-w is recognised                                                              continues
+PASS normal(): INPUTS-w is recognised                                                             continues
+PASS normal(): OUTSIDE-r is recognised                                                            continues
+PASS normal(): LATE-r is recognised                                                               continues
+PASS normal(): LATE-w is recognised                                                               continues
+PASS normal(): COMPUTERS-w is recognised                                                          continues
+PASS normal(): a foreign folder stays itself (/host/w/home/ryan-ai)                               continues
+PASS normal(): a foreign folder stays itself (mx/r1/tmp/skl-home-Ab12Cd/.ssh)                     continues
+PASS normal(): a foreign folder stays itself (/w/home/ryan-ai/hdd_drive/ab27)                     continues
+PASS boot 1: an Install's first start shares nothing                                              continues
+PASS planned set 0, start 1 of it                                                                 continues
+PASS planned set 0, start 2 of it                                                                 continues
+PASS planned set 1, start 1 of it                                                                 continues
+PASS planned set 1, start 2 of it                                                                 continues
+PASS planned set 2, start 1 of it                                                                 continues
+PASS planned set 2, start 2 of it                                                                 continues
+PASS planned set 3, start 1 of it                                                                 continues
+PASS planned set 3, start 2 of it                                                                 continues
+PASS planned set 4, start 1 of it                                                                 continues
+PASS planned set 4, start 2 of it                                                                 continues
+PASS a later start with no folders                                                                STOP
+PASS an Install's first start with folders                                                        STOP
+PASS one folder too many                                                                          STOP
+PASS a planned folder missing                                                                     STOP
+PASS access differs from the mount point                                                          STOP
+PASS cidata differs from lima.yaml                                                                STOP
+PASS skipping a planned set                                                                       STOP
+PASS going back a planned set                                                                     STOP
+PASS stale line without the guest's no-channel line                                               continues
+PASS stale line for the path just removed: allowed once                                           continues
+PASS a second stale line in the same boot: refused                                                continues
+PASS a failed mount of a folder still configured: refused                                         continues
+PASS guest after a removal: as configured                                                         continues
+PASS guest: something at the removed path                                                         STOP
+PASS guest: an extra 9p mount                                                                     STOP
+PASS end: not every planned set reached                                                           STOP
+PASS update start after the last planned set, no folders                                          continues
+PASS the start after the update shares the last set again                                         continues
+PASS a second update start                                                                        STOP
+PASS update start that shares a folder                                                            STOP
+PASS update start before the last planned set                                                     STOP
+PASS a start with no folders that no update announced                                             STOP
+PASS guest at the update start: no 9p mounts or entries, nothing at six paths                     continues
+PASS guest at the update start: the previous start's six entries left are recorded                continues
+PASS   and the record carries all six                                                             continues
+PASS guest at the update start: a saved 9p entry the previous start did not have                  STOP
+PASS guest at the update start: a 9p mount left                                                   STOP
+PASS guest at the update start: something at a previous path                                      STOP
+PASS update start, six paths, one line each: all six allowed                                      continues
+PASS   then a repeated path is refused                                                            STOP
+PASS update start: a path not mounted on the previous start is refused                            STOP
+PASS update start: a line without its tag's no-channel line is refused                            STOP
+PASS update start: a unit failure that is not a mount is refused                                  STOP
+PASS update start: a dependency failure that is not a mount is refused                            STOP
+PASS a non-update start with two removed paths: the second line is refused                        STOP
+PASS guest after the update: mounts and table equal the configuration                             continues
+PASS guest after the update: table not rewritten                                                  STOP
+PASS guest after the update: a folder not mounted                                                 STOP
+PASS after the update: any failed mount is refused                                                STOP
+PASS 14b's boot 15: its six recorded console lines                                                continues
+PASS 14b's boot 15: one of them again is refused                                                  STOP
+PASS 14b's boot 15: its recorded guest state (no 9p mounts, six entries left)                     continues
+PASS next start, same folders: a recorded failed-mount line is refused                            STOP
+PASS next start, same folders: mounts and table equal the configuration                           continues
+PASS in this suite a next start without late is not a planned set                                 STOP
+PASS next start, late removed since boot 14: its one line allowed                                 continues
+PASS   a second line for it is refused                                                            STOP
+PASS   a line for a folder still shared is refused                                                STOP
+PASS   the guest then: mounts and rewritten table equal the configuration                         continues
+PASS next start: the line without its tag's no-channel line is refused                            STOP
+PASS next start, guest: table still the pre-update one                                            STOP
+PASS next start, guest: a folder not mounted                                                      STOP
+PASS next start, guest: the removed folder still mounted                                          STOP
+PASS next start, guest: something at the removed path                                             STOP
+PASS next start, two removed since boot 14: one line each                                         continues
+PASS   a repeated path is refused                                                                 STOP
+PASS   end: that start not read in the guest                                                      STOP
+PASS the start after that one: the single-line rule again                                         STOP
+PASS 14c's split failed-mount line at the update start: judged, allowed                           continues
+PASS   and counted: the same path again is refused                                                STOP
+PASS the same split line on a start that removed nothing is refused                               STOP
+PASS the split line without its tag's no-channel line is refused                                  STOP
+PASS a line starting at 'Failed to mount' on an allowed path is judged, allowed                   continues
+PASS a unit failure in the same line as an allowed mount failure is refused                       STOP
+PASS kernel text before the split line is refused                                                 STOP
+PASS end of the full chain, every guest read recorded                                             continues
+PASS end: the start after the update not read in the guest                                        STOP
+PASS end: the update start not read in the guest                                                  STOP
+PASS end: every planned set reached but no update start                                           STOP
+PASS API-14a's recorded update line is recognised                                                 continues
+PASS the update's closing line does not open another                                              continues
+PASS API-08c's recorded extension log (3 forced stops)                                            continues
+PASS the forced-stop line, one line at a time                                                     continues
+PASS the same line in a guest console                                                             STOP
+PASS another 'timed out' line in the engine's log                                                 STOP
+PASS a stop with another limit                                                                    STOP
+PASS the forced line followed by another fault                                                    STOP
+PASS a machine file gone before the removal step                                                  STOP
+PASS a machine file gone during the removal step                                                  continues
+API-14 inert replay: 101 checks PASS
+== package repack, source equality and pre-launch state
+== package repack
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43447 a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+/home/ryan-ai/hdd_drive/ab27/api/pack/computer-engine-1.0.0.tar.gz 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+== source equality
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+2522 archived W server src, computers (with the committed kept-suite checks), fixtures and package files equal
+== pre-launch state
+2026-12-14T01:03:54+00:00
+scope unit ab27-5b5fca65-14.scope
+b837020e3c
+1000 2065 1082163 600 2908 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+1000 2065 821763 600 3830 /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+475a1bf47c899332355d8ce176b46d19f5c59d1c55e083505baa17456a56bbfd  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+1000 2082 3541943 755 124836408 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+3517c2df0b2f8cd7f422b4b8450ef81c6889f08eb03e281d6de9079b15e6a327  /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786437 700 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 826358 600 control
+5dcc5c708f45118cf88adc85b355b91994bb650cb1850c01c1d5f16f1060b428  guard.py
+99b0250b05714cc2779a98d5218b72db45a13a169bc42c89436323fa98a3abdb  monitor.py
+91ea9ae65072e67046eb81cfbc92db2fe64d15f8c1e9f45167c21aff8e68bb76  controls.py
+475a1bf47c899332355d8ce176b46d19f5c59d1c55e083505baa17456a56bbfd  observe.mjs
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+d5257ec2e69660864bd102703db662ab47d0160ba82b2d4f9654f71f63d603ed  bin/clean
+ce46af9078ec555bd2714759e8555cc51a45835cffdff0e7f5121c2d5f6e478e  logs/build.log
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/ui/index.html
+5cb4c07b7dc85a6f384c1a285ec12feac208bd7626602070452c8d5f7a67cc0a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts
+0e434c81c61638be0d6e1e82e8787fb6d10b8f58845c15696f6975c829e19006  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-older-pins.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+MemTotal: 32513863680 bytes
+MemAvailable: 27621273600 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 5007773696 bytes
+ 02:03:55 up 5 days, 11:25,  1 user,  load average: 1,54, 1,38, 1,77
+5588357120	/home/ryan-ai/hdd_drive/ab27
+2026-12-14T01:03:55+00:00
+PRE-LAUNCH OK

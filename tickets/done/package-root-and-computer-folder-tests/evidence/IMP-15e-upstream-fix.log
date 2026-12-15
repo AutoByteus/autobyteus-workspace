@@ -1,0 +1,19 @@
+# IMP-15e-upstream-fix | 837f5d521d | 2026-12-15T03:43:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r14-imp-chuX/scripts/imp-upstream-fix.sh
+## the commits on origin/personal since the old base that changed the file or its source module
+71f7cdc9c0 AutoByteus Implementation Engineer: test(autobyteus-27): align workspace folder units, live platform adapters and docs with 808 v4
+
+## the /System assertion at the old base (the case that failed on Linux) and at the tip
+old base:
+66:  it("refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder", async () => {
+68:    expect(await reasonOf("/System")).toBe("system");
+tip:
+86:  it("refuses /dev; a missing path or a file is not a folder", async () => {
+88:    if (process.platform === "darwin") expect(await reasonOf("/System")).toBe("system");
+103:describe("platform policy on simulated folders", () => {
+131:  it("keeps the macOS exclusions independent of the test host", async () => {
+133:    for (const system of ["/System", "/dev", "/cores", "/home", "/net", "/.hidden"]) {
+
+## the source module is unchanged by that ticket: 0 changed file(s) (0 = unchanged)
+## the tip's file is what this branch has: 0 difference(s) (0 = identical)
+# exit 0

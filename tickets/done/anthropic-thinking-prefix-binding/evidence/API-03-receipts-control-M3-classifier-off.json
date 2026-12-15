@@ -1,0 +1,181 @@
+{
+ "_header": {
+  "case": "API-03",
+  "command": "mutation M3 (classifier disabled) then vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts -t PM102-E2E-003",
+  "commit": "code under test 4f386fb71d (the ticket's HEAD adds only tickets/ files); the new test file is committed with this evidence",
+  "environment": "Linux (root container), node v22.23.5; built server from 'pnpm -C autobyteus-server-ts build'; env -i, NODE_ENV=development; live gate + test vault (Anthropic key only)",
+  "date": "2026-12-14T16:53:47Z"
+ },
+ "data": {
+  "PM102_E2E_003": {
+   "model": "claude-haiku-5-5",
+   "calls": [
+    {
+     "index": 0,
+     "status": 200,
+     "stopReasons": [
+      "tool_use"
+     ],
+     "errorBody": null,
+     "images": [
+      {
+       "panel": 0,
+       "digest": "faa8434c951e"
+      }
+     ],
+     "thinkingBlocks": 0,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 8
+    },
+    {
+     "index": 1,
+     "status": 400,
+     "stopReasons": [],
+     "errorBody": "{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.8.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \\\"drop_block\\\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content before this block differs from when it was created.\"},\"request_id\":\"req_011Ci1y3i1vyy8LdjUgZBtNG\"}",
+     "images": [
+      {
+       "panel": 1,
+       "digest": "2973f72387e2"
+      }
+     ],
+     "thinkingBlocks": 1,
+     "thinkingParameter": {
+      "type": "adaptive"
+     },
+     "effort": "high",
+     "messages": 10
+    }
+   ],
+   "frames": [
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_COMMAND_ACK",
+     "status": {
+      "status": "initializing",
+      "background_tasks_running": 0,
+      "last_turn_failed": false,
+      "recoverableBlock": null,
+      "agent_id": "pm102_upgrade_1797267203600_860cc686cf444e9cbb7493b6eb97efb5"
+     }
+    },
+    {
+     "type": "AGENT_STREAM_SNAPSHOT"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "initializing",
+     "last_turn_failed": false
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "running",
+     "last_turn_failed": false
+    },
+    {
+     "type": "TURN_STARTED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "USER_MESSAGE",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "SEGMENT_START",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "SEGMENT_END",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOKEN_USAGE_UPDATED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "TOOL_EXECUTION_STARTED",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_EXECUTION_SUCCEEDED",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "TOOL_LOG",
+     "turn_id": "turn_0002",
+     "tool_name": "run_bash"
+    },
+    {
+     "type": "ERROR",
+     "turn_id": "turn_0002",
+     "code": "LLM_PROVIDER_ERROR",
+     "message": "Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.8.content.0: Invalid `signature` in `thinki"
+    },
+    {
+     "type": "TURN_FAILED",
+     "turn_id": "turn_0002",
+     "code": "LLM_PROVIDER_ERROR",
+     "message": "Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.8.content.0: Invalid `signature` in `thinki"
+    },
+    {
+     "type": "ASSISTANT_COMPLETE"
+    },
+    {
+     "type": "TURN_COMPLETED",
+     "turn_id": "turn_0002"
+    },
+    {
+     "type": "AGENT_STATUS",
+     "status": "error",
+     "last_turn_failed": true
+    },
+    {
+     "type": "AGENT_INPUT_STATE"
+    }
+   ],
+   "refusedCalls": [
+    1
+   ],
+   "refusalTraces": 0,
+   "mediaStringsAfter": [
+    "workspace-003/screen.png"
+   ],
+   "pinnedAfter": 0
+  }
+ }
+}
