@@ -60,3 +60,5 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |14:51:41|API-10|Completed|Not Tested|Same load gate. Need iOS foreground, permission, lifetime, media, node/target switch, failures and demo UI.|
 |14:54:04|API-09|Checkpoint|-|Rule 9: AndroidX close on unmapped stage STARTED; driver resumed with different intent. Offline replay and private helper correction, API-09-close.log. No Android rerun.|
 |14:54:04|API-08|Checkpoint|-|DEC-014 e266ce3823 arrived. Load 34.59–35.10 during narrow teardown diagnosis. Only run the remaining iOS journey when eligible.|
+|14:55:34|API-09|Started|-|SD requires one rerun of shared Android journey with corrected MAIN/LAUNCHER foreground helper, separate from iOS. Prior evidence retained.|
+|14:56:45|API-09|Checkpoint|-|Corrected foreground helper, retained both APKs, fresh unbooted AVD. Offline page checker verified on prior journal only. API-09-assertion-preflight.log. Rerun still required.|

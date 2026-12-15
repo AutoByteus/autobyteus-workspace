@@ -1,0 +1,23 @@
+# API-09 2026-12-15 macOS arm64 Node v22.23.1 7e9a14c56a env -i temporary HOME. Rule 9 offline assertion checker preflight (prior page observations, not the device rerun)
+Input: API-09 private structured page journal, at the same steps logged in API-09.log. Corrected initial lookup for the silent native command (no JS output); use last page state before it.
+observations 106 states 50
+PASS Fact Checker appended to unsent draft
+PASS Org planner appended to unsent draft
+PASS Team lead appended to unsent draft
+PASS can edit EditedAgent
+PASS can edit EditedTeam
+PASS can edit Edited
+PASS Send alone before ready
+PASS ready after hidden and visible
+PASS two real permission declines before first start
+PASS INTERRUPTED twice
+PASS BACKGROUND twice
+PASS no recordingFinished from third success until deliberately silent recording
+PASS late stop on other agent leaves edited draft alone
+PASS message + intact draft: Dictation needs
+PASS message + intact draft: No speech detected
+PASS message + intact draft: Voice Input is off
+PASS message + intact draft: Could not reach
+PASS message + intact draft: Voice Input is not installed
+PASS off and removed hide action
+All page checks passed
