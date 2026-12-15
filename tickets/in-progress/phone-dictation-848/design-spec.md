@@ -254,6 +254,7 @@ The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plu
   - `MainActivity.onStop` (not `onPause`: the permission dialog fires `onPause`, so ending there would cancel UC-005's own start) → `cancel(BACKGROUND)`;
   - `destroyWebHost()` (`MainActivity.kt:420`, run on every node switch and page close) and the web host's `onPageStarted` (a new document) → `cancel()` with no reply, because the page is gone;
   - `AudioManager` focus loss → `cancel(INTERRUPTED)`;
+  - an `AudioRecord` read error (the input went away) → `cancel(INTERRUPTED)` (DEC-013);
   - `playMedia` arriving while recording → `cancel(INTERRUPTED)` before the player starts.
 - **How a request arrives:** `ShellBridge` passes the three B-1 requests through `ShellBridge.Actions` (`onStartRecording(id, reply)`, `onStopRecording(id, reply)`, `onCancelRecording(id)`), which `MainActivity` implements by calling the coordinator. `reply` posts to that page's `replyProxy`, and the coordinator drops it after a cancel.
 - **Edges:** `MainActivity → VoiceRecordingCoordinator → VoiceRecorder`; `ShellBridge → ShellBridge.Actions` (its own interface, as today).
@@ -263,6 +264,7 @@ The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plu
 - **Ends:**
   - the scene's `sceneDidEnterBackground` (not `sceneWillResignActive`, which the permission alert fires; it reaches the handler through the existing scene notification) → `cancel(BACKGROUND)`;
   - `AVAudioSession.interruptionNotification` → `cancel(INTERRUPTED)`;
+  - an input loss → `cancel(INTERRUPTED)` (IR-004, DEC-013): an `AVAudioSession.routeChangeNotification` with reason `oldDeviceUnavailable` (the input in use went away), or an `AVAudioEngineConfigurationChange` that stopped the engine. Other route changes are only observed;
   - the web view's `didStartProvisionalNavigation` (a new document), and the handler's `deinit` when `AppShellCoordinator.openPage` (`:224`) replaces the shell on a node switch → `cancel()` with no reply;
   - `playMedia` arriving while recording → `cancel(INTERRUPTED)` before the player starts.
 - **The permission:** `AVAudioApplication.requestRecordPermission`, inside `ShellVoiceRecorder.start`.
