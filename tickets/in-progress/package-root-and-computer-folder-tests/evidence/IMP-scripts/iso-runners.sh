@@ -1,0 +1,6 @@
+# Two more isolated runners (after `source $D/lib`).
+# isosys: the same private loopback-only namespace plus a private mount namespace with a test-owned /System.
+isosys(){ env -i PATH="$PATH" HOME="$D/home" TMPDIR="$D/temp" COREPACK_HOME=/root/.cache/node/corepack COREPACK_ENABLE_NETWORK=0 NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 unshare --user --map-root-user --net --mount -- sh "$D/scripts/with-system.sh" sh -ec 'echo "Private net: loopback only; /System: $(ls -ld /System | cut -c1-10) (test-owned)"; exec "$@"' sh "$@"; }
+# isonobody: a private network namespace with NO interface up, not even loopback (this container lacks CAP_NET_ADMIN, so a plain-root
+# namespace cannot bring `lo` up), then an ordinary user (uid/gid 65534, no groups): the real permission model.
+isonobody(){ env -i PATH="/usr/local/bin:/usr/bin:/bin" HOME="$D/nhome" TMPDIR="$D/ntemp" NO_COLOR=1 NUXT_TELEMETRY_DISABLED=1 unshare --net -- setpriv --reuid=65534 --regid=65534 --clear-groups sh -ec 'echo "Private net: no interface up (not even loopback); uid $(id -u) gid $(id -g) groups [$(id -G)]; network interfaces seen by this namespace (/proc/net/dev): $(awk "NR>2{sub(\":.*\",\"\",\$1); printf \"%s \", \$1}" /proc/net/dev)"; exec "$@"' sh "$@"; }

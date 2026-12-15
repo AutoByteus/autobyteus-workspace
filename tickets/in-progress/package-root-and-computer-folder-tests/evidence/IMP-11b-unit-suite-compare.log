@@ -1,0 +1,33 @@
+# IMP-11b-unit-suite-compare | 0db333f960 | 2026-12-15T03:36:26Z | python3 evidence/IMP-scripts/imp-unit-compare.py (reads the IMP-05 and IMP-11 console logs)
+# before (base code):  Test Files 6 failed | 1248 passed | 5 skipped (1259) |  Tests 10 failed | 10845 passed | 15 skipped (10870)
+# after  (the change): Test Files 4 failed | 1250 passed | 5 skipped (1259) |  Tests 6 failed | 10849 passed | 15 skipped (10870)
+# files with a result line: before 1259, after 1259
+# failing cases: before 10, after 6
+
+## failing before and not after (fixed): 5
+   - tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+   - tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recover
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+   - tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder
+
+## failing after and not before (new): 1
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+
+## files whose test count or status differs:
+    tests/unit/agent-package-definitions/unreadable-package-root.test.ts ('❯', 2) -> ('✓', 2)
+    tests/unit/computers/computer-folder-refusals.test.ts ('❯', 7) -> ('✓', 7)
+
+## failing in both (the known-red list at the base): 5
+    tests/architecture/others/web-generated-graphql-current.test.ts 1 case(s)
+    tests/unit/api/graphql/updates/update-notifications-schema.test.ts 1 case(s)
+    tests/unit/api/rest/user-files/user-file-routes.test.ts 2 case(s)
+    tests/unit/config/app-config.test.ts 1 case(s)
+
+## the ETag flake family (user-file-routes F3, F9–F15), failing cases by run:
+   before: ['F10 team member file change', 'F13 message reference, Team root', 'F3 uploaded media', 'F9 run file change']
+   after:  ['F10 team member file change', 'F14 message reference, Org root', 'F3 uploaded media']
+
+## the target files' failing cases at the base: 3 | of them fixed: 3
+## fixed outside the flake family: 3 | newly failing outside the flake family: 0
+## result: all 3 target failures fixed and nothing else changed outside the flake family: True
