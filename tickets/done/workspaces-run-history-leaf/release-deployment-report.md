@@ -25,3 +25,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 DEC-004 authorizes finalization only. No ticket branch publication under project workflow. No SDK changes, dry run, release notes, bump, tag, publication, rollout, deployment or data transition. Incoming beta version belongs to a different delivery.
 
 Both integrated typechecks passed with zero production errors and matching test baselines (server 848, web 85); Nuxt duplicate import warnings unrelated.
+
+## Repository finalization
+
+Archived under tickets/done/workspaces-run-history-leaf on codex/workspaces-run-history-leaf as af43624be0. After the ticket secret scan and re-fetch, merged with --no-ff on finalize/workspaces-run-history-leaf as 31e4170768ef993da0b289d0877ab875a11a722b. Verified parent two equals the ticket, parent one equals 7570ade7f8 and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD 31e4170768, same three removals, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Typecheck and behavioral evidence stands; only records and the guide changed after integration.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from d8e37e680b to 31e4170768. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback: git revert -m 1 31e4170768 restores the previous type dependency; no external rollback.
