@@ -1,0 +1,12 @@
+# IMP-13 | 2026-12-15 | macOS Node 22.23.1 pnpm 10.28.2 | sanitized JS environment
+# IR-002 | 88ee610ef6 (precommit for IMP-10–13; docs/blank line excluded)
+# Nuxt dev plus node /tmp/771ir2preview.cjs; rootcheck lines are console.log traces printed with the harness’s fixed "error" prefix, not errors
+# Source log(s) in /tmp: 771ir2viewlog
+
+nuxt 77103 56515 56514
+159.0.8154.59
+error rootcheck {"root":{"kind":"agent_team","runId":"task-team"},"agentRunId":"worker","turnId":"turn1"}
+error rootcheck {"root":{"kind":"agent_team","runId":"task-team"},"agentRunId":"worker","turnId":"turn1"}
+error rootcheck {"root":{"kind":"agent_team","runId":"task-team"},"agentRunId":"worker","turnId":"turn1"}
+submitted sonnet
+removed disposable renderer fixture, home and server

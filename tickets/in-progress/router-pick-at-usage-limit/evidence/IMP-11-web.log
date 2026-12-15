@@ -1,0 +1,12 @@
+# IMP-11 | 2026-12-15 | macOS Node 22.23.1 pnpm 10.28.2 | sanitized JS environment
+# IR-002 | 88ee610ef6 (precommit for IMP-10–13; docs/blank line excluded)
+# pnpm -C autobyteus-web test:nuxt activeContextStore.spec TurnFailureSwitchPicker.spec TurnFailureSegment.spec switchProposalReading.spec --run --maxWorkers=2
+# Source log(s) in /tmp: 771ir2web
+
+✓ stores/__tests__/agent-runs/activeContextStore.spec.ts (26 tests) 60ms
+ ✓ components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts (18 tests) 128ms
+ ✓ services/runContinuation/__tests__/switchProposalReading.spec.ts (4 tests) 4ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (19 tests) 104ms
+ Test Files  4 passed (4)
+      Tests  67 passed (67)
+   Duration  10.00s (transform 4.36s, setup 16.97s, collect 638ms, tests 295ms, environment 746ms, prepare 480ms)

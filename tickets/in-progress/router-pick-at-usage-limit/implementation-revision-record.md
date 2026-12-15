@@ -5,6 +5,7 @@
 | Revision ID | Trigger | Findings | Classification | Related revisions | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture review round 8 | N/A | Initial Baseline | SR-014/015/016, ARCH-REV-006/007/008 | Ready for independent code review |
+| IR-002 | Code review CRR-001 | CR-001–005 | Local Fix | SR-014–017, ARCH-REV-008, CRR-001 | Ready for targeted delta review |
 
 ## Revision Entries
 
@@ -15,3 +16,12 @@
 - Unified router request and validated settings, usage-limit mode/proposal and switch records, peer listing, held remote start and notice, GraphQL and localized web UI with peer-only desktop and phone settings. Updated scoped server and web tests and module docs.
 - IMP-03 pre-migration failures superseded for affected files by IMP-04 (536 pass). IMP-05 (90 pass), IMP-06–09 gates and observed rendering in handoff. No broad repeat of server suite or API/E2E claim.
 - Large / High, next Code Review. Remaining: real multi-node, restart and cross-screen behavior, live and integrated validation. A peer start interrupted by restart is not idempotent.
+
+### IR-002 — Delegated execution roots and one proposal policy
+
+- Trigger: Code Reviewer [CRR-001](code-review-report.md), IR-001 failed. Classification Local Fix. Related SR-014/015/016, SR-017 contract clarification, ARCH-REV-008, CRR-001; API-REV/DR N/A.
+- Current authority: [implementation-handoff.md](implementation-handoff.md), `bf47aa6014..88ee610ef6`. UC-001/002/003/005/006/007. Large / High confirmed; no changed behavior requirement.
+- CR-001/005: activeContextStore uses the interaction binding's browse subject, not the enclosing workspace. Task agents own standalone roots and task Team members use their Team. Reject mismatched standalone roots. Added store target matrix and composition tests of Agent metadata, Team/Org locators, nonmembers and active vs stored ownership.
+- CR-002: usageLimitAction in model-routing-settings, injected through the listener port and read by SwitchProposals. Composition projects the same active ownership to the listener and RunFailureFacts; inactive reads use stored metadata/tree.
+- CR-003/004: runtime-switch-types owns PROPOSED_BY, ProposedBy and the guard used by the proposal/switch logs and peer refusal reader; collaborator suggestion imports the type. Moved the misplaced chooser comment.
+- IMP-10–14 passed (151 server and 67 web; typechecks, targeted rendered binding and repo gates). No live transport verified. Next: targeted source review of CR-001–005, then independent executable validation.

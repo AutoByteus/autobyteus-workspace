@@ -7,11 +7,11 @@ changed, so the design's citations hold).
 
 ## Upstream Artifact Package
 
-All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-016 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-008, building on ARCH-REV-006. SR-016 supersedes the designated parts of SR-015; its peer, card and records terms remain. No separate UI package or rework trigger.
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-017 (contract clarification only) and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-008, building on ARCH-REV-006. SR-016 supersedes the designated parts of SR-015; its peer, card and records terms remain. No separate UI package. Rework trigger: [code-review-report.md](code-review-report.md), [code-review-revision-record.md](code-review-revision-record.md), CRR-001.
 
 ## Current Implementation Summary
 
-Initial, [IR-001](implementation-revision-record.md); SR-014/015/016; ARCH-REV-006/007/008. CRR, API-REV, DR, triggering findings: N/A. Source through `1f13cee44d` (base `940936fd26`): server routing `3f01a72a69`, peer delegation `edc1dfe6dc`, type ownership `4bb3e59e60`, UI/validation/contracts `1771bb5475`, refusal refresh `fe83bdd0e1`, EOF only `1f13cee44d`. All work on ticket branch, no release.
+Rework [IR-002](implementation-revision-record.md), Local Fix for CRR-001 CR-001–005. SR-014/015/016, SR-017 clarification; ARCH-REV-006/007/008; API-REV and DR N/A. Current source `88ee610ef6` (base `940936fd26`, delta since IR-001 `bf47aa6014`). Delegated failed turns read their own execution roots; both surfaces use the same usage-limit rule and active ownership; one proposer vocabulary validates stored lines and peer answers. No scope or migration change. Baseline: server routing `3f01a72a69`, peer delegation `edc1dfe6dc`, type ownership `4bb3e59e60`, UI/validation/contracts `1771bb5475`, refusal refresh `fe83bdd0e1`, EOF only `1f13cee44d`. All work on ticket branch, no release.
 
 ## Routing Classification
 
@@ -39,6 +39,8 @@ Server `src/{model-routing,run-events,agent-collaboration,remote-collaboration,a
 ## Important Assumptions
 
 Both peers speak the new contract. Same-node delegation retains its inherited floor (W18); an explicit peer choice is the delegator's to correct (W12). One process owns the pending log. Proposal budget is measured from the recorded failure: router due +35 s, card ASKING window +40 s (late reclassification uses the updated record). Settings and availability are checked on the executing node.
+
+The failed-turn picker and Continue eligibility now read the target binding's browse subject rather than its enclosing view, including a task opened under a Team. Peer runs have no local continuation root. Both live readers use the active run's application context; only an inactive lookup uses stored ownership. See IR-002.
 
 ## Known Risks
 
@@ -134,6 +136,10 @@ Coverage decisions: recorded per slice below as the code lands (`Needs Update` f
 | Existing underlying switches, closure-stop, ordinary launch defaults, journal readers, schema integration and local run-settings consumers with no renamed assertion | remaining picked cases | Still Valid | UC-002/004/005; no semantic change to those paths |
 | E2E/probe/CLI fixture references to retired names, implicit automatic mode or immediate peer refusals | llm-providers, agent-runs, remote-collaboration, runtime-switch | Needs Update by API/E2E | UC-001–008; see below |
 
+### IR-002 impact before CRR-001 corrections
+
+Same picked groups, especially agent-runs, runtime-switch, llm-providers, server-lifecycle/compositions, collaboration and remote-collaboration. Search: git grep -lE 'activeRunRoot|createRunFailureFacts|UsageLimitListener|SwitchProposals|ProposedBy|needsLaunchOf' -- '*.test.ts' '*.spec.ts' found only switch-proposals, usage-limit-listener and TurnFailureSegment. Needs Update: listener constructor fixtures; Add: root matrix in activeContextStore and run-failure-facts composition tests, including wrong member and active vs inactive ownership. Still Valid: picker/segment, proposals, stored records, peer and resolver tests. No changed GraphQL operations or layout.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -148,6 +154,14 @@ Coverage decisions: recorded per slice below as the code lands (`Needs Update` f
 | IMP-07 | Nuxt dev preview, Chrome 159, steps below | 1771bb5475 + card update committed in fe83bdd0e1 | UC-001/002/007 | Pass on observed states: overflow 0 twice, submitted sonnet, started team-42, refused model cleared with Start disabled, cancelled | IMP-07-render.log; IMP-07-{960,ready,390,refused}.png |
 | IMP-08 | pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py | fe83bdd0e1 | repository | Pass, 3627 files in 65 groups, all exit 0 | IMP-08-repository.log |
 | IMP-09 | pnpm -s check:module-cycles --ticket | 1f13cee44d | committed server/web dependencies | Pass, 0 new reciprocal pairs, 6 review findings below | IMP-09-cycles.log |
+| IMP-10 | server Vitest selectors in log | 88ee610ef6 | CR-001–005: facts, continuation, usage limits, logs, peer and resolver | Pass, 151 tests / 21 files | IMP-10-server.log |
+| IMP-11 | Nuxt Vitest filters in log | 88ee610ef6 | CR-001/005: binding matrix, picker, segment and reader | Pass, 67 tests / 4 files | IMP-11-web.log |
+| IMP-12 | server prepare:source then node scripts/typecheck.mjs; web typecheck | 88ee610ef6 | server + web | Pass, production 0, unchanged baselines | IMP-12-typecheck.log |
+| IMP-13 | Chrome 159 Nuxt dev, fixture below | 88ee610ef6 | UC-001, delegated Team member | Pass, task-team on every read, submitted sonnet | IMP-13-render.log, IMP-13-asking.png, IMP-13-ready.png |
+| IMP-14 | catalog, licensing, artifact hygiene, ticket module cycles | 88ee610ef6 | committed source | Pass, 3628 test files, zero new reciprocal pairs | IMP-14-gates.log |
+
+IR-002 checks IMP-10–13 used the changes before commit (only docs and one blank line excluded). IMP-14 ticket mode, target origin/personal fffc6a9fa7, base 940936fd26, HEAD 88ee610ef6: identical findings to IMP-09, same six dispositions. Reuse earlier unaffected checks including GraphQL, localization and other rendered states. No merge.
+
 
 IMP-09: ticket only, origin/personal fffc6a9fa7, base 940936fd26, candidate 1f13cee44d. Dispositions (first four cover IMP-02 as well):
 1. Server file group 402→407: retain. Pending/notices cross-links are type-only constructor ports; runtime tool resolution and discovery refusal rendering reuse existing platform tooling, not a second peer service.
@@ -168,6 +182,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 - 390×830 mobile route: inspected long title wrapping, peer settings, full-width actions and no horizontal overflow. Opened model sheet and selected; simulated Sonnet blocked on Start, saw refusal, cleared only stale selection, Start disabled, then Cancel.
 - Fixed non-editable peer settings, local catalog filtering on phone, unclear approval copy and stale options after refusal. Unit tests cover settings edits and preservation of incomplete phone selection across polling. Disposable page removed. Nuxt logged duplicate auto-import warnings and transient app-manifest pre-transform warnings during dev startup; controls rendered and completed, no page error in captured interactions.
 - Limits: English/light only for direct inspection, local failed-picker fixture has no local thinking schema, no visual verification of Chinese/dark, keyboard-only, all failure variants or full conversation navigation. Check those and actual backend synchronization downstream.
+
+IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
 
