@@ -1,4 +1,4 @@
-import type { LaunchSettings } from "./runtime-request.js";
+import type { LaunchSettings } from "./router-choice.js";
 
 /** A runtime and model, as a switch moves between them. */
 export type SwitchLaunch = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;

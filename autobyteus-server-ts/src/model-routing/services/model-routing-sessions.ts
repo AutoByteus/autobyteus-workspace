@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { RunModelValidationContext } from "../../llm-management/domain/run-model-selection.js";
-import type { RouterChoice, RuntimeRequest, RuntimeRequestOutcome } from "../domain/runtime-request.js";
+import type { RouterChoice } from "../domain/router-choice.js";
+import type { RuntimeRequest, RuntimeRequestOutcome } from "../domain/runtime-request.js";
 
 /** A task kind is a short label (REQ-011, D7). */
 export const TASK_KIND_MAX_LENGTH = 40;

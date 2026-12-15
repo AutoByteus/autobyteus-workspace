@@ -13,7 +13,7 @@ import {
 } from "../../launch-preferences/launch-usability-check.js";
 import type { FallbackLaunchPort, RuntimeExhaustionPort } from "../../launch-preferences/launch-fallback-ports.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
-import type { RouterChoice } from "../../model-routing/domain/runtime-request.js";
+import type { RouterChoice } from "../../model-routing/domain/router-choice.js";
 import type {
   DelegationRouting,
   DelegationWork,

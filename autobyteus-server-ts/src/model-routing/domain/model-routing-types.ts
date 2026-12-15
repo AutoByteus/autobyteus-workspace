@@ -1,5 +1,5 @@
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
-import type { RouterChoice } from "./runtime-request.js";
+import type { RouterChoice } from "./router-choice.js";
 
 /**
  * The Task a fresh delegated copy serves (design § SR-014 D1): a Project Task (key, Project, title), or a Task with no
