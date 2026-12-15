@@ -10,8 +10,9 @@
 - Supplemental Task Artifacts Reviewed: `handoff.md` (unchanged).
 - Relevant Solution Revision IDs: SR-001, SR-002, SR-003.
 - Architecture Review Revision Record: `tickets/in-progress/phone-dictation-848/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3, a narrow amendment.
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4, narrow. SR-004, commit `dd98844cf9`: AR-007's fix, DEC-008 and DEC-009. Commit `5e722a3da9` fixes L-002 to L-005.
+- Round 3 (ARCH-REV-003) was also a narrow amendment.
 - Trigger: commit `1a583a0d99`, after the founder's question.
   - REQ-001 now says the phone's microphone is the desktop's own `VoiceInputButton`, in the same place left of Send, at least 44×44 CSS px on the phone.
   - The file mapping gains one row: "`VoiceInputButton.vue` (or the composer's phone styles)".
@@ -277,16 +278,40 @@ None.
 
 ## Review Decision
 
-`Fail` (ARCH-REV-003), on the amendment only.
-- AR-007 leaves the owner of the phone's 44 px button size open between two files, and Owner-To-File drops to 8.
-- The rest of ARCH-REV-002's Pass stands.
-- The fix is one decision written into the file mapping.
+`Fail` (ARCH-REV-004), narrow.
+- AR-007 is resolved, and so are L-002 to L-005.
+- AR-008 is new and Medium: the composer's new padding rule (DEC-009) depends on whether the microphone is visible, and that decision has one owner today, inside `VoiceInputButton`. The design does not say how the composer learns it.
+- Everything else passes.
 
 ## Findings
 
 Round 1's Medium findings AR-001 to AR-006 and L-001 are resolved; see the record's ARCH-REV-002 entry.
 
-### AR-007 — The phone's 44 px button size has no single owner (Design Impact, Medium, Owner-To-File Mapping)
+### AR-008 — The composer's padding needs the microphone's visibility, which the button decides alone (Design Impact, Medium, Ownership Overlap And Reuse)
+
+- Protects: DEC-009 and REQ-001 (the text never runs under either button); UC-001 to UC-003 and UC-008.
+- Scope: Within Approved Scope. Changes approved behavior: No.
+- **Problem:**
+  - `AgentUserInputTextArea` now "derives the right padding of both the textarea and the mention mirror from the visible actions" (file map).
+  - Whether the microphone is visible is decided inside `VoiceInputButton`: `isVisible = voiceInputStore.isAvailable || ownsOperation` (`VoiceInputButton.vue:39-42`). The button keeps showing while it owns an operation, even after availability goes.
+  - The design does not say how the composer learns that fact.
+  - The likely implementation copies the condition into the composer, so the rule gets two owners. If the copy ever drifts, the padding no longer matches the button. Each of the other four surfaces that use the button would need the copy too.
+- **Required update:** name the one owner of the microphone's visibility and how the composer reads it. For example:
+  - CSS only: the wrapper's padding keyed on the button's presence (`:has(...)`), so nothing in script knows it;
+  - or one store getter or composable for "the microphone shows for this target", used by both the button and the composer.
+- **Why proportionate:** one sentence. It keeps a single visibility rule and a padding that matches the button by construction.
+- Recipient: Solution Designer.
+
+### AR-007 — The phone's 44 px button size has no single owner (Resolved in ARCH-REV-004)
+
+Resolved by SR-004:
+- `MobileRemoteAccessShell.vue` sets `--composer-action-size: 44px`, and is the one owner of the size.
+- `AgentUserInputTextArea` is the one owner of the action layout: it gives both buttons `var(--composer-action-size, 36px)` (the desktop keeps 36 px) and owns the padding of the textarea and the mirror (the mirror's padding prop is at `:12`).
+- Neither button has a runtime check.
+
+The original finding follows for the record.
+
+#### AR-007 (original text)
 
 - Protects: REQ-001 (the amended sentence), UC-001 to UC-003, UC-008 (the desktop is unchanged).
 - Scope: Within Approved Scope. Changes approved behavior: No.
@@ -341,19 +366,19 @@ The other open findings are all Low: writing only, changing neither what is buil
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — (AR-004 resolved) |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 9.5 | L-005 (AR-005 resolved) |
-| 6 | Dependency Graph | 9.5 | L-003 (AR-002 resolved) |
+| 5 | Ownership Overlap And Reuse | 8 | AR-008 (AR-005, L-005 resolved) |
+| 6 | Dependency Graph | 10 | — (AR-002, L-003 resolved) |
 | 7 | Interface Boundaries | 10 | — (AR-001 resolved) |
 | 8 | Shared Structures | 10 | — |
-| 9 | Owner-To-File Mapping | 8 | AR-007, L-004 (AR-006, L-001 resolved) |
+| 9 | Owner-To-File Mapping | 10 | — (AR-006, AR-007, L-001, L-004 resolved) |
 | 10 | Removal And Legacy | 10 | — |
-| 11 | Design Walk | 9.5 | L-002 (AR-003 resolved) |
+| 11 | Design Walk | 10 | — (AR-003, L-002 resolved) |
 
-- Overall: **9.7/10** (106.5/11). Category 9 is below the 9.5 bar because of AR-007. The other categories are carried from ARCH-REV-002.
+- Overall: **9.8/10** (108/11). Category 5 is below the 9.5 bar because of AR-008.
 
 ## Classification
 
-`Design Impact` (AR-007). No requirement change is needed.
+`Design Impact` (AR-008). No requirement change is needed.
 
 ## Recommended Recipient
 
@@ -364,9 +389,8 @@ Solution Designer.
 
 ## Residual Risks
 
-- **The phone's Send is 36 px** (`MessagePrimaryActionButton.vue:14,45`), below the phone's own 44 px rule (`remote_access.md:66`).
-  - With the amendment, a 44 px mic sits next to a 36 px Send.
-  - Whether Send follows is a scope question for the Solution Designer, as part of the founder's "same UI button like on desktop". It is not a finding here.
+- **The phone's Send:** settled by DEC-008, 44 px on the phone and unchanged on the desktop.
+- **DEC-009** changes one thing on the desktop: the text no longer runs under the microphone. It is recorded as a decision, and the founder was informed.
 
 - **The iOS node-switch end relies on the handler's `deinit`.** ARC makes that deterministic, but only while nothing holds the handler strongly. If the recorder's callbacks or the `AVAudioEngine` tap capture the handler strongly, the microphone stays open after the page is gone.
   - Implementation: capture the handler weakly in the recorder's callbacks.
@@ -380,13 +404,7 @@ Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (ARCH-REV-003, the amendment only)
+- Review Decision: `Fail` (ARCH-REV-004, narrow)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.7/10. Categories below 10:
-  - 5 Ownership 9.5 (L-005);
-  - 6 Dependency Graph 9.5 (L-003);
-  - 9 Owner-To-File 8 (AR-007, L-004);
-  - 11 Design Walk 9.5 (L-002).
-- Notes:
-  - Once the file-map row names one owner for the phone size, together with the text clearance, this returns to Pass.
-  - The four Lows can still be fixed in passing.
+- Score: overall 9.8/10. The only category below 10 is 5 Ownership, at 8 (AR-008).
+- Notes: once the design names the one owner of the microphone's visibility that the composer reads, the review is a Pass with every category at 10.

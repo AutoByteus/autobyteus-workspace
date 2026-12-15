@@ -7,6 +7,7 @@
 | ARCH-REV-001 | Round 1, Architecture Design Complete | SR-001, SR-002 | N/A | Fail | 8.9; 8 (categories 3, 5, 6, 7, 9, 11) | AR-001 to AR-006, L-001, L-002 |
 | ARCH-REV-002 | Round 2, revision for ARCH-REV-001 | SR-003 | Fail | Pass | 9.8; 9.5 (categories 5, 6, 9, 11) | AR-001 to AR-006, L-001 resolved; L-002 open; L-003 to L-005 new |
 | ARCH-REV-003 | Round 3, amendment `1a583a0d99` (the phone's 44 px button) | SR-003 (amendment) | Pass | Fail | 9.7; 8 (category 9) | AR-007 new; L-002 to L-005 carried |
+| ARCH-REV-004 | Round 4, SR-004 (`dd98844cf9`) and the Lows fix (`5e722a3da9`) | SR-004 | Fail | Fail | 9.8; 8 (category 5) | AR-007, L-002 to L-005 resolved; AR-008 new |
 
 ## Revision Entries
 
@@ -118,3 +119,36 @@ None.
 - Score change: 9.8 → 9.7. Category 9 goes from 9.5 to 8 (AR-007).
 - Recommended recipient: Solution Designer. The ARCH-REV-002 package is already with implementation; only the size rule waits.
 - Remaining risks or uncertainty: the phone's Send is 36 px, below the 44 px rule. Whether it follows is a scope question for the Solution Designer.
+
+### ARCH-REV-004 — AR-007 resolved; the microphone's visibility needs one owner for the new padding rule
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/tickets/in-progress/phone-dictation-848/design-review-report.md`
+- Review round and trigger: round 4, narrow.
+  - SR-004 (`dd98844cf9`): AR-007's fix, DEC-008 (Send is 44 px on the phone) and DEC-009 (the text clears the visible actions).
+  - `5e722a3da9`: the fixes for L-002 to L-005.
+- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md`, `requirements-doc.md`. Covers AR-007 and L-002 to L-005.
+- Relevant solution revision IDs: SR-004.
+- Prior authoritative decision: Fail (ARCH-REV-003).
+- Current authoritative decision: Fail (Design Impact), narrow.
+- What changed: the file map now has one size owner (the `/mobile` root's `--composer-action-size`) and one layout owner (`AgentUserInputTextArea`, for both buttons, the textarea and the mirror's padding, `:12`).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-007 | Open (Medium) | Resolved | SR-004 | The file-map rows for `MobileRemoteAccessShell.vue` and `AgentUserInputTextArea.vue`; no runtime check in either button |
+| L-002 | Open (Low) | Resolved | `5e722a3da9` | The Risks line now states app → page for both platforms |
+| L-003 | Open (Low) | Resolved | `5e722a3da9` | The Dependency Rules list the Android, iOS and web edges; no `ShellBridge → VoiceRecorder` |
+| L-004 | Open (Low) | Resolved | `5e722a3da9` | "Effective lines" matches the file map |
+| L-005 | Open (Low) | Resolved | `5e722a3da9` | The Overlap Check lists the session, the ends and the resume signal; the `computerDictationHome` row is updated |
+
+- New or remaining finding IDs: AR-008 (Medium, Ownership).
+  - DEC-009's padding needs the microphone's visibility.
+  - That visibility is decided only inside `VoiceInputButton` (`:39-42`, `isAvailable || ownsOperation`).
+  - The design does not say how the composer reads it, which invites a copied rule.
+- Material classification changes: none (Design Impact).
+- Score change: 9.7 → 9.8.
+  - Categories 6, 9 and 11 go to 10.
+  - Category 5 goes from 9.5 to 8 (AR-008; L-005 is resolved).
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: none new. DEC-009's single visible desktop change is recorded.
