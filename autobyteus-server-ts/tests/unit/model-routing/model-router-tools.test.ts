@@ -50,14 +50,16 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     const procedure = instructions.split("For each request:")[1]?.split("## What you know")[0];
     expect(procedure).toMatch(/^\s*1\. .*read .* in your semantic memory folder/);
     expect(procedure).toContain("first tool call");
-    expect(procedure).toMatch(/2\. If the file is missing or does not cover.*learn before choosing.*`search_memory`.*Read the journal lines.*Record/s);
+    expect(procedure).toMatch(/2\. If the file is missing.*agent or this kind of work.*must call `search_memory` next/);
+    expect(procedure).toMatch(/`search_memory` next.*read the matching journal lines.*record.*before calling `list_available_agent_runtimes`/);
     expect(procedure).toContain("3. Call `list_available_agent_runtimes` without arguments");
     expect(procedure).toMatch(/`blocked`.*`exhausted`.*not usable now/);
     expect(procedure).toMatch(/full list omits settings.*4\. .*must call `list_available_agent_runtimes` with `runtime`/s);
     expect(procedure).toMatch(/Use `\{\}` only if the focused report shows no settings.*Answer with `propose_runtime_and_model`/s);
     expect(instructions).not.toContain("Usable now");
     expect(procedure).toContain("already read it in this conversation and it has not changed");
-    expect(procedure).toContain("If the file does not exist, continue");
+    expect(procedure).toContain("If the file does not exist, go to step 2 and learn.");
+    expect(procedure).toContain("Read, learn when needed, and propose in that same turn.");
     expect(procedure).toContain("what you learned from that file");
     expect(procedure).toMatch(/Record .*model-routing-knowledge.md.*3\. Call .*Choose, for every agent/s);
     expect(procedure).toContain("time limit the platform states");
