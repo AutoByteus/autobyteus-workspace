@@ -1,4 +1,6 @@
-# Implementation handoff — autobyteus-843 round 1 (Windows installs for the current user only)
+# Implementation handoff — autobyteus-843 (round 1: Windows installs for the current user only; round 2 below: Tailscale recognition, UC-5)
+
+**Round 1 (below) passed code review (CRR-001). Round 2 (change 6, IR-002) starts at "# Round 2" further down.**
 
 **Implemented and checked on macOS; ready for source review (Small / High).** Source at `9e0d97bc5e` on the rename commit `3da850f932`, branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. **Nothing has run on Windows**: how the installer behaves (pages, elevation, the go-back, leftovers) is open until the isolated Windows runners run AC-1…AC-6. The founder's PC is untouched.
 
@@ -177,9 +179,81 @@ Yes: AC-1…AC-6 on the isolated Windows runners. After the merge, the release's
 
 ---
 
-# Round 2 (IR-002): change 6, Tailscale recognition (UC-5, REQ-8, AC-8) — IN PROGRESS
+# Round 2 (IR-002): change 6, Tailscale recognition (UC-5, REQ-8, AC-8)
 
-Routed by the Architecture Reviewer after ARCH-REV-004 (Pass, 10/10, SR-004 at `2bc38ab5ac`). Small / High as designed. The installer part above is unchanged and passed code review (CRR-001).
+**Implemented and checked on macOS; ready for source review (Small / High).** Source at `92f464617c` (tests, code and the two rule docs in one commit), on top of round 1 (`3da850f932`, `9e0d97bc5e`; CRR-001 Pass), branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. **Not shown here:** a phone reaching the node over a real tailnet (AC-8 says so too: no tailnet on a runner); what the Windows app's Phone Setup then offers is for the founder's PC after the beta, with his word.
+
+## Upstream Artifact Package
+
+Same ticket folder as round 1. New since round 1: SR-003 (UC-5, REQ-8, DEC-5), SR-004 (ARCH-REV-003 Fail, AR-002 one owner of Tailscale's ranges and of the per-interface check, AR-003 the header; resolved), ARCH-REV-004 Pass 10/10 at `2bc38ab5ac`; `evidence/FU-843-01-tailscale-greyed.txt` (the founder's PC, read-only); investigation P-7. Design: `design-spec.md` change 6.
+
+## Current Implementation Summary
+
+Phone Setup's Tailscale way was greyed on Windows: the node's classifier excluded a `100.64/10` address that has a hardware address as carrier-grade NAT before it looked for any Tailscale mark, and Windows' mirrored WSL shows Tailscale's adapter (`eth2`) with a hardware address. Now (`autobyteus-server-ts/src/remote-access/services/`):
+
+- `network-interface-classifier.ts`: new export `tailscaleRangeAddressesOf(entries, interfaceName)` (that interface's addresses, `%zone` removed, inside `createIpNetworkSet(TAILSCALE_NETWORKS)` from `node-access/domain/ip-network.ts`, the one owner of Tailscale's ranges). `listTailscaleRangeTunnelAddresses` is renamed `listTailscaleRangeAddresses` and returns every considered `100.64/10` address, with or without a hardware address (each gets its one 1 s reverse lookup). In `classifyInterfaces` a `100.64/10` address is Tailscale on any one mark: its interface name starts with `tailscale`, its interface has a Tailscale IPv6 address (`tailscaleRangeAddressesOf` returns an IPv6 one), or its reverse name ends in `.ts.net`. The marks are checked first, then the old rules: with a hardware address and no mark, excluded; without one, the local network. `tailscale ??=` still keeps the first confirmed address.
+- `node-network-service.ts`: `tailscaleInterfaceAddresses` calls the helper; its local `tailscaleNetworks` set and the two imports are gone; the one caller uses the new name. `ip-address-ranges.ts` is unchanged.
+- Docs: `autobyteus-server-ts/docs/features/remote_access.md` (the lookup sentence, rules 1, 2 and 4) and `autobyteus-web/docs/remote_access.md` (the Tailscale row states the same marks).
+- `release-notes.md`: the second line (DEC-5) under `## Fixes`.
+- Implementation cycle: `Local Fix`-free continuation of the same ticket, ID `IR-002`. Related: SR-003, SR-004; ARCH-REV-003, ARCH-REV-004; CRR-001 (round 1, unchanged). Triggering findings: none (new design scope).
+
+## Routing Classification (Mandatory)
+
+- Task size **Small**, architectural risk **High**: confirmed, as design-spec.md and ARCH-REV-004. Change 6 is one server module and one small reuse, no API, data or desktop change. The effect that keeps it High: the marks decide which local addresses admission treats as this computer's Tailscale addresses (below).
+- Selected route: **Code Review** (rule: architectural risk High). Lightweight self-review: Not Applicable.
+- New design impact or escalation trigger: **None.**
+
+## Reviewed Behavior Implementation Trace
+
+| UC / REQ / AC | Approved Change / Preserved Outcome | Implemented Path / Key Files | Result |
+| --- | --- | --- | --- |
+| UC-5, REQ-8, AC-8: the founder's mirrored shape (`eth2`, hardware address, `100.94.167.5`, `fd7a:115c:a1e0::8829:a706`, a `.ts.net` reverse name) | Tailscale, with its DNS name; `192.168.x` stays the local network | `classifyInterfaces` marks first | Unit test; mutations M0, M4 (IMP-10) |
+| `.ts.net` name only; IPv6 only; `tailscale*` name only | Each alone confirms it, with a hardware address | the three marks | Unit tests; M1, M2, M3 |
+| Carrier-grade NAT (hardware address, no mark, even with another interface's Tailscale IPv6) | Excluded, as today | `else if (!hasHardwareAddress)` after the marks; the IPv6 mark is per interface | Unit test; M5, M8 |
+| NetBird-like `wt0` tunnel (no hardware address, no mark) | Local network, as today | same | Unit test |
+| macOS / Linux shapes | Unchanged | | Existing tests pass unchanged (macOS: renamed function only) |
+| Lookup list | One reverse lookup per considered `100.64/10` address, hardware address or not; nothing else | `listTailscaleRangeAddresses` | Unit tests (classifier, service); M6 |
+| Admission facts | The interface's Tailscale IPv4 and IPv6 addresses, `%zone` removed, through the one helper | `tailscaleInterfaceAddresses` → `tailscaleRangeAddressesOf` | Service test (mirrored shape with `%eth2`); helper test; M7, M9 |
+| Not changed (design) | the desktop, the Tailscale Serve command, IPv6 offering (IPv4 only), NAT-mode WSL (`tailscale: null`) | | no diff there |
+
+- Within the requirements doc's Scope Guardrail: **Yes** (DEC-5).
+
+## Key Files Or Areas
+
+`autobyteus-server-ts/src/remote-access/services/network-interface-classifier.ts`, `node-network-service.ts`; tests `tests/unit/remote-access/network-interface-classifier.test.ts` (+10 cases, 17 in all), `node-network-service.test.ts` (1 updated, 1 added); `autobyteus-server-ts/docs/features/remote_access.md`; `autobyteus-web/docs/remote_access.md`; `release-notes.md`, `follow-ups.md` (FU-843-04).
+
+## Important Assumptions
+
+Where I chose inside the design:
+
+- The IPv6 mark is `isIP(address) === 6` over `tailscaleRangeAddressesOf(...)` (the design: "contains an IPv6 address").
+- The helper takes only entries with family `IPv4` or `IPv6`. The old inline code treated every non-`IPv6` family as IPv4; `flattenNetworkInterfaces` only ever gives those two for real interfaces.
+- Interface-name mark: still case-insensitive `tailscale*`, as before.
+- The helper's caller `tailscaleInterfaceAddresses` returns `[]` when the Tailscale address has no entry (the old code filtered on `undefined` and also got `[]`).
+
+## Known Risks
+
+- **Admission.** `network-admission.ts` lets in a client in Tailscale's ranges that arrived at one of the node's own `tailscaleAddresses`. Those addresses are now the confirmed Tailscale interface's IPv4 and IPv6 ranges, so on mirrored WSL they include `eth2`'s: that is the intended effect of DEC-5. A false positive needs a non-Tailscale interface with a `tailscale*` name, a `fd7a:115c:a1e0::/48` address, or a `.ts.net` reverse name for its `100.64/10` address. Carrier-grade NAT users get no new admission: they have none of these marks and stay excluded (AC-8 case, M5).
+- One extra reverse lookup (1 s limit, in parallel) per carrier-grade-NAT address, at each network read.
+- Not shown without a tailnet: a phone reaching the node over Tailscale through the Windows/Hyper-V firewall (design AC-8 note).
+
+## Task Design Health Assessment Implementation Check
+
+- As the design: no refactor beyond the one owner (`tailscaleRangeAddressesOf` replaces the service's local copy). Challenged as `Design Impact`: No. FU-843-03 (the IPv4 range's second owner, `isIpv4TailscaleRange`) stays out of scope.
+- Sizes: `network-interface-classifier.ts` 161 → 178 lines, `node-network-service.ts` 239 → 233; both under 500, no changed-line delta over 220 in one source file (the test file grew by about 110 lines; tests are outside the limit).
+
+## Legacy / Compatibility Removal Check
+
+- Compatibility mechanisms introduced: **None.** The old name `listTailscaleRangeTunnelAddresses` is renamed, not kept; the service's local `tailscaleNetworks` set is removed (Core Principle 17).
+- Dead code elsewhere, in `follow-ups.md`: FU-843-02 (round 1), FU-843-03 (the second owner of the IPv4 range, from ARCH-REV-003), **FU-843-04 (urgent)**: the `native-input-history` harness test is red on the base (IMP-08).
+
+## Persisted Data Transition Check
+
+**Not Affected.** The node reads interfaces and one reverse name per address; nothing is stored.
+
+## Environment Or Dependency Notes
+
+macOS 26.5.2 arm64, Node 22.23.1, one heavy run at a time under `env -i` with scratch HOME and TMPDIR; load averages 50 to 106 (the machine was busy). The e2e suites that need a built server ran after `pnpm -C autobyteus-server-ts build` (output is git-ignored). The mutation run used a scratch copy of the committed files, not the shared worktree (the API/E2E engineer works there).
 
 ## Test Impact Plan, change 6 (written before the code)
 
@@ -210,3 +284,32 @@ Coverage decisions:
 | classifier: lookup list for `100.64/10` with and without a hardware address | `remote-access` | Add | AC-8 | one lookup each |
 | service: lookup list; the helper through admission facts | `remote-access` | Needs Update + Add | AC-8 | the old title says "tunnel addresses" only |
 | `network-admission.test.ts`, `provider-switch.test.ts`, `vpn-facts.test.ts`, e2e | `node-access`, `remote-collaboration`, `remote-access` | Still Valid | — | no name they use changes |
+
+## Checks Run (round 2)
+
+Evidence in `evidence/`, each starting with its check ID, command, commit, environment and date; scripts beside them.
+
+| Check ID | Command Or Steps | Commit | Code It Exercises | Behavior / Criteria IDs | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-06 | `groups.sh`: server unit, server e2e, the one server integration pair, `others` (scripts-node, autobyteus-ts, web-nuxt, the two harnesses) | `92f464617c` | the picked groups | AC-8, REQ-8; preserved Phone Setup and admission behavior | Pass with three results that are not the change's (IMP-08, IMP-09) | [log](evidence/IMP-06-groups.log) · [script](evidence/IMP-06-groups.sh) | server-unit "1008 passed", 1 timeout; scripts-node "# pass 116"; autobyteus-ts 4 passed; web-nuxt 18 passed; conversation-order 85 passed |
+| IMP-07 | `gates.sh`: server typecheck, web typecheck, test catalog, module cycles `--ticket`, licensing, hygiene | `92f464617c` | the repository's gates | the new import edge closes no cycle | Pass | [log](evidence/IMP-07-gates.log) · [script](evidence/IMP-07-gates.sh) | server "production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)"; web "(baseline 85 in 35 files)"; "no new reciprocal folder pair"; "3619 test files in 65 groups ... OK" |
+| IMP-08 | `rerun.sh`: the timed-out test alone; every server-e2e file with per-file result; the harness alone | `92f464617c` | the three IMP-06 results | — | tracked-imports passes alone; the 11 e2e failures are `TEST_SERVER_BUILD_REQUIRED` or a missing `dist` file; the harness fails on a deleted import that the base has too (FU-843-04) | [log](evidence/IMP-08-harness-and-e2e-environment.log) · [script](evidence/IMP-08-rerun.sh) | "2 passed" for tracked-imports; "TEST_SERVER_BUILD_REQUIRED"; "Failed to resolve import ... agentRunCollaborationChildHydration" |
+| IMP-09 | `e2e-built.sh`: `pnpm -C autobyteus-server-ts build`, then the 11 files | `92f464617c` | real-server suites (private-network two servers, pairing by request, secret vault, credential proxy) with the changed network service | REQ-8 (no regression) | Pass | [log](evidence/IMP-09-e2e-built.log) · [script](evidence/IMP-09-e2e-built.sh) | "11 passed \| 1 skipped (12)"; "42 passed \| 2 skipped" |
+| IMP-10 | `mutate.py` on a scratch copy: the classifier test against the classifier as before this change and nine one-rule mutations | `92f464617c` | the classifier test file (17 cases) | AC-8 | Pass | [log](evidence/IMP-10-classifier-mutations.log) · [script](evidence/IMP-10-classifier-mutations.py) | M0 "9 failed"; M1…M9 each fail the case that owns the rule; "restored identical: True" |
+
+- Not run, and why: a real tailnet or a phone over Tailscale (no key, no tailnet on a runner; the founder's PC needs his word); the Windows app on mirrored WSL (API/E2E's runner or the PC); the `others` web-probe `native-video-node.mjs` (a browser probe that reads nothing of this change); the web layers of `remote-access`, `node-access` and `remote-collaboration` (no web code changed beyond one doc line; no web test imports the classifier); `server-integration` credential-proxy files (read nothing of change 6).
+- Base merged this round: No.
+
+## Frontend Rendered-Result Check
+
+Not Applicable: no screen changes. The desktop gets the same report from the node and offers the Tailscale way when it reaches the address.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+- The unit shapes of AC-8 are in `network-interface-classifier.test.ts`; nothing about them needs a runner.
+- The one thing worth a look on a mirrored-WSL Windows runner (or the founder's PC, with his word, after the beta): the node's `GET /rest/remote-access/network` shows `tailscale: { address: <100.x>, dnsName: ... }` and `wslNetworking: "mirrored"`, and Phone Setup offers the Tailscale way. A phone through Tailscale needs a real tailnet.
+- FU-843-04 is not 843's: a red harness test on the base (urgent row; told to the Solution Designer).
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+For change 6: none that a runner without a tailnet can add beyond the observation above. Round 1's AC-1…AC-6 on the isolated Windows runners are unchanged and still open.

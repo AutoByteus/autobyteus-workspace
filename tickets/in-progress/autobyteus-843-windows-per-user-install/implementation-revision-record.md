@@ -6,7 +6,8 @@ The current code and `implementation-handoff.md` remain authoritative; this reco
 
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
-| IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 (Pass, 10/10) | N/A | `Initial Baseline` | SR-001, SR-002, ARCH-REV-001, ARCH-REV-002 | Implemented and checked on macOS; source review next (Small / High) |
+| IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 (Pass, 10/10) | N/A | `Initial Baseline` | SR-001, SR-002, ARCH-REV-001, ARCH-REV-002 | Implemented and checked on macOS; code review Pass (CRR-001) |
+| IR-002 | Architecture Reviewer, ARCH-REV-004 (Pass, 10/10), SR-004 | N/A | `Initial Baseline` (change 6) | SR-003, SR-004, ARCH-REV-003, ARCH-REV-004 | Implemented and checked on macOS; source review next (Small / High) |
 
 ## Revision Entries
 
@@ -32,3 +33,23 @@ The current code and `implementation-handoff.md` remain authoritative; this reco
 - Local validation and result: IMP-01 compile of the real include passes and each of three misspelled copies fails at its own hook (the `customInstallMode` copy fails only after the uninstaller pass was built, so the guard works); IMP-02 mutations; IMP-03 `updates` Electron 282 passed, `updates` + `build-release` web 185 passed / 1 skipped, `others` 116 passed; IMP-04 gates (web typecheck at its baseline, guards, test catalog, module cycles, licensing, hygiene, `build.ts` outside `nsis` unchanged); IMP-05 NSIS source read for the go-back.
 - Next recipient or routing: Code Reviewer (Small / High route).
 - Remaining limitations or risks: the page, elevation and go-back behavior is unproven until the Windows runners run AC-1…AC-6; `/allusers` and `/currentuser` edge cases and the nested-parent limit are listed in the handoff.
+
+### IR-002 — Phone Setup recognises Tailscale on Windows (change 6, UC-5, REQ-8, AC-8)
+
+- Triggering role, report path, and round: Architecture Reviewer, `design-review-report.md` and `architecture-review-revision-record.md`, ARCH-REV-004 (Pass, 10/10, SR-004 at `2bc38ab5ac`); the scope came from SR-003 (the founder's DEC-5).
+- Triggering finding IDs: N/A (new design scope; the earlier AR-002 and AR-003 were resolved in SR-004 before this pass).
+- Classification: `Initial Baseline` of change 6 (a continuation of the same ticket after round 1).
+- Prior authoritative result: IR-001, Code Review Pass (CRR-001, 10/10); unchanged by this round.
+- Current authoritative result: source at `92f464617c` (one commit with tests, code and the two rule docs). Small / High, both confirmed. Ready for source review.
+- Related solution revision IDs: SR-003, SR-004.
+- Related architecture-review revision IDs: ARCH-REV-003 (Fail: AR-002, AR-003), ARCH-REV-004 (Pass).
+- Related code-review revision IDs: CRR-001 (round 1; this round not reviewed yet).
+- Related API/E2E revision IDs: N/A.
+- Related delivery revision IDs: N/A.
+- Why this baseline or implementation revision is recorded: the founder asked for the greyed Tailscale way on Windows to be fixed in this ticket and this beta (DEC-5).
+- Approved behavior or requirement IDs affected: REQ-8, AC-8, UC-5, DEC-5 (the release-notes fixes line).
+- Implementation delta: `network-interface-classifier.ts`: new `tailscaleRangeAddressesOf`; `listTailscaleRangeTunnelAddresses` renamed `listTailscaleRangeAddresses` and no longer limited to addresses without a hardware address; `classifyInterfaces` checks three marks (interface name, Tailscale IPv6 on the same interface, `.ts.net` reverse name) before the carrier-grade-NAT hardware-address rule. `node-network-service.ts`: its admission helper calls `tailscaleRangeAddressesOf`; its local Tailscale set and imports go. Tests: classifier +10 cases (17), service 1 updated and 1 added. Docs: server and web `remote_access.md`. Ticket: `release-notes.md` fixes line, `follow-ups.md` FU-843-04 (urgent, not 843's), evidence IMP-06…IMP-10.
+- Changed files or areas: `autobyteus-server-ts/src/remote-access/services/{network-interface-classifier,node-network-service}.ts`; `autobyteus-server-ts/tests/unit/remote-access/{network-interface-classifier,node-network-service}.test.ts`; `autobyteus-server-ts/docs/features/remote_access.md`; `autobyteus-web/docs/remote_access.md`.
+- Local validation and result: IMP-06 groups (with IMP-08 and IMP-09 explaining the three results that are not the change's: a load timeout that passes alone, 11 e2e files that need the built server and pass with it, and a harness red on the base), IMP-07 gates (both typechecks at baseline, no new module cycle, test catalog OK), IMP-10 mutations (M0 and nine one-rule variants, each fails the case that owns it).
+- Next recipient or routing: Code Reviewer (Small / High route).
+- Remaining limitations or risks: nothing shows a phone over a real tailnet; admission's Tailscale addresses now include the confirmed interface's IPv4 and IPv6 (intended, listed in the handoff); FU-843-04 is a red test on the base, not part of this change.
