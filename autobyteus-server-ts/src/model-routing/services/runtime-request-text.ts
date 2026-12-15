@@ -7,9 +7,6 @@ import type { TaskKindUse } from "./routing-statistics.js";
 /** One model setting as the request lists it (the catalog's schema, `modelSettingsView`). */
 export type ModelSettingView = ReturnType<typeof modelSettingsView>[number];
 
-/** At most this many usable models are listed per runtime (a keyed AutoByteus provider can offer hundreds). */
-const LISTED_MODELS_PER_RUNTIME = 40;
-
 const SOURCE_LABEL = { agent_default: "agent default", team_default: "team default" } as const;
 const PROPOSER: Readonly<Record<ProposedBy, string>> = { model_router: "you", agent_history: "history", node_fallback: "the node" };
 
@@ -104,11 +101,10 @@ export const buildRuntimeRequestText = (input: Readonly<{
     "Usable now (runtime: model [settings]):",
     ...request.usable.flatMap((runtime) => [
       `- ${runtime.runtimeKind}:`,
-      ...runtime.models.slice(0, LISTED_MODELS_PER_RUNTIME).map((model) => {
+      ...runtime.models.map((model) => {
         const settings = input.settingsOf(runtime.runtimeKind, model);
         return `  - ${model}${settings.length ? ` [${settings.map(settingText).join("; ")}]` : " [no settings: {}]"}`;
       }),
-      ...(runtime.models.length > LISTED_MODELS_PER_RUNTIME ? [`  - and ${runtime.models.length - LISTED_MODELS_PER_RUNTIME} more`] : []),
     ]),
   ];
   return lines.join("\n");

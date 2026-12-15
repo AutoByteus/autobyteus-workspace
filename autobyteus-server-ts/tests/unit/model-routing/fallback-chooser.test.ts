@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { AgentLaunchHistoryEntry, RuntimeSwitchRequest } from "../../../src/model-routing/domain/runtime-switch-types.js";
+import type { AgentLaunchHistoryEntry } from "../../../src/model-routing/domain/runtime-switch-types.js";
+import type { RuntimeRequest, RuntimeRequestOutcome } from "../../../src/model-routing/domain/runtime-request.js";
 import { FallbackChooser, HISTORY_CHOICE_REASON, NODE_FIRST_USABLE_CHOICE_REASON, NODE_HISTORY_CHOICE_REASON, historyPick, nodeFallbackPick,
   usableRuntimesNow, withoutLaunch } from "../../../src/model-routing/services/fallback-chooser.js";
 import { nodeFacts } from "./model-routing-fixtures.js";
@@ -16,20 +17,19 @@ const entry = (runtimeKind: string, llmModelIdentifier: string, runs: number, la
   ({ runtimeKind, llmModelIdentifier, runs, lastUsedAt });
 
 const chooserOf = (input: Partial<{ history: AgentLaunchHistoryEntry[]; nodeHistory: AgentLaunchHistoryEntry[]; exhausted: string[];
-  answer: Awaited<ReturnType<FallbackChooser["choose"]>> | null }> = {}) => {
-  const requestSwitch = vi.fn(async (_request: RuntimeSwitchRequest) => input.answer ?? { kind: "failed" as const, reason: "no valid answer within 40 seconds" });
+  answer: RuntimeRequestOutcome }> = {}) => {
+  const requestRuntimeChoices = vi.fn(async (_request: RuntimeRequest) => input.answer ?? { kind: "failed" as const, reason: "no valid answer within 40 seconds" });
   const chooser = new FallbackChooser({
     readNodeRuntimes: async () => nodeFacts({ signedOut: [] }),
     exhaustion: exhaustion(input.exhausted),
     history: { launchesOf: async () => input.history ?? [], launchesOfNode: async () => input.nodeHistory ?? [] },
-    switchRecords: { recentOf: async () => [] },
-    router: { requestSwitch: requestSwitch as never },
-    now: () => NOW,
+    router: { requestRuntimeChoices },
   });
-  return { chooser, requestSwitch };
+  return { chooser, requestRuntimeChoices };
 };
 
-const request = { agentDefinitionId: "operator", agentName: "operator", agentDescription: null, why: WHY };
+const deadline = NOW.getTime() + 35_000;
+const request = { workspaceRootPath: "/work", agentDefinitionId: "operator", agentName: "operator", agentDescription: null, why: WHY };
 
 describe("usable runtimes now and the history pick (C-7, C-8)", () => {
   it("leaves out blocked and exhausted models and runtimes without a usable model", () => {
@@ -58,53 +58,64 @@ describe("usable runtimes now and the history pick (C-7, C-8)", () => {
 describe("FallbackChooser (DS-003, REQ-004)", () => {
   afterEach(() => { vi.unstubAllEnvs(); });
 
-  it("Model Routing on: the router chooses, with the usable runtimes, history and earlier switches", async () => {
+  const enable = () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "true");
-    const answer = { kind: "chosen" as const, launch: { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }, reason: "Cheap and fine." };
-    const { chooser, requestSwitch } = chooserOf({ answer: answer as never, history: [entry("claude_agent_sdk", "sonnet", 1, "2026-11-22T00:00:00.000Z")] });
-    await expect(chooser.choose(request)).resolves.toEqual({ kind: "chosen", launch: answer.launch, chosenBy: "model_router", reason: "Cheap and fine.", routerFailure: null });
-    expect(requestSwitch.mock.calls[0]![0]).toMatchObject({ agentName: "operator", why: WHY, usable: [{ runtimeKind: "claude_agent_sdk" }, { runtimeKind: "autobyteus" }],
-      history: [{ runtimeKind: "claude_agent_sdk" }], earlierSwitches: [] });
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
+  };
+
+  it("asks the router for the failed agent with usable runtimes and takes its settings", async () => {
+    enable();
+    const launch = { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat", llmConfig: { temperature: 0.1 } };
+    const { chooser, requestRuntimeChoices } = chooserOf({ answer: { kind: "chosen",
+      choices: [{ ...launch, address: "operator", taskKind: "writing", reason: "Cheap and fine." }] } });
+    await expect(chooser.choose(request, deadline)).resolves.toEqual({ kind: "chosen", launch, chosenBy: "model_router", reason: "Cheap and fine.", routerFailure: null });
+    expect(requestRuntimeChoices.mock.calls[0]![0]).toMatchObject({
+      agents: [{ address: "operator", agentDefinitionId: "operator", why: { kind: "usage_limit", data: WHY } }],
+      usable: [{ runtimeKind: "claude_agent_sdk" }, { runtimeKind: "autobyteus" }],
+      launchContext: { kind: "switch", workspaceRootPath: "/work", failed: { runtimeKind: WHY.runtimeKind, llmModelIdentifier: WHY.llmModelIdentifier } },
+      deadlineAt: deadline,
+    });
   });
 
   it("the router failing, off, or itself exhausted: history decides, with why the router did not", async () => {
     const history = [entry("claude_agent_sdk", "sonnet", 3, "2026-11-22T00:00:00.000Z")];
     const off = chooserOf({ history });
-    await expect(off.chooser.choose(request)).resolves.toEqual({ kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
+    await expect(off.chooser.choose(request, deadline)).resolves.toEqual({ kind: "chosen", launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
       chosenBy: "agent_history", reason: HISTORY_CHOICE_REASON, routerFailure: "Model Routing is off" });
-    expect(off.requestSwitch).not.toHaveBeenCalled();
-    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "true");
-    await expect(chooserOf({ history }).chooser.choose(request)).resolves.toMatchObject({ chosenBy: "agent_history", routerFailure: "no valid answer within 40 seconds" });
+    expect(off.requestRuntimeChoices).not.toHaveBeenCalled();
+    enable();
+    await expect(chooserOf({ history }).chooser.choose(request, deadline)).resolves.toMatchObject({ chosenBy: "agent_history", routerFailure: "no valid answer within 40 seconds" });
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "codex_app_server");
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "gpt-sol");
     const exhaustedRouter = chooserOf({ history });
-    await expect(exhaustedRouter.chooser.choose(request)).resolves.toMatchObject({ chosenBy: "agent_history",
+    await expect(exhaustedRouter.chooser.choose(request, deadline)).resolves.toMatchObject({ chosenBy: "agent_history",
       routerFailure: "the Model Router's own runtime is exhausted until 2026-11-27T09:00:00.000Z" });
-    expect(exhaustedRouter.requestSwitch).not.toHaveBeenCalled();
+    expect(exhaustedRouter.requestRuntimeChoices).not.toHaveBeenCalled();
   });
 
   it("R-17: no history of this agent usable: the node fallback, its most-used usable launch, else the first usable runtime in the node's order", async () => {
     const nodeHistory = [entry("codex_app_server", "gpt-sol", 9, "2026-11-26T00:00:00.000Z"), entry("autobyteus", "deepseek-chat", 4, "2026-11-20T00:00:00.000Z"),
       entry("claude_agent_sdk", "sonnet", 4, "2026-11-10T00:00:00.000Z")];
-    await expect(chooserOf({ history: [entry("codex_app_server", "gpt-sol", 5, "2026-11-26T00:00:00.000Z")], nodeHistory }).chooser.choose(request))
-      .resolves.toEqual({ kind: "chosen", launch: { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }, chosenBy: "node_fallback",
+    await expect(chooserOf({ history: [entry("codex_app_server", "gpt-sol", 5, "2026-11-26T00:00:00.000Z")], nodeHistory }).chooser.choose(request, deadline))
+      .resolves.toEqual({ kind: "chosen", launch: { llmConfig: {}, runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }, chosenBy: "node_fallback",
         reason: NODE_HISTORY_CHOICE_REASON, routerFailure: "Model Routing is off" });
-    await expect(chooserOf().chooser.choose(request)).resolves.toEqual({ kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
+    await expect(chooserOf().chooser.choose(request, deadline)).resolves.toEqual({ kind: "chosen", launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
       chosenBy: "node_fallback", reason: NODE_FIRST_USABLE_CHOICE_REASON, routerFailure: "Model Routing is off" });
     expect(nodeFallbackPick([], [])).toBeNull();
   });
 
   it("no fallback only when nothing is usable", async () => {
     const everything = ["claude_agent_sdk/sonnet", "autobyteus/deepseek-chat", "codex_app_server/gpt-sol"];
-    await expect(chooserOf({ exhausted: everything }).chooser.choose(request)).resolves.toEqual({ kind: "no_fallback", routerFailure: null });
+    await expect(chooserOf({ exhausted: everything }).chooser.choose(request, deadline)).resolves.toEqual({ kind: "no_fallback", routerFailure: null });
   });
 
   it("fallbackLaunch: the delegation's layers; the node fallback only when asked (the inherited launch can't run)", async () => {
     await expect(chooserOf({ history: [entry("claude_agent_sdk", "sonnet", 1, "2026-11-22T00:00:00.000Z")] }).chooser.fallbackLaunch("operator", false))
-      .resolves.toEqual({ launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" }, chosenBy: "agent_history", reason: HISTORY_CHOICE_REASON });
+      .resolves.toEqual({ launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" }, chosenBy: "agent_history", reason: HISTORY_CHOICE_REASON });
     await expect(chooserOf().chooser.fallbackLaunch("operator", false)).resolves.toBeNull();
     await expect(chooserOf().chooser.fallbackLaunch("operator", true)).resolves.toMatchObject({ chosenBy: "node_fallback",
-      launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
+      launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
   });
 
   describe("a launch that just failed is never the suggestion (autobyteus-83 REQ-010)", () => {
@@ -123,15 +134,15 @@ describe("FallbackChooser (DS-003, REQ-004)", () => {
     it("the history pick and the node fallback pass over the failed launch", async () => {
       const failed = { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" };
       await expect(chooserOf({ history }).chooser.fallbackLaunch("operator", true, failed))
-        .resolves.toMatchObject({ chosenBy: "agent_history", launch: { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" } });
+        .resolves.toMatchObject({ chosenBy: "agent_history", launch: { llmConfig: {}, runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" } });
       // With no history, the node fallback does not name the failed model either.
       await expect(chooserOf().chooser.fallbackLaunch("operator", true, failed))
-        .resolves.toMatchObject({ chosenBy: "node_fallback", launch: { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" } });
+        .resolves.toMatchObject({ chosenBy: "node_fallback", launch: { llmConfig: {}, runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" } });
     });
 
     it("nothing else usable: null", async () => {
       await expect(chooserOf().chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
-        .resolves.toMatchObject({ launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
+        .resolves.toMatchObject({ launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
       await expect(chooserOf({ exhausted: ["codex_app_server/gpt-sol", "claude_agent_sdk/sonnet"] }).chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
         .resolves.toBeNull();
     });

@@ -196,6 +196,43 @@ describe("PeerClient", () => {
     }
   });
 
+  describe("autobyteus-771: launches for a peer and the delegation card", () => {
+    const NEED = { address: "/publisher", name: "Publisher", why: "auto_approve_off", detail: "",
+      suggestion: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: { thinking: "high" }, proposedBy: "model_router", reason: "Free now." } };
+
+    it("sends explicit launches with the start request (layer 1 on the peer)", async () => {
+      const f = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, kind: "agent", agentRunId: "publisher_7f3", launches: [] }));
+      const launches = { chooser: "the person", whole: { runtime: "codex_app_server", model: "gpt-5.5" }, members: [] };
+      await f.client.startDelegatedRun({ ...start, launches } as never);
+      expect(JSON.parse(String(f.fetch.mock.calls[0]![1].body)).launches).toEqual(launches);
+    });
+
+    it("a refused start carries the agents that need a launch; a malformed list leaves a plain refusal", async () => {
+      const refusedWith = (needsLaunch: unknown) => client(async () => answer({ accepted: false, nodeId: PEER.nodeId, code: "AGENT_NEEDS_LAUNCH",
+        message: "An agent needs a launch chosen on the delegating node: auto-approve is off here.", target: { kind: "agent", name: "Publisher" }, needsLaunch }));
+      await expect(refusedWith([NEED, { ...NEED, address: "/publisher/helper", name: "helper", why: "no_usable_default", suggestion: null }]).client.startDelegatedRun(start))
+        .resolves.toMatchObject({ accepted: false, code: "AGENT_NEEDS_LAUNCH", needsLaunch: [NEED, { address: "/publisher/helper", suggestion: null }] });
+      for (const bad of [[{ ...NEED, why: "other" }], [{ ...NEED, suggestion: { ...NEED.suggestion, proposedBy: "someone" } }], [{ ...NEED, detail: 3 }], [], "x"]) {
+        const refused = await refusedWith(bad).client.startDelegatedRun(start);
+        expect(refused, JSON.stringify(bad)).toMatchObject({ accepted: false, code: "AGENT_NEEDS_LAUNCH" });
+        expect(refused).not.toHaveProperty("needsLaunch");
+      }
+    });
+
+    it("asks a peer's available agent runtimes with the runtime; an answer without a report is unreachable", async () => {
+      const report = { checkedAt: "2026-12-15T10:00:00.000Z", agentRuntimes: [] };
+      const f = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, report }));
+      await expect(f.client.availableAgentRuntimes(PEER.nodeId, "codex_app_server")).resolves.toEqual({ accepted: true, report });
+      const [url, init] = f.fetch.mock.calls[0]!;
+      expect(url).toBe("http://peer:29700/rest/remote/available-agent-runtimes");
+      expect(JSON.parse(String(init.body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, runtime: "codex_app_server" });
+      const bare = client(async () => answer({ accepted: true, nodeId: PEER.nodeId }));
+      await expect(bare.client.availableAgentRuntimes(PEER.nodeId)).resolves.toEqual({ accepted: false, code: "PEER_UNREACHABLE",
+        message: 'Node "docker" could not be reached (it answered without its runtimes).' });
+      expect(JSON.parse(String(bare.fetch.mock.calls[0]![1].body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId });
+    });
+  });
+
   it("refuses an answer from a server that is not the pinned peer (identity mismatch)", async () => {
     const f = client(async () => answer({ accepted: true, nodeId: "srv_someone_else" }));
     await expect(f.client.deliverMessage(message)).resolves.toMatchObject({ accepted: false, code: "PEER_IDENTITY_MISMATCH" });

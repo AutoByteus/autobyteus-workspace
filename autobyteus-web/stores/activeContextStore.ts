@@ -29,6 +29,7 @@ import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTu
 import { continueFailedTurn } from '~/services/runContinuation/continueFailedTurn';
 import type { TurnFailureSegment } from '~/types/segments';
 import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
+import type { RunRoot } from '~/services/runContinuation/switchProposalReading';
 
 /**
  * @store useActiveContextStore
@@ -241,6 +242,22 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     return !applicationOwnerOfRun('team' in target ? target.team.rootRunId : runId);
   };
 
+  /**
+   * The shown run's conversation root (autobyteus-771): where its failed turn's switch proposal is read. A Team member's
+   * is its Team's or Org's root, an Org agent's its Org, a task agent of a standalone run that run.
+   */
+  const activeRunRoot = computed<RunRoot | null>(() => {
+    const target = activeWorkspaceTarget.value;
+    if (!target) return null;
+    switch (target.kind) {
+      case 'standalone_agent': return { kind: 'agent', runId: target.context.state.runId };
+      case 'standalone_team_member': return { kind: target.team.rootKind, runId: target.team.rootRunId };
+      case 'agent_run_task_agent':
+      case 'agent_run_task_team_member': return { kind: 'agent', runId: target.viewRun.runId };
+      default: return { kind: 'agent_org', runId: target.root.orgRunId };
+    }
+  });
+
   const postToolExecutionApproval = async (
     invocationId: string,
     isApproved: boolean,
@@ -330,6 +347,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     postToolExecutionApproval,
     continueFailedTurnOf,
     canContinueFailedTurn,
+    activeRunRoot,
     send,
     interruptGeneration,
   };

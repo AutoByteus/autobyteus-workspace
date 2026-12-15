@@ -6,7 +6,7 @@ import type { RunOwnDelegation, RunOwnDelegations } from "./run-own-delegation.j
 import { taskExecutionConversationUnavailable, type RunConversationAvailability } from "./run-conversation-availability.js";
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import type { DelegationPlacement, RemoteAgentPlacement } from "../../collaborators/catalog-delegation.js";
-import type { PeerNodeRef, RemoteAgentLaunch, RemoteRunChannel } from "../remote/remote-run-channel.js";
+import type { PeerNodeRef, RemoteAgentLaunch, RemoteRunChannel, RemoteStartedTeamMember } from "../remote/remote-run-channel.js";
 import type { OutgoingFiles } from "../remote/outgoing-files.js";
 import type { PeerRunNodes } from "../remote/peer-run-nodes.js";
 import type { TransferredFile } from "../remote/transferred-files.js";
@@ -152,7 +152,7 @@ export class TaskDelegation {
     placement: Omit<RemoteAgentPlacement, "work">;
     /** autobyteus-771: explicit launches for the peer (layer 1 there): the delegator's `runtime_model`, or the person's card. */
     launches?: RuntimeChoice | null;
-  }>): Promise<Readonly<{ outcome: TaskDelegationOutcome; launches: readonly RemoteAgentLaunch[] }>> {
+  }>): Promise<Readonly<{ outcome: TaskDelegationOutcome; launches: readonly RemoteAgentLaunch[]; members?: readonly RemoteStartedTeamMember[] }>> {
     const refused = (text: string) => ({ outcome: { delegated: false as const, message: text }, launches: [] });
     const channel = this.dependencies.channel();
     if (!channel) return refused(REMOTE_ROOT_REFUSAL_TEXT.off);
@@ -208,7 +208,7 @@ export class TaskDelegation {
     const delegatedRun: DelegatedRun = team ? { kind: "team", teamRunId: started.teamRunId, teamCoordinatorAgentRunId: entryAgentRunId } : { kind: "agent", agentRunId: entryAgentRunId };
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
     return { outcome: { delegated: true, delegatedRun, launches: delegatedLaunchList.ofPeer(started.launches), node: placement.peer.name, ...(createdTaskId ? { taskId: createdTaskId } : {}),
-      ...(sent.files.length ? { filesSent: sent.files.length } : {}) }, launches: started.launches };
+      ...(sent.files.length ? { filesSent: sent.files.length } : {}) }, launches: started.launches, ...(team ? { members: started.members } : {}) };
   }
 
   /**

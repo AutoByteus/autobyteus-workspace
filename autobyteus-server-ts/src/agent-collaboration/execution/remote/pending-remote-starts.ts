@@ -79,7 +79,7 @@ export class PendingRemoteStarts {
     sender: CollaborationMemberExecutionIdentity; senderRun: RootExecutionIdentity; peer: PeerNodeRef; address: string;
     spawn: SpawnTaskInput; needsLaunch: readonly NeedsLaunchEntry[];
   }>): Promise<PendingRemoteStartRecord> {
-    return this.write({ id: this.newId(), at: "", ...input, status: "waiting", result: null, lastError: null, noticeUndelivered: null });
+    return this.write({ id: this.newId(), at: "", ...input, status: "waiting", choice: null, result: null, lastError: null, noticeUndelivered: null });
   }
 
   /** The held starts of one delegating agent's run, newest first (every status: the card shows how each ended). */
@@ -112,16 +112,22 @@ export class PendingRemoteStarts {
     try {
       const gone = await this.closeIfGone(claimed.record);
       if (gone) return gone;
-      const starting = await this.write({ ...claimed.record, status: "starting", lastError: null });
-      const { outcome } = await this.dependencies.delegation.toPeerRun({ sender: starting.sender, senderRun: starting.senderRun, spawn: starting.spawn,
-        placement: { kind: "remote_agent", address: starting.address as never, peer: starting.peer }, launches: asRuntimeChoice(starting, launches) });
+      const needed = new Set(claimed.record.needsLaunch.map(need => need.address));
+      if (!needed.size || launches.length !== needed.size || !launches.every(launch => needed.delete(launch.address))) {
+        return { kind: "refused", reason: "Choose one launch for each listed agent." };
+      }
+      const choice = asRuntimeChoice(claimed.record, launches);
+      const starting = await this.write({ ...claimed.record, status: "starting", choice, lastError: null });
+      const { outcome, members } = await this.dependencies.delegation.toPeerRun({ sender: starting.sender, senderRun: starting.senderRun, spawn: starting.spawn,
+        placement: { kind: "remote_agent", address: starting.address as never, peer: starting.peer }, launches: choice });
       if (!outcome.delegated) {
         const needsLaunch = "launchNeeded" in outcome && outcome.launchNeeded ? outcome.launchNeeded.needsLaunch : starting.needsLaunch;
         return { kind: "waiting", record: await this.write({ ...starting, status: "waiting", needsLaunch, lastError: outcome.message }) };
       }
-      const started = await this.write({ ...starting, status: "started", result: outcome.delegatedRun });
+      const started = await this.write({ ...starting, status: "started", result: outcome.delegatedRun, ...(members ? { members } : {}) });
+      const roster = members?.map(member => `${member.address}: ${member.agentRunId}`).join(", ");
       const run = outcome.delegatedRun.kind === "agent" ? `run ${outcome.delegatedRun.agentRunId}`
-        : `team run ${outcome.delegatedRun.teamRunId} (coordinator run ${outcome.delegatedRun.teamCoordinatorAgentRunId})`;
+        : `team run ${outcome.delegatedRun.teamRunId} (coordinator run ${outcome.delegatedRun.teamCoordinatorAgentRunId}${roster ? "; members " + roster : ""})`;
       const task = "task_id" in started.spawn && started.spawn.task_id ? ` for Task ${started.spawn.task_id}` : outcome.taskId ? ` for Task ${outcome.taskId}` : "";
       return { kind: "started", record: await this.tellAndKeep(started, `${targetName(started)} started on node "${started.peer.name}"${task}: ${run}.`) };
     } finally {

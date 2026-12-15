@@ -302,7 +302,8 @@ describe("AgentTeamStreamHandler current root stream", () => {
       const { harness, sessionId } = await open();
       await harness.handler.handleMessage(sessionId, continueMessage());
       expect(harness.continueTurn).toHaveBeenCalledExactlyOnceWith({
-        target: expect.objectContaining({ agentRunId: "nested-task-agent-run-001", memoryDir: "/memory/nested-task-agent" }), turnId: "turn-9", switchTo: null });
+        target: expect.objectContaining({ agentRunId: "nested-task-agent-run-001", memoryDir: "/memory/nested-task-agent" }),
+        root: { kind: "agent_team", runId: "team-run-root" }, turnId: "turn-9", switchTo: null });
       expect(lastResult(harness)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { agent_run_id: "nested-task-agent-run-001", turn_id: "turn-9", outcome: "accepted", reason: null } });
     });
 

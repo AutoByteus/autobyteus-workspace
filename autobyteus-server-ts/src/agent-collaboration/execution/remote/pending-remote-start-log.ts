@@ -1,7 +1,8 @@
 import { SealedJsonlLog } from "../../../utils/sealed-jsonl-log.js";
 import type { CollaborationMemberExecutionIdentity, RootExecutionIdentity } from "../domain/root-execution-identity.js";
 import type { DelegatedRun, SpawnTaskInput } from "../task/task-delegation-command.js";
-import type { NeedsLaunchEntry, PeerNodeRef } from "./remote-run-channel.js";
+import type { RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
+import type { NeedsLaunchEntry, PeerNodeRef, RemoteStartedTeamMember } from "./remote-run-channel.js";
 
 export type PendingRemoteStartStatus = "waiting" | "starting" | "started" | "cancelled";
 
@@ -21,6 +22,9 @@ export type PendingRemoteStartRecord = Readonly<{
   spawn: SpawnTaskInput;
   needsLaunch: readonly NeedsLaunchEntry[];
   status: PendingRemoteStartStatus;
+  /** Latest attempted choice; a refusal keeps it with the reason. */
+  choice: RuntimeChoice | null;
+  members?: readonly RemoteStartedTeamMember[];
   /** The run the start made (`started`). */
   result: DelegatedRun | null;
   /** Why the last Start did not start it, shown on the card; null when there is nothing to say. */

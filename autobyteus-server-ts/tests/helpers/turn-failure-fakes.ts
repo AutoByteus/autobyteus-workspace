@@ -131,7 +131,9 @@ export class RunTraceFixture {
 export const continuationOverUnattachedRecorder = () => {
   const recorder = new AgentRunMemoryRecorder();
   const claims = new TurnFailureClaims(recorder);
-  return { recorder, claims, continuation: new FailedTurnContinuation({ claims }) };
+  // autobyteus-771 AR-009: the person's switch records, kept for the test to read.
+  const personSwitches = { record: vi.fn(async (_input: unknown) => undefined) };
+  return { recorder, claims, personSwitches, continuation: new FailedTurnContinuation({ claims, personSwitches }) };
 };
 
 /**

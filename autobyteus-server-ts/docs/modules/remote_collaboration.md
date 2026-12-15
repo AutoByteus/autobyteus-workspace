@@ -148,7 +148,15 @@ as the delegating node addresses them, under the catalog address). A delegated-r
 (`task`: text, title, key and IDs), so the called node can route its agents; both accepted answers carry `launches`
 (each agent's address, runtime, model and launch source), and a refusal may carry `modelRouting {state}` and
 `agentName` (code `MODEL_ROUTER_FAILED` for a failed routing with no fallback; see
-[Model Routing: Across nodes](./model_routing.md#across-nodes)). Every message and work packet carries
+[Model Routing: Across nodes](./model_routing.md#across-nodes)). Since autobyteus-771 a delegated-run request may carry
+`launches` (the delegator's `runtime_model` or the person's choice at the [delegation card](#the-delegation-card-autobyteus-771),
+layer 1 on the called node, checked usable there), and a start refused for want of a launch (`NO_DEFAULT_RUNTIME`,
+`AGENT_CANNOT_RUN` for a target no layer covers, `MODEL_ROUTER_FAILED`, or `AGENT_NEEDS_LAUNCH` when the called node's
+router may not decide because auto-approve is off there) carries `needsLaunch`: every agent of the copy without a launch,
+with `why` (`no_usable_default`, `router_failed`, `auto_approve_off`), the called node's `detail` and its `suggestion`
+(its router's proposal, or its history pick, or null). A further request, `/rest/remote/available-agent-runtimes`
+(`{runtime?}`), is answered `{accepted: true, nodeId, report}`: the called node's own `list_available_agent_runtimes`
+report. Every message and work packet carries
 `targetRoot: {kind: "agent" | "agent_team" | "agent_org", runId}`, the root that receives it on the called
 node: towards a remote run, that run's root; back towards the delegator, the delegating run its
 `delegatedFrom` names. The two discovery requests carry the envelope only: *availability* is answered
@@ -302,6 +310,9 @@ each offers, then delegates with `delegate_task` without being told an address.
   asked for *availability* at the same time, each within the 20 s bound, so the whole call takes at most about
   20 s. An accepted answer is `available`; anything else (this node not a peer there, the
   wrong node, an HTTP error, a transport failure, a timeout) is `unavailable`.
+- `listAvailableAgentRuntimes(node, runtime?)` (`list_available_agent_runtimes` with `node`, autobyteus-771 DEC-017):
+  the peer by name, then its *available agent runtimes* answer, the same report that node's own tool gives; the
+  peer's refusal is the tool's answer.
 - `listAvailableAgents(node)` (`list_available_agents` with `node`): the peer by name, with the same refusals as
   `delegate_task` (no peer by that name), then `listAvailableAgentsOf(nodeId)`, the peer's
   *available agents* by node ID, which the Nodes page also uses; the peer's refusal gives the reason for an
@@ -314,10 +325,10 @@ each offers, then delegates with `delegate_task` without being told an address.
 
 ## In the roots
 
-- **Runtime choices are local.** `runtime_model` with `node` is refused before
-  files or work are sent. A new task agent on a peer still reports its actual
-  launch in `launches` (all members for a team); a follow-up assignment has no
-  launch list. The `team` detail read is local too.
+- **Runtime choices for a peer (autobyteus-771 DEC-017).** `runtime_model` with `node` names runtimes and models on
+  that node (read them with `list_available_agent_runtimes({node})`); it is sent as the start request's `launches` and
+  checked there like a person's choice. A new task agent on a peer reports its actual launch in `launches` (all
+  members for a team); a follow-up assignment has no launch list. The `team` detail read is local.
 - **Delegating node.** `delegate_task({node, recipient_address, description, reference_files?})` or
   `delegate_task({node, recipient_address, task_id})` (a saved Task, with its own context files, DEC-009):
   `RemoteDelegation` resolves the peer by this owner's label, then calls `TaskDelegation.toPeerRun`, the one caller of
@@ -392,6 +403,43 @@ each offers, then delegates with `delegate_task` without being told an address.
   exchanged messages with a remote run therefore still loads, restores and reopens after a restart.
 - **Task closure** fences a remote run or a remote Team at once: the closed Task refuses its messages both ways.
   Its node then stops it ([below](#a-remote-runs-delegation-state), since autobyteus-591).
+
+## The delegation card (autobyteus-771)
+
+UC-007, [the contract § 5](../../../docs/model-routing-contract.md#5-what-happens-with-a-proposal). When a peer refuses
+a start with `needsLaunch`, the person chooses the launches on the delegating node; nothing is guessed there.
+
+- **The other node decides whether it may.** Its resolver applies its own layers (the agent's and Team's defaults,
+  then its router when Model Routing is effectively on there). With auto-approve off there, a target its defaults do
+  not cover is `CollaboratorNeedsLaunchError` (before the generic `CollaboratorAddError` mapping), answered as
+  `AGENT_NEEDS_LAUNCH` with the router's proposal as `suggestion`; no decision record is written for a proposal only.
+  With auto-approve on, its router decides and the run starts at once.
+- **Held, not refused.** `TaskDelegation.toPeerRun` returns the refusal with `launchNeeded`; `RemoteDelegation` holds
+  it in **`PendingRemoteStarts`** (`agent-collaboration/execution/remote/pending-remote-starts.ts`) and the
+  `delegate_task` call is answered at once `{delegated: false, pending_start_id, node, message}` ("waiting for the
+  person to choose a runtime …"). The delegating agent carries on; the LLM contract tells it not to delegate again.
+- **Stored.** `PendingRemoteStartLog` appends one line per change to
+  `<appData>/agent-collaboration/pending-remote-starts_*.jsonl` (a `SealedJsonlLog`; the latest line per start wins):
+  the delegating agent and run, the peer, the target address, the `delegate_task` input, `needsLaunch`, status
+  (`waiting`, `starting`, `started`, `cancelled`), the submitted choice, the started run, the last error and an undelivered notice. No timeout.
+- **The card.** GraphQL `pendingRemoteStarts(agentRunId)`, `remoteLaunchOptions(pendingId, runtime?)` (the peer's
+  report, read live through `RemoteRunChannel.availableAgentRuntimes`), `startPendingRemoteStart(pendingId, launches)`
+  and `cancelPendingRemoteStart(pendingId)`. The web shows it under the `delegate_task` call whose result carries the
+  `pending_start_id`, and polls every 5 s while it waits or starts.
+- **Start.** The first action wins: an in-process claim per start is taken before the `starting` line is written
+  (W4); a second Start or Cancel is told "It is already starting." / "It was already started." / "It was already
+  cancelled.". The start goes through `toPeerRun` with the person's launches (the target, or a Team's members by
+  name); a refusal keeps it `waiting` with the peer's new `needsLaunch` and the reason as the last error. A start left
+  `starting` by a restart waits again with the note "The last Start may have started the run on node "N"; check its
+  runs before starting again." (W7: the peer start is not idempotent).
+- **Telling the delegating agent.** **`DelegationNotices`** posts a platform notice from `system.delegation` to the
+  delegating agent, restoring its run as a message would: "<target> started on node "N" for Task K: run <id>." (a
+  Team: its run, coordinator run and member run IDs) or "The person cancelled the delegation of <target> to node "N". Nothing was
+  started.". A notice that could not be delivered is kept on the start (`noticeUndelivered`, shown on the card); no
+  retry. When the delegating run was deleted (no run folder), Start or Cancel closes it as `cancelled` without a
+  notice.
+- **Same node.** A start on this node always has a launch (its last layer is the delegating run's), so it never
+  waits at a card (W18).
 
 ## A remote run's delegation state
 

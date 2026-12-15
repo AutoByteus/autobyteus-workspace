@@ -7,13 +7,13 @@ import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../../src/agent-execution/dom
 import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
+import { requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
 
 type Behaviour = "answer" | "silent" | "fail_turn";
 
 /**
  * A fake Model Router agent: its run takes each posted request in its own turn and answers through the sessions (as
- * `submit_launch_choices` would), stays silent, or fails the turn. Idle while no turn runs.
+ * `propose_runtime_and_model` would), stays silent, or fails the turn. Idle while no turn runs.
  */
 const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answer") => {
   let idle = true;
@@ -24,13 +24,13 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answe
     runId: "router_run_1",
     publishEvent: vi.fn(async () => undefined),
     postUserMessage: vi.fn(async (message: { content: string; metadata: Record<string, unknown> }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
-      const requestId = /^Routing request (\S+)\./.exec(message.content)![1]!;
+      const requestId = /^Runtime request (\S+)\./.exec(message.content)![1]!;
       posted.push({ requestId, text: message.content, senderId: message.metadata.sender_id, metadata: message.metadata });
       setIdle(false);
-      queueMicrotask(() => {
+      queueMicrotask(async () => {
         options.lifecycleObserver?.({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: `turn_${posted.length}` });
         if (behaviour === "answer") {
-          sessions.submit(requestId, validChoices());
+          await sessions.submit(requestId, validChoices());
           options.lifecycleObserver?.({ kind: "completed", turnId: `turn_${posted.length}` });
           setIdle(true);
         } else if (behaviour === "fail_turn") {
@@ -43,7 +43,6 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answe
   };
   const agent = {
     ensureRun: vi.fn(async () => run),
-    readKnowledge: vi.fn(async () => ({ text: "- Use Antigravity for writing.", truncated: false })),
     storedRunId: vi.fn(async () => "router_run_1"),
     isIdle: () => idle,
     onIdleChange: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); },
@@ -52,9 +51,9 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answe
 };
 
 const setup = (behaviour: Behaviour = "answer", facts = nodeFacts()) => {
-  const sessions = new ModelRoutingSessions((() => { let n = 0; return () => `req_${++n}`; })());
+  const sessions = testSessions();
   const fake = fakeAgent(sessions, behaviour);
-  const router = new ModelRouter({
+  const router = new ModelRouter({ ...requestFacts,
     agent: fake.agent, sessions,
     statistics: { taskKindsInUse: async () => [{ taskKind: "implementation", count: 41 }, { taskKind: "code review", count: 17 }] },
     readNodeRuntimes: async () => facts,
@@ -74,7 +73,7 @@ describe("ModelRouter (DS-003)", () => {
   it("REQ-002: Model Routing off: no delegation routing and nothing read; the status says OFF", async () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "false");
     const read = vi.fn();
-    const router = new ModelRouter({ agent: fakeAgent(new ModelRoutingSessions()).agent, sessions: new ModelRoutingSessions(),
+    const router = new ModelRouter({ ...requestFacts, agent: fakeAgent(testSessions()).agent, sessions: testSessions(),
       statistics: { taskKindsInUse: async () => [] }, readNodeRuntimes: read });
     await expect(router.openDelegation()).resolves.toBeNull();
     expect(read).not.toHaveBeenCalled();
@@ -84,9 +83,8 @@ describe("ModelRouter (DS-003)", () => {
   it("supplement § 4: on but not set, signed out, not offered or blocked: not active, with the reason code and text", async () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "true");
     const notSet = await setup().router.openDelegation();
-    expect(notSet).toMatchObject({ notActiveReason: "the router has no runtime/model" });
-    await expect(notSet!.route(routingRequest())).resolves.toEqual({ kind: "not_active", reason: "the router has no runtime/model" });
-    await expect(setup().router.status()).resolves.toMatchObject({ enabled: true, active: false, reasonCode: "ROUTER_NOT_SET" });
+    expect(notSet).toBeNull();
+    await expect(setup().router.status()).resolves.toMatchObject({ enabled: false, autoApprove: false, active: false, reasonCode: "ROUTER_NOT_SET" });
     turnOn("antigravity_cli", "gemini");
     await expect(setup().router.status()).resolves.toMatchObject({ reasonCode: "SIGNED_OUT", reasonText: "Antigravity CLI is signed out" });
     turnOn("claude_agent_sdk", "opus");
@@ -99,23 +97,25 @@ describe("ModelRouter (DS-003)", () => {
     await expect(setup().router.status()).resolves.toMatchObject({ active: true, reasonCode: null, agentRunId: "router_run_1" });
   });
 
-  it("routes one request through the agent's run: a system notice with the Task, agents, task kinds and knowledge, answered by the tool", async () => {
+  it("routes one request through the agent's run: a system notice with the Task, agents, task kinds and settings, answered by the tool", async () => {
     turnOn();
     const { router, posted, run } = setup();
     const routing = await router.openDelegation();
     expect(routing).toMatchObject({ notActiveReason: null, facts: expect.anything() });
     await expect(routing!.route(routingRequest())).resolves.toMatchObject({ kind: "chosen", choices: [
-      { address: "/set/implementation_engineer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", taskKind: "implementation" },
+      { address: "/set/implementation_engineer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", taskKind: "implementation", llmConfig: { effort: "high" } },
       { address: "/set/code_reviewer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
     ] });
     expect(posted).toHaveLength(1);
     expect(posted[0]!.senderId).toBe(MODEL_ROUTER_REQUEST_SENDER_ID);
     const text = posted[0]!.text;
     expect(text).toContain('Task autobyteus-303: "Agent runtimes tool"');
-    expect(text).toContain("- /set/implementation_engineer — implementation engineer: Engineer: Implements the design. (must stay on codex_app_server)");
+    expect(text).toContain("- /set/implementation_engineer — implementation engineer: Engineer: Implements the design.\n  Why it needs a launch: no default. It must stay on codex_app_server.");
     expect(text).toContain("Already set: /set/solution_designer → claude_agent_sdk / sonnet (agent default)");
     expect(text).toContain("Task kinds used here so far (reuse one when it fits): implementation (41), code review (17).");
-    expect(text).toContain("Your knowledge.md:\n- Use Antigravity for writing.");
+    expect(text).not.toContain("knowledge.md");
+    expect(text).toContain('gpt-sol [effort: "low" | "high"]');
+    expect(text).toContain("propose_runtime_and_model");
     // The request shows in the agent's conversation as a system notice: the run publishes it in the turn it enters
     // (its row step, autobyteus-688 C-3), with the request message's one notice id (autobyteus-526). The router publishes none.
     const noticeId = (posted[0]!.metadata.platform_input_preface as { notice_id?: unknown }).notice_id;
@@ -177,7 +177,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
     const { ModelRouterAgent: RealAgent } = await import("../../../src/model-routing/services/model-router-agent.js");
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "router-failed-turn-"));
     try {
-      const sessions = new ModelRoutingSessions((() => { let n = 0; return () => `req_${++n}`; })());
+      const sessions = testSessions();
       /** One run object per activation: the first fails its turn and stops (as Antigravity after a CLI error); a restored one answers. */
       let activations = 0;
       const posted: string[] = [];
@@ -191,9 +191,9 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
           subscribeToEvents: (listener: (event: unknown) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
           publishEvent: vi.fn(async () => undefined),
           postUserMessage: vi.fn(async (message: { content: string }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
-            const requestId = /^Routing request (\S+)\./.exec(message.content)![1]!;
+            const requestId = /^Runtime request (\S+)\./.exec(message.content)![1]!;
             posted.push(`${attempt}:${requestId}`);
-            queueMicrotask(() => {
+            queueMicrotask(async () => {
               emit({ eventType: "AGENT_STATUS", payload: { status: "running" } });
               options.lifecycleObserver?.({ kind: "forwarded", acceptedAt: "2026-11-23T16:55:09.000Z", dispatchKind: "start_turn", turnId: `turn_${attempt}` });
               if (attempt === 1) {
@@ -201,7 +201,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
                 active = false;
                 options.lifecycleObserver?.({ kind: "failed", code: "AGY_PROCESS_ERROR", message: "Antigravity runtime stopped unexpectedly.", turnId: `turn_${attempt}` });
               } else {
-                sessions.submit(requestId, validChoices());
+                await sessions.submit(requestId, validChoices());
                 options.lifecycleObserver?.({ kind: "completed", turnId: `turn_${attempt}` });
                 emit({ eventType: "AGENT_STATUS", payload: { status: "idle" } });
               }
@@ -218,7 +218,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       };
       const agent = new RealAgent({ agentRuns, stateDir: path.join(root, "model-routing"),
         internalWorkspaces: { pathFor: (id: string) => path.join(root, "internal-workspaces", id) } });
-      const router = new ModelRouter({ agent, sessions, statistics: { taskKindsInUse: async () => [] }, readNodeRuntimes: async () => nodeFacts() });
+      const router = new ModelRouter({ ...requestFacts, agent, sessions, statistics: { taskKindsInUse: async () => [] }, readNodeRuntimes: async () => nodeFacts() });
 
       await expect((await router.openDelegation())!.route(routingRequest())).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn failed (Antigravity runtime stopped unexpectedly.)" });
       const startedAt = Date.now();

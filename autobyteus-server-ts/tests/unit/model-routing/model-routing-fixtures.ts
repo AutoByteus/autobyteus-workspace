@@ -1,3 +1,6 @@
+import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
+import type { RuntimeRequest } from "../../../src/model-routing/domain/runtime-request.js";
+import type { ModelRouterDependencies } from "../../../src/model-routing/services/model-router.js";
 import type { NodeRuntimesReading } from "../../../src/available-agent-runtimes/available-agent-runtimes-report.js";
 import type { RoutingRequest } from "../../../src/model-routing/domain/model-routing-types.js";
 
@@ -25,12 +28,13 @@ export const nodeFacts = (overrides: Partial<{ signedOut: string[]; codexBlocked
 
 /** A routing request for two agents of a Team, one of which must stay on Codex. */
 export const routingRequest = (): RoutingRequest => ({
+  workspaceRootPath: "/work",
   work: { text: "Build the agent runtimes tool.", task: { taskId: "task-303", taskKey: "autobyteus-303", projectId: "project-1", title: "Agent runtimes tool" } },
   target: { kind: "agent_team", name: "Software Engineering Team", description: "Builds software." },
   agents: [
-    { address: "/set/implementation_engineer", name: "implementation engineer", description: "Implements the design.", role: "Engineer",
+    { address: "/set/implementation_engineer", agentDefinitionId: "ie", name: "implementation engineer", description: "Implements the design.", role: "Engineer",
       skipped: [], requiredRuntime: "codex_app_server" },
-    { address: "/set/code_reviewer", name: "code reviewer", description: "Reviews the code.", role: null, skipped: [], requiredRuntime: null },
+    { address: "/set/code_reviewer", agentDefinitionId: "cr", name: "code reviewer", description: "Reviews the code.", role: null, skipped: [], requiredRuntime: null },
   ],
   covered: [{ address: "/set/solution_designer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", source: "agent_default" }],
   delegatingLaunch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
@@ -38,6 +42,33 @@ export const routingRequest = (): RoutingRequest => ({
 
 /** Valid choices for `routingRequest()`. */
 export const validChoices = () => [
-  { address: "/set/implementation_engineer", runtime: "codex_app_server", model: "gpt-sol", taskKind: "implementation", reason: "Codex is strongest at code here." },
-  { address: "/set/code_reviewer", runtime: "claude_agent_sdk", model: "sonnet", taskKind: "Code Review", reason: "Sonnet reviews with a long context." },
+  { agent: "/set/implementation_engineer", settings: { effort: "high" }, runtime: "codex_app_server", model: "gpt-sol", taskKind: "implementation", reason: "Codex is strongest at code here." },
+  { agent: "/set/code_reviewer", settings: {}, runtime: "claude_agent_sdk", model: "sonnet", taskKind: "Code Review", reason: "Sonnet reviews with a long context." },
 ];
+
+export const startRequest = (): RuntimeRequest => {
+  const { work, target, agents, covered, delegatingLaunch, workspaceRootPath } = routingRequest();
+  return {
+    agents: agents.map(({ skipped, requiredRuntime, ...agent }) => ({
+      ...agent, mustStayOn: requiredRuntime, why: { kind: "no_usable_default", skipped },
+    })),
+    covered, delegatingLaunch, delegation: { work, target }, launchContext: { kind: "start", workspaceRootPath },
+    usable: [{ runtimeKind: "codex_app_server", models: ["gpt-sol"] }, { runtimeKind: "claude_agent_sdk", models: ["sonnet"] }],
+    deadlineAt: Date.now() + 40_000,
+  };
+};
+
+export const testSessions = () => {
+  let n = 0;
+  return new ModelRoutingSessions({
+    newRequestId: () => `req_${++n}`,
+    validator: { validate: async ({ selection }) => ({ kind: "valid", selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> }, continuation: "hand_over" }) },
+  });
+};
+
+export const requestFacts: Pick<ModelRouterDependencies, "exhaustion" | "history" | "switchRecords" | "modelSettings"> = {
+  exhaustion: { isExhausted: () => null },
+  history: { launchesOf: async () => [] },
+  switchRecords: { recentOf: async () => [] },
+  modelSettings: async () => new Map([["gpt-sol", [{ name: "effort", type: "string", values: ["low", "high"] }]]]),
+};

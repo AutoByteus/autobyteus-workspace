@@ -310,8 +310,10 @@ reaches only addresses already in its run.
 `list_available_agent_runtimes` (`src/agent-tools/agent-runtimes/`, registered by
 `register-agent-runtimes-tools.ts`, category System) is an **opt-in** tool: it is in the
 tool picker, and an agent gets it only when its definition's `toolNames` list it. It takes
-an optional `runtime` ID and needs no member context, so standalone agents can use it too. It returns
-this node's `AvailableAgentRuntimesReport` (when filtered, only that runtime, including each model’s available settings with allowed values and defaults) as JSON by the one tool result rule (a null
+an optional `runtime` ID and an optional `node` (a peer node's name from `list_peer_nodes`; autobyteus-771 DEC-017)
+and needs no member context, so standalone agents can use it too. It returns
+this node's `AvailableAgentRuntimesReport` (with `node`, that node's own report, asked through `PeerDiscoveryChannel`;
+the peer's refusal is the answer) (when filtered, only that runtime, including each model’s available settings with allowed values and defaults) as JSON by the one tool result rule (a null
 `remainingPercent`, `resetsAt` or `until` is left out): every available agent runtime with its
 models (`blocked: {until, by}` when a model cannot run now) and its usage limits, read live
 with 0 tokens (see [Agent Runtimes](agent_runtimes.md#available-agent-runtimes)). AutoByteus
@@ -352,7 +354,7 @@ the new listener. `tools/list` returns only tools enabled for that run-session,
 and `tools/call` rejects unknown or unconfigured tools before executor dispatch.
 The default adapter catalog supports
 `send_message_to`, `get_handoff_rules`, browser, media, task-delegation, `publish_artifacts`,
-`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes` and model-routing (`submit_launch_choices` and `submit_runtime_switch`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
+`list_available_agents`, `list_peer_nodes`, `list_available_agent_runtimes` and model-routing (`propose_runtime_and_model`, the Model Router agent's; see [Model Routing](model_routing.md)) tool families by delegating to their existing family manifests/services instead
 of runtime-specific handlers. Configured MCP-origin tools delegate through the
 registry-created tool and existing MCP proxy path, preserving registered names
 such as prefixed `db_query` at the provider boundary while the proxy owns the
@@ -431,7 +433,7 @@ description is followed by the Task's comments as a "Comments:" block (see
 work are delegated through additional `delegate_task` calls.
 
 `delegate_task` has three strict input modes: `{recipient_address, task_id}` and
-`{recipient_address, description, reference_files?}` start a delegated run (optional `runtime_model` locally or `node` for a peer);
+`{recipient_address, description, reference_files?}` start a delegated run (optional `runtime_model`, and `node` for a peer);
 `{target_team_run_id | target_agent_run_id, task_id, node?}` gives a saved Task to an
 existing copy (see [Follow-up Task to an existing copy](projects.md#follow-up-task-to-an-existing-copy)); `node` is
 required for a copy on another node and refused for one on this node (autobyteus-587 SR-011, RF-14).
@@ -462,12 +464,20 @@ The result is a strict union, also published as the MCP output schema
 { delegated: true, target_kind: "team", target_team_run_id: "<Team copy run ID>",
   target_team_coordinator_agent_run_id: "<its coordinator AgentRun ID>", task_id?: "…", launches?: […], launch_notes?: ["…"] }
 { delegated: false, message: "<why nothing started>" }
+{ delegated: false, pending_start_id: "<held start>", node: "<peer>", message: "waiting for the person to choose a runtime …" }
 ```
+
+The pending form (autobyteus-771 UC-007) answers a start on a peer that has no launch there and whose router may not
+decide: the delegation waits at the [delegation card](remote_collaboration.md#the-delegation-card-autobyteus-771) in
+the delegating agent's conversation, and the agent is told by a `system.delegation` notice when it starts or is
+cancelled. It must not delegate it again. The work journal shows it as
+`ok (waiting for a runtime choice on node <node>)`.
 
 ### Choosing the launch of a delegated run
 
-For a new delegated run **on this node**, add `runtime_model` to either
-address form. Use the same input on AutoByteus and Agent Tools MCP.
+For a new delegated run, add `runtime_model` to either
+address form. With `node`, the runtimes and models are that node's: read them with
+`list_available_agent_runtimes({"node": …})`; the node checks the choice like a person's (autobyteus-771 DEC-017). Use the same input on AutoByteus and Agent Tools MCP.
 For example, the Project Task Manager's skill says to give reviews high
 reasoning. The user asks for a review, not for a model. The manager reads
 `list_available_agent_runtimes`, then calls it with
@@ -510,7 +520,7 @@ or started. Read the refusal, correct the choice (sign in or wait for the
 reported reset if needed), then try again. Never silently substitute a model.
 A missing runtime report service cannot check choices. Unknown usage alone
 does not block a launch; it adds a note. Usage is not a guarantee of API credit.
-Do not pass a choice to a peer or with a run ID.
+Do not pass a choice with a run ID.
 
 Every new start returns `launches`, one entry per task agent: `name`, `runtime`,
 `model`, optional `settings`, `chosen_by`, and `chooser` for the delegator

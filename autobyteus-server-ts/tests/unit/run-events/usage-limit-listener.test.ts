@@ -8,23 +8,23 @@ import { USAGE_LIMIT_NOTICE_SENDER_ID } from "../../../src/agent-execution/domai
 import { CONTINUE_TEXT } from "../../../src/agent-execution/domain/continue-notice-text.js";
 import {
   noFallbackText,
-  UsageLimitSwitchListener,
+  UsageLimitListener,
   type SwitchAction,
   type SwitchActionOutcome,
   type SwitchChoice,
-} from "../../../src/run-events/listeners/usage-limit-switch-listener.js";
+} from "../../../src/run-events/listeners/usage-limit-listener.js";
 import type { RunEvent } from "../../../src/run-events/run-event-types.js";
 
 const EVENT: RunEvent<"usage_limit_reached"> = {
   at: "2026-11-25T06:43:00.000Z", kind: "usage_limit_reached", agentRunId: "run-1",
   data: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", blockedModels: ["gpt-sol"], resetAt: "2026-11-27T09:00:00.000Z" },
 };
-const SUBJECT = { agentDefinitionId: "operator", agentName: "operator", agentDescription: null };
-const ROUTED: SwitchChoice = { kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" }, chosenBy: "model_router",
+const SUBJECT = { runKind: "root_held" as const, workspaceRootPath: "/work", agentDefinitionId: "operator", agentName: "operator", agentDescription: null };
+const ROUTED: SwitchChoice = { kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: { effort: "high" } }, chosenBy: "model_router",
   reason: "Claude worked well.", routerFailure: null };
 
 type Claim = { kind: "claimed"; turnId: string } | { kind: "already_continued" } | { kind: "not_continuable" };
-const listenerOf = (input: Partial<{ enabled: boolean; choice: SwitchChoice; outcomes: SwitchActionOutcome[]; idle: boolean; subject: typeof SUBJECT | null;
+const listenerOf = (input: Partial<{ enabled: boolean; autoApprove: boolean; application: boolean; choice: SwitchChoice; outcomes: SwitchActionOutcome[]; idle: boolean; subject: typeof SUBJECT | null;
   choose: () => Promise<SwitchChoice>; claim: Claim }> = {}) => {
   // The run's open failed turn's one claim (autobyteus-83 DEC-016); by default the listener gets it.
   const claimOpen = vi.fn(async () => input.claim ?? { kind: "claimed" as const, turnId: "turn-7" });
@@ -36,9 +36,11 @@ const listenerOf = (input: Partial<{ enabled: boolean; choice: SwitchChoice; out
   const record = vi.fn(async () => undefined);
   const showNotice = vi.fn(async () => undefined);
   const nextIdle = vi.fn(async () => input.idle ?? true);
-  const listener = new UsageLimitSwitchListener({
-    enabled: () => input.enabled ?? true,
-    describeRun: async () => input.subject === undefined ? SUBJECT : input.subject,
+  const propose = vi.fn(async () => undefined);
+  const listener = new UsageLimitListener({
+    mode: () => ({ enabled: input.enabled ?? true, autoApprove: input.autoApprove ?? true }),
+    proposals: { propose },
+    describeRun: async () => input.application ? { ...SUBJECT, runKind: "application_owned" } : input.subject === undefined ? SUBJECT : input.subject,
     chooser: { choose },
     switcher: { switchAgentRuntime },
     claims: { claimOpen, markContinued, release },
@@ -51,17 +53,27 @@ const listenerOf = (input: Partial<{ enabled: boolean; choice: SwitchChoice; out
     records: { record },
     now: () => new Date("2026-11-25T06:43:05.000Z"),
   });
-  return { listener, switchAgentRuntime, choose, record, showNotice, nextIdle, claimOpen, markContinued, release };
+  return { listener, propose, switchAgentRuntime, choose, record, showNotice, nextIdle, claimOpen, markContinued, release };
 };
 
-describe("UsageLimitSwitchListener (DS-003)", () => {
+describe("UsageLimitListener (DS-003)", () => {
+  it.each([{ application: false, autoApprove: false }, { application: true, autoApprove: true }, { application: true, autoApprove: false }])(
+    "only proposes for %j without taking a claim", async (options) => {
+      const f = listenerOf(options);
+      await f.listener.handle(EVENT);
+      expect(f.propose).toHaveBeenCalledExactlyOnceWith(EVENT, { ...SUBJECT, runKind: options.application ? "application_owned" : "root_held" });
+      expect(f.claimOpen).not.toHaveBeenCalled();
+      expect(f.switchAgentRuntime).not.toHaveBeenCalled();
+      expect(f.record).not.toHaveBeenCalled();
+    });
+
   it("switches with the cause and a continue message presented as a notice (R-10), then records C-2", async () => {
     const f = listenerOf();
     await f.listener.handle(EVENT);
-    expect(f.choose).toHaveBeenCalledWith({ agentDefinitionId: "operator", agentName: "operator", agentDescription: null, why: EVENT.data });
+    expect(f.choose).toHaveBeenCalledWith({ agentDefinitionId: "operator", agentName: "operator", agentDescription: null, workspaceRootPath: "/work", why: EVENT.data }, EVENT.at);
     const action = f.switchAgentRuntime.mock.calls[0]![1];
     expect(action.from).toEqual({ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" });
-    expect(action.launch).toEqual({ runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: null });
+    expect(action.launch).toEqual({ runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: { effort: "high" } });
     expect(action.cause).toEqual({ kind: "usage_limit", resetAt: "2026-11-27T09:00:00.000Z", chosenBy: "model_router", reason: "Claude worked well." });
     expect(action.notice.content).toBe(CONTINUE_TEXT);
     expect(CONTINUE_TEXT).toBe("Continue the task where it was left off.");
@@ -77,7 +89,7 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
     expect(inputRowEvents("run-1", { message: action.notice, turnId: "turn-9", preface: null }).map((event) => event.payload)).toEqual([
       { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: CONTINUE_TEXT, message_id: action.notice.metadata.message_id, turn_id: "turn-9" }]);
     expect(f.record).toHaveBeenCalledWith({ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-1", agentDefinitionId: "operator",
-      from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" },
+      from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: { effort: "high" } },
       chosenBy: "model_router", reason: "Claude worked well.", routerFailure: null, outcome: "switched" });
   });
 
@@ -97,7 +109,6 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
         { outcomes: [{ kind: "switched_not_posted", reason: "the continue message was not taken" }] as SwitchActionOutcome[] },
         { outcomes: [{ kind: "already_switched" }] as SwitchActionOutcome[] },
         { outcomes: [{ kind: "not_quiet" }, { kind: "not_quiet" }] as SwitchActionOutcome[] },
-        { subject: null },
       ]) {
         const f = listenerOf(input);
         await f.listener.handle(EVENT);
@@ -139,7 +150,7 @@ describe("UsageLimitSwitchListener (DS-003)", () => {
   });
 
   it("a history choice stores no reason in the cause, but records it in C-2", async () => {
-    const f = listenerOf({ choice: { kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" }, chosenBy: "agent_history",
+    const f = listenerOf({ choice: { kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: {} }, chosenBy: "agent_history",
       reason: "most used by this agent in the last 30 days", routerFailure: "Model Routing is off" } });
     await f.listener.handle(EVENT);
     expect(f.switchAgentRuntime.mock.calls[0]![1].cause).toEqual({ kind: "usage_limit", resetAt: "2026-11-27T09:00:00.000Z", chosenBy: "agent_history", reason: null });

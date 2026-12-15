@@ -32,18 +32,19 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     const config = JSON.parse(await fs.readFile(path.join(templateDir, "agent-config.json"), "utf8")) as { internal?: boolean; toolNames: string[] };
     expect(config.internal).toBe(true);
     expect(config.toolNames).toEqual([
-      "list_available_agent_runtimes", "submit_launch_choices", "submit_runtime_switch", "search_web", "read_url", "read_file", "write_file", "edit_file",
+      "list_available_agent_runtimes", "propose_runtime_and_model", "search_web", "read_url", "read_file", "write_file", "edit_file",
     ]);
   });
 
-  it("autobyteus-675: its instructions name both jobs and say how to answer a switch request with submit_runtime_switch", async () => {
+  it("one runtime request covers starts and usage limits, with required settings and agent-owned memory", async () => {
     const instructions = await fs.readFile(path.join(templateDir, "agent.md"), "utf8");
-    expect(instructions).toMatch(/^description: .*no usable default.*usage limit/m);
-    expect(instructions).toContain("## Routing requests");
-    expect(instructions).toContain("## Switch requests");
-    expect(instructions).toContain('A switch request arrives as a system notice that starts with "Switch request <id>".');
-    expect(instructions).toContain("Choose one runtime and one model from the request's \"Usable now\" list.");
-    expect(instructions).toContain("Answer with `submit_runtime_switch` with the request's `requestId`, `runtime`, `model` and `reason`");
+    expect(instructions).toMatch(/^description: .*delegation start.*usage limit/m);
+    expect(instructions).toContain("## Runtime requests");
+    expect(instructions).toContain('starts with "Runtime request <id>"');
+    expect(instructions).toContain("Answer with `propose_runtime_and_model`");
+    expect(instructions).toContain("`agent` (as listed), `runtime`, `model`, `settings`, `taskKind` and `reason`");
+    expect(instructions).toContain("semantic memory");
+    expect(instructions).not.toMatch(/submit_runtime_switch|submit_launch_choices/);
   });
 
   it("AR-001: a system-owned run is never a collaboration member (no member context), and the marker survives a restore", async () => {
@@ -73,11 +74,11 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
       runtimeToolExposure: buildRuntimeAgentToolExposure(await templateTools(), null),
       hasMaterializedSkills: false,
       memberExecutionContext: null,
-      agentToolsMcpEnabledToolNames: ["list_available_agent_runtimes", "submit_launch_choices", "submit_runtime_switch"],
+      agentToolsMcpEnabledToolNames: ["list_available_agent_runtimes", "propose_runtime_and_model"],
     });
     expect(tooling.sendMessageToToolingEnabled).toBe(false);
     expect(tooling.taskDelegationToolingEnabled).toBe(false);
-    expect(tooling.agentToolsMcpEnabledToolNames).toEqual(["list_available_agent_runtimes", "submit_launch_choices", "submit_runtime_switch"]);
+    expect(tooling.agentToolsMcpEnabledToolNames).toEqual(["list_available_agent_runtimes", "propose_runtime_and_model"]);
     // Agent Tools are allowed per call from the run's current descriptor, never through allowedTools (autobyteus-324).
     expect(tooling.allowedTools).toEqual([]);
   });

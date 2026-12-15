@@ -6,6 +6,7 @@ import type { TurnFailureSegment } from '~/types/segments';
 const active = reactive({
   activeAgentContext: { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } } as unknown,
   canContinue: true,
+  activeRunRoot: { kind: 'agent_team', runId: 'team-1' } as unknown,
   continueFailedTurnOf: vi.fn(async (_card: TurnFailureSegment, _switchTo: unknown) => undefined),
   canContinueFailedTurn(_runId: string) { return this.canContinue; },
 });
@@ -16,7 +17,7 @@ vi.mock('~/composables/chat/useChatModelCatalog', async original => ({
   useChatModelCatalog: () => ({ ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_: string, id: string) => id }),
 }));
 const suggestion = vi.hoisted(() => vi.fn());
-vi.mock('~/services/runContinuation/fallbackSuggestionReading', () => ({ readFallbackSuggestion: suggestion }));
+vi.mock('~/services/runContinuation/switchProposalReading', () => ({ readSwitchProposal: suggestion, SWITCH_PROPOSAL_POLL_MS: 3000 }));
 vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/services/runContinuation/nodeRuntimeReading')>()), readNodeRuntimes: reading,
 }));
@@ -37,7 +38,8 @@ beforeEach(() => {
   active.canContinue = true;
   active.activeAgentContext = { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } };
   suggestion.mockReset();
-  suggestion.mockResolvedValue({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
+  suggestion.mockResolvedValue({ status: 'ready', proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null },
+    proposedBy: 'agent_history', reason: null, routerFailure: null });
   active.continueFailedTurnOf.mockClear();
   reading.mockReset();
   reading.mockResolvedValue(REPORT);
@@ -124,13 +126,13 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     expect(wrapper.findAll('[data-testid="turn-failure-actions"] button').map((item) => item.text())).toEqual(['Continue', 'Switch model']);
   });
 
-  it('Switch model opens the form under the buttons (the agent and the failed launch are what the node is asked about); a second click closes it', async () => {
+  it('Switch model opens the form under the buttons (the conversation\'s root, the run and the turn are what the node is asked about); a second click closes it', async () => {
     const wrapper = mountCard(segment());
     await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
     await flushPromises();
     expect(wrapper.get('[data-testid="turn-failure-switch"]').attributes('aria-expanded')).toBe('true');
     expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(true);
-    expect(suggestion).toHaveBeenCalledExactlyOnceWith('agent-def-1', { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' });
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith({ kind: 'agent_team', runId: 'team-1' }, 'run-1', 't1');
     await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
     expect(wrapper.find('[data-testid="turn-failure-picker"]').exists()).toBe(false);
   });

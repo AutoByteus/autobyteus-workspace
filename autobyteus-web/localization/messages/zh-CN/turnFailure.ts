@@ -31,6 +31,10 @@ const turnFailureMessages = {
   'turnFailure.picker.submit': '切换并继续',
   'turnFailure.picker.submitting': '正在切换…',
   'turnFailure.picker.groupAria': '按运行时分组的模型',
+  'turnFailure.picker.asking': '正在询问模型路由器…',
+  'turnFailure.picker.routerReason': '模型路由器的建议：{{reason}}',
+  'turnFailure.picker.routerProposed': '模型路由器的建议。',
+  'turnFailure.picker.routerNoAnswer': '模型路由器没有回答。',
 
   'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',

@@ -85,6 +85,7 @@ export class ModelRoutingSessions {
     const asked = new Map(request.agents.map((agent) => [agent.address, agent]));
     const seen = new Set<string>();
     submitted.forEach((entry, index) => {
+      if (!isPlainObject(entry)) { errors.push(`choice ${index + 1}: expected an object.`); return; }
       const address = text(entry.agent);
       if (!address) { errors.push(`choice ${index + 1}: agent is missing.`); return; }
       const agent = asked.get(address);

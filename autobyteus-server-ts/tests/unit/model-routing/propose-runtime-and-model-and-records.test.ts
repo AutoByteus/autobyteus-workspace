@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { submitLaunchChoices, SUBMIT_LAUNCH_CHOICES_NOT_ROUTER } from "../../../src/agent-tools/model-routing/submit-launch-choices-contract.js";
+import { proposeRuntimeAndModel, PROPOSE_RUNTIME_AND_MODEL_NOT_ROUTER } from "../../../src/agent-tools/model-routing/propose-runtime-and-model-contract.js";
 import { routingDecisionDraftOf } from "../../../src/agent-collaboration/collaborators/routing-decision-draft.js";
 import type { ModelRouting } from "../../../src/model-routing/services/model-routing-binding.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
@@ -7,23 +7,23 @@ import { decisionRecordsOf, type RoutingDecisionRecord } from "../../../src/mode
 import { configureRoutingDecisionRecorder } from "../../../src/model-routing/domain/routing-decision-recorder-binding.js";
 import { PeerStartedRunDecisions } from "../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import { peerRefusalText } from "../../../src/remote-collaboration/domain/remote-refusals.js";
-import { nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
+import { testSessions, startRequest, validChoices } from "./model-routing-fixtures.js";
 
 const routingWith = (sessions: ModelRoutingSessions) =>
   ({ sessions, agent: { storedRunId: async () => "router_run_1" } }) as unknown as ModelRouting;
 
-describe("submit_launch_choices (DS-004)", () => {
+describe("propose_runtime_and_model (DS-004)", () => {
   it("accepts only the node's Model Router agent's run; validates and settles through the sessions", async () => {
-    const sessions = new ModelRoutingSessions(() => "req_1");
-    const session = sessions.openSession(routingRequest(), nodeFacts());
+    const sessions = testSessions();
+    const session = sessions.openSession(startRequest());
     const routing = routingWith(sessions);
-    await expect(submitLaunchChoices("another_run", { requestId: "req_1", choices: validChoices() }, routing))
-      .resolves.toEqual({ text: SUBMIT_LAUNCH_CHOICES_NOT_ROUTER, isError: true });
-    await expect(submitLaunchChoices("router_run_1", { requestId: "req_1", choices: "none" }, routing)).resolves.toMatchObject({ isError: true });
-    await expect(submitLaunchChoices("router_run_1", { requestId: "req_1", choices: validChoices() }, routing))
-      .resolves.toEqual({ text: "Accepted: 2 launch choices for request req_1.", isError: false });
+    await expect(proposeRuntimeAndModel("another_run", { requestId: "req_1", choices: validChoices() }, routing))
+      .resolves.toEqual({ text: PROPOSE_RUNTIME_AND_MODEL_NOT_ROUTER, isError: true });
+    await expect(proposeRuntimeAndModel("router_run_1", { requestId: "req_1", choices: "none" }, routing)).resolves.toMatchObject({ isError: true });
+    await expect(proposeRuntimeAndModel("router_run_1", { requestId: "req_1", choices: validChoices() }, routing))
+      .resolves.toEqual({ text: "Accepted: 2 choices for runtime request req_1.", isError: false });
     await expect(session.outcome).resolves.toMatchObject({ kind: "chosen" });
-    await expect(submitLaunchChoices("router_run_1", { requestId: "req_1", choices: validChoices() }, null)).resolves.toMatchObject({ isError: true });
+    await expect(proposeRuntimeAndModel("router_run_1", { requestId: "req_1", choices: validChoices() }, null)).resolves.toMatchObject({ isError: true });
   });
 });
 

@@ -89,7 +89,7 @@ describe("an application's run whose saved Claude session is lost", () => {
       artifactDeliverySink: { accept: vi.fn(async () => undefined) },
       applicationAgentTools: { resolveSelectedRoutes: vi.fn(() => new Map()), invoke: vi.fn(), close: vi.fn() } as never,
       providerRelayAccess: null,
-      peerDiscovery: OFF_DISCOVERY,
+      peerDiscovery: OFF_DISCOVERY, platformNoticeSources: [],
     });
     return (current.agentRunService as unknown as { lifecycleService: { activateRunAgent(runId: string, input: unknown): Promise<any> } })
       .lifecycleService;

@@ -1325,12 +1325,6 @@ export type ExtensionUpdateFailureGql = {
   version: Scalars['String']['output'];
 };
 
-export type FallbackLaunchSuggestion = {
-  __typename?: 'FallbackLaunchSuggestion';
-  llmModelIdentifier: Scalars['String']['output'];
-  runtimeKind: Scalars['String']['output'];
-};
-
 export type FoundMachineGql = {
   __typename?: 'FoundMachineGql';
   account?: Maybe<Scalars['String']['output']>;
@@ -1943,6 +1937,7 @@ export type Mutation = {
   cancelAgentRuntimeSignIn: Scalars['Boolean']['output'];
   cancelEmbeddingModelDownload: Scalars['Boolean']['output'];
   cancelPairRequest: Scalars['Boolean']['output'];
+  cancelPendingRemoteStart: PendingRemoteStartActionResult;
   cancelPreparedAgentRun: CancelPreparedAgentRunResult;
   changePeerAddress: PeerNodeGql;
   checkAgentPackageUpdates: Array<AgentPackage>;
@@ -2039,6 +2034,7 @@ export type Mutation = {
   setAutomaticUpdates: UpdateAutomationSettings;
   setExtensionEnabled?: Maybe<ExtensionItemGql>;
   setModelRouterLaunch: Scalars['JSON']['output'];
+  setModelRoutingAutoApprove: Scalars['JSON']['output'];
   setModelRoutingEnabled: Scalars['JSON']['output'];
   setNodeVisibility: NodeVisibilityGql;
   setPersonAvatar: PersonProfile;
@@ -2048,6 +2044,7 @@ export type Mutation = {
   startAgentRuntimeSignIn: Scalars['Boolean']['output'];
   startMemoryIndexing: Scalars['Boolean']['output'];
   startMemorySync: MemorySyncRunResultGql;
+  startPendingRemoteStart: PendingRemoteStartActionResult;
   stopUsingVpnNetwork: PrivateNetworkVpnGql;
   terminateAgentOrgRun: AgentOrgRunMutationResult;
   terminateAgentRun: TerminateAgentRunResult;
@@ -2137,6 +2134,11 @@ export type MutationCancelEmbeddingModelDownloadArgs = {
 
 export type MutationCancelPairRequestArgs = {
   requestId: Scalars['String']['input'];
+};
+
+
+export type MutationCancelPendingRemoteStartArgs = {
+  pendingId: Scalars['String']['input'];
 };
 
 
@@ -2609,6 +2611,11 @@ export type MutationSetModelRouterLaunchArgs = {
 };
 
 
+export type MutationSetModelRoutingAutoApproveArgs = {
+  enabled: Scalars['Boolean']['input'];
+};
+
+
 export type MutationSetModelRoutingEnabledArgs = {
   enabled: Scalars['Boolean']['input'];
 };
@@ -2647,6 +2654,12 @@ export type MutationSetUpdateChecksEnabledArgs = {
 
 export type MutationStartAgentRuntimeSignInArgs = {
   runtimeKind: Scalars['String']['input'];
+};
+
+
+export type MutationStartPendingRemoteStartArgs = {
+  launches: Array<RemoteLaunchInput>;
+  pendingId: Scalars['String']['input'];
 };
 
 
@@ -2883,6 +2896,33 @@ export type PendingPairRequestGql = {
   receivedAt: Scalars['String']['output'];
 };
 
+export type PendingRemoteStart = {
+  __typename?: 'PendingRemoteStart';
+  address: Scalars['String']['output'];
+  at: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+  lastError?: Maybe<Scalars['String']['output']>;
+  needsLaunch: Array<RemoteLaunchNeed>;
+  node: Scalars['String']['output'];
+  noticeUndelivered?: Maybe<Scalars['String']['output']>;
+  startedRunId?: Maybe<Scalars['String']['output']>;
+  status: PendingRemoteStartStatus;
+  target: Scalars['String']['output'];
+};
+
+export type PendingRemoteStartActionResult = {
+  __typename?: 'PendingRemoteStartActionResult';
+  pendingStart?: Maybe<PendingRemoteStart>;
+  refusal?: Maybe<Scalars['String']['output']>;
+};
+
+export enum PendingRemoteStartStatus {
+  Cancelled = 'CANCELLED',
+  Started = 'STARTED',
+  Starting = 'STARTING',
+  Waiting = 'WAITING'
+}
+
 export type PersonProfile = {
   __typename?: 'PersonProfile';
   avatarUrl?: Maybe<Scalars['String']['output']>;
@@ -3076,6 +3116,13 @@ export type ProjectWorkspaceFormInput = {
   workspaceRootPath: Scalars['String']['input'];
 };
 
+export type ProposedLaunch = {
+  __typename?: 'ProposedLaunch';
+  llmConfig: Scalars['JSON']['output'];
+  llmModelIdentifier: Scalars['String']['output'];
+  runtimeKind: Scalars['String']['output'];
+};
+
 export type ProviderCredentialSettingObject = {
   __typename?: 'ProviderCredentialSettingObject';
   apiKeyConfigured: Scalars['Boolean']['output'];
@@ -3133,7 +3180,6 @@ export type Query = {
   embeddingModelsStatus: EmbeddingModelsStatus;
   extensionLog: Array<Scalars['String']['output']>;
   extensions: ExtensionListGql;
-  fallbackLaunchSuggestion?: Maybe<FallbackLaunchSuggestion>;
   fileContent: Scalars['String']['output'];
   folderChildren: Scalars['String']['output'];
   foundNodes: FoundNodesGql;
@@ -3196,6 +3242,7 @@ export type Query = {
   peerNodeOffer: PeerNodeOfferGql;
   peerNodes: Array<PeerNodeGql>;
   pendingPairRequests: Array<PendingPairRequestGql>;
+  pendingRemoteStarts: Array<PendingRemoteStart>;
   personProfile: PersonProfile;
   previewMcpServerTools: Array<ToolDefinitionDetail>;
   privateNetwork: PrivateNetworkGql;
@@ -3207,6 +3254,7 @@ export type Query = {
   providerCredentialSettings: Array<ProviderCredentialSettingObject>;
   providerModelCatalogSnapshots: Array<ProviderModelCatalogSnapshotObject>;
   qwenSetupStatus: QwenSetupStatus;
+  remoteLaunchOptions: RemoteLaunchOptions;
   runFolderWorkJournal?: Maybe<WorkJournalView>;
   runTree: Scalars['JSON']['output'];
   runtimeAvailability: RuntimeAvailabilityObject;
@@ -3221,6 +3269,7 @@ export type Query = {
   skillSourceRegistryError?: Maybe<Scalars['String']['output']>;
   skillSources: Array<SkillSource>;
   skills: Array<Skill>;
+  switchProposal: SwitchProposal;
   taskWorkerTasks: Array<TaskWorkerTask>;
   tasksWithoutProject: Array<TaskWithoutProject>;
   teamRunModelOptions: Array<TeamScopeModelOptionsObject>;
@@ -3345,13 +3394,6 @@ export type QueryExtensionLogArgs = {
 
 export type QueryExtensionsArgs = {
   refreshCatalog?: Scalars['Boolean']['input'];
-};
-
-
-export type QueryFallbackLaunchSuggestionArgs = {
-  agentDefinitionId: Scalars['String']['input'];
-  failedLlmModelIdentifier: Scalars['String']['input'];
-  failedRuntimeKind: Scalars['String']['input'];
 };
 
 
@@ -3583,6 +3625,11 @@ export type QueryPeerNodeOfferArgs = {
 };
 
 
+export type QueryPendingRemoteStartsArgs = {
+  agentRunId: Scalars['String']['input'];
+};
+
+
 export type QueryPreviewMcpServerToolsArgs = {
   input: McpServerInput;
 };
@@ -3611,6 +3658,12 @@ export type QueryProviderCredentialSettingsArgs = {
 
 export type QueryProviderModelCatalogSnapshotsArgs = {
   runtimeKind?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryRemoteLaunchOptionsArgs = {
+  pendingId: Scalars['String']['input'];
+  runtime?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -3662,6 +3715,13 @@ export type QuerySkillFileContentArgs = {
 
 export type QuerySkillFileTreeArgs = {
   name: Scalars['String']['input'];
+};
+
+
+export type QuerySwitchProposalArgs = {
+  agentRunId: Scalars['String']['input'];
+  root: RunRootInput;
+  turnId: Scalars['String']['input'];
 };
 
 
@@ -3757,6 +3817,37 @@ export type ReloadToolSchemaResult = {
   message: Scalars['String']['output'];
   success: Scalars['Boolean']['output'];
   tool?: Maybe<ToolDefinitionDetail>;
+};
+
+export type RemoteLaunchInput = {
+  address: Scalars['String']['input'];
+  llmConfig?: InputMaybe<Scalars['JSON']['input']>;
+  llmModelIdentifier: Scalars['String']['input'];
+  runtimeKind: Scalars['String']['input'];
+};
+
+export type RemoteLaunchNeed = {
+  __typename?: 'RemoteLaunchNeed';
+  address: Scalars['String']['output'];
+  detail: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  suggestion?: Maybe<RemoteLaunchSuggestion>;
+  why: Scalars['String']['output'];
+};
+
+export type RemoteLaunchOptions = {
+  __typename?: 'RemoteLaunchOptions';
+  error?: Maybe<Scalars['String']['output']>;
+  report?: Maybe<Scalars['JSON']['output']>;
+};
+
+export type RemoteLaunchSuggestion = {
+  __typename?: 'RemoteLaunchSuggestion';
+  llmConfig?: Maybe<Scalars['JSON']['output']>;
+  llmModelIdentifier: Scalars['String']['output'];
+  proposedBy: Scalars['String']['output'];
+  reason?: Maybe<Scalars['String']['output']>;
+  runtimeKind: Scalars['String']['output'];
 };
 
 export type RemoveProjectWorkspaceInput = {
@@ -3879,6 +3970,11 @@ export type RunResumeConfigPayload = {
   metadataConfig: RunMetadataConfigObject;
   modelConfigEditability: RunModelConfigEditabilityObject;
   runId: Scalars['String']['output'];
+};
+
+export type RunRootInput = {
+  kind: Scalars['String']['input'];
+  runId: Scalars['String']['input'];
 };
 
 export type RunRuntimeReferenceObject = {
@@ -4025,6 +4121,20 @@ export type StreamableHttpMcpServerConfigInput = {
   token?: InputMaybe<McpTokenInput>;
   url: Scalars['String']['input'];
 };
+
+export type SwitchProposal = {
+  __typename?: 'SwitchProposal';
+  proposal?: Maybe<ProposedLaunch>;
+  proposedBy?: Maybe<Scalars['String']['output']>;
+  reason?: Maybe<Scalars['String']['output']>;
+  routerFailure?: Maybe<Scalars['String']['output']>;
+  status: SwitchProposalStatus;
+};
+
+export enum SwitchProposalStatus {
+  Asking = 'ASKING',
+  Ready = 'READY'
+}
 
 export type TaskRoot = {
   __typename?: 'TaskRoot';
@@ -5494,6 +5604,13 @@ export type SetModelRoutingEnabledMutationVariables = Exact<{
 
 export type SetModelRoutingEnabledMutation = { __typename?: 'Mutation', setModelRoutingEnabled: any };
 
+export type SetModelRoutingAutoApproveMutationVariables = Exact<{
+  enabled: Scalars['Boolean']['input'];
+}>;
+
+
+export type SetModelRoutingAutoApproveMutation = { __typename?: 'Mutation', setModelRoutingAutoApprove: any };
+
 export type SetModelRouterLaunchMutationVariables = Exact<{
   runtimeKind: Scalars['String']['input'];
   llmModelIdentifier: Scalars['String']['input'];
@@ -5923,15 +6040,6 @@ export type GetExtensionLogQueryVariables = Exact<{
 
 export type GetExtensionLogQuery = { __typename?: 'Query', extensionLog: Array<string> };
 
-export type FallbackLaunchSuggestionQueryVariables = Exact<{
-  agentDefinitionId: Scalars['String']['input'];
-  failedRuntimeKind: Scalars['String']['input'];
-  failedLlmModelIdentifier: Scalars['String']['input'];
-}>;
-
-
-export type FallbackLaunchSuggestionQuery = { __typename?: 'Query', fallbackLaunchSuggestion?: { __typename?: 'FallbackLaunchSuggestion', runtimeKind: string, llmModelIdentifier: string } | null };
-
 export type GetFileContentQueryVariables = Exact<{
   workspaceId: Scalars['String']['input'];
   filePath: Scalars['String']['input'];
@@ -6174,6 +6282,21 @@ export type ModelRoutingStatisticsQueryVariables = Exact<{
 
 
 export type ModelRoutingStatisticsQuery = { __typename?: 'Query', modelRoutingStatistics: any };
+
+export type PendingRemoteStartsQueryVariables = Exact<{
+  agentRunId: Scalars['String']['input'];
+}>;
+
+
+export type PendingRemoteStartsQuery = { __typename?: 'Query', pendingRemoteStarts: Array<{ __typename?: 'PendingRemoteStart', id: string, at: string, node: string, address: string, target: string, status: PendingRemoteStartStatus, startedRunId?: string | null, lastError?: string | null, noticeUndelivered?: string | null, needsLaunch: Array<{ __typename?: 'RemoteLaunchNeed', address: string, name: string, why: string, detail: string, suggestion?: { __typename?: 'RemoteLaunchSuggestion', runtimeKind: string, llmModelIdentifier: string, llmConfig?: any | null, proposedBy: string, reason?: string | null } | null }> }> };
+
+export type RemoteLaunchOptionsQueryVariables = Exact<{
+  pendingId: Scalars['String']['input'];
+  runtime?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+
+export type RemoteLaunchOptionsQuery = { __typename?: 'Query', remoteLaunchOptions: { __typename?: 'RemoteLaunchOptions', report?: any | null, error?: string | null } };
 
 export type GetPersonProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -6456,6 +6579,15 @@ export type GetSearchConfigQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type GetSearchConfigQuery = { __typename?: 'Query', getSearchConfig: { __typename?: 'SearchConfig', provider: string, vaultHealth: string, instructionCode?: string | null, serperStorageState?: string | null, serpapiStorageState?: string | null, vertexAiSearchStorageState?: string | null, vertexAiSearchServingConfig?: string | null } };
+
+export type SwitchProposalQueryVariables = Exact<{
+  root: RunRootInput;
+  agentRunId: Scalars['String']['input'];
+  turnId: Scalars['String']['input'];
+}>;
+
+
+export type SwitchProposalQuery = { __typename?: 'Query', switchProposal: { __typename?: 'SwitchProposal', status: SwitchProposalStatus, proposedBy?: string | null, reason?: string | null, routerFailure?: string | null, proposal?: { __typename?: 'ProposedLaunch', runtimeKind: string, llmModelIdentifier: string, llmConfig: any } | null } };
 
 export type GetTokenUsageAnalyticsQueryVariables = Exact<{
   input: TokenUsageAnalyticsInputGraphql;
@@ -10473,6 +10605,33 @@ export function useSetModelRoutingEnabledMutation(options: VueApolloComposable.U
   return VueApolloComposable.useMutation<SetModelRoutingEnabledMutation, SetModelRoutingEnabledMutationVariables>(SetModelRoutingEnabledDocument, options);
 }
 export type SetModelRoutingEnabledMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetModelRoutingEnabledMutation, SetModelRoutingEnabledMutationVariables>;
+export const SetModelRoutingAutoApproveDocument = gql`
+    mutation SetModelRoutingAutoApprove($enabled: Boolean!) {
+  setModelRoutingAutoApprove(enabled: $enabled)
+}
+    `;
+
+/**
+ * __useSetModelRoutingAutoApproveMutation__
+ *
+ * To run a mutation, you first call `useSetModelRoutingAutoApproveMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useSetModelRoutingAutoApproveMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useSetModelRoutingAutoApproveMutation({
+ *   variables: {
+ *     enabled: // value for 'enabled'
+ *   },
+ * });
+ */
+export function useSetModelRoutingAutoApproveMutation(options: VueApolloComposable.UseMutationOptions<SetModelRoutingAutoApproveMutation, SetModelRoutingAutoApproveMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetModelRoutingAutoApproveMutation, SetModelRoutingAutoApproveMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<SetModelRoutingAutoApproveMutation, SetModelRoutingAutoApproveMutationVariables>(SetModelRoutingAutoApproveDocument, options);
+}
+export type SetModelRoutingAutoApproveMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetModelRoutingAutoApproveMutation, SetModelRoutingAutoApproveMutationVariables>;
 export const SetModelRouterLaunchDocument = gql`
     mutation SetModelRouterLaunch($runtimeKind: String!, $llmModelIdentifier: String!, $llmConfig: JSON) {
   setModelRouterLaunch(
@@ -12640,43 +12799,6 @@ export function useGetExtensionLogLazyQuery(variables?: GetExtensionLogQueryVari
   return VueApolloComposable.useLazyQuery<GetExtensionLogQuery, GetExtensionLogQueryVariables>(GetExtensionLogDocument, variables, options);
 }
 export type GetExtensionLogQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetExtensionLogQuery, GetExtensionLogQueryVariables>;
-export const FallbackLaunchSuggestionDocument = gql`
-    query FallbackLaunchSuggestion($agentDefinitionId: String!, $failedRuntimeKind: String!, $failedLlmModelIdentifier: String!) {
-  fallbackLaunchSuggestion(
-    agentDefinitionId: $agentDefinitionId
-    failedRuntimeKind: $failedRuntimeKind
-    failedLlmModelIdentifier: $failedLlmModelIdentifier
-  ) {
-    runtimeKind
-    llmModelIdentifier
-  }
-}
-    `;
-
-/**
- * __useFallbackLaunchSuggestionQuery__
- *
- * To run a query within a Vue component, call `useFallbackLaunchSuggestionQuery` and pass it any options that fit your needs.
- * When your component renders, `useFallbackLaunchSuggestionQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useFallbackLaunchSuggestionQuery({
- *   agentDefinitionId: // value for 'agentDefinitionId'
- *   failedRuntimeKind: // value for 'failedRuntimeKind'
- *   failedLlmModelIdentifier: // value for 'failedLlmModelIdentifier'
- * });
- */
-export function useFallbackLaunchSuggestionQuery(variables: FallbackLaunchSuggestionQueryVariables | VueCompositionApi.Ref<FallbackLaunchSuggestionQueryVariables> | ReactiveFunction<FallbackLaunchSuggestionQueryVariables>, options: VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>(FallbackLaunchSuggestionDocument, variables, options);
-}
-export function useFallbackLaunchSuggestionLazyQuery(variables?: FallbackLaunchSuggestionQueryVariables | VueCompositionApi.Ref<FallbackLaunchSuggestionQueryVariables> | ReactiveFunction<FallbackLaunchSuggestionQueryVariables>, options: VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>(FallbackLaunchSuggestionDocument, variables, options);
-}
-export type FallbackLaunchSuggestionQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<FallbackLaunchSuggestionQuery, FallbackLaunchSuggestionQueryVariables>;
 export const GetFileContentDocument = gql`
     query GetFileContent($workspaceId: String!, $filePath: String!) {
   fileContent(workspaceId: $workspaceId, filePath: $filePath)
@@ -14031,6 +14153,89 @@ export function useModelRoutingStatisticsLazyQuery(variables?: ModelRoutingStati
   return VueApolloComposable.useLazyQuery<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>(ModelRoutingStatisticsDocument, variables, options);
 }
 export type ModelRoutingStatisticsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>;
+export const PendingRemoteStartsDocument = gql`
+    query PendingRemoteStarts($agentRunId: String!) {
+  pendingRemoteStarts(agentRunId: $agentRunId) {
+    id
+    at
+    node
+    address
+    target
+    status
+    needsLaunch {
+      address
+      name
+      why
+      detail
+      suggestion {
+        runtimeKind
+        llmModelIdentifier
+        llmConfig
+        proposedBy
+        reason
+      }
+    }
+    startedRunId
+    lastError
+    noticeUndelivered
+  }
+}
+    `;
+
+/**
+ * __usePendingRemoteStartsQuery__
+ *
+ * To run a query within a Vue component, call `usePendingRemoteStartsQuery` and pass it any options that fit your needs.
+ * When your component renders, `usePendingRemoteStartsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param variables that will be passed into the query
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = usePendingRemoteStartsQuery({
+ *   agentRunId: // value for 'agentRunId'
+ * });
+ */
+export function usePendingRemoteStartsQuery(variables: PendingRemoteStartsQueryVariables | VueCompositionApi.Ref<PendingRemoteStartsQueryVariables> | ReactiveFunction<PendingRemoteStartsQueryVariables>, options: VueApolloComposable.UseQueryOptions<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>(PendingRemoteStartsDocument, variables, options);
+}
+export function usePendingRemoteStartsLazyQuery(variables?: PendingRemoteStartsQueryVariables | VueCompositionApi.Ref<PendingRemoteStartsQueryVariables> | ReactiveFunction<PendingRemoteStartsQueryVariables>, options: VueApolloComposable.UseQueryOptions<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>(PendingRemoteStartsDocument, variables, options);
+}
+export type PendingRemoteStartsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<PendingRemoteStartsQuery, PendingRemoteStartsQueryVariables>;
+export const RemoteLaunchOptionsDocument = gql`
+    query RemoteLaunchOptions($pendingId: String!, $runtime: String) {
+  remoteLaunchOptions(pendingId: $pendingId, runtime: $runtime) {
+    report
+    error
+  }
+}
+    `;
+
+/**
+ * __useRemoteLaunchOptionsQuery__
+ *
+ * To run a query within a Vue component, call `useRemoteLaunchOptionsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useRemoteLaunchOptionsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param variables that will be passed into the query
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useRemoteLaunchOptionsQuery({
+ *   pendingId: // value for 'pendingId'
+ *   runtime: // value for 'runtime'
+ * });
+ */
+export function useRemoteLaunchOptionsQuery(variables: RemoteLaunchOptionsQueryVariables | VueCompositionApi.Ref<RemoteLaunchOptionsQueryVariables> | ReactiveFunction<RemoteLaunchOptionsQueryVariables>, options: VueApolloComposable.UseQueryOptions<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>(RemoteLaunchOptionsDocument, variables, options);
+}
+export function useRemoteLaunchOptionsLazyQuery(variables?: RemoteLaunchOptionsQueryVariables | VueCompositionApi.Ref<RemoteLaunchOptionsQueryVariables> | ReactiveFunction<RemoteLaunchOptionsQueryVariables>, options: VueApolloComposable.UseQueryOptions<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>(RemoteLaunchOptionsDocument, variables, options);
+}
+export type RemoteLaunchOptionsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<RemoteLaunchOptionsQuery, RemoteLaunchOptionsQueryVariables>;
 export const GetPersonProfileDocument = gql`
     query GetPersonProfile {
   personProfile {
@@ -15652,6 +15857,46 @@ export function useGetSearchConfigLazyQuery(options: VueApolloComposable.UseQuer
   return VueApolloComposable.useLazyQuery<GetSearchConfigQuery, GetSearchConfigQueryVariables>(GetSearchConfigDocument, {}, options);
 }
 export type GetSearchConfigQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<GetSearchConfigQuery, GetSearchConfigQueryVariables>;
+export const SwitchProposalDocument = gql`
+    query SwitchProposal($root: RunRootInput!, $agentRunId: String!, $turnId: String!) {
+  switchProposal(root: $root, agentRunId: $agentRunId, turnId: $turnId) {
+    status
+    proposal {
+      runtimeKind
+      llmModelIdentifier
+      llmConfig
+    }
+    proposedBy
+    reason
+    routerFailure
+  }
+}
+    `;
+
+/**
+ * __useSwitchProposalQuery__
+ *
+ * To run a query within a Vue component, call `useSwitchProposalQuery` and pass it any options that fit your needs.
+ * When your component renders, `useSwitchProposalQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * you can use to render your UI.
+ *
+ * @param variables that will be passed into the query
+ * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
+ *
+ * @example
+ * const { result, loading, error } = useSwitchProposalQuery({
+ *   root: // value for 'root'
+ *   agentRunId: // value for 'agentRunId'
+ *   turnId: // value for 'turnId'
+ * });
+ */
+export function useSwitchProposalQuery(variables: SwitchProposalQueryVariables | VueCompositionApi.Ref<SwitchProposalQueryVariables> | ReactiveFunction<SwitchProposalQueryVariables>, options: VueApolloComposable.UseQueryOptions<SwitchProposalQuery, SwitchProposalQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<SwitchProposalQuery, SwitchProposalQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<SwitchProposalQuery, SwitchProposalQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<SwitchProposalQuery, SwitchProposalQueryVariables>(SwitchProposalDocument, variables, options);
+}
+export function useSwitchProposalLazyQuery(variables?: SwitchProposalQueryVariables | VueCompositionApi.Ref<SwitchProposalQueryVariables> | ReactiveFunction<SwitchProposalQueryVariables>, options: VueApolloComposable.UseQueryOptions<SwitchProposalQuery, SwitchProposalQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<SwitchProposalQuery, SwitchProposalQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<SwitchProposalQuery, SwitchProposalQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<SwitchProposalQuery, SwitchProposalQueryVariables>(SwitchProposalDocument, variables, options);
+}
+export type SwitchProposalQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<SwitchProposalQuery, SwitchProposalQueryVariables>;
 export const GetTokenUsageAnalyticsDocument = gql`
     query GetTokenUsageAnalytics($input: TokenUsageAnalyticsInputGraphql!) {
   tokenUsageAnalytics(input: $input) {

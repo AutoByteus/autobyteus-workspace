@@ -115,7 +115,7 @@ describe("collaboration public result contracts", () => {
         expect(tool.outputSchema?.type).toBe("object");
         const branches = (tool.outputSchema as { oneOf?: unknown[]; anyOf?: unknown[] }).oneOf
           ?? (tool.outputSchema as { anyOf?: unknown[] }).anyOf;
-        expect(branches).toHaveLength(tool.name === DELEGATE_TASK_TOOL_NAME ? 3 : 2);
+        expect(branches).toHaveLength(tool.name === DELEGATE_TASK_TOOL_NAME ? 4 : 2);
         expect(() => ToolSchema.parse(tool)).not.toThrow();
       }
       const ajv = new Ajv2020({ strict: false });

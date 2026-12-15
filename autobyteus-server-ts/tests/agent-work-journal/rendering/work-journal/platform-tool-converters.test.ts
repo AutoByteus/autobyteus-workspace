@@ -51,6 +51,12 @@ describe("messages (AC-001, AC-004)", () => {
       .toEqual(["Delegate task to /dev → ok", `${I}Fix the bug`, `${I}see a.ts`]);
     expect(lines("get_handoff_rules", {}, "[]")).toEqual(["Check handoff rules → ok", `${I}[]`]);
   });
+
+  it("a start held at the delegation card is ok, waiting for a runtime choice on its node (autobyteus-771 UC-007)", () => {
+    const pending = JSON.stringify({ delegated: false, pending_start_id: "ps_1", node: "docker", message: "waiting for the person" });
+    expect(lines("delegate_task", { recipient_address: "/reviewer", node: "docker", description: "Review" }, pending)[0])
+      .toBe("Delegate task to /reviewer → ok (waiting for a runtime choice on node docker)");
+  });
 });
 
 describe("project board (AC-001, AC-005)", () => {
