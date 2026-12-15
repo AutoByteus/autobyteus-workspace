@@ -9,6 +9,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Pass 10 | None |
 | CRR-002 | `code-review-report.md` (Round 2 section) | Implementation Review, round 2: change 6, Tailscale recognition (IR-002) | Pass 10 (CRR-001, installer) | Fail 9.7 | CR-2 (High, Design Impact) |
 | CRR-003 | `code-review-report.md` (Round 3 section) | Implementation Review, round 3: change 6 reworked (IR-003) | Fail 9.7 (CRR-002) | Pass 10 | CR-2 resolved |
+| CRR-004 | `api-e2e-test-review-report.md` | Test-code review after API-REV-001 Pass | Pass 10 (CRR-003) | Not Applicable | None |
 
 ## Revision Entries
 
@@ -107,3 +108,31 @@ None.
 - Remaining risks or uncertainty:
   - The DEC-6 residual.
   - A phone over a real tailnet and the Windows app on mirrored WSL are not shown (the founder's PC after the beta, with his word).
+
+### CRR-004 — Test-code review after API-REV-001: Not Applicable
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: proportional test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-001, Pass, 95%), commit `aa8c382e1a`
+- Relevant solution revision IDs: SR-001…SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-002, ARCH-REV-004, ARCH-REV-005
+- Relevant implementation revision IDs: IR-001…IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass 10 (CRR-003)
+- Current authoritative result: test review `Not Applicable`
+- What changed in the review result and why: API/E2E changed no durable test (`git diff --stat e280546976..aa8c382e1a -- . ':!tickets'` is empty)
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - The execution report records installer testing on the founder's PC, a recorded departure from TESTING.md rule 2 with his agreement; the PC was restored to beta.1 all-users.
+  - Docs sync: `electron_packaging.md`.
+  - DEC-6 residual.
