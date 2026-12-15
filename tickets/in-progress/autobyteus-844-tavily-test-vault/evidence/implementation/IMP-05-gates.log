@@ -1,0 +1,37 @@
+IMP-05 | 2026-12-15 | macOS Node 22.23.1 | AutoByteus f90118258a, Lead Radar e395d8e (where used)
+env -i with PATH, temporary HOME and TMPDIR; nice 19. All passed (Nuxt reported duplicate auto-import warnings; typechecks matched test baselines).
+npm_config_workspace_concurrency=1 pnpm -C autobyteus-server-ts typecheck
+npm_config_workspace_concurrency=1 pnpm -C autobyteus-web typecheck
+pnpm check:module-cycles --ticket
+pnpm check:test-catalog
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+pnpm -C autobyteus-web guard:web-boundary
+pnpm -C autobyteus-web guard:localization-boundary
+pnpm -C autobyteus-web audit:localization-literals
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.0s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 38.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 53.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.9s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 32.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+scope:     ticket (evidence before integration only)
+target:    origin/personal = fffc6a9fa7556992155839cc812ec3eea22d8a63
+base:      fffc6a9fa7556992155839cc812ec3eea22d8a63
+candidate: f90118258a3a1c6b27720137c9b5fb569bc3d762 (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+check:test-catalog: 3625 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.

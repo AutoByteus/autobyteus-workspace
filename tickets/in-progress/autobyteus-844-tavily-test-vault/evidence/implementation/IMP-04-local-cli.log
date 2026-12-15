@@ -1,0 +1,29 @@
+IMP-04 | 2026-12-15 | macOS Node 22.23.1 | AutoByteus f90118258a, Lead Radar e395d8e (where used)
+No real key, provider, application, or server started. Empty environment + PATH and scratch HOME/TMPDIR. nice 19.
+Private temp source (0600): AUTOBYTEUS_TEST_TAVILY_API_KEY=<placeholder>. Other source: synthetic GitHub entry only.
+In autobyteus-server-ts/dist/secret-management/cli (CLI entries behind pnpm test-vault and secrets:import):
+AUTOBYTEUS_TEST_VAULT=<temp>/selected node test-vault-cli.js setup --source <private-source>
+AUTOBYTEUS_TEST_VAULT=<temp>/selected node test-vault-cli.js status
+node import-local-environment-secrets.js --source <private-source> --database-url file:<temp>/import.db --dry-run (exit 1)
+AUTOBYTEUS_TEST_VAULT=<temp>/other node test-vault-cli.js setup --source <other-source>
+
+Lead Radar: AUTOBYTEUS_SERVER_DIR=<built server> LEAD_RADAR_RELEASE_FILE=<nonexistent sentinel> node_modules/.bin/vite-node tests/e2e/live/live-full-run.ts - codex-default cal.com 5 vault-stub
+Four failures before extraction (each exit 1): no AUTOBYTEUS_TEST_VAULT, selected with missing server module, missing vault directory, selected other vault.
+Positive reader probe: node_modules/.bin/vite-node <temp>/probe.ts, same build, selected first vault; import readTavilyTestKey from tests/e2e/support/test-vault-key.ts, assert wrapper prints redacted and revealed value matches the synthetic assignment (boolean only). Not a search.
+Searched all command output for both placeholder values (grep -q); no matches. Removed both temporary source/vault folders.
+
+Setup/status/import:
+SECRET test.tavily.api-key
+CONFIGURED 1
+STATE READY
+CONFIGURED test.tavily.api-key
+LOCAL_SECRET_IMPORT_FAILED IMPORT_MAPPING_INVALID
+
+Refusals:
+Error: Set AUTOBYTEUS_TEST_VAULT to the test vault.
+Error: The AutoByteus build at AUTOBYTEUS_SERVER_DIR is older than the test-vault Tavily reader. Use personal including the autobyteus-844 Tavily reader (f90118258a) and run pnpm -C autobyteus-server-ts prepare:shared then pnpm -C autobyteus-server-ts build.
+Error: Cannot read test.tavily.api-key from the test vault: TEST_VAULT_NOT_FOUND
+Error: The test vault has no test.tavily.api-key: add the line AUTOBYTEUS_TEST_TAVILY_API_KEY=<key> to a private file and run pnpm test-vault setup --source <file> in the AutoByteus repository.
+
+PASS: selected placeholder matches; wrapped and redacted
+Zero placeholder matches across output logs.
