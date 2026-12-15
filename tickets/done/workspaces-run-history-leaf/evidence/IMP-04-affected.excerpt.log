@@ -1,0 +1,95 @@
+# IMP-04-affected | d2357126d8 | 2026-12-15T14:58:44Z | Linux aarch64, Node v22.23.5
+# vit tests/unit/workspaces tests/unit/standalone-application-host tests/integration/run-history/application-run-visibility.integration.test.ts tests/unit/compositions/late-application-host.test.ts
+env -i scratch HOME=/tmp/leaf-114-a7mTC8/home TMPDIR=/tmp/leaf-114-a7mTC8/temp private loopback only, Corepack offline, pnpm 10.28.2
+# Excerpt of /tmp/leaf-114-a7mTC8/IMP-04-affected.log: Vitest, selected setup, case results and exit status.
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf/autobyteus-server-ts
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > opens the data dir in the host's order (design case 39): Part 1, logging, Part 2, file-tool paths, Prisma, token usage, vault, app data 9ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > runs phases 5-10 in order before event-pipeline and application construction 5ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > marks current-schema failure critical and unwinds Prisma before later phases 2ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > treats vault initialization failure as fatal and unwinds the started vault and Prisma owners 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > treats migration runner failure as fatal before catalog rebuild and unwinds repository owners 0ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > keeps token history held back and strict TeamRun admission without blocking a current-schema run 2ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > starts with only custom providers held back while readable-provider identity is missing (AC-004) 2ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > starts with only custom providers held back while readable-provider identity is running (AC-004) 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > starts with only custom providers held back while readable-provider identity is failed (AC-004) 2ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > treats catalog rebuild failure as fatal and still unwinds repository resources 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > unwinds the bound definition and Agent Tools owners when general run assembly fails 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > autobyteus-80 AR-013: binds its one late application host after the platform build, before recovery, and releases it after the platform stops 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > unwinds general, Agent Tools, and definition owners when application assembly fails 2ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status MISSING 2ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status NOT_RUN 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status RUNNING 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status FAILED 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status SUCCEEDED_WITH_WARNINGS 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts > standalone application host latest-Personal prerequisite lifecycle > uses independent package admission for attachment status SUCCEEDED 1ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host composes delegation (autobyteus-461 SR-052) > a run that is not application-bound delegates, and its Task's closure stops the new run 42ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts > the standalone application host refuses the user's delete of its application's runs (autobyteus-80 UC-022: UC-003 on this host) > an app agent run and an app team run are refused through the host's run history, bound to the platform 6ms
+App data directory: /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > reads registered roots without activation, temp cleanup, existence checks or registry writes 5ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > creates and registers a workspace 5ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > reuses an existing workspace with the same config 4ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > reuses an existing workspace when equivalent root paths normalize to the same workspace ID 3ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > routes the configured temp root to TempWorkspace instead of registering a filesystem workspace 2ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > decommissions persisted filesystem entries for the configured temp root 4ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > autobyteus-32 REQ-008: leaves internal workspaces out of the list while internal agents are hidden; opening one by ID still works 7ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > autobyteus-732: leaves an installed application's folders out of the list while the visibility rule hides them; opening one by ID still works 5ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > returns undefined for unknown workspace IDs 1ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > returns all active workspaces 5ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > creates the temp workspace on first call 1ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > returns cached temp workspace on subsequent calls 1ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > recreates an ordinary filesystem workspace from its deterministic ID after restart 3ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > removes a registered workspace entry without deleting workspace files 4ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > recreates the temp workspace from its stable workspace ID 1ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > rebinds a cached skill workspace after generation publication and rejects a removed skill 4ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > refuses a path that is not yet registered unless it is an existing absolute folder, and registers nothing 3ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > refuses an unregistered missing folder on the server-internal registration path too 1ms
+ ✓ tests/unit/workspaces/workspace-manager.test.ts > WorkspaceManager > accepts an already registered path whose folder no longer exists 1ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > after a restart, an ended app run stays hidden, opens with its owner and is refused deletion 91ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > autobyteus-80 UC-003, UC-002: the user's delete names the app and points to it; the app's own delete removes the run the same way 60ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > lists the app's run and folder labelled with their app while the setting is on 64ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > treats a removed application's runs and folders as ordinary: listed, unlabelled, deletable 86ms
+ ✓ tests/integration/run-history/application-run-visibility.integration.test.ts > application run visibility (autobyteus-732, DS-007, SR-008) > answers no folder owner while application storage is held, and still hides the app's runs (SR-005) 108ms
+ ✓ tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts > the standalone application host: a lost Claude session > a delegated copy (the host's standalone lifecycle) and a member (a real Team root on the host supervisor's run manager) renew; each first input begins with the hand-over notice 180ms
+App data directory: /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > opens an agent's existing folder and the global folder on demand: read-only, links not followed 4ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > refuses a missing folder and never creates it (AC-005) 4ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > refuses an ID that would leave semantic/ or is malformed (AC-006) 1ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > refuses a folder that is itself a link 1ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > never lists a semantic memory workspace (AC-011) 5ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > refuses a semantic workspace as a run's workspace, opened or not, without creating one (AC-011) 3ms
+ ✓ tests/unit/workspaces/semantic-memory-workspace.test.ts > SemanticMemoryWorkspace through WorkspaceManager > refuses writes on the semantic workspace only, and reading a path through a link (AC-006) 2ms
+App data directory: /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts > WorkspaceRegistryStore > preserves existing registry entries when load and upsert overlap 15ms
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts > WorkspaceRegistryStore > serializes concurrent upserts so all roots remain registered 4ms
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts > WorkspaceRegistryStore > allows explicit delete of only the requested registry entry 3ms
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts > WorkspaceRegistryStore > rejects an unexpected shrink and preserves the persisted registry 2ms
+ ✓ tests/unit/workspaces/workspace-registry-store.test.ts > WorkspaceRegistryStore > allows explicit cleanup by root path without creating persistent backup files 3ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > blocks standalone agent runs by canonical active workspace root 2ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > blocks nested team members by canonical workspace root 2ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > allows removal when active runs use other workspaces 1ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > autobyteus-80 UC-019: blocks removal while an application's run uses the workspace 4ms
+ ✓ tests/unit/workspaces/workspace-removal-guard.test.ts > WorkspaceRemovalGuard > autobyteus-80 UC-019 before: an application's run in a run manager the guard does not read did not block removal 1ms
+App data directory: /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/workspaces/workspace-manager-skill-integration.test.ts > WorkspaceManager skill integration > returns existing workspace from cache 2ms
+ ✓ tests/unit/workspaces/workspace-manager-skill-integration.test.ts > WorkspaceManager skill integration > creates and caches a SkillWorkspace for skill_ws_ IDs 2ms
+ ✓ tests/unit/workspaces/workspace-manager-skill-integration.test.ts > WorkspaceManager skill integration > throws for unknown workspace IDs 3ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts > TempWorkspace > uses the fixed TEMP_WORKSPACE_ID 2ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts > TempWorkspace > returns a friendly name 1ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts > TempWorkspace > inherits from FileSystemWorkspace 0ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts > TempWorkspace > stores rootPath in config 0ms
+ ✓ tests/unit/workspaces/temp-workspace.test.ts > TempWorkspace > initializes metadata only and acquires file explorer explicitly 1ms
+App data directory: /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf/autobyteus-server-ts/tests/.tmp/server-data
+ ✓ tests/unit/compositions/late-application-host.test.ts > gives Workspaces the studio's folder rule before the application platform binds 3ms
+ ✓ tests/unit/workspaces/filesystem-workspace-id.test.ts > FileSystemWorkspace ID > derives a deterministic workspaceId from the normalized root path 2ms
+ ✓ tests/unit/workspaces/filesystem-workspace-id.test.ts > FileSystemWorkspace ID > canonicalizes the root path before deriving the workspaceId 0ms
+ ✓ tests/unit/workspaces/filesystem-workspace-id.test.ts > FileSystemWorkspace ID > accepts an explicit workspaceId when provided 0ms
+ ✓ tests/unit/workspaces/skill-workspace.test.ts > SkillWorkspace > creates a workspace for an existing skill 2ms
+ ✓ tests/unit/workspaces/skill-workspace.test.ts > SkillWorkspace > throws when the skill is not found 1ms
+ ✓ tests/unit/workspaces/workspace-path-utils.test.ts > resolveWorkspaceRelativePath > resolves contained relative paths 1ms
+ ✓ tests/unit/workspaces/workspace-path-utils.test.ts > resolveWorkspaceRelativePath > rejects traversal into a sibling sharing the workspace prefix 1ms
+ ✓ tests/unit/workspaces/workspace-path-utils.test.ts > resolveWorkspaceRelativePath > rejects absolute candidates 0ms
+ Test Files  14 passed (14)
+      Tests  80 passed (80)
+   Start at  14:58:45
+   Duration  28.42s (transform 7.78s, setup 925ms, import 23.93s, tests 824ms, environment 1ms)
+# exit 0

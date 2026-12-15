@@ -70,7 +70,8 @@ resolves its workspace. See [Model Routing](./model_routing.md) and
 
 An installed application's folder (`<appData>/applications/<folder name>/…`, the default folder of the runs it starts) is
 left out of the same list while "Show application runs" is off (`AUTOBYTEUS_SHOW_APPLICATION_RUNS`, autobyteus-732):
-`WorkspaceManager.useApplicationRunVisibility` hands it the run history's `ApplicationRunVisibility`, and
+Studio passes run history's `ApplicationRunVisibility` to `WorkspaceManager.useApplicationRunVisibility`.
+The manager declares only the `isFolderListed` method it needs instead of importing run history, and
 `listVisibleWorkspaces` asks `isFolderListed` for each folder. A custom folder a user chose for an application's agent is
 his own and stays listed. Opening a run by ID still resolves its workspace. See
 [Applications](./applications.md#running-stopping-and-the-runs-an-application-starts-autobyteus-732).
