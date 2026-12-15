@@ -7,8 +7,9 @@
 //   (an ISO time), so the runtime's limits read shows the model blocked; otherwise 10 % used.
 //   Mode "credits" reports the same 0 % remaining but has credits for a successful turn. `"reported": false` in
 //   the state keeps the read at 10 % while turns fail (a limit the runtime's read does not show yet);
-// - turn/start: `turn/started`, then, by the state file CODEX_FAKE_STATE ({"mode":"ok"|"limit"|"credits"}, read per turn):
+// - turn/start: `turn/started`, then, by the state file CODEX_FAKE_STATE ({"mode":"ok"|"limit"|"error"|"credits"}, read per turn):
 //   ok    -> one agent message "CODEX_OK <n>" and `turn/completed` (completed);
+//   error -> same terminal signals for an ordinary server error, not a usage limit.
 //   limit -> the three terminal errors of one turn, as Codex sends them for a used-up limit: the `error` notification
 //            (codexErrorInfo usageLimitExceeded, willRetry false), `thread/status/changed` to failed, and
 //            `turn/completed` (failed, the same codexErrorInfo); `HOLD_LIMIT:<ms>` in a turn's text holds them that long.
@@ -62,7 +63,8 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
     // A turn id is unique across processes, as Codex's are: a node restart resumes a thread in a new process whose counter starts at 1 again,
     // and two turns of one thread with one id (the failed turn and the continue turn) are one turn to every client (autobyteus-83, MSP-83-3).
     const turn = { id: `${params.threadId}-turn-${process.pid}-${nextTurn++}` };
-    const mode = state().mode === 'limit' ? 'limit' : 'ok';
+    const requested = state().mode;
+    const mode = requested === 'limit' || requested === 'error' ? requested : 'ok';
     if (process.env.CODEX_FAKE_LOG) {
       appendFileSync(process.env.CODEX_FAKE_LOG, `${JSON.stringify({ threadId: params.threadId, turnId: turn.id,
         model: params.model ?? threadModels.get(params.threadId) ?? null, effort: params.effort ?? null, text: textOf(params.input), mode })}\n`);
@@ -76,7 +78,9 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
       notify('item/completed', { threadId: params.threadId, turnId: turn.id, item });
       notify('turn/completed', { threadId: params.threadId, turn: { ...turn, status: 'completed', error: null } });
     } else {
-      const error = { message: "You've hit your usage limit. Try again later.", codexErrorInfo: 'usageLimitExceeded', additionalDetails: null };
+      const error = mode === 'error'
+        ? { message: 'Model service unavailable.', codexErrorInfo: 'internalServerError', additionalDetails: null }
+        : { message: "You've hit your usage limit. Try again later.", codexErrorInfo: 'usageLimitExceeded', additionalDetails: null };
       const fail = () => {
         notify('error', { threadId: params.threadId, turnId: turn.id, error, willRetry: false });
         notify('thread/status/changed', { threadId: params.threadId, turnId: turn.id, status: { type: 'failed' } });
