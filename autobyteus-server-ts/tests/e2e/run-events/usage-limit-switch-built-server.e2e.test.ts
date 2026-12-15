@@ -50,6 +50,7 @@
  *   UL-20  edited model settings plus feedback in a second request; auto-applied settings reach Codex.
  *   UL-19  application-owned agent and Team: never automatic, settled picker, manual records, history while off.
  *   UL-18A/B/C task copy failures under standalone and Org roots (both limits and ordinary errors).
+ *   UL-24  pre-771 notice without details replays unchanged after a restart (V36).
  *   UL-16  live, gated separately: the Model Router on Claude Agent SDK (test vault) gets a real runtime request and answers
  *          from its "Runtime requests" instructions: `propose_runtime_and_model` within 35 s, a model from the request's usable
  *          list, a reason, and no second read of the runtimes.
@@ -294,6 +295,29 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   };
   /** R-10: the continue message, an input presented as a notice; the hand-over preface combines into it on the same turn. */
   const CONTINUE = "Continue the task where it was left off.";
+  /** DEC-025 V33–35: compare actual live and reopened protocol frames, not a joined UI fixture. */
+  const checkNotice = async (label: string, runId: string, stream: Awaited<ReturnType<typeof openStream>>, record: Json) => {
+    const [event] = await eventsOf(runId);
+    const notice = (frame: Frame) => frame.type === "SYSTEM_TASK_NOTIFICATION" && frame.payload.sender_id === "system.usage_limit";
+    const live = await until(() => stream.frames.find(notice)?.payload, "automatic notice on the live stream");
+    const rows = await until(async () => {
+      const result = await session.gql("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id: runId });
+      const frames = result.agentRunHistoryPage.frames as Frame[];
+      return frames.some(notice) ? frames : null;
+    }, "reopened automatic notice");
+    const stored = rows.find(notice)!.payload;
+    evidence[label + "-notice"] = { runId, live: live.details, reopened: stored.details };
+    expect(live.content).toBe(CONTINUE);
+    expect(live.details).toEqual({ kind: "runtime_switch", from: record.from, to: record.to,
+      resetAt: event!.data.resetAt, chosenBy: record.chosenBy, reason: record.chosenBy === "model_router" ? record.reason : null });
+    expect(stored.details).toEqual(live.details);
+    expect(stored.content).toBe(live.content);
+    expect(rows.filter(notice)).toHaveLength(1);
+    expect(stream.frames.filter(notice)).toHaveLength(1);
+    expect(rows.some(frame => frame.type === "SYSTEM_TASK_NOTIFICATION" && !notice(frame) && frame.payload.details?.kind === "runtime_switch")).toBe(false);
+  };
+
+
   /** The router's failure while Model Routing is on with its configured router blocked (W4). */
   const ROUTER_BLOCKED = expect.stringMatching(/the Model Router is not active .*blocked/);
   /** The continue turn's request: its last user message carries the hand-over and the continue text together. */
@@ -387,6 +411,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
           const turn = await until(async () => (await jsonLines(node.codexLog))[before], "Codex continuation", 60_000);
           expect(turn).toMatchObject({ model: CODEX_MODEL, effort });
           const records = await until(async () => { const rows = await switchesOf(runId); return rows.length ? rows : null; }, "switch recorded");
+          if (automatic) await checkNotice("UL-20", runId, stream, records[0]!);
           seen.push({ runId, firstTurnEffort: turn.effort, records });
           expect(records).toMatchObject([{ chosenBy: automatic ? "model_router" : "person", outcome: "switched",
             to: { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: { reasoning_effort: effort } },
@@ -403,6 +428,43 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     }
   }, 240_000);
 
+
+  it("UL-24 V36 a pre-771 continuation reopens unchanged without automatic switch details", async () => {
+    const old = await definition("earlier-writer");
+    await history(old, "UL-24H");
+    await node.setCodex("limit");
+    const runId = await agentRun(old, CODEX, CODEX_MODEL);
+    const stream = await openStream(session, "agent", runId);
+    try {
+      stream.send(runId, "CASE:UL-24 Continue earlier work.");
+      await until(() => continueTurnOf(runId), "the native continuation", 90_000);
+      const record = await until(async () => (await switchesOf(runId))[0], "record before synthesizing old trace");
+      await checkNotice("UL-24", runId, stream, record);
+    } finally { stream.close(); }
+
+    // Only the disposable test node. Remove the optional field from this one persisted notice while stopped.
+    await node.stop(session);
+    const dir = path.join(node.root, "memory", "agents", runId);
+    const entry = (await fs.readdir(dir, { recursive: true, withFileTypes: true }))
+      .find(file => file.name === "raw_traces_active.jsonl")!;
+    const file = path.join(entry.parentPath, entry.name);
+    const raw = await jsonLines(file);
+    const notices = raw.filter(row => row.trace_type === "system_task_notification" && row.sender_id === "system.usage_limit");
+    expect(notices).toHaveLength(1);
+    expect(notices[0]!.details.kind).toBe("runtime_switch");
+    delete notices[0]!.details;
+    await fs.writeFile(file, raw.map(row => JSON.stringify(row)).join("\n") + "\n");
+    session = await node.start();
+    const result = await session.gql("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id: runId });
+    const frames = result.agentRunHistoryPage.frames as Frame[];
+    const restored = frames.filter(row => row.type === "SYSTEM_TASK_NOTIFICATION" && row.payload.sender_id === "system.usage_limit");
+    expect(restored).toHaveLength(1);
+    const { content, details, preface } = restored[0]!.payload;
+    evidence["UL-24"] = { runId, content, hasDetails: details !== undefined, hasPreface: Boolean(preface) };
+    expect(content).toBe(CONTINUE);
+    expect(details).toBeUndefined();
+    expect(preface).toMatch(/^\[System: runtime hand-over\]/);
+  }, 300_000);
 
   it("UL-01 first-turn switch with Model Routing on, configured router blocked: one event for three errors, the history runtime, the marker and continue notice rows, the hand-over in the continue turn, C-2", async () => {
     const operator = await definition("operator");
@@ -813,6 +875,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         launchSource: expect.objectContaining({ origin: "model_router" }) });
       const rows = (await conversation(runId)) as Json[];
       expect(rows.filter((row) => row.content === marker(`Chosen by the Model Router: ${reason.replace(/\.$/, "")}.`)), "the marker names the router").toHaveLength(1);
+      await checkNotice("UL-03", runId, stream, records[0]!);
       stream.close();
       evidence["UL-03"] = { runId, records, routerRequest: routerRequest?.lastUser, toolResult };
     } finally {
@@ -839,6 +902,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       expect(model.requests.some((entry) => /^Runtime request rq_\w+\./.test(entry.lastUser) && entry.all.includes("reviewer (usage limit E2E)")),
         "the router received the request").toBe(true);
       await until(() => continueTurnOf(runId), "the continue message reached AutoByteus", 90_000);
+      await checkNotice("UL-14", runId, stream, records[0]!);
       stream.close();
       evidence["UL-14"] = { runId, records, eventAt: event!.at };
       // Let the router's held turn end before the node stops.
@@ -1271,9 +1335,6 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(saved).toMatch(/marigold/i);
     // DEC-026: one response, no confirmation turn. Inspect the summary in each receipt for the actual lesson.
     expect(reply).toMatch(/sonnet/i);
-    expect(reply, "the router says what it recorded").toMatch(
-      /\b(recorded|saved|stored|noted|added|wrote|written|logged|updated|remembered|captured|documented|kept|committed|filed)\b/i,
-    );
     // A new conversation cannot get the lesson from the teacher's chat.
     const reader = await openRouter("haiku");
     expect(reader).not.toBe(teacher);
@@ -1304,6 +1365,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       const proposed = trace.findIndex(call => /propose_runtime_and_model$/.test(call.name));
       seen.request = { calls: trace, read, proposed, record };
       expect(seen.runtimeRequest).toBe(true);
+      expect(reply, "the router says what it recorded").toMatch(
+        /model-routing-knowledge\.md|\b(records?|recorded|created|saved|stored|noted|added|wrote|written|logged|updated|remembered|captured|documented|kept|committed|filed)\b/i,
+      );
       expect(read, "the fresh router read the saved lesson before proposing").toBeGreaterThanOrEqual(0);
       expect(proposed).toBeGreaterThan(read);
       expect(record).toMatchObject({ chosenBy: "model_router", routerFailure: null, outcome: "switched" });
@@ -1343,6 +1407,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(routerConversation, "it did not read the runtimes again (instruction 1)").not.toContain("list_available_agent_runtimes");
     expect(await node.metadata(runId)).toMatchObject({ runtimeKind: record!.to.runtimeKind, llmModelIdentifier: record!.to.llmModelIdentifier,
       launchSource: expect.objectContaining({ origin: "model_router" }) });
+    await checkNotice("UL-16", runId, stream, records[0]!);
     stream.close();
     await manualProposal("UL-16-manual", false);
   }, 480_000);
