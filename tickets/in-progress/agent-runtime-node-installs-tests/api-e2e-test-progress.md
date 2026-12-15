@@ -64,3 +64,5 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-15T01:58:48Z | API-13 | Checkpoint | - | evidence log of the layer list renamed API-13-others-layers-list.log -> API-13a-others-layers-list.log (sub-IDs API-13a..API-13f) |
 | 2026-12-15T01:58:48Z | API-15 | Started | - | gitleaks dir over the ticket folder (host), before the evidence commit |
 | 2026-12-15T02:00:14Z | API-11d | Completed | Pass | FU-001's AFB case read from the saved whole-suite output: passed in 769 ms, 26 cases of the file 0 failing, 0 'timed out' lines; evidence appended to FU-001's row |
+| 2026-12-15T02:02:55Z | API-15 | Completed | Pass | gitleaks dir over the ticket folder: no leaks found (before the evidence commit 3825708f58); check_secrets after the commit appended to evidence/API-15-secrets.log |
+| 2026-12-15T02:02:55Z | API-16 | Completed | Pass | scripts archived in evidence/API-scripts; /tmp/api108r13 removed (15 GB); no process, no mount left; /usr/bin 1174 entries, /.dockerenv unchanged; port 8000 (the user's node) untouched |
