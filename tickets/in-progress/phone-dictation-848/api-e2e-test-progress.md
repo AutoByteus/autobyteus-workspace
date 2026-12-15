@@ -67,3 +67,13 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |15:14:59|API-07|Checkpoint|-|Corrected shared driver real signed Voice Input 3 × HTTP 200; three editable drafts again. No duplicate activity on return.|
 |15:16:24|API-09-rerun|Completed|Pass|API-07/09 corrected same driver and same APKs; 284.194 s, OK (1 test); all 19 page checks passed, matched MAIN/LAUNCHER preserves one activity; no close exception.|
 |15:16:34|API-08|Started|-|DEC-014 founder slot; Android exited before new simulator. Retained xctestrun, no rebuild.|
+|15:17:34|API-10|Started|-|XCTest permission revoked in disposable simulator; single hosted test using retained xctestrun.|
+|15:18:21|API-10|Checkpoint|-|Real WKWebView: automatic private pairing, absent and installing both Send only. Background on Team while installing.|
+|15:19:56|API-10|Checkpoint|-|Visibility hidden→visible and new GET 200, Start appears in Team. simctl revoke permission: PERMISSION_DENIED toast Settings and zero N-2.|
+|15:20:50|API-10|Checkpoint|-|simctl grant changed permission. tccd log explicitly terminates host 71795 at 15:19:56 due microphone change. Continue granted phase of same case in a new host process; not an app crash.|
+|15:22:09|API-08-resumed|Completed|Pass|API-08-{team,org,agent}.png, 3 × N-2 HTTP 200 after Stop, TeamDraft appended then edited to EditedTeam still there on return.|
+|15:22:45|API-10|Checkpoint|-|new then old, interruption, posted background, node list, media request, Team/agent/Team, actual Settings switch and late Stop. 3 × INTERRUPTED and 3 × BACKGROUND; N-2 unchanged.|
+|15:24:51|API-10|Cleanup|Pass|TCC receipt recorded; granted host clean exit. CCFFC585-E6C8-4B42-A4DF-8182FCDA65AA shut down and deleted.|
+|15:25:22|API-10-resumed|Completed|Pass|API-10-*.png; revoked phase TCC exit at grant, granted phase TEST EXECUTE SUCCEEDED, 223.955 s. 15:24:03 Back while transcribing, 200 reply discarded.|
+|15:26:43|API-10|Checkpoint|-|Confirmed isolated data removed and 55450 closed, helper terminated, credential link/FIFO removed. No owned background process remaining.|
+|15:27:24|API-10|Checkpoint|-|Combined result Pass 95.7%. Temporary test products and caches removed. No application source changes.|
