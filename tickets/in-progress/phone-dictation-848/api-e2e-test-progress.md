@@ -22,3 +22,16 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |14:04:09|API-06|Completed|Pass|same findings after converter update, gates 4 exit 0|
 |14:04:28|API-01|Started|-|check IR-004 receipts|
 |14:04:40|API-01|Completed|Pass|IR-004 24 Android, 5 hosted iOS, tail drained|
+|14:06:59|API-05|Checkpoint|-|request safe window for heavy execution|
+|14:08:31|API-05|Checkpoint|-|PM reserved 14:15–15:20 CET priority slot; no waiver; no process running.|
+|14:15:23|API-05|Checkpoint|-|slot start 37.16; no heavy run|
+|14:16:02|API-08b|Started|-|macOS single-file fixture preflight|
+|14:16:25|API-08b|Completed|Pass|130 blocks, 83244 expected 83244 complete true nonzero true; not device proof|
+|14:19:54|API-10|Started|-|Demo web build|
+|14:20:36|API-10|Checkpoint|-|Demo web assets, 277 ops|
+|14:20:36|API-05|Checkpoint|-|load 12.83; production phone bundle|
+|14:20:42|API-08|Started|-|Create separate idle simulator|
+|14:21:09|API-05|Started|-|test:e2e:mobile-shell --cases=MSP-848-1 --output-dir=/private/tmp/api848.lV7VN2/msp|
+|14:22:19|API-05|Completed|Pass|MSP-848-1 Pass. 44x44; 64/120 padding; distinct Stop labels, zero unknown errors. API-05-ready.png, API-05-recording.png.|
+|14:22:19|API-07|Checkpoint|-|compile temporary instrumentation single worker|
+|14:22:56|API-07|Checkpoint|-|changed temporary test property to private (internal coordinator visibility); no application change|

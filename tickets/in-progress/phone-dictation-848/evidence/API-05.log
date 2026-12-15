@@ -1,0 +1,91 @@
+# API-05 2026-12-15 macOS arm64 Node v22.23.1 6b3a62a8d9 env -i temporary HOME. pnpm -C autobyteus-web build:mobile-web; test:e2e:mobile-shell --cases=MSP-848-1 --output-dir=<msp>
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e/autobyteus-web/dist-mobile/public
+{
+  "result": "Pass",
+  "cases": {
+    "MSP-848-1": {
+      "result": "Pass",
+      "seconds": 3,
+      "plain": {
+        "labels": [
+          "Send message"
+        ],
+        "positions": [
+          {
+            "x": 325,
+            "y": 783,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "text": {
+          "right": 377,
+          "padding": 64,
+          "wrapped": true
+        }
+      },
+      "ready": {
+        "labels": [
+          "Start voice input",
+          "Send message"
+        ],
+        "positions": [
+          {
+            "x": 269,
+            "y": 783,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "x": 325,
+            "y": 783,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "text": {
+          "right": 377,
+          "padding": 120,
+          "wrapped": true
+        }
+      },
+      "recording": {
+        "labels": [
+          "Stop recording",
+          "Stop generation"
+        ],
+        "positions": [
+          {
+            "x": 269,
+            "y": 741,
+            "width": 44,
+            "height": 44
+          },
+          {
+            "x": 325,
+            "y": 741,
+            "width": 44,
+            "height": 44
+          }
+        ],
+        "text": {
+          "right": 377,
+          "padding": 120,
+          "wrapped": true
+        }
+      }
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-848-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
