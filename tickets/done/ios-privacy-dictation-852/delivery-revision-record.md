@@ -3,7 +3,7 @@
 | Revision | Trigger | Prior | Result | Records |
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-002 Pass | N/A | Blocked before push | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, evidence/delivery/DR-001-gates.log |
-| DR-002 | User directed direct git and gh | DR-001 blocked | Resumed finalization | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
+| DR-002 | User specified git and gh | DR-001 blocked | Published and verified | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
 
 ## DR-001 — 2026-12-15
 
@@ -13,4 +13,4 @@ Initial delivery of the SR-002 policy, Small / Low, direct. Integrated aeeca7cb2
 
 ## DR-002 — 2026-12-15
 
-The user clarified that direct GitHub commands are the delivery path. Resumed without the optional integration. Target still 0a9fc54e74. No change to the approved text, evidence judgement or release decision. See release-deployment-report.md for the finalization record. Terminal return depends on actual publication, both public checks and safe cleanup.
+The user clarified that direct GitHub commands are the delivery path. Resumed without the optional integration. Target still 0a9fc54e74. No change to the approved text, evidence judgement or release decision. See release-deployment-report.md for the finalization record. Published in b4722ef65e. AC-004 passed (evidence/delivery/DR-002-public.txt). Return DR-002 to Solution Designer after record push and cleanup for AC-005.
