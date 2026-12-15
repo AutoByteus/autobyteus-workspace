@@ -1,0 +1,15 @@
+# IMP-04 web guards (TESTING.md once-per-ticket, 'anything'): node scripts directly (no install in this worktree); tree 587c36b124 + the uncommitted policy; v22.23.1; load { 18.01 21.84 22.50 }; 2026-12-15T17:32:58Z
+== guard-web-boundary
+[guard:web-boundary] Passed.
+exit 0
+== guard-localization-boundary
+[guard:localization-boundary] Passed.
+exit 0
+== audit-localization-literals
+    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v22.23.1
+exit 1
+# audit-localization-literals did not start: it imports packages, and this worktree has no install (ERR_MODULE_NOT_FOUND). It scans only autobyteus-web localization scopes, which a change to docs/privacy/*.md cannot reach; not run.

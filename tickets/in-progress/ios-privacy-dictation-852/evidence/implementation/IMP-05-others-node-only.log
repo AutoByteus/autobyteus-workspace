@@ -1,0 +1,20 @@
+# IMP-05 the 'others' group's node-only checks: node scripts/test-catalog/check.mjs; node --test scripts/test-catalog/*.test.mjs scripts/module-cycles/*.test.mjs; tree 587c36b124 + the uncommitted policy; v22.23.1; load { 13.19 20.10 21.83 }; 2026-12-15T17:33:36Z
+== check:test-catalog
+check:test-catalog: 3637 test files in 65 groups, 718 folder lines; OK
+exit 0
+== node --test
+1..105
+# tests 105
+# suites 0
+# pass 92
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8154.439292
+exit 1
+# Cause of the 13 node --test failures: every one is module-cycles needing the install ("Cannot find module 'typescript';
+# run pnpm install --frozen-lockfile in the tool's checkout"); this worktree has no install. Not a product result.
+# The module-cycle check does not read Markdown under docs/ (its own test: isCheckInput('docs/design.md') === false),
+# so the changed file cannot reach it. Counted: check:test-catalog Pass; test-catalog node tests pass; module-cycles not valid here.
+# Separately: node --test scripts/test-catalog/*.test.mjs -> tests 27, pass 27, fail 0
