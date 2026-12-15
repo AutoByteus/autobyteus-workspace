@@ -209,7 +209,7 @@ if (arg === "--version") {
     emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "STARTED" } });
   };
   // linked_skills + AGY_FAKE_ROUTER_PLAN (autobyteus-32): this run acts as the node's Model Router agent. A message with
-  // "Routing request <id>." is answered by the plan file (read per request):
+  // "Runtime request <id>." is answered by the plan file (read per request):
   //   { "mode": "valid" | "invalid_then_valid" | "silent", "delayMs": n, "runtime": "...", "model": "...",
   //     "invalidModel": "...", "taskKind": "...", "reason": "...", "readRuntimes": true }
   // "silent" ends the turn without answering. Each request is logged to AGY_FAKE_ROUTER_LOG
@@ -231,15 +231,15 @@ if (arg === "--version") {
     const results = [];
     if (plan.readRuntimes) results.push({ tool: "list_available_agent_runtimes", ok: !(await callAgentTool("list_available_agent_runtimes", {})).isError });
     if (plan.delayMs) await new Promise((resolve) => setTimeout(resolve, plan.delayMs));
-    const choices = (model) => addresses.map((address) => ({ address, runtime: plan.runtime, model,
+    const choices = (model) => addresses.map((agent) => ({ agent, runtime: plan.runtime, model, settings: plan.settings ?? {},
       taskKind: plan.taskKind ?? "implementation", reason: plan.reason ?? "Scripted router choice." }));
     if (plan.mode === "invalid_then_valid") {
-      const invalid = await callAgentTool("submit_launch_choices", { requestId, choices: choices(plan.invalidModel ?? "no-such-model") });
-      results.push({ tool: "submit_launch_choices", isError: invalid.isError === true, text: invalid.content?.[0]?.text ?? null });
+      const invalid = await callAgentTool("propose_runtime_and_model", { requestId, choices: choices(plan.invalidModel ?? "no-such-model") });
+      results.push({ tool: "propose_runtime_and_model", isError: invalid.isError === true, text: invalid.content?.[0]?.text ?? null });
     }
     if (plan.mode !== "silent") {
-      const valid = await callAgentTool("submit_launch_choices", { requestId, choices: choices(plan.model) });
-      results.push({ tool: "submit_launch_choices", isError: valid.isError === true, text: valid.content?.[0]?.text ?? null });
+      const valid = await callAgentTool("propose_runtime_and_model", { requestId, choices: choices(plan.model) });
+      results.push({ tool: "propose_runtime_and_model", isError: valid.isError === true, text: valid.content?.[0]?.text ?? null });
     }
     if (process.env.AGY_FAKE_ROUTER_LOG) appendFileSync(process.env.AGY_FAKE_ROUTER_LOG,
       JSON.stringify({ requestId, addresses, receivedAt, answeredAt: Date.now(), results }) + "\n");
@@ -250,7 +250,7 @@ if (arg === "--version") {
   const linkedSkillsTurn = async (line) => {
     let content = "";
     try { content = String(JSON.parse(line)?.message?.content ?? ""); } catch { /* Not a user event. */ }
-    const routingRequest = process.env.AGY_FAKE_ROUTER_PLAN ? /Routing request (\S+?)\./.exec(content) : null;
+    const routingRequest = process.env.AGY_FAKE_ROUTER_PLAN ? /Runtime request (\S+?)\./.exec(content) : null;
     if (routingRequest && !content.includes("CALL_TOOL:")) { await routerTurn(routingRequest[1], content); return; }
     const backgroundStep = /BACKGROUND_STEP:(\{[^}]*\})/.exec(content);
     if (backgroundStep && !content.includes("CALL_TOOL:")) { backgroundStepTurn(JSON.parse(backgroundStep[1])); return; }

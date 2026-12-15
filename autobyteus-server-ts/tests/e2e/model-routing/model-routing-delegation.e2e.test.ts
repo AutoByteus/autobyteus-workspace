@@ -22,9 +22,9 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  * scoped Agent Tools MCP, the real launch usability check (the autobyteus-303 report of this node's runtimes), the
  * node's Model Router agent run, the decision log and statistics. Only external CLIs are scripted, no inference:
  * - AGY: tests/fixtures/agy-failure-cli.mjs (`linked_skills`). Delegators call real tools with `CALL_TOOL:{…}`. With
- *   `AGY_FAKE_ROUTER_PLAN` an AGY run that receives "Routing request <id>." answers it as the plan file says (valid,
+ *   `AGY_FAKE_ROUTER_PLAN` an AGY run that receives "Runtime request <id>." answers it as the plan file says (valid,
  *   invalid then valid, silent, crash (the process exits mid-turn), throw (the turn fails with an error); an optional
- *   delay), calling the real `submit_launch_choices` (and, when asked,
+ *   delay), calling the real `propose_runtime_and_model` (and, when asked,
  *   `list_available_agent_runtimes`), so the router is a real agent run on a scripted runtime. `AGY_FAKE_USAGE_FILE`
  *   scripts `agy -p /usage` (a used-up limit group) for U4b.
  * - Grok Build: the recorded-fixture fake CLI, a second runtime for the router to choose.
@@ -237,8 +237,8 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     expect(errors, "owned cleanup").toEqual([]);
   }, 120_000);
 
-  it("MR-01 routing off (the default): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)", async () => {
-    expect(await status(), "off by default").toMatchObject({ enabled: false, active: false, reasonCode: "OFF" });
+  it("MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)", async () => {
+    expect(await status(), "not configured").toMatchObject({ enabled: false, autoApprove: false, active: false, reasonCode: "ROUTER_NOT_SET" });
     const manager = await delegator();
     const { result } = await manager.calls(delegate(`/${segment(names.team!)}`, "Feature off. Reply OK."));
     expect(result, JSON.stringify(result)).toMatchObject({ delegated: true, target_kind: "team" });
@@ -251,8 +251,8 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
 
   it("MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and statistics (AC-001, AC-009, AC-012)", async () => {
     await setRouter(AGY, MODEL);
-    const on = await setEnabled(true);
-    expect(on.setModelRoutingEnabled, JSON.stringify(on)).toMatchObject({ enabled: true, active: true });
+    // DEC-007/020: configuring alone enables routing. A local start never waits for a card.
+    expect(await status()).toMatchObject({ enabled: true, autoApprove: false, active: true });
     const manager = await delegator();
     const { result, elapsedMs } = await manager.calls(delegate(`/${segment(names.team!)}`, "Implement the login form. Reply OK."));
     evidence["MR-02"] = { result, elapsedMs };
@@ -260,7 +260,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     const requests = await routerRequests();
     expect(requests, "one routing request").toHaveLength(1);
     expect(requests[0]!.addresses.map((address: string) => address.split("/").at(-1)).sort(), "only the members without a usable default").toEqual(["engineer", "reviewer"]);
-    expect(requests[0]!.results.at(-1), "accepted").toMatchObject({ tool: "submit_launch_choices", isError: false });
+    expect(requests[0]!.results.at(-1), "accepted").toMatchObject({ tool: "propose_runtime_and_model", isError: false });
     const notes = notesOf(result);
     for (const member of ["engineer", "reviewer"]) {
       expect(notes.some((note) => note.includes(`${agentRuntimeName(GROK)} / ${GROK_MODEL}, chosen by the Model Router (implementation): Grok is signed in with limit left.`)
@@ -306,8 +306,8 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     await setPlan({ mode: "invalid_then_valid", runtime: AGY, model: MODEL, invalidModel: "mr-no-such-model", taskKind: "review", reason: "Antigravity has Gemini left." });
     const corrected = await manager.calls(delegate(`/${segment(names.solo!)}`, "Review the change. Reply OK."));
     const request = (await routerRequests()).at(-1)!;
-    expect(request.results[0], "the unusable answer is refused with what to correct").toMatchObject({ tool: "submit_launch_choices", isError: true });
-    expect(request.results[1], "the correction is accepted").toMatchObject({ tool: "submit_launch_choices", isError: false });
+    expect(request.results[0], "the unusable answer is refused with what to correct").toMatchObject({ tool: "propose_runtime_and_model", isError: true });
+    expect(request.results[1], "the correction is accepted").toMatchObject({ tool: "propose_runtime_and_model", isError: false });
     expect(notesOf(corrected.result).join(" ")).toContain(`${agentRuntimeName(AGY)} / ${MODEL}, chosen by the Model Router (review)`);
     evidence["MR-03-corrected"] = { result: corrected.result, request };
 
@@ -402,7 +402,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     const hidden = await listed();
     expect(hidden, "hidden while internal agents are hidden").toEqual({ definition: false, run: false, workspace: false });
     expect(JSON.stringify((await graphql(`query($id:String!){getRunProjection: agentRunHistoryPage(agentRunId: $id) { conversation: frames }}`, { id: routerRunId })).getRunProjection),
-      "its run opens by ID with the routing requests").toContain("Routing request");
+      "its run opens by ID with the routing requests").toContain("Runtime request");
     await graphql(`mutation{updateServerSetting(key:"AUTOBYTEUS_SHOW_INTERNAL_AGENTS", value:"true")}`);
     const shown = await listed();
     await graphql(`mutation{updateServerSetting(key:"AUTOBYTEUS_SHOW_INTERNAL_AGENTS", value:"false")}`);
@@ -427,8 +427,10 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
       return tools.length > 0;
     }, "the router's tool list", 60_000);
     evidence["MR-08"] = tools;
-    expect(tools).toEqual(expect.arrayContaining(["list_available_agent_runtimes", "submit_launch_choices"]));
-    for (const collaboration of ["delegate_task", "send_message_to", "get_handoff_rules", "list_available_agents"]) expect(tools, collaboration).not.toContain(collaboration);
+    expect(tools).toEqual(expect.arrayContaining(["list_available_agent_runtimes", "propose_runtime_and_model"]));
+    for (const excluded of ["submit_launch_choices", "submit_runtime_switch", "delegate_task", "send_message_to", "get_handoff_rules", "list_available_agents"]) {
+      expect(tools, excluded).not.toContain(excluded);
+    }
   }, 90_000);
 
   it("MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again", async () => {
