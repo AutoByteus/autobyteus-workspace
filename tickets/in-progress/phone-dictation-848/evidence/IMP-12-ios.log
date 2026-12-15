@@ -1,0 +1,24 @@
+# IMP-12-ios | autobyteus-848 | macOS arm64 | 2026-12-15 | ab5a2774f4 (initial results before receiver fix and recorder input check identified below)
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=$(cat /tmp/848-ios-id)" -derivedDataPath /tmp/848-derived -jobs 2 -parallel-testing-enabled NO -only-testing:AutoByteusMobileCoreTests/MediaAudioSessionTests -only-testing:AutoByteusMobileCoreTests/VoiceWavTests -only-testing:AutoByteusMobileAppHostedTests/VoiceReplySizeTests test
+# SDK=$(clean xcrun --sdk iphonesimulator --show-sdk-path)
+# PLAT=$(clean xcrun --sdk iphonesimulator --show-sdk-platform-path)
+# PRODUCTS=/tmp/848-derived/Build/Products/Debug-iphonesimulator
+# typeSwift(){ clean xcrun swiftc -typecheck -j 1 -sdk "$SDK" -target arm64-apple-ios17.0-simulator -I "$PRODUCTS" -F "$PRODUCTS" -F "$PLAT/Developer/Library/Frameworks" -I "$PLAT/Developer/usr/lib" -module-cache-path /tmp/848-derived/ModuleCache.noindex "$1"; }
+# typeSwift autobyteus-ios/AutoByteusMobile/Shell/ShellVoiceRecorder.swift && echo Recorder-OK && typeSwift autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceReplySizeTests.swift && echo Receive-test-OK
+# clean xcrun swift -swift-version 6 /tmp/848-webkit.swift (macOS-only WKWebView: copy the bridge script and send method, hosted HTML/payload and explicit result callback into a nonpersistent WKWebView with no network or mic)
+# Raw: /tmp/848-ios-tests.log, /tmp/848-swiftcheck.log, /tmp/848-webkit.log
+
+Initial iOS simulator checks (before fixing the test overload):
+/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceReplySizeTests.swift:33:32: warning: cast from '()' to unrelated type 'String' always fails
+Test Case '-[AutoByteusMobileCoreTests.MediaAudioSessionTests testEndingTwiceOrWithoutABeginChangesNothing]' passed (0.140 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaAudioSessionTests testRecordingAndPlaybackRestoreTheEarlierCategory]' passed (0.061 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaAudioSessionTests testThePlayerSetsPlaybackWhileItShowsAndRestoresTheCategoryAfter]' passed (0.003 seconds).
+Test Case '-[AutoByteusMobileCoreTests.VoiceWavTests testLittleEndianMonoPCM16At16kAndTenMinuteCap]' passed (0.009 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testCommandsNeedARecordingID]' passed (0.002 seconds).
+/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-ios/AutoByteusMobileAppHostedTests/VoiceReplySizeTests.swift:33: error: -[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testTenMinutesReachThePageIntact] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("d-test:true:RIFF:19200044")")
+Current iOS single-file typechecks of recorder and test:
+Recorder-OK
+Receive-test-OK
+Narrow macOS WKWebView receipt, not simulator evidence:
+macOS WKWebView d-test:true:RIFF:19200044 0.0799560546875

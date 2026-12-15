@@ -119,4 +119,3 @@ stdout | tests/real-release/voice-input-extension.real-release.test.ts > Voice I
       Tests  1 passed (1)
    Start at  12:28:26
    Duration  116.23s (transform 1.81s, setup 150ms, import 2.88s, tests 112.69s, environment 0ms)
-

@@ -1,0 +1,35 @@
+# IMP-06-web | autobyteus-848 | macOS arm64 | 2026-12-15 | ab5a2774f4 (earlier subsets identified below)
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean pnpm -C autobyteus-web test:nuxt stores/__tests__/extensions/ tests/integration/extensions/ services/extensions/__tests__/extensionActionClient.spec.ts utils/remoteAccess/__tests__/remote-access/shellBridge.spec.ts components/agentInput/__tests__/AgentUserInputTextArea components/agentInput/__tests__/AgentUserInputForm.skillTagging components/agentInput/__tests__/MessagePrimaryActionButton components/agentInput/__tests__/composerFontSize components/voiceInput/__tests__/ composables/voiceInput/__tests__/ components/chat/__tests__/composer/ChatComposer components/mobile/__tests__/MobileRemoteAccessShell pages/__tests__/phone/mobile-root.spec components/projects/__tests__/ProjectEditor components/projects/__tests__/ProjectTaskDraftEditor components/projects/__tests__/TaskDescriptionComposer composables/projects/__tests__/useProjectTaskDraft components/memory/__tests__/MemorySearchPanel services/agentOrgExecution/__tests__/agentOrgComposerSubmission services/agentOrgExecution/__tests__/agentOrgContextFiles components/workspace/team/__tests__/TeamFocusSendWorkflow layouts/__tests__/default.spec scripts/__tests__/build-release/localizationLiteralAudit tests/integration/others/app-font-size-fixed-px-audit --run --maxWorkers=2
+# clean pnpm -C autobyteus-web test:nuxt stores/__tests__/extensions/voiceInputStore.spec.ts stores/__tests__/extensions/phoneDictation.spec.ts --run --maxWorkers=1
+# clean pnpm -C autobyteus-web test:nuxt stores/__tests__/extensions/voiceInputStore.spec.ts stores/__tests__/extensions/phoneDictation.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.spec.ts tests/integration/extensions/{composer-voice-lifetime.integration.test.ts,voice-input-extension.integration.test.ts} --run --maxWorkers=1
+# clean NUXT_TELEMETRY_DISABLED=1 pnpm -C autobyteus-web typecheck
+# Raw: /tmp/848-nuxt2.log, /tmp/848-small.log, /tmp/848-small3.log, /tmp/848-types2.log
+
+Web migration before final touch-ups:
+ Test Files  31 passed (31)
+      Tests  294 passed (294)
+   Start at  12:51:00
+   Duration  38.89s (transform 7.70s, setup 50.45s, collect 7.61s, tests 6.23s, environment 3.89s, prepare 2.47s)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 48.6s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.2s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Two stores after removing unused aliases and adding late-event cases:
+ Test Files  2 passed (2)
+      Tests  48 passed (48)
+   Start at  13:04:28
+   Duration  11.07s (transform 4.40s, setup 8.84s, collect 237ms, tests 1.18s, environment 320ms, prepare 198ms)
+Final focused rerun (unpaired guard, resume/cancel checks, glyph):
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts (21 tests) 991ms
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 263ms
+ ✓ tests/integration/extensions/composer-voice-lifetime.integration.test.ts (13 tests) 209ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts (28 tests) 180ms
+ ✓ tests/integration/extensions/voice-input-extension.integration.test.ts (2 tests) 842ms
+   ✓ voice input extension integration (renderer → node dictation routes → Extension Manager) > installs (On at once), shows the microphone, and inserts the transcript into the draft, never sent  474ms
+   ✓ voice input extension integration (renderer → node dictation routes → Extension Manager) > reports no speech, and hides the microphone at once when Voice Input was turned off elsewhere  365ms
+ Test Files  5 passed (5)
+      Tests  84 passed (84)
+   Duration  21.42s (transform 7.17s, setup 12.52s, collect 4.48s, tests 2.48s, environment 689ms, prepare 454ms)

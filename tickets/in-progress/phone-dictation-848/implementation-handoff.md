@@ -1,18 +1,66 @@
 # Implementation Handoff — autobyteus-848 (phone dictation)
 
-Status: **Design Impact (IR-001).** Return to Solution Designer. Not ready for source review or validation. Large, High, unchanged.
+Status: **Implementation Ready (IR-002)** for independent Code Review. Large, High, unchanged. Native journey verification still required.
 
 ## Upstream Artifact Package
 
-- Upstream review applicability and handoff-rule result: architecture review selected (Large/High). ARCH-REV-005 **Pass** (10/10) at `429029f090`.
+- Upstream review applicability and handoff-rule result: architecture review selected (Large/High). ARCH-REV-006 **Pass** (9.95/10); design revision `6737da9748`, L-006 wording `fd01d2fc58`.
 - Requirements doc: `tickets/in-progress/phone-dictation-848/requirements-doc.md`
 - Investigation notes: `tickets/in-progress/phone-dictation-848/investigation-notes.md`
-- Solution revision record: `tickets/in-progress/phone-dictation-848/solution-revision-record.md` (SR-001 to SR-004)
+- Solution revision record: `tickets/in-progress/phone-dictation-848/solution-revision-record.md` (SR-001 to SR-005)
 - Design spec: `tickets/in-progress/phone-dictation-848/design-spec.md`
 - Supplemental task artifacts: `tickets/in-progress/phone-dictation-848/handoff.md` (working rules)
 - Design review report: `tickets/in-progress/phone-dictation-848/design-review-report.md`
-- Architecture review revision record: `tickets/in-progress/phone-dictation-848/architecture-review-revision-record.md` (ARCH-REV-001 to ARCH-REV-005)
-- Triggering rework report: N/A (initial)
+- Architecture review revision record: `tickets/in-progress/phone-dictation-848/architecture-review-revision-record.md` (ARCH-REV-001 to ARCH-REV-006)
+- Triggering rework report: IR-001, IMP-05 design-recovery evidence, SR-005 and ARCH-REV-006
+
+## Current Implementation Summary
+
+Rework after Design Impact, `implementation-revision-record.md` **IR-002**. SR-001..005; ARCH-REV-001..006; CRR, API-REV and DR: N/A. DI-001 and DI-002 closed by SR-005. Reviewed L-006 wording aligned by Solution Designer.
+
+Source on `codex/phone-dictation-848`: server `261f365aeb`, web checkpoint `98662474cf`, native implementations, final web changes, tests and remote-access documentation `ab5a2774f4`. Compare with `fffc6a9fa7` (merge base of origin/personal). No base merge. No release.
+
+## Routing Classification
+
+**Confirmed: task_size Large, architectural_risk High** (design-spec.md, Task Size And Architectural Risk). Four subsystems, an authorization boundary, a web↔native recording contract and two native permission/audio lifetimes. Independent Code Review next, not direct validation. Lightweight direct-route review: N/A. No new design impact. Implementation checks below are not an acceptance decision.
+
+## Reviewed Behavior Implementation Trace / Key Files
+
+| UC / requirement | Production path and outcome | Evidence, limits |
+| --- | --- | --- |
+| UC-001/002/003 · REQ-001 | In `AgentUserInputTextArea.vue`, the shared voice button uses the composer's live draft target. The target's context and binding revision—not a freshly rendered Team wrapper—identify the destination. The phone shell sets 44 px; one computed padding feeds text and mention mirror. Stop or the native ten-minute limit goes through `voiceInputStore.finishDictation`, N-2, and the still-current target's append. No send action. | IMP-01, 06, 07, 09, 12; not yet a real native speech-to-draft journey. |
+| UC-004 · REQ-002 | `22.voiceInputAvailability.client.ts`, voice surface mount and `subscribePageResume` refresh N-1; latest read wins. `phoneDictationHome` requires the paired transport's active authorization, a same-origin binding and a recording-capable hello. A browser, the iOS demo and an unpaired page cannot start. `isVoiceButtonShownFor` rejects missing keys; a running target retains its control. | IMP-02, 06, 09. Native resume still to exercise. |
+| UC-005 · REQ-003 | Android `RECORD_AUDIO` and the coordinator's permission request; iOS usage description and `ShellVoiceRecorder` requesting permission. Both start only after grant, one active attempt, refusal mapped to phone Settings guidance. | IMP-06, 09; real permission UI outstanding. |
+| UC-006 · REQ-004 | Target/source departure and pagehide invalidate the attempt. After Stop check both generation and target before upload and before insertion. No separate cancel press (DEC-010). Native page teardown/navigation invalidates the attempt; background, focus/interruption or playback discards and notifies a live page. No recording bytes in links, logs, storage or intents. | IMP-06 includes late starts, late replies, late transcription after departure, interruption, silence and wrong ID. Native lifecycle cases outstanding. |
+| UC-007 · REQ-005 | Capture codes and N-2 failures are mapped in the store (en/zh-CN). Off/removed disables the button and refreshes N-1. No speech or failure does not alter the draft. | IMP-06, 09. Network and native cases still to run. |
+| UC-004/007 · REQ-006 | `api/rest/extensions.ts`: GET /rest/voice-input returns just the availability bit; POST /rest/voice-input/transcribe calls the fixed Voice Input/transcribe action. The existing permission table admits owners and phones, not peers. General extension APIs stay owner-only. See node_access_model.md NA-7, NAS-79..82; modules/extensions.md and web docs/remote_access.md. | IMP-01..03. No phone extension administration. |
+| UC-008 · REQ-007 | Desktop keeps its embedded node, microphone preference, settings Test, Web Audio/AudioWorklet, startup watchdog, meter, diagnostics and draft behavior. Same N-1/N-2 client; no fallback. | IMP-01/06. Updated fixtures for transport and state ownership, not the user outcome. Independent desktop probe remains. |
+
+Scope Guardrail: **Yes**. No phone settings, alternate node, speech model, background recording, new editor, or release.
+
+## Important Assumptions / Known Risks
+
+- B-1 is available only in the open origin's main frame. `shellVoiceCapture` matches the page's unique ID, unsubscribes at termination and decodes the single result. `extensionActionClient` uses authorized transport without redirects. A missing credential is not an invitation to send unauthenticated audio.
+- Android `MainActivity → VoiceRecordingCoordinator → VoiceRecorder`: worker holds the bounded PCM, releases AudioRecord and builds WAV, base64 and JSON off main. Main checks the current attempt and live page and uses the reply proxy captured at Start (no second retained proxy on Stop). Focus loss cancels. DI-001 honored.
+- iOS `ShellBridgeHandler → ShellVoiceRecorder`: weak proxy and event captures; the main actor rechecks identity and the weak web view before posting via `callAsyncJavaScript(arguments:)`. AudioEngine tap converts to mono PCM16. Encoding is off main. `MediaAudioSession` sets/restores category for playback and recording. Native tests exercise maximum message size, not ten elapsed minutes of live audio. Long-lived host memory and device-specific interruption, route and permission behavior still matter.
+
+## Task Design Health Assessment Implementation Check
+
+Feature with narrow **Refactor Needed Now**, **Boundary Or Ownership Issue**, matched. The store owns the flow; the runtime-specific homes supply microphone/node and capture; availability moved to the node. DI-001/002 routed, then implemented after ARCH-REV-006. No store import by its voice modules. No bridge or Web Audio in the flow.
+
+## Legacy / Compatibility Removal Check
+
+No fallback or compatibility machinery. Removed `localVoiceInput.ts`, `voiceRecording.ts`, old capture error helper and store internals, test-only device selection alias and storage-key re-export. No new overlapping shapes: two homes and two captures at real boundaries. Shared design checks reapplied, no principle exceptions or other dead-code follow-ups found.
+
+Size checked vs `fffc6a9fa7` (nonblank, comments included). No production source >500 or oversized growth. Largest 450 (locale). `voiceInputStore.ts` +250/−79 → 290 nonblank is the >220 signal: the reviewed split removes the old 354-line recording module, keeping the sequencing and message owner together and four separate capture/home files rather than reintroducing a pair. Android activity 418, agent input 413; recorders and coordinator separate.
+
+## Persisted Data Transition Check
+
+**Not Affected** per design. No persisted model or migration, the existing desktop preference key is unchanged, and no new persistent clip or transcript store. Direct-use/rebuild and migration checks N/A.
+
+## Environment Or Dependency Notes
+
+macOS arm64, Node 22/pnpm, test-only data and allowlisted child environments; no live provider keys or founder screenshot/devices/nodes. Test-only Android 15 AVD and iOS 26.1 simulator. No build input, new cross-workspace package import, contract package, generated GraphQL or linked schema change requiring a fresh-start build. Generated SDK dist output and the reviewer's own two report edits are not staged with implementation.
 
 ## Test Impact Plan
 
@@ -34,11 +82,12 @@ Picked groups:
 | `memory` | `MemorySearchPanel.spec.ts` mounts the voice button | rule 3 |
 | `orgs`, `teams` | `agentOrgComposerSubmission.spec`, `agentOrgContextFiles.spec`, `TeamFocusSendWorkflow.spec` mount `AgentUserInputTextArea` (its layout changes) | rule 3 |
 | `build-release` | `localizationLiteralAudit.spec.ts` names the voice store | — |
+| `streaming` | background-agent-renderer-contention fixture/probe stubs old GetExtensions and store state; update the stub only, no stream change | rule 3 |
 | `others` | always run | — |
 
 Unaffected areas:
 
-- No runtime, run, stream, tool, memory-store, persistence or startup change (Persisted data: Not Affected; no server owner's input changes): every `*-runtime`, `runtime-management`, `runtime-switch`, `agent-runs`, `streaming`, `conversation-view`, `run-settings`, `background-tasks`, `compaction`, `token-usage`, `agent-tools`, `mcp-and-tool-lists`, `skills`, `memory-sync`, `work-journal`, `agent-definitions`, `agent-packages`, `collaboration`, `run-history`, `restart-resume`, `context-files`, `user-files`, `file-explorer`, `workspaces`, `terminal`, `migrations`, `server-lifecycle`.
+- No runtime, run, stream, tool, memory-store, persistence or startup change (Persisted data: Not Affected; no server owner's input changes): every `*-runtime`, `runtime-management`, `runtime-switch`, `agent-runs`, `conversation-view`, `run-settings`, `background-tasks`, `compaction`, `token-usage`, `agent-tools`, `mcp-and-tool-lists`, `skills`, `memory-sync`, `work-journal`, `agent-definitions`, `agent-packages`, `collaboration`, `run-history`, `restart-resume`, `context-files`, `user-files`, `file-explorer`, `workspaces`, `terminal`, `migrations`, `server-lifecycle`.
 - No application, computer, provider, gateway, update or desktop-shell code: `app-catalog`, `app-runtime`, `app-config`, `app-pages`, `app-sdks`, `computers`, `remote-collaboration`, `llm-providers`, `settings` (the microphone panel reads the same getters; its tests are in `extensions`), `updates`, `desktop-shell`, `message-gateway`, `stream-contracts`, every `ts-*`.
 
 Search (`git grep -l <name> -- ':!tickets'`, at `429029f090`):
@@ -92,7 +141,12 @@ Coverage decisions:
 | `autobyteus-ios/AutoByteusMobileCoreTests/Media/MediaAudioSessionTests.swift` | ios-app | Needs Update | UC-006 | `beginRecording` sets `.record`; one restore in `end()` |
 | iOS recorder WAV/limit tests (`AutoByteusMobileCoreTests/`) | ios-app | Add | B-1, DEC-007 | WAV layout and limit, from pure helpers |
 
-- Selected to run: filled in Checks Run as each step lands.
+IR-002 reconciled decisions (the table above retains the original pick):
+
+- Add `phoneDictation.spec.ts` (21 cases) and use the desktop store and integration suites for both homes and captures through their real caller. This exercises the real dictation client and B-1. The existing generic action client test remains valid for the separate owner-only contract. `git grep selectedAudioInputDeviceId` found only the store test; it now reads `microphoneDeviceId`. Only the home and its test need the storage key.
+- Update stale voice store doubles in the agent, org, project and memory tests, the N-1/N-2 route fixtures in extension and project probes, and the availability stub in the streaming renderer-contention probe. Preserve lifetime and no-send assertions. Existing primary action, mobile root, layouts, shared media, app font, reconnect and responsive tests remain valid; no change to the player greeting fields, resume signal implementation or interrupt action. Use rendered checks for sizes rather than hardcoding shell internals into unit tests.
+- Add native WAV unit tests and isolated maximum-size bridge tests (`VoiceReplySizeTest.kt`, `VoiceReplySizeTests.swift`), update message and audio-session tests. App lifecycle, genuine concurrent/permission behavior and elapsed-time mic checks need native executable coverage rather than duplicate state-machine implementations in pure tests. MSP-848-1 is a downstream case suggestion; implementation preview below is not that API/E2E check.
+- Selected and run: IMP-01..12. Additional evidence and limitations below.
 
 ## Checks Run
 
@@ -101,19 +155,28 @@ Coverage decisions:
 | IMP-01 signed catalog, real runtime, test gate and Fastify injection | 261f365aeb, N-1/N-2 | Pass: 16 kHz phone clip (85084 bytes), recognized English; desktop English, Chinese, silence. IMP-01-step1-gate-16khz-phone.log and -full.log. Synthesized input and test credential; not a native device test. |
 | IMP-02 server route, extension and permissions units | 261f365aeb | 8 files, 93 passed, IMP-02-server-unit-step1.log |
 | IMP-03 server typecheck | 261f365aeb | PASS, production 0, tests at baseline 848, IMP-03-server-types.log |
-| IMP-04 web typecheck | production changes in 98662474cf before test migration | FAIL: production 0; tests 127 vs 85. IMP-04-web-types-interim.log. Four affected test/fixture files subsequently edited, not rechecked. |
+| IMP-04 web typecheck | production changes in 98662474cf before test migration | FAIL: production 0; tests 127 vs 85. IMP-04-web-types-interim.log. Resolved by IMP-06. |
 | IMP-05 Android AAR inspection and composer path trace | 98662474cf | Design Impact: class-level androidx.annotation.UiThread; no Cancel on this path. IMP-05-design-recovery.log |
+| IMP-06 pnpm web typecheck and selected test:nuxt (commands in log) | ab5a2774f4 working versions; see breakdown | IMP-06-web.log: IMP-04 recovered, production 0 and 85 tests at baseline, 31 files / 294 passed before the last cleanup. 48 in two stores after alias removal and late replies. Final 5 files / 84 passed (including 21 phone, 28 desktop, mounted composer and both integrations); overlapping selections, not additive. Final changes after full typecheck: removing unused getters/exports and their test reads, unpaired and pagehide guards, cancellation ordering, icon and extra phone tests. |
+| IMP-07 Gradle build, tests and isolated instrumentation | ab5a2774f4 Android code | IMP-07-android.log: both debug APKs, 19 message tests + 2 WAV tests. API 35 emulator-5794: OK (1 test), WebView received 19,200,044 bytes on the real reply proxy for 600 seconds of synthetic silence. One renderer termination log after test completion/teardown; this did not measure reuse. |
+| IMP-08 server build, iOS demo and XcodeGen | 261f365aeb server; ab5a2774f4 web before final touch-ups | IMP-08-builds.log: sanitized bootstrap smoke passed, demo coverage 277 compiled operations, project generated. |
+| IMP-09 isolated browser preview and final component check | ab5a2774f4 (stages below) | IMP-09-render.log and IMP-09-*.png. Single headless Chromium page, 390×844 and 320×680; final glyph fixture 2× scale. 44×44, gap 12, right padding 120/64, draft retained, see below. |
+| IMP-10 pnpm check:module-cycles --ticket | fffc6a9fa7 → ab5a2774f4 | IMP-10-cycles.log: no new reciprocal folder pair (exit 0). Ticket evidence only, not the strict integration check. Both dispositions below. |
+| IMP-11 repository and web gates | ab5a2774f4 | IMP-11-gates.log: licensing and artifact hygiene, test catalog (3630 files / 65 groups), web and localization boundaries, zero unresolved literals, 14 iOS icon slots. Seven exit 0. |
+| IMP-12 simulator, targeted Swift and WebKit checks | ab5a2774f4 iOS (first run before test correction and input guard) | IMP-12-ios.log: four core tests and command parsing passed. Initial hosted receipt assertion **failed**: Swift chose the void overload and the test tried to cast () to String. Corrected the test to use the result callback. Both changed files then passed targeted iOS simulator Swift typechecks. The same script, send function, HTML, payload and receiver returned d-test:true:RIFF:19200044 in a nonpersistent macOS WKWebView. This is not a simulator pass. |
 
-## Design Impact — recovery needed before continuing
+Evidence under `evidence/`; commands, environments and raw locations in the files. No base merged. IMP-01 full log trailing blank line trimmed only. The web catalog selection was the affected features, not a claim about all of TEST-CATALOG.md.
 
-- **DI-001 (B-1; UC-001/002/006):** design-spec.md:274 and Risks prescribe posting the large reply from a background thread. The actual dependency (app/build.gradle.kts:93, androidx.webkit 1.12.1) marks JavaScriptReplyProxy itself @UiThread. Today's worker handles incoming file data, not replies. Do not call postMessage from a worker. Recommend encoding the WAV and forming the message off main, then validating the live recording and page on main before the single UI-thread proxy call. Retain the 10-minute bridge measurement. No request to change B-1 or the duration.
-- **DI-002 (UC-006, REQ-004, AC-005):** design-spec.md:218 says a cancel press drives capture.cancel, but the reviewed map never supplies the control. MobileRunTargetView → AgentEventMonitor → AgentUserInputForm → AgentUserInputTextArea mounts VoiceInputButton (Stop transcribes) and VoiceInputStatusRow (text and timer only). VoiceTargetStatus has Cancel only on unrelated surfaces. Losing the target already cancels but does not implement a separate press while staying in the conversation. Please specify phone-only Cancel placement, visibility phases and owner; suggest a 44 px action in the recording status row scoped to the current target, using voiceInput.status.cancel and cancelOperationForTarget. Clarify what cancellation means once Stop has already sent audio. Preserve UC-008.
+**Cycle dispositions:** keep both findings, at web depths 2 (95 existing members) and 3 (109 existing members). The same three new internal directions occur at both depths, no group membership change. Extension client → types is a type-only transcription shape; → remoteAccess reuses the authorized transport, not another credential writer. Voice home → liveStreamLifecycle subscribes to the existing page-resume signal, not another listener policy. No reverse reference to the voice store in a home, capture or type. Files within these pre-existing groups are not a reason to duplicate the transport or resume mechanism.
 
-## Implementation and remaining work
+## Frontend Rendered-Result Check
 
-- **UC-001–003:** server ready. 98662474cf checkpoints the web flow, runtime homes, captures, B-1 page contract, localization, shared visibility and action layout. Neither app implemented. No frontend validation claim.
-- **UC-004/007:** N-1/N-2 implemented with fixed action/id and existing permission gate; generic extension routes stay owner-only. NA-7 and NAS-79..82 documented. Web availability and transcription wiring not yet validated. Finish localized per-cause messages (especially unreachable) and check same-origin/no redirects.
-- **UC-005/006:** web capture port, recording IDs, stale target and cleanup flow in checkpoint. Resolve DI-001/002 before finishing. Native permission, audio sessions, interruptions, lifecycle, demo exclusion and large bridge checks outstanding.
-- **UC-008:** removed localVoiceInput and voiceRecording; desktop now uses computerDictationHome, webAudioCapture and the same N-1/N-2. Storage key unchanged. Restore localized suspended-engine wording, verify microphone Test and guard missing target even when available.
-- **Next round:** finish web test migration including store mocks, background-agent-renderer-contention fixture/probe (streaming group: its GetExtensions stub is affected), phone bridge/store/transport tests, desktop regression, both native steps, remote_access.md. No web spec result (last attempted invocation was rejected), no render/interaction, emulator/simulator, catalog, guards or cycle sign-off. Run pending checks per plan after recovery; API/E2E owns full journeys. No persistence change. Review files modified independently and generated SDK dist directories were excluded from implementation commits.
-- **Classification/routing:** Large/High remains appropriate: credentialed routes, bridge contract and two native recording lifetimes. No waiver. Return to Solution Designer on Design Impact, not a pass. No merge or release.
+REQ-001, UC-001..003, DEC-008..010. Reviewed the shared agent/Team composer, Send/interrupt action, voice status and mobile shell. Used the generated mobile demo bundle as a **local rendering fixture** with its sample content, not a new demo feature: first opened without a recording endpoint, then supplied a test bridge and synthetic N-1/N-2 on the fixture origin. No app data or real network. Opened, typed, pressed record and Stop, held then returned a response, edited the draft and triggered denial. IMP-09-no-mic/ready/recording/transcribing/edit/denied.png show that first pass. The 16 px text wraps clear of the 44 px controls, spacing tracks visibility, pending button is disabled, progress and recovery copy visible; “Draft” became “Draft Spoken words” without Send. At 320 px the context-files label wraps above the composer, without covering the text.
+
+**Corrected:** while generation was active the recording and generation stops both showed identical red squares (IMP-09-recording.png is **before** correction). The same recording button now keeps the mic beside the square on the phone only. Recompiled and interacted with the final Vue button using real Heroicons and Tailwind in isolation; IMP-09-glyph.png shows phone above desktop, IMP-09-glyph-idle.png the focused result after Stop. Action labels remain distinct. The sample preview preceded the final authorization guard, pagehide and glyph updates; it is not an integrated paired production build or native keyboard/permission proof.
+
+## Downstream Coverage Hints / Executable Coverage Still Required
+
+- API/E2E independently select and run AC-001..008 per DEC-006 using isolated emulators, simulator and synthesized speech, not real user microphones/data. Verify tap → permission → app capture → node transcription → editable unsent draft, including Android standalone and Team, iOS Team, and shared Org input. Verify the app's own demo and browser remain without this capability. Check native prompt dismissal, denial, interruption, background, media playback, page reload, switch node/member, late Stop, off/not ready/removed, no speech and unreachable. Keep owner-only refusals. Check for disclosure in logs. No native speech journey, packaging, release or delivery claim here.
+- Use the rebuilt production /mobile bundle for the permanent rendered case (suggested MSP-848-1), including active generation, long text and the two distinguishable Stop buttons. Run the existing desktop composer lifetime probe, projects and affected renderer-contention cases. Broader probes and native system journeys remain with API/E2E. No temporary probe registration is committed.
+- Check the corrected hosted `VoiceReplySizeTests/testTenMinutesReachThePageIntact` on a fresh isolated iOS simulator before accepting Step 4. The initial assertion used the wrong overload. The macOS WebKit fallback and Swift typechecks are useful but do not replace the simulator. The shared 10-core host exceeded the TESTING.md threshold of 20 throughout the later work (for example 38.21 at 13:17); did not launch another heavy simulator build/boot, production-bundle probe or full typecheck under that load. Reuse unchanged checks, not the failed test or earlier web typecheck for the final delta.
