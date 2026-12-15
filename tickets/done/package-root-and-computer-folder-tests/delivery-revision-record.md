@@ -7,6 +7,7 @@ The latest docs sync report, handoff summary and release/deployment report remai
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-001 (API/E2E Pass, 95.2%) after ARCH-REV-001 and ARCH-REV-002 Pass 10.0 and CRR-001 Pass 10/10; DEC-005 standing authority | N/A | Verified locally; finalization under DEC-005 in progress | [Docs sync](docs-sync-report.md), [handoff](handoff-summary.md), [report](release-deployment-report.md), [plan](delivery-coverage-investigation.md), [evidence](evidence/DR-001-integration.log) |
+| DR-002 | DEC-005 (standing user rule) and the Task 109 constraints; same round, no new evidence | DR-001 verified locally | Merged and pushed to personal | [Handoff](handoff-summary.md), [report](release-deployment-report.md), [finalization evidence](evidence/DR-002-finalization.log) |
 
 ## Revision Entries
 
@@ -27,3 +28,20 @@ The latest docs sync report, handoff summary and release/deployment report remai
 - Why this baseline was recorded: first completed delivery-stage result for this round.
 - Next recipient/action: finalize under DEC-005, then return `Delivery Completed` to the Solution Designer with the follow-up (FU-001 of this ticket, not urgent, for it to send) and the merge commit for the Project Task Manager.
 - Remaining blockers, rollback concerns, or untested scope: none for finalization. Not tested: macOS and Windows, the gated live E2E of the computers (needs linux-x64, QEMU, downloads and network; the sandbox is aarch64 and offline), the `others` web probe, any platform but Linux aarch64 and Node v22.23.5; the real build container is emulated by a namespace-mapped root with loopback. Rollback: revert the merge against its first parent.
+
+### DR-002 — Finalization
+
+- Delivery round and trigger: the second step of the same round. DEC-005 authorizes finalization without a separate question; API/E2E's message asked for it too. No scope, release or `Needs user` decision was open.
+- Triggering upstream report, verification, or evidence: the DR-001 verification, unchanged. No new evidence was needed: `origin/personal` `86a04b4aec` had not moved since the DR-001 integration (checked at 05:18, 05:22, 05:23 and 05:23 UTC).
+- Prior authoritative result: DR-001, verified locally, finalization in progress.
+- Current authoritative result: merged and pushed to `personal`. [Finalization evidence](evidence/DR-002-finalization.log): ticket archive `0722b20a6191cbdf91b8489d014b38d39507132b`, `--no-ff` merge `2d1a4a90d3554986808b6cb83371cc6ce7ec2338` (same tree), strict graph, licensing, hygiene, test catalog and Secret Gate passed on the merge commit, remote and checkout verified.
+- Docs sync report: [docs-sync-report.md](docs-sync-report.md), unchanged by finalization.
+- Handoff summary: [handoff-summary.md](handoff-summary.md)
+- Release/publication/deployment report: [release-deployment-report.md](release-deployment-report.md): no release, publish, version change or tag; no SDK dry run (not an SDK package change).
+- Integration and post-integration verification: no further base movement, so no new merge and no new rerun. Gates were rerun on the real merge commit. No incident: the merge's parents and tree were checked before any gate, `git stash create` exited 0 before both merges, and no tracked modification showed at checkout or in the user's checkout.
+- Verification (evidence judgement or user check) and finalization state: evidence `Sufficient` (DR-001), no user check, waiver or accepted risk. Finalization completed as recorded.
+- Task 109 constraints: the base was re-fetched at the start, before the gates, before the archive commit, before the finalize branch and immediately before the push; the merge commit for the Project Task Manager is `2d1a4a90d3554986808b6cb83371cc6ce7ec2338`, given to the Solution Designer in the terminal message with the request to relay it (delivery has no handoff rule to the Project Task Manager).
+- Terminal return to the Solution Designer: `Not yet eligible` while this record is written; the terminal message follows the records-only commit, the checkout update and the cleanup.
+- Why this revision was recorded: DEC-005 replaced the DR-001 "finalization in progress" state with the finished state.
+- Next recipient/action: Solution Designer verifies the terminal receipt and relays the merge commit. FU-001 of this ticket (not urgent) is for the Solution Designer to send.
+- Remaining blockers, rollback concerns, or untested scope: none for finalization. Not tested: macOS and Windows, the gated live E2E of the computers (needs linux-x64, QEMU, downloads and network; the sandbox is aarch64 and offline), the `others` web probe, any platform but Linux aarch64 and Node v22.23.5. Rollback: revert the merge against its first parent.

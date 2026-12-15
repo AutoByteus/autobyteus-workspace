@@ -1,5 +1,23 @@
 # autobyteus-98 · Round 14 (autobyteus-109) · The unreadable-package-folder test stops depending on the user it runs as
 
+## DR-002 · 2026-12-15 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 109 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit, so that autobyteus-16 can be updated): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was `86a04b4aec` at 05:16, 05:18, 05:22, 05:23 and 05:23 UTC (fetched again immediately before the push) after the DR-001 merge of the two incoming documents-only commits, so the DR-001 results stand on the merged state and nothing further was integrated or rerun.
+- **No SDK dry run.** RELEASE.md asks for it only when a change touches one of the four SDK packages; this ticket touches one test file of `autobyteus-server-ts`, and the SDK workflow's path filter matches none of its paths. The ticket branch was never pushed, and the push to `personal` started no workflow run. Nothing was published and no tag was created.
+- Ticket archive commit **`0722b20a6191cbdf91b8489d014b38d39507132b`** moved the folder to `tickets/done/package-root-and-computer-folder-tests` (157 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not. The `--no-ff` merge is **`2d1a4a90d3554986808b6cb83371cc6ce7ec2338`** (first parent `86a04b4aec`, second `0722b20a61`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager (so that autobyteus-16 can be updated).**
+- On the merge commit: the strict `pnpm check:module-cycles` (server `src` 83/672/76, 306/1944/113, 397/2485/133; 90 / 225 / 259; no pair gone, 0 new; no finding), licensing (9,938 files), repository artifact hygiene (124,083 files), `pnpm check:test-catalog` (3,618 files, 65 groups), the Secret Gate over 17 commits and the scope oracle (the one test path) all passed. Both typechecks stand on the validated product tree (the merge's product tree equals it: 0 paths differ outside `tickets/`). A normal push (`86a04b4aec..2d1a4a90d3`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- No incident: the parents and the tree of the merge were checked before any gate, `git stash create` exited 0 before both merges, and no tracked modification showed at checkout.
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and no tracked modification (at `fbc8f0c305`, one commit behind `86a04b4aec`), and was fast-forwarded with `git merge --ff-only` to the merge. Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched; its status was identical before and after; no stash exists. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: after the records-only commit is pushed, the dedicated worktree, the `finalize/` branch, the merged local `codex/package-root-and-computer-folder-tests` branch (never pushed) and the scratch folders are removed.
+- No release, publish, version change or tag. Rollback: revert the merge against its first parent.
+- Follow-up for the Solution Designer, not urgent and for it to send: [FU-001](follow-ups.md) (the watcher unit case and the auto-refresh integration case skip their `chmod 0o000` cases by `getuid() === 0` and fail for a non-zero uid with `CAP_DAC_OVERRIDE`).
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
 ## DR-001 · 2026-12-15 UTC · Verified locally; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round is the third urgent one the user's standing rule asks for first: tests that are red on the base commit. `autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts` makes a registered package folder unreadable with `chmod 0o000` and expects the server to keep the folder's definitions and report an issue. Root ignores the mode, so as root (the build container) both cases found a readable folder and failed (`expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]`, `expected null to match object`).
