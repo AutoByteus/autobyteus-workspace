@@ -7,3 +7,7 @@ Large / High. SR-006 → ARCH-REV-003 Pass → IR-002 → CRR-002 Pass → API-R
 - Retain [FU-001/002](follow-ups.md). If 771 lands second its integration owns the two root-aware calls and comparison, including the Team root for members. See the report for the current gate; archiving is not release completion.
 
 Final refresh to personal a4048795bb (943e6df8f6) changes only unrelated test and records. Cheap gates pass, same verification.
+
+AC-016(1–2) verified: personal fa9c1daaa4, AutoByteus v1.5.18-beta.1 (8016b7327c), all four SDK packages 0.5.0 (fa9c1daaa4). No stable cut. AC-016(3–4) not released.
+
+**DR-001 Blocked at PRQ-001.** Lead Radar main fast-forwarded to 8296d1d. Built on published SDK 0.5.0: 273 unit + 42 gated passed, plus live Codex with stub Tavily. Archive held separately (see release report); no real Tavily, no 1.3.0 tag or listing. Resume with Solution Designer after prerequisite. Do not close this ticket from the archive location alone.

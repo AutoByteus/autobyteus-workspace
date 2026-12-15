@@ -14,3 +14,7 @@ Large / High, independent architecture, source and test review. DR-001 after mer
 | Lead Radar README.md, DESIGN.md, TESTING.md, RELEASE.md | Separate app sync with step 3 on published dependencies. Do not describe a released feature on 1.2.2. Vault-only live prerequisite PRQ-001 belongs to a separate change. | SR-007 |
 
 The SDK no longer assumes all reads contain only v1 entries. The old panel and original page remain supported, not removed. The shared model-selection rule replaces the web-only copy; the node supplies runnable choices, not a second picker policy in the app. No claim that future router proposals are installed (FU-002). Workspace docs pass. See [handoff](handoff-summary.md) for the remaining release sequence.
+
+SDK release: compatibility table and 0.5.0 upgrade note added at a75a9e679f, matching contracts 5/7/7/1, devkit minimum 1.5.18-beta.1.
+
+Lead Radar 8296d1d: README now distinguishes contract-7 compatibility from the new controls, explains the current-search choice and unchanged Configure setting. DESIGN records the queue's continuation, failed-switch and work-ownership rules. No provider or lead-count claims in [app notes](lead-radar-release-notes.md). No policy edits. The live script's credential path in TESTING.md must change with PRQ-001, not by documenting an unsupported command now.
