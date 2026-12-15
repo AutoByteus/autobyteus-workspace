@@ -9,7 +9,8 @@
 | IR-003 | CRR-003 after API-REV-001 | CR-006 / F-771-01 | Local Fix | SR-017, ARCH-REV-008, CRR-003, API-REV-001 | Ready for targeted source review |
 | IR-004 | CRR-005 after API-REV-002 | CR-007 / F-771-02 | Local Fix | SR-017, ARCH-REV-008, CRR-005, API-REV-002 | Ready for targeted source review |
 | IR-005 | CRR-007 after API-REV-003 | CR-008 / F-771-03 | Local Fix | SR-016/017, ARCH-REV-008, CRR-007, API-REV-003 | Passed CRR-008 |
-| IR-006 | Integration with 844 and founder decisions | AR-025, AR-026 | Design delta | SR-018–020, ARCH-REV-009–011, DEC-022–024 | Ready for independent source review |
+| IR-006 | Integration with 844 and founder decisions | AR-025, AR-026 | Design delta | SR-018–020, ARCH-REV-009–011, DEC-022–024 | Passed CRR-009 |
+| IR-007 | Automatic switch visibility | AR-027, AR-028 | Design delta | SR-021–023, ARCH-REV-012/013, DEC-025 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -53,3 +54,9 @@
 - Prior: [CRR-008](code-review-revision-record.md) passed IR-005, CR-008 resolved. Trigger: [ARCH-REV-010/011](architecture-review-revision-record.md) after 844 landed first, [SR-018…020](design-spec.md), DEC-022…024. ARCH-REV-009 AR-025 resolved by separate host bindings; AR-026 addressed by late-bound recorder. API-REV-003 pre-integration; no new API finding or delivery rework (DR N/A).
 - Current authority: [handoff](implementation-handoff.md), merge `3e086fe96e` of `9498dbb4fc` into `f5f6300786`, then `6ef24ec75f`. UC-006, REQ-003/004/006: model-routing, application-orchestration, application-platform and compositions now share the Studio picker/record identity; standalone keeps immediate history, no recorder writes. REQ-005: router template includes run_bash and search_memory, one semantic knowledge file, journal learning by request and confirmation. No platform reader. Merged continuation and shared picker keep both products' behavior.
 - IMP-24…30: resolved three conflicts, 465 server cases including targeted cleanup and type fixes, 57 web and 20 SDK tests, typechecks at baseline, integrated repository gates and 282-operation compiled demo passed. Chrome picker fixture confirmed preselection, settings retention and edits. No provider or user journal access. SDK progress and late refresh remain FU-002. Large / High confirmed; independent review then API/E2E, V26–32 and affected merge paths.
+
+### IR-007 — Explain each automatic switch to the person
+
+- Prior: [CRR-009](code-review-revision-record.md) passed IR-006, including AR-026's read-time binding. Trigger: [ARCH-REV-013](architecture-review-revision-record.md) after [SR-021/022](design-spec.md) DEC-025; ARCH-REV-012 AR-027 resolved, AR-028 strict payload schema addressed. API-REV-004 covers earlier source; no new API finding, DR N/A.
+- Current authority: [handoff](implementation-handoff.md), `9be06f04c3..cf5b095013`. UC-002/REQ-001, V33–36. The listener tags only the automatic usage-limit continue input. Both trace writers and the live and replay projections preserve opaque data. The web shows the switch facts in the notice and offers the original input under “Show the full message”. The strict schema and tracked dist accept an optional record. [SR-023](design-spec.md) clarified copy for the two node fallback paths, `6aeaec33ad` (en/zh-CN, segment test), no data change. Older history requires no migration. No SDK change (FU-002).
+- IMP-31–39: native 18, contracts 30/40/12, 162 server, 49 web (31 rechecked for SR-023), 85 conversation-order checks. Type gates at baseline, project guards and ticket cycles passed. Inspected en/zh-CN rendered notices at desktop and phone widths and the original-message toggle in isolated Chrome. No full stack or phone-device claim. Large / High confirmed; targeted code review then API/E2E V33–36 on rebuilt packages. No merge or release.
