@@ -14,6 +14,17 @@ import { UpdateNotificationService } from "../../../../../src/update-notificatio
 import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
 import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
 
+// An ordinary node: not an AutoByteus image, whose marker turns agent-runtime updates and checks on (autobyteus-344), not a
+// temporary computer and not the desktop's own node. The node policy's four answers are stood in; the image node's defaults
+// have their own tests (the update-automation-settings-service and agent-runtime-node-policy tests).
+vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js")>()),
+  agentRuntimeInstallMode: () => "user",
+  isTemporaryComputer: () => false,
+  installsAgentRuntimesByDefault: () => false,
+  checksAgentRuntimes: () => false,
+}));
+
 // The renderer's actual documents (gql template text, fragments inlined), run against the real
 // schema, resolver and notification service over a test-owned app data directory.
 const documentSource = fs.readFileSync(new URL("../../../../../../autobyteus-web/graphql/updateNotifications.ts", import.meta.url), "utf8");

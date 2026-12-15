@@ -6,6 +6,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppConfig, AppConfigError } from "../../../src/config/app-config.js";
 import { toPrismaSqliteUrl } from "../../../src/config/application-database-location.js";
 
+/** Whether this process may write a file whose mode forbids it (root, or a process with CAP_DAC_OVERRIDE, may). */
+const writesIgnoreMode = (() => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "app-config-mode-probe-"));
+  const file = path.join(folder, "probe");
+  try {
+    fs.writeFileSync(file, "");
+    fs.chmodSync(file, 0o400);
+    fs.writeFileSync(file, "written");
+    return true;
+  } catch {
+    return false;
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+})();
+
+/**
+ * Where this process ignores the mode, stands in for the EACCES an ordinary user gets: writing `file` fails with it while the
+ * returned spy is installed, and every other write is real. Elsewhere it returns null and the real chmod decides.
+ */
+const refuseWritesWhereModeIsIgnored = (file: string) => {
+  if (!writesIgnoreMode) return null;
+  const write = fs.writeFileSync;
+  return vi.spyOn(fs, "writeFileSync").mockImplementation((target, data, options) => {
+    if (target === file) {
+      throw Object.assign(new Error(`EACCES: permission denied, open '${file}'`), { code: "EACCES", errno: -13, syscall: "open", path: file });
+    }
+    return write(target, data, options);
+  });
+};
+
 const ENV_KEYS = [
   "AUTOBYTEUS_SERVER_HOST",
   "APP_ENV",
@@ -453,9 +484,11 @@ describe("AppConfig", () => {
     ].join("\n"));
     const envPath = path.join(configDir, ".env");
     await fsPromises.chmod(envPath, 0o400);
+    const readOnly = refuseWritesWhereModeIsIgnored(envPath);
     const config = new AppConfig({ appDataDir: configDir });
 
     config.initialize();
+    readOnly?.mockRestore();
 
     expect(config.get("AUTOBYTEUS_STREAM_PARSER")).toBeUndefined();
     expect(process.env.AUTOBYTEUS_STREAM_PARSER).toBeUndefined();
