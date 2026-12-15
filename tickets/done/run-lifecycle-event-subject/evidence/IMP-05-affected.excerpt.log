@@ -1,0 +1,24 @@
+# IMP-05-affected | 0d8dcabe35 | 2026-12-15T20:43:18Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts tests/unit/agent-team-execution/teams/team-run-service.test.ts tests/architecture/others/application-framework-boundaries.test.ts tests/integration/application-backend/brief-studio-imported-package.integration.test.ts tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts tests/integration/application-orchestration/application-run-single-stop.integration.test.ts tests/unit/application-orchestration/application-orchestration-host-service.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-122-NNaxic/home TMPDIR=/tmp/imp-122-NNaxic/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-122-NNaxic/IMP-05-affected.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 26 tests/architecture/others/application-framework-boundaries.test.ts
+# 03 tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+# 07 tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+# 05 tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts
+# 07 tests/integration/application-orchestration/application-run-single-stop.integration.test.ts
+# 02 tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts
+# 23 tests/unit/agent-team-execution/teams/team-run-service.test.ts
+# 08 tests/unit/application-orchestration/application-orchestration-host-service.test.ts
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS 551ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount 383ms
+ ✓ tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state 228ms
+ ✓ tests/unit/agent-team-execution/teams/team-run-service.test.ts > TeamRunService current root lifecycle > projects one exact current Agent error into a failed lifecycle result 1ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts > AgentRunService lifecycle observation > ignores diagnostic content and fails only when canonical error status follows terminal evidence 2ms
+ Test Files  8 passed (8)
+      Tests  81 passed (81)
+   Start at  20:43:19
+   Duration  30.10s (transform 6.21s, setup 514ms, import 13.81s, tests 14.08s, environment 0ms)
+# exit 0

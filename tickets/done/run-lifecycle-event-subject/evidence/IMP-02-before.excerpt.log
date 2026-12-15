@@ -1,0 +1,15 @@
+# IMP-02-before | f98de4c797 | 2026-12-15T20:41:39Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts tests/unit/agent-team-execution/teams/team-run-service.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-122-NNaxic/home TMPDIR=/tmp/imp-122-NNaxic/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-122-NNaxic/IMP-02-before.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 02 tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts
+# 23 tests/unit/agent-team-execution/teams/team-run-service.test.ts
+ ✓ tests/unit/agent-team-execution/teams/team-run-service.test.ts > TeamRunService current root lifecycle > projects one exact current Agent error into a failed lifecycle result 1ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts > AgentRunService lifecycle observation > ignores diagnostic content and fails only when canonical error status follows terminal evidence 2ms
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  20:41:40
+   Duration  8.95s (transform 4.49s, setup 271ms, import 7.78s, tests 22ms, environment 0ms)
+# exit 0

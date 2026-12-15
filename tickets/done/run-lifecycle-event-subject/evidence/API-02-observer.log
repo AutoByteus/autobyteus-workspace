@@ -1,0 +1,86 @@
+# API-02 Tue Dec 15 20:53:34 UTC 2026 Linux arm64 Node 22.23.5 42ecbd99f0 built from IMP-04a, S: iso timeout 35s node --input-type=module < probe. Scratch wrapper, probe and output:
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import {setImmediate as flush} from 'node:timers/promises';
+import {AgentRunService} from './dist/agent-execution/services/agent-run-service.js';
+import {TeamRunService} from './dist/agent-team-execution/services/team-run-service.js';
+import {ApplicationBoundRunLifecycleGateway} from './dist/application-orchestration/services/application-bound-run-lifecycle-gateway.js';
+import {ApplicationRunObserverService} from './dist/application-orchestration/services/application-run-observer-service.js';
+
+for (const team of [false,true]) for (const fail of [true,false]) {
+  const subject = team ? 'TEAM_RUN' : 'AGENT_RUN';
+  const id = (team ? 'team' : 'agent') + (fail ? '-err' : '-end');
+  const bindingId = 'binding-'+id, applicationId = 'sample';
+  let active=true, onEvent, onLifecycle;
+  const subscribeToEvents = fn=>{ onEvent=fn; return ()=>{onEvent=null} };
+  const root = {teamRunId:id, subscribeToEvents, getLeafAgentStatusSnapshots:()=>[
+    {execution:{agentRunId:'leaf'},details:{status:'idle'}}]};
+  const run = {runId:id, subscribeToEvents, getStatusSnapshot:()=>({status:'idle'}), isActive:()=>active};
+  const common = {peerRunOf:()=>null, applicationRunOf:()=>null, workspaceManager:{},agentRunIdentityAllocator:{}};
+  const agentExecution = new AgentRunService(process.env.TMPDIR,{...common, standaloneRuns:{},
+    provisioningService:{}, lifecycleService:{}, metadataService:{}, historyCatalogService:{},
+    agentRunManager:{getActiveRun:key=>{assert.equal(team,false); assert.equal(key,id); return run}}});
+  const teamExecution = new TeamRunService({...common, teamDefinitionService:{},teamRunHistoryCatalogService:{},
+    teamRunIdentityAllocator:{},tokenUsageReadiness:{},definitionAdmissionService:{},agentTeamRunManager:{
+    getActiveTeamRun:key=>{assert.equal(team,true); assert.equal(key,id); return root},
+    subscribeToLifecycle:(key,fn)=>{assert.equal(key,id); onLifecycle=fn; return ()=>{onLifecycle=null}}}});
+  const gateway = new ApplicationBoundRunLifecycleGateway({agentExecution,teamExecution});
+  const events=[], changes=[], ingress=[], transitions=[];
+  const runtime = team ? {subject,teamRunId:id,members:[{agentRunId:'leaf'}]} : {subject,agentRunId:id,members:[]};
+  let binding = {bindingId,applicationId,runtime,status:'STARTING'};
+  const observer = new ApplicationRunObserverService({
+    lifecycleGateway:{observeBoundRun:(descriptor,listener)=>gateway.observeBoundRun(descriptor,
+      event=>{events.push(event); listener(event)})},
+    bindingStore:{getBinding:async()=>binding,persistBinding:async b=>{binding=b}},
+    lookupStore:{replaceBindingLookups:(a,b,ids)=>assert.deepEqual(ids,team?[id,'leaf']:[id])},
+    ingressService:{appendBindingLifecycleEvent:async event=>{ingress.push(event.family)}},
+    terminalTransitionService:{transition:async input=>{transitions.push(input)}}});
+  const dispose = observer.onWorkingChanged(app=>changes.push([app,observer.countWorkingBindings(app)]));
+  const emit = (eventType,details)=>onEvent(team ?
+    {eventSourceType:'AGENT',execution:{agentRunId:'leaf'},payload:{eventType,details}} :
+    {runId:id,eventType,payload:details,statusHint:details.status==='error'?'ERROR':null});
+  try {
+    assert.equal(await observer.attachBinding(binding,{emitAttachedEvent:true}),true);
+    assert.equal(binding.status,'ATTACHED');
+    for (const status of ['running','running','idle']) emit('AGENT_STATUS',{status});
+    await flush();
+    assert.deepEqual(changes,[[applicationId,1],[applicationId,0]]);
+    if(fail) {
+      emit('ERROR',{message:'stopped',error_scope:'turn',error_effect:'terminal',turn_id:'t'});
+      if(!team) emit('AGENT_STATUS',{status:'error'});
+      await flush();
+      assert.equal(binding.status,'FAILED'); assert.equal(binding.lastErrorMessage,'stopped');
+      assert.deepEqual(ingress,['RUN_STARTED','RUN_FAILED']);
+    } else {
+      active=false;
+      if(team) onLifecycle({isActive:false});
+      else await new Promise(resolve=>setTimeout(resolve,1150)); // production inactivity tick is 1 s
+      await flush();
+      assert.equal(transitions.length,1);
+      assert.equal(transitions[0].bindingId,bindingId);
+      assert.equal(transitions[0].status,'TERMINATED');
+      assert.equal(transitions[0].reason,'runtime_terminated');
+      assert.deepEqual(ingress,['RUN_STARTED']);
+    }
+    assert.deepEqual(events.map(e=>e.phase),['ATTACHED','WORKING','WAITING',fail?'FAILED':'TERMINATED']);
+    for(const e of events) {
+      assert.equal(e.runtimeSubject,subject); assert.equal(e.runId,id);
+      assert.ok(Number.isFinite(Date.parse(e.occurredAt)));
+    }
+  } finally { await observer.detachBinding(bindingId); dispose() }
+  assert.ok(!onEvent && !onLifecycle);
+  console.log('PASS',subject,id,events.map(e=>e.phase).join(' → '),'counts 1→0',ingress.join(','),transitions.map(t=>t.status).join(','),'unsubscribed');
+}
+# Output
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+AgentFactory (Singleton) initialized.
+(node:845) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS AGENT_RUN agent-err ATTACHED → WORKING → WAITING → FAILED counts 1→0 RUN_STARTED,RUN_FAILED  unsubscribed
+PASS AGENT_RUN agent-end ATTACHED → WORKING → WAITING → TERMINATED counts 1→0 RUN_STARTED TERMINATED unsubscribed
+PASS TEAM_RUN team-err ATTACHED → WORKING → WAITING → FAILED counts 1→0 RUN_STARTED,RUN_FAILED  unsubscribed
+PASS TEAM_RUN team-end ATTACHED → WORKING → WAITING → TERMINATED counts 1→0 RUN_STARTED TERMINATED unsubscribed

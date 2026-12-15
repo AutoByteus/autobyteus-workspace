@@ -65,7 +65,7 @@ describe("AgentRunService lifecycle observation", () => {
     runtimeListener!(event(AgentRunEventType.AGENT_STATUS, { status: "error" }));
 
     expect(observed).toEqual([
-      expect.objectContaining({ phase: "ATTACHED" }),
+      expect.objectContaining({ runtimeSubject: "AGENT_RUN", runId: "run-1", phase: "ATTACHED" }),
       expect.objectContaining({ phase: "WORKING" }),
       expect.objectContaining({ phase: "WAITING" }),
       expect.objectContaining({ phase: "FAILED", errorMessage: "terminal failure" }),

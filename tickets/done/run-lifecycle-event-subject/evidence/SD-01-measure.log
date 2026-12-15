@@ -1,0 +1,90 @@
+# SD-01 measure-before-design, candidate Round 23 (runtime-management -> application-orchestration), 2026-12-15T20:24:04Z
+base origin/personal bc38f3d7e60bd83edf323e40351dea663ed0bae0; throwaway commit on exp/r23 (removed after)
+commit 73f42aba4e846ce6803dbb04cf5d637911ed4e3c
+Author: x <x@x>
+Date:   Tue Dec 15 20:23:31 2026 +0000
+
+    exp r23
+
+diff --git a/autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts b/autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts
+index f4b33e8152..247cf36f78 100644
+--- a/autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts
++++ b/autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts
+@@ -1,5 +1,3 @@
+-import type { ApplicationAgentBindingRecord } from "../../application-orchestration/domain/models.js";
+-
+ /**
+  * A bound run's lifecycle as its observer sees it. `WORKING` / `WAITING` (autobyteus-732): the run is (or is no longer)
+  * doing work: an agent whose status is `running`, a team with a leaf member `running`. Sent on change, and `WORKING`
+@@ -8,7 +6,8 @@ import type { ApplicationAgentBindingRecord } from "../../application-orchestrat
+ export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
+
+ export type ObservedRunLifecycleEvent = {
+-  runtimeSubject: ApplicationAgentBindingRecord["runtime"]["subject"];
++  /** Which kind of run this is: a standalone agent run or a team run. */
++  runtimeSubject: "AGENT_RUN" | "TEAM_RUN";
+   runId: string;
+   phase: ObservedRunLifecyclePhase;
+   occurredAt: string;
+
+## check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = bc38f3d7e60bd83edf323e40351dea663ed0bae0
+base:      bc38f3d7e60bd83edf323e40351dea663ed0bae0
+candidate: 73f42aba4e846ce6803dbb04cf5d637911ed4e3c (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-server-ts/src: files 2402; depth 1 83/673/71 -> 83/672/70; depth 2 306/1972/112 -> 306/1971/112; depth 3 397/2520/132 -> 397/2519/132
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1661; depth 1 21/72/11; depth 2 170/982/70; depth 3 213/1232/79
+  total pairs: depth 1 85 -> 84; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: application-orchestration <-> runtime-management
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## typecheck
+prepare exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 59.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## type-equality probe (src/r23-probe.ts, scratch): expect 1 diagnostic, on the negative control line 5 only
+src/r23-probe.ts(5,7): error TS2322: Type 'true' is not assignable to type 'false'.
+probe exit done
+
+## vitest: test files naming the event or its readers
+tests/architecture/others/application-framework-boundaries.test.ts
+tests/integration/application-backend/brief-studio-imported-package.integration.test.ts
+tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts
+tests/integration/application-orchestration/application-run-single-stop.integration.test.ts
+tests/unit/application-orchestration/application-orchestration-host-service.test.ts
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > discovers Brief Studio as an imported package, drives the app-owned GraphQL API, and projects live execution events through REST/WS
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > preserves same-binding early final projection when the packaged Brief Studio GraphQL client launches through the hosted backend mount
+ FAIL  tests/integration/application-backend/brief-studio-imported-package.integration.test.ts > Brief Studio imported package integration > rejects unexpected Brief Studio producers without committing projection state
+ Test Files  1 failed | 5 passed (6)
+      Tests  3 failed | 53 passed (56)
+
+## emitted JS (transpileModule, removeComments)
+identical: true 11 11
+
+## brief-studio-imported-package.integration.test.ts: fails 3/3 with the BASE file too ("Expected Brief Studio bundle to be discoverable from the importable package root"): the fresh worktree has no built Brief Studio bundle (install ran with --ignore-scripts). Environment, not this change (emitted JS identical).
+
+## whole-file dead-code check: observed-run-lifecycle-event.ts
+ObservedRunLifecyclePhase: 0 other files; whole repo: 0
+ObservedRunLifecycleEvent: 8 other files; whole repo: 8

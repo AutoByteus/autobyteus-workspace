@@ -1,0 +1,8 @@
+# IMP-11-types | 0d8dcabe35 | 2026-12-15T20:47:54Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# TypeScript build project + in-memory equality and negative control, no emit (see implementation handoff for steps)
+# iso: env -i scratch HOME=/tmp/imp-122-NNaxic/home TMPDIR=/tmp/imp-122-NNaxic/temp private loopback only, Corepack offline
+ts 5.9.3 tsconfig.build.json + virtual in-memory probe (no emit), diagnostics: 1
+src/imp-observed-subject-probe.ts 5 7 TS2322 Type 'true' is not assignable to type 'false'.
+PASS line 4: exact event.runtimeSubject = binding.runtime.subject, no diagnostic
+PASS line 5: negative control (agent-only) rejected with the sole TS2322
+# exit 0
