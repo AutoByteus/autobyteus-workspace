@@ -1,0 +1,12 @@
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-01: a run's computer is listed for that run, ready; another run's list is empty 2642ms
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-02: View streams the screen and drops keys (no use); Control types into Chromium (use) 68895ms
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-03: only watched, a computer is removed after the idle time (its stream ends 4502); typed into, it is kept 349431ms
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop stream closes 4429 3035ms
+ ✓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIMIT_REACHED 5213ms
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; then it is removed
+ ↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sign-in to the user
+ Test Files  1 passed (1)
+      Tests  5 passed | 2 skipped (7)
+   Start at  18:45:46
+   Duration  442.35s (transform 8.22s, setup 137ms, import 11.01s, tests 430.64s, environment 0ms)
+Remaining test-labeled containers: 0

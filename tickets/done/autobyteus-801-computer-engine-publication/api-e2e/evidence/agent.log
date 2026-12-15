@@ -1,0 +1,26 @@
+
+ FAIL  tests/e2e/computers/probe801.e2e.test.ts > AG-01 real MCP and AG-02 control
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/e2e/computers/probe801.e2e.test.ts:94:70
+     92| await turn('I finished the screen test. Use destroy_computer now for t…
+     93| log('after destroy',{records:n.recordStates(),hostDockerCalls:n.hostDo…
+     94| expect(n.records()).toEqual([]);expect(a.includes(actual)&&!!actual).t…
+       |                                                                      ^
+     95| }finally{
+     96| ws?.close();back?.close();relay?.close();ui?.close();fs.rmSync(root+'/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:31:37
+   Duration  399.41s (transform 153ms, setup 131ms, import 89ms, tests 398.64s, environment 0ms)
+

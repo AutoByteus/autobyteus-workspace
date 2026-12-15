@@ -1,0 +1,4 @@
+create_computer cmp_97104874c0 138747 ms
+run_in_computer cmp_97104874c0 74 ms
+destroy_computer cmp_97104874c0 238 ms
+PASS: journal answer matches guest; screen marker delivered via test RFB; no remaining computer or VM process

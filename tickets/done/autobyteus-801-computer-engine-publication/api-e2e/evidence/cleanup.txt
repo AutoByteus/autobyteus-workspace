@@ -1,0 +1,21 @@
+Tue Dec 15 18:14:53 UTC 2026
+19:14  up 2 days, 12:03, 9 users, load averages: 63.76 57.99 62.23
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+?? autobyteus-server-ts/tests/e2e/computers/probe801-skl.e2e.test.ts
+?? autobyteus-server-ts/tests/e2e/computers/probe801.e2e.test.ts
+Containers before helper cleanup:        0
+Tagged suite worktree: 875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6
+Test VM processes:        0
+Tue Dec 15 18:15:30 UTC 2026
+19:15  up 2 days, 12:04, 9 users, load averages: 61.34 58.10 62.10
+limactl count:        0
+Apple VM PIDs: 15163
+/private/tmp/a801 absent
+/private/tmp/a801w absent
+/Users/normy/.lima absent
+/Users/normy/AutoByteus-Shared absent
+/Volumes/skl248efa absent
+test disk images:        0
+our worktree count:        0
+our branch count:        0

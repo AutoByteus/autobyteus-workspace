@@ -1,0 +1,24 @@
+{
+  "readyMs": 2425,
+  "result": {
+    "computerId": "cmp_2cef26f049",
+    "workspaceFolder": "/private/tmp/a801/testtmp/computer-desktop-live-home-MY6dVY/data-slURDc/computers/cmp_2cef26f049/workspace"
+  },
+  "ownList": {
+    "status": 200,
+    "body": {
+      "computers": [
+        {
+          "computerId": "cmp_2cef26f049",
+          "state": "ready"
+        }
+      ]
+    }
+  },
+  "otherRunList": {
+    "status": 200,
+    "body": {
+      "computers": []
+    }
+  }
+}
