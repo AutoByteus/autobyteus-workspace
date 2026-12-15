@@ -1,0 +1,41 @@
+9c94113b35 Tue Dec 15 08:57:11 UTC 2026 Linux arm64
+const fs=require('node:fs'), u=fs.utimesSync, rename=fs.renameSync;
+let samples=[], replaced=false;
+fs.renameSync=function(...a){const ret=rename(...a);if(String(a[1]).includes('/user-file-routes-')) replaced=true;return ret};
+fs.utimesSync=function(...a){
+ const ret=u(...a);
+ if(String(a[0]).includes('/user-file-routes-')){
+  samples.push(fs.statSync(a[0]));
+  if(replaced){
+   const b=samples[0],i=samples.at(-2),r=samples.at(-1);
+   console.log('TRACE',JSON.stringify({inPlaceCalls:samples.length-2,delta:i.ctimeMs-b.ctimeMs,sameNode:i.ino===b.ino,newNode:r.ino!==i.ino,fixed:samples.every(s=>s.size===b.size&&s.mtimeMs===b.mtimeMs)}));
+   samples=[]; replaced=false;
+  }
+ }
+ return ret;
+};
++ env -i HOME=/tmp/tmp.qgwERNutuR TMPDIR=/tmp/tmp.qgwERNutuR PATH=/tmp/tmp.qgwERNutuR:/usr/bin:/bin NO_COLOR=1 NODE_OPTIONS=--require=/tmp/tmp.qgwERNutuR/observe.cjs node_modules/.bin/vitest run tests/unit/api/rest/user-files/user-file-routes.test.ts --no-watch --reporter=verbose
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":20,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":1,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":1,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":1,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":1,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":1,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+stdout | tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+TRACE {"inPlaceCalls":9,"delta":1,"sameNode":true,"newNode":true,"fixed":true}
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 5ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 4ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 6ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > the version tells apart a change of modification time, change time or inode alone 6ms
+      Tests  25 passed (25)
+exit 0

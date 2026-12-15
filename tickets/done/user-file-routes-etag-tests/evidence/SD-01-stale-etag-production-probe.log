@@ -1,0 +1,100 @@
+# SD-01: can real same-size in-place rewrites share an ETag? autobyteus-111, 2026-12-15T07:09:58Z
+base: ef1543f079c3517599485a969ea432e2e3b57156; kernel 6.12.54-linuxkit; CONFIG_HZ=1000; uid 0
+/tmp fs: overlayfs; workspace fs: UNKNOWN (0x6a656a63) (6a656a63)
+ETag = size-mtimeMs-ctimeMs-ino: autobyteus-server-ts/src/api/rest/user-file-reply.ts:33-34; If-None-Match match -> 304 (:38-40)
+
+## A. stat probe: 200 pairs of real writes (writeFileSync, no utimes), same size, in place
+```js
+import fs from "node:fs"; import path from "node:path"; import os from "node:os";
+const dir = process.argv[2] ?? os.tmpdir();
+const d = fs.mkdtempSync(path.join(dir, "etag-probe-")); const f = path.join(d, "x.xml");
+const v = (s) => `"${s.size}-${s.mtimeMs}-${s.ctimeMs}-${s.ino}"`;
+let same = 0, n = 200, samples = [];
+for (let i = 0; i < n; i++) {
+  fs.writeFileSync(f, '<?xml version="1.0"?><a/>');
+  const t1 = v(fs.statSync(f)); const b1 = fs.readFileSync(f, "utf8");
+  fs.writeFileSync(f, '<?xml version="1.0"?><b/>');               // same size, in place, real times
+  const t2 = v(fs.statSync(f)); const b2 = fs.readFileSync(f, "utf8");
+  if (t1 === t2 && b1 !== b2) { same++; if (samples.length < 3) samples.push({ t1, t2, b1, b2 }); }
+}
+// gap between consecutive distinct ctimes
+const seen = []; let last = null;
+for (let i = 0; i < 20000 && seen.length < 6; i++) { fs.writeFileSync(f, "y"); const c = fs.statSync(f).ctimeMs; if (c !== last) { if (last !== null) seen.push(+(c - last).toFixed(3)); last = c; } }
+console.log(JSON.stringify({ dir, fs: null, pairs: n, sameVersionDifferentBytes: same, samples, ctimeStepsMs: seen }, null, 1));
+fs.rmSync(d, { recursive: true, force: true });
+```
+### /tmp (overlayfs)
+{
+ "dir": "/tmp",
+ "fs": null,
+ "pairs": 200,
+ "sameVersionDifferentBytes": 168,
+ "samples": [
+  {
+   "t1": "\"25-1797318598404.921-1797318598404.921-33900809\"",
+   "t2": "\"25-1797318598404.921-1797318598404.921-33900809\"",
+   "b1": "<?xml version=\"1.0\"?><a/>",
+   "b2": "<?xml version=\"1.0\"?><b/>"
+  },
+  {
+   "t1": "\"25-1797318598404.921-1797318598404.921-33900809\"",
+   "t2": "\"25-1797318598404.921-1797318598404.921-33900809\"",
+   "b1": "<?xml version=\"1.0\"?><a/>",
+   "b2": "<?xml version=\"1.0\"?><b/>"
+  },
+  {
+   "t1": "\"25-1797318598405.921-1797318598405.921-33900809\"",
+   "t2": "\"25-1797318598405.921-1797318598405.921-33900809\"",
+   "b1": "<?xml version=\"1.0\"?><a/>",
+   "b2": "<?xml version=\"1.0\"?><b/>"
+  }
+ ],
+ "ctimeStepsMs": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  2
+ ]
+}
+### workspace mount
+{
+ "dir": "/home/autobyteus/workspace/.codex/worktrees/user-file-routes-etag-tests",
+ "fs": null,
+ "pairs": 200,
+ "sameVersionDifferentBytes": 0,
+ "samples": [],
+ "ctimeStepsMs": [
+  0.163,
+  0.397,
+  0.125,
+  0.151,
+  0.122,
+  0.118
+ ]
+}
+
+## B. route probe through the real sendUserFile (fastify inject), /tmp, 100 tries: GET between the two writes, then GET with If-None-Match
+Scratch test (deleted after the run, never committed):
+```ts
+  app.get("/x", (request, reply) => sendUserFile(reply, { mimeType: "application/xml", path: f, stat: fs.statSync(f) }, request));
+  for (let i = 0; i < 100; i++) {
+    fs.writeFileSync(f, '<?xml version="1.0"?><a/>');
+    const first = await app.inject({ method: "GET", url: "/x" });
+    fs.writeFileSync(f, '<?xml version="1.0"?><b/>');
+    const again = await app.inject({ method: "GET", url: "/x", headers: { "if-none-match": String(first.headers.etag) } });
+    if (again.statusCode === 304) stale++;
+  }
+```
+{
+ "tmpdir": "/tmp",
+ "tries": 100,
+ "answered304ForChangedBytes": 43,
+ "example": {
+  "cachedBody": "<?xml version=\"1.0\"?><a/>",
+  "fileNow": "<?xml version=\"1.0\"?><b/>",
+  "etag": "\"25-1797318563905.524-1797318563905.524-33900869\"",
+  "status": 304
+ }
+}
