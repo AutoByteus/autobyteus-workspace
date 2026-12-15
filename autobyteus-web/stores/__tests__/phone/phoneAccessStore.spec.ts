@@ -613,8 +613,46 @@ describe('792 Windows Phone access', () => {
     const store = usePhoneAccessStore();
     await store.load();
     expect(store.wslNetworking).toBe('nat');
+    expect(store.readiness.tailscale.ready).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(store.wslPort).toBe(29695);
     expect(store.localNetworkAllowable).toBe(false);
+  });
+
+  it('recommends mirrored Tailscale over allowed Wi-Fi and makes the code without probing either IP', async () => {
+    const network = desktopNetwork({
+      wslNetworking: 'mirrored', localNetwork: { addresses: ['192.168.1.20'], networkId, allowed: true },
+    });
+    mockWindowNode({ network, nodeId: DESKTOP_NODE_ID, tailscaleServe: { status: 'unreadable' } });
+    const https = 'https://desktop.example-tailnet.ts.net';
+    timeoutAt(https);
+    const store = usePhoneAccessStore();
+    await store.load();
+
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([https + '/rest/remote-access/status']);
+    expect(store.recommendedWay).toBe('tailscale');
+    expect(store.selectedWay).toBe('tailscale');
+    expect(store.tailscaleServePort).toBe(443);
+    expect(store.tailscaleHttpsReady).toBe(false);
+    await store.showCode();
+    expect(apiServiceMock.post).toHaveBeenCalledWith('/remote-access/pairing-sessions', {
+      serverBaseUrl: 'http://100.101.102.103:29695', serverName: 'Test Computer',
+      connectionWay: 'tailscale', trustedPrivateHttpAcknowledged: true,
+    });
+    expect(store.codePhase).toBe('shown');
+  });
+
+  it('switches from the mirrored IP to Serve on recheck only when the name reaches this node', async () => {
+    mockWindowNode({ network: desktopNetwork({ wslNetworking: 'mirrored' }), nodeId: DESKTOP_NODE_ID, tailscaleServe: 'error' });
+    const https = 'https://desktop.example-tailnet.ts.net';
+    statusAt(https, DOCKER_NODE_ID);
+    const store = usePhoneAccessStore();
+    await store.load();
+    expect(store.readiness.tailscale.address).toBe('http://100.101.102.103:29695');
+    statusAt(https, DESKTOP_NODE_ID);
+    await store.checkAgain('tailscale');
+    expect(store.readiness.tailscale.address).toBe(https);
+    expect(store.tailscaleHttpsReady).toBe(true);
   });
 
   it.each([true, false])('mirrored embedded readiness follows admission, no self probe (allowed=%s)', async allowed => {
