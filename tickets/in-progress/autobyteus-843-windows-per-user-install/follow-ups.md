@@ -1,0 +1,5 @@
+# Follow-ups — autobyteus-843
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent | Suggested Task description | Sent |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-843-01 | implementation engineer, `implementation-handoff.md` | `autobyteus-web/dist-scripts/build.js` is a tracked, compiled old copy of the build script (last changed 2026-02-26, `flatten(personal)`). It has no `perMachine`, include or WSL options, and nothing builds, runs or tests it | `git ls-files autobyteus-web/dist-scripts`; `grep -rIn dist-scripts` outside `tickets/` finds only `scripts/module-cycles/source-index.mjs`, which lists the folder as generated output; `build/tsconfig.json` writes to `build/dist`, not here | 843's scope guardrail is the Windows installer's mode, folder check and refusal | No | Delete `autobyteus-web/dist-scripts/build.js` (and the folder's entry in `scripts/module-cycles/source-index.mjs` if nothing else is generated there); run the module-cycle and catalog checks | — |
