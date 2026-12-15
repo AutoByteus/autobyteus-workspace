@@ -215,7 +215,7 @@ interface DictationHome {
 ```
 
 **Who drives each end:**
-- The **store** drives `start`, `finish` (a stop press) and `cancel` (a cancel press, a target no longer current, or a source switch).
+- The **store** drives `start`, `finish` (a stop press) and `cancel` (a target no longer current, a source switch, or a page unload; there is no cancel press in the message box, DEC-010).
 - The **capture** drives two ends of its own:
   - `onSelfFinish`: the phone's 10-minute limit. The store transcribes the result as if stop were pressed, then shows "Stopped at 10 minutes".
   - `onEnded`: the app went to the background, an interruption, or the web watchdog's startup timeout. The store ends the dictation with a message, and nothing is sent.
@@ -271,7 +271,7 @@ The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plu
   - Recording and playback never overlap: the handler ends a recording before it hands `playMedia` to the player.
 
 **The large WAV, app → page (L-002):**
-- Android posts it with `replyProxy.postMessage` from a background thread, as large messages already go the other way.
+- Android (IR-001 DI-001): `JavaScriptReplyProxy` is `@UiThread` (androidx.webkit 1.12.1, `javap`). The WAV, its base64 and the message string are built off the main thread; the coordinator then checks, on the main thread, that the recording is still the current one of a live page (not cancelled, its web host not destroyed), and calls `replyProxy.postMessage` on the main thread.
 - iOS passes it with `callAsyncJavaScript(arguments:)`, not by building a JavaScript source string.
 - Steps 3 and 4 measure a 10-minute recording on the emulator and the simulator.
 
@@ -395,7 +395,7 @@ No old-path fallback: the desktop moves to N-1/N-2 as a clean cut (DESIGN.md rul
 ## Risks
 
 - **The voice runtime and 16 kHz:** Step 1's gate covers it.
-- **A large WAV handed app → page:** the 10-minute cap bounds it to about 26 MB of base64. Android posts it with `replyProxy.postMessage` off the main thread; iOS passes it with `callAsyncJavaScript(arguments:)`. Steps 3 and 4 measure a 10-minute recording.
+- **A large WAV handed app → page:** the 10-minute cap bounds it to about 26 MB of base64. Android builds the message off the main thread and posts it with `replyProxy.postMessage` on the main thread (DI-001); iOS passes it with `callAsyncJavaScript(arguments:)`. Steps 3 and 4 measure a 10-minute recording.
 - **The emulator or simulator microphone in tests:** DEC-006.
 
 ## Design Walk (Mandatory)

@@ -46,3 +46,10 @@
 - 2026-12-15, SR-004 (ARCH-REV-003 AR-007, Design Impact on the amendment): one owner of the phone's composer action size (the `/mobile` root variable `--composer-action-size`), applied by `AgentUserInputTextArea` to both buttons and to its padding. DEC-008: the phone's Send is 44 px too. DEC-009: the text clears the visible buttons (it also removes the desktop's existing overlap). Route: narrow re-review.
 - 2026-12-15, ARCH-REV-004 AR-008: "the microphone shows for this target" gets one owner, the store getter `isVoiceButtonShownFor(targetKey)`, read by both the button and the composer's padding.
 - 2026-12-15, ARCH-REV-005: **Pass**, 10/10 in every category. The package (SR-004) is with the implementation engineer.
+
+### SR-005 — Revision for IR-001 (implementation's Design Impacts)
+
+- DI-001: Android's reply proxy is `@UiThread`. The message is built off the main thread, then the coordinator checks the recording is still current and posts on the main thread.
+- DI-002: DEC-010, no separate Cancel button, as on the desktop's message box. UC-006, REQ-004 and AC-005 now name the cancellations that need no press. A requirements narrowing within the direction (the founder: "the same UI button like on desktop"); the founder informed.
+- Step 1's gate passed (implementation, `261f365aeb`): a 16 kHz phone WAV through N-2.
+- Route: narrow architecture re-review.
