@@ -1,6 +1,39 @@
 # Code Review Report — autobyteus-118 / Task 98 Round 21 `launch-unusable-reason-owner`
 
-## CRR-001: Implementation Review of IR-001 / IR-002 (latest authoritative result)
+## CRR-002: API/E2E Failure-Origin Review of API-REV-001 (latest authoritative result)
+
+### Review Meta And Failure Context
+
+- **Entry point:** `API/E2E Failure-Origin Review`. There is no scorecard. The implementation result, CRR-001 Pass 10/10, still stands.
+- **Trigger:** API-REV-001 Fail (80.83%), AC-004 marked "Not Proven". The evidence is at `3863e51ed7`.
+- **Failing case, API-06:**
+  - Run against the built Studio of candidate `890ff292bb`, isolated, with the scripted AGY CLI. The command was `RUN_AGY_FAILURE_E2E=1 … vitest run tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --maxWorkers=1`.
+  - §5.1 S1 and §5.2 U3 stop at `result[0].launches: not in the contract (… chosen_by agent_default)`. §5.3 passes.
+- **Control, API-09:** the base `95ab764bdb` was built independently with the same dependencies, gate and single worker. The same two stories fail. Comparing the receipts, the unexpected state and difference are the same in both builds (`API-09-origin.log`: "Same unexpected state and difference: True", for both 5.1 and 5.2).
+- **Read for this review:**
+  - Documents: `api-e2e-execution-coverage-report.md`, `api-e2e-coverage-investigation.md`, `investigation-notes.md` E7/E8, and AC-004 in `requirements-doc.md:78`.
+  - Evidence: `API-06-gated.log`, `API-09-base.log` and `API-09-origin.log`.
+  - Code:
+    - in the test file: lines 215–230 (its known-difference list) and line 306, where it stops at the first unexpected difference
+    - commit `ad23a1cde5` (2026-12-12)
+    - the base's result contract (`task-delegation-result-contract.ts:31, :42`) and serializer (`task-delegation-tool-serialization.ts:35`)
+
+### Origin
+
+- **The failing scenario is approved behavior.** Since `ad23a1cde5` ("… expose launches and team details"), a successful new delegation's result carries `launches`. That commit added it to the result schema and the serializer, and unit tests expect it (`task-delegation.test.ts:185, :195`). That commit did not update the contract story fixture (`contract-states.json`, S1/U3 result keys), and the test's known-difference list has no entry for `launches`. The fixture drifted from the product: the product is right and the test data is stale.
+- **This change cannot cause it.** The ticket changes only types. The emitted JS is byte-identical, apart from the removed dead constant `CONFIGURED_LAUNCH_LAYERS` (IMP-18), which has no reader. Neither the serializer nor the contract changed. The base fails the same way.
+- **AC-004 is not blocked.** AC-004 asks that the test files naming the launch check or the launch configuration source pass, and that "a file skipped by its own gate stays skipped". The design's measurement (E7) names exactly this file as the one skipped by its own gate (`:35`). The file mentions `launch-usability-check.ts` only inside a known-difference reason string (`:224`). With the gate off it stays skipped. The other files named and the typecheck pass (IMP-03/04, IMP-15, API-07). So AC-004 holds as written, and enabling the gate went beyond what it requires. The gated run is still useful: it exposed a real pre-existing problem.
+- **Was this a review gap?** No. CRR-001 ran no E2E, and nothing in the diff touches the delegation result. A failure that exists on the base and comes from a fixture outside the Change Scope could not reasonably have been caught by reviewing this change.
+
+### Classification And Routing
+
+- **Classification:** a pre-existing problem unrelated to this change, recorded as **FU-001** in `follow-ups.md`.
+  - **Urgent: Yes.** The collaboration contract's acceptance test stops at S1 and U3 whenever it is enabled, so S2–S27 and U4–U11 go unchecked while the Task 98 rounds keep changing collaboration modules.
+  - The Solution Designer sends follow-ups. An urgent one goes out at once.
+- **Owner:** API/E2E. It records API-06 and API-09 as out of scope under FU-001, with AC-004 proven by its own gate clause and the passing named files, and then completes its result. No source or test change is needed for this ticket.
+- **Findings:** none. The CRR-001 score and findings are unchanged.
+
+## CRR-001: Implementation Review of IR-001 / IR-002 (prior result; still valid for the source)
 
 ### Review Round Meta
 
