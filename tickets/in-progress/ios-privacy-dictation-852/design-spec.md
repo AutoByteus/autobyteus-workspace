@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-002 (the 10-minute automatic stop named in "When it records" and "Where it goes").
+- Current solution revision ID: SR-003 (an interrupted transcription can leave the temporary file; SR-002: the 10-minute automatic stop).
 - Approved requirements baseline: `requirements-doc.md` SR-001, approved by the Solution Designer within the direction, founder informed 2026-12-15.
 - Behavior-defining supplements: none (the policy text below is part of this design).
 - User approval of the design: Not required (the direction does not ask for it).
@@ -114,7 +114,7 @@ From version 1.5.18, you can dictate a message instead of typing it. The microph
 - **Permission.** The app asks for microphone access the first time you tap the microphone button. If you decline, nothing is recorded. You can turn access on or off at any time in the iPhone Settings app, under AutoByteus.
 - **When it records.** Only from your tap until you tap stop, for at most 10 minutes. At 10 minutes the app stops by itself and turns what you said into text, as if you had tapped stop. If you leave the app, take a call, or the microphone is disconnected, the recording ends and is discarded.
 - **On your phone.** The recording is kept only in the app's memory while you dictate. It is not saved on your phone.
-- **Where it goes.** When you tap stop, or the app stops at 10 minutes, the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.
+- **Where it goes.** When you tap stop, or the app stops at 10 minutes, the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. If AutoByteus or that computer stops while a recording is being transcribed (for example a crash or power loss), the temporary file can be left behind on that computer, in the Voice Input folder of AutoByteus's data (`extensions/voice-input/data/temp`). It stays there until you delete it or remove Voice Input. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.
 - **The text.** The text is added to your message box as a draft that you can edit or delete. Nothing is sent to an agent until you press Send. A message you send is handled like any typed message (see "Connecting to an AutoByteus node").
 - **Someone else's node.** If you connect to a node run by another person or organization, your recording goes to their computer, and they decide how it is handled.
 
@@ -129,7 +129,7 @@ AutoByteus workflows may also use external model providers, tools, or integratio
 - **Camera and microphone.** Turn access on or off at any time in the iPhone Settings app, under AutoByteus.
 - **A saved node.** Removing a node in the app deletes its saved entry and its cached videos and audio from your phone.
 - **Everything on your phone.** Deleting the app removes the information it stored on your phone.
-- **Data on a node.** Conversations and other data on a node are kept and deleted by that node: your own AutoByteus, or the person or organization that runs it.
+- **Data on a node.** Conversations and other data on a node are kept and deleted by that node: your own AutoByteus, or the person or organization that runs it. On your own computer, you can delete a temporary dictation file left by an interrupted transcription from the folder named above, or remove Voice Input, which deletes its folder.
 - **The app developer** holds no data from the app, so there is nothing for the developer to delete. For questions, use the contact below.
 
 ## Contact
@@ -152,7 +152,8 @@ https://github.com/AutoByteus/autobyteus-workspace/issues
 | Memory only, not saved | S-3, S-4 |
 | Only to the connected node | S-7 |
 | Speech model on that computer; no online service; not to the developer | S-12, S-13, S-6 |
-| Temp file deleted after transcription | S-12 (U-1: a crash mid-transcription can leave it; "then deletes it" describes normal operation) |
+| Temp file deleted after transcription | S-12 (`finally { fs.rm(audioPath) }`: also when transcription fails, or Voice Input is turned off or updated mid-way, since the process lives on) |
+| Interrupted transcription can leave the file in `extensions/voice-input/data/temp` until deleted or Voice Input removed (SR-003) | S-12 (the file is written before transcription; only `finally` deletes it; nothing else reads or clears `temp/`: grep `temp` in `voice-input/server/index.mjs` lines 12, 37, 266-267); S-18 (Remove deletes `<id>/`, which holds `data/`); released `voice-input-v1.0.0` source identical (S-19). "can" because a normal quit was not measured |
 | Not logged by AutoByteus | S-9, S-10, S-12 |
 | No Apple speech recognition | S-2 |
 | Draft; nothing sent until Send | S-8 |
