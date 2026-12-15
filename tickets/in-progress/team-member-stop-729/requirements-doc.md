@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved` (SR-003)
-- Current solution revision ID: `SR-003`
+- Current solution revision ID: `SR-004` (SR-003 requirements with the Product UI integrated)
 - Package identifier: `team-member-stop-729`
 - Request / ticket: autobyteus-729, rewritten 2026-12-13: "Team members: stopping one member must not stop the others; and changing the team's settings applies to every member" (Part 1: the member stop; Part 2: the former autobyteus-777, screenshot 43.png)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
@@ -16,8 +16,9 @@
   - The details inside his direction (DEC-007, DEC-008, DEC-009): Solution Designer within the direction, the founder informed in this conversation (2026-12-14), and shown to him again before delivery.
   - DEC-005 (a): the PM's reading in the founder's name (2026-12-13), to be shown to him before delivery.
   - REQ-014 and DEC-010 (2026-12-15, this conversation): the founder asked that the user be told, while changing the Team setting, that it propagates to every member; he confirmed the flow "even when the team is running the user can make the changes … during the saving there is a confirmation"; and he asked that the UI be delegated to the Product Team.
-- Exact approved requirements baseline / solution revision: this document at SR-003 (UC-001…UC-014, REQ-001…REQ-014, AC-001…AC-022, DEC-001…DEC-010)
-- Behavior-defining supplements and their approved versions: None
+  - The Product UI (2026-12-15): REQ-011 made precise (rules (a)–(c)), REQ-015 and REQ-016 (DC-08, DC-09) and AC-023…AC-025 added. Solution Designer within the direction; founder informed in this conversation.
+- Exact approved requirements baseline / solution revision: this document at SR-003 with the Product UI integrated (UC-001…UC-014, REQ-001…REQ-016, AC-001…AC-025, DEC-001…DEC-010)
+- Behavior-defining supplements and their approved versions: the Product Team's `ui-ux-spec.md` and `visual-references/` for team-member-stop-729, design repository `personal` at 1efc4a42 (see UI, Interaction, And Experience Requirements)
 
 ## Problem And Desired Outcome
 
@@ -82,6 +83,7 @@ UC-002…UC-012 (Changed and New).
 - Part 1: UC-002…UC-006, UC-010 (live Team), UC-011, UC-012 (its "This agent" and Team-stop parts).
 - Part 2: UC-007…UC-009, UC-012 (its Team-change part), and rewriting the probe case SSR-002 to the new rule (autobyteus-832).
 - The docs (`autobyteus-web/docs/settings.md` and the phone's Settings doc) say the new behavior.
+- Two fixes in the same Settings card, found by the Product design and accepted inside the changed area (REQ-015, REQ-016): the model menu opens a runtime's models in place, and a member's Reset works.
 
 ### Out Of Scope
 
@@ -130,10 +132,12 @@ None.
 | REQ-008 | A stopped member of a live Team that receives a message (from a teammate, the copy's delegating agent, or the user) starts again on its saved settings and handles the message. | UC-011 | Must | No message is left waiting on a member nobody looks at | A-34 (`releaseRuntimeForUserStop` keeps input open; the next message re-activates) | DEC-005 (a) |
 | REQ-009 | A Team-level change of runtime, model or thinking, saved in the Team's view, becomes the Team's choice and every member's settings, on a Team he started and on a Team copy, stopped or live. | UC-007, UC-008 | Must | Task Part 2; 43.png | A-24 (the node saves every member's launch in one Save) | Task Part 2; replaces A-25 and A-26 (CR-461-089) |
 | REQ-010 | On a live Team, a confirmed Team-level change stops the members that are working (each with the member stop of REQ-002) and changes every member; the Team run stays live, and each member handles its next message on the new choice. A member that is idle or stopped is changed without a visible stop. | UC-008 | Must | His proposal "it will also stop all the team members", within the rule that stopping members does not stop the Team | A-18 | His proposal; DEC-007 |
-| REQ-011 | Before a Team-level change is saved, a confirmation appears when at least one member has its own setting different from the Team's current choice, or at least one member is working. It names those members in two lists ("Will lose their own setting: …", "Working now, will be stopped: …") and offers [Cancel] and [Change all members]. Cancel changes nothing. When neither list has a member, Save saves without a confirmation. If the node finds a member working that was not named, it saves nothing and the confirmation shows again with the new names. | UC-009 | Must | His proposal; nothing is lost silently | N/A | His proposal; DEC-008 |
+| REQ-011 (rev, Product UI) | Before a Team-level change is saved, a confirmation appears when (a) at least one member would lose its own setting (its saved setting differs from the Team's saved choice and this Save changes it to the Team's new choice), or at least one working member's setting would change. It names those members in two lists, in this order: "Will lose their own setting" (each with its current setting) and "Working now, will be stopped". A list without members is left out. Its lead says the new setting; (b) when members keep their own setting from the same edit, the lead names them ("…, except <names>."). It offers [Cancel] and [Change all members]. Cancel or Escape changes nothing and keeps the edit. When neither list has a member, Save saves without a confirmation. (c) If the node finds a working member that was not named, it saves nothing, and the confirmation shows again with the notice "<names> started working. Nothing was saved." and the updated list. | UC-009 | Must | His proposal; nothing is lost silently | Product UI/UX spec UXJ-003, UXJ-004 | His proposal; DEC-008; Product design 2026-12-15 |
 | REQ-012 | After a Team-level change, a single member can still be changed alone (REQ-006 on a live Team; today's member Save on a stopped Team), and then differs from the Team. | UC-010 | Must | Task Part 2 | N/A | Task Part 2 |
 | REQ-014 | While the Team's view is open (desktop and phone), a note under the Team's settings says that changes there apply to every member, with their number ("Changes here apply to every member (5 members)"). While the Team setting is being edited, before Save, the members listed in the Team view show the setting each will have after Save (every member the Team's new choice, except a member the user changed himself in the same edit). | UC-007, UC-008, UC-012 | Must | He sees the propagation while changing, not only at Save | N/A | Founder, 2026-12-15; DEC-010 |
 | REQ-013 | The phone's Settings of a Team member has the "This agent / Team" switch: "This agent" with REQ-002 and REQ-006; "Team" with the Team's settings, REQ-007's stop and REQ-009…REQ-011's Save. | UC-012 | Must | Both parts on phone and desktop | A-23 | Task |
+| REQ-015 | In Settings (desktop), the model menu opens a runtime's models in place inside the same menu (with a back step), not as a side flyout, so it never opens under the runs panel now that the Team's runtime can change while it runs. | UC-007, UC-008 | Should | Product design DC-08 (finding F-4) | `RunSettingsCard.vue:59` passes `drill-in` only when nested or with a catalog | Product design 2026-12-15, accepted by the Solution Designer inside the changed area |
+| REQ-016 | In Settings, a member whose setting differs from the Team's shows Reset on that row (as today); Reset returns that member's setting to the Team's current choice as an unsaved edit. Today the button does nothing. | UC-010 | Should | Product design DC-09 (finding F-1) | `RunSubjectCard.vue:63` emits only `change`; `RunSettingsCard.vue:124` emits `reset` | Product design 2026-12-15, accepted by the Solution Designer inside the changed area |
 
 ## Acceptance Criteria
 
@@ -159,29 +163,46 @@ None.
 | AC-020 | REQ-013 | UC-012 | Phone Settings of a Team member | "This agent / Team" switch; Team view shows the Team's settings, "Stop <Team name>" and its Save with the same confirmation | — | Web unit test; phone probe case |
 | AC-022 | REQ-014 | UC-007, UC-008, UC-012 | Team view of a 5-member Team (desktop and phone); change the Team's model, no Save yet | The note "Changes here apply to every member (5 members)" is visible before and during the edit; every listed member shows the new model at once; a member changed in the same edit keeps its own | Cancel/revert the edit: the members show their saved settings again | Web unit test; probe screenshot |
 | AC-021 | REQ-002, REQ-006, REQ-009 | UC-002…UC-012 | — | The docs for Settings (desktop and phone) describe the member stop, the member Save, the Team stop and the Team change | — | Docs review |
+| AC-023 | REQ-015 | UC-007 | Desktop Settings, Team view; open the model menu, choose a runtime | The runtime's models open in the same menu with a back step (VIS-017, VIS-018); no side flyout | — | Web unit test |
+| AC-024 | REQ-016 | UC-010 | Desktop Settings, a stopped member with its own model; press Reset on the model row | The row shows the Team's choice; the Save bar appears; Save stores the Team's choice for that member (VIS-019, VIS-020) | Cancel: the member keeps its own setting | Web unit test |
+| AC-025 | REQ-006 | UC-004 | Team live, b stopped and edited, not saved; a message starts b | The note "b started again (a message arrived). Stop it to save your changes." shows; b's fields lock and keep the edit; Save is off; stopping b again turns Save on (VIS-006) | — | Web unit test |
 
 (AC-003 and AC-004 belonged to SR-002's REQ-002 and are withdrawn with it.)
 
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: `Yes`
-- Linked UI/UX or interaction supplement: **requested from the Product Team** (`/product_team`) on 2026-12-15 at the founder's request ("you can just delegate a task to the product team to work on the UI"); brief: `product-design-request.md`. Pending; its approved UI/UX specification and runnable reference become the normative UI basis for REQ-002, REQ-006, REQ-007, REQ-011, REQ-013, REQ-014.
-- Linked runnable UI reference, design repository/root, UI/UX specification: pending (Product Team)
-- Product ticket record and folder (externally owned): pending (Product Team)
-- Design repository revision or commit: pending (Product Team)
-- UI/UX user-confirmation reference: the founder's proposal of the confirmation (2026-12-14, this conversation)
-- Approved visual-reference baseline: `N/A — not applicable`
-- Normative visual and interaction details:
-  - The member stop keeps the small red stop where it is today (the member header on the desktop, the subject line on the phone). Its label and tooltip say "Stop <member name>".
-  - The Team stop sits in the Team's view header, labelled "Stop <Team name>".
-  - The confirmation is a modal with a title ("Change all members?"), the two lists of REQ-011 (a list without members is left out), and [Cancel] / [Change all members].
-  - English and zh-CN text.
-- Explicitly illustrative content or permitted variation: the exact sentence wording, within REQ-011's meaning.
-- Required screens, states, transitions, feedback, responsive behavior, or accessibility outcomes:
-  - the stop's pending state ("Stopping <name>…");
-  - the confirmation reachable by keyboard, with Escape = Cancel;
-  - each control's accessible name equals its visible text or label (QR-001).
-- Product decisions that need the user: none open; DEC-005, DEC-007, DEC-008 and DEC-009 are shown to him before delivery.
+- Linked UI/UX specification (approved, externally owned by the Product Team; **normative** for every view-level detail of REQ-002, REQ-006, REQ-007, REQ-009…REQ-016): `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`
+  - Requested 2026-12-15 at the founder's request ("you can just delegate a task to the product team to work on the UI"); brief: `product-design-request.md`.
+  - Journeys UXJ-001…UXJ-006; surfaces UIS-001…UIS-005; transitions TR-001…TR-013; design changes DC-01…DC-09; the exact English and Simplified Chinese texts (its "Content, Labels, Validation, And Feedback" table).
+- Final visual references (normative unless the spec marks content illustrative): `…/team-member-stop-729/visual-references/`, VIS-001…VIS-020 (desktop 1440×900) and VIS-101…VIS-113 (phone 412×915, scale 2), English and zh-CN.
+- Runnable UI reference: design repository `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`. To run it: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm exec nuxt dev --port <port>`. Open `/workspace` and `/mobile`; routes and seeds are in `design-review-notes.md`.
+- Product ticket record and folder: `…/tickets/done/team-member-stop-729/product-ticket.md`, `design-review-notes.md`; round 1 evidence `review-round-1/` (not normative).
+- Design repository revision: integrated on `personal` as a fast-forward 315a48e2 → 9328e7a5, with the integration record at 86b4fcaa and the requirement-ID correction at **1efc4a42** (the current approved version). Round 1 was approved at cb0eeb0b. Source pin: autobyteus-web `personal@f16a53a1cc`. Baselines: run-settings-baseline-refresh-820 and phone-run-screen-baseline-refresh-836.
+- UI/UX user-confirmation reference: the founder's proposal of the confirmation (2026-12-14) and his request for the note and preview (2026-12-15), in this conversation. The Solution Designer approved round 1 in the founder's name on 2026-12-15, within his direction, and told him in this conversation:
+  - thinking level shown in a setting;
+  - the phone's Save returns to the run screen;
+  - DC-08 and DC-09 accepted;
+  - the panel title kept.
+- Normative details in short (the spec governs):
+  - The member stop keeps the small red stop after the status badge (desktop) or at the end of the subject row (phone). Its label and tooltip are "Stop <member>". While stopping, the badge reads "Stopping…" and the stop pulses, disabled. A failure says "Couldn't stop <name>: <reason>." The header keeps its height.
+  - A running member's rows are locked, with "Stop <member> to change its settings."
+  - The Team view: "Stop <Team>"; the Team's runtime, model and thinking open while it runs; "Changes here apply to every member (N members)."; members with status dots; the result previewed in blue on each member that will change.
+  - The confirmation: desktop centred dialog, phone bottom sheet; content as REQ-011.
+  - Saved texts: "Saved. <member> uses the new settings from its next message." and "Saved. Every member uses the new settings from its next message."
+- Explicitly illustrative content or permitted variation: names, models, counts, reasons, tree content and timings (the spec's Implementation Fidelity Boundary).
+- Reference-only mechanisms, not requirements:
+  - the design world;
+  - the seeds `autobyteus.prototype.teamStop` and `autobyteus.prototype.teamRace`;
+  - the scripted timings;
+  - the fixture member "reviewer".
+- Kept unchanged on purpose: the panel title, which follows the opened run, not the switch (VIS-006, VIS-015).
+- Required states and accessibility (spec "Accessibility And Keyboard Behavior"):
+  - When the confirmation opens, focus is on Cancel and stays inside. Escape cancels, keeps the edit and returns focus to Save.
+  - Roles: dialog, alert and status as the spec lists.
+  - The status dots carry screen-reader text.
+  - Reduced motion stops the pulse.
+- Product decisions that need the user: none open. DEC-005, DEC-007, DEC-008, DEC-009 and DEC-010 are shown to him before delivery.
 
 ## Quality And Non-Functional Requirements
 
@@ -243,7 +264,7 @@ None.
 | REQ-003 | UC-013 | AC-005 | — |
 | REQ-004 | UC-001 | AC-001 | — |
 | REQ-005 | UC-014 | AC-007 | repro R2 |
-| REQ-006 | UC-004, UC-005, UC-010 | AC-011, AC-012, AC-021 | — |
+| REQ-006 | UC-004, UC-005, UC-010 | AC-011, AC-012, AC-021, AC-025 | VIS-006 |
 | REQ-007 | UC-006 | AC-013, AC-014 | — |
 | REQ-008 | UC-011 | AC-015 | — |
 | REQ-009 | UC-007, UC-008 | AC-016, AC-017, AC-021 | 43.png |
@@ -252,6 +273,8 @@ None.
 | REQ-012 | UC-010 | AC-019 | — |
 | REQ-013 | UC-012 | AC-010, AC-020 | Product Team UI |
 | REQ-014 | UC-007, UC-008, UC-012 | AC-022 | Product Team UI |
+| REQ-015 | UC-007, UC-008 | AC-023 | Product DC-08; VIS-017, VIS-018 |
+| REQ-016 | UC-010 | AC-024 | Product DC-09; VIS-019, VIS-020 |
 
 ## Architecture Phase Input
 
@@ -281,8 +304,8 @@ None.
 - Scope and non-goals are clear: `Yes`
 - Requirements and acceptance criteria are testable and traceable: `Yes`
 - Each use case has a supported scenario basis with evidence, and rejected scenarios are recorded: `Yes`
-- Product design and supplemental evidence is integrated consistently: `N/A`
-- Applicable UI/UX approval and final visual-reference basis are recorded: `N/A` (no Product Design; his proposal recorded)
+- Product design and supplemental evidence is integrated consistently: `Yes` (the Product spec's requirement-ID table matches these IDs since 1efc4a42; AC-025 is covered by its REQ-006 row and VIS-006)
+- Applicable UI/UX approval and final visual-reference basis are recorded: `Yes` (UI, Interaction, And Experience Requirements)
 - Material assumptions and decisions are visible, each decision with reasoning and recommendation: `Yes`
 - Content ready for approval: `Yes`
 - Remaining content blocker: None

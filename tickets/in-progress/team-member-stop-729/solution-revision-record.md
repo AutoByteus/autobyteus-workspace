@@ -7,6 +7,7 @@
 | SR-001 | Mixed (Evidence + Requirements) | Task autobyteus-729 and the PM's note (2026-12-04); reproduction round | N/A | N/A | Ready for Approval | BEH-001…005; REQ-001…005; DEC-001…004 | Reproduced; no server cascade; two causes found; one founder decision (DEC-004) |
 | SR-002 | Mixed (Approval + Architecture Design) | The PM's message (2026-12-04): DEC-004 (b) decided in the founder's name; REQ-002, REQ-004 approved; "write the DESIGN now" | N/A | Ready for Approval | Requirements Approved; design Ready | BEH-005; REQ-005; AC-007; DEC-004; design DS-001…005 | Approved; design-spec written; Medium / Low; build held until beta.10 is published |
 | SR-003 | Mixed (Requirements + Approval + Architecture Design + Product Design Request) | The founder's change of the Settings stop (2026-12-04, 2026-12-14); the Task rewritten with Part 2 (2026-12-13); his confirmation proposal (2026-12-14); his note request and Product delegation (2026-12-15) | N/A | Requirements Approved (SR-002); design Ready (SR-002) | Requirements Approved (SR-003); design Draft (UI from the Product Team pending) | UC-001…UC-014; REQ-002 (rev), REQ-006…REQ-014; AC-008…AC-022; DEC-002 (reversed), DEC-005…DEC-010 | Member stop and live Save designed; one Team-change rule; Product Team asked for the UI |
+| SR-004 | Mixed (Product Design Integration + Requirements refinement + Architecture Design) | Product round 1 reviewed and approved in the founder's name (2026-12-15); Product "Design Completed" (package team-member-stop-729, design repo personal 9328e7a5/86b4fcaa); requirement-ID correction 1efc4a42 | Product F-1…F-4 | Requirements Approved (SR-003); design Draft | Requirements Approved (SR-003 + Product UI); design Ready for architecture review | REQ-011 (rev), REQ-015, REQ-016 (new); AC-023…AC-025 (new); design DS-005, DS-007, view rows | UI integrated; Large / High confirmed; routed to architecture review |
 
 ## Revision Entries
 
@@ -100,4 +101,28 @@
   - Probe case SSR-002 is rewritten by this ticket (autobyteus-832).
 - Remaining gaps: the Product Team's UI; V-1 (the `offline` event after a member stop), the first test in implementation.
 - Next action: integrate the approved UI, then classify and route to the architecture reviewer.
+
+### SR-004 — Product UI integrated (2026-12-15)
+
+- Phase and classification: `Product Design` result integrated; `Requirements` refinement within the direction; `Architecture Design` (view rows).
+- Trigger: the Product UI/UX designer's round 1 (reviewed: d01–d16, p01–p13) and its `Design Completed` package; my request for a requirement-ID correction in the spec (done at 1efc4a42).
+- Approval:
+  - Round 1 was approved by the Solution Designer in the founder's name, within his direction.
+  - Decisions told to the founder in this conversation: thinking level in a setting; the phone's Save returns; DC-08 and DC-09 accepted; the panel title kept.
+- Requirements changes:
+  - REQ-011 made precise (rules (a)–(c) of the Product spec);
+  - REQ-015 (DC-08, the model menu drills in) and REQ-016 (DC-09, member Reset works), both inside the changed area;
+  - AC-023…AC-025;
+  - the UI section links the spec and references.
+- Design changes:
+  - `teamChangeConfirmation` adds `setting` and `kept`;
+  - the stores' `teamChange` state with `refusedNames`;
+  - `teamScopeEditable` returns `lock`;
+  - `settingSummary`;
+  - view rows mapped to UIS-001…005 (new `TeamChangeConfirmDialog.vue` and `MobileTeamChangeSheet.vue`);
+  - the walk extended.
+- Follow-ups: FU-729-06 (F-2) and FU-729-07 (F-3). F-1 → REQ-016; F-4 → REQ-015.
+- Post-design classification: `Large` / `High` (confirmed).
+- Applied handoff-rule outcome: Architecture Design Complete, Large/High → `/architecture_reviewer`.
+- The Product delegation had no task_id of its own (I am a task agent), so there is nothing to close.
 

@@ -118,6 +118,8 @@ Not covered by a run: a delegated Team copy under an agent run (its member's com
 | --- | --- | --- | --- | --- | --- | --- |
 | `evidence/repro/team-member-stop-repro.mjs` | Solution Designer | Reproduction of each stop's effect on a 3-member Team | Investigation | REQ-001…003 | Current | Evidence, no approval |
 | `evidence/repro/evidence-*.json`, `backend-*.log` | Solution Designer | Its results | Investigation | same | Current | Evidence |
+| `product-design-request.md` | Solution Designer | The brief to the Product Team | UI | REQ-002, 006, 007, 009…014 | Delivered | — |
+| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/` (`ui-ux-spec.md`, `visual-references/`, `product-ticket.md`, `design-review-notes.md`) | Product UI/UX Designer (externally owned) | The approved UI: journeys, surfaces, texts, references | UI | REQ-002, 006, 007, 009…016; AC-008…025 | Approved (design repo personal 1efc4a42) | Normative; approved in the founder's name by the Solution Designer, 2026-12-15 |
 
 ## Assumptions, Unknowns, And Risks
 

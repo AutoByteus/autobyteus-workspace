@@ -2,17 +2,17 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
-- Approved requirements baseline: `requirements-doc.md` at SR-003 (UC-001…UC-014, REQ-001…REQ-014, AC-001…AC-022, DEC-001…DEC-010), approved as its Document Status records:
+- Current solution revision ID: `SR-004` (SR-003 requirements with the Product UI integrated)
+- Approved requirements baseline: `requirements-doc.md` at SR-003 with the Product UI integrated (UC-001…UC-014, REQ-001…REQ-016, AC-001…AC-025, DEC-001…DEC-010), approved as its Document Status records:
   - Part 1: the founder's words;
   - Part 2: the Task and his confirmation proposal;
   - REQ-014: his request of 2026-12-15;
   - the details within his direction: Solution Designer, founder informed.
-- Behavior-defining supplements: **the Product Team's UI/UX specification, requested 2026-12-15** (`product-design-request.md`; team run `product_team_89cb880acc89420196cf209856e86e00`). It is pending, and its approved version becomes the normative basis for every view-level detail below: placement, words, the dialog, the phone switch.
+- Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…020 desktop, VIS-101…113 phone), at design repository `personal` 1efc4a42. It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
 - User approval of the design: `Not required`. DEC-005, DEC-007, DEC-008, DEC-009 and DEC-010 are shown to him before delivery.
-- Design status: `Draft`.
+- Design status: `Ready for architecture review` (2026-12-15).
   - Node and web logic (the contract, spines, owners, files): complete and walked.
-  - View rows: wait for the Product Team's approved UI. This package goes to architecture review once that UI is integrated.
+  - View rows: mapped to the approved Product UI (UI integration, below).
 - Canonical investigation notes: `investigation-notes.md` (A-01…A-47; SR-003 architecture A-37…A-47).
 - The SR-002 design (REQ-005, the probe case SGD-09) is built and unchanged. Its text is this file at commit 1066372212 (`git show 1066372212:tickets/in-progress/team-member-stop-729/design-spec.md`). Here it appears as passing-through UC-001 and UC-014.
 - Authorities read (2026-12-15):
@@ -43,7 +43,7 @@ The node applies the patches it receives (A-24, A-37).
 
 - Task size: `Large`.
   - Node: a new member command; a live Team Save in the root's gate; a renamed and extended Save contract; Team editability (about 12 server files).
-  - Web: one Team-change rule for started Teams and copies; the phone's Team view; the confirmation; per-member stops and locks (about 20 web files).
+  - Web: one Team-change rule for started Teams and copies; the phone's Team view; the confirmation; per-member stops and locks; the approved Product UI with two new components and two small card fixes (about 25 web files).
   - Probes: SSR-002 rewritten; new cases.
 - Architectural risk: `High`.
   - A changed node–web contract.
@@ -67,9 +67,11 @@ The node applies the patches it receives (A-24, A-37).
 | A-42 | `team-run-service.ts:309-318` | Routed stops; an application's Team member is refused | The member stop refuses an application's Team | — |
 | A-43 | `run-model-config.ts:38-56` | One editability rule: live = not editable | Teams get their own rule | — |
 | A-44, A-45 | `existingTeamModelConfigDraft.ts:29-54`; `delegatedLaunchDraftStore.ts`; `delegatedLaunchRows.ts:76-82` | Two web Team-change rules | One rule in the Team draft | — |
-| A-46 | `ExistingRunSettings.vue:225-266`; `MobileRunSettings.vue:16-29` | Both views' stop is the run's terminate | Stop by view | Final placement: Product UI |
+| A-46 | `ExistingRunSettings.vue:225-266`; `MobileRunSettings.vue:16-29` | Both views' stop is the run's terminate | Stop by view | — (placement per Product UI: where it is today) |
 | A-47 | `delegated-work-guard.ts` | Second consumer of `runOwnStatus` | Accepted (DEC-004 (b)); test 094dce1aff | — |
-| `ConfirmationModal.vue` | `components/common/ConfirmationModal.vue:1-60` | Modal with a slot; no Escape | Candidate for the confirmation (Product UI decides) | — |
+| `ConfirmationModal.vue` | `components/common/ConfirmationModal.vue:1-60` | Modal with a slot; no Escape | Not used: the approved UI needs Escape, focus on Cancel and a focus trap | — |
+| `EmbeddingSwitchDialog.vue` | `components/settings/embedding/EmbeddingSwitchDialog.vue:2-60` | The product's centred dialog: Teleport, `role=dialog`, Escape, Tab trap, focus on Cancel, focus back to the opener | The pattern of the desktop confirmation (the Product UI names it) | — |
+| Product design DC-08 / DC-09 | `RunSettingsCard.vue:47-59` (`:drill-in="nested \|\| !!catalog"`); `RunSubjectCard.vue:63` (emits only `change`); `RunSettingsCard.vue:119-124` (emits `reset`) | The flyout opens beside the menu; the member card drops Reset | REQ-015, REQ-016 | — |
 
 ## Intended Change
 
@@ -138,7 +140,7 @@ The node applies the patches it receives (A-24, A-37).
 | Artifact Path | Purpose | Related IDs | Relationship | Status |
 | --- | --- | --- | --- | --- |
 | `evidence/repro/team-member-stop-repro.mjs` | What each stop does | REQ-002, REQ-005 | R3 shows today's Team-wide stop | Current |
-| `product-design-request.md` → Product Team's UI/UX specification | The views | REQ-002, 006, 007, 011, 013, 014 | Normative for the view rows once approved | Requested |
+| Product Team `ui-ux-spec.md` + `visual-references/` (design repo `personal` 1efc4a42); brief `product-design-request.md` | The views | REQ-002, 006, 007, 009…016 | Normative for the view rows | Approved 2026-12-15 |
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -316,12 +318,14 @@ The node applies the patches it receives (A-24, A-37).
 ## Bounded Local / Internal Spines
 
 - **DS-005**, attached at the two web Save callers:
-  1. `teamChangeConfirmation(draft, isWorking)` gives `{ overridden, working }`, or `null`.
-     - `overridden`: members whose saved setting differed from the Team's saved setting and whom this Save changes to the Team's new choice.
+  1. `teamChangeConfirmation(draft, isWorking)` gives `{ setting, overridden, working, kept }`, or `null` (rule (a): `null` when `overridden` and `working` are both empty).
+     - `setting`: the Team's new choice (the lead's "<setting>").
+     - `overridden`: members whose saved setting differed from the Team's saved setting and whom this Save changes to the Team's new choice, each with its current saved selection (the list shows it).
      - `working`: changed members that are working by the status stream.
+     - `kept`: members edited directly in this edit to a choice other than the Team's (rule (b), "…, except <names>"). `kept` alone never opens the confirmation.
   2. `null` → save with `stopWorkingMemberAddresses: []`.
-  3. Otherwise the confirmation opens. Cancel → nothing; confirm → save with `working`.
-  4. On `MEMBERS_WORKING`: reopen with the node's list.
+  3. Otherwise the store sets its `teamChange` state (`{ confirmation, refusedNames: null, saving: false }`) and the view opens the confirmation. Cancel or Escape → the state clears, the edit stays. Confirm → `saving: true`; the rows of `working` show "Stopping…" until the result; save with `working`.
+  4. On `MEMBERS_WORKING`: the state stays open with `working` = the node's list and `refusedNames` = the names the confirmation had not listed (rule (c), "<names> started working. Nothing was saved.").
   5. If only a member scope changed (the "This agent" view): no confirmation; the note "<b> is working; stop it to change it".
 - **DS-008**, attached at DS-005 at the Team draft:
   1. Team card edit (`updateExistingTeamScopeModelConfig('/')`).
@@ -329,9 +333,10 @@ The node applies the patches it receives (A-24, A-37).
   3. A member edited directly in the same edit keeps its own (the existing `directlyEdited` rule).
   4. The Team view's members list reads these draft selections: the REQ-014 preview.
   5. Save patches every changed scope.
-- **DS-007:** `teamScopeEditable({ teamEditable, teamLive, scope })`:
+- **DS-007:** `teamScopeEditable({ teamEditable, teamLive, scope, scopeDirty })` gives `{ editable, lock }`:
   - the Team scope is editable when `teamEditable`;
-  - a member scope is editable when `teamEditable` and either the Team is not live or the member's status is `offline`.
+  - a member scope is editable when `teamEditable` and either the Team is not live or the member's status is `offline`;
+  - `lock` says why a member scope is locked: `member_running` (the note "Stop <member> to change its settings."), or `member_started` when it has unsaved edits (the amber note "<member> started again (a message arrived). Stop it to save your changes.", Save off, the edit kept; AC-025). The views show the note from `lock`; they do not decide it.
 - **Inside `TeamLaunchSave.run`:**
   1. Plan, or refuse (nothing done).
   2. For each changed member that is not stopped:
@@ -429,7 +434,8 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | `planTeamLaunchSave` | DS-003, DS-004 | `TeamLaunchSave`, manager | One validation | Same refusals | Drift |
 | `commitExecutionTreeMutation` | DS-003 | `TeamLaunchSave` | Durable live write | Root owns the tree | — |
 | `memberSelectionOf(node)` | DS-003, switch | both | node → `ConfiguredAgentSelection` | Same mapping twice | Drift |
-| The confirmation dialog | DS-005 | Save callers | Show the lists | His proposal | — |
+| The confirmation (desktop `TeamChangeConfirmDialog.vue`, phone `MobileTeamChangeSheet.vue`) | DS-005 | Save callers | Show the store's `teamChange` state; emit confirm/cancel | His proposal; Product UI | — |
+| `settingSummary(selection)` in `useRunSettingsPresentation` | DS-005, DS-008 | dialog, sheet, member preview | "<model> · <runtime>", then "Thinking: <level>" when thinking is on, then set options | One wording for a setting (Product UI decision 1) | Drift between the preview and the dialog |
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -438,7 +444,7 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | Stop one member | stop, release, interrupt, user stop, retire | server `src/` | `releaseRuntimeForUserStop` (`configured-agent-execution-handle.ts:226`); `applyMembership` (`flat-team-execution-manager.ts:162`); `interrupt` | Reuse via a member command | — |
 | Change members while live | switch, replaceSelection, commitExecutionTreeMutation, applySelection | server `src/` | switch + committer; `applyTeamRunSelectionPatches`; `planStoppedTeamLaunchSave` | Reuse plan + pure change; Create `TeamLaunchSave` | Overlap pass 1 |
 | Team change → members | linkedToParent, draftLaunch, inherit, follow, default only | web services/utils/stores; server mutator | `existingHierarchicalModelConfigDraft:47-64`, `existingTeamModelConfigDraft:45`, `delegatedLaunchRows:76-82`, mutator :97-100 | Extend the Team draft; remove the copy rule | — |
-| Confirmation | confirm, modal, dialog | web `components/common`, `ui` | `ConfirmationModal.vue` | Reuse, if the Product UI keeps it | — |
+| Confirmation | confirm, modal, dialog, sheet | web `components/common`, `components/settings`, `components/mobile` | `ConfirmationModal.vue` (no Escape); `EmbeddingSwitchDialog.vue` (pattern); `MobileBottomSheet.vue` | Create `TeamChangeConfirmDialog.vue` on the embedding dialog's pattern; phone sheet on `MobileBottomSheet` | Its content is specific (two lists, a refused notice, busy state); `ConfirmationModal` lacks Escape and focus |
 | Scope editability | canEdit, locked, editable, running | web run-settings, stores, utils | `ExistingRunSettings.vue:228-233`, `delegatedLaunchRows:139`, `MobileRunSettings` | Create `teamScopeEditable` | Three copies |
 | Member stop client | terminateDelegatedRun, terminateTeamRun | web stores, services | `agentTeamRunStore.terminateTeamRun`, `delegatedLaunchSelectionClient.terminateDelegatedRun` | One `stopTeamRunMember`, used by both | — |
 
@@ -503,7 +509,7 @@ Contracts shared by pattern: None. Collaborators are passed in: `TeamLaunchSave`
 | `updateTeamRunSelections({teamRunId, selectionPatches, stopWorkingMemberAddresses})` | one Team run's launches | Save, live or stopped | Team + addresses | Replaces the stopped-only mutation |
 | `RootTeamRun.saveLaunches(patches, stopWorkingMemberAddresses)` | live Team | live Save | addresses | — |
 | `{kind:"stop"}` | one member | stop | member run ID | — |
-| `teamChangeConfirmation(draft, isWorking)` | a Team draft | lists or null | draft + predicate | — |
+| `teamChangeConfirmation(draft, isWorking)` | a Team draft | `{setting, overridden, working, kept}` or null | draft + predicate | — |
 | `teamScopeEditable(input)` | one Team scope | lock | Team facts + member status | — |
 
 ## Interface Boundary Check
@@ -521,7 +527,7 @@ Contracts shared by pattern: None. Collaborators are passed in: `TeamLaunchSave`
 | server `agent-team-execution` | member command, live Save, plan, routing | DS-001, 003, 004 | Extend |
 | server `run-history` | Team editability, Save service | DS-003 | Extend |
 | web `services/runConfigEditing` | the Team rule, the confirmation lists, clients | DS-005, 008 | Extend |
-| web `utils/runSettings`, `stores`, views | locks, copies, views, dialog | DS-001, 006, 007 | Extend (views per Product UI) |
+| web `utils/runSettings`, `stores`, views | locks, copies, views, dialog | DS-001, 006, 007 | Extend (views per the approved Product UI) |
 
 ## Draft File Responsibility Mapping
 
@@ -577,14 +583,25 @@ See the Target mapping (one table).
 | `…/services/runConfigEditing/existingTeamModelConfigDraft.ts` | File | Modify | Team draft | every member follows; build from a tree or launches; `teamChangeConfirmation` | dialog | the link computation for Teams |
 | `…/services/runConfigEditing/existingHierarchicalModelConfigDraft.ts` | File | Keep | Org rule | — | — | — |
 | `…/services/runConfigEditing/delegatedLaunchSelectionClient.ts` | File | Modify | copy client | one Team Save per copy; member stop | — | per-row Team Save |
-| `…/stores/existingRunConfigStore.ts` | File | Modify | store | live Team editable; Save → DS-005; `MEMBERS_WORKING` | following rule | — |
-| `…/stores/delegatedLaunchDraftStore.ts` | File | Modify | copy store | Team draft per copy; one Save; DS-005; member stop ref; no "running" refusal for Team copies | following rule | per-target Team choices |
+| `…/stores/existingRunConfigStore.ts` | File | Modify | store | live Team editable; Save → DS-005; `teamChange` state with `confirmTeamChange` / `cancelTeamChange`; `MEMBERS_WORKING` → `refusedNames`; `resetMember`; the phone uses it for copies too | following rule; confirmation lists | — |
+| `…/stores/delegatedLaunchDraftStore.ts` | File | Modify | copy store | Team draft per copy; one Save; DS-005 with the same `teamChange` state and actions; `resetMember`; member stop ref; no "running" refusal for Team copies | following rule; confirmation lists | per-target Team choices |
 | `…/stores/agentTeamRunStore.ts` | File | Modify | store | `stopTeamRunMember` | — | — |
 | `…/utils/runSettings/delegatedLaunchRows.ts` | File | Modify | rows | member: own liveness, stop ref, `teamScopeEditable`, values from the Team draft | following rule | `draftLaunch` Team rule |
 | `…/utils/runSettings/runMemberTree.ts` | File | Modify | node type | `stop` with `{teamRunId, memberRunId}` | — | — |
 | `…/utils/runSettings/teamScopeEditable.ts` | File | Add | editability | DS-007 | — | three inline locks |
 | `…/composables/runSettings/useRunStopAction.ts` | File | Modify | stop action | `team_member`; labels | — | — |
-| Views: `ExistingRunSettings.vue`, `ExistingRunConfigEditor.vue`, `MobileRunSettings.vue`, the confirmation component, `ConfirmationModal.vue`, localization `en`/`zh-CN` | Files | Modify / Add | views | **per the Product Team's approved UI** (pending) | rules | today's member-header Team stop; phone "Stop run" on members |
+| `…/components/run-settings/ExistingRunSettings.vue` | File | Modify | desktop Settings view | the stop by view (`headerStop` from `useRunStopAction`: `team_member` in "This agent", `team` in the Team view); the note from `teamScopeEditable.lock`, the failed stop and the refused save; the applies-to-all note under the Team card; members with dots and preview; opens `TeamChangeConfirmDialog` from the store's `teamChange`; forwards Reset (UIS-001, UIS-002) | following, confirmation lists, locks | the Team terminate in "This agent" |
+| `…/components/run-settings/ExistingRunConfigEditor.vue` | File | Modify | container | wires the stores' `teamChange`, `confirmTeamChange`, `cancelTeamChange`, `resetMember` and member statuses to the view | rules | — |
+| `…/components/run-settings/RunSubjectHeader.vue` | File | Modify | header | status `stopping` ("Stopping…", pulsing grey dot); name row `min-height 1.75rem` (DC-02) | — | — |
+| `…/components/run-settings/RunMembersSection.vue`, `RunMemberRow.vue` | Files | Modify | members list | a status dot per member (screen-reader text); the preview head in blue-700 when the member's draft differs from its saved setting; "Stopping…" while its stop runs (DC-04) | following | — |
+| `…/components/run-settings/RunSubjectCard.vue` | File | Modify | member card | emits `reset` (DC-09, REQ-016) | — | — |
+| `…/components/run-settings/RunSettingsCard.vue` | File | Modify | settings card | the model menu always drills in within Settings (DC-08, REQ-015) | — | `nested \|\| !!catalog` condition |
+| `…/components/run-settings/TeamChangeConfirmDialog.vue` | File | Add | desktop confirmation | UIS-003: title, lead / leadExcept, refused notice, two lists, [Cancel] [Change all members], busy; the embedding dialog's focus and Escape | deciding the lists | — |
+| `…/components/mobile/views/MobileRunSettings.vue` | File | Modify | phone Settings | "This agent \| Team settings" switch; Team subject row with "Stop <Team>"; member subject with "Stop <member>"; the lock / failed / started notes; the applies-to-all note and members list; opens the sheet; Save returns after a Save without confirmation (UIS-004) | rules | "Stop run" on a member |
+| `…/components/mobile/views/MobileTeamChangeSheet.vue` | File | Add | phone confirmation | UIS-005 on `MobileBottomSheet`: lead, refused notice, lists, footer [Cancel] [Change all members] | deciding the lists | — |
+| `…/components/run-settings/useRunSettingsPresentation.ts` | File | Modify | presentation | `settingSummary(selection)` | — | — |
+| `…/services/runConfigEditing/existingTeamModelConfigDraft.ts` (also above) | File | Modify | Team draft | `resetMemberToTeam(draft, address, field)`: the member takes the Team's current draft value and follows again (REQ-016) | — | — |
+| localization `en`/`zh-CN` (`runSettings`, `mobile.settings`) | Files | Modify | texts | every text of the spec's "Content, Labels" table | — | `mobile.settings.stopRun` on members |
 | `autobyteus-web/docs/settings.md` | File | Modify | docs | AC-021 | — | :1101-1116, :1176-1183 |
 | `autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs` | File | Modify | probe | SSR-002 rewritten (autobyteus-832) | — | old assertion |
 | member-stop/live-Save probe cases; `tests/e2e/phone/mobile-every-run-settings-cases.mjs` | Files | Add / Modify | probes | AC-008…AC-022 | — | MSP-67/70 Team-stop assertions |
@@ -665,7 +682,7 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
 5. **`memberSelectionOf`;** the switch's tests stay green.
 6. **The web Team draft:** every member follows; built from launches; `teamChangeConfirmation`. Units: AC-016, AC-017, AC-022 logic.
 7. **The stores:** `existingRunConfigStore`, `delegatedLaunchDraftStore`, `teamScopeEditable`, `useRunStopAction` `team_member`.
-8. **The views per the Product Team's approved UI** (desktop, phone, dialog, texts); web unit tests AC-012, 013, 014, 020, 022.
+8. **The views per the approved Product UI** (`ui-ux-spec.md`; check each against its VIS reference): header and stop (DC-01, DC-02), notes (DC-03, DC-06), Team view with note, dots and preview (DC-04), desktop dialog and phone sheet (DC-05), phone switch (DC-07), the model menu drill-in (DC-08) and member Reset (DC-09), texts in en and zh-CN. Web unit tests: AC-012, 013, 014, 020, 022, 023, 024, 025; rules (a)–(c) and the keyboard rule (e).
 9. **Probes on the isolated instance** (TESTING.md; one heavy job at a time):
    - SSR-002 rewritten (AC-017; report for autobyteus-832);
    - AC-008, 009, 011, 018, 019;
@@ -684,7 +701,7 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
 - V-1: the `offline` event may need the one-line publication.
 - The copy store refactor may touch row keys. The rows keep their tree keys (CR-461-095).
 - A Team copy whose members are all stopped idles out (A-28), and its Team stop then disappears. This is correct.
-- The view rows wait for the Product UI. A UI decision that changes behavior (not only presentation) returns here as a requirements change.
+- A UI detail found unbuildable in implementation returns here and to the Product Team; it is not changed in the view alone.
 
 ## Design Walk (Mandatory)
 
@@ -699,13 +716,18 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
 | UC-007 (with and without own settings) | Pass | — |
 | UC-007/008 preview (REQ-014) | Pass | The members list reads the Team draft |
 | UC-008: named, unnamed, stop failure, commit failure | Fixed | `workingMemberAddresses` lists all working changed members |
-| UC-009: Cancel / Escape | Pass (logic) | Dialog details per the Product UI |
+| UC-009: Cancel / Escape | Pass | Focus on Cancel, Tab trap, Escape keeps the edit and returns focus to Save (embedding dialog pattern; phone sheet the same) |
+| UC-009: refused (rule (c)) | Fixed | The confirmation needed the names it had not listed: the store keeps `refusedNames` beside the node's list |
+| UC-009: the "except" lead (rule (b)) | Fixed | `teamChangeConfirmation` had no list for members kept by the same edit: `kept` added |
+| UC-004: started again after an edit (AC-025) | Fixed | The lock had no reason: `teamScopeEditable` returns `lock` (`member_running` / `member_started`) |
+| UC-007: the preview's and dialog's setting text | Pass | One `settingSummary` |
+| REQ-015, REQ-016 (DC-08, DC-09) | Pass | `RunSettingsCard` drill-in; `RunSubjectCard` forwards `reset` → store `resetMember` → `resetMemberToTeam` |
 | UC-010, UC-011 | Pass | UC-011 is existing code (A-40) |
 | UC-012 (phone) | Fixed | The phone loads copies through `existingRunConfigStore` (A-44): no copy store on the phone |
 | UC-001, 013, 014 (passing through) | Pass | — |
 | Overlap check | Pass | 3 passes |
 | Dependencies used by spine steps | Pass | — |
-| Inventory covers the area | Pass | View rows pending the Product UI |
+| Inventory covers the area | Pass | View rows mapped to UIS-001…UIS-005 |
 
 ## Guidance For Implementation
 
