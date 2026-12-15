@@ -1,0 +1,12 @@
+# IMP-14-web-specs | autobyteus-848 | macOS arm64 | 2026-12-15 | e4c05cb9b7
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean NUXT_TELEMETRY_DISABLED=1 pnpm -C autobyteus-web test:nuxt utils/remoteAccess/__tests__/remote-access/shellBridge.spec.ts stores/__tests__/extensions/phoneDictation.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.spec.ts tests/integration/extensions/composer-voice-lifetime.integration.test.ts --run --maxWorkers=1
+# Raw: /tmp/848-specs3.log
+
+✓ stores/__tests__/extensions/phoneDictation.spec.ts (21 tests) 1035ms
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 245ms
+ ✓ tests/integration/extensions/composer-voice-lifetime.integration.test.ts (13 tests) 200ms
+ ✓ utils/remoteAccess/__tests__/remote-access/shellBridge.spec.ts (12 tests) 4ms
+ Test Files  4 passed (4)
+      Tests  66 passed (66)
+   Duration  15.17s (transform 4.41s, setup 11.65s, collect 394ms, tests 1.48s, environment 648ms, prepare 408ms)

@@ -1,0 +1,16 @@
+# IMP-17-types | autobyteus-848 | macOS arm64 | 2026-12-15 | e4c05cb9b7
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean NUXT_TELEMETRY_DISABLED=1 npm_config_workspace_concurrency=1 pnpm -C autobyteus-web typecheck
+# Raw: /tmp/848-type3-full.log
+
+> autobyteus@1.5.18-beta.1 typecheck /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.2s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Full package exit 0. Earlier background-priority direct no-build check stopped before completion, no result used.
