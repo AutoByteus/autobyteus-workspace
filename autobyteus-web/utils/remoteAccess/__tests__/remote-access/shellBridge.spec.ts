@@ -43,6 +43,32 @@ describe('the shell bridge', () => {
     expect((await getShellBridge()!.hello())?.mediaPlayer).toEqual(expected);
   });
 
+  it('ignores malformed recording failures and ends without inventing a known cause', () => {
+    const listeners = new Set<(event: { data: string }) => void>();
+    (window as unknown as { AutoByteusShell: unknown }).AutoByteusShell = {
+      postMessage: () => undefined,
+      addEventListener: (_type: string, listener: (event: { data: string }) => void) => listeners.add(listener),
+      removeEventListener: (_type: string, listener: (event: { data: string }) => void) => listeners.delete(listener),
+    };
+    const received: unknown[] = [];
+    const unsubscribe = getShellBridge()!.onRecordingMessage(message => received.push(message));
+    const emit = (message: object) => listeners.forEach(listener => listener({ data: JSON.stringify(message) }));
+    const failed = { type: 'recordingFailed', id: 'd-1' };
+    const ended = { type: 'recordingEnded', id: 'd-2' };
+    for (const code of ['UNKNOWN', undefined, ['BUSY']]) emit({ ...failed, code });
+    for (const reason of ['UNKNOWN', undefined, ['BACKGROUND']]) emit({ ...ended, reason });
+    expect(received).toEqual([]);
+
+    const valid = [
+      { ...failed, code: 'PERMISSION_DENIED' }, { ...failed, code: 'MICROPHONE_UNAVAILABLE' },
+      { ...failed, code: 'BUSY' }, { ...ended, reason: 'BACKGROUND' }, { ...ended, reason: 'INTERRUPTED' },
+    ];
+    valid.forEach(emit);
+    expect(received).toEqual(valid);
+    unsubscribe();
+    expect(listeners.size).toBe(0);
+  });
+
   it.each(['video', 'audio'] as const)('hands a %s file to the app in one playMedia message: its kind, URL, title and the credential, nothing else', (kind) => {
     const posted: unknown[] = [];
     (window as unknown as { AutoByteusShell: unknown }).AutoByteusShell = {

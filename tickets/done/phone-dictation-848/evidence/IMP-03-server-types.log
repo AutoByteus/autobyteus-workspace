@@ -1,0 +1,6 @@
+# IMP-03: env -i HOME PATH TMPDIR USER pnpm -C autobyteus-server-ts typecheck
+# 2026-12-15 macOS arm64, Step 1 working tree committed as 261f365aeb. Excerpt of /tmp/848-server-typecheck.log.
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 36.9s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS

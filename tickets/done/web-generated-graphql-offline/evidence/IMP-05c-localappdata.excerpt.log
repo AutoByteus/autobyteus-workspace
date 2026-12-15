@@ -1,0 +1,13 @@
+# IMP-05c-localappdata | 1f9b6e0392 | 2026-12-15T09:27:43Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# bash /tmp/graphql-112-NZw1tK/single local
+# Excerpt: invocation conditions, verdict and diagnostics.
+uid 0, interfaces up: 0, pnpm /usr/lib/node_modules/corepack/dist/pnpm.js
+HOME=/tmp/graphql-112-NZw1tK/nohome TMPDIR=/tmp/graphql-112-NZw1tK/temp COREPACK_HOME=unset COREPACK_ENABLE_NETWORK=0 LOCALAPPDATA=/tmp/graphql-112-NZw1tK/home/.cache
+Caches at start:
+/tmp/graphql-112-NZw1tK/home/.cache/node/corepack: 10.28.1 10.28.2
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 6496ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:27:43
+   Duration  23.77s (transform 10.57s, setup 307ms, import 15.90s, tests 6.50s, environment 0ms)
+# exit 0

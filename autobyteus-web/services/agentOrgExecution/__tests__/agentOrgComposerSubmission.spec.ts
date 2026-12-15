@@ -33,7 +33,7 @@ vi.mock('~/stores/runHistoryStore', () => ({ useRunHistoryStore: () => ({
   workspaceGroups: [],
 }) }))
 vi.mock('~/stores/voiceInputStore', () => ({ useVoiceInputStore: () => ({
-  isAvailable: false, initialize: vi.fn(), cancelOperationForTarget: vi.fn().mockResolvedValue(undefined),
+  isVoiceButtonShownFor() { return this.isAvailable }, isAvailable: false, initialize: vi.fn(), cancelOperationForTarget: vi.fn().mockResolvedValue(undefined),
 }) }))
 
 class Socket {

@@ -140,16 +140,11 @@ try {
   await context.route('**/graphql', async route => {
     const payload = route.request().postDataJSON(); evidence.apiRequests.push(payload)
     if (/mutation\s/i.test(payload.query ?? '')) evidence.failures.push({ message: 'Unexpected automatic mutation', operationName: payload.operationName })
-    // This computer's Voice Input on the embedded node, installed, on and ready. Answered here, at the network, because the
-    // window-start read (plugin 22.voiceInputAvailability) is in flight before the fixture page's setup runs, and Apollo
-    // gives the page's own reads that same in-flight answer.
-    if (payload.operationName === 'GetExtensions') {
-      await route.fulfill({ json: { data: { extensions: { catalog: 'verified', platform: 'darwin-arm64',
-        extensions: [{ id: 'voice-input', state: 'installed', enabled: true, ready: true }] } } } })
-      return
-    }
     await route.fulfill({ json: { data: { collaboratorCandidates: [] } } })
   })
+  // The embedded node can dictate (autobyteus-848 N-1: Voice Input installed, on and ready). Answered here, at the network,
+  // because the window-start read (plugin 22.voiceInputAvailability) is in flight before the fixture page's setup runs.
+  await context.route('**/rest/voice-input', route => route.fulfill({ json: { available: true } }))
   page = await context.newPage(); page.on('pageerror', error => evidence.pageErrors.push(error.message))
   await scenario('B-001', 'Run caller survives repeated publications and Stop appends once/no Send', async () => {
     await open(); const initial = await start()

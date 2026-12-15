@@ -16,7 +16,7 @@ const candidates = vi.hoisted(() => ({
 }))
 vi.mock('~/services/collaborators/collaboratorCandidatesService', () => ({ collaboratorCandidatesService: candidates }))
 vi.mock('~/stores/voiceInputStore', () => ({ useVoiceInputStore: () => reactive({
-  isAvailable: false, isStarting: false, isRecording: false, isTranscribing: false,
+  isVoiceButtonShownFor() { return this.isAvailable }, isAvailable: false, isStarting: false, isRecording: false, isTranscribing: false,
   initialize: vi.fn(async () => undefined), cleanup: vi.fn(async () => undefined),
   cancelOperationForTarget: vi.fn(async () => undefined), toggleRecording: vi.fn(async () => undefined),
 }) }))

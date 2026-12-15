@@ -1,0 +1,10 @@
+# API-08c 2026-12-15 5f48dfda01 Xcode simulator preflight; env -i HOME PATH TMPDIR USER
+2026-12-15 CET 5f48dfda01 CRR-003 macOS arm64. iPhone 17 iOS 26.1 simulator, own UUID. autobyteus-ios/scripts/generate-project.sh; xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=<owned>" -derivedDataPath <temporary> -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileAppHostedTests/DictationTests/testJourney build-for-testing
+** TEST BUILD SUCCEEDED **
+xcrun simctl bootstatus <private>; install AutoByteus.app; privacy revoke microphone org.autobyteus.mobile; get_app_container <private> org.autobyteus.mobile app
+AutoByteus records your dictation and sends it to your connected node to turn speech into draft text.
+f295b41d38e20f8241064dad8ddef8c3e8ee070387dd1b6f3c6e3ffee164e7b6
+AutoByteusMobileAppHostedTests.xctest
+Host-side HTTP CONNECT through WK fixture proxy, GET /mobile (not WK execution):
+Test-only CONNECT to owned node /mobile status 200 bytes 3680 served SHA-256 af549426d6c8035665bfda4962352fe6b0d5be7f3c35897e6f90b9773ab1cc8a
+literal production index match True

@@ -1,0 +1,12 @@
+# IMP-04: env -i HOME PATH TMPDIR USER pnpm -C autobyteus-web typecheck
+# 2026-12-15 macOS arm64, production web delta in 98662474cf before test migration. Excerpt of /tmp/848-web-typecheck.log.
+[typecheck] Nuxt app (tsconfig.json): 97 errors, exit 2, 47.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 4 errors, exit 2, 27.5s
+[typecheck] new test file with errors: stores/__tests__/extensions/voiceInputStore.spec.ts (30)
+[typecheck] new test file with errors: tests/e2e/fixtures/composer-voice-lifetime.page.vue (4)
+[typecheck] new test file with errors: tests/integration/extensions/voice-input-extension.integration.test.ts (4)
+[typecheck] more errors than the baseline: tests/integration/extensions/composer-voice-lifetime.integration.test.ts (5, baseline 1)
+[typecheck] production errors: 0; test-file errors: 127 in 38 files (baseline 85 in 35 files)
+[typecheck] FAIL: fix the new type errors in the test files above

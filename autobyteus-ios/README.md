@@ -9,6 +9,7 @@ This project builds the native iOS wrapper for the existing AutoByteus `/mobile`
 - native persistence of saved node entry metadata only; native screens name a node by `SavedNodeEntry.shownName` ("AutoByteus node" when no name is known, never an address);
 - reachability checks against `/rest/remote-access/status`;
 - `WKWebView` containment for the saved AutoByteus origin, with the shell bridge `window.AutoByteusShell` (`Shell/ShellBridgeHandler.swift`, Android's contract plus `leaveDemo`; see `autobyteus-web/docs/remote_access.md`);
+- microphone permission and in-memory dictation (`Shell/ShellVoiceRecorder.swift`, `Shell/VoiceAudioInput.swift`). Losing the active microphone, an interruption or leaving the foreground discards the take. The demo has no recorder. On Stop or at ten minutes the app returns one mono WAV to the page, not to a server. The [paired page](../autobyteus-web/docs/remote_access.md#shell-bridge-android-and-ios) handles authorization, transcription on the connected node and insertion into the original draft;
 - the demo (`Demo/`): the bundled demo build in its own web view at `autobyteus-demo://app/`, with no network and nothing kept after Leave demo or a cold launch;
 - Tailscale-oriented diagnostics and recovery actions;
 - the share extension: it keeps the shared text, and the app acts on it once when it next becomes active (a pairing link connects, the demo link opens the demo, other text opens Type an address pre-filled);

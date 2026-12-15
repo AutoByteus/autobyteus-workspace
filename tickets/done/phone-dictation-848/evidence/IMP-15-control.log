@@ -1,0 +1,13 @@
+# IMP-15-control | autobyteus-848 | macOS arm64 | 2026-12-15 | e4c05cb9b7
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# Single component browser preview, project Tailwind, Vue SFC compiler, Iconify Heroicons, Vite, isolated Chromium (CSS 160x158 at 2x). Render current VoiceInputButton with a reactive store stub and adjacent generation stop. Top: phone root / 44px. Bottom: desktop / 36px. Stop via click; compare single SVG and resulting idle state. Label values below are translation keys from a stub.
+# git diff --exit-code 98662474cf -- autobyteus-web/components/voiceInput/VoiceInputButton.vue → no difference
+# Raw: /tmp/848-ir3.log
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+✓ built in 394ms
+Recording: [{"label":"settings.voiceInput.controls.stop","width":44,"height":44,"paths":[72]},{"label":"settings.voiceInput.controls.stop","width":36,"height":36,"paths":[72]}]
+After Stop: [{"label":"settings.voiceInput.controls.start","width":44,"height":44,"paths":[59]},{"label":"settings.voiceInput.controls.start","width":36,"height":36,"paths":[59]}]

@@ -1,0 +1,11 @@
+# API-10a 2026-12-15 macOS arm64 Node v22.23.1 e7d8c12bae env -i temporary HOME. iOS demo supply preflight, clean autobyteus-ios/scripts/prepare-demo-web.sh --build; compare prepared index to demo and production.
+The demo answers all 277 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e/autobyteus-web/dist-mobile-demo/public
+embedded demo index matches build
+paired node index matches production
+f295b41d38e20f8241064dad8ddef8c3e8ee070387dd1b6f3c6e3ffee164e7b6  autobyteus-ios/DemoWeb/index.html
+af549426d6c8035665bfda4962352fe6b0d5be7f3c35897e6f90b9773ab1cc8a  autobyteus-web/dist/public/index.html
+Source wiring only, not an interactive proof:
+    private let bridge = ShellBridgeHandler(origin: DemoSchemeHandler.origin, makeRecorder: nil)
+        if makeRecorder != nil { body["recording"] = true }
+      return hello?.recording === true;

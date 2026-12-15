@@ -1,0 +1,28 @@
+# API-04 b153144282 Tue Dec 15 13:44:34 UTC 2026 Linux arm64 Node 22.23.5 Corepack 0.36.0
+# Scratch pnpm shim: exec corepack pnpm "$@"; copy installed pnpm 10.28.1 and .2 under cache/v1/pnpm. observe.cjs and bash run from repo root:
+const cp=require("node:child_process"), fs=require("node:fs"), path=require("node:path"), original=cp.spawnSync;
+cp.spawnSync=function(command,args,options){
+ const result=Reflect.apply(original,this,arguments);
+ if(Array.isArray(args)&&args[0]?.endsWith?.('/scripts/codegen-local.mjs')){
+  const e=options.env, root=process.env.TMPDIR;
+  const line={schema:path.basename(args.at(-1)),keys:Object.keys(e).sort(),cache:e.COREPACK_HOME===process.env.COREPACK_HOME,network:e.COREPACK_ENABLE_NETWORK,
+   scratch:e.HOME===e.TMPDIR && e.HOME!==process.env.HOME && path.dirname(e.HOME)===root && path.dirname(args.at(-1))===e.HOME,
+   status:result.status,current:result.stdout?.includes("is current."),stale:result.stderr?.includes("out of date")};
+  fs.appendFileSync(path.join(__dirname,'trace'),JSON.stringify(line)+'\n');
+ }
+ return result;
+};
+require("node:module").syncBuiltinESMExports();
+set -eu
+D=$(dirname "$0")
+unshare --net env -i HOME=$D/home TMPDIR=$D/temp PATH=$D/bin:/usr/bin:/bin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 XDG_CACHE_HOME=$D/xdg LOCALAPPDATA=$D/local TEST_SENTINEL=omitted NODE_OPTIONS=--require=$D/observe.cjs pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/web-generated-graphql-current.test.ts --no-watch --reporter=verbose --maxWorkers=1
+9375b610e836c926bd4a6054f0ba53745a5a03c305e9abe9e6582e55b0d15bff  autobyteus-web/generated/graphql.ts
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 31321ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  72.31s (transform 22.35s, setup 832ms, import 35.15s, tests 31.33s, environment 0ms)
+exit 0
+{"schema":"current.graphql","keys":["COREPACK_ENABLE_NETWORK","COREPACK_HOME","HOME","PATH","TMPDIR"],"cache":true,"network":"0","scratch":true,"status":0,"current":true,"stale":false}
+{"schema":"changed.graphql","keys":["COREPACK_ENABLE_NETWORK","COREPACK_HOME","HOME","PATH","TMPDIR"],"cache":true,"network":"0","scratch":true,"status":1,"current":false,"stale":true}
+scratch leftovers: 0
+9375b610e836c926bd4a6054f0ba53745a5a03c305e9abe9e6582e55b0d15bff  autobyteus-web/generated/graphql.ts

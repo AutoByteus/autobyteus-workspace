@@ -1,0 +1,21 @@
+# IMP-06a-stale | 1f9b6e0392 | 2026-12-15T09:28:07Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# bash /tmp/graphql-112-NZw1tK/stale
+# Excerpt: invocation conditions, verdict and diagnostics.
+Outside before:
+9375b610e836c926bd4a6054f0ba53745a5a03c305e9abe9e6582e55b0d15bff  autobyteus-web/generated/graphql.ts
+Private net: loopback only. COREPACK_HOME=/tmp/graphql-112-NZw1tK/cache with 10.28.1 10.28.2, network flag=0
+Inside namespace:
+18de64e85e96aa6f24e04f72714df86f5d86fb4098edda9f716c5fc4c4317e99  autobyteus-web/generated/graphql.ts
+ × tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 2977ms
+autobyteus-web/generated/graphql.ts is out of date with the server schema. Run: pnpm -C autobyteus-web codegen:local
+ FAIL  tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+AssertionError: [STARTED] Parse Configuration
+autobyteus-web/generated/graphql.ts is out of date with the server schema. Run: pnpm -C autobyteus-web codegen:local
+ ❯ tests/architecture/others/web-generated-graphql-current.test.ts:57:65
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:28:08
+   Duration  16.55s (transform 8.69s, setup 249ms, import 12.45s, tests 2.98s, environment 0ms)
+Outside after:
+9375b610e836c926bd4a6054f0ba53745a5a03c305e9abe9e6582e55b0d15bff  autobyteus-web/generated/graphql.ts
+# exit 1

@@ -1,0 +1,6 @@
+# API-05 2026-12-15 macOS arm64 Node v22.23.1 6b3a62a8d9 env -i temporary HOME. uptime and sysctl -n hw.ncpu (host; no test environment)
+10
+14:06  up 2 days,  6:55, 9 users, load averages: 28.64 51.85 47.89
+Prior 1-min loads observed during work on independent gates: 13:59 135.62, 14:00 245.52, 14:03 43.19, 14:04 35.16, 14:05 31.94, 14:06 29.44.
+14:15: priority window start: 37.16 36.71 41.61; no heavy process of mine.
+14:19: load 15.73, started first mobile build; 14:20 12.83 started production; 14:21 13.30 started MSP; 14:22 19.24 started instrumentation.

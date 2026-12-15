@@ -1,0 +1,35 @@
+# IMP-09-render | autobyteus-848 | macOS arm64 | 2026-12-15 | ab5a2774f4 (full sample preview before glyph; focused component after)
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# Headless Chromium, single page. Serve dist-mobile-demo/public at its sample origin via local file interception, no external traffic. Open rendered conversation; check hidden state. Return to list, provide synthetic native bridge and N-1/N-2 responses, reopen, type draft, record, stop, hold and return transcript, edit and deny permission.
+# Final glyph check: compile actual VoiceInputButton.vue with vue/compiler-sfc and Vite, Tailwind plus local Heroicons, reactive stub store, 44 px (phone) / 36 px (desktop) beside Stop generation, click Stop.
+# Raw: /tmp/848-render.log, /tmp/848-glyph.log
+
+first conversation PT
+Project Task Manager
+Dispatch the approved desktop app Tasks
+2m
+without recording capability 0 64px
+phone {
+  mic: [ 44, 44 ],
+  send: [ 44, 44 ],
+  gap: 12,
+  padding: '120px',
+  font: '16px'
+}
+uploaded [ { authorized: true, wav: true, bytes: 3 } ] draft after Stop: Draft Spoken words
+small {
+  mic: [ 44, 44 ],
+  send: [ 44, 44 ],
+  gap: 12,
+  padding: '120px',
+  font: '16px'
+}
+error leaves draft intact: true
+
+After distinguishing adjacent Stop actions, actual component in isolation:
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 14 modules transformed.
+rendering chunks...
+✓ built in 382ms
+Recording button svg widths on phone/desktop: [ 20, 20, 0, 20 ]

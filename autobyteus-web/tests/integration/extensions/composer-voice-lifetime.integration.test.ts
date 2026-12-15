@@ -1,6 +1,6 @@
 /** Narrow renderer integration: actual Team publication/projections/adapter/button/store.
- * Media permission, Web Audio capture and the embedded node's Voice Input (its availability read and its
- * transcribe action) are controlled doubles,
+ * Media permission, Web Audio capture and the embedded node's Voice Input (its availability read, N-1, and its
+ * dictation route, N-2) are controlled doubles,
  * not real-microphone, network, model or packaged-desktop certification.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -34,15 +34,18 @@ vi.mock('~/stores/contextFileUploadStore', () => ({ useContextFileUploadStore: (
 vi.mock('~/stores/agentOrgContextsStore', () => ({ useAgentOrgContextsStore: () => ({}) }))
 vi.mock('~/stores/agentRunCollaborationStore', () => ({ useAgentRunCollaborationStore: () => ({}) }))
 vi.mock('~/stores/nodeStore', () => ({ useNodeStore: () => ({ getEntryById: () => ({ id: 'embedded-local', baseUrl: 'http://127.0.0.1:29695' }) }) }))
-vi.mock('~/services/nodeCollaboration/directNodeApolloClient', () => ({ directNodeApolloClient: () => ({ query: async () => ({
-  data: { extensions: { catalog: 'verified', platform: 'darwin-arm64', extensions: [{ id: 'voice-input', state: 'installed', enabled: true, ready: true }] } },
-}) }) }))
-vi.mock('~/services/extensions/extensionActionClient', () => ({ callExtensionAction: (...args: unknown[]) => external.transcribe(...args), ExtensionActionError: class extends Error {} }))
+vi.mock('~/services/extensions/extensionActionClient', () => ({
+  readVoiceInputAvailable: async () => true,
+  transcribeWithVoiceInput: (...args: unknown[]) => external.transcribe(...args),
+  ExtensionActionError: class extends Error {},
+}))
 vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: external.addToast }) }))
 
 const resources = {
   stop: vi.fn(), close: vi.fn(async () => undefined), getUserMedia: vi.fn(),
   transcribe: external.transcribe, flush: vi.fn(), holdFlush: false,
+  /** The capture's worklet, the last one made. */
+  worklet: null as ControlledWorklet | null,
 }
 class ControlledAudioContext {
   state = 'running'
@@ -52,6 +55,7 @@ class ControlledAudioContext {
   close = resources.close
 }
 class ControlledWorklet {
+  constructor() { resources.worklet = this }
   port = {
     onmessage: null as ((event: any) => void) | null,
     postMessage: (message: unknown) => {
@@ -121,7 +125,7 @@ async function setup() {
     expect(composer.value!.context).toBe(context)
     expect(team.view.getFocusedAgentRunId()).toBe('lead')
   }
-  const captureStats = () => store.audioWorklet!.port.onmessage!({ data: { type: 'capture-stats', level: 0.25 } } as MessageEvent)
+  const captureStats = () => resources.worklet!.port.onmessage!({ data: { type: 'capture-stats', level: 0.25 } } as MessageEvent)
   const start = async () => {
     await wrapper.get('button').trigger('click')
     await flushPromises()
@@ -135,6 +139,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   vi.clearAllMocks()
   resources.holdFlush = false
+  resources.worklet = null
   resources.getUserMedia.mockResolvedValue(stream())
   resources.transcribe.mockResolvedValue(result)
   vi.stubGlobal('AudioContext', ControlledAudioContext)
@@ -243,7 +248,7 @@ describe('composer voice work across actual unrelated Team publications', () => 
       const { team, wrapper, voice, store, context, refresh, start } = await setup()
       await start()
       const first = voice.value!
-      const worklet = store.audioWorklet as unknown as ControlledWorklet
+      const worklet = resources.worklet!
       const pendingResult = deferred<typeof result>()
       resources.holdFlush = boundary === 'flush'
       if (boundary === 'ipc') resources.transcribe.mockReturnValueOnce(pendingResult.promise)
@@ -275,7 +280,7 @@ describe('composer voice work across actual unrelated Team publications', () => 
     await other.get('button').trigger('click')
     await flushPromises()
     expect(store.isRecording).toBe(true)
-    store.audioWorklet!.port.onmessage!({ data: { type: 'capture-stats', level: 0.25 } } as MessageEvent)
+    resources.worklet!.port.onmessage!({ data: { type: 'capture-stats', level: 0.25 } } as MessageEvent)
     wrapper.unmount()
     await flushPromises()
     expect(store.isRecording).toBe(true)
@@ -290,7 +295,7 @@ describe('composer voice work across actual unrelated Team publications', () => 
     const { wrapper, store, refresh } = await setup()
     const task = { key: 'owned-project-task', isCurrent: () => true, appendTranscript: vi.fn() }
     await store.startRecording(source === 'settings-test' ? { source } : { source, target: task })
-    store.audioWorklet!.port.onmessage!({ data: { type: 'capture-stats', level: 0.25 } } as MessageEvent)
+    resources.worklet!.port.onmessage!({ data: { type: 'capture-stats', level: 0.25 } } as MessageEvent)
     await refresh()
     wrapper.unmount()
     await flushPromises()

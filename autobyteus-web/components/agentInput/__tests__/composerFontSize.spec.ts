@@ -17,6 +17,12 @@ describe('the composer font size', () => {
     expect(fontOf('components/agentInput/ComposerMentionMirror.vue', '.mention-mirror')).toBe('var(--composer-font-size, 0.9375rem)');
   });
 
+  it('sizes both actions to 44 px on the phone and 36 px by default', () => {
+    expect(rule(source('components/mobile/MobileRemoteAccessShell.vue'), '.mobile-remote-access-shell')).toContain('--composer-action-size: 44px;');
+    const actions = rule(source('components/agentInput/AgentUserInputTextArea.vue'), '.composer-action');
+    for (const axis of ['width', 'height']) expect(actions).toContain(axis + ': var(--composer-action-size, 36px);');
+  });
+
   it('only the /mobile root sets it, to 16 px', () => {
     const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
       const path = join(dir, name);

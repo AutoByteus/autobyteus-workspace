@@ -1,0 +1,19 @@
+# IMP-08-builds | autobyteus-848 | macOS arm64 | 2026-12-15 | 261f365aeb server; ab5a2774f4 web before final touch-ups
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean pnpm -C autobyteus-server-ts build
+# clean NUXT_TELEMETRY_DISABLED=1 autobyteus-ios/scripts/prepare-demo-web.sh --build
+# clean autobyteus-ios/scripts/generate-project.sh
+# Raw: /tmp/848-server-build.log, /tmp/848-ios-demo.log
+
+AgentFactory (Singleton) initialized.
+(node:87210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+The demo answers all 277 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-ios/DemoWeb ( 13M).
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-ios/AutoByteusMobile.xcodeproj

@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { printSchema as printSchemaFn } from "graphql";
@@ -27,10 +27,25 @@ const loadPrintSchema = async (): Promise<typeof printSchemaFn> => {
 const scratch = mkdtempSync(join(tmpdir(), "web-generated-graphql-"));
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
+/**
+ * The scratch HOME hides the caller's Corepack cache. Resolve it as Corepack does so the pinned pnpm
+ * works offline. If missing, an online download goes into that cache just as for pnpm codegen:check.
+ * Keep the caller's network policy without passing through the rest of the environment.
+ */
+const corepackEnv = (): Record<string, string> => {
+  const env = process.env;
+  const cacheRoot = env.XDG_CACHE_HOME ?? env.LOCALAPPDATA
+    ?? join(homedir(), process.platform === "win32" ? "AppData/Local" : ".cache");
+  return {
+    COREPACK_HOME: env.COREPACK_HOME ?? join(cacheRoot, "node", "corepack"),
+    ...(env.COREPACK_ENABLE_NETWORK === undefined ? {} : { COREPACK_ENABLE_NETWORK: env.COREPACK_ENABLE_NETWORK }),
+  };
+};
+
 const check = (schemaFile: string) => spawnSync(process.execPath, [CODEGEN, "--check", "--schema-file", schemaFile], {
   cwd: join(ROOT, "autobyteus-web"),
   encoding: "utf8",
-  env: { PATH: process.env.PATH ?? "", HOME: scratch, TMPDIR: scratch },
+  env: { PATH: process.env.PATH ?? "", HOME: scratch, TMPDIR: scratch, ...corepackEnv() },
 });
 
 describe("autobyteus-web/generated/graphql.ts", () => {

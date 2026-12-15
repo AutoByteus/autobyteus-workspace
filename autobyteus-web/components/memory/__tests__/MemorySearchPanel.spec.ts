@@ -31,7 +31,7 @@ const startAndTakeTarget = async (): Promise<VoiceTranscriptTarget> => {
 beforeEach(() => {
   memory.store = reactive({ query: '', searchReady: true });
   voice = reactive({
-    isAvailable: true, transcriptTarget: null, isStarting: false, isRecording: false, isTranscribing: false, latestResult: null,
+    isVoiceButtonShownFor() { return this.isAvailable }, isAvailable: true, transcriptTarget: null, isStarting: false, isRecording: false, isTranscribing: false, latestResult: null,
     initialize: vi.fn(async () => undefined), toggleRecording: vi.fn(async () => undefined), cancelOperationForTarget: vi.fn(async () => undefined),
   });
 });

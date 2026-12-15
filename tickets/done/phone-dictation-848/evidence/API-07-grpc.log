@@ -1,0 +1,9 @@
+# API-07 Android 35; emulator 36.4.9 headless macOS 2026-12-15 40412bd0e9. gRPC injectAudio using SDK emulator_controller.proto on owned AVD AB848api port 5788 (host input disabled by default), AV state check.
+51138 EXC_BAD_ACCESS
+['audio_forwarder_enable', 'android::qemu::QemuAudioInputEngine::start(android::emulation::AudioCapturer*)', 'android::emulation::control::QemuAudioInputStream::QemuAudioInputStream(android::emulation::control::AudioFormat, s', 'android::emulation::control::EmulatorControllerImpl::injectAudio(grpc::ServerContext*, grpc::ServerReader<android::', 'grpc::internal::ClientStreamingHandler<android::emulation::control::EmulatorController::Service, android::emulation', 'grpc::Server::SyncRequest::ContinueRunAfterInterception()', 'android::control::interceptor::BreadcrumbInterceptor::Intercept(grpc::experimental::InterceptorBatchMethods*)', 'android::control::interceptor::LoggingInterceptor::Intercept(grpc::experimental::InterceptorBatchMethods*)']
+1
+recording=3
+	status = StatusCode.UNAVAILABLE
+	details = "recvmsg:Connection reset by peer"
+56701 EXC_BAD_ACCESS
+['audio_forwarder_enable', 'android::qemu::QemuAudioInputEngine::start(android::emulation::AudioCapturer*)', 'android::emulation::control::QemuAudioInputStream::QemuAudioInputStream(android::emulation::control::AudioFormat, s', 'android::emulation::control::EmulatorControllerImpl::injectAudio(grpc::ServerContext*, grpc::ServerReader<android::', 'grpc::internal::ClientStreamingHandler<android::emulation::control::EmulatorController::Service, android::emulation', 'grpc::Server::SyncRequest::ContinueRunAfterInterception()', 'android::control::interceptor::BreadcrumbInterceptor::Intercept(grpc::experimental::InterceptorBatchMethods*)', 'android::control::interceptor::LoggingInterceptor::Intercept(grpc::experimental::InterceptorBatchMethods*)']

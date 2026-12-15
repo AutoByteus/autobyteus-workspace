@@ -43,7 +43,7 @@ const activeContextStoreMock: any = reactive({
 })
 
 const voiceInputStoreMock = reactive({
-  isAvailable: false,
+  isVoiceButtonShownFor() { return this.isAvailable }, isAvailable: false,
   isStarting: false,
   isRecording: false,
   isTranscribing: false,

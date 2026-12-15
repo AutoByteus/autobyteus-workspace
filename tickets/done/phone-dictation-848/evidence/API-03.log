@@ -1,0 +1,119 @@
+# API-03 2026-12-15 macOS arm64 Node v22.23.1 40412bd0e9 env -i temporary HOME. pnpm -C autobyteus-web test:e2e:projects --voice-input --skip-server-build
+{"result":"Pass","error":null,"cases":{"PT-E2E-001":"Pass","PT-E2E-002":"Pass","PT-E2E-003":"Pass","PT-E2E-004":"Pass","PT-E2E-005":"Pass","PT-E2E-006":"Pass","PT-E2E-007":"Pass","PT-E2E-008":"Pass","PT-E2E-009":"Pass","PT-E2E-010":"Pass","PT-E2E-011":"Pass","PT-E2E-012":"Pass","PT-E2E-013":"Pass","PT-E2E-014":"Pass","PT-E2E-015":"Pass","PT-E2E-016":"Pass","PT-E2E-017":"Pass","B-001":"Pass","B-002":"Pass","B-003":"Pass","B-004":"Pass","B-005":"Pass","B-006":"Pass"},"cleanup":{"browser":"closed","frontend":"terminated:94949","nodeA":"terminated:4272","nodeB":"terminated:94180","frontendPortReleased":true,"nodeAPortReleased":true,"nodeBPortReleased":true,"tempRootRemoved":true}}
+{
+  "B-001": {
+    "title": "Project create: native dictation into latest typed draft; review and explicit real save",
+    "result": "Pass",
+    "startedAt": "2026-12-15T12:54:35.552Z",
+    "observations": {
+      "native": {
+        "calls": 1,
+        "pending": false,
+        "tracks": [
+          "ended"
+        ],
+        "wavs": [
+          {
+            "riff": 1380533830,
+            "samples": 36480
+          }
+        ]
+      },
+      "project": {
+        "projectId": "project_5cbfbf13-0312-4e8b-854e-fa9138ea5102",
+        "name": "Voice integration project",
+        "description": "Reviewed dictated words",
+        "taskCount": 0,
+        "openTaskCount": 0,
+        "workspaces": []
+      }
+    },
+    "finishedAt": "2026-12-15T12:54:37.419Z"
+  },
+  "B-002": {
+    "title": "Project edit at 390px: native append/manual save, blank optional update and current reader",
+    "result": "Pass",
+    "startedAt": "2026-12-15T12:54:37.419Z",
+    "observations": {
+      "blankCurrentReader": true
+    },
+    "finishedAt": "2026-12-15T12:54:40.662Z"
+  },
+  "B-003": {
+    "title": "Task create/edit: native dictation, no success node, attachments retained and explicit save",
+    "result": "Pass",
+    "startedAt": "2026-12-15T12:54:40.662Z",
+    "observations": {
+      "taskId": "project_task_567610d0-ad3e-4366-8d2c-aa6bb42ec936"
+    },
+    "finishedAt": "2026-12-15T12:54:44.307Z"
+  },
+  "B-004": {
+    "title": "Project no-speech/error feedback retained then successful retry clears without saving",
+    "result": "Pass",
+    "startedAt": "2026-12-15T12:54:44.308Z",
+    "observations": {
+      "native": {
+        "calls": 3,
+        "pending": false,
+        "tracks": [
+          "ended",
+          "ended",
+          "ended"
+        ],
+        "wavs": [
+          {
+            "riff": 1380533830,
+            "samples": 34944
+          },
+          {
+            "riff": 1380533830,
+            "samples": 35968
+          },
+          {
+            "riff": 1380533830,
+            "samples": 35968
+          }
+        ]
+      }
+    },
+    "finishedAt": "2026-12-15T12:54:47.903Z"
+  },
+  "B-005": {
+    "title": "Recording Cancel releases native tracks without insertion or persistence",
+    "result": "Pass",
+    "startedAt": "2026-12-15T12:54:47.904Z",
+    "observations": {
+      "native": {
+        "calls": 0,
+        "pending": false,
+        "tracks": [
+          "ended"
+        ],
+        "wavs": []
+      }
+    },
+    "finishedAt": "2026-12-15T12:54:49.437Z"
+  },
+  "B-006": {
+    "title": "Cancel navigation during pending transcription rejects late text in next editor",
+    "result": "Pass",
+    "startedAt": "2026-12-15T12:54:49.438Z",
+    "observations": {
+      "native": {
+        "calls": 1,
+        "pending": false,
+        "tracks": [
+          "ended"
+        ],
+        "wavs": [
+          {
+            "riff": 1380533830,
+            "samples": 34944
+          }
+        ]
+      }
+    },
+    "finishedAt": "2026-12-15T12:54:51.285Z"
+  }
+}
