@@ -58,7 +58,7 @@ The founder decides scope. Reviewers judge against this document and the design 
 
 - **REQ-001 (UC-001):** the policy has a "Microphone and dictation" section stating only investigated facts:
   - microphone access is asked at the first tap of the microphone button and can be turned off in iPhone Settings;
-  - the app records only between tap and stop (at most 10 minutes); leaving the app or an interruption ends and discards it;
+  - the app records only between tap and stop (at most 10 minutes; at 10 minutes it stops by itself and the recording is transcribed and sent like a Stop, SR-002); leaving the app or an interruption ends and discards it;
   - the recording stays in the app's memory and is not saved on the phone;
   - on Stop it goes only to the connected node; on an AutoByteus node with Voice Input it is transcribed on that computer, and is not sent to the developer or to an online speech service; the temporary file is deleted after transcription; AutoByteus does not log the recording or its text;
   - the text goes into the message box as an editable draft; nothing is sent until Send; a sent message is handled like a typed one;

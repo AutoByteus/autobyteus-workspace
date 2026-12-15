@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: SR-001.
+- Current solution revision ID: SR-002 (the 10-minute automatic stop named in "When it records" and "Where it goes").
 - Approved requirements baseline: `requirements-doc.md` SR-001, approved by the Solution Designer within the direction, founder informed 2026-12-15.
 - Behavior-defining supplements: none (the policy text below is part of this design).
 - User approval of the design: Not required (the direction does not ask for it).
@@ -112,9 +112,9 @@ AutoByteus Mobile may request camera access only so the user can scan a Phone Ac
 From version 1.5.18, you can dictate a message instead of typing it. The microphone button appears in a message box only when the node you are connected to has the Voice Input extension turned on.
 
 - **Permission.** The app asks for microphone access the first time you tap the microphone button. If you decline, nothing is recorded. You can turn access on or off at any time in the iPhone Settings app, under AutoByteus.
-- **When it records.** Only from your tap until you tap stop, for at most 10 minutes. If you leave the app, take a call, or the microphone is disconnected, the recording ends and is discarded.
+- **When it records.** Only from your tap until you tap stop, for at most 10 minutes. At 10 minutes the app stops by itself and turns what you said into text, as if you had tapped stop. If you leave the app, take a call, or the microphone is disconnected, the recording ends and is discarded.
 - **On your phone.** The recording is kept only in the app's memory while you dictate. It is not saved on your phone.
-- **Where it goes.** When you tap stop, the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.
+- **Where it goes.** When you tap stop, or the app stops at 10 minutes, the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.
 - **The text.** The text is added to your message box as a draft that you can edit or delete. Nothing is sent to an agent until you press Send. A message you send is handled like any typed message (see "Connecting to an AutoByteus node").
 - **Someone else's node.** If you connect to a node run by another person or organization, your recording goes to their computer, and they decide how it is handled.
 
@@ -148,6 +148,7 @@ https://github.com/AutoByteus/autobyteus-workspace/issues
 | Button only when the node's Voice Input is on | S-11; 848 UC-004 (`voiceInputStore.ts:161-162`) |
 | Asked at first tap; decline → nothing recorded | S-3 |
 | Only tap → stop, ≤ 10 min; leave/call/disconnect ends and discards | S-3, S-4 |
+| At 10 minutes the app stops by itself and the recording is transcribed and sent like a Stop (SR-002) | `ShellVoiceRecorder.swift:113-117` (`wav.full` → `finish()`); README:12 "On Stop or at ten minutes"; `voiceInputStore.ts:239-244` (`limitReached` → transcribe); 848 DEC-007; API/E2E API-01 statement 11 |
 | Memory only, not saved | S-3, S-4 |
 | Only to the connected node | S-7 |
 | Speech model on that computer; no online service; not to the developer | S-12, S-13, S-6 |
