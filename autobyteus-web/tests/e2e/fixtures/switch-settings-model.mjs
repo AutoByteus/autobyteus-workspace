@@ -14,12 +14,16 @@ export const startSwitchModel = async () => {
     let raw = '';
     for await (const chunk of req) raw += chunk;
     const { messages = [], tools } = JSON.parse(raw);
-    const input = JSON.stringify(messages.findLast(m => m.role === 'user')?.content ?? '');
-    const requestId = /Switch request (sw_\w+)\./.exec(input)?.[1];
+    const content = messages.findLast(m => m.role === 'user')?.content ?? '';
+    const input = Array.isArray(content) ? content.map(part => part.text).join('\n') : content;
+    const requestId = /Runtime request (rq_\w+)\./.exec(input)?.[1];
     let call;
     if (tools?.length && messages.at(-1)?.role !== 'tool') {
       if (requestId) {
-        call = ['submit_runtime_switch', { requestId, runtime: 'autobyteus', model: state.model, reason: state.reason }];
+        const agent = /^- (.+?) — /m.exec(input)?.[1];
+        call = ['propose_runtime_and_model', { requestId, choices: [
+          { agent, runtime: 'autobyteus', model: state.model, settings: {}, taskKind: 'writing', reason: state.reason },
+        ] }];
       } else if (state.delegate && input.includes('Assign this review')) {
         call = ['delegate_task', { recipient_address: state.delegate, description: 'Check the draft.' }];
         state.delegate = '';

@@ -269,6 +269,7 @@ export async function runSwitchSettings({
         await configure.waitFor({ state: 'hidden' });
         await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: provider.model });
         await gql('mutation{setModelRoutingEnabled(enabled:true)}');
+        await gql('mutation{setModelRoutingAutoApprove(enabled:true)}');
         await setCodex('limit');
         await send('Please revise it.');
         await waitFor('router choice reaches held card', async () => (await panel.innerText()).includes(provider.reason), 90_000);
