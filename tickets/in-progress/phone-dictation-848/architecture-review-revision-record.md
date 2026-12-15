@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, Architecture Design Complete | SR-001, SR-002 | N/A | Fail | 8.9; 8 (categories 3, 5, 6, 7, 9, 11) | AR-001 to AR-006, L-001, L-002 |
 | ARCH-REV-002 | Round 2, revision for ARCH-REV-001 | SR-003 | Fail | Pass | 9.8; 9.5 (categories 5, 6, 9, 11) | AR-001 to AR-006, L-001 resolved; L-002 open; L-003 to L-005 new |
+| ARCH-REV-003 | Round 3, amendment `1a583a0d99` (the phone's 44 px button) | SR-003 (amendment) | Pass | Fail | 9.7; 8 (category 9) | AR-007 new; L-002 to L-005 carried |
 
 ## Revision Entries
 
@@ -83,3 +84,37 @@ None.
   - the iOS `deinit`-based end (capture the handler weakly; an explicit stop is suggested);
   - Android audio focus must be requested for focus loss to report;
   - Step 1's 16 kHz gate, and the measurement of a 10-minute recording.
+
+### ARCH-REV-003 — The amendment: the phone's button size has no single owner
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/tickets/in-progress/phone-dictation-848/design-review-report.md`
+- Review round and trigger: round 3, narrow. Commit `1a583a0d99`, after the founder's question.
+  - REQ-001: the phone's mic is the desktop's own `VoiceInputButton`, left of Send, at least 44×44 CSS px.
+  - The file-map row reads "`VoiceInputButton.vue` (or the composer's phone styles)".
+- Triggering role, report path, and finding IDs: Solution Designer, `requirements-doc.md`, `design-spec.md`.
+- Relevant solution revision IDs: SR-003 (amendment entry).
+- Prior authoritative decision: Pass (ARCH-REV-002, 9.8).
+- Current authoritative decision: Fail (Design Impact), on the amendment only.
+- What changed: only the amendment was reviewed; the rest is carried from ARCH-REV-002. Evidence:
+  - `VoiceInputButton.vue:11,31` (`large` is 44 px);
+  - `AgentUserInputTextArea.vue:12,40,405-410` (56 px right padding, the mic at `right-14`);
+  - `MobileRemoteAccessShell.vue:86-91` (the CSS-variable precedent);
+  - `MessagePrimaryActionButton.vue:14,45` (Send is 36 px);
+  - `remote_access.md:64-66`.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| L-002 | Open (Low) | Open (carried) | — | Unchanged |
+| L-003 | Open (Low) | Open (carried) | — | Unchanged |
+| L-004 | Open (Low) | Open (carried) | — | Unchanged |
+| L-005 | Open (Low) | Open (carried) | — | Unchanged |
+
+- New or remaining finding IDs:
+  - AR-007 (Medium, Owner-To-File): the phone size rule is mapped to two alternative files. The text's right padding (56 px) is left without an owner, and the existing `large` size is not reused.
+  - L-002 to L-005 are carried.
+- Material classification changes: Pass → Fail (Design Impact).
+- Score change: 9.8 → 9.7. Category 9 goes from 9.5 to 8 (AR-007).
+- Recommended recipient: Solution Designer. The ARCH-REV-002 package is already with implementation; only the size rule waits.
+- Remaining risks or uncertainty: the phone's Send is 36 px, below the 44 px rule. Whether it follows is a scope question for the Solution Designer.

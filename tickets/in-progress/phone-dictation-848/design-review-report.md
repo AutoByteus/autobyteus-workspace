@@ -10,11 +10,20 @@
 - Supplemental Task Artifacts Reviewed: `handoff.md` (unchanged).
 - Relevant Solution Revision IDs: SR-001, SR-002, SR-003.
 - Architecture Review Revision Record: `tickets/in-progress/phone-dictation-848/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: the Solution Designer's revision for ARCH-REV-001 (AR-001 to AR-006, L-001, L-002).
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail, 8.9).
-- Latest Authoritative Round: 2
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3, a narrow amendment.
+- Trigger: commit `1a583a0d99`, after the founder's question.
+  - REQ-001 now says the phone's microphone is the desktop's own `VoiceInputButton`, in the same place left of Send, at least 44×44 CSS px on the phone.
+  - The file mapping gains one row: "`VoiceInputButton.vue` (or the composer's phone styles)".
+- Prior Review Round Reviewed: ARCH-REV-002 (Pass, 9.8). Round 1: ARCH-REV-001 (Fail, 8.9).
+- Latest Authoritative Round: 3. Only the amendment was reviewed; everything else is carried from ARCH-REV-002.
+- Amendment evidence:
+  - `VoiceInputButton.vue:11,31`: an existing `large` size, `h-11 w-11` (44 px).
+  - `AgentUserInputTextArea.vue:12,40,409`: the mic is at `right-14`, and the text's right padding is 56 px, which only clears Send.
+  - `MessagePrimaryActionButton.vue:14,45`: Send is `p-2` plus a 20 px icon, which is 36 px.
+  - `MobileRemoteAccessShell.vue:86-91`: the `/mobile` root sets `--composer-font-size`, and the shared composer reads it.
+  - `ContextFilePathInputArea.vue:239`: a runtime check inside a shared composer component.
+  - `remote_access.md:64-66`: the Mobile UX Contract says a shared change must be mobile opt-in or neutral for the desktop.
 - Current-State Evidence Basis:
   - Branch `codex/phone-dictation-848` at `51bad7fa2b`, read-only. The base `fffc6a9fa7` is unchanged, so round 1's module graph is reused.
   - Rechecked this round:
@@ -268,11 +277,31 @@ None.
 
 ## Review Decision
 
-`Pass`. Every category is at least 9.5. Four writing Lows remain, each where an earlier section was not updated to match the revision.
+`Fail` (ARCH-REV-003), on the amendment only.
+- AR-007 leaves the owner of the phone's 44 px button size open between two files, and Owner-To-File drops to 8.
+- The rest of ARCH-REV-002's Pass stands.
+- The fix is one decision written into the file mapping.
 
 ## Findings
 
-Round 1's Medium findings AR-001 to AR-006 and L-001 are resolved; see the record's ARCH-REV-002 entry. Open findings, all Low (writing only; they change neither what is built nor how it behaves):
+Round 1's Medium findings AR-001 to AR-006 and L-001 are resolved; see the record's ARCH-REV-002 entry.
+
+### AR-007 — The phone's 44 px button size has no single owner (Design Impact, Medium, Owner-To-File Mapping)
+
+- Protects: REQ-001 (the amended sentence), UC-001 to UC-003, UC-008 (the desktop is unchanged).
+- Scope: Within Approved Scope. Changes approved behavior: No.
+- **Problem:** the new file-map row gives the rule to "`VoiceInputButton.vue` (or the composer's phone styles)". The two choices build different code:
+  1. A phone branch inside the shared button: a runtime check or a new size rule, next to the button's existing 44 px `large` size (`VoiceInputButton.vue:11,31`). That duplicates `large`, and it is one more runtime read beyond the design's "read once" rule (`design-spec.md:323`).
+  2. The composer's phone styles. The precedent is the `/mobile` root's CSS variable that the shared composer reads (`MobileRemoteAccessShell.vue:86-91`; `AgentUserInputTextArea.vue:405-410`).
+- **The layout depends on the same choice.**
+  - The composer's text keeps 56 px of right padding (`AgentUserInputTextArea.vue:12,409`), which only clears Send.
+  - A 44 px mic at `right-14` covers the end of each text line on a 360 px phone.
+  - Whoever owns the size must also own that clearance, or the two are settled in separate files.
+- **Required update:** name one owner and its file, and say what it does to the text's padding. For example: the `/mobile` root sets a composer variable for the action size, following the `--composer-font-size` precedent. `AgentUserInputTextArea` reads it for the mic's size (or passes the button's existing `large`) and for the text's right padding. The desktop default stays as it is, with no runtime check in `VoiceInputButton`.
+- **Why proportionate:** one sentence in the file map. It keeps the shared button free of a phone branch, and it keeps the size and the clearance in one place, as the Mobile UX Contract asks (`remote_access.md:64`).
+- Recipient: Solution Designer.
+
+The other open findings are all Low: writing only, changing neither what is built nor how it behaves.
 
 ### L-002 — The Risks line still names the page → app direction (Low, Design Walk; recurring from round 1, partly fixed)
 
@@ -316,21 +345,28 @@ Round 1's Medium findings AR-001 to AR-006 and L-001 are resolved; see the recor
 | 6 | Dependency Graph | 9.5 | L-003 (AR-002 resolved) |
 | 7 | Interface Boundaries | 10 | — (AR-001 resolved) |
 | 8 | Shared Structures | 10 | — |
-| 9 | Owner-To-File Mapping | 9.5 | L-004 (AR-006, L-001 resolved) |
+| 9 | Owner-To-File Mapping | 8 | AR-007, L-004 (AR-006, L-001 resolved) |
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 9.5 | L-002 (AR-003 resolved) |
 
-- Overall: **9.8/10** (108/11). Every category is at or above 9.5.
+- Overall: **9.7/10** (106.5/11). Category 9 is below the 9.5 bar because of AR-007. The other categories are carried from ARCH-REV-002.
 
 ## Classification
 
-N/A (Pass).
+`Design Impact` (AR-007). No requirement change is needed.
 
 ## Recommended Recipient
 
-Implementation Engineer. The Solution Designer gets an informational note.
+Solution Designer.
+- The package of ARCH-REV-002 is already with the Implementation Engineer.
+- The amendment's size rule should wait for the corrected file-map row.
+- Everything else can proceed.
 
 ## Residual Risks
+
+- **The phone's Send is 36 px** (`MessagePrimaryActionButton.vue:14,45`), below the phone's own 44 px rule (`remote_access.md:66`).
+  - With the amendment, a 44 px mic sits next to a 36 px Send.
+  - Whether Send follows is a scope question for the Solution Designer, as part of the founder's "same UI button like on desktop". It is not a finding here.
 
 - **The iOS node-switch end relies on the handler's `deinit`.** ARC makes that deterministic, but only while nothing holds the handler strongly. If the recorder's callbacks or the `AVAudioEngine` tap capture the handler strongly, the microphone stays open after the page is gone.
   - Implementation: capture the handler weakly in the recorder's callbacks.
@@ -344,11 +380,13 @@ Implementation Engineer. The Solution Designer gets an informational note.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Fail` (ARCH-REV-003, the amendment only)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10. Categories below 10:
+- Score: overall 9.7/10. Categories below 10:
   - 5 Ownership 9.5 (L-005);
   - 6 Dependency Graph 9.5 (L-003);
-  - 9 Owner-To-File 9.5 (L-004);
+  - 9 Owner-To-File 8 (AR-007, L-004);
   - 11 Design Walk 9.5 (L-002).
-- Notes: implementation can fix the four Lows in passing in `design-spec.md`.
+- Notes:
+  - Once the file-map row names one owner for the phone size, together with the text clearance, this returns to Pass.
+  - The four Lows can still be fixed in passing.
