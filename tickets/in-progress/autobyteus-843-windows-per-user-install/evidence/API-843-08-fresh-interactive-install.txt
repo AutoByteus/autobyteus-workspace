@@ -1,0 +1,49 @@
+API-843-08 — fresh interactive install of the build under test (installer 1.5.18-beta.1, run 49522903039, commit 683b513103 = e280546976 + version bump only)
+Installer file: AutoByteus_personal_windows-1.5.18-beta.1.exe, sha256 456e8b34e6c56e8f8b16f4887af98be0b7f93205dca7b43489c0c06de702c738
+Host: the founder's Windows 11 PC, started from a limited (non-administrator) token in his own session. Time zone of the PC. Date 2026-12-15.
+Starting state: AutoByteus uninstalled by API-843-07; data kept (%APPDATA%\AutoByteus 63 files, shared-folders json hash 593FE88F4B63B4F7; distro AutoByteus; D:\AutoByteus\Linux\ext4.vhdx 10,325,327,872 bytes).
+
+(1) First page (screenshot API-843-08-1-first-page-folder.png, cropped to the installer window)
+  The first page is "Choose Install Location". There is no "Install for anyone using this computer / only for me" page.
+  Default folder shown: C:\Users\[user]\AppData\Local\Programs\AutoByteus (the per-user folder).
+  Installer process token (checked while it was open): ab843-new, not elevated: 1 process.
+
+(2) Refusal, typed C:\Program Files\AutoByteus, pressed Next (screenshot API-843-08-2-refusal-c-program-files.png)
+  Box text read from the window (UI Automation), exactly:
+    "AutoByteus can't install in this folder without administrator rights.
+     Choose a folder you can change, for example D:\Program Files or D:\AutoByteus."
+  Box has one button, OK. No Windows permission prompt appeared (no consent.exe).
+  While the box was open and after pressing OK:
+    write-check files under C:\Program Files (.autobyteus-write-check): 0
+    folder C:\Program Files\AutoByteus exists: False
+    HKCU uninstall entries for AutoByteus: 0
+  After OK the folder page was back: "Choose Install Location", edit still holding the typed folder, buttons "< Back", "Next >", "Cancel".
+  The button on the page read "Install" while the box was open and "Next >" again after OK (cosmetic, see report).
+  Only the installer process ab843-new (pid 10860) was running: no install had started.
+
+(3) Refusal in a folder that does not exist yet: typed C:\Program Files\New\AutoByteus, pressed Next
+  (the box looks the same as in (2) and covers the folder field, so the proof is the text read from the window and the file checks below, not a screenshot)
+  Same box text. While the box was open and after OK:
+    C:\Program Files\New exists: False
+    C:\Program Files\AutoByteus exists: False
+    write-check files under C:\Program Files: 0
+  The page stayed on "Choose Install Location" with the typed folder.
+
+(4) Valid folder: typed D:\Program Files\AutoByteus, pressed Next
+  12:30:33 "Installing"; 12:30:42 finish page: "Completing AutoByteus Setup / AutoByteus has been installed on your computer. / Click Finish to close Setup." with "Run AutoByteus" (ticked by default; the app did start).
+  No permission prompt at any time: the process watch (sampled processes on the PC from 12:26:50 to 12:31:44) contains no consent.exe (count 0).
+  Finish pressed 12:31:19; AutoByteus.exe started by explorer (ppid 7880) at 12:31:19.840; the installer ended at 12:31:21.170.
+
+(5) State after the install and the first run (snap.ps1, 12:31:44)
+  HKCU Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /currentuser
+  HKCU install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+  No HKLM entry and no HKLM install key (none printed).
+  folder D:\Program Files\AutoByteus: exe=1.5.18.0, app.asar=35283FB1BF36B582 (equals the all-users update in API-843-06), uninstaller present, files=97
+  C:\Program Files\AutoByteus: absent;  C:\Users\[user]\AppData\Local\Programs\AutoByteus: absent
+  leftover probe files (.autobyteus-write-check) in C:\Program Files, D:\Program Files: none
+  Shortcuts: Start menu (user) True, Desktop (user) True; Start menu (ProgramData) False, Public Desktop False.
+  App processes: 6, all "not elevated". health: 200.
+  Data after: %APPDATA%\AutoByteus 64 files (63 + one file the running app writes), shared-folders json hash 593FE88F4B63B4F7 (unchanged);
+  distro AutoByteus present, D:\AutoByteus\Linux\ext4.vhdx 10,325,327,872 bytes (unchanged).
+  .autobyteus holds only logs\app.log, rewritten by every app start (188,679 / 192,892 / 154 / 54,721 / 154 bytes across earlier snapshots), not user data.
+  Screenshot API-843-08-6-app-after-first-run.png: the app opened on the Daily Assistant chat with the Temp Workspace (cropped to the app window).

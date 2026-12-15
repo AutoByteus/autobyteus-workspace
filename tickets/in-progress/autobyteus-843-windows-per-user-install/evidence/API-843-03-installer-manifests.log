@@ -1,0 +1,7 @@
+API-843-03 2026-12-15 macOS: python3 compare ZIP SHA256 from GitHub Actions fetch, latest.yml SHA512 and embedded EXE manifest
+49518704129 e280546976 855b8c71064cf860ebee0e85aa858d1452891b612285a47af9eeb68cc3e8a0c2 ZIP matches artifact API
+AutoByteus_personal_windows-1.5.17.exe 144287059 f95755475ce8ed7861b0249edd846277bfbcd4cb446b249969a9b44507d3d260 SHA512 matches latest.yml
+[b'<requestedExecutionLevel level="asInvoker" uiAccess="false"/>']
+49522903039 683b513103 7955a7928f6c095f643764c8aaaad0b88bee2a38124777a770e475f0dcdc1bab ZIP matches artifact API
+AutoByteus_personal_windows-1.5.18-beta.1.exe 144285604 456e8b34e6c56e8f8b16f4887af98be0b7f93205dca7b43489c0c06de702c738 SHA512 matches latest.yml
+[b'<requestedExecutionLevel level="asInvoker" uiAccess="false"/>']
