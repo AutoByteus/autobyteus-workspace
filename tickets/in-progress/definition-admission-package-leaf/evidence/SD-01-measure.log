@@ -1,0 +1,81 @@
+# SD-01 measure-before-design, Round 20 (collaboration-definition-admission -> agent-package-definitions), 2026-12-15T15:59:57Z
+base origin/personal 4e0cf3e49e1ff5777698adcd1f7e72fe328e2e70; throwaway commit on exp/r20 (removed)
+
+commit 41148247317055c32fe081f29292063464b5f990
+Author: x <x@x>
+Date:   Tue Dec 15 15:57:48 2026 +0000
+
+    exp r20
+
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts b/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+index 363ce33b34..471460018f 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+@@ -8,7 +8,6 @@ import { AgentOrgDefinitionResolver } from "../../agent-org-definition/services/
+ import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
+ import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
+ import { assertValidFlatTeamDefinition } from "../../agent-team-definition/services/flat-team-definition-validator.js";
+-import type { DefinitionLoadIssue } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+ import type { DefinitionSourceClass } from "../domain/definition-source-descriptor.js";
+ import type {
+   AvailableDefinitionAdmissionResult,
+@@ -32,7 +31,8 @@ type AdmissionSource = Readonly<{
+ 
+ type PreliminaryResult = AvailableDefinitionAdmissionResult | UnavailableDefinitionAdmissionResult;
+ 
+-const failureOf = (issue: DefinitionLoadIssue | null): AdmissionSource["failure"] =>
++/** Why a package definition has no current definition, as its definition service reports it (its load issue). */
++const failureOf = (issue: Readonly<{ code: DefinitionAdmissionDiagnosticCode; reason: string }> | null): AdmissionSource["failure"] =>
+   issue ? { code: issue.code, reason: issue.reason } : { code: "DEFINITION_CONTRACT_INVALID", reason: "The definition could not be loaded." };
+ 
+ /**
+
+## check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 4e0cf3e49e1ff5777698adcd1f7e72fe328e2e70
+base:      4e0cf3e49e1ff5777698adcd1f7e72fe328e2e70
+candidate: 41148247317055c32fe081f29292063464b5f990 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4816 source files in 17 scopes (base), 4816 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2386; depth 1 83/674/74 -> 83/673/73; depth 2 306/1952/112 -> 306/1951/112; depth 3 397/2497/132 -> 397/2496/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1652; depth 1 21/72/11; depth 2 169/976/70; depth 3 212/1226/79
+  total pairs: depth 1 88 -> 87; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: agent-package-definitions <-> collaboration-definition-admission
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 60.4s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## vitest (10 files naming DefinitionAdmissionService)
+ Test Files  9 passed (9)
+      Tests  44 passed (44)
+
+## emitted JS (ts.transpileModule, removeComments): identical true 8680 8680
+## DefinitionLoadIssueCode (4 codes) is a subset of DefinitionAdmissionDiagnosticCode (6 codes); the typecheck enforces it at the callers
