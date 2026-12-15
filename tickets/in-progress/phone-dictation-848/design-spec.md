@@ -340,6 +340,7 @@ Pass 2: nothing new.
 | `autobyteus-web/stores/voiceInputStore.ts` | Modify | the dictation flow (from `voiceRecording.ts`), the home chosen once, `isAvailable` = `available`, read-only getters for the panel's microphone facts; about 270 effective lines |
 | `autobyteus-web/services/extensions/extensionActionClient.ts` | Modify | gains `transcribeWithVoiceInput(base, wav)` on N-2 and `readVoiceInputAvailable(base)` on N-1, both through `authorizedFetch`; the generic action stays for the settings panel |
 | `autobyteus-web/utils/remoteAccess/shellBridge.ts` | Modify | B-1 messages, `hello.recording` |
+| `autobyteus-web/components/voiceInput/VoiceInputButton.vue` (or the composer's phone styles) | Modify | on the phone, the button meets the 44×44 CSS px touch target (REQ-001); the desktop is unchanged |
 | `autobyteus-web/localization/messages/{en,zh-CN}/settings.ts` | Modify | the phone messages (permission, interrupted, limit); every new key in both locales (L2) |
 | `autobyteus-server-ts/src/api/rest/extensions.ts` | Modify | N-1, N-2 in the WAV scope |
 | `autobyteus-server-ts/src/extensions/domain/voice-input-availability.ts` | Add | `isVoiceInputAvailable` (L-001: beside `extension-error.ts`) |

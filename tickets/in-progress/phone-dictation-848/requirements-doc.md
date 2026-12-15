@@ -87,6 +87,7 @@ The founder decides scope. Reviewers judge against this document and the design 
   - In the Android and iOS apps, an agent's, Team member's or Org member's message input shows the microphone button when UC-004's conditions hold.
   - Pressing it records with the phone's microphone; pressing stop sends the recording to the connected node's Voice Input `transcribe`.
   - The returned text is added to that draft after any existing text, unsent and editable.
+  - The button is the desktop's own voice button, in the same place: inside the message box, just left of Send (`AgentUserInputTextArea.vue:40`). On the phone it meets the phone's touch-target rule of at least 44×44 CSS px (`remote_access.md:66`).
 - **REQ-002 (UC-004):** availability:
   - it comes from the node the app is connected to, and only from it;
   - the button is absent whenever the node does not report Voice Input installed, on and ready, or the app cannot record;

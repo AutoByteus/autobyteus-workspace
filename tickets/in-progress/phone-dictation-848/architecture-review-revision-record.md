@@ -5,6 +5,7 @@
 | Revision ID | Review Round / Trigger | Related Solution Revision IDs | Prior Decision | Current Decision | Score (overall; lowest category) | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, Architecture Design Complete | SR-001, SR-002 | N/A | Fail | 8.9; 8 (categories 3, 5, 6, 7, 9, 11) | AR-001 to AR-006, L-001, L-002 |
+| ARCH-REV-002 | Round 2, revision for ARCH-REV-001 | SR-003 | Fail | Pass | 9.8; 9.5 (categories 5, 6, 9, 11) | AR-001 to AR-006, L-001 resolved; L-002 open; L-003 to L-005 new |
 
 ## Revision Entries
 
@@ -41,3 +42,44 @@ None.
   - the gate default versus explicit listing (a suggestion);
   - the size of an iOS `evaluateJavaScript` reply at 10 minutes;
   - the iOS demo's `hello`.
+
+### ARCH-REV-002 — All six Medium findings resolved; Pass with four writing Lows
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/tickets/in-progress/phone-dictation-848/design-review-report.md`
+- Review round and trigger: round 2, the Solution Designer's revision (SR-003, commits `68e2c73fa0` and `51bad7fa2b`).
+- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md`. Covers AR-001 to AR-006, L-001 and L-002.
+- Relevant solution revision IDs: SR-003.
+- Prior authoritative decision: Fail (ARCH-REV-001, 8.9).
+- Current authoritative decision: Pass (9.8).
+- What changed:
+  - The spec gains "Web Interfaces And State Owners" and "The Apps' Recording Lifetime".
+  - The flow module is dropped; the store owns the flow.
+  - Android gains `VoiceRecordingCoordinator`.
+  - iOS: `MediaAudioSession` becomes the one session writer.
+  - Every citation was rechecked against the code.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Open (Medium) | Resolved | SR-003 | `design-spec.md:182-222`. `VoiceCapture`, `VoiceCaptureEvents` (`onLevel`, `onSelfFinish`, `onEnded`), `VoiceCaptureResult`, the error codes and `DictationHome` are defined, and who drives each end is stated. |
+| AR-002 | Open (Medium) | Resolved | SR-003 | `:224-233`. A state-group table; `stores/voiceInput/* → voiceInputStore` is forbidden, which removes both parser-found pairs. |
+| AR-003 | Open (Medium) | Resolved | SR-003 | `:242`, `:249-271`. `onStop` and `sceneDidEnterBackground` (not `onPause` or `willResignActive`). `destroyWebHost` (`MainActivity.kt:420`), `onPageStarted` (`AutoByteusWebView.kt:126`), `didStartProvisionalNavigation` (`AutoByteusWebViewController.swift:81`), and the handler's `deinit` on `setRoot`. |
+| AR-004 | Open (Medium) | Resolved | SR-003 | `:245`. `subscribeRecheck` is `subscribePageResume` on the phone (`pageResumeSignal.ts:58`, no imports). |
+| AR-005 | Open (Medium) | Resolved | SR-003 | `:269-271`, `:292`. `MediaAudioSession.beginRecording()` is the one writer; recording ends before playback. |
+| AR-006 | Open (Medium) | Resolved | SR-003 | `:252-259`, `:349-350`. `VoiceRecordingCoordinator` owns the permission, the recorder and the ends; `MainActivity` forwards. |
+| L-001 | Open (Low) | Resolved | SR-003 | `:345`, `src/extensions/domain/voice-input-availability.ts`. |
+| L-002 | Open (Low) | Still open (partly fixed) | SR-003 | Fixed at `:273-276`; the Risks line `:388` is unchanged. |
+
+- New or remaining finding IDs (all Low, writing):
+  - L-002, the Risks line;
+  - L-003, the Dependency Rules lag the revision;
+  - L-004, the "Effective lines" note;
+  - L-005, the Overlap Check and the `computerDictationHome` map row.
+- Material classification changes: Design Impact → none (Pass).
+- Score change: 8.9 → 9.8. Categories 3 and 7 go to 10. Categories 5, 6, 9 and 11 go to 9.5, each with one Low.
+- Recommended recipient: Implementation Engineer. The Solution Designer gets an informational note.
+- Remaining risks or uncertainty:
+  - the iOS `deinit`-based end (capture the handler weakly; an explicit stop is suggested);
+  - Android audio focus must be requested for focus loss to report;
+  - Step 1's 16 kHz gate, and the measurement of a 10-minute recording.

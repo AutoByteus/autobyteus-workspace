@@ -41,3 +41,4 @@
 - L-001: the server file path. L-002: the WAV goes app → page (`replyProxy`, `callAsyncJavaScript`).
 - The iOS demo has no `recording`.
 - Route: back to architecture review.
+- 2026-12-15, within SR-003: REQ-001 states the button is the desktop's own, in the same place left of Send, and at least 44×44 CSS px on the phone (the phone's touch-target rule). The file mapping gains the button's phone size. Asked about by the founder ("the same UI button like on desktop").
