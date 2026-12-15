@@ -1,6 +1,6 @@
 """The three stories of the contract's §5, as steps on the model. Each step: its ID, title, case IDs, the call as the
 agent writes it, the operation, and the prose that is not data (how it is found, what differs from today, the check)."""
-from model import Defs, World, Refused, addr_of_def
+from model import Defs, World
 
 def catalog():
     d = Defs()
