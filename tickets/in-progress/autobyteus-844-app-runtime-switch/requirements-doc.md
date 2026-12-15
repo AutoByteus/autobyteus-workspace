@@ -2,8 +2,8 @@
 
 ## Document Status
 
-- Status: `Approved` (SR-002).
-- Current solution revision ID: `SR-002`
+- Status: `Approved` (SR-007).
+- Current solution revision ID: `SR-007`
 - Package identifier: `autobyteus-844-app-runtime-switch`
 - Request / ticket: Project Task `autobyteus-844` (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's word of 2026-12-14
@@ -12,7 +12,8 @@
 - Approved by and reference: Solution Designer within the founder's direction, user informed.
   - The founder's direction, 2026-12-14, in the Solution Designer's conversation: "enable the runtime model switch for individual apps … otherwise the user is locked to one runtime … very nicely architectured … in the future when we built other vertical AI applications it … becomes … a general feature", and "the majority of vertical AI applications will have … this agent chat window, otherwise we will not … design this universal vertical application framework".
   - DEC-008 (switch at any time, option B) follows from it. DEC-001 was asked twice and not answered, so I decided it as recommended. The founder was told in the same conversation and can still change it.
-- Exact approved requirements baseline: this document at SR-002.
+  - SR-007 (2026-12-15): the founder added the release to this ticket's requirements, in the Solution Designer's conversation: "Please add a release in the requirements for this ticket as well", in answer to the four-step release question. REQ-013, AC-016, DEC-009.
+- Exact approved requirements baseline: this document at SR-007.
 - Behavior-defining supplements: the Product Team's design of the app chat card and picker (to be requested after DEC-001; L14).
 
 ## Problem And Desired Outcome
@@ -74,13 +75,14 @@
 - UC-001..UC-009, UC-011, UC-013, UC-014: the SDK chat panel, the platform contract the panel and an app's backend use, and the server's continue and switch for an app's run.
 - Lead Radar's handler (UC-008).
 - What an existing install sees (UC-010).
+- The release (REQ-013, DEC-009): an AutoByteus beta, the SDK packages 0.5.0 on npm, Lead Radar 1.3.0 and its listing, in that order.
 
 ### Out Of Scope
 
 - autobyteus-771's own scope: the proposal, the router's ask and the switch records. This ticket reads its pick (DEC-002).
 - Proofline (it has no agent chat, I-15).
 - The main product's card itself (preserved).
-- Any release, npm publication or listing change. These are for the founder's word at the end.
+- A stable AutoByteus release (not asked; the beta suffices for the SDK minimum).
 
 ### Non-Goals
 
@@ -119,6 +121,8 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 | REQ-009 | An app built with the new SDK on an AutoByteus without the switch still shows the failure and its reason, and its chat keeps working. | UC-011 | Must | Apps are released separately | — | DEC-006 |
 | REQ-010 | A pick (on the card or in the header) switches this conversation only; it never changes the app's setting for new runs (Lead Radar's Configure and "New searches use"). | UC-002, UC-013 | Must | Settings change only where the user sets them | — | DEC-001 |
 | REQ-012 | The chat panel's header shows the runtime and model the conversation runs on (for a team member: that member's). Whenever the agent is not working, the user can switch it from there with the same picker and model setting as REQ-003, the current model preselected. The switch changes this conversation only and sends nothing; the header shows the new model at once; the next message reaches the new model with the hand-over, and the main product's "Agent runtime changed" row shows in the conversation from then on (the row is written at the hand-over, I-23). While the agent works, changing is not offered. | UC-013, UC-014 | Must | "otherwise the user is locked to one runtime" (founder) | The stored-run switch exists for every run; app runs lack only its sequencing (I-08) | DEC-008 |
+| DEC-009 | Is the release part of this ticket? | Releases need the founder's word (the Task) | Release all four in order, some, or none | All four, in order (beta → SDK 0.5.0 → Lead Radar 1.3.0 → listing). SDK version 0.5.0 and Lead Radar 1.3.0 because both add features without breaking (RELEASE.md versioning) | The founder, 2026-12-15 | Decided: all four |
+| REQ-013 | This ticket ships: an AutoByteus beta carrying the server side, then the four SDK packages at 0.5.0 on npm (minimum AutoByteus version: that beta), then Lead Radar 1.3.0 built on SDK 0.5.0, then Lead Radar's listing at 1.3.0. Each step passes its own release guide's gates (AutoByteus `RELEASE.md`; Lead Radar's `RELEASE.md`, including its live gate: a real Tavily search and live model runs, keys from the test vault only). A step starts only after the one before it is published and verified. | UC-010, all | Must | The founder: the switch reaches users through an update they click | `RELEASE.md` (Application SDK packages: minimum must be a released `v*`); I-18 | DEC-009 |
 | REQ-011 | Everything above works the same on the desktop (Studio's app view) and on the phone, and in the standalone application host. | UC-001..UC-009 | Must | "on phone and desktop" (Task) | The page routes serve all three (I-11) | Task |
 
 ## Acceptance Criteria
@@ -140,6 +144,7 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 | AC-013 | REQ-010 | UC-002, UC-013 | After AC-002 and AC-014, start a new Lead Radar search | It runs on the app's configured model; Configure and "New searches use" are unchanged | — | Built server |
 | AC-014 | REQ-012 | UC-013 | A Lead Radar conversation whose last turn completed; open the model from the header, pick another, confirm; then type a question | Header shows the new runtime and model at once; after the question, an "Agent runtime changed" row before it; the question's request on the new model carries the hand-over; the answer arrives in the same conversation | A refused switch: nothing changes, the reason shows | Built server, request capture; desktop and phone screenshots |
 | AC-015 | REQ-012 | UC-013, UC-014 | While the agent works; and in an empty conversation | While working: the model shows but cannot be changed. Empty: no model and no switch | — | Built server; SDK component test |
+| AC-016 | REQ-013 | UC-010 | After merge, in order | (1) The AutoByteus beta is published by its release workflow. (2) `@autobyteus/application-*` 0.5.0 are on npm and `pnpm application-sdk:verify-packed --registry` passes from the tag. (3) Lead Radar 1.3.0 is released with its gates green, the live gate included. (4) The listing offers 1.3.0, and an isolated test node with 1.2.2 installed is offered the update and runs 1.3.0 after updating | A failed step stops the chain; nothing later is published | Release workflow runs and verifications; isolated node, never the founder's node or installed apps |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -208,6 +213,7 @@ None found. autobyteus-771 is related work, not a prerequisite: until it merges,
 | REQ-010 | UC-002 | AC-013 |
 | REQ-012 | UC-013, UC-014 | AC-013, AC-014, AC-015 |
 | REQ-011 | all | AC-012 |
+| REQ-013 | UC-010, all | AC-016 |
 
 ## Architecture Phase Input
 

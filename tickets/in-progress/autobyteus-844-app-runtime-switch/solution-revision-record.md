@@ -10,6 +10,7 @@
 | SR-004 | Design | ARCH-REV-001 (round 1, Fail, Design Impact) | AR-001, AR-002, AR-003 | Design Ready | Design Ready | Design only (DS-002 placement, contract E's offer rule, the shared rule's shape); no requirement change | Ready for architecture review round 2 |
 | SR-005 | Requirements (wording) | The Product Team's UI checked against the requirements (round 1) | F-1..F-8 | Approved / Design Ready (ARCH-REV-002 Pass) | Approved / Design Ready | AC-001 and UC-001 title wording; design-spec contract A `runtimeName` example | UI approved with one change to the Product Team |
 | SR-006 | Design | DI-1 from implementation: a second switch before the next message is refused | DI-1 | Design Ready (ARCH-REV-002 Pass on SR-004) | Design Ready | Design only: contract C's `from` guard and `ALREADY_SWITCHED` meaning; "Pending switch" section; walk row; no requirement change | Ready for architecture review round 3 (SR-006 only) |
+| SR-007 | Requirements | The founder adds the release to this ticket | N/A | Approved (SR-002) | Approved | Scope Guardrail; REQ-013; AC-016; DEC-009 | Approved by the founder; delivery proceeds with the release |
 
 ## Revision Entries
 
@@ -104,3 +105,12 @@
 - Classification: still Large / High; the change touches the shared in-place switch guard, so the architecture review is repeated for SR-006 before the dependent implementation. The implementation engineer continues the work that does not depend on it.
 - Approval: no requirement change; the requirements' approval stands.
 - Review: ARCH-REV-003 Pass (10.0), 2026-12-14. One Low finding, L-1, to fix during implementation: on the Team path the option reaches both `memberStillOn` checks. The reviewer routes to the implementation engineer.
+
+### SR-007 — the release is part of this ticket
+
+- Phase and classification: Requirements, `User change to intended behavior` (scope).
+- Trigger: the delivery engineer asked for the release decision (CRR-003 handoff). I asked the founder whether to release the four steps. He answered (2026-12-15): "Please add a release in the requirements for this ticket as well."
+- Change: releases move from Out Of Scope to In Scope. REQ-013 covers the four steps in order and each release guide's gates, Lead Radar's live gate included. AC-016 says how each step is verified. DEC-009 records the founder's decision. A stable AutoByteus release stays out of scope; the beta suffices.
+- Design impact: none. The release order and versions were already in design-spec migration step 6.
+- Approval: the founder's word, in the requirements and as the release decision.
+- Next action: the delivery engineer merges and runs the chain, step by step.
