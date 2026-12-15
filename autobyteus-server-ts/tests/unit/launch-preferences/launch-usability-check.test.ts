@@ -105,6 +105,29 @@ describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-01
       detail: "Codex App Server isn't signed in on the node the agent would run on (sign in to Codex App Server in Settings → Agent Runtimes for that node)." }]);
   });
 
+  it("reports the exact launch detail for each external runtime the node lists as signed out", async () => {
+    const cases = [
+      [RuntimeKind.CLAUDE_AGENT_SDK,
+        "Claude Agent SDK isn't signed in on the node the agent would run on (sign in to Claude Agent SDK in Settings → Agent Runtimes for that node)."],
+      [RuntimeKind.CODEX_APP_SERVER,
+        "Codex App Server isn't signed in on the node the agent would run on (sign in to Codex App Server in Settings → Agent Runtimes for that node)."],
+      [RuntimeKind.ANTIGRAVITY_CLI,
+        "Antigravity CLI isn't signed in on the node the agent would run on (sign in to Antigravity CLI in Settings → Agent Runtimes for that node)."],
+      [RuntimeKind.GROK_BUILD,
+        "Grok Build isn't signed in on the node the agent would run on (sign in to Grok Build in Settings → Agent Runtimes for that node)."],
+      [RuntimeKind.DEEPSEEK_HARNESS,
+        "DeepSeek Harness isn't signed in on the node the agent would run on (sign in to DeepSeek Harness in Settings → Agent Runtimes for that node)."],
+    ] as const;
+    const usability = checkWith(() => ({ enabled: true, reason: null }));
+    for (const [runtimeKind, detail] of cases) {
+      const result = await usability.check({
+        candidates: [{ runtimeKind, llmModelIdentifier: "plain", llmConfig: null }],
+        context, inherited: null, facts: facts([runtimeKind]), exhaustion: null,
+      });
+      expect(result.verdicts, runtimeKind).toEqual([{ usable: false, reason: "signed_out", detail }]);
+    }
+  });
+
   it("an unavailable runtime that is not signed out keeps runtime_unavailable with its own reason", async () => {
     const result = await checkWith((runtimeKind) => ({ enabled: false, reason: `'${runtimeKind}' command is not available.` })).check({
       candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "plain", llmConfig: null }],
