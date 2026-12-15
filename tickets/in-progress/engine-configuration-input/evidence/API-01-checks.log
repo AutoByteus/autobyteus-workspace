@@ -1,0 +1,17 @@
+# API-01 Tue Dec 15 22:59:59 UTC 2026 e8ec00532c53b5d7571b4f395655eddecd7558aa; iso script, scratch bin via corepack enable pnpm
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+# git diff --stat c091362d25 HEAD outside ticket
+ .../services/application-engine-context-capability-handler.ts  | 10 ++++++++--
+ .../application-engine/services/application-engine-launcher.ts |  4 ++--
+ 2 files changed, 10 insertions(+), 4 deletions(-)
+# git diff --exit-code 37faf47ab8 HEAD outside ticket: 0
+# iso pnpm -C autobyteus-server-ts exec node scripts/integration-test-prerequisites.mjs check
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+Integration test prerequisites are present.
+exit 0
+# Current worker host JS: sha256sum vs IMP-10 before Studio E2E
+e0597cbb22c98374fb89ec2ea5fdd12721c95061fe6cca6fc3d76e1489854b0b  autobyteus-server-ts/dist/application-engine/services/application-engine-context-capability-handler.js
+74004d39144021e5eadd29b2bf332db719a0fa37de52d07392becdcb358dfdb5  autobyteus-server-ts/dist/application-engine/services/application-engine-launcher.js

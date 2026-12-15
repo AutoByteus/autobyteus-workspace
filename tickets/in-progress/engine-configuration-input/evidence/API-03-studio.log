@@ -1,0 +1,22 @@
+# API-03-studio Tue Dec 15 23:00:50 UTC 2026 Linux arm64 Node 22.23.5 pnpm 10.28.2 e8ec00532c, iso as API-01
++ iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-config/application-configuration.e2e.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20a refuses invalid declarations with the field named, and imports valid packages (AC-001) 939ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20b shows the fields in declared order with defaults, and READY when nothing is required (AC-002) 5ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20c gates a required text and a required secret, refuses invalid values with issues and saves valid ones (AC-002, AC-004) 54ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20e the byte search finds a planted value, in plain and JSON-escaped form (search control) 1ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-20d takes a secret Not set -> Set -> Set (replaced) -> Not set, and no response or file ever holds the value (AC-003) 134ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-21 lets the backend read values, resolve the secret for a fake service, see a later save and a restart, and refuses undeclared and foreign keys (AC-005, QR-002) 5256ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-22 redacts the value the backend returns, prints, notifies and sends over a WebSocket, in payloads and in every log (AC-006, QR-001) 1612ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-23 keeps the application answering with a one-character and a digits-only secret (AC-006, RU-1) 108ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-25 blocks entry for a saved choice that stopped being an option, refuses a dropped secret field, and a removal then re-import reads Not set with the values kept (AC-004, AC-008) 2176ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration through the built Studio server > API-24 an agent run calls the app tool: the model-facing tool result and run memory hold the marker, and no byte of the value is anywhere in the data folder (AC-006, AC-007) 1270ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with a read-only vault > API-26 saving a secret into a read-only vault fails value-free, and a removal that cannot reach the vault completes with a value-free warning (AC-003, AC-008) 9580ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > application configuration with a locked vault > API-28 a locked vault shows the secret Unavailable, blocks a required secret, refuses a save value-free, gives the backend VAULT_UNAVAILABLE, and a removal completes leaving an unreachable entry (AC-003, AC-008) 14260ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > secrets of gone applications (autobyteus-39 AC-010…AC-012) > API-29 an invalid application keeps its secret, a gone one loses it on reload, and a package removal takes both (AC-010, AC-011, AC-012) 8289ms
+ ✓ tests/e2e/applications/app-config/application-configuration.e2e.test.ts > secrets of gone applications (autobyteus-39 AC-010…AC-012) > API-31 a deleted application folder is gone (package reload and single-application reload), and a package folder that is gone takes the package's secrets (AC-010, MP-B01, MP-B02) 6308ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  23:00:51
+   Duration  56.44s (transform 247ms, setup 235ms, import 106ms, tests 55.48s, environment 0ms)
+exit 0
