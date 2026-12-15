@@ -1,0 +1,13 @@
+# IMP-09a-ordinary-view-base-file | 0c2b25fa85 | 2026-12-15T06:18:20Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r15-imp-iwQb/scripts/imp-ordinary-base.sh
+## code under test: the base (243af4955b) version of the schema test file (1 file changed, 11 deletions(-)); the rest of the tree is HEAD 0c2b25fa85
+Private net: loopback only; image marker: ls: cannot access '/opt/autobyteus/system-level': No such file or directory
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists, marks read and refuses to clear a waiting notification 30ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > serves multi-argument mutations correctly from a second schema built in the same process 53m
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists package notifications while the skill source registry is unreadable (CR-001) 12ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads and switches the Update checks setting (on by default) 4ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an int
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+## restored: the tree is clean
+# exit 0

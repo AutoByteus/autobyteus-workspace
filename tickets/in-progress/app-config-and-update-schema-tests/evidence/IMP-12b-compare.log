@@ -1,0 +1,33 @@
+# IMP-12b-compare | 0c2b25fa85 | 2026-12-15T06:41:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r15-imp-iwQb/scripts/imp-unit-compare.py
+# before (base code):  Test Files 4 failed | 1250 passed | 5 skipped (1259) |  Tests 6 failed | 10879 passed | 15 skipped (10900)
+# after  (the change): Test Files 2 failed | 1252 passed | 5 skipped (1259) |  Tests 4 failed | 10881 passed | 15 skipped (10900)
+# files with a result line: before 1259, after 1259
+# failing cases: before 6, after 4
+
+## failing before and not after (fixed): 3
+   - tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+   - tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+
+## failing after and not before (new): 1
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+
+## files whose test count or status differs:
+    tests/unit/api/graphql/updates/update-notifications-schema.test.ts ('❯', 5) -> ('✓', 5)
+    tests/unit/config/app-config.test.ts ('❯', 47) -> ('✓', 47)
+
+## failing in both (the known-red list at the base): 3
+    tests/architecture/others/web-generated-graphql-current.test.ts 1 case(s)
+    tests/unit/api/rest/user-files/user-file-routes.test.ts 2 case(s)
+
+## the ETag flake family (user-file-routes F3, F9–F15), failing cases by run:
+   before: ['F11 org member file change', 'F14 message reference, Org root', 'F9 run file change']
+   after:  ['F11 org member file change', 'F14 message reference, Org root', 'F3 uploaded media']
+
+## the two target files' failing cases at the base: 2 | of them fixed: 2 | failing after: 0
+   base red: tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval
+   base red: tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+## fixed outside the flake family: 2 | newly failing outside the flake family: 0
+## result: both target failures fixed and nothing else changed outside the flake family: True
+# exit 0

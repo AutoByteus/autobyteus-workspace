@@ -1,0 +1,58 @@
+# IMP-10-nobody-after | 0c2b25fa85 | 2026-12-15T06:17:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r15-imp-iwQb/scripts/imp-nobody-run.sh tests/unit/api/graphql/updates/update-notifications-schema.test.ts tests/unit/config/app-config.test.ts
+Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; CapEff=0000000000000000 CapBnd=0000000000000000; network interfaces (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists, marks read and refuses to clear a waiting notification 26ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > serves multi-argument mutations correctly from a second schema built in the same process 55ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists package notifications while the skill source registry is unreadable (CR-001) 12ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads and switches the Update checks setting (on by default) 4ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range 8ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > throws if AUTOBYTEUS_SERVER_HOST is missing 6ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > initializes base URL and sqlite db path when sqlite DB config is selected 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > ignores an inherited DATABASE_URL: the database is the data folder's own, and the process value is left alone 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > retires DATABASE_URL, DB_TYPE and AUTOBYTEUS_LOG_DIR lines from the data folder's .env (file only; other bytes unchanged) 5ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=development: development.db 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=test: test.db 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=production: production.db 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > names the database by APP_ENV=staging: production.db 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > publishes the data folder's memory location, replacing an inherited AUTOBYTEUS_MEMORY_DIR 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting DATABASE_URL 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting DB_TYPE 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > refuses to set the retired location setting AUTOBYTEUS_LOG_DIR 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > throws if getBaseUrl is called before initialize 0ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > sets custom app data dir when valid 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > accepts an initial app data dir in the constructor 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > clears stale AUTOBYTEUS_MEMORY_DIR when switching to a custom app data dir 6ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > throws when setting custom app data dir after initialize 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > throws when setting custom app data dir for non-existent path 1ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > returns additional skills dirs that exist 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > returns additional agent package roots that are absolute and exist 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > returns every registered agent package root, including missing ones, absolute and deduplicated 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > returns additional application package roots that are absolute, existing, and deduplicated 3ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > exposes md-centric agent/team path helpers 5ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > sets and gets config values and updates the env file 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > discards the exact retired stream-parser key while preserving unrelated settings 9ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > discards the removed Skill Improvement settings and leaves every other line byte-identical (F-7) 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > discards the removed Applications switch (ENABLE_APPLICATIONS=true) and refuses to write it (autobyteus-774 AC-008) 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > discards the removed Applications switch (ENABLE_APPLICATIONS=false) and refuses to write it (autobyteus-774 AC-008) 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > rejects the exact retired key through normal and durable writes 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only 4ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > durably replaces the env file before publishing runtime state 13ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > preserves the exact env file mode under a restrictive process umask 5ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > keeps file and runtime state unchanged when durable replacement fails before commit 6ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > requires initialization and retains the sensitive-setting guard for durable writes 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > creates temp workspace directory under the app data dir by default 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > resolves AUTOBYTEUS_TEMP_WORKSPACE_DIR relative to app data dir 2ms
+ ✓ tests/unit/config/app-config.test.ts > AppConfig > loadEnvironment returns false when .env is missing 3ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-3.1-flash-tts-preview before runtime and preserves unrelated bytes and mode 6ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-2.5-flash-tts before runtime and preserves unrelated bytes and mode 6ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates gemini-2.5-pro-tts before runtime and preserves unrelated bytes and mode 5ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection undefined 3ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection  2ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection gemini-3.8-flash-lite-tts 2ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection gpt-4o-mini-tts 2ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > does not rewrite non-retired selection unknown-model 2ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > migrates the file but preserves an inherited current override 4ms
+ ✓ tests/unit/config/app-config.test.ts > saved retired speech selection migration > rejects an inherited retired override without rewriting the file 2ms
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+# exit 0

@@ -1,0 +1,8 @@
+# IMP-08b-boundaries | 6d66a29b1c | 2026-12-15T06:47:31Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r15-imp-iwQb/scripts/imp-boundaries.py
+Private net: loopback only
+BOUNDARY: only the two defaults differ and both are false
+BOUNDARY: one exact refusal, real sibling write, original writer restored
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+# exit 0

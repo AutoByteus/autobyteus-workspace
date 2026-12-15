@@ -1,0 +1,9 @@
+# IMP-15a-test-catalog | 0c2b25fa85 | 2026-12-15T06:20:31Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm check:test-catalog
+Private net: loopback only
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/app-config-and-update-schema-tests
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3618 test files in 65 groups, 718 folder lines; OK
+# exit 0

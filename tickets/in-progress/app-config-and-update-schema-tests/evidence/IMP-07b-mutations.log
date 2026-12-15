@@ -1,0 +1,18 @@
+# IMP-07b-mutations | 6d66a29b1c | 2026-12-15T06:42:29Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/98r15-imp-iwQb/scripts/imp-final-mutations.py
+
+## SCH-control (the committed file, unmutated): exit 0; passed 5 of 5
+
+## APP-control (the committed file, unmutated): exit 0; passed 47 of 47
+
+## M1 SCH: the node-policy mock is removed (the real image-node answers): exit 1; passed 4 of 5
+   failed: Update notifications through the renderer's GraphQL documents reads the automation settings (default :: AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) } at /home/autobyteus/workspace/.codex/wo
+
+## M2 SCH: the mock answers the image node's `true` for the two defaults (the opposite): exit 1; passed 4 of 5
+   failed: Update notifications through the renderer's GraphQL documents reads the automation settings (default :: AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) } at /home/autobyteus/workspace/.codex/wo
+
+## M7 APP (observed, not assumed): the spy refuses every path, not only the case's .env (the exact-path test removed): exit 0; passed 47 of 47
+   observed: 0 failed case(s) (no expectation recorded beforehand)
+
+## result: every mutant behaves as expected (failing mutants fail only the case under repair; controls pass) and the controls pass
+# exit 0
