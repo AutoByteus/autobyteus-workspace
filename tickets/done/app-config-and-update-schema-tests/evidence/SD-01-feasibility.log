@@ -10,7 +10,7 @@ index cd772f21fd..371e6dd297 100644
 @@ -14,6 +14,15 @@ import { UpdateNotificationService } from "../../../../../src/update-notificatio
  import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
  import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
- 
+
 +// An ordinary node: not an AutoByteus image (whose marker turns agent-runtime updates and checks on, autobyteus-344)
 +// and not the desktop's own node. The image node's defaults have their own tests (update-automation-settings-service
 +// and agent-runtime-node-policy tests).
@@ -30,7 +30,7 @@ index 1256f35146..28c886cbf4 100644
 @@ -6,6 +6,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  import { AppConfig, AppConfigError } from "../../../src/config/app-config.js";
  import { toPrismaSqliteUrl } from "../../../src/config/application-database-location.js";
- 
+
 +// Whether this process may write a file whose mode forbids it (root, or a process with CAP_DAC_OVERRIDE, may).
 +const writesIgnoreMode = (() => {
 +  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-config-mode-probe-"));
@@ -66,10 +66,10 @@ index 1256f35146..28c886cbf4 100644
      await fsPromises.chmod(envPath, 0o400);
 +    const readOnly = refuseWritesWhereModeIsIgnored(envPath);
      const config = new AppConfig({ appDataDir: configDir });
- 
+
      config.initialize();
 +    readOnly?.mockRestore();
- 
+
      expect(config.get("AUTOBYTEUS_STREAM_PARSER")).toBeUndefined();
      expect(process.env.AUTOBYTEUS_STREAM_PARSER).toBeUndefined();
 
