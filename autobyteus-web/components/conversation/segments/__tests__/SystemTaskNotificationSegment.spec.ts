@@ -346,6 +346,16 @@ describe('the automatic switch notice (autobyteus-771 DEC-025)', () => {
     expect(row.get('pre').text()).toBe(content);
   });
 
+  it('groups Claude thinking settings from the stored launch and keeps other options separate', async () => {
+    const llmConfig = { thinking_enabled: true, reasoning_effort: 'high', service_tier: 'fast' };
+    const data = { ...details, to: { ...details.to, llmConfig } };
+    expect(notice(data).get(body).text()).toContain('sonnet · thinking on, high · service tier: fast.');
+    await localizationRuntime.setPreference('zh-CN');
+    try {
+      expect(notice(data).get(body).text()).toContain('sonnet · 思考强度 开、high · service tier: fast。');
+    } finally { await localizationRuntime.setPreference('en'); }
+  });
+
   it('localizes the summary and keeps the reason literal', async () => {
     await localizationRuntime.setPreference('zh-CN');
     try {
