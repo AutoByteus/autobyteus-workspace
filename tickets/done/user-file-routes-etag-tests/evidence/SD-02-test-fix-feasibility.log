@@ -1,0 +1,122 @@
+# SD-02: test-only fix feasibility, autobyteus-111, 2026-12-15T07:23:59Z
+base: ef1543f079c3517599485a969ea432e2e3b57156; uid 0; /tmp overlayfs, ctime ticks 1 ms (SD-01)
+
+## Base (no change), the file alone, 3 runs (this worktree, 2026-12-15)
+4 failed | 20 passed (F3, F9, F11, F14); 1 failed | 23 passed (F10); 2 failed | 22 passed (F10, F15)
+
+## Trial diff (tests only; reverted after the trial)
+diff --git a/autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts b/autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts
+index b035dab60c..f29abb834a 100644
+--- a/autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts
++++ b/autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts
+@@ -3,6 +3,7 @@ import os from "node:os";
+ import path from "node:path";
+ import fastify, { type FastifyInstance } from "fastify";
+ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++import type { UserFileStat } from "../../../../../src/api/rest/user-file-reply.js";
+
+ // autobyteus-416 AC-007: the user-file routes F3 and F9–F15 answer HTML, SVG and XML files with
+ // `Content-Security-Policy: sandbox allow-scripts` and `nosniff` (F1/F2: workspaces.test.ts;
+@@ -18,6 +19,7 @@ vi.mock("../../../../../src/run-history/services/run-file-change-projection-serv
+ }));
+
+ const { registerFileRoutes } = await import("../../../../../src/api/rest/files.js");
++const { sendUserFile } = await import("../../../../../src/api/rest/user-file-reply.js");
+ const { registerRunFileChangeRoutes } = await import("../../../../../src/api/rest/run-file-changes.js");
+ const { registerCollaborationMessageReferenceRoutes } = await import("../../../../../src/api/rest/collaboration-message-references.js");
+ const { setProcessMessageReferenceContentReader } = await import("../../../../../src/run-history/services/message-reference-content-reader.js");
+@@ -127,18 +129,25 @@ describe("user-file routes F3, F9–F15", () => {
+     const etagNow = async () => String((await app.inject({ method: "GET", url: urlFor(file.name) })).headers.etag);
+     // A whole second, so the times set back are exactly the times read before.
+     const second = new Date(Math.floor(Date.now() / 1000) * 1000);
+-    const rewrite = (write: (body: string) => void) => {
++    // The change time comes from the kernel's clock, which steps in ticks (1 ms here, up to seconds elsewhere). An
++    // in-place rewrite is told apart only by it, so the test sets the times back until the change time has left the tick
++    // of the version before. Two in-place rewrites within one tick keep the version: autobyteus-113.
++    const rewrite = (write: (body: string) => void, untilChangeTimeMoves = false) => {
++      const before = fs.statSync(filePath).ctimeMs;
+       const body = file.body.replace("a", "b");
+       expect(body.length).toBe(file.body.length);
+       write(body);
+-      fs.utimesSync(filePath, second, second);
++      const deadline = Date.now() + 3000;
++      do fs.utimesSync(filePath, second, second);
++      while (untilChangeTimeMoves && fs.statSync(filePath).ctimeMs === before && Date.now() < deadline);
++      if (untilChangeTimeMoves) expect(fs.statSync(filePath).ctimeMs).not.toBe(before);
+       expect(fs.statSync(filePath).mtimeMs).toBe(second.getTime());
+       return body;
+     };
+     try {
+       fs.utimesSync(filePath, second, second);
+       const original = await etagNow();
+-      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body));
++      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body), true);
+       const afterInPlace = await etagNow();
+       expect(afterInPlace).not.toBe(original);
+       const stale = await app.inject({ method: "GET", url: urlFor(file.name), headers: { "if-none-match": original } });
+@@ -154,6 +163,30 @@ describe("user-file routes F3, F9–F15", () => {
+     }
+   });
+
++  // 654-J1 with the times set by the test: the version tells apart a rewrite by its modification time, its change time
++  // (in place) or its inode (replaced), each alone; the same stat keeps it.
++  it("the version tells apart a change of modification time, change time or inode alone", async () => {
++    const filePath = pathOf(FILES[2].name);
++    const real = fs.statSync(filePath);
++    const base = { size: real.size, mtimeMs: 1_700_000_000_000, ctimeMs: 1_700_000_000_000, ino: real.ino };
++    let stat: UserFileStat = base;
++    const local = fastify();
++    local.get("/version", (request, reply) => sendUserFile(reply, { mimeType: FILES[2].mime, path: filePath, stat }, request));
++    const etagOf = async (next: UserFileStat) => {
++      stat = next;
++      return String((await local.inject({ method: "GET", url: "/version" })).headers.etag);
++    };
++    try {
++      const original = await etagOf(base);
++      expect(await etagOf({ ...base })).toBe(original);
++      for (const changed of [{ mtimeMs: base.mtimeMs + 1 }, { ctimeMs: base.ctimeMs + 1 }, { ino: base.ino + 1 }]) {
++        expect(await etagOf({ ...base, ...changed })).not.toBe(original);
++      }
++    } finally {
++      await local.close();
++    }
++  });
++
+   // autobyteus-642 AC-001: a message reference answers a range outside the file with 416, and the whole file (200, its
+   // length) without a range or for several ranges.
+   it.each(routes.filter(([label]) => label.includes("message reference")))("%s: 416 outside the file, 200 whole otherwise", async (_label, urlFor) => {
+
+## Trial: the file alone, 30 runs
+     30       Tests  25 passed (25)
+
+## Mutations of src/api/rest/user-file-reply.ts versionOf (each reverted), the file alone, 3 runs each
+mutation [${stat.size}-${stat.mtimeMs}-0-${stat.ino}] run 1:       Tests  8 failed | 17 passed (25)
+mutation [${stat.size}-${stat.mtimeMs}-0-${stat.ino}] run 2:       Tests  8 failed | 17 passed (25)
+mutation [${stat.size}-${stat.mtimeMs}-0-${stat.ino}] run 3:       Tests  8 failed | 17 passed (25)
+mutation [${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-0] run 1:       Tests  1 failed | 24 passed (25)
+mutation [${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-0] run 2:       Tests  2 failed | 23 passed (25)
+mutation [${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-0] run 3:       Tests  2 failed | 23 passed (25)
+mutation [${stat.size}-0-${stat.ctimeMs}-${stat.ino}] run 1:       Tests  1 failed | 24 passed (25)
+mutation [${stat.size}-0-${stat.ctimeMs}-${stat.ino}] run 2:       Tests  1 failed | 24 passed (25)
+mutation [${stat.size}-0-${stat.ctimeMs}-${stat.ino}] run 3:       Tests  1 failed | 24 passed (25)
+Earlier trial without the controlled-stat case (in-place wait only): no-ctime 7 failed x3; no-inode caught in 3 of 5 runs only:
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+m1 no-ctime run 1:       Tests  7 failed | 17 passed (24)
+m1 no-ctime run 2:       Tests  7 failed | 17 passed (24)
+m1 no-ctime run 3:       Tests  7 failed | 17 passed (24)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+m2 no-ino run 1:       Tests  24 passed (24)
+m2 no-ino run 2:       Tests  1 failed | 23 passed (24)
+m2 no-ino run 3:       Tests  1 failed | 23 passed (24)
+m2 no-ino run 4:       Tests  1 failed | 23 passed (24)
+m2 no-ino run 5:       Tests  24 passed (24)
+
+## Server typecheck (scripts/typecheck.mjs) with the trial
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.3s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 56.9s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## Base (no change) with TMPDIR on the workspace mount (fine-grained times, SD-01 A: 0/200 shared versions), 5 runs
+      5       Tests  24 passed (24)
+(The flake follows the filesystem's timestamp tick, not the code path; a temporary folder there stands in for an ordinary machine's.)

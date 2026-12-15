@@ -1,0 +1,5 @@
+# IMP-12b-license | db7ec490f2 | 2026-12-15T07:32:21Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9938
+# exit 0

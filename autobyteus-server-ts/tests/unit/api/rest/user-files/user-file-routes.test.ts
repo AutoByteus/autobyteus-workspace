@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import fastify, { type FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import type { UserFileStat } from "../../../../../src/api/rest/user-file-reply.js";
 
 // autobyteus-416 AC-007: the user-file routes F3 and F9–F15 answer HTML, SVG and XML files with
 // `Content-Security-Policy: sandbox allow-scripts` and `nosniff` (F1/F2: workspaces.test.ts;
@@ -18,6 +19,7 @@ vi.mock("../../../../../src/run-history/services/run-file-change-projection-serv
 }));
 
 const { registerFileRoutes } = await import("../../../../../src/api/rest/files.js");
+const { sendUserFile } = await import("../../../../../src/api/rest/user-file-reply.js");
 const { registerRunFileChangeRoutes } = await import("../../../../../src/api/rest/run-file-changes.js");
 const { registerCollaborationMessageReferenceRoutes } = await import("../../../../../src/api/rest/collaboration-message-references.js");
 const { setProcessMessageReferenceContentReader } = await import("../../../../../src/run-history/services/message-reference-content-reader.js");
@@ -127,18 +129,26 @@ describe("user-file routes F3, F9–F15", () => {
     const etagNow = async () => String((await app.inject({ method: "GET", url: urlFor(file.name) })).headers.etag);
     // A whole second, so the times set back are exactly the times read before.
     const second = new Date(Math.floor(Date.now() / 1000) * 1000);
-    const rewrite = (write: (body: string) => void) => {
+    // Only ctime distinguishes the in-place write. The kernel advances it in ticks (1 ms here), so
+    // restore mtime until ctime leaves the previous tick. Same-tick rewrites can still share an ETag
+    // (autobyteus-113). A replacement has a new inode and needs no wait.
+    const rewrite = (write: (body: string) => void, untilChangeTimeMoves = false) => {
+      const before = fs.statSync(filePath).ctimeMs;
       const body = file.body.replace("a", "b");
       expect(body.length).toBe(file.body.length);
       write(body);
-      fs.utimesSync(filePath, second, second);
+      const deadline = performance.now() + 3_000;
+      do {
+        fs.utimesSync(filePath, second, second);
+      } while (untilChangeTimeMoves && fs.statSync(filePath).ctimeMs === before && performance.now() < deadline);
+      if (untilChangeTimeMoves) expect(fs.statSync(filePath).ctimeMs).not.toBe(before);
       expect(fs.statSync(filePath).mtimeMs).toBe(second.getTime());
       return body;
     };
     try {
       fs.utimesSync(filePath, second, second);
       const original = await etagNow();
-      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body));
+      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body), true);
       const afterInPlace = await etagNow();
       expect(afterInPlace).not.toBe(original);
       const stale = await app.inject({ method: "GET", url: urlFor(file.name), headers: { "if-none-match": original } });
@@ -151,6 +161,34 @@ describe("user-file routes F3, F9–F15", () => {
       expect(await etagNow()).not.toBe(afterInPlace);
     } finally {
       fs.writeFileSync(filePath, file.body);
+    }
+  });
+
+  // 654-J1 with the times set by the test: the version tells apart a rewrite by its modification time, its change time
+  // (in place) or its inode (replaced), each alone; the same stat keeps it.
+  it("the version tells apart a change of modification time, change time or inode alone", async () => {
+    const file = FILES[2];
+    const filePath = pathOf(file.name);
+    const real = fs.statSync(filePath);
+    const base = { size: real.size, mtimeMs: 1_700_000_000_000, ctimeMs: 1_700_000_000_000, ino: real.ino };
+    let stat: UserFileStat = base;
+    const local = fastify();
+    local.get("/version", (request, reply) => sendUserFile(reply, { mimeType: file.mime, path: filePath, stat }, request));
+    const etagOf = async (next: UserFileStat) => {
+      stat = next;
+      const response = await local.inject({ method: "GET", url: "/version" });
+      expect(response.statusCode).toBe(200);
+      expect(response.headers.etag).toBeTypeOf("string");
+      return response.headers.etag;
+    };
+    try {
+      const original = await etagOf(base);
+      expect(await etagOf({ ...base })).toBe(original);
+      expect(await etagOf({ ...base, mtimeMs: base.mtimeMs + 1 })).not.toBe(original);
+      expect(await etagOf({ ...base, ctimeMs: base.ctimeMs + 1 })).not.toBe(original);
+      expect(await etagOf({ ...base, ino: base.ino + 1 })).not.toBe(original);
+    } finally {
+      await local.close();
     }
   });
 
