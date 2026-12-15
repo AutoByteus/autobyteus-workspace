@@ -7,7 +7,7 @@ import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../../src/agent-execution/dom
 import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
+import { expectRequestProcedure, requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
 
 type Behaviour = "answer" | "silent" | "fail_turn";
 
@@ -112,7 +112,7 @@ describe("ModelRouter (DS-003)", () => {
     expect(text).toContain("- /set/implementation_engineer — implementation engineer: Engineer: Implements the design.\n  Why it needs a launch: no default. It must stay on codex_app_server.");
     expect(text).toContain("Already set: /set/solution_designer → claude_agent_sdk / sonnet (agent default)");
     expect(text).not.toMatch(/Task kinds used|earlier switches|last 30 days/);
-    expect(text).toContain('First read your saved routing knowledge as instructed. Then call list_available_agent_runtimes');
+    expectRequestProcedure(text);
     expect(text).not.toContain("knowledge.md");
     expect(text).not.toMatch(/Usable now|gpt-sol|effort:|Delegated from|deepseek-chat/);
     expect(text).toContain("propose_runtime_and_model");

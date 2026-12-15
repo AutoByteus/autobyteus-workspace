@@ -7,7 +7,7 @@ import { ModelRouter } from "../../../src/model-routing/services/model-router.js
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import type { ModelRouting } from "../../../src/model-routing/services/model-routing-binding.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { nodeFacts, requestFacts, testSessions } from "./model-routing-fixtures.js";
+import { nodeFacts, expectRequestProcedure, requestFacts, testSessions } from "./model-routing-fixtures.js";
 
 /** A switch request for an agent whose Codex limit was reached; Claude and AutoByteus are usable. */
 const switchRequest = (): RuntimeRequest => ({
@@ -110,7 +110,7 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     expect(text).toContain("Why it needs a launch: its usage limit was reached on codex_app_server / gpt-sol; it resets 2026-11-27 09:00 UTC.");
     expect(text).not.toMatch(/Usable now|gpt-mini|claude_agent_sdk|sonnet|opus|deepseek-chat/);
     expect(text).not.toMatch(/last 30 days|earlier switches|Task kinds used/);
-    expect(text).toContain('First read your saved routing knowledge as instructed. Then call list_available_agent_runtimes');
+    expectRequestProcedure(text);
     expect(text).not.toContain("knowledge.md");
   });
 

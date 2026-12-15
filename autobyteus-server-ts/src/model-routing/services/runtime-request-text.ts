@@ -36,7 +36,16 @@ export const buildRuntimeRequestText = (input: Readonly<{
   const duration = [minutes ? `${minutes} minute${minutes === 1 ? "" : "s"}` : "",
     seconds % 60 ? `${seconds % 60} second${seconds % 60 === 1 ? "" : "s"}` : ""].filter(Boolean).join(" ");
   const lines = [
-    `Runtime request ${requestId}. ${request.agents.length === 1 ? "An agent needs" : "These agents need"} a launch: a runtime, a model and its settings. First read your saved routing knowledge as instructed. Then call list_available_agent_runtimes for this node and answer with propose_runtime_and_model (requestId "${requestId}"), one choice per agent listed, each with its settings ({} when the model has none), a short task kind and a one-sentence reason. Answer within ${duration}.`,
+    [
+      `Runtime request ${requestId}. ${request.agents.length === 1 ? "An agent needs" : "These agents need"} a launch: a runtime, a model and its settings.`,
+      "First read your saved routing knowledge as instructed.",
+      "If the file is missing or does not cover an agent or this kind of work, learn before choosing: call search_memory, read the matching journal lines and record what you learn in your saved knowledge.",
+      "Then call list_available_agent_runtimes for this node without arguments. The full list omits settings.",
+      "For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings.",
+      "Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values.",
+      `Answer with propose_runtime_and_model (requestId "${requestId}"), one choice per agent listed, each with its settings, a short task kind and a one-sentence reason.`,
+      `Do not study after answering. Answer within ${duration}.`,
+    ].join(" "),
     "",
     ...(delegation && task ? [
       `Task${task.taskKey ? ` ${task.taskKey}` : ""}: "${task.title}"`,
