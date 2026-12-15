@@ -2,7 +2,7 @@
 base: a4048795bb0918e2ee8175bef11d4922cf043357; uid 0; corepack 0.36.0; Node v22.23.5; 'pnpm' on PATH = /tmp/pnpmbin/pnpm -> corepack shim
 Offline = `unshare --net` (no interface up, no route, no DNS).
 Pins: root package.json pnpm@10.28.2; autobyteus-web/package.json pnpm@10.28.1 (since b1c89884e6, 2026-02-26)
-This machine's corepack cache (~/.cache/node/corepack/v1/pnpm): 10.15.0 10.28.1 10.28.2 11.29.0 12.25.1 12.26.0 12.28.0 
+This machine's corepack cache (~/.cache/node/corepack/v1/pnpm): 10.15.0 10.28.1 10.28.2 11.29.0 12.25.1 12.26.0 12.28.0
 corepack's cache folder rule (/usr/lib/node_modules/corepack/dist/lib/corepack.cjs:13018-13019): COREPACK_HOME ?? join(XDG_CACHE_HOME ?? LOCALAPPDATA ?? join(homedir(), win32 ? 'AppData/Local' : '.cache'), 'node/corepack')
 The test runs the check with env { PATH, HOME: scratch, TMPDIR: scratch } only (tests/architecture/others/web-generated-graphql-current.test.ts:31-35, autobyteus-345 6777be781f).
 
@@ -28,7 +28,7 @@ index a711fe01b8..5670e6839b 100644
 @@ -27,10 +27,24 @@ const loadPrintSchema = async (): Promise<typeof printSchemaFn> => {
  const scratch = mkdtempSync(join(tmpdir(), "web-generated-graphql-"));
  afterAll(() => rmSync(scratch, { recursive: true, force: true }));
- 
+
 +/**
 + * The caller's corepack cache, found as corepack finds it. The check runs with a scratch HOME, so without this a corepack
 + * `pnpm` would not see the pinned pnpm the machine already has and would download it again (offline: a red that is not
@@ -49,7 +49,7 @@ index a711fe01b8..5670e6839b 100644
 -  env: { PATH: process.env.PATH ?? "", HOME: scratch, TMPDIR: scratch },
 +  env: { PATH: process.env.PATH ?? "", HOME: scratch, TMPDIR: scratch, ...corepackEnv() },
  });
- 
+
  describe("autobyteus-web/generated/graphql.ts", () => {
 
 == trial, online
@@ -66,7 +66,7 @@ Error: Error when performing the request to https://registry.npmjs.org/pnpm/-/pn
     [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org
       code: 'EAI_AGAIN',
 == trial, offline, COREPACK_HOME=empty, COREPACK_ENABLE_NETWORK=0
-AssertionError: 
+AssertionError:
 Network access disabled by the environment; can't reach https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
       Tests  1 failed (1)
 == trial, offline, generated file made stale (mutation)
