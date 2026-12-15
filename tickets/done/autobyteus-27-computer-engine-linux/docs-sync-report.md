@@ -49,7 +49,12 @@ None.
 - The API-REV-003 round added tests and records only; no product behavior changed since DR-001.
 - `GLOSSARY.md`, not listed in DR-001, was also checked: its Computer and Computer Engine entries name no host platform and stay accurate on Linux.
 
+## DR-003: base `6e736a7a8a`, merge `a853e7a533`
+
+- Result: `No impact`. The new base is two test files and the `1.5.17-beta.6` version bump.
+- No product change in the ticket since DR-002; the records since then are decisions (DEC-040 to DEC-042) and evidence wording.
+
 ## Delivery Continuation
 
 - Result: `Pass` for docs sync.
-- Next delivery action: delivery itself is Blocked, see [handoff-summary.md](handoff-summary.md).
+- Next delivery action: finalization, see [release-deployment-report.md](release-deployment-report.md#repository-finalization).
