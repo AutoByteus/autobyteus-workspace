@@ -361,13 +361,14 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   }, 300_000);
 
   it("MR-05 a default on a model blocked by a used-up limit is skipped with \"blocked until …\" while routing is on, and used as today while off (AC-003)", async () => {
-    await fs.writeFile(usageFile, usageAnswer("2026-11-02T10:00:00Z"));
+    const reset = new Date(Date.now() + 86_400_000).toISOString();
+    await fs.writeFile(usageFile, usageAnswer(reset));
     await setPlan({ mode: "valid", runtime: AGY, model: MODEL, taskKind: "general", reason: "Gemini has limit left." });
     const manager = await delegator();
     const on = await manager.calls(delegate(`/${segment(names.blocked!)}`, "Blocked default, routing on. Reply OK."));
     const onNotes = notesOf(on.result).join(" ");
     evidence["MR-05-on"] = on.result;
-    expect(onNotes, JSON.stringify(on.result)).toContain(`its agent default ${agentRuntimeName(AGY)} / ${BLOCKED} could not be used (${BLOCKED} is blocked until 2026-11-02 10:00 UTC (Retiring · weekly))`);
+    expect(onNotes, JSON.stringify(on.result)).toContain(`its agent default ${agentRuntimeName(AGY)} / ${BLOCKED} could not be used (${BLOCKED} is blocked until ${reset.slice(0, 16).replace("T", " ")} UTC (Retiring · weekly))`);
     expect(onNotes).toContain("chosen by the Model Router (general)");
     await setEnabled(false);
     const off = await manager.calls(delegate(`/${segment(names.blocked!)}`, "Blocked default, routing off. Reply OK."));

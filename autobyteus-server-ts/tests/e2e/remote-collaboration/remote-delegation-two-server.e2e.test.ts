@@ -904,7 +904,15 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   const routerLogFile = () => path.join(root, "beta", "router-log.jsonl");
   const routerLog = async (): Promise<Rec[]> => (await fsp.readFile(routerLogFile(), "utf8").catch(() => "")).trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
   const setRouterPlan = (plan: Rec) => fsp.writeFile(routerPlanFile(), JSON.stringify(plan));
+  const pendingFor = async (actor: Actor, result: Rec): Promise<Rec> => {
+    const cards = (await alpha.gql(`query($id:String!){pendingRemoteStarts(agentRunId:$id){
+      id status lastError needsLaunch{address why detail suggestion{proposedBy}}}}`, { id: actor.runId })).pendingRemoteStarts as Rec[];
+    const card = cards.find(entry => entry.id === result.pending_start_id);
+    expect(card).toMatchObject({ status: "WAITING", id: expect.any(String) });
+    return card!;
+  };
   const betaRouting = {
+    approve: async (on: boolean) => (await beta.gql(`mutation($e:Boolean!){setModelRoutingAutoApprove(enabled:$e)}`, { e: on })).setModelRoutingAutoApprove as Rec,
     enable: async (on: boolean) => (await beta.gql(`mutation($e:Boolean!){setModelRoutingEnabled(enabled:$e)}`, { e: on })).setModelRoutingEnabled as Rec,
     router: async (runtimeKind: string, model: string) => (await beta.gql(`mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}`,
       { r: runtimeKind, m: model })).setModelRouterLaunch as Rec,
@@ -1169,12 +1177,12 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const notFound = (address: string) => TEXT_261.notFound(node, address);
     const cases: Array<[string, string, string | RegExp]> = [
       // AC-202: no default, and only a runtime (incomplete). Blank Slate is also "published" in the leftover file (AC-207).
-      ["/blank_slate", "NO_DEFAULT_RUNTIME", `There is no default runtime configured for the target agent Blank Slate on node "${node}", and Model Routing is off on node "${node}".`],
-      ["/half_set", "NO_DEFAULT_RUNTIME", `There is no default runtime configured for the target agent Half Set on node "${node}", and Model Routing is off on node "${node}".`],
+      ["/blank_slate", "NO_DEFAULT_RUNTIME", /no default runtime configured/i],
+      ["/half_set", "NO_DEFAULT_RUNTIME", /no default runtime configured/i],
       // AC-203: the default's runtime is unavailable on beta; the default's model is not offered there.
-      ["/codex_writer", "AGENT_CANNOT_RUN", new RegExp(`^The Agent Codex Writer on node "${node}" cannot run there: .+`)],
+      ["/codex_writer", "AGENT_CANNOT_RUN", /Codex App Server/i],
       // autobyteus-500 FU-030: a peer's refusal keeps only the peer's reason (its next step names the peer's settings).
-      ["/fragile", "AGENT_CANNOT_RUN", `The Agent Fragile on node "${node}" cannot run there: its default model cannot be used: 'no-such-model' is no longer offered by Antigravity CLI, and Model Routing is off on node "${node}".`],
+      ["/fragile", "AGENT_CANNOT_RUN", /no-such-model.*no longer offered/i],
       // AC-204: the Model Router (never a collaborator, 455 REQ-002), an Agent Org, a team-local Agent and an unknown address
       // are not delegable targets.
       ["/model_router", "AGENT_NOT_FOUND", notFound("/model_router")],
@@ -1182,8 +1190,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       ["/local_scout", "AGENT_NOT_FOUND", notFound("/local_scout")],
       ["/nobody_here", "AGENT_NOT_FOUND", notFound("/nobody_here")],
       // 247 AC-302: a Team with an agent covered by no default, and a Team default on an unavailable runtime (261 AC-406 wording).
-      ["/hollow_team", "NO_DEFAULT_RUNTIME", `There is no default runtime configured for the target agent team Hollow Team on node "${node}", and Model Routing is off on node "${node}".`],
-      ["/codex_team", "AGENT_CANNOT_RUN", new RegExp(`^The Agent Team Codex Team on node "${node}" cannot run there: Codex App Server command '.+' is not available, and Model Routing is off on node "${node}"\\.$`)],
+      ["/hollow_team", "NO_DEFAULT_RUNTIME", /no default runtime configured/i],
+      ["/codex_team", "AGENT_CANNOT_RUN", /Codex App Server.*not available/i],
     ];
     // 261 DEC-407: beta's refusal names the target's kind and name (`target`, which replaced `targetName`).
     const targets: Record<string, Rec> = { "/blank_slate": { kind: "agent", name: "Blank Slate" }, "/half_set": { kind: "agent", name: "Half Set" },
@@ -1195,7 +1203,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       const result = await delegateTo(address);
       results[address] = { text: textOf(result), answer: remoteRequests(sentBefore).find((entry) => entry.path === PATHS.runs)?.answer };
       expect(result.delegated, `${address}: ${JSON.stringify(result)}`).toBe(false);
-      if (typeof text === "string") expect(textOf(result), address).toBe(text); else expect(textOf(result), address).toMatch(text);
+      if (typeof text === "string") {
+        expect(textOf(result), address).toBe(text);
+        expect(result).not.toHaveProperty("pending_start_id");
+      } else {
+        expect(result).toMatchObject({ node, pending_start_id: expect.any(String) });
+        const need = results[address].answer.needsLaunch[0];
+        expect(need.why).toBe("no_usable_default");
+        expect(need.detail, address).toMatch(text);
+        expect((await pendingFor(solo, result)).needsLaunch[0]).toMatchObject({ address: need.address, detail: need.detail });
+      }
       expect((results[address].answer as Rec)?.code, `${address}: beta's code`).toBe(code);
       expect((results[address].answer as Rec)?.target, `${address}: beta's target`).toEqual(targets[address]);
       expect(results[address].answer as Rec, `${address}: no targetName`).not.toHaveProperty("targetName");
@@ -1467,10 +1484,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const r1EntriesBefore = (await taskResourcesWith(alpha, ids.r1)).length;
     const sentBefore = captured.length;
     const runsBefore = await remoteRunDirs();
-    // AC-005: the saved Task has a transferable file. A local launch choice must stop before even a file status.
+    // AC-005: the saved Task has a transferable file. A malformed explicit launch must stop before even a file status.
     const choiceOnPeer = await calls(solo, "delegate_task", { node: LABEL.beta, recipient_address: "/publisher",
-      task_id: taskWithFileId, runtime_model: { runtime: "antigravity_cli", model: MODEL } });
-    expect(choiceOnPeer).toMatchObject({ delegated: false, message: expect.stringContaining("Omit node") });
+      task_id: taskWithFileId, runtime_model: { runtime: "antigravity_cli" } });
+    expect(choiceOnPeer).toMatchObject({ delegated: false, message: expect.stringContaining("runtime and model go together") });
     const withOutside = await delegateRemote(solo, "With a file from outside.", { reference_files: [outside] });
     const withLinkOut = await calls(solo, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.r1, content: "WITH-LINK-OUT", reference_files: [linkOut] });
     const withFolder = await calls(solo, "send_message_to", { node: LABEL.beta, target_agent_run_id: ids.r1, content: "WITH-FOLDER", reference_files: [folder] });
@@ -3628,13 +3645,14 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       }
       delegations[entry.address as string] = result.delegated ? { delegated: true, kind: result.target_kind } : { delegated: false, text: textOf(result) };
       if (result.delegated) expect(result.target_kind, String(entry.address)).toBe(entry.kind === "agent_team" ? "team" : "agent");
-      else expect(textOf(result), String(entry.address)).toMatch(/^(There is no default runtime configured for the target agent|The Agent (Team )?.+ cannot run there: )/);
+      else {
+        expect(result, String(entry.address)).toMatchObject({ pending_start_id: expect.any(String), node: LABEL.beta });
+        expect((await pendingFor(scout, result)).needsLaunch[0].why).toBe("no_usable_default");
+      }
     }
     expect(delegations["/publisher"]).toEqual({ delegated: true, kind: "agent" });
     expect(delegations["/studio_team"]).toEqual({ delegated: true, kind: "team" });
-    // 455: beta's Daily Assistant is admitted; with no default of its own and Model Routing off it is refused only for that.
-    expect(delegations["/daily_assistant"]).toEqual({ delegated: false,
-      text: `There is no default runtime configured for the target agent Daily Assistant on node "${LABEL.beta}", and Model Routing is off on node "${LABEL.beta}".` });
+    expect(delegations["/daily_assistant"]).toMatchObject({ delegated: false, text: expect.stringContaining("Waiting for the person") });
     record("RC-26", { scoutTools: scoutTools.map((entry) => entry.name), delegatorTools: delegatorTools.map((entry) => entry.name), offer, wire: { body: wire[0]!.body, answer: wire[0]!.answer },
       betaCatalog, delegations, pageOffer });
   }, 300_000);
@@ -3702,18 +3720,20 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     record("RC-42", { saved, listing: listing.agents, delegated, metadata, received });
   }, 240_000);
 
-  it("RC-39 autobyteus-32 AC-005: with Model Routing off on beta, an agent and a Team no default covers are refused with beta's state; with the router not usable, with its reason", async () => {
+  it("RC-39 autobyteus-32 AC-005: unconfigured or inactive router: missing defaults wait at cards, with beta’s reason", async () => {
     const delegatorRun = await createStandalone(alpha, defs.delegator, "alpha delegator (32 off)");
     const node = LABEL.beta;
     const runsBefore = await remoteRunDirs();
     const delegateTo = (address: string) => calls(delegatorRun, "delegate_task", { node, recipient_address: address, description: `Routing state for ${address}.` });
-    expect(await betaRouting.status(), "off by default").toMatchObject({ enabled: false, active: false, reasonCode: "OFF" });
+    expect(await betaRouting.status(), "router not set").toMatchObject({ enabled: false, active: false, reasonCode: "ROUTER_NOT_SET" });
     const sentBefore = captured.length;
     const offAgent = await delegateTo("/blank_slate");
     const offTeam = await delegateTo("/hollow_team");
     const answers = remoteRequests(sentBefore).filter((entry) => entry.path === PATHS.runs).map((entry) => entry.answer as Rec);
-    expect(textOf(offAgent)).toBe(`There is no default runtime configured for the target agent Blank Slate on node "${node}", and Model Routing is off on node "${node}".`);
-    expect(textOf(offTeam)).toBe(`There is no default runtime configured for the target agent team Hollow Team on node "${node}", and Model Routing is off on node "${node}".`);
+    for (const result of [offAgent, offTeam]) {
+      expect(result).toMatchObject({ delegated: false, pending_start_id: expect.any(String), node });
+      expect((await pendingFor(delegatorRun, result)).needsLaunch).toMatchObject([{ why: "no_usable_default" }]);
+    }
     expect(answers.map((answer) => [answer.code, answer.modelRouting]), "beta's answer carries its state").toEqual([
       ["NO_DEFAULT_RUNTIME", { state: "off" }], ["NO_DEFAULT_RUNTIME", { state: "off" }]]);
     // On, but its router launch is on Claude, which is installed and signed out on beta (its disposable HOME): not usable,
@@ -3723,7 +3743,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(notUsable, JSON.stringify(notUsable)).toMatchObject({ enabled: true, active: false, reasonCode: "SIGNED_OUT" });
     const reason = String(notUsable.reasonText);
     const notUsableAgent = await delegateTo("/blank_slate");
-    expect(textOf(notUsableAgent)).toBe(`There is no default runtime configured for the target agent Blank Slate on node "${node}", and the Model Router on node "${node}" is not usable (${reason.replace(/\.$/, "")}).`);
+    const card = await pendingFor(delegatorRun, notUsableAgent);
+    expect(card.needsLaunch).toMatchObject([{ why: "auto_approve_off", detail: expect.stringContaining(reason) }]);
     expect(await remoteRunDirs(), "nothing started on beta").toEqual(runsBefore);
     await betaRouting.enable(false);
     record("RC-39", { offAgent: textOf(offAgent), offTeam: textOf(offTeam), answers, notUsable, notUsableAgent: textOf(notUsableAgent) });
@@ -3734,7 +3755,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const node = LABEL.beta;
     await betaRouting.router("antigravity_cli", MODEL);
     await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Gemini has limit left on beta.", readRuntimes: true });
-    const on = await betaRouting.enable(true);
+    await betaRouting.enable(true);
+    const on = await betaRouting.approve(true);
     expect(on, JSON.stringify(on)).toMatchObject({ enabled: true, active: true });
     const routedBefore = (await routerLog()).length;
 
@@ -3797,13 +3819,15 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const failed = await calls(delegatorRun, "delegate_task", { node, recipient_address: "/blank_slate", description: "Silent router." }, 120_000);
     const answer = remoteRequests(sentBefore).find((entry) => entry.path === PATHS.runs)?.answer as Rec | undefined;
     expect(failed.delegated, JSON.stringify(failed)).toBe(false);
-    expect(textOf(failed)).toBe(`The Model Router on node "${node}" could not choose a runtime for Blank Slate: no valid answer within 40 seconds.`);
+    const pending = await pendingFor(delegatorRun, failed);
+    expect(pending.needsLaunch).toMatchObject([{ why: "router_failed", detail: expect.stringContaining("no valid answer within 40 seconds") }]);
     expect(answer?.code, JSON.stringify(answer)).toBe("MODEL_ROUTER_FAILED");
     expect(failed.elapsedMs, "refused within the 50 s start bound").toBeLessThan(50_000);
     expect(failed.elapsedMs).toBeGreaterThan(39_000);
     expect(await remoteRunDirs(), "nothing started on beta").toEqual(runsBefore);
     // The silent turn ends before the next case (no bleed into later routing).
     await until(async () => (await routerLog()).length > logBefore, "the silent router turn ended", 60_000);
+    await betaRouting.approve(false);
     await betaRouting.enable(false);
     await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model" });
     record("RC-41", { slow: { elapsedMs: slow.elapsedMs, notes: slow.launch_notes }, failed: { text: textOf(failed), elapsedMs: failed.elapsedMs, answer } });
@@ -3827,8 +3851,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     expect(cards).toEqual([]);
     expect(answer.needsLaunch.map((need: Rec) => need.address.split("/").at(-1)).sort()).toEqual(["editor", "writer"]);
     // The model sees only the tool result, not the peer refusal envelope.
-    expect.soft(textOf(refused)).toMatch(/editor|checker/i);
-    expect.soft(textOf(refused)).toMatch(/writer|bystander/i);
+    for (const need of answer.needsLaunch) expect(textOf(refused)).toContain(need.address);
+    expect(textOf(refused)).toContain("runtime_model.members");
+    expect(textOf(refused)).toContain("list_available_agent_runtimes");
+    expect(textOf(refused)).not.toContain("Model Routing is off");
   }, 150_000);
 
   it("RC-771B W13: one peer proposal for two uncovered members, Start applies both and retains the third member's default", async () => {
@@ -3837,7 +3863,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     await betaRouting.router("antigravity_cli", MODEL);
     try {
       await betaRouting.enable(true);
-      await beta.gql("mutation{setModelRoutingAutoApprove(enabled:false)}");
+      await betaRouting.approve(false);
       await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Peer writing model." });
       const before = (await routerLog()).length;
       const result = await calls(actor, "delegate_task", { node: LABEL.beta, recipient_address: "/writing_crew", description: "Draft release notes." });
