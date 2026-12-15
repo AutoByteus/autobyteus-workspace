@@ -2,69 +2,108 @@
 
 ## Document Status
 
-- Status: `Ready for Approval` (SR-003 delta: REQ-002 and DEC-002 reopened by the founder; REQ-001, REQ-003…005 stay Approved at SR-002 and are built)
-- Current solution revision ID: `SR-003` (in progress)
+- Status: `Approved` (SR-003)
+- Current solution revision ID: `SR-003`
 - Package identifier: `team-member-stop-729`
-- Request / ticket: autobyteus-729, "Stop on a Team member seems to stop the WHOLE Team, not just that member"
+- Request / ticket: autobyteus-729, rewritten 2026-12-13: "Team members: stopping one member must not stop the others; and changing the team's settings applies to every member" (Part 1: the member stop; Part 2: the former autobyteus-777, screenshot 43.png)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), for the founder
 - Requirements owner: Solution Designer
-- Date: 2026-12-04
-- Approved by and reference: the PM (`/project_task_manager`, run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`) in the founder's name, 2026-12-04, carrying his words "you decide, you know best" on the open questions: DEC-004 decided (b); REQ-002 and REQ-004 approved as proposed; "Approve your requirements and write the DESIGN now". REQ-001 and REQ-003 within the Task's direction (Solution Designer, SR-001).
-- Exact approved requirements baseline / solution revision: this document at SR-002 (REQ-001…005, AC-001…007, SCN-001…004, DEC-001…004)
+- Date: 2026-12-15 (SR-003); SR-002 baseline 2026-12-04
+- Approved by and reference:
+  - SR-002 items still in force (REQ-001, REQ-003, REQ-004, REQ-005; built): the PM in the founder's name, 2026-12-04 (DEC-004 (b)).
+  - Part 1 (REQ-002 rev, REQ-006, REQ-007, REQ-008): **the founder's own words** in this conversation (2026-12-04 and 2026-12-14): "if you click stop, it should stop the individual member instead of [the whole team], because there's some member in the team, they're still working"; "when I'm on the individual agent view the stop should stop the individual agent, when I'm on a team view the stop stops the team"; members "can even use different backend … why stop one agent stopped the whole team, this is weird"; the PM's rewritten Task (2026-12-13).
+  - Part 2 (REQ-009…REQ-012): the rewritten Task (2026-12-13) and **the founder's own proposal** for the confirmation (2026-12-14): "if the user changes the team model and then when they save … maybe there's an overlay asking the user: are you sure, this setting will override all the other ones … and it will also stop all the team members".
+  - The details inside his direction (DEC-007, DEC-008, DEC-009): Solution Designer within the direction, the founder informed in this conversation (2026-12-14), and shown to him again before delivery.
+  - DEC-005 (a): the PM's reading in the founder's name (2026-12-13), to be shown to him before delivery.
+  - REQ-014 and DEC-010 (2026-12-15, this conversation): the founder asked that the user be told, while changing the Team setting, that it propagates to every member; he confirmed the flow "even when the team is running the user can make the changes … during the saving there is a confirmation"; and he asked that the UI be delegated to the Product Team.
+- Exact approved requirements baseline / solution revision: this document at SR-003 (UC-001…UC-014, REQ-001…REQ-014, AC-001…AC-022, DEC-001…DEC-010)
 - Behavior-defining supplements and their approved versions: None
 
 ## Problem And Desired Outcome
 
-- Problem: the founder, on the phone with a Team member open, felt that "the stop button stops the whole team, not the individual". The app has two stops. The composer's Stop ends only the member's current turn. The run's red stop in Settings ends the whole Team, but it sits right next to the member's name and says "Stop run" (phone; "Terminate team"/"Stop <Team>" only as a tooltip on the desktop), with no visible text and no confirmation. On an AGY Team, a member's composer Stop also makes that member grey (offline); when the others have not started, every dot in the Team turns grey, so the Team looks stopped although it still runs.
-- Affected actors or systems: the founder (phone and desktop), every Team and Org member view.
-- Desired outcome: each stop does what its words say, and the words say which agent or which Team it stops; a member's own stop never stops the other members.
-- Observable definition of success: with a member of a three-member Team open, the composer's Stop leaves the other two members working (proved by the stop probe); the Settings stop names the Team it stops in visible text, not beside the member's name.
-
-## Relevant Current And Desired Behavior
-
-| Behavior ID | Kind | Related Scenario IDs | Evidence-Backed Current Behavior | Desired Behavior | Intentionally Preserved Behavior | Investigation Evidence |
-| --- | --- | --- | --- | --- | --- | --- |
-| BEH-001 | User | SCN-001 | The composer's Stop on a member ends only that member's turn; others and the Team keep running | Same, proved on a three-member Team by the stop probe | Member-only interrupt; 461 (no cascade to delegated copies) | Notes BEH-001; repro R1, R2 |
-| BEH-002 | User | SCN-002 | Phone Settings with a member open: red icon beside the member's name, "Stop run", one tap → the whole Team stops | The stop says in visible text which Team it stops ("Stop <Team name>"), on its own line, not beside the member's name; still one tap; still the whole Team | One tap, no confirmation (458 DEC-003); shown for every live run (458 DEC-004); stops the run that holds the agent (458 REQ-008, 522 REQ-003) | Notes BEH-002; repro R3 |
-| BEH-003 | User | SCN-003 | Desktop Settings with a member open: icon right after the member's name; tooltip "Terminate team" or "Stop <Team copy>" | Same wording rule as BEH-002 on the desktop | Desktop stop for a run's own view (agent run, Team/Org view) unchanged | Notes BEH-003 |
-| BEH-004 | User | SCN-004 | Run lists: Team row stop "Terminate team"; member rows have no stop (desktop and phone) | Unchanged | All of it | Notes BEH-004 |
-| BEH-005 | System | SCN-004 | A Team's own status is the highest of its members'; on AGY a member's Stop ends its process (offline); with the others not started, the Team row shows offline (grey) while the Team runs (repro R2 AGY) | REQ-005 (DEC-004 option b): while a Team or Org run is live its own status is never offline; with no member working, starting or in error it shows idle (green) | A stopped Team shows offline; member dots unchanged | Notes BEH-005; repro R2 (AGY, Codex) |
+- Problem:
+  - In a Team member's Settings (phone and desktop), the red stop next to the member's name stops the whole Team (or the whole Team copy). The founder expects it to stop that member only, because the other members may still be working and may even run on different runtimes.
+  - The Team stops as a whole for two reasons:
+    - there is no stop for one member;
+    - the node changes saved settings only on a stopped Team, so Settings had to stop the whole Team before a model change (458 DEC-004).
+  - A Team-level settings change does not reach the members in a predictable way (screenshot 43.png). On a Team copy it changes the Team's default only, and no member changes. On a Team he started, it changes only the members that still match the Team's earlier default.
+- Affected actors or systems: the founder on phone and desktop; Teams he starts and Team copies that agents delegate; the node's Team runs.
+- Desired outcome:
+  - In one agent's view, the stop stops that agent; in the Team's view, the stop stops the Team.
+  - A member's settings can be changed while the Team keeps running.
+  - A Team-level change reaches every member, after a confirmation whenever it would override a member's own setting or stop a working member.
+- Observable definition of success:
+  - With three members working, the member stop on one member leaves the other two working and the Team live.
+  - That member, changed and saved while the Team runs, answers its next message on the new model.
+  - A Team-level model change, once confirmed, shows the new model on every member of both kinds of Team.
 
 ## Stakeholders, Actors, And Outcomes
 
 | Actor / Stakeholder | Goal Or Responsibility | Required Outcome | Important Constraint |
 | --- | --- | --- | --- |
-| Founder (phone, desktop) | Stop one member's work, or stop the Team, knowingly | The control says what it stops before he presses it | One tap kept |
+| Founder (phone, desktop) | Stop or change one member without disturbing the rest; change the whole Team in one step | Each stop stops what its view shows; a Team change reaches every member, and he sees what it overrides and stops before he confirms | One tap for a stop (458 DEC-003); no silent loss of a member's own setting |
+| Teammates (the other members of the Team) | Keep working | Unaffected by a member's stop or a member's Save | Messages to a stopped member are not lost (DEC-005) |
+| A delegating agent (owner of a Team copy) | Keep using its Team copy | The copy stays usable after its members are stopped or changed | 461: stopping something never stops what it delegated |
+
+## Use Cases
+
+| UC ID | Kind | Actor And Trigger | Steps -> Expected Outcome | Error And Refusal Outcomes | Status | Current Behavior (Evidence) | Desired Behavior | Validity And Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| UC-001 | User | Founder; the composer Stop in a member's conversation (phone, desktop) | Press Stop while the member works -> only that member's turn ends; the other members and the Team keep running | Not connected: "Stop was not sent…" (533) | Passing through | Built in SR-002 (REQ-001, REQ-004; SGD-01…09 pass) | Same as current | Supported Normal Scenario; his report, repro R1/R2 |
+| UC-002 | User | Founder; the stop in a member's Settings, "This agent" view, of a Team he started (phone and desktop) | Press the stop -> that member's turn ends and it stops (shows stopped, grey); the other members keep working; the Team stays live; runs that member delegated are unchanged | The stop fails: the node's message shows, the member is as before | Changed | The stop stops the whole Team (investigation A-12, A-36; repro R3) | Only that member stops | Supported Normal Scenario; the founder's words and screenshot (A-21) |
+| UC-003 | User | Founder; the same stop in a Team copy member's Settings (desktop, in the hub run's Settings; phone, the copy member's Settings) | as UC-002, within the Team copy | as UC-002 | Changed | The stop stops the whole Team copy (A-12, A-22: "never that one member") | Only that member stops | Supported Normal Scenario; his screenshot is exactly this case (A-21) |
+| UC-004 | User | Founder; a stopped member's Settings, "This agent", while its Team runs | Change runtime, model or thinking -> Save -> that member's saved settings change; the other members and the Team are unchanged; the member's next message starts it on the new settings | The node refuses (model unavailable, the member started again in the meantime, settings changed elsewhere): the message shows and nothing is saved | New | No current supported behavior: a live Team's settings cannot be saved (`RUN_ACTIVE`, A-20); the copy's note says "Stop this copy to change its model" | One member changes while the Team runs | Supported Normal Scenario; the Task Part 1 "its settings can be changed while the Team runs" |
+| UC-005 | User | Founder; a running member's Settings, "This agent", while its Team runs | The fields show the member's settings, not editable, with a short note that the member must be stopped to change them; the member stop is next to it | — | Changed | The fields are locked while the Team runs and the note asks to stop the whole Team or copy (A-21) | The note and the stop refer to this member | Supported Normal Scenario |
+| UC-006 | User | Founder; "Team settings" view of a live Team or Team copy (desktop switch; phone, new switch per UC-012) | Press "Stop <Team name>" -> the whole Team (or copy) stops, as today's Team stop | The stop fails: the message shows | Changed | On the desktop the Team stop sits in the member header; in the Team view of a copy it is shown only while some member is not offline (A-30); the phone has no Team view (A-23) | The Team stop is shown in the Team's view whenever the Team run is live, also when every member is stopped | Supported Normal Scenario; the founder's words "on a team view the stop stops the team" |
+| UC-007 | User | Founder; "Team settings" of a stopped Team or Team copy | Change the Team's runtime, model or thinking -> Save -> the Team's choice and every member's launch become the new choice | A member had its own different setting: the confirmation of UC-009 comes first; the node refuses: message, nothing saved | Changed | A Team he started: only members equal to the Team's earlier default follow (A-25); a copy: no member follows (A-26, 43.png) | Every member follows | Supported Normal Scenario; Task Part 2, 43.png |
+| UC-008 | User | Founder; "Team settings" of a live Team or Team copy | Change the Team's runtime, model or thinking -> Save -> (confirmation of UC-009 when needed) -> every member gets the new choice; members that were working are stopped first (each one with the member stop); the Team stays live; each member answers its next message on the new choice | Cancel in the confirmation: nothing changes. The node refuses: message; nothing saved (members already stopped stay stopped) | New | No current supported behavior: a live Team's settings cannot be saved (A-20) | Change the whole live Team in one step | Supported Normal Scenario; the founder's proposal (2026-12-14) |
+| UC-009 | User | Founder; Save of a Team-level change (UC-007, UC-008) that would override a member's own setting or stop a working member | A confirmation names the members whose own setting will be overridden and the members that are working and will be stopped; [Cancel] or [Change all members] | The situation changes before he confirms (a member starts working): the node refuses and the confirmation shows again with the new names | New | No confirmation exists (458 DEC-003 has none for a stop) | He sees what he loses before it happens | Supported Normal Scenario; his proposal |
+| UC-010 | User | Founder; a member's Settings after a Team-level change | Stop the member (if it runs), change it, Save (UC-004; on a stopped Team as today) -> only that member differs from the Team | as UC-004 | Passing through for a stopped Team; New for a live Team (= UC-004) | A stopped Team's member can be saved alone today | Same as current on a stopped Team; UC-004 on a live Team | Supported Normal Scenario; Task Part 2 "single members can be changed afterwards" |
+| UC-011 | System | A teammate (another member, or the copy's delegating agent) sends a message to a stopped member of a live Team | The member starts again on its saved settings and answers | It cannot start (model unavailable): the node's activation error shows on that member as today | New | No member stop exists today; a stopped agent run resumes on its next message | Messages are never left waiting on a stopped member | Supported Normal Scenario; DEC-005 (a) |
+| UC-012 | User | Founder; phone Settings of a Team member | A "This agent / Team" switch, as on the desktop: "This agent" shows the member (its stop and Save); "Team" shows the Team's settings, its "Stop <Team name>" and its Save | as UC-002, UC-006, UC-007, UC-008 | New | The phone has no Team view; its only Team stop is the member's stop (A-23) | The phone can do every UC above | Supported Normal Scenario; the Task "both parts apply on phone and desktop" |
+| UC-013 | User | Founder; the run list's Team row stop; an agent run's own Settings stop | Press it -> the Team (or the agent run) stops | as today | Passing through | Unchanged (SR-002 REQ-003, BEH-004) | Same as current | Supported Normal Scenario |
+| UC-014 | System | The run list and status stream while a Team runs with some or all members stopped | The Team's own status is never offline while it is live (green when nobody works); a stopped member shows offline | — | Passing through | Built in SR-002 (REQ-005) | Same as current, now also after member stops | Supported Normal Scenario; DEC-004 (b) |
+
+### Rejected Or Unclear Scenarios
+
+| Scenario | Validity | Why It Is Not A Use Case | Evidence, Or What Would Settle It |
+| --- | --- | --- | --- |
+| A member stop for an Org's own agents or for the members of a Team inside an Org | Unclear | Not asked; the node has no member change for Orgs (A-19); DEC-006 | A later Task (follow-up FU-729-05) |
+| A member stop for an application's Team member | Technically Possible but Unsupported/Contrived | The application owns those runs; the node refuses a member terminate there today ("Stop the team to stop it", A-27) | — |
+| Changing a member that is running (not stopped) without stopping it | Technically Possible but Unsupported/Contrived | The rule for every agent is "stop it to change it"; a Team-level change stops working members only after the confirmation | DEC-009 |
+| A run on another node (a remote member or copy) | Technically Possible but Unsupported/Contrived | This node cannot change it; Settings says so (522 REQ-004) | Unchanged |
+| A Team copy deeper inside another Team copy | Unclear | Not reported; treated like any copy if the Settings shows it, never designed separately | Follows UC-003/UC-007 when shown |
 
 ## Scope Guardrail (Mandatory)
 
-### In-Scope Use Cases
+### In Scope
 
-| Use-Case ID | Use Case | Related Scenario IDs |
-| --- | --- | --- |
-| UC-001 | Stop one member's current turn from its conversation (composer Stop), Team or Team copy, phone and desktop | SCN-001 |
-| UC-002 | Stop the Team from Settings while a member is open (phone) | SCN-002 |
-| UC-003 | Stop the Team from Settings while a member is open (desktop) | SCN-003 |
-| UC-004 | See that a Team still runs after one member's Stop, or before its first message | SCN-004 |
+UC-002…UC-012 (Changed and New).
+- Part 1: UC-002…UC-006, UC-010 (live Team), UC-011, UC-012 (its "This agent" and Team-stop parts).
+- Part 2: UC-007…UC-009, UC-012 (its Team-change part), and rewriting the probe case SSR-002 to the new rule (autobyteus-832).
+- The docs (`autobyteus-web/docs/settings.md` and the phone's Settings doc) say the new behavior.
 
 ### Out Of Scope
 
-- A new "stop only this member" run operation on the node (no such operation exists; a member's own stop is its turn's Stop) — DEC-002.
-- AGY's own Stop semantics (a Stop ends the AGY process; 546 Round C): unchanged.
-- The Team status rule (461 SR-086) beyond REQ-005: a stopped run, member dots and the ranking stay as they are.
-- Run-list stops (already per run, member rows have none) — preserved.
-- Rule files (DESIGN.md, TESTING.md, RELEASE.md, GLOSSARY.md): **not changed**.
+- Orgs: an Org's own agents and the members of a Team inside an Org keep today's stop, which stops the Org (DEC-006).
+- Application teams (refused today, A-27).
+- Runs on another node.
+- The composer Stop (UC-001) and the Team status rule (UC-014): built, unchanged.
+- AGY's own stop semantics (546 Round C).
+- Workspace and tool-approval settings, which stay locked as today.
+- Adding or removing members.
+- Rule files (DESIGN.md, TESTING.md, RELEASE.md, GLOSSARY.md): not changed without the founder's yes, in their own commit, not merged.
 
 ### Non-Goals
 
-- No confirmation dialog (keeps 458 DEC-003).
-- No change to what any stop stops on the node.
+- No confirmation for a stop (458 DEC-003 kept). The only confirmation is the Team-level change of UC-009.
+- No automatic restart of a stopped member except by a message (UC-011).
 
 ### Preserved Behavior Boundary
 
-- BEH-001's member-only interrupt; 461: stopping an agent does not stop what it delegated.
-- 458 REQ-008/DEC-003/DEC-004, 522 REQ-003/DEC-002: the Settings stop stops the run that holds the agent (the Team), one tap, for every live run.
-- The composer's Stop button states and wording ("Stop generation", "Stopping…") of 533/654/684.
+- UC-001, UC-013, UC-014; REQ-001, REQ-003, REQ-004, REQ-005; AC-001, AC-002, AC-005…AC-007.
+- 461: stopping a member never stops the runs it delegated.
+- A stopped Team's member can still be saved alone (UC-010 on a stopped Team).
 
 ### Prerequisites
 
@@ -72,133 +111,185 @@ None.
 
 ### Review Authority
 
-- Every blocking `Design Impact` or implementation-correction finding must cite an approved requirement, acceptance criterion, or preserved-behavior ID that it protects.
+- Every blocking `Design Impact` or implementation-correction finding must cite an approved requirement, acceptance criterion, or use-case ID that it protects.
 - A finding that would introduce new product behavior, policy, threat model, migration obligation, compatibility promise, or operational contract is a `Requirement Gap`; it requires explicit user approval before becoming authoritative.
-- An adjacent concern outside the approved boundary may be recorded as a non-blocking risk, recommendation, or follow-up.
-- A downstream reviewer comment does not amend this requirements basis.
+- An adjacent concern outside the approved boundary may be recorded as a non-blocking risk, recommendation, or follow-up. It is not a required design correction, unless it is a prerequisite (Prerequisites above).
+- A downstream reviewer comment does not amend this requirements basis. The Solution Designer must update the canonical requirements and obtain renewed user approval before a scope-changing proposal can govern design or implementation.
 
 ## Requirements
 
-| Requirement ID | Requirement | Related Behavior IDs | Priority / Criticality | Rationale | Feasibility Evidence | Source / Decision Reference |
+| Requirement ID | Requirement | Use-Case IDs | Priority / Criticality | Rationale | Feasibility Evidence | Source / Decision Reference |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | The composer's Stop in a member's conversation (a standalone Team's member, a member of a Team copy; phone and desktop) stops only that member's current turn: the other members' turns and states, the Team run, and runs the member delegated are unchanged. | BEH-001 | Must | The founder's expectation; 461 | Repro R1, R2 | Task item 2 |
-| REQ-002 | When the opened agent is a member of a Team or Org run (standalone or a copy), the Settings stop (phone and desktop) shows, in visible text, which run it stops by name: "Stop <Team name>" (Org: "Stop <Org name>"), on a line of its own that is not the member's name line. It stops that run, as today. | BEH-002, BEH-003 | Must | The control next to the member's name read as "stop this member" | N/A | DEC-001, DEC-003 |
-| REQ-003 | When the opened agent is the run's own agent (an agent run, a task agent run), the Settings stop is unchanged ("Stop run" phone / "Terminate run" desktop icon). | BEH-002, BEH-003 | Must | Its run is the agent; no ambiguity | N/A | DEC-003 |
-| REQ-004 | The stop probe (`autobyteus-web/tests/e2e/stop-generation-probe.mjs`) gains a three-member Team case: all three members working, the user's composer Stop on one member (not the coordinator): that member leaves Running, the other two stay Running, the Team run stays live; then the other two are stopped by their own Stops. | BEH-001 | Must | Task item 3 | Repro R1 | Task item 3 |
-| REQ-005 | While a Team or Org run is live, its own status (the Team/Org row's dot and status word, phone and desktop) is never offline: with no member working, starting or in error it is idle (green). A stopped run is offline as today; member dots are unchanged. | BEH-005 | Should | One member's Stop on an AGY Team, or a live Team before its first message, shows the same grey as a stopped Team | Repro R2 AGY vs Codex | DEC-004 |
+| REQ-001 | The composer's Stop in a member's conversation stops only that member's current turn; the other members, the Team run and runs the member delegated are unchanged. | UC-001 | Must | Built (SR-002) | Repro R1, R2; SGD-09 | SR-002 |
+| REQ-002 (rev SR-003) | In a member's Settings, "This agent" view, of a Team he started or a Team copy (phone and desktop), while that member's Team is live and the member is not stopped, the stop stops only that member: its turn ends, its runtime is released, it shows stopped; the other members' turns and states, the Team run and runs it delegated are unchanged. One tap, no confirmation. Its words name the member: "Stop <member name>". | UC-002, UC-003 | Must | The founder's words | A-18, A-19, A-33, A-34 (the node already stops one member for a runtime switch) | Founder, 2026-12-04 and 2026-12-14; replaces SR-002 REQ-002 and DEC-002 |
+| REQ-003 | The Settings stop of a run's own agent (an agent run, a task agent run) is unchanged. | UC-013 | Must | Built | N/A | SR-002 |
+| REQ-004 | The stop probe keeps its three-member case for the composer Stop (SGD-09). | UC-001 | Must | Built | SGD-09 passes | SR-002 |
+| REQ-005 | While a Team or Org run is live, its own status is never offline: with no member working, starting or in error it is idle (green). | UC-014 | Should | Built | Repro R2 | DEC-004 (b) |
+| REQ-006 | While a Team (or copy) is live and a member of it is stopped, that member's runtime, model and thinking can be changed and saved in its "This agent" view. Only that member's saved settings change; the other members, the Team's own choice and the Team run are unchanged. The member's next message starts it on the new settings. A running member's fields are not editable and say that the member must be stopped to change them. | UC-004, UC-005, UC-010 | Must | The Task Part 1 | A-18 (`TeamMemberRuntimeSwitch` changes one member's launch while the Team runs) | Founder; DEC-009 |
+| REQ-007 | The Team's own view ("Team settings" on the desktop and phone) shows "Stop <Team name>" whenever the Team run is live, also when every member is stopped. It stops the whole Team or copy, as today's Team stop does. The member's "This agent" view no longer shows the Team stop. | UC-006 | Must | "On a team view the stop stops the team" | A-30 | Founder, 2026-12-14 |
+| REQ-008 | A stopped member of a live Team that receives a message (from a teammate, the copy's delegating agent, or the user) starts again on its saved settings and handles the message. | UC-011 | Must | No message is left waiting on a member nobody looks at | A-34 (`releaseRuntimeForUserStop` keeps input open; the next message re-activates) | DEC-005 (a) |
+| REQ-009 | A Team-level change of runtime, model or thinking, saved in the Team's view, becomes the Team's choice and every member's settings, on a Team he started and on a Team copy, stopped or live. | UC-007, UC-008 | Must | Task Part 2; 43.png | A-24 (the node saves every member's launch in one Save) | Task Part 2; replaces A-25 and A-26 (CR-461-089) |
+| REQ-010 | On a live Team, a confirmed Team-level change stops the members that are working (each with the member stop of REQ-002) and changes every member; the Team run stays live, and each member handles its next message on the new choice. A member that is idle or stopped is changed without a visible stop. | UC-008 | Must | His proposal "it will also stop all the team members", within the rule that stopping members does not stop the Team | A-18 | His proposal; DEC-007 |
+| REQ-011 | Before a Team-level change is saved, a confirmation appears when at least one member has its own setting different from the Team's current choice, or at least one member is working. It names those members in two lists ("Will lose their own setting: …", "Working now, will be stopped: …") and offers [Cancel] and [Change all members]. Cancel changes nothing. When neither list has a member, Save saves without a confirmation. If the node finds a member working that was not named, it saves nothing and the confirmation shows again with the new names. | UC-009 | Must | His proposal; nothing is lost silently | N/A | His proposal; DEC-008 |
+| REQ-012 | After a Team-level change, a single member can still be changed alone (REQ-006 on a live Team; today's member Save on a stopped Team), and then differs from the Team. | UC-010 | Must | Task Part 2 | N/A | Task Part 2 |
+| REQ-014 | While the Team's view is open (desktop and phone), a note under the Team's settings says that changes there apply to every member, with their number ("Changes here apply to every member (5 members)"). While the Team setting is being edited, before Save, the members listed in the Team view show the setting each will have after Save (every member the Team's new choice, except a member the user changed himself in the same edit). | UC-007, UC-008, UC-012 | Must | He sees the propagation while changing, not only at Save | N/A | Founder, 2026-12-15; DEC-010 |
+| REQ-013 | The phone's Settings of a Team member has the "This agent / Team" switch: "This agent" with REQ-002 and REQ-006; "Team" with the Team's settings, REQ-007's stop and REQ-009…REQ-011's Save. | UC-012 | Must | Both parts on phone and desktop | A-23 | Task |
 
 ## Acceptance Criteria
 
-| Acceptance-Criteria ID | Related Requirement IDs | Related Behavior / Scenario IDs | Preconditions / Trigger | Observable Expected Outcome | Important Alternate Or Failure Outcome | Verification Intent |
+| Acceptance-Criteria ID | Related Requirement IDs | Use-Case IDs | Preconditions / Trigger | Observable Expected Outcome | Important Alternate Or Failure Outcome | Verification Intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001, REQ-004 | SCN-001 | Isolated node, scripted runtime, three-member Team, all three working; the desktop composer's Stop on member b | One Stop sent naming b; b leaves Running; a and c stay Running; the Team run stays live | — | Extended stop probe (desktop renderer) |
-| AC-002 | REQ-001 | SCN-001 | The same from a Team copy's member view (agent run tree) | Only that member's turn ends | — | Web unit test of the delegated member's interaction (target id) |
-| AC-003 | REQ-002 | SCN-002 | Phone Settings, member "Member B" of Team "Stop Three" open, Team live | A visible "Stop Stop Three" control on its own line; the member's name line has no stop icon; one tap stops the Team; failure message as today | Team stopped: no stop shown (as today) | Web unit test (red first: today the icon beside the name says "Stop run"); phone probe case |
-| AC-004 | REQ-002 | SCN-003 | Desktop Settings with a member of a Team / of a Team copy open, live | The stop shows "Stop <Team name>" in visible text, not right after the member's name; it stops that Team / Team copy | — | Web unit test of `ExistingRunSettings` |
-| AC-005 | REQ-003 | SCN-002, SCN-003 | Settings of an agent run / task agent run, live | Unchanged icon, label and behavior | — | Existing tests stay green |
-| AC-006 | REQ-001 | SCN-001 | — | The composer's labels ("Stop generation", "Stopping…") and their states unchanged | — | Existing stop probe cases SGD-01…08 pass |
-| AC-007 | REQ-005 | SCN-004 | AGY scripted Team, only a working; composer Stop on a | a offline; the Team's own status idle (green) on `/ws/run-status`, phone and desktop rows; after Terminate the Team offline | — | Server unit test of the run-status service (red first: offline today); the reproduction script R2 |
+| AC-001 | REQ-001, REQ-004 | UC-001 | Three-member Team, all working; the composer Stop on member b | b leaves Running; a and c stay Running; Team live | — | SGD-09 (built; reused) |
+| AC-002 | REQ-001 | UC-001 | The same in a Team copy member's view | Only that member's turn ends | — | Existing web unit tests (built) |
+| AC-005 | REQ-003 | UC-013 | An agent run's Settings, live | Unchanged stop | — | Existing tests |
+| AC-006 | REQ-001 | UC-001 | — | The composer's labels and states unchanged | — | SGD-01…08 |
+| AC-007 | REQ-005 | UC-014 | AGY Team, one member stopped by the composer Stop | Team status idle (green) | After Terminate: offline | Built server test; repro R2 |
+| AC-008 | REQ-002 | UC-002 | Isolated node, scripted runtime, a three-member Team he started, all working; desktop Settings of member b, "This agent", press "Stop b" | b stops and shows offline; a and c stay Running and finish their turns; the Team row stays live; no confirmation | The node refuses: its message shows, b unchanged | Node unit test of the member stop; browser probe on the isolated instance |
+| AC-009 | REQ-002 | UC-003 | The same with a Team copy (an agent delegated it) | Only that copy member stops; the copy and its delegating agent keep running | — | Browser probe; web unit test |
+| AC-010 | REQ-002, REQ-013 | UC-002, UC-012 | Phone Settings of member b, "This agent" | "Stop b" stops only b (as AC-008) | — | Phone probe case (MSP) |
+| AC-011 | REQ-006 | UC-004 | Team live, b stopped (AC-008); change b's model and Save; then send b a message | b's saved model changes; a, c and the Team's choice are unchanged; the Team stays live; b answers on the new model | The model is unavailable: field error, nothing saved | Node unit test; browser probe |
+| AC-012 | REQ-006 | UC-005 | Team live, b running; b's "This agent" | b's fields not editable; the note says to stop b to change it; "Stop b" shown | — | Web unit test |
+| AC-013 | REQ-007 | UC-006 | Team live, every member stopped by its member stop; "Team settings" view (desktop, phone) | "Stop <Team name>" is shown; pressing it stops the Team (offline) | — | Web unit test; probe |
+| AC-014 | REQ-007 | UC-006 | A member's "This agent" view of a live Team | No Team stop is shown there | — | Web unit test |
+| AC-015 | REQ-008 | UC-011 | Team live, b stopped; teammate a sends b a message | b starts again on its saved settings and handles it | b's model unavailable: b shows the activation error | Node unit test; probe (shown to the founder) |
+| AC-016 | REQ-009, REQ-011 | UC-007 | Stopped Team he started, every member following the Team; change the Team's model, Save | No confirmation; the Team and every member show the new model after reopening Settings | — | Web unit test of the planner; SSR probe |
+| AC-017 | REQ-009, REQ-011 | UC-007 | Stopped Team copy, member c with its own model (43.png case); change the Team's model, Save | The confirmation names c under "Will lose their own setting"; [Change all members] -> every member, c included, has the new model; the neighbouring copy is unchanged | Cancel -> nothing changes | Rewritten SSR-002 (closes autobyteus-832); web unit test |
+| AC-018 | REQ-010, REQ-011 | UC-008 | Live Team, a working, b idle, c stopped; change the Team's model, Save | The confirmation names a under "Working now, will be stopped"; on confirm: a stops, every member has the new model, the Team stays live (green), b and c are not stopped visibly; a message to a then runs on the new model | A starts working after the confirmation opened (b): nothing saved, the confirmation shows again naming a and b | Node unit test; browser probe |
+| AC-019 | REQ-012 | UC-010 | After AC-018, stop b in its view, change b's model, Save | Only b differs from the Team | — | Probe |
+| AC-020 | REQ-013 | UC-012 | Phone Settings of a Team member | "This agent / Team" switch; Team view shows the Team's settings, "Stop <Team name>" and its Save with the same confirmation | — | Web unit test; phone probe case |
+| AC-022 | REQ-014 | UC-007, UC-008, UC-012 | Team view of a 5-member Team (desktop and phone); change the Team's model, no Save yet | The note "Changes here apply to every member (5 members)" is visible before and during the edit; every listed member shows the new model at once; a member changed in the same edit keeps its own | Cancel/revert the edit: the members show their saved settings again | Web unit test; probe screenshot |
+| AC-021 | REQ-002, REQ-006, REQ-009 | UC-002…UC-012 | — | The docs for Settings (desktop and phone) describe the member stop, the member Save, the Team stop and the Team change | — | Docs review |
 
-## Relevant Scenarios And Journeys
-
-| Scenario ID | Kind | Actor | Coherent Goal | Trigger / Entry Surface | Starting Condition | Steps | Expected Outcome | Alternate / Error | Validity | Evidence | Related Requirement / AC IDs |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SCN-001 | User | Founder | Stop one member that is going wrong | The member's conversation, composer Stop | Team live, the member working | Press Stop | That member's turn ends; the rest go on | Not connected: "Stop was not sent…" (533) | Supported Normal | His report | REQ-001, REQ-004; AC-001, AC-002, AC-006 |
-| SCN-002 | User | Founder | Stop the Team to change a member's model (phone) | ⋮ → Settings with a member open | Team live | Press "Stop <Team>"; then change and Save | The Team stops; the rows open | Stop fails: message as today | Supported Normal (458, 522) | 458/522 | REQ-002, REQ-003; AC-003, AC-005 |
-| SCN-003 | User | Founder | The same on the desktop | Run Settings with a member open | Team live | as SCN-002 | as SCN-002 | as SCN-002 | Supported Normal | 458 REQ-014 desktop | REQ-002; AC-004 |
-| SCN-004 | User | Founder | See at a glance that the Team still runs after stopping one member | Run list (phone, desktop) | AGY Team, only that member had started | Stop the member in its conversation | Member grey (its process ended), Team row green: live | — | Supported Normal (his report) | Repro R2 | REQ-005; AC-007 |
+(AC-003 and AC-004 belonged to SR-002's REQ-002 and are withdrawn with it.)
 
 ## UI, Interaction, And Experience Requirements
 
 - Applicable: `Yes`
-- Linked UI/UX supplement: `N/A — not applicable` (no Product design requested)
-- Required: REQ-002's visible label and placement; the label text in English and zh-CN.
-- Product decisions that need the user: DEC-001 (wording), shown to him through the PM.
+- Linked UI/UX or interaction supplement: **requested from the Product Team** (`/product_team`) on 2026-12-15 at the founder's request ("you can just delegate a task to the product team to work on the UI"); brief: `product-design-request.md`. Pending; its approved UI/UX specification and runnable reference become the normative UI basis for REQ-002, REQ-006, REQ-007, REQ-011, REQ-013, REQ-014.
+- Linked runnable UI reference, design repository/root, UI/UX specification: pending (Product Team)
+- Product ticket record and folder (externally owned): pending (Product Team)
+- Design repository revision or commit: pending (Product Team)
+- UI/UX user-confirmation reference: the founder's proposal of the confirmation (2026-12-14, this conversation)
+- Approved visual-reference baseline: `N/A — not applicable`
+- Normative visual and interaction details:
+  - The member stop keeps the small red stop where it is today (the member header on the desktop, the subject line on the phone). Its label and tooltip say "Stop <member name>".
+  - The Team stop sits in the Team's view header, labelled "Stop <Team name>".
+  - The confirmation is a modal with a title ("Change all members?"), the two lists of REQ-011 (a list without members is left out), and [Cancel] / [Change all members].
+  - English and zh-CN text.
+- Explicitly illustrative content or permitted variation: the exact sentence wording, within REQ-011's meaning.
+- Required screens, states, transitions, feedback, responsive behavior, or accessibility outcomes:
+  - the stop's pending state ("Stopping <name>…");
+  - the confirmation reachable by keyboard, with Escape = Cancel;
+  - each control's accessible name equals its visible text or label (QR-001).
+- Product decisions that need the user: none open; DEC-005, DEC-007, DEC-008 and DEC-009 are shown to him before delivery.
 
 ## Quality And Non-Functional Requirements
 
 | Quality ID | Related Requirement / AC IDs | Area | Measurable Requirement Or Constraint | Conditions / Scope | Verification Intent |
 | --- | --- | --- | --- | --- | --- |
-| QR-001 | REQ-002 | Accessibility | The control's accessible name equals its visible text | Phone and desktop | Unit test |
+| QR-001 | REQ-002, REQ-007, REQ-011 | Accessibility | Every new control's accessible name equals its visible text or label; the confirmation traps focus and Escape cancels | Phone and desktop | Web unit tests |
+| QR-002 | REQ-002, REQ-006, REQ-010 | Reliability | A member stop or member Save never changes another member's state or saved settings; a failed or refused Team-level Save leaves every member's saved settings unchanged | Node | Node unit tests |
 
 ## Data Continuity And Acceptable Loss
 
-- Persisted or external data affected: `No`.
+- Persisted or external data affected: `Yes`: the saved settings of a Team's members and the Team's own choice, in the Team run's saved tree.
+- Data or state that must be preserved:
+  - a stopped member keeps its conversation and memory and continues on its next message;
+  - members not named by a Save keep their saved settings.
+- Loss, reset, rebuild, or regeneration that is acceptable: a member's own different setting is replaced by a confirmed Team-level change (REQ-011 names it first).
+- Retention, privacy, compliance, volume, downtime, or operational constraints: none new.
+- Unknowns requiring downstream investigation: none.
 
 ## External Contracts And Dependencies
 
 | Contract / Dependency | Required Behavior Or Constraint | Evidence / Authority | Uncertainty Or Risk |
 | --- | --- | --- | --- |
-| Node: runtime/model change only on a stopped run | The Settings stop must stop the Team for a member | 458 DEC-004 | None |
+| Node: saved settings change only on a stopped run (458 DEC-004) | Now per member: a live Team accepts a Save for its stopped members (REQ-006), and a confirmed Team-level change for all members (REQ-010) | A-20 | The design must keep a member's Save safe against the member starting meanwhile |
+| Other clients of the Team Save (application SDK, apps) | Unchanged for them | A-24 | Design checks that no other client relies on "the Team's choice changes the default only" |
 
 ## Supplemental Artifacts
 
 | Artifact Path | Purpose | Related Requirement / AC IDs | Status | Approval Applicability / State |
 | --- | --- | --- | --- | --- |
-| `evidence/repro/team-member-stop-repro.mjs` + results | What each stop does | REQ-001…003 | Current | Evidence |
+| `evidence/repro/team-member-stop-repro.mjs` + results | What each stop does today | REQ-002, REQ-005 | Current | Evidence |
 
 ## Assumptions
 
 | Assumption ID | Assumption | Why It Is Necessary | Validation Plan / Owner | Status |
 | --- | --- | --- | --- | --- |
-| ASM-001 | He pressed the Settings stop, or the composer Stop on an AGY Team | Both produce "the whole Team stopped" (the first truly, the second by look) | Optional question through the PM (U-001, U-002) | Open; the fix does not depend on it |
+| ASM-002 | "Runtime, model and what goes with them" means the runtime, the model and the model's thinking settings (llmConfig), the fields Settings shows today | Defines what a Team-level change carries | The Task's words; the fields in Settings | Accepted |
 
 ## Decisions
 
 | Decision ID | Question | Why It Matters | Options / Evidence | Reasoning And Recommendation | Decision Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEC-001 | The words of the Settings stop for a member | What he reads before he presses | (a) "Stop <Team name>" in visible text on its own line; (b) keep the icon and only change the tooltip; (c) "Stop team" without the name | (a): the name removes the doubt about which run (a Team copy inside another run too); visible text works on a phone, where there is no tooltip; the Task asks for unambiguous wording on the phone. Recommend (a) | Solution Designer | Decided |
-| DEC-002 | Should the Settings stop stop only the member instead? | His expectation "individual" | No node operation ends one member of a live Team; the Settings stop exists so the model can be changed, and the node changes only a stopped run (the Team) | Keep it stopping the Team, worded as such (the Task: "'Terminate team' = the whole Team, worded as such"); a member's own stop is the composer's Stop | Solution Designer | Decided |
-| DEC-003 | Same rule on the desktop? | Same ambiguity (icon after the member's name) | Consistency across the two surfaces | Yes, same rule; the run's own views keep the icon | Solution Designer | Decided |
-| DEC-004 | After one member's Stop on an AGY Team, every dot turns grey and the Team looks stopped although it runs. Fix it here, and how? | It may be exactly what he saw; it changes a visible status rule set by 461 (and AGY's Stop by 546 Round C) | (a) leave it, follow-up; (b) a live Team/Org never shows offline: idle (green) when no member works (one rule in the node's run-status service; also fixes a live Team before its first message); (c) an AGY member stopped by the user shows idle, not offline (changes AGY's process model: its backend would have to restart its own process on the next message) | (b): the Team dot then means what an agent's dot means (grey stopped, green live and waiting, blue working), on every runtime, with one rule; (c) is deeper and AGY-only; (a) leaves his likely case unfixed. Recommend (b) | Founder (the PM decided in his name, his words "you decide, you know best", 2026-12-04) | Decided: (b), "a running Team never shows grey; when no member is working it shows green (waiting), the same on every runtime, one rule on the node (also a running Team before its first message)" |
+| DEC-001 | Words of the Settings stop | What he reads | — | Superseded by REQ-002 (rev): the member stop names the member; the Team stop names the Team | Solution Designer | Superseded |
+| DEC-002 | Should the Settings stop stop only the member? | His expectation | SR-002: no (no node operation) | Reversed by the founder: yes (REQ-002 rev); the node mechanism exists (A-18, A-34) | Founder | Decided (SR-003): yes |
+| DEC-003 | Same rule on phone and desktop? | Consistency | — | Yes | Solution Designer | Decided |
+| DEC-004 | A live Team never shows grey | Status | — | (b), built | Founder (PM in his name) | Decided |
+| DEC-005 | A stopped member gets a teammate's message: (a) it starts again and answers; (b) it waits until he sends it a message himself | Messages could be left waiting | (a) is how a stopped agent run and an AGY member behave today; (b) needs a new "held" state and can stall the teammate | (a), no new state; recommend (a) | Founder (the PM's reading, 2026-12-13) | Decided (a); shown to him before delivery |
+| DEC-006 | Orgs in Part 1? | Scope | The node has no member change for Orgs (A-19) | Out; follow-up FU-729-05 | Solution Designer | Decided |
+| DEC-007 | On a live Team, does a confirmed Team change stop the whole Team, or only the working members? | The Team's state after the change | (a) stop the whole Team, then save (Team grey until its next message); (b) stop only the working members, change all, Team stays live (green) | (b): his rule is that stopping members does not stop the Team; the Team keeps its delegations and stays reachable; the members that were not working lose nothing. Recommend (b) | Solution Designer within his proposal; founder informed 2026-12-14 | Decided (b) |
+| DEC-008 | When does the confirmation appear, and what does it say? | Avoid a needless dialog on every Save, and avoid silent loss | (a) always; (b) only when a member's own setting is overridden or a working member is stopped, naming them | (b): it asks only when something is lost and says exactly what. Recommend (b) | Solution Designer within his proposal; founder informed 2026-12-14 | Decided (b) |
+| DEC-010 | How does he learn that a Team change propagates, and when is he asked? | Avoid surprise without a dialog on every Save | (a) a confirmation on every Team Save; (b) a note in the Team view and the members' list showing the result while editing, plus the confirmation only when something is lost (DEC-008) | (b): he sees the propagation before Save; the dialog then appears only when it adds information. Recommend (b); offered to him with (a) as the alternative | Founder (his request, 2026-12-15) | Decided (b), unless he asks for (a) |
+| DEC-009 | Can a running (not stopped) member be changed alone? | Simplicity and safety | (a) stop it first, as every agent run; (b) change it while it runs | (a): one rule for every agent, and his own steps were "stop it, change, save". Recommend (a) | Solution Designer within the direction | Decided (a) |
 
 ## Traceability
 
-| Requirement ID | Use-Case IDs | Behavior IDs | Acceptance-Criteria IDs | Scenario IDs | Supplemental / Product Design Evidence |
-| --- | --- | --- | --- | --- | --- |
-| REQ-001 | UC-001 | BEH-001 | AC-001, AC-002, AC-006 | SCN-001 | repro R1, R2 |
-| REQ-002 | UC-002, UC-003 | BEH-002, BEH-003 | AC-003, AC-004 | SCN-002, SCN-003 | repro R3 |
-| REQ-003 | UC-002, UC-003 | BEH-002, BEH-003 | AC-005 | SCN-002, SCN-003 | — |
-| REQ-004 | UC-001 | BEH-001 | AC-001 | SCN-001 | repro R1 |
-| REQ-005 | UC-004 | BEH-005 | AC-007 | SCN-004 | repro R2 |
+| Requirement ID | Use-Case IDs | Acceptance-Criteria IDs | Supplemental / Product Design Evidence |
+| --- | --- | --- | --- |
+| REQ-001 | UC-001 | AC-001, AC-002, AC-006 | repro R1, R2 |
+| REQ-002 | UC-002, UC-003 | AC-008, AC-009, AC-010, AC-021 | A-21 screenshot |
+| REQ-003 | UC-013 | AC-005 | — |
+| REQ-004 | UC-001 | AC-001 | — |
+| REQ-005 | UC-014 | AC-007 | repro R2 |
+| REQ-006 | UC-004, UC-005, UC-010 | AC-011, AC-012, AC-021 | — |
+| REQ-007 | UC-006 | AC-013, AC-014 | — |
+| REQ-008 | UC-011 | AC-015 | — |
+| REQ-009 | UC-007, UC-008 | AC-016, AC-017, AC-021 | 43.png |
+| REQ-010 | UC-008 | AC-018 | — |
+| REQ-011 | UC-009 | AC-016, AC-017, AC-018 | his proposal |
+| REQ-012 | UC-010 | AC-019 | — |
+| REQ-013 | UC-012 | AC-010, AC-020 | Product Team UI |
+| REQ-014 | UC-007, UC-008, UC-012 | AC-022 | Product Team UI |
 
 ## Architecture Phase Input
 
-- Approved scenarios: SCN-001…004.
-- Preserve: 458/522 stop decisions; 533 composer Stop states; 461.
-- Verify: the label owner (`useRunStopAction`) can name the Team for both views; the phone Settings layout.
+- Approved use cases and product-level paths architecture must map: UC-002…UC-012.
+- Product and system constraints architecture must preserve:
+  - 461 (no cascade to delegated runs);
+  - the composer Stop and the status rule (built);
+  - a stopped Team's member Save;
+  - application teams refused.
+- Decisions intentionally deferred to architecture design:
+  - where the "every member follows the Team" rule lives (the node or the shared web planner);
+  - how a live member Save is fenced against the member starting meanwhile;
+  - how REQ-011's refusal ("a member was working that was not named") is detected.
+- Technical facts architecture should verify:
+  - `TeamMemberRuntimeSwitch` with no continue message (autobyteus-844 added `notice: null`) on a stopped member;
+  - `releaseRuntimeForUserStop` keeps the member restorable;
+  - the Team run's persistence write for several members at once;
+  - the phone Settings component split;
+  - the delegated copy's Settings path.
+- Known feasibility or integration risks: concurrency of a member stop and a member Save with incoming messages in the root's gate.
 
 ## Readiness Check
 
 ### Content Ready For Approval
 
-- Relevant current behavior is evidence-backed: `Yes`
-- Desired and preserved behavior are explicit: `Yes`
+- Every use case, side paths and error outcomes included, is listed with its status, evidence-backed current behavior and desired behavior: `Yes`
 - Scope and non-goals are clear: `Yes`
 - Requirements and acceptance criteria are testable and traceable: `Yes`
-- Applicable scenarios are covered with validity and evidence: `Yes`
+- Each use case has a supported scenario basis with evidence, and rejected scenarios are recorded: `Yes`
 - Product design and supplemental evidence is integrated consistently: `N/A`
-- Applicable UI/UX approval and final visual-reference basis are recorded: `N/A`
-- Material assumptions and decisions are visible: `Yes`
+- Applicable UI/UX approval and final visual-reference basis are recorded: `N/A` (no Product Design; his proposal recorded)
+- Material assumptions and decisions are visible, each decision with reasoning and recommendation: `Yes`
 - Content ready for approval: `Yes`
 - Remaining content blocker: None
 
 ### Approved Basis Ready For Design
 
-- Approval recorded: `Yes` (SR-002; see Document Status).
-- Requirements internally consistent after DEC-004 (b): `Yes`.
-- Ready for design: `Yes`. Build waits for the PM's word that beta.10 is published (merge freeze on personal).
-
-## SR-003 — Founder's change to the Settings stop (proposed, waits for his yes)
-
-**His words** (2026-12-04, in this conversation, with a screenshot of desktop Agent Configuration for the member "solution designer", "In software engineering team", Running, red stop square): "I am talking about the stop in the setting … when you click setting for a certain member and you show the setting of that member … if you click stop, it should stop the individual member instead of [the whole team], because there's some member in the team, they're still working." This reverses DEC-002 and replaces REQ-002 (the wording-only fix built in 397f4c5787 and reverted in 171159a9eb).
-
-| ID | Proposed requirement | Replaces |
-| --- | --- | --- |
-| REQ-002 (rev) | In a Team member's Settings (a standalone Team's member or a Team copy's member; phone and desktop; "This agent"), the stop stops **only that member**: its turn ends and its runtime is released; it shows stopped (grey); the other members keep working; the Team run stays live; runs it delegated are unchanged (461). One tap, no confirmation (458 DEC-003 kept). | REQ-002 (SR-002) |
-| REQ-006 | While that member is stopped and the Team runs, its runtime, model and thinking can be changed and saved for that member only; its next message starts it on the new settings. The other members' settings are unchanged. | 458 DEC-004 for members ("only a stopped Team changes") |
-| REQ-007 | Stopping the whole Team stays available where the Team itself is shown (the "Team settings" view, the Team's own Settings and its run-list row), worded with the Team's name. | — |
-| DEC-005 (Needs user) | A stopped member gets a message from a teammate: (a) it starts again and answers (as an AGY member does today after a Stop; as a stopped agent run resumes on its next message) — recommended; (b) it stays stopped until you send it a message yourself (its messages wait). | — |
-| DEC-006 (Solution Designer) | Org members (an Org's own agents and the members of a Team inside an Org): not in this ticket; the node has no per-member switch for Orgs (A-19). Follow-up. | — |
-
-Feasibility (investigation A-18, A-19): the node already stops one member of a live Team and changes only that member's launch, for automatic runtime switches (autobyteus-646 R-11, `TeamMemberRuntimeSwitch`: quiet stop of the member, commit of that member's launch into the Team tree, `replaceSelection`, next input activates it); each member handle has `releaseRuntimeForUserStop()` and `replaceSelection()` allowed while that member is stopped. A user-facing member stop and member Save build on these.
+- Approval recorded: `Yes` (Document Status)
+- Exact requirements and supplement approval basis recorded: `Yes`
+- Approved requirements package ready for architecture design: `Yes`
+- Remaining blocker: None

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Evidence + Requirements) | Task autobyteus-729 and the PM's note (2026-12-04); reproduction round | N/A | N/A | Ready for Approval | BEH-001…005; REQ-001…005; DEC-001…004 | Reproduced; no server cascade; two causes found; one founder decision (DEC-004) |
 | SR-002 | Mixed (Approval + Architecture Design) | The PM's message (2026-12-04): DEC-004 (b) decided in the founder's name; REQ-002, REQ-004 approved; "write the DESIGN now" | N/A | Ready for Approval | Requirements Approved; design Ready | BEH-005; REQ-005; AC-007; DEC-004; design DS-001…005 | Approved; design-spec written; Medium / Low; build held until beta.10 is published |
+| SR-003 | Mixed (Requirements + Approval + Architecture Design + Product Design Request) | The founder's change of the Settings stop (2026-12-04, 2026-12-14); the Task rewritten with Part 2 (2026-12-13); his confirmation proposal (2026-12-14); his note request and Product delegation (2026-12-15) | N/A | Requirements Approved (SR-002); design Ready (SR-002) | Requirements Approved (SR-003); design Draft (UI from the Product Team pending) | UC-001…UC-014; REQ-002 (rev), REQ-006…REQ-014; AC-008…AC-022; DEC-002 (reversed), DEC-005…DEC-010 | Member stop and live Save designed; one Team-change rule; Product Team asked for the UI |
 
 ## Revision Entries
 
@@ -54,3 +55,49 @@
 - Downstream impact: Implementation Engineer (direct route), build held until the PM says beta.10 is published; no merge into personal during the freeze.
 - Remaining gaps: FU-729-01…04 (out of scope); U-001/U-002 optional and not needed.
 - Next action: the PM's word that beta.10 is out; then implementation from the red tests in the design's Change Sequence.
+
+### SR-003 — The member stop and Team settings for every member
+
+- Phase and classification: `Requirements` + `Requirements Approval` + `Architecture Design` (node and web logic) + `Product Design Requested` (views).
+- Triggering user feedback:
+  - the founder: "if you click stop, it should stop the individual member instead of [the whole team]" (2026-12-04, with a screenshot);
+  - the founder: "when I'm on the individual agent view the stop should stop the individual agent, when I'm on a team view the stop stops the team" (2026-12-14);
+  - the PM's rewritten Task, which adds Part 2 (2026-12-13);
+  - the founder's confirmation proposal (2026-12-14);
+  - the founder, 2026-12-15: inform the user that a Team change propagates; "even when the team is running the user can make the changes … during the saving there is a confirmation"; "delegate a task to the product team to work on the UI".
+- Prior status: requirements Approved and design Ready at SR-002 (REQ-002 was built, then reverted; REQ-005 and SGD-09 were built).
+- Current status:
+  - requirements `Approved` at SR-003;
+  - `design-spec.md` `Draft`: node and web logic complete and walked; the view rows wait for the Product Team's approved UI.
+- IDs affected:
+  - use cases: UC-001…UC-014 (the new template);
+  - requirements: REQ-002 (rev), REQ-006…REQ-014;
+  - acceptance criteria: AC-008…AC-022 (AC-003 and AC-004 withdrawn);
+  - decisions: DEC-002 reversed; DEC-005…DEC-010.
+- Why recorded:
+  - the founder reversed DEC-002;
+  - the Task added Part 2;
+  - the architecture investigation (A-37…A-47) found the node mechanisms (the user stop, a live commit in the root's gate) and the two web rules to merge.
+- Canonical sections changed:
+  - the requirements doc, rewritten to the new template;
+  - the investigation notes, adding A-37…A-47;
+  - the design spec, rewritten;
+  - follow-ups (FU-729-04 absorbed; FU-729-05 added);
+  - `product-design-request.md`, created.
+- Supplemental artifacts: `product-design-request.md`.
+- Product design evidence: requested from `/product_team` on 2026-12-15 (team run `product_team_89cb880acc89420196cf209856e86e00`, coordinator `product_ui_ux_designer_e63906139e24473ea2889136f2b85ce2`).
+- Intended behavior changed: `Yes`.
+- Approval impact:
+  - Part 1 and REQ-014: the founder's words.
+  - Part 2: the Task and his proposal.
+  - DEC-007…DEC-010: decided within his direction, founder informed in this conversation.
+  - DEC-005 (a): the PM in his name, to be shown to him before delivery.
+- Affected design/review basis: the SR-002 design is replaced except REQ-005/SGD-09 (built). The implementation engineer's guard test 094dce1aff (A-47) is accepted.
+- Post-design classification: `Large` / `High` (expected; recorded in the design spec, final when the UI is integrated).
+- Applied handoff-rule outcome: none yet. The founder named the Product Team for the UI (delegated). Architecture review follows once the UI is integrated.
+- Downstream impact:
+  - The implementation engineer holds; no new build until the reviewed design.
+  - Probe case SSR-002 is rewritten by this ticket (autobyteus-832).
+- Remaining gaps: the Product Team's UI; V-1 (the `offline` event after a member stop), the first test in implementation.
+- Next action: integrate the approved UI, then classify and route to the architecture reviewer.
+
