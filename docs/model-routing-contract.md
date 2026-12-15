@@ -52,10 +52,16 @@ application launches, restores and the router's own run keep their own rules.
 4. this node only: the delegating run's launch (inherited); another node: **a launch is needed** (`not_configured`, § 5):
    the delegating node shows a card instead of a refusal.
 
+An explicit `runtime_model` turns Model Routing off for the whole delegation, and it is the delegator's choice: the
+agents it does not name take layers 2 and 4 only. On another node, when an agent it did not name has no usable default
+there, the delegation is **refused to the delegator** (no card), naming the agents that need a launch; the delegator
+completes its choice (`list_available_agent_runtimes({node})`) and delegates again. The card is only for a delegation
+where nobody chose.
+
 **At a usage limit**, one strategy proposes:
 
-- effectively **on**: **the Model Router**; when it does not answer within 40 s, is not usable or its own model is
-  exhausted, the agent's history (its most used usable launch in the last 30 days), then the node's most used, with the
+- effectively **on**: **the Model Router**, within its **time limit** (Settings → Model Routing, default 10 minutes, 1–30); when it does not answer in time or fails (its run
+  errors or stops, it is not usable, or its own model is exhausted), the agent's history (its most used usable launch in the last 30 days), then the node's most used, with the
   router's failure noted;
 - effectively **off**: the agent's history, then the node's most used.
 
@@ -69,7 +75,7 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 2. **A strategy proposes when a launch is needed and nobody chose.** History when Model Routing is effectively off; the Model Router when it is on.
 3. **A card appears only when** (a) running work must change runtime (a usage limit) and auto-approve is off or the run belongs to an application, or (b) a start on **another node** has no usable default there and that node's router may not decide (Model Routing effectively off there, its router failed, or auto-approve off there; the founder, 2026-12-15). Otherwise the proposal is applied at once. On this node a start without a usable default is applied at once (the router when on, else the delegating run's launch): it has a safe last layer, and the person can change it afterwards.
 4. **On this node a start always has a launch** (the delegating run's, as the last layer), so a card for a start only occurs for another node.
-5. **Whatever was applied or chosen is visible** (the `delegate_task` result, run Settings rows, the chat notice, Decisions) and recorded (§ 7).
+5. **Whatever was applied or chosen is visible** (the `delegate_task` result, run Settings rows, the chat notice, Decisions) and recorded (§ 7). After an automatic switch the chat notice "Agent runtime changed" says from what to what (with settings), why (the usage limit and its reset time), who chose (the Model Router, this agent's history, or this node's fallback: its most used usable launch, else its first usable one) and the router's reason, live and in history.
 
 
 | Reason | Run | Model Routing effectively off | On, auto-approve off | On, auto-approve on |
@@ -82,9 +88,8 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 
 **The card** (the failed turn's card: Continue, Switch model) is the same on desktop, phone and application panels:
 
-- it preselects the stored proposal; while the router is being asked (at most **40 s after the failure**) it shows
-  "Asking the Model Router…" with the history pick preselected, then the router's proposal with its reason, or
-  "The Model Router didn't answer";
+- it preselects the stored proposal; while the router is being asked (until the time limit after the failure) it shows "Asking the Model Router…" with the history pick preselected, then the router's proposal with its
+  reason, or "The Model Router didn't answer" / "The Model Router failed: <why>"; the person can act at any moment, also while it is asking;
 - only the person's tap switches (Switch and continue), or Continue, or another launch the person chooses;
 - every screen shows the same proposal; the first tap acts, a second is told it was already continued.
 
@@ -98,18 +103,30 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 ## 6. The Model Router's interface
 
 - One long-lived run of the built-in, internal Model Router agent per node; it handles **one runtime request at a time**;
-  a request is sent only when the router is idle; each request has **40 seconds** including its wait (at a usage limit the
-  answer is due 35 s after the failure, so the card's 40 s include storing it); no collaboration tools.
-- **Runtime request** (a system notice "Runtime request <id>"): per agent its name, role, description and **why** it
-  needs a launch (no usable default; usage limit on runtime/model, reset time), any runtime it must stay on, the
-  runtimes and models usable now **with each model's settings and allowed values**, its recent launches and earlier
-  switches with their outcome (who proposed, whether the person took it), covered Team members as context, and the
-  Task when there is one.
+  a request is sent only when the router is idle; **a request has the time limit set in Settings → Model Routing** (default 10 minutes, 1–30; the founder, 2026-12-15:
+  "make it longer … and make the time able to be configured"), including its wait; at a usage limit the clock starts at
+  the failure's time (the answer is due 5 s before the limit, the card asks until it; a change of the setting applies to
+  later requests); at a start it starts when the delegation opens it and never outlasts the delegating agent's tool
+  call (a runtime whose tool-call bound the platform does not set keeps a 50 s overall bound); a request also ends early when the router's run errors or stops, Model Routing is
+  turned off, or the router is replaced; its tools: `propose_runtime_and_model`, `list_available_agent_runtimes`, `search_memory` (the node's work journals, when the user asks it to learn from earlier work), reading, writing and editing files, the terminal (`run_bash`), web search and reading web pages (runtimes with their own file and shell tools use those); no collaboration tools.
+- **Runtime request** (a system notice "Runtime request <id>"): only what the router cannot find itself: per agent its
+  name, role, description and **why** it needs a launch (no usable default; usage limit on runtime/model, reset time),
+  any runtime it must stay on, covered Team members as context, the Task when there is one, and its time limit. The
+  platform gathers no facts for the router (the founder, 2026-12-15): it reads what this node can run with
+  `list_available_agent_runtimes` (models, settings, usage limits, blocked models and their reset) and learns the
+  agent's history itself (below). `propose_runtime_and_model` still checks the answer.
 - **Answer:** the tool `propose_runtime_and_model({requestId, choices: [{agent, runtime, model, settings, taskKind, reason}]})`,
   one launch per listed agent. `settings` is mandatory and may be `{}`; `taskKind` is 1–40 characters; `reason` is one
   sentence. A launch that is not usable, misses an agent, names an unlisted agent, or has settings the model does not
-  accept is refused with the reasons; the router corrects within its 40 s.
-- **Knowledge** is the router's own (its semantic memory); no code reads or names a knowledge file.
+  accept is refused with the reasons; the router corrects and answers again within its time.
+- **Knowledge** is the router's own: one file, `model-routing-knowledge.md`, in its semantic memory folder. Its instruction names the file; the router reads and updates it with its own tools; no code reads it.
+- **Its instruction** is a small `agent.md` plus two skills by responsibility: `answer-runtime-request` (the procedure for a runtime request) and `learn-routing-knowledge` (learning from the work journals and keeping what the user teaches). The request text names the first skill.
+- **The router learns by itself** (the founder, 2026-12-15), as its instruction says: it reads its knowledge before
+  every choice; when the knowledge is missing or does not cover this agent or kind of work, it first searches the
+  node's work journals (`search_memory`, then reads the journal lines found: what the agent used, how it went, the
+  switches and what the person chose), checks the runtimes (`list_available_agent_runtimes`) and the web when it needs
+  to, records what holds and then answers within its time (each request states it); it tells the user what it recorded. It does not study after answering (the next request may be waiting). The user can teach or correct it in its
+  conversation at any time.
 
 ## 7. What is recorded (while Model Routing is effectively on)
 
@@ -118,7 +135,7 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 | Decision record | agent of a fresh delegated copy | the Task, the launch, the source (agent default, Team default, Model Router, inherited), task kind and reason, skipped layers |
 | Usage-limit event | failed turn on a used-up limit | the runtime and model, blocked models with their reset |
 | Switch proposal | usage-limit failure with a card | the failed launch, the need, the proposal, who proposed, reason, router failure |
-| Pending remote start | delegation waiting at a delegation card (on the delegating node) | the delegating run, the target node and address, the Task, the agents that need a launch with why, the other node's options when read, status (waiting, started, cancelled) |
+| Pending remote start | delegation waiting at a delegation card (on the delegating node) | the delegating run, the target node and address, the Task, the agents that need a launch with why and the other node's suggestion, status (waiting, starting, started, cancelled); the other node's runtimes are not stored: the card reads them live from that node |
 | Switch record | switch at a usage limit | from, to (with settings), who chose (the router, history, the node fallback, or the person), who proposed, whether the person took the proposal, outcome |
 
 ## 8. Across nodes

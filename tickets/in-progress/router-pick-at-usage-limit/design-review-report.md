@@ -4,8 +4,8 @@
 
 - Upstream Requirements Doc: `requirements-doc.md` (Approved; DEC-001…DEC-019, UC-001…UC-008)
 - Upstream Investigation Notes: `investigation-notes.md` (G-01…G-13, H-01…H-08); evidence J-01…J-06 in design-spec § SR-010
-- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-016)
-- Reviewed Design Spec: `design-spec.md` at `SR-016` (delta: § SR-016 replaces § SR-015's receiver, Time, Files and Validation bullets; § SR-015's peer contract, card and records bullets stand), on top of SR-014, which passed in ARCH-REV-006. Behaviour authority: `docs/model-routing-contract.md` (§ 2 `not_configured`, § 5 rule 3 and the table, updated for DEC-019).
+- Upstream Solution Revision Record: `solution-revision-record.md` (SR-001…SR-034)
+- Reviewed Design Spec: `design-spec.md` at `SR-034` (delta: § SR-034, DEC-034: a small agent.md and two skills; SR-033 was wording, not sent for review). Before it: `SR-032` (answers AR-036; on SR-031's port). Before it: `SR-030` (delta: § SR-030, DEC-032: the request states only the need; the router reads `list_available_agent_runtimes` itself). Before it: `SR-029` (delta: § SR-029, CRR-016 caveats; DEC-031). Before it: `SR-028` (delta: § SR-028, DEC-030, a configurable limit; on top of § SR-027's timed structure, which withdrew SR-025 C and SR-026). Before it: `SR-025` (delta: § SR-025, DEC-027 and DEC-028, with the founder's step-1 wording addition; SR-023 and SR-024 are wording and requirements only). Before it: `SR-022` (delta: § SR-022 replaces § SR-021's data contract rows and file table). Before it: `SR-021` (delta: § SR-021, DEC-025: the person sees an automatic switch). Before it: `SR-020` (delta: § SR-020, DEC-024: the router learns from the work journals when asked; template text and config only). Before it: `SR-019` (delta: § SR-019 answers AR-025 and adds DEC-023, the router's tools). Before it: `SR-018` (integration with autobyteus-844, merged first; DEC-022). Before it: `SR-016` (delta: § SR-016 replaces § SR-015's receiver, Time, Files and Validation bullets; § SR-015's peer contract, card and records bullets stand), on top of SR-014, which passed in ARCH-REV-006. Behaviour authority: `docs/model-routing-contract.md` (§ 2 `not_configured`, § 5 rule 3 and the table, updated for DEC-019).
 - Supplemental Task Artifacts Reviewed: `handoff-architecture-review.md`, `follow-ups.md`, the earlier spec copies (history)
 - Relevant Solution Revision IDs:
   - `SR-009` (answers ARCH-REV-002);
@@ -15,16 +15,112 @@
   - `SR-013` (answers ARCH-REV-004: `DelegationNotices` ports);
   - `SR-014` (answers ARCH-REV-005: `noticeTargetOf` per root kind; J-06 corrected);
   - `SR-015` (DEC-019: on another node, its router decides a start only when it is configured and auto-approve is on there; otherwise the delegation card shows that router's proposal);
-  - `SR-016` (answers ARCH-REV-007: the proposal comes from `CollaboratorLaunchResolver` step 3; the contract's "Start" row says "on this node").
+  - `SR-016` (answers ARCH-REV-007: the proposal comes from `CollaboratorLaunchResolver` step 3; the contract's "Start" row says "on this node");
+  - `SR-017` (DEC-021, contract text; no design change reviewed here);
+  - `SR-034` (DEC-034: `answer-runtime-request` and `learn-routing-knowledge` skills, `skillScope: CONFIGURED`, the request text names the skill; no code path; acceptance DEC-033, Sonnet 5.5);
+  - `SR-032` (AR-036: `blocked` stays the reader's; new `AvailableModel.exhausted?: {until}` from the memory; R-16, the explicit-choice check and the web read `blocked` only by stated decision; the tool text and agent.md show both; V52'', V54, V55);
+  - `SR-031` (AR-035: the runtime report marks memory-exhausted models `blocked` through an optional structural `exhaustion` dependency, passed by `agent-runtime-status-composition.ts`; V52');
+  - `SR-030` (DEC-032: "Usable now" removed from the request; the answer check kept; agent.md step 2; V52, V53);
+  - `SR-029` (DEC-031: the app picker's settled read waits at most 60 s; the startup repair of open proposal lines; V50, V51);
+  - `SR-028` (DEC-030: `AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES`, default 10, range 1–30, every request; `askUntil` stored at open; `callBoundOf`, `TRANSPORT_MS`, `START_MS`, floor `MIN_ROUTING_MS`, `answerWithinMs`; AR-033: no studying after answering, "Answer within N minutes"; V37'', V37''', V46…V49);
+  - `SR-027` (DEC-029: 180 s budget, 175 s due, 180 s card window, 200 s peer start bound; the usage-limit clock from the failure; the asking state timed again; the queue drop kept; the app read waits up to the window; agent.md "about 3 minutes; answer in time, continue studying after"; V37', V39', V42', V43', V45');
+  - `SR-026` (withdrawn by SR-027; AR-029 option (a): `agentToolsCallBoundOf`, `START_MARGIN_MS`, `routingEndsAt`, `answerWithinMs`; AR-030; V42b, V43b, V45);
+  - `SR-025` (DEC-027: the request drops the platform-gathered history, and the router learns by its instruction; DEC-028: no time limit, a stored asking state, the queue without deadlines, the same-node start bounded by the tool call, the peer start bound = the tool-call bound, the app read 60 s; V37…V44);
+  - `SR-022` (answers ARCH-REV-012: opaque `details` on the generic notice tag; the spine drawn through live, native trace, external trace, replay and web; persisted transition stated);
+  - `SR-021` (DEC-025: notice metadata `runtime_switch` carried to `SystemTaskNotificationSegment.runtimeSwitch`, one localized line; V33…V36);
+  - `SR-020` (DEC-024: one knowledge file `model-routing-knowledge.md` in the router's semantic memory, named only in its instruction; `search_memory` added; agent.md says how to learn from the journals; contract § 6; V32);
+  - `SR-019` (AR-025: `ConversationSwitchSources = {runtimes, proposals, switchRecorder}` with a Studio and a standalone binding; DEC-023: `run_bash` for the router);
+  - `SR-018` (844 merged first: the app picker's suggestion from `SwitchProposals.settledProposalFor`, roots per binding kind, `PersonSwitchRecorder` in the app continuation service; DEC-022).
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-008`
-- Current Review Round: `8` (a delta review of SR-016)
-- Trigger: SR-016, a delta answering ARCH-REV-007 (`handoff-architecture-review.md`, "Round SR-016").
-- Prior Review Round Reviewed: `7` (`ARCH-REV-007`, Fail at SR-015)
-- Latest Authoritative Round: `8`
+- Current Architecture Review Revision ID: `ARCH-REV-022`
+- Current Review Round: `22` (a delta review of SR-034)
+- Trigger: SR-026 (`handoff-architecture-review.md`, "Round SR-026"), answering ARCH-REV-014. During the review the user gave two decisions in my session: "Let's make the router still have time limit like 3 minutes", then "Just make it longer because earlier but needs time to learn, and make the time able to be configured".
+- Prior Review Round Reviewed: `21` (`ARCH-REV-021`, Pass at SR-032)
+- Latest Authoritative Round: `22`
 - Current-State Evidence Basis:
   - Same worktree and base `a3492e07f0`.
   - Module graph carried from ARCH-REV-001, with new pairs checked: `remote-collaboration → model-routing` 4 edges, reverse 0; `remote-collaboration → agent-collaboration` 53, reverse 0; `api → agent-collaboration` 20, reverse 0.
+  - Code opened for SR-034 (files written at the founder's word, uncommitted):
+    - `built-in-agents/templates/model-router/`: `agent-config.json` (`skillNames` both, `skillScope: "CONFIGURED"`, `toolNames` unchanged), `skills/answer-runtime-request/SKILL.md`, `skills/learn-routing-knowledge/SKILL.md` (frontmatter `name` and a description naming the Model Router).
+    - `built-in-agent-bootstrapper.ts`: `syncDirectoryMirrorFromTemplate(templateDir/skills → agentDir/skills)`.
+    - `scripts/copy-build-assets.mjs:8-9`: the templates are copied to `dist`.
+    - `skills/services/skill-discovery.ts` `getAgentSkillLocations`: `agents/*/skills/*` is listed.
+  - Code opened for SR-032:
+    - `remote-collaboration/inbound/available-agent-runtimes-answer.ts` and `peer-client.ts`: no strict model shape, so older peers ignore `exhausted`.
+    - `agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts:13`: the tool's description tells every agent "A model that cannot run now has blocked: {by, until}" and says nothing of `exhausted` (AR-037).
+    - `runtime-choice-check.ts`: the only server module that imports `AvailableModel`'s shape for a check.
+  - Code opened for SR-031:
+    - `launch-preferences/launch-usability-check.ts:7`: `launch-preferences → available-agent-runtimes` exists. The structural port avoids the reverse import; no cycle.
+    - `compositions/agent-runtime-status-composition.ts:58-64`: the report's construction.
+    - `model-routing-composition.ts:14`, `run-events-composition.ts:27`: compositions → launch-preferences exists.
+    - `launch-preferences/launch-fallback-ports.ts:36-41`: `PROCESS_RUNTIME_EXHAUSTION` asks on each call.
+    - **Other readers of the report's `blocked`:**
+      - `compositions/run-events-composition.ts:73-77`, `configureModelBlockedReading` (R-16). Backends without a usage-limit signal classify a terminal error as a usage limit when the report says the model is `blocked`.
+      - `agent-collaboration/runtime-choice/runtime-choice-check.ts:66-68`. The delegator's explicit `runtime_model` is refused when the model is `blocked`.
+      - `launch-usability-check.ts:133-136,202-207`. Exhaustion is given "only while Model Routing is on (autobyteus-675 W5)", and `blocked` is read from the facts.
+  - Code opened for SR-030:
+    - `available-agent-runtimes/available-agent-runtimes-report.ts:9-52` (`ModelBlock {until, by}`) and `available-agent-runtimes-service.ts:118-133` (`blockByLimits`). A model is `blocked` only by the provider usage readers' exhausted limits.
+    - `model-routing/services/fallback-chooser.ts:20-21,49-57`. `usableRuntimesNow` = not `blocked` **and** not `exhaustion.isExhausted(runtime, model)`.
+    - The exhaustion memory is `PROCESS_RUNTIME_EXHAUSTION` (`launch-preferences/launch-fallback-ports.ts:39`), fed by usage-limit failures (`run-events/listeners/runtime-exhaustion-view.ts:46`; autobyteus-646 C-3).
+    - `agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts` reads the report only; no `exhaust` reference in `agent-tools/agent-runtimes` or `available-agent-runtimes`.
+  - Code opened for SR-027:
+    - `model-routing/services/model-router.ts:252-266`. The queue entry's `send` returns `turnEnded`, and "the queue must still wait for the real turn to finish, even if its answer times out". The next request is sent only after the router's turn ends, and its deadline runs while it waits (`deadlineAt`, `expire`).
+    - The peer bound comment (`peer-client.ts:66-72`) and the tool-call bounds (Codex `:18`, Claude `:13`): 180 < 200 < 3600.
+  - Code opened for SR-025:
+    - `model-routing/services/model-router.ts:225-301`.
+      - `carry` arms the budget timer; the queue entry carries `deadlineAt` and `expire`.
+      - `send` fails the session when the router's turn ends without an answer (`lifecycleObserver`, `turnEndedReason`). So "ends on the run's error or stop" already exists once the timers go.
+    - `agent-execution/backends/codex/agent-tools-mcp/codex-agent-tools-mcp-materializer.ts:18,44`: `tool_timeout_sec: 3600` is the Codex client's bound.
+      - No abort or cancel signal reaches the server's `delegate_task` handler (none found in `agent-tools/`).
+    - `remote-collaboration/channel/peer-client.ts:66-72`: `PEER_START_REQUEST_TIMEOUT_MS` is documented as "under the runtimes' tool-call time-outs". Today B's routing (≤ 40 s) fits inside A's 50 s bound.
+    - design-spec § SR-010: W7, "the peer start is not idempotent".
+  - Code opened for SR-022 (each hop at the cited line, beside `preface`):
+    - `agent-run-input-row-payloads.ts:21-22` (`prefaceOf`);
+    - `runtime-memory-event-accumulator.ts:312-324`;
+    - `external-runtime-memory-writer.ts:79-83`;
+    - `raw-trace-record-normalizer.ts:82-83`;
+    - `history-run-events.ts:86-88`, the same run-event payload as live;
+    - autobyteus-ts `memory/models/raw-trace-item.ts:39,77,109-113,147-150,185`;
+    - `agent-presentation-event.ts:142`;
+    - `agent-presentation-message-projector.ts:38,81`. The frame is validated by `agentPresentationMessageSchema.parse`.
+    - **`autobyteus-agent-presentation-contracts/src/agent-presentation-message-dtos.ts:137-140`: `SYSTEM_TASK_NOTIFICATION` is a `.strict()` zod object, and `autobyteus-web` depends on this package.**
+  - Code opened for SR-021 (the notice's path, traced):
+    - `run-events/listeners/usage-limit-listener.ts:166-182`. The notice is an `AgentInputUserMessage` with metadata `present_as_notice: {sender_id}` and `message_id`.
+    - `autobyteus-ts/src/agent/message/present-as-notice-metadata.ts:1-30`. The tag "is generic: it carries no knowledge of what the notice is about", and `readPresentAsNotice` returns only `{senderId}`.
+    - **Live:** `agent-execution/input/agent-run-input-rows.ts:43,52-53`. `inputRowEvents` builds the notice event from `{senderId, content, messageId, preface}` only, so other metadata is dropped here.
+    - **Stored, native runtime:** `autobyteus-ts/src/agent/input-processor/memory-ingest-input-processor.ts:64-74`. `appendRawTrace({turnId, traceType: 'system_task_notification', content, senderId, sourceEvent, messageId, preface})` has fixed fields, and the metadata is not stored.
+    - **Stored, other runtimes:** `agent-memory/store/external-runtime-memory-writer.ts`, `agent-memory/services/runtime-memory-event-accumulator.ts`, `agent-memory/services/raw-trace-record-normalizer.ts`, `agent-memory/domain/memory-recording-models.ts`.
+    - **Replay:** `run-history/projection/transformers/raw-trace-to-historical-replay-events.ts`, `historical-replay-event-types.ts`, `history-run-events.ts`.
+    - **Web:** `services/agentStreaming/protocol/messageTypes.ts`, `messageParser.ts`, `handlers/systemTaskNotificationHandler.ts`, `agentStreamMessageProjector.ts`.
+  - Code opened for SR-020:
+    - `agent-tools/memory/memory-tool-contract.ts:4`: `search_memory` exists, and its results point to journal files with absolute paths.
+    - `agent-memory/services/agent-semantic-memory.ts:6-8,35`: every run is told its agent's semantic folder (N-14).
+    - `built-in-agents/built-in-agent-registry.ts:3`: `autobyteus-model-router`.
+    - `templates/model-router/agent.md:26-32`: today's knowledge paragraph. Line 32 limits writes only, so reading the journal files is allowed.
+    - REQ-005 / DEC-011 hold: the file is named only in agent text, and no code reads it. DEC-024 replaces DEC-009/DEC-010's `routing.md` name.
+  - Code opened for SR-019:
+    - `model-routing/services/fallback-chooser.ts:99-107`. The dependencies are `{readNodeRuntimes, exhaustion, history, router.requestRuntimeChoices}`, which matches the standalone construction in § SR-019.
+    - `model-routing/services/switch-proposals-binding.ts`. `configureSwitchProposals` / `requireSwitchProposals` throw when missing. There is no binding for `PersonSwitchRecorder`, which `run-events-composition.ts:113,156` returns by value.
+    - `compositions/build-studio-server.ts:315,361,413`. The application services are built (line 315) before `startSwitching` (line 361), so Studio must find both at read time.
+    - `built-in-agents/built-in-agent-bootstrapper.ts:94-113`: `agent.md` and `agent-config.json` are synced from the template.
+    - `model-routing/services/model-router-agent.ts:121`: `autoExecuteTools: true`.
+    - `built-in-agents/templates/model-router/agent-config.json`: today's `toolNames`.
+    - `run_bash` is an existing tool name (`templates/daily-assistant/agent-config.json`).
+  - Code opened for SR-018 (`origin/personal` `9498dbb4fc`, fetched):
+    - `model-routing/services/conversation-switch-options.ts:8-17,37-80` (`ConversationSwitchSources.suggest`, `read`);
+    - `application-orchestration/services/application-orchestration-host-service.ts:9,310-342`;
+    - `application-agent-target-authorization-service.ts:140-155`. `authorizeConversation` returns `run: {agentRunId}` or `run: {teamRunId, memberRunId}`, so the root for each binding kind is available.
+    - `application-run-binding-continuation-service.ts:196-240` (`switchAgent`, `switchMember`);
+    - **`compositions/conversation-switch-sources-composition.ts:25-58`. Two hosts.**
+      - `studioConversationSwitchSources` uses `PROCESS_FALLBACK_LAUNCH`.
+      - `standaloneConversationSwitchSources` "composes no runtime report and no usage-limit switch … without a Model Router or switch records". It builds its own `FallbackChooser` with 844's dependency shape (`router.requestSwitch`, `switchRecords`).
+      - It is used by `standalone-application-host/start-standalone-application-host.ts:82,315`.
+    - Frontend SDK:
+      - `agent-chat/agent-chat-switch.ts:126-134`: the picker loads on "Switch model";
+      - `model-picker.ts:69-82`: it shows loading until the read returns;
+      - `application-agent-conversation-client.ts:129-168`: no request timeout.
+    - `agent-team-execution/services/team-flat-execution-callbacks.ts:93`: app Team members carry `applicationExecutionContext`.
+  - In the 771 branch: `run-events/detectors/usage-limit-detector.ts:63` and `run-events-composition.ts:123-132` (`applicationOwned` → `propose`); `model-routing/services/switch-proposals.ts:50-105`; `person-switch-recorder.ts:37-43`.
   - Code opened for SR-016:
     - `remote-collaboration/inbound/remote-team-run-starter.ts:8-50`. It receives an already-resolved source and maps only `DelegatedRunStartError`. The receiver resolves the Team through `catalogTaskSourceOf` and catches the resolver's errors before `teams.start` (`remote-delegation-receiver.ts:66-74,92`). So the team starter really needs no change.
     - `agent-collaboration/collaborators/collaborator-definition-catalog.ts:45-50`. The resolver gets `fallback: PROCESS_FALLBACK_LAUNCH`, so `FallbackLaunchPort.fallbackLaunch(id, true)` is available on B's path.
@@ -90,6 +186,9 @@
 | UC-007 | New | Pass | Pass | Pass: the waiting result is defined (AR-017); the notice rule is decided (AR-016); its delivery port is AR-019 | Confirmed | — |
 | UC-008 (DEC-017; W11, W12) | New | Pass | Pass | Pass | Confirmed | — |
 | UC-007 + DEC-019 (W13…W18) | Changed | Pass | Pass | Pass: one owner, the resolver's step 3 (AR-023 resolved) | Confirmed | — |
+| DEC-027 / DEC-030 (SR-025 A, B; SR-027 structure; SR-028; V37'', V37''', V39', V42', V43', V45', V46…V49) | Changed | Pass: DEC-030 records the user's words verbatim. The values (10 min, 1–30) were decided by the Solution Designer within that direction, and the founder was informed (AR-031 resolved) | Pass | Pass: one derivation, each margin subtracted once, with a floor; no studying after answering (AR-033 resolved) | Confirmed | — |
+| UC-001 / DEC-025, the automatic switch's notice (SR-021, V33…V36) | Changed | Pass | Pass | Pass: the spine is drawn in call order, and live and replay share one payload and frame path (AR-027 resolved) | Confirmed | — |
+| UC-006 after 844 merged (SR-018, V26…V30) | Changed | Pass | Pass for the Studio host. **The standalone application host is a production path of the app picker that SR-018 does not walk** | Pass: Studio and standalone each bind `proposals` and `switchRecorder` (V26…V31; AR-025 resolved) | Confirmed | — |
 
 ## Supplemental Artifact Coherence Verdict
 
@@ -270,7 +369,27 @@ Vocabulary: `Pass`. "Launch" keeps its meaning; `not_configured` is the third re
 
 ## Design Walk Verdict
 
-`Pass`. W13…W18 (§ SR-016) walked again against the code:
+`Pass` for SR-034: no code path, edge or stored data changes. The skills reach the router through the existing mirror, catalog and configured-skill prompt. Behaviour is unchanged; acceptance stays DEC-033's Sonnet 5.5 reruns (UL-16, UL-31 cold, UL-23). Earlier, `Pass` for SR-032. V52'' (the router sees `exhausted` and picks another), V54 (R-16 reads `blocked` only; the memory is never its evidence) and V55 (an explicit choice of an `exhausted`-only model is accepted, 675 W5) walk correctly. Round 20: `Fail` for SR-031 (AR-036). V52' walks correctly for the router. Two other readers of `blocked` change with it:
+- An R-16 runtime's later terminal error on a model the memory holds becomes a usage limit, because the memory is now the report's evidence.
+- A delegator's explicit `runtime_model` naming such a model is refused, although an explicit choice turns Model Routing off and 675 W5 keeps exhaustion off then.
+
+Round 19: `Fail` for SR-030 (AR-035). V52 with a second model known exhausted only from an earlier usage-limit failure (memory, no provider reader): `list_available_agent_runtimes` shows it usable, the router proposes it, and `propose_runtime_and_model` refuses it. The router has no source that shows why until it is refused, model by model, inside its time. V53 shows the refusal path but not this source gap. Before that, `Pass` for SR-029. V50 (the 60 s cap, then the interim history pick; FU-002) and V51 (the restart repair, one result per open line, never twice, before the listener) walk correctly. Before that, `Pass` for SR-028. The worked rows were checked:
+- Codex to B with a 30 min limit: B ≤ 1800 s, A ≤ 3600 s.
+- ACP on this node: ≤ 40 s, then rule 4.
+- Unknown runtime to B: 50 / 40 / 30 s.
+- 30 min stays under 3600 s − 10 s.
+- V37'' and V37''' state the queue trade-off and settle it by the setting.
+- V46: an open card keeps its `askUntil`.
+
+Round 16 (SR-027): **V37' with two usage limits close together** (for example, a Team's members hit the same Codex limit): the router answers the first at about 2 min and "continues studying" in the same turn. The second request is sent only when that turn ends (`model-router.ts:255-257`), and its window, which counts from its own failure, runs out in the queue, so it gets the history pick. The same holds for a delegation queued behind it (AR-033). Round 15 (SR-026, superseded): V42b, V43b and V45 walk correctly for a 3600 s caller. For a delegator on an `unknown` runtime, the bound is 50 000 and `START_MARGIN_MS` is 120 000, so `routingEndsAt` is in the past and `answerWithinMs` is negative (AR-032). Round 14: V37…V41 and V44 walk correctly: the stored asking state, the startup repair, the queue drop and the request text. **V42 and V43 hold only while the router answers before the caller's bound.** Beyond it, the server goes on and starts a run that its caller has already given up on (AR-029). Earlier walks: V33-native, V33-codex, V35-native, V35-codex and V36 were walked through § SR-022's spine against the code. Each hop copies `details` where it copies `preface` today, and replay re-emits the live payload (`history-run-events.ts:88`). The frame passes the strict contract schema only when AR-028 is fixed, which is a Low file-table gap. In ARCH-REV-012, AR-027 had left the path undrawn. Earlier walks: SR-020 adds V32, run in the router's conversation with synthesized journals: `search_memory` → summary → ask → on "yes", write `model-routing-knowledge.md` → the next runtime request reads it. A runtime request is still answered in one turn. SR-019 adds V31: on the standalone host, the history pick at once, then a switch, with no record. The standalone host gets no asking window, and that is correct: nothing stores a proposal there. DEC-023 needs no walk beyond its sync and auto-execute (both verified).
+- V26…V30 walk the Studio host correctly:
+  - The roots come from `authorizeConversation`.
+  - The record calls follow `switchAgent`/`switchMember`.
+  - `applicationOwned` → `propose` (the detector at line 63; app Team members carry `applicationExecutionContext`).
+  - The settled wait is bounded by `proposalFor`'s own window, so it ends by `ts + 40 s`.
+- The standalone host (`start-standalone-application-host.ts:315`) is walked as V31 (SR-019).
+
+SR-016's walks (ARCH-REV-008), `Pass`. W13…W18 (§ SR-016) walked again against the code:
 - W13: one start request for the Team's two uncovered members, inside the delegation's 40 s budget, so it fits A's 50 s bound. Then the error, the receiver's mapping, the card, and Start with explicit launches (layer 1).
 - W15: `failed` → history picks with `routerFailure`.
 - W16: nothing uncovered → no request, starts at once.
@@ -306,33 +425,93 @@ None.
 
 ## Review Decision
 
-`Pass`. SR-016 resolves AR-023 and AR-024. Together with SR-014 (ARCH-REV-006), the package at SR-016 is ready for implementation.
+`Pass`. SR-034 adds no finding. The package at SR-034 is ready for implementation. `Low` findings AR-026, AR-028, AR-034 and AR-037 are fixed in passing.
 
 ## Findings
 
-None open. Resolved this round:
-- **AR-023:** the proposal at a start on another node comes from `CollaboratorLaunchResolver` step 3. It uses `DelegationRouting.autoApprove` and sends one request, which is not applied. `CollaboratorNeedsLaunchError` → the receiver → `AGENT_NEEDS_LAUNCH`. No new edge.
-- **AR-024:** the contract § 5 "Start" row says "on this node".
+### AR-034 — Low, writing (category 2): the stored `askUntil` line's shape
 
-All earlier findings, AR-001…AR-022, are resolved; see the revision record.
+- § SR-028 stores `askUntil` when `propose` opens a proposal, while today the proposal log gets one line, when `choose` returns (latest line wins).
+- State the opened line's shape, for example `{…, status: "asking", askUntil, proposal: null}`, and the rules that follow from it:
+  - `proposalFor` answers `asking` while `now < askUntil`, then the history pick;
+  - the `ready` line replaces it;
+  - with no line yet (before `propose` runs), the window counts from the failure with the current setting.
+- The behaviour is already decided, so implementation fixes this in passing.
+
+SR-034 (ARCH-REV-022) adds no finding.
+
+### AR-037 — Low, writing (category 9): the tool's description is not in the file table
+
+- `list_available_agent_runtimes`'s description (`list-available-agent-runtimes-contract.ts:13`) is read by every agent. It says "A model that cannot run now has blocked: {by, until}".
+- Add `exhausted: {until}` ("a usage limit was reached on this node; remembered from a failed turn"), and add the file to the table beside the text formatter.
+- Delegators choosing an explicit `runtime_model` then see the fact, while the check still accepts their choice (V55).
+
+### AR-036 — resolved by SR-032 (kept for the record)
+
+### AR-036 — Medium, Design Impact (categories 2, 5, 11): the memory is merged into the shared `blocked` field, which other readers use with a different meaning
+
+- **Protects:**
+  - UC-001: the usage-limit detection stays evidence-based (R-16);
+  - DEC-021, W12 and autobyteus-675 W5: an explicit `runtime_model` turns Model Routing off, and exhaustion doesn't apply then;
+  - DEC-032: the router sees the facts.
+- **Problem:**
+  - § SR-031 marks memory-exhausted models as `blocked` in `AvailableAgentRuntimesService`'s report, the one report every reader shares, and says readers that apply exhaustion again "change nothing".
+  - Two readers don't apply exhaustion; they read `blocked` as a provider reader's limit:
+    - **(1) R-16 classification** (`run-events-composition.ts:73-77`, `isModelBlocked`). For backends without a usage-limit signal, a terminal error on a blocked model is classified as a usage limit. With the memory in `blocked`, any later terminal error on that model (for example after the person chose Continue on it) becomes a usage limit, because the platform's own memory is now its evidence. That refreshes the memory and can trigger an unwanted switch.
+    - **(2) The explicit-choice check** (`runtime-choice-check.ts:66-68`). An explicit `runtime_model` naming a memory-exhausted model is refused. Before, it was accepted while routing was off for that delegation (autobyteus-675 W5: "off is as before 646").
+  - The Settings page showing it is intended.
+- **Fix (one rule, provenance kept):**
+  - Keep `blocked` meaning a reader's limit.
+  - Add a separate report field for the memory, for example `exhausted?: {until}` ("usage limit reached on this node"), written by the same structural port.
+  - `list_available_agent_runtimes` shows both, and the router's instruction says both mean "not usable now".
+  - `usableRuntimesNow` keeps applying both (unchanged).
+  - The R-16 classifier and the explicit-choice check keep reading only `blocked`. Any change to them is a separate, stated decision.
+  - Walk V52', an R-16 terminal error, and an explicit choice of a memory-exhausted model.
+
+### AR-035 — resolved in intent by SR-031; its carrier is AR-036. Kept below for the record.
+
+### AR-035 — Medium, Design Impact (categories 5, 7, 11): the router's only source of "what can run" omits the node's exhaustion memory, which the answer check applies
+
+- **Protects:** DEC-032 and UC-001 (the router finds the facts itself; a valid proposal within its time), and V52.
+- **Problem:**
+  - "Usable now" in the request came from `usableRuntimesNow`, which removes models the node remembers as exhausted from usage-limit failures (`PROCESS_RUNTIME_EXHAUSTION`, `fallback-chooser.ts:54`; autobyteus-646 C-3) as well as models `blocked` by provider readers.
+  - § SR-030 removes it and says the tool "already gives … each blocked model with `blocked.until`". But `list_available_agent_runtimes` reports `blocked` only from the provider readers' limits (`available-agent-runtimes-service.ts:118-133`) and knows nothing of the exhaustion memory.
+  - The check still applies both. So two readings of "usable now" disagree, and the router sees as usable what the check refuses. It learns only by refusals, one model at a time, inside its time; past the time, the history pick.
+  - The memory exists precisely for runtimes whose readers don't report the limit.
+- **Fix (one rule, one owner):**
+  - The tool's report marks a model the exhaustion memory holds as `blocked: {until, by: "usage limit reached on this node"}`, so the router's view and the check's view are the same rule.
+  - Name where it is applied and through which port. For example, the tool or the report's read for the router takes the `RuntimeExhaustionPort`, and the dependency is checked against the graph.
+  - Alternatively, `usableRuntimesNow`'s rule becomes the report's.
+  - Walk V52 with a model exhausted only in memory.
+
+### AR-026, AR-028 — Low, still with implementation
+
+SR-029 (ARCH-REV-018) adds no finding. DEC-031 was decided by the Solution Designer, and the founder was informed.
+
+### Resolved this round
+
+- **AR-031:** DEC-030 (the user's words, verbatim; default 10, range 1–30; new requests only).
+- **AR-033:** the "continue studying" line is dropped; the request states "Answer within N minutes".
+
+AR-029 was resolved in ARCH-REV-016. AR-030 and AR-032 are moot, or answered by the floor and the single margin per hop. All earlier findings, AR-001…AR-027, are resolved; see the revision record.
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | `Use Cases And Behavior Basis` | 10 | — (AR-022 resolved) |
-| 2 | `Data Contract And Persisted Data` | 10 | — (AR-024 resolved) |
-| 3 | `Data-Flow Spines` | 10 | — |
+| 1 | `Use Cases And Behavior Basis` | 10 | — (AR-031 resolved) |
+| 2 | `Data Contract And Persisted Data` | 9.5 | AR-028, AR-034 (Low) |
+| 3 | `Data-Flow Spines` | 10 | — (AR-033 resolved) |
 | 4 | `Boundary Encapsulation` | 10 | — |
-| 5 | `Ownership Overlap And Reuse` | 10 | — (AR-023 resolved) |
+| 5 | `Ownership Overlap And Reuse` | 10 | — (AR-036 resolved) |
 | 6 | `Dependency Graph` | 10 | — |
-| 7 | `Interface Boundaries` | 10 | — |
-| 8 | `Shared Structures` | 10 | — |
-| 9 | `Owner-To-File Mapping` | 10 | — |
+| 7 | `Interface Boundaries` | 10 | — (AR-035 resolved in intent) |
+| 8 | `Shared Structures` | 10 | — (opaque `details`) |
+| 9 | `Owner-To-File Mapping` | 9.5 | AR-026, AR-037 (Low) |
 | 10 | `Removal And Legacy` | 10 | — |
 | 11 | `Design Walk` | 10 | — |
 
-Overall: 10/10. Pass bar 9.5 in every category: met. No `Low` findings are carried into implementation.
+Overall: 9.91/10. Pass bar 9.5 in every category: met. `Low` findings AR-026, AR-028, AR-034 and AR-037 are carried into implementation.
 
 ## Classification
 
@@ -345,6 +524,23 @@ N/A (Pass)
 ## Residual Risks
 
 These are for implementation and code review; none is a finding.
+- **SR-034:**
+  - The router's two skills are agent-local, but the catalog lists `agents/*/skills/*` for every agent with `ALL_INSTALLED`, and on the Skills page. The design states this. Their descriptions name the Model Router, so other agents should not apply them; code review can confirm that no `ALL_INSTALLED` agent is told to use them.
+  - The model-router is the first built-in agent with skills, so the bootstrapper test (not run here; it needs the contracts package built) should cover the mirror.
+- **SR-029, the startup repair:**
+  - As written, the repair computes the history pick at startup, before the listener starts. That reads the node's runtimes (`readFacts`, with its own bound) during startup.
+  - If that read fails while starting up, the stored result would say "nothing usable now" for that card.
+  - A suggestion, not a finding: write the result line without a pick, closing the window with `routerFailure` "the server restarted…", and let `proposalFor` compute the history pick when the card reads it, as it does after an expired window.
+- **DEC-031:** after 60 s the app picker shows the history pick while the main card may later show the router's proposal, until the picker is reopened (FU-002).
+- **SR-028, A's HTTP bound:** A's HTTP bound equals `callBoundOf(delegator)`, the tool-call bound itself. B answers by `answerWithinMs` (bound − 10 s), so the design works. But if B overran its own deadline, or the link took more than 10 s, A's failure would come too late to reach the agent. A suggestion, not a finding: give A's bound its own margin, `answerWithinMs = bound − 2 × TRANSPORT_MS`.
+- **SR-028, the queue:** under a 10–30 min limit, a delegation (or a 50 s-bound runtime's start) queued behind a usage-limit request that is studying can lose its window and take the fallback layers. V37''' accepts this, and the person can tune it with the setting.
+- **DEC-028 (superseded by DEC-030):** one router turn that never ends (no error, no answer) holds the one-at-a-time queue until the person stops the router's run, turns Model Routing off, or replaces the router. Usage-limit cards stay "Asking…", and the person can act at any time. This is the founder's decision; it should be visible to the person, and code review should check that stopping the router's run fails the waiting requests.
+- **DEC-027 step 1 (the founder's wording):** read the knowledge file when it is not already in the conversation (a new run, after compaction, or changed by someone else). A fresh run still reads first. Consistent; no finding.
+- **DEC-024:** `search_memory` reads the journals of every agent on the node, and it runs only when the user asks in the router's conversation. Tests use synthesized journals only (V32). The search needs the node's memory index; without one, the tool says so, and the router can tell the user.
+- **DEC-023:** the router runs `run_bash` with `autoExecuteTools: true`. That is the founder's decision. The router keeps no collaboration tools; code review should confirm `toolNames` exactly as § SR-019 lists them.
+- **SR-018 / DEC-022:**
+  - While the settled read waits (at most until `ts + 40 s`), the app picker shows "loading" for the whole list, not only the preselection (`model-picker.ts:69-82`). The person cannot pick another model during the wait. That follows from DEC-022 and the SDK without a status, and FU-002 would remove it.
+  - A failure reclassified late as a usage limit (V23) after the app picker was opened on the plain failure keeps the history pick until the picker is reopened. The app SDK does not reload on `errorKind`. This is narrow, and FU-002 covers it.
 - **SR-016:**
   - In the receiver, the `CollaboratorNeedsLaunchError` branch must come before the generic `CollaboratorAddError` mapping (`remote-delegation-receiver.ts:71-74`).
   - The proposal-only branch writes no decision record.
@@ -367,5 +563,5 @@ These are for implementation and code review; none is a finding.
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; no category below 10.
-- Notes: `Large`/`High`. Reviewed SR-004…SR-016 over eight rounds (ARCH-REV-001…008).
+- Score: overall 9.91. Category 2: 9.5 (AR-028, AR-034, Low). Category 9: 9.5 (AR-026, AR-037, Low). All other categories: 10.
+- Notes: `Large`/`High`. Reviewed SR-004…SR-026 over twenty-two rounds (ARCH-REV-001…022).
