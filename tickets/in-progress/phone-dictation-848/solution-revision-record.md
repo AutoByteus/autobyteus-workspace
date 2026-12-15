@@ -53,3 +53,4 @@
 - DI-002: DEC-010, no separate Cancel button, as on the desktop's message box. UC-006, REQ-004 and AC-005 now name the cancellations that need no press. A requirements narrowing within the direction (the founder: "the same UI button like on desktop"); the founder informed.
 - Step 1's gate passed (implementation, `261f365aeb`): a 16 kHz phone WAV through N-2.
 - Route: narrow architecture re-review.
+- 2026-12-15, ARCH-REV-006: **Pass** (9.95). The SD fixed L-006 (two lines still naming a cancel press) in its own spec.

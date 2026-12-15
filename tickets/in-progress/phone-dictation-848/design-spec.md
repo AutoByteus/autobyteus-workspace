@@ -85,7 +85,7 @@ Each app records a mono PCM16 WAV in memory and hands it to the page, which send
 | UC-001, UC-002, UC-003 | Composer `VoiceInputButton` → `voiceInputStore.toggleRecording` → dictation flow → `phoneDictationHome.capture` (bridge) → the app records → WAV → flow → `POST /rest/voice-input/transcribe` on the connected node → the extension → the text → `target.appendTranscript` |
 | UC-004 | `refreshAvailability` → the home: the phone needs the bridge's `hello.recording` → `GET /rest/voice-input` on the home node → `{ available }` → `isAvailable` |
 | UC-005 | The app's permission request inside `startRecording` → `recordingFailed{PERMISSION_DENIED}` → the flow's message |
-| UC-006 | Stop, cancel, a target no longer current, or a page unload → `capture.cancel()`; the app's lifecycle → `recordingEnded{BACKGROUND}`; a late result → dropped by `target.isCurrent()` |
+| UC-006 | A target no longer current, or a page unload → `capture.cancel()` (no cancel press, DEC-010); the app's lifecycle → `recordingEnded{BACKGROUND}`; a late result → dropped by `target.isCurrent()` |
 | UC-007 | The route's codes and fetch failures → the flow's messages |
 | UC-008 | The same flow, with `computerDictationHome` (web capture and the embedded node) on the new routes |
 
@@ -402,7 +402,7 @@ No old-path fallback: the desktop moves to N-1/N-2 as a clean cut (DESIGN.md rul
 
 - **Every use case was walked** through S-1 to S-5 (the table above), including:
   - UC-005: a permission refusal;
-  - UC-006: a cancel, a conversation switch, a node switch, the app going to the background, a late result;
+  - UC-006: a conversation switch, a node switch, the app going to the background, an interruption, a late result (no cancel press, DEC-010);
   - UC-007: each code;
   - the rejected plain-browser case: no bridge, no button;
   - UC-008: the desktop.
