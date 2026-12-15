@@ -5,6 +5,7 @@
 | API-REV-001 | code_reviewer, code-review-report.md CRR-002, round 1 | SR-017 / ARCH-REV-008 / IR-002 | N/A | Fail 53.6% |
 | API-REV-002 | code_reviewer, code-review-report.md CRR-004, round 2 | SR-017 / ARCH-REV-008 / IR-003 | Fail 53.6% | Fail 53.6% |
 | API-REV-003 | code_reviewer, code-review-report.md CRR-006, round 3 | SR-017 / ARCH-REV-008 / IR-004 | Fail 53.6% | Fail 72.1% |
+| API-REV-004 | code_reviewer CRR-008 and integrated CRR-009, round 4 | SR-018…020 / ARCH-REV-010…011 / IR-005…006 | Fail 72.1% | Fail 72.9% |
 
 ### API-REV-001 — remote partial-choice refusal
 
@@ -24,3 +25,9 @@ Preliminary implementation defect for implementation_engineer after focused fail
 - Trigger: code_reviewer CRR-006 targeted Pass after CRR-005 → IR-004 cb7ab28b17 (handoff b97312175c); SR-017, Large / High. Prior Fail 53.6% → **Fail 72.1%**, before SR-018 integration.
 - F-771-02 resolved (IMP-18/19 exact reruns; UL-14 and UL-21 real timers); F-771-01 confirmed resolved on actual pair. Server and harness changes 4c1511359c, 07fe685fc5, 7c71d5b44f, 4241b4e0ff. All MR cases across runs after fake discovery/billing fix; RC-771A…G and stale selections, UL-01…15/17…21 incl 6 real delegated failures and app proposal-only, ULP-01/02, 12 selected TFC, MCP schema. Web e5b09e0a9b: scripts prepared, syntax + IDs only.
 - New F-771-03 API-08/08D: five uncovered demo operations, independently isolated to reviewed change. Preliminary implementation defect; code_reviewer to review origin, implementation_engineer recommended. See Cases, Acceptance-Criteria Proof and API-08-demo.log. Broader validation Required; rest carried there. New SR-018 app integration V26…30, V14 and V19 to be validated at the merge boundary after review; no result for that revision.
+
+### API-REV-004 — journal learning before consent
+
+- Trigger: CRR-008 IR-005 cd1ba29615 (f5f6300786) and CRR-009 IR-006 6ef24ec75f (9be06f04c3). Large / High. Prior Fail 72.1% → **Fail 72.9%**. F-771-03 resolved, IMP-21…23 and IMP-29; F-771-01/02 previously confirmed.
+- a93a594f1e: integrated UL-19, standalone, MR-08, UL-22 and live UL-23. 73fe9cd0d6: corrected AGY stream and client probes prepared. UL-16 live pre-merge, burst, integrated application agent/Team, standalone, W18 and focused gates passed.
+- New F-771-04 API-04K UL-23 V32 DEC-024: live router twice wrote a journal lesson before consent; next-request read also unproven. Preliminary implementation defect; focused failure-origin review by code_reviewer, recommended implementation_engineer. See execution report API-REV-004, evidence/API-04-knowledge.log and updated investigation. Broader validation Required, partial; recheck first, then integrated peers, clients, notices on separately reviewed source, fresh-start and isolated app per report.

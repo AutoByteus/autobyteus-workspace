@@ -1,0 +1,57 @@
+# API-03Q f5f6300786 + UL-22 macOS E1. Codex replay x3, LM Studio held 42s. Delta computed against the matching persisted turn_failure ts, not test setup or request time.
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/q22" pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch -t 'UL-22 '
+ Test Files  1 passed (1)
+      Tests  1 passed | 26 skipped (27)
+   Duration  52.06s (transform 204ms, setup 116ms, import 212ms, tests 51.24s, environment 0ms)
+{ posts: 1, switches: 0 }
+{
+  "id": "burst_lead_ef086a_f5ffbe79208240969391670812956bef",
+  "turn": "fake-thread-87470-1-turn-87470-1",
+  "at": "2026-12-15T12:45:58.100Z",
+  "elapsedMs": 34999,
+  "reading": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": "the Model Router was busy",
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:62365",
+      "llmConfig": {}
+    }
+  }
+}
+{
+  "id": "burst_editor_c6e413_907fb3c724bb48468a675eeb2e1d4bc4",
+  "turn": "fake-thread-87470-2-turn-87470-2",
+  "at": "2026-12-15T12:45:58.123Z",
+  "elapsedMs": 34999,
+  "reading": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": "no valid answer by the usage-limit deadline",
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:62365",
+      "llmConfig": {}
+    }
+  }
+}
+{
+  "id": "burst_helper_9bc2d7_72a7dd414f7342889c01e7c645bbc2df",
+  "turn": "fake-thread-87470-3-turn-87470-3",
+  "at": "2026-12-15T12:45:58.144Z",
+  "elapsedMs": 34999,
+  "reading": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": "the Model Router was busy",
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:62365",
+      "llmConfig": {}
+    }
+  }
+}

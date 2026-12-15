@@ -1,0 +1,45 @@
+# API-04, reviewed IR-005 f5f6300786, clean clone macOS E1 pnpm install --frozen-lockfile; AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm test-vault status (server build and status OK)
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/live4" pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch -t 'UL-16 '
+# Codex limit injected at CLI, isolated node & HOME; Claude Agent SDK via read-only test vault. No deliberate quota consumption beyond executing the test. Extract drops conversation, free text, credentials, paths and opaque IDs.
+ Test Files  1 passed (1)
+      Tests  1 passed | 25 skipped (26)
+   Duration  45.21s (transform 233ms, setup 127ms, import 241ms, tests 44.32s, environment 0ms)
+router haiku
+UL-16 {
+  "eventAt": "2026-12-15T12:42:58.535Z",
+  "at": "2026-12-15T12:43:09.766Z",
+  "elapsedMs": 11231,
+  "chosenBy": "model_router",
+  "routerFailure": null,
+  "to": {
+    "runtimeKind": "claude_agent_sdk",
+    "llmModelIdentifier": "sonnet",
+    "llmConfig": {
+      "reasoning_effort": "medium"
+    }
+  },
+  "outcome": "switched",
+  "hasReason": true
+}
+UL-16-manual {
+  "eventAt": "2026-12-15T12:43:13.457Z",
+  "at": "2026-12-15T12:43:23.390Z",
+  "elapsedMs": 9933,
+  "first": "ASKING",
+  "ready": "READY",
+  "provider": "model_router",
+  "continueResult": "accepted",
+  "chosenBy": "person",
+  "proposedBy": "model_router",
+  "accepted": true,
+  "routerFailure": null,
+  "to": {
+    "runtimeKind": "claude_agent_sdk",
+    "llmModelIdentifier": "sonnet",
+    "llmConfig": {
+      "reasoning_effort": "medium"
+    }
+  },
+  "outcome": "switched",
+  "hasReason": false
+}

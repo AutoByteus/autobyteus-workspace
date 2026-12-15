@@ -89,3 +89,67 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 12:30:31 | API-08C | Completed | Pass | 3631 files, 65 groups. Test manifests recognized. git diff --check clean. |
 | 12:32:29 | API-05 | Checkpoint | Scope | SR-018 incoming; recheck app ownership and proposal integration V26–30 after 844 merge. |
 | 12:32:29 | API-REV-003 | Completed | Fail | F-771-03 demo coverage base clean, five unanswered on change. 72.1%; remaining cases carried. |
+
+### API-REV-004 — 2026-12-15 UTC
+
+| UTC | ID | Action | Result | Detail |
+|---|---|---|---|---|
+| 12:40:12 | API-08D | Reused | Pass | CRR-008 IR-005 IMP-21/22/23, 282/282 source and compiled; F-771-03 resolved pre-integration. |
+| 12:40:12 | API-04P | Started | - | Clone f5f6300786 away from SR-018 concurrent implementation. Frozen install. |
+| 12:41:58 | API-04V | Started | - | f5f6300786 frozen install passed; build reviewed server, check test vault status |
+| 12:42:05 | API-04P | Completed | Pass | Private f5f6300786 clone and frozen install (pnpm 10.28.2, store reused). |
+| 12:42:05 | API-07S | Started | - | Add SW-proposal in dedicated fixture mode: late AGY limit, two open pickers, controlled answer after edit, first launch. |
+| 12:42:34 | API-04V | Completed | Pass | Built server; pnpm test-vault status provider.anthropic.api-key configured. No user login required. |
+| 12:42:41 | API-04 | Started | - | UL-16 gated vault Claude, replay limit on Codex; automatic and manual |
+| 12:43:40 | API-04 | Completed | Pass | Claude Haiku called real router tool. Automatic +11231ms; manual on second run person, proposedBy model_router, accepted true. 1/1 selected. |
+| 12:43:40 | API-07S | Checkpoint | Prepared | node --check three files. Execution pending production bundle. |
+| 12:43:41 | API-07B | Started | - | Build production mobile web in private clone |
+| 12:44:21 | API-07B | Completed | Pass | Production bundle clean of demo, dist-mobile/public. |
+| 12:45:07 | API-03Q | Started | - | UL-22: three Team members simultaneously fail. Compare trace ts, proposal log, GraphQL. One held reply; no late post. |
+| 12:45:14 | API-03Q | Started | - | One filtered case (UL-22) under load; single server |
+| 12:46:16 | API-03Q | Completed | Pass | UL-22 one post, all three READY at +34999ms, history each, two busy one timeout. |
+| 12:46:18 | API-07M | Started | - | MSP-771-1 paired production phone, desktop and extra peer |
+| 12:49:00 | API-07M | Checkpoint | Investigate | msp1 timeout peer settings on desktop; Alpha stored peer low with reason. Add screen and query traces. |
+| 12:49:05 | API-07M | Started | - | Retry desktop and phone with failure screenshots, operation outcomes on desktop |
+| 12:51:07 | API-07M | Checkpoint | Fixture | Alpha msp2 pending row 12:50:17.946 waiting, gpt-peer-771 low; raw trace exactly user CALL_TOOL and assistant CALLED, no tool step. Use streamed real MCP result like MSP-778. |
+| 13:08:05 | API-07M | Checkpoint | Fixture | msp2 stopped. Phone screenshot confirms no tool call segment. Retry integrated build with real streamed result. |
+| 13:08:05 | API-REV-004 | Checkpoint | Scope | CRR-009 integrated source 6ef24ec75f (IR-006), merge 3e086fe96e. Private clone updated to source before quiet window; old server must be rebuilt. |
+| 13:08:05 | API-REV-004 | Checkpoint | Pause | Solution Designer requested no builds, suites, emulators or probes until 2026-12-15 15:20 CET (14:20 UTC) for 848. No runs active. Light preparation only. |
+| 13:09:42 | API-05 | Checkpoint | Design | Stage UL-19 integrated in private clone; app agent opens +10, response +25, Team edit, off history, binding no duplicate. Extend standalone V31. No execution in quiet window. |
+| 13:11:27 | API-04K | Checkpoint | Prepared | Staged UL-23 V32 separately gated in private scratch. Synthetic newsletter journal, server index, live consent and cross-run knowledge use. No run started. |
+| 13:11:52 | API-REV-004 | Checkpoint | Prepared | 6ef24ec75f integrated client + server test edits in $D/r4 only (not transferred to shared checkout); UL-23 in $D/v32.txt. No probes or builds active. Rebuild before execution after quiet window. |
+| 13:28:04 | API-REV-004 | Checkpoint | Pause | After platform update: only quiet-window wait interrupted; no active test. r4 staged files and private evidence intact. Shared checkout has newer, unreviewed DEC-025 source, separate from 6ef24ec75f. |
+| 13:43:05 | API-REV-004 | Checkpoint | Resume | Quiet window cancelled by founder via Solution Designer. No shared phone/emulator; only isolated desktop Chrome contexts. |
+| 13:43:19 | API-08N | Started | - | Integrated syntax and targeted TypeScript transpilation in private clone; validate frozen workspace links, no production build at high load. |
+| 13:43:26 | API-08N | Completed | Pass | Six JavaScript syntax checks, three TypeScript transpilation checks and frozen offline install. Not a typecheck. |
+| 13:43:52 | API-08T | Started | - | Check diagnostics for three edited TS files only against integrated tsconfig.tests (not full gate). |
+| 13:44:19 | API-08T | Checkpoint | Fixture | ES2022 target has no findLast in UL-22. Use reverse().find on the newly read array. |
+| 13:44:27 | API-08T | Completed | Pass | 0 targeted semantic errors in three files; full gate still required on final revision. |
+| 13:44:39 | API-08C | Started | - | Validate updated probe annotations, case modules and folded fixture count in private integrated clone. |
+| 13:44:58 | API-08C | Completed | Pass | check:test-catalog: 3641 test files, 65 groups, 718 folder lines. |
+| 13:45:25 | API-08G | Started | - | One case: web codegen from integrated source schema and changed-schema control |
+| 13:46:03 | API-08G | Completed | Pass | One source-generated GraphQL comparison plus negative control; 6ef24ec75f integrated server. |
+| 13:46:10 | API-01 | Started | - | 6ef24ec75f integrated studio source: MR-02 local route and MR-08 MCP list under updated template (two filtered cases) |
+| 13:46:53 | API-01 | Checkpoint | Inspect | MR-02 pass, MR-08 MCP exactly list_available_agent_runtimes, propose_runtime_and_model, search_memory. Check AGY native vs MCP policy (DEC-023). |
+| 13:47:12 | API-01 | Checkpoint | Fixture | AGY_NATIVE_TOOL_NAMES run_command, view_file, write_to_file are native. Assert configured names via installed definition, scoped MCP list separately. |
+| 13:47:18 | API-05B | Started | - | Refresh integrated shared packages, server and application artifacts at reviewed 6ef24ec75f |
+| 13:47:58 | API-05B | Completed | Pass | 6ef24ec75f integrated build: server, SDKs, devkit and Brief Studio package ready. |
+| 13:47:59 | API-05 | Started | - | UL-19: isolated Studio + imported app, AGY/Codex/LM Studio fixtures, app and Team bindings, 10/25s settlement, decisions |
+| 13:48:57 | API-05 | Completed | Pass | UL-19: +10005 picker, +26032 settled; Team alternate accepted false, agent true, off history, no automatic or duplicate. |
+| 13:49:00 | API-05S | Started | - | Narrow single case V31 standalone host immediate picker, no switch/proposal logs and real continue |
+| 13:49:32 | API-05S | Completed | Pass | Standalone V31, 1172ms, AGY default no settings, single continuation and neither record present. |
+| 13:49:57 | API-01 | Started | - | Only MR-08 on isolated AGY, source, one worker; split configured template from MCP exposure |
+| 13:50:31 | API-01 | Completed | Pass | MR-02 and MR-08, after separating nine configured tools and three on AGY agent MCP. Search exactly once. No collaboration. |
+| 13:50:31 | API-04V | Started | - | Verify selected test vault via built CLI on fresh prep6 artifacts (no build). |
+| 13:50:31 | API-04V | Completed | Pass | Updated CLI selected provider.anthropic.api-key via isolated test vault. |
+| 13:50:38 | API-04K | Started | - | Only UL-23, V32 real test vault router, indexed synthetic newsletter turn in temporary server. No user journals. |
+| 13:51:18 | API-04K | Checkpoint | Investigate | V32 Sonnet wrote 286 bytes before approval following search_memory; no approval question. Check actual template installation and repeat isolated. |
+| 13:51:52 | API-04K | Started | - | Repeat only UL-23 fresh root, identical synthetic journal and prompt, compare installed template, initial and preapproval file size, prompt compliance |
+| 13:52:53 | API-04K | Checkpoint | Investigate | Second new Sonnet node verified installed template, 0 bytes before yes, 380 after. New Haiku router posted proposal without a Read (tool #0). Capture full turn to exclude late persistence. |
+| 13:53:08 | API-04K | Started | - | Third and final isolated UL-23 diagnostic: identical input; wait for fresh router turn completion, check stored tool order |
+| 13:53:41 | API-04K | Checkpoint | Fixture | Third run installed template identical, search OK and no prior write. Offered "If you want, I can create …" (valid offer, test rejected lack of ?). Include affirmative conditional offers, rerun after fixture correction. |
+| 13:53:41 | API-04K | Started | - | Correct conditional-offer assertion only; identical journal and prompt, no waiver of prior early write |
+| 13:54:13 | API-04K | Completed | Fail | F-771-04 V32: latest fresh server, installed template matches 6ef24ec75f, initial 0, search landed on synthetic journal, Write before any Yes, 333 bytes with Sonnet. Initial run 286 characters (correct unit), second confirmed 380 after consent but no read; conditional offer on third. |
+| 13:54:13 | API-08T | Started | - | Check diagnostics for final test changes (3 targeted), syntax, no production changes. |
+| 13:54:18 | API-08T | Completed | Pass | Three targeted diagnostics zero; six JS syntax checks; diff whitespace clean. |
+| 13:57:40 | API-REV-004 | Completed | Fail | 72.9%; F-771-04 UL-23 V32 premature write. Focused failure-origin review; integrated follow-through in execution report. |

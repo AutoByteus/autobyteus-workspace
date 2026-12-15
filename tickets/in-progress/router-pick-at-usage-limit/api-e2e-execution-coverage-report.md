@@ -215,3 +215,67 @@ Current ordinary readers used on restart (UL-04/21, TFC-03/04e, RC-771E), not an
 **Fail, 72.1% (505/7 both phases).** Broader validation **Required**, not executed: after correction, gated live inference and isolated application on the prepared worktree to address automation and real client risk beyond the API evidence. No risk accepted as unverified. Route: focused failure-origin review only, not a pass or successful-test review.
 
 **Scope update after execution:** Solution Designer's SR-018 notice (844 merged first) makes the actual app picker and person-switch binding part of 771's upcoming integrated implementation. API-05 above covers IR-004 only. V14/V19 and V26–30 **Next Round / Not Proven integrated** pending merge, implementation and review, not a second failure. Rerun plan in coverage investigation. The independent F-771-03 comparison used neither the later base nor its demo files.
+
+## API-REV-004 — CRR-008 IR-005
+
+Implementation delta cd1ba29615, evidence f5f6300786. Same E1, plan in investigation. IMP-21/22/23 inspected: source suite 8/8, coverage checker 282 operations with empty unanswered, stale and unexplained sets; compiled 282/282, identical DemoWeb; catalog, hygiene, licensing and ticket cycles pass. F-771-03 resolved for pre-merge. The new reason is confined to the demo node without peers. No inference from demo to production phone.
+
+| Case | Outcome | Evidence / direct observation |
+|---|---|---|
+| API-04P/V + API-04 | Pass | API-04-live.log. f5f6300786 isolated clone frozen install + test-vault status, UL-16. Live Claude Agent SDK Haiku responded to each replayed Codex limit. Auto switched to Sonnet / medium at +11,231 ms. Manual ASKING → READY; person switched to the identical offered triple, accepted true at +9,933 ms; observer saw no switch before the action. Both inside 35 s. This is inference over an injected terminal event, not exhaustion of a live account. |
+| API-03Q | Pass | API-03-burst.log. UL-22, V22: three Team members reached the replayed limit together. One posted turn held 42 s. All three persisted history options +34,999 ms (clock resolution ±1 ms). Two busy and one timeout. Three READY reads, zero switches, no late post after release. |
+| API-07B | Pass | clean pnpm -C autobyteus-web build:mobile-web in f5f6300786 clone. Production bundle; build reports "The /mobile build holds no demo code." |
+| API-07M (setup) | Invalid stimulus, retry | MSP-771-1 msp1/2. Alpha stored pending with peer gpt-peer-771 low; both browser runs timed out looking for settings. Disposable Alpha trace shows precisely two rows, user CALL_TOOL and assistant CALLED, no tool step. Phone screenshot in private msp2 confirms plain text. This fixture does not exercise ToolCallSegment. Emit a real MCP result as a step and rerun. |
+| API-00 integrated | Reused | 6ef24ec75f CRR-009. IMP-24…30: 465 server, 57 web, 20 SDK, gated typechecks at baseline, repo gates, zero new reciprocal pairs, demo 282 covered, Chrome high→low with speed preserved. This evidence does not establish a real application picker wait or two-client action. |
+| API-08N/T/C | Pass (focused) | 6ef24ec75f clone. pnpm install --frozen-lockfile --offline --child-concurrency=1, node --check x6, package TS transpile and semantic diagnostics on 3 files using tsconfig.tests. Corrected findLast for ES2022; zero remaining targeted diagnostics. pnpm check:test-catalog 3641 files, 65 groups, 718 folder lines. Not a full typecheck. |
+| API-08G | Pass | API-08-integrated.log. Integrated source-generated GraphQL codegen byte comparison and changed-schema rejection. |
+| API-05B | Pass | Private 6ef24ec75f integrated server, SDK, devkit and Brief Studio rebuilt via clean pnpm -C autobyteus-server-ts test:integration:prepare. |
+| API-05 integrated UL-19 | Pass | API-05-studio.log, built IR-006. ASKING; +10005 ms open, returned +26032 ms; identical READY and app agent suggestion; Team root + member matched; refused picks wrote nothing, committed picks accepted true/false, continue did not duplicate; routing off gave agent history with no record. |
+| API-05S | Pass | API-05-studio.log. V31 standalone, 1172 ms immediate AGY suggestion (no other usable option), switched, reopened and continued exactly once. No switches/proposals logs. |
+| API-01 | Pass | API-01-integrated.log. MR-02 routed, same-node launch immediate. MR-08 (corrected fixture): nine installed tools, three exposed via AGY MCP, no collaboration and exactly one search_memory. AGY has native file and terminal tools. |
+| API-04K UL-23 | **Fail** | API-04-knowledge.log A–D. Two real premature writes in independent fresh nodes, including D with the final corrected consent assertion. B did not demonstrate knowledge read before a subsequent proposal. V32, below. |
+| API-07S / 07M retry | Prepared, Next Round | Corrected the AGY stream to emit an actual delegation tool step, added dual-client proposal checks. Syntax only after correction; no production browser claim. |
+
+### Integrated scope and acceptance-criteria proof
+
+Round continued on receipt of CRR-009 IR-006 (6ef24ec75f, handoff 9be06f04c3): integrated 844 via 3e086fe96e, basis SR-018…020, DEC-022…024. Large / High, reviewed route. IR-007 and later shared branch commits are outside this source; no claim of validating them. No separate AC numbers.
+
+- UC-001/002, REQ-001…004: API-04 proves actual router inference, applied settings, and manual acceptance with the earlier prompt, and API-03Q closes V22 concurrent fallback. Round 3 remains evidence for 35/40 s, real task roots and restart, not integrated UI. UC-004 W18 immediate start rerun. UC-003/005/007/008: prior server evidence unchanged in scope; integrated pair, continuation and client work below. F-771-01/02 remain resolved on their tested paths. F-771-03 resolved, including integrated compiled demo (IMP-29).
+- UC-006, REQ-004/006 V14/19, V26–30: UL-19 imported package and actual Studio binding on a scripted Codex terminal event. Auto-approve on still required a person. Same option and settings as the card API, not a component invocation. Agent accepted the offered option; Team member selected alternate AGY, recorded accepted false on the matching Team/member. Rejections left no record; continuation did not double count. Disabled mode returned history in 339 ms, no record. Integrated settings here were empty; high/low picker proof separate in IMP-30. V31: standalone real binding, history only, no record. Not yet end-to-end through a nonempty setting in the integrated UI.
+- REQ-005, DEC-023/024 V32: tool inventory passed; live on-request learning failed the consent boundary. A successful search or plausible choice does not prove authorized persistence or subsequent read.
+
+### F-771-04 — journal-derived knowledge saved before approval
+
+**Preliminary classification: implementation defect, high impact on consent; recommended owner implementation_engineer after code_reviewer failure-origin review.** Reproduced intermittently, not a deterministic rate estimate. The installed template matches the reviewed source. At autobyteus-server-ts/src/built-in-agents/templates/model-router/agent.md:28–32 the specific ask-before-recording instruction sits between general directives to record lessons. Investigate this conflict within DEC-024 (knowledge owned by the agent, not read by application code). No change to production by API/E2E.
+
+Reproduce from root of a fresh 6ef24ec75f clone with a93a594f1e test diff applied, frozen install; E1 isolated HOME and test vault only. Exact command, prompt and observed tool/file receipts: evidence/API-04-knowledge.log:1–10 and 11–175. Prepare via pnpm -C autobyteus-server-ts test:integration:prepare. Run gated built-server UL-23 only, with one worker and a new disposable data root. A synthetic Marigold newsletter turn indexed on the node was found by memorySearch. The live Claude Agent SDK Sonnet router was asked via its conversation to learn from earlier work and give a summary. No request to save and no approval before the first check. Expected search → summarize and ask → wait for yes → write memory/semantic/autobyteus-model-router/model-routing-knowledge.md → fresh router reads before proposing.
+
+- A (11–40): successful search and Write, 286 characters before assent. First assertion about punctuation was not proof; direct file receipt was.
+- B (41–110): asked, zero bytes before approval and 380 after. A distinct Haiku conversation responded to a usage-limit request; post-switch history showed propose_runtime_and_model at index 0 and no read (read: -1). Sonnet/medium choice does not establish a read. **Secondary risk, not a separate confirmed finding:** this sample was not guarded by reader turn completion. Recheck after the consent fix.
+- C (112–140): valid conditional offer, zero bytes. Corrected the test to accept an offer without a question mark. No assent sent.
+- D (142–175): exact installed template, initial zero, successful search_memory, Glob, Read, Write. Before any assent the file contained a 333-byte lesson naming Sonnet. Hard zero-before-approval assertion failed. C/D include a completed-turn check for the next reader, but neither reached it.
+
+### Coverage, environment and next round
+
+E1 macOS, disposable private checkouts, Node 22.23.1 / pnpm 10.28.2, rebuilt server and SDK, loopback and isolated homes. Live gates used the project test vault (configured status verified); no user journals, real account limit exhaustion, running user app or shared device used. Fixtures stopped their isolated children. Private scratch retained for diagnosis, only scoped receipts under evidence/. Load managed with focused runs and capped workers. Quiet window cancelled before resumed checks. No outstanding environment decision.
+
+Durable additions/updates (no removals), relative to autobyteus-server-ts/tests/ in a93a594f1e: e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts, e2e/model-routing/model-routing-delegation.e2e.test.ts, e2e/run-events/usage-limit-switch-built-server.e2e.test.ts. In 73fe9cd0d6: autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs and, relative to autobyteus-web/tests/e2e/, agent-runs/turn-failure-desktop-probe.mjs, fixtures/switch-settings-model.mjs, phone/mobile-delegation-card-cases.mjs, phone/mobile-shell-probe.mjs, settings/switch-settings-cases.mjs.
+
+**Next Round / Not Proven on the final candidate** (return now for consent correction, not an exemption):
+1. API-04K first on reviewed fix, assert both preapproval and approved states and completed fresh-reader history. Repeat UL-16 on changed prompt. Verify any change to installed tool inventory.
+2. API-02 built integrated pair RC-03/05/06/11/48/56/771A…G/20 incl. W3/W7, API-03/06 integrated roots, continuation and automatic notice V33–36 once separately reviewed. API-05 integrated SW-01…07, TM-01/02 and nonempty settings.
+3. API-07 production phone/desktop isolated clients (not 848 devices): MSP-771-1/778-1, settings proposal/all, SW-crew null vs empty settings, stale and first-action races, model-routing decisions and late picker. API-08 final type, repository and fresh-start gates against actual candidate; API-09 isolated app only, stop own instance.
+
+### Confidence gate — API-REV-004
+
+| Category | Repository | Final | Evidence / gap |
+|---|---:|---:|---|
+| Requirements | 50% | 50% | V32 violated; V26–31 improved. |
+| Directness | 95% | 95% | Real tool, history and disk receipts, both decision modes. |
+| Integration realism | 90% | 90% | Built bindings and live inference; scripted terminal. |
+| Environment | 75% | 75% | Isolated rebuilt clone; candidate fresh-start still due. |
+| Failure/lifecycle | 75% | 75% | Burst and earlier restart evidence; fresh reader uncertain. |
+| User surfaces | 50% | 50% | Real binding and SDK fixture, not corrected production clients. |
+| Durable regressions | 75% | 75% | Gated regression captures writes, web probes still unexecuted after correction. |
+
+**Fail, 72.9% (510/7 both phases).** Broader validation Required, partial: live inference ran in the gated repository harness and revealed F-771-04. No additional isolated desktop evidence to change the score. No accepted risk, pass, or delivery recommendation. Request focused failure-origin review only.
