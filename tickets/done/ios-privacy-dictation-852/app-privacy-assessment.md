@@ -15,7 +15,7 @@ This is an engineering assessment against Apple's published definitions. It is n
 | Does the data leave the phone? | Yes: on Stop, the recording goes to the node the user connected to, and only to it (S-7). | Leaves the phone |
 | Can the developer access it? | No. The developer runs no node users connect to (A-1). The app has no analytics, advertising or third-party SDK (S-6). | No developer access |
 | Can the developer's "third-party partners" access it? | Apple defines partners as vendors "whose code you've added to your app". The app has none (S-6). Transcription runs on the user's own computer with a local Whisper model; no online speech service (S-13). | No partner access |
-| Kept longer than needed to serve the request in real time? | On the official node: kept in a temp file during transcription, then deleted (S-12). Not logged (S-9, S-10, S-12). The phone keeps it only in memory (S-3). | Real-time only |
+| Kept longer than needed to serve the request in real time? | On the official node: kept in a temp file during transcription, then deleted (S-12). Not logged (S-9, S-10, S-12). The phone keeps it only in memory (S-3). | Normally real-time only. An abrupt stop can leave a file on the node until deletion or removal of Voice Input (see SR-003 below). |
 | Text | Goes into the draft in page memory. Sent only when the user presses Send, then handled like typed text on the user's node (S-8). | Same as typed messages, already covered |
 
 So no Audio Data (or other user content) reaches the developer or its partners. Under Apple's definition, dictation is not "collected".
