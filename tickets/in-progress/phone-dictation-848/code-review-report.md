@@ -16,13 +16,13 @@
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
 - Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: `CRR-002`
-- Current Review Round: 2 (round 1: CRR-001, `Full Review`)
-- Review Scope: `Targeted Delta Review` (round 2)
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3 (round 1: CRR-001, `Full Review`; round 2: CRR-002, `Targeted Delta Review`)
+- Review Scope: `Full Re-Audit` (round 3) of the native recorders and their wiring; web and server carried, since the delta changes only `remote_access.md` there
 - Review Scope Evidence (round >1): the fix `e4c05cb9b7` changes only the files of the two findings: `shellBridge.ts`, its spec, and `VoiceInputButton.vue` (identical to `98662474cf`). No data-flow spine, shared interface or other file changed
 - Trigger: `/implementation_engineer`, Implementation Ready IR-002, Large / High
 - Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 2
+- Latest Authoritative Round: 3
 - Failure-origin fields: N/A
 
 **Reviewed:** `fffc6a9fa7..ab5a2774f4` (source; handoff and evidence `7dc50668fc`). 63 files, +2,379/−1,365, of which 35 are source across the server, web, Android and iOS. The architecture reviewer's two uncommitted report edits and the generated SDK `dist/` folders are not part of the review.
@@ -254,16 +254,48 @@ Run both when the load allows (TESTING.md: the load was 38-43 throughout this re
 - Category 9: 8 → 10 (CR-848-01 resolved).
 - The other categories are carried from CRR-001 at 10. Overall 10.
 
+## Round 3 — The audio-input seam and input loss (IR-004, `e4c05cb9b7..5f48dfda01`)
+
+- Trigger: `/implementation_engineer`, IR-004 (handoff and evidence `94c8b5a6b5`).
+- Design delta: DEC-012 (the evidence decision: a synthetic PCM source at the recorder's input seam; Android's seam only if emulator injection fails, which IMP-18 records), DEC-013 (input loss ends a recording as INTERRUPTED), and the design spec's seam rows. ARCH-REV-006 stands.
+- Scope: `Full Re-Audit` of the native side, because the delta reaches files beyond CRR-001's findings. That is 14 files: Android `VoiceAudioInput.kt` (new), `VoiceRecorder.kt`, `VoiceRecordingCoordinator.kt`, `MainActivity.kt`; iOS `VoiceAudioInput.swift` (new), `ShellVoiceRecorder.swift`, `ShellBridgeHandler.swift`, the three view controllers; plus tests and `remote_access.md`. The web and server source is unchanged since CRR-002 (`git diff --stat`: `remote_access.md` only), so their checks carry.
+
+| Area | Check | Result |
+| --- | --- | --- |
+| DEC-012 seam, rule 11 | Production passes the device microphone in every run | Pass. Android: `MainActivity` builds `VoiceRecordingCoordinator(makeRecorder = { VoiceRecorder(DeviceMicrophoneInput()) })`. iOS: `WebShellViewController` builds `ShellBridgeHandler(origin, makeRecorder: { ShellVoiceRecorder(input: DeviceMicrophoneInput()) })`; the demo passes `nil`, so it has no recording. No launch argument or test-only branch; the synthetic inputs live only in the test targets |
+| Principle 8 (empty indirection) | `VoiceAudioInput` | Pass, deviation recorded (design spec, the seam row): one app implementation, plus a test fake the real microphone cannot replace safely here (DEC-012) |
+| Principle 13 | Collaborators passed in by the composition | Pass: the recorder factory comes from each app's composition root (`MainActivity`, `WebShellViewController`); `AutoByteusWebViewController` now receives its bridge instead of making it |
+| DEC-013 Android | A read error after start ends as INTERRUPTED, no partial WAV | Pass. `VoiceRecorder`: `failure = INTERRUPTED` once started; `check(count > 0)` throws; `onFinished` is not reached; the coordinator replies `recordingEnded{INTERRUPTED}` (the same as before the seam) |
+| DEC-013 iOS | `oldDeviceUnavailable`, or a configuration change that stopped the engine → INTERRUPTED; other route changes observed only | Pass. The recorder's own route observer and `DeviceMicrophoneInput`'s configuration observer (main thread, `!engine.isRunning`) call `interrupted`, which releases the input and notifies, guarded by `samples != nil`, so a late notice cannot end a new take. The observers are removed in `releaseInput` |
+| iOS Stop tail (`5f48dfda01`) | The converter is drained to end of stream before the WAV is built | Pass. `VoiceSamples.recording()` feeds `.endOfStream` under the same lock as `consume`, so a tap buffer still in flight after `input.stop()` cannot interleave; a later `consume` fails into `interrupted`, which `samples == nil` ignores. A conversion failure at Stop reports INTERRUPTED and never delivers a partial take. IMP-22: before the fix, 2,960 of 3,200 bytes per block reached the WAV; after it, the exact count (`44 + 3,200·n`) |
+| Runtime correctness of the other ends | Background, interruption, playback, navigation, page teardown | Unchanged from CRR-001; the handler still owns them |
+| Dependency graph (Principle 11) | New edges | Pass: `MainActivity → voice/VoiceRecorder, voice/VoiceAudioInput` and `WebShellViewController → Shell/VoiceAudioInput` are the composition root's construction (Principle 13). IMP-20: no new reciprocal folder pair |
+| Size | Changed native files | Pass: `MainActivity.kt` 420, `ShellBridgeHandler.swift` 220, `ShellVoiceRecorder.swift` 145, `VoiceRecorder.kt` 73 (non-empty lines) |
+| Tests and placement | New tests in their groups | Pass: `voice/VoiceRecorderTest.kt` (android-app); `AutoByteusMobileAppHostedTests/VoiceAudioInputTests.swift` (ios-app). These are synthetic inputs through the real recorder |
+
+**Note (not a finding):** `ShellBridgeHandler.init` still sets `makeRecorder` to `nil` for a non-http(s) origin, beside the demo's explicit `nil`. Both say "no recording" for the demo. The scheme rule is the earlier `supportsRecording`, kept, so this is no new owner.
+
+**Results reused:**
+- IMP-18: Android, 24 tests (VoiceRecorderTest 3, VoiceWavTest 2, ShellBridgeMessagesTest 19), the debug and instrumentation builds.
+- IMP-19 and IMP-21: iOS typechecks, the final build, and 5/5 hosted tests on an isolated iOS 26.1 simulator, including `oldDeviceUnavailable` and a stopped engine interrupting without partial audio, a new device not interrupting, and the maximum WKWebView receipt.
+- IMP-22: the converter before and after the fix.
+- IMP-20: the gates and cycles.
+
+**Untested and accepted (DEC-012):** a physical microphone and physical route changes (FU-002). The route change I held in CF-6 is now decided by DEC-013 and proven through synthetic notifications (IMP-21).
+
+**Scorecard after round 3:** every category at 10 (the native re-audit found nothing; the others carried from CRR-002). Overall 10.
+
 ## Latest Authoritative Result
 
-- Review Decision: `Pass` (round 2)
+- Review Decision: `Pass` (round 3)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
-- Material-Premise Gate: `Pass`
+- Material-Premise Gate: `Pass` (CF-6 is decided by DEC-013)
 - Score: overall 10 / 10. No category below 10, and no `Low` finding is passed with.
 - Failure Origin: N/A
 - Recommended Recipient: `/api_e2e_engineer`, then the informational notice to `/implementation_engineer`
 - Notes:
-  - API/E2E proves AC-001…AC-008 per DEC-006 on an Android emulator and an iOS simulator against an isolated test node with synthesized speech. That includes native prompt dismissal and denial, background, interruption, media playback, node and member switch, a late stop, off/not ready/removed, no speech and unreachable.
-  - It also covers the iOS audio route change held in CF-6, the iOS demo and a plain browser staying without the button, MSP-848-1 (the phone composer's 44 px actions and padding), and the desktop's composer-voice and projects probes (AC-008).
-  - FU-001 (the two red Stops) is outside the ticket.
+  - API/E2E validates `5f48dfda01` (with its iOS converter tail fix), not the preliminary `f8c43aa716` interface shared for test preparation.
+  - DEC-012's evidence plan applies: synthetic PCM at the seam on iOS, and the Android seam in instrumented tests.
+  - Run for real: the button's presence (AC-003), a permission denial (AC-004), real transcription (IMP-01), and the largest WAV through the web view (IMP-13).
+  - FU-001 and FU-002 are outside the ticket.

@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-002 from `/implementation_engineer` | N/A | Fail (9.5/10; category 1 at 7, category 9 at 8) | CR-848-01, CR-848-02 |
 | CRR-002 | [code-review-report.md](code-review-report.md) (§ Round 2) | Recheck of IR-003 (`e4c05cb9b7`) from `/implementation_engineer` | Fail | Pass (10/10) | CR-848-01, CR-848-02 resolved |
+| CRR-003 | [code-review-report.md](code-review-report.md) (§ Round 3) | IR-004 (`e4c05cb9b7..5f48dfda01`) from `/implementation_engineer` | Pass | Pass (10/10) | none |
 
 ## Revision Entries
 
@@ -71,3 +72,32 @@ None
 - Remaining risks or uncertainty:
   - Native device journeys for API/E2E (DEC-006), including the iOS route change (CF-6).
   - FU-001 is outside the ticket.
+
+### CRR-003 — The audio-input seam and input loss (IR-004)
+
+- Canonical review report updated: [code-review-report.md](code-review-report.md) (§ Round 3)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit` of the native recorders and their wiring (`e4c05cb9b7..5f48dfda01`); web and server unchanged, carried
+- Triggering role, report path, and finding or scenario IDs: `/implementation_engineer`, [implementation-handoff.md](implementation-handoff.md) (IR-004); DEC-012, DEC-013, CF-6
+- Relevant solution revision IDs: SR-005 (DEC-012, DEC-013)
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - The native recorders take their audio input from the composition, with the device microphone in production and synthetic input only in the test targets (DEC-012, no rule-11 branch).
+  - Input loss ends a recording as INTERRUPTED without partial audio (DEC-013).
+  - The iOS converter is drained at Stop, so the WAV holds every sample (IMP-22).
+  - The native tests pass (IMP-18, IMP-21).
+- Supported product scenario / material-premise basis changes: CF-6 (the iOS route change) is decided by DEC-013
+
+#### Prior Finding Resolution
+
+All earlier findings remain resolved.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none (10/10)
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: a physical microphone and physical route changes (FU-002, accepted by DEC-012)
