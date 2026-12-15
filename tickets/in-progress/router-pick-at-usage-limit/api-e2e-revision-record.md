@@ -42,3 +42,7 @@ Preliminary implementation defect for implementation_engineer after focused fail
 ### API-REV-006 — focused checkpoint, cumulative validation open
 
 CRR-015 IR-010 7f129d6645 (handoff 51d2a7b902) after CRR-014, Large / High, SR-024 DEC-026. Prior API-REV-005 Fail 75%. F-771-05 / CR-011 now resolved: three fresh V32 trials, all three first-tool reads before proposal; UL-16 no-file auto/manual passed. Unchanged durable test 36e60b64e1, scoped rebuild and receipts in evidence/API-04K6-read-first.log. Interim 78.6% cumulative; not a new final result or a successful-test review request. Broader Required. Repeat the four live cases on any later prompt/request revision; integrated work per report remains.
+
+### API-REV-007 — discovery and autonomous cold learning
+
+CRR-016/017/018 IR-011…013 through 3792f515e5 (handoff 8aa3400180), Large / High. API-REV-006 interim 78.6% → **Fail 78.6%**. Timing, recovery, app, direct paired budgets, peer memory, browser card and V32 lesson passed. Live F-771-06: no cold research/write and 2 missing selected-runtime reads (l81 and k83). Evidence API-04K7-discovery.log, controls API-04K7-live.log and API-03R7-discovery.log, complete case list and deferrals in execution report. Tests 72ad5186c1, f8d1e617a7. Broader validation Required, partial. Request focused failure-origin review by code_reviewer; preliminary instruction implementation, recommend implementation_engineer, repeat three fresh trials and cold switch after correction. Not a request for passing-test review.

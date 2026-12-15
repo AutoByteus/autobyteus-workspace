@@ -1,0 +1,88 @@
+API-07R7 Chrome (test-owned desktop and emulated phone, no 848 device), 2026-12-15 UTC. cf52d36df1 d9bebed3d7 E1. msp7
+clean NUXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=4096 UV_THREADPOOL_SIZE=2 GOMAXPROCS=2 RAYON_NUM_THREADS=2 nice -n 15 pnpm -C autobyteus-web build:mobile-web
+The /mobile build holds no demo code.
+Mobile web assets written to /private/tmp/771-api.KWuxcXXJ/r4/autobyteus-web/dist-mobile/public
+clean NUXT_TELEMETRY_DISABLED=1 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 pnpm -C autobyteus-web test:e2e:mobile-shell --cases=MSP-771-1,MSP-778-1 --output-dir="$D/msp7"
+[mobile-shell] MSP-771-1 …
+[mobile-shell] MSP-771-1 Pass
+[mobile-shell] MSP-778-1 …
+[mobile-shell] MSP-778-1 Pass
+mobile-shell probe: Pass
+{
+  "startedAt": "2026-12-15T15:17:42.853Z",
+  "finishedAt": "2026-12-15T15:19:25.396Z",
+  "cases": {
+    "MSP-771-1": {
+      "result": "Pass",
+      "seconds": 36.8,
+      "views": {
+        "desktop": {
+          "shown": "Choose a runtime for proofreader on node proofreader-node Proofreader Auto-approve is off on proofreader-node. Review the suggestion before starting. Proposed by proofreader-node’s Model Router: Use the peer editor for this draft. Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Start",
+          "effort": "Low",
+          "overflow": 0
+        },
+        "phone": {
+          "shown": "Choose a runtime for proofreader on node proofreader-node Proofreader Auto-approve is off on proofreader-node. Review the suggestion before starting. Proposed by proofreader-node’s Model Router: Use the peer editor for this draft. Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort low Cancel Start",
+          "effort": "Reasoning Effort\nlow",
+          "overflow": 0
+        }
+      },
+      "launches": [
+        {
+          "model": "gpt-peer-771",
+          "effort": "high"
+        }
+      ],
+      "started": {
+        "id": "ps_d23c4bcdb4",
+        "status": "STARTED",
+        "startedRunId": "proofreader_74ca16b453384bc8a0530617c5b1b990"
+      }
+    },
+    "MSP-778-1": {
+      "result": "Pass",
+      "seconds": 4.3,
+      "runId": "copy_planner_1b9c7fed32e54e9c8c2298495a79da2a",
+      "tools": [
+        "list_available_agent_runtimes",
+        "list_available_agents",
+        "delegate_task"
+      ],
+      "launches": [
+        {
+          "name": "reviewer",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "agent_default"
+        },
+        {
+          "name": "editor",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "delegator",
+          "chooser": "copy_planner"
+        }
+      ],
+      "live": [
+        "reviewer · Antigravity CLI · gemini-3.8-flash-low · Agent default",
+        "editor · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner"
+      ],
+      "reopened": [
+        "reviewer · Antigravity CLI · gemini-3.8-flash-low · Agent default",
+        "editor · Antigravity CLI · gemini-3.8-flash-low · Chosen by copy_planner"
+      ]
+    }
+  },
+  "summary": {
+    "cases": {
+      "MSP-771-1": "Pass",
+      "MSP-778-1": "Pass"
+    },
+    "unknownBrowserErrors": 0
+  },
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

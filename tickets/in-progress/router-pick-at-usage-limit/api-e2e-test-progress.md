@@ -191,3 +191,79 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 14:25:00 | API-04L6 | Started | - | 51d2a7b902 rebuilt, gated UL-16  isolated l61, synthetic fixtures only |
 | 14:25:59 | API-04L6 | Completed | Pass | l61 no prior file: named Read error then proposal success, reminder present. Sonnet medium auto +10789 ms, same live and replay; Opus medium accepted true ASKING → READY +12022 ms. |
 | 14:26:39 | API-REV-006 | Checkpoint | Scoped | IR-010 requested recheck complete, 3/3 V32 + UL-16 pass. Pending delta not covered; cumulative work open. |
+| 14:54:01 | API-00R7 | Started | - | CRR-016. Single server-only rebuild with unchanged previously built shared dependencies and frozen checkout. Nice 15. |
+| 14:54:38 | API-00R7 | Completed | Pass | Clean 7f01918057; pnpm -C autobyteus-server-ts build:full incl bootstrap, built vault status CONFIGURED. |
+| 14:54:40 | API-04K7 | Started | - | 7f01918057 rebuilt, gated UL-23  isolated k71, synthetic fixtures only |
+| 14:55:32 | API-04K7 | Completed | Pass | k71 1/3: synthetic journal hit, saved and disclosed 353 bytes, new Haiku TURN_COMPLETED Read #0 file + lesson, proposal #1, 591s left. |
+| 14:55:32 | API-04K7 | Started | - | 7f01918057 rebuilt, gated UL-23  isolated k72, synthetic fixtures only |
+| 14:56:23 | API-04K7 | Completed | Pass | k72 2/3: synthetic hit, 431 bytes + disclosure; Haiku first Read, proposal #1, Edit #2. V32 pass; inspect post-answer action against DEC-027 and AR-033. |
+| 14:56:23 | API-04K7 | Started | - | 7f01918057 rebuilt, gated UL-23  isolated k73, synthetic fixtures only |
+| 14:57:11 | API-04K7 | Completed | Pass | k73 3/3 hit, 374 bytes, explicit disclosure, new Haiku first Read then proposal; 591s left; no unexpected router stop in any V32 trial. TS UL targeted diagnostics 0. |
+| 14:57:12 | API-04L7 | Started | - | 7f01918057 rebuilt, gated UL-16  isolated l71, synthetic fixtures only |
+| 14:58:33 | API-04L7 | Completed | Pass | l71 Haiku cold learning: initial Read missing, search hit earlier, wrote fallback, proposal #3, auto Sonnet +13160 ms; follow-up same run proposal only, person accepted true +11979 ms. |
+| 14:58:35 | API-01R7 | Started | - | ACP-bound MR targeted cases MR-0[234]  |
+| 15:00:23 | API-08T7 | Started | - | Targeted TypeScript on revised usage-limit suite. |
+| 15:00:31 | API-08T7 | Completed | Pass | UL suite syntactic and semantic checks zero after new wall time cases. |
+| 15:01:32 | API-01R7 | Completed | Pass | mr71 MR-02,03,04 3/3 V47, W18, reply correction, queued & silent fallback. One worker. |
+| 15:01:33 | API-03R7 | Started | - | IR-011 built server targeted u71 UL-(19|20)  |
+| 15:02:38 | API-03R7 | Completed | Pass | u71 2/2 UL-19 V46 app 10→20 open and next; UL-20 no platform feedback, effort applied. |
+| 15:02:38 | API-03R7 | Started | - | IR-011 built server targeted u72 UL-25  |
+| 15:03:51 | API-00R7 | Checkpoint | Update | CRR-017 IR-012 incoming during u72; no source switch until fixture exits. Add V50/51 after rebuilding Studio. |
+| 15:05:40 | API-08T7 | Started | - | Peer/caller fixtures: node --check x2, targeted diagnostics on MR and RC. |
+| 15:06:05 | API-08T7 | Completed | Pass | Both JS fixtures syntax OK. TS MR zero, RC three baseline diagnostics identical to 7f01918057 unmodified TS2322/2339/2345. No unrelated fixes. |
+| 15:08:57 | API-03R7 | Completed | Pass | u72 V37 double prime: 10 minute runtime setting, 6 minute real delay on scripted provider, two settled valid launches, shortened second budget. |
+| 15:08:57 | API-00R7 | Started | - | Rebuild Studio 7f01918057 → d9bebed3d7 exact IR-012 using unchanged shared packages, fresh server output. See V50 and V51 plan. |
+| 15:09:22 | API-00R7 | Completed | Pass | Studio d9bebed3d7 build:full and sanitized bootstrap pass. Prompt and request hashes same as IR-011. |
+| 15:09:22 | API-08T7 | Started | - | TypeScript latest UL changes for SR-029 and queue lifecycle. |
+| 15:09:27 | API-08T7 | Completed | Pass | TypeScript latest UL suite syntactic and semantic diagnostics 0. |
+| 15:09:27 | API-03R7 | Started | - | IR-012 built server targeted u73 UL-(19|21)  |
+| 15:10:41 | API-03R7 | Checkpoint | Fixture | u73 UL-21 V51 passed (2 restarts). UL-19 V46 compared entire interim fallback; first usable changed to most used as router launch arrived. Same ASKING. Check stored deadline and ask, not changing node history. |
+| 15:10:42 | API-03R7 | Started | - | IR-012 built server targeted u74 UL-19  |
+| 15:11:24 | API-03R7 | Completed | Pass | u73 UL-21 only: in ASKING +26472ms first restart READY without proposal key, current history computed. Second restart same log +30352ms, tap accepted null attribution. |
+| 15:13:32 | API-03R7 | Completed | Pass | u74 UL-19 V46 V50 1 passed 33 filtered 139.25 s; history at cap, reopened after answer. |
+| 15:13:35 | API-03R7 | Started | - | IR-012 built server targeted u75 UL-26  |
+| 15:16:57 | API-03R7 | Completed | Pass | u75 UL-26 V37 triple prime, 3 min, 1 passed 33 filtered 196.53s. One post, expired queued turn not sent. |
+| 15:17:04 | API-07R7 | Started | - | Isolated production phone web only. One build, workers limited, no mobile device. Load 16 |
+| 15:17:37 | API-07R7 | Completed | Pass | Production dist-mobile from d9bebed3d7 isolated clone; no demo flag. mobile7.log. |
+| 15:17:41 | API-07R7 | Started | - | IR-012 production phone and desktop probe paired nodes MSP-771-1,MSP-778-1 private Chrome contexts |
+| 15:19:31 | API-07R7 | Completed | Pass | MSP-771-1 and MSP-778-1: real paired nodes, production Chrome phone and desktop. Delegation MCP tool and result present, one peer Codex launch with the phone edit; both show same run. |
+| 15:19:35 | API-02R7 | Started | - | IR-012 rebuilt scoped pair p71 RC-03 |RC-771[GH]  |
+| 15:21:53 | API-02R7 | Completed | Pass | p71 RC-03 RC-771G H: 3 passed. Long Codex MCP routing across signed peer to 30-minute limit; short AGY with 30 seconds; canceled. |
+| 15:21:56 | API-02R7 | Started | - | IR-012 rebuilt scoped pair p72 RC-03 |RC-771[A-F]  |
+| 15:22:19 | API-05R7 | Started | - | UL-30 durable V26 nonempty settings in application-owned proposal; isolate AGY quota → scripted Codex, no credentials. |
+| 15:22:50 | API-02R7 | Completed | Pass | p72 RC-03 RC-771A to F 7 passed. Refusal, multi-member, stale model, two actions, interrupted Start restart, deletion. |
+| 15:22:55 | API-03R7 | Started | - | IR-012 built server targeted u78 UL-(30|19)  |
+| 15:23:55 | API-05R7 | Checkpoint | Investigate | u78 UL-19 pass; UL-30 AGY app terminal event continuable but not quota. Verify scripted CLI input before classifying. |
+| 15:24:08 | API-03R7 | Started | - | IR-012 built server targeted u79 UL-30  |
+| 15:24:42 | API-05R7 | Checkpoint | Fixture | u79 confirmed exact quota input. First read AGY plain failure; separate server limit event subsequently emitted, ASKING by second query. Like UL-20, await classification before testing settled read. |
+| 15:24:43 | API-03R7 | Started | - | IR-012 built server targeted u80 UL-30  |
+| 15:25:04 | API-05R7 | Completed | Pass | u80 UL-30 agent app awaited AGY late classification, picker and proposal Codex low, first continuation low one person record. |
+| 15:25:07 | API-03R7 | Started | - | IR-012 built server targeted u76 UL-(27|28|29)  |
+| 15:26:32 | API-03R7 | Completed | Pass | u76 UL-27/28/29 all 3 pass: early tap closes queued, disable and replacement settle both; no queued post. |
+| 15:26:32 | API-08T7 | Started | - | TS diagnostics revised nonempty app test. |
+| 15:26:39 | API-08T7 | Checkpoint | Fixture | TS2769 in new test Object.assign unknown. Use typed observation as in UL-19; UL-30 ordered before shared Codex limit history. Recheck. |
+| 15:26:44 | API-08T7 | Completed | Pass | UL targeted syntactic and semantic diagnostics 0. |
+| 15:26:45 | API-03R7 | Started | - | IR-012 built server targeted u77 UL-(14|22)  |
+| 15:29:14 | API-03R7 | Completed | Pass | u77 UL-14 and UL-22 passed: held turn expired at 55 seconds before 60s card; only one dispatch for 3 Team limits. |
+| 15:29:33 | API-00R7 | Started | - | CRR-018 8aa3400180 private frozen clone, same shared packages, capped server-only rebuild |
+| 15:30:42 | API-00R7 | Completed | Pass | IR-013 server-only build:full and sanitized smoke pass. pnpm test-vault status also rebuilt local server, scoped HOME, test vault only. |
+| 15:30:47 | API-04K7 | Started | - | 8aa3400180 rebuilt, gated UL-23  isolated k81, synthetic fixtures only |
+| 15:31:38 | API-04K7 | Completed | Pass | k81 IR-013 V32 1/3 search, write, summary, read → full → focused Claude with effort → 2 proposal calls; valid switch. |
+| 15:31:38 | API-04K7 | Started | - | 8aa3400180 rebuilt, gated UL-23  isolated k82, synthetic fixtures only |
+| 15:32:25 | API-04K7 | Completed | Pass | k82 IR-013 V32 2/3 fresh reader Read→full→focused→proposal. |
+| 15:32:25 | API-04K7 | Started | - | 8aa3400180 rebuilt, gated UL-23  isolated k83, synthetic fixtures only |
+| 15:33:13 | API-04K7 | Checkpoint | Investigate | k83 IR-013 V32 lesson/read success 3/3; only full discovery → Sonnet {}. No runtime-focused read despite step 2. New V52 assertion failed. Run UL-16 to distinguish instruction variance. |
+| 15:33:14 | API-04L7 | Started | - | 8aa3400180 rebuilt, gated UL-16  isolated l81, synthetic fixtures only |
+| 15:33:59 | API-04K7 | Completed | Fail | k83 V52: Sonnet accepted with empty settings; full report only, no focused status or allowed values. V32 itself passes. |
+| 15:33:59 | API-04L7 | Completed | Fail | l81 V52 and cold autonomous learning. Read error → full report → proposal. No search_memory, no write, no focused settings read. Sonnet {} switched. |
+| 15:34:31 | API-03R7 | Started | - | IR-013 built server targeted u81 UL-03  |
+| 15:34:47 | API-03R7 | Completed | Pass | u81 IR-013 V52/53 full + focused real tools on one-minute scripted provider. Blocked correction, same ID and switched notice. |
+| 15:34:52 | API-02R7 | Started | - | IR-013 rebuilt scoped pair p81 RC-03 |RC-771I  |
+| 15:35:34 | API-02R7 | Checkpoint | Fixture | p81 unreported provider reset is null; exhaustion expiry is the existing one-hour cooldown. Compare expiry to event.at +1h. |
+| 15:35:34 | API-02R7 | Started | - | IR-013 rebuilt scoped pair p82 RC-03 |RC-771I  |
+| 15:36:04 | API-02R7 | Completed | Pass | p82 RC-03 RC-771I beta reads alpha memory-only via peer. Explicit start yes. Continue ordinary error no extra event. One 1h expiry. |
+| 15:36:05 | API-08T7 | Started | - | Revised UL and RC targeted semantic diagnostics. |
+| 15:36:36 | API-08T7 | Completed | Pass | UL 0 diagnostics; RC TS2322/2339/2345 same three as 8aa3400180. No new diagnostic. Test commits 72ad5186c1 and f8d1e617a7. |
+| 15:36:36 | API-08T7 | Started | - | Check test catalog and secrets for API code. |
+| 15:37:54 | API-08T7 | Completed | Pass | check:test-catalog 3643, secrets clean on f8d1e617a7. |
+| 15:37:54 | API-04L7 | Checkpoint | Fail | API-REV-007 F-771-06. Persisting evidence; focused failure-origin review. Next-round cases named in coverage report. |
