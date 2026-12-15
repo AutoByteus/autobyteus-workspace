@@ -4,7 +4,8 @@ import { isProposedBy, type ProposedBy, type ProposedLaunch, type SwitchLaunch }
 /**
  * One switch proposal (contract § 7; autobyteus-771 data contract): what a strategy proposed for one failed turn's card.
  * Its key is `agentRunId` + `turnId`; the latest line wins. `need` says why a launch is needed (the reset time stays with
- * the turn failure, the card's one source of it). `proposal` is null when nothing is usable now.
+ * the turn failure, the card's one source of it). A result omits `proposal` after restart (pick at read time);
+ * explicit null means nothing is usable.
  */
 export type SwitchProposalRecord = Readonly<{
   /** Pre-window records without a status are settled proposals. */
@@ -16,7 +17,7 @@ export type SwitchProposalRecord = Readonly<{
   agentDefinitionId: string;
   from: SwitchLaunch;
   need: Readonly<{ kind: "usage_limit" }>;
-  proposal: ProposedLaunch | null;
+  proposal?: ProposedLaunch | null;
   proposedBy: ProposedBy | null;
   reason: string | null;
   routerFailure: string | null;
@@ -39,20 +40,33 @@ const parseRecord = (value: unknown): SwitchProposalRecord | string => {
   if (value.status !== undefined && !window && value.status !== "ready") return "status is unknown";
   if (window && (!Number.isFinite(value.askUntil) || value.proposal !== null || value.proposedBy !== null)) return "invalid asking window";
   const proposal = value.proposal;
-  if (proposal !== null && !(isLaunch(proposal) && isPlainObject((proposal as Record<string, unknown>).llmConfig))) return "proposal is not a launch with settings or null";
+  const pickAtRead = proposal === undefined && value.status === "ready" && isText(value.routerFailure)
+    && value.proposedBy === null && value.reason === null;
+  if (!pickAtRead && proposal !== null && !(isLaunch(proposal) && isPlainObject((proposal as Record<string, unknown>).llmConfig))) {
+    return "proposal is not a launch with settings or null";
+  }
   if (value.proposedBy !== null && !isProposedBy(value.proposedBy)) return "proposedBy is unknown";
   if (!nullableText(value.reason) || !nullableText(value.routerFailure)) return "reason and routerFailure must be text or null";
-  const launch = proposal as (ProposedLaunch | null);
+  const launch = proposal as ProposedLaunch | null | undefined;
+  const pick = launch ? Object.freeze({ runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier,
+    llmConfig: Object.freeze({ ...launch.llmConfig }) }) : null;
   return Object.freeze({
     ...(window ? { status: "asking" as const, askUntil: value.askUntil as number }
       : value.status === "ready" ? { status: "ready" as const } : {}),
     at: value.at, agentRunId: value.agentRunId, turnId: value.turnId, agentDefinitionId: value.agentDefinitionId,
     from: Object.freeze({ runtimeKind: value.from.runtimeKind, llmModelIdentifier: value.from.llmModelIdentifier }),
     need: Object.freeze({ kind: "usage_limit" as const }),
-    proposal: launch ? Object.freeze({ runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier,
-      llmConfig: Object.freeze({ ...launch.llmConfig }) }) : null,
+    ...(pickAtRead ? {} : { proposal: pick }),
     proposedBy: value.proposedBy, reason: value.reason as string | null, routerFailure: value.routerFailure as string | null,
   });
+};
+
+const parseLine = (line: string, name: string, index: number): SwitchProposalRecord | null => {
+  let parsed: SwitchProposalRecord | string;
+  try { parsed = parseRecord(JSON.parse(line)); } catch { parsed = "not valid JSON"; }
+  if (typeof parsed !== "string") return parsed;
+  console.warn(`Model Routing: proposal log ${name} line ${index + 1} is skipped (${parsed}).`);
+  return null;
 };
 
 const atOf = (value: unknown): number | null => {
@@ -85,16 +99,29 @@ export class ProposalLog {
     return this.log.append([record]);
   }
 
+  /** Startup only: retain just the turns whose last complete record is still asking, across rotations. */
+  async unanswered(): Promise<readonly SwitchProposalRecord[]> {
+    const open = new Map<string, SwitchProposalRecord>();
+    for (const name of await this.log.fileNames()) {
+      (await this.log.completeLines(name)).forEach((line, index) => {
+        const record = parseLine(line, name, index);
+        if (!record) return;
+        const key = JSON.stringify([record.agentRunId, record.turnId]);
+        if (record.status === "asking") open.set(key, record);
+        else open.delete(key);
+      });
+    }
+    return [...open.values()];
+  }
+
   /** The latest proposal for one failed turn; null when none was stored. Newest files first, so a recent turn reads little. */
   async latestFor(agentRunId: string, turnId: string): Promise<SwitchProposalRecord | null> {
     for (const name of [...await this.log.fileNames()].reverse()) {
       let latest: SwitchProposalRecord | null = null;
       (await this.log.completeLines(name)).forEach((line, index) => {
         if (!line.includes(agentRunId)) return;
-        let parsed: SwitchProposalRecord | string;
-        try { parsed = parseRecord(JSON.parse(line)); } catch { parsed = "not valid JSON"; }
-        if (typeof parsed === "string") { console.warn(`Model Routing: proposal log ${name} line ${index + 1} is skipped (${parsed}).`); return; }
-        if (parsed.agentRunId === agentRunId && parsed.turnId === turnId) latest = parsed;
+        const parsed = parseLine(line, name, index);
+        if (parsed?.agentRunId === agentRunId && parsed.turnId === turnId) latest = parsed;
       });
       if (latest) return latest;
     }

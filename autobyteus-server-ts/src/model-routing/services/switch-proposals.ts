@@ -51,7 +51,7 @@ export class SwitchProposals {
 
   constructor(private readonly dependencies: Readonly<{
     chooser: Pick<FallbackChooser, "choose" | "fallbackLaunch">;
-    log: Pick<ProposalLog, "append" | "latestFor">;
+    log: Pick<ProposalLog, "append" | "latestFor" | "unanswered">;
     /** The run's open failure, read without claiming it (`TurnFailureClaims.openFailureOf`). */
     failures: Readonly<{ openFailureOf(runId: string): Promise<TurnFailureRecord | null> }>;
     /** One turn's latest failure record in a memory folder (`turnFailureOf`). */
@@ -60,6 +60,17 @@ export class SwitchProposals {
     now?: () => number;
   }>) {
     this.now = dependencies.now ?? Date.now;
+  }
+
+  /** Close interrupted requests before the listener starts. Runtimes may not be readable until the card opens. */
+  async repairAfterRestart(): Promise<void> {
+    const { log } = this.dependencies;
+    for (const { agentRunId, turnId, agentDefinitionId, from, need } of await log.unanswered()) {
+      await log.append({
+        agentRunId, turnId, agentDefinitionId, from, need, at: new Date(this.now()).toISOString(), status: "ready",
+        proposedBy: null, reason: null, routerFailure: "the server restarted before the Model Router answered",
+      });
+    }
   }
 
   /** Stores the proposal for the run's open failure (V1, V2); none without an open failure (V21: no card exists). */
@@ -98,15 +109,16 @@ export class SwitchProposals {
   /** The card's preselection for one failed turn of `agentRunId` in `root` (DS-B). */
   async proposalFor(root: RunRootRef, agentRunId: string, turnId: string): Promise<SwitchProposalView> {
     const stored = await this.dependencies.log.latestFor(agentRunId, turnId);
-    if (stored && stored.status !== "asking") {
+    if (stored && stored.status !== "asking" && stored.proposal !== undefined) {
       return Object.freeze({ status: "ready", proposal: stored.proposal, proposedBy: stored.proposedBy, reason: stored.reason, routerFailure: stored.routerFailure });
     }
+    const routerFailure = stored?.routerFailure ?? null;
     const facts = await this.dependencies.facts.of(root, agentRunId);
-    if (!facts) return Object.freeze({ status: "ready", proposal: null, proposedBy: null, reason: null, routerFailure: null });
+    if (!facts) return Object.freeze({ status: "ready", proposal: null, proposedBy: null, reason: null, routerFailure });
     const failure = this.dependencies.failureOf(facts.memoryDir, turnId);
     const failed = failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : undefined;
     const pick = await this.dependencies.chooser.fallbackLaunch(facts.agentDefinitionId, true, failed);
-    const choice = { proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null, reason: pick?.reason ?? null, routerFailure: null };
+    const choice = { proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null, reason: pick?.reason ?? null, routerFailure };
     let askUntil = stored?.askUntil;
     if (!stored && failure?.errorKind === USAGE_LIMIT_ERROR_KIND) {
       // The first card read may beat the listener to the log.
@@ -122,12 +134,14 @@ export class SwitchProposals {
     return Object.freeze({ ...choice, status: "ready" });
   }
 
-  /** The app picker cannot refresh an interim pick. Poll the same card until ready, never starting a new window (DEC-022). */
+  /** The app picker cannot refresh. Give it the current pick after at most one minute from the read (DEC-031). */
   async settledProposalFor(root: RunRootRef, agentRunId: string, turnId: string): Promise<SwitchProposalView> {
+    const waitUntil = this.now() + 60_000;
     let view = await this.proposalFor(root, agentRunId, turnId);
     while (view.status === "asking") {
-      const remaining = view.askUntil - this.now();
-      if (remaining > 0) await new Promise<void>((resolve) => setTimeout(resolve, Math.min(1_000, remaining)));
+      const remaining = Math.min(view.askUntil, waitUntil) - this.now();
+      if (remaining <= 0) break;
+      await new Promise<void>((resolve) => setTimeout(resolve, Math.min(1_000, remaining)));
       view = await this.proposalFor(root, agentRunId, turnId);
     }
     return view;

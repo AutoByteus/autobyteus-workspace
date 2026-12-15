@@ -358,7 +358,7 @@ export const buildStudioServer = async (input: {
       modelSelectionValidator, modelCatalog: modelCatalogService });
     releaseModelRouting = modelRouting.close;
     // autobyteus-646/771: what happens at a usage limit (proposals and the switch), once the roots and Model Routing are composed.
-    const switching = runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
+    const switching = await runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
       launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
       switchRecords: modelRouting.switchRecords, launchHistory: modelRouting.launchHistory });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).

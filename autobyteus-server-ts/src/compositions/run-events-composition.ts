@@ -85,7 +85,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   });
   let unsubscribeSwitching: (() => void) | null = null;
 
-  const startSwitching = (wiring: Readonly<{
+  const startSwitching = async (wiring: Readonly<{
     appDataDir: string; memoryDir: string; rootResolver: CollaborationRootResolver; launchChanged: LaunchChanged;
     /** The one claim per failed turn, shared with the user's Continue (autobyteus-83 DEC-016); its open failure (AR-001). */
     turnFailures: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release" | "openFailureOf">;
@@ -93,11 +93,11 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
     /** Model Routing's switch records and the agents' launch history (one instance each, composed with Model Routing). */
     switchRecords: SwitchRecordLog;
     launchHistory: AgentLaunchHistory;
-  }>): Readonly<{ personSwitches: PersonSwitchRecorder }> => {
+  }>): Promise<Readonly<{ personSwitches: PersonSwitchRecorder }>> => {
     const switchRecords = wiring.switchRecords;
     void switchRecords.removeExpired().catch((error: unknown) => console.warn(`Switch records: old log files could not be removed: ${String(error)}`));
     const proposalLog = new ProposalLog({ dir: switchRecordLogDir(wiring.appDataDir) });
-    void proposalLog.removeExpired().catch((error: unknown) => console.warn(`Switch proposals: old log files could not be removed: ${String(error)}`));
+    await proposalLog.removeExpired().catch((error: unknown) => console.warn(`Switch proposals: old log files could not be removed: ${String(error)}`));
     const chooser = new FallbackChooser({
       readNodeRuntimes, exhaustion, history: wiring.launchHistory,
       // Explicit when Model Routing is not composed: recorded as the router's failure, never silent.
@@ -110,6 +110,8 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
     };
     const facts = createRunFailureFacts(wiring.memoryDir, id => liveFailureRun(id)?.applicationOwned ?? null);
     const proposals = new SwitchProposals({ chooser, log: proposalLog, failures: wiring.turnFailures, failureOf: turnFailureOf, facts });
+    await proposals.repairAfterRestart().catch((error: unknown) =>
+      console.warn(`Switch proposals: interrupted requests could not be closed: ${String(error)}`));
     const personSwitches = new PersonSwitchRecorder({ log: proposalLog, switchRecords, failureOf: turnFailureOf, facts });
     proposalsBinding = configureSwitchProposals({ proposals, personSwitches });
     const switcher = new LiveAgentRoots({

@@ -1,3 +1,6 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import type { TurnFailureRecord } from "../../../src/agent-execution/turn-failures/turn-failure-records.js";
@@ -5,6 +8,7 @@ import {
   MODEL_ROUTER_MODEL_SETTING_KEY, MODEL_ROUTER_RUNTIME_SETTING_KEY, MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY, MODEL_ROUTING_ENABLED_SETTING_KEY,
   MODEL_ROUTING_TIME_LIMIT_KEY, normalizeRoutingTimeLimit, readModelRoutingMode,
 } from "../../../src/model-routing/model-routing-settings.js";
+import { ProposalLog } from "../../../src/model-routing/stores/proposal-log.js";
 import { SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
 
 /** autobyteus-771: the mode (contract § 3) and the failed turn's card preselection (contract § 5, AR-002). */
@@ -60,13 +64,14 @@ const root = { kind: "agent", runId: "run-a" } as const;
 const event = { agentRunId: "run-a", data: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" } } as never;
 const subject = { agentDefinitionId: "def-a", agentName: "A", agentDescription: null, runKind: "root_held", workspaceRootPath: "/w" } as const;
 
-const proposals = (options: Readonly<{ now: number; record?: TurnFailureRecord | null; applicationOwned?: boolean; open?: TurnFailureRecord | null }>) => {
+const proposals = (options: Readonly<{ now: number; record?: TurnFailureRecord | null; applicationOwned?: boolean; open?: TurnFailureRecord | null; log?: ProposalLog }>) => {
   const stored: unknown[] = [];
   const choose = vi.fn(async () => ({ kind: "chosen", launch: ROUTER_PICK, chosenBy: "model_router", reason: "Sonnet is free.", routerFailure: null }));
   const fallbackLaunch = vi.fn(async () => ({ launch: HISTORY, chosenBy: "agent_history", reason: null }));
   const service = new SwitchProposals({
     chooser: { choose, fallbackLaunch } as never,
-    log: {
+    log: options.log ?? {
+      unanswered: async () => [],
       append: async (line) => { stored.push(line); },
       latestFor: async (agentRunId, turnId) => (stored as { agentRunId: string; turnId: string }[])
         .filter((line) => line.agentRunId === agentRunId && line.turnId === turnId).at(-1) as never ?? null,
@@ -168,6 +173,76 @@ describe("SwitchProposals", () => {
     await pending;
     expect(received).toHaveBeenCalledWith(expect.objectContaining({ status: "ready", proposal: ROUTER_PICK }));
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("V50: caps the app wait at 60 s from the read, without shortening the card window", async () => {
+    settings({ ...ROUTER });
+    vi.useFakeTimers({ now: FAILED_AT_S * 1000 + 20_000 });
+    const h = proposals({ get now() { return Date.now(); }, applicationOwned: true });
+    const received = vi.fn();
+    const pending = h.service.settledProposalFor(root, "run-a", "turn-1").then(received);
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(received).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(received).toHaveBeenCalledWith(expect.objectContaining({
+      status: "asking", askUntil: FAILED_AT_S * 1000 + 600_000, proposal: HISTORY, routerFailure: null,
+    }));
+    await pending;
+    expect(vi.getTimerCount()).toBe(0);
+    await h.service.propose(event, { ...subject, runKind: "application_owned" });
+    await expect(h.service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "ready", proposal: ROUTER_PICK });
+    await expect(h.service.settledProposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "ready", proposal: ROUTER_PICK });
+  });
+
+  it("V51: closes each interrupted turn once across log rotations; only a card read computes history", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "proposal-restart-"));
+    try {
+      const now = FAILED_AT_S * 1000 + 20_000;
+      const sealed = new ProposalLog({ dir, rotationLimitBytes: 1, now: () => new Date(now) });
+      const base = {
+        agentRunId: "run-a", turnId: "turn-1", agentDefinitionId: "def-a", at: new Date(now).toISOString(),
+        from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" }, need: { kind: "usage_limit" },
+        proposal: null, proposedBy: null, reason: null, routerFailure: null,
+      } as const;
+      const open = { ...base, status: "asking", askUntil: now + 580_000 } as const;
+      await sealed.append(open);
+      await sealed.append({ ...open, turnId: "done" });
+      await sealed.append({ ...open, turnId: "legacy" });
+      const log = new ProposalLog({ dir });
+      await log.append(open);
+      await log.append({ ...open, agentRunId: "run-b" });
+      await log.append({ ...base, turnId: "done", status: "ready" });
+      await log.append({ ...base, turnId: "legacy", proposal: ROUTER_PICK, proposedBy: "model_router" });
+      await fs.appendFile(path.join(dir, "proposals_active.jsonl"), JSON.stringify({ ...base, status: "ready" })); // torn write
+      const append = vi.spyOn(log, "append");
+      const h = proposals({ now, log });
+      await h.service.repairAfterRestart();
+      expect(append).toHaveBeenCalledTimes(2);
+      expect(h.choose).not.toHaveBeenCalled();
+      expect(h.fallbackLaunch).not.toHaveBeenCalled();
+
+      const reopened = new ProposalLog({ dir });
+      const again = vi.spyOn(reopened, "append");
+      const next = proposals({ now, log: reopened });
+      await next.service.repairAfterRestart();
+      expect(again).not.toHaveBeenCalled();
+      const routerFailure = "the server restarted before the Model Router answered";
+      for (const id of ["run-a", "run-b"]) {
+        const repaired = await reopened.latestFor(id, "turn-1");
+        expect(repaired).toMatchObject({ status: "ready", routerFailure, from: base.from });
+        expect(repaired).not.toHaveProperty("proposal");
+        expect(repaired).not.toHaveProperty("askUntil");
+      }
+      await expect(next.service.proposalFor(root, "run-a", "done")).resolves.toMatchObject({ status: "ready", proposal: null });
+      await expect(next.service.proposalFor(root, "run-a", "legacy")).resolves.toMatchObject({ proposal: ROUTER_PICK });
+      expect(next.fallbackLaunch).not.toHaveBeenCalled();
+      await expect(next.service.proposalFor(root, "run-a", "turn-1")).resolves.toEqual({
+        status: "ready", proposal: HISTORY, proposedBy: "agent_history", reason: null, routerFailure,
+      });
+      expect(next.fallbackLaunch).toHaveBeenCalledWith("def-a", true, base.from);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("sleeps only to the failure's +600 s boundary, then answers immediately with history", async () => {
