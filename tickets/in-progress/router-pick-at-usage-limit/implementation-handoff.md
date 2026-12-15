@@ -6,9 +6,15 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-
 
 ## Upstream Artifact Package
 
-All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-024, including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-012 closed CR-009; CR-010 from CRR-011 was re-scoped by the DEC-026 basis change. See [API-REV-004](api-e2e-execution-coverage-report.md) F-771-04 and its superseding V32 basis. No new architecture round for the instruction correction. DR N/A.
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-024, including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
 
 ## Current Implementation Summary
+
+Scope note: this is the isolated CR-011 correction on SR-024. The new SR-025 (DEC-027/028) is in architecture review and is not included here. Its request and time-limit changes require a separate implementation and fresh checks.
+
+[IR-010](implementation-revision-record.md), **Local Fix** CRR-014 CR-011, REQ-005 / V32, SR-024 DEC-026. Delta `2387e93919..7f129d6645`. Three completed live trials in [API-04K5-live.log](evidence/API-04K5-live.log) found, saved and reported the lesson but each fresh reader proposed without reading. The prior procedure began with choosing, while the read was in another section. The built-in Model Router's agent.md now puts the file read first in the request procedure, including the first turn. Reuse only a still-current read from this conversation; a missing file is not a blocker. Prioritize what the file or user taught the router. Read and propose in the same turn; existing time budget and retry procedure remain. No change to journal learning on user request.
+
+runtime-request-text.ts now reminds the router on every delegation and switch to read its saved routing knowledge as instructed **before** choosing. No filename, lookup or knowledge contents in the request builder. No code gate, extra model request, session or tool change. The three updated specs cover the shipping instructions, delegation notice and switch notice. No public API or persisted data change.
 
 [IR-009](implementation-revision-record.md), Local Fix for CR-010 (High), **as revised** by [SR-024](design-spec.md) and [DEC-026](requirements-doc.md) after CRR-012. Delta `d2b356e41d..f301806af8` only. REQ-005, V32: when asked to learn from earlier work the built-in Model Router searches the journals, merges what holds into its one semantic knowledge file, tells the user what it recorded in a short summary, and changes or removes it on request. No separate confirmation turn. The startup and read-before-answer instructions and one-turn runtime tool contract stay in place. Only agent.md and model-router-tools.test.ts changed. No application reader, permission gate or new data path. As before, only the agent uses the file and only on request does it analyze journals.
 
@@ -191,6 +197,10 @@ TESTING.md GraphQL operations row; catalog build-release (demo manifest), phone 
 - Catalog agent-definitions, llm-providers and runtime-switch. Searched built-in template tests, router tools/agent, runtime request text and UL-23 for learning, recording and reader expectations. Keep tool inventory, one-turn request, ownership, restart, bootstrap and switch behavior. Replace the shipped instruction assertion for asking first with recording, summary, change/removal and read-before-answer assertions. No production code, tool or model access changes.
 - The former API-owned UL-23 in a93a594f1e expected zero bytes before approval and sends a second turn. Replaced separately by API/E2E in 71cde03130. Downstream API/E2E needs three guarded live runs on synthesized journals, search → write → tell in the first turn and a fresh reader before proposing. Keep UL-16 and V33–36 in the downstream plan.
 
+### IR-010 impact (CRR-014 CR-011 / API-REV-005 F-771-05)
+
+- Catalog agent-definitions, llm-providers, runtime-switch. Reviewed the shipped procedure, request builder, delegation and switch notice assertions, tool, timer and built-in bootstrap coverage and the completed k51/k52b/k53 receipts. Add checks that the read is first, a current read can be reused, missing knowledge is nonblocking, and the reminder precedes choice on both request paths without naming the file. Retain the teacher rule, one-turn and settings constraints, no knowledge injection, budgets and prior notice checks. No obsolete tests or wire changes. Three fresh guarded UL-23s plus UL-16 remain with API/E2E.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -240,6 +250,10 @@ TESTING.md GraphQL operations row; catalog build-release (demo manifest), phone 
 | IMP-42 | prepared type gates, catalog, licensing, hygiene, web/localization guards, --ticket cycles | bfcb8c311a | repository gates | Pass; 0 production errors; test baselines unchanged | IMP-42-gates.log |
 | IMP-43 | shipped prompt red/green, built-in bootstrap and router unit tests in isolated HOME | f301806af8 | DEC-026 recording, summary, edits, reader instruction and tools | Previous template failed the new check; 41 passed after | IMP-43-router-template.log |
 | IMP-44 | both prepared typecheck gates, licensing, hygiene, catalog; cycles --ticket | f301806af8, cycles at a68416cb36 | packaging, imports and type baselines | Pass, no new errors or reciprocal pairs | IMP-44-gates.log |
+| IMP-45 | shipped prompt and two real request-text guards red/green, built-in and router tests in isolated HOME | 7f129d6645 | CR-011 read-first procedure and reminder for both paths, deadlines | 3 guards failed before; 43 passed after | IMP-45-read-first.log |
+| IMP-46 | both prepared type gates, catalog, licensing, hygiene; scoped graph diff | 7f129d6645 | package checks | Pass; unchanged baselines, reuse IMP-44 cycles | IMP-46-gates.log |
+
+IR-010: two production files, three specs (+17/-8); no contract changes. Reused the IR-008/009 dependencies; Nuxt inputs and package configuration unchanged. Retain all six cycle dispositions from IR-006; no import changes. IMP-44 graph reused, not rerun at host load 636.58. Git diff --check clean. The unit checks establish instruction content and delivery, not model compliance.
 
 IR-009: template and unit assertion only (+7/-3). Reuse unchanged IR-008 dependencies and guards. Six cycle findings have the same dispositions as IR-006; reports match IMP-42 except candidate. Separate UL-23 test and evidence commits by API/E2E are not implementation changes. No live validation claim. The former consent scenario in API-REV-004 is historical only.
 
@@ -278,6 +292,8 @@ Build ordering: the initial final web typecheck overlapped the codegen prerequis
 
 ## Frontend Rendered-Result Check
 
+IR-010: not applicable. Agent-directed instruction and request copy only, no frontend change. The posted plain system notices and their tool contract are checked in IMP-45. No new UI or browser claim.
+
 IR-009: not applicable. Only an internal built-in prompt and its source assertions changed. No frontend or wire delta; the natural-language conversation outcomes are for V32.
 
 IR-008: [IMP-41](evidence/IMP-41-render.log), repeated IMP-38 with the Claude toggle, effort and fast service tier. Inspected [desktop](evidence/IMP-41-960-en.png), [phone](evidence/IMP-41-390-en.png) and [zh-CN](evidence/IMP-41-390-zh-CN.png). “thinking on, high” and “思考强度 开、high” each read as one setting group before the separate service tier. No raw enabled key, duplicated thinking heading, clipping, horizontal overflow or browser errors. Full message opens by click and closes by Enter. Isolated Nuxt markup in Chrome, not a live runtime journey.
@@ -297,6 +313,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
+
+IR-010: first repeat UL-23 on **three** fresh isolated nodes with synthetic journals. Require the search, saved lesson and disclosure, and a completed fresh turn with a successful file read returning the lesson before propose_runtime_and_model each time. Run UL-16 on a rebuilt host too: verify the no-file path still proposes within budget. API-REV-005 notice/legacy evidence remains applicable to unchanged paths. Continue remaining API work per that report.
 
 IR-007: V33–36 on rebuilt packages, auto-approval with router, history and node fallback; inspect both switched-to-native and switched-to-external histories at reload, member and standalone, desktop and phone, local reset or unavailable, expanded hand-over and original input. Compare a manual Continue and pre-change notice as controls.
 
