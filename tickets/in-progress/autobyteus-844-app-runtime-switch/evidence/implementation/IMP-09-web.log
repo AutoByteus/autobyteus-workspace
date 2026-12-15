@@ -1,0 +1,17 @@
+IMP-09-web | 2026-12-15 | macOS Node 22.23.1 | 1cd70f0570
+After pnpm exec nuxt prepare: pnpm test:nuxt services/runContinuation/__tests__/nodeReadingCatalog.spec.ts TurnFailureSwitchPicker.spec.ts TurnFailureSegment.spec.ts --run --maxWorkers=1
+
+--- 844-web.log
+stderr | components/conversation/segments/__tests__/TurnFailureSegment.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/segments/__tests__/TurnFailureSegment.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (19 tests) 99ms
+
+ Test Files  3 passed (3)
+      Tests  36 passed (36)
+   Start at  08:05:55
+   Duration  13.15s (transform 4.34s, setup 11.24s, collect 375ms, tests 194ms, environment 534ms, prepare 325ms)

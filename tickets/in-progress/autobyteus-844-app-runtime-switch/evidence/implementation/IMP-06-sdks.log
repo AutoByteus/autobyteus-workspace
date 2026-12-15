@@ -1,0 +1,61 @@
+IMP-06-sdks | 2026-12-15 | macOS Node 22.23.1 | 1cd70f0570 (source 971448af50)
+Frontend and contracts: node --test --test-concurrency=1 tests/*.test.mjs; frontend tsc -p tsconfig.type-tests.json --noEmit exit 0. Backend: pnpm exec vitest run --no-watch --maxWorkers=1 && tsc -p tsconfig.type-tests.json && tsc -p tsconfig.type-tests-declared.json exit 0. Presentation: node --test tests/switchable-models.test.mjs.
+
+--- 844-sdk-tests.log
+# Subtest: a second switch during the wait opens only the last mode
+ok 54 - a second switch during the wait opens only the last mode
+  ---
+  duration_ms: 0.326208
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 677.545792
+--- 844-contracts-tests.log
+# Subtest: the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL
+ok 15 - the open-link event (autobyteus-749, L) is additive within contract "4" and carries exactly the app, the launch and the URL
+  ---
+  duration_ms: 0.160833
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.456667
+--- 844-backend-tests.log
+
+ RUN  v4.1.12 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch/autobyteus-application-backend-sdk
+
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  08:06:24
+   Duration  473ms (transform 142ms, setup 0ms, import 186ms, tests 11ms, environment 0ms)
+
+--- 844-selection-tests.log
+# Subtest: a node with nothing runnable lists nothing
+ok 3 - a node with nothing runnable lists nothing
+  ---
+  duration_ms: 0.054875
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 104.176417

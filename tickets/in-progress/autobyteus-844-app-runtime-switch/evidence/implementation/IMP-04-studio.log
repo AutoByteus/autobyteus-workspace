@@ -1,0 +1,23 @@
+IMP-04-studio | 2026-12-14 | macOS Node 22.23.1 | d87210428e (server 373d1f092e)
+In server, disposable HOME and clean env: pnpm exec vitest run tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts --no-watch
+
+--- 844-switch-e2e.log
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts
+SW-01 page read with an open usage-limit failure: version 1 9 ms then 6 ms, version 2 165 ms then 81 ms
+
+stdout | tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing
+SW-02 suggested for the failure: {"runtimeKind":"autobyteus","llmModelIdentifier":"switch-first:lmstudio@127.0.0.1:57604","llmConfig":null}
+
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts (9 tests) 16659ms
+       ✓ SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts  959ms
+       ✓ SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing  579ms
+       ✓ SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick  357ms
+       ✓ SW-05: a switch while a turn runs is WORKING and changes nothing  8122ms
+       ✓ SW-06: a header switch taken back before any message leaves no trace; one that stays reaches the next message  1366ms
+       ✓ SW-07: a new thinking level on the same model is a switch too, with no model change row  643ms
+       ✓ TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive  1388ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  20:10:25
+   Duration  17.21s (transform 103ms, setup 118ms, import 29ms, tests 16.66s, environment 0ms)
