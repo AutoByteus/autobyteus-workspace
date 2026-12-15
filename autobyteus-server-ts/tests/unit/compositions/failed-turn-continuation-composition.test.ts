@@ -22,7 +22,7 @@ const composed = async () => {
   const roots = new Map<string, unknown>();
   const real = continuationOverUnattachedRecorder();
   const standaloneRuns = { inputRefusal: vi.fn(async () => null), resolveRoot: vi.fn(async (id: string) => roots.get(id) ?? null) };
-  const composition = composeFailedTurnContinuation({ launchChanged: vi.fn(), memoryDir: memory, claims: real.claims, standaloneRuns: standaloneRuns as never });
+  const composition = composeFailedTurnContinuation({ launchChanged: vi.fn(), memoryDir: memory, claims: real.claims, personSwitches: real.personSwitches, standaloneRuns: standaloneRuns as never });
   const writeStored = (runId: string, memoryDir: string) => new AgentRunMetadataStore(memory).writeMetadata(runId, { runId, agentDefinitionId: "d", address: "/a",
     workspaceRootPath: "/w", memoryDir, llmModelIdentifier: "m", llmConfig: null, autoExecuteTools: true, runtimeKind: "autobyteus", platformAgentRunId: null } as never);
   return { memory, roots, real, standaloneRuns, composition, writeStored };

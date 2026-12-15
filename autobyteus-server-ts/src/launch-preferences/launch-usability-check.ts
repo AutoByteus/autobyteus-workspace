@@ -1,6 +1,6 @@
 import type { AgentLaunchConfiguration } from "../agent-team-execution/domain/team-run-config.js";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
-import type { LaunchConfigurationFallbackReason } from "../agent-collaboration/domain/launch-configuration-source.js";
+import type { LaunchUnusableReason } from "./launch-unusable-reason.js";
 import type {
   AvailableModel,
   NodeRuntimesReading,
@@ -28,7 +28,7 @@ export type LaunchUsabilityContext = Readonly<{ workspaceRootPath: string | null
 export type LaunchVerdict =
   | Readonly<{ usable: true; launch: AgentLaunchConfiguration }>
   | Readonly<{ usable: "runtime_only"; runtimeKind: string }>
-  | Readonly<{ usable: false; reason: LaunchConfigurationFallbackReason; detail: string; exhausted?: true }>;
+  | Readonly<{ usable: false; reason: LaunchUnusableReason; detail: string; exhausted?: true }>;
 
 /**
  * The inherited launch's model check: usable with its canonical launch, or the reason it is not; `modelNoLongerOffered`

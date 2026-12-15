@@ -10,6 +10,16 @@ const base = {
 };
 
 describe("raw trace record normalizer outcome presence", () => {
+  it("only keeps an object on a system notification, never on a user trace", () => {
+    const notice = { ...base, trace_type: "system_task_notification", sender_id: "system.usage_limit" };
+    const details = { kind: "sample", nested: { value: true } };
+    expect(toMemoryTraceEvent({ ...notice, details })).toMatchObject({ details });
+    for (const invalid of [undefined, null, [], "bad", 1]) {
+      expect(toMemoryTraceEvent({ ...notice, details: invalid })).not.toHaveProperty("details");
+    }
+    expect(toMemoryTraceEvent({ ...base, trace_type: "user", details })).not.toHaveProperty("details");
+  });
+
   it("isolates malformed run rows and preserves strict run/turn scope", () => {
     const events = normalizeRawTraceRecords([
       { ...base, content: "turn", ts: 2 },

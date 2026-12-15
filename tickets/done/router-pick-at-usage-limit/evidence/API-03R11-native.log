@@ -1,0 +1,102 @@
+API-REV-011 | E1 d4ac749eac 2026-12-15. Built host. See API-00R11-read.log for clean, agy, hashes and build. Native fixture, both prompt entries asserted.
+ul=autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+=== nat19 ===
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/nat19" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-03 '
+     ✓ UL-03 the router answers (W2): the Model Router agent gets the runtime request and answers with propose_runtime_and_model; the switch is the router's  3315ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Duration  7.58s (transform 230ms, setup 125ms, import 219ms, tests 6.73s, environment 0ms)
+UL-03 {
+  "runId": "planner_8d42d9_b7bba9d06c8e4d6f87a7dfee35a2eaae",
+  "records": [
+    {
+      "at": "2026-12-15T17:26:39.244Z",
+      "agentRunId": "planner_8d42d9_b7bba9d06c8e4d6f87a7dfee35a2eaae",
+      "agentDefinitionId": "planner-8d42d9",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51117",
+        "llmConfig": {}
+      },
+      "chosenBy": "model_router",
+      "reason": "It ran this agent well before and has limit left.",
+      "outcome": "switched"
+    }
+  ],
+  "routerRequest": "Runtime request rq_06dfdb56. An agent needs a launch: a runtime, a model and its settings. Use your answer-runtime-request skill. First read your saved routing knowledge as instructed. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines. Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes. Then call list_available_agent_runtimes for this node without arguments. The full list omits settings. For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings. Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values. Answer with propose_runtime_and_model (requestId \"rq_06dfdb56\"), one choice per agent listed, each with its settings, a short task kind and a one-sentence reason. Do not study after answering. Answer within 54 seconds.\n\nAgents:\n- planner-8d42d9 — planner-8d42d9: planner (usage limit E2E)\n  Why it needs a launch: its usage limit was reached on codex_app_server / gpt-e2e; it resets 2026-12-15 20:27 UTC.",
+  "replies": [
+    {
+      "requestId": "rq_06dfdb56",
+      "results": []
+    },
+    {
+      "requestId": "rq_06dfdb56",
+      "results": [
+        "{\"checkedAt\":\"2026-12-15T17:26:38.556Z\",\"agentRuntimes\":[{\"runtime\":\"codex_app_server\",\"name\":\"Codex App Server\",\"limits\":[{\"name\":\"5-hour\",\"remainingPercent\":0,\"resetsAt\":\"2026-12-15T20:27:00.000Z\"},{\"name\":\"Weekly\",\"remainingPercent\":80,\"resetsAt\":\"2026-12-16T20:27:00.000Z\"}],\"models\":[{\"id\":\"gpt-e2e\",\"name\":\"GPT E2E (default reasoning: medium)\",\"blocked\":{\"until\":\"2026-12-15T20:27:00.000Z\",\"by\":\"5-hour\"},\"exhausted\":{\"until\":\"2026-12-15T20:27:00.000Z\"}}]},{\"runtime\":\"antigravity_cli\",\"name\":\"Antigravity CLI\",\"limits\":[{\"name\":\"Retiring · weekly\",\"remainingPercent\":0,\"resetsAt\":\"2026-12-15T20:27:00.000Z\"}],\"models\":[{\"id\":\"gemini-3.8-flash-low\",\"name\":\"Gemini test\"},{\"id\":\"agy-limited\",\"name\":\"Retiring test model\",\"blocked\":{\"until\":\"2026-12-15T20:27:00.000Z\",\"by\":\"Retiring · weekly\"}}]},{\"runtime\":\"autobyteus\",\"name\":\"AutoByteus\",\"providers\":[{\"provider\":\"LM Studio\",\"limits\":\"not reported\",\"models\":[{\"id\":\"usage-limit-fixture:lmstudio@127.0.0.1:51117\",\"name\":\"usage-limit-fixture\",\"contextTokens\":65536}]}]}]}"
+      ]
+    },
+    {
+      "requestId": "rq_06dfdb56",
+      "results": [
+        "{\"checkedAt\":\"2026-12-15T17:26:38.816Z\",\"agentRuntimes\":[{\"runtime\":\"codex_app_server\",\"name\":\"Codex App Server\",\"limits\":[{\"name\":\"5-hour\",\"remainingPercent\":0,\"resetsAt\":\"2026-12-15T20:27:00.000Z\"},{\"name\":\"Weekly\",\"remainingPercent\":80,\"resetsAt\":\"2026-12-16T20:27:00.000Z\"}],\"models\":[{\"settings\":[{\"name\":\"reasoning_effort\",\"type\":\"string\",\"values\":[\"low\",\"medium\",\"high\"],\"default\":\"medium\",\"description\":\"Controls reasoning depth for Codex turn/start. Higher effort may improve quality but increase latency.\"}],\"id\":\"gpt-e2e\",\"name\":\"GPT E2E (default reasoning: medium)\",\"blocked\":{\"until\":\"2026-12-15T20:27:00.000Z\",\"by\":\"5-hour\"},\"exhausted\":{\"until\":\"2026-12-15T20:27:00.000Z\"}}]}]}"
+      ]
+    },
+    {
+      "requestId": "rq_06dfdb56",
+      "results": [
+        "Error: Error executing tool 'propose_runtime_and_model' (ID: call-666d30f1-360): Error: Not accepted; nothing was changed. Correct these and answer again for runtime request rq_06dfdb56:\n- planner-8d42d9: codex_app_server / gpt-e2e is blocked until 2026-12-15 20:27 UTC (5-hour)."
+      ]
+    },
+    {
+      "requestId": "rq_06dfdb56",
+      "results": [
+        "{\"checkedAt\":\"2026-12-15T17:26:38.994Z\",\"agentRuntimes\":[{\"runtime\":\"autobyteus\",\"name\":\"AutoByteus\",\"providers\":[{\"provider\":\"LM Studio\",\"limits\":\"not reported\",\"models\":[{\"id\":\"usage-limit-fixture:lmstudio@127.0.0.1:51117\",\"name\":\"usage-limit-fixture\",\"contextTokens\":65536}]}]}]}"
+      ]
+    },
+    {
+      "requestId": "rq_06dfdb56",
+      "results": [
+        "Accepted: 1 choice for runtime request rq_06dfdb56."
+      ]
+    }
+  ],
+  "elapsedMs": 1122
+}
+UL-03-notice {
+  "runId": "planner_8d42d9_b7bba9d06c8e4d6f87a7dfee35a2eaae",
+  "live": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:27:00.000Z",
+    "chosenBy": "model_router",
+    "reason": "It ran this agent well before and has limit left.",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "to": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51117",
+      "llmConfig": {}
+    }
+  },
+  "reopened": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:27:00.000Z",
+    "chosenBy": "model_router",
+    "reason": "It ran this agent well before and has limit left.",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "to": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51117",
+      "llmConfig": {}
+    }
+  }
+}

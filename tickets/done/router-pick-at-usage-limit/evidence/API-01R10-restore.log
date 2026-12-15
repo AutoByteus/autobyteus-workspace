@@ -1,0 +1,53 @@
+API-01R10 F-771-08 recheck, 2026-12-15 E1 macOS disposable clone e46cee8bc0 IR-016 69e2f9795e. Same MR test as API-01R9-recovery.log. No vault or inference. D private scratch. Reused frozen deps and SDK builds.
+clean(){ env -i PATH="$PATH" HOME="$D/home" LANG=en_US.UTF-8 USER="$USER" TMPDIR="${TMPDIR:-/private/tmp}" "$@"; }
+agy(){ clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$@"; }
+clean GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 pnpm -C autobyteus-server-ts build:full
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+cf8c679e9c6ba7086760139032add11627bdfa9322f08fce1eb43b039428f99e  autobyteus-server-ts/dist/built-in-agents/templates/model-router/agent.md
+3154186b879d85b9f52b91afc02d59f087896871e9fbc2efc644b74468bd85d0  autobyteus-server-ts/dist/model-routing/services/runtime-request-text.js
+mr=autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+=== m10solo ===
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/m10solo" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${mr#*/}" --no-watch --maxWorkers=1 -t 'MR-09 '
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  22574ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 9 skipped (10)
+   Duration  35.59s (transform 7.89s, setup 120ms, import 10.33s, tests 24.63s, environment 0ms)
+{"step":"Router crash","elapsed":1587,"delegated":true,"notes":["MR solo c9fd: Model Router could not choose (the Model Router's turn was interrupted); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"step":"After crash, 1","elapsed":1704,"delegated":true,"notes":["MR solo c9fd: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"step":"After crash, 2","elapsed":1489,"delegated":true,"notes":["MR solo c9fd: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"step":"Router throw","elapsed":1264,"delegated":true,"notes":["MR solo c9fd: Model Router could not choose (the Model Router's turn failed (Scripted router failure: Cannot find package 'scripted-missing-module')); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"step":"After throw, 1","elapsed":1461,"delegated":true,"notes":["MR solo c9fd: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"step":"After throw, 2","elapsed":1422,"delegated":true,"notes":["MR solo c9fd: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"step":"After a new router launch","elapsed":1388,"delegated":true,"notes":["MR solo c9fd: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"active":true,"router":"model_router_41d4b35aedf24b55971130f85abe7d32"}
+{"requestId":"rq_3c916200","receivedAt":"2026-12-15T16:39:25.232Z","crashed":true,"agents":1}
+{"requestId":"rq_d122ecdf","receivedAt":"2026-12-15T16:39:27.800Z","budget":"48 seconds","answeredAt":1797352767987,"agents":1}
+{"requestId":"rq_b5ef8eec","receivedAt":"2026-12-15T16:39:30.398Z","budget":"48 seconds","answeredAt":1797352770481,"agents":1}
+{"requestId":"rq_9bd6c603","receivedAt":"2026-12-15T16:39:32.812Z","agents":1}
+{"requestId":"rq_8436e67c","receivedAt":"2026-12-15T16:39:35.135Z","budget":"48 seconds","answeredAt":1797352775224,"agents":1}
+{"requestId":"rq_0da95faa","receivedAt":"2026-12-15T16:39:37.577Z","budget":"48 seconds","answeredAt":1797352777662,"agents":1}
+{"requestId":"rq_2b51e3d8","receivedAt":"2026-12-15T16:39:42.126Z","budget":"48 seconds","answeredAt":1797352782210,"agents":1}
+leftover ""
+=== m10pair ===
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/m10pair" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${mr#*/}" --no-watch --maxWorkers=1 -t 'MR-02 |MR-09 '
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and stat
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  25549ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Duration  45.70s (transform 8.28s, setup 124ms, import 11.09s, tests 33.94s, environment 0ms)
+{"step":"Router crash","elapsed":1521,"delegated":true,"notes":["MR solo 98b5: Model Router could not choose (the Model Router's turn was interrupted); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"step":"After crash, 1","elapsed":1735,"delegated":true,"notes":["MR solo 98b5: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"step":"After crash, 2","elapsed":1427,"delegated":true,"notes":["MR solo 98b5: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"step":"Router throw","elapsed":1415,"delegated":true,"notes":["MR solo 98b5: Model Router could not choose (the Model Router's turn failed (Scripted router failure: Cannot find package 'scripted-missing-module')); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"step":"After throw, 1","elapsed":1480,"delegated":true,"notes":["MR solo 98b5: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"step":"After throw, 2","elapsed":1420,"delegated":true,"notes":["MR solo 98b5: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"step":"After a new router launch","elapsed":1424,"delegated":true,"notes":["MR solo 98b5: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"active":true,"router":"model_router_fdfe204c3b99483c9ed320fdeff9bc30"}
+{"requestId":"rq_4782a10b","receivedAt":"2026-12-15T16:40:10.938Z","budget":"48 seconds","answeredAt":1797352811216,"agents":2}
+{"requestId":"rq_cd781a65","receivedAt":"2026-12-15T16:40:18.113Z","crashed":true,"agents":1}
+{"requestId":"rq_7dbc2940","receivedAt":"2026-12-15T16:40:20.728Z","budget":"48 seconds","answeredAt":1797352820923,"agents":1}
+{"requestId":"rq_b58846e0","receivedAt":"2026-12-15T16:40:23.289Z","budget":"48 seconds","answeredAt":1797352823378,"agents":1}
+{"requestId":"rq_5ac48eb9","receivedAt":"2026-12-15T16:40:25.816Z","agents":1}
+{"requestId":"rq_8f0ba1cc","receivedAt":"2026-12-15T16:40:28.329Z","budget":"48 seconds","answeredAt":1797352828417,"agents":1}
+{"requestId":"rq_2db4640f","receivedAt":"2026-12-15T16:40:30.757Z","budget":"48 seconds","answeredAt":1797352830842,"agents":1}
+{"requestId":"rq_c05a850b","receivedAt":"2026-12-15T16:40:35.344Z","budget":"48 seconds","answeredAt":1797352835430,"agents":1}
+leftover ""

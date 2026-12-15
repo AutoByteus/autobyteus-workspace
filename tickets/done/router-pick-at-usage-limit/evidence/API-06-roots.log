@@ -1,0 +1,233 @@
+API-06 · E1 on built cb7ab28b17, 2026-12-15. Real local delegate_task and send_message_to, WS TURN_FAILED, GraphQL switchProposal. Scripted Codex + AutoByteus inference.
+RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR=<private> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch -t <filter>
+Initial harness specified enclosing agent as member-stream root: no connection. Fixed to use the task binding as the real client does (activeContextStore.activeRunRoot).
+Filter UL-18A
+ Test Files  1 passed (1)
+      Tests  2 passed | 22 skipped (24)
+   Duration  18.16s (transform 221ms, setup 139ms, import 216ms, tests 17.27s, environment 0ms)
+UL-18A-LIMIT {
+  "enclosing": {
+    "kind": "agent",
+    "runId": "owner_1b9e0d_8ee1f65ea8da4715bd295a456e447176"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_146b59_1c3c0534fa6942c985b716cd1f121478"
+  },
+  "id": "worker_b411f0_61dff314776c482c90c3b1c5ee6cf68b",
+  "turn": "fake-thread-74107-1-turn-74107-2",
+  "error": "usage_limit",
+  "message": "You've hit your usage limit. Try again later.",
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:52998",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:52998",
+      "llmConfig": {}
+    }
+  },
+  "switches": 0
+}
+UL-18A-ERROR {
+  "enclosing": {
+    "kind": "agent",
+    "runId": "owner_8d284d_66bc5a7423e749c3ba718866b66236fe"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_dfaa8a_d678290847d14465a1f2f56cd5d62451"
+  },
+  "id": "worker_b631ac_b749a9dbe7694bc0ba0eed3db4e60683",
+  "turn": "fake-thread-74107-2-turn-74107-4",
+  "error": null,
+  "message": "Model service unavailable.",
+  "first": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:52998",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:52998",
+      "llmConfig": {}
+    }
+  },
+  "switches": 0
+}
+Filter UL-18[BC]
+ Test Files  1 passed (1)
+      Tests  4 passed | 20 skipped (24)
+   Duration  30.71s (transform 549ms, setup 228ms, import 570ms, tests 29.38s, environment 0ms)
+UL-18B-LIMIT {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_82e299_7204a3363e154c37ae64e85f0772f0b6"
+  },
+  "root": {
+    "kind": "agent",
+    "runId": "worker_5de4cb_8487e3234569407a933ebdeb847358e8"
+  },
+  "id": "worker_5de4cb_8487e3234569407a933ebdeb847358e8",
+  "turn": "fake-thread-81789-1-turn-81789-2",
+  "error": "usage_limit",
+  "message": "You've hit your usage limit. Try again later.",
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "switches": 0
+}
+UL-18B-ERROR {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_f5b856_f09567b194324747b96e0ab76f4cdfb4"
+  },
+  "root": {
+    "kind": "agent",
+    "runId": "worker_0e9794_74f0e5631ea44584b09a445a46ab946a"
+  },
+  "id": "worker_0e9794_74f0e5631ea44584b09a445a46ab946a",
+  "turn": "fake-thread-81789-2-turn-81789-4",
+  "error": null,
+  "message": "Model service unavailable.",
+  "first": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "switches": 0
+}
+UL-18C-LIMIT {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_e6e03a_72caa956ee1b487f80189b9f780831d4"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_ba1f91_44549874d44348b3b3d7778c4555f5f1"
+  },
+  "id": "worker_c8de39_1c4ea11ae98b454f9af8c60331e304a4",
+  "turn": "fake-thread-81789-3-turn-81789-6",
+  "error": "usage_limit",
+  "message": "You've hit your usage limit. Try again later.",
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "switches": 0
+}
+UL-18C-ERROR {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_8acdc6_bbaec0073f81412ba740d4f72ea52060"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_bc4bed_2d8e105b44c5435aa4d7c074d5db69c6"
+  },
+  "id": "worker_210a0f_f53a49e618cb4a68a563e83fff891f44",
+  "turn": "fake-thread-81789-4-turn-81789-8",
+  "error": null,
+  "message": "Model service unavailable.",
+  "first": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53186",
+      "llmConfig": {}
+    }
+  },
+  "switches": 0
+}

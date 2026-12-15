@@ -7,6 +7,7 @@ import { PeerRelayClient } from "./channel/peer-relay-client.js";
 import type { ReceivedFilesHandler } from "./channel/peer-gateway.js";
 import {
   PeerGateway,
+  type AvailableAgentRuntimesHandler,
   type AvailableAgentsHandler,
   type DelegatedRunHandler,
   type DelegatedRunStatesHandler,
@@ -81,6 +82,7 @@ export const composeRemoteCollaboration = (input: Readonly<{
   privateNetwork?: PairingPrivateNetwork;
   handlers(services: Omit<RemoteCollaborationServices, "gateway" | "discovery" | "pairing" | "peerRequestVerifier" | "peerRelays" | "reachability" | "closeConnections">): Readonly<{
     delegatedRuns: DelegatedRunHandler; messages: RemoteMessageHandler; availableAgents: AvailableAgentsHandler;
+    availableAgentRuntimes: AvailableAgentRuntimesHandler;
     runningAgents: RunningAgentsHandler; runViews: RemoteRunViewHandler; delegatedRunStates: DelegatedRunStatesHandler;
     peerRunMembers: PeerRunMembersHandler;
   }>;

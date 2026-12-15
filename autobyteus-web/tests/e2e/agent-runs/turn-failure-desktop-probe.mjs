@@ -51,6 +51,8 @@ const arg = (name, fallback) => {
 };
 // --settings=all (or comma-separated case names) runs the paired switch matrix instead of TF-D.
 const settings = arg('settings', '');
+// --settings=proposal has its own AGY catalog. Do not mix it into the two-model settings matrix.
+const lateLimit = settings === 'proposal';
 let provider;
 const outputDir = path.resolve(webDir, arg('output-dir', 'test-results/turn-failure-desktop'));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
@@ -103,7 +105,9 @@ const startServer = async () => {
       AUTOBYTEUS_SERVER_HOST: baseUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, CODEX_APP_SERVER_COMMAND: codexFake, CODEX_FAKE_STATE: stateFile,
       CODEX_FAKE_LOG: turnLog, CODEX_FAKE_MODEL: MODEL, CODEX_FAKE_RESET_AT: RESET_AT,
       ...probeNodeEnvironment(), ...(settings
-        ? { ANTIGRAVITY_CLI_COMMAND: path.join(root, 'absent'), LMSTUDIO_HOSTS: provider.origin, OLLAMA_HOSTS: 'http://127.0.0.1:9' }
+        ? { ANTIGRAVITY_CLI_COMMAND: lateLimit ? agyFake : path.join(root, 'absent'),
+          ...(lateLimit ? { AGY_FAKE_CASE: 'runtime_error', AGY_FAKE_EXTRA_MODELS: 'agy-limited',
+            AGY_FAKE_USAGE_FILE: path.join(root, 'agy-usage.json') } : {}), LMSTUDIO_HOSTS: provider.origin, OLLAMA_HOSTS: 'http://127.0.0.1:9' }
         : { ANTIGRAVITY_CLI_COMMAND: agyFake, AGY_FAKE_CASE: 'linked_skills' }) } });
   child.stdout.pipe(log); child.stderr.pipe(log);
   child.once('close', () => log.end());
@@ -162,6 +166,9 @@ try {
   assert(existsSync(appEntry), 'Build the worktree server first: pnpm -C autobyteus-server-ts build');
   await fs.writeFile(path.join(dataDir, '.env'), `AUTOBYTEUS_SERVER_HOST=${baseUrl}\nAPP_ENV=test\nLOG_LEVEL=WARN\nHTTP_ACCESS_LOG_MODE=off\n`);
   if (settings) provider = await (await import('../fixtures/switch-settings-model.mjs')).startSwitchModel();
+  if (lateLimit) await fs.writeFile(path.join(root, 'agy-usage.json'), JSON.stringify({ status: 'SUCCESS', response: '',
+    usage: { total_tokens: 0 }, command: { name: 'usage', data: { groups: [{ name: 'Retiring', description: 'Models within this group: Retiring test model',
+      buckets: [{ id: 'weekly', name: 'Weekly', window: 'weekly', remaining_fraction: 0, reset_time: RESET_AT }] }] } } }));
   await setCodex(settings ? 'ok' : 'limit');
   server = await startServer();
   let runId;

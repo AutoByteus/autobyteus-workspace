@@ -1,4 +1,4 @@
-import { FailedTurnContinuation, type AgentInputTarget } from "../agent-collaboration/execution/services/failed-turn-continuation.js";
+import { FailedTurnContinuation, type AgentInputTarget, type PersonSwitchRecording } from "../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
 import type { StandaloneRunCommandPort } from "../agent-execution/services/standalone-run-ports.js";
 import { AgentMemoryLocationService } from "../agent-memory/services/agent-memory-location-service.js";
@@ -20,10 +20,12 @@ import { agentInputTargetOf, type LaunchChanged } from "./live-agent-root-of.js"
 export const composeFailedTurnContinuation = (input: Readonly<{
   memoryDir: string;
   claims: TurnFailureClaims;
+  /** The person's switch records (autobyteus-771 AR-009), composed with the usage-limit switching (H-05). */
+  personSwitches: PersonSwitchRecording;
   launchChanged: LaunchChanged;
   standaloneRuns: Pick<StandaloneRunCommandPort, "inputRefusal"> & Readonly<{ resolveRoot(agentRunId: string): Promise<StandaloneAgentRunRoot | null> }>;
 }>) => {
-  const continuation = new FailedTurnContinuation({ claims: input.claims });
+  const continuation = new FailedTurnContinuation({ claims: input.claims, personSwitches: input.personSwitches });
   const metadata = new AgentRunMetadataStore(input.memoryDir);
   const locations = new AgentMemoryLocationService({ memoryDir: input.memoryDir });
   const standaloneMemoryDir = async (agentRunId: string): Promise<string | null> => {

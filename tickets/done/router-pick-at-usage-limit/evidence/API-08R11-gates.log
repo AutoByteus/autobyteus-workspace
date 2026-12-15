@@ -1,0 +1,42 @@
+API-08R11-gates | macOS 2026-12-15 | API-REV-011 CRR-028, IR-019 plus 2f0f3f736f test. clean as in API-00R11-read.log. Private clone, no tracked edits, local origin/personal reference fetched from shared checkout.
+2f0f3f736f010954285e15e67d496b149d36b950
+git diff --check 9498dbb4fc..HEAD -- autobyteus-server-ts/tests autobyteus-web/tests: exit 0
+clean python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10006
+clean python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 124728
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+clean pnpm -s check:test-catalog
+check:test-catalog: 3643 test files in 65 groups, 718 folder lines; OK
+Fixed paths/names in server production (outside template):
+None. Runtime request text checked in live cases too.
+(cd autobyteus-server-ts; clean NUXT_TELEMETRY_DISABLED=1 nice -n 15 node scripts/typecheck.mjs) # prepared packages
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 16.2s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+(cd autobyteus-web; clean NUXT_TELEMETRY_DISABLED=1 nice -n 15 node scripts/typecheck.mjs) # prepared packages
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+clean nice -n 15 pnpm -s check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = a7ebaa88b021eb9de771f1d73a61d676b3cf30c3
+base:      9498dbb4fc6b503ddfb92cb38175a552ea32fb07
+candidate: 2f0f3f736f010954285e15e67d496b149d36b950 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  files of autobyteus-server-ts/src: enlarged or merged, 415 members; prior groups [403]; members that were in no cyclic group: autobyteus-server-ts/src/agent-collaboration/execution/remote/delegation-notices.ts, autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts, autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts, autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts, autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts, ...
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 276 members; prior groups [276]; members that were in no cyclic group: none
+  folders at depth 2 of autobyteus-web: enlarged or merged, 96 members; prior groups [95]; members that were in no cyclic group: services/delegationCard
+  folders at depth 3 of autobyteus-web: enlarged or merged, 110 members; prior groups [109]; members that were in no cyclic group: services/delegationCard
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+Same six groups/dispositions as implementation-handoff IR-011…018 (IMP-64). Since e56006fa49 only SKILL.md and test changes outside tickets.

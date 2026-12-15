@@ -54,6 +54,7 @@ import workspaceFolderMessages from './workspaceFolders';
 import agentPackageDefinitionsMessages from './agentPackageDefinitions';
 import personalSettingsMessages from './personalSettings';
 import turnFailureMessages from './turnFailure';
+import delegationCardMessages from './delegationCard';
 import type { TranslationCatalog } from '../../runtime/types';
 
 const zhCnMessages: TranslationCatalog = {
@@ -113,6 +114,7 @@ const zhCnMessages: TranslationCatalog = {
   ...agentPackageDefinitionsMessages,
   ...personalSettingsMessages,
   ...turnFailureMessages,
+  ...delegationCardMessages,
 };
 
 export default zhCnMessages;

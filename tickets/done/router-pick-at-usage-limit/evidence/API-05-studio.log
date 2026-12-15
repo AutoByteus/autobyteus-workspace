@@ -1,0 +1,147 @@
+# API-05 integrated 6ef24ec75f macOS E1 pnpm -C autobyteus-server-ts test:integration:prepare; added UL-19 binding checks.
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/app6" pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-19 '
+Integration test prerequisites are present.
+ Test Files  1 passed (1)
+      Tests  1 passed | 27 skipped (28)
+   Duration  47.02s (transform 286ms, setup 144ms, import 305ms, tests 45.96s, environment 0ms)
+UL-19-agent {
+  "root": {
+    "kind": "agent",
+    "runId": "probe_solo_d8d87280280641e0bc4cdd9edec62d39"
+  },
+  "agentRunId": "probe_solo_d8d87280280641e0bc4cdd9edec62d39",
+  "turnId": "fake-thread-8544-1-turn-8544-1",
+  "first": "ASKING",
+  "openedMs": 10005,
+  "settledMs": 26032,
+  "waitMs": 16027,
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+      "llmConfig": {}
+    }
+  },
+  "suggested": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+    "llmConfig": {}
+  },
+  "to": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+    "llmConfig": {}
+  },
+  "records": [
+    {
+      "agentRunId": "probe_solo_d8d87280280641e0bc4cdd9edec62d39",
+      "chosenBy": "person",
+      "proposedBy": "model_router",
+      "accepted": true,
+      "outcome": "switched",
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+        "llmConfig": {}
+      }
+    }
+  ]
+}
+UL-19-team {
+  "root": {
+    "kind": "agent_team",
+    "runId": "probe_team_430ea80f9e894a18911517c9a1cf66e6"
+  },
+  "agentRunId": "probe_agent_164316c0aa3548b9832903f2f8308216",
+  "turnId": "fake-thread-12124-1-turn-12124-1",
+  "first": "ASKING",
+  "waitMs": 7545,
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+      "llmConfig": {}
+    }
+  },
+  "suggested": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+    "llmConfig": {}
+  },
+  "to": {
+    "runtimeKind": "antigravity_cli",
+    "llmModelIdentifier": "gemini-3.8-flash-low",
+    "llmConfig": {}
+  },
+  "records": [
+    {
+      "agentRunId": "probe_agent_164316c0aa3548b9832903f2f8308216",
+      "chosenBy": "person",
+      "proposedBy": "model_router",
+      "accepted": false,
+      "outcome": "switched",
+      "to": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "gemini-3.8-flash-low",
+        "llmConfig": {}
+      }
+    }
+  ]
+}
+UL-19-off {
+  "root": {
+    "kind": "agent",
+    "runId": "probe_solo_63f2d5d0c32345488f5d64f7b8f91cb2"
+  },
+  "agentRunId": "probe_solo_63f2d5d0c32345488f5d64f7b8f91cb2",
+  "turnId": "fake-thread-12963-1-turn-12963-1",
+  "first": "READY",
+  "waitMs": 339,
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+      "llmConfig": {}
+    }
+  },
+  "suggested": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+    "llmConfig": {}
+  },
+  "to": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:49841",
+    "llmConfig": {}
+  },
+  "records": []
+}
+# API-05S E1 6ef24ec75f integrated, clean pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts --no-watch --maxWorkers=1
+V31 standalone picker {
+  elapsedMs: 1172,
+  suggested: {
+    runtimeKind: 'antigravity_cli',
+    llmModelIdentifier: 'gemini-3.8-flash-low',
+    llmConfig: null
+  }
+}
+
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts (1 test) 12072ms
+   ✓ standalone: a failed turn switches to another runtime and continues exactly once  12072ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:49:02
+   Duration  19.72s (transform 1.43s, setup 1.65s, import 27ms, tests 12.07s, environment 0ms)

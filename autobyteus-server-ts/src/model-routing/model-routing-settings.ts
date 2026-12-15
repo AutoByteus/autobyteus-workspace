@@ -3,8 +3,33 @@ import type { RunModelSelectionValidationResult, RunModelSelectionValidator } fr
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-management/services/run-model-selection-refusal.js";
 import { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 
-/** Model Routing on this node (REQ-002): `true` turns it on; off by default. */
+/** Model Routing on this node (contract § 3): on by default; a stored `false` turns it off (autobyteus-771 DEC-007). */
 export const MODEL_ROUTING_ENABLED_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTING_ENABLED";
+/** Auto-approve (contract § 3): `true` lets a root-held run switch by itself at a usage limit; off by default. */
+export const MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE";
+export const MODEL_ROUTING_TIME_LIMIT_KEY = "AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES";
+const DEFAULT_MINUTES = 10;
+const parseMinutes = (raw: string): number | null => {
+  const minutes = Number(raw);
+  return /^\d+$/.test(raw.trim()) && minutes >= 1 && minutes <= 30 ? minutes : null;
+};
+
+export const normalizeRoutingTimeLimit = (raw: string): [boolean, string] => {
+  const minutes = parseMinutes(raw);
+  return minutes === null ? [false, "Use a whole number of minutes from 1 to 30."] : [true, String(minutes)];
+};
+
+let warnedLimit: string | undefined;
+const readTimeLimitMs = (): number => {
+  const raw = appConfigProvider.config.get(MODEL_ROUTING_TIME_LIMIT_KEY);
+  const minutes = raw === undefined ? DEFAULT_MINUTES : parseMinutes(raw);
+  if (minutes === null && raw !== warnedLimit) {
+    console.warn(`Model Routing: invalid ${MODEL_ROUTING_TIME_LIMIT_KEY}; using ${DEFAULT_MINUTES} minutes.`);
+  }
+  warnedLimit = minutes === null ? raw : undefined;
+  return (minutes ?? DEFAULT_MINUTES) * 60_000;
+};
+
 /** The Model Router agent's runtime (REQ-003), set on the Model Routing page. */
 export const MODEL_ROUTER_RUNTIME_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTER_RUNTIME";
 /** The Model Router agent's model on that runtime. */
@@ -20,6 +45,24 @@ export type ModelRouterLlmConfig = Readonly<Record<string, unknown>>;
 
 /** The Model Router agent's launch configuration as the page set it: runtime, model and model settings (REQ-002). */
 export type ModelRouterLaunch = Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: ModelRouterLlmConfig | null }>;
+
+/** JSON text of `value` with object keys sorted, so two equal settings objects compare equal whatever their key order. */
+const canonicalJson = (value: unknown): string => {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (typeof value === "object" && value !== null) {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+};
+
+/** Equal model settings: both none, or structurally equal objects (none is not the same as an empty object). */
+const sameLlmConfig = (a: ModelRouterLlmConfig | null, b: ModelRouterLlmConfig | null): boolean =>
+  a === null || b === null ? a === b : canonicalJson(a) === canonicalJson(b);
+
+/** The stored run was made with exactly `launch`: runtime, model and model settings (autobyteus-313 REQ-003). */
+export const sameRouterLaunch = (stored: ModelRouterLaunch, launch: ModelRouterLaunch): boolean =>
+  stored.runtimeKind === launch.runtimeKind && stored.llmModelIdentifier === launch.llmModelIdentifier
+    && sameLlmConfig(stored.llmConfig, launch.llmConfig);
 
 const RUNTIME_KINDS: ReadonlySet<string> = new Set(Object.values(RuntimeKind));
 
@@ -48,13 +91,31 @@ const parseLlmConfig = (rawValue: string | undefined): Readonly<{ config: ModelR
 let reportedUnreadableLlmConfig: string | null = null;
 
 /**
- * The node's one Model Routing switch (autobyteus-675), read on each use so a change applies to the next delegation and
- * the next usage-limit event. On: the Model Router chooses for delegated agents no usable default covers and for a run
- * whose runtime reached its usage limit. Off: neither, and no other automatic choice (as before autobyteus-646).
+ * Model Routing's mode (contract § 3), the one owner of "effectively on" (autobyteus-771 AR-003). `enabled`: the setting
+ * is not `false` (absent = on) **and** the router's runtime and model are configured; off: everything as before
+ * autobyteus-646. `autoApprove`: enabled and the auto-approve setting is `true`. `reason`: why it is off (`OFF` stored
+ * false, `ROUTER_NOT_SET` not configured), null while on. Read on each use, so a change applies to the next delegation
+ * and the next usage-limit event.
  */
-export const readModelRoutingEnabled = (
-  rawValue: string | undefined = appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY),
-): boolean => parseBoolean(rawValue) === true;
+export type ModelRoutingMode = Readonly<{ timeLimitMs: number; enabled: boolean; autoApprove: boolean; reason: "OFF" | "ROUTER_NOT_SET" | null }>;
+
+/** The single usage-limit rule for both the event listener and the failed-turn card (contract § 5). */
+export const usageLimitAction = (
+  mode: Pick<ModelRoutingMode, "enabled" | "autoApprove">, applicationOwned: boolean,
+): "off" | "switch" | "propose" => !mode.enabled ? "off" : mode.autoApprove && !applicationOwned ? "switch" : "propose";
+
+/** A liveness check must not re-read or reset an open request's time limit. */
+export const readRoutingState = (): Omit<ModelRoutingMode, "timeLimitMs"> => {
+  if (parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY)) === false) {
+    return Object.freeze({ enabled: false, autoApprove: false, reason: "OFF" });
+  }
+  if (!readModelRouterLaunch()) return Object.freeze({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
+  const autoApprove = parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY)) === true;
+  return Object.freeze({ enabled: true, autoApprove, reason: null });
+};
+
+export const readModelRoutingMode = (): ModelRoutingMode =>
+  Object.freeze({ ...readRoutingState(), timeLimitMs: readTimeLimitMs() });
 
 /**
  * The router's launch configuration; null until runtime and model are both set (the router is then "not set"). Model
@@ -81,6 +142,11 @@ export const normalizeModelRoutingEnabledForPersistence = (rawValue: string): [t
   return parsed === null ? [false, "Model Routing must be true or false."] : [true, String(parsed)];
 };
 
+export const normalizeModelRoutingAutoApproveForPersistence = (rawValue: string): [true, string] | [false, string] => {
+  const parsed = parseBoolean(rawValue);
+  return parsed === null ? [false, "Auto-approve must be true or false."] : [true, String(parsed)];
+};
+
 export const normalizeModelRouterRuntimeForPersistence = (rawValue: string): [true, string] | [false, string] => {
   const runtimeKind = rawValue.trim();
   return RUNTIME_KINDS.has(runtimeKind)
@@ -105,6 +171,7 @@ export type ModelRoutingSettingsWriter = Readonly<{ updateSetting(key: string, v
 
 export type ModelRoutingSettingsDependencies = Readonly<{
   writer: ModelRoutingSettingsWriter;
+  cancelRequests(reason: string): void;
   /** The check every agent launch passes (model offered, settings valid for the model; autobyteus-313 REQ-002). */
   validator: Pick<RunModelSelectionValidator, "validate">;
   /** The Model Router agent's workspace, where its run's model catalog is read. */
@@ -129,6 +196,15 @@ export class ModelRoutingSettings {
 
   setEnabled(enabled: boolean): void {
     this.write(MODEL_ROUTING_ENABLED_SETTING_KEY, String(enabled));
+    if (!enabled) this.dependencies.cancelRequests("Model Routing was turned off");
+  }
+
+  setTimeLimit(minutes: number): void {
+    this.write(MODEL_ROUTING_TIME_LIMIT_KEY, String(minutes));
+  }
+
+  setAutoApprove(enabled: boolean): void {
+    this.write(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY, String(enabled));
   }
 
   async setRouterLaunch(launch: ModelRouterLaunch): Promise<void> {
@@ -147,9 +223,14 @@ export class ModelRoutingSettings {
     });
     if (result.kind !== "valid") throw new Error(refusalOf(checked, result));
     const settings = result.selection.llmConfig;
+    const previous = readModelRouterLaunch();
     this.write(MODEL_ROUTER_RUNTIME_SETTING_KEY, checked.runtimeKind);
     this.write(MODEL_ROUTER_MODEL_SETTING_KEY, result.selection.llmModelIdentifier);
     this.write(MODEL_ROUTER_LLM_CONFIG_SETTING_KEY, isPlainObject(settings) && Object.keys(settings).length ? JSON.stringify(settings) : "");
+    const current = readModelRouterLaunch();
+    if (previous && (!current || !sameRouterLaunch(previous, current))) {
+      this.dependencies.cancelRequests("the Model Router was replaced");
+    }
   }
 
   private write(key: string, value: string): void {

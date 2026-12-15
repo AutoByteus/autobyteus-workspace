@@ -209,7 +209,7 @@ if (arg === "--version") {
     emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: "STARTED" } });
   };
   // linked_skills + AGY_FAKE_ROUTER_PLAN (autobyteus-32): this run acts as the node's Model Router agent. A message with
-  // "Routing request <id>." is answered by the plan file (read per request):
+  // "Runtime request <id>." is answered by the plan file (read per request):
   //   { "mode": "valid" | "invalid_then_valid" | "silent", "delayMs": n, "runtime": "...", "model": "...",
   //     "invalidModel": "...", "taskKind": "...", "reason": "...", "readRuntimes": true }
   // "silent" ends the turn without answering. Each request is logged to AGY_FAKE_ROUTER_LOG
@@ -231,18 +231,18 @@ if (arg === "--version") {
     const results = [];
     if (plan.readRuntimes) results.push({ tool: "list_available_agent_runtimes", ok: !(await callAgentTool("list_available_agent_runtimes", {})).isError });
     if (plan.delayMs) await new Promise((resolve) => setTimeout(resolve, plan.delayMs));
-    const choices = (model) => addresses.map((address) => ({ address, runtime: plan.runtime, model,
+    const choices = (model) => addresses.map((agent) => ({ agent, runtime: plan.runtime, model, settings: plan.settings ?? {},
       taskKind: plan.taskKind ?? "implementation", reason: plan.reason ?? "Scripted router choice." }));
     if (plan.mode === "invalid_then_valid") {
-      const invalid = await callAgentTool("submit_launch_choices", { requestId, choices: choices(plan.invalidModel ?? "no-such-model") });
-      results.push({ tool: "submit_launch_choices", isError: invalid.isError === true, text: invalid.content?.[0]?.text ?? null });
+      const invalid = await callAgentTool("propose_runtime_and_model", { requestId, choices: choices(plan.invalidModel ?? "no-such-model") });
+      results.push({ tool: "propose_runtime_and_model", isError: invalid.isError === true, text: invalid.content?.[0]?.text ?? null });
     }
     if (plan.mode !== "silent") {
-      const valid = await callAgentTool("submit_launch_choices", { requestId, choices: choices(plan.model) });
-      results.push({ tool: "submit_launch_choices", isError: valid.isError === true, text: valid.content?.[0]?.text ?? null });
+      const valid = await callAgentTool("propose_runtime_and_model", { requestId, choices: choices(plan.model) });
+      results.push({ tool: "propose_runtime_and_model", isError: valid.isError === true, text: valid.content?.[0]?.text ?? null });
     }
     if (process.env.AGY_FAKE_ROUTER_LOG) appendFileSync(process.env.AGY_FAKE_ROUTER_LOG,
-      JSON.stringify({ requestId, addresses, receivedAt, answeredAt: Date.now(), results }) + "\n");
+      JSON.stringify({ requestId, addresses, receivedAt, answeredAt: Date.now(), budget: /Answer within ([^.]+)\./.exec(content)?.[1], results }) + "\n");
     const text = plan.mode === "silent" ? "NOT_ANSWERED" : "ROUTED";
     reply(turns * 10, text);
     emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
@@ -250,7 +250,7 @@ if (arg === "--version") {
   const linkedSkillsTurn = async (line) => {
     let content = "";
     try { content = String(JSON.parse(line)?.message?.content ?? ""); } catch { /* Not a user event. */ }
-    const routingRequest = process.env.AGY_FAKE_ROUTER_PLAN ? /Routing request (\S+?)\./.exec(content) : null;
+    const routingRequest = process.env.AGY_FAKE_ROUTER_PLAN ? /Runtime request (\S+?)\./.exec(content) : null;
     if (routingRequest && !content.includes("CALL_TOOL:")) { await routerTurn(routingRequest[1], content); return; }
     const backgroundStep = /BACKGROUND_STEP:(\{[^}]*\})/.exec(content);
     if (backgroundStep && !content.includes("CALL_TOOL:")) { backgroundStepTurn(JSON.parse(backgroundStep[1])); return; }
@@ -290,22 +290,32 @@ if (arg === "--version") {
         step_type: "tool", tool_name: "call_mcp_tool", tool_info: { name: "call_mcp_tool", parameters } } });
       return;
     }
+    // Emit the tool result in the conversation as AGY does, not just as a string in a CALLED: reply.
+    const step = async (ToolName, Arguments, index) => {
+      const parameters = { ToolName, Arguments, ServerName: "autobyteus_agent_tools" };
+      const frame = { conversation_id, step_index: turns * 10 + index, step_type: "tool", tool_name: "call_mcp_tool" };
+      const tool = { name: frame.tool_name, parameters };
+      emit({ event: "step_update", step_update: { ...frame, state: "ACTIVE", tool_info: tool } });
+      const result = await callAgentTool(ToolName, Arguments);
+      const output = result.content[0].text;
+      emit({ event: "step_update", step_update: { ...frame, state: "DONE", tool_info: { ...tool, output } } });
+      if (result.isError) throw new Error(`${ToolName} refused`);
+      return result.structuredContent;
+    };
+    // autobyteus-771: stream a real delegation and its own-MCP result, including a held launch.
+    const streamed = /DELEGATION_STEP:(\{.*\})/.exec(content);
+    if (streamed) {
+      await step("delegate_task", JSON.parse(streamed[1]), 1);
+      const text = "Delegation requested.";
+      reply(turns * 10 + 2, text);
+      emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
+      return;
+    }
     // autobyteus-778: the user requests work; the linked test skill supplies the launch policy.
     if (content.includes("Please assign the copy edit. [proof-778]")) {
       const skill = readCapsuleSkills().find(entry => entry.name === "choose-editor");
       const policy = JSON.parse(/Editor policy: (\{.*\})/.exec(skill?.skillMd ?? "")?.[1] ?? "null");
       if (!policy) throw new Error("Missing editor policy in linked skill");
-      const step = async (ToolName, Arguments, index) => {
-        const parameters = { ToolName, Arguments, ServerName: "autobyteus_agent_tools" };
-        const frame = { conversation_id, step_index: turns * 10 + index, step_type: "tool", tool_name: "call_mcp_tool" };
-        const tool = { name: frame.tool_name, parameters };
-        emit({ event: "step_update", step_update: { ...frame, state: "ACTIVE", tool_info: tool } });
-        const result = await callAgentTool(ToolName, Arguments);
-        const output = result.content[0].text;
-        emit({ event: "step_update", step_update: { ...frame, state: "DONE", tool_info: { ...tool, output } } });
-        if (result.isError) throw new Error(`${ToolName} refused`);
-        return result.structuredContent;
-      };
       const report = await step("list_available_agent_runtimes", { runtime: policy.runtime }, 1);
       const roster = await step("list_available_agents", { team: policy.team }, 2);
       const model = report.agentRuntimes[0].models.find(row => row.id === policy.model && !row.blocked);

@@ -1,0 +1,138 @@
+# SD-01 measure-before-design, Round 21 (agent-collaboration <-> launch-preferences), 2026-12-15T16:32:28Z
+base origin/personal 95ab764bdb5f9317fc3f471d8811530a18900be3; throwaway commits on exp/r21 (removed)
+
+## Variant A (rejected): LaunchUnusableReason exported from launch-usability-check.ts
+d1 87->86, 0 new pairs, BUT file-level cyclic group enlarged 403 -> 537 members (launch-configuration-source.ts and the files that import it join the big file cycle):
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  files of autobyteus-server-ts/src: enlarged or merged, 537 members; prior groups [403, 3, 3, 3, 3, 2]; members that were in no cyclic group: autobyteus-server-ts/src/agent-collaboration/collaborators/collaborator-source-projector.ts, autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts, autobyteus-server-ts/src/agent-collaboration/domain/org-container-port.ts, autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-status-overlay.ts, autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-switch-attempt.ts, ...
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts:1 -> autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts (T)
+
+## Variant B (chosen): LaunchUnusableReason in its own import-free file launch-preferences/launch-unusable-reason.ts
+commit aa15228c95077709442f7c2528fd17211ac586e8
+Author: x <x@x>
+Date:   Tue Dec 15 16:30:09 2026 +0000
+
+    exp r21 B
+
+diff --git a/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts b/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+index 8eac199268..e558ea9e4e 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+@@ -1,3 +1,5 @@
++import type { LaunchUnusableReason } from "../../launch-preferences/launch-unusable-reason.js";
++
+ /** A configured launch layer an agent can take its runtime, model and model settings from. */
+ export type ConfiguredLaunchLayer = "agent_default" | "team_default";
+
+@@ -16,15 +18,8 @@ export type SkippableLaunchLayer = ConfiguredLaunchLayer | "model_router";
+  */
+ export type LaunchConfigurationOrigin = ConfiguredLaunchLayer | "model_router" | "agent_history" | "node_fallback" | "inherited" | "configured" | "settings" | "delegator";
+
+-export type LaunchConfigurationFallbackReason =
+-  | "incomplete"
+-  | "runtime_unavailable"
+-  | "signed_out"
+-  | "model_unavailable"
+-  | "blocked"
+-  | "model_settings_invalid"
+-  | "router_not_active"
+-  | "router_failed";
++/** Why a layer was skipped: the launch check's verdict, or the Model Router's own (`router_not_active`, `router_failed`). */
++export type LaunchConfigurationFallbackReason = LaunchUnusableReason | "router_not_active" | "router_failed";
+
+ /**
+  * A layer that was skipped, with what it named and why it could not be used. For the Model Router layer the runtime
+diff --git a/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts b/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+new file mode 100644
+index 0000000000..4b923795b9
+--- /dev/null
++++ b/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+@@ -0,0 +1,11 @@
++/**
++ * Why a candidate launch cannot be used: the reasons the launch usability check decides. A skipped layer records one
++ * of these, or the Model Router's own reason (`LaunchConfigurationFallbackReason`).
++ */
++export type LaunchUnusableReason =
++  | "incomplete"
++  | "runtime_unavailable"
++  | "signed_out"
++  | "model_unavailable"
++  | "blocked"
++  | "model_settings_invalid";
+diff --git a/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts b/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+index ef5f68ba29..54d809be31 100644
+--- a/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
++++ b/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+@@ -1,6 +1,6 @@
+ import type { AgentLaunchConfiguration } from "../agent-team-execution/domain/team-run-config.js";
+ import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
+-import type { LaunchConfigurationFallbackReason } from "../agent-collaboration/domain/launch-configuration-source.js";
++import type { LaunchUnusableReason } from "./launch-unusable-reason.js";
+ import type {
+   AvailableModel,
+   NodeRuntimesReading,
+@@ -28,7 +28,7 @@ export type LaunchUsabilityContext = Readonly<{ workspaceRootPath: string | null
+ export type LaunchVerdict =
+   | Readonly<{ usable: true; launch: AgentLaunchConfiguration }>
+   | Readonly<{ usable: "runtime_only"; runtimeKind: string }>
+-  | Readonly<{ usable: false; reason: LaunchConfigurationFallbackReason; detail: string; exhausted?: true }>;
++  | Readonly<{ usable: false; reason: LaunchUnusableReason; detail: string; exhausted?: true }>;
+
+ /**
+  * The inherited launch's model check: usable with its canonical launch, or the reason it is not; `modelNoLongerOffered`
+
+## check.mjs --ticket (variant B)
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 95ab764bdb5f9317fc3f471d8811530a18900be3
+base:      95ab764bdb5f9317fc3f471d8811530a18900be3
+candidate: aa15228c95077709442f7c2528fd17211ac586e8 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4816 source files in 17 scopes (base), 4817 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2386 -> 2387; depth 1 83/673/73 -> 83/672/72; depth 2 306/1951/112; depth 3 397/2496/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1652; depth 1 21/72/11; depth 2 169/976/70; depth 3 212/1226/79
+  total pairs: depth 1 87 -> 86; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: agent-collaboration <-> launch-preferences
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/domain -> launch-preferences  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts:1 -> autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts (T)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 276 members; prior groups [276]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/domain -> launch-preferences  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts:1 -> autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts (T)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 62.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## vitest (8 files naming launch-usability-check / launch-configuration-source)
+ Test Files  7 passed | 1 skipped (8)
+      Tests  42 passed | 3 skipped (45)
+(1 skipped file: tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts, its own gate)
+
+## emitted JS (removeComments): launch-usability-check.ts identical 9949; launch-configuration-source.ts identical 1130; new file emits only the ESM marker (type-only)

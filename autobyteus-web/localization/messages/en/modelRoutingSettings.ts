@@ -2,6 +2,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 
 /** Settings → Model Routing; its first section, "Agent runtimes now" (what the node can run now). */
 const modelRoutingSettingsMessages = {
+  "settings.modelRouting.timeLimit.label": "Time the Model Router may take (minutes)",
+  "settings.modelRouting.timeLimit.hint": "Applies to new requests. A delegation may have a shorter time limit.",
   "settings.modelRouting.title": "Model Routing",
   "settings.modelRouting.runtimesNow.title": "Agent runtimes now",
   "settings.modelRouting.runtimesNow.description": "Read live from each runtime; reading spends no tokens.",
@@ -36,7 +38,7 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.runtimesNow.providers.none": "No API provider has a key on this node.",
   "settings.modelRouting.runtimesNow.providers.balance": "Balance {{balance}}",
   "settings.modelRouting.runtimesNow.providers.blocked": "Cannot run: {{reason}}",
-  "settings.modelRouting.description": "On: the Model Router chooses the runtime and model for delegated agents that have no usable default, and the runtime a run continues on when its runtime reaches its usage limit. Off: neither; a run that reaches its usage limit stops with the runtime's message.",
+  "settings.modelRouting.description": "On: the Model Router chooses the runtime and model for delegated agents that have no usable default, and proposes where a run continues when its runtime reaches its usage limit. Off: neither; the failed turn's card offers the agent's last usable model.",
   "settings.modelRouting.node.remote": "Remote node",
   "settings.modelRouting.tabs.label": "Model Routing sections",
   "settings.modelRouting.tabs.setup": "Configuration",
@@ -49,7 +51,6 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.status.activeDetail": "{{runtime}} · {{model}}",
   "settings.modelRouting.status.notActive": "On, but the router is not active.",
   "settings.modelRouting.status.goToSetup": "Go to Configuration",
-  "settings.modelRouting.problem.notSet": "choose a runtime and model for the router.",
   "settings.modelRouting.problem.blockedUntil": "{{model}} {{runtime}} is blocked until {{time}} ({{by}}).",
   "settings.modelRouting.problem.blocked": "{{model}} {{runtime}} is blocked ({{by}}).",
   "settings.modelRouting.problem.modelMissing": "{{runtime}} no longer offers {{model}}.",
@@ -131,6 +132,10 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.decisions.hasNotes": "A default was not used, or the router failed. Open the team to see.",
   "settings.modelRouting.decisions.taskGone": "This Task no longer exists.",
   "settings.modelRouting.switchLabel": "Use the Model Router",
+  "settings.modelRouting.notConfigured": "Choose the Model Router's runtime and model first.",
+  "settings.modelRouting.autoApprove.label": "Auto-approve",
+  "settings.modelRouting.autoApprove.switchLabel": "Auto-approve the Model Router's proposals",
+  "settings.modelRouting.autoApprove.description": "On: at a usage limit, a run switches to the router's proposal by itself. Off: the proposal waits on the failed turn's card for you. An application's run always waits for you.",
   "settings.modelRouting.setup.router.teachHint": "Tell it what you prefer, for example \"use Antigravity for writing\". It remembers what it learns.",
   "settings.modelRouting.decisions.agentCountOne": "1 agent",
 } satisfies TranslationCatalog;

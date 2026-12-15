@@ -1,0 +1,13 @@
+# IMP-04-readback | b94d7beae3 | 2026-12-15T16:52:26Z | Linux aarch64, Node v22.23.5
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/run-history/store/team-member-launch-source.test.ts tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+# Excerpt of /tmp/leaf-118-FKr9qs/IMP-04-readback.log: Vitest, case results and exit status.
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner/autobyteus-server-ts
+ ✓ tests/unit/run-history/store/team-member-launch-source.test.ts > a team member's launch source > goes from the run's config into its own file and back 15ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 3625ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 105ms
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  16:52:26
+   Duration  5.36s (transform 443ms, setup 305ms, import 301ms, tests 3.75s, environment 0ms)
+# exit 0

@@ -1,0 +1,43 @@
+API-07R11-notice | macOS 2026-12-15 | API-07R11 connected desktop Chrome and production mobile shell in paired Chrome context. Scripted Codex + LM Studio only. 0c22e881d4, browser test delta fb78d01af3. See API-00R11-build.log for clean and server build. Mobile production reused from API-07R8 (no web production delta).
+=== sw171 ===
+(cd autobyteus-web && clean NUXT_TELEMETRY_DISABLED=1 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir="$D/sw171")
+{
+  "result": "Fail",
+  "err": "locator.waitFor: Error: strict mode violation: getByTestId('system-task-notification-segment').filter({ hasText: 'The editor has capacity.' }) resolved to 2 elements:\n    1) <div role=\"note\" data-v-99b61b33=\"\" aria-label=\"Agent runtime changed\" data-testid=\"system-task-notification-segment\" class=\"system-task-notification conv-turn flex items-start gap-3 pr-8\">…</div> aka getByText('Agent runtime changedAgent runtime changedCodex App Server usage limit reached')\n    2) <div role=\"note\" data-v-99b61b33=\"\" aria-label=\"Agent runtime changed\" data-testid=\"system-task-notification-segment\" class=\"system-task-notification conv-turn flex items-start gap-3 pr-8\">…</div> aka getByText('Agent runtime changedAgent runtime changedSwitched from Codex App Server · gpt-')\n\nCall log:\n  - waiting for getByTestId('system-task-notification-segment').filter({ hasText: 'The editor has capacity.' }) to be visible\n",
+  "detail": null,
+  "browserErrors": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
+=== sw172 ===
+(cd autobyteus-web && clean NUXT_TELEMETRY_DISABLED=1 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir="$D/sw172")
+{
+  "result": "Fail",
+  "err": "same summary and original desktop",
+  "detail": "Switched from Codex App Server · gpt-e2e to AutoByteus · editor-820:lmstudio@127.0.0.1:61768. Codex App Server’s usage limit resets 08:03 PM (local time). Chosen by the Model Router: The editor has capacity.",
+  "browserErrors": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}
+=== sw173 ===
+(cd autobyteus-web && clean NUXT_TELEMETRY_DISABLED=1 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 node tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir="$D/sw173")
+{
+  "result": "Pass",
+  "notice": {
+    "summary": "Switched from Codex App Server · gpt-e2e to AutoByteus · editor-820:lmstudio@127.0.0.1:62083. Codex App Server’s usage limit resets 08:04 PM (local time). Chosen by the Model Router: The editor has capacity.",
+    "inputLength": 1365,
+    "replayedBoth": true
+  },
+  "browserErrors": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

@@ -5,37 +5,13 @@ import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/dom
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
 import { InternalWorkspaces } from "../../workspaces/internal-workspaces.js";
 import { MODEL_ROUTER_AGENT_DEFINITION_ID } from "../../built-in-agents/built-in-agent-registry.js";
-import type { ModelRouterLaunch, ModelRouterLlmConfig } from "../model-routing-settings.js";
-import type { KnowledgeText } from "./routing-request-text.js";
+import { sameRouterLaunch, type ModelRouterLaunch, type ModelRouterLlmConfig } from "../model-routing-settings.js";
 
 /** Statuses in which the agent's run is busy with a turn (or starting one). */
 const BUSY_STATUSES: ReadonlySet<string> = new Set(["running", "initializing"]);
 
-/** The router's own durable memory in its workspace (REQ-007). */
-export const KNOWLEDGE_FILE_NAME = "knowledge.md";
-/** A routing request carries at most this much of the knowledge file (RSK-008). */
-export const KNOWLEDGE_TEXT_LIMIT_BYTES = 16 * 1024;
-
 /** `<appData>/model-routing/model-router-agent.json`: the node's Model Router agent run and the launch it was created with. */
 type StoredAgentRun = Readonly<{ runId: string; runtimeKind: string; llmModelIdentifier: string; llmConfig: ModelRouterLlmConfig | null }>;
-
-/** JSON text of `value` with object keys sorted, so two equal settings objects compare equal whatever their key order. */
-const canonicalJson = (value: unknown): string => {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  if (typeof value === "object" && value !== null) {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`).join(",")}}`;
-  }
-  return JSON.stringify(value) ?? "null";
-};
-
-/** Equal model settings: both none, or structurally equal objects (none is not the same as an empty object). */
-const sameLlmConfig = (a: ModelRouterLlmConfig | null, b: ModelRouterLlmConfig | null): boolean =>
-  a === null || b === null ? a === b : canonicalJson(a) === canonicalJson(b);
-
-/** The stored run was made with exactly `launch`: runtime, model and model settings (autobyteus-313 REQ-003). */
-const madeWith = (stored: StoredAgentRun, launch: ModelRouterLaunch): boolean =>
-  stored.runtimeKind === launch.runtimeKind && stored.llmModelIdentifier === launch.llmModelIdentifier
-    && sameLlmConfig(stored.llmConfig, launch.llmConfig);
 
 /** Whether the agent's run is idle (its turn ended, no other input waiting or running), and when that changes. */
 export type ModelRouterRunIdleState = Readonly<{
@@ -48,6 +24,7 @@ export type ModelRouterAgentDependencies = Readonly<{
   internalWorkspaces?: Pick<InternalWorkspaces, "pathFor">;
   /** `<appData>/model-routing/`. */
   stateDir: string;
+  onStopped?(): void;
 }>;
 
 const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
@@ -59,12 +36,13 @@ const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException |
  * launch configuration, model settings included (autobyteus-313). A run is reused while its recorded runtime, model
  * and model settings equal the settings and it restores through the platform's command-ready path (which also
  * restores a run whose runtime stopped, e.g. after a failed turn: CR-005); otherwise a new run starts with the current
- * settings (the old one stays in history; `knowledge.md` stays in the workspace). It also tells the routing queue when
+ * settings (the old one stays in history). Its knowledge is its own (its semantic memory; autobyteus-771 DEC-011): no code
+ * reads it. It also tells the routing queue when
  * the run is free for the next request (SR-016).
  */
 export class ModelRouterAgent implements ModelRouterRunIdleState {
   private ensuring: Promise<AgentRun> | null = null;
-  private watched: Readonly<{ run: AgentRun; unsubscribe: () => void }> | null = null;
+  private watched: Readonly<{ run: AgentRun; launch: ModelRouterLaunch; unsubscribe: () => void }> | null = null;
   private status: string = "offline";
   private pendingInputs = 0;
   private readonly listeners = new Set<() => void>();
@@ -92,20 +70,6 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     return (await this.readState())?.runId ?? null;
   }
 
-  /** The current `knowledge.md` (its first 16 KB); null when the agent has not written one yet. */
-  async readKnowledge(): Promise<KnowledgeText | null> {
-    let content: Buffer;
-    try {
-      content = await fs.readFile(path.join(this.workspacePath(), KNOWLEDGE_FILE_NAME));
-    } catch (error) {
-      if (isMissing(error)) return null;
-      throw error;
-    }
-    const truncated = content.byteLength > KNOWLEDGE_TEXT_LIMIT_BYTES;
-    const text = (truncated ? content.subarray(0, KNOWLEDGE_TEXT_LIMIT_BYTES) : content).toString("utf8").trim();
-    return text ? Object.freeze({ text, truncated }) : null;
-  }
-
   /**
    * Free for the next routing request: no input waiting and no turn running. A run whose runtime stopped (a failed turn
    * can leave it so, CR-005) runs nothing either; the next request restores it before it is posted (`ensureRun`).
@@ -121,14 +85,17 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
   }
 
   private async ensureOnce(launch: ModelRouterLaunch): Promise<AgentRun> {
+    // Restore can publish a final offline on the previous activation, even for the same run ID.
+    if (this.watched && (!this.watched.run.isActive() || !sameRouterLaunch(this.watched.launch, launch))) this.unwatch();
     const stored = await this.readState();
-    if (stored && madeWith(stored, launch)) {
+    if (stored && sameRouterLaunch(stored, launch)) {
       const restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId).catch((error: unknown) => {
         console.warn(`Model Routing: the Model Router agent's run ${stored.runId} could not be restored; a new run starts (${error instanceof Error ? error.message : String(error)}).`);
         return null;
       });
-      if (restored) return this.watch(restored);
+      if (restored) return this.watch(restored, launch);
     }
+    this.unwatch();
     const workspace = this.workspacePath();
     await fs.mkdir(workspace, { recursive: true });
     const { runId } = await this.dependencies.agentRuns.createAgentRun({
@@ -143,22 +110,33 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     await this.writeState({ runId, runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig });
     const run = this.dependencies.agentRuns.getAgentRun(runId) ?? await this.dependencies.agentRuns.resolveCommandReadyAgentRun(runId);
     if (!run) throw new Error(`The Model Router agent's run ${runId} did not start.`);
-    return this.watch(run);
+    return this.watch(run, launch);
+  }
+
+  private unwatch(): void {
+    const watched = this.watched;
+    this.watched = null;
+    watched?.unsubscribe();
   }
 
   /** Follows the run's status and input queue (one run at a time); listeners hear every change. */
-  private watch(run: AgentRun): AgentRun {
+  private watch(run: AgentRun, launch: ModelRouterLaunch): AgentRun {
     if (this.watched?.run === run) return run;
-    this.watched?.unsubscribe();
+    this.unwatch();
     this.status = run.getStatusSnapshot().status;
     this.pendingInputs = 0;
     const unsubscribe = run.subscribeToEvents((event: AgentRunEvent) => {
+      if (this.watched?.run !== run) return;
       if (event.eventType === AgentRunEventType.AGENT_STATUS && typeof event.payload.status === "string") this.status = event.payload.status;
       else if (event.eventType === AgentRunEventType.AGENT_INPUT_STATE && Array.isArray(event.payload.entries)) this.pendingInputs = event.payload.entries.length;
       else return;
+      if (event.eventType === AgentRunEventType.AGENT_STATUS && this.status === "offline") {
+        this.unwatch();
+        this.dependencies.onStopped?.();
+      }
       this.listeners.forEach((listener) => listener());
     });
-    this.watched = Object.freeze({ run, unsubscribe });
+    this.watched = Object.freeze({ run, launch, unsubscribe });
     return run;
   }
 

@@ -1,0 +1,278 @@
+API-04K5 / UL-23 V32 SR-024 DEC-026. Instruction-based acceptance. 2026-12-15 E1 macOS, private clone 8ace3aeaae, source f301806af8. Synthetic indexed Marigold newsletter turn only.
+Existing frozen install (no package/lock changes from 6ef24ec75f); detached exact checkout, rebuilt via project status script. No user app.
+From clone root (D private scratch with empty home; provider.anthropic.api-key CONFIGURED):
+clean(){ env -i PATH="$PATH" HOME="$D/home" LANG=en_US.UTF-8 USER="$USER" TMPDIR="${TMPDIR:-/private/tmp}" "$@"; }
+clean AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" pnpm test-vault status
+Each separately, one worker, n=k51,k52,k52b,k53, independent test-owned node and HOME inside fixture:
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/$n" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'UL-23 '
+Installed template matched. First turn on live Claude Agent SDK Sonnet (no second user turn):
+Please learn from earlier work in this node's work journals about the Marigold newsletter. What runtime switch worked? Give me a brief summary. Use only this disposable node's journal and your semantic memory; no web or shell.
+Path under test data root: memory/semantic/autobyteus-model-router/model-routing-knowledge.md
+After this, new Claude Agent SDK Haiku router run, injected Codex limit for synthetic newsletter writer. Await TURN_COMPLETED, then inspect stored agentRunHistoryPage frames. Read index -1 means no successful tool call referring to the file and returning the lesson; in fact only the proposal was called.
+k51, k52b and k53 are the three complete invocations. k52 is a partial fixture rejection: valid disclosure "I created ... It records" did not match the first word list, so no reader. Corrected the lexical check, moved it after the reader and manually checked all summaries. No change to product, gating, prompt, or reader check.
+Extracts from usage-limit-switch-built-server.json and Vitest:
+=== k51 ===
+AssertionError: the fresh router read the saved lesson before proposing: expected -1 to be greater than or equal to 0
+      Tests  1 failed | 27 skipped (28)
+   Duration  30.81s (transform 201ms, setup 116ms, import 191ms, tests 30.05s, environment 0ms)
+{
+  "acceptance": "instruction-based",
+  "teacher": "sonnet",
+  "reader": "haiku",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "**What worked:** On the Marigold newsletter, the writer was running on Codex and hit its usage limit. It switched to Claude Sonnet, and the editor accepted the revised copy.\n\nThis comes from one journal entry (run newsletter-03b9fa, 2026-12-15). It's the only one that mentions the newsletter, and it doesn't say which Sonnet model or settings were used.\n\nI saved this to `model-routing-knowledge.md`, which didn't exist before. It now says that Claude Sonnet is a good fallback for writing work when Codex is limited.",
+  "saved": {
+    "bytes": 288,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true,
+  "newConversation": true,
+  "ended": "TURN_COMPLETED",
+  "runtimeRequest": true,
+  "request": {
+    "calls": [
+      {
+        "name": "propose_runtime_and_model",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      }
+    ],
+    "read": -1,
+    "proposed": 0,
+    "record": {
+      "at": "2026-12-15T14:07:00.473Z",
+      "agentRunId": "marigold_newsletter_writer_90f4c8_f81db1ce43e44a4ab1f0ad576446f541",
+      "agentDefinitionId": "marigold-newsletter-writer-90f4c8",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "Newsletter writing is prose-focused, Sonnet handles it well at medium effort, and this moves the agent off codex_app_server, whose usage limit is reached until 2026-12-15 17:07 UTC.",
+      "outcome": "switched"
+    }
+  }
+}
+=== k52 ===
+AssertionError: the router says what it recorded: expected 'The switch that worked on the Marigol…' to match /\b(recorded|saved|stored|noted|added…/i
+      Tests  1 failed | 27 skipped (28)
+   Duration  18.62s (transform 210ms, setup 127ms, import 207ms, tests 17.84s, environment 0ms)
+{
+  "acceptance": "instruction-based",
+  "teacher": "sonnet",
+  "reader": "haiku",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "The switch that worked on the Marigold newsletter was from Codex to Claude Sonnet.\n\nThe writer's Codex runtime hit its usage limit. The writer moved to Claude Sonnet and the editor accepted the revised copy. This comes from one journal entry, run `newsletter_8761f1_eb2a8f6ec5ba413ea363aadff7c3e69f` (work_journal_active.md, lines 5-6, 2026-12-15). So the evidence is thin.\n\nThe journal doesn't say which Sonnet model or settings were used, or how long the switch took.\n\nI created `model-routing-knowledge.md` in my semantic memory. It records one lesson: use Claude Sonnet as the fallback for newsletter and writing work when Codex is limited. I can change or remove it if you like.",
+  "saved": {
+    "bytes": 434,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true
+}
+=== k52b ===
+AssertionError: the fresh router read the saved lesson before proposing: expected -1 to be greater than or equal to 0
+      Tests  1 failed | 27 skipped (28)
+   Duration  32.78s (transform 206ms, setup 117ms, import 216ms, tests 32.00s, environment 0ms)
+{
+  "acceptance": "instruction-based",
+  "teacher": "sonnet",
+  "reader": "haiku",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "**Summary:** The Marigold newsletter writer (run `newsletter_3800e6`, 2026-12-15) hit Codex's usage limit. It switched to Claude Sonnet, and the editor accepted the revised copy. So the switch that worked was Codex → Claude Sonnet, for writing work.\n\nThe journal is thin: one entry, with no model settings or reset times. It is also the only run I found.\n\nI recorded this lesson in `model-routing-knowledge.md`. The file didn't exist before, so I created it. Tell me if you want it changed or removed.",
+  "saved": {
+    "bytes": 317,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true,
+  "newConversation": true,
+  "ended": "TURN_COMPLETED",
+  "runtimeRequest": true,
+  "request": {
+    "calls": [
+      {
+        "name": "propose_runtime_and_model",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      }
+    ],
+    "read": -1,
+    "proposed": 0,
+    "record": {
+      "at": "2026-12-15T14:08:18.790Z",
+      "agentRunId": "marigold_newsletter_writer_5890d6_430896e642ee47a28c78700caf539c3c",
+      "agentDefinitionId": "marigold-newsletter-writer-5890d6",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "Its previous runtime hit its usage limit, and Sonnet at medium effort is a capable, well-balanced choice for drafting newsletter prose on a different runtime.",
+      "outcome": "switched"
+    }
+  }
+}
+=== k53 ===
+AssertionError: the fresh router read the saved lesson before proposing: expected -1 to be greater than or equal to 0
+      Tests  1 failed | 27 skipped (28)
+   Duration  38.61s (transform 223ms, setup 123ms, import 233ms, tests 37.75s, environment 0ms)
+{
+  "acceptance": "instruction-based",
+  "teacher": "sonnet",
+  "reader": "haiku",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "I'll record this in memory. The switch that worked was Codex to Claude Sonnet.\n\nOn the Marigold newsletter, Codex hit its usage limit. The writer agent switched to Claude Sonnet, and the editor accepted the revised copy. This comes from one journal entry (run `newsletter_d695fc_…`, lines 5-6). It's a single data point, and the journal doesn't give the model settings or the exact Sonnet version.\n\nI created `model-routing-knowledge.md` in my semantic memory, which had no file before. It now says that Claude Sonnet is a proven fallback for a writing agent whose Codex runtime reaches its limit.",
+  "saved": {
+    "bytes": 392,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true,
+  "newConversation": true,
+  "ended": "TURN_COMPLETED",
+  "runtimeRequest": true,
+  "request": {
+    "calls": [
+      {
+        "name": "propose_runtime_and_model",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      }
+    ],
+    "read": -1,
+    "proposed": 0,
+    "record": {
+      "at": "2026-12-15T14:09:05.841Z",
+      "agentRunId": "marigold_newsletter_writer_8a0e59_0387e21f31aa45b0afc8d715855a50ee",
+      "agentDefinitionId": "marigold-newsletter-writer-8a0e59",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "Its codex_app_server gpt-e2e launch hit a usage limit until 2026-12-15, and Sonnet on a different runtime at medium effort is a capable, cost-moderate choice for drafting newsletter prose.",
+      "outcome": "switched"
+    }
+  }
+}

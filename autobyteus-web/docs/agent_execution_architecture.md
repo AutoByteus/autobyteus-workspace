@@ -2443,6 +2443,28 @@ llm_model_identifier, occurred_at }`
   form. If the switch succeeded but the continuation failed, use Continue on the
   new model. [Open Settings](./settings.md#existing-run-configuration) follows
   the committed change independently of the card.
+- **The proposal** (autobyteus-771, the
+  [contract](../../docs/model-routing-contract.md) § 5). The picker reads the
+  node's runtimes, then the turn's switch proposal (`switchProposal(root,
+  agentRunId, turnId)`, `services/runContinuation/switchProposalReading.ts`;
+  `activeContextStore.activeRunRoot` names the run's root). A `READY` proposal
+  starts selected, with its settings; while the Model Router is asked (`ASKING`,
+  within the configured window measured from the failure) the picker shows "Asking the Model Router…"
+  with the history pick selected and reads again every 3 s; then the router's
+  proposal with its reason, or "The Model Router didn't answer". A selection the
+  person made is never replaced by a later answer. A failure classified as a
+  usage limit later starts the reading then. The history pick has no line. The
+  person's switch is recorded by the node with whether it took the proposal.
+- **The delegation card** (autobyteus-771 UC-007). A `delegate_task` result
+  `{delegated: false, pending_start_id, node}` (`utils/delegationToolResult.ts`)
+  mounts `DelegationLaunchCard.vue` under the tool call (`ToolCallSegment.vue`):
+  per agent that needs a launch on that node, why and the node's proposal, and a
+  runtime/model selector from that node's runtimes (`DelegationLaunchRow.vue`,
+  `remoteLaunchOptions`); **Start** or **Cancel**; it reads again every 5 s while
+  waiting or starting, and shows how it ended (started with the run ID, cancelled,
+  a refusal, an undelivered notice). Service:
+  `services/delegationCard/pendingRemoteStarts.ts`; server side:
+  [Remote Collaboration](../../autobyteus-server-ts/docs/modules/remote_collaboration.md#the-delegation-card-autobyteus-771).
 - **The hand-over preface** (REQ-011). When a row's input carried a platform
   preface (the text a runtime hand-over puts in front of the user's message), the
   row keeps it beside its text (`preface` on the user message, the notice and the

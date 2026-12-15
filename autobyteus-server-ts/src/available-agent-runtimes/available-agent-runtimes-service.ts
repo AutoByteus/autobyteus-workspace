@@ -62,6 +62,8 @@ export type AvailableAgentRuntimesServiceDependencies = Readonly<{
   modelCatalog: Pick<ModelCatalogService, "runtimeModelSelectionCatalog" | "reloadProviderModelCatalog">;
   providerCredentials: Pick<LlmProviderService, "listProviderCredentialSettings">;
   providerUsageReaders: ProviderUsageReaders;
+  /** Optional node-local memory, not evidence for the runtime's own limit reader. */
+  exhaustion?: Readonly<{ isExhausted(runtimeKind: string, llmModelIdentifier: string): Readonly<{ until: string }> | null }>;
   /** The folder runtimes read their config from (Codex); the home folder by default. */
   homeDirectory?: string;
   stepCaps?: AvailableAgentRuntimesStepCaps;
@@ -140,7 +142,7 @@ const toLimitViews = (limits: readonly RuntimeUsageLimit[]): UsageLimitView[] =>
  * "What can run on this node now": per agent runtime whether it is installed and not known to be signed out, its
  * offered models and its live usage limits, read with 0 tokens; per keyed AutoByteus provider its models and usage.
  * Owns the step order and caps, the available rule and the `signIn: "not checked"` mark, the failure entries (REQ-007),
- * and each model's `blocked`.
+ * and each model's reader block and remembered exhaustion.
  * Stateless: every read asks the runtimes and providers again.
  */
 export class AvailableAgentRuntimesService {
@@ -294,8 +296,18 @@ export class AvailableAgentRuntimesService {
       limits: !limits.ok ? failureText(`${name} usage limits`, limits.error)
         : limits.value.state === "read" ? toLimitViews(limits.value.limits) : "not reported",
       ...(limitsReading?.state === "read" && limitsReading.note ? { limitsNote: limitsReading.note } : {}),
-      models: this.modelsEntry(name, models, limitsReading, withSettings),
+      models: this.withExhaustion(kind, this.modelsEntry(name, models, limitsReading, withSettings)),
     };
+  }
+
+  /** Keep failed-turn memory separate even when a reader reports a limit on the same model. */
+  private withExhaustion(runtime: string, models: ExternalAgentRuntimeEntry["models"]): ExternalAgentRuntimeEntry["models"] {
+    const { exhaustion } = this.dependencies;
+    if (!exhaustion || typeof models === "string") return models;
+    return models.map(model => {
+      const remembered = exhaustion.isExhausted(runtime, model.id);
+      return remembered ? { ...model, exhausted: { until: remembered.until } } : model;
+    });
   }
 
   private modelsEntry(
@@ -367,7 +379,7 @@ export class AvailableAgentRuntimesService {
       ...(blocked ? { blocked } : {}),
       ...(usage && !usage.ok ? { limits: failureText(`${provider.name} usage`, usage.error) }
         : reading?.state === "not_reported" ? { limits: "not reported" as const } : {}),
-      models: providerModelsEntry(modelsRead, blocked, withSettings),
+      models: this.withExhaustion(RuntimeKind.AUTOBYTEUS, providerModelsEntry(modelsRead, blocked, withSettings)),
     };
   }
 

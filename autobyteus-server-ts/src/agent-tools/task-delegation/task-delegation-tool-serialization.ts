@@ -27,7 +27,12 @@ export const toTaskDelegationToolErrorPayload = (
 
 /** The internal outcome as the tool's explicit-ID result (snake_case only at this edge). */
 export const toDelegateTaskResult = (outcome: TaskDelegationOutcome): DelegateTaskResult => {
-  if (!outcome.delegated) return { delegated: false, message: outcome.message };
+  if (!outcome.delegated) {
+    // autobyteus-771 UC-007: a remote start held for the person's launch choice (AR-017).
+    return "pending" in outcome && outcome.pending
+      ? { delegated: false, pending_start_id: outcome.pending.pendingStartId, node: outcome.pending.node, message: outcome.message }
+      : { delegated: false, message: outcome.message };
+  }
   // `node`: the peer's name, for a task agent or a task agent team on a peer node (REQ-304).
   const extras = {
     ...(outcome.node ? { node: outcome.node } : {}),

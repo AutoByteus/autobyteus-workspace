@@ -6,7 +6,7 @@ import type { RunOwnDelegation, RunOwnDelegations } from "./run-own-delegation.j
 import { taskExecutionConversationUnavailable, type RunConversationAvailability } from "./run-conversation-availability.js";
 import type { AgentOperationResult } from "../../../agent-execution/domain/agent-operation-result.js";
 import type { DelegationPlacement, RemoteAgentPlacement } from "../../collaborators/catalog-delegation.js";
-import type { PeerNodeRef, RemoteAgentLaunch, RemoteRunChannel } from "../remote/remote-run-channel.js";
+import type { PeerNodeRef, RemoteAgentLaunch, RemoteRunChannel, RemoteStartedTeamMember } from "../remote/remote-run-channel.js";
 import type { OutgoingFiles } from "../remote/outgoing-files.js";
 import type { PeerRunNodes } from "../remote/peer-run-nodes.js";
 import type { TransferredFile } from "../remote/transferred-files.js";
@@ -115,6 +115,8 @@ export class TaskDelegation {
     discard(run: TaskExecutionReference): Promise<void>;
     /** The peer channel; `null` where remote collaboration is not composed (the application host). */
     channel(): RemoteRunChannel | null;
+    /** The actual tool caller, not the root's default runtime or the catalog owner. */
+    callBoundMsOf(agentRunId: string): number;
     /** autobyteus-587: a peer delegation's reference files, uploaded to that node before its run starts (DS-001). */
     outgoing: Pick<OutgoingFiles, "send">;
     /** A message to a run on a peer node, over its link, with the files already on that node (`deliverMessageToPeerRun`, autobyteus-591 DN-8). */
@@ -150,7 +152,9 @@ export class TaskDelegation {
     senderRun: RootExecutionIdentity;
     spawn: SpawnTaskInput;
     placement: Omit<RemoteAgentPlacement, "work">;
-  }>): Promise<Readonly<{ outcome: TaskDelegationOutcome; launches: readonly RemoteAgentLaunch[] }>> {
+    /** autobyteus-771: explicit launches for the peer (layer 1 there): the delegator's `runtime_model`, or the person's card. */
+    launches?: RuntimeChoice | null;
+  }>): Promise<Readonly<{ outcome: TaskDelegationOutcome; launches: readonly RemoteAgentLaunch[]; members?: readonly RemoteStartedTeamMember[] }>> {
     const refused = (text: string) => ({ outcome: { delegated: false as const, message: text }, launches: [] });
     const channel = this.dependencies.channel();
     if (!channel) return refused(REMOTE_ROOT_REFUSAL_TEXT.off);
@@ -163,9 +167,15 @@ export class TaskDelegation {
     const sent = await this.dependencies.outgoing.send({ senderAgentRunId: input.sender.agentRunId, nodeId: placement.peer.nodeId,
       peerName: placement.peer.name, referenceFiles: work.referenceFiles, ...(work.task ? { taskContextFiles: work.referenceFiles } : {}) });
     if (!sent.ok) return refused(sent.refusal.message);
-    const started = await channel.startDelegatedRun({ nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
-      delegatingRun: { kind: input.senderRun.rootSubjectKind, runId: input.senderRun.rootRunId }, work: work.delegation });
-    if (!started.accepted) return refused(started.message);
+    const started = await channel.startDelegatedRun({
+      callBoundMs: this.dependencies.callBoundMsOf(input.sender.agentRunId), nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
+      delegatingRun: { kind: input.senderRun.rootSubjectKind, runId: input.senderRun.rootRunId }, work: work.delegation, launches: input.launches ?? null });
+    if (!started.accepted) {
+      // autobyteus-771 UC-007: a refusal for want of a launch, which a person can resolve on the delegating node's card.
+      return "needsLaunch" in started
+        ? { outcome: { delegated: false as const, message: started.message, launchNeeded: { node: placement.peer.name, needsLaunch: started.needsLaunch } }, launches: [] }
+        : refused(started.message);
+    }
     const team = started.kind === "agent_team";
     const coordinator = team ? started.members.find((member) => member.address === started.coordinatorAddress) : null;
     if (team && !coordinator) return refused(`The team on ${placement.peer.name} named no coordinator among its members.`);
@@ -201,7 +211,7 @@ export class TaskDelegation {
     const delegatedRun: DelegatedRun = team ? { kind: "team", teamRunId: started.teamRunId, teamCoordinatorAgentRunId: entryAgentRunId } : { kind: "agent", agentRunId: entryAgentRunId };
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
     return { outcome: { delegated: true, delegatedRun, launches: delegatedLaunchList.ofPeer(started.launches), node: placement.peer.name, ...(createdTaskId ? { taskId: createdTaskId } : {}),
-      ...(sent.files.length ? { filesSent: sent.files.length } : {}) }, launches: started.launches };
+      ...(sent.files.length ? { filesSent: sent.files.length } : {}) }, launches: started.launches, ...(team ? { members: started.members } : {}) };
   }
 
   /**
@@ -231,8 +241,9 @@ export class TaskDelegation {
     const ownNameRefused = ownNameRefusal(input.senderRun, ownName, input.spawn.recipient_address);
     if (ownNameRefused) throw ownNameRefused;
     const choice = input.runtimeChoice ? { ...input.runtimeChoice, chooser: getAgentTeamAddressBasename(input.sender.memberAddress)! } : null;
+    const routingWork = { ...work.delegation, answerWithinMs: this.dependencies.callBoundMsOf(input.sender.agentRunId) };
     try {
-      placement = await input.resolvePlacement(work.delegation, folder, choice);
+      placement = await input.resolvePlacement(routingWork, folder, choice);
     } catch (error) {
       if (error instanceof RuntimeChoiceError) return { delegated: false, message: error.message };
       // Today's refusal of the placement step: nothing at the address the sender can delegate to; anything else throws.
@@ -241,7 +252,7 @@ export class TaskDelegation {
       let fromDelegator: LocalDelegationPlacement | null;
       try {
         fromDelegator = await this.dependencies.delegatorCatalog.placementAt({ senderRun: input.senderRun, senderAgentRunId: input.sender.agentRunId,
-          address: input.spawn.recipient_address, work: work.delegation, folder, choice });
+          address: input.spawn.recipient_address, work: routingWork, folder, choice });
       } catch (cause) {
         if (cause instanceof RuntimeChoiceError) return { delegated: false, message: cause.message };
         if ((cause as { code?: unknown } | null)?.code === "COLLABORATION_TARGET_NOT_FOUND") return { delegated: false, message: message(cause) };

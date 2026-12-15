@@ -8,6 +8,7 @@ import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-tr
 import type { ContextFileType } from "autobyteus-ts/agent/message/context-file-type.js";
 import { ProviderCompactionBoundaryRecorder } from "./provider-compaction-boundary-recorder.js";
 import {
+  asRecord,
   asString,
   extractContentDelta,
   extractTimestamp,
@@ -17,6 +18,7 @@ import { RuntimeToolTraceSequencer } from "./runtime-tool-trace-sequencer.js";
 import {
   BACKGROUND_TASK_NOTICE_SENDER_ID,
   CLAUDE_BACKGROUND_TASK_NOTICE_SENDER_ID,
+  DELEGATION_NOTICE_SENDER_ID,
   FAILED_TURN_CONTINUE_SENDER_ID,
   GROK_PROVIDER_TURN_NOTICE_SENDER_ID,
   MODEL_ROUTER_REQUEST_SENDER_ID,
@@ -43,6 +45,8 @@ const RECORDED_SYSTEM_NOTICE_SENDER_IDS: ReadonlySet<string> = new Set([
   FAILED_TURN_CONTINUE_SENDER_ID,
   // autobyteus-677 S-3: a delegation's work packet, recorded as the delegated run's "New task" notice.
   TASK_DELEGATION_NOTICE_SENDER_ID,
+  // autobyteus-771: what became of a delegation that waited at the delegation card (started, cancelled).
+  DELEGATION_NOTICE_SENDER_ID,
 ]);
 
 type SegmentState = {
@@ -316,6 +320,7 @@ export class RuntimeMemoryEventAccumulator {
       senderId,
       // The notice's one id (autobyteus-526), so the conversation shows it once beside its live copy.
       messageId: asString(event.payload.message_id) ?? undefined,
+      details: asRecord(event.payload.details),
       preface: asString(event.payload.preface),
       sourceEvent: event.eventType,
       ts: extractTimestamp(event.payload),

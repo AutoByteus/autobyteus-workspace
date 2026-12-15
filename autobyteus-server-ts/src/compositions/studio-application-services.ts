@@ -1,3 +1,4 @@
+import type { AgentRunPlatformNoticeSource } from "../agent-execution/domain/agent-run-platform-notices.js";
 import type { AppConfig } from "../config/app-config.js";
 import type { ApplicationRunAccess } from "../agent-execution/runtime/application-run-access.js";
 import type { ApplicationRunRemoval } from "../application-orchestration/services/application-orchestration-host-service.js";
@@ -39,6 +40,8 @@ export const createStudioApplicationServices = (input: {
   computers: ComputerManager;
   /** The Studio's application run lookup, built before the computers (autobyteus-808, A-13). */
   runLookupStore: ApplicationRunLookupStore;
+  /** Observers of the applications' runs: the usage-limit detector (autobyteus-771 AR-004). */
+  platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
 }) => {
   const applicationRuntime = buildApplicationPlatformRuntime({
     appConfig: input.appConfig, applicationRunAccess: input.applicationRunAccess,
@@ -52,6 +55,7 @@ export const createStudioApplicationServices = (input: {
     modelCatalogService: input.modelCatalogService,
     // The studio's application launches get its provider relays (their passes end with the process's run machinery).
     providerRelayAccess: input.providerRelayAccess, peerDiscovery: input.remote.discovery,
+    platformNoticeSources: input.platformNoticeSources,
     modelAvailabilityService: getModelAvailabilityService(),
     llmProviderService: getLlmProviderService(),
     codexClientManager: getCodexAppServerClientManager(),

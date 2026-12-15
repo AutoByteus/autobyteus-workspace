@@ -3,7 +3,7 @@
 // on fresh data roots, a Nuxt frontend bound to the first ("alpha"), driven in headless Chrome. The runtime is the scripted
 // AGY CLI (`autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs`, `linked_skills`): a delegating run calls real tools
 // with `CALL_TOOL:{…}`, and each node's Model Router is a real agent run on the same CLI that answers routing requests as the
-// node's plan file says (real `submit_launch_choices`). No inference, no account, no network.
+// node's plan file says (real `propose_runtime_and_model`). No inference, no account, no network.
 // Data, through public APIs: alpha has a Manager (no default) and a Studio Team (Lead with its own default, Writer with none);
 // beta has Blank Slate (no default). Model Routing is on on both nodes, remote collaboration on, the nodes are peers. The
 // Manager delegates the Studio Team (the router chooses for Writer) and, on beta, Blank Slate (beta's router chooses).
@@ -157,6 +157,8 @@ try {
     await gql(node, 'mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}', { r: AGY, m: MODEL });
     evidence.observations[`${node.name}Status`] = (await gql(node, 'mutation{setModelRoutingEnabled(enabled:true)}')).setModelRoutingEnabled;
   }
+  // The receiving node may start immediately. Alpha keeps the default (ask).
+  evidence.observations.betaStatus = (await gql(beta, 'mutation{setModelRoutingAutoApprove(enabled:true)}')).setModelRoutingAutoApprove;
   // The nodes pair by invite (autobyteus-437 DS-004).
   await pairNodes({ granter: { gql: (q, v) => gql(beta, q, v), address: beta.url }, asker: { gql: (q, v) => gql(alpha, q, v), address: alpha.url }, granterName: LABEL.beta, askerName: LABEL.alpha });
   const ids = {};
@@ -204,20 +206,38 @@ try {
     await trigger.waitFor({ timeout: 60000 });
     await waitFor('router model label', async () => !/choose/i.test(await trigger.innerText()), 30000);
     const launch = (await trigger.innerText()).replace(/\s+/g, ' ').trim();
-    const nativeSelects = await page.locator(`${tid('model-routing-setup')} select`).count();
+    const nativeSelects = await page.locator(`${tid('model-routing-router-row')} select`).count();
     const status = await textOf(tid('model-routing-status')).catch(() => '');
     evidence.observations.setup = { launch, nativeSelects, status, switchChecked: await page.locator(tid('model-routing-switch')).getAttribute('aria-checked').catch(() => null) };
     assert(launch.endsWith('Antigravity CLI') && launch.length > 'Antigravity CLI'.length, `router launch shown in the model menu: ${launch}`);
-    assert(nativeSelects === 0, `no native select on Configuration (${nativeSelects})`);
+    assert(nativeSelects === 0, `no native select in the router launch row (${nativeSelects})`);
     assert(evidence.observations.setup.switchChecked === 'true', `switch: ${evidence.observations.setup.switchChecked}`);
     assert(!(await page.locator(tid('model-routing-decisions-inactive-note')).count()), 'no inactive note');
-    // autobyteus-675: Model Routing is the one switch; the usage-limit switch is gone from the page and the status.
+    // autobyteus-771: Model Routing and Auto-approve; the usage-limit switch is gone from the page and the status.
     const switches = await page.locator(`${tid('settings-model-routing-panel')} [role="switch"]`).count();
     const statusNow = (await gql(alpha, '{modelRoutingStatus}')).modelRoutingStatus;
-    evidence.observations.oneSwitch = { switches, usageLimitRow: await page.locator(tid('model-routing-usage-limit-switch-row')).count(),
+    evidence.observations.routingControls = { switches, usageLimitRow: await page.locator(tid('model-routing-usage-limit-switch-row')).count(),
       statusKeys: Object.keys(statusNow) };
-    assert(switches === 1 && evidence.observations.oneSwitch.usageLimitRow === 0, `one switch: ${JSON.stringify(evidence.observations.oneSwitch)}`);
+    assert(statusNow.autoApprove === false && await page.locator(tid('model-routing-auto-approve')).getAttribute('aria-checked') === 'false',
+      'auto-approve off by default on Alpha');
+    assert(switches === 2 && evidence.observations.routingControls.usageLimitRow === 0, `routing controls: ${JSON.stringify(evidence.observations.routingControls)}`);
     assert(!('usageLimitSwitchEnabled' in statusNow), `status without usageLimitSwitchEnabled: ${Object.keys(statusNow).join(', ')}`);
+    const limit = page.locator(tid('model-routing-time-limit'));
+    const minutes = await limit.locator('option').allTextContents();
+    assert(minutes.length === 30 && minutes.every((value, i) => value === String(i + 1)), 'whole minute range 1–30');
+    assert(await limit.inputValue() === '10' && statusNow.timeLimitMinutes === 10, 'default ten-minute limit');
+    const readLimit = async node => (await gql(node, '{modelRoutingStatus}')).modelRoutingStatus.timeLimitMinutes;
+    const peerBefore = await readLimit(beta);
+    await limit.selectOption('20');
+    await waitFor('time limit saved', async () => await readLimit(alpha) === 20, 20000);
+    await openTab('setup');
+    await waitFor('saved limit in the reopened panel', async () => await limit.inputValue() === '20', 20000);
+    const peerAfter = await readLimit(beta);
+    evidence.observations.timeLimit = { default: statusNow.timeLimitMinutes, reopened: await limit.inputValue(), peerBefore, peerAfter };
+    assert(peerAfter === peerBefore, 'local time limit change did not affect the peer');
+    await shot('MRD-01-time-limit');
+    await limit.selectOption('10');
+    await waitFor('default restored', async () => await readLimit(alpha) === 10, 20000);
     await shot('MRD-01-setup');
   });
 

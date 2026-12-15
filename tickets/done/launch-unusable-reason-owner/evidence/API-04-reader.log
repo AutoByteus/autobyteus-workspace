@@ -1,0 +1,27 @@
+# API-04 Tue Dec 15 17:13:05 UTC 2026 890ff292bb Linux arm64 v22.23.5 from S, iso as in API-03; stdin:
+import assert from "node:assert/strict";
+import * as domain from "./dist/agent-collaboration/domain/launch-configuration-source.js";
+import {parseLaunchConfigurationSource as parse} from "./dist/run-history/store/launch-configuration-source-schema.js";
+const reasons=["incomplete","runtime_unavailable","signed_out","model_unavailable","blocked","model_settings_invalid","router_not_active","router_failed"];
+assert.deepEqual(domain.LAUNCH_CONFIGURATION_FALLBACK_REASONS,reasons);
+assert.deepEqual(domain.SKIPPABLE_LAUNCH_LAYERS,["agent_default","team_default","model_router"]);
+assert.equal("CONFIGURED_LAUNCH_LAYERS" in domain,false);
+for(const reason of reasons){
+ const router=reason.startsWith("router_");
+ const source={origin:"inherited",fallbacks:[{layer:router?"model_router":"agent_default",runtimeKind:router?null:"antigravity_cli",llmModelIdentifier:router||reason==="incomplete"?null:"test-model",reason,detail:"Skipped launch candidate"}]};
+ const read=parse(JSON.parse(JSON.stringify(source)),"launchSource");
+ assert.deepEqual(read,source);
+ console.log("READ",read.fallbacks[0].layer,read.fallbacks[0].reason);
+}
++ /tmp/api118-xzqFT8bc/iso node --input-type=module
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+READ agent_default incomplete
+READ agent_default runtime_unavailable
+READ agent_default signed_out
+READ agent_default model_unavailable
+READ agent_default blocked
+READ agent_default model_settings_invalid
+READ model_router router_not_active
+READ model_router router_failed
++ echo exit 0
+exit 0

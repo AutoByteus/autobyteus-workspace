@@ -15,7 +15,7 @@ describe("the continue notice", () => {
     expect(first.notice.content).toBe(CONTINUE_TEXT);
     expect(first.notice.senderType).toBe(SenderType.SYSTEM);
     expect(first.notice.metadata).toMatchObject({ sender_id: FAILED_TURN_CONTINUE_SENDER_ID, message_id: expect.any(String) });
-    expect(readPresentAsNotice(first.notice.metadata)).toEqual({ senderId: FAILED_TURN_CONTINUE_SENDER_ID });
+    expect(readPresentAsNotice(first.notice.metadata)).toEqual({ senderId: FAILED_TURN_CONTINUE_SENDER_ID, details: null });
     expect(first.notice.metadata.message_id).not.toBe(second.notice.metadata.message_id);
     // The post adds nothing: the run shows the notice in the turn it enters.
     expect(first.postOptions).toEqual({});

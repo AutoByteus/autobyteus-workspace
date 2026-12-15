@@ -1,0 +1,422 @@
+
+API-02R7 p71 d9bebed3d7 isolated E1 (as in API-07-settings.log), 2026-12-15 UTC. Signed loopback peer traffic, test-owned scripted CLIs.
+agy RUN_CODEX_PEER_BUDGET_E2E=1 REMOTE_E2E_EVIDENCE_DIR="$D/p71" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'RC-03 |RC-771[GH] '
+ Test Files  1 passed (1)
+      Tests  3 passed | 66 skipped (69)
+   Duration  130.35s (transform 363ms, setup 120ms, import 430ms, tests 129.30s, environment 0ms)
+RC-771H {
+  "elapsedMs": 63517,
+  "result": {
+    "delegated": true,
+    "target_kind": "agent",
+    "target_agent_run_id": "blank_slate_24c476db26bf434886aab6d67f5b5c0d",
+    "node": "beta-node",
+    "task_id": "ad_hoc_task_5954c5c5-c07d-4a81-9f91-076a65093622",
+    "launches": [
+      {
+        "name": "blank_slate",
+        "runtime": "antigravity_cli",
+        "model": "alt-model",
+        "chosen_by": "model_router",
+        "reason": "Scripted router choice."
+      }
+    ],
+    "launch_notes": [
+      "blank_slate: runs on Antigravity CLI / alt-model, chosen by the Model Router (implementation): Scripted router choice."
+    ],
+    "isError": false
+  },
+  "budget": "29 minutes 59 seconds",
+  "answerWithinMs": 3580000,
+  "starts": 1
+}
+RC-771G {
+  "covered": true,
+  "elapsedMs": 30460,
+  "card": {
+    "id": "ps_ef82d324ce",
+    "status": "WAITING",
+    "lastError": null,
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "auto_approve_off",
+        "detail": "no valid answer by the delegation deadline",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "cancel": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": null,
+      "noticeUndelivered": null
+    }
+  },
+  "answerWithinMs": 40000,
+  "budget": "29 seconds"
+}
+cleanup {"rootRemoved":true,"serversStopped":true,"leftoverAgy":[],"errors":[]}
+
+API-02R7 p72 d9bebed3d7 isolated E1 (as in API-07-settings.log), 2026-12-15 UTC. Signed loopback peer traffic, test-owned scripted CLIs.
+agy REMOTE_E2E_EVIDENCE_DIR="$D/p72" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'RC-03 |RC-771[A-F] '
+ Test Files  1 passed (1)
+      Tests  7 passed | 62 skipped (69)
+   Duration  37.02s (transform 480ms, setup 156ms, import 531ms, tests 35.80s, environment 0ms)
+RC-771A {
+  "refused": {
+    "delegated": false,
+    "message": "Not started on node \"beta-node\". Your explicit runtime_model bypasses Model Routing for this delegation. These agents have no usable default: Checker (/partial_crew/editor), Bystander (/partial_crew/writer). Check list_available_agent_runtimes({node: \"beta-node\"}), complete runtime_model.members for these agents and delegate again.",
+    "isError": false,
+    "elapsedMs": 1275
+  },
+  "answer": {
+    "accepted": false,
+    "code": "NO_DEFAULT_RUNTIME",
+    "message": "There is no default runtime configured for the target agent team Partial Crew",
+    "target": {
+      "kind": "agent_team",
+      "name": "Partial Crew"
+    },
+    "modelRouting": {
+      "state": "off"
+    },
+    "needsLaunch": [
+      {
+        "address": "/partial_crew/editor",
+        "name": "Checker",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent team Partial Crew",
+        "suggestion": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "proposedBy": "node_fallback",
+          "reason": null
+        }
+      },
+      {
+        "address": "/partial_crew/writer",
+        "name": "Bystander",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent team Partial Crew",
+        "suggestion": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "proposedBy": "node_fallback",
+          "reason": null
+        }
+      }
+    ],
+    "nodeId": "srv_z8-3qtqCw5QGOBmupEAroSsxApSuv_EU"
+  },
+  "cards": []
+}
+RC-771B {
+  "result": {
+    "delegated": false,
+    "pending_start_id": "ps_d89886ca88",
+    "node": "beta-node",
+    "message": "Waiting for the person to choose a runtime for writing_crew on node \"beta-node\" (2 agents). You will be told when it starts or is cancelled; do not delegate it again.",
+    "isError": false,
+    "elapsedMs": 1156
+  },
+  "cards": [
+    {
+      "id": "ps_d89886ca88",
+      "status": "WAITING",
+      "needsLaunch": [
+        {
+          "address": "/writing_crew/editor",
+          "why": "auto_approve_off",
+          "suggestion": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "alt-model",
+            "proposedBy": "model_router",
+            "reason": "Peer writing model."
+          }
+        },
+        {
+          "address": "/writing_crew/writer",
+          "why": "auto_approve_off",
+          "suggestion": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "alt-model",
+            "proposedBy": "model_router",
+            "reason": "Peer writing model."
+          }
+        }
+      ]
+    }
+  ],
+  "asked": [
+    {
+      "requestId": "rq_89a840b9",
+      "addresses": [
+        "/writing_crew/editor",
+        "/writing_crew/writer"
+      ],
+      "receivedAt": 1797348136621,
+      "answeredAt": 1797348136804,
+      "budget": "29 seconds",
+      "results": [
+        {
+          "tool": "propose_runtime_and_model",
+          "isError": false,
+          "text": "Accepted: 2 choices for runtime request rq_89a840b9."
+        }
+      ]
+    }
+  ],
+  "action": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "STARTED",
+      "lastError": null,
+      "startedRunId": "writing_crew_ee6f9626242c4acb9655c697e0170b52",
+      "noticeUndelivered": null
+    }
+  },
+  "models": [
+    [
+      "/editor",
+      "alt-model"
+    ],
+    [
+      "/lead",
+      "gemini-3.8-flash-low"
+    ],
+    [
+      "/writer",
+      "alt-model"
+    ]
+  ],
+  "notice": "writing_crew started on node \"beta-node\" for Task ad_hoc_task_632ff976-82b6-413e-8b8f-ea4d1377dd66: team run writing_crew_ee6f9626242c4acb9655c697e0170b52 (coordinator run publisher_f42af0736e36485fbee525dfaf966a13; members /lead: publisher_f42af0736e36485fbee525dfaf966a13, /editor: checker_a289beb2e730428993bd5e7fa44bd67b, /writer: bystander_45c7406e32654e2e993ff93085f61d23)."
+}
+RC-771C {
+  "offered": [
+    "gemini-3.8-flash-low",
+    "alt-model"
+  ],
+  "stale": {
+    "delegated": false,
+    "message": "The Agent blank_slate on node \"beta-node\" cannot run there: Not started: runtime_model can't be used. Correct it and delegate again:\n- runtime_model.model: antigravity_cli does not offer 'retired-model' for new runs on this node. Usable models: gemini-3.8-flash-low, alt-model.\nNothing was started, assigned or sent.",
+    "isError": false,
+    "elapsedMs": 420
+  },
+  "corrected": {
+    "delegated": true,
+    "target_kind": "agent",
+    "target_agent_run_id": "blank_slate_92d7b3f4e0a749d88c2530e461d4debf",
+    "node": "beta-node",
+    "task_id": "ad_hoc_task_959efd40-c4a5-4105-a1b6-d59466e29f77",
+    "launches": [
+      {
+        "name": "blank_slate",
+        "runtime": "antigravity_cli",
+        "model": "alt-model",
+        "chosen_by": "delegator",
+        "chooser": "runtime_scout"
+      }
+    ],
+    "isError": false,
+    "elapsedMs": 738
+  }
+}
+RC-771D {
+  "offered": [
+    "gemini-3.8-flash-low",
+    "alt-model"
+  ],
+  "refreshed": [
+    "gemini-3.8-flash-low"
+  ],
+  "refused": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "WAITING",
+      "lastError": "The Agent blank_slate on node \"beta-node\" cannot run there: Not started: runtime_model can't be used. Correct it and delegate again:\n- runtime_model.model: antigravity_cli does not offer 'alt-model' for new runs on this node. Usable models: gemini-3.8-flash-low.\nNothing was started, assigned or sent.",
+      "startedRunId": null,
+      "noticeUndelivered": null
+    }
+  },
+  "results": [
+    {
+      "refusal": "It is already starting.",
+      "pendingStart": null
+    },
+    {
+      "refusal": null,
+      "pendingStart": {
+        "status": "STARTED",
+        "lastError": null,
+        "startedRunId": "blank_slate_c730984a7adc4dab8e7b3c756c77daa0",
+        "noticeUndelivered": null
+      }
+    }
+  ],
+  "notice": "blank_slate started on node \"beta-node\" for Task ad_hoc_task_e08baa80-a5ab-4efb-8c5e-d39f8205be80: run blank_slate_c730984a7adc4dab8e7b3c756c77daa0."
+}
+RC-771E {
+  "waiting": {
+    "id": "ps_f5a456da67",
+    "status": "WAITING",
+    "lastError": null,
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent Blank Slate",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "recovered": {
+    "id": "ps_08bcefb62e",
+    "status": "WAITING",
+    "lastError": "The last Start may have started the run on node \"beta-node\"; check its runs before starting again.",
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent Blank Slate",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "cancelled": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The last Start may have started the run on node \"beta-node\"; check its runs before starting again.",
+      "noticeUndelivered": null
+    }
+  }
+}
+RC-771F {
+  "start": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The delegating run no longer exists.",
+      "startedRunId": null,
+      "noticeUndelivered": null
+    }
+  },
+  "cancel": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The delegating run no longer exists.",
+      "noticeUndelivered": null
+    }
+  }
+}
+cleanup {"rootRemoved":true,"serversStopped":true,"leftoverAgy":[],"errors":[]}
+
+API-02R7 p82 8aa3400180 isolated E1 (as in API-07-settings.log), 2026-12-15 UTC. Signed loopback peer traffic, test-owned scripted CLIs.
+agy RUN_CODEX_PEER_BUDGET_E2E=1 REMOTE_E2E_EVIDENCE_DIR="$D/p82" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'RC-03 |RC-771I '
+ Test Files  1 passed (1)
+      Tests  2 passed | 68 skipped (70)
+   Duration  22.96s (transform 363ms, setup 119ms, import 430ms, tests 21.91s, environment 0ms)
+RC-771I {
+  "before": {
+    "settings": [
+      {
+        "name": "reasoning_effort",
+        "type": "string",
+        "values": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "description": "Controls reasoning depth for Codex turn/start. Higher effort may improve quality but increase latency."
+      }
+    ],
+    "id": "gpt-e2e",
+    "name": "GPT E2E (default reasoning: medium)"
+  },
+  "after": {
+    "settings": [
+      {
+        "name": "reasoning_effort",
+        "type": "string",
+        "values": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default": "medium",
+        "description": "Controls reasoning depth for Codex turn/start. Higher effort may improve quality but increase latency."
+      }
+    ],
+    "id": "gpt-e2e",
+    "name": "GPT E2E (default reasoning: medium)",
+    "exhausted": {
+      "until": "2026-12-15T16:35:52.939Z"
+    }
+  },
+  "chosen": {
+    "delegated": true,
+    "target_kind": "agent",
+    "target_agent_run_id": "delegator_79831868e4644e0d96833fae43124a54",
+    "node": "alpha-node",
+    "task_id": "ad_hoc_task_24462459-20c1-4a7b-8b80-73464663a12c",
+    "launches": [
+      {
+        "name": "delegator",
+        "runtime": "codex_app_server",
+        "model": "gpt-e2e",
+        "chosen_by": "delegator",
+        "chooser": "peer_scout"
+      }
+    ],
+    "isError": false,
+    "elapsedMs": 529
+  },
+  "failures": [
+    {
+      "turn_id": "fake-thread-3580-1-turn-3580-1",
+      "code": "RUNTIME_ERROR",
+      "message": "You've hit your usage limit. Try again later.",
+      "error_kind": "usage_limit",
+      "runtime_kind": "codex_app_server",
+      "llm_model_identifier": "gpt-e2e",
+      "occurred_at": "2026-12-15T15:35:52.938Z"
+    },
+    {
+      "turn_id": "fake-thread-3580-1-turn-3580-2",
+      "code": "RUNTIME_ERROR",
+      "message": "Model service unavailable.",
+      "error_kind": null,
+      "runtime_kind": "codex_app_server",
+      "llm_model_identifier": "gpt-e2e",
+      "occurred_at": "2026-12-15T15:35:53.251Z"
+    }
+  ],
+  "persisted": [
+    {
+      "at": "2026-12-15T15:35:52.939Z",
+      "kind": "usage_limit_reached",
+      "agentRunId": "delegator_e17cef7f1e8d403f8f3e7d84d98ee83e",
+      "data": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e",
+        "blockedModels": [
+          "gpt-e2e"
+        ],
+        "resetAt": null
+      }
+    }
+  ]
+}
+cleanup {"rootRemoved":true,"serversStopped":true,"leftoverAgy":[],"errors":[]}

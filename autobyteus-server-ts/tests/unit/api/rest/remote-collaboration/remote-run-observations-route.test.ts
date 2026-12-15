@@ -52,7 +52,7 @@ const startNodeB = async () => {
     agentHistoryWindow: async () => { throw new Error("unused"); } });
   services.current = { gateway: new PeerGateway({ receivedFiles: NO_FILES_RECEIVED,
     ownNodeId: async () => SELF,     peers: { findByNodeId: async (nodeId) => (nodeId === ALPHA.nodeId ? ALPHA : null) },
-    delegatedRuns: {} as never, messages: {} as never, availableAgents: {} as never, runningAgents: {} as never, runViews: provider, delegatedRunStates: {} as never, peerRunMembers: {} as never,
+    delegatedRuns: {} as never, messages: {} as never, availableAgentRuntimes: { list: vi.fn() }, availableAgents: {} as never, runningAgents: {} as never, runViews: provider, delegatedRunStates: {} as never, peerRunMembers: {} as never,
   }) };
   app = fastify();
   await app.register(websocket);

@@ -5,7 +5,11 @@
 `list_available_agent_runtimes({runtime})` uses `readOne` to query just that
 runtime, including the settings of models offered for new runs. A setting
 has a name, type and, when available, values or bounds, default and description.
-Omit the filter for the original list. A reported block can include a reset;
+Omit the filter for the full list without settings.
+A model can have both `blocked` (the provider's reading) and `exhausted`
+(the reporting node remembers a failed turn, until the indicated reset).
+The router avoids both. Only a provider block counts for error classification
+or rejecting an explicit launch on usage grounds. A reported block can include a reset;
 unknown usage is not a block. An unknown ID returns the known runtime names.
 See [choosing a launch](agent_tools.md#choosing-the-launch-of-a-delegated-run).
 
@@ -269,11 +273,9 @@ progress (several agents, the page) share it, so their runtime processes never
 overlap. The answer resolves as soon as it is complete; the read stays the one
 in progress until its client holds are released.
 
-The query `fallbackLaunchSuggestion(agentDefinitionId, failedRuntimeKind, failedLlmModelIdentifier)` (autobyteus-83,
-same file) is the model picker's suggestion on a failed turn's card: the launch the node would choose among what is
-usable now (this agent's history, then the node's most used; `FallbackChooser.fallbackLaunch` in
-[Model Routing](./model_routing.md)), never the launch that just failed, or `null` when nothing fits. It reads and
-changes nothing; the web lists it first and preselects it.
+The failed-turn picker reads `switchProposal(root, agentRunId, turnId)`
+([Model Routing](./model_routing.md)). While asking the router it shows a history pick.
+It only preselects a listed model and never replaces the person's own choice.
 
 `readRuntime(kind)` (autobyteus-646) reads one external runtime the same way,
 its limits and models with their blocks, or `null` when it is not installed or

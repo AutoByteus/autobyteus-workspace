@@ -77,8 +77,9 @@ describe("runtime_model is strict and separate from the work source", () => {
       runtime_model: { members: [{ name: "dev", runtime: "codex_app_server" }] } }))
       .toMatchObject({ subject: "refused", message: expect.stringContaining("members[dev].model") });
   });
-  it("refuses on a peer or existing run before delegation", () => {
-    expect(parseDelegateTaskInput({ recipient_address: "/agent", node: "peer", runtime_model: whole })).toMatchObject({ subject: "refused", message: expect.stringContaining("only on this node") });
+  it("carries a choice for a peer (autobyteus-771 DEC-017), and refuses one with an existing run before delegation", () => {
+    expect(parseDelegateTaskInput({ recipient_address: "/agent", node: "peer", description: "work", runtime_model: whole }))
+      .toEqual({ subject: "new_copy", input: { recipient_address: "/agent", description: "work", reference_files: [], node: "peer" }, runtimeChoice: { whole, members: [] } });
     expect(parseDelegateTaskInput({ target_agent_run_id: "agent", task_id: "T", runtime_model: whole })).toMatchObject({ subject: "refused", message: expect.stringContaining("new delegated run") });
   });
   it("preserves both levels for saved Tasks", () => {

@@ -1,0 +1,126 @@
+API-01 | E1 cb7ab28b17 2026-12-15. In-process real server; isolated scripted AGY + Grok. No live inference.
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs MODEL_ROUTING_E2E_EVIDENCE_DIR=<private> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch
+     ✓ MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  878ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and statistics (AC-001, AC-0
+     ✓ MR-03 an unusable answer goes back to the router and its correction is used; a silent router gives the inherited launch with the router-failure note within the bound (AC-004)  114205ms
+     × MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 40 s is never sent and falls back as "busy" (AC-006) 41133ms
+     ✓ MR-05 a default on a model blocked by a used-up limit is skipped with "blocked until …" while routing is on, and used as today while off (AC-003)  28913ms
+     ✓ MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)  41828ms
+     ✓ MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; "Talk to the router" opens its run either way (AC-008) 49ms
+     ✓ MR-08 the router run's agent tools are its template's, without collaboration tools (AC-011) 67ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  228354ms
+     ✓ MR-778 local named choices: discover, refuse the entire invalid start, correct it and start the late member without routing  48944ms
+AssertionError: three requests: expected [ …(2) ] to have a length of 3 but got 2
+      Tests  1 failed | 9 passed (10)
+   Duration  564.65s (transform 7.07s, setup 116ms, import 9.57s, tests 554.50s, environment 0ms)
+{
+  "silent": 40266,
+  "quick": [
+    {
+      "elapsedMs": 35569,
+      "notes": [
+        "MR solo 7026: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+      ]
+    },
+    {
+      "elapsedMs": 26274,
+      "notes": [
+        "MR solo 7026: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+      ]
+    },
+    {
+      "elapsedMs": 40663,
+      "notes": [
+        "MR solo 7026: Model Router could not choose (no valid answer within 40 seconds); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+      ]
+    }
+  ],
+  "burst": [
+    [
+      1797335854109,
+      1797335860264
+    ],
+    [
+      1797335863412,
+      1797335869573
+    ],
+    [
+      1797335872740,
+      1797335875750
+    ]
+  ],
+  "tools": [
+    "list_available_agent_runtimes",
+    "propose_runtime_and_model",
+    "search_memory"
+  ],
+  "leftover": ""
+}
+Test diagnosis: 3rd quick answer expired. Catalog on fake Grok was waiting for session/prompt (never sent in discovery-only reads) before model update; these reads exhausted the discovery timeout. Replayed recorded update after initialize for discovery only. No timing assertion or delay changed.
+Filter MR-02 and MR-04; discovery update only, no billing response yet.
+     × MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 40 s is never sent and falls back as "busy" (AC-006) 159588ms
+ FAIL  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts > Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch usability, a real router run on scripted AGY; fake Grok) > MR-04 three delegations at once reach the
+Error: Timed out waiting for the router's turns ended
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 8 skipped (10)
+   Duration  210.01s (transform 8.41s, setup 118ms, import 11.37s, tests 198.05s, environment 0ms)
+quick: [ 20795, 24821, 28857 ] slow: [
+  {
+    tool: 'propose_runtime_and_model',
+    isError: true,
+    text: 'Runtime request rq_22697dc3 is no longer open (answered or timed out); nothing was changed.'
+  }
+]
+Filter MR-02 and MR-04; discovery update + billing. Same command, times and assertions.
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Duration  93.32s (transform 8.16s, setup 122ms, import 10.52s, tests 82.20s, environment 0ms)
+{
+  "quick": [
+    {
+      "elapsedMs": 14885,
+      "notes": [
+        "MR solo ee95: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+      ]
+    },
+    {
+      "elapsedMs": 6613,
+      "notes": [
+        "MR solo ee95: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+      ]
+    },
+    {
+      "elapsedMs": 10791,
+      "notes": [
+        "MR solo ee95: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+      ]
+    }
+  ],
+  "slow": [
+    {
+      "elapsedMs": 28506,
+      "notes": "MR solo ee95: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+    },
+    {
+      "elapsedMs": 40314,
+      "notes": "MR solo ee95: Model Router could not choose (no valid answer within 40 seconds); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+    },
+    {
+      "elapsedMs": 40313,
+      "notes": "MR solo ee95: Model Router could not choose (the Model Router was busy); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+    }
+  ],
+  "requests": [
+    {
+      "receivedAt": 1797336597236,
+      "answeredAt": 1797336622376,
+      "answer": "Accepted: 1 choice for runtime request rq_597ed6c5."
+    },
+    {
+      "receivedAt": 1797336623412,
+      "answeredAt": 1797336648423,
+      "answer": "Runtime request rq_49f3ae4c is no longer open (answered or timed out); nothing was changed."
+    }
+  ],
+  "leftover": ""
+}

@@ -1,0 +1,145 @@
+# IMP-26 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-006 6ef24ec75f (3e086fe96e merge + application delta)
+# Web source as merged at 3e086fe96e, same at 6ef24ec75f. Raw logs /tmp/771ir6web and /tmp/771ir6sdk
+# env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts components/conversation/__tests__/conversation-view/DelegationLaunchCard.spec.ts services/runContinuation/__tests__ scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=2
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 324ms
+ ✓ components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts (18 tests) 130ms
+ ✓ components/conversation/__tests__/conversation-view/DelegationLaunchCard.spec.ts (12 tests) 135ms
+ ✓ services/runContinuation/__tests__/nodeRuntimeReading.spec.ts (5 tests) 3ms
+ ✓ services/runContinuation/__tests__/nodeReadingCatalog.spec.ts (5 tests) 3ms
+ ✓ services/runContinuation/__tests__/continueFailedTurn.spec.ts (5 tests) 4ms
+ ✓ services/runContinuation/__tests__/switchProposalReading.spec.ts (4 tests) 4ms
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+   Duration  13.65s (transform 4.50s, setup 22.81s, collect 691ms, tests 604ms, environment 1.19s, prepare 734ms)
+
+# cd autobyteus-application-frontend-sdk && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node --test tests/agent-chat-controller.test.mjs tests/application-agent-conversations.test.mjs
+TAP version 13
+# Subtest: a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+ok 1 - a custom send whose attach is refused (ESTABLISHMENT_FAILED) settles from the stored turn failure
+  ---
+  duration_ms: 45.746083
+  type: 'test'
+  ...
+# Subtest: a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+ok 2 - a connection that closes after READY with TRANSPORT_FAILED settles from the stored page
+  ---
+  duration_ms: 19.948709
+  type: 'test'
+  ...
+# Subtest: the default send: a refused attach is still the send's error, with the message back in the box
+ok 3 - the default send: a refused attach is still the send's error, with the message back in the box
+  ---
+  duration_ms: 24.588125
+  type: 'test'
+  ...
+# Subtest: the icon-only launcher shows working, then an unseen reply until opened
+ok 4 - the icon-only launcher shows working, then an unseen reply until opened
+  ---
+  duration_ms: 20.491333
+  type: 'test'
+  ...
+# Subtest: a custom launcher label names the button without visible text, and a long hint cannot wrap
+ok 5 - a custom launcher label names the button without visible text, and a long hint cannot wrap
+  ---
+  duration_ms: 0.920709
+  type: 'test'
+  ...
+# Subtest: old node and custom send without a continue handler retain Try again; neither bypasses the app
+ok 6 - old node and custom send without a continue handler retain Try again; neither bypasses the app
+  ---
+  duration_ms: 26.083125
+  type: 'test'
+  ...
+# Subtest: app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice
+ok 7 - app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice
+  ---
+  duration_ms: 23.022125
+  type: 'test'
+  ...
+# Subtest: the default switch reopens and connects before continuing; the stored notices replace the actions
+ok 8 - the default switch reopens and connects before continuing; the stored notices replace the actions
+  ---
+  duration_ms: 18.133292
+  type: 'test'
+  ...
+# Subtest: a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions
+ok 9 - a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions
+  ---
+  duration_ms: 33.52925
+  type: 'test'
+  ...
+# Subtest: empty conversation hides model; header switches Thinking only and preserves other config, sending nothing
+ok 10 - empty conversation hides model; header switches Thinking only and preserves other config, sending nothing
+  ---
+  duration_ms: 30.598834
+  type: 'test'
+  ...
+# Subtest: readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+ok 11 - readConversation, reopen and interrupt use the page routes beside the page base (autobyteus-789)
+  ---
+  duration_ms: 1.495292
+  type: 'test'
+  ...
+# Subtest: a refusal keeps its code and the node reason; an answer outside the contract is refused
+ok 12 - a refusal keeps its code and the node reason; an answer outside the contract is refused
+  ---
+  duration_ms: 0.53625
+  type: 'test'
+  ...
+# Subtest: history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+ok 13 - history becomes chat items: the first message presented, one folded activity per turn, a failed turn with Try again
+  ---
+  duration_ms: 0.3435
+  type: 'test'
+  ...
+# Subtest: a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+ok 14 - a live turn streams, shows steps, and the settle replaces it with the stored turn, keeping notes and later turns
+  ---
+  duration_ms: 1.271792
+  type: 'test'
+  ...
+# Subtest: a note that arrives while the reply streams does not cut the reply in two
+ok 15 - a note that arrives while the reply streams does not cut the reply in two
+  ---
+  duration_ms: 0.115708
+  type: 'test'
+  ...
+# Subtest: a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+ok 16 - a message sent while the agent works waits, and a stop ends running steps with the Stopped line
+  ---
+  duration_ms: 0.177208
+  type: 'test'
+  ...
+# Subtest: a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+ok 17 - a live error is the turn's end and shows in the turn until the stored TURN_FAILURE replaces it
+  ---
+  duration_ms: 0.21
+  type: 'test'
+  ...
+# Subtest: the panel brings its own neutral stylesheet with the --agent-chat-* properties
+ok 18 - the panel brings its own neutral stylesheet with the --agent-chat-* properties
+  ---
+  duration_ms: 0.096834
+  type: 'test'
+  ...
+# Subtest: tool events pass the stream validator only in their exact contract shape
+ok 19 - tool events pass the stream validator only in their exact contract shape
+  ---
+  duration_ms: 0.554125
+  type: 'test'
+  ...
+# Subtest: switching pages, option reads and mutations use the addressed member and validate their answers
+ok 20 - switching pages, option reads and mutations use the addressed member and validate their answers
+  ---
+  duration_ms: 1.187959
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 319.841042

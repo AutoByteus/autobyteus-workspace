@@ -6,7 +6,7 @@ import { readPeerOwnerNode } from "autobyteus-ts/agent/message/peer-owner-metada
 import { AgentRunEventType, type AgentRunEvent } from "../domain/agent-run-event.js";
 import type { AgentRunPreface } from "../domain/agent-run-input-preface.js";
 import type { AgentRunTurnStartOrigin } from "../domain/agent-run-event-turn-id.js";
-import { interAgentMessageRowPayload, prefaceOf, userMessageRowPayload } from "./agent-run-input-row-payloads.js";
+import { detailsOf, interAgentMessageRowPayload, prefaceOf, userMessageRowPayload } from "./agent-run-input-row-payloads.js";
 
 /** An input entering a turn (autobyteus-688 C-3): its message, the turn, and the platform notice it carried, if any. */
 export type AgentRunInputRow = Readonly<{
@@ -25,9 +25,18 @@ export type AgentRunInputRowSource = Readonly<{
 
 const text = (value: unknown): string | null => typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
 
-const notice = (runId: string, turnId: string, payload: Readonly<{ senderId: string; content: string; messageId: string | null; preface?: string }>): AgentRunEvent => ({
+const notice = (runId: string, turnId: string, payload: Readonly<{
+  senderId: string;
+  content: string;
+  messageId: string | null;
+  preface?: string;
+  details?: Readonly<Record<string, unknown>> | null;
+}>): AgentRunEvent => ({
   eventType: AgentRunEventType.SYSTEM_TASK_NOTIFICATION, runId, statusHint: null,
-  payload: { sender_id: payload.senderId, content: payload.content, message_id: payload.messageId, turn_id: turnId, ...prefaceOf(payload.preface) },
+  payload: {
+    sender_id: payload.senderId, content: payload.content, message_id: payload.messageId, turn_id: turnId,
+    ...prefaceOf(payload.preface), ...detailsOf(payload.details),
+  },
 });
 
 /**
@@ -49,7 +58,7 @@ export const inputRowEvents = (runId: string, row: AgentRunInputRow): AgentRunEv
     events.push(notice(runId, turnId, { senderId: ownPreface.senderId, content: message.content, messageId: ownPreface.noticeId }));
   } else if (presented) {
     // An input presented as a notice (a delegation's work packet, autobyteus-646 R-10): the notice, with its own id.
-    events.push(notice(runId, turnId, { senderId: presented.senderId, content: message.content, messageId: text(metadata.message_id), preface }));
+    events.push(notice(runId, turnId, { senderId: presented.senderId, content: message.content, messageId: text(metadata.message_id), preface, details: presented.details }));
   } else if (metadata.input_origin === "inter_agent_delivery") {
     events.push({ eventType: AgentRunEventType.INTER_AGENT_MESSAGE, runId, statusHint: null, payload: interAgentMessageRowPayload({
       turnId, messageId: text(metadata.message_id), senderAgentRunId: text(metadata.sender_agent_id) ?? "",

@@ -55,6 +55,17 @@ it("checks once per context, allows 0% without a live block, and never carries a
   expect([...result.launches.values()].map(item => item.launch.llmConfig)).toEqual([null, null, null]);
   expect((await run({ ...whole, settings: { effort: "high" } })).launches.size).toBe(3);
 });
+it("V55: an explicit choice accepts exhaustion memory alone but not a reader block", async () => {
+  const withReader = (blocked: boolean) => make({ read: async () => [{
+    report: { checkedAt: "now", agentRuntimes: [{ runtime: "claude_agent_sdk", name: "Claude", limits: "not reported",
+      models: [{ id: "opus", name: "Opus", exhausted: { until: "2026-12-15T18:00:00Z" },
+        ...(blocked ? { blocked: { by: "weekly", until: null } } : {}) }] }] },
+    signedOutRuntimes: new Set<string>(),
+  }] });
+  expect((await withReader(false).run(whole)).launches.size).toBe(3);
+  await expect(withReader(true).run(whole)).rejects.toThrow(/weekly/);
+});
+
 it("names the invalid fields in a multi-setting choice, not a valid sibling", async () => {
   const { run } = make();
   const singleFailure = run({ ...whole, settings: { budget: 2, effort: "ultra" } });

@@ -54,6 +54,8 @@ import { UpdateNotificationResolver } from './types/update-notifications.js';
 import { AgentRuntimesResolver } from './types/agent-runtimes.js';
 import { AvailableAgentRuntimesResolver } from './types/available-agent-runtimes.js';
 import { ModelRoutingResolver } from './types/model-routing.js';
+import { SwitchProposalResolver } from './types/switch-proposal.js';
+import { PendingRemoteStartsResolver } from './types/pending-remote-starts.js';
 import { ExtensionsResolver } from './types/extensions.js';
 
 export async function buildGraphqlSchema() {
@@ -114,6 +116,8 @@ export async function buildGraphqlSchema() {
       AgentRuntimesResolver,
       AvailableAgentRuntimesResolver,
       ModelRoutingResolver,
+      SwitchProposalResolver,
+      PendingRemoteStartsResolver,
     ],
     scalarsMap: [{ type: Date, scalar: DateTimeScalar }],
   });

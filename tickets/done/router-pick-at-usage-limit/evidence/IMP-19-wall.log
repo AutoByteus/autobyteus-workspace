@@ -1,0 +1,14 @@
+# IMP-19-wall | 2026-12-15 | macOS Node 22.23.1 pnpm 10.28.2 | IR-004 cb7ab28b17 (unit tests on same staged source)
+# E1 env -i PATH HOME=<private temp> USER TMPDIR LANG=en_US.UTF-8; no live provider
+# Extract temporary source from evidence/API-03W-wall.log as specified there; remove after test.
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/usage-limit-router-deadline-wall.test.ts --no-watch
+# Raw: /tmp/771ir4wall. Simulated tap through recorder directly, not a real switch.
+
+recorder {"at":"2026-12-15T11:50:02.665Z","agentRunId":"writer","agentDefinitionId":"writer","from":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-sol"},"to":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"chosenBy":"person","reason":null,"routerFailure":"the Model Router agent did not start in time","outcome":"switched","proposedBy":"node_fallback","accepted":true}
+read {"before":{"status":"asking","proposal":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"proposedBy":"node_fallback","reason":"the first usable runtime on this node","routerFailure":null},"beforeMs":34004,"atClose":{"status":"ready","proposal":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"proposedBy":"node_fallback","reason":"the first usable runtime on this node","routerFailure":"the Model Router agent did not start in time"},"readyMs":40102,"storedAtClose":{"at":"2026-12-15T11:49:57.562Z","agentRunId":"writer","turnId":"turn","agentDefinitionId":"writer","from":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-sol"},"need":{"kind":"usage_limit"},"proposal":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"proposedBy":"node_fallback","reason":"the first usable runtime on this node","routerFailure":"the Model Router agent did not start in time"}}
+release 41000
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41001,"routerFailure":"the Model Router agent did not start in time"}
+ ✓ tests/unit/model-routing/usage-limit-router-deadline-wall.test.ts (1 test) 41005ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  42.22s (transform 503ms, setup 164ms, import 524ms, tests 41.01s, environment 0ms)

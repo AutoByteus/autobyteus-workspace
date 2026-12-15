@@ -25,6 +25,11 @@ const PROVIDER_KEYS: Record<ThinkingProvider, string[]> = {
   typed: ['thinking_type', 'reasoning_effort'],
 };
 
+const THINKING_PARAM_KEYS = new Set(Object.values(PROVIDER_KEYS).flat());
+
+/** For displaying a recorded launch without fetching its model schema. */
+export const isThinkingParamKey = (key: string): boolean => THINKING_PARAM_KEYS.has(key);
+
 const hasKey = (
   schema: UiModelConfigSchema | null,
   key: string,

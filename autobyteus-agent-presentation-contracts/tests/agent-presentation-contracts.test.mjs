@@ -165,3 +165,18 @@ test("autobyteus-83: TURN_FAILED is a timed message with the failure's facts; er
   }
   assert.throws(() => agentPresentationMessageSchema.parse({ type: "TURN_FAILED", payload: { ...payload, error_kind: "rate_limit" } }));
 });
+
+test("a strict system notice optionally carries opaque object details beside its preface", () => {
+  const frame = (extra) => ({
+    type: "SYSTEM_TASK_NOTIFICATION",
+    payload: { sender: { kind: "system", sender_id: "system.test" }, content: "Continue.", message_id: "n",
+      occurred_at: NODE_TIME, preface: "Earlier work.", ...extra },
+  });
+  const details = { kind: "sample", nested: { choice: null } };
+  for (const message of [frame({}), frame({ details })]) {
+    assert.deepEqual(agentPresentationMessageSchema.parse(message), message);
+  }
+  for (const invalid of [{ details: [] }, { details: "bad" }, { extra: details }]) {
+    assert.throws(() => agentPresentationMessageSchema.parse(frame(invalid)));
+  }
+});

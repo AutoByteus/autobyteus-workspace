@@ -78,6 +78,8 @@ export interface SystemTaskNotificationSegment {
    * its block's (autobyteus-688 C-5: a notice of no turn is its own unit).
    */
   turnId?: string | null;
+  /** Opaque display data for this notice, absent on older frames. */
+  details?: Record<string, unknown>;
   /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
   preface?: string;
 }

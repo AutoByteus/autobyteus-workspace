@@ -105,6 +105,29 @@ describe("BuiltInAgentBootstrapper", () => {
     await expect(fs.stat(dailyAssistantAgentDir())).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  it("installs the Model Router's configured skills and restores their exact contents on the next startup", async () => {
+    const services = createServices();
+    const skills = ["answer-runtime-request", "learn-routing-knowledge"];
+    const installed = path.join(agentDir(MODEL_ROUTER_AGENT_DEFINITION_ID), "skills");
+    const verifyMirror = async () => {
+      const result = await bootstrapBuiltInAgents(services);
+      expect(resultFor(result, MODEL_ROUTER_AGENT_DEFINITION_ID)).toMatchObject({ syncedSkills: true, resolved: true });
+      const router = await services.agentDefinitionService.getAgentDefinitionById(MODEL_ROUTER_AGENT_DEFINITION_ID);
+      expect(router).toMatchObject({ skillScope: "CONFIGURED", skillNames: skills });
+      expect((await fs.readdir(installed)).sort()).toEqual(skills);
+      for (const name of skills) {
+        const template = await readTemplate("model-router", path.join("skills", name, "SKILL.md"));
+        await expect(fs.readFile(path.join(installed, name, "SKILL.md"), "utf8")).resolves.toBe(template);
+      }
+    };
+
+    await verifyMirror();
+    await fs.writeFile(path.join(installed, "answer-runtime-request", "SKILL.md"), "previous build");
+    await fs.rm(path.join(installed, "learn-routing-knowledge", "SKILL.md"));
+    await fs.mkdir(path.join(installed, "retired-skill"));
+    await verifyMirror();
+  });
+
   it("leaves the old compactor source intact and preserves standalone local agents", async () => {
     await fs.mkdir(compactorAgentDir(), { recursive: true });
     const staleCompactorMd = serializeAgentMd(

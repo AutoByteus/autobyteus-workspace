@@ -7,6 +7,19 @@ export const SetModelRoutingEnabled = gql`
   }
 `
 
+export const SetModelRoutingTimeLimit = gql`
+  mutation SetModelRoutingTimeLimit($minutes: Int!) {
+    setModelRoutingTimeLimit(minutes: $minutes)
+  }
+`
+
+/** Auto-approve (autobyteus-771): a run switches to the router's proposal by itself at a usage limit; answers the new status. */
+export const SetModelRoutingAutoApprove = gql`
+  mutation SetModelRoutingAutoApprove($enabled: Boolean!) {
+    setModelRoutingAutoApprove(enabled: $enabled)
+  }
+`
+
 /** Sets the Model Router agent's launch configuration (runtime, model, model settings); answers the new status. */
 export const SetModelRouterLaunch = gql`
   mutation SetModelRouterLaunch($runtimeKind: String!, $llmModelIdentifier: String!, $llmConfig: JSON) {

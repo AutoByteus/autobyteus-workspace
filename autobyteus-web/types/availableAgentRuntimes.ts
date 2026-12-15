@@ -24,6 +24,8 @@ export interface AvailableModel {
   id: string
   name: string
   contextTokens?: number
+  /** Present on focused runtime reports. */
+  settings?: Array<{ name: string; type: string; values?: unknown[]; default?: unknown; minimum?: number; maximum?: number; description?: string }>
   blocked?: ModelBlock
 }
 

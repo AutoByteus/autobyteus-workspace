@@ -432,3 +432,36 @@ describe('activeContextStore selected workspace recovery', () => {
     expect(useActiveContextStore().activeWorkspaceTarget?.workspaceRootPath).toBe('/owned/B');
   });
 });
+
+describe('activeRunRoot follows the conversation binding, not the view that opened it (CR-001)', () => {
+  beforeEach(() => { setActivePinia(createPinia()); });
+
+  const agent = { kind: 'run', runId: 'worker' };
+  const team = { kind: 'teamMember', teamRunId: 'task-team', agentRunId: 'worker', memberAddress: '/worker' };
+  const org = { kind: 'agentOrgMember', orgRunId: 'org', agentRunId: 'worker', memberAddress: '/worker' };
+  const peer = { kind: 'peerRun', nodeId: 'other', runId: 'remote', agentRunId: 'worker' };
+  it.each([
+    ['standalone_agent', agent, { kind: 'agent', runId: 'worker' }],
+    ['standalone_team_member', team, { kind: 'agent_team', runId: 'task-team' }],
+    ['standalone_team_member', agent, { kind: 'agent', runId: 'worker' }],
+    ['agent_org_direct_agent', org, { kind: 'agent_org', runId: 'org' }],
+    ['agent_org_team_member', org, { kind: 'agent_org', runId: 'org' }],
+    ['agent_run_task_agent', agent, { kind: 'agent', runId: 'worker' }],
+    ['agent_run_task_team_member', team, { kind: 'agent_team', runId: 'task-team' }],
+    ['agent_org_task_agent', agent, { kind: 'agent', runId: 'worker' }],
+    ['agent_org_task_team_member', team, { kind: 'agent_team', runId: 'task-team' }],
+    ['agent_org_task_agent', peer, null],
+  ] as const)('%s browsing %j', (kind, browse, expected) => {
+    const active = useActiveContextStore();
+    expect(active.activeRunRoot).toBeNull();
+    // Supply the selected target at the workspace boundary, with distinct owner and view identities.
+    useAgentContextsStore().runs.set('parent', createAgentContext('parent'));
+    vi.spyOn(useAgentRunCollaborationStore(), 'childTargetFor').mockReturnValue({
+      kind, browse, context: createAgentContext('worker'), access: 'live',
+      viewRun: { runId: 'parent' }, root: { orgRunId: 'org' }, team: { rootKind: 'agent_team', rootRunId: 'parent-team' },
+    } as never);
+    useAgentSelectionStore().selectRun('parent', 'agent');
+    expect(active.activeRunRoot).toEqual(expected);
+    expect(active.canContinueFailedTurn('worker')).toBe(expected !== null);
+  });
+});

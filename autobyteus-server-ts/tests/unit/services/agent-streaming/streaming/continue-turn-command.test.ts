@@ -26,7 +26,7 @@ describe("ContinueTurnCommand", () => {
     expect(message.type).toBe(ServerMessageType.CONTINUE_TURN_RESULT);
     expect(message.payload).toEqual({ agent_run_id: "run-1", turn_id: "turn-1", outcome: "accepted", reason: null });
     expect(h.standaloneInputTarget).toHaveBeenCalledExactlyOnceWith("run-1");
-    expect(h.continueTurn).toHaveBeenCalledExactlyOnceWith({ target: h.target, turnId: "turn-1", switchTo: null });
+    expect(h.continueTurn).toHaveBeenCalledExactlyOnceWith({ target: h.target, root: { kind: "agent", runId: "run-1" }, turnId: "turn-1", switchTo: null });
   });
 
   it("refuses a malformed settings object before a switch", async () => {

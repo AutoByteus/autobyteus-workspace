@@ -1,0 +1,446 @@
+API-03R11-continuation | macOS 2026-12-15 | API-REV-011 CRR-027 0e21557f80. See API-00R11-skills.log for clean(). tfc=autobyteus-server-ts/tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts
+clean RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR="$D/tfc18" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${tfc#*/}" --no-watch --maxWorkers=1 -t 'TFC-03 |TFC-04[cefhk]|TFC-0[68] |TFC-1[267] |TFC-820 '
+     ✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new laun
+     ✓ TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue  5745ms
+     ✓ TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue  4175ms
+     ✓ TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue  4072ms
+     ✓ TFC-04k an Org running, a direct agent unit: Switch and continue  4244ms
+     ✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member  3629ms
+     ✓ TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continue
+     ✓ TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org)  5893ms
+     ✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued  98006ms
+     ✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick  3949ms
+     ✓ TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn  1936ms
+     ✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available  2233ms
+ Test Files  1 passed (1)
+      Tests  12 passed | 17 skipped (29)
+   Duration  149.35s (transform 268ms, setup 151ms, import 254ms, tests 148.39s, environment 0ms)
+TFC-03 {
+  "teamRunId": "turn_failure_team_2dfe8b_14f9f8f8959344e8804e6ef3f1dbb428",
+  "lead": "lead_7fe380_428bbf26163b4f7fbe7ec1e63e8314c9",
+  "picker": {
+    "checkedAt": "2026-12-15T17:20:56.980Z",
+    "agentRuntimes": [
+      {
+        "runtime": "codex_app_server",
+        "name": "Codex App Server",
+        "limits": [
+          {
+            "name": "5-hour",
+            "remainingPercent": 90,
+            "resetsAt": "2026-12-15T20:21:00.000Z"
+          },
+          {
+            "name": "Weekly",
+            "remainingPercent": 80,
+            "resetsAt": "2026-12-16T20:21:00.000Z"
+          }
+        ],
+        "models": [
+          {
+            "id": "gpt-e2e",
+            "name": "GPT E2E (default reasoning: medium)"
+          }
+        ]
+      },
+      {
+        "runtime": "autobyteus",
+        "name": "AutoByteus",
+        "providers": [
+          {
+            "provider": "LM Studio",
+            "limits": "not reported",
+            "models": [
+              {
+                "id": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+                "name": "turn-failure-fixture",
+                "contextTokens": 65536
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pick": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858"
+  },
+  "continueRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <node>/memory/agent_teams/turn_failure_team_2dfe8b_14f9f8f8959344e8804e6ef3f1dbb428/lead_7fe380_428bbf26163b4f7fbe7ec1e63e8314c9/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <node>/memory/agent_teams/turn_failure_team_2dfe8b_14f9f8f8959344e8804e6ef3f1dbb428/lead_7fe380_428bbf26163b4f7fbe7ec1e63e8314c9/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-15 | 610 B, 6 lines\n  work_journal_active.md | 2026-12-15 | 513 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off.",
+  "launch": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "workspaceRootPath": "<node>/workspace"
+  },
+  "marker": "Agent runtime changed from Codex App Server (gpt-e2e) to AutoByteus (turn-failure-fixture:lmstudio@127.0.0.1:49858).",
+  "rows": [
+    [
+      "system_task_notification",
+      "system.runtime_handover",
+      "Agent runtime changed from Codex App Server (gpt-e2e) to AutoByteus (turn-failure-fixture:lmstudio@127.0.0.1:49858)."
+    ],
+    [
+      "system_task_notification",
+      "system.failed_turn_continue",
+      "Continue the task where it was left off."
+    ]
+  ]
+}
+TFC-04e {
+  "orgRunId": "turn_failure_org_2469da_4c8eca96e2d64d419826834ff9256ee4",
+  "picker": {
+    "checkedAt": "2026-12-15T17:21:03.513Z",
+    "agentRuntimes": [
+      {
+        "runtime": "codex_app_server",
+        "name": "Codex App Server",
+        "limits": [
+          {
+            "name": "5-hour",
+            "remainingPercent": 90,
+            "resetsAt": "2026-12-15T20:21:00.000Z"
+          },
+          {
+            "name": "Weekly",
+            "remainingPercent": 80,
+            "resetsAt": "2026-12-16T20:21:00.000Z"
+          }
+        ],
+        "models": [
+          {
+            "id": "gpt-e2e",
+            "name": "GPT E2E (default reasoning: medium)"
+          }
+        ]
+      },
+      {
+        "runtime": "autobyteus",
+        "name": "AutoByteus",
+        "providers": [
+          {
+            "provider": "LM Studio",
+            "limits": "not reported",
+            "models": [
+              {
+                "id": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+                "name": "turn-failure-fixture",
+                "contextTokens": 65536
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pick": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858"
+  },
+  "switchedRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <node>/memory/agent_teams/turn_failure_squad_637ef0_068d8ba912a345a2bc745b0ccfd1b774/reviewer_913637_6faa1fe5eb384a3f957f13b72dd295c9/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <node>/memory/agent_teams/turn_failure_squad_637ef0_068d8ba912a345a2bc745b0ccfd1b774/reviewer_913637_6faa1fe5eb384a3f957f13b72dd295c9/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-15 | 628 B, 6 lines\n  work_journal_active.md | 2026-12-15 | 517 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off."
+}
+TFC-04f {
+  "orgRunId": "turn_failure_org_193221_45d4e36b333c4cf297f1db61f1a1e27e",
+  "picker": {
+    "checkedAt": "2026-12-15T17:21:07.288Z",
+    "agentRuntimes": [
+      {
+        "runtime": "codex_app_server",
+        "name": "Codex App Server",
+        "limits": [
+          {
+            "name": "5-hour",
+            "remainingPercent": 90,
+            "resetsAt": "2026-12-15T20:21:00.000Z"
+          },
+          {
+            "name": "Weekly",
+            "remainingPercent": 80,
+            "resetsAt": "2026-12-16T20:21:00.000Z"
+          }
+        ],
+        "models": [
+          {
+            "id": "gpt-e2e",
+            "name": "GPT E2E (default reasoning: medium)"
+          }
+        ]
+      },
+      {
+        "runtime": "autobyteus",
+        "name": "AutoByteus",
+        "providers": [
+          {
+            "provider": "LM Studio",
+            "limits": "not reported",
+            "models": [
+              {
+                "id": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+                "name": "turn-failure-fixture",
+                "contextTokens": 65536
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pick": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858"
+  },
+  "switchedRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <node>/memory/agent_teams/turn_failure_squad_635cb0_eed203e292d24bebb28703d30c2904b0/reviewer_8c60a4_ab71d4fbffdc46f7bf8d41be3b50903b/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <node>/memory/agent_teams/turn_failure_squad_635cb0_eed203e292d24bebb28703d30c2904b0/reviewer_8c60a4_ab71d4fbffdc46f7bf8d41be3b50903b/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-15 | 628 B, 6 lines\n  work_journal_active.md | 2026-12-15 | 517 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off."
+}
+TFC-04h {
+  "orgRunId": "turn_failure_org_71d50e_4ecd8609873a4665aeba6becd1f75099",
+  "picker": {
+    "checkedAt": "2026-12-15T17:21:11.409Z",
+    "agentRuntimes": [
+      {
+        "runtime": "codex_app_server",
+        "name": "Codex App Server",
+        "limits": [
+          {
+            "name": "5-hour",
+            "remainingPercent": 90,
+            "resetsAt": "2026-12-15T20:21:00.000Z"
+          },
+          {
+            "name": "Weekly",
+            "remainingPercent": 80,
+            "resetsAt": "2026-12-16T20:21:00.000Z"
+          }
+        ],
+        "models": [
+          {
+            "id": "gpt-e2e",
+            "name": "GPT E2E (default reasoning: medium)"
+          }
+        ]
+      },
+      {
+        "runtime": "autobyteus",
+        "name": "AutoByteus",
+        "providers": [
+          {
+            "provider": "LM Studio",
+            "limits": "not reported",
+            "models": [
+              {
+                "id": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+                "name": "turn-failure-fixture",
+                "contextTokens": 65536
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pick": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858"
+  },
+  "switchedRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <node>/memory/agents/worker_b8881f_e1077e4635c441c0966c4b5592e13885/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <node>/memory/agents/worker_b8881f_e1077e4635c441c0966c4b5592e13885/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-15 | 621 B, 6 lines\n  work_journal_active.md | 2026-12-15 | 515 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off."
+}
+TFC-04k {
+  "orgRunId": "turn_failure_org_4b0be7_b8c1179381d44a6e8356885ba73124a3",
+  "picker": {
+    "checkedAt": "2026-12-15T17:21:15.438Z",
+    "agentRuntimes": [
+      {
+        "runtime": "codex_app_server",
+        "name": "Codex App Server",
+        "limits": [
+          {
+            "name": "5-hour",
+            "remainingPercent": 90,
+            "resetsAt": "2026-12-15T20:21:00.000Z"
+          },
+          {
+            "name": "Weekly",
+            "remainingPercent": 80,
+            "resetsAt": "2026-12-16T20:21:00.000Z"
+          }
+        ],
+        "models": [
+          {
+            "id": "gpt-e2e",
+            "name": "GPT E2E (default reasoning: medium)"
+          }
+        ]
+      },
+      {
+        "runtime": "autobyteus",
+        "name": "AutoByteus",
+        "providers": [
+          {
+            "provider": "LM Studio",
+            "limits": "not reported",
+            "models": [
+              {
+                "id": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+                "name": "turn-failure-fixture",
+                "contextTokens": 65536
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "pick": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858"
+  },
+  "switchedRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in <node>/memory/agents/worker_bd6d1d_7c537956db3a405b8dafd08e154d71d9/work_journal/. The previous agent's most recent work is in work_journal_000001.md.\nBefore you reply or continue the work, read <node>/memory/agents/worker_bd6d1d_7c537956db3a405b8dafd08e154d71d9/work_journal/work_journal_000001.md completely, from its first line to its last.\nIf it is long, read it in parts until you reach the end.\nwork_journal_active.md starts with this hand-over; your own work is recorded there from now on.\n\nAll journal files, oldest first (the earlier ones are there if you need to look further back):\n  work_journal_000001.md | 2026-12-15 | 621 B, 6 lines\n  work_journal_active.md | 2026-12-15 | 515 B, 5 lines\n\nEach entry is one line, such as \"[HH:MM:SS] User: …\", \"Agent: …\" or \"Command: … → ok\", and ends with a\nlink to the full record. Long output is shortened.\n\nContinue the task where it was left off."
+}
+TFC-04c {
+  "orgRunId": "turn_failure_org_0ca18a_4096c2280ef64e24901a83470fbc3c2c",
+  "continued": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_0ca18a_4096c2280ef64e24901a83470fbc3c2c",
+    "command_id": "e2e-4fbb7699-9777-4a23-adc8-8ba992f21d79",
+    "target_agent_run_id": "worker_f1c9ce_56c9d26ddd144878abf22cd6942e50a2",
+    "turn_id": "fake-thread-1812-3-turn-1812-4",
+    "outcome": "accepted",
+    "reason": null
+  },
+  "switched": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_0ca18a_4096c2280ef64e24901a83470fbc3c2c",
+    "command_id": "e2e-1bbcdd9f-5b38-454b-863b-941363803609",
+    "target_agent_run_id": "reviewer_74b2ea_6724e98fb0fa47e09a11403cc6486290",
+    "turn_id": "fake-thread-1812-4-turn-1812-3",
+    "outcome": "accepted",
+    "reason": null
+  }
+}
+TFC-16 {
+  "orgRunId": "turn_failure_org_980fe0_2532ba89d6064556bc3c5c40097472ac",
+  "worker": "worker_c95eaf_0fb3c29febd94bc199c783d898574c38",
+  "continueRequest": "[System: runtime hand-over]\nAnother agent worked on this run before you and kept a work journal as it went. You are taking over.\n\nThe journals are in /private/v",
+  "switches": [
+    {
+      "at": "2026-12-15T17:21:25.413Z",
+      "agentRunId": "worker_c95eaf_0fb3c29febd94bc199c783d898574c38",
+      "agentDefinitionId": "worker-c95eaf",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": "the Model Router is not active (Claude Agent SDK is signed out)",
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+        "llmConfig": {}
+      },
+      "chosenBy": "node_fallback",
+      "reason": "most used on this node in the last 30 days",
+      "outcome": "switched"
+    }
+  ],
+  "launch": {
+    "runtimeKind": "autobyteus",
+    "llmModelIdentifier": "turn-failure-fixture:lmstudio@127.0.0.1:49858",
+    "llmConfig": null,
+    "autoExecuteTools": true,
+    "workspaceRootPath": "<node>/workspace"
+  }
+}
+TFC-17 {
+  "orgRunId": "turn_failure_org_d838fd_f2409d0ff3374f3d9dd60ec458e17d56",
+  "archived": {
+    "success": true,
+    "message": "AgentOrg run 'turn_failure_org_d838fd_f2409d0ff3374f3d9dd60ec458e17d56' archived."
+  },
+  "answer": {
+    "root_subject_kind": "agent_org",
+    "root_run_id": "turn_failure_org_d838fd_f2409d0ff3374f3d9dd60ec458e17d56",
+    "command_id": "e2e-f385025c-4c8e-4df0-a1d4-f411be1b9bff",
+    "target_agent_run_id": "worker_ba8852_b2007672301e455b991acebf0402af71",
+    "turn_id": "fake-thread-1812-7-turn-1812-8",
+    "outcome": "switch_refused",
+    "reason": "the run was archived"
+  }
+}
+TFC-06 [
+  {
+    "order": "continue-first",
+    "winner": "continue",
+    "plain": "accepted",
+    "switching": "already_continued"
+  },
+  {
+    "order": "switch-first",
+    "winner": "switch_and_continue",
+    "plain": "already_continued",
+    "switching": "accepted"
+  }
+]
+TFC-08 {
+  "runId": "tfc_08_d58866_9748088c71e847c3bbd0db98e3e5d3a3",
+  "refusals": [
+    {
+      "agent_run_id": "tfc_08_d58866_9748088c71e847c3bbd0db98e3e5d3a3",
+      "turn_id": "fake-thread-1812-10-turn-1812-12",
+      "outcome": "switch_refused",
+      "reason": "no-such-model:e2e can't run now: its runtime does not offer it"
+    },
+    {
+      "agent_run_id": "tfc_08_d58866_9748088c71e847c3bbd0db98e3e5d3a3",
+      "turn_id": "fake-thread-1812-10-turn-1812-12",
+      "outcome": "switch_refused",
+      "reason": "x can't run now: its runtime does not offer it"
+    }
+  ],
+  "accepted": {
+    "agent_run_id": "tfc_08_d58866_9748088c71e847c3bbd0db98e3e5d3a3",
+    "turn_id": "fake-thread-1812-10-turn-1812-12",
+    "outcome": "accepted",
+    "reason": null
+  }
+}
+TFC-12 {
+  "reading": {
+    "checkedAt": "2026-12-15T17:23:15.865Z",
+    "agentRuntimes": [
+      {
+        "runtime": "codex_app_server",
+        "name": "Codex App Server",
+        "limits": [
+          {
+            "name": "5-hour",
+            "remainingPercent": 0,
+            "resetsAt": "2026-12-15T20:21:00.000Z"
+          },
+          {
+            "name": "Weekly",
+            "remainingPercent": 80,
+            "resetsAt": "2026-12-16T20:21:00.000Z"
+          }
+        ],
+        "models": [
+          {
+            "id": "gpt-e2e",
+            "name": "GPT E2E (default reasoning: medium)",
+            "blocked": {
+              "until": "2026-12-15T20:21:00.000Z",
+              "by": "5-hour"
+            },
+            "exhausted": {
+              "until": "2026-12-15T20:21:00.000Z"
+            }
+          }
+        ]
+      },
+      {
+        "runtime": "autobyteus",
+        "name": "AutoByteus",
+        "providers": []
+      }
+    ]
+  },
+  "suggestion": null
+}

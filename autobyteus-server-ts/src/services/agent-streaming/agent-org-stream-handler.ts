@@ -257,7 +257,7 @@ export class AgentOrgStreamHandler {
     const input = unit ? await this.unitInputTarget(unit, target) : null;
     if (!input) return answer(NOT_CONTINUABLE);
     answer(await this.continuation.continueTurn({
-      target: input, turnId, switchTo: switchChoiceOf(switchTo),
+      target: input, root: { kind: "agent_org", runId: orgRunId }, turnId, switchTo: switchChoiceOf(switchTo),
     }));
   }
 

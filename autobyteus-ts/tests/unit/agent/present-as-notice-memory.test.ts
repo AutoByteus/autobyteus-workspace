@@ -67,15 +67,21 @@ afterEach(() => {
 
 describe('an input presented as a notice (autobyteus-646 R-10)', () => {
   it('round-trips the tag and rejects a malformed one', () => {
-    expect(readPresentAsNotice(presentAsNoticeMetadata({ senderId: SENDER }))).toEqual({ senderId: SENDER });
+    expect(readPresentAsNotice(presentAsNoticeMetadata({ senderId: SENDER }))).toEqual({ senderId: SENDER, details: null });
+    const details = { kind: 'sample', nested: { choice: 'new' } };
+    expect(readPresentAsNotice(presentAsNoticeMetadata({ senderId: SENDER, details }))).toEqual({ senderId: SENDER, details });
+    for (const invalid of [42, 'text', []]) {
+      expect(readPresentAsNotice({ present_as_notice: { sender_id: SENDER, details: invalid } })).toEqual({ senderId: SENDER, details: null });
+    }
     expect(readPresentAsNotice({ present_as_notice: { sender_id: ' ' } })).toBeNull();
     expect(readPresentAsNotice({ present_as_notice: 'x' })).toBeNull();
     expect(readPresentAsNotice({})).toBeNull();
   });
 
   it('with a preface combined in: two notice traces (the preface, then the input from its sender), no user trace; the model reads both', async () => {
+    const details = { kind: 'sample', nested: { settings: { thinking: 'high' } } };
     const message = new AgentInputUserMessage(`${HANDOVER}\n\n${CONTINUE}`, SenderType.SYSTEM, null, {
-      message_id: 'continue-1', ...presentAsNoticeMetadata({ senderId: SENDER }),
+      message_id: 'continue-1', ...presentAsNoticeMetadata({ senderId: SENDER, details }),
       ...platformInputPrefaceMetadata({ content: HANDOVER, senderId: 'system.runtime_handover', originalContent: CONTINUE, noticeId: 'handover-1' }),
     });
     const { traces, userEntry } = await ingestAndAssemble(message);
@@ -83,6 +89,11 @@ describe('an input presented as a notice (autobyteus-646 R-10)', () => {
       ['system_task_notification', HANDOVER, 'system.runtime_handover', 'handover-1'],
       ['system_task_notification', CONTINUE, SENDER, 'continue-1'],
     ]);
+    expect(traces[0]!.toDict()).not.toHaveProperty('details');
+    const stored = traces[1]!.toDict();
+    expect(stored.details).toEqual(details);
+    expect(RawTraceItem.fromDict(stored).details).toEqual(details);
+    expect(RawTraceItem.fromDict({ ...stored, details: [] }).details).toBeUndefined();
     expect(userEntry.content).toBe(`${HANDOVER}\n\n${CONTINUE}`);
   });
 

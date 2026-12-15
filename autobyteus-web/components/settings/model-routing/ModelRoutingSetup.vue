@@ -71,7 +71,11 @@ const emit = defineEmits<{
 const { t } = useLocalization()
 
 const enabled = computed(() => props.status?.enabled ?? false)
-const controlsDisabled = computed(() => !enabled.value || props.saving)
+/**
+ * The router's launch can be chosen unless the switch is off (autobyteus-771: "on but not configured" is effectively off,
+ * and choosing the router's runtime and model is what turns it on).
+ */
+const controlsDisabled = computed(() => !props.status || props.status.reasonCode === 'OFF' || props.saving)
 const controls = useModelRouterLaunchControls(toRef(props, 'status'), (launch) => emit('choose-launch', launch))
 const modelOptions = computed(() => buildModelOptions(controls.thinkingSchema.value, controls.llmConfig.value, {
   default: t('chat.modelOption.default'),

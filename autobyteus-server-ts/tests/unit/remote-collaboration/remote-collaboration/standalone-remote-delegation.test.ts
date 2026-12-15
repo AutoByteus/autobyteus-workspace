@@ -230,7 +230,8 @@ const buildNode = async (input: Readonly<{
   { getRuntimeAvailability: vi.fn(async (runtimeKind: RuntimeKind) => ({ runtimeKind, enabled: true, reason: null })) }, NO_MODEL_ROUTING, { read: async () => null });
   const gateway = new PeerGateway({
     ownNodeId: async () => input.nodeId, peers: peerDirectory, receivedFiles: peerFiles.receivedFiles,
-    delegatedRuns: new RemoteDelegationReceiver({ admission: () => admission, catalogPort: new NodeCatalogPort(path.join(memoryDir, "temp_workspace")),
+    availableAgentRuntimes: { list: async () => ({ accepted: true, report: { checkedAt: T0, agentRuntimes: [] } }) },
+    delegatedRuns: new RemoteDelegationReceiver({ suggestions: { fallbackLaunch: async () => null }, admission: () => admission, catalogPort: new NodeCatalogPort(path.join(memoryDir, "temp_workspace")),
       starter: new DelegatedRunStarter({ teamRuns: {} as never, agentRuns: { prepareAgentRun: vi.fn(async (request) => {
       const runId = `publisher_r${++prepared}`;
       metadata.set(runId, { runId, agentDefinitionId: request.agentDefinitionId, workspaceRootPath: request.workspaceRootPath,
@@ -491,8 +492,9 @@ describe("remote delegation between two standalone runs, in process (slice 1 ste
     await expect(delegate(a, { node: "nas" })).resolves.toMatchObject({ delegated: false, message: expect.stringContaining('No peer node named "nas"') });
     await expect(delegate(a, { recipient_address: "/unknown" })).resolves.toEqual({ delegated: false, message: 'Node "docker" has no Agent or Agent Team at /unknown that can be delegated to. If you have list_available_agents, call it with this node to see what it offers.' });
     b.models.available = false;
-    await expect(delegate(a)).resolves.toEqual({ delegated: false,
-      message: `The Agent Publisher on node "docker" cannot run there: its default model cannot be used: 'sonnet' is no longer offered by Claude Agent SDK, and Model Routing is off on node "docker".` });
+    await expect(delegate(a)).resolves.toMatchObject({ delegated: false,
+      pending: { pendingStartId: expect.stringMatching(/^ps_/), node: "docker", target: "publisher" },
+      message: expect.stringContaining('Waiting for the person to choose a runtime for publisher on node "docker"') });
     b.models.available = true;
     bPaired = false;
     await expect(delegate(a)).resolves.toEqual({ delegated: false, message: 'Node "docker" does not have this node registered as a peer, so it refused the request.' });

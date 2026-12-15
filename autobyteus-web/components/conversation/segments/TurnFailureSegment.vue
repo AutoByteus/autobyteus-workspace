@@ -52,8 +52,11 @@
         </p>
 
         <TurnFailureSwitchPicker
-          v-if="open && pickerOpen"
-          :agent-definition-id="agentDefinitionId"
+          v-if="open && pickerOpen && pickerRoot"
+          :root="pickerRoot"
+          :agent-run-id="runId"
+          :turn-id="segment.turnId"
+          :error-kind="segment.errorKind"
           :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
           :submitting="segment.pending === 'switch'"
           @submit="onSwitch"
@@ -145,7 +148,8 @@ const onContinue = () => { void active.continueFailedTurnOf(props.segment, null)
  * another model (TR-008, UXJ-005).
  */
 const pickerOpen = ref(false);
-const agentDefinitionId = computed(() => active.activeAgentContext?.config.agentDefinitionId ?? '');
+/** The conversation's root: the card's switch proposal is read for it (autobyteus-771). */
+const pickerRoot = computed(() => active.activeRunRoot);
 const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
 watch(open, (value) => { if (!value) pickerOpen.value = false; });
 </script>

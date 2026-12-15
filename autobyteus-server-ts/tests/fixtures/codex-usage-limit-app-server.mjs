@@ -7,8 +7,9 @@
 //   (an ISO time), so the runtime's limits read shows the model blocked; otherwise 10 % used.
 //   Mode "credits" reports the same 0 % remaining but has credits for a successful turn. `"reported": false` in
 //   the state keeps the read at 10 % while turns fail (a limit the runtime's read does not show yet);
-// - turn/start: `turn/started`, then, by the state file CODEX_FAKE_STATE ({"mode":"ok"|"limit"|"credits"}, read per turn):
+// - turn/start: `turn/started`, then, by the state file CODEX_FAKE_STATE ({"mode":"ok"|"limit"|"error"|"credits"}, read per turn):
 //   ok    -> one agent message "CODEX_OK <n>" and `turn/completed` (completed);
+//   error -> same terminal signals for an ordinary server error, not a usage limit.
 //   limit -> the three terminal errors of one turn, as Codex sends them for a used-up limit: the `error` notification
 //            (codexErrorInfo usageLimitExceeded, willRetry false), `thread/status/changed` to failed, and
 //            `turn/completed` (failed, the same codexErrorInfo); `HOLD_LIMIT:<ms>` in a turn's text holds them that long.
@@ -29,6 +30,22 @@ const resetSeconds = () => Math.floor(Date.parse(process.env.CODEX_FAKE_RESET_AT
 let nextThread = 1;
 let nextTurn = 1;
 const threadModels = new Map();
+// RC-771H only. Exercise the Agent Tools descriptor handed to the test Codex thread, never a real Codex account.
+const delegatedTools = new Map();
+const callBudgetProbe = async (server) => {
+  const local = new URL(server.url);
+  if (!['127.0.0.1', 'localhost'].includes(local.hostname) || local.protocol !== 'http:'
+    || !server.enabled_tools.includes('delegate_task') || server.tool_timeout_sec !== 3600) throw new Error('Bad test thread configuration');
+  const { Client, StreamableHTTPClientTransport } = await import('@modelcontextprotocol/client');
+  const client = new Client({ name: 'codex-peer-budget-fixture', version: '1.0.0' });
+  try {
+    await client.connect(new StreamableHTTPClientTransport(local));
+    const reply = await client.callTool({ name: 'delegate_task', arguments: {
+      node: 'beta-node', recipient_address: '/blank_slate', description: 'Peer budget V48. Reply OK.',
+    } }, { timeout: server.tool_timeout_sec * 1000 });
+    return 'CALLED:' + JSON.stringify(reply);
+  } finally { await client.close(); }
+};
 const send = value => process.stdout.write(`${JSON.stringify(value)}\n`);
 const notify = (method, params) => send({ method, params });
 const textOf = (input) => (Array.isArray(input) ? input : []).map((part) => typeof part?.text === 'string' ? part.text : '').join('\n');
@@ -55,6 +72,7 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
   if (method === 'thread/start') {
     const threadId = `fake-thread-${process.pid}-${nextThread++}`;
     threadModels.set(threadId, params.model ?? MODEL);
+    if (process.env.CODEX_FAKE_PEER_BUDGET === '1') delegatedTools.set(threadId, params.config?.mcp_servers?.autobyteus_agent_tools);
     result = { thread: { id: threadId }, model: params.model ?? MODEL };
   }
   if (method === 'thread/resume') result = { thread: { id: params.threadId }, model: params.model ?? MODEL };
@@ -62,7 +80,8 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
     // A turn id is unique across processes, as Codex's are: a node restart resumes a thread in a new process whose counter starts at 1 again,
     // and two turns of one thread with one id (the failed turn and the continue turn) are one turn to every client (autobyteus-83, MSP-83-3).
     const turn = { id: `${params.threadId}-turn-${process.pid}-${nextTurn++}` };
-    const mode = state().mode === 'limit' ? 'limit' : 'ok';
+    const requested = state().mode;
+    const mode = requested === 'limit' || requested === 'error' ? requested : 'ok';
     if (process.env.CODEX_FAKE_LOG) {
       appendFileSync(process.env.CODEX_FAKE_LOG, `${JSON.stringify({ threadId: params.threadId, turnId: turn.id,
         model: params.model ?? threadModels.get(params.threadId) ?? null, effort: params.effort ?? null, text: textOf(params.input), mode })}\n`);
@@ -70,13 +89,17 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
     send({ id, result: { turn } });
     notify('turn/started', { threadId: params.threadId, turn });
     if (mode === 'ok') {
-      const item = { type: 'agentMessage', id: `${turn.id}-msg`, text: `CODEX_OK ${turn.id}` };
+      const probe = process.env.CODEX_FAKE_PEER_BUDGET === '1' && textOf(params.input).includes('CASE:RC-771H');
+      const text = probe ? await callBudgetProbe(delegatedTools.get(params.threadId)) : `CODEX_OK ${turn.id}`;
+      const item = { type: 'agentMessage', id: `${turn.id}-msg`, text };
       notify('item/started', { threadId: params.threadId, turnId: turn.id, item: { ...item, text: '' } });
       notify('item/agentMessage/delta', { threadId: params.threadId, turnId: turn.id, itemId: item.id, delta: item.text });
       notify('item/completed', { threadId: params.threadId, turnId: turn.id, item });
       notify('turn/completed', { threadId: params.threadId, turn: { ...turn, status: 'completed', error: null } });
     } else {
-      const error = { message: "You've hit your usage limit. Try again later.", codexErrorInfo: 'usageLimitExceeded', additionalDetails: null };
+      const error = mode === 'error'
+        ? { message: 'Model service unavailable.', codexErrorInfo: 'internalServerError', additionalDetails: null }
+        : { message: "You've hit your usage limit. Try again later.", codexErrorInfo: 'usageLimitExceeded', additionalDetails: null };
       const fail = () => {
         notify('error', { threadId: params.threadId, turnId: turn.id, error, willRetry: false });
         notify('thread/status/changed', { threadId: params.threadId, turnId: turn.id, status: { type: 'failed' } });

@@ -1,0 +1,18 @@
+# IMP-05 | 2026-12-15 | macOS, Node 22.23.1, pnpm 10.28.2, local sanitized JS environment
+# fe83bdd0e1
+# pnpm -C autobyteus-web test:nuxt TurnFailureSwitchPicker.spec TurnFailureSegment.spec DelegationLaunchCard.spec ToolCallSegmentDelegationCard.spec ModelRoutingManager.spec modelRoutingPresentation.spec switchProposalReading.spec delegationToolResult.spec demoWorld.spec RunSettingsCard.workspace.spec MobileModelSettingRows --run --maxWorkers=2
+# Original output (local temporary files): /tmp/771web4
+
+✓ components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts (18 tests) 145ms
+ ✓ components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts (13 tests) 174ms
+ ✓ components/conversation/segments/__tests__/TurnFailureSegment.spec.ts (19 tests) 118ms
+ ✓ components/conversation/__tests__/conversation-view/DelegationLaunchCard.spec.ts (12 tests) 153ms
+ ✓ demo/__tests__/web-shell/demoWorld.spec.ts (7 tests) 25ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.workspace.spec.ts (8 tests) 99ms
+ ✓ components/settings/model-routing/__tests__/llm-providers/modelRoutingPresentation.spec.ts (4 tests) 22ms
+ ✓ components/conversation/__tests__/conversation-view/ToolCallSegmentDelegationCard.spec.ts (3 tests) 15ms
+ ✓ services/runContinuation/__tests__/switchProposalReading.spec.ts (4 tests) 5ms
+ ✓ utils/__tests__/conversation-view/delegationToolResult.spec.ts (2 tests) 2ms
+ Test Files  10 passed (10)
+      Tests  90 passed (90)
+   Duration  22.40s (transform 6.64s, setup 36.57s, collect 2.54s, tests 758ms, environment 1.99s, prepare 1.17s)

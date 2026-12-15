@@ -1,0 +1,324 @@
+
+API-02R8 p91 a44a295ad7 isolated E1 (as in API-07-settings.log), 2026-12-15 UTC. Signed loopback peer traffic, test-owned scripted CLIs.
+agy REMOTE_E2E_EVIDENCE_DIR="$D/p91" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'RC-0[2-9] |RC-1[01] |RC-4[78] |RC-56 587 |RC-20 |RC-771[A-F] '
+ Test Files  1 passed (1)
+      Tests  20 passed | 50 skipped (70)
+   Duration  103.08s (transform 369ms, setup 129ms, import 402ms, tests 102.09s, environment 0ms)
+     ✓ RC-02 AC-101: before the nodes pair, delegate_task naming the other node is refused (not a peer) and nothing is sent  532ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing
+     ✓ RC-04 245 AC-202/203/204/207: beta refuses each target it can't start, with the reason, before anything starts; nothing is left on alpha  4078ms
+     ✓ RC-05 AC-104/105: a standalone delegator delegates to Publisher on beta and the two runs message each other both ways (view open)  3367ms
+     ✓ RC-06 AC-104/105/107, 492 DS-006, 587 RF-14: a Team coordinator delegates; messages both ways with the Team view open; a later local message appears; the
+     ✓ RC-07 AC-104/105: an Org member delegates; messages both ways with the Org view open; a later local message appears  1872ms
+     ✓ RC-08 AC-107, 492 REQ-010, 587 RF-14: without node, an unlinked sender on alpha is told the node to pass, one on beta gets the not-running refusal; forge
+     ✓ RC-09 AC-108, 587 AC-004 / SR-011: a saved Task to an existing remote run without node, a file outside the workspace, a link leading out of it and a fold
+     ✓ RC-10 AC-109, 591 REQ-001: a task agent on a Project Task delegates remotely; the remote run is a run of that Task; after DONE beta stops it and its mess
+     ✓ RC-11 AC-109, 591 AC-001/AC-006/REQ-004: after the delegator sets its Task DONE, beta stops the remote run within 30 s, records it and drops it from its
+     ✓ RC-47 492 AC-001/002/003/005/007/008, REQ-012, DEC-014: on one node an agent lists the running roots a person started; any agent messages any running age
+     ✓ RC-48 492 AC-004/AC-006/AC-007, rows 8/11, QR-003: an agent on alpha lists beta's running roots with node, finds beta's Project Task Manager by name and
+     ✓ RC-56 587 AC-001/AC-002/AC-010, RF-7/RF-11: a delegation to beta carries an .mp4, a PDF and a PNG (uploaded first, in signed pieces); the task agent read
+     ✓ RC-771A DEC-021: an explicit peer choice leaving two members uncovered names both to the delegator, without a card  1230ms
+     ✓ RC-771B W13: one peer proposal for two uncovered members, Start applies both and retains the third member's default  2962ms
+     ✓ RC-771C W11 W12: read beta's own runtime report, correct a stale explicit choice and start there  2010ms
+     ✓ RC-771D W1 W3 W4: beta loses an offered model before Start; two attempts to start the corrected card result in one run  6362ms
+     ✓ RC-771E W5–7: restart with one waiting card and one interrupted Start, never replay the start, then cancel  6297ms
+     ✓ RC-771F W8: after deletion both Start and Cancel close the cards without peer starts or notices  1342ms
+RC-771A {
+  "refused": {
+    "delegated": false,
+    "message": "Not started on node \"beta-node\". Your explicit runtime_model bypasses Model Routing for this delegation. These agents have no usable default: Checker (/partial_crew/editor), Bystander (/partial_crew/writer). Check list_available_agent_runtimes({node: \"beta-node\"}), complete runtime_model.members for these agents and delegate again.",
+    "isError": false,
+    "elapsedMs": 1041
+  },
+  "answer": {
+    "accepted": false,
+    "code": "NO_DEFAULT_RUNTIME",
+    "message": "There is no default runtime configured for the target agent team Partial Crew",
+    "target": {
+      "kind": "agent_team",
+      "name": "Partial Crew"
+    },
+    "modelRouting": {
+      "state": "off"
+    },
+    "needsLaunch": [
+      {
+        "address": "/partial_crew/editor",
+        "name": "Checker",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent team Partial Crew",
+        "suggestion": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "proposedBy": "agent_history",
+          "reason": null
+        }
+      },
+      {
+        "address": "/partial_crew/writer",
+        "name": "Bystander",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent team Partial Crew",
+        "suggestion": {
+          "runtimeKind": "antigravity_cli",
+          "llmModelIdentifier": "gemini-3.8-flash-low",
+          "llmConfig": null,
+          "proposedBy": "agent_history",
+          "reason": null
+        }
+      }
+    ],
+    "nodeId": "srv_4b9exyWCxTMnGH8xAWeYX1waXS1m__50"
+  },
+  "cards": []
+}
+RC-771B {
+  "result": {
+    "delegated": false,
+    "pending_start_id": "ps_88fd64d418",
+    "node": "beta-node",
+    "message": "Waiting for the person to choose a runtime for writing_crew on node \"beta-node\" (2 agents). You will be told when it starts or is cancelled; do not delegate it again.",
+    "isError": false,
+    "elapsedMs": 1046
+  },
+  "cards": [
+    {
+      "id": "ps_88fd64d418",
+      "status": "WAITING",
+      "needsLaunch": [
+        {
+          "address": "/writing_crew/editor",
+          "why": "auto_approve_off",
+          "suggestion": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "alt-model",
+            "proposedBy": "model_router",
+            "reason": "Peer writing model."
+          }
+        },
+        {
+          "address": "/writing_crew/writer",
+          "why": "auto_approve_off",
+          "suggestion": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "alt-model",
+            "proposedBy": "model_router",
+            "reason": "Peer writing model."
+          }
+        }
+      ]
+    }
+  ],
+  "asked": [
+    {
+      "requestId": "rq_e377b8e6",
+      "addresses": [
+        "/writing_crew/editor",
+        "/writing_crew/writer"
+      ],
+      "receivedAt": 1797350087130,
+      "answeredAt": 1797350087319,
+      "budget": "29 seconds",
+      "results": [
+        {
+          "tool": "propose_runtime_and_model",
+          "isError": false,
+          "text": "Accepted: 2 choices for runtime request rq_e377b8e6."
+        }
+      ]
+    }
+  ],
+  "action": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "STARTED",
+      "lastError": null,
+      "startedRunId": "writing_crew_fa0244a1a0c4467bacf5eb4d2a942a59",
+      "noticeUndelivered": null
+    }
+  },
+  "models": [
+    [
+      "/editor",
+      "alt-model"
+    ],
+    [
+      "/lead",
+      "gemini-3.8-flash-low"
+    ],
+    [
+      "/writer",
+      "alt-model"
+    ]
+  ],
+  "notice": "writing_crew started on node \"beta-node\" for Task ad_hoc_task_446610a8-f522-46e5-bbeb-52194c5a0d72: team run writing_crew_fa0244a1a0c4467bacf5eb4d2a942a59 (coordinator run publisher_fceaf042a8c04bf2bcec796f5397cbaf; members /lead: publisher_fceaf042a8c04bf2bcec796f5397cbaf, /editor: checker_d98ae0bb722c4eec845f47f2103ae93b, /writer: bystander_65a4f621429a4aaf9ae7dd5ccef113f5)."
+}
+RC-771C {
+  "offered": [
+    "gemini-3.8-flash-low",
+    "alt-model"
+  ],
+  "stale": {
+    "delegated": false,
+    "message": "The Agent blank_slate on node \"beta-node\" cannot run there: Not started: runtime_model can't be used. Correct it and delegate again:\n- runtime_model.model: antigravity_cli does not offer 'retired-model' for new runs on this node. Usable models: gemini-3.8-flash-low, alt-model.\nNothing was started, assigned or sent.",
+    "isError": false,
+    "elapsedMs": 314
+  },
+  "corrected": {
+    "delegated": true,
+    "target_kind": "agent",
+    "target_agent_run_id": "blank_slate_76f58d7ea0904c81ad872eca507d2507",
+    "node": "beta-node",
+    "task_id": "ad_hoc_task_dcfa808a-c176-4695-be98-f9bda7a23005",
+    "launches": [
+      {
+        "name": "blank_slate",
+        "runtime": "antigravity_cli",
+        "model": "alt-model",
+        "chosen_by": "delegator",
+        "chooser": "runtime_scout"
+      }
+    ],
+    "isError": false,
+    "elapsedMs": 736
+  }
+}
+RC-771D {
+  "offered": [
+    "gemini-3.8-flash-low",
+    "alt-model"
+  ],
+  "refreshed": [
+    "gemini-3.8-flash-low"
+  ],
+  "refused": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "WAITING",
+      "lastError": "The Agent blank_slate on node \"beta-node\" cannot run there: Not started: runtime_model can't be used. Correct it and delegate again:\n- runtime_model.model: antigravity_cli does not offer 'alt-model' for new runs on this node. Usable models: gemini-3.8-flash-low.\nNothing was started, assigned or sent.",
+      "startedRunId": null,
+      "noticeUndelivered": null
+    }
+  },
+  "results": [
+    {
+      "refusal": "It is already starting.",
+      "pendingStart": null
+    },
+    {
+      "refusal": null,
+      "pendingStart": {
+        "status": "STARTED",
+        "lastError": null,
+        "startedRunId": "blank_slate_410995ef6ee54dc2b36cc47f4ea6cbad",
+        "noticeUndelivered": null
+      }
+    }
+  ],
+  "notice": "blank_slate started on node \"beta-node\" for Task ad_hoc_task_241d5c1c-97c5-4df2-8545-933388e003b4: run blank_slate_410995ef6ee54dc2b36cc47f4ea6cbad."
+}
+RC-771E {
+  "waiting": {
+    "id": "ps_5e9eaa35ed",
+    "status": "WAITING",
+    "lastError": null,
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent Blank Slate",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "recovered": {
+    "id": "ps_2d2e81169f",
+    "status": "WAITING",
+    "lastError": "The last Start may have started the run on node \"beta-node\"; check its runs before starting again.",
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent Blank Slate",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "cancelled": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The last Start may have started the run on node \"beta-node\"; check its runs before starting again.",
+      "noticeUndelivered": null
+    }
+  }
+}
+RC-771F {
+  "start": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The delegating run no longer exists.",
+      "startedRunId": null,
+      "noticeUndelivered": null
+    }
+  },
+  "cancel": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The delegating run no longer exists.",
+      "noticeUndelivered": null
+    }
+  }
+}
+RC-20 {
+  "total": 85,
+  "counts": {
+    "status": 2,
+    "/rest/remote/delegated-runs": 29,
+    "work_packet": 9,
+    "receiverAddress": 16,
+    "toAlpha": 7,
+    "toBeta": 5,
+    "/rest/remote/run-messages": 10,
+    "runStatesConfirmed": 2,
+    "/rest/remote/delegated-run-states": 2,
+    "/rest/remote/run-summaries": 2,
+    "observation": 1,
+    "runningAgentsEntries": 6,
+    "/rest/remote/running-agents": 2,
+    "/rest/remote/received-files/status": 5,
+    "piece": 8,
+    "/rest/remote/available-agent-runtimes": 3
+  },
+  "headerNames": [
+    "accept",
+    "accept-encoding",
+    "accept-language",
+    "cache-control",
+    "connection",
+    "content-length",
+    "content-type",
+    "host",
+    "pragma",
+    "sec-fetch-mode",
+    "sec-websocket-extensions",
+    "sec-websocket-key",
+    "sec-websocket-version",
+    "upgrade",
+    "user-agent",
+    "x-autobyteus-peer-body-sha256",
+    "x-autobyteus-peer-from",
+    "x-autobyteus-peer-nonce",
+    "x-autobyteus-peer-signature",
+    "x-autobyteus-peer-timestamp",
+    "x-autobyteus-peer-to"
+  ]
+}
+cleanup {"rootRemoved":true,"serversStopped":true,"leftoverAgy":[],"errors":[]}

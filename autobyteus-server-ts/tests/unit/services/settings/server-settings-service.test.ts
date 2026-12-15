@@ -143,6 +143,15 @@ describe("ServerSettingsService", () => {
     });
   });
 
+  it("persists only whole routing minutes in range", () => {
+    const key = "AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES";
+    const service = new ServerSettingsService();
+    for (const invalid of ["0", "31", "1.5", "bad"]) expect(service.updateSetting(key, invalid)[0]).toBe(false);
+    expect(mockConfig.set).not.toHaveBeenCalled();
+    expect(service.updateSetting(key, " 20 ")[0]).toBe(true);
+    expect(mockConfig.set).toHaveBeenCalledWith(key, "20");
+  });
+
   it("saves and reads the nonsecret numeric context override, including clearing it", () => {
     const key = "AUTOBYTEUS_ACTIVE_CONTEXT_TOKENS_OVERRIDE";
     const data: Record<string, string> = {};

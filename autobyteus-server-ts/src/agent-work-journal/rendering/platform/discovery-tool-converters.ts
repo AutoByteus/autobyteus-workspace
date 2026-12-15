@@ -33,7 +33,28 @@ const submitLaunchChoices: PlatformToolConverter = (call, result) => {
     messageParts(lines.length ? lines.join("\n") : null));
 };
 
-/** `Submit runtime switch: <runtime> / <model>`, with the reason (autobyteus-646 C-7). */
+/**
+ * `Propose runtime and model (<n> agents)` (autobyteus-771): one `<agent>: <runtime> / <model>, <task kind>` line per
+ * choice, its settings when not empty, and its reason.
+ */
+const proposeRuntimeAndModel: PlatformToolConverter = (call, result) => {
+  const choices = Array.isArray(call.args.choices)
+    ? call.args.choices.filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
+    : [];
+  const lines = choices.map((choice) => {
+    const settings = choice.settings && typeof choice.settings === "object" && Object.keys(choice.settings).length
+      ? ` ${JSON.stringify(choice.settings)}` : "";
+    return `${asText(choice.agent) ?? "(agent not recorded)"}: ${asText(choice.runtime) ?? "?"} / ${asText(choice.model) ?? "?"}${settings}`
+      + (asText(choice.taskKind) ? `, ${asText(choice.taskKind)}` : "") + (asText(choice.reason) ? ` — ${asText(choice.reason)}` : "");
+  });
+  return actionLine(`Propose runtime and model (${choices.length} agent${choices.length === 1 ? "" : "s"})`, result,
+    messageParts(lines.length ? lines.join("\n") : null));
+};
+
+/**
+ * `Submit runtime switch: <runtime> / <model>`, with the reason (autobyteus-646 C-7). Like `submit_launch_choices`, kept
+ * only to render calls a router run made before autobyteus-771 (AR-015); nothing makes these calls any more.
+ */
 const submitRuntimeSwitch: PlatformToolConverter = (call, result) =>
   actionLine(`Submit runtime switch: ${asText(call.args.runtime) ?? "?"} / ${asText(call.args.model) ?? "?"}`, result,
     messageParts(asText(call.args.reason) ?? null));
@@ -47,4 +68,5 @@ export const discoveryToolConverters: ReadonlyMap<string, PlatformToolConverter>
   ["publish_artifacts", publishArtifacts],
   ["submit_launch_choices", submitLaunchChoices],
   ["submit_runtime_switch", submitRuntimeSwitch],
+  ["propose_runtime_and_model", proposeRuntimeAndModel],
 ]);

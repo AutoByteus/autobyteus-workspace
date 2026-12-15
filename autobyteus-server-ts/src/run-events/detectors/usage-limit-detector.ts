@@ -23,12 +23,12 @@ const isUsageLimit = (event: AgentRunEvent): boolean => event.payload.error_kind
  * Publishes a usage-limit failure (autobyteus-646 DS-001, R-3, R-4, R-13, R-16). A run-lifecycle observer in
  * `AgentRunPlatformNotices`' fan-out (it hands over no notice): on `runPublished` it subscribes to the run's events and
  * watches for what the run's backend classified as a usage limit, a terminal `ERROR` or a late `ERROR_CLASSIFIED` with
- * `error_kind: usage_limit`, of a run held by a collaboration root (`placeOf` not null; application- and system-owned
- * runs, the Model Router's included, are skipped). It is runtime-agnostic: classification is each backend's. The listener
+ * `error_kind: usage_limit`, of a run held by a collaboration root (`placeOf` not null) or owned by an application
+ * (autobyteus-771 AR-004: it gets a proposal for its card); system-owned runs, the Model Router's, are skipped. It is runtime-agnostic: classification is each backend's. The listener
  * runs inside the run's dispatch queue, so it only records the facts; the scope read, the publish and the hub's listeners
  * run detached. It publishes at most once per (run, turn): a turn's several errors and its late classification are one
- * key; one without a turn ID is keyed by the run and the second. It publishes only while Model Routing is on
- * (autobyteus-675 W1): off, a usage limit is the run's error as before autobyteus-646, and nothing is remembered.
+ * key; one without a turn ID is keyed by the run and the second. It publishes only while Model Routing is effectively
+ * on (contract § 3): off, a usage limit is the run's error as before autobyteus-646, and nothing is remembered.
  */
 export class UsageLimitDetector implements AgentRunPlatformNoticeSource {
   private readonly subscriptions = new Map<string, () => void>();
@@ -36,7 +36,7 @@ export class UsageLimitDetector implements AgentRunPlatformNoticeSource {
 
   constructor(private readonly dependencies: Readonly<{
     publish: (event: RunEvent) => Promise<void>;
-    /** The one Model Routing switch (`readModelRoutingEnabled`), read at each usage limit. */
+    /** Model Routing effectively on (`readModelRoutingMode().enabled`), read at each usage limit. */
     enabled(): boolean;
     roots: Pick<ActiveCollaborationRootDirectory, "placeOf">;
     runtimes: Pick<AvailableAgentRuntimesService, "readRuntime">;
@@ -59,7 +59,8 @@ export class UsageLimitDetector implements AgentRunPlatformNoticeSource {
   }
 
   private observe(run: AgentRun, event: AgentRunEvent): void {
-    if (!isUsageLimit(event) || !this.dependencies.roots.placeOf(run.runId)) return;
+    // AR-004: a run a collaboration root holds, or an application's run; never a system-owned run (the Model Router's).
+    if (!isUsageLimit(event) || !(this.dependencies.roots.placeOf(run.runId) || run.config.applicationExecutionContext)) return;
     if (!this.dependencies.enabled()) {
       console.info(`Usage limit reached by agent run '${run.runId}'; Model Routing is off, so it stays in Error.`);
       return;

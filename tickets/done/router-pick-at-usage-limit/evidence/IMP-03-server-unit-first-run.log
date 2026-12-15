@@ -1,0 +1,37 @@
+# IMP-03 server unit suite, first run (before test updates)
+# command: cd autobyteus-server-ts && env -i PATH HOME TMPDIR LANG=en_US.UTF-8 pnpm -s test:unit --reporter=dot
+# commit: 4bb3e59e60 + uncommitted web/docs/tests
+# env: clean env (env -i allowlist), test DB tests/.tmp
+# date: 2026-12-15
+# note: single-file vitest runs during this run reset the shared test DB; failures are re-checked per file
+
+      Tests  68 failed | 10802 passed | 9 skipped (10879)
+     Errors  3 errors
+ FAIL  tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts
+ FAIL  tests/architecture/others/tracked-imports.test.ts
+ FAIL  tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts
+ FAIL  tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts
+ FAIL  tests/unit/agent-team-execution/teams/agent-team-collaboration-llm-contract.test.ts
+ FAIL  tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts
+ FAIL  tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts
+ FAIL  tests/unit/agent-tools/task-delegation/task-delegation-work-source.test.ts
+ FAIL  tests/unit/agent-tools/team-communication/collaboration-result-contracts.test.ts
+ FAIL  tests/unit/application-platform/application-execution-scope.test.ts
+ FAIL  tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+ FAIL  tests/unit/application-platform/application-scope-session-renewal.test.ts
+ FAIL  tests/unit/model-routing/fallback-chooser.test.ts
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts
+ FAIL  tests/unit/model-routing/model-router-tools.test.ts
+ FAIL  tests/unit/model-routing/model-router.test.ts
+ FAIL  tests/unit/model-routing/model-routing-sessions.test.ts
+ FAIL  tests/unit/model-routing/runtime-switch-request.test.ts [ tests/unit/model-routing/runtime-switch-request.test.ts ]
+ FAIL  tests/unit/model-routing/submit-launch-choices-and-records.test.ts [ tests/unit/model-routing/submit-launch-choices-and-records.test.ts ]
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts
+ FAIL  tests/unit/run-events/usage-limit-switch-listener.test.ts [ tests/unit/run-events/usage-limit-switch-listener.test.ts ]
+ FAIL  tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts
+ FAIL  tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts
+ FAIL  tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+ Test Files  25 failed | 1229 passed | 5 skipped (1259)
+⎯⎯⎯⎯⎯⎯ Failed Tests 68 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯

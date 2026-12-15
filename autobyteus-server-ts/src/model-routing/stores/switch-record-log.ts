@@ -1,9 +1,10 @@
 import path from "node:path";
 import { SealedJsonlLog } from "../../utils/sealed-jsonl-log.js";
-import type { SwitchLaunch, SwitchRecord } from "../domain/runtime-switch-types.js";
+import { isProposedBy, type SwitchLaunch, type SwitchRecord } from "../domain/runtime-switch-types.js";
 
 const OUTCOMES: readonly string[] = ["switched", "no_fallback", "switch_failed"];
-const CHOSEN_BY: readonly (string | null)[] = ["model_router", "agent_history", "node_fallback", null];
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const nullableText = (value: unknown): value is string | null => value === null || typeof value === "string";
@@ -20,14 +21,22 @@ const parseRecord = (value: unknown): SwitchRecord | string => {
   if (!isText(record.agentRunId) || !isText(record.agentDefinitionId)) return "agentRunId and agentDefinitionId must be text";
   if (!isLaunch(record.from)) return "from is not a launch";
   if (record.to !== null && !isLaunch(record.to)) return "to is not a launch or null";
-  if (!CHOSEN_BY.includes(record.chosenBy as string | null)) return "chosenBy is unknown";
+  if (record.chosenBy !== null && record.chosenBy !== "person" && !isProposedBy(record.chosenBy)) return "chosenBy is unknown";
   if (!nullableText(record.reason) || !nullableText(record.routerFailure)) return "reason and routerFailure must be text or null";
   if (!OUTCOMES.includes(record.outcome as string)) return "outcome is unknown";
+  // autobyteus-771: optional on read (absent on older lines).
+  const to = record.to as (SwitchLaunch & { llmConfig?: unknown }) | null;
+  if (to && to.llmConfig !== undefined && !isPlainObject(to.llmConfig)) return "to.llmConfig is not an object";
+  if (record.proposedBy !== undefined && record.proposedBy !== null && !isProposedBy(record.proposedBy)) return "proposedBy is unknown";
+  if (record.accepted !== undefined && record.accepted !== null && typeof record.accepted !== "boolean") return "accepted is not a boolean or null";
   return Object.freeze({ at: record.at, agentRunId: record.agentRunId, agentDefinitionId: record.agentDefinitionId,
     from: Object.freeze({ runtimeKind: record.from.runtimeKind, llmModelIdentifier: record.from.llmModelIdentifier }),
-    to: record.to ? Object.freeze({ runtimeKind: (record.to as SwitchLaunch).runtimeKind, llmModelIdentifier: (record.to as SwitchLaunch).llmModelIdentifier }) : null,
+    to: to ? Object.freeze({ runtimeKind: to.runtimeKind, llmModelIdentifier: to.llmModelIdentifier,
+      ...(to.llmConfig !== undefined ? { llmConfig: Object.freeze({ ...(to.llmConfig as Record<string, unknown>) }) } : {}) }) : null,
     chosenBy: record.chosenBy as SwitchRecord["chosenBy"], reason: record.reason as string | null,
-    routerFailure: record.routerFailure as string | null, outcome: record.outcome as SwitchRecord["outcome"] });
+    routerFailure: record.routerFailure as string | null, outcome: record.outcome as SwitchRecord["outcome"],
+    ...(record.proposedBy !== undefined ? { proposedBy: record.proposedBy as SwitchRecord["proposedBy"] } : {}),
+    ...(record.accepted !== undefined ? { accepted: record.accepted as boolean | null } : {}) });
 };
 
 const atOf = (value: unknown): number | null => {
@@ -60,7 +69,7 @@ export class SwitchRecordLog {
     return this.log.append([record]);
   }
 
-  /** One agent definition's records since `since`, most recent first (the router request's earlier switches). */
+  /** One agent definition's records since `since`, most recent first. */
   async recentOf(agentDefinitionId: string, since: Date): Promise<readonly SwitchRecord[]> {
     const records: SwitchRecord[] = [];
     for (const name of [...await this.log.fileNames()].reverse()) {

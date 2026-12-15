@@ -10,7 +10,7 @@ import { OFF_DISCOVERY } from "../../../helpers/explicit-host-collaborators.js";
 const GENERIC_ON_PURPOSE: Readonly<Record<string, string>> = {};
 
 /** Names tools had when earlier runs recorded them; they no longer exist, journals of those runs still hold them. */
-const RECORDED_HISTORY = ["create_or_update_task", "create_or_update_project", "manage_task"];
+const RECORDED_HISTORY = ["create_or_update_task", "create_or_update_project", "manage_task", "submit_launch_choices", "submit_runtime_switch"];
 
 const currentToolNames = (): string[] => buildDefaultAgentToolMcpAdapterProviders({ peerDiscovery: OFF_DISCOVERY })
   .flatMap((provider) => provider.getAdapters().map((adapter) => adapter.definition.name));
@@ -18,7 +18,7 @@ const currentToolNames = (): string[] => buildDefaultAgentToolMcpAdapterProvider
 describe("platform tool converters", () => {
   it("cover every platform tool the registry offers", () => {
     const names = currentToolNames();
-    expect(names).toEqual(expect.arrayContaining(["send_message_to", "create_task", "open_tab", "generate_image", "search_memory", "submit_launch_choices"]));
+    expect(names).toEqual(expect.arrayContaining(["send_message_to", "create_task", "open_tab", "generate_image", "search_memory", "propose_runtime_and_model"]));
     const missing = names.filter((name) => !platformToolConverters.has(name) && !(name in GENERIC_ON_PURPOSE));
     expect(missing).toEqual([]);
   });

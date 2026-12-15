@@ -1,3 +1,4 @@
+import { callBoundOf } from "../../agent-tools-call-bound.js";
 import type { AgentToolMcpDescriptor } from "../../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import { AGENT_TOOLS_MCP_SERVER_NAME } from "../../../../agent-tools/mcp/agent-tool-mcp-session.js";
 import {
@@ -10,7 +11,7 @@ import {
  * 27 minutes for 4 GiB at 20 Mbit/s), so the Agent Tools server's calls may take up to an hour (the SDK's per-server
  * hard wall-clock limit, in milliseconds).
  */
-export const CLAUDE_AGENT_TOOLS_TOOL_CALL_TIMEOUT_MS = 3_600_000;
+export const CLAUDE_AGENT_TOOLS_TOOL_CALL_TIMEOUT_MS = callBoundOf("claude_agent_sdk");
 
 export type ClaudeAgentToolsMcpHttpServerConfig = {
   type: "http";

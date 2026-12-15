@@ -1,0 +1,43 @@
+# API-06 and API-09 origin evidence, 2026-12-15, Linux arm64
+# git diff --name-only 95ab764bdb 890ff292bb -- ':!tickets'
+autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+# git log -1 --oneline 95ab764bdb -- autobyteus-server-ts/src/agent-tools/task-delegation/task-delegation-tool-serialization.ts
+ad23a1cde5 Validate and apply explicit runtime choices before delegation, expose launches and team details
+# git show 95ab764bdb:path, selected lines
+autobyteus-server-ts/src/agent-team-execution/task-delegation/task-delegation-result-contract.ts
+21: * `launches` is present for new runs only. Notes describe skipped layers, routing and unknown usage. Failure (`delegated: false`) carries the
+31:    launches: LaunchesSchema.optional(),
+42:    launches: LaunchesSchema.optional(),
+autobyteus-server-ts/src/agent-tools/task-delegation/task-delegation-tool-serialization.ts
+35:    ...(outcome.launches ? { launches: outcome.launches.map(({ chosenBy, ...launch }) => ({ ...launch, chosen_by: chosenBy })) } : {}),
+autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts
+320:    return { delegated: true, delegatedRun, launches: delegatedLaunchList.local(placement), ...(createdTaskId ? { taskId: createdTaskId } : {}),
+autobyteus-server-ts/tests/unit/agent-collaboration/delegation/task-delegation.test.ts
+185:      delegated: true, launches: [{ name: "designer", model: "opus", chosen_by: "configured" }],
+195:      delegated: true, target_kind: "team", launches: [
+autobyteus-server-ts/tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+306:      if (!continueOnDifference) expect(diffs, `${state.id} (${state.cases.join(", ")}) ${state.title}`).toEqual([]);
+# Base fixture: tests/fixtures/collaboration-contract/contract-states.json > stories[].states[].results[0] keys
+S1 M delegates T1 to the Software Engineering Team ['delegated', 'target_kind', 'target_team_coordinator_agent_run_id', 'target_team_run_id']
+U3 The solution designer delegates Task T3 to an image agent ['delegated', 'target_agent_run_id', 'target_kind']
+# Scripted contract receipts: report by state; known count then unexpected differences (as recorded, including test truncation)
+receipts6/contract-stories-5.1.json
+S0 4 []
+S1 10 ['result[0].launches: not in the contract ([{"name":"solution_designer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"},{"n)']
+receipts9/contract-stories-5.1.json
+S0 4 []
+S1 10 ['result[0].launches: not in the contract ([{"name":"solution_designer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"},{"n)']
+Same unexpected state and difference: True
+receipts6/contract-stories-5.2.json
+U0 1 []
+U1 1 []
+U2 1 []
+U3 5 ['result[0].launches: not in the contract ([{"name":"image_maker","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])']
+receipts9/contract-stories-5.2.json
+U0 1 []
+U1 1 []
+U2 1 []
+U3 5 ['result[0].launches: not in the contract ([{"name":"image_maker","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])']
+Same unexpected state and difference: True

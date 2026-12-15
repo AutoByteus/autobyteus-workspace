@@ -1,0 +1,20 @@
+# API-06 Tue Dec 15 17:15:03 UTC 2026 890ff292bb Linux arm64 v22.23.5 pnpm via Corepack 10.28.2, iso per API-03, verbose excerpt
++ /tmp/api118-xzqFT8bc/iso env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs CONTRACT_STORIES_EVIDENCE_DIR=/tmp/api118-xzqFT8bc/receipts6 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --no-watch --reporter=verbose --maxWorkers=1
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ × tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node 78314ms
+ × tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.2 U0 … U11: a team the user starts delegates 132301ms
+ ✓ tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.3 O0 … O9: an org the user starts delegates 15564ms
+ FAIL  tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node
++ Received
++ [
++   "result[0].launches: not in the contract ([{\"name\":\"solution_designer\",\"runtime\":\"antigravity_cli\",\"model\":\"gemini-3.8-flash-low\",\"chosen_by\":\"agent_default\"},{\"n)",
++ ]
+ FAIL  tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts > The collaboration contract's stories, run against the built server (autobyteus-461 acceptance test) > §5.2 U0 … U11: a team the user starts delegates
++ Received
++ [
++   "result[0].launches: not in the contract ([{\"name\":\"image_maker\",\"runtime\":\"antigravity_cli\",\"model\":\"gemini-3.8-flash-low\",\"chosen_by\":\"agent_default\"}])",
++ ]
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Duration  247.76s (transform 14.41s, setup 361ms, import 19.64s, tests 226.55s, environment 0ms)
+exit 1

@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SwitchRecord } from "../../../src/model-routing/domain/runtime-switch-types.js";
+import { ProposalLog, type SwitchProposalRecord } from "../../../src/model-routing/stores/proposal-log.js";
 import { SwitchRecordLog } from "../../../src/model-routing/stores/switch-record-log.js";
 import { AgentLaunchHistory } from "../../../src/run-history/services/agent-launch-history.js";
 
@@ -33,6 +34,41 @@ describe("SwitchRecordLog (C-2)", () => {
     expect(Object.keys(first)).toEqual(["at", "agentRunId", "agentDefinitionId", "from", "to", "chosenBy", "reason", "routerFailure", "outcome"]);
     const recent = await log.recentOf("operator", new Date("2026-10-28T00:00:00.000Z"));
     expect(recent.map((entry) => [entry.at, entry.outcome])).toEqual([["2026-11-25T00:00:00.000Z", "no_fallback"], ["2026-11-20T00:00:00.000Z", "switched"]]);
+  });
+
+  it("reads a person's switch with its settings and acceptance alongside earlier records without those fields", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "switch-log-"));
+    dirs.push(dir);
+    const old = record("2026-11-20T00:00:00.000Z");
+    const person: SwitchRecord = {
+      ...record("2026-11-21T00:00:00.000Z"), chosenBy: "person", proposedBy: "model_router", accepted: false,
+      to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: { effort: "high" } },
+      routerFailure: null, reason: null,
+    };
+    const log = new SwitchRecordLog({ dir });
+    await log.record(old);
+    await log.record(person);
+    await expect(new SwitchRecordLog({ dir }).recentOf("operator", new Date("2026-11-01"))).resolves.toEqual([person, old]);
+  });
+
+  it("reads the last proposal per run and turn across sealed files after restart", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "proposal-log-"));
+    dirs.push(dir);
+    const log = new ProposalLog({ dir, rotationLimitBytes: 10 });
+    const first: SwitchProposalRecord = {
+      at: "2026-11-20T00:00:00.000Z", agentRunId: "run", agentDefinitionId: "operator", turnId: "turn",
+      need: { kind: "usage_limit" }, from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" },
+      proposal: null, proposedBy: null, routerFailure: null, reason: null,
+    };
+    const updated: SwitchProposalRecord = { ...first, proposedBy: "model_router", reason: "Has capacity.",
+      proposal: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: { effort: "high" } } };
+    await log.append(first);
+    await log.append(updated);
+    await log.append({ ...first, turnId: "other" });
+    await log.append({ ...first, agentRunId: "other" });
+    const reopened = new ProposalLog({ dir });
+    await expect(reopened.latestFor("run", "turn")).resolves.toEqual(updated);
+    await expect(reopened.latestFor("run", "missing")).resolves.toBeNull();
   });
 
   it("R-14 (DEC-008): sealed files whose last record is older than 90 days are removed; newer ones and the active file stay", async () => {
