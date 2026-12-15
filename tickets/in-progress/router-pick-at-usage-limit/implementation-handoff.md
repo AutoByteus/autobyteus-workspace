@@ -10,6 +10,13 @@ All ticket files below are relative to this directory. Requirements and approved
 
 ## Current Implementation Summary
 
+[IR-016](implementation-revision-record.md), **Large / High**, 1aa6a80e9f..69e2f9795e. [CRR-022](code-review-revision-record.md) passed IR-015. [API-REV-009](api-e2e-execution-coverage-report.md) F-771-08 MR-09/W18/C-05 → [CRR-023](code-review-report.md) CR-014 High Local Fix. No design change; SR-028, ARCH-REV-021, DR N/A.
+
+- ModelRouterAgent retires the watcher at the first offline and detaches it before restoring an inactive run or changing launch. Old events cannot cancel the first request on a restored run, even under the same run ID.
+- model-routing-composition connects offline to ModelRouter.agentStopped. ModelRoutingSessions fails waiting requests immediately and closes the posted request to answers, including a validation in flight. Its lifecycle fact (or deadline if absent) settles only that request. The stopped queue is released. An interruption on the current turn, disabling routing or replacing the router still ends posted and waiting calls. No wire, data, time limit or prompt change.
+
+### IR-015 (prior)
+
 [IR-015](implementation-revision-record.md), **Large / High**, 3bf583cf1d..6f565ebc55. [CRR-020](code-review-revision-record.md) passed IR-014. [API-REV-008](api-e2e-execution-coverage-report.md) F-771-07 on Sonnet 5.5 (DEC-033) → [CRR-021](code-review-report.md) reopened CR-012, High, Local Fix. CR-013 stayed resolved. No design change; ARCH-REV-021, DR N/A.
 
 - UC-001/002, REQ-005, V37'': step 1 sends a missing-file read to learning. Step 2 and the first line of every runtime request now explicitly require search_memory as the next call for missing, empty or incomplete knowledge, followed by journal reading and recording before calling list_available_agent_runtimes. The closing instruction includes learning when needed in the same turn. No file name or supplied facts in the notice. No runtime gate, timer, validation, storage or report change.
@@ -263,6 +270,10 @@ CRR-019 failure-origin Local Fix (CR-012/013, API-REV-007 F-771-06); Large / Hig
 
 CRR-021 Local Fix reopens CR-012 via API-REV-008 F-771-07 after CRR-020. Large / High, base 3bf583cf1d. API-04S8-sonnet.log: ls1 and both qs1 turns went from a missing file straight to discovery on Sonnet 5.5; the focused read passed. Catalog llm-providers/model-routing. Search: learn before choosing, missing file, close, expectRequestProcedure, first-line and budgetOf readers. Needs Update: the shared start/switch lead guard and template tool-order test. Still Valid: availability, tool descriptions, queue, time guard, built-server first-line budget, discovery, teaching and decision checks. No replacement/removal. Red/green focused unit runs, both type gates, catalog, licensing, hygiene, cycles. Instruction-only per DEC-027/032; no JSON, validator or frontend delta. DEC-033 live rechecks downstream.
 
+### IR-016 impact plan — 2026-12-15 (before implementation)
+
+CRR-023 Local Fix for API-REV-009 F-771-08, CR-014, after CRR-022. Base 1aa6a80e9f. Large / High retained. Evidence API-01R9-recovery.log: duplicate offline precedes the interruption; termination's offline during restore cancels the next session. Catalog llm-providers/model-routing, Studio compositions, agent run lifecycle and runtime switch. Searched ensureRun, resolveCommandReadyAgentRun, onStopped, OpenSession, failAll, cancelRequests and callers/tests. Needs Update: real-agent recovery test with composition stop callback, duplicate offline and restore on same ID, plus stop/disable/change/late lifecycle and deadline checks. Still Valid: existing posted+queued interruption, failed-turn, queue, session validation, settings, Studio construction, usage-limit deadline, built-host MR-09 (unchanged; API/E2E owns that run). No removal or replacement. Reproduce in unit, run focused suites and type/structure gates. No UI, provider, storage or transport change.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -326,6 +337,10 @@ CRR-021 Local Fix reopens CR-012 via API-REV-008 F-771-07 after CRR-020. Large /
 | IMP-56 | both type gates, project guards, ticket cycles | 031f78f898 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-56-gates.log |
 | IMP-57 | focused Vitest (3 files red, 6 green) | 3bf583cf1d → 6f565ebc55 | reopened CR-012, V37'', template, both leads, queue and clock | 3 expected failures then 39 passed | IMP-57-cold-learning.log |
 | IMP-58 | type gates, project guards, ticket cycles | 6f565ebc55 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-58-gates.log |
+| IMP-59 | focused Vitest (1 file red, 22 green) | 1aa6a80e9f → 69e2f9795e | CR-014 restore, interruption, stop, disable, replacement, deadline | 2 expected failures then 198 passed | IMP-59-router-recovery.log |
+| IMP-60 | type gates, project guards, ticket cycles | 69e2f9795e | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-60-gates.log |
+
+IR-016: prepared typecheck scripts serial at low priority while load >20. Production zero, unchanged test baselines. Same six cycle dispositions as IR-015; no import change. Five files +138/−27, largest production file 293 nonempty lines, no delta >220. Target update not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. MR-09 unchanged.
 
 IR-015: both prepared typecheck scripts ran at low priority while load >20. Production zero, unchanged test baselines. Cycle output identical to IR-014 except hashes; same six dispositions. Four files +13/−8, largest production file 60 nonempty lines, no delta >220. Target 4e0cf3e49e not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. Use rebuilt hosts for the live reruns below.
 
@@ -376,6 +391,8 @@ Build ordering: the initial final web typecheck overlapped the codegen prerequis
 
 ## Frontend Rendered-Result Check
 
+IR-016: Not Applicable. Server router lifecycle only; no frontend change.
+
 IR-015/014: server instructions and tool text only. No UI, layout, operations or stored state transition. Both rendered notice strings tested at the server dispatch boundary.
 
 IR-013: no UI change. The web still uses blocked, not exhausted. Server notice content tested at dispatch; no changed component, style, or layout.
@@ -405,6 +422,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
+
+IR-016: on a rebuilt host run MR-09 alone then with MR-02. Assert interrupted fallback and a successful very first post-crash delegation reaching the restored CLI. Recheck SR-028 stop/disable/replace with both posted and waiting calls. API-REV-009 already recovered F-771-07 on Sonnet 5.5.
 
 IR-015: rerun UL-16, UL-23 × 3, UL-31 on rebuilt hosts with the revised first line AND built-in template. Use DEC-033 Claude Agent SDK sonnet, canonical claude-sonnet-5-5, synthesized indexed journals only. Verify search_memory immediately after the cold miss, journal read and saved lesson before discovery. Check the focused read, warm reuse, second turn and remaining time. Earlier passing live results cannot prove the new wording.
 

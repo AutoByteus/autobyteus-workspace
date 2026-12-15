@@ -18,7 +18,8 @@
 | IR-012 | ARCH-REV-018 | CRR-016 caveats (no open finding) | Approved solution revision | SR-029 DEC-031, CRR-016, API-REV-007 in progress | Pass CRR-017 |
 | IR-013 | ARCH-REV-019–021 | AR-035/036 resolved, AR-037 | Approved solution revision | SR-030/031/032 DEC-032, CRR-017 | Pass CRR-018 |
 | IR-014 | CRR-019 after API-REV-007 | CR-012/013, F-771-06 | Local Fix | DEC-026/027/032, SR-030/031/032, ARCH-REV-021 | Pass CRR-020 |
-| IR-015 | CRR-021 after API-REV-008 | CR-012 reopened, F-771-07 | Local Fix | DEC-027/032/033, ARCH-REV-021 | Ready for targeted source review |
+| IR-015 | CRR-021 after API-REV-008 | CR-012 reopened, F-771-07 | Local Fix | DEC-027/032/033, ARCH-REV-021 | Pass CRR-022 |
+| IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -116,3 +117,9 @@
 - [CRR-020](code-review-revision-record.md) passed IR-014; [API-REV-008](api-e2e-execution-coverage-report.md) F-771-07 ([ls1/qs1](evidence/API-04S8-sonnet.log)) → [CRR-021](code-review-report.md) reopened CR-012 High, not CR-013. Local instruction fix; [DEC-027/032/033](requirements-doc.md), ARCH-REV-021, DR N/A.
 - [Current handoff](implementation-handoff.md), 3bf583cf1d..6f565ebc55. Template and runtime-request-text require journal search, reading and recording before runtime discovery on missing/empty/incomplete knowledge. Step 1 and closing instructions agree. No code gate, newly supplied facts or changes to time and settings rules.
 - IMP-57/58: three regression failures before the fix, then 39 passed; both type gates and repository checks. Large / High retained. Targeted review then UL-16, UL-23 × 3 and UL-31 on Sonnet 5.5. No merge or release.
+
+### IR-016 — Isolate a stopped router from its successor
+
+- [CRR-022](code-review-revision-record.md) passed IR-015. [API-REV-009](api-e2e-execution-coverage-report.md) F-771-08 ([MR-09 crash](evidence/API-01R9-recovery.log)) → [CRR-023](code-review-report.md) CR-014 High, Local Fix. SR-028, ARCH-REV-021, DR N/A. No change to W18 or C-05.
+- [Current handoff](implementation-handoff.md), 1aa6a80e9f..69e2f9795e. ModelRouterAgent retires the old activation watcher before restore. ModelRouter, ModelRoutingSessions and model-routing-composition separate offline from disable/replacement so the posted turn keeps its reason without late cancellation of its successor.
+- [IMP-59](evidence/IMP-59-router-recovery.log): both recovery cases failed on previous production then 198 passed. [IMP-60](evidence/IMP-60-gates.log): both type gates and repository checks. Large / High retained. Targeted review then built MR-09 alone and with MR-02, plus SR-028 cancellation checks. No live run, merge or release.
