@@ -279,3 +279,7 @@ Durable additions/updates (no removals), relative to autobyteus-server-ts/tests/
 | Durable regressions | 75% | 75% | Gated regression captures writes, web probes still unexecuted after correction. |
 
 **Fail, 72.9% (510/7 both phases).** Broader validation Required, partial: live inference ran in the gated repository harness and revealed F-771-04. No additional isolated desktop evidence to change the score. No accepted risk, pass, or delivery recommendation. Request focused failure-origin review only.
+
+### Superseding basis for V32 — DEC-026 / SR-024
+
+The above A–D runs are historical evidence only. Under the revised instruction-based acceptance, recording without asking is expected, not a failure. F-771-04 was re-scoped by review as CR-010; do not score consent in the next round. UL-23 now requires a successful journal hit, the saved lesson, a disclosure to the user and a subsequent read before the proposal (71cde03130). API-08T5: E1 at worktree root, TypeScript createProgram on the UL file with autobyteus-server-ts/tsconfig.tests.json, syntactic + semantic diagnostics 0, git diff --check clean. The three isolated live invocations on the reviewed replacement template remain **Not Tested**; no new result inferred from the previous source.

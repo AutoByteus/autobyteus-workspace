@@ -153,3 +153,7 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 13:54:13 | API-08T | Started | - | Check diagnostics for final test changes (3 targeted), syntax, no production changes. |
 | 13:54:18 | API-08T | Completed | Pass | Three targeted diagnostics zero; six JS syntax checks; diff whitespace clean. |
 | 13:57:40 | API-REV-004 | Completed | Fail | 72.9%; F-771-04 UL-23 V32 premature write. Focused failure-origin review; integrated follow-through in execution report. |
+| 14:00:26 | API-04K5 | Started | - | DEC-026 SR-024 supersedes consent. Prepare UL-23 for three instruction-based runs; CRR-012 still Fail on CR-010; no live claim. |
+| 14:01:02 | API-08T5 | Started | - | UL-23 only TS diagnostics, no suite or live provider invocation. |
+| 14:01:13 | API-08T5 | Completed | Pass | UL suite syntactic and semantic diagnostics 0 (tsconfig.tests, changed file only), git diff --check clean. |
+| 14:01:13 | API-04K5 | Checkpoint | Prepared | UL-23: no confirmation, verify journal hit, saved lesson, disclosure, completed reader order. Three fresh live runs require reviewed CR-010 prompt. |
