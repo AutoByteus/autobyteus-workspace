@@ -265,10 +265,13 @@ const options: Configuration = {
     artifactName: `${artifactBaseName}_windows-\${version}.\${ext}`
   },
   nsis: {
+    // The installer's hooks: silent updates (840), the current user only, the folder check, the all-users refusal (843).
     include: 'build/windows/installer.nsh',
     oneClick: false,                    // Allow user to customize installation
     allowToChangeInstallationDirectory: true, // Allow user to change installation directory
-    perMachine: false,                  // Install for current user only by default
+    // Always the current user: `customInstallMode` in the include forces it and skips the install-mode page. An
+    // existing all-users copy only updates; it is not replaced by hand (843).
+    perMachine: false,
     installerIcon: 'build/icons/icon.ico',
     uninstallerIcon: 'build/icons/icon.ico',
     installerHeaderIcon: 'build/icons/icon.ico',
