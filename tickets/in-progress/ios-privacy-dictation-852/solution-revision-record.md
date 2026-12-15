@@ -44,3 +44,8 @@
 - Applied handoff rule: Small/Medium and Low → `/implementation_engineer`.
 - Downstream impact: API/E2E re-checks statements 10 and 11 only; the other statements' results stand (unchanged text).
 - Next action: implementation applies the two sentences.
+
+### Urgent follow-ups sent during SR-002 (rows in API/E2E's `follow-ups.md`; the Sent column is filled when its documents return)
+
+- FU-852-004 (NAS-80 not named by a test): sent to the PM 2026-12-15 → **autobyteus-854**.
+- FU-852-005 (`test:native-input-history` cannot collect): sent to the PM 2026-12-15 → its home is the existing **autobyteus-827** (PM added the evidence there).
