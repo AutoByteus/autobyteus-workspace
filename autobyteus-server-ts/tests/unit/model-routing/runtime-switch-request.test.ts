@@ -115,6 +115,7 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     expect(text).toContain("- claude_agent_sdk:\n  - sonnet [no settings: {}]\n  - opus [no settings: {}]");
     expect(text).toContain("Its launches in the last 30 days: claude_agent_sdk / opus (4 runs, last 2026-11-20).");
     expect(text).toContain("- 2026-11-25 06:43 UTC: codex_app_server / gpt-sol → claude_agent_sdk / opus, chosen by you: Claude handled its browser tasks well. (switched)");
+    expect(text).toContain('First read your saved routing knowledge as instructed. Then choose from "Usable now"');
     expect(text).not.toContain("knowledge.md");
   });
 

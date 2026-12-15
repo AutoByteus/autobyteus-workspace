@@ -78,7 +78,7 @@ export const buildRuntimeRequestText = (input: Readonly<{
   const delegation = request.delegation;
   const task = delegation?.work.task;
   const lines = [
-    `Runtime request ${requestId}. ${request.agents.length === 1 ? "An agent needs" : "These agents need"} a launch: a runtime, a model and its settings. Choose from "Usable now" below and answer with propose_runtime_and_model (requestId "${requestId}"), one choice per agent listed, each with its settings ({} when the model has none), a short task kind and a one-sentence reason.`,
+    `Runtime request ${requestId}. ${request.agents.length === 1 ? "An agent needs" : "These agents need"} a launch: a runtime, a model and its settings. First read your saved routing knowledge as instructed. Then choose from "Usable now" below and answer with propose_runtime_and_model (requestId "${requestId}"), one choice per agent listed, each with its settings ({} when the model has none), a short task kind and a one-sentence reason.`,
     "",
     ...(delegation && task ? [
       `Task${task.taskKey ? ` ${task.taskKey}` : ""}: "${task.title}"`,

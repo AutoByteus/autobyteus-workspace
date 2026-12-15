@@ -113,6 +113,7 @@ describe("ModelRouter (DS-003)", () => {
     expect(text).toContain("- /set/implementation_engineer — implementation engineer: Engineer: Implements the design.\n  Why it needs a launch: no default. It must stay on codex_app_server.");
     expect(text).toContain("Already set: /set/solution_designer → claude_agent_sdk / sonnet (agent default)");
     expect(text).toContain("Task kinds used here so far (reuse one when it fits): implementation (41), code review (17).");
+    expect(text).toContain('First read your saved routing knowledge as instructed. Then choose from "Usable now"');
     expect(text).not.toContain("knowledge.md");
     expect(text).toContain('gpt-sol [effort: "low" | "high"]');
     expect(text).toContain("propose_runtime_and_model");

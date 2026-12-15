@@ -47,7 +47,13 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(instructions).toContain("Keep your knowledge in one file");
     expect(instructions).toContain("When the user asks you to learn from earlier work");
     expect(instructions).toContain("with `search_memory`");
-    expect(instructions).toContain("before answering a request");
+    const procedure = instructions.split("For each request:")[1]?.split("## What you know")[0];
+    expect(procedure).toMatch(/^\s*1\. .*read .* in your semantic memory folder/);
+    expect(procedure).toContain("first tool call");
+    expect(procedure).toContain("already read it in this conversation and it has not changed");
+    expect(procedure).toContain("If the file does not exist, continue");
+    expect(procedure).toContain("what you learned from that file");
+    expect(procedure).toContain("about 40 seconds in total");
     expect(instructions).toMatch(/Record what holds .*merged with what is already there/);
     expect(instructions).toContain("tell the user in a short summary what you recorded");
     expect(instructions).toContain("they can ask you to change or remove any of it");
