@@ -1,0 +1,6 @@
+# IMP-07c-fresh-license | 37faf47ab8 | 2026-12-15T22:47:00Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+Licensing is consistent.
+Tracked files scanned: 10028
+# exit 0

@@ -1,0 +1,79 @@
+# IMP-07a-fresh-server | 37faf47ab8 | 2026-12-15T22:44:56Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true bash /tmp/imp-126-kg0Tov/freshgate /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input /tmp/imp-126-kg0Tov/fresh 37faf47ab8
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-126-kg0Tov/IMP-07a-fresh-server.log
++ test '!' -e /tmp/imp-126-kg0Tov/fresh
++ git -c pack.threads=2 clone --quiet --depth 1 --no-local --no-tags --single-branch /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input /tmp/imp-126-kg0Tov/fresh
++ cd /tmp/imp-126-kg0Tov/fresh
++ git rev-parse HEAD
+37faf47ab8ca3990b65f1fa6f18378b0d2429758
+++ git rev-parse --short=10 HEAD
++ test 37faf47ab8 = 37faf47ab8
+++ git status --porcelain
++ test -z ''
++ test '!' -d node_modules
++ test '!' -d autobyteus-server-ts/dist
++ test '!' -d autobyteus-ts/dist
++ test '!' -d autobyteus-application-backend-sdk/dist
++ test '!' -d autobyteus-application-sdk-contracts/dist
++ pnpm install --frozen-lockfile
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1664
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+ WARN  Failed to create bin at /tmp/imp-126-kg0Tov/fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/imp-126-kg0Tov/fresh/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/imp-126-kg0Tov/fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/imp-126-kg0Tov/fresh/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/imp-126-kg0Tov/fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/imp-126-kg0Tov/fresh/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /tmp/imp-126-kg0Tov/fresh/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/imp-126-kg0Tov/fresh/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/imp-126-kg0Tov/fresh/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/imp-126-kg0Tov/fresh/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/imp-126-kg0Tov/fresh/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/imp-126-kg0Tov/fresh/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 16.6s using pnpm v10.28.2
++ pnpm -C autobyteus-server-ts typecheck
+
+> autobyteus-server-ts@0.1.1 pretypecheck /tmp/imp-126-kg0Tov/fresh/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /tmp/imp-126-kg0Tov/fresh/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /tmp/imp-126-kg0Tov/fresh/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 251ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+
+> autobyteus-server-ts@0.1.1 typecheck /tmp/imp-126-kg0Tov/fresh/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 31.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 93.9s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# exit 0

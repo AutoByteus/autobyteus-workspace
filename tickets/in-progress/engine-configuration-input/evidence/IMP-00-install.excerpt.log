@@ -1,0 +1,14 @@
+# IMP-00-install | 7615294900 | 2026-12-15T22:38:52Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-126-kg0Tov/IMP-00-install.log
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1664
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/autobyteus-application-devkit/dist/cli.js'
+
+Done in 59.4s using pnpm v10.28.2
+# exit 0

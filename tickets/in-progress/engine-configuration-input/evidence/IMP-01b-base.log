@@ -1,0 +1,4 @@
+# IMP-01b-base | 7615294900 | 2026-12-15T22:40:37Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec tsc -p tsconfig.build.json --outDir /tmp/imp-126-kg0Tov/base-emit --pretty false
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+# exit 0

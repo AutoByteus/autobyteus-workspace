@@ -1,0 +1,7 @@
+# IMP-11b-drift | 37faf47ab8 | 2026-12-15T22:55:15Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-126-kg0Tov/probe autobyteus-server-ts /tmp/imp-126-kg0Tov/drift.js
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+ts 5.9.3 tsconfig.build.json, no emit; virtual mutation of the handler contract only: resolveSecretForBackend Promise<string> -> Promise<number>
+src/application-platform/runtime/create-application-orchestration-services.ts 285 TS2322 Type 'Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">' is not assignable to type 'Readonly<{ readForBackend(applicationId: string): Promise<Readonly<{ values: Readonly<Record<string, ApplicationConfigurationValue | null>>; secrets: Readonly<...>; }>>; resolveSecretForBackend(applicationId: string, key: string): Promise<...>; }>'.   The types returned by 'resolveSecretForBackend(...)' are incompatible between these types.     Type 'Promise<string>' is not assignable to type 'Promise<number>'.       Type 'string' is not assignable to type 'number'.
+PASS sole diagnostic at service assignment :285; source intact
+# exit 0

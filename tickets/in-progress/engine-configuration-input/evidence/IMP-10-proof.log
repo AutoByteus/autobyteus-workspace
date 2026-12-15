@@ -1,0 +1,46 @@
+# IMP-10-proof | 37faf47ab8 | 2026-12-15T22:44:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env W=/home/autobyteus/workspace/.codex/worktrees/engine-configuration-input S=autobyteus-server-ts T=tickets/in-progress/engine-configuration-input B=c091362d25 D=/tmp/imp-126-kg0Tov bash /tmp/imp-126-kg0Tov/proof
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+# git diff c091362d25 HEAD excluding tickets/in-progress/engine-configuration-input
+8	2	autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
+2	2	autobyteus-server-ts/src/application-engine/services/application-engine-launcher.ts
+# Base, then candidate: grep -rn application-platform/ src/application-engine
+c091362d25:src/application-engine/services/application-engine-context-capability-handler.ts:2:import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
+c091362d25:src/application-engine/services/application-engine-launcher.ts:6:import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
+# no match (exit 1)
+# reverse dependency (unchanged); configuration supplied at :285
+HEAD:src/application-platform/runtime/application-platform-lifecycle-contracts.ts:14:import type { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
+HEAD:src/application-platform/runtime/application-platform-runtime-contracts.ts:18:export { ApplicationStoppedError } from "../../application-engine/domain/application-stopped-error.js";
+HEAD:src/application-platform/runtime/build-application-platform-runtime.ts:12:import { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
+HEAD:src/application-platform/runtime/create-application-orchestration-services.ts:19:import type { ApplicationEngineController } from "../../application-engine/services/application-engine-controller.js";
+HEAD:src/application-platform/runtime/create-application-orchestration-services.ts:20:import { ApplicationEngineLauncher } from "../../application-engine/services/application-engine-launcher.js";
+HEAD:src/application-platform/runtime/create-application-orchestration-services.ts:120:  applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+HEAD:src/application-platform/runtime/create-application-orchestration-services.ts:285:    applicationConfiguration: input.applicationConfiguration,
+# Users per export (other files under src/tests outside frozen/)
+ApplicationBackendConfiguration 1
+ApplicationEngineContextCapabilityHandler 2
+ApplicationEngineLauncher 12
+# file size (all, then nonempty)
+  147 src/application-engine/services/application-engine-context-capability-handler.ts
+  246 src/application-engine/services/application-engine-launcher.ts
+  393 total
+src/application-engine/services/application-engine-context-capability-handler.ts:143
+src/application-engine/services/application-engine-launcher.ts:235
+# No platform path in emitted engine declarations (exit 1)
+ts.transpileModule 5.9.3 target and module ESNext, comments removed; tsc build: NodeNext, package type module, comments retained
+# src/application-engine/services/application-engine-context-capability-handler.ts
+relative dependencies: -1 +0; all 8 imported names referenced outside imports
+transpileModule PASS byte-identical 4786 bytes; SHA-256 both: e0597cbb22c98374fb89ec2ea5fdd12721c95061fe6cca6fc3d76e1489854b0b
+tsc PASS byte-identical 4786 bytes; SHA-256 both: e0597cbb22c98374fb89ec2ea5fdd12721c95061fe6cca6fc3d76e1489854b0b
+declaration excerpts: import type { ApplicationConfigurationSnapshot } from "@autobyteus/application-sdk-contracts";
+export type ApplicationBackendConfiguration = Readonly<{
+    readForBackend(applicationId: string): Promise<ApplicationConfigurationSnapshot>;
+    resolveSecretForBackend(applicationId: string, key: string): Promise<string>;
+        applicationConfiguration: ApplicationBackendConfiguration;
+# src/application-engine/services/application-engine-launcher.ts
+relative dependencies: -1 +0; all 24 imported names referenced outside imports
+transpileModule PASS byte-identical 8794 bytes; SHA-256 both: 74004d39144021e5eadd29b2bf332db719a0fa37de52d07392becdcb358dfdb5
+tsc PASS byte-identical 8794 bytes; SHA-256 both: 74004d39144021e5eadd29b2bf332db719a0fa37de52d07392becdcb358dfdb5
+declaration excerpts: import type { ApplicationBackendConfiguration } from "./application-engine-context-capability-handler.js";
+        applicationConfiguration: ApplicationBackendConfiguration;
+# exit 0
