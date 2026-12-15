@@ -56,6 +56,7 @@ Environment as above; see each log header for the exact invocation and timestamp
 | [IMP-09b](evidence/IMP-09b-license.log) | `python3 scripts/check_licensing.py` | 43747887be / worktree | licensing | Pass, 10028 files |
 | [IMP-09c](evidence/IMP-09c-hygiene.log) | `python3 scripts/check_repository_artifact_hygiene.py` | 43747887be / worktree | tracked artifacts | Pass, 125434 files |
 | [IMP-10](evidence/IMP-10-proof.log) | Diff outside ticket, grep back edge and references, compare JS and inspect declarations as above | 43747887be / worktree vs f291892fae and 0845c925f4 | scope and emit, AC-001/002 | Pass, no back import, one source blob `7a5b779f8a` and one test changed, both JS outputs and server build identical (11 bytes) |
+| [IMP-11](evidence/IMP-11-secret.log) | `bash scripts/check_secrets.sh f291892fae..HEAD` | 8a22b5f847 / worktree | six commits through IR-001 and IMP-00–10 evidence | Pass, `secret gate: PASS (no secrets found)` |
 
 ## Remaining validation
 
