@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Requirements: requirements-doc.md, **Approved** SR-001 (UC-001–004, REQ-001–003, AC-001–004, DEC-001–005). Task autobyteus-118.
-- Evidence: investigation-notes.md E1–E11. Design: SR-002, 2026-12-15 UTC, Solution Designer.
+- Requirements: requirements-doc.md, **Approved** SR-001, revised SR-003 (UC-001–004, REQ-001–004, AC-001–004, DEC-001–006). Task autobyteus-118.
+- Evidence: investigation-notes.md E1–E12. Design: SR-002, revised SR-003 (DI-001), 2026-12-15 UTC, Solution Designer. Prior review: ARCH-REV-001 Pass (9.95) covered SR-002; SR-003 needs its own review.
 - Authorities read: design-principles.md (whole), repository `DESIGN.md` (whole); precedents Rounds 19–20.
 
 ## Current-State Read
@@ -67,6 +67,12 @@ No import. Its own file, so that the widely imported domain file does not import
 
 The exact trial diff is in `evidence/SD-01-measure.log` (variant B).
 
+### 3b. Dead code in the touched file (SR-003, DI-001, REQ-004)
+
+- In a **separate commit after** the type-only commit, delete the line `export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];` from `launch-configuration-source.ts` (E12). Nothing else in that commit.
+- Keep `ConfiguredLaunchLayer`, `SKIPPABLE_LAUNCH_LAYERS`, `LAUNCH_CONFIGURATION_FALLBACK_REASONS` and every frozen copy (the frozen schemas read their own frozen constant).
+- Proof (AC-003): the type-only commit keeps both files' emitted JS identical to base; after the deletion commit, `launch-configuration-source.ts`'s emitted JS (comments removed) equals the base output with exactly that one statement removed. Typecheck at baseline after both commits.
+
 ### 4. Docs (optional)
 
 - `docs/modules/model_routing.md:75` stays true. Optionally add after the file name: "(its reasons: `launch-unusable-reason.ts`)". Delivery's docs sync decides.
@@ -77,7 +83,7 @@ The exact trial diff is in `evidence/SD-01-measure.log` (variant B).
 | --- | --- | --- |
 | `src/launch-preferences/launch-unusable-reason.ts` | Add (type-only, import-free) | REQ-001 |
 | `src/launch-preferences/launch-usability-check.ts` | Import from the new file; verdict reason type | REQ-001 |
-| `src/agent-collaboration/domain/launch-configuration-source.ts` | Union composed from the new type | REQ-001, REQ-002 |
+| `src/agent-collaboration/domain/launch-configuration-source.ts` | Union composed from the new type; then, in its own commit, the dead `CONFIGURED_LAUNCH_LAYERS` removed | REQ-001, REQ-002, REQ-004 |
 | `docs/modules/model_routing.md` (optional) | One clause | — |
 
 Deliberately left alone: `LAUNCH_CONFIGURATION_FALLBACK_REASONS`, `launch-configuration-source-schema.ts`, `app-data-migrations/frozen/**`, `collaborator-launch-resolver.ts` and every other user of the union, tests. Follow-ups found during design: none.
@@ -133,7 +139,8 @@ Deliberately left alone: `LAUNCH_CONFIGURATION_FALLBACK_REASONS`, `launch-config
 
 ## Legacy Removal Policy / Removal Plan (Mandatory)
 
-- Removed: launch-preferences' type import of agent-collaboration; the eight-literal definition is replaced by the composed union. Dead code in the touched files: none found.
+- Removed: launch-preferences' type import of agent-collaboration; the eight-literal definition is replaced by the composed union.
+- Dead code in the touched files: `CONFIGURED_LAUNCH_LAYERS` (E12, found by implementation, DI-001; SR-003). Evidence that nothing reaches it: no current import (grep, IMP-10), the current schema reads `SKIPPABLE_LAUNCH_LAYERS` since d384968700, the frozen readers import the frozen copy, the package is private with no re-export. Removed in its own commit (3b). My SR-002 statement "none found" was wrong: I read only the lines I changed.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
@@ -147,6 +154,7 @@ Deliberately left alone: `LAUNCH_CONFIGURATION_FALLBACK_REASONS`, `launch-config
 ## Change / Refactor Sequence
 
 1. Add the reason file; change the two type sites (one commit).
+1b. Remove the dead `CONFIGURED_LAUNCH_LAYERS` (its own commit, 3b).
 2. Cycle check (commit first) including its review block; typecheck; the affected test files; emitted-JS comparison; the union-equality probe (SD-02 method, scratch only).
 
 ## DESIGN.md Rule 12 Obligations
