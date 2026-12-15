@@ -282,7 +282,7 @@ The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plu
 | Owner | Decides | Holds/writes | Creates | Starts | Publishes to | Used by | Does not own |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `voiceInputStore` (Now: composes the two modules, which call back into it; After: the dictation flow's owner, using the home chosen once) | which home (by runtime, once at creation); the start/finish/cancel sequence; dropping a result whose target is not current; the message per code or end | the dictation state group (above) | the recording attempt generation | — | the components; `target.appendTranscript`; toasts | all | capture internals, node addresses, microphone devices |
-| `computerDictationHome` (After; from `localVoiceInput.ts`) | dictation node = embedded node | microphone choice (storage key) | — | device listener | — | UC-008 | capture mechanics |
+| `computerDictationHome` (After; from `localVoiceInput.ts`) | dictation node = embedded node; the desktop re-check on window focus | microphone choice (storage key), `audioInputDevices`, `microphonePermissionState`, the listener flags | — | the device-change and focus listeners | — | UC-008, the settings panel (through store getters) | capture mechanics |
 | `phoneDictationHome` (new) | dictation node = the window's bound node; capability = `hello.recording` | — | — | — | — | UC-001–007 | recording (the app) |
 | `webAudioCapture` (After; moved from `voiceRecording.ts`) | `getUserMedia`, worklet, watchdog | stream, context | — | watchdog timer | WAV | UC-008, settings Test | the flow |
 | `shellVoiceCapture` (new) | maps B-1 to the capture port; recording identity `id` | current `id` | the recording `id` | — | bridge messages | phone | permission, audio (the app) |
@@ -307,7 +307,11 @@ Pass 1:
   - N-2 is the dictation boundary;
   - a requirement change to who may dictate touches N-2's gate only.
 
-Pass 2: nothing new.
+- **The audio session category (iOS):** one writer, `MediaAudioSession`. `ShellVoiceRecorder` never sets it, and a recording ends before playback starts.
+- **A recording's ends:** one owner per app, Android `VoiceRecordingCoordinator` and iOS `ShellBridgeHandler`. The store only reacts to `onEnded` and `onSelfFinish`.
+- **The phone's foreground re-check:** the existing `pageResumeSignal` owns "the page resumed", and the phone home subscribes to it. No new resume detector is made.
+
+Pass 2 (after the revision): nothing new.
 
 ## Dependency Rules
 
@@ -323,7 +327,11 @@ Pass 2: nothing new.
 - **The runtime choice:** `isMobileRemoteAccessRuntime` is read once, where the store chooses its home.
 - **The type owner:** `types/voiceInput.ts` owns `VoiceCapture` and `DictationHome`; the homes implement them.
 - **Server:** `api/rest/extensions.ts → extensions domain (isVoiceInputAvailable, callAction)`. No new edges.
-- **Shells:** `ShellBridge → VoiceRecorder` (Android), `ShellBridgeHandler → ShellVoiceRecorder` (iOS).
+- **Web (added by the revision):**
+  - `phoneDictationHome → services/liveStreamLifecycle/pageResumeSignal`;
+  - `voiceInputStore → utils/remoteAccess/mobileRuntime` (read once, for the home choice).
+- **Android:** `ShellBridge → ShellBridge.Actions` (its own interface); `MainActivity → VoiceRecordingCoordinator → VoiceRecorder`. No `ShellBridge → VoiceRecorder` edge.
+- **iOS:** `ShellBridgeHandler → ShellVoiceRecorder`; `ShellVoiceRecorder → MediaAudioSession` (`beginRecording`, `end`); the web view controller's navigation delegate → `ShellBridgeHandler` (the new-document end).
 - **Port check (Principle 8):** `VoiceCapture` has two implementations at a real I/O boundary (web audio, the native app), so it is not empty indirection. `DictationHome` combines a node and a capture per runtime for one consumer, the store; also not empty.
 
 ## Final File Responsibility Mapping
@@ -357,7 +365,7 @@ Pass 2: nothing new.
 | `autobyteus-server-ts/docs/modules/extensions.md`, `autobyteus-web/docs/remote_access.md` | Modify | dictation on the phone |
 
 **Effective lines:**
-- `voiceRecording.ts` (306) splits into two files of about 150 each.
+- `voiceRecording.ts` (306 effective lines) goes: its flow half moves into `voiceInputStore.ts` (about 270 effective lines after), and its capture half becomes `webAudioCapture.ts` (about 150).
 - The rest stay well under 500.
 - The architecture tests that pin files by path (`autobyteus-server-ts/tests/architecture/`): none name these web files. The server's `api/rest/extensions.ts` keeps its path.
 
@@ -386,7 +394,7 @@ No old-path fallback: the desktop moves to N-1/N-2 as a clean cut (DESIGN.md rul
 ## Risks
 
 - **The voice runtime and 16 kHz:** Step 1's gate covers it.
-- **A large base64 message over the bridge:** the 10-minute cap bounds it, and Android's large-message path exists.
+- **A large WAV handed app → page:** the 10-minute cap bounds it to about 26 MB of base64. Android posts it with `replyProxy.postMessage` off the main thread; iOS passes it with `callAsyncJavaScript(arguments:)`. Steps 3 and 4 measure a 10-minute recording.
 - **The emulator or simulator microphone in tests:** DEC-006.
 
 ## Design Walk (Mandatory)

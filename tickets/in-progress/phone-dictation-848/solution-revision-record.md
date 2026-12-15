@@ -42,3 +42,4 @@
 - The iOS demo has no `recording`.
 - Route: back to architecture review.
 - 2026-12-15, within SR-003: REQ-001 states the button is the desktop's own, in the same place left of Send, and at least 44×44 CSS px on the phone (the phone's touch-target rule). The file mapping gains the button's phone size. Asked about by the founder ("the same UI button like on desktop").
+- 2026-12-15, ARCH-REV-002: **Pass** (9.8). The SD fixed the four Lows in its own design spec: L-002 (the Risks line), L-003 (the Dependency Rules), L-004 (the effective lines note) and L-005 (the overlap check and the computer-home row). No design decision changed.
