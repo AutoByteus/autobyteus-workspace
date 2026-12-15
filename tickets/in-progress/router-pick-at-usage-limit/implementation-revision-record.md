@@ -16,7 +16,8 @@
 | IR-010 | CRR-014 after API-REV-005 | CR-011 / F-771-05 | Local Fix | SR-024, DEC-026, CRR-014, API-REV-005 | Pass CRR-015 |
 | IR-011 | ARCH-REV-017 | AR-031–034; AR-026/028 previously resolved | Approved solution revision | SR-025 A/B, SR-027 structure, SR-028 DEC-030, CRR-015, API-REV-006 | Passed CRR-016 |
 | IR-012 | ARCH-REV-018 | CRR-016 caveats (no open finding) | Approved solution revision | SR-029 DEC-031, CRR-016, API-REV-007 in progress | Pass CRR-017 |
-| IR-013 | ARCH-REV-019–021 | AR-035/036 resolved, AR-037 | Approved solution revision | SR-030/031/032 DEC-032, CRR-017 | Ready for source review |
+| IR-013 | ARCH-REV-019–021 | AR-035/036 resolved, AR-037 | Approved solution revision | SR-030/031/032 DEC-032, CRR-017 | Pass CRR-018 |
+| IR-014 | CRR-019 after API-REV-007 | CR-012/013, F-771-06 | Local Fix | DEC-026/027/032, SR-030/031/032, ARCH-REV-021 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -102,3 +103,9 @@
 - Prior: [CRR-017](code-review-revision-record.md) passed IR-012. Trigger: [ARCH-REV-019–021](architecture-review-revision-record.md) pass at 021 on [SR-030/031/032](design-spec.md), [DEC-032](requirements-doc.md). AR-035/036 addressed in design, AR-037 in tool text, AR-026/028/034 handled previously. No new code finding. DR N/A.
 - [Current handoff](implementation-handoff.md), d9bebed3d7..3792f515e5. V52: ModelRouter sends only the need; no settings factory, no list in the notice. Template and tools instruct discovery. Optional report port and composition mark memory on each model, independently of reader blocks. V53: the proposal tool's session checks still enforce actual eligibility and settings; the refusal names a blocked launch and reset. V54/V55: keep provider evidence separate for late classification and explicit choices.
 - IMP-53/54: 226 focused server tests, prepared type gates and repository checks. Large / High retained. Review the delta, then repeat request-dependent built-host checks, live tool use and paired reports. API-REV-007 began on IR-011, not this delta. No merge or release.
+
+### IR-014 — Cold learning and focused settings discovery before proposing
+
+- [CRR-018](code-review-revision-record.md) passed IR-013. [API-REV-007](api-e2e-execution-coverage-report.md) F-771-06 ([l81 and k83](evidence/API-04K7-discovery.log)) → [CRR-019](code-review-report.md) CR-012 High, CR-013 Medium. Local instruction fix under existing [DEC-026/027/032](requirements-doc.md) and [SR-030/031/032](design-spec.md), ARCH-REV-021. DR N/A.
+- [Current handoff](implementation-handoff.md), ba527330e5..031f78f898, V37', V32/V52. The request lead and template now tell the same ordered procedure for both starts and switches. Missing or incomplete knowledge requires search, journal reading and recording before listing. The list omits settings; each chosen runtime must be read with its ID before giving settings. Tool instructions agree. No validation, data, API or UI contract change.
+- IMP-55/56: three new checks red on prior production, then 73 focused tests green, both package type gates and repository checks. Large / High retained. Targeted review then UL-16 and three fresh guarded V32/V52 trials with synthesized journals on rebuilt hosts. No merge or release.
