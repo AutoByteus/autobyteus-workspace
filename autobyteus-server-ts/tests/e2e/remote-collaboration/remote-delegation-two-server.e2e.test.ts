@@ -156,6 +156,7 @@ const cli = process.env.ANTIGRAVITY_CLI_COMMAND ?? "";
 const enabled = process.env.RUN_AGY_FAILURE_E2E === "1" && fs.existsSync(appEntry)
   && spawnSync(cli, ["--version"], { stdio: "ignore" }).status === 0;
 const suite = enabled ? describe : describe.skip;
+const codexBudget = process.env.RUN_CODEX_PEER_BUDGET_E2E === "1";
 
 const GRACE_MS = 60_000;
 const MODEL = "gemini-3.8-flash-low";
@@ -929,7 +930,9 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "remote-collab-two-server-")));
     const [alphaPort, betaPort, toBetaPort, toAlphaPort] = [await getFreePort(), await getFreePort(), await getFreePort(), await getFreePort()];
     // INFO on alpha: a confirmed delegated-run state is logged at info (TASK_PEER_NOTICE_CONFIRMED, autobyteus-591).
-    alpha = new NodeServer("alpha", root, alphaPort, { LOG_LEVEL: "INFO" });
+    alpha = new NodeServer("alpha", root, alphaPort, { LOG_LEVEL: "INFO",
+      ...(codexBudget ? { CODEX_APP_SERVER_COMMAND: path.join(serverRoot, "tests/fixtures/codex-usage-limit-app-server.mjs"),
+        CODEX_FAKE_PEER_BUDGET: "1" } : {}) });
     // Codex is unavailable on beta, deterministically (245 AC-203).
     if (!fs.existsSync(path.join(BRIEF_STUDIO_PACKAGE, "applications", "brief-studio", "application.json"))) {
       throw new Error(`Brief Studio's importable package is missing (${BRIEF_STUDIO_PACKAGE}); run pnpm -C autobyteus-server-ts test:integration:prepare`);
@@ -3806,10 +3809,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const delegatorRun = await createStandalone(alpha, defs.delegator, "alpha delegator (32 slow)");
     const node = LABEL.beta;
     expect(await betaRouting.status()).toMatchObject({ enabled: true, active: true });
-    await setRouterPlan({ mode: "valid", delayMs: 30_000, runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Slow but valid." });
+    await setRouterPlan({ mode: "valid", delayMs: 22_000, runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Slow but valid." });
     const slow = await calls(delegatorRun, "delegate_task", { node, recipient_address: "/blank_slate", description: "Slow routing. Marker SLOW-PEER." }, 120_000);
     expect(slow, JSON.stringify(slow)).toMatchObject({ delegated: true, target_kind: "agent", node });
-    expect(slow.elapsedMs, "past the former 20 s bound, under the 50 s one").toBeGreaterThan(30_000);
+    expect(slow.elapsedMs, "past the former 20 s bound, under the 50 s one").toBeGreaterThan(20_000);
     expect(slow.elapsedMs).toBeLessThan(50_000);
 
     const runsBefore = await remoteRunDirs();
@@ -3820,10 +3823,10 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const answer = remoteRequests(sentBefore).find((entry) => entry.path === PATHS.runs)?.answer as Rec | undefined;
     expect(failed.delegated, JSON.stringify(failed)).toBe(false);
     const pending = await pendingFor(delegatorRun, failed);
-    expect(pending.needsLaunch).toMatchObject([{ why: "router_failed", detail: expect.stringContaining("no valid answer within 40 seconds") }]);
+    expect(pending.needsLaunch).toMatchObject([{ why: "router_failed", detail: expect.stringContaining("no valid answer by the delegation deadline") }]);
     expect(answer?.code, JSON.stringify(answer)).toBe("MODEL_ROUTER_FAILED");
     expect(failed.elapsedMs, "refused within the 50 s start bound").toBeLessThan(50_000);
-    expect(failed.elapsedMs).toBeGreaterThan(39_000);
+    expect(failed.elapsedMs).toBeGreaterThan(29_000);
     expect(await remoteRunDirs(), "nothing started on beta").toEqual(runsBefore);
     // The silent turn ends before the next case (no bleed into later routing).
     await until(async () => (await routerLog()).length > logBefore, "the silent router turn ended", 60_000);
@@ -4781,6 +4784,50 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     record("RC-771F", { start, cancel });
   }, 180_000);
 
+  // Run with RC-03 and RUN_CODEX_PEER_BUDGET_E2E=1. The test-owned Codex thread calls the server's scoped MCP.
+  it.skipIf(!codexBudget)("RC-771H V48 Codex delegates to a peer whose router answers beyond the short caller bound", async () => {
+    const created = (await alpha.gql("mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}", {
+      i: { ...runConfig(alpha), agentDefinitionId: defs.delegator, runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-e2e" },
+    })).createAgentRun;
+    expect(created.success, created.message).toBe(true);
+    const actor = standaloneActor(alpha, created.runId, "Codex delegator");
+    await betaRouting.router("antigravity_cli", MODEL);
+    await betaRouting.enable(true);
+    await betaRouting.approve(true);
+    try {
+      const updated = (await beta.gql("mutation{setModelRoutingTimeLimit(minutes:30)}")).setModelRoutingTimeLimit;
+      expect(updated.timeLimitMinutes).toBe(30);
+      await setRouterPlan({ mode: "valid", delayMs: 62_000, runtime: "antigravity_cli", model: "alt-model" });
+      const sent = captured.length;
+      const before = (await routerLog()).length;
+      const started = Date.now();
+      await actor.send("CASE:RC-771H Delegate this test task.");
+      await until(() => remoteRequests(sent).some(row => row.path === PATHS.runs), "Codex tool reached the peer", 30_000);
+      let result: Rec | undefined;
+      await until(async () => {
+        const reply = calledResults(await actor.conversation())[0];
+        if (!reply) return false;
+        result = toolResult(reply);
+        return true;
+      }, "Codex received remote delegation result", 120_000);
+      const elapsedMs = Date.now() - started;
+      const requests = remoteRequests(sent).filter(row => row.path === PATHS.runs);
+      const answerWithinMs = (requests[0]!.body as Rec).answerWithinMs;
+      const budget = (await routerLog())[before]?.budget;
+      record("RC-771H", { elapsedMs, result, budget, answerWithinMs, starts: requests.length });
+      expect(requests).toHaveLength(1);
+      expect(answerWithinMs).toBe(3_580_000);
+      expect(budget).toMatch(/^(?:29 minutes [0-9]+ seconds?|30 minutes)$/);
+      expect(result).toMatchObject({ delegated: true, target_kind: "agent" });
+      expect(elapsedMs).toBeGreaterThan(60_000);
+    } finally {
+      await beta.gql("mutation{setModelRoutingTimeLimit(minutes:10)}");
+      await betaRouting.approve(false);
+      await betaRouting.enable(false);
+      await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model" });
+    }
+  }, 240_000);
+
   it("RC-771G W15 W16: defaults still start; silence with auto-approve off leaves history and a failure note", async () => {
     const actor = await createStandalone(alpha, defs.delegator, "peer silent");
     await betaRouting.router("antigravity_cli", MODEL);
@@ -4792,16 +4839,21 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       const covered = await calls(actor, "delegate_task", { node: LABEL.beta, recipient_address: "/studio_team", description: "Defaults." });
       expect(covered).toMatchObject({ delegated: true, target_kind: "team" });
       expect(await routerLog()).toHaveLength(before);
+      const sent = captured.length;
       const { reply, card } = await holdBlank(actor, "No answer.");
-      expect(reply.elapsedMs).toBeGreaterThan(39_000);
+      const envelope = remoteRequests(sent).find(row => row.path === PATHS.runs)?.body as Rec;
+      expect(envelope.answerWithinMs).toBe(40_000);
+      expect(reply.elapsedMs).toBeGreaterThan(29_000);
       expect(reply.elapsedMs).toBeLessThan(50_000);
-      expect(card.needsLaunch).toMatchObject([{ why: "auto_approve_off", detail: expect.stringContaining("no valid answer within 40 seconds"),
+      expect(card.needsLaunch).toMatchObject([{ why: "auto_approve_off", detail: expect.stringContaining("no valid answer by the delegation deadline"),
         suggestion: { proposedBy: expect.stringMatching(/^(agent_history|node_fallback)$/) } }]);
       const cancel = await cancelChoice(card.id);
       expect(cancel.pendingStart.status).toBe("CANCELLED");
       await receives(actor, "The person cancelled");
       await until(async () => (await routerLog()).length === before + 1, "silent turn ended", 60_000);
-      record("RC-771G", { covered: covered.delegated, elapsedMs: reply.elapsedMs, card, cancel });
+      const budget = (await routerLog())[before]!.budget;
+      record("RC-771G", { covered: covered.delegated, elapsedMs: reply.elapsedMs, card, cancel, answerWithinMs: envelope.answerWithinMs, budget });
+      expect(budget).toMatch(/^(?:[1-2][0-9]|30) seconds$/);
     } finally {
       await betaRouting.enable(false);
       await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model" });

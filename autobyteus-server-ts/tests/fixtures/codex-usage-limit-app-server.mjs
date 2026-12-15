@@ -30,6 +30,22 @@ const resetSeconds = () => Math.floor(Date.parse(process.env.CODEX_FAKE_RESET_AT
 let nextThread = 1;
 let nextTurn = 1;
 const threadModels = new Map();
+// RC-771H only. Exercise the Agent Tools descriptor handed to the test Codex thread, never a real Codex account.
+const delegatedTools = new Map();
+const callBudgetProbe = async (server) => {
+  const local = new URL(server.url);
+  if (!['127.0.0.1', 'localhost'].includes(local.hostname) || local.protocol !== 'http:'
+    || !server.enabled_tools.includes('delegate_task') || server.tool_timeout_sec !== 3600) throw new Error('Bad test thread configuration');
+  const { Client, StreamableHTTPClientTransport } = await import('@modelcontextprotocol/client');
+  const client = new Client({ name: 'codex-peer-budget-fixture', version: '1.0.0' });
+  try {
+    await client.connect(new StreamableHTTPClientTransport(local));
+    const reply = await client.callTool({ name: 'delegate_task', arguments: {
+      node: 'beta-node', recipient_address: '/blank_slate', description: 'Peer budget V48. Reply OK.',
+    } }, { timeout: server.tool_timeout_sec * 1000 });
+    return 'CALLED:' + JSON.stringify(reply);
+  } finally { await client.close(); }
+};
 const send = value => process.stdout.write(`${JSON.stringify(value)}\n`);
 const notify = (method, params) => send({ method, params });
 const textOf = (input) => (Array.isArray(input) ? input : []).map((part) => typeof part?.text === 'string' ? part.text : '').join('\n');
@@ -56,6 +72,7 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
   if (method === 'thread/start') {
     const threadId = `fake-thread-${process.pid}-${nextThread++}`;
     threadModels.set(threadId, params.model ?? MODEL);
+    if (process.env.CODEX_FAKE_PEER_BUDGET === '1') delegatedTools.set(threadId, params.config?.mcp_servers?.autobyteus_agent_tools);
     result = { thread: { id: threadId }, model: params.model ?? MODEL };
   }
   if (method === 'thread/resume') result = { thread: { id: params.threadId }, model: params.model ?? MODEL };
@@ -72,7 +89,9 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
     send({ id, result: { turn } });
     notify('turn/started', { threadId: params.threadId, turn });
     if (mode === 'ok') {
-      const item = { type: 'agentMessage', id: `${turn.id}-msg`, text: `CODEX_OK ${turn.id}` };
+      const probe = process.env.CODEX_FAKE_PEER_BUDGET === '1' && textOf(params.input).includes('CASE:RC-771H');
+      const text = probe ? await callBudgetProbe(delegatedTools.get(params.threadId)) : `CODEX_OK ${turn.id}`;
+      const item = { type: 'agentMessage', id: `${turn.id}-msg`, text };
       notify('item/started', { threadId: params.threadId, turnId: turn.id, item: { ...item, text: '' } });
       notify('item/agentMessage/delta', { threadId: params.threadId, turnId: turn.id, itemId: item.id, delta: item.text });
       notify('item/completed', { threadId: params.threadId, turnId: turn.id, item });

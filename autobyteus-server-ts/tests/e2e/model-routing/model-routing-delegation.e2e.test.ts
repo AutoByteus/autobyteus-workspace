@@ -34,8 +34,8 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  * whose coordinator has a default; the router is asked once, for the others only, and they start on its choice on
  * another runtime; result lines, recorded sources, decisions by Task and statistics (AC-001, AC-009 data, AC-012
  * record); MR-03 an unusable answer is returned to the router and its correction used; a silent router gives the
- * inherited launch with "no valid answer within 40 seconds" within the 50 s bound (AC-004); MR-04 three delegations at
- * once reach the router one per turn in arrival order, and a request that waits past 40 s is never sent ("busy")
+ * inherited launch with "no valid answer by the delegation deadline" within the 60 s call bound (AC-004); MR-04 three delegations at
+ * once reach the router one per turn in arrival order, and a request that waits past 50 s is never sent ("busy")
  * (AC-006); MR-05 a default on a model blocked by a used-up limit is skipped with "blocked until …" while routing is on
  * and used as today while off (AC-003); MR-06 the router set to a signed-out runtime: status `SIGNED_OUT` and an
  * inactive-router note (CR-002); MR-07 the router's definition, run and workspace are hidden unless internal agents are
@@ -44,7 +44,7 @@ import { historyEntriesOfFrames } from "../../helpers/history-entries.js";
  * an error: that request falls back with its reason, and the next routings are the router's again (restored run), also
  * after a router launch round trip.
  * MR-778: local member choice bypasses routing, including for the other members.
- * About 5 minutes (MR-03 and MR-04 wait for the 40 s budget). `MODEL_ROUTING_E2E_EVIDENCE_DIR` keeps a JSON receipt.
+ * About 5 minutes (MR-03 and MR-04 wait for the 50 s routing budget). `MODEL_ROUTING_E2E_EVIDENCE_DIR` keeps a JSON receipt.
  * Run (a disposable HOME, as TESTING.md asks for E2E): env -i PATH="$PATH" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" RUN_AGY_FAILURE_E2E=1 \
  *   ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs \
  *   pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch
@@ -332,7 +332,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     expect(notesOf(ended.result).join(" "), JSON.stringify(ended.result)).toContain("Model Router could not choose (the Model Router's turn ended without a decision)");
     expect(ended.elapsedMs, "no wait for the budget").toBeLessThan(30_000);
 
-    // The router stays in its turn without answering: the 40 s budget ends the request.
+    // The router stays in its turn without answering: the 50 s routing budget ends the request.
     await setPlan({ mode: "silent", delayMs: 55_000 });
     const loggedBefore = (await routerRequests()).length;
     const silent = await manager.calls(delegate(`/${segment(names.solo!)}`, "Silent router. Reply OK."), 120_000);
@@ -340,17 +340,18 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     // Its turn goes on after the request failed; wait for it to end before the next case.
     await until(async () => (await routerRequests()).length > loggedBefore, "the silent turn ended", 60_000);
     expect(silent.result, JSON.stringify(silent.result)).toMatchObject({ delegated: true });
-    expect(notesOf(silent.result).join(" "), "inherited with the router-failure note").toContain("Model Router could not choose (no valid answer within 40 seconds)");
+    expect(notesOf(silent.result).join(" "), "inherited with the router-failure note").toContain("Model Router could not choose (no valid answer by the delegation deadline)");
     expect(notesOf(silent.result).join(" ")).toContain(`${agentRuntimeName(AGY)} / ${MODEL} (inherited from the run)`);
-    expect(silent.elapsedMs, "the routed delegation answers within the 50 s bound").toBeLessThan(50_000);
-    expect(silent.elapsedMs, "it waited for the budget").toBeGreaterThan(38_000);
+    expect(silent.elapsedMs, "the routed delegation answers within the 60 s call bound").toBeLessThan(60_000);
+    expect(silent.elapsedMs, "it waited for the budget").toBeGreaterThan(49_000);
   }, 240_000);
 
-  it("MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 40 s is never sent and falls back as \"busy\" (AC-006)", async () => {
+  it("MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 50 s is never sent and falls back as \"busy\" (AC-006)", async () => {
     const managers = await Promise.all([delegator(), delegator(), delegator()]);
     await setPlan({ mode: "valid", delayMs: 3_000, runtime: GROK, model: GROK_MODEL, taskKind: "implementation", reason: "Grok is free." });
     const before = (await routerRequests()).length;
     const quick = await Promise.all(managers.map((manager, index) => manager.calls(delegate(`/${segment(names.solo!)}`, `Burst ${index}. Reply OK.`))));
+    await until(async () => (await routerRequests()).length >= before + 3, "three stored replies", 15_000);
     const burst = (await routerRequests()).slice(before);
     evidence["MR-04-quick"] = { burst, results: quick.map((entry) => ({ elapsedMs: entry.elapsedMs, notes: notesOf(entry.result) })) };
     expect(burst, "three requests").toHaveLength(3);
@@ -360,8 +361,8 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     }
     for (const entry of quick) expect(notesOf(entry.result).join(" ")).toContain("chosen by the Model Router (implementation)");
 
-    // Slow turns: the first takes 25 s, so the third has waited 40 s before the router is free.
-    await setPlan({ mode: "valid", delayMs: 25_000, runtime: GROK, model: GROK_MODEL, taskKind: "implementation", reason: "Grok is free." });
+    // Slow turns: two turns take 30 s each, so the third has waited 50 s before the router is free.
+    await setPlan({ mode: "valid", delayMs: 30_000, runtime: GROK, model: GROK_MODEL, taskKind: "implementation", reason: "Grok is free." });
     const slowBefore = (await routerRequests()).length;
     const slow = await Promise.all(managers.map((manager, index) => manager.calls(delegate(`/${segment(names.solo!)}`, `Slow burst ${index}. Reply OK.`), 120_000)));
     const slowNotes = slow.map((entry) => notesOf(entry.result).join(" "));
@@ -369,7 +370,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     evidence["MR-04-slow"] = { requests: (await routerRequests()).slice(slowBefore), results: slow.map((entry, index) => ({ elapsedMs: entry.elapsedMs, notes: slowNotes[index] })) };
     expect(slowNotes.filter((text) => text.includes("chosen by the Model Router")).length, `one routed: ${JSON.stringify(slowNotes)}`).toBeGreaterThanOrEqual(1);
     expect(slowNotes.some((text) => text.includes("Model Router could not choose (the Model Router was busy)")), `one never sent: ${JSON.stringify(slowNotes)}`).toBe(true);
-    for (const entry of slow) expect(entry.elapsedMs, "each within the 50 s bound").toBeLessThan(50_000);
+    for (const entry of slow) expect(entry.elapsedMs, "each within the 60 s call bound").toBeLessThan(60_000);
     await until(async () => (await routerRequests()).length >= slowBefore + 2 && (await status()).active === true, "router idle again", 60_000);
     expect((await routerRequests()).slice(slowBefore).length, "the never-sent request did not reach the router").toBeLessThan(3);
   }, 300_000);

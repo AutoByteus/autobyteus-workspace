@@ -242,7 +242,7 @@ if (arg === "--version") {
       results.push({ tool: "propose_runtime_and_model", isError: valid.isError === true, text: valid.content?.[0]?.text ?? null });
     }
     if (process.env.AGY_FAKE_ROUTER_LOG) appendFileSync(process.env.AGY_FAKE_ROUTER_LOG,
-      JSON.stringify({ requestId, addresses, receivedAt, answeredAt: Date.now(), results }) + "\n");
+      JSON.stringify({ requestId, addresses, receivedAt, answeredAt: Date.now(), budget: /Answer within ([^.]+)\./.exec(content)?.[1], results }) + "\n");
     const text = plan.mode === "silent" ? "NOT_ANSWERED" : "ROUTED";
     reply(turns * 10, text);
     emit({ event: "result", result: { conversation_id, status: "SUCCESS", response: text } });
