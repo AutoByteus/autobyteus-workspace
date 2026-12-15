@@ -52,3 +52,11 @@ The wording issue above is resolved. See API-01-limit.log (tagged source and dif
 Nothing outside the policy and ticket changed since the rows above were checked. No remaining difference from the approved statement map.
 
 Cross-reference to design-spec.md, “Statement → evidence map”: #1 S-6; #2–3 S-14 and coordinator lines 147–152; #4 A-2, DEC-004 and the version comparison; #5 S-11; #6–10 S-2–4 plus the SR-002 row; #11 S-7 plus SR-002; #12–14 S-6, S-12–13; #15 S-9–10 and S-12; #16 S-2; #17 S-8; #18 S-7 and DEC-003; #19 S-14 and the two app stores; #20–21 S-6–8 and A-1.
+
+## Current verdict — SR-003 / IR-003 at e309ac1839, 2026-12-15
+
+SR-003 supersedes the earlier judgement that #14 needed only the normal case. A privacy disclosure must include the known exception even if a separate ticket will address it. Both additions agree with the evidence; unchanged rows stand.
+
+- **#14, Where it goes (S-12/19)**: the release writes the WAV before requesting transcription and removes it in finally. API-09 observed zero files after success and handled error, but one intact 3,244-byte file after abrupt termination and a fresh start. No startup sweep. The policy says “can”; no claim is made about a normal quit or future cleanup.
+- **Data on a node (S-18)**: API-01-interruption.log traces the data root → extensions → voice-input → data → temp. API-09 removed the stranded file by hand without uninstalling. A successful Remove recursively deletes the extension directory; API-08 proves the manager's deletion and refusal cases. Failure to stop is not a successful removal; it deletes nothing.
+- **Build basis (S-17/20)**: run 404 used the release tag SHA and succeeded at upload. Build number follows the workflow run number. No binary inspected. No beta.4 changes in the compared privacy paths. No change to developer access inferred from local retention; the assessment belongs to the Solution Designer.
