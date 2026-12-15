@@ -51,7 +51,7 @@ IMP-01, ticket mode, target origin/personal and merge base 95ab764bdb, candidate
 
 ## Checks run
 
-I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Full logs under `/tmp/leaf-118-FKr9qs`. Heavy checks serialized. No user node, user data or real credential used.
+I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Evidence through IMP-10 committed at `cfe1af6b3b`. Full logs under `/tmp/leaf-118-FKr9qs`. Heavy checks serialized. No user node, user data or real credential used.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,6 +68,7 @@ I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, 
 | IMP-08 | Scope diff and grep, TypeScript emit at 95ab764bdb vs HEAD; compare to aa15228c95 | b94d7beae3 | I | Imports, list, reason sites, AR-001 | AC-001–004 | Pass | [Scope](evidence/IMP-08-scope.log) | grep exit 1, zero imports in leaf, JS identical |
 | IMP-09 | Scratch SD-02 equality and seven-value negative control | b94d7beae3 | I | Fallback, list element and unusable unions | AC-003 | Pass | [Proof](evidence/IMP-09-union.log) | positive 0 diagnostics, control one TS2322 |
 | IMP-10 | git grep -w CONFIGURED_LAUNCH_LAYERS, inspect d384968700, simulate removing only that export in memory | b94d7beae3 | I | Dead-code check in modified domain file | DI-001 | Pass (conflict confirmed) | [References](evidence/IMP-10-layers.log) | no current reader, 783 → 708 bytes if removed |
+| IMP-11 | bash scripts/check_secrets.sh 95ab764bdb..HEAD | cfe1af6b3b | I | Ticket through IMP-10 | Hygiene | Pass | [Secrets](evidence/IMP-11-secret.log) | no secrets found |
 
 IMP-08: TypeScript 5.9.3 ts.transpileModule, tsconfig.build.json, removeComments: true. For package ESM (virtual .mts name), both revisions emit 9,065 bytes for the check and 783 for launch source, with identical hashes. The leaf emits only the module marker. An isolated .ts file under NodeNext without package context emits CommonJS: 9,949 and 1,130 bytes, matching SD-01.
 
