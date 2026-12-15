@@ -1,7 +1,10 @@
-import type { UsageLimitReachedData } from "../../run-events/run-event-types.js";
+import type { LaunchSettings } from "./runtime-request.js";
 
 /** A runtime and model, as a switch moves between them. */
 export type SwitchLaunch = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
+
+/** A launch with its settings (contract § 1): what a proposal offers and a switch moves to. */
+export type ProposedLaunch = Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: LaunchSettings }>;
 
 /** A runtime usable now and its usable models (installed, signed in, offered, not blocked, not exhausted). */
 export type UsableRuntime = Readonly<{ runtimeKind: string; models: readonly string[] }>;
@@ -10,40 +13,33 @@ export type UsableRuntime = Readonly<{ runtimeKind: string; models: readonly str
 export type AgentLaunchHistoryEntry = Readonly<{ runtimeKind: string; llmModelIdentifier: string; runs: number; lastUsedAt: string }>;
 
 export type SwitchOutcomeKind = "switched" | "no_fallback" | "switch_failed";
-export type SwitchChosenBy = "model_router" | "agent_history" | "node_fallback";
+/** Who proposed a launch (contract § 4): the Model Router, this agent's history, or the node's most used. */
+export type ProposedBy = "model_router" | "agent_history" | "node_fallback";
+/** Who chose the launch a run switched to: a strategy (auto-approve), or the person's tap (autobyteus-771). */
+export type SwitchChosenBy = ProposedBy | "person";
 
 /**
- * One handled usage-limit event (autobyteus-646 C-2), in `<appData>/model-routing/switches_*.jsonl`. `to` is null when
- * there was no fallback, and so is `chosenBy` (nothing chose).
+ * One handled usage-limit switch (autobyteus-646 C-2; contract § 7), in `<appData>/model-routing/switches_*.jsonl`. `to`
+ * is null when there was no fallback, and so is `chosenBy` (nothing chose). `to.llmConfig`, `proposedBy` and `accepted`
+ * are absent on lines written before autobyteus-771.
  */
 export type SwitchRecord = Readonly<{
   at: string;
   agentRunId: string;
   agentDefinitionId: string;
   from: SwitchLaunch;
-  to: SwitchLaunch | null;
+  to: (SwitchLaunch & Readonly<{ llmConfig?: LaunchSettings }>) | null;
   chosenBy: SwitchChosenBy | null;
   /** The router's one sentence, or "most used by this agent in the last 30 days". */
   reason: string | null;
   /** Why the router could not choose; null when it chose (or was not asked). */
   routerFailure: string | null;
   outcome: SwitchOutcomeKind;
+  /** A person's switch: who proposed what the card preselected; null when no proposal was stored. */
+  proposedBy?: ProposedBy | null;
+  /** A person's switch: whether the person took the stored proposal (runtime, model and settings); null without one. */
+  accepted?: boolean | null;
 }>;
-
-/** What the Model Router is asked when an agent needs another runtime now (C-7). */
-export type RuntimeSwitchRequest = Readonly<{
-  agentName: string;
-  agentDescription: string | null;
-  why: UsageLimitReachedData;
-  usable: readonly UsableRuntime[];
-  history: readonly AgentLaunchHistoryEntry[];
-  earlierSwitches: readonly SwitchRecord[];
-}>;
-
-/** The router's answer: a usable launch with its one-sentence reason, or why it could not choose. */
-export type RuntimeSwitchRequestOutcome =
-  | Readonly<{ kind: "chosen"; launch: SwitchLaunch; reason: string }>
-  | Readonly<{ kind: "failed"; reason: string }>;
 
 /** How far back an agent's launches and earlier switches count (C-2 reads, C-8). */
 export const AGENT_LAUNCH_HISTORY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;

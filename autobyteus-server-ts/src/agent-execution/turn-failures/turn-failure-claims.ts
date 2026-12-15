@@ -1,4 +1,4 @@
-import { openTurnFailureOf, turnFailureStateOf } from "./turn-failure-records.js";
+import { openTurnFailureOf, turnFailureStateOf, type TurnFailureRecord } from "./turn-failure-records.js";
 
 /** What asking to continue a failure found (autobyteus-83 DEC-016): the claim, or why there is none. */
 export type TurnFailureClaim =
@@ -48,6 +48,16 @@ export class TurnFailureClaims {
     if (state.kind !== "open") return { kind: "not_continuable" };
     this.claims.set(runId, turnId);
     return { kind: "claimed", turnId };
+  }
+
+  /**
+   * The run's open failure, read without claiming it (autobyteus-771 AR-001): the turn a usage-limit event's proposal is
+   * for. Null when the run has no open failure (no card exists) or its recorder is not attached.
+   */
+  async openFailureOf(runId: string): Promise<TurnFailureRecord | null> {
+    await this.records.whenPersisted(runId);
+    const memoryDir = this.records.memoryDirOf(runId);
+    return memoryDir ? openTurnFailureOf(memoryDir) : null;
   }
 
   /**

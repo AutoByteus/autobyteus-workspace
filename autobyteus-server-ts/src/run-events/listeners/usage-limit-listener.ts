@@ -14,20 +14,29 @@ import type { RunEvent, UsageLimitReachedData } from "../run-event-types.js";
 import type { ExhaustedModel } from "./runtime-exhaustion-view.js";
 
 type Launch = Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
+type LaunchWithSettings = Launch & Readonly<{ llmConfig: Readonly<Record<string, unknown>> }>;
 type ChosenBy = "model_router" | "agent_history" | "node_fallback";
 
-/** The run's agent, as the switch needs it (from the live run and its agent definition). */
-export type SwitchSubject = Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null }>;
+/**
+ * The run's agent, as the listener needs it (from the live run and its agent definition): who it is, which kind of run
+ * holds it (AR-004, AR-014: a collaboration root's, or an application's), and its workspace.
+ */
+export type UsageLimitSubject = Readonly<{
+  agentDefinitionId: string; agentName: string; agentDescription: string | null;
+  runKind: "root_held" | "application_owned";
+  workspaceRootPath: string;
+}>;
 
 /** The chooser's answer (`FallbackChooser.choose`, read structurally). */
 export type SwitchChoice =
-  | Readonly<{ kind: "chosen"; launch: Launch; chosenBy: ChosenBy; reason: string; routerFailure: string | null }>
+  | Readonly<{ kind: "chosen"; launch: LaunchWithSettings; chosenBy: ChosenBy; reason: string; routerFailure: string | null }>
   | Readonly<{ kind: "no_fallback"; routerFailure: string | null }>;
 
 /** The switch action's request and outcome (`LiveAgentRoots.switchAgentRuntime`, read structurally). */
 export type SwitchAction = Readonly<{
   from: Launch;
-  launch: Launch & Readonly<{ llmConfig: null }>;
+  /** The chosen launch; `llmConfig` null when it has no settings (the model's defaults, as a run stores them). */
+  launch: Launch & Readonly<{ llmConfig: Readonly<Record<string, unknown>> | null }>;
   cause: Readonly<{ kind: "usage_limit"; resetAt: string | null; chosenBy: ChosenBy; reason: string | null }>;
   notice: AgentInputUserMessage;
   postOptions: AgentRunInputOptions;
@@ -37,7 +46,7 @@ export type SwitchActionOutcome = Readonly<{ kind: "switched" }> | Readonly<{ ki
 
 /** One C-2 line (`SwitchRecordLog.record`, read structurally). */
 export type HandledSwitch = Readonly<{
-  at: string; agentRunId: string; agentDefinitionId: string; from: Launch; to: Launch | null; chosenBy: ChosenBy | null;
+  at: string; agentRunId: string; agentDefinitionId: string; from: Launch; to: LaunchWithSettings | null; chosenBy: ChosenBy | null;
   reason: string | null; routerFailure: string | null; outcome: "switched" | "no_fallback" | "switch_failed";
 }>;
 
@@ -62,25 +71,32 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
 };
 
 /**
- * The switch policy (autobyteus-646 DS-003, REQ-004..008): on `usage_limit_reached`, while Model Routing is on, it chooses
- * where the run's agent continues (the router, then history), has the agent's root switch it (a quiet stop, the pending
- * switch with its cause, the continue message as a system input that shows no row), and records the outcome (C-2). With
- * nothing usable it shows one Error notice. Whether the run is already switched is the root's to say, from the run's own
- * state (R-12: no longer on the failed launch, or a switch pending): then nothing is recorded. A root that finds the agent
- * still in its turn is asked once more after the run's next idle status.
+ * What happens at a usage limit (contract § 5, DS-A), while Model Routing is effectively on (the detector publishes only
+ * then; the mode is read again here, at each event):
+ * - a root-held run with auto-approve on switches by itself: the listener asks the chooser (the router, then history),
+ *   has the agent's root switch it (a quiet stop, the pending switch with its cause, the continue message as a system
+ *   input that shows no row), and records the outcome (C-2); with nothing usable it shows one Error notice. Whether the
+ *   run is already switched is the root's to say (R-12); a root that finds the agent still in its turn is asked once more
+ *   after the run's next idle status;
+ * - otherwise (auto-approve off, or an application's run, which is never switched behind the app) it stores a proposal for
+ *   the failed turn's card (`proposals.propose`); only the person's tap switches.
  *
- * One claim per failure (autobyteus-83 DEC-016): before it chooses, the listener claims the run's open failed turn, the same
- * claim the user's Continue takes; a failure the user already continued is left alone, and a claim is kept only when the
- * switch took (then the failure is continued); it is given back on every other end, so the user's Continue still works.
+ * One claim per failure (autobyteus-83 DEC-016): before it switches, the listener claims the run's open failed turn, the
+ * same claim the person's Continue takes; a failure the person already continued is left alone, and a claim is kept only
+ * when the switch took (then the failure is continued); it is given back on every other end.
  */
-export class UsageLimitSwitchListener {
+export class UsageLimitListener {
   constructor(private readonly dependencies: Readonly<{
-    /** The one Model Routing switch (`readModelRoutingEnabled`, autobyteus-675), read at each event. */
-    enabled(): boolean;
-    describeRun(agentRunId: string): Promise<SwitchSubject | null>;
-    chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null; why: UsageLimitReachedData }>): Promise<SwitchChoice> }>;
+    /** Model Routing's mode (`readModelRoutingMode`), read at each event. */
+    mode(): Readonly<{ enabled: boolean; autoApprove: boolean }>;
+    describeRun(agentRunId: string): Promise<UsageLimitSubject | null>;
+    /** The chooser, asked for the failure at `failedAt` (its time decides when the router's answer is due). */
+    chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null;
+      why: UsageLimitReachedData; workspaceRootPath: string }>, failedAt: string): Promise<SwitchChoice> }>;
+    /** Stores the failed turn's proposal for its card (`SwitchProposals.propose`). */
+    proposals: Readonly<{ propose(event: RunEvent<"usage_limit_reached">, agent: UsageLimitSubject): Promise<void> }>;
     switcher: Readonly<{ switchAgentRuntime(agentRunId: string, action: SwitchAction): Promise<SwitchActionOutcome> }>;
-    /** The run's open failed turn's one claim, shared with the user's Continue (autobyteus-83 DEC-016). */
+    /** The run's open failed turn's one claim, shared with the person's Continue (autobyteus-83 DEC-016). */
     claims: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release">;
     /** Resolves true at the run's next idle status, false when it does not come in time. */
     nextIdle(agentRunId: string): Promise<boolean>;
@@ -93,14 +109,25 @@ export class UsageLimitSwitchListener {
   /** The hub's listener. */
   async handle(event: RunEvent<"usage_limit_reached">): Promise<void> {
     const agentRunId = event.agentRunId;
-    if (!this.dependencies.enabled()) {
-      console.info(`Usage limit switch: Model Routing is off; agent run '${agentRunId}' stays in Error.`);
+    const mode = this.dependencies.mode();
+    if (!mode.enabled) {
+      console.info(`Usage limit: Model Routing is off; agent run '${agentRunId}' stays in Error.`);
       return;
     }
-    await this.switchRun(event);
+    const subject = await this.dependencies.describeRun(agentRunId);
+    if (!subject) {
+      console.info(`Usage limit: agent run '${agentRunId}' is no longer live; nothing to propose or switch.`);
+      return;
+    }
+    if (subject.runKind === "root_held" && mode.autoApprove) {
+      await this.switchRun(event, subject);
+      return;
+    }
+    await this.dependencies.proposals.propose(event, subject)
+      .catch((error: unknown) => console.warn(`Usage limit: the proposal for agent run '${agentRunId}' could not be stored: ${String(error)}`));
   }
 
-  private async switchRun(event: RunEvent<"usage_limit_reached">): Promise<void> {
+  private async switchRun(event: RunEvent<"usage_limit_reached">, subject: UsageLimitSubject): Promise<void> {
     const { agentRunId } = event;
     const claim = await this.dependencies.claims.claimOpen(agentRunId);
     if (claim.kind === "already_continued") {
@@ -111,7 +138,7 @@ export class UsageLimitSwitchListener {
     const turnId = claim.kind === "claimed" ? claim.turnId : null;
     let switched = false;
     try {
-      switched = await this.chooseAndSwitch(event);
+      switched = await this.chooseAndSwitch(event, subject);
     } finally {
       if (turnId !== null) {
         if (switched) this.dependencies.claims.markContinued(agentRunId, turnId);
@@ -121,17 +148,13 @@ export class UsageLimitSwitchListener {
   }
 
   /** Chooses where the run's agent continues and has its root switch it; true when the switch took (the continue was posted). */
-  private async chooseAndSwitch(event: RunEvent<"usage_limit_reached">): Promise<boolean> {
+  private async chooseAndSwitch(event: RunEvent<"usage_limit_reached">, subject: UsageLimitSubject): Promise<boolean> {
     const { agentRunId, data: why } = event;
-    const subject = await this.dependencies.describeRun(agentRunId);
-    if (!subject) {
-      console.info(`Usage limit switch: agent run '${agentRunId}' is no longer live; nothing to switch.`);
-      return false;
-    }
     const from: Launch = { runtimeKind: why.runtimeKind, llmModelIdentifier: why.llmModelIdentifier };
     const choice = await this.dependencies.chooser.choose({
       agentDefinitionId: subject.agentDefinitionId, agentName: subject.agentName, agentDescription: subject.agentDescription, why,
-    });
+      workspaceRootPath: subject.workspaceRootPath,
+    }, event.at);
     const base = { agentRunId, agentDefinitionId: subject.agentDefinitionId, from, routerFailure: choice.routerFailure };
     if (choice.kind === "no_fallback") {
       console.info(`Usage limit switch: no usable runtime for agent run '${agentRunId}'${choice.routerFailure ? ` (router: ${choice.routerFailure})` : ""}; it stays in Error.`);
@@ -151,7 +174,7 @@ export class UsageLimitSwitchListener {
       });
       return {
         from,
-        launch: { ...choice.launch, llmConfig: null },
+        launch: { ...choice.launch, llmConfig: Object.keys(choice.launch.llmConfig).length ? choice.launch.llmConfig : null },
         cause: { kind: "usage_limit", resetAt: why.resetAt, chosenBy: choice.chosenBy, reason: choice.chosenBy === "model_router" ? choice.reason : null },
         notice,
         // An input presented as a notice: the run shows its notice in the turn it enters, with the message's id (C-3).

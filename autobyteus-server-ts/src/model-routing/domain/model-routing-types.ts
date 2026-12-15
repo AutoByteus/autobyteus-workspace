@@ -1,4 +1,5 @@
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+import type { RouterChoice } from "./runtime-request.js";
 
 /**
  * The Task a fresh delegated copy serves (design § SR-014 D1): a Project Task (key, Project, title), or a Task with no
@@ -31,6 +32,7 @@ export type RoutingSkippedLayer = Readonly<{
 export type RoutingAgentToChoose = Readonly<{
   /** The agent's address in the copy (the decision tool's key for its choice). */
   address: string;
+  agentDefinitionId: string;
   name: string;
   description: string;
   role: string | null;
@@ -47,7 +49,7 @@ export type RoutingCoveredAgent = Readonly<{
   source: "agent_default" | "team_default";
 }>;
 
-/** One routing request: one delegation's agents that steps 1–2 did not cover. */
+/** One delegation's routing: its agents that steps 1–2 did not cover (the router's runtime request is built from it). */
 export type RoutingRequest = Readonly<{
   work: DelegationWork;
   target: Readonly<{ kind: "agent" | "agent_team"; name: string; description: string }>;
@@ -55,17 +57,8 @@ export type RoutingRequest = Readonly<{
   covered: readonly RoutingCoveredAgent[];
   /** The delegating run's launch on this node; null for a copy started for a peer node. */
   delegatingLaunch: Readonly<{ runtimeKind: string; llmModelIdentifier: string }> | null;
-}>;
-
-/** The router's answer for one agent (supplement § 5 "How it answers"). */
-export type LaunchChoice = Readonly<{
-  address: string;
-  runtimeKind: string;
-  llmModelIdentifier: string;
-  /** The router's short free-text label, trimmed, 1–40 characters (REQ-011). */
-  taskKind: string;
-  /** One sentence. */
-  reason: string;
+  /** The copy's workspace, where a chosen launch's model and settings are checked (AR-008). */
+  workspaceRootPath: string;
 }>;
 
 /**
@@ -73,7 +66,7 @@ export type LaunchChoice = Readonly<{
  * why); or it could not choose (and why). Each is an explicit result (Principle 13), never a missing value.
  */
 export type ModelRoutingOutcome =
-  | Readonly<{ kind: "chosen"; choices: readonly LaunchChoice[] }>
+  | Readonly<{ kind: "chosen"; choices: readonly RouterChoice[] }>
   | Readonly<{ kind: "not_active"; reason: string }>
   | Readonly<{ kind: "failed"; reason: string }>;
 

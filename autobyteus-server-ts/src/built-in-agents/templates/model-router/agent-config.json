@@ -2,8 +2,7 @@
   "internal": true,
   "toolNames": [
     "list_available_agent_runtimes",
-    "submit_launch_choices",
-    "submit_runtime_switch",
+    "propose_runtime_and_model",
     "search_web",
     "read_url",
     "read_file",

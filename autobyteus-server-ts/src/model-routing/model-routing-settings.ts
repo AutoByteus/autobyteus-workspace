@@ -3,8 +3,10 @@ import type { RunModelSelectionValidationResult, RunModelSelectionValidator } fr
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-management/services/run-model-selection-refusal.js";
 import { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 
-/** Model Routing on this node (REQ-002): `true` turns it on; off by default. */
+/** Model Routing on this node (contract § 3): on by default; a stored `false` turns it off (autobyteus-771 DEC-007). */
 export const MODEL_ROUTING_ENABLED_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTING_ENABLED";
+/** Auto-approve (contract § 3): `true` lets a root-held run switch by itself at a usage limit; off by default. */
+export const MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE";
 /** The Model Router agent's runtime (REQ-003), set on the Model Routing page. */
 export const MODEL_ROUTER_RUNTIME_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTER_RUNTIME";
 /** The Model Router agent's model on that runtime. */
@@ -48,13 +50,22 @@ const parseLlmConfig = (rawValue: string | undefined): Readonly<{ config: ModelR
 let reportedUnreadableLlmConfig: string | null = null;
 
 /**
- * The node's one Model Routing switch (autobyteus-675), read on each use so a change applies to the next delegation and
- * the next usage-limit event. On: the Model Router chooses for delegated agents no usable default covers and for a run
- * whose runtime reached its usage limit. Off: neither, and no other automatic choice (as before autobyteus-646).
+ * Model Routing's mode (contract § 3), the one owner of "effectively on" (autobyteus-771 AR-003). `enabled`: the setting
+ * is not `false` (absent = on) **and** the router's runtime and model are configured; off: everything as before
+ * autobyteus-646. `autoApprove`: enabled and the auto-approve setting is `true`. `reason`: why it is off (`OFF` stored
+ * false, `ROUTER_NOT_SET` not configured), null while on. Read on each use, so a change applies to the next delegation
+ * and the next usage-limit event.
  */
-export const readModelRoutingEnabled = (
-  rawValue: string | undefined = appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY),
-): boolean => parseBoolean(rawValue) === true;
+export type ModelRoutingMode = Readonly<{ enabled: boolean; autoApprove: boolean; reason: "OFF" | "ROUTER_NOT_SET" | null }>;
+
+export const readModelRoutingMode = (): ModelRoutingMode => {
+  if (parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY)) === false) {
+    return Object.freeze({ enabled: false, autoApprove: false, reason: "OFF" });
+  }
+  if (!readModelRouterLaunch()) return Object.freeze({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
+  const autoApprove = parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY)) === true;
+  return Object.freeze({ enabled: true, autoApprove, reason: null });
+};
 
 /**
  * The router's launch configuration; null until runtime and model are both set (the router is then "not set"). Model
@@ -79,6 +90,11 @@ export const readModelRouterLaunch = (
 export const normalizeModelRoutingEnabledForPersistence = (rawValue: string): [true, string] | [false, string] => {
   const parsed = parseBoolean(rawValue);
   return parsed === null ? [false, "Model Routing must be true or false."] : [true, String(parsed)];
+};
+
+export const normalizeModelRoutingAutoApproveForPersistence = (rawValue: string): [true, string] | [false, string] => {
+  const parsed = parseBoolean(rawValue);
+  return parsed === null ? [false, "Auto-approve must be true or false."] : [true, String(parsed)];
 };
 
 export const normalizeModelRouterRuntimeForPersistence = (rawValue: string): [true, string] | [false, string] => {
@@ -129,6 +145,10 @@ export class ModelRoutingSettings {
 
   setEnabled(enabled: boolean): void {
     this.write(MODEL_ROUTING_ENABLED_SETTING_KEY, String(enabled));
+  }
+
+  setAutoApprove(enabled: boolean): void {
+    this.write(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY, String(enabled));
   }
 
   async setRouterLaunch(launch: ModelRouterLaunch): Promise<void> {

@@ -6,15 +6,9 @@ import type { AgentRunService } from "../../agent-execution/services/agent-run-s
 import { InternalWorkspaces } from "../../workspaces/internal-workspaces.js";
 import { MODEL_ROUTER_AGENT_DEFINITION_ID } from "../../built-in-agents/built-in-agent-registry.js";
 import type { ModelRouterLaunch, ModelRouterLlmConfig } from "../model-routing-settings.js";
-import type { KnowledgeText } from "./routing-request-text.js";
 
 /** Statuses in which the agent's run is busy with a turn (or starting one). */
 const BUSY_STATUSES: ReadonlySet<string> = new Set(["running", "initializing"]);
-
-/** The router's own durable memory in its workspace (REQ-007). */
-export const KNOWLEDGE_FILE_NAME = "knowledge.md";
-/** A routing request carries at most this much of the knowledge file (RSK-008). */
-export const KNOWLEDGE_TEXT_LIMIT_BYTES = 16 * 1024;
 
 /** `<appData>/model-routing/model-router-agent.json`: the node's Model Router agent run and the launch it was created with. */
 type StoredAgentRun = Readonly<{ runId: string; runtimeKind: string; llmModelIdentifier: string; llmConfig: ModelRouterLlmConfig | null }>;
@@ -59,7 +53,8 @@ const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException |
  * launch configuration, model settings included (autobyteus-313). A run is reused while its recorded runtime, model
  * and model settings equal the settings and it restores through the platform's command-ready path (which also
  * restores a run whose runtime stopped, e.g. after a failed turn: CR-005); otherwise a new run starts with the current
- * settings (the old one stays in history; `knowledge.md` stays in the workspace). It also tells the routing queue when
+ * settings (the old one stays in history). Its knowledge is its own (its semantic memory; autobyteus-771 DEC-011): no code
+ * reads it. It also tells the routing queue when
  * the run is free for the next request (SR-016).
  */
 export class ModelRouterAgent implements ModelRouterRunIdleState {
@@ -90,20 +85,6 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
   /** The stored run's ID when one was recorded (the page opens it); null before the first use. */
   async storedRunId(): Promise<string | null> {
     return (await this.readState())?.runId ?? null;
-  }
-
-  /** The current `knowledge.md` (its first 16 KB); null when the agent has not written one yet. */
-  async readKnowledge(): Promise<KnowledgeText | null> {
-    let content: Buffer;
-    try {
-      content = await fs.readFile(path.join(this.workspacePath(), KNOWLEDGE_FILE_NAME));
-    } catch (error) {
-      if (isMissing(error)) return null;
-      throw error;
-    }
-    const truncated = content.byteLength > KNOWLEDGE_TEXT_LIMIT_BYTES;
-    const text = (truncated ? content.subarray(0, KNOWLEDGE_TEXT_LIMIT_BYTES) : content).toString("utf8").trim();
-    return text ? Object.freeze({ text, truncated }) : null;
   }
 
   /**

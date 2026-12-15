@@ -36,7 +36,7 @@ export class ContinueTurnCommand {
     if (await this.dependencies.standaloneRuns.inputRefusal(agentRunId)) return result(agentRunId, turnId, NOT_CONTINUABLE);
     const target = await this.dependencies.standaloneInputTarget(agentRunId);
     if (!target) return result(agentRunId, turnId, NOT_CONTINUABLE);
-    return result(agentRunId, turnId, await this.dependencies.continuation.continueTurn({ target, turnId, switchTo }));
+    return result(agentRunId, turnId, await this.dependencies.continuation.continueTurn({ target, root: { kind: "agent", runId: agentRunId }, turnId, switchTo }));
   }
 }
 

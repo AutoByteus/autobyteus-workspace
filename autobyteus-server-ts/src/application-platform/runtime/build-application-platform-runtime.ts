@@ -1,3 +1,4 @@
+import type { AgentRunPlatformNoticeSource } from "../../agent-execution/domain/agent-run-platform-notices.js";
 import type { Writable } from "node:stream";
 import type { PeerDiscoveryAccess } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
@@ -84,6 +85,8 @@ export type ApplicationPlatformBuildInput = Readonly<{
   /** The host's provider relays for application runs (`null`: the host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
   peerDiscovery: PeerDiscoveryAccess;
+  /** Observers of the applications' runs (the studio's usage-limit detector); none on a host without them. */
+  platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
   selectedApplicationIds?: ReadonlySet<string> | null;
   staticAdapterToolNames: ReadonlySet<string>;
   /** autobyteus-752: Studio's computers (its `ComputerManager`), or none (the standalone host). */
@@ -148,6 +151,7 @@ export const buildApplicationPlatformRuntime = (
       agentProviderFactoryBuilder: input.agentProviderFactoryBuilder,
       providerRelayAccess: input.providerRelayAccess,
       peerDiscovery: input.peerDiscovery,
+      platformNoticeSources: input.platformNoticeSources,
       bindingReader: bindingStore,
       artifactDeliverySink: artifactDeliveryQueue,
       applicationAgentTools: applicationAgentToolAssembly.capability,

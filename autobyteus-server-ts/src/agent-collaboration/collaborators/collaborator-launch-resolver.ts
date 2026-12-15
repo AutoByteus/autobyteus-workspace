@@ -13,10 +13,10 @@ import {
 } from "../../launch-preferences/launch-usability-check.js";
 import type { FallbackLaunchPort, RuntimeExhaustionPort } from "../../launch-preferences/launch-fallback-ports.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
+import type { RouterChoice } from "../../model-routing/domain/runtime-request.js";
 import type {
   DelegationRouting,
   DelegationWork,
-  LaunchChoice,
   ModelRouterPort,
   RoutingAgentToChoose,
   RoutingCoveredAgent,
@@ -75,7 +75,7 @@ const cloneLaunch = (value: AgentLaunchConfiguration): AgentLaunchConfiguration 
 const source = (origin: "agent_default" | "team_default" | "agent_history" | "node_fallback" | "inherited", fallbacks: readonly LaunchConfigurationFallback[] = []): LaunchConfigurationSource =>
   Object.freeze({ origin, fallbacks: Object.freeze([...fallbacks]) });
 
-const routedSource = (choice: LaunchChoice, fallbacks: readonly LaunchConfigurationFallback[]): LaunchConfigurationSource => Object.freeze({
+const routedSource = (choice: RouterChoice, fallbacks: readonly LaunchConfigurationFallback[]): LaunchConfigurationSource => Object.freeze({
   origin: "model_router", fallbacks: Object.freeze([...fallbacks]), choiceReason: choice.reason, taskKind: choice.taskKind,
 });
 
@@ -150,7 +150,7 @@ export class CollaboratorLaunchResolver {
 
     // Step 3: one routing request for every uncovered agent, while Model Routing is on.
     const uncovered = agentSlots(plans).filter((slot) => slots.get(slot.key)?.kind === "uncovered");
-    const choices = new Map<string, LaunchChoice>();
+    const choices = new Map<string, RouterChoice>();
     let routerFailure: LaunchConfigurationFallback | null = null;
     if (uncovered.length && routing) {
       const outcome = await routing.route({
@@ -159,7 +159,7 @@ export class CollaboratorLaunchResolver {
         agents: uncovered.map((slot): RoutingAgentToChoose => {
           const planned = slots.get(slot.key) as Extract<SlotPlan, { kind: "uncovered" }>;
           return {
-            address: slot.address, name: slot.name, description: slot.description, role: slot.role,
+            address: slot.address, agentDefinitionId: slot.agentDefinitionId, name: slot.name, description: slot.description, role: slot.role,
             skipped: planned.fallbacks.flatMap((fallback) => fallback.layer === "model_router" ? [] : [{
               layer: fallback.layer, runtimeKind: fallback.runtimeKind, llmModelIdentifier: fallback.llmModelIdentifier, detail: fallback.detail,
             }]),
@@ -172,6 +172,8 @@ export class CollaboratorLaunchResolver {
             llmModelIdentifier: planned.launch.llmModelIdentifier, source: planned.layer }] : [];
         }),
         delegatingLaunch: inherited ? { runtimeKind: inherited.runtimeKind, llmModelIdentifier: inherited.llmModelIdentifier } : null,
+        // A launch usability check without a workspace reads the catalog in the process's folder (as `LaunchUsabilityCheck`).
+        workspaceRootPath: launchContextOf(base).workspaceRootPath ?? process.cwd(),
       });
       if (outcome.kind === "chosen") outcome.choices.forEach((choice) => choices.set(choice.address, choice));
       else if (outcome.kind === "not_active") routerFailure = routerFallback("router_not_active", outcome.reason);
@@ -183,7 +185,8 @@ export class CollaboratorLaunchResolver {
     const historyLaunches = await this.fallbackLaunches(uncovered.filter((slot) => !choices.has(slot.address)), slots, verdicts,
       inherited !== null && verdicts.inherited?.usable !== false);
     const routerState: DelegatedRunRouterState = !routing ? { kind: "off" } : { kind: "not_active", reason: routerFailure?.detail ?? routing.notActiveReason ?? "" };
-    // A routed launch takes the workspace and auto-approve every candidate takes (§ 3.3), with the model's default settings.
+    // A routed launch takes the workspace and auto-approve every candidate takes (§ 3.3), with the router's checked settings
+    // (autobyteus-771 AR-008); a history launch with the model's default settings.
     const context = launchContextOf(base);
 
     /** Step 3's result, or step 4 / refusal, for one agent no configured layer covers. */
@@ -191,7 +194,7 @@ export class CollaboratorLaunchResolver {
       const choice = choices.get(slot.address);
       if (choice) {
         return { launch: Object.freeze({ runtimeKind: choice.runtimeKind as RuntimeKind, llmModelIdentifier: choice.llmModelIdentifier,
-          llmConfig: null, ...context }), source: routedSource(choice, planned.fallbacks) };
+          llmConfig: Object.keys(choice.llmConfig).length ? structuredClone(choice.llmConfig) : null, ...context }), source: routedSource(choice, planned.fallbacks) };
       }
       const fallbacks = routerFailure ? [...planned.fallbacks, routerFailure] : planned.fallbacks;
       const fromHistory = historyLaunches.get(slot.key);

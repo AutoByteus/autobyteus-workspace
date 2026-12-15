@@ -314,7 +314,7 @@ export const buildStudioServer = async (input: {
     const applicationServices = createStudioApplicationServices({
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
-      applicationRunAccess: processRunSupervisor.applicationRunAccess,
+      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
       runLookupStore: applicationRunLookup,
     });
@@ -353,10 +353,13 @@ export const buildStudioServer = async (input: {
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
-    releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
-    // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.
-    runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
-      launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    const modelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
+      modelSelectionValidator, modelCatalog: modelCatalogService });
+    releaseModelRouting = modelRouting.close;
+    // autobyteus-646/771: what happens at a usage limit (proposals and the switch), once the roots and Model Routing are composed.
+    const switching = runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
+      launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
+      switchRecords: modelRouting.switchRecords, launchHistory: modelRouting.launchHistory });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({
       runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),
@@ -406,6 +409,7 @@ export const buildStudioServer = async (input: {
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).
       const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), claims: turnFailureClaims,
+        personSwitches: switching.personSwitches,
         launchChanged: currentCollaboration.rowChanged, standaloneRuns: processRunSupervisor.standaloneRootManager });
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,

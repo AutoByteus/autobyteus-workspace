@@ -4,11 +4,11 @@ import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js"
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
 import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
 import {
-  SUBMIT_RUNTIME_SWITCH_TOOL_DESCRIPTION,
-  SUBMIT_RUNTIME_SWITCH_TOOL_NAME,
-  buildSubmitRuntimeSwitchParameterSchema,
-  submitRuntimeSwitch,
-} from "./submit-runtime-switch-contract.js";
+  PROPOSE_RUNTIME_AND_MODEL_TOOL_DESCRIPTION,
+  PROPOSE_RUNTIME_AND_MODEL_TOOL_NAME,
+  buildProposeRuntimeAndModelParameterSchema,
+  proposeRuntimeAndModel,
+} from "./propose-runtime-and-model-contract.js";
 
 const OWNER = "server-owned-model-routing";
 
@@ -19,32 +19,32 @@ const callerRunId = (context: CallerContext | undefined): string | null => {
   return typeof member === "string" && member.trim() ? member.trim() : context?.agentId?.trim() || null;
 };
 
-/** `submit_runtime_switch` (C-7) on the AutoByteus runtime; the Model Router agent's definition lists it once approved (R-6). */
-export class AutoByteusSubmitRuntimeSwitchTool extends BaseTool<unknown, Record<string, unknown>, string> {
+/** `propose_runtime_and_model` on the AutoByteus runtime; the Model Router agent's definition lists it. */
+export class AutoByteusProposeRuntimeAndModelTool extends BaseTool<unknown, Record<string, unknown>, string> {
   static CATEGORY = ToolCategory.SYSTEM;
 
-  static getName() { return SUBMIT_RUNTIME_SWITCH_TOOL_NAME; }
-  static getDescription() { return SUBMIT_RUNTIME_SWITCH_TOOL_DESCRIPTION; }
-  static getArgumentSchema() { return buildSubmitRuntimeSwitchParameterSchema(); }
+  static getName() { return PROPOSE_RUNTIME_AND_MODEL_TOOL_NAME; }
+  static getDescription() { return PROPOSE_RUNTIME_AND_MODEL_TOOL_DESCRIPTION; }
+  static getArgumentSchema() { return buildProposeRuntimeAndModelParameterSchema(); }
 
   protected async _execute(context: unknown, args: Record<string, unknown> = {}): Promise<string> {
-    const result = await submitRuntimeSwitch(callerRunId(context as CallerContext), args);
+    const result = await proposeRuntimeAndModel(callerRunId(context as CallerContext), args);
     if (result.isError) throw new Error(result.text);
     return result.text;
   }
 }
 
-export const ensureSubmitRuntimeSwitchToolRegistered = (): ToolDefinition => {
-  const existing = defaultToolRegistry.getToolDefinition(SUBMIT_RUNTIME_SWITCH_TOOL_NAME);
+export const ensureProposeRuntimeAndModelToolRegistered = (): ToolDefinition => {
+  const existing = defaultToolRegistry.getToolDefinition(PROPOSE_RUNTIME_AND_MODEL_TOOL_NAME);
   if (existing?.metadata?.owner === OWNER) return existing;
   const definition = new ToolDefinition(
-    SUBMIT_RUNTIME_SWITCH_TOOL_NAME,
-    SUBMIT_RUNTIME_SWITCH_TOOL_DESCRIPTION,
+    PROPOSE_RUNTIME_AND_MODEL_TOOL_NAME,
+    PROPOSE_RUNTIME_AND_MODEL_TOOL_DESCRIPTION,
     ToolOrigin.LOCAL,
     ToolCategory.SYSTEM,
-    buildSubmitRuntimeSwitchParameterSchema,
+    buildProposeRuntimeAndModelParameterSchema,
     () => null,
-    { toolClass: AutoByteusSubmitRuntimeSwitchTool, metadata: { owner: OWNER } },
+    { toolClass: AutoByteusProposeRuntimeAndModelTool, metadata: { owner: OWNER } },
   );
   defaultToolRegistry.registerTool(definition);
   return definition;
