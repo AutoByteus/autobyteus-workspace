@@ -68,11 +68,20 @@ export class RemoteDelegation {
     const launches = runtimeChoice ? { ...runtimeChoice, chooser: getAgentTeamAddressBasename(source.sender.memberAddress) ?? source.sender.memberAddress } : null;
     const started = await this.options.delegation.toPeerRun({ sender: source.sender, senderRun: source.senderRun, spawn: local as SpawnTaskInput, placement, launches });
     const { outcome } = started;
-    // UC-007: the peer could not get a launch and nobody chose one: the delegation waits at the card. An explicit choice the
-    // peer refused is the delegator's to correct (W12), so it is not held.
-    if (!outcome.delegated && "launchNeeded" in outcome && outcome.launchNeeded && !launches) {
+    if (!outcome.delegated && "launchNeeded" in outcome && outcome.launchNeeded) {
+      const { node, needsLaunch } = outcome.launchNeeded;
+      // DEC-021: an explicit choice bypasses routing for this delegation, not for the node.
+      if (launches) {
+        const missing = needsLaunch.map(({ name, address }) => `${name} (${address})`).join(", ");
+        const peer = JSON.stringify(node);
+        return { delegated: false,
+          message: `Not started on node ${peer}. Your explicit runtime_model bypasses Model Routing for this delegation. `
+            + `These agents have no usable default: ${missing}. `
+            + `Check list_available_agent_runtimes({node: ${peer}}), complete runtime_model.members for these agents and delegate again.` };
+      }
+      // UC-007: only a delegation without an explicit choice waits for the person.
       const pending = await this.options.pendingStarts.create({ sender: source.sender, senderRun: source.senderRun, peer: placement.peer,
-        address: placement.address, spawn: local as SpawnTaskInput, needsLaunch: outcome.launchNeeded.needsLaunch });
+        address: placement.address, spawn: local as SpawnTaskInput, needsLaunch });
       const target = getAgentTeamAddressBasename(placement.address) ?? placement.address;
       const count = pending.needsLaunch.length;
       return { delegated: false, pending: { pendingStartId: pending.id, node: placement.peer.name, target },

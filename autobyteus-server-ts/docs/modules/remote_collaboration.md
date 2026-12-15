@@ -327,7 +327,10 @@ each offers, then delegates with `delegate_task` without being told an address.
 
 - **Runtime choices for a peer (autobyteus-771 DEC-017).** `runtime_model` with `node` names runtimes and models on
   that node (read them with `list_available_agent_runtimes({node})`); it is sent as the start request's `launches` and
-  checked there like a person's choice. A new task agent on a peer reports its actual launch in `launches` (all
+  checked there like a person's choice. If an explicit choice leaves members without usable defaults, the refusal
+  names each missing member and its address so the delegator can complete `runtime_model.members` and delegate again.
+  No card opens: the choice bypassed routing for this delegation, not for the node (DEC-021).
+  A new task agent on a peer reports its actual launch in `launches` (all
   members for a team); a follow-up assignment has no launch list. The `team` detail read is local.
 - **Delegating node.** `delegate_task({node, recipient_address, description, reference_files?})` or
   `delegate_task({node, recipient_address, task_id})` (a saved Task, with its own context files, DEC-009):
