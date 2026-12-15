@@ -187,7 +187,21 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     argvLog = path.join(dataDir, "agy-argv.jsonl");
     grokDir = await fs.mkdtemp(path.join(os.tmpdir(), "mr-fake-grok-"));
     grokLog = path.join(grokDir, "grok-argv.log");
-    await fs.writeFile(path.join(grokDir, "grok"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${grokLog}"\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
+    // Catalog discovery sends initialize only, not session/new or session/prompt. Replay the recorded
+    // model update at that boundary, instead of making every catalog read exhaust the discovery timeout.
+    // The full prompt recording still drives the real agent session (--model).
+    const catalog = path.join(grokDir, "catalog.jsonl");
+    const prompt = (await fs.readFile(grokAcpFixturePath("prompt"), "utf8")).trim().split("\n");
+    const update = prompt.find((line) => JSON.parse(line).msg?.method === "_x.ai/models/update");
+    if (!update) throw new Error("Missing Grok catalog update in the prompt recording.");
+    // A second short process reads billing without ever opening a session. An unanswered
+    // billing call would consume 8 s on each read and test a stalled provider, not the queue.
+    const billing = { config: { creditUsagePercent: 10, billingPeriodEnd: new Date(Date.now() + 86_400_000).toISOString() } };
+    await fs.writeFile(catalog, [...prompt.slice(0, 2), update,
+      JSON.stringify({ dir: "out", msg: { jsonrpc: "2.0", id: 2, method: "_x.ai/billing", params: {} } }),
+      JSON.stringify({ dir: "in", msg: { jsonrpc: "2.0", id: 2, result: billing } }),
+    ].join("\n") + "\n");
+    await fs.writeFile(path.join(grokDir, "grok"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${grokLog}"\ncase " $* " in *" --model "*) ;; *) export FAKE_ACP_FIXTURE="${catalog}" ;; esac\nexec "${process.execPath}" "${FAKE_GROK_SCRIPT}" "$@"\n`, { mode: 0o755 });
     await setPlan({ mode: "valid", runtime: GROK, model: GROK_MODEL, taskKind: "implementation", reason: "Grok is signed in with limit left." });
     await fs.writeFile(path.join(dataDir, ".env"), "AUTOBYTEUS_SERVER_HOST=http://localhost:8000\nAPP_ENV=test\n");
     const env: Record<string, string | undefined> = {
