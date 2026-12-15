@@ -1,0 +1,2 @@
+# Task 98 Round 16 · autobyteus-111
+Small / Low direct plus DEC-004 ARCH-REV-001 and CRR-001 (both Pass 10/10). API-REV-001 Pass 95.8%, no further edits or review. AC-001–004 verified from evidence in release-deployment-report.md; no accepted gaps. The in-place rewrite fixture now requires a distinct ctime; an independent test checks each version field. No production fix. FU-001 already sent as autobyteus-113; relay FU-002 scan timeouts and the merge SHA for autobyteus-16 to Project Task Manager. Parent Task 98 remains open. DEC-005: finalize only.

@@ -14,12 +14,12 @@ index b035dab60c..f29abb834a 100644
  import fastify, { type FastifyInstance } from "fastify";
  import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 +import type { UserFileStat } from "../../../../../src/api/rest/user-file-reply.js";
- 
+
  // autobyteus-416 AC-007: the user-file routes F3 and F9–F15 answer HTML, SVG and XML files with
  // `Content-Security-Policy: sandbox allow-scripts` and `nosniff` (F1/F2: workspaces.test.ts;
 @@ -18,6 +19,7 @@ vi.mock("../../../../../src/run-history/services/run-file-change-projection-serv
  }));
- 
+
  const { registerFileRoutes } = await import("../../../../../src/api/rest/files.js");
 +const { sendUserFile } = await import("../../../../../src/api/rest/user-file-reply.js");
  const { registerRunFileChangeRoutes } = await import("../../../../../src/api/rest/run-file-changes.js");
@@ -57,7 +57,7 @@ index b035dab60c..f29abb834a 100644
 @@ -154,6 +163,30 @@ describe("user-file routes F3, F9–F15", () => {
      }
    });
- 
+
 +  // 654-J1 with the times set by the test: the version tells apart a rewrite by its modification time, its change time
 +  // (in place) or its inode (replaced), each alone; the same stat keeps it.
 +  it("the version tells apart a change of modification time, change time or inode alone", async () => {
