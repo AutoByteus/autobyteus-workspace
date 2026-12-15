@@ -1,0 +1,18 @@
+# Docs sync — autobyteus-843 · DR-001
+
+Small / High, reviewed. CRR-004 after API-REV-001. Bootstrap 940936fd26;
+integrated ed51757be7 at 07472eb516. Verification: [delivery report](release-deployment-report.md).
+
+| Long-lived document | Result and reason |
+| --- | --- |
+| autobyteus-web/docs/electron_packaging.md | Updated. The assisted NSIS pages no longer offer an install scope. Document folder validation, the refusal and the one-time Keep path, and distinguish new installs from continuing all-users updates. The include is now build/windows/installer.nsh, replacing uninstall.nsh. |
+| autobyteus-server-ts/docs/features/remote_access.md and autobyteus-web/docs/remote_access.md | Checked implementation's updates against the classifier and network service. The mirrored WSL exception requires a /32 plus a mark. Clarify why these signals are not authentication in the server guide. |
+| autobyteus-server-ts/docs/design/node_access_model.md | No policy change. NA-1 and NA-3 still require credentials and network admission separately; interface recognition details belong in remote_access.md. |
+| DESIGN.md, TESTING.md, RELEASE.md | No change. Existing rules cover contracts, disposable test guests, branch builds for Windows packaging, release checks and user-action notes. The PC testing deviation is not an exception to adopt. |
+
+The packaging guide now explains why customInstallMode must not govern the
+uninstaller and why the updater is distinct from a manual install (design
+walk, AC-1–6, API-843-05–11). The network guide records the limit of address
+recognition (DEC-6, P-8, API-843-13/16). No end-user configuration or
+data migration was introduced. Both approved Windows lines are in
+[release notes](release-notes.md). **Pass.**

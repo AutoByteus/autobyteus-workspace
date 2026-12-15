@@ -315,11 +315,32 @@ node, so the app offers the two `.wslconfig` lines for mirrored networking, the
 Hyper-V firewall command and a WSL restart. It changes neither file nor firewall
 itself.
 
+**Installing on Windows.** Setup installs for the signed-in user (HKCU)
+without requesting administrator rights. The first page lets you choose
+the folder, not who can use the app. Before copying files, setup tests
+whether you can write to the destination. If you can't, it returns to the
+folder page. Choose a writable location, for example `D:\Program Files`
+if your account can write there. Enabling WSL on first start is a separate
+Windows permission request.
+
+If AutoByteus is already installed for all users (HKLM), running setup
+by hand stops before making changes. To switch, uninstall it once in
+**Settings > Apps**. Choose **No** when asked to remove Your AutoByteus
+and its data, then run setup again. This keeps your agents, chats and
+settings. Silent setup without `--updated` exits with code 2 in this case.
+
+The assisted NSIS installer uses `customInstallMode` to skip the scope
+choice and `customPageAfterChangeDir` for the write check. The scope
+override does not apply to the uninstaller. The all-users refusal in
+`customInit` exempts updates and their elevated inner process so existing
+all-users copies can still update without switching scope.
+
 **Installing an update.** The update installs without the installer's pages and
 reopens the app: the app calls `quitAndInstall(true, true)`, and the installer
 also makes itself silent when `electron-updater` starts it (`customInit` in
 `build/windows/installer.nsh`), because the arguments come from the version
-already installed. An install for all users still shows Windows' permission
+already installed. A per-user copy updates in the same folder without a
+permission prompt, even unattended. An all-users copy still shows Windows' permission
 prompt. If the user declines it, or nobody is there to answer it during an
 automatic update, nothing is installed and the app stays closed until it is
 opened again.
