@@ -1,0 +1,65 @@
+# IMP-10-proof | 0d8dcabe35 | 2026-12-15T20:43:08Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# Verify base/test-first/HEAD diffs, imports and declaration; compare JS using TypeScript (see implementation handoff for steps)
+# iso: env -i scratch HOME=/tmp/imp-122-NNaxic/home TMPDIR=/tmp/imp-122-NNaxic/temp private loopback only, Corepack offline
+# diff vs bc38f3d7e6 excluding tickets/in-progress/run-lifecycle-event-subject; test-first and final, with source blobs
+f98de4c7973ba7effe90460ddadbbe86dc1900c3
+1	1	autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts
+1	1	autobyteus-server-ts/tests/unit/agent-team-execution/teams/team-run-service.test.ts
+f4b33e8152
+0d8dcabe3577967969806f98cc0101fc962433f9
+3	4	autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts
+1	1	autobyteus-server-ts/tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts
+1	1	autobyteus-server-ts/tests/unit/agent-team-execution/teams/team-run-service.test.ts
+24aaf9722c
+# Phase references at base and HEAD: git grep -nw, tickets excluded
+bc38f3d7e6:autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts:8:export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
+bc38f3d7e6:autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts:13:  phase: ObservedRunLifecyclePhase;
+HEAD:autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts:6:type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
+HEAD:autobyteus-server-ts/src/runtime-management/domain/observed-run-lifecycle-event.ts:12:  phase: ObservedRunLifecyclePhase;
+# Code references to observed-run-lifecycle-event outside tickets and historical test-results logs
+HEAD:autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts
+HEAD:autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts
+HEAD:autobyteus-server-ts/src/application-orchestration/services/application-bound-run-lifecycle-gateway.ts
+HEAD:autobyteus-server-ts/src/application-orchestration/services/application-run-observer-service.ts
+HEAD:autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts
+HEAD:autobyteus-server-ts/tests/integration/application-computers/run-binding-deletion-computers.integration.test.ts
+HEAD:autobyteus-server-ts/tests/integration/application-orchestration/application-run-binding-deletion.integration.test.ts
+HEAD:autobyteus-server-ts/tests/integration/application-orchestration/application-run-single-stop.integration.test.ts
+# git grep on base; grep -rn application-orchestration/ src/runtime-management on HEAD
+bc38f3d7e6:src/runtime-management/domain/observed-run-lifecycle-event.ts:1:import type { ApplicationAgentBindingRecord } from "../../application-orchestration/domain/models.js";
+# no match (exit 1)
+# reverse imports from application-orchestration, counted by file
+8
+# domain exports and number of tracked files referencing each name in server src and tests (own file included; frozen excluded)
+RUN_OWNED_BY_APPLICATION 15
+RunOwnedByApplicationError 13
+ApplicationOwnedRun 2
+ApplicationRunOf 9
+ApplicationRunBindingProvenance 2
+ApplicationRunOwnershipInput 2
+LiveApplicationRunOwnershipReader 4
+RunOwnerApplication 14
+ApplicationRunOwnersReader 5
+ObservedRunLifecycleEvent 9
+# nonempty lines of event source
+14
+# JS and declarations: TypeScript, build options, virtual .mts for NodeNext ESM, comments removed
+ts.transpileModule 5.9.3 base 11 bytes; candidate 11 bytes; server build identical: "export {};\n"
+server tsc declaration emit:
+/**
+ * A bound run's lifecycle as its observer sees it. `WORKING` / `WAITING` (autobyteus-732): the run is (or is no longer)
+ * doing work: an agent whose status is `running`, a team with a leaf member `running`. Sent on change, and `WORKING`
+ * right after `ATTACHED` when the run is already working.
+ */
+type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
+export type ObservedRunLifecycleEvent = {
+    /** Which kind of run this is: a standalone agent run or a team run. */
+    runtimeSubject: "AGENT_RUN" | "TEAM_RUN";
+    runId: string;
+    phase: ObservedRunLifecyclePhase;
+    occurredAt: string;
+    errorMessage?: string | null;
+};
+export {};
+//# sourceMappingURL=observed-run-lifecycle-event.d.ts.map
+# exit 0
