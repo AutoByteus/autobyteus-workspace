@@ -1,0 +1,12 @@
+# Implementation handoff · autobyteus-124 · Task 98 Round 24
+
+## Test Impact Plan
+
+Before source or test edits: product base `f1128b47c5`, reviewed package through [SR-003](solution-revision-record.md) `54a4fa27ac`. S = `autobyteus-server-ts`. Read project DESIGN.md, TESTING.md, AGENTS.md (root and S), TEST-CATALOG.md and [investigation E1–E13](investigation-notes.md). Scoped with `pnpm test-catalog:files runtime-management agent-runs collaboration remote-collaboration app-runtime acp-runtime antigravity-runtime claude-runtime codex-runtime grok-runtime deepseek-runtime others`.
+
+- **Search:** E9's grep over S/tests finds 19 files, not just SD-01's 11. Searched across tests including gates for the two filenames, check class, detail phrase, moved helper, two exports, error type, code and run-time text. No external consumer of the two exports or second caller of the helper. The extra code hit is Claude's session-event converter test.
+- **runtime-management:** add one case in the existing signed-out block of `launch-usability-check.test.ts`. Keep the availability and runtime-only cases and the Codex facts case unchanged. Cover the exact five literal details via node facts while availability is enabled, including the three gaps (Claude, Grok and DeepSeek). Native AutoByteus is not signable. Run on base source and after moving the function.
+- **collaboration / remote-collaboration:** keep resolver, model routing, runtime choice, exhaustion/defaults and remote receiver cases. The frames embedding this detail are unchanged. **agent-runs / app-runtime:** keep command and binding continuation coverage.
+- **acp-runtime / antigravity-runtime / claude-runtime / codex-runtime / grok-runtime / deepseek-runtime:** keep backend factory, missing session, failure, session and replay expectations. No change to providers or sign-in detection. Run all 15 E9 unit files plus the extra converter. API/E2E owns E9's four E2E files: Grok replay runs ungated, contract stories and the Claude/Codex cases keep their gates off (SR-003).
+- **others:** tracked imports, committed cycles, declaration and JS emit checks, both typechecks, catalog, licensing, artifact and secret checks. API/E2E owns independent broader selection.
+- **Unaffected:** no tool, prompt, registration, availability, run-state, transport, configuration, client/UI, localization, storage, release or shared test infrastructure changes. No other group has a removed-name consumer. No tests removed, replaced or weakened. No live or full-suite runs in implementation.
