@@ -1,0 +1,12 @@
+== app quit while a computer is running 2026-12-15T16:54:00Z
+17:54  up 2 days, 10:42, 9 users, load averages: 29.14 34.16 38.08
+-- engine processes BEFORE stop (limactl; Virtualization VMs: pid 15163 is the founder's Docker Desktop VM)
+51563 /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/ab801i/server-data/v
+VZ pids: 15163 51574 
+-- running computer
+autobyteus-cmp_9f5ca577cd | Up 29 seconds
+-- engine processes AFTER stop, immediately (16:54:03)
+limactl count: 0
+VZ pids: 15163 
+app processes of the instance: 0
+ports 54811/54812 listening: 0

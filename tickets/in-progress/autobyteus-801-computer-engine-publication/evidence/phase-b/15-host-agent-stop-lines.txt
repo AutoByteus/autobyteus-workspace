@@ -1,0 +1,5 @@
+{"level":"info","msg":"Received SIGINT, shutting down the host agent","time":"2026-12-15T17:46:05+01:00"}
+{"level":"info","msg":"Shutting down the host agent","time":"2026-12-15T17:46:05+01:00"}
+{"level":"info","msg":"Shutting down VZ","time":"2026-12-15T17:46:05+01:00"}
+{"level":"info","msg":"[VZ] - vm state change: stopped","time":"2026-12-15T17:46:06+01:00"}
+{"component":"services-api","endpoint":"/services/forwarder/unexpose","error":"proxy not found","level":"info","local":"127.0.0.1:56057","method":"POST","msg":"gvproxy API request","outcome":"error","

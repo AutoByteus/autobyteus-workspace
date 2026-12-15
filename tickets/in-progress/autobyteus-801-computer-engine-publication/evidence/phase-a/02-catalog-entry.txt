@@ -1,0 +1,28 @@
+# Phase A evidence 2: the catalog entry and its merge (re-run 2026-12-15T16:35:16Z)
+
+## commits
+  0b81a63 AutoByteus Delivery Engineer | Merge ticket autobyteus-801: list computer-engine 1.0.0 in the catalog (autobyteus-801) | parents: 7912672 68b9516
+  68b9516 AutoByteus Delivery Engineer | feat(catalog): list computer-engine 1.0.0 (autobyteus-801) | parents: 7912672
+  7912672 AutoByteus Delivery Engineer | Merge ticket autobyteus-27-computer-engine-linux: computer-engine on Linux x64 (autobyteus-27) | parents: c279b6a b837020
+
+## merge confirmed: HEAD^1 = base 79126723dc07, HEAD^2 = the catalog commit
+  0b81a63 parents: 79126723dc07 68b95162a968
+
+## diff of the change (catalog.json only)
+   catalog.json | 21 +++++++++++++++++++++
+   1 file changed, 21 insertions(+)
+  numstat (added removed file): 21	0	catalog.json
+
+## the three existing entries are deep-equal to origin/main@7912672, entry 4 equals the published package's extension.json plus packageUrl and sha256
+  OK: 4 entries: voice-input@1.0.0, private-network-tailscale@1.1.0, private-network-own-vpn@1.0.0, computer-engine@1.0.0
+  entry 4 packageUrl: https://github.com/AutoByteus/autobyteus-extensions/releases/download/computer-engine-v1.0.0/computer-engine-1.0.0.tar.gz
+  entry 4 sha256: 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9
+
+## node scripts/check-catalog.mjs catalog.json (origin/main; downloads every listed package, SHA-256 and extension.json equal to the entry)
+  catalog ok: voice-input 1.0.0, private-network-tailscale 1.1.0, private-network-own-vpn 1.0.0, computer-engine 1.0.0
+
+## Secret Gate equivalent: gitleaks 8.30.1 with the workspace .gitleaks.toml on the range 79126723dc07..0b81a63
+  5:35PM INF Unknown SCM platform. Use --platform to include links in findings. host=github.com-ryan
+  5:35PM INF 1 commits scanned.
+  5:35PM INF scanned ~1918 bytes (1.92 KB) in 75.5ms
+  5:35PM INF no leaks found

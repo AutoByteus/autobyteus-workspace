@@ -1,0 +1,61 @@
+{
+  "step": "switch-off",
+  "label": "17-turn-off-with-a-computer-running",
+  "at": "2026-12-15T16:46:45.026Z",
+  "target": "file:///private/tmp/autobyteus-801-scratch/app/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/sett",
+  "before": {
+    "text": "Computer Engine 1.0.0 On Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager. Running Hide settings View log Remove Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-one Running Plain · No folders Open Stop cel-three Stopped Plain · AutoByteus-Shared Open Start cel-two Stopped Plain · No folders Open Start",
+    "version": "1.0.0",
+    "state": "On",
+    "message": "Running",
+    "progress": null,
+    "notAvailable": null,
+    "updateBadge": null,
+    "needsNewerApp": null,
+    "installButton": null,
+    "removeButton": {
+      "text": "Remove",
+      "disabled": false
+    },
+    "switchChecked": "true",
+    "updateButton": false,
+    "logButton": true,
+    "pageToggle": true
+  },
+  "after": {
+    "text": "Computer Engine 1.0.0 Off Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager. Stopped: starts when a computer starts Hide settings View log Remove Turn the Computer Engine on to use shared folders and computers.",
+    "version": "1.0.0",
+    "state": "Off",
+    "message": "Stopped: starts when a computer starts",
+    "progress": null,
+    "notAvailable": null,
+    "updateBadge": null,
+    "needsNewerApp": null,
+    "installButton": null,
+    "removeButton": {
+      "text": "Remove",
+      "disabled": false
+    },
+    "switchChecked": "false",
+    "updateButton": false,
+    "logButton": true,
+    "pageToggle": true
+  },
+  "switchMs": 3254,
+  "timeline": [
+    {
+      "tMs": 4,
+      "progress": null,
+      "message": "Running",
+      "state": "On",
+      "switchChecked": "true"
+    },
+    {
+      "tMs": 3254,
+      "progress": null,
+      "message": "Stopped: starts when a computer starts",
+      "state": "Off",
+      "switchChecked": "false"
+    }
+  ]
+}

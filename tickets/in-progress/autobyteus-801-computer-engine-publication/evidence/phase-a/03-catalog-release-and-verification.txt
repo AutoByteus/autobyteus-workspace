@@ -1,0 +1,32 @@
+# Phase A evidence 3: Release the catalog and the public catalog verification (re-run 2026-12-15T16:36:07Z, public URLs, no gh auth)
+
+## workflow run 49586173619 (Release the catalog) on main 0b81a63
+  {"conclusion":"success","createdAt":"2026-12-15T16:12:44Z","event":"workflow_dispatch","headSha":"0b81a634335fd532a1d28be531ffb9a090782a64","status":"completed","steps":[{"conclusion":"success","name":"Set up job"},{"conclusion":"success","name":"Run actions/checkout@v4"},{"conclusion":"success","name":"Run actions/setup-node@v4"},{"conclusion":"success","name":"Test"},{"conclusion":"success","name":"Check every listed package"},{"conclusion":"success","name":"Sign"},{"conclusion":"success","name":"Publish"},{"conclusion":"success","name":"Post Run actions/setup-node@v4"},{"conclusion":"success","name":"Post Run actions/checkout@v4"},{"conclusion":"success","name":"Complete job"}],"updatedAt":"2026-12-15T16:13:23Z"}
+
+## release catalog (fixed release; assets replaced)
+  {"assets":[{"digest":"sha256:308888855e49eee139c136e52ec79a3ceccc558f6370fe1c9e9f4a3272939cce","name":"extensions-catalog.json","size":5208,"updatedAt":"2026-12-15T16:13:19Z"},{"digest":"sha256:c454077ec4c26d2c92de66d1493bb4050d1e3f46b11e4d8362d5248e03dcd7f6","name":"extensions-catalog.json.sig","size":88,"updatedAt":"2026-12-15T16:13:19Z"}],"isDraft":false,"isPrerelease":false,"tagName":"catalog"}
+
+## public download
+  total 24
+  -rw-r--r--@ 1 normy  wheel  5208 Dec 15 17:36 extensions-catalog.json
+  -rw-r--r--@ 1 normy  wheel    88 Dec 15 17:36 extensions-catalog.json.sig
+  308888855e49eee139c136e52ec79a3ceccc558f6370fe1c9e9f4a3272939cce  extensions-catalog.json
+  c454077ec4c26d2c92de66d1493bb4050d1e3f46b11e4d8362d5248e03dcd7f6  extensions-catalog.json.sig
+  baseline before this release: extensions-catalog.json 3,290 bytes dee11de3652d9cc5281358c618f53b50b40a56ec681e3d8652559c42a66a4b04; .sig c11be7176138491c1857008fc1e0d53520d93c1d949c173aee8d8dcbaaa93498
+
+  public asset bytes == catalog.json at main 0b81a63
+
+## signature (Ed25519, base64, over the exact bytes) with the repository key and with the key built into v1.5.17
+  signature file: 88 chars, 64 decoded bytes, base64 round trip true, trailing newline false
+  /tmp/autobyteus-801-scratch/pem/repo-catalog-public-key.pem: type=ed25519 fingerprint sha256(spki der)=75d4d2f80ed35374e7956d736aed66111e3eac76b911eb2367428a27dc64ad4c -> verify=true
+  /tmp/autobyteus-801-scratch/pem/v1.5.17-builtin.pem: type=ed25519 fingerprint sha256(spki der)=75d4d2f80ed35374e7956d736aed66111e3eac76b911eb2367428a27dc64ad4c -> verify=true
+  v1.5.17 built-in PEM vs repo catalog-public-key.pem: byte-identical
+  expected fingerprint (RELEASE.md/README): 75d4d2f80ed35374e7956d736aed66111e3eac76b911eb2367428a27dc64ad4c
+  tamper control (one byte appended) -> verify=false
+
+## entries before and after
+  before: 3 entries; after: 4 entries; first three deep-equal to the pre-release live catalog: OK
+  voice-input@1.0.0 contract 1 darwin-arm64/darwin-x64/linux-x64/win32-x64
+  private-network-tailscale@1.1.0 contract 1 darwin-arm64/darwin-x64/linux-x64/linux-arm64/win32-x64
+  private-network-own-vpn@1.0.0 contract 2 darwin-arm64/darwin-x64/linux-x64/linux-arm64/win32-x64
+  computer-engine@1.0.0 contract 4 darwin-arm64/linux-x64
