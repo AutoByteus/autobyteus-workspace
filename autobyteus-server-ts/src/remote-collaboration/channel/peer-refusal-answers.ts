@@ -1,3 +1,4 @@
+import { isProposedBy } from "../../model-routing/domain/runtime-switch-types.js";
 import type { NeedsLaunchEntry } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { PeerRefusalRouting } from "../domain/remote-refusals.js";
 import type { RemoteRefusalTarget } from "../domain/remote-requests.js";
@@ -37,10 +38,10 @@ export const needsLaunchOf = (value: unknown): readonly NeedsLaunchEntry[] | nul
     if (item === null) return null;
     if (!isObject(item) || !nonEmpty(item.runtimeKind) || !nonEmpty(item.llmModelIdentifier)) return undefined;
     if (item.llmConfig !== null && !isObject(item.llmConfig)) return undefined;
-    if (!["model_router", "agent_history", "node_fallback"].includes(item.proposedBy as string)) return undefined;
+    if (!isProposedBy(item.proposedBy)) return undefined;
     if (item.reason !== null && typeof item.reason !== "string") return undefined;
     return Object.freeze({ runtimeKind: item.runtimeKind, llmModelIdentifier: item.llmModelIdentifier, llmConfig: (item.llmConfig as Record<string, unknown> | null),
-      proposedBy: item.proposedBy as "model_router" | "agent_history" | "node_fallback", reason: item.reason as string | null });
+      proposedBy: item.proposedBy, reason: item.reason as string | null });
   };
   const entries = value.map((item) => {
     if (!isObject(item) || !nonEmpty(item.address) || !nonEmpty(item.name) || typeof item.detail !== "string") return null;

@@ -87,8 +87,8 @@ export const noFallbackText = (exhausted: readonly ExhaustedModel[]): string => 
  */
 export class UsageLimitListener {
   constructor(private readonly dependencies: Readonly<{
-    /** Model Routing's mode (`readModelRoutingMode`), read at each event. */
-    mode(): Readonly<{ enabled: boolean; autoApprove: boolean }>;
+    /** Model Routing decides the action, shared with the failed-turn card. */
+    actionFor(runKind: UsageLimitSubject["runKind"]): "off" | "switch" | "propose";
     describeRun(agentRunId: string): Promise<UsageLimitSubject | null>;
     /** The chooser, asked for the failure at `failedAt` (its time decides when the router's answer is due). */
     chooser: Readonly<{ choose(request: Readonly<{ agentDefinitionId: string; agentName: string; agentDescription: string | null;
@@ -109,17 +109,17 @@ export class UsageLimitListener {
   /** The hub's listener. */
   async handle(event: RunEvent<"usage_limit_reached">): Promise<void> {
     const agentRunId = event.agentRunId;
-    const mode = this.dependencies.mode();
-    if (!mode.enabled) {
-      console.info(`Usage limit: Model Routing is off; agent run '${agentRunId}' stays in Error.`);
-      return;
-    }
     const subject = await this.dependencies.describeRun(agentRunId);
     if (!subject) {
       console.info(`Usage limit: agent run '${agentRunId}' is no longer live; nothing to propose or switch.`);
       return;
     }
-    if (subject.runKind === "root_held" && mode.autoApprove) {
+    const action = this.dependencies.actionFor(subject.runKind);
+    if (action === "off") {
+      console.info(`Usage limit: Model Routing is off; agent run '${agentRunId}' stays in Error.`);
+      return;
+    }
+    if (action === "switch") {
       await this.switchRun(event, subject);
       return;
     }

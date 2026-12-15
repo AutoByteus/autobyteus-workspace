@@ -10,7 +10,7 @@ import { publishRunNotice } from "../agent-execution/services/run-notice-publica
 import { findAvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 import type { NodeRuntimesReading } from "../available-agent-runtimes/available-agent-runtimes-report.js";
 import { turnFailureOf } from "../agent-execution/turn-failures/turn-failure-records.js";
-import { readModelRoutingMode } from "../model-routing/model-routing-settings.js";
+import { readModelRoutingMode, usageLimitAction } from "../model-routing/model-routing-settings.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { findModelRouting } from "../model-routing/services/model-routing-binding.js";
 import { PersonSwitchRecorder } from "../model-routing/services/person-switch-recorder.js";
@@ -104,7 +104,11 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       router: { requestRuntimeChoices: (request) => findModelRouting()?.router.requestRuntimeChoices(request)
         ?? Promise.resolve({ kind: "failed" as const, reason: "Model Routing is not available on this server" }) },
     });
-    const facts = createRunFailureFacts(wiring.memoryDir);
+    const liveFailureRun = (agentRunId: string) => {
+      const run = AgentRunManager.getInstance().getActiveRun(agentRunId);
+      return run ? { run, applicationOwned: Boolean(run.config.applicationExecutionContext) } : null;
+    };
+    const facts = createRunFailureFacts(wiring.memoryDir, id => liveFailureRun(id)?.applicationOwned ?? null);
     const proposals = new SwitchProposals({ chooser, log: proposalLog, failures: wiring.turnFailures, failureOf: turnFailureOf, facts });
     const personSwitches = new PersonSwitchRecorder({ log: proposalLog, switchRecords, failureOf: turnFailureOf, facts });
     proposalsBinding = configureSwitchProposals(proposals);
@@ -116,15 +120,16 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       },
     });
     const listener = new UsageLimitListener({
-      mode: () => readModelRoutingMode(),
+      actionFor: runKind => usageLimitAction(readModelRoutingMode(), runKind === "application_owned"),
       describeRun: async (agentRunId) => {
-        const run = AgentRunManager.getInstance().getActiveRun(agentRunId);
-        if (!run) return null;
+        const live = liveFailureRun(agentRunId);
+        if (!live) return null;
+        const { run, applicationOwned } = live;
         const definition = await wiring.agentDefinitions.getAgentDefinitionById(run.config.agentDefinitionId).catch(() => null);
         return { agentDefinitionId: run.config.agentDefinitionId, agentName: definition?.name ?? run.config.agentDefinitionId,
           agentDescription: definition?.description?.trim() || null,
           // AR-004, AR-014: an application's run only gets a proposal; the detector publishes no other kind than these two.
-          runKind: run.config.applicationExecutionContext ? "application_owned" as const : "root_held" as const,
+          runKind: applicationOwned ? "application_owned" as const : "root_held" as const,
           // Where the router's settings are checked (AR-008); a run without a registered workspace reads catalogs here.
           workspaceRootPath: (run.config.workspaceId ? await getWorkspaceManager().getRegisteredWorkspaceRootPath(run.config.workspaceId).catch(() => null) : null)
             ?? process.cwd() };

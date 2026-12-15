@@ -9,21 +9,23 @@ import { createStoredTeamRunExecutionTreeLocationService } from "../run-history/
  * folder (where its failed turns are), its agent definition, whether an application owns it, and its workspace. A
  * standalone or application run's folder is its stored one (`getStandaloneLocation`, the continuation's rule: it holds
  * before the agent is ready); a Team or Org member's comes from its root's stored tree, with its definition and workspace
- * from its node there and the root's application binding. Null when the root does not hold the run.
+ * from its node there. The listener and card share the live ownership fact; only a stopped run uses its stored
+ * application binding. Null when the root does not hold the run.
  */
-export const createRunFailureFacts = (memoryDir: string): RunFailureFacts => {
+export const createRunFailureFacts = (memoryDir: string, liveApplicationOwned: (agentRunId: string) => boolean | null): RunFailureFacts => {
   const metadata = new AgentRunMetadataStore(memoryDir);
   const locations = new AgentMemoryLocationService({ memoryDir });
   const teams = createStoredTeamRunExecutionTreeLocationService(memoryDir);
   const orgs = new AgentOrgExecutionTreeLocationService({ memoryDir });
   const of = async (root: RunRootRef, agentRunId: string) => {
     if (root.kind === "agent") {
+      if (root.runId !== agentRunId) return null;
       const stored = await metadata.readMetadata(agentRunId);
       if (!stored) return null;
       return Object.freeze({
         memoryDir: locations.getStandaloneLocation({ agentRunId, storedMemoryDir: stored.memoryDir }).memoryDir,
         agentDefinitionId: stored.agentDefinitionId,
-        applicationOwned: Boolean(stored.applicationExecutionContext),
+        applicationOwned: liveApplicationOwned(agentRunId) ?? Boolean(stored.applicationExecutionContext),
         workspaceRootPath: stored.workspaceRootPath || null,
       });
     }
@@ -35,7 +37,7 @@ export const createRunFailureFacts = (memoryDir: string): RunFailureFacts => {
     return Object.freeze({
       memoryDir: located.memoryDir,
       agentDefinitionId: node.agentDefinitionId,
-      applicationOwned: Boolean(located.tree.applicationBinding),
+      applicationOwned: liveApplicationOwned(agentRunId) ?? Boolean(located.tree.applicationBinding),
       workspaceRootPath: node.launchConfiguration.workspaceRootPath ?? null,
     });
   };

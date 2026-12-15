@@ -2,7 +2,7 @@ import { USAGE_LIMIT_ERROR_KIND } from "../../agent-execution/domain/agent-run-e
 import type { TurnFailureRecord } from "../../agent-execution/turn-failures/turn-failure-records.js";
 import type { RunEvent } from "../../run-events/run-event-types.js";
 import type { ProposedBy, ProposedLaunch } from "../domain/runtime-switch-types.js";
-import { readModelRoutingMode } from "../model-routing-settings.js";
+import { readModelRoutingMode, usageLimitAction } from "../model-routing-settings.js";
 import type { ProposalLog } from "../stores/proposal-log.js";
 import type { FallbackChooser } from "./fallback-chooser.js";
 
@@ -93,11 +93,9 @@ export class SwitchProposals {
     const failure = this.dependencies.failureOf(facts.memoryDir, turnId);
     const failed = failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : undefined;
     const pick = await this.dependencies.chooser.fallbackLaunch(facts.agentDefinitionId, true, failed);
-    const mode = readModelRoutingMode();
-    // The listener stores a proposal for this failure only for a usage limit while effectively on, and not for a root-held
-    // run with auto-approve on (that run switches by itself).
-    const willPropose = mode.enabled && failure?.errorKind === USAGE_LIMIT_ERROR_KIND && (facts.applicationOwned || !mode.autoApprove);
-    const asking = willPropose && this.now() < failure!.ts * 1000 + CARD_ASKS_FOR_MS;
+    const asking = failure?.errorKind === USAGE_LIMIT_ERROR_KIND
+      && usageLimitAction(readModelRoutingMode(), facts.applicationOwned) === "propose"
+      && this.now() < failure.ts * 1000 + CARD_ASKS_FOR_MS;
     return Object.freeze({ status: asking ? "asking" : "ready", proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null,
       reason: pick?.reason ?? null, routerFailure: null });
   }

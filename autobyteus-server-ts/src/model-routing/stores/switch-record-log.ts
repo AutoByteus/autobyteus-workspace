@@ -1,10 +1,8 @@
 import path from "node:path";
 import { SealedJsonlLog } from "../../utils/sealed-jsonl-log.js";
-import type { SwitchLaunch, SwitchRecord } from "../domain/runtime-switch-types.js";
+import { isProposedBy, type SwitchLaunch, type SwitchRecord } from "../domain/runtime-switch-types.js";
 
 const OUTCOMES: readonly string[] = ["switched", "no_fallback", "switch_failed"];
-const PROPOSED_BY: readonly (string | null)[] = ["model_router", "agent_history", "node_fallback", null];
-const CHOSEN_BY: readonly (string | null)[] = [...PROPOSED_BY, "person"];
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -23,13 +21,13 @@ const parseRecord = (value: unknown): SwitchRecord | string => {
   if (!isText(record.agentRunId) || !isText(record.agentDefinitionId)) return "agentRunId and agentDefinitionId must be text";
   if (!isLaunch(record.from)) return "from is not a launch";
   if (record.to !== null && !isLaunch(record.to)) return "to is not a launch or null";
-  if (!CHOSEN_BY.includes(record.chosenBy as string | null)) return "chosenBy is unknown";
+  if (record.chosenBy !== null && record.chosenBy !== "person" && !isProposedBy(record.chosenBy)) return "chosenBy is unknown";
   if (!nullableText(record.reason) || !nullableText(record.routerFailure)) return "reason and routerFailure must be text or null";
   if (!OUTCOMES.includes(record.outcome as string)) return "outcome is unknown";
   // autobyteus-771: optional on read (absent on older lines).
   const to = record.to as (SwitchLaunch & { llmConfig?: unknown }) | null;
   if (to && to.llmConfig !== undefined && !isPlainObject(to.llmConfig)) return "to.llmConfig is not an object";
-  if (record.proposedBy !== undefined && !PROPOSED_BY.includes(record.proposedBy as string | null)) return "proposedBy is unknown";
+  if (record.proposedBy !== undefined && record.proposedBy !== null && !isProposedBy(record.proposedBy)) return "proposedBy is unknown";
   if (record.accepted !== undefined && record.accepted !== null && typeof record.accepted !== "boolean") return "accepted is not a boolean or null";
   return Object.freeze({ at: record.at, agentRunId: record.agentRunId, agentDefinitionId: record.agentDefinitionId,
     from: Object.freeze({ runtimeKind: record.from.runtimeKind, llmModelIdentifier: record.from.llmModelIdentifier }),

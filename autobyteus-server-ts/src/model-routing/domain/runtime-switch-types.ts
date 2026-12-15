@@ -14,7 +14,9 @@ export type AgentLaunchHistoryEntry = Readonly<{ runtimeKind: string; llmModelId
 
 export type SwitchOutcomeKind = "switched" | "no_fallback" | "switch_failed";
 /** Who proposed a launch (contract § 4): the Model Router, this agent's history, or the node's most used. */
-export type ProposedBy = "model_router" | "agent_history" | "node_fallback";
+export const PROPOSED_BY = ["model_router", "agent_history", "node_fallback"] as const;
+export type ProposedBy = typeof PROPOSED_BY[number];
+export const isProposedBy = (value: unknown): value is ProposedBy => PROPOSED_BY.some(source => value === source);
 /** Who chose the launch a run switched to: a strategy (auto-approve), or the person's tap (autobyteus-771). */
 export type SwitchChosenBy = ProposedBy | "person";
 

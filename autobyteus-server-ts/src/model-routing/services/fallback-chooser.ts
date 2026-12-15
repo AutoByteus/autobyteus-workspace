@@ -34,10 +34,6 @@ export type FallbackRequest = Readonly<{
   workspaceRootPath: string;
 }>;
 
-/**
- * The runtimes and models usable now (C-7, REQ-004): in the node's report (so installed and signed in), not blocked by
- * a used-up limit, and not exhausted (C-3). A runtime without a usable model is left out.
- */
 /** The usable runtimes without one launch: that model is dropped, and a runtime left with no model is too. */
 export const withoutLaunch = (usable: readonly UsableRuntime[], excluded: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>): readonly UsableRuntime[] =>
   Object.freeze(usable.flatMap((runtime) => {
@@ -45,6 +41,10 @@ export const withoutLaunch = (usable: readonly UsableRuntime[], excluded: Readon
     return models.length ? [Object.freeze({ runtimeKind: runtime.runtimeKind, models: Object.freeze([...models]) })] : [];
   }));
 
+/**
+ * The runtimes and models usable now (C-7, REQ-004): in the node's report (so installed and signed in), not blocked by
+ * a used-up limit, and not exhausted (C-3). A runtime without a usable model is left out.
+ */
 export const usableRuntimesNow = (facts: NodeRuntimesReading, exhaustion: ExhaustionReading): readonly UsableRuntime[] =>
   Object.freeze(facts.report.agentRuntimes.flatMap((entry) => {
     const models = "providers" in entry

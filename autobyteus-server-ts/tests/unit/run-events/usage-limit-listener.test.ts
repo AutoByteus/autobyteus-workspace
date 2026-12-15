@@ -1,3 +1,4 @@
+import { usageLimitAction } from "../../../src/model-routing/model-routing-settings.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import { describe, expect, it, vi } from "vitest";
 import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts/agent/message/system-task-notification-metadata.js";
@@ -38,7 +39,7 @@ const listenerOf = (input: Partial<{ enabled: boolean; autoApprove: boolean; app
   const nextIdle = vi.fn(async () => input.idle ?? true);
   const propose = vi.fn(async () => undefined);
   const listener = new UsageLimitListener({
-    mode: () => ({ enabled: input.enabled ?? true, autoApprove: input.autoApprove ?? true }),
+    actionFor: kind => usageLimitAction({ enabled: input.enabled ?? true, autoApprove: input.autoApprove ?? true }, kind === "application_owned"),
     proposals: { propose },
     describeRun: async () => input.application ? { ...SUBJECT, runKind: "application_owned" } : input.subject === undefined ? SUBJECT : input.subject,
     chooser: { choose },

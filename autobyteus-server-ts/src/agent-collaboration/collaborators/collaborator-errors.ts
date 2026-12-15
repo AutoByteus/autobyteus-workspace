@@ -1,3 +1,5 @@
+import type { ProposedBy } from "../../model-routing/domain/runtime-switch-types.js";
+
 export type CollaboratorMentionErrorCode =
   | "COLLABORATOR_MENTION_INVALID"
   | "COLLABORATOR_MENTION_UNAVAILABLE";
@@ -81,7 +83,7 @@ export type LaunchSuggestion = Readonly<{
   llmModelIdentifier: string;
   /** The router's checked settings; null for none (a history pick, or a model without settings). */
   llmConfig: Readonly<Record<string, unknown>> | null;
-  proposedBy: "model_router" | "agent_history" | "node_fallback";
+  proposedBy: ProposedBy;
   /** The router's one sentence; null for a history pick. */
   reason: string | null;
 }>;

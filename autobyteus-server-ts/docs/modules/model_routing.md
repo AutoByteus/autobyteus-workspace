@@ -50,6 +50,11 @@ true only while effectively on. Its readers: `ModelRouter.status`,
 usage-limit detector and listener, `SwitchProposals.proposalFor` and
 `PersonSwitchRecorder`. A stored `false` stays off; no `.env` is rewritten.
 
+The listener and the failed-turn card use the same `usageLimitAction` rule and
+the same active run's application ownership. For an inactive run the card
+reads its stored application binding. A delegated run is read under its own
+execution root, not the Agent, Team or Org whose view opened it.
+
 ## Which launch an agent of a copy gets
 
 `CollaboratorLaunchResolver` decides the layer order for each agent of a new

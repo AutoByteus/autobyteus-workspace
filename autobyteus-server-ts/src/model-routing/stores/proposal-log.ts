@@ -1,5 +1,5 @@
 import { SealedJsonlLog } from "../../utils/sealed-jsonl-log.js";
-import type { ProposedBy, ProposedLaunch, SwitchLaunch } from "../domain/runtime-switch-types.js";
+import { isProposedBy, type ProposedBy, type ProposedLaunch, type SwitchLaunch } from "../domain/runtime-switch-types.js";
 
 /**
  * One switch proposal (contract § 7; autobyteus-771 data contract): what a strategy proposed for one failed turn's card.
@@ -19,8 +19,6 @@ export type SwitchProposalRecord = Readonly<{
   routerFailure: string | null;
 }>;
 
-const PROPOSED_BY: readonly (string | null)[] = ["model_router", "agent_history", "node_fallback", null];
-
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const nullableText = (value: unknown): value is string | null => value === null || typeof value === "string";
 const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -36,7 +34,7 @@ const parseRecord = (value: unknown): SwitchProposalRecord | string => {
   if (!isPlainObject(value.need) || value.need.kind !== "usage_limit") return "need is unknown";
   const proposal = value.proposal;
   if (proposal !== null && !(isLaunch(proposal) && isPlainObject((proposal as Record<string, unknown>).llmConfig))) return "proposal is not a launch with settings or null";
-  if (!PROPOSED_BY.includes(value.proposedBy as string | null)) return "proposedBy is unknown";
+  if (value.proposedBy !== null && !isProposedBy(value.proposedBy)) return "proposedBy is unknown";
   if (!nullableText(value.reason) || !nullableText(value.routerFailure)) return "reason and routerFailure must be text or null";
   const launch = proposal as (ProposedLaunch | null);
   return Object.freeze({
@@ -45,7 +43,7 @@ const parseRecord = (value: unknown): SwitchProposalRecord | string => {
     need: Object.freeze({ kind: "usage_limit" as const }),
     proposal: launch ? Object.freeze({ runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier,
       llmConfig: Object.freeze({ ...launch.llmConfig }) }) : null,
-    proposedBy: value.proposedBy as ProposedBy | null, reason: value.reason as string | null, routerFailure: value.routerFailure as string | null,
+    proposedBy: value.proposedBy, reason: value.reason as string | null, routerFailure: value.routerFailure as string | null,
   });
 };
 

@@ -58,6 +58,11 @@ let reportedUnreadableLlmConfig: string | null = null;
  */
 export type ModelRoutingMode = Readonly<{ enabled: boolean; autoApprove: boolean; reason: "OFF" | "ROUTER_NOT_SET" | null }>;
 
+/** The single usage-limit rule for both the event listener and the failed-turn card (contract § 5). */
+export const usageLimitAction = (
+  mode: Pick<ModelRoutingMode, "enabled" | "autoApprove">, applicationOwned: boolean,
+): "off" | "switch" | "propose" => !mode.enabled ? "off" : mode.autoApprove && !applicationOwned ? "switch" : "propose";
+
 export const readModelRoutingMode = (): ModelRoutingMode => {
   if (parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY)) === false) {
     return Object.freeze({ enabled: false, autoApprove: false, reason: "OFF" });
