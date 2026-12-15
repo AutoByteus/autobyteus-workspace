@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | API-REV-002 Pass | N/A | Blocked before push | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, evidence/delivery/DR-001-gates.log |
 | DR-002 | User specified git and gh | DR-001 blocked | Published and verified | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
-| DR-003 | Reopened SR-003, API-REV-003 | DR-002 published SR-002 | Interruption disclosure verified locally | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, evidence/delivery/DR-003-gates.log |
+| DR-003 | Reopened SR-003, API-REV-003 | DR-002 published SR-002 | Published and verified at e5aced3131 | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, evidence/delivery/DR-003-gates.log |
 
 ## DR-001 — 2026-12-15
 

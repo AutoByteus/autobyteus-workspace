@@ -4,7 +4,7 @@
 
 Small / Low direct. SR-003 → IR-003 → API-REV-003 Pass, 96.4%. Validated 62757559b1, integrated personal 499300de9d at 1265ed01c1; checks passed. The iOS policy now explains where interrupted transcription can leave a WAV and how to delete it. No change to app behavior, App Store answers or releases.
 
-AC-001–003 verified. See release-deployment-report.md for the new AC-004 check. AC-005: Solution Designer forwards the revised assessment to PM for 851. The upload for build 404 is substantiated, not a binary inspection. The recommendation is unchanged on the stated assumptions. No physical microphone or normal quit test. The retention fix belongs to 857.
+AC-001–003 verified. AC-004 proven on personal at e5aced3131: both public URLs show the new exception and deletion guidance. AC-005: Solution Designer forwards the revised assessment to PM for 851. The upload for build 404 is substantiated, not a binary inspection. The recommendation is unchanged on the stated assumptions. No physical microphone or normal quit test. The retention fix belongs to 857.
 
 ## Previous publication
 
