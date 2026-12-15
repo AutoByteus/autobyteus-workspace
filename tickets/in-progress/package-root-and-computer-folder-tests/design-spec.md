@@ -4,7 +4,13 @@
 
 - Requirements: requirements-doc.md, **Approved** SR-001 (UC-001–003, REQ-001–003, AC-001–004, DEC-001–005). Task autobyteus-109.
 - Evidence: investigation-notes.md E1–E5.
-- Design: SR-002, 2026-12-15 UTC, Solution Designer.
+- Design: SR-002, 2026-12-15 UTC, Solution Designer. **Revised by SR-003** (below).
+
+## SR-003 Revision (2026-12-15, base moved) — supersedes Intended Change 2
+
+- The base (`21ca4244b7`, autobyteus-27 commit `71f7cdc9c0`) already makes `computer-folder-refusals.test.ts` machine-independent: real `/System` only on macOS, the platform policy on simulated folders via its own module mock. **Intended Change 2 is withdrawn**; the ticket takes the base's version of that file unchanged. Keeping the designed stand-in on top would be dead code.
+- **Change Scope** is now one file: `tests/unit/agent-package-definitions/unreadable-package-root.test.ts` (Intended Change 1, unchanged). No helper, no src.
+- Task size and risk unchanged (Small / Low). Proofs: AC-001, AC-002 and the revised AC-004 (requirements-doc SR-003).
 
 ## Current-State Read
 

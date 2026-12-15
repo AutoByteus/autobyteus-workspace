@@ -6,6 +6,15 @@
 - Task **autobyteus-109** (part of autobyteus-98). Base origin/personal `6e92767800`.
 - Evidence: investigation-notes.md E1–E5.
 
+## SR-003 Amendment (2026-12-15, base moved) — supersedes the rows it names below
+
+- **Fact.** origin/personal moved to `21ca4244b7` (autobyteus-27, Computer Engine on Linux). Its commit `71f7cdc9c0` (verified on personal) already changed `tests/unit/computers/computer-folder-refusals.test.ts`: the real `/System` assertion runs only on macOS (`if (process.platform === "darwin") …`, :88), and the platform policy, including macOS's `/System` exclusion, is tested on simulated folders through its own `vi.mock("node:fs/promises")` (:12–14, :103–133). `src/computers/computer-folder-refusals.ts` is unchanged by it. At the tip the file passes 10/10 here (implementer IMP-15b, IMP-15e).
+- **REQ-002 / UC-002:** satisfied by the base; no change by this ticket. The real case keeps its tests (done-when (2)): `/dev` refused everywhere, real `/System` on macOS, the macOS never-list on simulated folders.
+- **AC-003:** dropped (its old-base evidence stays in the ticket as history).
+- **AC-004** now reads: `git diff --stat` against the integrated base lists only `tests/unit/agent-package-definitions/unreadable-package-root.test.ts` plus ticket records; 0 src paths; every pre-existing `expect` in it unchanged; `tests/unit/agent-package-definitions` and `tests/unit/computers` pass; the server unit suite equals the base apart from that file's 2 cases (other known reds by name); module-cycle check 0 new pairs.
+- **AC-001, AC-002, REQ-001, REQ-003, DEC-002** unchanged. **DEC-003** withdrawn (no `/System` stand-in).
+- Approved by the Solution Designer within the same rule: the Task's done-when is met with less change; no intended behavior changes.
+
 ## Problem And Desired Outcome
 
 Two test files read facts of the machine: one makes a folder unreadable with `chmod`, which root ignores (E1); the other expects macOS's `/System` to exist (E3). They fail as root and on Linux respectively.
