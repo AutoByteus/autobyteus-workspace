@@ -6,9 +6,16 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-
 
 ## Upstream Artifact Package
 
-All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-032 (ARCH-REV-021 pass for DEC-032, after ARCH-REV-018 for DEC-031), including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-033 (instruction decision after CRR-025; ARCH-REV-021 pass for DEC-032, after ARCH-REV-018 for DEC-031), including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
 
 ## Current Implementation Summary
+
+[IR-017](implementation-revision-record.md), **Large / High**, 5fba9907eb..aec677fac3. [CRR-024](code-review-revision-record.md) passed IR-016. [API-REV-010](api-e2e-execution-coverage-report.md) confirmed CR-014 live but found F-771-09. [CRR-025](code-review-report.md) reopened CR-012 High as Design Impact. Solution Designer decided [SR-033](design-spec.md#sr-033--crr-025-f-771-09-recording-is-its-own-required-step): instruction change only, unchanged acceptance. ARCH-REV-021 retained, no new architecture round, DR N/A.
+
+- For both a delegation start and a usage-limit switch (UC-001/002), the Model Router template now separates learning (2) from recording (3). After a search, it must create or merge its knowledge file before runtime discovery, even if it can only note a search without useful results. Removed the conflicting instruction to skip writes when nothing changed. The request lead gives the same order and explicit file-tool instruction without naming the file.
+- REQ-005, DEC-026/027/032, V32: no platform read/write of knowledge, proposal gate, tool, storage contract or timing change. The guards verify instructions; only a live run shows whether the agent followed them. SR-033 requires escalation of any further qualifying miss to the founder, not another wording fix.
+
+### IR-016 (prior)
 
 [IR-016](implementation-revision-record.md), **Large / High**, 1aa6a80e9f..69e2f9795e. [CRR-022](code-review-revision-record.md) passed IR-015. [API-REV-009](api-e2e-execution-coverage-report.md) F-771-08 MR-09/W18/C-05 → [CRR-023](code-review-report.md) CR-014 High Local Fix. No design change; SR-028, ARCH-REV-021, DR N/A.
 
@@ -274,6 +281,10 @@ CRR-021 Local Fix reopens CR-012 via API-REV-008 F-771-07 after CRR-020. Large /
 
 CRR-023 Local Fix for API-REV-009 F-771-08, CR-014, after CRR-022. Base 1aa6a80e9f. Large / High retained. Evidence API-01R9-recovery.log: duplicate offline precedes the interruption; termination's offline during restore cancels the next session. Catalog llm-providers/model-routing, Studio compositions, agent run lifecycle and runtime switch. Searched ensureRun, resolveCommandReadyAgentRun, onStopped, OpenSession, failAll, cancelRequests and callers/tests. Needs Update: real-agent recovery test with composition stop callback, duplicate offline and restore on same ID, plus stop/disable/change/late lifecycle and deadline checks. Still Valid: existing posted+queued interruption, failed-turn, queue, session validation, settings, Studio construction, usage-limit deadline, built-host MR-09 (unchanged; API/E2E owns that run). No removal or replacement. Reproduce in unit, run focused suites and type/structure gates. No UI, provider, storage or transport change.
 
+### IR-017 impact plan — 2026-12-15 (before implementation)
+
+SR-033 after CRR-025, F-771-09 / API-REV-010, CR-012 reopened. Base 5fba9907eb. Large / High retained. Prior live reproduction API-04R10-sonnet.log ls16 (journal lesson found but not saved). Catalog: llm-providers (runtime notices), agent-definitions (built-in template), run-events (cold switch acceptance); no change to tools, inputs or lifecycle. Searched the procedure wording, buildRuntimeRequestText, expectRequestProcedure and checkCold. Needs Update: model-router-tools template guard, model-routing-fixtures shared notice guard used by model-router and runtime-switch-request tests. Still Valid: built-in bootstrap/template, other model-routing tests and checkCold (unchanged; API/E2E runs UL-16/31). No removal/replacement. Red against old wording, then focused unit suites and both type gates, catalog, licensing, hygiene and cycles.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -339,6 +350,10 @@ CRR-023 Local Fix for API-REV-009 F-771-08, CR-014, after CRR-022. Base 1aa6a80e
 | IMP-58 | type gates, project guards, ticket cycles | 6f565ebc55 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-58-gates.log |
 | IMP-59 | focused Vitest (1 file red, 22 green) | 1aa6a80e9f → 69e2f9795e | CR-014 restore, interruption, stop, disable, replacement, deadline | 2 expected failures then 198 passed | IMP-59-router-recovery.log |
 | IMP-60 | type gates, project guards, ticket cycles | 69e2f9795e | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-60-gates.log |
+| IMP-61 | focused Vitest (3 files red, 18 green) | 5fba9907eb → aec677fac3 | SR-033 CR-012, template and both notice paths | 3 expected failures then 140 passed | IMP-61-record-lessons.log |
+| IMP-62 | type gates, project guards, ticket cycles | aec677fac3 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-62-gates.log |
+
+IR-017: both prepared typecheck scripts ran serially at low priority while load >20. Production zero, unchanged test baselines. Same six cycle dispositions as IR-016. Four files +24/−18; largest production file 61 nonempty lines, no delta >220. Target update not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. Use rebuilt hosts for the live reruns below.
 
 IR-016: prepared typecheck scripts serial at low priority while load >20. Production zero, unchanged test baselines. Same six cycle dispositions as IR-015; no import change. Five files +138/−27, largest production file 293 nonempty lines, no delta >220. Target update not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. MR-09 unchanged.
 
@@ -391,6 +406,8 @@ Build ordering: the initial final web typecheck overlapped the codegen prerequis
 
 ## Frontend Rendered-Result Check
 
+IR-017: Not Applicable. Agent-facing server instructions only, no visual change.
+
 IR-016: Not Applicable. Server router lifecycle only; no frontend change.
 
 IR-015/014: server instructions and tool text only. No UI, layout, operations or stored state transition. Both rendered notice strings tested at the server dispatch boundary.
@@ -422,6 +439,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
+
+IR-017: after targeted source review, rerun UL-16 and UL-31 cold on rebuilt hosts with Claude Sonnet 5.5 (DEC-033), synthetic indexed journals and unchanged checkCold. Verify the installed template and notice, successful search, matching lines, actual file write and saved lesson before proposing. Record call order including discovery. A qualifying miss returns to Solution Designer for the founder decision in SR-033.
 
 IR-016: on a rebuilt host run MR-09 alone then with MR-02. Assert interrupted fallback and a successful very first post-crash delegation reaching the restored CLI. Recheck SR-028 stop/disable/replace with both posted and waiting calls. API-REV-009 already recovered F-771-07 on Sonnet 5.5.
 

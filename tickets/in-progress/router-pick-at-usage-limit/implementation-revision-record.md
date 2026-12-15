@@ -20,6 +20,7 @@
 | IR-014 | CRR-019 after API-REV-007 | CR-012/013, F-771-06 | Local Fix | DEC-026/027/032, SR-030/031/032, ARCH-REV-021 | Pass CRR-020 |
 | IR-015 | CRR-021 after API-REV-008 | CR-012 reopened, F-771-07 | Local Fix | DEC-027/032/033, ARCH-REV-021 | Pass CRR-022 |
 | IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | [Pass](code-review-report.md) [CRR-024](code-review-revision-record.md), CR-014 resolved |
+| IR-017 | Solution Designer SR-033 after CRR-025 / API-REV-010 | CR-012 reopened, F-771-09 | Design Impact → instruction revision | DEC-026/027/032/033, ARCH-REV-021 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -123,3 +124,9 @@
 - [CRR-022](code-review-revision-record.md) passed IR-015. [API-REV-009](api-e2e-execution-coverage-report.md) F-771-08 ([MR-09 crash](evidence/API-01R9-recovery.log)) → [CRR-023](code-review-report.md) CR-014 High, Local Fix. SR-028, ARCH-REV-021, DR N/A. No change to W18 or C-05.
 - [Current handoff](implementation-handoff.md), 1aa6a80e9f..69e2f9795e. ModelRouterAgent retires the old activation watcher before restore. ModelRouter, ModelRoutingSessions and model-routing-composition separate offline from disable/replacement so the posted turn keeps its reason without late cancellation of its successor.
 - [IMP-59](evidence/IMP-59-router-recovery.log): both recovery cases failed on previous production then 198 passed. [IMP-60](evidence/IMP-60-gates.log): both type gates and repository checks. Large / High retained. Targeted review then built MR-09 alone and with MR-02, plus SR-028 cancellation checks. No live run, merge or release.
+
+### IR-017 — Separate journal learning and recording
+
+- [CRR-024](code-review-revision-record.md) passed IR-016. [API-REV-010](api-e2e-execution-coverage-report.md) confirmed crash recovery but found F-771-09 ([ls16](evidence/API-04R10-sonnet.log)). [CRR-025](code-review-report.md) reopened CR-012 High as Design Impact: the lesson was used, not saved. Solution Designer [SR-033](solution-revision-record.md) retained agent-owned learning and the existing acceptance. ARCH-REV-021 retained; no new architecture round, DR N/A.
+- [Current handoff](implementation-handoff.md), 5fba9907eb..aec677fac3, UC-001/002, REQ-005, V32. Template agent.md and runtime-request-text now require a distinct file write after learning and before listing, including when no useful lesson was found. No platform enforcement or change to checkCold.
+- [IMP-61](evidence/IMP-61-record-lessons.log): three wording guards failed on old production then 140 passed. [IMP-62](evidence/IMP-62-gates.log): both type gates and repository checks. Large / High retained. Targeted review then cold UL-16/31 on Sonnet 5.5; a further qualifying miss is a founder question. No live run, merge or release.
