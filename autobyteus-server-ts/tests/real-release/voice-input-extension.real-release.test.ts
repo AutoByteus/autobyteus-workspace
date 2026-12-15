@@ -1,7 +1,9 @@
 /**
  * AC-002 real-release check (opt-in): Voice Input installed through a signed catalog by the real Extension Manager, with
- * the real package, the real voice runtime 0.3.2 download and its speech model, then dictation through the node's real
- * action route: English, Chinese and silence. Also the page route: the packaged page is served with the sandbox CSP.
+ * the real package, the real voice runtime 0.3.2 download and its speech model, then dictation through the node's
+ * dictation route behind the real node access gate: English, Chinese and silence at the desktop's 48 kHz with an owner
+ * credential, and (autobyteus-848 Step 1 gate) English at the phone apps' 16 kHz with a phone credential, after the
+ * phone reads `available`. Also the page route: the packaged page is served with the sandbox CSP.
  *
  *   AUTOBYTEUS_VOICE_INPUT_REAL_E2E=1 pnpm -C autobyteus-server-ts test:voice-input-real-release
  *
@@ -15,24 +17,46 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import fastify from "fastify";
 import { afterAll, describe, expect, it } from "vitest";
+import { registerExtensionRoutes } from "../../src/api/rest/extensions.js";
 import { readExtensionCatalogSource } from "../../src/extensions/catalog/extension-catalog-source.js";
 import { thisPlatform } from "../../src/extensions/domain/extension-description.js";
 import { composeExtensions } from "../../src/compositions/extensions-composition.js";
 import type { ExtensionManager } from "../../src/extensions/services/extension-manager.js";
-import { extensionRoutesApp } from "../fixtures/extension-packages.js";
+import { registerTestNodeAccess } from "../helpers/node-access-test-gate.js";
+
+const OWNER = `own_${"o".repeat(43)}`;
+const PHONE = `mra_${"p".repeat(43)}`;
+const owner = { authorization: `Bearer ${OWNER}` };
+const phone = { authorization: `Bearer ${PHONE}` };
+
+/** The node's extension and dictation routes behind the real node access gate, with one owner and one phone credential. */
+const gatedRoutesApp = async (extensions: ExtensionManager) => {
+  const app = fastify();
+  await registerTestNodeAccess(app, {
+    launchCredential: OWNER,
+    verifiers: [{ prefix: "mra_", verify: (credential) => credential === PHONE
+      ? { ok: true, identity: { kind: "phone", deviceId: "phone-1" } }
+      : { ok: false, refusal: { code: "NODE_CREDENTIAL_INVALID", message: "no" } as never } }],
+  });
+  await app.register(async (rest) => registerExtensionRoutes(rest, { extensions }), { prefix: "/rest" });
+  await app.ready();
+  return app;
+};
 
 const run = promisify(execFile);
 const enabled = process.env.AUTOBYTEUS_VOICE_INPUT_REAL_E2E === "1" && process.platform === "darwin";
 
-const speech = async (dir: string, text: string, localePrefix: string): Promise<Buffer> => {
+/** A `say` clip as mono PCM16 WAV at `rate`: 48 kHz as the desktop's microphones, 16 kHz as the phone apps record. */
+const speech = async (dir: string, text: string, localePrefix: string, rate = 48_000): Promise<Buffer> => {
   const { stdout } = await run("say", ["-v", "?"]);
   const voice = stdout.split("\n").map((line) => line.trim().split(/\s{2,}/)).find(([, locale]) => locale?.startsWith(localePrefix))?.[0];
   if (!voice) throw new Error(`no macOS voice for ${localePrefix}`);
   const aiff = path.join(dir, `${localePrefix}.aiff`);
-  const wav = path.join(dir, `${localePrefix}.wav`);
+  const wav = path.join(dir, `${localePrefix}-${rate}.wav`);
   await run("say", ["-v", voice, "-o", aiff, text]);
-  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", aiff, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", wav]);
+  await run("ffmpeg", ["-y", "-loglevel", "error", "-i", aiff, "-ac", "1", "-ar", String(rate), "-c:a", "pcm_s16le", wav]);
   return fs.readFile(wav);
 };
 const silence = async (dir: string): Promise<Buffer> => {
@@ -50,14 +74,14 @@ describe.skipIf(!enabled)("Voice Input real release (AC-002)", () => {
     if (root) await fs.rm(root, { recursive: true, force: true });
   });
 
-  it("installs from the signed catalog, ends On and ready, and dictates through the action route", async () => {
+  it("installs from the signed catalog, ends On and ready, and dictates through the dictation route", async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "voice-input-real-release-"));
     process.env.HF_HOME = path.join(root, "huggingface");
     manager = composeExtensions({
       dataDir: path.join(root, "server-data"), platform: thisPlatform(), isDesktopNode: true,
       catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch,
     });
-    const app = await extensionRoutesApp(manager);
+    const app = await gatedRoutesApp(manager);
     const item = async () => (await manager.list({ refreshCatalog: false })).extensions.find((entry) => entry.id === "voice-input");
 
     const listed = await manager.list({ refreshCatalog: true });
@@ -72,21 +96,29 @@ describe.skipIf(!enabled)("Voice Input real release (AC-002)", () => {
     console.info(`[voice-input real release] installed and ready in ${Math.round((Date.now() - started) / 1000)} s`);
     expect(await item()).toMatchObject({ state: "installed", enabled: true, ready: true, message: "Ready." });
 
-    const page = await app.inject({ method: "GET", url: "/rest/extensions/voice-input/ui/index.html", headers: { host: "127.0.0.1:29695" } });
+    const page = await app.inject({ method: "GET", url: "/rest/extensions/voice-input/ui/index.html", headers: { ...owner, host: "127.0.0.1:29695" } });
     expect(page.statusCode).toBe(200);
     expect(page.headers["content-security-policy"]).toContain("connect-src 'none'");
 
     const clips = await fs.mkdtemp(path.join(root, "clips-"));
-    const transcribe = async (bytes: Buffer) => {
-      const answer = await app.inject({ method: "POST", url: "/rest/extensions/voice-input/actions/transcribe", headers: { "content-type": "audio/wav" }, payload: bytes });
+    const transcribe = async (bytes: Buffer, credential: Record<string, string> = owner) => {
+      const answer = await app.inject({ method: "POST", url: "/rest/voice-input/transcribe", headers: { ...credential, "content-type": "audio/wav" }, payload: bytes });
       expect(answer.statusCode, answer.body).toBe(200);
       return answer.json().output as { text: string; noSpeech: boolean; detectedLanguage: string | null };
     };
-    const setLanguage = (language: string) => app.inject({ method: "POST", url: "/rest/extensions/voice-input/actions/setLanguage", payload: { language } });
+    const setLanguage = (language: string) => app.inject({ method: "POST", url: "/rest/extensions/voice-input/actions/setLanguage", headers: owner, payload: { language } });
 
     await setLanguage("en");
     const english = await transcribe(await speech(clips, "Please summarize the meeting notes.", "en_"));
     expect(english.text.toLowerCase()).toContain("meeting");
+    // autobyteus-848 Step 1 gate: the phone reads N-1, then dictates a 16 kHz recording through N-2.
+    const available = await app.inject({ method: "GET", url: "/rest/voice-input", headers: phone });
+    expect([available.statusCode, available.json()]).toEqual([200, { available: true }]);
+    const phoneClip = await speech(clips, "Please summarize the meeting notes.", "en_", 16_000);
+    const phoneEnglish = await transcribe(phoneClip, phone);
+    console.info(`[voice-input real release] 16 kHz phone clip (${phoneClip.length} bytes): ${JSON.stringify(phoneEnglish)}`);
+    expect(phoneEnglish.text.toLowerCase()).toContain("meeting");
+    expect(phoneEnglish.noSpeech).toBe(false);
     await setLanguage("zh");
     const chinese = await transcribe(await speech(clips, "你好世界", "zh_"));
     expect(chinese.text).toMatch(/你好|世界/);

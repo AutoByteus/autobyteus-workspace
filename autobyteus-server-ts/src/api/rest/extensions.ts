@@ -2,6 +2,8 @@ import { createReadStream } from "node:fs";
 import type { FastifyError, FastifyInstance, FastifyReply } from "fastify";
 import { contentType, lookup } from "mime-types";
 import { ExtensionError, errorMessage, type ExtensionErrorCode } from "../../extensions/domain/extension-error.js";
+import { isVoiceInputAvailable, VOICE_INPUT_EXTENSION_ID } from "../../extensions/domain/voice-input-availability.js";
+import type { ServerPartActionInput } from "../../extensions/server-parts/server-part-host.js";
 import type { ExtensionManager } from "../../extensions/services/extension-manager.js";
 
 /** About 17 minutes of 48 kHz mono 16-bit audio; today's dictation has no length limit, so the limit is generous. */
@@ -43,15 +45,28 @@ const sendError = (reply: FastifyReply, code: ExtensionErrorCode, message: strin
   reply.code(STATUS_OF[code]).send({ code, message });
 
 /**
- * The extensions' REST routes (contract §6), owner only (route table): an action call of one extension, with a JSON
- * body or a WAV recording, and the files of an installed extension's page. Thin transport: the Extension Manager
- * decides everything.
+ * The extensions' REST routes (contract §6): an action call of one extension, with a JSON body or a WAV recording, and
+ * the files of an installed extension's page, owner only (route table); and the dictation routes (autobyteus-848
+ * N-1/N-2), for owners and phones: whether this node can dictate, and the transcription of one WAV recording. Thin
+ * transport: the Extension Manager decides everything. Neither the audio nor the text is logged.
  */
 export async function registerExtensionRoutes(
   app: FastifyInstance,
   dependencies: Readonly<{ extensions: ExtensionManager }>,
 ): Promise<void> {
   const { extensions } = dependencies;
+
+  /** One action call, answered as `{ output }` or `{ code, message }`. */
+  const answerAction = async (reply: FastifyReply, id: string, action: string, input: ServerPartActionInput) => {
+    try {
+      const output = await extensions.callAction(id, action, input);
+      return { output: output ?? null };
+    } catch (error) {
+      if (error instanceof ExtensionError) return sendError(reply, error.code, error.message);
+      return sendError(reply, "ACTION_FAILED", errorMessage(error));
+    }
+  };
+  const wavBytes = (body: unknown): Uint8Array | null => (Buffer.isBuffer(body) ? new Uint8Array(body) : null);
 
   await app.register(async (actions) => {
     // Fastify refuses `audio/wav` without a parser (SP-2): this one, with its own limit, serves only these routes.
@@ -69,18 +84,18 @@ export async function registerExtensionRoutes(
       async (request, reply) => {
         const isAudio = request.headers["content-type"]?.startsWith("audio/wav") === true;
         const body = request.body;
-        try {
-          const output = await extensions.callAction(request.params.id, request.params.action, {
-            json: isAudio ? null : (body ?? null),
-            bytes: isAudio && Buffer.isBuffer(body) ? new Uint8Array(body) : null,
-          });
-          return { output: output ?? null };
-        } catch (error) {
-          if (error instanceof ExtensionError) return sendError(reply, error.code, error.message);
-          return sendError(reply, "ACTION_FAILED", errorMessage(error));
-        }
+        return answerAction(reply, request.params.id, request.params.action, {
+          json: isAudio ? null : (body ?? null),
+          bytes: isAudio ? wavBytes(body) : null,
+        });
       },
     );
+    // N-1, N-2: owner and phone by the route table's default (not under `/rest/extensions`).
+    actions.get("/voice-input", async () => ({
+      available: isVoiceInputAvailable((await extensions.list({ refreshCatalog: false })).extensions),
+    }));
+    actions.post("/voice-input/transcribe", { bodyLimit: EXTENSION_ACTION_BODY_LIMIT_BYTES }, async (request, reply) =>
+      answerAction(reply, VOICE_INPUT_EXTENSION_ID, "transcribe", { json: null, bytes: wavBytes(request.body) }));
   });
 
   app.get<{ Params: { id: string; "*": string } }>("/extensions/:id/ui/*", async (request, reply) => {
