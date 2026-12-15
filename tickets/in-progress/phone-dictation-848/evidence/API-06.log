@@ -1,4 +1,4 @@
-# API-06 2026-12-15 macOS arm64 Node v22.23.1 a88afd6341 env -i temporary HOME. clean pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket
+# API-06 2026-12-15 macOS arm64 Node v22.23.1 ea75c7f11c env -i temporary HOME. clean pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket
 
 > autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e
 > node scripts/test-catalog/check.mjs
@@ -9,7 +9,7 @@ Licensing is consistent.
 Tracked files scanned: 9978
 license=0
 Repository artifact hygiene check passed.
-Tracked files scanned: 124472
+Tracked files scanned: 124481
 Path-length threshold: 200
 Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
 hygiene=0
@@ -21,7 +21,7 @@ module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees onl
 scope:     ticket (evidence before integration only)
 target:    origin/personal = 9498dbb4fc6b503ddfb92cb38175a552ea32fb07
 base:      fffc6a9fa7556992155839cc812ec3eea22d8a63
-candidate: a88afd63412e2da635420e59b964d87914f92aac (HEAD)
+candidate: ea75c7f11cc5e68edc0be14301c9c61014f55f7e (HEAD)
 tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    4813 source files in 17 scopes (base), 4816 in 17 (candidate); the working tree and the index are not read
 

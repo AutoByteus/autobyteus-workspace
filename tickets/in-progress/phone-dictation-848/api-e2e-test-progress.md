@@ -18,3 +18,7 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |13:58:11|API-04|Started|-|test:e2e:background-contention --output-dir=/private/tmp/api848.lV7VN2/bg|
 |13:59:25|API-04|Completed|Pass|BG-BROWSER-006A/B Pass; recording p95 and windows; failures empty|
 |14:01:32|API-05|Started|-|Production build not yet started: TESTING.md host load ceiling, 1-minute load >100. Prepared temporary hosted and instrumentation fixtures.|
+|14:03:52|API-06|Started|-|5f48dfda01 drain, final commit-scope gates|
+|14:04:09|API-06|Completed|Pass|same findings after converter update, gates 4 exit 0|
+|14:04:28|API-01|Started|-|check IR-004 receipts|
+|14:04:40|API-01|Completed|Pass|IR-004 24 Android, 5 hosted iOS, tail drained|
