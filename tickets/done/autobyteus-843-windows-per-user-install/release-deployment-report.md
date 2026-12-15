@@ -197,6 +197,17 @@ result    PASS
   known issue, not a retroactive claim of a fix. Sent 850 the tag and
   four IDs for verification. No other release or deployment.
 
+### Notes-only correction (850, 17:00 UTC)
+
+After the initial records push fc466c7073 and main checkout fast-forward
+(51 unchanged entries), added the Solution Designer-approved 848 dictation
+limitation. [Exact read-back](evidence/beta3-published-notes.md) includes
+the unchanged Windows fix and the sample-audio testing limit. No retag,
+rebuild or asset change. App Store Connect processing, tester group and
+availability unavailable: upload only (job 152718002693). Checked workflow
+log and publish artifact, not personal credentials. PM and Solution
+Designer received the disposition.
+
 ## Installed release and residuals
 
 The Mac updated automatically at 16:30 UTC (platform notice). The Solution
