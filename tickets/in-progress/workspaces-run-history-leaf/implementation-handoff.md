@@ -44,7 +44,7 @@ Scope Guardrail: **Yes**. IMP-10 confirms just these two paths outside ticket re
 
 ## Checks run
 
-Linux aarch64, Node 22.23.5, pnpm 10.28.2, Vitest 4.1.12. I = env -i, scratch HOME and TMPDIR, offline Corepack, private loopback-only network. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --reporter=verbose; server paths below relative to S. The server config points at tests/.tmp/server-data via tests/setup/prisma-env.ts. vi.stubEnv controls the setting read by AppConfig.get and is undone after the test; no mocked setting reader or real user data. No user node, credential, service or release action. Full local logs in `/tmp/leaf-114-a7mTC8`. All affected tests ran on the committed code; heavy jobs serialized.
+Linux aarch64, Node 22.23.5, pnpm 10.28.2, Vitest 4.1.12. I = env -i, scratch HOME and TMPDIR, offline Corepack, private loopback-only network. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --reporter=verbose; server paths below relative to S. The server config points at tests/.tmp/server-data via tests/setup/prisma-env.ts. vi.stubEnv controls the setting read by AppConfig.get and is undone after the test; no mocked setting reader or real user data. No user node, credential, service or release action. Evidence through IMP-10 committed in `322cb86046`. Full local logs in `/tmp/leaf-114-a7mTC8`. All affected tests ran on the committed code; heavy jobs serialized.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,6 +60,7 @@ Linux aarch64, Node 22.23.5, pnpm 10.28.2, Vitest 4.1.12. I = env -i, scratch HO
 | IMP-09b | python3 scripts/check_licensing.py | d2357126d8 | I | Licenses | AC-004 | Pass | [Licenses](evidence/IMP-09b-license.log) | Licensing is consistent |
 | IMP-09c | python3 scripts/check_repository_artifact_hygiene.py | d2357126d8 | I | Tracked files | AC-004 | Pass | [Artifacts](evidence/IMP-09c-hygiene.log) | hygiene check passed |
 | IMP-10 | git diff --stat 0c6fd3a63b HEAD, grep -rn run-history src/workspaces, compare TypeScript 5.9.3 ESM transpile of both revisions with the built JS | d2357126d8 | I | Scope and JS equivalence | AC-001/004 | Pass | [Scope](evidence/IMP-10-scope.log) | no match, SHA-256 447dcc97… on all three |
+| IMP-11 | bash scripts/check_secrets.sh 0c6fd3a63b..HEAD | 322cb86046 | I | Ticket through IMP-10 | Hygiene | Pass | [Secrets](evidence/IMP-11-secret.log) | no secrets found |
 
 IMP-02 is a required failure, not a product red. Before and after hashes outside the private mount match; IMP-04 reran the case on the real source. The 80 passes include Workspaces 52, standalone 22, integration 5 and the new case. Both typechecks report zero production errors with test-file counts at baseline. Nuxt prepare emitted duplicate store import warnings (getters and actions) outside this change.
 
