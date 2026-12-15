@@ -335,13 +335,8 @@ export class ProcessRunSupervisor {
         standaloneRuns: standaloneRootManager,
         peerRunOf, applicationRunOf: input.applicationHost.applicationRunOf,
       });
-      const teamRunHistoryCatalogService = new TeamRunHistoryCatalogService(memoryDir, {
-        teamRunManager: agentTeamRunManager,
-      });
-      const agentOrgRunHistoryCatalogService = new AgentOrgRunHistoryCatalogService(
-        memoryDir,
-        agentOrgRunManager,
-      );
+      const teamRunHistoryCatalogService = new TeamRunHistoryCatalogService(memoryDir, { teamRunManager: agentTeamRunManager });
+      const agentOrgRunHistoryCatalogService = new AgentOrgRunHistoryCatalogService(memoryDir, agentOrgRunManager);
       teamRunService = new TeamRunService({
         agentTeamRunManager,
         teamDefinitionService: input.agentTeamDefinitionService,

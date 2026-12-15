@@ -1,11 +1,8 @@
 import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
 import {
   ApplicationAgentTargetError,
-  type ApplicationAgentContinueResult,
-  type ApplicationAgentContinueTurnInput,
-  type ApplicationAgentSwitchModelInput,
-  type ApplicationAgentSwitchOptions,
-  type ApplicationAgentSwitchResult,
+  type ApplicationAgentContinueResult, type ApplicationAgentContinueTurnInput,
+  type ApplicationAgentSwitchModelInput, type ApplicationAgentSwitchOptions, type ApplicationAgentSwitchResult,
 } from "@autobyteus/application-sdk-contracts";
 import { turnIdOfReplayTurnGroup } from "../../run-history/projection/historical-replay-event-identity.js";
 import { turnFailureOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
