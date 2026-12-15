@@ -39,7 +39,8 @@ export const buildRuntimeRequestText = (input: Readonly<{
     [
       `Runtime request ${requestId}. ${request.agents.length === 1 ? "An agent needs" : "These agents need"} a launch: a runtime, a model and its settings.`,
       "First read your saved routing knowledge as instructed.",
-      "If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next, read the matching journal lines and record what holds in your saved knowledge before calling list_available_agent_runtimes.",
+      "If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines.",
+      "Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes.",
       "Then call list_available_agent_runtimes for this node without arguments. The full list omits settings.",
       "For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings.",
       "Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values.",

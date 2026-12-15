@@ -69,8 +69,8 @@ export const testSessions = () => {
 /** CR-012/013: neither notice may give the model a shortcut past learning or the focused settings read. */
 export const expectRequestProcedure = (notice: string) => {
   const lead = notice.split("\n")[0]!;
-  expect(lead).toMatch(/First read your saved routing knowledge.*file is missing.*agent or this kind of work.*must call search_memory next/);
-  expect(lead).toMatch(/search_memory next.*read the matching journal lines.*record.*before calling list_available_agent_runtimes/);
+  expect(lead).toMatch(/First read your saved routing knowledge.*file is missing, empty or has no lesson for a listed agent or this kind of work.*must call search_memory next and read the matching journal lines\./);
+  expect(lead).toContain("journal lines. Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes.");
   expect(lead).toContain("Then call list_available_agent_runtimes for this node");
   expect(lead).toMatch(/without arguments.*full list omits settings.*must call list_available_agent_runtimes with runtime.*before giving settings/);
   expect(lead).toMatch(/Use \{\} only if the focused report shows no settings.*propose_runtime_and_model.*Answer within .*\.$/);
