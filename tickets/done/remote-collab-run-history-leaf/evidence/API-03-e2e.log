@@ -1,0 +1,25 @@
+# API-03 Tue Dec 15 15:48:32 UTC 2026 cf28ec4666 Linux arm64 v22.23.5 pnpm via Corepack 10.28.2, scratch includes web pin; iso wrapper:
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/temp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --net bash -c 'ip link set lo up; exec "$@"' bash "$@"
++ /tmp/api115-VIfRZxnn/iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts --no-watch --reporter=verbose --maxWorkers=1
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts > Archive run history GraphQL e2e > archives inactive agent and team runs and hides them from default history without deleting disk or index data 85ms
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts > Archive run history GraphQL e2e > rejects active and unsafe archive IDs without writing archive state or creating files 66ms
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts > Archive run history GraphQL e2e > archiveStoredAgentRunGroup (group-header Archive all) > archives every stored run of the agent in that workspace, including runs hidden by the listing cap, and nothing else 102ms
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts > Archive run history GraphQL e2e > archiveStoredAgentRunGroup (group-header Archive all) > archives nothing while any run of the group is live, including one hidden by the cap, and archives all after they stop 108ms
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts > Archive run history GraphQL e2e > archiveStoredAgentRunGroup (group-header Archive all) > reports a run that started after the running-run check as failed and archives the rest (AC-010) 90ms
+ ✓ tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts > Archive run history GraphQL e2e > archiveStoredAgentRunGroup (group-header Archive all) > rejects an empty workspace root or agent definition id as a GraphQL error without writing anything 70ms
+ ✓ tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts > Standalone Error run status and termination GraphQL lifecycle > lists a manager-owned Error runtime as active, terminates it, and retains inactive history 142ms
+ ✓ tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts > Standalone Error run status and termination GraphQL lifecycle > keeps a rejected Error runtime active and retryable without recording false termination 61ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts > Workspace run history GraphQL e2e > returns grouped agent and team definitions for workspace history 7ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts > Workspace run history GraphQL e2e > returns scoped history for a registered workspace id 2ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts > Workspace run history GraphQL e2e > returns scoped history for the default temp workspace id 2ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts > Workspace run history GraphQL e2e > rejects workspaceRunHistory for a missing or removed workspace id 5ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts > Workspace run history GraphQL e2e > does not expose the legacy flat workspace history fields 1ms
+ ✓ tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts > Workspace run history GraphQL e2e > rejects removed persisted status/activity fields while team stable fields remain queryable 4ms
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Duration  21.01s (transform 9.14s, setup 495ms, import 18.53s, tests 945ms, environment 0ms)
+exit 0
+RTNETLINK answers: Operation not permitted

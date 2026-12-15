@@ -4,7 +4,7 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { createTopLevelRunRule } from "./top-level-run-rule.js";
 import type { TaskExecutionReference } from "../../agent-collaboration/execution/task/task-execution-reference.js";
-import type { ClosedDelegations } from "../../remote-collaboration/inbound/closed-delegations.js";
+import type { RemoteStartedRunRef } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type {
   RunHistoryAgentGroup,
 } from "../domain/agent-run-history-index-types.js";
@@ -58,13 +58,16 @@ const workspaceNameFromRootPath = (workspaceRootPath: string): string => {
   return parts[parts.length - 1] ?? normalized;
 };
 
+/** Whether the delegating node closed a run it started here (DN-6); remote collaboration supplies the record. */
+type ClosedDelegationCheck = Readonly<{ has(run: RemoteStartedRunRef): boolean }>;
+
 export class WorkspaceRunHistoryService {
   private readonly agentRunHistoryService: AgentRunHistoryService;
   private readonly teamRunHistoryService: TeamRunHistoryService;
   /** DS-11: a run delegated from a stored run is listed under that run, not as a top-level row. */
   private readonly topLevel: (run: TaskExecutionReference) => boolean;
   /** autobyteus-591 DN-6: a peer-started run whose delegating node closed every Task naming it is not listed. */
-  private readonly closedDelegations: Pick<ClosedDelegations, "has">;
+  private readonly closedDelegations: ClosedDelegationCheck;
   private readonly applicationRuns: Pick<ApplicationRunVisibility, "folderOwner"> | null;
 
   constructor(
@@ -75,7 +78,7 @@ export class WorkspaceRunHistoryService {
       teamRunHistoryService?: TeamRunHistoryService;
       topLevel?: (run: TaskExecutionReference) => boolean;
       /** The peer-started runs their delegating node closed (loaded once; read in memory per row). */
-      closedDelegations: Pick<ClosedDelegations, "has">;
+      closedDelegations: ClosedDelegationCheck;
       /** Installed applications' folders are labelled with their app (record H); absent: no app owns a folder. */
       applicationRunVisibility?: Pick<ApplicationRunVisibility, "folderOwner">;
     },

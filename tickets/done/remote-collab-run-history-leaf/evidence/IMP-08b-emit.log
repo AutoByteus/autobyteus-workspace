@@ -1,0 +1,20 @@
+# IMP-08b-emit | 8dfe42e453 | 2026-12-15T15:39:31Z | Linux aarch64, Node v22.23.5
+# iso node --input-type=module - 074271268c src/run-history/services/workspace-run-history-service.ts
+env -i scratch HOME=/tmp/leaf-115-97SlIC/home TMPDIR=/tmp/leaf-115-97SlIC/temp private loopback only, Corepack offline, pnpm 10.28.2
+ts.transpileModule: compare standalone compiler settings with the SD-02 size, removeComments: true
+ES2022 NodeNext "use strict";
+ 7542 7542 identical true
+ES2022 CommonJS "use strict";
+ 7542 7542 identical true
+ES2022 ESNext import { appCo 6913 6913 identical true
+ES2020 NodeNext "use strict";
+ 7429 7429 identical true
+ES2020 CommonJS "use strict";
+ 7429 7429 identical true
+ES2020 ESNext import { appCo 6800 6800 identical true
+ES2019 NodeNext "use strict";
+ 7832 7832 identical true
+ES2019 CommonJS "use strict";
+ 7832 7832 identical true
+ES2019 ESNext import { appCo 7203 7203 identical true
+# exit 0
