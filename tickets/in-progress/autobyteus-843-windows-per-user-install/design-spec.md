@@ -1,7 +1,7 @@
 # Design spec — autobyteus-843 round 1: Windows installs for the current user only; Phone Setup recognises Tailscale on Windows (UC-5)
 
 - Revision: SR-005 resolves CRR-002 CR-2 (change 6 narrowed: a hardware-address interface can be Tailscale only in mirrored WSL and only with a single-address IPv4; elsewhere exactly as before). SR-004 resolves ARCH-REV-003 (AR-002: one owner of Tailscale's ranges and of the per-interface check; AR-003: this header). SR-003 added UC-5 (DEC-5, change 6 below). SR-002 (ARCH-REV-001 AR-001 resolved: the elevated inner run and the uninstaller walked; review implementation notes adopted).
-- Basis: requirements-doc.md (REQ-1…8, AC-1…8, DEC-1…5; Approved); investigation P-1…P-7. Authorities read: design-principles.md, DESIGN.md, RELEASE.md.
+- Basis: requirements-doc.md (REQ-1…8, AC-1…8, DEC-1…6; Approved); investigation P-1…P-8. Authorities read: design-principles.md, DESIGN.md, RELEASE.md.
 - Classification: **task_size Small, architectural_risk High.** Evidence: the installer part is one NSIS include and build-script comments (no app or data change); change 6 is one server module, the network-interface classifier (plus the small reuse in `node-network-service.ts`), with unit tests and its doc; no data, API or desktop change. High because the installer part changes how every Windows copy is installed (deployment behaviour), uses installer hooks whose page and elevation order matter, and a mistake there blocks installs. Escalation trigger: a need to move all-users installs automatically (DEC-3 says no), to change the uninstaller or the installer type, or for change 6 to change the node's API, admission or what the desktop offers.
 
 ## Current path

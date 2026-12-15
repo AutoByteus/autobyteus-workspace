@@ -12,3 +12,4 @@
 - 2026-12-15 ARCH-REV-004 Pass on SR-004 (10/10); the reviewer routes change 6 to `/implementation_engineer`.
 - 2026-12-15 PM: FU-843-04 is autobyteus-827 (keep out of 843); v1.5.18-beta.1 is autobyteus-844's release; 843's beta is the next number after the tags (probably v1.5.18-beta.2), and the "what rides along" line includes 844.
 - 2026-12-15 SR-005: CRR-002 CR-2 resolved in design (change 6 narrowed, DEC-6); to `/architecture_reviewer` (High route), installer part continues in API/E2E.
+- 2026-12-15 ARCH-REV-005 Pass on SR-005 (9.95); AR-004 (Basis line) fixed; founder already told DEC-6 in plain words; the reviewer routes to `/implementation_engineer`.
