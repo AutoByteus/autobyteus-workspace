@@ -42,7 +42,7 @@ const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException |
  */
 export class ModelRouterAgent implements ModelRouterRunIdleState {
   private ensuring: Promise<AgentRun> | null = null;
-  private watched: Readonly<{ run: AgentRun; unsubscribe: () => void }> | null = null;
+  private watched: Readonly<{ run: AgentRun; launch: ModelRouterLaunch; unsubscribe: () => void }> | null = null;
   private status: string = "offline";
   private pendingInputs = 0;
   private readonly listeners = new Set<() => void>();
@@ -85,14 +85,17 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
   }
 
   private async ensureOnce(launch: ModelRouterLaunch): Promise<AgentRun> {
+    // Restore can publish a final offline on the previous activation, even for the same run ID.
+    if (this.watched && (!this.watched.run.isActive() || !sameRouterLaunch(this.watched.launch, launch))) this.unwatch();
     const stored = await this.readState();
     if (stored && sameRouterLaunch(stored, launch)) {
       const restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId).catch((error: unknown) => {
         console.warn(`Model Routing: the Model Router agent's run ${stored.runId} could not be restored; a new run starts (${error instanceof Error ? error.message : String(error)}).`);
         return null;
       });
-      if (restored) return this.watch(restored);
+      if (restored) return this.watch(restored, launch);
     }
+    this.unwatch();
     const workspace = this.workspacePath();
     await fs.mkdir(workspace, { recursive: true });
     const { runId } = await this.dependencies.agentRuns.createAgentRun({
@@ -107,23 +110,33 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     await this.writeState({ runId, runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig });
     const run = this.dependencies.agentRuns.getAgentRun(runId) ?? await this.dependencies.agentRuns.resolveCommandReadyAgentRun(runId);
     if (!run) throw new Error(`The Model Router agent's run ${runId} did not start.`);
-    return this.watch(run);
+    return this.watch(run, launch);
+  }
+
+  private unwatch(): void {
+    const watched = this.watched;
+    this.watched = null;
+    watched?.unsubscribe();
   }
 
   /** Follows the run's status and input queue (one run at a time); listeners hear every change. */
-  private watch(run: AgentRun): AgentRun {
+  private watch(run: AgentRun, launch: ModelRouterLaunch): AgentRun {
     if (this.watched?.run === run) return run;
-    this.watched?.unsubscribe();
+    this.unwatch();
     this.status = run.getStatusSnapshot().status;
     this.pendingInputs = 0;
     const unsubscribe = run.subscribeToEvents((event: AgentRunEvent) => {
+      if (this.watched?.run !== run) return;
       if (event.eventType === AgentRunEventType.AGENT_STATUS && typeof event.payload.status === "string") this.status = event.payload.status;
       else if (event.eventType === AgentRunEventType.AGENT_INPUT_STATE && Array.isArray(event.payload.entries)) this.pendingInputs = event.payload.entries.length;
       else return;
-      if (event.eventType === AgentRunEventType.AGENT_STATUS && this.status === "offline") this.dependencies.onStopped?.();
+      if (event.eventType === AgentRunEventType.AGENT_STATUS && this.status === "offline") {
+        this.unwatch();
+        this.dependencies.onStopped?.();
+      }
       this.listeners.forEach((listener) => listener());
     });
-    this.watched = Object.freeze({ run, unsubscribe });
+    this.watched = Object.freeze({ run, launch, unsubscribe });
     return run;
   }
 

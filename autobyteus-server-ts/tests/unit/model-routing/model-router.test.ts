@@ -228,6 +228,54 @@ describe("ModelRouter (DS-003)", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it("offline fails waiting calls, rejects stale answers and leaves a late interruption scoped to its old turn", async () => {
+    vi.useFakeTimers();
+    turnOn();
+    const { router, sessions, run, agent } = setup("silent");
+    const posted = (await router.openDelegation())!.route(routingRequest());
+    const waiting = (await router.openDelegation())!.route(routingRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    const old = run.postUserMessage.mock.calls[0]![1].lifecycleObserver!;
+    router.agentStopped();
+    await expect(waiting).resolves.toEqual({ kind: "failed", reason: "the Model Router agent stopped" });
+    await expect(sessions.submit("req_1", validChoices())).resolves.toMatchObject({ accepted: false });
+
+    vi.spyOn(agent, "isIdle").mockReturnValue(true);
+    const fresh = (await router.openDelegation())!.route(routingRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run.postUserMessage).toHaveBeenCalledTimes(2);
+    old({ kind: "interrupted", turnId: "turn_1" });
+    await expect(posted).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn was interrupted" });
+    await expect(sessions.submit("req_3", validChoices())).resolves.toMatchObject({ accepted: true });
+    await expect(fresh).resolves.toMatchObject({ kind: "chosen" });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("keeps the posted turn's deadline if offline is not followed by a lifecycle fact", async () => {
+    vi.useFakeTimers();
+    turnOn();
+    const { router } = setup("silent");
+    const call = (await router.openDelegation())!.route(routingRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    router.agentStopped();
+    await vi.advanceTimersByTimeAsync(40_000);
+    await expect(call).resolves.toEqual({ kind: "failed", reason: "no valid answer by the delegation deadline" });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(["Model Routing was turned off", "the Model Router was replaced"])("ends posted and waiting calls when %s", async reason => {
+    vi.useFakeTimers();
+    turnOn();
+    const { router, posted } = setup("silent");
+    const calls = await Promise.all([router.openDelegation(), router.openDelegation()]);
+    const results = calls.map(call => call!.route(routingRequest()));
+    await vi.advanceTimersByTimeAsync(0);
+    router.cancelRequests(reason);
+    for (const result of results) await expect(result).resolves.toEqual({ kind: "failed", reason });
+    expect(posted).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("SR-016: a request that waits past its budget behind a busy run is never sent: 'the Model Router was busy'", async () => {
     vi.useFakeTimers();
     turnOn();
@@ -245,7 +293,7 @@ describe("ModelRouter (DS-003)", () => {
 describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-003 CR-005, MR-09)", () => {
   afterEach(() => { vi.unstubAllEnvs(); });
 
-  it("the turn fails and the runtime stops; the next routing is posted to the restored run and answered (not 'busy')", async () => {
+  it.each(["failed", "interrupted"])("MR-09: preserves the %s turn reason and routes the first request after restore", async cause => {
     turnOn();
     const fs = await import("node:fs/promises");
     const os = await import("node:os");
@@ -262,8 +310,9 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
         let active = true;
         const listeners = new Set<(event: unknown) => void>();
         const emit = (event: unknown) => listeners.forEach((listener) => listener(event));
+        const offline = () => emit({ eventType: "AGENT_STATUS", payload: { status: "offline" } });
         return {
-          runId, isActive: () => active, getStatusSnapshot: () => ({ status: "idle" }),
+          offline, runId, isActive: () => active, getStatusSnapshot: () => ({ status: "idle" }),
           subscribeToEvents: (listener: (event: unknown) => void) => { listeners.add(listener); return () => listeners.delete(listener); },
           publishEvent: vi.fn(async () => undefined),
           postUserMessage: vi.fn(async (message: { content: string }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
@@ -275,7 +324,14 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
               if (attempt === 1) {
                 emit({ eventType: "AGENT_STATUS", payload: { status: "error" } });
                 active = false;
-                options.lifecycleObserver?.({ kind: "failed", code: "AGY_PROCESS_ERROR", message: "Antigravity runtime stopped unexpectedly.", turnId: `turn_${attempt}` });
+                if (cause === "interrupted") {
+                  // The crash publishes offline before the input's own lifecycle outcome.
+                  offline();
+                  offline();
+                  options.lifecycleObserver?.({ kind: "interrupted", turnId: `turn_${attempt}` });
+                } else {
+                  options.lifecycleObserver?.({ kind: "failed", code: "AGY_PROCESS_ERROR", message: "Antigravity runtime stopped unexpectedly.", turnId: `turn_${attempt}` });
+                }
               } else {
                 await sessions.submit(requestId, validChoices());
                 options.lifecycleObserver?.({ kind: "completed", turnId: `turn_${attempt}` });
@@ -290,13 +346,21 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       const agentRuns = {
         createAgentRun: vi.fn(async () => { current = makeRun("router_run_1"); return { runId: "router_run_1" }; }),
         getAgentRun: vi.fn(() => (current && current.isActive() ? current : null) as never),
-        resolveCommandReadyAgentRun: vi.fn(async () => { if (!current!.isActive()) current = makeRun("router_run_1"); return current as never; }),
+        resolveCommandReadyAgentRun: vi.fn(async () => {
+          if (!current!.isActive()) {
+            current!.offline(); // canonical termination of the old activation during restore
+            current = makeRun("router_run_1");
+          }
+          return current as never;
+        }),
       };
-      const agent = new RealAgent({ agentRuns, stateDir: path.join(root, "model-routing"),
+      const agent = new RealAgent({ agentRuns, onStopped: () => router.agentStopped(),
+        stateDir: path.join(root, "model-routing"),
         internalWorkspaces: { pathFor: (id: string) => path.join(root, "internal-workspaces", id) } });
       const router = new ModelRouter({ ...requestFacts, agent, sessions, readNodeRuntimes: async () => nodeFacts() });
 
-      await expect((await router.openDelegation())!.route(routingRequest())).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn failed (Antigravity runtime stopped unexpectedly.)" });
+      await expect((await router.openDelegation())!.route(routingRequest())).resolves.toEqual({ kind: "failed",
+        reason: cause === "interrupted" ? "the Model Router's turn was interrupted" : "the Model Router's turn failed (Antigravity runtime stopped unexpectedly.)" });
       const startedAt = Date.now();
       await expect((await router.openDelegation())!.route(routingRequest())).resolves.toMatchObject({ kind: "chosen" });
       expect(Date.now() - startedAt).toBeLessThan(2_000);

@@ -34,7 +34,7 @@ export const composeModelRouting = (input: Readonly<{
   const switchRecords = new SwitchRecordLog({ dir: stateDir });
   const launchHistory = nodeLaunchHistory(input.memoryDir);
   const agent = new ModelRouterAgent({
-    onStopped: () => router.cancelRequests("the Model Router agent stopped"),
+    onStopped: () => router.agentStopped(),
     stateDir,
     agentRuns: {
       createAgentRun: (runInput) => getAgentRunService().createAgentRun(runInput),

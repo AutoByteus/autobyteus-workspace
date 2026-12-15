@@ -121,7 +121,13 @@ export class ModelRouter implements ModelRouterPort {
     this.queue = new RoutingRequestQueue(dependencies.agent, this.now);
   }
 
-  /** Stop, disable or replace ends pending calls, but changing the time limit does not. */
+  /** Release the stopped activation's queue. The posted input still gets its own terminal reason. */
+  agentStopped(): void {
+    this.dependencies.sessions.runStopped();
+    this.queue.reset();
+  }
+
+  /** Disable or replacement ends pending calls, but changing the time limit does not. */
   cancelRequests(reason: string): void {
     this.dependencies.sessions.failAll(reason);
     this.queue.reset();
@@ -277,6 +283,7 @@ export class ModelRouter implements ModelRouterPort {
     const turnEnded = new Promise<void>((resolve) => { ended = resolve; });
     // The request's one notice id: on its message, its stored trace and its published notice (autobyteus-526).
     const noticeId = randomUUID();
+    session.markPosted();
     const result = await run.postUserMessage(new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
       sender_id: MODEL_ROUTER_REQUEST_SENDER_ID,
       [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
@@ -287,10 +294,11 @@ export class ModelRouter implements ModelRouterPort {
         if (fact.kind === "forwarded") return;
         const reason = turnEndedReason(fact);
         if (!reason) return;
-        // The session is already settled when the router answered in this turn; then this changes nothing.
-        if (this.dependencies.sessions.isOpen(session.requestId)) {
-          if (fact.kind === "interrupted" || fact.kind === "cancelled") this.cancelRequests(reason);
-          else session.fail(reason);
+        // After offline this turn belongs to the old activation: never cancel requests on its successor.
+        if ((fact.kind === "interrupted" || fact.kind === "cancelled") && this.dependencies.sessions.isOpen(session.requestId)) {
+          this.cancelRequests(reason);
+        } else {
+          session.fail(reason);
         }
         ended();
       },

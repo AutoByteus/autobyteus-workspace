@@ -26,13 +26,20 @@ export type SubmitResult = Readonly<{ accepted: true; message: string }> | Reado
 /** An open runtime request, as its opener holds it. */
 export type OpenSession = Readonly<{
   requestId: string;
+  /** The carrying turn now owns the failure reason if this run goes offline. */
+  markPosted(): void;
   /** Settles once: with the first valid answer, or the first failure. */
   outcome: Promise<RuntimeRequestOutcome>;
   /** Ends the session as a failure (time-out, the carrying turn ended); no effect once settled. */
   fail(reason: string): void;
 }>;
 
-type Session = { request: RuntimeRequest; facts: NodeRuntimesReading; settle(outcome: RuntimeRequestOutcome): void };
+type Session = {
+  request: RuntimeRequest;
+  facts: NodeRuntimesReading;
+  phase: "waiting" | "posted" | "awaiting_terminal";
+  settle(outcome: RuntimeRequestOutcome): void;
+};
 
 const text = (value: unknown): string | null => typeof value === "string" && value.trim() ? value.trim() : null;
 const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -82,20 +89,39 @@ export class ModelRoutingSessions {
     const requestId = this.newRequestId();
     let settle!: (outcome: RuntimeRequestOutcome) => void;
     const outcome = new Promise<RuntimeRequestOutcome>((resolve) => { settle = resolve; });
-    this.open.set(requestId, { request, facts, settle: (result) => { if (this.open.delete(requestId)) settle(result); } });
-    return Object.freeze({ requestId, outcome, fail: (reason: string) => this.open.get(requestId)?.settle({ kind: "failed", reason }) });
+    const session: Session = { request, facts, phase: "waiting", settle: (result) => {
+      if (this.open.get(requestId) !== session) return;
+      this.open.delete(requestId);
+      settle(result);
+    } };
+    this.open.set(requestId, session);
+    return Object.freeze({ requestId, outcome, markPosted: () => { session.phase = "posted"; },
+      fail: (reason: string) => session.settle({ kind: "failed", reason }) });
   }
 
-  /** A stopped or replaced router cannot answer queued requests from the previous run. */
+  /** Offline can precede the input's terminal fact. Close the posted request to answers, not to that fact or its deadline. */
+  runStopped(): void {
+    for (const session of this.open.values()) {
+      if (session.phase === "waiting") session.settle({ kind: "failed", reason: "the Model Router agent stopped" });
+      else session.phase = "awaiting_terminal";
+    }
+  }
+
+  /** Disable, replacement or interruption ends every outstanding request on the current activation. */
   failAll(reason: string): void {
-    for (const session of this.open.values()) session.settle({ kind: "failed", reason });
+    for (const session of this.open.values()) {
+      if (session.phase !== "awaiting_terminal") session.settle({ kind: "failed", reason });
+    }
   }
 
-  isOpen(requestId: string): boolean { return this.open.has(requestId); }
+  isOpen(requestId: string): boolean {
+    const session = this.open.get(requestId);
+    return !!session && session.phase !== "awaiting_terminal";
+  }
 
   async submit(requestId: string, submitted: readonly SubmittedRouterChoice[]): Promise<SubmitResult> {
     const session = this.open.get(requestId);
-    if (!session) return { accepted: false, message: closedText(requestId) };
+    if (!session || !this.isOpen(requestId)) return { accepted: false, message: closedText(requestId) };
     const { request } = session;
     const errors: string[] = [];
     const candidates: Candidate[] = [];
@@ -138,7 +164,7 @@ export class ModelRoutingSessions {
       return { accepted: false, message: `Not accepted; nothing was changed. Correct these and answer again for runtime request ${requestId}:\n- ${errors.join("\n- ")}` };
     }
     // The check awaited the model catalogs: the request may have closed meanwhile.
-    if (!this.open.has(requestId)) return { accepted: false, message: closedText(requestId) };
+    if (!this.isOpen(requestId)) return { accepted: false, message: closedText(requestId) };
     session.settle({ kind: "chosen", choices: Object.freeze(choices) });
     return { accepted: true, message: `Accepted: ${choices.length} choice${choices.length === 1 ? "" : "s"} for runtime request ${requestId}.` };
   }
