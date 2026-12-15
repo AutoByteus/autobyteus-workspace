@@ -2,7 +2,7 @@
 
 | Revision | Trigger | Prior | Result | Canonical records |
 | --- | --- | --- | --- | --- |
-| DR-001 | CRR-029 after API-REV-011; DEC-036 Beta | N/A | Verified for finalization; publication recorded separately below in the linked report | [Report](release-deployment-report.md), [handoff](handoff-summary.md), [docs sync](docs-sync-report.md), [notes](release-notes.md), evidence/delivery |
+| DR-001 | CRR-029 after API-REV-011; DEC-036 Beta | N/A | Verified, merged and released v1.5.18-beta.4; four workflows passed, 30 assets verified | [Report](release-deployment-report.md), [handoff](handoff-summary.md), [docs sync](docs-sync-report.md), [notes](release-notes.md), evidence/delivery |
 
 ## DR-001 — initial delivery
 
