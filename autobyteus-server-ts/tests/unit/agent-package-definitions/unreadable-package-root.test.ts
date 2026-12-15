@@ -1,7 +1,8 @@
+import { chmodSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDiskDefinitionServices } from "../../helpers/agent-package-definitions-test-support.js";
 
 /**
@@ -26,7 +27,49 @@ const writeTeam = async (dir: string, ref: string) => {
     handoffs: [], avatarUrl: null, defaultLaunchConfig: null,
   }));
 };
-const chmod = (mode: number) => fs.chmod(path.join(external, "agents"), mode);
+
+/** Whether this process reads a folder that has no permissions (root does; an ordinary user is refused). */
+const ignoresPermissions = (() => {
+  const folder = mkdtempSync(path.join(os.tmpdir(), "apar-permission-probe-"));
+  try {
+    chmodSync(folder, 0o000);
+    try { readdirSync(folder); return true; } catch { return false; }
+  } finally {
+    chmodSync(folder, 0o755);
+    rmSync(folder, { recursive: true, force: true });
+  }
+})();
+
+type Reader = "readdir" | "opendir" | "readFile" | "open" | "stat" | "lstat" | "access" | "realpath";
+const refusal = (target: string) =>
+  Object.assign(new Error(`EACCES: permission denied, '${target}'`), { code: "EACCES", errno: -13, syscall: "access", path: target });
+/**
+ * What POSIX does for a folder with mode 0o000: listing or opening it, or anything below it, is refused;
+ * stat, lstat, access and realpath are refused for anything below it, and the folder itself can still be stat-ed.
+ */
+const denyReads = (folder: string): void => {
+  vi.restoreAllMocks();
+  const below = (target: unknown) => typeof target === "string" && target.startsWith(`${folder}${path.sep}`);
+  const refuse = (name: Reader, folderToo: boolean) => {
+    const read = fs[name] as (...args: unknown[]) => Promise<unknown>;
+    vi.spyOn(fs, name).mockImplementation(((target: unknown, ...rest: unknown[]) =>
+      below(target) || (folderToo && target === folder) ? Promise.reject(refusal(target as string)) : read.call(fs, target, ...rest)) as never);
+  };
+  for (const name of ["readdir", "opendir", "readFile", "open"] as const) refuse(name, true);
+  for (const name of ["stat", "lstat", "access", "realpath"] as const) refuse(name, false);
+};
+
+/**
+ * Root reads a folder with no permissions; where this process does, the test stands in the refusal an ordinary user
+ * gets (EACCES) through `fs.promises`. Elsewhere the real chmod decides.
+ */
+const chmod = async (mode: number) => {
+  const folder = path.join(external, "agents");
+  await fs.chmod(folder, mode);
+  if (!ignoresPermissions) return;
+  if (mode === 0o000) denyReads(folder);
+  else vi.restoreAllMocks();
+};
 
 beforeEach(async () => {
   base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "apar-unreadable-")));
@@ -45,6 +88,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   services.close();
+  vi.restoreAllMocks();
   await chmod(0o755).catch(() => undefined);
   await fs.rm(base, { recursive: true, force: true });
 });

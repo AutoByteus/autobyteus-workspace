@@ -5,8 +5,33 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { canBeWritable, checkShareable, FolderRefusal, isWithin, type ProtectedPlaces } from "../../../src/computers/computer-folder-refusals.js";
+
+/**
+ * macOS's /System, where the machine has none (Linux): a test-owned folder answers for it; on macOS the real one decides.
+ * `/System` and what is below it read as the stand-in folder; `realpath` answers the given path once the stand-in exists.
+ */
+const systemStandIn = vi.hoisted(() => ({ folder: null as string | null }));
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:fs/promises") & { default: typeof import("node:fs/promises") }>();
+  const { existsSync } = await import("node:fs");
+  const path = await import("node:path");
+  const machineHasSystem = existsSync("/System");
+  const standInFor = (given: unknown): string | null =>
+    typeof given === "string" && !machineHasSystem && systemStandIn.folder !== null && (given === "/System" || given.startsWith("/System/"))
+      ? path.join(systemStandIn.folder, given.slice("/System".length))
+      : null;
+  const stat = ((given: unknown, ...rest: unknown[]) =>
+    (real.stat as (...args: unknown[]) => Promise<unknown>)(standInFor(given) ?? given, ...rest)) as typeof real.stat;
+  const realpath = (async (given: unknown, ...rest: unknown[]) => {
+    const standIn = standInFor(given);
+    if (standIn === null) return (real.realpath as (...args: unknown[]) => Promise<unknown>)(given, ...rest);
+    await real.realpath(standIn);
+    return given;
+  }) as typeof real.realpath;
+  return { ...real, stat, realpath, default: { ...real.default, stat, realpath } };
+});
 
 let root = "";
 let home = "";
@@ -24,10 +49,14 @@ const reasonOf = async (given: unknown, at: ProtectedPlaces = places) => {
 
 beforeEach(() => {
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "folder-refusals-")));
+  systemStandIn.folder = make("system-stand-in");
   home = make("home", "ann");
   places = { appDataDir: make("home", "ann", ".autobyteus", "server-data"), testVault: make("vault"), home, platform: "darwin" };
 });
-afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); });
+afterEach(() => {
+  systemStandIn.folder = null;
+  fs.rmSync(root, { recursive: true, force: true });
+});
 
 describe("checkShareable", () => {
   it("accepts a folder in the home and answers its real path, also when given through a link or `..`", async () => {
