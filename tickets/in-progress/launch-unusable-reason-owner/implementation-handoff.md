@@ -12,6 +12,13 @@ Searched tests across layers including gated cases for launch-usability-check, l
 - **projects, collaboration**: leave collaboration-contract-stories and delegated-launch-config-defaults with API/E2E. Both gated by RUN_AGY_FAILURE_E2E and CLI availability (ARCH-REV-001). Do not enable live runtimes. **run-settings, orgs, composer**: keep independent web defaults, note fixtures and projection tests; they consume unchanged values, not the narrowed server type. Web guards and independent executable coverage belong to API/E2E.
 - Other groups: no shared setup or runtime behavior changes. Model-selection kind, tool denial and background-inspection reasons are separate contracts; frozen fixtures, provider cases, independent client decisions, migrations and runtime switching do not depend on the narrowed type. No whole suite, live provider, UI, device or release work. Use isolated scratch paths and private loopback, one heavy job at a time.
 
+### IR-002 impact update · SR-003 / DI-001
+
+Before the separate removal, at 668c6a1055: git diff --name-only b94d7beae3 HEAD shows only ticket records. The only approved source delta is one unused value export in the launch source module. IMP-10 and E12 found no current consumer in any group, including tests and gated cases. Keep the prior selections and all tests unchanged.
+
+- **Rerun:** cycle check, both typechecks, catalog, licensing, artifact hygiene and secret checks for the new commit. Compare base, type-only and final emits and verify source exclusions and union equality with control against the final file. For collaboration and run-history, rerun delegator-source, run-tree-records and team-member-launch-source: their runtime paths read the changed module's exports via schema or member projection.
+- **Still valid:** IMP-00/02 setup, IMP-10 history and all other IMP-03/04 cases. The check, resolver, routing, note generation and test data are unchanged; those tests do not consume the deleted constant, and the resolver and notes use only types from this file. No import or path changes to re-exercise tracked-imports. Keep IMP-08/09 as the first-commit proof. No added test for an unread declaration; the new diff, grep, compiler and output checks prove the deletion and its limits.
+
 ## Upstream artifact package
 
 - Worktree `/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner`, branch `codex/launch-unusable-reason-owner`, base `95ab764bdb`. Ticket records under `tickets/in-progress/launch-unusable-reason-owner`.
