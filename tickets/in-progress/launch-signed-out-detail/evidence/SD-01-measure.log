@@ -1,0 +1,135 @@
+# SD-01 measure-before-design, candidate Round 24 (launch-preferences -> agent-execution), 2026-12-15T21:02:24Z
+base origin/personal f1128b47c524637d0e5337e44f4899bb0e3aea0d; throwaway commit on exp/r24 (removed after)
+commit b5edc05a3e9018b9a1d38018e032fc7052e08e64
+Author: x <x@x>
+Date:   Tue Dec 15 21:01:51 2026 +0000
+
+    exp r24
+
+diff --git a/autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts b/autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts
+index 0e26c77328..535848c6c8 100644
+--- a/autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts
++++ b/autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts
+@@ -18,16 +18,6 @@ export const runtimeNotSignedInText = (runtimeKind: RuntimeKind): string => {
+   return `${name} isn't signed in on the node this agent runs on. Sign in to ${name} in Settings → Agent Runtimes for that node.`;
+ };
+ 
+-/**
+- * The launch check's detail for a signed-out runtime, before a run exists (SR-004, DEC-010). One sentence ending with
+- * its period: the frames that embed it (delegation refusals, collaborator add, launch fallback notes) strip the period
+- * and may append text, so the hint sits in parentheses.
+- */
+-export const runtimeSignedOutDetail = (runtimeKind: RuntimeKind): string => {
+-  const name = agentRuntimeName(runtimeKind);
+-  return `${name} isn't signed in on the node the agent would run on (sign in to ${name} in Settings → Agent Runtimes for that node).`;
+-};
+-
+ /**
+  * A run start refused because the runtime is not signed in (Grok Build, Antigravity CLI). A start failure reaches the
+  * user as a message only, so the runtime's own text closes the message (DEC-008). It deliberately has no `code`: the
+diff --git a/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts b/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+index 54d809be31..125fb3245b 100644
+--- a/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
++++ b/autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+@@ -13,10 +13,19 @@ import type { RunModelSelection } from "../llm-management/domain/run-model-selec
+ import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-management/services/run-model-selection-refusal.js";
+ import type { RuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
+ import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
+-import { runtimeSignedOutDetail } from "../agent-execution/domain/runtime-not-signed-in-error.js";
+ import type { DefaultLaunchConfig } from "./default-launch-config.js";
+ import type { RuntimeExhaustionPort } from "./launch-fallback-ports.js";
+ 
++/**
++ * The launch check's detail for a signed-out runtime, before a run exists (SR-004, DEC-010). One sentence ending with
++ * its period: the frames that embed it (delegation refusals, collaborator add, launch fallback notes) strip the period
++ * and may append text, so the hint sits in parentheses.
++ */
++const runtimeSignedOutDetail = (runtimeKind: RuntimeKind): string => {
++  const name = agentRuntimeName(runtimeKind);
++  return `${name} isn't signed in on the node the agent would run on (sign in to ${name} in Settings → Agent Runtimes for that node).`;
++};
++
+ /** Where a candidate takes its workspace and auto-approve from. */
+ export type LaunchUsabilityContext = Readonly<{ workspaceRootPath: string | null; autoExecuteTools: boolean }>;
+ 
+
+## check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = f1128b47c524637d0e5337e44f4899bb0e3aea0d
+base:      f1128b47c524637d0e5337e44f4899bb0e3aea0d
+candidate: b5edc05a3e9018b9a1d38018e032fc7052e08e64 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-server-ts/src: files 2402; depth 1 83/672/70 -> 83/671/69; depth 2 306/1971/112 -> 306/1970/112; depth 3 397/2519/132 -> 397/2518/132
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1661; depth 1 21/72/11; depth 2 170/982/70; depth 3 213/1232/79
+  total pairs: depth 1 84 -> 83; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: agent-execution <-> launch-preferences
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## typecheck
+prepare exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 54.4s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## vitest: test files naming the launch check, the error file or the signed-out detail text
+tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts
+tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts
+tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts
+tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+tests/unit/launch-preferences/launch-usability-check.test.ts
+tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts
+
+ Test Files  10 passed | 1 skipped (11)
+      Tests  126 passed | 3 skipped (129)
+
+## emitted JS (transpileModule, removeComments)
+error file: after === before minus the moved statement: true 1093 847
+launch check: after minus the (unexported) function === before minus the import: true 9065 9205
+moved function text identical apart from export: true
+
+## whole-file dead-code check (git grep -w, server src+tests, frozen excluded; then whole repo outside tickets)
+-- agent-execution/domain/runtime-not-signed-in-error.ts
+RUNTIME_NOT_SIGNED_IN: 11 other files; repo 12; in-file uses 1
+runtimeNotSignedInText: 2 other files; repo 2; in-file uses 3
+RuntimeNotSignedInStartError: 6 other files; repo 7; in-file uses 2
+-- launch-preferences/launch-usability-check.ts
+LaunchUsabilityContext: 2 other files; repo 2; in-file uses 2
+LaunchVerdict: 2 other files; repo 2; in-file uses 6
+InheritedLaunchVerdict: 1 other files; repo 1; in-file uses 3
+LaunchUsabilityResult: 0 other files; repo 0; in-file uses 2
+LaunchModelCheckError: 2 other files; repo 2; in-file uses 4
+invalidModelMessage: 0 other files; repo 0; in-file uses 3
+exhaustedDetail: 1 other files; repo 1; in-file uses 3
+formatBlockTime: 2 other files; repo 2; in-file uses 3
+blockedDetail: 2 other files; repo 2; in-file uses 2
+reportedModel: 2 other files; repo 2; in-file uses 2
+LaunchUsabilityCheck: 11 other files; repo 13; in-file uses 1
+
+## + dead exports dropped (LaunchUsabilityResult, invalidModelMessage), second throwaway commit
+-export type LaunchUsabilityResult = Readonly<{
++type LaunchUsabilityResult = Readonly<{
+-export const invalidModelMessage = (launch: AgentLaunchConfiguration, result: RunModelSelectionValidationResult | undefined): string =>
++const invalidModelMessage = (launch: AgentLaunchConfiguration, result: RunModelSelectionValidationResult | undefined): string =>
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+declaration emit errors: 0
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
