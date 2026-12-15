@@ -5,3 +5,4 @@
 - Classification: Small / High (installer deployment behaviour) → architecture review.
 - Constraints: no release or tag without the founder's word (DEC-4 is his order for one beta after merge; waivers only in his own words; no stable); nothing installed or changed on his Windows PC without his word; installer tests on the isolated Windows runners; no keys or passwords.
 - Route: sent to `/architecture_reviewer` on 2026-12-15 (rule: Architecture Design Complete with architectural_risk=High).
+- 2026-12-15 SR-002: ARCH-REV-001 AR-001 resolved in design-spec.md (inner run, uninstaller, tests); back to `/architecture_reviewer`.
