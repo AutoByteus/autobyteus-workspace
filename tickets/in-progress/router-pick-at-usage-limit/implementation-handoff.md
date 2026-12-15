@@ -1,0 +1,178 @@
+# Implementation Handoff — router-pick-at-usage-limit (autobyteus-771)
+
+Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit`, branch
+`codex/router-pick-at-usage-limit`, refreshed from `a3492e07f0` to `origin/personal` `940936fd26` (722 commits; in the
+design's area only `remote-collaboration/pairing/peer-pairing.ts` and `domain/remote-collaboration-settings-error.ts`
+changed, so the design's citations hold).
+
+## Upstream Artifact Package
+
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-016 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-008, building on ARCH-REV-006. SR-016 supersedes the designated parts of SR-015; its peer, card and records terms remain. No separate UI package or rework trigger.
+
+## Current Implementation Summary
+
+Initial, [IR-001](implementation-revision-record.md); SR-014/015/016; ARCH-REV-006/007/008. CRR, API-REV, DR, triggering findings: N/A. Source through `1f13cee44d` (base `940936fd26`): server routing `3f01a72a69`, peer delegation `edc1dfe6dc`, type ownership `4bb3e59e60`, UI/validation/contracts `1771bb5475`, refusal refresh `fe83bdd0e1`, EOF only `1f13cee44d`. All work on ticket branch, no release.
+
+## Routing Classification
+
+**Large / High — Confirmed**, design § Task Size And Architectural Risk. The server, peer wire, stored state, multi-screen claims, application profile, tools, generated GraphQL and both web layouts changed. Route: **Code Review**. Direct-route self-review not applicable; no new design escalation.
+
+## Reviewed Behavior Implementation Trace
+
+| UC ID | Result | Production path |
+| --- | --- | --- |
+| UC-001 | Usage-limit proposal with settings; history while asking, manual edits survive. Record who chose and whether accepted. | UsageLimitDetector → UsageLimitListener → SwitchProposals/ProposalLog → switchProposal → TurnFailureSwitchPicker → FailedTurnContinuation/PersonSwitchRecorder |
+| UC-002 | Enabled + auto-approve: existing automatic continuation, settings and notice. | readModelRoutingMode, UsageLimitListener, FallbackChooser, switch records; ModelRoutingManager/Setup and setting mutations |
+| UC-003 | Off/not configured: history; explicit stored false preserved. | mode gate, SwitchProposals.proposalFor and FallbackChooser |
+| UC-004 | Same-node launch order preserved; validated router settings applied. | CollaboratorLaunchResolver step 3 → ModelRouter.requestRuntimeChoices → ModelRoutingSessions; decision draft on actual start |
+| UC-005 | Other failures use history, not a router request. | switchProposal, failure kind watcher, activeContextStore |
+| UC-006 | Application run proposes, never automatically switches; shared read for 844, not a separate app UI. | application runtime notice sources, detector gate, RunFailureFacts and SwitchProposals |
+| UC-007 | Peer can propose at step 3 without starting. Hold unresolved remote start, edit each member, Start/Cancel, record result and notify delegator. | CollaboratorNeedsLaunchError → receiver → TaskDelegation.toPeerRun → RemoteDelegation/PendingRemoteStarts → pending GraphQL, ToolCallSegment, DelegationLaunchCard/Row, DelegationNotices |
+| UC-008 | Node-scoped report and explicit launch checked on receiving peer; rejected explicit choice goes back to delegator. | list_available_agent_runtimes, discovery channel, peer client/gateway, delegate_task runtime_model and receiver layer 1 |
+
+Scope Guardrail: Yes. FU-001 was folded into this ticket by DEC-016.
+
+## Key Files Or Areas
+
+Server `src/{model-routing,run-events,agent-collaboration,remote-collaboration,agent-tools,api/graphql,compositions}`, built-in router template, work-journal converters, application and streaming integration. Web `components/{conversation,run-settings,settings/model-routing}`, `services/{runContinuation,delegationCard}`, demo, GraphQL operations/generated client and English/Chinese catalogs. See GLOSSARY, server module docs, web settings and execution docs.
+
+## Important Assumptions
+
+Both peers speak the new contract. Same-node delegation retains its inherited floor (W18); an explicit peer choice is the delegator's to correct (W12). One process owns the pending log. Proposal budget is measured from the recorded failure: router due +35 s, card ASKING window +40 s (late reclassification uses the updated record). Settings and availability are checked on the executing node.
+
+## Known Risks
+
+Peer Start is not idempotent. W4 claims before writing starting; W7 restores waiting with a check-runs warning, not automatic retry. Notice delivery failure is visible, not retried. Full usable model/setting lists can make large router requests. No cross-version bridge. Base advanced independently; delivery must validate integrated changes. Preview fixtures don't exercise backend transport.
+
+## Task Design Health Assessment Implementation Check
+
+Behaviour change, not a local symptom patch. Root cause: divergent earlier rules without one contract. Refactor Needed Now, matched: unified request/text/tool, resolver owns the start decision, failed-turn read shared, separate persistence owners for proposals and held starts, explicit composition ports. Design Impact: N/A.
+
+## Legacy / Compatibility Removal Check
+
+No backward-compatibility mechanisms or legacy execution path introduced. Dead code removed in scope (old router submissions, request split, knowledge-file read, fallback suggestion operation and reader); existing old tool names remain only where needed to render stored journal entries. No new outside dead-code follow-up. Shared structures kept narrow, design guidance reapplied, no principle exceptions. Size check against 940936fd26: no hand-written implementation over 500 effective lines (peer-client 492, server-settings-service 482); DelegationLaunchCard exceeded 220 changed lines and was assessed: card owns the interaction, with row rendering, transport and schema translation split out. Generated GraphQL and tests excluded.
+
+Implementation details relative to the design:
+- `RouterChoice` instead of DEC-015's internal `RuntimeChoice`: GLOSSARY already gives `RuntimeChoice` to `delegate_task`'s
+  `runtime_model` (Principle 9: one word, one meaning).
+- Start request `launches` carries the existing `RuntimeChoice` shape (`chooser`, `whole`, members by name) instead of a
+  per-address list: B's layer 1 is that path (`catalogTaskSourceOf(..., choice)`), and B needs who chose for the launch
+  source (`origin: delegator, chooser`), which a per-address list does not carry.
+- The router's request text reads each agent's history and earlier switches by `agentDefinitionId` in `ModelRouter`
+  (one owner of the request's content) for starts and switches alike; `composeModelRouting` owns the switch records and
+  launch history and passes them to `startSwitching`.
+- Application runs: the design's detector gate needed the detector added to the application profile's notices
+  (`platformNoticeSources`, required input; the standalone application host passes `[]`).
+- The listener passes the failure time; the composition adds `ROUTER_DUE_AFTER_FAILURE_MS` (run-events may not import
+  model-routing).
+
+
+- The card links via the opaque pending_start_id in its tool result. It reads options live and caches settings per runtime per card, refreshing on refusal. Only the choice and outcome, not a potentially stale peer catalog, are persisted. The failed launch remains a picker input to filter the catalog, not to resolve the proposal.
+
+## Persisted Data Transition Check
+
+Directly Usable — No Migration (design § Persisted Data / State Transition and SR-010 Data Contract). New proposal and pending-start logs, optional switch attribution and config. IMP-04 reads old and person switches together, latest proposal across rotation and pending state after restart. Absent enabled defaults on; absent auto-approve off. No file rewrite, version-specific branch, knowledge read, migration or transition deviation.
+
+## Environment Or Dependency Notes
+
+2026-12-15 macOS, Node 22.23.1, pnpm 10.28.2, local test DB. JS checks used a clean environment (`env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8`); no live credentials needed. Avoid overlapping server Vitest runs: they share a resettable test DB.
+
+## Test Impact Plan
+
+Written from `TEST-CATALOG.md` before changing code (2026-12-15).
+
+Picked groups:
+
+| Group | Reason | Cross-cutting kind (or `—`) |
+| --- | --- | --- |
+| `llm-providers` | `src/model-routing` (mode, sessions, router, chooser, proposals, recorder, logs, request text), the Model Routing page | — |
+| `agent-runs` | `src/run-events` (detector gate, listener rename and branches), `agent-execution/turn-failures` (`openFailureOf`), web `services/runContinuation` (suggestion reading replaced) | 3 (behaviour replaced: the automatic switch now only with auto-approve) |
+| `runtime-switch` | the failed-turn card's picker, the switch with settings, `chosenBy: person` | 3 |
+| `conversation-view` | `TurnFailureSegment.vue`, the new `DelegationLaunchCard` in the conversation | — |
+| `collaboration` | resolver applies the router's settings; `FailedTurnContinuation` records the person's switch; `TaskDelegation`/`RemoteDelegation` pending outcome; `PendingRemoteStarts`; `DelegationNotices`; `delegate_task` `runtime_model` with `node` | 1 (`FailedTurnContinuation`, `RemoteDelegation`, `TaskDelegation` gain inputs) |
+| `remote-collaboration` | start request `launches`, refusal `needsLaunch`, `availableAgentRuntimes` peer request, receiver | 1 (`RemoteDelegationReceiver` gains ports) |
+| `agent-tools` | `propose_runtime_and_model` replaces two tools; `list_available_agent_runtimes({node})`; `delegate_task` schema | 2 (the router's tools) |
+| `mcp-and-tool-lists` | the model-routing MCP provider's tool list; tool registrations | 2 |
+| `work-journal` | the new converter; the two old ones kept as readers | — |
+| `settings` | `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE` registration; descriptions (en, zh-CN) | 3 (default of Model Routing) |
+| `runtime-management` | `fallbackLaunchSuggestion` removed from `available-agent-runtimes.ts`; peer runtimes report | 3, 5 |
+| `web-shell` | `demo/graphql/models.ts`, demo world | 5 |
+| `server-lifecycle` | `build-studio-server.ts` wiring (switch proposals, person recorder, pending starts, notices) | 9 |
+| `others` | always | — |
+
+Unaffected areas:
+- Runtime internals unchanged (the router runs on any runtime as before; no exposure-rule change): `autobyteus-runtime`, `codex-runtime`, `claude-runtime`, `antigravity-runtime`, `acp-runtime`, `grok-runtime`, `deepseek-runtime`.
+- Not reached by the change: `streaming`, `composer`, `run-settings` (the launch form is unchanged, DEC-018), `background-tasks`, `compaction`, `token-usage`, `skills`, `memory`, `memory-sync`, `agent-definitions`, `agent-packages`, `context-files`, `user-files`, `file-explorer`, `workspaces`, `terminal`, `projects`, `app-catalog`, `app-config`, `app-pages`, `app-sdks`, `computers`, `node-access`, `remote-access`, `extensions`, `updates`, `migrations` (no migration), `phone` (same web components), `ios-app`, `android-app`, `desktop-shell`, `message-gateway`, `ts-*`, `stream-contracts`, `build-release`.
+- `teams`, `orgs`, `run-history`, `app-runtime`: reached only through owners listed above; their tests that construct `TaskDelegation` (closure-stop tests) are in the search below.
+
+Search (2026-12-15, `git grep -l -e <name> -- '*.test.*' '*.spec.*' 'autobyteus-web/tests/e2e/*.mjs' ':!tickets'`):
+
+| Name Or Owner | Tests Found |
+| --- | --- |
+| `submit_launch_choices`, `submit_runtime_switch`, `requestSwitch`, `openSwitchSession`, `submitSwitch`, `LaunchChoice`, "Routing request", "Switch request", `readKnowledge`, `knowledge.md` | `tests/unit/model-routing/{model-router,model-router-agent,model-router-tools,model-routing-sessions,runtime-switch-request,submit-launch-choices-and-records,fallback-chooser}.test.ts`; `tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts`; `tests/agent-work-journal/rendering/work-journal/{platform-completeness,platform-tool-converters}.test.ts`; `tests/e2e/model-routing/model-routing-delegation.e2e.test.ts`; `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts`; `autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs` |
+| `UsageLimitSwitchListener`, `usage-limit-switch-listener`, `new UsageLimitDetector` | `tests/unit/run-events/{usage-limit-switch-listener,usage-limit-detector}.test.ts` |
+| `fallbackLaunchSuggestion`, `FallbackLaunchSuggestion`, `fallbackSuggestionReading`, `TurnFailureSwitchPicker` | `autobyteus-web/components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts`, `segments/__tests__/TurnFailureSegment.spec.ts`, `services/runContinuation/__tests__/fallbackSuggestionReading.spec.ts`, `demo/__tests__/web-shell/demoWorld.spec.ts`, `tests/e2e/fixtures/switch-settings-model.mjs`; `tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts` |
+| `MODEL_ROUTING_ENABLED` (default changes) | `model-routing-delegation.e2e`, `usage-limit-switch-built-server.e2e`, `usage-limit-switch-peer-run.e2e`, `model-routing-decisions-probe.mjs` |
+| `chosenBy` | `tests/unit/model-routing/{fallback-chooser,runtime-switch-request,switch-records-and-launch-history}.test.ts`, `tests/unit/run-events/usage-limit-switch-listener.test.ts`, the runtime-switch unit tests (cause, standalone, team, org unit), `collaborator-launch-resolver-exhaustion.test.ts`, `task-delegation.test.ts`, the two remote-delegation harnesses, both usage-limit e2e |
+| `NO_DEFAULT_RUNTIME`, `AGENT_CANNOT_RUN`, `MODEL_ROUTER_FAILED` (refusal gains `needsLaunch`; a launch refusal becomes pending) | `tests/unit/remote-collaboration/remote-collaboration/{peer-client,remote-delegation-receiver,remote-team-run-starter}.test.ts`, `tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts` |
+| `list_available_agent_runtimes`, `runtime_model` | `tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts`, `tests/unit/agent-tools/task-delegation/{task-delegation-runtime-descriptions,task-delegation-work-source}.test.ts`, `tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts`, `tests/unit/agent-team-execution/teams/agent-team-collaboration-llm-contract.test.ts`, `tests/unit/agent-collaboration/{collaborators/collaborator-admission-launch-defaults,delegation/task-delegation}.test.ts`, `tests/unit/agent-definition/internal-agents.test.ts`, `tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts`, e2e `delegation-runtime-choice`, `available-agent-runtimes-graphql`, `available-agent-runtimes-live-agents`, `remote-delegation-two-server` |
+| Owners gaining inputs: `FailedTurnContinuation`, `RemoteDelegation`, `RemoteDelegationReceiver`, `TaskDelegation`, `FallbackChooser`, `ModelRouter`, `ModelRoutingSessions` | `tests/helpers/{turn-failure-fakes,task-side-binding}.ts`; `failed-turn-continuation.test.ts`, `compositions/failed-turn-continuation-composition.test.ts`; `remote-delegation-receiver`, `standalone-remote-delegation`, `team-remote-delegation`; `task-delegation`, `closure-stop-during-delivery-team`, `closure-stop-during-delivery` |
+
+Coverage decisions: recorded per slice below as the code lands (`Needs Update` for every test above that asserts a removed name; `Add` for the new owners; `Replace` for `fallbackSuggestionReading.spec.ts` and `submit-launch-choices-and-records.test.ts`).
+
+### Extended impact before the focused peer-settings correction
+- Add `run-settings` (the delegated row needs the standard controls with the **peer's** schema rather than a local lookup) and `phone` (use mobile choice sheets and model-setting rows over peer data, not the phone's local catalog); supersedes their exclusion above. Search: `RunSettingsCard`, `useRunSettingsPresentation`, `MobileChoiceSheet`, `MobileModelSettingRows` in web tests: Still Valid for all existing local callers; Add dedicated peer selection, settings and mobile cases in `DelegationLaunchCard.spec.ts`. The launch form is unchanged. Add `app-runtime`, `streaming`, `teams`, `orgs` for fixture updates found in IMP-03: Needs Update for the scoped notice and continuation users; others Still Valid.
+- Add cases to PendingRemoteStarts for exact address coverage, choice retention and member IDs in Team notices (UC-007); exercise toPeerRun's existing remote harnesses again. Server application and turn fixture updates already evidenced in IMP-03 failure list.
+
+### Coverage decisions (final)
+
+| Cases (paths in search above or IMP-04/05) | Groups | Decision | Scope |
+| --- | --- | --- | --- |
+| Old two router tools, switch listener, fallback reader | llm-providers, agent-runs, runtime-switch | Replace | UC-001–005: single request/answer, proposal and person path |
+| Sessions, router, resolver, detector, tool schema, journal, continuation, composition, receiver, client, settings, demo and affected fixture constructors | groups above | Needs Update | UC-001–008: mode/contract, notice source, root identity, settings and pending outcome |
+| Logs, person recorder, proposals, held start lifecycle and notices, pending GraphQL unit, peer report, delegation result/card/row, phone and refused Start refresh | llm-providers, collaboration, remote-collaboration, conversation-view, phone, run-settings | Add | UC-001/006/007/008 |
+| Existing underlying switches, closure-stop, ordinary launch defaults, journal readers, schema integration and local run-settings consumers with no renamed assertion | remaining picked cases | Still Valid | UC-002/004/005; no semantic change to those paths |
+| E2E/probe/CLI fixture references to retired names, implicit automatic mode or immediate peer refusals | llm-providers, agent-runs, remote-collaboration, runtime-switch | Needs Update by API/E2E | UC-001–008; see below |
+
+## Checks Run
+
+2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
+
+| ID | Command / steps | Commit tested | Code / criteria | Result and what to look for | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| IMP-02 | pnpm -s check:module-cycles --ticket | 4bb3e59e60 | initial server slice | Pass, 0 new pairs, 4 warnings superseded by IMP-09 | IMP-02-module-cycles.log |
+| IMP-03 | cd autobyteus-server-ts; pnpm -s test:unit --reporter=dot | 4bb3e59e60 + changes in progress | server incl. affected fixtures | **Fail** before migration: 25 files, 68 failed tests, 3 errors. Overlapping DB reset possible. No full-suite pass claimed. All failing files or successors rerun in IMP-04. | IMP-03-server-unit-first-run.log |
+| IMP-04 | cd autobyteus-server-ts; pnpm exec vitest run --no-watch with the 36 selectors in evidence | staged 1771bb5475 | UC-001–008, server unit, journal, tracked imports | Pass, **536** tests / 51 files | IMP-04-server.log |
+| IMP-05 | pnpm -C autobyteus-web test:nuxt with filters in evidence, --run --maxWorkers=2 | fe83bdd0e1 | picker, card, delegation, settings, demo | Pass, **90** tests / 10 files, including W3 and phone poll | IMP-05-web.log |
+| IMP-06 | pnpm -C autobyteus-{server-ts,web} typecheck (separately); web guard:web-boundary, guard:localization-boundary, audit:localization-literals, codegen:check | fe83bdd0e1; web typecheck and codegen 1f13cee44d | both projects, GraphQL and localization | Pass, 0 production errors; existing test baselines 848 server, 85 web; generated file current | IMP-06-gates.log |
+| IMP-07 | Nuxt dev preview, Chrome 159, steps below | 1771bb5475 + card update committed in fe83bdd0e1 | UC-001/002/007 | Pass on observed states: overflow 0 twice, submitted sonnet, started team-42, refused model cleared with Start disabled, cancelled | IMP-07-render.log; IMP-07-{960,ready,390,refused}.png |
+| IMP-08 | pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py | fe83bdd0e1 | repository | Pass, 3627 files in 65 groups, all exit 0 | IMP-08-repository.log |
+| IMP-09 | pnpm -s check:module-cycles --ticket | 1f13cee44d | committed server/web dependencies | Pass, 0 new reciprocal pairs, 6 review findings below | IMP-09-cycles.log |
+
+IMP-09: ticket only, origin/personal fffc6a9fa7, base 940936fd26, candidate 1f13cee44d. Dispositions (first four cover IMP-02 as well):
+1. Server file group 402→407: retain. Pending/notices cross-links are type-only constructor ports; runtime tool resolution and discovery refusal rendering reuse existing platform tooling, not a second peer service.
+2. Server depth 1: retain report/launch-preference type imports in remote-collaboration, no runtime dependency for them.
+3. Server depth 2: retain composition, tool, API and typed service/validation edges. Same membership, dependencies go through the feature ports.
+4. Server depth 3: retain scoped execution and discovery ports; same membership, no new reciprocal pair. Shared launch types extracted into router-choice.ts, avoiding a direct domain cycle.
+5. Web depth 2: retain services/delegationCard. Conversation uses one GraphQL client adapter, not its own Apollo or duplicated report.
+6. Web depth 3: same addition; report/schema imports are types and the existing Apollo client is the runtime edge, no import back to the component.
+
+Base merged this round: No after implementation began. Initial base refresh noted at top. Integration, cross-branch checks, broader live tests and executable coverage still required downstream; no contract-package change or release work here.
+
+Build ordering: the initial final web typecheck overlapped the codegen prerequisite rebuilding autobyteus-ts/dist. The cross-package phase reported 470 errors including TS2307 for autobyteus-ts modules. IMP-06 records the isolated rerun after codegen; do not overlap these commands. Server typecheck prepares the untracked SDK dist directories.
+
+## Frontend Rendered-Result Check
+
+DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopback, disposable HOME/page, real Vue components, deterministic Apollo responses, stub health and catalogs, no running desktop session touched. A two-member delegation to docker with Sonnet/high and GPT 5.4 shows the standard RunSettingsCard and mobile choice sheets/model-setting rows. In Chrome:
+- 960×1160: inspected spacing, hierarchy, proposed choices, loading → reason on poll, toggled Auto-approve (aria-checked true), submitted Sonnet, started team-42.
+- 390×830 mobile route: inspected long title wrapping, peer settings, full-width actions and no horizontal overflow. Opened model sheet and selected; simulated Sonnet blocked on Start, saw refusal, cleared only stale selection, Start disabled, then Cancel.
+- Fixed non-editable peer settings, local catalog filtering on phone, unclear approval copy and stale options after refusal. Unit tests cover settings edits and preservation of incomplete phone selection across polling. Disposable page removed. Nuxt logged duplicate auto-import warnings and transient app-manifest pre-transform warnings during dev startup; controls rendered and completed, no page error in captured interactions.
+- Limits: English/light only for direct inspection, local failed-picker fixture has no local thinking schema, no visual verification of Chinese/dark, keyboard-only, all failure variants or full conversation navigation. Check those and actual backend synchronization downstream.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+Verify the design’s V scenarios and W1–W18 as applicable, especially late classification, elapsed 35/40 s, non-system application vs root, changed settings and person attribution, deleted run, stopped Org restore, two screens, interrupted Start, missing peer model, and one router request for uncovered Team members with auto-approve off. Confirm W18 same-node remains immediate.
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+Independent group pick and executable investigation by API/E2E. Inspect server tests/e2e/{model-routing,run-events,remote-collaboration}, tests/fixtures/agy-failure-cli.mjs and web tests/e2e/{llm-providers/model-routing-decisions-probe.mjs,fixtures/switch-settings-model.mjs} for retired names/payloads, required settings, modes and card scenarios. Built-server, multi-peer and live-gated coverage are not implementation sign-off; use TESTING.md, isolated nodes and vault rules. No provider keys used.
