@@ -1,0 +1,33 @@
+System level 3: the system part is unchanged (09a0a182cad75bb84aead5d5468263eda0e7ed87bbcbe6f3594bd47b6cc7ccdb)
+Docker starter suite:
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26340.452166
+Affected unit suites:
+ ✓ tests/unit/computers/computer-manager.test.ts (39 tests) 6572ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts (37 tests) 387ms
+ ✓ tests/unit/computers/computer-kept.test.ts (20 tests) 2917ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (26 tests) 19843ms
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 497ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (18 tests) 787ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (12 tests) 791ms
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 169ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 9ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (10 tests) 25ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (10 tests) 47ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (8 tests) 19ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/pairing-settings-resolver.test.ts (4 tests) 7ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (5 tests) 4ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests) 18ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 470ms
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 20ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts (13 tests) 97ms
+ ✓ tests/unit/computers/computer-docker-endpoint.test.ts (2 tests) 426ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 5ms
+ Test Files  20 passed (20)
+      Tests  270 passed (270)
