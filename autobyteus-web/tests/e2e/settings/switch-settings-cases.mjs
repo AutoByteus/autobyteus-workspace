@@ -29,7 +29,8 @@ export async function runSwitchSettings({
     serverName: 'Switch test', trustedPrivateHttpAcknowledged: true });
   const mobile = await chromium.launch({ executablePath, headless: true, args: ['--host-resolver-rules=MAP ' + host + ' 127.0.0.1'] });
   try {
-    const phone = await mobile.newPage({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: 'en-US' });
+    // Same time zone as the desktop so the local reset strings can be compared on replay.
+    const phone = await mobile.newPage({ timezoneId: 'UTC', viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: 'en-US' });
     phone.on('pageerror', err => note('phone: ' + err.message));
     phone.on('console', msg => {
       if (msg.type() === 'error' && !msg.location().url.endsWith('/favicon.ico')) note('phone: ' + msg.text());
@@ -279,6 +280,36 @@ export async function runSwitchSettings({
         assert(automatic.source?.origin === 'model_router' && automatic.llmConfig === null && automatic.llmModelIdentifier === provider.model
           && /Model Router.*runtime switch/i.test(result.automatic) && !result.automatic.includes('View decision'), 'automatic source and defaults', { automatic, shown: result.automatic });
         await shot('switch-crew-router');
+        // 771 V33/V35: compare the conversation notice itself, not the held settings panel.
+        const inspectNotice = async (surface, stage) => {
+          // The separate runtime_handover marker has the same reason, not the structured summary.
+          const row = surface.getByTestId('system-task-notification-segment').filter({ has: surface.locator('.switch-notice') });
+          await row.waitFor({ timeout: 45_000 });
+          const summary = tidy(await row.getByTestId('system-task-notification-body').innerText());
+          const label = await row.getAttribute('aria-label');
+          assert(label === 'Agent runtime changed' && /Switched from Codex App Server/.test(summary)
+            && codex.test(summary) && summary.includes(provider.model) && summary.includes('usage limit resets') && summary.includes('(local time)')
+            && summary.includes('Chosen by the Model Router: ' + provider.reason), 'switch notice ' + stage, { label, summary });
+          const original = row.getByTestId('full-message-text');
+          assert(!await original.isVisible(), 'full input collapsed ' + stage);
+          await row.getByTestId('full-message-toggle').click();
+          await original.waitFor();
+          const input = (await original.innerText()).trim();
+          assert(input.endsWith('Continue the task where it was left off.') && !summary.includes('Continue the task'),
+            'original behind disclosure ' + stage, { summary, length: input.length });
+          await row.getByTestId('full-message-toggle').click();
+          await row.scrollIntoViewIfNeeded();
+          await shot('switch-crew-notice-' + stage, surface);
+          return { summary, input };
+        };
+        const live = await inspectNotice(phone, 'live');
+        await openDesk(target);
+        await openPhone(target);
+        for (const [surface, stage] of [[page, 'desktop'], [phone, 'phone']]) {
+          const replay = await inspectNotice(surface, stage);
+          assert(replay.summary === live.summary && replay.input === live.input, 'same summary and original ' + stage, replay.summary);
+        }
+        result.notice = { summary: live.summary, inputLength: live.input.length, replayedBoth: true };
       }
       return result;
     };
