@@ -17,6 +17,11 @@ API-REV-002 Pass, CRR-006 N/A. Checked 44c3c5f8e5 against 0c6fd3a63b.
   the DEC-5 fix for beta.3. Include 848's separate actions in publication.
   Beta.2’s original warning remains accurate for that version.
 
+Published 843 and 848 actions together on beta.3 after the four
+workflows passed. Verified notes on GitHub. DEC-9 records the exact
+AC-11 limit in requirements and the delivery report; it changes no
+product behavior or general project policy.
+
 ---
 
 ## Historical record · DR-001 (beta.2, superseded)

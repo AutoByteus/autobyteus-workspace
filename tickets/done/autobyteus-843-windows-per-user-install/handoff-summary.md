@@ -20,6 +20,16 @@ LAN permission and all other connection checks remain in place.
   and [docs](docs-sync-report.md) updated. 850 verifies the same tag; it
   does not cut another release. See [revision history](delivery-revision-record.md).
 
+**[Beta.3 published](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.18-beta.3).**
+Merged 17f2b474d0, tagged 7570ade7f8. All four workflows passed
+after iOS runner/simulator retries; 30 assets and user notes verified.
+No hosted deployment. DEC-6 remains. AC-11 / DEC-9: the installed
+Windows app.asar matches the published payload and carries the fix.
+The released screen itself is unobserved, accepted pending founder
+confirmation; AC-10 proves the test build's real UI and peer exchange.
+See [evidence](evidence/AC-11-installed-beta3.txt). A grey option on the
+released build would reopen the finding. Separate bundle rows stay open.
+
 ---
 
 ## Historical record · DR-001 (beta.2, superseded)
