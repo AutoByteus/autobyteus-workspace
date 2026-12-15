@@ -1,0 +1,22 @@
+# IMP-05-affected | 43747887be | 2026-12-15T20:00:14Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-collaboration/collaboration/collaboration-launch-configuration-resolver.test.ts tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts tests/unit/agent-org-execution/membership/org-follows-definition.test.ts tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts tests/unit/collaboration-definition-admission/definition-admission-service.test.ts tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts tests/unit/agent-org-execution/container/org-container-messaging.test.ts tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-121-qk1AhU/home TMPDIR=/tmp/imp-121-qk1AhU/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-121-qk1AhU/IMP-05-affected.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/collaboration-org-definition-type/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 17 tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts
+# 01 tests/unit/agent-collaboration/collaboration/collaboration-launch-configuration-resolver.test.ts
+# 02 tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts
+# 04 tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts
+# 13 tests/unit/agent-org-execution/container/org-container-messaging.test.ts
+# 08 tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts
+# 18 tests/unit/agent-org-execution/membership/org-follows-definition.test.ts
+# 07 tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
+# 01 tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts
+ ✓ tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts > CollaborationHandoffCompiler.compileOrg > compiles an Org handoff between two agents 2ms
+ ✓ tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts > CollaborationHandoffCompiler.compileOrg > names the Org and the handoff when its rules are empty 1ms
+ Test Files  9 passed (9)
+      Tests  71 passed (71)
+   Start at  20:00:15
+   Duration  15.71s (transform 5.04s, setup 593ms, import 12.16s, tests 1.02s, environment 1ms)
+# exit 0

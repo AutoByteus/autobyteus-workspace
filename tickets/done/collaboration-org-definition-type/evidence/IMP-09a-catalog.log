@@ -1,0 +1,9 @@
+# IMP-09a-catalog | 43747887be | 2026-12-15T20:06:26Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm check:test-catalog
+# iso: env -i scratch HOME=/tmp/imp-121-qk1AhU/home TMPDIR=/tmp/imp-121-qk1AhU/temp private loopback only, Corepack offline
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/collaboration-org-definition-type
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3655 test files in 65 groups, 718 folder lines; OK
+# exit 0

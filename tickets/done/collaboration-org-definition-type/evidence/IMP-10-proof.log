@@ -1,0 +1,73 @@
+# IMP-10-proof | 43747887be | 2026-12-15T20:00:53Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# Verify base/test-first/HEAD diffs, imports and declaration; compare JS using TypeScript (see implementation handoff for steps)
+# iso: env -i scratch HOME=/tmp/imp-121-qk1AhU/home TMPDIR=/tmp/imp-121-qk1AhU/temp private loopback only, Corepack offline
+# diff of the base against the test-first and implementation commits, excluding tickets/in-progress/collaboration-org-definition-type
+0845c925f4f94d0847eaf585eb94748251bc9d33
+49	0	autobyteus-server-ts/tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts
+1152a478ed
+43747887befed12ba68afacce7990897e50c0ca7
+5	4	autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
+49	0	autobyteus-server-ts/tests/unit/agent-collaboration/collaboration/org-handoff-compilation.test.ts
+7a5b779f8a
+# no named consumer of either variant in the repository outside the file (tickets excluded)
+HEAD:autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts:7:type ResolvedAgentOrgDefinitionAgent = Readonly<{
+HEAD:autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts:14:type ResolvedAgentOrgDefinitionTeam = Readonly<{
+HEAD:autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts:23:  | ResolvedAgentOrgDefinitionAgent
+HEAD:autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts:24:  | ResolvedAgentOrgDefinitionTeam;
+HEAD:autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts:35:  | ResolvedAgentOrgDefinitionAgent;
+# git grep -nE typecheck|tsconfig.tests.json HEAD -- .github/workflows *Dockerfile* scripts/*release* autobyteus-{server-ts,web}/scripts/*release* (excluding tests)
+# no match (exit 1)
+# git grep base; grep -rn agent-org-definition/ src/agent-collaboration at candidate
+f291892fae:src/agent-collaboration/definition/resolved-collaboration-topology.ts:1:import type { AgentOrgDefinition } from "../../agent-org-definition/domain/agent-org-definition.js";
+# no match (exit 1)
+# reverse direction remains; assignment and compiler reads
+HEAD:src/agent-org-definition/domain/agent-org-definition.ts
+HEAD:src/agent-org-definition/providers/agent-org-definition-config.ts
+HEAD:src/agent-org-definition/services/agent-org-definition-resolver.ts
+HEAD:src/agent-org-definition/services/agent-org-definition-service.ts
+78:      definition: input.definition,
+62:      handoffs: org.definition.handoffs,
+63:      ownerLabel: `AgentOrg '${org.definition.name}'`,
+# references to each changed-file type, counted by file in server src and tests (frozen snapshots excluded)
+CollaborationHandoff 36
+ResolvedTeamDefinitionAgent 3
+ResolvedFlatTeamDefinition 7
+ResolvedAgentOrgDefinitionAgent 1
+ResolvedAgentOrgDefinitionTeam 1
+ResolvedAgentOrgDefinitionMember 3
+ResolvedAgentOrgDefinition 9
+ResolvedCollaborationAgent 2
+# non-empty lines in source
+30
+# JS and declarations: TypeScript, build options, virtual .mts for NodeNext ESM, comments removed
+ts.transpileModule 5.9.3 base 11 bytes; candidate 11 bytes; server build identical: "export {};\n"
+server tsc declaration emit:
+import type { CollaborationHandoff } from "../domain/collaboration-handoff.js";
+import type { ResolvedTeamDefinitionAgent, ResolvedFlatTeamDefinition } from "../../agent-team-definition/services/flat-team-definition-resolver.js";
+type ResolvedAgentOrgDefinitionAgent = Readonly<{
+    kind: "agent";
+    memberName: string;
+    agentDefinitionId: string;
+    absolutePath: readonly string[];
+}>;
+type ResolvedAgentOrgDefinitionTeam = Readonly<{
+    kind: "agent_team";
+    memberName: string;
+    teamDefinitionId: string;
+    absolutePath: readonly string[];
+    team: ResolvedFlatTeamDefinition;
+}>;
+export type ResolvedAgentOrgDefinitionMember = ResolvedAgentOrgDefinitionAgent | ResolvedAgentOrgDefinitionTeam;
+export type ResolvedAgentOrgDefinition = Readonly<{
+    /** What collaboration reads of the Org definition: its name and its handoffs (the Org definition resolver supplies the definition). */
+    definition: Readonly<{
+        name: string;
+        handoffs: readonly CollaborationHandoff[];
+    }>;
+    definitionId: string;
+    members: readonly ResolvedAgentOrgDefinitionMember[];
+}>;
+export type ResolvedCollaborationAgent = ResolvedTeamDefinitionAgent | ResolvedAgentOrgDefinitionAgent;
+export {};
+//# sourceMappingURL=resolved-collaboration-topology.d.ts.map
+# exit 0

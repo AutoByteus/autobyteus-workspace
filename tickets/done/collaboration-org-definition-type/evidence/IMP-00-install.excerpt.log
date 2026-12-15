@@ -1,0 +1,11 @@
+# IMP-00-install | d0be04404b | 2026-12-15T19:54:42Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+# iso: env -i scratch HOME=/tmp/imp-121-qk1AhU/home TMPDIR=/tmp/imp-121-qk1AhU/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-121-qk1AhU/IMP-00-install.log
+# Install output excerpt; progress and repeated bin-link warnings for the unbuilt devkit omitted.
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Packages: +1664
+
+Done in 37.2s using pnpm v10.28.2
+# exit 0
