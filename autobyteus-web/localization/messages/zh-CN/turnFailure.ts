@@ -42,7 +42,7 @@ const turnFailureMessages = {
   'turnFailure.switchNotice.routerReason': '由模型路由器选择：{{reason}}',
   'turnFailure.switchNotice.router': '由模型路由器选择。',
   'turnFailure.switchNotice.history': '根据此智能体的历史记录选择。',
-  'turnFailure.switchNotice.node': '采用此节点上最常用的启动配置。',
+  'turnFailure.switchNotice.node': '从此节点可用的模型中选择。',
   'turnFailure.switchNotice.thinking': '思考强度 {{value}}',
   'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',

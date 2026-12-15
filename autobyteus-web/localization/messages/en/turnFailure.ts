@@ -48,7 +48,7 @@ const turnFailureMessages = {
   'turnFailure.switchNotice.routerReason': 'Chosen by the Model Router: {{reason}}',
   'turnFailure.switchNotice.router': 'Chosen by the Model Router.',
   'turnFailure.switchNotice.history': 'Chosen from this agent’s history.',
-  'turnFailure.switchNotice.node': 'Chosen from the launch most used on this node.',
+  'turnFailure.switchNotice.node': "Chosen from this node's usable models.",
   'turnFailure.switchNotice.thinking': 'thinking {{value}}',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',

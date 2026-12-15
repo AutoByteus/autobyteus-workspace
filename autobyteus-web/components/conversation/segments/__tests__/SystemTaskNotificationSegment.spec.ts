@@ -338,7 +338,7 @@ describe('the automatic switch notice (autobyteus-771 DEC-025)', () => {
 
   it.each([
     ['agent_history', 'Chosen from this agent’s history.'],
-    ['node_fallback', 'Chosen from the launch most used on this node.'],
+    ['node_fallback', "Chosen from this node's usable models."],
     ['model_router', 'Chosen by the Model Router.'],
   ])('shows %s without a reset time, a reason or a preface', (chosenBy, choice) => {
     const row = notice({ ...details, chosenBy, reason: null, resetAt: null, to: { ...details.to, llmConfig: {} } });
@@ -354,6 +354,8 @@ describe('the automatic switch notice (autobyteus-771 DEC-025)', () => {
       expect(row.get(body).text()).toContain('（本地时间）重置。');
       expect(row.get(body).text()).toContain('由模型路由器选择：<b>review</b>');
       expect(row.find('b').exists()).toBe(false);
+      const fallback = notice({ ...details, chosenBy: 'node_fallback', reason: null });
+      expect(fallback.get(body).text()).toContain('从此节点可用的模型中选择。');
     } finally { await localizationRuntime.setPreference('en'); }
   });
 
