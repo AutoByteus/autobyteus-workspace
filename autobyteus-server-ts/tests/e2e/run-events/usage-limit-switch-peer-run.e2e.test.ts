@@ -11,9 +11,8 @@
  * to another shared worker on beta whose default is that model and which has no history there; a run another node starts
  * has no inherited launch, so the copy starts on beta's node fallback (its most-used usable launch, AutoByteus), recorded
  * as `node_fallback`, with no Codex turn, and alpha's result names the choice.
- * Beta has Model Routing on with no router set (autobyteus-675: the one switch turns usage-limit switching on; no router
- * set, so history and the node choose). With it on, beta reads its runtimes for each delegation, and a default that
- * read shows blocked would be refused on a peer with no router (no inherited launch). So Codex's limits read does not
+ * Beta has a configured, signed-out Claude router, Model Routing and auto-approve on. History and the node choose.
+ * Beta checks each delegation's default against the runtime report. Codex's limits read does not
  * show the limit (`reported: false`): the worker starts on its Codex default and its first turn hits the limit there.
  *
  * Gate: RUN_USAGE_LIMIT_PEER_E2E=1. Prerequisite: `pnpm -C autobyteus-server-ts build`. No credentials. About 1 minute.
@@ -156,8 +155,10 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
       startNode("beta", betaRoot, { CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: path.join(betaRoot, "codex-state.json"),
         CODEX_FAKE_LOG: path.join(betaRoot, "codex-turns.jsonl"), CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: resetAt }, model.origin),
     ]);
-    // autobyteus-675: switching at a usage limit is Model Routing's job; no router is set, so history and the node choose.
-    expect((await beta.gql("mutation{setModelRoutingEnabled(enabled:true)}")).setModelRoutingEnabled).toMatchObject({ enabled: true, active: false, reasonCode: "ROUTER_NOT_SET" });
+    // 771: automatic recovery needs an explicitly configured router and auto-approve.
+    // The test-owned home has no Claude sign-in, so history and the node choose.
+    await beta.gql('mutation{setModelRouterLaunch(runtimeKind:"claude_agent_sdk",llmModelIdentifier:"haiku")}');
+    expect((await beta.gql("mutation{setModelRoutingAutoApprove(enabled:true)}")).setModelRoutingAutoApprove).toMatchObject({ enabled: true, autoApprove: true, active: false, reasonCode: "SIGNED_OUT" });
     expect(await pairNodes({ granter: { gql: (q, v) => beta!.gql(q, v), address: beta.url }, asker: { gql: (q, v) => alpha!.gql(q, v), address: alpha.url },
       granterName: "beta", askerName: "alpha" })).toMatchObject({ name: "beta", paired: true });
 
@@ -205,7 +206,7 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
       return all.length ? all : null;
     }, "beta's switch record of the copy", 90_000);
     expect(records).toEqual([expect.objectContaining({ agentDefinitionId: worker, from: { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL },
-      to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel }, chosenBy: "agent_history", outcome: "switched" })]);
+      to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: {} }, chosenBy: "agent_history", outcome: "switched" })]);
     const metadata = JSON.parse(await fs.readFile(path.join(betaRoot, "memory", "agents", peerRunId, "run_metadata.json"), "utf8")) as Json;
     expect(metadata).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel,
       launchSource: { origin: "agent_history", fallbacks: [] } });
