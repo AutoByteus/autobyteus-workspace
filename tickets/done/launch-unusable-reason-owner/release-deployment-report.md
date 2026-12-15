@@ -26,3 +26,9 @@ API-REV-002 96.67% in scope (100/100/95/95/95/N-A/95), broader validation requir
 ## Release decision
 
 DEC-005 authorizes finalization only. No ticket branch publication under project workflow. No SDK changes, dry run, release notes, bump, tag, publication, rollout, deployment or data transition.
+
+## Repository finalization
+
+Archived under tickets/done/launch-unusable-reason-owner on codex/launch-unusable-reason-owner as 7e106f7866. After ticket secret scan and re-fetch, merged with --no-ff on finalize/launch-unusable-reason-owner as 4eb16070cd0df47eb1eeff2e9bf45a7550b4d6cd. Verified parent two equals the ticket, parent one equals a7ebaa88b0 and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD 4eb16070cd, same removal, zero new pairs and identical two DEC-003 findings accepted above), licensing, artifact hygiene, catalog and Secret Gate successfully. Typecheck and behavioral evidence stands; only records and guides changed after validation.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from 95ab764bdb to 4eb16070cd. Two transient symlink status entries in the main checkout before sync (web docker-compose.yml and an archived electron-mac-build-latest.log) were clean on scoped status and both link targets hashed to their respective HEAD and index blobs. No user edits made. Final records SHA and cleanup result in the terminal receipt. No delivery blocker. Rollback: git revert -m 1 4eb16070cd; no external rollback.
