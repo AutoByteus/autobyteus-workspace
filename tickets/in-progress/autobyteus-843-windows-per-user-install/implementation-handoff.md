@@ -174,3 +174,39 @@ The design's Tests section lists the runner cases. What to watch for:
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
 Yes: AC-1…AC-6 on the isolated Windows runners. After the merge, the release's own `build-windows` job compiles the include once more with the real icon.
+
+---
+
+# Round 2 (IR-002): change 6, Tailscale recognition (UC-5, REQ-8, AC-8) — IN PROGRESS
+
+Routed by the Architecture Reviewer after ARCH-REV-004 (Pass, 10/10, SR-004 at `2bc38ab5ac`). Small / High as designed. The installer part above is unchanged and passed code review (CRR-001).
+
+## Test Impact Plan, change 6 (written before the code)
+
+| Group | Reason | Cross-cutting kind |
+| --- | --- | --- |
+| `remote-access` | The classifier, `node-network-service.ts` and the doc are this feature's; `tests/unit/remote-access/network-interface-classifier.test.ts`, `node-network-service.test.ts`, `vpn-facts.test.ts`, and the e2e routes in `tests/e2e/remote-access/` | 3: a behavior replaced (a `100.64/10` address with a hardware address is no longer excluded when it has a Tailscale mark) |
+| `node-access` | `tailscaleInterfaceAddresses` feeds admission's facts (`tailscaleAddresses`); `tests/unit/node-access/network-admission.test.ts` and the e2e model read them | — |
+| `remote-collaboration` | `tests/unit/private-network/provider-switch.test.ts` builds a `NodeNetworkService` (search hit) | — |
+| `others` | Every ticket | — |
+
+Unaffected: the web phone groups and `desktop-shell` (the node's report keeps its shape; the desktop is not changed); the installer groups of round 1 (`build-release`, `updates`) read nothing change 6 touches.
+
+Search (names removed or renamed, changed owners):
+
+| Name Or Owner | Tests Found |
+| --- | --- |
+| `listTailscaleRangeTunnelAddresses` (renamed `listTailscaleRangeAddresses`) | `network-interface-classifier.test.ts` (import, one case); `node-network-service.ts` (its one caller) |
+| `tailscaleInterfaceAddresses`, `tailscaleNetworks` (local set goes) | `node-network-service.test.ts` "M-6: admission facts…" (IPv4 and IPv6 of the Tailscale interface) |
+| "excluded: `100.64/10` with a hardware address" (the old rule) | classifier test "an unconfirmed 100.64/10 tunnel address … carrier-grade NAT"; `docs/features/remote_access.md` rules 1 and 2 |
+| `reverseLookup` call list | `node-network-service.test.ts` "looks up reverse names only for 100.64/10 tunnel addresses" |
+
+Coverage decisions:
+
+| Test Path Or Case | Group | Decision | AC | Reason |
+| --- | --- | --- | --- | --- |
+| classifier: carrier-grade NAT case | `remote-access` | Still Valid (no marks → excluded) | AC-8 | stays; the rename follows |
+| classifier: founder's mirrored shape, `.ts.net` only, IPv6 only, interface name, CGNAT without a mark, NetBird-like `wt0`, first-confirmed-wins, `%zone`, helper | `remote-access` | Add | AC-8 | the new rules |
+| classifier: lookup list for `100.64/10` with and without a hardware address | `remote-access` | Add | AC-8 | one lookup each |
+| service: lookup list; the helper through admission facts | `remote-access` | Needs Update + Add | AC-8 | the old title says "tunnel addresses" only |
+| `network-admission.test.ts`, `provider-switch.test.ts`, `vpn-facts.test.ts`, e2e | `node-access`, `remote-collaboration`, `remote-access` | Still Valid | — | no name they use changes |
