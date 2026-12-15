@@ -19,3 +19,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 ## Release decision
 
 DEC-005 authorizes finalization only. No ticket branch publication under project workflow. No SDK changes, dry run, release notes, bump, tag, publication, rollout, deployment or data transition. Frozen files untouched. No long-lived documentation impact.
+
+## Repository finalization
+
+Archived under tickets/done/run-lifecycle-event-subject on codex/run-lifecycle-event-subject as c633b61ee2. After ticket secret scan and re-fetch, merged with --no-ff on finalize/run-lifecycle-event-subject as 52e0331a3ca8edfa08bb768a2821e4acab79a537. Verified parent two equals the ticket, parent one equals bc38f3d7e6 and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD 52e0331a3c, same removal, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Typecheck and behavioral evidence stands; only records changed after validation.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from bc38f3d7e6 to 52e0331a3c. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback: git revert -m 1 52e0331a3c restores the previous type dependency and assertions; no external rollback.
