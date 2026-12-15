@@ -187,7 +187,7 @@
 - **The two matchers.** I added them as the design states:
   - agent `:68`: `runtimeSubject: "AGENT_RUN", runId: "run-1"`;
   - team `:228`: `runtimeSubject: "TEAM_RUN"`.
-  
+
   They pass on the base and on the candidate: 2 files, 25 of 25 tests each. They have teeth: flipping the team matcher to `"AGENT_RUN"` fails it.
 - **The readers' tests:** 4 files, 27 of 27 tests pass.
 - **Brief Studio:** not run here, because it needs a built bundle. The design gives the build steps (TESTING.md). The SD-01 finding that it fails with the base file too, without a bundle, stands.
@@ -218,7 +218,7 @@ None.
   - The event is "a bound run's lifecycle".
   - The observation is chosen by the binding's subject (`application-bound-run-lifecycle-gateway.ts:28`).
   - So the two sets change together under a plausible requirement such as "applications can bind Org runs".
-  
+
   "Different writers" alone is not a reason under Principle 10.
 - **The structure is not in question.** Removing the wrong-direction derivation is right, and the inline union is the scoped choice the Task directs.
 - **Proportionate response, while implementing.** No design change and no re-review are needed. Correct the wording:

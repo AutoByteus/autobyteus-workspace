@@ -18,7 +18,7 @@ index f4b33e8152..247cf36f78 100644
   * doing work: an agent whose status is `running`, a team with a leaf member `running`. Sent on change, and `WORKING`
 @@ -8,7 +6,8 @@ import type { ApplicationAgentBindingRecord } from "../../application-orchestrat
  export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
- 
+
  export type ObservedRunLifecycleEvent = {
 -  runtimeSubject: ApplicationAgentBindingRecord["runtime"]["subject"];
 +  /** Which kind of run this is: a standalone agent run or a team run. */

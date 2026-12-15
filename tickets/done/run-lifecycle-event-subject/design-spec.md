@@ -42,7 +42,7 @@
   */
 -export type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
 +type ObservedRunLifecyclePhase = "ATTACHED" | "WORKING" | "WAITING" | "TERMINATED" | "FAILED";
- 
+
  export type ObservedRunLifecycleEvent = {
 -  runtimeSubject: ApplicationAgentBindingRecord["runtime"]["subject"];
 +  /** Which kind of run this is: a standalone agent run or a team run. */
