@@ -1,0 +1,92 @@
+# IMP-25 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-006 6ef24ec75f (3e086fe96e merge + application delta)
+# Sanitized unit tests (E1, /private/tmp disposable HOME, no live gates). Worktree root:
+# import os,subprocess,tempfile,pathlib
+# def e1(args):
+#  with tempfile.TemporaryDirectory(prefix='771-ir3-',dir='/private/tmp') as home:
+#   return subprocess.run(['pnpm','-C','autobyteus-server-ts',*args],env={**{k:os.environ[k] for k in ('PATH','USER','TMPDIR')},'HOME':home,'LANG':'en_US.UTF-8'}).returncode
+#
+# For each selection: e1('exec vitest run <selection> --no-watch'.split()). Raw /tmp/771ir6{unit,clock,types,extra}
+# Initial integrated delta before cleanup and test typing fixes:
+# tests/unit/model-routing tests/unit/application-orchestration/application-conversation-picker.test.ts tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts tests/unit/application-orchestration/application-orchestration-host-service.test.ts tests/unit/application-platform/application-platform-runtime-isolation.test.ts tests/unit/application-platform/application-scope-session-renewal.test.ts tests/unit/compositions/conversation-switch-sources.test.ts tests/unit/compositions/required-host-owners.test.ts tests/unit/compositions/run-failure-facts.test.ts tests/unit/compositions/failed-turn-continuation-composition.test.ts tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts tests/unit/agent-execution/turn-failures tests/unit/run-events/usage-limit-detector.test.ts tests/unit/run-events/usage-limit-listener.test.ts tests/unit/built-in-agents
+ ✓ tests/unit/agent-execution/turn-failures/turn-failure-records.test.ts (23 tests) 428ms
+ ✓ tests/unit/run-events/usage-limit-detector.test.ts (8 tests) 380ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 356ms
+ ✓ tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts (14 tests) 106ms
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 139ms
+ ✓ tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts (9 tests) 112ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 99ms
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 83ms
+ ✓ tests/unit/application-orchestration/application-orchestration-host-service.test.ts (8 tests) 62ms
+ ✓ tests/unit/compositions/failed-turn-continuation-composition.test.ts (3 tests) 59ms
+ ✓ tests/unit/agent-execution/turn-failures/status-carriers.test.ts (5 tests) 17ms
+ ✓ tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts (17 tests) 37ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 44ms
+{"phase":"silent","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"no valid answer by the usage-limit deadline"}
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"the Model Router agent did not start in time"}
+ ❯ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests | 1 failed) 30ms
+ ✓ tests/unit/run-events/usage-limit-listener.test.ts (15 tests) 27ms
+ ✓ tests/unit/model-routing/model-router.test.ts (12 tests) 25ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 24ms
+ ✓ tests/unit/compositions/run-failure-facts.test.ts (2 tests) 27ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (4 tests) 11ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (11 tests) 16ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 17ms
+ ✓ tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts (40 tests) 26ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (8 tests) 9ms
+ ✓ tests/unit/compositions/required-host-owners.test.ts (7 tests) 8ms
+ ✓ tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/conversation-switch-options.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 13ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (4 tests) 6ms
+ ✓ tests/unit/agent-execution/turn-failures/lazy-failure-flag.test.ts (5 tests) 8ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 9ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 4ms
+ ✓ tests/unit/compositions/conversation-switch-sources.test.ts (2 tests) 6ms
+ ✓ tests/unit/application-orchestration/application-conversation-picker.test.ts (2 tests) 6ms
+ ✓ tests/unit/built-in-agents/built-in-agent-templates.test.ts (2 tests) 3ms
+ ✓ tests/unit/agent-execution/turn-failures/continue-notice.test.ts (1 test) 3ms
+ FAIL  tests/unit/model-routing/usage-limit-router-deadline.test.ts > stores the usage-limit fallback before the card stops asking when the router is starting
+Error: ENOTEMPTY: directory not empty, rmdir '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/proposal-clock-HO3CIK'
+ Test Files  1 failed | 34 passed (35)
+      Tests  1 failed | 266 passed (267)
+   Duration  20.93s (transform 5.56s, setup 1.42s, import 13.62s, tests 2.22s, environment 2ms)
+
+# Deadline assertions passed but teardown raced shared startup. After ENOTEMPTY, ls -l of the test folder showed the router state:
+total 8
+-rw-r--r--@ 1 normy  staff  116 Dec 15 13:44 model-router-agent.json
+# ModelRouterAgent.ensureRun is single-flight; its ensureOnce writes model-router-agent.json even when the request ended.
+# Startup unblocked in finally; join the actual returned promises before removing the test directory. Same two branches after fix:
+# tests/unit/model-routing/usage-limit-router-deadline.test.ts
+{"phase":"silent","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"no valid answer by the usage-limit deadline"}
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"the Model Router agent did not start in time"}
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 46ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  873ms (transform 221ms, setup 122ms, import 208ms, tests 46ms, environment 0ms)
+
+# After typing the continuation recorder mock and picker test address:
+# tests/unit/application-orchestration/application-conversation-picker.test.ts tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts
+ ✓ tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts (17 tests) 39ms
+ ✓ tests/unit/application-orchestration/application-conversation-picker.test.ts (2 tests) 6ms
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Duration  1.28s (transform 370ms, setup 168ms, import 453ms, tests 46ms, environment 0ms)
+
+# Additional merge contact tests on 6ef24ec75f:
+# tests/unit/application-platform/application-execution-scope.test.ts tests/unit/compositions/live-agent-root-of.test.ts tests/unit/agent-execution/runtime-switch/standalone-in-place-runtime-switch.test.ts tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts tests/unit/application-orchestration/application-conversation-change-validator.test.ts tests/unit/application-agent-communication/application-agent-conversation-service.test.ts tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+ ✓ tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts (8 tests) 336ms
+ ✓ tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts (1 test) 302ms
+ ✓ tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts (39 tests) 250ms
+ ✓ tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts (43 tests) 271ms
+ ✓ tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts (9 tests) 119ms
+ ✓ tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts (6 tests) 23ms
+ ✓ tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts (19 tests) 25ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (15 tests) 16ms
+ ✓ tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts (10 tests) 13ms
+ ✓ tests/unit/application-agent-communication/application-agent-conversation-service.test.ts (16 tests) 20ms
+ ✓ tests/unit/agent-execution/runtime-switch/standalone-in-place-runtime-switch.test.ts (7 tests) 7ms
+ ✓ tests/unit/compositions/live-agent-root-of.test.ts (16 tests) 7ms
+ ✓ tests/unit/application-orchestration/application-conversation-change-validator.test.ts (9 tests) 4ms
+ Test Files  13 passed (13)
+      Tests  198 passed (198)
+   Duration  16.02s (transform 5.28s, setup 545ms, import 12.49s, tests 1.39s, environment 1ms)

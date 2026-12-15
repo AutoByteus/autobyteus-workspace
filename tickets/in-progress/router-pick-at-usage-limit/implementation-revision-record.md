@@ -8,6 +8,8 @@
 | IR-002 | Code review CRR-001 | CR-001–005 | Local Fix | SR-014–017, ARCH-REV-008, CRR-001 | Ready for targeted delta review |
 | IR-003 | CRR-003 after API-REV-001 | CR-006 / F-771-01 | Local Fix | SR-017, ARCH-REV-008, CRR-003, API-REV-001 | Ready for targeted source review |
 | IR-004 | CRR-005 after API-REV-002 | CR-007 / F-771-02 | Local Fix | SR-017, ARCH-REV-008, CRR-005, API-REV-002 | Ready for targeted source review |
+| IR-005 | CRR-007 after API-REV-003 | CR-008 / F-771-03 | Local Fix | SR-016/017, ARCH-REV-008, CRR-007, API-REV-003 | Passed CRR-008 |
+| IR-006 | Integration with 844 and founder decisions | AR-025, AR-026 | Design delta | SR-018–020, ARCH-REV-009–011, DEC-022–024 | Ready for independent source review |
 
 ## Revision Entries
 
@@ -45,3 +47,9 @@
 - Trigger: [CRR-007](code-review-report.md) failure-origin review, CR-008 High from [API-REV-003](api-e2e-execution-coverage-report.md) F-771-03. IR-004 passed [CRR-006](code-review-revision-record.md) on CR-007. The source guard still found five uncovered operations. Local Fix, REQ-001 / UC-001/002/007/008, SR-016/017, ARCH-REV-008, DR N/A; separate integration design not part of this fix.
 - Current authority: [handoff](implementation-handoff.md), `cf6e9c582d..cd1ba29615`. In autobyteus-web/demo/graphql/unreachable-operations.json list SetModelRoutingAutoApprove under settings and the four pending-start operations under a new demo-specific reason: no peers to trigger a launch card. Phone support on a real node is unchanged.
 - IMP-21 red/green (8 passed; 282 operations, no gaps), IMP-22 compiled demo and copy passed (282), IMP-23 repository gates passed. No operation text changes or new runtime validation claims. Large / High, return to Code Reviewer for CR-008 then API/E2E.
+
+### IR-006 — Application picker and switch attribution after 844; router tools and knowledge
+
+- Prior: [CRR-008](code-review-revision-record.md) passed IR-005, CR-008 resolved. Trigger: [ARCH-REV-010/011](architecture-review-revision-record.md) after 844 landed first, [SR-018…020](design-spec.md), DEC-022…024. ARCH-REV-009 AR-025 resolved by separate host bindings; AR-026 addressed by late-bound recorder. API-REV-003 pre-integration; no new API finding or delivery rework (DR N/A).
+- Current authority: [handoff](implementation-handoff.md), merge `3e086fe96e` of `9498dbb4fc` into `f5f6300786`, then `6ef24ec75f`. UC-006, REQ-003/004/006: model-routing, application-orchestration, application-platform and compositions now share the Studio picker/record identity; standalone keeps immediate history, no recorder writes. REQ-005: router template includes run_bash and search_memory, one semantic knowledge file, journal learning by request and confirmation. No platform reader. Merged continuation and shared picker keep both products' behavior.
+- IMP-24…30: resolved three conflicts, 465 server cases including targeted cleanup and type fixes, 57 web and 20 SDK tests, typechecks at baseline, integrated repository gates and 282-operation compiled demo passed. Chrome picker fixture confirmed preselection, settings retention and edits. No provider or user journal access. SDK progress and late refresh remain FU-002. Large / High confirmed; independent review then API/E2E, V26–32 and affected merge paths.

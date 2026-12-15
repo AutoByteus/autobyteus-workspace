@@ -1,0 +1,54 @@
+# IMP-27 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-006 6ef24ec75f (3e086fe96e merge + application delta)
+# Worktree root, environment below. /tmp/771ir6prep, /tmp/771ir6wtc, /tmp/771ir6stc, /tmp/771ir6stc2
+# env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-server-ts prepare:source && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-application-frontend-sdk build
+> autobyteus-server-ts@0.1.1 prepare:source /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 136ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want real-time updates to your database without manual polling? Discover how with Pulse: https://pris.ly/tip-0-pulse
+
+
+> @autobyteus/application-frontend-sdk@0.5.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+# Web and cross-package on integrated source before test-only edits; no web/TS production changes since.
+# env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 51.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.9s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 36.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# Server after prepare:source (no concurrent web build)
+# cd autobyteus-server-ts && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node scripts/typecheck.mjs
+# Initial typecheck, before correcting mock signature and literal address:
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.4s
+[typecheck] server tests (tsconfig.tests.json): 851 errors, exit 2, 43.9s
+tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts(84,63): error TS2322: Type '{ record: Mock<Procedure | Constructable>; }' is not assignable to type 'Readonly<{ record(input: Readonly<{ root: Readonly<{ kind: "agent_team" | "agent_org" | "agent"; runId: string; }>; agentRunId: string; turnId: string; to: Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: Readonly<...>; }>; }>): Promise<...>; }>'.
+tests/unit/application-orchestration/application-conversation-picker.test.ts(20,44): error TS2345: Argument of type '{ bindingId: string; memberAddress: string | null; }' is not assignable to parameter of type 'Readonly<{ bindingId: string; memberAddress: `/${string}` | null; }>'.
+tests/unit/application-orchestration/application-conversation-picker.test.ts(22,44): error TS2345: Argument of type '{ bindingId: string; memberAddress: string | null; }' is not assignable to parameter of type 'Readonly<{ bindingId: string; memberAddress: `/${string}` | null; }>'.
+[typecheck] new test file with errors: tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts (1)
+[typecheck] new test file with errors: tests/unit/application-orchestration/application-conversation-picker.test.ts (2)
+[typecheck] production errors: 0; test-file errors: 851 in 277 files (baseline 848 in 275 files)
+[typecheck] FAIL: fix the new type errors in the test files above
+# Final 6ef24ec75f
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.2s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 43.9s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
