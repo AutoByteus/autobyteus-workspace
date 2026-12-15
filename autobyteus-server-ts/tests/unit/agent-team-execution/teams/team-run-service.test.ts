@@ -225,7 +225,7 @@ describe("TeamRunService current root lifecycle", () => {
     });
 
     expect(observed).toEqual([
-      expect.objectContaining({ phase: "ATTACHED", runId: "team-1" }),
+      expect.objectContaining({ runtimeSubject: "TEAM_RUN", phase: "ATTACHED", runId: "team-1" }),
       expect.objectContaining({ phase: "FAILED", runId: "team-1", errorMessage: "terminal failure" }),
     ]);
     unsubscribe?.();
