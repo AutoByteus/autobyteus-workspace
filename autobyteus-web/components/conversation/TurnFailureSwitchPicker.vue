@@ -74,7 +74,7 @@ import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog';
 import type { RunMemberSettingChange } from '~/types/runSettings/RunSettings';
 import { useLocalization } from '~/composables/useLocalization';
 import { readFallbackSuggestion } from '~/services/runContinuation/fallbackSuggestionReading';
-import { nodeReadingCatalog, switchableModels, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
+import { nodeReadingCatalog, switchableChatOptions, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 import { readNodeRuntimes } from '~/services/runContinuation/nodeRuntimeReading';
 
 const props = defineProps<{
@@ -116,7 +116,7 @@ onMounted(async () => {
     readNodeRuntimes({ force: true }),
     readFallbackSuggestion(props.agentDefinitionId, props.failed),
   ]);
-  options.value = report ? switchableModels(report, props.failed) : [];
+  options.value = report ? switchableChatOptions(report, props.failed) : [];
   suggestedOption.value = suggestion ? options.value.find((option) => same(option, suggestion)) ?? null : null;
   runtimeKind.value = suggestedOption.value?.runtimeKind ?? '';
   model.value = suggestedOption.value?.llmModelIdentifier ?? '';

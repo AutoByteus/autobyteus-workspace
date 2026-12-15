@@ -239,8 +239,8 @@ export type ApplicationAgentModelSwitch = {
 };
 
 /**
- * `SWITCHED`: the conversation continues on `to` from its next input. `ALREADY_SWITCHED`: it is no longer on `from`, or a
- * switch is pending. `ALREADY_CONTINUED`: the named failure was continued, or a later turn ran. `WORKING`: the agent is
+ * `SWITCHED`: the conversation continues on `to` from its next input. `ALREADY_SWITCHED`: it is no longer on `from`. A pending
+ * app switch may be edited. `ALREADY_CONTINUED`: the named failure was continued, or a later turn ran. `WORKING`: the agent is
  * working. `REFUSED`: the node refused the model (`reason`). Only `SWITCHED` changes anything.
  */
 export type ApplicationAgentSwitchOutcome = "SWITCHED" | "ALREADY_SWITCHED" | "ALREADY_CONTINUED" | "WORKING" | "REFUSED";

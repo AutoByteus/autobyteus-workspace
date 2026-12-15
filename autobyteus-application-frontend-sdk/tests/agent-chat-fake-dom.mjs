@@ -130,7 +130,7 @@ export const installFakeDocument = () => {
     head,
     body,
     activeElement: null,
-    defaultView: { matchMedia: () => media },
+    defaultView: { matchMedia: () => media, requestAnimationFrame: () => 0 },
     createElement: (tag) => new FakeElement(tag),
   };
   globalThis.document = doc;

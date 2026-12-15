@@ -43,7 +43,7 @@ test('readConversation, reopen and interrupt use the page routes beside the page
   assert.deepEqual(await client.agentCommunication.reopen(address), { status: 'ATTACHED' });
   await client.agentCommunication.interrupt(address);
   assert.deepEqual(calls, [
-    { input: 'http://node/rest/application-pages/app/tok/agent-conversations/b%201?member=%2Flead&before=c%2F1', method: 'GET' },
+    { input: 'http://node/rest/application-pages/app/tok/agent-conversations/b%201?member=%2Flead&before=c%2F1&version=2', method: 'GET' },
     { input: 'http://node/rest/application-pages/app/tok/agent-conversations/b%201/reopen?member=%2Flead', method: 'POST' },
     { input: 'http://node/rest/application-pages/app/tok/agent-conversations/b%201/interrupt?member=%2Flead', method: 'POST' },
   ]);
@@ -167,4 +167,41 @@ test('tool events pass the stream validator only in their exact contract shape',
   assert.equal(isApplicationAgentEvent({ type: 'TOOL_FINISHED', invocationId: 'c1', toolName: 't', outcome: 'DENIED', error: 'no' }), true);
   assert.equal(isApplicationAgentEvent({ type: 'TOOL_FINISHED', invocationId: 'c1', toolName: 't', outcome: 'DONE', error: null }), false);
   assert.equal(isApplicationAgentEvent({ type: 'TOOL_FINISHED', invocationId: 'c1', toolName: 't', outcome: 'SUCCEEDED', error: null, extra: 1 }), false);
+});
+
+test('switching pages, option reads and mutations use the addressed member and validate their answers', async () => {
+  const ref = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt' };
+  const names = { runtimeName: 'Codex App Server', modelName: 'GPT' };
+  const model = { ...ref, ...names, llmConfig: null };
+  const failure = { ...ref, runtimeName: names.runtimeName, usageLimit: true, resetsAt: null, continuable: true };
+  const notice = { kind: 'NOTICE', entryId: 'n', turnId: 't', at: null, notice: 'CONTINUED', text: '' };
+  const page = { ...PAGE, version: 2, model, entries: [{ ...PAGE.entries.at(-1), failure }, notice] };
+  const { address } = PAGE;
+  const options = { models: [{ ...ref, ...names, providerName: 'OpenAI', settings: null }], suggested: null };
+  let body = page;
+  const posts = [];
+  const { client: { agentCommunication: agent }, calls } = clientWith(async (_, init) => {
+    if (init.body) posts.push(JSON.parse(init.body));
+    return response(200, body);
+  });
+  assert.deepEqual(await agent.readConversation(address), page);
+  for (const bad of [{ ...page, version: 3 }, { ...page, entries: PAGE.entries }, { ...page, model: ref },
+    { ...page, entries: [{ ...notice, notice: 'UNRECOGNIZED' }] }, { ...page, entries: [{ ...page.entries[0], failure: {} }] }]) {
+    body = bad;
+    await assert.rejects(agent.readConversation(address), ApplicationAgentConversationError);
+  }
+  body = options;
+  const member = { ...address, memberAddress: '/lead' };
+  assert.deepEqual(await agent.switchOptions(member, 'turn:1'), options);
+  assert.match(calls.at(-1).input, /switch-options\?member=%2Flead&turn=turn%3A1$/);
+  const change = { from: ref, to: { ...ref, llmConfig: { reasoning_effort: 'high' } }, turnId: null };
+  body = { outcome: 'SWITCHED', reason: null };
+  assert.deepEqual(await agent.switchModel(member, change), body);
+  assert.match(calls.at(-1).input, /model\?member=%2Flead$/);
+  body = { outcome: 'ACCEPTED', reason: null };
+  assert.deepEqual(await agent.continueTurn(member, 'turn:1'), body);
+  assert.match(calls.at(-1).input, /continue\?member=%2Flead$/);
+  assert.deepEqual(posts, [change, { turnId: 'turn:1' }]);
+  await assert.rejects(agent.switchModel(address, change), ApplicationAgentConversationError);
+  await assert.rejects(agent.switchOptions(address, null), ApplicationAgentConversationError);
 });
