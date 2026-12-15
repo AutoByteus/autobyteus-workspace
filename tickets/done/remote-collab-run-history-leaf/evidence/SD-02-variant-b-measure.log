@@ -1,30 +1,30 @@
-# SD-01 measure-before-design, Round 19 (run-history -> remote-collaboration), 2026-12-15T15:25:25Z
-base origin/personal 074271268c00e9fc9bfdae726da2e5b9be0adb8a; throwaway commit d9d3dc9689 on exp/r19 (removed)
+# SD-02 variant B (chosen): reuse agent-collaboration's RemoteStartedRunRef; base 074271268c; throwaway commit, undone
 
-commit d9d3dc968964fdee5e8669d8435ae3241fa46dc2
+commit 9f9b92ca03208a07e70e50487c0d40e7fd07e2e9
 Author: x <x@x>
-Date:   Tue Dec 15 15:23:19 2026 +0000
+Date:   Tue Dec 15 15:30:27 2026 +0000
 
-    exp r19
+    exp B
 
 diff --git a/autobyteus-server-ts/src/run-history/services/workspace-run-history-service.ts b/autobyteus-server-ts/src/run-history/services/workspace-run-history-service.ts
-index 7837ad9fd1..bb2afcb72a 100644
+index 7837ad9fd1..d5607c9279 100644
 --- a/autobyteus-server-ts/src/run-history/services/workspace-run-history-service.ts
 +++ b/autobyteus-server-ts/src/run-history/services/workspace-run-history-service.ts
-@@ -4,7 +4,6 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
+@@ -4,7 +4,7 @@ import type { DelegationIndex } from "../../agent-collaboration/delegation/deleg
  import { appConfigProvider } from "../../config/app-config-provider.js";
  import { createTopLevelRunRule } from "./top-level-run-rule.js";
  import type { TaskExecutionReference } from "../../agent-collaboration/execution/task/task-execution-reference.js";
 -import type { ClosedDelegations } from "../../remote-collaboration/inbound/closed-delegations.js";
++import type { RemoteStartedRunRef } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
  import type {
    RunHistoryAgentGroup,
  } from "../domain/agent-run-history-index-types.js";
-@@ -58,13 +57,16 @@ const workspaceNameFromRootPath = (workspaceRootPath: string): string => {
+@@ -58,13 +58,16 @@ const workspaceNameFromRootPath = (workspaceRootPath: string): string => {
    return parts[parts.length - 1] ?? normalized;
  };
- 
+
 +/** Whether the delegating node closed a run it started here (DN-6); remote collaboration supplies the record. */
-+type ClosedDelegationCheck = Readonly<{ has(run: Readonly<{ kind: "agent" | "agent_team"; runId: string }>): boolean }>;
++type ClosedDelegationCheck = Readonly<{ has(run: RemoteStartedRunRef): boolean }>;
 +
  export class WorkspaceRunHistoryService {
    private readonly agentRunHistoryService: AgentRunHistoryService;
@@ -35,9 +35,9 @@ index 7837ad9fd1..bb2afcb72a 100644
 -  private readonly closedDelegations: Pick<ClosedDelegations, "has">;
 +  private readonly closedDelegations: ClosedDelegationCheck;
    private readonly applicationRuns: Pick<ApplicationRunVisibility, "folderOwner"> | null;
- 
+
    constructor(
-@@ -75,7 +77,7 @@ export class WorkspaceRunHistoryService {
+@@ -75,7 +78,7 @@ export class WorkspaceRunHistoryService {
        teamRunHistoryService?: TeamRunHistoryService;
        topLevel?: (run: TaskExecutionReference) => boolean;
        /** The peer-started runs their delegating node closed (loaded once; read in memory per row). */
@@ -47,12 +47,16 @@ index 7837ad9fd1..bb2afcb72a 100644
        applicationRunVisibility?: Pick<ApplicationRunVisibility, "folderOwner">;
      },
 
-## check.mjs --ticket
+## base check.mjs --ticket
+  total pairs: depth 1 89; depth 2 224; depth 3 258
+result: no new reciprocal folder pair (exit 0)
+
+## variant B check.mjs --ticket
 module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
 scope:     ticket (evidence before integration only)
 target:    origin/personal = 074271268c00e9fc9bfdae726da2e5b9be0adb8a
 base:      074271268c00e9fc9bfdae726da2e5b9be0adb8a
-candidate: d9d3dc968964fdee5e8669d8435ae3241fa46dc2 (HEAD)
+candidate: 9f9b92ca03208a07e70e50487c0d40e7fd07e2e9 (HEAD)
 tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
 inputs:    4816 source files in 17 scopes (base), 4816 in 17 (candidate); the working tree and the index are not read
 
@@ -84,5 +88,13 @@ removed pairs (listed, never credited): 1
 result: no new reciprocal folder pair (exit 0)
 review: no finding
 
-## typecheck: production 0; tests 848 in 275 files (baseline) PASS
-## vitest (13 files naming WorkspaceRunHistoryService/ClosedDelegations): Test Files 11 passed | 1 skipped (12); Tests 81 passed | 61 skipped (142)
+## typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 22.0s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 65.1s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## vitest
+ Test Files  11 passed (11)
+      Tests  81 passed (81)
+sources differ: true | emitted JS identical (comments removed): true 7542 7542
