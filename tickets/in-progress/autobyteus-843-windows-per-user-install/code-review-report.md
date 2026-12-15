@@ -10,7 +10,7 @@
 - Supplemental Task Artifacts Reviewed As Context:
   - `evidence/IMP-05-nsis-go-back-source-read.md`
   - `release-notes.md`
-  - `follow-ups.md` (FU-843-01)
+  - `follow-ups.md` (the stale `dist-scripts/build.js` row, FU-843-02 in the working tree; FU-843-01 is now the Tailscale row taken into this ticket by SR-003, outside IR-001)
   - electron-builder 25.1.8's NSIS templates (`installer.nsi`, `assistedInstaller.nsh`, `multiUserUi.nsh`, `common.nsh`) and `nsisScriptGenerator.js`, read
 - Design Review Report Reviewed As Context: `design-review-report.md` (ARCH-REV-002 Pass 10/10 at `cf2681ac66`)
 - Architecture Review Revision Record Reviewed As Context: ARCH-REV-001, ARCH-REV-002
@@ -109,7 +109,7 @@ Behavior-basis status: `Confirmed`. Each design walk was traced through the incl
 | --- | --- | --- |
 | No backward-compatibility mechanisms | Pass | The all-users update path is the template's own behavior, kept by DEC-3; it is not a shim |
 | No legacy retention | Pass | `git grep uninstall.nsh` outside `tickets/`: only the new spec's assertion that the old file is gone |
-| Dead code removed | Pass | FU-843-01 (`dist-scripts/build.js`) is outside the change, recorded as a follow-up |
+| Dead code removed | Pass | FU-843-02 (`dist-scripts/build.js`) is outside the change, recorded as a follow-up |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
@@ -149,7 +149,7 @@ None.
 
 ## Follow-ups
 
-- Follow-ups this review added: None (FU-843-01 was recorded by the implementer).
+- Follow-ups this review added: None (FU-843-02, the stale `dist-scripts/build.js`, was recorded by the implementer).
 
 ## Classification
 
