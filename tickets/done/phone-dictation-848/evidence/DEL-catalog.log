@@ -1,0 +1,5 @@
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3636 test files in 65 groups, 718 folder lines; OK
