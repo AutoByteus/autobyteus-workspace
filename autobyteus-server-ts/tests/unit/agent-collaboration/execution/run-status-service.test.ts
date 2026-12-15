@@ -353,7 +353,8 @@ describe("RunStatusService (SR-082, SR-083)", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       h.listeners.get("team")!("lead", frame("offline", 0, false));
       expect(changes(sent).at(-1)).toMatchObject({ payload: { agentRunId: "lead", status: "offline", lastTurnFailed: false } });
-      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("offline", 0, null, false) } });
+      // The Team is live, so its own status is idle, never offline (autobyteus-729 DEC-004); the flag change is told.
+      expect(states(sent).at(-1)).toEqual({ type: "RUN_STATE_CHANGED", payload: { kind: "agent_team", runId: "team", ...ok("idle", 0, null, false) } });
     });
   });
 
