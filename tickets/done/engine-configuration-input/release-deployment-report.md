@@ -19,3 +19,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 ## Release decision
 
 DEC-004: finalize without release. No ticket branch publication under project workflow. No tag, version, release notes, publication, deployment, rollout or data migration. Desktop packaging, Docker image and build-only release run not run, not required per DEC-005. No change to frozen files or rules.
+
+## Repository finalization
+
+Archived under tickets/done/engine-configuration-input in 43804e894f on codex/engine-configuration-input. Ticket scan passed, re-fetched unchanged target, merged --no-ff on finalize/engine-configuration-input as 3e8318916c2981bce9ff91e6ff178787346e6dce. Confirmed first parent c091362d25, second parent 43804e894f and tree identical to ticket before gates. Repeated strict pnpm check:module-cycles on 3e8318916c against origin/personal (target/base c091362d25), same removal and totals, no warnings or findings. Licensing, hygiene, catalog and Secret Gate passed again. Only ticket records changed after validation.
+
+Fetched unchanged target before push to personal, verified remote merge SHA. User's personal checkout fast-forwarded from c091362d25 to 3e8318916c. Two transient symlink status entries in that checkout matched their index hashes and showed clean on scoped checks. No edits to user's work. Final records SHA and cleanup result in terminal receipt. Rollback if needed: git revert -m 1 3e8318916c restores both prior type imports; no external rollback.
