@@ -90,3 +90,4 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-15T05:12:35Z | API-15a | Completed | Pass | gitleaks dir on the ticket folder: no leaks found (654 KB scanned) |
 | 2026-12-15T05:15:24Z | API-16 | Completed | Pass | scripts archived to evidence/API-scripts; /tmp/api109r14 removed (15 G); 0 processes, 0 mounts, host /usr/bin 1174 entries and /.dockerenv unchanged; evidence/API-16-cleanup.log |
 | 2026-12-15T05:15:24Z | report | Checkpoint | - | execution report and revision record written; evidence commit fa098487b3 (investigation, progress, follow-up FU-001, 80 evidence files, scripts); next: commit the report and record, then API-15b (check_secrets on 21ca4244b7..HEAD) and the handoff |
+| 2026-12-15T05:15:34Z | API-15b | Completed | Pass | check_secrets.sh 21ca4244b7..f90ac97bd2: 13 commits scanned, PASS (no secrets found) |
