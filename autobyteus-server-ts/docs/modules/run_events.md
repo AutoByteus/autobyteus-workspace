@@ -60,7 +60,7 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
 - `src/run-events/detectors/usage-limit-detector.ts`: `UsageLimitDetector` (DS-001), a run-lifecycle observer in `AgentRunPlatformNotices`' fan-out. It hands over no notice and is runtime-agnostic.
   - Which runs: every run that a collaboration root holds (`placeOf` not null), and an application's run (`applicationExecutionContext`; the application profile's platform notices include this detector, `platformNoticeSources`, autobyteus-771). System-owned runs, the Model Router's own included, are skipped.
   - What it acts on: a terminal `ERROR` with `error_kind: "usage_limit"`, or an `ERROR_CLASSIFIED` with it.
-  - Only while Model Routing is effectively on (`readModelRoutingMode().enabled`, read at each usage limit); off it logs one line and publishes nothing, so nothing is remembered, proposed or switched (autobyteus-675 W1).
+  - Only while Model Routing is effectively on (`readRoutingState().enabled`, read at each usage limit); off it logs one line and publishes nothing, so nothing is remembered, proposed or switched (autobyteus-675 W1).
   - At most one event per (run, turn); one without a turn ID is keyed by the second.
   - Scope and reset come from the availability service (one runtime): `blockedModels` is the failed model plus the runtime's models blocked now; `resetAt` is the failed model's `blocked.until`. When that read fails: the failed model only, no reset (1 h).
   - The listener inside the run's dispatch queue only records the facts. The read and the publish run detached.

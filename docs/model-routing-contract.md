@@ -86,12 +86,17 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 | Usage limit | system-owned (the Model Router's own run) | nothing | nothing | nothing |
 | Not configured | a delegation to another node (the **other node's** settings) | the **delegation card**, that node's history pick | the **delegation card**, that node's router's proposal | that node's router decides; it starts at once (when its router fails: the delegation card) |
 
-**The card** (the failed turn's card: Continue, Switch model) is the same on desktop, phone and application panels:
+**The card** (Continue, Switch model) uses the same proposal on desktop, phone and application panels.
+On desktop and phone:
 
 - it preselects the stored proposal; while the router is being asked (until the time limit after the failure) it shows "Asking the Model Router…" with the history pick preselected, then the router's proposal with its
   reason, or "The Model Router didn't answer" / "The Model Router failed: <why>"; the person can act at any moment, also while it is asking;
 - only the person's tap switches (Switch and continue), or Continue, or another launch the person chooses;
 - every screen shows the same proposal; the first tap acts, a second is told it was already continued.
+
+An application's picker cannot refresh or show the reason through the current SDK. It waits up to 60 seconds
+from opening, never beyond the card's deadline, then shows the current pick. If the router is still working,
+reopen the picker later for its answer. The person always decides in an application.
 
 **The delegation card** (reason `not_configured`):
 
@@ -107,8 +112,8 @@ A skipped layer is shown as a note (what was configured, why it could not be use
   "make it longer … and make the time able to be configured"), including its wait; at a usage limit the clock starts at
   the failure's time (the answer is due 5 s before the limit, the card asks until it; a change of the setting applies to
   later requests); at a start it starts when the delegation opens it and never outlasts the delegating agent's tool
-  call (a runtime whose tool-call bound the platform does not set keeps a 50 s overall bound); a request also ends early when the router's run errors or stops, Model Routing is
-  turned off, or the router is replaced; its tools: `propose_runtime_and_model`, `list_available_agent_runtimes`, `search_memory` (the node's work journals, when the user asks it to learn from earlier work), reading, writing and editing files, the terminal (`run_bash`), web search and reading web pages (runtimes with their own file and shell tools use those); no collaboration tools.
+  call (for an externally timed runtime, allow 60 s for the tool call and at most 50 s for peer HTTP); a request also ends early when the router's run errors or stops, Model Routing is
+  turned off, or the router is replaced; its tools: `propose_runtime_and_model`, `list_available_agent_runtimes`, `search_memory` (the node's work journals, on a knowledge miss or when the user asks it to learn), reading, writing and editing files, the terminal (`run_bash`), web search and reading web pages (runtimes with their own file and shell tools use those); no collaboration tools.
 - **Runtime request** (a system notice "Runtime request <id>"): only what the router cannot find itself: per agent its
   name, role, description and **why** it needs a launch (no usable default; usage limit on runtime/model, reset time),
   any runtime it must stay on, covered Team members as context, the Task when there is one, and its time limit. The

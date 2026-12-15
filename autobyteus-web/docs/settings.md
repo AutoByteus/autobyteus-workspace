@@ -930,7 +930,11 @@ shows what its Model Router chose (server side:
   Routing is effectively on): on, a run at its usage limit switches to the
   router's proposal by itself, and a peer's router decides a delegated start at
   once; off, the person confirms on the failed turn's card or the delegation
-  card. Then a status strip from
+  card. Same-node delegated starts do not wait for confirmation. Application
+  chats always require a person to switch. **Time the Model Router may take
+  (minutes)** sets a limit of 1–30 minutes (default 10) for new requests only
+  (`setModelRoutingTimeLimit`). A delegation may have less time if its tool
+  call expires sooner. Then a status strip from
   `modelRoutingStatus`: off; on and active, with the router's runtime and model;
   or on but not usable, with the reason (no launch set, runtime missing or
   signed out, model unknown or blocked) and a link to Configuration. **Talk to the

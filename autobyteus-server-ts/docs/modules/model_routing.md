@@ -4,8 +4,8 @@ Model Routing chooses or proposes a runtime, model and model settings when a run
 needs a launch: for each agent of a delegated copy (an agent or a team started
 for a Task) when no default of the agent or its team can run now, and for a run
 whose runtime reached its usage limit. The node's **Model Router agent**, a
-built-in internal agent, proposes; every choice is recorded with who proposed it
-and why.
+built-in internal agent, proposes. A proposal is not itself a decision: the
+node records how an eligible run actually started or switched.
 
 **What it does is the [Model Routing contract](../../../docs/model-routing-contract.md)**
 (the words, when a launch is needed, the modes, who proposes, what happens with a
@@ -29,6 +29,7 @@ Delegation side: [collaboration_model.md](../design/collaboration_model.md) (CM-
 | --- | --- |
 | `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The one switch (`true`/`false`). Absent means on (autobyteus-771); it does nothing until the router's runtime and model are set. |
 | `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE` | Auto-approve (`true`/`false`, absent means off): at a usage limit a run a root holds switches to the router's proposal by itself. An application's run always gets the card. |
+| `AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES` | Whole minutes per new request (1–30; absent or invalid: 10). |
 | `AUTOBYTEUS_MODEL_ROUTER_RUNTIME` | The runtime the Model Router agent runs on. |
 | `AUTOBYTEUS_MODEL_ROUTER_MODEL` | The model it runs on. |
 | `AUTOBYTEUS_MODEL_ROUTER_LLM_CONFIG` | Its model settings (`llmConfig`, e.g. the thinking level) as one JSON object; empty means none (autobyteus-313). |
@@ -41,14 +42,12 @@ service), which checks a launch like any agent launch first
 (`RunModelSelectionService.validate` in the router's workspace) and refuses it
 with the check's message, then writes the three keys together.
 
-`readModelRoutingMode()` is the one reader of the mode, at each use:
-`{enabled, autoApprove, reason}`. `enabled` is **effectively on**: the switch is
-not `false` and the router's runtime and model are set. `reason` is `OFF` (the
-switch is off), `ROUTER_NOT_SET` (on, but no router), or null. `autoApprove` is
-true only while effectively on. Its readers: `ModelRouter.status`,
-`openDelegation` (once per delegation; its result carries `autoApprove`), the
-usage-limit detector and listener, `SwitchProposals.proposalFor` and
-`PersonSwitchRecorder`. A stored `false` stays off; no `.env` is rewritten.
+`readRoutingState()` returns `{enabled, autoApprove, reason}`. Routing is
+**effectively on** only when the switch is not false and a runtime and model
+are set. Otherwise the reason is `OFF` or `ROUTER_NOT_SET`, respectively.
+Auto-approve requires effective routing. No stored setting is rewritten.
+`readModelRoutingMode()` adds `timeLimitMs` for status and new requests.
+The detector and listener check the mode without reopening a running clock.
 
 The listener and the failed-turn card use the same `usageLimitAction` rule and
 the same active run's application ownership. For an inactive run the card
@@ -82,7 +81,7 @@ pick from `FallbackLaunchPort` with the router's failure). The receiver maps it
 to `AGENT_NEEDS_LAUNCH` with `needsLaunch[]` (`why: auto_approve_off`), and the
 delegating node shows the delegation card. No decision record is written for a
 proposal. A start on this node with auto-approve off applies the router's choice
-as today (W18, open with the founder).
+immediately. Auto-approve does not gate same-node starts (W18, DEC-020).
 
 The six reasons a candidate cannot run are defined in `launch-preferences/launch-unusable-reason.ts`.
 "Can run now" (`launch-preferences/launch-usability-check.ts`) checks the
@@ -101,20 +100,21 @@ until its reset). A skipped default becomes a launch note.
   the usage-limit chooser.
 - **One runtime request** (`domain/runtime-request.ts`) for starts and switches:
   the agents with why each needs a launch (and any runtime it must stay on),
-  covered Team members, the Task, the runtimes and models usable now, the launch
-  context (a start, or a switch with the failed launch) and the deadline. The
-  text (`services/runtime-request-text.ts`) is posted as a system notice from
-  `system.model_router` beginning "Runtime request <id>"; it lists each usable
-  model with its settings and allowed values,
-  and each agent's launches of the last 30 days and earlier switches with who
-  proposed and whether the person took it (read by `agentDefinitionId`).
-- **Budget.** 40 s (`ROUTING_BUDGET_MS`) from when the request opens, including
-  starting or restoring the router agent, waiting in the queue and preparing the request.
-  At a usage limit the answer is due 35 s after the failure (`ROUTER_DUE_AFTER_FAILURE_MS`).
-  Expiry ends the session even during startup. The reason distinguishes slow startup,
-  a busy queue, slow preparation and a posted request without a valid answer.
-  A late start does not post an expired request or cancel the shared agent.
-  A turn already posted still holds the queue until it finishes.
+  covered Team members and the Task when present. The notice from
+  `system.model_router` starts with "Runtime request <id>" and gives the time
+  remaining at dispatch. It supplies neither launch history nor a catalog.
+  The router calls `list_available_agent_runtimes` without arguments, then
+  with each chosen runtime for model settings. The server independently checks
+  the answer against the request's snapshot of usable launches.
+- **Budget.** The configured time includes startup, preparation and queueing.
+  A delegation opens the clock before reading runtime facts. It reserves ten
+  seconds inside the caller's remaining allowance for starting the run and
+  skips routing if fewer than ten seconds remain for it (`domain/start-window.ts`).
+  At a usage limit the clock begins at failure; the router is due five seconds
+  before the window closes. Expiry prevents a late post without cancelling a
+  shared startup. A posted turn holds the queue until it ends, even if its answer
+  timed out. Stopping or replacing the router or turning routing off can end
+  requests early.
 - **One request at a time** (`services/routing-request-queue.ts`): FIFO; the
   next request is posted only when the agent's run is idle.
 - **The answer.** The agent calls `propose_runtime_and_model({requestId,
@@ -129,12 +129,13 @@ until its reset). A skipped default becomes a launch note.
   its budget. The checked result is a `RouterChoice` (`domain/router-choice.ts`;
   not `RuntimeChoice`, which is `runtime_model`).
 - **Knowledge** is the router's own, in its semantic memory; no code reads a
-  knowledge file. Its template (`built-in-agents/templates/model-router/`) has
-  one "Runtime requests" section and names the semantic memory file into which
-  the router merges an old workspace `knowledge.md`. Its tools include
-  `run_bash` and `search_memory`. Learning from work journals is on the
-  user's request only: summarize and ask before recording, never as part of
-  answering a runtime request.
+  knowledge file. The built-in template's short `agent.md` directs requests to
+  `answer-runtime-request` and teaching to `learn-routing-knowledge`. The
+  instructions tell the router to read `model-routing-knowledge.md`, search
+  work journals with `search_memory` on a miss, and save what it learned
+  before listing runtimes. It can merge useful older workspace notes and
+  explain or correct its notes in chat. These are instructions, not a server
+  guarantee about which tools a model will call.
 - **The agent** (`services/model-router-agent.ts`). One run per node, created on
   first need from the built-in definition `autobyteus-model-router`, stored in
   `<appData>/model-routing/model-router-agent.json` with its launch; reused
@@ -163,12 +164,13 @@ the listener claims the run's open failure before it switches.
   stores a proposal: `SwitchProposals.propose(event, subject)`.
 - **`SwitchProposals`** (`services/switch-proposals.ts`) owns the card's
   preselection. `propose` reads the open failure (`TurnFailureClaims.openFailureOf`),
-  asks the chooser with `deadlineAt = failure.ts + 35 s` and appends the result
-  to `ProposalLog` (`stores/proposal-log.ts`,
-  `<appData>/model-routing/proposals_*.jsonl`, kept 90 days). `proposalFor(root,
-  agentRunId, turnId)` answers the card: the stored proposal (`READY`), or while
-  the mode would ask and `now < ts + 40 s`, `ASKING` with the history pick; after
-  that the history pick. `RunFailureFacts` (`compositions/run-failure-facts.ts`)
+  writes the fixed `askUntil` to `ProposalLog` (`stores/proposal-log.ts`,
+  `<appData>/model-routing/proposals_*.jsonl`, kept 90 days), then asks the
+  chooser. It writes the result only if the same failure remains open.
+  `proposalFor(root, agentRunId, turnId)` returns the stored result (`READY`),
+  or the history pick while waiting (`ASKING`). Expiry returns the fallback
+  with a timeout reason. At startup `repairAfterRestart` closes interrupted
+  requests; the next read computes the fallback rather than replaying them. `RunFailureFacts` (`compositions/run-failure-facts.ts`)
   reads a run that is not active (its memory folder, definition, whether an
   application owns it, workspace). Bound per process
   (`switch-proposals-binding.ts`; `requireSwitchProposals` throws when unbound).
@@ -191,7 +193,7 @@ the listener claims the run's open failure before it switches.
 ## Tools of the router's run
 
 Its template list: `list_available_agent_runtimes`, `propose_runtime_and_model`,
-`search_web`, `read_url`, `read_file`, `write_file`, `edit_file`, with no
+`search_memory`, `run_bash`, `search_web`, `read_url`, `read_file`, `write_file`, `edit_file`, with no
 collaboration tools (it is system-owned), plus the tools its runtime brings.
 
 ## Decision records
@@ -219,8 +221,8 @@ address, name, why and B's suggestion. The delegating node then holds the
 delegation at the delegation card
 ([remote_collaboration.md](remote_collaboration.md#the-delegation-card-autobyteus-771)).
 `availableAgentRuntimes` asks a peer what it can run now (its own
-`list_available_agent_runtimes` answer). A start request waits up to 50 s
-(`PEER_START_REQUEST_TIMEOUT_MS`); other peer calls keep 20 s.
+`list_available_agent_runtimes` answer). The peer start carries `answerWithinMs` inside the caller's tool
+deadline; see [Remote collaboration](remote_collaboration.md) for the margins.
 
 ## GraphQL
 
@@ -229,6 +231,7 @@ delegation at the delegation card
 - Queries: `modelRoutingStatus`, `modelRoutingDecisions(limit, before, source:
   ROUTER | NOT_ROUTER)`, `modelRoutingStatistics(period: DAYS_7 | DAYS_30 | ALL)`.
 - Mutations: `setModelRoutingEnabled(enabled)`, `setModelRoutingAutoApprove(enabled)`,
+  `setModelRoutingTimeLimit(minutes)` (status: `timeLimitMinutes`),
   `setModelRouterLaunch(runtimeKind, llmModelIdentifier, llmConfig: JSON)`,
   `openModelRouterAgent` (the run ID).
 
@@ -248,7 +251,9 @@ continuation also receives the recorder directly. `build-studio-server.ts` relea
 
 Studio application conversations resolve both bindings at use time. The SDK
 picker cannot refresh an interim suggestion, so `settledProposalFor` polls
-the card until ready (at most until the failure's 40-second deadline).
+until ready, the end of the card window, or 60 seconds from the read,
+whichever comes first. If still waiting it returns the current fallback;
+reopen the picker to see a later answer.
 The picker keeps the proposal's settings only for a listed model. After a
 committed switch for a failed turn, the application binding records the
 person's choice against the same agent or Team member. The standalone
@@ -266,5 +271,8 @@ exhaustion, SR-016 proposal-only branch), the remote collaboration tests for
 `tests/e2e/model-routing/model-routing-delegation.e2e.test.ts`,
 `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (see
 [Run Events: Tests](run_events.md#tests)), and the two-server remote
-delegation E2E under `tests/e2e/remote-collaboration/` for the delegation card. Web: the browser probe
+delegation E2E under `tests/e2e/remote-collaboration/` for the delegation card.
+The usage-limit suite includes the opt-in Sonnet cases UL-16, UL-23 and UL-31
+and separate timing checks (`RUN_ROUTING_WINDOW_E2E=1`). Web: MSP-771-1 in
+`tests/e2e/phone/mobile-shell-probe.mjs`, the switch settings cases and
 `autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs`.

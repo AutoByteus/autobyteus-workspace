@@ -167,8 +167,12 @@ build) answers 404, which the caller reads as unreachable (DESIGN.md rule 9).
 - **`PeerClient`** (`channel/peer-client.ts`, implements `RemoteRunChannel`): applies the pairing (a peer without a key
   is `PEER_NOT_PAIRED`, nothing sent), signs every request with `PeerRequestSigner` and reaches the peer through
   `PeerConnector` (directly at `address`, or, for a peer with a `machine`, only through the network relay of the
-  private network), sends with a 20 s bound (QR-102; a delegated-run start request waits up to 50 s,
-  `PEER_START_REQUEST_TIMEOUT_MS`, to fit the called node's 40 s routing), refuses an answer from a server that is not the
+  private network), normally waits up to 20 s (QR-102). For a delegated start,
+  `peerStartWindow` reserves 10 s inside the tool-call bound for transport, then
+  10 s inside the HTTP timeout for the response. The peer receives the remaining
+  `answerWithinMs` and reserves 10 s to start the copy before applying its
+  configured routing limit. An older sender without that field gets a 50 s
+  allowance including startup. The client refuses an answer from a server that is not the
   pinned peer, and words every refusal for the agent with the peer's name. A direct request
   opens its own connection (a dispatcher without keep-alive), so none reuses a socket to a peer
   process that restarted at the same address and fails with `fetch failed` (autobyteus-685 E-9, FU-A4);
@@ -416,7 +420,8 @@ a start with `needsLaunch`, the person chooses the launches on the delegating no
   then its router when Model Routing is effectively on there). With auto-approve off there, a target its defaults do
   not cover is `CollaboratorNeedsLaunchError` (before the generic `CollaboratorAddError` mapping), answered as
   `AGENT_NEEDS_LAUNCH` with the router's proposal as `suggestion`; no decision record is written for a proposal only.
-  With auto-approve on, its router decides and the run starts at once.
+  With auto-approve on, a valid router choice starts the run at once. If routing fails
+  and the peer still needs a launch, the person gets the card.
 - **Held, not refused.** `TaskDelegation.toPeerRun` returns the refusal with `launchNeeded`; `RemoteDelegation` holds
   it in **`PendingRemoteStarts`** (`agent-collaboration/execution/remote/pending-remote-starts.ts`) and the
   `delegate_task` call is answered at once `{delegated: false, pending_start_id, node, message}` ("waiting for the

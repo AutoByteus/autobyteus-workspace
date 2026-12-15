@@ -1027,15 +1027,16 @@ The behaviour is the [Model Routing contract](docs/model-routing-contract.md); t
 - **Internal workspace:** a workspace under `<appData>/internal-workspaces/`, where an internal agent the server runs
   works; listed only while internal agents are shown.
 - **Runtime request:** one system notice (sender `system.model_router`, "Runtime request <id>") sent to the Model
-  Router agent for one start or one usage limit (`RuntimeRequest`): the agents that need a launch with why, the
-  usable runtimes and models with each model's settings, their past launches and switches. Answered with
-  `propose_runtime_and_model`. One at a time: the next is sent when the agent is idle; 40 s each.
+  Router agent for one start or one usage limit (`RuntimeRequest`): the agents that need a launch, why and
+  how much time remains. The router reads its own knowledge and discovers runtimes and settings with its tools.
+  It answers with `propose_runtime_and_model`. Requests run one at a time. The configured limit (1–30 minutes,
+  default 10) includes queue time; delegations must also fit the caller's tool deadline.
 - **Router choice** (`RouterChoice`): the Model Router's checked answer for one agent: a launch, a task kind and a
   one-sentence reason (`choiceReason` in a launch source, because `reason` already names a skipped layer's reason).
   Not the delegating agent's Runtime choice.
 - **Switch proposal:** the launch a failed turn's card preselects at a usage limit, with who proposed it (`model_router`,
   `agent_history`, `node_fallback`), the reason and the router's failure; stored per failed turn
-  (`proposals_*.jsonl`). While the router is still asked (at most 40 s after the failure) the card says "Asking the
+  (`proposals_*.jsonl`). While the router is still asked (within the window opened at failure) the card says "Asking the
   Model Router…" with the history pick.
 - **Delegation card:** the card in a delegating agent's conversation for a delegation to another node that cannot get
   a launch there (that node has no usable default and its router may not decide); its `delegate_task` answers

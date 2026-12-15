@@ -2449,7 +2449,7 @@ llm_model_identifier, occurred_at }`
   agentRunId, turnId)`, `services/runContinuation/switchProposalReading.ts`;
   `activeContextStore.activeRunRoot` names the run's root). A `READY` proposal
   starts selected, with its settings; while the Model Router is asked (`ASKING`,
-  at most 40 s after the failure) the picker shows "Asking the Model Router…"
+  within the configured window measured from the failure) the picker shows "Asking the Model Router…"
   with the history pick selected and reads again every 3 s; then the router's
   proposal with its reason, or "The Model Router didn't answer". A selection the
   person made is never replaced by a later answer. A failure classified as a

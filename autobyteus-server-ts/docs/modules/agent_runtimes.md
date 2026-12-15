@@ -5,7 +5,11 @@
 `list_available_agent_runtimes({runtime})` uses `readOne` to query just that
 runtime, including the settings of models offered for new runs. A setting
 has a name, type and, when available, values or bounds, default and description.
-Omit the filter for the original list. A reported block can include a reset;
+Omit the filter for the full list without settings.
+A model can have both `blocked` (the provider's reading) and `exhausted`
+(the reporting node remembers a failed turn, until the indicated reset).
+The router avoids both. Only a provider block counts for error classification
+or rejecting an explicit launch on usage grounds. A reported block can include a reset;
 unknown usage is not a block. An unknown ID returns the known runtime names.
 See [choosing a launch](agent_tools.md#choosing-the-launch-of-a-delegated-run).
 
