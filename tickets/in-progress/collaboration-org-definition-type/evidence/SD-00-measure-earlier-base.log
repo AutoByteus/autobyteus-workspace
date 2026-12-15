@@ -1,0 +1,79 @@
+# SD-01 measure-before-design, candidate Round 22 (agent-collaboration -> agent-org-definition), 2026-12-15T17:40:33Z
+base origin/personal 7fa69d388fd3cdbe894ec5790d7ec017acac0139; throwaway commit on exp/r22 (removed)
+Only reader of ResolvedAgentOrgDefinition.definition: collaboration-handoff-compiler.ts:62-63 (.handoffs, .name)
+
+commit 27d2dcee08fdb1f97fc6bb48d62c326f9b505705
+Author: x <x@x>
+Date:   Tue Dec 15 17:38:38 2026 +0000
+
+    exp r22
+
+diff --git a/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts b/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
+index 1152a478ed..92dbfdb094 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
+@@ -1,4 +1,4 @@
+-import type { AgentOrgDefinition } from "../../agent-org-definition/domain/agent-org-definition.js";
++import type { CollaborationHandoff } from "../domain/collaboration-handoff.js";
+ import type {
+   ResolvedTeamDefinitionAgent,
+   ResolvedFlatTeamDefinition,
+@@ -24,7 +24,8 @@ export type ResolvedAgentOrgDefinitionMember =
+   | ResolvedAgentOrgDefinitionTeam;
+ 
+ export type ResolvedAgentOrgDefinition = Readonly<{
+-  definition: AgentOrgDefinition;
++  /** What collaboration reads of the Org definition: its name and its handoffs (the Org definition resolver supplies the definition). */
++  definition: Readonly<{ name: string; handoffs: readonly CollaborationHandoff[] }>;
+   definitionId: string;
+   members: readonly ResolvedAgentOrgDefinitionMember[];
+ }>;
+
+## check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 7fa69d388fd3cdbe894ec5790d7ec017acac0139
+base:      7fa69d388fd3cdbe894ec5790d7ec017acac0139
+candidate: 27d2dcee08fdb1f97fc6bb48d62c326f9b505705 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4817 source files in 17 scopes (base), 4817 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2387; depth 1 83/672/72 -> 83/671/71; depth 2 306/1951/112 -> 306/1950/112; depth 3 397/2496/132 -> 397/2495/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1652; depth 1 21/72/11; depth 2 169/976/70; depth 3 212/1226/79
+  total pairs: depth 1 86 -> 85; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: agent-collaboration <-> agent-org-definition
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## typecheck
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 57.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## vitest (7 files)
+ Test Files  7 passed (7)
+      Tests  57 passed (57)
+
+## emitted JS
+emitted JS identical: true 77 77
