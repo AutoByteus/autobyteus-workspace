@@ -26,3 +26,9 @@ DEC-004 authorizes finalization only. No ticket branch publication under project
 ## Integrated gates
 
 Strict graph on c3d410cccb (target/base origin/personal 61b7307c06): 86/224/258 unchanged, zero new pairs and no findings. Contract outputs matched; GraphQL generated output current. Both typechecks passed with zero production errors and test baselines 848/275 server and 85/35 web. SQLite experimental and Nuxt duplicate import notices unrelated. Licensing, artifact hygiene, test catalog (3,654 files) and Secret Gate passed.
+
+## Repository finalization
+
+Archived under tickets/done/collaboration-stories-launches on codex/collaboration-stories-launches as 3e7254382b. After ticket secret scan and re-fetch, merged with --no-ff on finalize/collaboration-stories-launches as d319c214302de0da87d8cd4e67b65dd2698ceac4. Verified parent two equals the ticket, parent one equals 61b7307c06 and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD d319c21430, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Contract, codegen, typechecks and integrated behavioral evidence stand; only this ticket's records changed after integration.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from 7fa69d388f to d319c21430. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback: git revert -m 1 d319c21430 restores the stale model and expectations; no external rollback.

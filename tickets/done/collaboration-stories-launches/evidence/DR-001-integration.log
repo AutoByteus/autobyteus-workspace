@@ -113,3 +113,7 @@ autobyteus-web/generated/graphql.ts is current.
 [typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.1s
 [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
 [typecheck] PASS
+# Integrated delegation unit totals (same run as above)
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Duration  9.13s (transform 5.08s, setup 628ms, import 7.19s, tests 52ms, environment 0ms)
