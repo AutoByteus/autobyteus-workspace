@@ -1,0 +1,17 @@
+# IMP-10-scope | db7ec490f2 | 2026-12-15T07:32:05Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/etag-111-5hzfkE/scope.py
+base ef1543f079c3517599485a969ea432e2e3b57156 HEAD db7ec490f2b5eec8f861ea6f6163b8104ceae16c
+ .../api/rest/user-files/user-file-routes.test.ts   | 44 ++++++++++++++++++++--
+ 1 file changed, 41 insertions(+), 3 deletions(-)
+All deleted lines:
+    const rewrite = (write: (body: string) => void) => {
+      fs.utimesSync(filePath, second, second);
+      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body));
+26 existing assertion lines preserved in order; 7 new assertion lines
+PASS: unchanged replacement, same-tick issue named, no src or other test changed
+Non-ticket code from prior IMP-12 to baseline:
+ .github/release-notes/release-notes.md             | 36 ++++++++++++----------
+ .../updates/update-notifications-schema.test.ts    |  8 ++---
+ autobyteus-web/package.json                        |  2 +-
+ 3 files changed, 24 insertions(+), 22 deletions(-)
+# exit 0
