@@ -1,0 +1,10 @@
+# API-13c-mdns-relevance | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-15T00:07:29Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/mdns-relevance.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+imports of the changed test file, of runs-in-container or of the composition in the mDNS test (0 = none): 0
+its imports:
+1:import { describe, expect, it } from "vitest";
+2:import { LocalNetworkAnnouncer } from "../../../src/private-network/local-network-announcer.js";
+3:import { LocalNetworkBrowser } from "../../../src/private-network/local-network-browser.js";
+# exit 0  (2026-12-15T00:07:29Z)

@@ -1,0 +1,86 @@
+# API-07-mutants | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:16:01Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+=== control: unmutated HEAD, same command
+   result: exit 0; Test Files  2 passed (2) Tests  15 passed (15) 
+   failing cases: 0
+
+=== M1: the stand-in is removed (the real /.dockerenv check answers)
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +// removed 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  2 failed | 13 passed (15) 
+   failing cases: 2
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+   reverted; tracked changes: 0
+
+=== M2: the stand-in answers true (a container)
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => true })); 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  2 failed | 13 passed (15) 
+   failing cases: 2
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+   reverted; tracked changes: 0
+
+=== M3: the stand-in throws when asked (shows who asks)
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => { throw new Error("stand-in asked"); } })); 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  2 failed | 13 passed (15) 
+   failing cases: 2
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+   reverted; tracked changes: 0
+
+=== M4: the mocked path is mistyped (runs-in-containers.js: the mock does not apply)
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +vi.mock("../../../src/server-addressing/runs-in-containers.js", () => ({ runsInContainer: () => false })); 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  2 failed | 13 passed (15) 
+   failing cases: 2
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   FAILS: private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+   reverted; tracked changes: 0
+
+=== M5: the stand-in answers undefined (falsy, not a boolean)
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => undefined as never })); 
+   result: exit 0; Test Files  2 passed (2) Tests  15 passed (15) 
+   failing cases: 0
+   reverted; tracked changes: 0
+
+=== M6: the mocked path is written without .js (the same module)
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +vi.mock("../../../src/server-addressing/runs-in-container", () => ({ runsInContainer: () => false })); 
+   result: exit 0; Test Files  2 passed (2) Tests  15 passed (15) 
+   failing cases: 0
+   reverted; tracked changes: 0
+
+=== M7: the factory has no runsInContainer export
+   diff: -vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false })); +vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({})); 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  9 passed (9) 
+   failing cases: 0
+   reverted; tracked changes: 0
+
+=== S1: source: the role never answers the container state
+   diff: -    if (this.dependencies.runsInContainer?.()) return overview("container"); +    if (false) return overview("container"); 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  1 failed | 14 passed (15) 
+   failing cases: 1
+   FAILS: private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the card's VPN state, in the rule order container → not routed → in use → changed → off → o
+   reverted; tracked changes: 0
+
+=== S2: source: the container state is named notRouted
+   diff: -    if (this.dependencies.runsInContainer?.()) return overview("container"); +    if (this.dependencies.runsInContainer?.()) return overview("notRouted"); 
+   result: exit 1; Test Files  1 failed | 1 passed (2) Tests  1 failed | 14 passed (15) 
+   failing cases: 1
+   FAILS: private-network-role.test.ts > PrivateNetworkRole > a routed provider (autobyteus-736 C-2, C-2a) > the card's VPN state, in the rule order container → not routed → in use → changed → off → o
+   reverted; tracked changes: 0
+
+=== S3: source: the composition does not pass runsInContainer to the role (wiring dropped)
+   diff: -  const role = new PrivateNetworkRole({ extensions: input.extensions, hostVpns: () => readHostVpns(), runsInContainer, changed }); +  const role = new PrivateNetworkRole({ extensions: input.extensions, hostVpns: () => readHostVpns(), changed }); 
+   result: exit 0; Test Files  2 passed (2) Tests  15 passed (15) 
+   failing cases: 0
+   reverted; tracked changes: 0
+
+=== S3b: the same dropped wiring against the BASE version of the resolver test file, in this container (what the pair pinned before)
+   the test file is the base's: stand-in lines 0
+   result: exit 0; Test Files  2 passed (2) Tests  15 passed (15) 
+   failing cases: 0
+   reverted; tracked changes: 0
+
+final: HEAD 070d4f121e367cdfc4735fc2bb9739aaf8015bb3; tracked changes 0
+# exit 0  (2026-12-14T23:16:59Z)

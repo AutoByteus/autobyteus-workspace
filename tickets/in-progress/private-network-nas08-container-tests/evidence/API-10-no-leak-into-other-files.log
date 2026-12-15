@@ -1,0 +1,30 @@
+# API-10-no-leak-into-other-files | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:19:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/leak.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+=== the machine: fs.existsSync('/.dockerenv') = true
+
+######## X: consumers + probe, WITHOUT the changed file (default isolation)
+PROBE real runsInContainer() = true; fs.existsSync('/.dockerenv') = true
+Test Files  11 passed (11)
+Tests  129 passed (129)
+
+######## Y: the SAME files WITH the changed file, one invocation (default isolation: pool forks, one process per file)
+PROBE real runsInContainer() = true; fs.existsSync('/.dockerenv') = true
+Test Files  12 passed (12)
+Tests  135 passed (135)
+file order in Y: private-network/private-network-resolver.test.ts extensions/extension-manager.test.ts private-network/provider-switch.test.ts remote-collaboration/remote-collaboration/peer-pairing.test.ts remote-collaboration/remote-collaboration/peer-directory.test.ts remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts peers-to-node-keys/peers-to-node-keys-migration.test.ts remote-access/node-network-service.test.ts node-access/network-admission.test.ts private-network/private-network-role.test.ts extensions/extension-availability.test.ts private-network/zz-probe-no-leak.test.ts 
+cases in X: 129; in Y without the changed file's own six: 129; changed file's own cases in Y: 6
+failing in X: 0; failing in Y: 0
+the consumers' and the probe's cases are identical with and without the changed file in the run: yes
+
+######## Z (control, informational): the same invocation as Y with --no-isolate (the stand-in may now be seen by later files)
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines 8ms
+× tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers 3ms
+PROBE real runsInContainer() = true; fs.existsSync('/.dockerenv') = true
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+Test Files  1 failed | 11 passed (12)
+Tests  2 failed | 133 passed (135)
+
+probe file removed: yes; tracked changes: 0; untracked in autobyteus-server-ts/tests: 0
+# exit 0  (2026-12-14T23:20:12Z)
