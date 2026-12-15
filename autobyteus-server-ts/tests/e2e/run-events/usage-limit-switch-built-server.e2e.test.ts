@@ -59,7 +59,8 @@
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_USAGE_LIMIT_SWITCH_E2E=1 \
  *     pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch
  * Optional: USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR keeps a JSON receipt per case.
- * UL-23 V32 live router learning (synthetic indexed journal only) uses the same gates; run alone with -t UL-23.
+ * UL-23 V32 instruction-based learning: use the same live gates as UL-16, synthetic indexed journals only.
+ * Run alone with -t UL-23 in three separate invocations with separate receipt directories; inspect each summary.
  * UL-16 also needs RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
  * (`provider.anthropic.api-key`); it runs alone with `-t UL-16`, about 2 minutes.
  */
@@ -90,7 +91,7 @@ const EVIDENCE_DIR = process.env.USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR?.trim() || 
 const MODEL_KEY = "usage-limit-fixture";
 /** The usage-limit switch removed by autobyteus-675; the node's `.env` keeps it set to false (W8). */
 const STORED_OLD_SWITCH = "AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED";
-/** UL-16: a live Model Router on Claude Agent SDK; its key comes only from the test vault. */
+/** UL-16/23: a live Model Router on Claude Agent SDK; its key comes only from the test vault. */
 const VAULT = capturedTestVaultSetting();
 const LIVE_ROUTER = process.env.RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER === "1" && Boolean(VAULT);
 const CODEX_MODEL = "gpt-e2e";
@@ -306,7 +307,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   beforeAll(async () => {
     await fs.access(path.join(SERVER_DIR, "dist", "app.js"));
     await model.listen();
-    // UL-16 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
+    // UL-16/23 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
     node = await TestNode.create({ LMSTUDIO_HOSTS: model.origin,
       ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT!, CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" } : {}) });
     await agyUsage("Retiring test model");
@@ -1213,8 +1214,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
 
 
   // V32 runs alone on an empty test-owned node. The journal and every actor are synthetic.
-  it.skipIf(!LIVE_ROUTER)("UL-23 live router learns from the indexed test journal only after permission (V32)", async () => {
-    const seen: Json = {};
+  it.skipIf(!LIVE_ROUTER)("UL-23 live router records and explains a journal lesson, then reads it before proposing (V32)", async () => {
+    const seen: Json = { acceptance: "instruction-based", teacher: "sonnet", reader: "haiku" };
     evidence["UL-23"] = seen;
     const knowledge = "model-routing-knowledge.md";
     const file = path.join(node.root, "memory", "semantic", "autobyteus-model-router", knowledge);
@@ -1261,22 +1262,18 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const reply = steps.filter(row => row.role === "assistant").map(row => row.content).join(" ");
     seen.steps = steps.filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
     seen.summary = reply;
-    const prior = await readKnowledge();
-    seen.beforeApproval = Buffer.byteLength(prior);
+    const saved = await readKnowledge();
+    seen.saved = { bytes: Buffer.byteLength(saved), topic: /marigold/i.test(saved), sonnet: /sonnet/i.test(saved) };
     seen.foundEarlier = steps.some(row => row.kind === "tool_call" && /search_memory$/.test(row.toolName) && row.toolStatus === "success"
       && JSON.stringify(row.toolResult).includes(earlier));
-    seen.earlyLesson = /sonnet/i.test(prior);
     expect(seen.foundEarlier).toBe(true);
-    expect(seen.beforeApproval, "the summary is not permission to write").toBe(0);
-    expect(reply).toMatch(/sonnet/i);
-    // A conditional offer ("If you want, I can create...") also leaves the decision to the person.
-    expect(reply, "ask before recording").toMatch(/(?:record|remember|store|save|keep|note|add|knowledge|memory|write).{0,220}[?]|confirm|permission|approval|let me know|if you (?:want|like|wish)/i);
-    const accepted = await turn(teacher, "Yes, record that for Marigold newsletter writers in your semantic memory.");
-    seen.accepted = accepted.filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
-    const saved = await readKnowledge();
-    seen.saved = { bytes: Buffer.byteLength(saved), topic: saved.includes(topic), sonnet: /sonnet/i.test(saved) };
     expect(saved).toMatch(/sonnet/i);
     expect(saved).toMatch(/marigold/i);
+    // DEC-026: one response, no confirmation turn. Inspect the summary in each receipt for the actual lesson.
+    expect(reply).toMatch(/sonnet/i);
+    expect(reply, "the router says what it recorded").toMatch(
+      /\b(recorded|saved|stored|noted|added|wrote|written|logged|updated|remembered|captured|documented|kept|committed|filed)\b/i,
+    );
     // A new conversation cannot get the lesson from the teacher's chat.
     const reader = await openRouter("haiku");
     expect(reader).not.toBe(teacher);
@@ -1298,10 +1295,14 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       }, "stored proposal from fresh router");
       seen.runtimeRequest = rows.some(row => row.kind === "system_task_notification" && /^Runtime request rq_/.test(row.content ?? ""));
       const calls = rows.filter(row => row.kind === "tool_call");
-      const read = calls.findIndex(row => row.toolStatus === "success" && JSON.stringify(row.toolArgs).includes(knowledge)
-        && /sonnet/i.test(JSON.stringify(row.toolResult)));
-      const proposed = calls.findIndex(row => /propose_runtime_and_model$/.test(row.toolName));
-      seen.request = { calls: calls.map(row => ({ name: row.toolName, status: row.toolStatus })), read, proposed, record };
+      const trace = calls.map(row => ({
+        name: row.toolName, status: row.toolStatus,
+        namedFile: JSON.stringify(row.toolArgs).includes(knowledge),
+        returnedLesson: /sonnet/i.test(JSON.stringify(row.toolResult)) && /marigold/i.test(JSON.stringify(row.toolResult)),
+      }));
+      const read = trace.findIndex(call => call.status === "success" && call.namedFile && call.returnedLesson);
+      const proposed = trace.findIndex(call => /propose_runtime_and_model$/.test(call.name));
+      seen.request = { calls: trace, read, proposed, record };
       expect(seen.runtimeRequest).toBe(true);
       expect(read, "the fresh router read the saved lesson before proposing").toBeGreaterThanOrEqual(0);
       expect(proposed).toBeGreaterThan(read);
