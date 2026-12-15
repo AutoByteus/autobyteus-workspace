@@ -1,5 +1,9 @@
 # autobyteus-844 — application chat model change and continuation
 
+**DR-002 — AC-001–016 verified.** Integrated product ba2c8579a1; beta v1.5.18-beta.1, four SDKs 0.5.0, [prerequisite](../autobyteus-844-tavily-test-vault/handoff-summary.md), Lead Radar v1.3.0 e395d8e and signed listing 8c5ddcd. One approved real search passed. Isolated update from 1.2.2 preserved work and ran 1.3.0, fresh install also passed. No stable AutoByteus cut or change to installed apps. [Final release evidence](release-deployment-report.md). The earlier hold below is historical.
+
+## Previous checkpoints
+
 Large / High. SR-006 → ARCH-REV-003 Pass → IR-002 → CRR-002 Pass → API-REV-001 95% → CRR-003 Pass. SR-007 adds delivery only. The new panel keeps the failure, can continue once (including a change of runtime) without replay and permits an idle model change for this conversation alone. Lead Radar uses the search work queue. Old node/app combinations retain the original behavior. No data migration.
 
 - Integration: 8491bc9549 plus origin/personal 940936fd26 → c035ab8fb0, then the release records through 8606de951c. No 771. Lead Radar 81d0c87 on main 20900be. Evidence and impact checks sufficient for AC-001–015; no user check. See [report](release-deployment-report.md), [docs](docs-sync-report.md), [notes](release-notes.md), [revisions](delivery-revision-record.md).

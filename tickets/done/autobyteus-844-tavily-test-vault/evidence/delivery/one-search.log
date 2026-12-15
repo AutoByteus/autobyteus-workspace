@@ -1,0 +1,23 @@
+AC-T5 | 2026-12-15 13:12:32 CET | macOS arm64 Node 22 | AutoByteus ed51757be7 / Lead Radar e395d8e
+Archive a5c6b03b2791d94eee3985fdac79f8b6fd63e93f53b0e7fdf9857303d35e3eeb
+Isolated HOME, selected test vault, ephemeral loopback Studio node; synthetic prompt, live Codex, real Tavily.
+node_modules/.bin/vite-node tests/e2e/live/live-full-run.ts - codex-default cal.com 600 real
+13:12  up 2 days,  6:01, 9 users, load averages: 36.27 45.26 47.82
+exit 0
+node up http://127.0.0.1:52876 runtime=codex (package default) tavily=real
+set key 200
+startSearch 200
+done stage=writing_drafts kind=- leads=12 companies=0 drafts=5
+"status": "done"
+"failureKind": null
+the key found in node output or responses: false
+cleaned
+trace: running stage=writing_drafts kind=- leads=12 companies=0 drafts=0
+trace: running stage=finding_posts kind=- leads=0 companies=0 drafts=0
+trace: done stage=writing_drafts kind=- leads=12 companies=0 drafts=5
+trace: running stage=reading_product kind=- leads=0 companies=0 drafts=0
+trace: set key 200
+trace: startSearch 200
+observed diagnostic keyword: missing
+verified quotes 12
+PASS
