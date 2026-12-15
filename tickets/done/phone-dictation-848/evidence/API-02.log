@@ -1,0 +1,514 @@
+# API-02 2026-12-15 macOS arm64 Node v22.23.1 40412bd0e9 env -i temporary HOME. pnpm -C autobyteus-web test:e2e:composer-voice-lifetime
+{
+  "startedAt": "2026-12-15T12:51:56.352Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "webDir": "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e/autobyteus-web",
+  "fixturePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e/autobyteus-web/tests/e2e/fixtures/composer-voice-lifetime.page.vue",
+  "pagePath": "/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e/autobyteus-web/pages/api-e2e-composer-voice-lifetime.vue",
+  "cases": {
+    "B-001": {
+      "result": "Pass",
+      "description": "Run caller survives repeated publications and Stop appends once/no Send",
+      "observations": {
+        "initial": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": true,
+          "transcribing": false,
+          "captureStats": true,
+          "level": 0.9709095358848572,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "key": "composer-nx70v3zsmj",
+          "current": true,
+          "publications": 0,
+          "wrappersChanged": 0,
+          "sends": 0,
+          "stops": 0,
+          "cancellations": 0,
+          "transcribe": 0,
+          "tracks": [
+            "live"
+          ],
+          "audioContexts": [
+            "running"
+          ],
+          "wavs": [],
+          "diagnostics": null,
+          "outcome": "recording",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 3,
+          "wrappersChanged": 3,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 315692,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 48000,
+              "samples": 157824
+            }
+          ],
+          "diagnostics": {
+            "inputSampleRate": 48000,
+            "wavSampleRate": 48000,
+            "durationMs": 3288,
+            "rms": 0.22523290834309836,
+            "peak": 1,
+            "sampleCount": 157824
+          },
+          "outcome": "transcript-ready",
+          "error": null,
+          "leadDraft": "existing draft dictated words",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-002": {
+      "result": "Pass",
+      "description": "Chat 390px viewport keyboard Start/Stop retains draft and no Send",
+      "observations": {
+        "kind": "chat",
+        "visible": true,
+        "focused": "lead",
+        "starting": false,
+        "recording": false,
+        "transcribing": false,
+        "captureStats": false,
+        "level": 0,
+        "pendingMedia": false,
+        "pendingTranscribe": false,
+        "publications": 1,
+        "wrappersChanged": 1,
+        "sends": 0,
+        "stops": 1,
+        "cancellations": 0,
+        "transcribe": 1,
+        "tracks": [
+          "ended"
+        ],
+        "audioContexts": [
+          "closed"
+        ],
+        "wavs": [
+          {
+            "byteLength": 11564,
+            "riff": 1380533830,
+            "wave": 1463899717,
+            "rate": 48000,
+            "samples": 5760
+          }
+        ],
+        "diagnostics": {
+          "inputSampleRate": 48000,
+          "wavSampleRate": 48000,
+          "durationMs": 120,
+          "rms": 0.5808823496351809,
+          "peak": 1,
+          "sampleCount": 5760
+        },
+        "outcome": "transcript-ready",
+        "error": null,
+        "leadDraft": "existing draft dictated words",
+        "reviewerDraft": ""
+      }
+    },
+    "B-003": {
+      "result": "Pass",
+      "description": "Publication during deferred native microphone acquisition preserves startup",
+      "observations": {
+        "pending": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": true,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": true,
+          "pendingTranscribe": false,
+          "key": "composer-rmpp9d5fwt",
+          "current": true,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 0,
+          "cancellations": 0,
+          "transcribe": 0,
+          "tracks": [
+            "live"
+          ],
+          "audioContexts": [],
+          "wavs": [],
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 9516,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 48000,
+              "samples": 4736
+            }
+          ],
+          "diagnostics": {
+            "inputSampleRate": 48000,
+            "wavSampleRate": 48000,
+            "durationMs": 99,
+            "rms": 0.549362616540096,
+            "peak": 0.9999999403953552,
+            "sampleCount": 4736
+          },
+          "outcome": "transcript-ready",
+          "error": null,
+          "leadDraft": "existing draft dictated words",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-004": {
+      "result": "Pass",
+      "description": "Genuine member change during startup disposes late acquired native stream",
+      "observations": {
+        "kind": "run",
+        "visible": true,
+        "focused": "reviewer",
+        "starting": false,
+        "recording": false,
+        "transcribing": false,
+        "captureStats": false,
+        "level": 0,
+        "pendingMedia": false,
+        "pendingTranscribe": false,
+        "publications": 0,
+        "wrappersChanged": 0,
+        "sends": 0,
+        "stops": 0,
+        "cancellations": 1,
+        "transcribe": 0,
+        "tracks": [
+          "ended"
+        ],
+        "audioContexts": [],
+        "wavs": [],
+        "error": null,
+        "leadDraft": "existing draft",
+        "reviewerDraft": ""
+      }
+    },
+    "B-005": {
+      "result": "Pass",
+      "description": "Publication during pending transcription preserves once-only append",
+      "observations": {
+        "pending": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": true,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": true,
+          "key": "composer-zmaopeqdm3",
+          "current": true,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 6956,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 48000,
+              "samples": 3456
+            }
+          ],
+          "diagnostics": null,
+          "outcome": "transcribing",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "lead",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 1,
+          "wrappersChanged": 1,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 0,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 6956,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 48000,
+              "samples": 3456
+            }
+          ],
+          "diagnostics": {
+            "inputSampleRate": 48000,
+            "wavSampleRate": 48000,
+            "durationMs": 72,
+            "rms": 0.5517407221657388,
+            "peak": 1,
+            "sampleCount": 3456
+          },
+          "outcome": "transcript-ready",
+          "error": null,
+          "leadDraft": "existing draft dictated words",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-006": {
+      "result": "Pass",
+      "description": "Genuine member switch rejects late pending transcription",
+      "observations": {
+        "cancelled": {
+          "kind": "run",
+          "visible": true,
+          "focused": "reviewer",
+          "starting": false,
+          "recording": false,
+          "transcribing": true,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": true,
+          "publications": 0,
+          "wrappersChanged": 0,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 1,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 6956,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 48000,
+              "samples": 3456
+            }
+          ],
+          "diagnostics": null,
+          "outcome": "transcribing",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        },
+        "final": {
+          "kind": "run",
+          "visible": true,
+          "focused": "reviewer",
+          "starting": false,
+          "recording": false,
+          "transcribing": false,
+          "captureStats": false,
+          "level": 0,
+          "pendingMedia": false,
+          "pendingTranscribe": false,
+          "publications": 0,
+          "wrappersChanged": 0,
+          "sends": 0,
+          "stops": 1,
+          "cancellations": 1,
+          "transcribe": 1,
+          "tracks": [
+            "ended"
+          ],
+          "audioContexts": [
+            "closed"
+          ],
+          "wavs": [
+            {
+              "byteLength": 6956,
+              "riff": 1380533830,
+              "wave": 1463899717,
+              "rate": 48000,
+              "samples": 3456
+            }
+          ],
+          "diagnostics": null,
+          "outcome": "transcribing",
+          "error": null,
+          "leadDraft": "existing draft",
+          "reviewerDraft": ""
+        }
+      }
+    },
+    "B-007": {
+      "result": "Pass",
+      "description": "Composer teardown cancels and disposes actual native capture",
+      "observations": {
+        "kind": "run",
+        "visible": false,
+        "focused": "lead",
+        "starting": false,
+        "recording": false,
+        "transcribing": false,
+        "captureStats": false,
+        "level": 0,
+        "pendingMedia": false,
+        "pendingTranscribe": false,
+        "publications": 0,
+        "wrappersChanged": 0,
+        "sends": 0,
+        "stops": 0,
+        "cancellations": 1,
+        "transcribe": 0,
+        "tracks": [
+          "ended"
+        ],
+        "audioContexts": [
+          "closed"
+        ],
+        "wavs": [],
+        "diagnostics": null,
+        "outcome": "recording",
+        "error": null,
+        "leadDraft": "existing draft",
+        "reviewerDraft": ""
+      }
+    }
+  },
+  "pageErrors": [],
+  "apiRequests": [],
+  "cleanup": {
+    "renderer": {
+      "kind": "run",
+      "visible": false,
+      "focused": "lead",
+      "starting": false,
+      "recording": false,
+      "transcribing": false,
+      "captureStats": false,
+      "level": 0,
+      "pendingMedia": false,
+      "pendingTranscribe": false,
+      "publications": 0,
+      "wrappersChanged": 0,
+      "sends": 0,
+      "stops": 0,
+      "cancellations": 1,
+      "transcribe": 0,
+      "tracks": [
+        "ended"
+      ],
+      "audioContexts": [
+        "closed"
+      ],
+      "wavs": [],
+      "diagnostics": null,
+      "outcome": "recording",
+      "error": null,
+      "leadDraft": "existing draft",
+      "reviewerDraft": ""
+    },
+    "browser": {
+      "result": "closed",
+      "pid": 82824
+    },
+    "dev": {
+      "result": "terminated",
+      "pid": 79606,
+      "exitCode": 0,
+      "signal": null,
+      "groupExited": true,
+      "portClosed": true
+    },
+    "page": "removed"
+  },
+  "failures": [],
+  "port": 64702,
+  "baseUrl": "http://127.0.0.1:64702",
+  "devPid": 79606,
+  "browserPid": 82824,
+  "browserVersion": "159.0.8154.59",
+  "result": "Pass",
+  "finishedAt": "2026-12-15T12:52:24.445Z"
+}

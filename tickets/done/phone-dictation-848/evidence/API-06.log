@@ -1,0 +1,64 @@
+# API-06 2026-12-15 macOS arm64 Node v22.23.1 ea75c7f11c env -i temporary HOME. clean pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py; pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3633 test files in 65 groups, 718 folder lines; OK
+catalog=0
+Licensing is consistent.
+Tracked files scanned: 9978
+license=0
+Repository artifact hygiene check passed.
+Tracked files scanned: 124481
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+hygiene=0
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848-api-e2e
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 9498dbb4fc6b503ddfb92cb38175a552ea32fb07
+base:      fffc6a9fa7556992155839cc812ec3eea22d8a63
+candidate: ea75c7f11cc5e68edc0be14301c9c61014f55f7e (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4813 source files in 17 scopes (base), 4816 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2385 -> 2386; depth 1 83/676/76; depth 2 306/1953/113 -> 306/1954/113; depth 3 397/2498/133 -> 397/2499/133
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1650 -> 1652; depth 1 21/72/11; depth 2 169/977/70 -> 169/976/70; depth 3 212/1227/79 -> 212/1226/79
+  total pairs: depth 1 90; depth 2 225; depth 3 259
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+  folders at depth 2 of autobyteus-web: unchanged, 95 members; prior groups [95]; members that were in no cyclic group: none
+    new edge inside the group: services/extensions -> types  T/V/D 1/0/0  autobyteus-web/services/extensions/extensionActionClient.ts:3 -> autobyteus-web/types/voiceInput.ts (T)
+    new edge inside the group: services/extensions -> utils/remoteAccess  T/V/D 0/1/0  autobyteus-web/services/extensions/extensionActionClient.ts:2 -> autobyteus-web/utils/remoteAccess/authorizedTransport.ts (V)
+    new edge inside the group: stores/voiceInput -> services/liveStreamLifecycle  T/V/D 0/1/0  autobyteus-web/stores/voiceInput/phoneDictationHome.ts:1 -> autobyteus-web/services/liveStreamLifecycle/pageResumeSignal.ts (V)
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [109]; members that were in no cyclic group: none
+    new edge inside the group: services/extensions -> types  T/V/D 1/0/0  autobyteus-web/services/extensions/extensionActionClient.ts:3 -> autobyteus-web/types/voiceInput.ts (T)
+    new edge inside the group: services/extensions -> utils/remoteAccess  T/V/D 0/1/0  autobyteus-web/services/extensions/extensionActionClient.ts:2 -> autobyteus-web/utils/remoteAccess/authorizedTransport.ts (V)
+    new edge inside the group: stores/voiceInput -> services/liveStreamLifecycle  T/V/D 0/1/0  autobyteus-web/stores/voiceInput/phoneDictationHome.ts:1 -> autobyteus-web/services/liveStreamLifecycle/pageResumeSignal.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+cycles=0

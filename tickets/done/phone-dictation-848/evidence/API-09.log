@@ -1,0 +1,203 @@
+2026-12-15 CET 5f48dfda01 CRR-003 macOS arm64. Android 15 (headless AVD AB848api, WebView 124.0.6367.219). Android app and test APK: ./gradlew --no-daemon --max-workers=1 :app:assembleDebug :app:assembleDebugAndroidTest. adb -s emulator-5788 shell am instrument -w -e class org.autobyteus.mobile.web.DictationTest org.autobyteus.mobile.test/androidx.test.runner.AndroidJUnitRunner. Temporary androidTest instrumentation: replace only MainActivity's coordinator makeRecorder before use, injecting VoiceRecorder(VoiceAudioInput) at 640 bytes / 20 ms, 16kHz mono s16le + trailing silence, -no-audio; saves test node entry and passes real pairing link through openPage. No permission override within test. Uses WebView.evaluateJavascript for taps and visible state. "agent/team/org" open by live run id in test tree; target can show the first row behind the foreground view on Android; parent field from foreground subtitle and screenshots disambiguate. No auth, transcript or raw audio from a person.
+Early first startup produced can't-reach before emulator network available, then a 10s JS callback timeout on repeated load (harness). Relaunched instrumentation against same boot, refreshed link. Status captured from UI and test-owned node; lower-case 'voice' means pressing the current toggle, 'late' replays Stop of prior id. "dialogue" only checks visible conversation for the spoken phrase outside the textarea.
+API-09: emulator only. 14:38 Fact Checker and Delivery Team absent; install signed extension via owner at 14:38:24, Org absent while installing. Home, model ready while away. Another MainActivity started on foreground command, backed out twice to original (same page). Visibility returns and availability checked again. OS Back dismissed first prompt, then tap Don't allow (adb USER_SET, granted=false). API-07 after adb pm grant. After 3 successes: lost = read returns -3. HOME, am start --activity-reorder-to-front. Switch = showNodeList, BACK. Play = playMedia (same-origin synthetic URL, MediaPlayerActivity observed; cancellation at player handoff, not playable-file quality), BACK. Late Stop after each; leave Team for Agent then return. Silence injected. Owner setExtensionEnabled(false) during record, on again, temporary unreachable proxy inside throwaway emulator ONLY (settings put global http_proxy 127.0.0.1:65534; reset :0); reload during capture; owner remove while recording (busy during teardown; next Stop after removal rejected, button hidden). All text synthetic. adb logcat -d had 0 matches for phrase 'summarize the meeting', WAV base64 pattern or wavBase64 at 14:44:04.
+Harness result (not a green JUnit run): all actions and observations completed at 14:44:20. The disposable driver then failed closing ActivityScenario after an extra activity had been created and dismissed. No user action or assertion pending at close. Device stopped and deleted separately. Keep manual journey evidence; do not infer harness success:
+org.autobyteus.mobile.web.DictationTest:
+Error in journey(org.autobyteus.mobile.web.DictationTest):
+java.lang.NullPointerException: Current state was null unexpectedly. Last stage = STARTED
+	at androidx.test.internal.util.Checks.checkNotNull(Checks.java:50)
+	at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:657)
+	at androidx.test.core.app.ActivityScenario.close(ActivityScenario.java:421)
+	at kotlin.io.CloseableKt.closeFinally(Closeable.kt:56)
+	at org.autobyteus.mobile.web.DictationTest.journey(DictationTest.kt:57)
+
+
+Time: 381.022
+There was 1 failure:
+1) journey(org.autobyteus.mobile.web.DictationTest)
+java.lang.NullPointerException: Current state was null unexpectedly. Last stage = STARTED
+	at androidx.test.internal.util.Checks.checkNotNull(Checks.java:50)
+	at androidx.test.core.app.ActivityScenario.moveToState(ActivityScenario.java:657)
+	at androidx.test.core.app.ActivityScenario.close(ActivityScenario.java:421)
+	at kotlin.io.CloseableKt.closeFinally(Closeable.kt:56)
+	at org.autobyteus.mobile.web.DictationTest.journey(DictationTest.kt:57)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+Time CET | test instruction | target / parent | visible | draft | voice | message | last event(s) | requests N1,N2 (WebView performance records since navigation)
+14:38:05 load True
+14:38:10 | state | Fact Checker / - | visible | None | - | - | [] | {('N1', 200): 1}
+14:38:15 | agent | Fact Checker / - | visible | None | - | - | [] | {('N1', 200): 1}
+14:38:17 | state | Fact Checker / Idle | visible | '' | - | - | [] | {('N1', 200): 2}
+14:38:22 | back | Fact Checker / Idle | visible | '' | - | - | [] | {('N1', 200): 2}
+14:38:23 | team | Fact Checker / - | visible | None | - | - | [] | {('N1', 200): 2}
+14:38:24 | state | Fact Checker / Stopped · in Delivery Team | visible | '' | - | - | [] | {('N1', 200): 3}
+14:38:29 | back | Fact Checker / Stopped · in Delivery Team | visible | '' | - | - | [] | {('N1', 200): 3}
+14:38:30 | org | Fact Checker / - | visible | None | - | - | [] | {('N1', 200): 3}
+14:38:31 | state | Fact Checker / Stopped · in Delivery Org | visible | '' | - | - | [] | {('N1', 200): 4}
+14:38:39 | state | Fact Checker / Stopped · in Delivery Org | hidden | '' | - | - | [['visible', 'hidden']] | {('N1', 200): 4}
+14:40:12 | state | Fact Checker / Stopped · in Delivery Org | hidden | '' | - | - | [['visible', 'hidden']] | {('N1', 200): 4}
+14:40:19 | state | Fact Checker / Stopped · in Delivery Org | hidden | '' | - | - | [['visible', 'hidden']] | {('N1', 200): 4}
+14:40:30 | state | Fact Checker / Stopped · in Delivery Org | hidden | '' | - | - | [['visible', 'hidden']] | {('N1', 200): 4}
+14:40:35 | state | Fact Checker / Stopped · in Delivery Org | visible | '' | Start voice input | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 5}
+14:40:40 | type:Original | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Start voice input | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 5}
+14:40:41 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Start voice input | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 5}
+14:40:42 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Starting microphone... | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 5}
+14:40:49 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Starting microphone... | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 5}
+14:40:56 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Start voice input | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingFailed', 'PERMISSION_DENIED'], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:40:57 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Start voice input | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingFailed', 'PERMISSION_DENIED'], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:40:59 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Starting microphone... | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingFailed', 'PERMISSION_DENIED'], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:41:12 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Start voice input | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingFailed', 'PERMISSION_DENIED'], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:41:13 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Start voice input | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingFailed', 'PERMISSION_DENIED'], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:41:16 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Stop recording | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingStarted', ''], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:41:22 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Original' | Stop recording | - | [['recordingStarted', ''], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', 200): 5}
+14:41:24 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Original Please summarize the meeting notes.' | Start voice input | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 5, ('N2', 200): 1}
+14:41:29 | type:Edited | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 5, ('N2', 200): 1}
+14:41:30 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 5, ('N2', 200): 1}
+14:41:30 | back | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 5, ('N2', 200): 1}
+14:41:31 | agent | Fact Checker / - | visible | None | - | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 5, ('N2', 200): 1}
+14:41:32 | type:AgentDraft | Fact Checker / Idle | visible | 'AgentDraft' | Start voice input | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 6, ('N2', 200): 1}
+14:41:32 | voice | Fact Checker / Idle | visible | 'AgentDraft' | Start voice input | - | [['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."], ['recordingFinished', 365288]] | {('N1', 200): 6, ('N2', 200): 1}
+14:41:35 | voice | Fact Checker / Idle | visible | 'AgentDraft' | Stop recording | - | [['recordingFinished', 365288], ['recordingStarted', '']] | {('N1', 200): 6, ('N2', 200): 1}
+14:41:37 | state | Fact Checker / Idle | visible | 'AgentDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 6, ('N2', 200): 2}
+14:41:44 | type:EditedAgent | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 6, ('N2', 200): 2}
+14:41:44 | state | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 6, ('N2', 200): 2}
+14:41:45 | back | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 6, ('N2', 200): 2}
+14:41:45 | team | Fact Checker / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 6, ('N2', 200): 2}
+14:41:47 | type:TeamDraft | Fact Checker / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 7, ('N2', 200): 2}
+14:41:48 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 98192]] | {('N1', 200): 7, ('N2', 200): 2}
+14:41:51 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'TeamDraft' | Stop recording | - | [['recordingFinished', 98192], ['recordingStarted', '']] | {('N1', 200): 7, ('N2', 200): 2}
+14:41:53 | state | Fact Checker / Stopped · in Delivery Team | visible | 'TeamDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 133180]] | {('N1', 200): 7, ('N2', 200): 3}
+14:41:53 | type:EditedTeam | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 133180]] | {('N1', 200): 7, ('N2', 200): 3}
+14:41:53 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 133180]] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:03 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 133180]] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:04 lost True
+14:42:04 | late | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:05 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:05 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:06 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | Recording was interrupted, for example by a call. Nothing was sent. | [['toast', 'Recording was interrupted, for example by a call. Nothing was sent.'], ['recordingStarted', '']] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:09 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:14 | state | Fact Checker / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording stopped because AutoByteus left the screen. Nothing was sent. | [['visible', 'hidden'], ['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.']] | {('N1', 200): 7, ('N2', 200): 3}
+14:42:16 | late | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.'], ['visible', 'visible']] | {('N1', 200): 8, ('N2', 200): 3}
+14:42:17 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.'], ['visible', 'visible']] | {('N1', 200): 8, ('N2', 200): 3}
+14:42:26 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.'], ['visible', 'visible']] | {('N1', 200): 8, ('N2', 200): 3}
+14:42:27 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['visible', 'visible'], ['recordingStarted', '']] | {('N1', 200): 8, ('N2', 200): 3}
+14:42:28 | switch | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['visible', 'visible'], ['recordingStarted', '']] | {('N1', 200): 8, ('N2', 200): 3}
+14:42:29 | late | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording stopped because AutoByteus left the screen. Nothing was sent. | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 9, ('N2', 200): 3}
+14:42:30 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording stopped because AutoByteus left the screen. Nothing was sent. | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 9, ('N2', 200): 3}
+14:42:35 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['visible', 'visible'], ['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.']] | {('N1', 200): 9, ('N2', 200): 3}
+14:42:36 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.'], ['recordingStarted', '']] | {('N1', 200): 9, ('N2', 200): 3}
+14:42:36 | play | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.'], ['recordingStarted', '']] | {('N1', 200): 9, ('N2', 200): 3}
+14:42:38 | late | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 10, ('N2', 200): 3}
+14:42:39 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 10, ('N2', 200): 3}
+14:42:39 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', 200): 10, ('N2', 200): 3}
+14:42:40 | back | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'visible'], ['recordingStarted', '']] | {('N1', 200): 10, ('N2', 200): 3}
+14:42:41 | agent | Fact Checker / - | visible | None | - | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 10, ('N2', 200): 3}
+14:42:42 | late | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 11, ('N2', 200): 3}
+14:42:42 | state | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 11, ('N2', 200): 3}
+14:42:48 | back | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 11, ('N2', 200): 3}
+14:42:48 | team | Fact Checker / - | visible | None | - | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 11, ('N2', 200): 3}
+14:42:50 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 12, ('N2', 200): 3}
+14:42:50 silent True
+14:42:50 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', 200): 12, ('N2', 200): 3}
+14:42:53 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Recording was interrupted, for example by a call. Nothing was sent.'], ['recordingStarted', '']] | {('N1', 200): 12, ('N2', 200): 3}
+14:42:54 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | No speech detected. | [['recordingFinished', 106728], ['toast', 'No speech detected.']] | {('N1', 200): 12, ('N2', 200): 4}
+14:43:01 speech True
+14:43:01 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingFinished', 106728], ['toast', 'No speech detected.']] | {('N1', 200): 12, ('N2', 200): 4}
+14:43:02 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'No speech detected.'], ['recordingStarted', '']] | {('N1', 200): 12, ('N2', 200): 4}
+14:43:04 | voice | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'No speech detected.'], ['recordingStarted', '']] | {('N1', 200): 12, ('N2', 200): 4}
+14:43:05 | state | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | - | Voice Input is off on this node. | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 13, ('N2', 200): 4, ('N2', 409): 1}
+14:43:06 | back | Fact Checker / Stopped · in Delivery Team | visible | 'EditedTeam' | - | Voice Input is off on this node. | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 13, ('N2', 200): 4, ('N2', 409): 1}
+14:43:07 | agent | Fact Checker / - | visible | None | - | Voice Input is off on this node. | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 13, ('N2', 200): 4, ('N2', 409): 1}
+14:43:08 | state | Fact Checker / Idle | visible | 'EditedAgent' | - | Voice Input is off on this node. | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 14, ('N2', 200): 4, ('N2', 409): 1}
+14:43:15 | back | Fact Checker / Idle | visible | 'EditedAgent' | - | - | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 14, ('N2', 200): 4, ('N2', 409): 1}
+14:43:16 | org | Fact Checker / - | visible | None | - | - | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 14, ('N2', 200): 4, ('N2', 409): 1}
+14:43:17 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | - | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1}
+14:43:17 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | - | [['recordingFinished', 108432], ['toast', 'Voice Input is off on this node.']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1}
+14:43:18 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Stop recording | - | [['toast', 'Voice Input is off on this node.'], ['recordingStarted', '']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1}
+14:43:31 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Stop recording | - | [['toast', 'Voice Input is off on this node.'], ['recordingStarted', '']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1}
+14:43:32 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | Could not reach the node. Check your connection and try again. | [['recordingFinished', 317500], ['toast', 'Could not reach the node. Check your connection and try again.']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1, ('N2', 0): 1}
+14:43:44 | voice | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Start voice input | - | [['recordingFinished', 317500], ['toast', 'Could not reach the node. Check your connection and try again.']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1, ('N2', 0): 1}
+14:43:45 | state | Fact Checker / Stopped · in Delivery Org | visible | 'Edited' | Stop recording | - | [['toast', 'Could not reach the node. Check your connection and try again.'], ['recordingStarted', '']] | {('N1', 200): 15, ('N2', 200): 4, ('N2', 409): 1, ('N2', 0): 1}
+14:43:46 reload True
+14:43:49 | state | Fact Checker / - | visible | None | - | - | [] | {('N1', 200): 1}
+14:43:50 | agent | Fact Checker / - | visible | None | - | - | [] | {('N1', 200): 1}
+14:43:51 | state | Fact Checker / Idle | visible | '' | Start voice input | - | [] | {('N1', 200): 2}
+14:43:59 | type:Keep | Fact Checker / Idle | visible | 'Keep' | Start voice input | - | [] | {('N1', 200): 2}
+14:44:00 | voice | Fact Checker / Idle | visible | 'Keep' | Start voice input | - | [] | {('N1', 200): 2}
+14:44:01 | state | Fact Checker / Idle | visible | 'Keep' | Stop recording | - | [['recordingStarted', '']] | {('N1', 200): 2}
+14:44:04 | voice | Fact Checker / Idle | visible | 'Keep' | Stop recording | - | [['recordingStarted', '']] | {('N1', 200): 2}
+14:44:06 | state | Fact Checker / Idle | visible | 'Keep' | Start voice input | Voice Input is busy. Try again shortly. | [['recordingFinished', 126352], ['toast', 'Voice Input is busy. Try again shortly.']] | {('N1', 200): 2, ('N2', 409): 1}
+14:44:11 | voice | Fact Checker / Idle | visible | 'Keep' | Start voice input | - | [['recordingFinished', 126352], ['toast', 'Voice Input is busy. Try again shortly.']] | {('N1', 200): 2, ('N2', 409): 1}
+14:44:12 | state | Fact Checker / Idle | visible | 'Keep' | Stop recording | - | [['toast', 'Voice Input is busy. Try again shortly.'], ['recordingStarted', '']] | {('N1', 200): 2, ('N2', 409): 1}
+14:44:18 | voice | Fact Checker / Idle | visible | 'Keep' | Stop recording | - | [['toast', 'Voice Input is busy. Try again shortly.'], ['recordingStarted', '']] | {('N1', 200): 2, ('N2', 409): 1}
+14:44:19 | state | Fact Checker / Idle | visible | 'Keep' | - | Voice Input is not installed on this node. | [['recordingFinished', 260328], ['toast', 'Voice Input is not installed on this node.']] | {('N1', 200): 3, ('N2', 409): 1, ('N2', 404): 1}
+14:44:20 end None
+Server access records, CET
+14:38:07.601 GET /rest/voice-input 200
+14:38:15.894 GET /rest/voice-input 200
+14:38:23.482 GET /rest/voice-input 200
+14:38:30.817 GET /rest/voice-input 200
+14:40:12.326 GET /rest/voice-input 200
+14:40:34.351 GET /rest/voice-input 200
+14:41:23.485 POST /rest/voice-input/transcribe 200
+14:41:31.053 GET /rest/voice-input 200
+14:41:36.209 POST /rest/voice-input/transcribe 200
+14:41:45.765 GET /rest/voice-input 200
+14:41:52.247 POST /rest/voice-input/transcribe 200
+14:42:15.195 GET /rest/voice-input 200
+14:42:29.075 GET /rest/voice-input 200
+14:42:37.902 GET /rest/voice-input 200
+14:42:41.224 GET /rest/voice-input 200
+14:42:48.936 GET /rest/voice-input 200
+14:42:53.254 POST /rest/voice-input/transcribe 200
+14:43:04.874 POST /rest/voice-input/transcribe 409
+14:43:04.906 GET /rest/voice-input 200
+14:43:07.128 GET /rest/voice-input 200
+14:43:15.981 GET /rest/voice-input 200
+14:43:48.605 GET /rest/voice-input 200
+14:43:50.541 GET /rest/voice-input 200
+14:44:04.468 POST /rest/voice-input/transcribe 409
+14:44:18.879 POST /rest/voice-input/transcribe 404
+14:44:18.885 GET /rest/voice-input 200
+server-alpha.log: 0 lines with fixture phrase or WAV patterns
+server.log: 0 lines with fixture phrase or WAV patterns
+Bridge and visibility events as first observed in page sample after action (finished value = base64 character count), no bodies:
+14:38:39 visible hidden
+14:40:35 visible visible
+14:40:56 recordingFailed PERMISSION_DENIED
+14:41:12 recordingFailed PERMISSION_DENIED
+14:41:16 recordingStarted
+14:41:24 recordingFinished 365288
+14:41:35 recordingStarted
+14:41:37 recordingFinished 98192
+14:41:51 recordingStarted
+14:41:53 recordingFinished 133180
+14:42:04 recordingStarted
+14:42:04 recordingEnded INTERRUPTED
+14:42:06 recordingStarted
+14:42:14 recordingEnded BACKGROUND
+14:42:14 visible hidden
+14:42:16 visible visible
+14:42:27 recordingStarted
+14:42:29 recordingEnded BACKGROUND
+14:42:29 visible hidden
+14:42:29 visible visible
+14:42:36 recordingStarted
+14:42:38 recordingEnded INTERRUPTED
+14:42:38 visible hidden
+14:42:38 visible visible
+14:42:40 recordingStarted
+14:42:53 recordingStarted
+14:42:54 recordingFinished 106728
+14:43:02 recordingStarted
+14:43:05 recordingFinished 108432
+14:43:18 recordingStarted
+14:43:32 recordingFinished 317500
+14:43:45 recordingStarted
+14:44:01 recordingStarted
+14:44:06 recordingFinished 126352
+14:44:12 recordingStarted
+14:44:19 recordingFinished 260328
+Shared driver teardown: see API-09.log for ActivityScenario.close error after last observation (not a JUnit pass).

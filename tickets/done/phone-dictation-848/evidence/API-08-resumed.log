@@ -1,0 +1,46 @@
+2026-12-15 CET 5f48dfda01 CRR-003, test source and product retained from API-08c. iPhone 17 iOS 26.1 simulator CCFFC585-E6C8-4B42-A4DF-8182FCDA65AA; Android device deleted before boot. DEC-014 per 2473f8d60b: run despite load, no parallel heavy run of ours, no rebuild. simctl install of retained AutoByteus.app, privacy revoke microphone, xcodebuild -xctestrun <retained>/AutoByteusMobile_iphonesimulator26.1-arm64.xctestrun -destination 'platform=iOS Simulator,id=<private>' -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileAppHostedTests/DictationTests/testJourney test-without-building.
+Production AutoByteusWebViewController and ShellBridgeHandler, test delegate; WKWebsiteDataStore HTTP CONNECT to test-only origin 10.0.2.2:55450; own paired node and signed Voice Input. Hosted test creates ShellVoiceRecorder through the makeRecorder factory with synthetic voice input only (44.1 kHz mono float, 882 frames/20ms, silence after speech). Uses actual OS permission/session and production conversion. UI actions evaluated on page in WKWebView. WebKit performance responseStatus null; real GET/POST responses in server access excerpt in local time. No host mic. All text generated for this case.
+API-08: previously paired app resumed from persistent WK storage after system permission change, same origin. Press voice start then Stop, check draft, edit and leave/reopen.
+Time CET | test instruction | target / parent | visible | draft | voice | message | last event(s) | requests N1,N2 (WebView performance records since navigation)
+15:21:00 setup None
+15:21:00 load True
+15:21:04 | state | - / - | visible | None | - | - | [] | {('N1', None): 1}
+15:21:04 | team | - / - | visible | None | - | - | [] | {('N1', None): 1}
+15:21:06 | state | lead / Stopped · in Delivery Team | visible | '' | Start voice input | - | [] | {('N1', None): 2}
+15:21:10 | type:TeamDraft | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [] | {('N1', None): 2}
+15:21:10 | voice | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [] | {('N1', None): 2}
+15:21:13 | state | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Stop recording | - | [['recordingStarted', '']] | {('N1', None): 2}
+15:21:13 | voice | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Stop recording | - | [['recordingStarted', '']] | {('N1', None): 2}
+15:21:15 | state | lead / Stopped · in Delivery Team | visible | 'TeamDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:22 | type:EditedTeam | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:22 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:22 | back | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:23 | org | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:24 | type:OrgDraft | planner / Stopped · in Delivery Org | visible | 'OrgDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 3, ('N2', None): 1}
+15:21:24 | voice | planner / Stopped · in Delivery Org | visible | 'OrgDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 3, ('N2', None): 1}
+15:21:27 | voice | planner / Stopped · in Delivery Org | visible | 'OrgDraft' | Stop recording | - | [['recordingFinished', 132328], ['recordingStarted', '']] | {('N1', None): 3, ('N2', None): 1}
+15:21:29 | state | planner / Stopped · in Delivery Org | visible | 'OrgDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 3, ('N2', None): 2}
+15:21:39 | back | planner / Stopped · in Delivery Org | visible | 'OrgDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 3, ('N2', None): 2}
+15:21:40 | agent | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 3, ('N2', None): 2}
+15:21:42 | type:AgentDraft | Fact Checker / Idle | visible | 'AgentDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 2}
+15:21:42 | voice | Fact Checker / Idle | visible | 'AgentDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 2}
+15:21:45 | voice | Fact Checker / Idle | visible | 'AgentDraft' | Stop recording | - | [['recordingFinished', 122940], ['recordingStarted', '']] | {('N1', None): 4, ('N2', None): 2}
+15:21:46 | state | Fact Checker / Idle | visible | 'AgentDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:21:58 | type:EditedAgent | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:21:58 | back | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:21:59 | team | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:22:00 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 5, ('N2', None): 3}
+15:18:01.819 GET /rest/voice-input 200
+15:18:08.360 GET /rest/voice-input 200
+15:18:16.986 GET /rest/voice-input 200
+15:19:38.712 GET /rest/voice-input 200
+15:21:01.201 GET /rest/voice-input 200
+15:21:04.784 GET /rest/voice-input 200
+15:21:14.482 POST /rest/voice-input/transcribe 200
+15:21:23.370 GET /rest/voice-input 200
+15:21:28.019 POST /rest/voice-input/transcribe 200
+15:21:40.609 GET /rest/voice-input 200
+15:21:45.743 POST /rest/voice-input/transcribe 200
+15:21:59.055 GET /rest/voice-input 200
+server-alpha.log: 0 lines with fixture phrase or WAV patterns
+server.log: 0 lines with fixture phrase or WAV patterns

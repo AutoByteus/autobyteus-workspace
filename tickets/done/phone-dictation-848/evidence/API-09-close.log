@@ -1,0 +1,41 @@
+# API-09 harness teardown, 2026-12-15 5f48dfda01. AndroidX test core 1.6.1 and monitor 1.7.1 installed AAR classes.jar. javap -p -c -l ActivityScenario, ActivityScenario$1, ActivityInvoker. No device rerun.
+      14: invokestatic  #5                  // Method android/content/Intent.makeMainActivity:(Landroid/content/ComponentName;)Landroid/content/Intent;
+      91: invokeinterface #26,  2           // InterfaceMethod androidx/test/internal/platform/app/ActivityInvoker.getIntentForActivity:(Ljava/lang/Class;)Landroid/content/Intent;
+       6: invokevirtual #80                 // Method android/content/Intent.getAction:()Ljava/lang/String;
+      10: invokevirtual #80                 // Method android/content/Intent.getAction:()Ljava/lang/String;
+     117: invokevirtual #87                 // Method android/content/Intent.getCategories:()Ljava/util/Set;
+     121: invokevirtual #87                 // Method android/content/Intent.getCategories:()Ljava/util/Set;
+      18: ldc           #97                 // String Current state was null unexpectedly. Last stage = %s
+      line 657: 14
+      line 657: 34
+      17: ldc           #6                  // String Activity lifecycle changed event received but ignored because the intent does not match. startActivityIntent=%s, activity.getIntent()=%s, activity=%s
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractSharedText(intent)?.takeIf { it.isNotBlank() }?.let { flow.connect(it, EntryForm.Shared) }
+14:40 first unqualified am start created another MainActivity; BACK twice restored original. 14:42 after HOME, adb shell am start --activity-reorder-to-front -n org.autobyteus.mobile/.MainActivity reported:
+Starting: Intent { flg=0x20000 cmp=org.autobyteus.mobile/.MainActivity }
+Warning: Activity not started, its current task has been brought to the front
+No action/category supplied. Model replay (Python using extracted AndroidX map, not a second run).
+import re,pathlib
+d=pathlib.Path(__file__).parent
+scenario=(d/'scenario.txt').read_text()
+init=scenario.split('static {};')[-1]
+mapping=dict(zip(re.findall('lifecycle/Stage[.]([A-Z]+):',init),re.findall('Lifecycle[$]State[.]([A-Z]+):',init)))
+assert 'Current state was null unexpectedly. Last stage = %s' in scenario
+assert 'Activity lifecycle changed event received but ignored because the intent does not match' in (d/'observer.txt').read_text()
+assert 'android/content/Intent.getAction:' in scenario and 'android/content/Intent.getCategories:' in scenario
+print('AndroidX STEADY_STATES extracted from javap:',mapping)
+launcher=('MAIN', 'LAUNCHER')
+for intent in [(None,None), launcher]:
+ # Model of a re-foreground through onStart -> onNewIntent + setIntent -> onResume.
+ last='STARTED'
+ if intent==launcher:last='RESUMED'
+ state=mapping.get(last)
+ print('resume action/category',intent,'last observed stage',last,'steady state',state)
+ assert (state=='RESUMED')==(intent==launcher)
+AndroidX STEADY_STATES extracted from javap: {'RESUMED': 'RESUMED', 'PAUSED': 'STARTED', 'STOPPED': 'CREATED', 'DESTROYED': 'DESTROYED'}
+resume action/category (None, None) last observed stage STARTED steady state None
+resume action/category ('MAIN', 'LAUNCHER') last observed stage RESUMED steady state RESUMED
+Corrected private launch helper (not executed again):
+ap(){ adb shell am start --activity-reorder-to-front -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n org.autobyteus.mobile/.MainActivity >/dev/null; }

@@ -29,7 +29,7 @@ const props = defineProps<{
   source?: Exclude<VoiceInputRecordingSource, 'settings-test'>;
   disabled?: boolean;
   large?: boolean;
-  /** 32px circle (Chat footer) instead of the run-view 36px button. */
+  /** 32px circle (Chat footer) instead of the run-view 36px button (the message composer sets its own size). */
   compact?: boolean;
 }>();
 
@@ -38,8 +38,7 @@ const {t} = useLocalization();
 
 const ownsOperation = computed(() => Boolean(props.target && voiceInputStore.transcriptTarget?.key === props.target.key));
 const otherBusy = computed(() => !ownsOperation.value && (voiceInputStore.isStarting || voiceInputStore.isRecording || voiceInputStore.isTranscribing));
-const isVisible = computed(() => voiceInputStore.isAvailable
-  || ownsOperation.value);
+const isVisible = computed(() => voiceInputStore.isVoiceButtonShownFor(props.target?.key));
 
 const voiceButtonTitle = computed(() => {
   if (voiceInputStore.isStarting) {
@@ -71,7 +70,7 @@ const handleVoiceAction = async () => {
 };
 
 onMounted(() => {
-  // A voice surface reads this computer's Voice Input again when it appears (design AR-001).
+  // A voice surface reads the dictation node's Voice Input again when it appears (design AR-001; autobyteus-848 N-1).
   if (voiceInputStore.initialized) void voiceInputStore.refreshAvailability();
   else void voiceInputStore.initialize();
 });

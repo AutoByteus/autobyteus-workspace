@@ -473,10 +473,7 @@ uploadStore.uploadAttachment = async ({ file }) => {
 const nativeFetch = window.fetch.bind(window);
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input instanceof Request ? input.url : input);
-  if (url.endsWith('/graphql') && String(init?.body ?? '').includes('GetExtensions')) {
-    return new Response(JSON.stringify({ data: { extensions: { catalog: 'verified', platform: 'darwin-arm64',
-      extensions: [{ id: 'voice-input', state: 'installed', enabled: true, ready: true }] } } }), { headers: { 'content-type': 'application/json' } });
-  }
+  if (url.endsWith('/rest/voice-input')) return Response.json({ available: true });
   return nativeFetch(input, init);
 };
 void voiceInputStore.refreshAvailability();

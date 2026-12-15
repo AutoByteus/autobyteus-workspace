@@ -1,10 +1,10 @@
 // @vitest-environment node
 /**
  * Voice Input on the extension foundation, renderer to node (autobyteus-516 DS-002, DS-004; AC-002, AC-007): the
- * renderer's voice store reads this computer's Voice Input from the embedded node and sends the recording to the
- * node's real action route, whose real Extension Manager installed a test-signed `voice-input` package (its server
- * part answers like the voice runtime) from a test-signed catalog. Controlled doubles: the GraphQL read (it returns
- * the manager's own list) and the HTTP hop (`fetch` goes through Fastify's `inject` into the real route). The real
+ * renderer's voice store reads whether the embedded node can dictate (autobyteus-848 N-1) and sends the recording to the
+ * node's real dictation route (N-2), whose real Extension Manager installed a test-signed `voice-input` package (its
+ * server part answers like the voice runtime) from a test-signed catalog. Controlled doubles: the capture (a recorded
+ * WAV) and the HTTP hop (`fetch` goes through Fastify's `inject` into the real routes). The real
  * voice server part and runtime are proved in AutoByteus/autobyteus-extensions and the server's real-release test.
  * Node environment: the Nuxt test environment's module runner cannot import a server part by file URL with a query.
  */
@@ -24,25 +24,12 @@ import {
   extensionRoutesApp,
 } from '../../../../autobyteus-server-ts/tests/fixtures/extension-packages'
 
-const { addToastMock, manager, inFlightLists } = vi.hoisted(() => ({
-  addToastMock: vi.fn(), manager: { current: null as ExtensionManager | null }, inFlightLists: new Set<Promise<unknown>>(),
+const { addToastMock, manager, inFlightRequests } = vi.hoisted(() => ({
+  addToastMock: vi.fn(), manager: { current: null as ExtensionManager | null }, inFlightRequests: new Set<Promise<unknown>>(),
 }))
 vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: addToastMock }) }))
 vi.mock('~/stores/nodeStore', () => ({
   useNodeStore: () => ({ getEntryById: (id: string) => (id === 'embedded-local' ? { id, baseUrl: 'http://127.0.0.1:29695' } : null) }),
-}))
-// The store's own refresh after EXTENSION_OFF is not awaited (product behavior), so its list can still be running when a
-// test ends. Each list is recorded here and the teardown waits for it: a list that ran after stopAll() would load the
-// server part again from the folder being removed (autobyteus-751 API-04, baseline fix).
-vi.mock('~/services/nodeCollaboration/directNodeApolloClient', () => ({
-  directNodeApolloClient: () => ({
-    query: () => {
-      const list = (async () => ({ data: { extensions: await manager.current!.list({ refreshCatalog: false }) } }))()
-      inFlightLists.add(list)
-      list.then(() => inFlightLists.delete(list), () => inFlightLists.delete(list))
-      return list
-    },
-  }),
 }))
 
 import { useVoiceInputStore } from '~/stores/voiceInputStore'
@@ -68,17 +55,21 @@ export default {
   },
 };`
 
-describe('voice input extension integration (renderer → node action route → Extension Manager)', () => {
+describe('voice input extension integration (renderer → node dictation routes → Extension Manager)', () => {
   let root: string
   let app: Awaited<ReturnType<typeof extensionRoutesApp>>
 
+  /** A recording in progress whose stop gives these bytes (the web capture's own tests cover the microphone). */
   const capture = (store: ReturnType<typeof useVoiceInputStore>, bytes: number[]) => {
-    store.audioWorklet = { port: { postMessage: vi.fn(() => queueMicrotask(() => store.flushPromiseResolve?.({
-      audioData: new Uint8Array(bytes).buffer,
-      diagnostics: { inputSampleRate: 48000, wavSampleRate: 48000, durationMs: 1000, rms: 0.03, peak: 0.4, sampleCount: 48000 },
-    }))) } } as any
-    store.stream = { getTracks: () => [{ stop: vi.fn() }] } as any
-    store.audioContext = { close: vi.fn().mockResolvedValue(undefined) } as any
+    store.capture = {
+      start: vi.fn(),
+      finish: vi.fn(async () => ({
+        wav: new Uint8Array(bytes).buffer,
+        diagnostics: { inputSampleRate: 48000, wavSampleRate: 48000, durationMs: 1000, rms: 0.03, peak: 0.4, sampleCount: 48000 },
+        limitReached: false,
+      })),
+      cancel: vi.fn(async () => undefined),
+    }
     store.isRecording = true
     store.recordingSource = 'composer'
   }
@@ -97,18 +88,25 @@ describe('voice input extension integration (renderer → node action route → 
       catalogSource: { url: CATALOG_URL, publicKeyPem: publisher.publicKeyPem }, fetch: web.fetch,
     })
     app = await extensionRoutesApp(manager.current!)
-    vi.stubGlobal('fetch', async (input: string, init: RequestInit) => {
-      const url = new URL(input)
-      const answer = await app.inject({
-        method: init.method as 'POST', url: url.pathname, headers: init.headers as Record<string, string>,
-        payload: init.body instanceof ArrayBuffer ? Buffer.from(init.body) : (init.body as string),
-      })
-      return new Response(answer.body, { status: answer.statusCode, headers: { 'content-type': String(answer.headers['content-type']) } })
+    // The store's own refresh after EXTENSION_OFF is not awaited (product behavior), so its request can still be running
+    // when a test ends. Each request is recorded here and the teardown waits for it: a list that ran after stopAll() would
+    // load the server part again from the folder being removed (autobyteus-751 API-04, baseline fix).
+    vi.stubGlobal('fetch', (input: string, init: RequestInit = {}) => {
+      const request = (async () => {
+        const answer = await app.inject({
+          method: (init.method ?? 'GET') as 'POST', url: new URL(input).pathname, headers: Object.fromEntries(new Headers(init.headers).entries()),
+          payload: init.body instanceof ArrayBuffer ? Buffer.from(init.body) : (init.body as string | undefined),
+        })
+        return new Response(answer.body, { status: answer.statusCode, headers: { 'content-type': String(answer.headers['content-type']) } })
+      })()
+      inFlightRequests.add(request)
+      request.then(() => inFlightRequests.delete(request), () => inFlightRequests.delete(request))
+      return request
     })
   })
 
   afterEach(async () => {
-    while (inFlightLists.size) await Promise.allSettled([...inFlightLists])
+    while (inFlightRequests.size) await Promise.allSettled([...inFlightRequests])
     vi.unstubAllGlobals()
     await app.close()
     await manager.current?.stopAll()

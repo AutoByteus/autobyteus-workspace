@@ -24,6 +24,18 @@ final class MediaAudioSessionTests: XCTestCase {
         XCTAssertEqual(session.mode, .default)
     }
 
+    func testRecordingAndPlaybackRestoreTheEarlierCategory() {
+        let media = MediaAudioSession(session: session)
+        XCTAssertTrue(media.beginRecording())
+        XCTAssertEqual(session.category, .record)
+        XCTAssertTrue(media.end())
+        XCTAssertEqual(session.category, .ambient)
+        XCTAssertTrue(media.begin())
+        XCTAssertEqual(session.category, .playback)
+        XCTAssertTrue(media.end())
+        XCTAssertEqual(session.category, .ambient)
+    }
+
     func testEndingTwiceOrWithoutABeginChangesNothing() throws {
         let media = MediaAudioSession(session: session)
         XCTAssertTrue(media.end())

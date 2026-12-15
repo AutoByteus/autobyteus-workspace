@@ -33,6 +33,10 @@ describe("route permissions", () => {
     expect(permitted(http("GET", "/rest/files/*"))).toEqual(["owner", "phone"]);
     // autobyteus-669: a definition's package picture, the default rule (a peer cannot read it).
     expect(permitted(http("GET", "/rest/definition-avatars/:kind/:definitionId"))).toEqual(["owner", "phone"]);
+    // autobyteus-848 N-1/N-2: the dictation routes are not extension routes, so the default holds (NAS-79 to NAS-82).
+    expect(permitted(http("GET", "/rest/voice-input"))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", "/rest/voice-input/transcribe"))).toEqual(["owner", "phone"]);
+    expect(permitted(http("POST", "/rest/extensions/:id/actions/:action"))).toEqual(["owner"]);
     expect(permitted(http("POST", "/graphql"))).toEqual(["owner", "phone"]);
     expect(permitted(http("GET", "/graphql"))).toEqual(["owner", "phone"]);
     expect(permitted(upgrade("/ws/a-socket-added-later"))).toEqual(["owner"]);

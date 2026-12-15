@@ -1,0 +1,68 @@
+# IMP-11-gates | autobyteus-848 | macOS arm64 | 2026-12-15 | ab5a2774f4
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# Run the commands below (clean environment).
+# Raw: /tmp/848-gates2.log
+
+=== python3 scripts/check_licensing.py ===
+Licensing is consistent.
+Tracked files scanned: 9973
+rc=0
+=== python3 scripts/check_repository_artifact_hygiene.py ===
+Repository artifact hygiene check passed.
+Tracked files scanned: 124442
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+rc=0
+=== pnpm check:test-catalog ===
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3630 test files in 65 groups, 718 folder lines; OK
+rc=0
+=== pnpm -C autobyteus-web guard:web-boundary ===
+
+> autobyteus@1.5.18-beta.1 guard:web-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+rc=0
+=== pnpm -C autobyteus-web guard:localization-boundary ===
+
+> autobyteus@1.5.18-beta.1 guard:localization-boundary /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+rc=0
+=== pnpm -C autobyteus-web audit:localization-literals ===
+
+> autobyteus@1.5.18-beta.1 audit:localization-literals /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:93330) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+rc=0
+=== pnpm -C autobyteus-web ios-icon:check ===
+
+> autobyteus@1.5.18-beta.1 ios-icon:check /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-web
+> node scripts/build-ios-app-icon.mjs --check
+
+[ios-icon] AppIcon-iphone-20x20@2x.png: 40x40 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-20x20@3x.png: 60x60 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-29x29@2x.png: 58x58 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-29x29@3x.png: 87x87 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-40x40@2x.png: 80x80 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-40x40@3x.png: 120x120 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-60x60@2x.png: 120x120 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-iphone-60x60@3x.png: 180x180 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-20x20@2x.png: 40x40 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-29x29@2x.png: 58x58 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-40x40@2x.png: 80x80 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-76x76@2x.png: 152x152 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-ipad-83_5x83_5@2x.png: 167x167 matches (max 0, mean 0.000)
+[ios-icon] AppIcon-1024.png: 1024x1024 matches (max 0, mean 0.000)
+[ios-icon] all 14 slots match the logo (on #1E3A8A).
+rc=0

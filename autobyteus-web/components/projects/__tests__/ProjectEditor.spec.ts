@@ -24,7 +24,7 @@ describe('ProjectEditor description voice', () => {
     node = reactive({bindingRevision: 1})
     projects = {getProjectById: () => ({name: 'Existing', description: '', workspaces: []}), fetchProject: vi.fn(), createProject: vi.fn().mockResolvedValue({projectId: 'p1'}), updateProject: vi.fn().mockResolvedValue({projectId: 'p1'})}
     workspaces = {workspaceMetadataById: {}, fetchAllWorkspaces: vi.fn(), createWorkspace: vi.fn()}
-    voice = reactive({isAvailable: true, transcriptTarget: null, isStarting: false, isRecording: false, isTranscribing: false, latestResult: null, initialize: vi.fn(), toggleRecording: vi.fn(), cancelOperationForTarget: vi.fn()})
+    voice = reactive({isVoiceButtonShownFor() { return this.isAvailable }, isAvailable: true, transcriptTarget: null, isStarting: false, isRecording: false, isTranscribing: false, latestResult: null, initialize: vi.fn(), toggleRecording: vi.fn(), cancelOperationForTarget: vi.fn()})
   })
   it.each(['existing', 'new'])('submits a path directly from %s without registering it', async mode => {
     const root = '/work/space #? 文件夹'

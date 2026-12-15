@@ -1,0 +1,21 @@
+# API-08a macOS arm64 acc2053574 2026-12-15; system_profiler SPAudioDataType selected properties and xcrun simctl help io
+        BlackHole 2ch:
+          Input Channels: 2
+          Default Input Device: Yes
+          Input Channels: 1
+          Input Channels: 2
+          Input Channels: 2
+Set up a device IO operation.
+Usage: simctl io <device> <operation> <arguments>
+
+Supported operations:
+	enumerate [--poll]
+	    Lists all available IO ports and descriptor states.
+	    --poll       Poll after enumeration.
+
+	poll
+	    Polls all available IO ports for events.
+
+	recordVideo [--codec=<codec>] [--display=<display>] [--mask=<policy>] [--force] <file or url>
+	    Records the display to a QuickTime movie at the specified file or url.
+	    --codec      Specifies the codec type: "h264" or "hevc". Default is "hevc".

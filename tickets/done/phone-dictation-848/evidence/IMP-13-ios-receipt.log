@@ -1,0 +1,15 @@
+# IMP-13-ios-receipt | autobyteus-848 | macOS arm64 | 2026-12-15 | 49677d2906; iOS sources identical at e4c05cb9b7 (ab5a2774f4)
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean xcrun simctl create AB848-IR003 com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-1 → 199EF80B-73A8-4E22-97CD-A67DC0C7B07B
+# clean xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=$(cat /tmp/848-ios3-id)" -derivedDataPath /tmp/848-derived -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileAppHostedTests/VoiceReplySizeTests/testTenMinutesReachThePageIntact test
+# Fresh test-only simulator; deleted after Xcode shut it down. No microphone or external request.
+# Raw: /tmp/848-ios3.log
+
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testTenMinutesReachThePageIntact]' started.
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testTenMinutesReachThePageIntact]' passed (1.289 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.289 (1.289) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.289 (1.290) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 1.289 (1.290) seconds
+	/tmp/848-derived/Logs/Test/Test-AutoByteusMobile-2026.12.15_13-25-53-+0100.xcresult
+** TEST SUCCEEDED **
+Verified by the hosted test: JSON returned by the real iOS send method is decoded in WKWebView as d-test:true:RIFF:19200044. This checks the size/callback path, not elapsed capture or speech recognition.

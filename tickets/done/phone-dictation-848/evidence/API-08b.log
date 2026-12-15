@@ -1,0 +1,2 @@
+# API-08b 2026-12-15 macOS arm64 Node v22.23.1 6b3a62a8d9 env -i temporary HOME. xcrun swift pre.swift pcm44; macOS fixture preflight; VoiceWav.swift and unchanged VoiceSamples class + hosted test Speech source, say -v Samantha, ffmpeg -ar 44100 -ac 1 -f f32le
+input=44100Hz float, blocks 130 output=16000Hz int16 bytes 83244 expected 83244 complete true nonzero true
