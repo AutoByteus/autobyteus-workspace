@@ -55,3 +55,4 @@
 - Route: narrow architecture re-review.
 - 2026-12-15, ARCH-REV-006: **Pass** (9.95). The SD fixed L-006 (two lines still naming a cancel press) in its own spec.
 - 2026-12-15, CR-848-02 (Requirement Gap, code review CRR-001): DEC-011, the glyph is removed and the phone keeps the desktop's button exactly. The shared two-squares ambiguity is recorded as a follow-up.
+- 2026-12-15, DEC-012 (evidence decision for AC-001, AC-002 and AC-005): synthetic PCM at the recorder's input seam on iOS, and Android emulator injection first. Untested: a physical microphone (FU-002).
