@@ -1,0 +1,11 @@
+# API-10c-desktop-stream-namespace-caps-lo-up | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:10:31Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | uid 65534 inside a user namespace that keeps its capabilities (CAP_DAC_OVERRIDE), loopback-only, disposable HOME
+# bash /tmp/api109r14/probes/desktop-stream.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 65534, CapEff:	000001ffffffffff, interfaces up: lo  (lo state: unknown)
+vitest exit: 0
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+--- first error messages:
+--- the file's git status vs tip (untouched by this ticket): 0 diff lines
+# exit 0  (2026-12-15T04:10:34Z)

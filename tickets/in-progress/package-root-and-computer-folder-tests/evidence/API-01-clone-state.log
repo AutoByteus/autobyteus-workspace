@@ -1,0 +1,39 @@
+# API-01-clone-state | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T03:54:41Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api109r14/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+branch: HEAD
+base 21ca4244b74bd80027eabc3cbb9a5f2fe1b8d019 present in the clone: commit; the base is an ancestor of HEAD: yes
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+product tree equals the implementer's merge commit 837f5d521d (files differing outside tickets/): 0
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+--- shortstat (all product):
+ 1 file changed, 46 insertions(+), 2 deletions(-)
+--- shortstat (src only; empty = none):
+--- the refusals file is the base's: 0 difference(s) (0 = identical)
+--- commits base..HEAD:
+cfc8651b40 AutoByteus Code Reviewer docs(package-root-and-computer-folder-tests): code review CRR-001 Pass 10/10
+a4656d09bd AutoByteus Delivery Engineer docs(package-root-and-computer-folder-tests): [architecture-review] ARCH-REV-002 Pass (SR-003 reduction)
+2bea4b84e1 AutoByteus Implementation Engineer docs(package-root-and-computer-folder-tests): [implementation] IR-002: SR-003 received, handoff held for
+ce9222a9ea AutoByteus Delivery Engineer docs(ticket): SR-003 base moved, /System case already fixed upstream (autobyteus-109)
+9a0c1e266a AutoByteus Implementation Engineer docs(package-root-and-computer-folder-tests): [implementation] handoff and revision record IR-001, Desig
+e2579f3d53 AutoByteus Implementation Engineer docs(package-root-and-computer-folder-tests): [implementation] evidence logs, scripts and execution note
+837f5d521d AutoByteus Implementation Engineer Merge origin/personal (21ca4244b7) into package-root-and-computer-folder-tests
+0db333f960 AutoByteus Implementation Engineer test(server): stand in root's unreadable folder and macOS's /System in two unit tests (autobyteus-109)
+81c86e034f AutoByteus Implementation Engineer docs(package-root-and-computer-folder-tests): [implementation] coverage investigation before checks (Rou
+02cb4b31ae AutoByteus Delivery Engineer docs(package-root-and-computer-folder-tests): [architecture-review] ARCH-REV-001 Pass
+2e76cafd28 AutoByteus Delivery Engineer docs(ticket): Round 14 unreadable-folder and /System test stand-ins solution package (autobyteus-109)
+--- the commits that change a path outside tickets/ (first-parent walk of the non-merge commits):
+0db333f960: autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts autobyteus-server-ts/tests/unit/computers/computer-folder-refusals.test.ts 
+--- the merge commit of the tip: 837f5d521d 0db333f960 21ca4244b7 Merge origin/personal (21ca4244b7) into package-root-and-computer-folder-tests
+--- the machine: uid 65534, CapEff 0000000000000000
+# exit 0  (2026-12-15T03:54:42Z)

@@ -1,0 +1,59 @@
+# API-13e-others-web-nuxt | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T05:09:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash /tmp/api109r14/probes/others-web2.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== prerequisite in a fresh clone: nuxt prepare (generates .nuxt types/config the web tests import)
+[warn] Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+[warn] Duplicated imports "actions", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+│
+◆  Types generated in .nuxt.
+nuxt prepare exit: 0
+
+=== web-nuxt: pnpm -C autobyteus-web test:nuxt <6 files> --run --maxWorkers=2
+scripts/__tests__/others/demoImportBoundary.spec.ts
+tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts
+tests/integration/others/localization-boundary-guard.integration.test.ts
+tests/integration/others/md-centric-graphql-documents.integration.test.ts
+tests/integration/others/prompt-engineering-removal.integration.test.ts
+tests/integration/others/web-boundary-guard.integration.test.ts
+> autobyteus@1.5.17-beta.6 test:nuxt /tmp/api109r14/gate/clone/autobyteus-web
+> cross-env NUXT_TEST=true vitest scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts tests/integration/others/localization-boundary-guard.integration.test.ts tests/integration/others/md-centric-graphql-documents.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/others/web-boundary-guard.integration.test.ts --run --maxWorkers=2
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ RUN  v3.2.7 /tmp/api109r14/gate/clone/autobyteus-web
+Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/tmp/api109r14/gate/clone/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/tmp/api109r14/gate/clone/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+ ✓ tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts (2 tests) 12ms
+ ✓ tests/integration/others/localization-boundary-guard.integration.test.ts (8 tests) 284ms
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+ ✓ tests/integration/others/web-boundary-guard.integration.test.ts (3 tests) 137ms
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ ✓ scripts/__tests__/others/demoImportBoundary.spec.ts (2 tests) 137ms
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+ ✓ tests/integration/others/md-centric-graphql-documents.integration.test.ts (2 tests) 2ms
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+   Start at  05:10:02
+   Duration  14.81s (transform 6.78s, setup 24.91s, collect 105ms, tests 575ms, environment 775ms, prepare 677ms)
+web-nuxt exit: 0
+# exit 0  (2026-12-15T05:10:17Z)

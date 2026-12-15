@@ -1,0 +1,54 @@
+# API-08-recording-unprivileged | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:05:14Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash /tmp/api109r14/probes/record.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 65534, CapEff:	0000000000000000, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+recording edit applied; 172 lines
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming i
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > fidelity table (temporary recording)
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== recording (test name | event) ===
+(module) | ignoresPermissions=false
+an unreadable registered package folder > does not block population: other packages, admission and Teams stay available | chmod 0 done (stand-in inactive)
+an unreadable registered package folder > does not block population: other packages, admission and Teams stay available | chmod 755 done (stand-in inactive)
+an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers | chmod 0 done (stand-in inactive)
+an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers | chmod 755 done (stand-in inactive)
+an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers | chmod 755 done (stand-in inactive)
+fidelity table (temporary recording) | chmod 0 done (stand-in inactive)
+fidelity table (temporary recording) | TABLE on the folder: stat => ok
+fidelity table (temporary recording) | TABLE on the folder: lstat => ok
+fidelity table (temporary recording) | TABLE on the folder: access(F_OK) => ok
+fidelity table (temporary recording) | TABLE on the folder: access(R_OK) => EACCES
+fidelity table (temporary recording) | TABLE on the folder: realpath => ok
+fidelity table (temporary recording) | TABLE on the folder: readdir => EACCES
+fidelity table (temporary recording) | TABLE on the folder: readdir withFileTypes => EACCES
+fidelity table (temporary recording) | TABLE on the folder: opendir => EACCES
+fidelity table (temporary recording) | TABLE on the folder: open(r) => EACCES
+fidelity table (temporary recording) | TABLE on the folder: readFile => EACCES
+fidelity table (temporary recording) | TABLE below: stat(file) => EACCES
+fidelity table (temporary recording) | TABLE below: lstat(file) => EACCES
+fidelity table (temporary recording) | TABLE below: access(file, R_OK) => EACCES
+fidelity table (temporary recording) | TABLE below: realpath(file) => EACCES
+fidelity table (temporary recording) | TABLE below: readFile(file) => EACCES
+fidelity table (temporary recording) | TABLE below: open(file, r) => EACCES
+fidelity table (temporary recording) | TABLE below: readdir(child folder) => EACCES
+fidelity table (temporary recording) | TABLE below: opendir(child folder) => EACCES
+fidelity table (temporary recording) | TABLE below: stat(grandchild file) => EACCES
+fidelity table (temporary recording) | TABLE below: readFile(grandchild file) => EACCES
+fidelity table (temporary recording) | TABLE sync fs: readdirSync(folder) => EACCES
+fidelity table (temporary recording) | TABLE sync fs: statSync(file below) => EACCES
+fidelity table (temporary recording) | TABLE sync fs: existsSync(file below) => returned-false
+fidelity table (temporary recording) | TABLE stream: createReadStream(file below) => EACCES
+fidelity table (temporary recording) | TABLE write below: writeFile(new file) => EACCES
+fidelity table (temporary recording) | TABLE write below: mkdir(new folder) => EACCES
+fidelity table (temporary recording) | TABLE write below: rename(file) => EACCES
+fidelity table (temporary recording) | TABLE write below: copyFile(file to outside) => EACCES
+fidelity table (temporary recording) | TABLE write below: rm(file) => EACCES
+fidelity table (temporary recording) | chmod 755 done (stand-in inactive)
+fidelity table (temporary recording) | chmod 755 done (stand-in inactive)
+fidelity table (temporary recording) | END isMockFunction readdir=false opendir=false readFile=false open=false stat=false lstat=false access=false realpath=false
+reverted; tracked changes: 0; HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+# exit 0  (2026-12-15T04:05:19Z)

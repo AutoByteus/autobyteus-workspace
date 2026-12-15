@@ -1,0 +1,42 @@
+# API-07b-mutants-unprivileged | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:03:42Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash /tmp/api109r14/probes/mutations.sh M0 M1 M9 M10 M11
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 65534, CapEff:	0000000000000000, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+
+######## M0: control: no change
+mutation diff: (none)
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M1: no stand-in at all: `denyReads` is never called (as at the base)
+mutation diff: -  if (mode === 0o000) denyReads(folder);
++  if (mode === 0o000) { /* M1: nothing */ }
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M9: probe inverted (true where permissions work, false where they are ignored)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return false; } catch { return true; }
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M10: probe forced false (stand-in never active; the base's behavior)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return false; } catch { return false; }
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M11: probe forced true (stand-in active even where permissions work)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return true; } catch { return true; }
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+all reverted; tracked changes: 0 HEAD True
+# exit 0  (2026-12-15T04:04:06Z)

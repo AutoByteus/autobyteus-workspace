@@ -1,0 +1,39 @@
+# API-09a-folders-real-root | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:06:08Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | REAL ROOT uid 0 (full capabilities), no network interface up, disposable HOME
+# bash /tmp/api109r14/probes/folders.sh
+Private net (no interface up): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+uid=0 gid=0 CapEff:	00000000a82425fb cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 0, CapEff:	00000000a82425fb, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+vitest exit: 0
+ Test Files  22 passed (22)
+      Tests  302 passed | 1 skipped (303)
+--- per file (cases / failing / skipped):
+tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts                        17 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/agent-package-definition-store.test.ts                           10 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts                             22 cases  0 failing  1 skipped
+tests/unit/agent-package-definitions/agent-package-layout.test.ts                                     41 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/application-package-list-isolation.test.ts                        3 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/definition-avatar-address.test.ts                                18 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/definition-avatar-file.test.ts                                   17 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/definition-avatar-readers.test.ts                                 7 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/definition-folder-readers.test.ts                                 8 cases  0 failing  0 skipped
+tests/unit/agent-package-definitions/unreadable-package-root.test.ts                                   2 cases  0 failing  0 skipped
+tests/unit/computers/computer-container-spec.test.ts                                                   5 cases  0 failing  0 skipped
+tests/unit/computers/computer-docker-endpoint.test.ts                                                  2 cases  0 failing  0 skipped
+tests/unit/computers/computer-docker-pull.test.ts                                                      5 cases  0 failing  0 skipped
+tests/unit/computers/computer-engine-role.test.ts                                                     25 cases  0 failing  0 skipped
+tests/unit/computers/computer-engine.test.ts                                                          12 cases  0 failing  0 skipped
+tests/unit/computers/computer-folder-refusals.test.ts                                                 10 cases  0 failing  0 skipped
+tests/unit/computers/computer-images-and-records.test.ts                                               6 cases  0 failing  0 skipped
+tests/unit/computers/computer-kept.test.ts                                                            20 cases  0 failing  0 skipped
+tests/unit/computers/computer-manager.test.ts                                                         39 cases  0 failing  0 skipped
+tests/unit/computers/computer-pairing.test.ts                                                         18 cases  0 failing  0 skipped
+tests/unit/computers/computer-readiness.test.ts                                                        3 cases  0 failing  0 skipped
+tests/unit/computers/shared-folders.test.ts                                                           13 cases  0 failing  0 skipped
+--- failing:
+--- skipped:
+↓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can
+--- the file's two cases:
+✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+case list lines: 303; sha256 of the sorted list: 720553a2d293b72d
+# exit 0  (2026-12-15T04:06:26Z)

@@ -1,0 +1,29 @@
+# API-11a-suite-head-root | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:33:58Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | uid 0 mapped to host root in a user+net namespace of its own (CAP_NET_ADMIN over it only), loopback up only, disposable HOME
+# bash /tmp/api109r14/probes/suite.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=0 gid=0 CapEff:	000001ffffffffff cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+userns map:  0 0 1; 65534 65534 1;
+$ pnpm -C autobyteus-server-ts test:unit -- --reporter=verbose   (script: "test:unit": "vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude \"**/*.integration.test.ts\"",)
+suite exit: 1; output 3676409 bytes
+=== summary lines
+Test Files  4 failed | 1250 passed | 5 skipped (1259)
+Tests  5 failed | 10880 passed | 15 skipped (10900)
+Start at  04:33:59
+Duration  834.40s (transform 29.69s, setup 47.56s, import 401.67s, tests 281.83s, environment 75ms)
+=== failing cases (verbose × lines, names only)
+× tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+× tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range
+× tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+× tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+× tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+=== failing files (FAIL lines)
+FAIL  tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a chan
+FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interv
+FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or rep
+FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+=== the changed file's cases
+✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+=== cases by status: 10880 passed, 5 failed, 15 skipped
+# exit 0  (2026-12-15T04:47:54Z)

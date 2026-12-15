@@ -1,0 +1,31 @@
+# API-06c-base-vs-head-unprivileged | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:01:22Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash /tmp/api109r14/probes/base-vs-head.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 65534, CapEff:	0000000000000000, CAP_DAC_OVERRIDE in effective set: 0
+=== what the kernel answers for a 0o000 folder in this environment (the fact the file's probe tests)
+readdirSync of a 0o000 folder failed: EACCES -13 scandir => permissions are enforced here
+
+######## A: the file AS THE TIP HAS IT (21ca4244b74bd80027eabc3cbb9a5f2fe1b8d019)
+HEAD now 21ca4244b74bd80027eabc3cbb9a5f2fe1b8d019; file lines: 81; ignoresPermissions mentions: 0
+vitest exit: 0
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+######## B: the file AT HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+HEAD now cfc8651b40fbb10fe6689d670a84398e370f0b68; file lines: 125; ignoresPermissions mentions: 2
+vitest exit: 0
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+######## comparison by case
+--- base
+✓ unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+✓ unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+--- head
+✓ unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+✓ unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+--- failure message at the base (first assertion lines):
+--- status per case: base failing 0, HEAD failing 0
+returned to cfc8651b40fbb10fe6689d670a84398e370f0b68; tracked changes: 0
+# exit 0  (2026-12-15T04:01:32Z)

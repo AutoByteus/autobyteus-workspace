@@ -1,0 +1,62 @@
+# API-10a-groups-real-root | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:08:04Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | REAL ROOT uid 0 (full capabilities), no network interface up, disposable HOME
+# bash -c for g in agent-packages computers; do echo; echo "################ group $g"; bash /tmp/api109r14/probes/group.sh $g "server-unit server-integration"; done
+Private net (no interface up): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+uid=0 gid=0 CapEff:	00000000a82425fb cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+
+################ group agent-packages
+=== environment: uid 0, CapEff:	00000000a82425fb, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== layers of the group agent-packages (catalog: node scripts/test-catalog/files.mjs agent-packages)
+  server-e2e: 3 files
+  server-integration: 2 files
+  server-unit: 20 files
+  web-nuxt: 4 files
+
+=== layer server-unit: 20 files; includes unreadable-package-root.test.ts: 1; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  20 passed (20)
+Tests  199 passed | 1 skipped (200)
+failing cases: 0
+skipped cases: 1
+↓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can
+
+=== layer server-integration: 2 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  1 passed | 1 skipped (2)
+Tests  14 passed | 2 skipped (16)
+failing cases: 0
+skipped cases: 2
+↓ tests/integration/agent-package-definitions/package-auto-refresh.integration.test.ts > package auto-refresh: the next delegation sees current definitions > CR-001/REQ-015: an unreadable package folder at startup does not block
+↓ tests/integration/agent-definition/agent-packages/github-agent-package-import.integration.test.ts > GitHub agent package import integration (live) > imports AutoByteus/autobyteus-agents into managed storage, exposes it through
+
+################ group computers
+=== environment: uid 0, CapEff:	00000000a82425fb, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== layers of the group computers (catalog: node scripts/test-catalog/files.mjs computers)
+  server-e2e: 11 files
+  server-integration: 2 files
+  server-unit: 21 files
+  web-nuxt: 21 files
+  web-probe: 3 files
+
+=== layer server-unit: 21 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 1
+exit 0
+Test Files  21 passed (21)
+Tests  234 passed (234)
+failing cases: 0
+skipped cases: 0
+
+=== layer server-integration: 2 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 0
+exit 1
+Test Files  1 failed | 1 passed (2)
+Tests  9 failed | 7 passed (16)
+failing cases: 9
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > carries the desktop's bytes to the viewer and Control input to the desktop
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > filters View only input over TCP
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > filters View only input over Unix
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > closes the desktop connection within 2 s of the viewer closing, and logs metadata only
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > closes the viewer with 4502 when the desktop refuses or ends the connection
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > closes the viewer with 4400 on a message the filter rejects
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > keeps at most 8 MiB buffered for a viewer that stops reading, and resumes when it reads again
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > reports Control input it forwards (a computer in use), and nothing for View or for screen updates only
+× tests/integration/desktop-streams/desktop-stream.integration.test.ts > DesktopStream > ends with the computer route's own closes and log label when the computer goes away
+skipped cases: 0
+# exit 0  (2026-12-15T04:08:58Z)
