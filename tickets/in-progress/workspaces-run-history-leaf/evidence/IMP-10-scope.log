@@ -1,0 +1,31 @@
+# IMP-10-scope | d2357126d8 | 2026-12-15T14:58:56Z | Linux aarch64, Node v22.23.5
+# iso env D=/tmp/leaf-114-a7mTC8 W=/home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf S=autobyteus-server-ts T=tickets/in-progress/workspaces-run-history-leaf bash /tmp/leaf-114-a7mTC8/scope
+env -i scratch HOME=/tmp/leaf-114-a7mTC8/home TMPDIR=/tmp/leaf-114-a7mTC8/temp private loopback only, Corepack offline, pnpm 10.28.2
+mode: git diff --stat 0c6fd3a63b HEAD; base 0c6fd3a63bfb37088f7bd779f8b103748512c91c, target 0c6fd3a63bfb37088f7bd779f8b103748512c91c
+ .../src/workspaces/workspace-manager.ts            |  11 +-
+ .../compositions/late-application-host.test.ts     |  35 +++
+ .../architecture-review-revision-record.md         |  33 +++
+ .../design-review-report.md                        | 251 +++++++++++++++++++++
+ .../workspaces-run-history-leaf/design-spec.md     | 230 +++++++++++++++++++
+ .../evidence/SD-01-measure.log                     | 134 +++++++++++
+ .../workspaces-run-history-leaf/follow-ups.md      |   4 +
+ .../implementation-handoff.md                      |  11 +
+ .../investigation-notes.md                         |  53 +++++
+ .../requirements-doc.md                            | 127 +++++++++++
+ .../solution-handoff.md                            |  39 ++++
+ .../solution-revision-record.md                    |  19 ++
+ 12 files changed, 944 insertions(+), 3 deletions(-)
+PASS: only src/workspaces/workspace-manager.ts and tests/unit/compositions/late-application-host.test.ts outside the ticket. Composition, supplier and prior tests unchanged.
+Before:
+0c6fd3a63b:autobyteus-server-ts/src/workspaces/workspace-manager.ts:18:import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
+After: grep -rn run-history src/workspaces
+grep exit 1 (1 = no match)
+ts.transpileModule for git show 0c6fd3a63b:autobyteus-server-ts/src/workspaces/workspace-manager.ts and HEAD using tsconfig.build.json options (.mts input for package type module), compare dist/workspaces/workspace-manager.js
+0c6fd3a63b 353 non-empty lines
+HEAD 357 non-empty lines
+TypeScript 5.9.3
+before 15860 447dcc97b2f0b4ec097fd06dcf5158353d662728eb61ef0aa560e4dc989a489f
+after 15860 447dcc97b2f0b4ec097fd06dcf5158353d662728eb61ef0aa560e4dc989a489f
+actual 15860 447dcc97b2f0b4ec097fd06dcf5158353d662728eb61ef0aa560e4dc989a489f
+PASS: JavaScript is byte-identical to base and the current tsc build
+# exit 0

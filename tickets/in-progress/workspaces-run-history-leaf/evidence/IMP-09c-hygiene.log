@@ -1,0 +1,8 @@
+# IMP-09c-hygiene | d2357126d8 | 2026-12-15T15:03:56Z | Linux aarch64, Node v22.23.5
+# iso python3 scripts/check_repository_artifact_hygiene.py
+env -i scratch HOME=/tmp/leaf-114-a7mTC8/home TMPDIR=/tmp/leaf-114-a7mTC8/temp private loopback only, Corepack offline, pnpm 10.28.2
+Repository artifact hygiene check passed.
+Tracked files scanned: 124713
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+# exit 0
