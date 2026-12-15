@@ -52,3 +52,40 @@ Product verification complete. Finalization, release, user checkout update and s
 ### Pre-merge refresh
 
 First ticket push 9e65d12a4e after hygiene, licensing and range secret scan passed. [Branch SDK dry run 49502455901](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49502455901) verified all four packages, publish skipped. While it ran, personal advanced to a4048795bb. Integrated via 943e6df8f6 (protected by the ticket commit); own 279 files from 940936fd26, incoming 45, both 0. Only non-ticket change is autobyteus-111's independent user-file ETag unit test; no manual resolution, common code, shared setup, lists, router, lockfile, SDK, workflow or GraphQL change. No intersecting test cases. Retain all prior proof and SDK dry run; rechecked strict cycles against a4048795bb (same five, exit 0), catalog, hygiene, licensing, dist and both typechecks [here](evidence/delivery/refresh.log). Verified, no user-facing change.
+
+### Personal and beta
+
+Ticket push 92984bf1fc, range gate clean. Finalize worktree on a4048795bb: fetched, `git merge --no-ff codex/autobyteus-844-app-runtime-switch`, identical tree, secret gate 42 commits passed, fetched unchanged, pushed HEAD:personal ba2c8579a1. [Automatic personal SDK verification](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49504001902) passed (publish skipped). No packaging, gate or workflow change requiring build-only.
+
+[Pre-tag evidence](evidence/delivery/pretag.log): checkout at ba2c8579a1, frozen install and server prebuild/build retained (only intervening unrelated unit test and docs), licensing, hygiene, v1.5.17..HEAD secret gate, both built-in key comparisons, both signed asset pairs, voice-input and built-node production listing verification passed (Proofline 0.3.1, Lead Radar 1.2.2). First-parent merges 110, 111, 844; only 844 supplies an action section. No stable notes reused.
+
+`python3 scripts/release_smoke.py`, exit 0. Live signed-in CLI runtimes and scripted Antigravity and AutoByteus. No waivers.
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    ba2c8579a14ceca5812db01e47e2506d924bedbb
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 126s, antigravity 30s, autobyteus 15s
+result    PASS
+```
+
+`bash scripts/desktop-release.sh beta --branch finalize/autobyteus-844-app-runtime-switch --no-push` (official origin via process-only HTTPS alias; admin ryan-zheng-teki). First attempt: local operator setup, not a workflow or product failure. The separate clean tagging worktree had the install but not the server prebuild from the smoke tree. Migration recorder import failed before any test, `Cannot find module '.prisma/client/default'`. No tag or commit. Undid only the helper's version edit, ran `pnpm -C autobyteus-server-ts prebuild` there, moved only that worktree's generated untracked SDK output aside and retried on unchanged ba2c8579a1. Signing preflight passed with v1.5.17 witness 49483165806 attempt 1; migration recorder 1/1, no registry change. Only version changed: release 8016b7327c. Release-range and push-range scans passed; fetched unchanged, pushed personal then annotated tag v1.5.18-beta.1. Four workflows tracked together. Not released until artifact verification.
+
+### AC-016(1) — published and verified
+
+[AutoByteus v1.5.18-beta.1](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.18-beta.1), prerelease, [all four runs](evidence/delivery/runs.json) attempt 1 successful. [Published evidence](evidence/delivery/assets.log): all 30 assets present, updater feeds 09:45:16 UTC after all six server files (last 09:22:24); APK checksum and server and Linux records match asset digests. Both macOS architectures, Windows, Linux x64 and arm64. [Desktop witness](evidence/delivery/witness.log) verified this release's signatures. Streamed both WSL parts in order; hashes and sizes individually and joined (2,777,609,066 bytes) match description, GitHub parts and [runner log](evidence/delivery/wsl-desc.log). Docker amd64 and arm64, beta digest matches version, latest unchanged at stable 1.5.17. [iOS upload step](evidence/delivery/ios.json) succeeded to TestFlight; no public App Store claim. Re-read all file sizes and digests before adding 844's `What you need to do` section to generated notes (collapsed two identical changelog lines into one); read-back matched. Only then began SDK release.

@@ -1,0 +1,29 @@
+Tue Dec 15 10:06:02 CET 2026
+10:06  up 2 days,  2:54, 8 users, load averages: 38.89 62.42 59.01
+10
+env HOME=/Users/normy USER=normy LOGNAME=normy python3 scripts/release_smoke.py
+running live (claude, codex, grok): tests/e2e/runtime/skills/workspace-skill-links-live.e2e.test.ts
+running antigravity (antigravity): tests/e2e/runtime/antigravity-runtime/agy-linked-skills-transport.e2e.test.ts
+running autobyteus (autobyteus): tests/e2e/runtime/skills/configured-skill-on-demand-loading.e2e.test.ts
+
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    ba2c8579a14ceca5812db01e47e2506d924bedbb
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 126s, antigravity 30s, autobyteus 15s
+result    PASS
+PASS
