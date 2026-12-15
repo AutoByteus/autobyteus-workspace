@@ -1,0 +1,25 @@
+# API-06b-comparison-from-saved | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:34:44Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/compare-saved.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+saved files: 10998 /tmp/api108r13/gate/tmp/base.cases 11012 /tmp/api108r13/gate/tmp/head.cases 
+failing at BASE and passing at HEAD (intersection): 14
+failing at BASE and NOT passing at HEAD: 0
+passing at BASE and NOT passing at HEAD: 0
+passing at BASE and failing at HEAD: 0
+--- the 12 cases of the target file that pass at the base AND at HEAD (names):
+     1	AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > fails with the reason when the newest version cannot be read, and leaves no copy
+     2	AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs nothing on a temporary computer or with automatic updates off
+     3	AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous
+     4	AgentRuntimeNodeInstalls: start (DS-001, DS-002) > switches to a newer image copy, keeps the store copy as previous and re-checks the row (DS-008)
+     5	AgentRuntimeNodeInstalls: start (DS-001, DS-002) > writes the five shims at open: image copies run directly with their self-update switch; a missing one exits 127
+     6	AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps no Node without a node-runner store copy
+     7	AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps the old Node when the new pin cannot be downloaded; the shims keep using it
+     8	AgentRuntimeNodeInstalls: the private Node pin (C-6) > moves node-runner copies to a new pin at the next start and removes the old Node
+     9	AgentRuntimeNodeInstalls: update (C-10) > a failed install leaves no staging folder behind
+    10	AgentRuntimeNodeInstalls: update (C-10) > agy installs with its vendor script, without a Node, into the version folder it reports
+    11	AgentRuntimeNodeInstalls: update (C-10) > two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002)
+    12	AgentRuntimeNodeInstalls: use previous (DS-004) > switches back and fails when the previous copy does not report its version
+--- the 14 failing at base, as a list of describe groups:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 4 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 8 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+--- all 26 cases of the target file at HEAD, by group:  3 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 7 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 3 AgentRuntimeNodeInstalls: the private Node pin (C-6); 11 AgentRuntimeNodeInstalls: update (C-10); 2 AgentRuntimeNodeInstalls: use previous (DS-004);
+# exit 0  (2026-12-15T01:34:44Z)

@@ -1,0 +1,6 @@
+# IMP-14-licensing | a73084b7e9 | 2026-12-15T00:59Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: iso python3 scripts/check_licensing.py
+Private net: loopback only
+Licensing is consistent.
+Tracked files scanned: 9926
+# exit 0

@@ -1,0 +1,136 @@
+# API-07-mutants | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:35:16Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/mutations.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== H0 control: unmutated HEAD, same command
+   result: exit 0; Test Files  3 passed (3) Tests  51 passed (51) 
+   failing cases: 0; by file: 
+   by group: 
+
+=== H1: the base's PATH: image-bin then /usr/bin then /bin
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter), 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  14 failed | 37 passed (51) 
+   failing cases: 14; by file:  14 agent-runtime-node-installs.test.ts;
+   by group:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 4 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 8 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   reverted; tracked changes: 0
+
+=== H2: image-bin then /usr/bin only
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [imageBin, "/usr/bin"].join(path.delimiter), 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  14 failed | 37 passed (51) 
+   failing cases: 14; by file:  14 agent-runtime-node-installs.test.ts;
+   by group:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 4 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 8 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   reverted; tracked changes: 0
+
+=== H3: image-bin then /bin only
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [imageBin, "/bin"].join(path.delimiter), 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  14 failed | 37 passed (51) 
+   failing cases: 14; by file:  14 agent-runtime-node-installs.test.ts;
+   by group:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 4 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 8 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   reverted; tracked changes: 0
+
+=== H4: image-bin alone (no stand-in folder)
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [imageBin].join(path.delimiter), 
+   result: exit 0; Test Files  3 passed (3) Tests  51 passed (51) 
+   failing cases: 0; by file: 
+   by group: 
+   reverted; tracked changes: 0
+
+=== H5: the stand-in folder first, image-bin second
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [systemBin, imageBin].join(path.delimiter), 
+   result: exit 0; Test Files  3 passed (3) Tests  51 passed (51) 
+   failing cases: 0; by file: 
+   by group: 
+   reverted; tracked changes: 0
+
+=== H6: image-bin then /usr/local/bin (where this machine keeps agy)
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [imageBin, "/usr/local/bin"].join(path.delimiter), 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  13 failed | 38 passed (51) 
+   failing cases: 13; by file:  13 agent-runtime-node-installs.test.ts;
+   by group:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 3 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 8 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   reverted; tracked changes: 0
+
+=== H7: what production passes: image-bin then the process PATH
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: [imageBin, process.env.PATH ?? ""].join(path.delimiter), 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  14 failed | 37 passed (51) 
+   failing cases: 14; by file:  14 agent-runtime-node-installs.test.ts;
+   by group:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 4 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 8 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   reverted; tracked changes: 0
+
+=== H8: an empty start PATH (image copies cannot be found at all)
+   diff: -    startPath: [imageBin, systemBin].join(path.delimiter), +    startPath: "", 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  15 failed | 36 passed (51) 
+   failing cases: 15; by file:  15 agent-runtime-node-installs.test.ts;
+   by group:  6 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 7 AgentRuntimeNodeInstalls: update (C-10); 2 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image
+   reverted; tracked changes: 0
+
+=== H9: the stand-in folder is searched: a fake codex 9.9.9 is put into it
+   diff: -  fs.mkdirSync(systemBin); +  fs.mkdirSync(systemBin); versionProgram(path.join(systemBin, "codex"), "codex", "9.9.9"); 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  11 failed | 40 passed (51) 
+   failing cases: 11; by file:  11 agent-runtime-node-installs.test.ts;
+   by group:  1 AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009); 4 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 5 AgentRuntimeNodeInstalls: update (C-10); 1 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   reverted; tracked changes: 0
+
+=== S1: real lookup: only the first PATH folder is read
+   diff: -  for (const folder of searchPath.split(path.delimiter)) { +  for (const folder of searchPath.split(path.delimiter).slice(0, 1)) { 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  1 failed | 50 passed (51) 
+   failing cases: 1; by file:  1 node-installs-files.test.ts;
+   by group:  1 shims (C-4);
+   e.g. node-installs-files.test.ts > shims (C-4) > finds an image copy on the start PATH, never the store's own bin
+   reverted; tracked changes: 0
+
+=== S2: real lookup: the store's own bin is not excluded
+   diff: -    if (!folder || !path.isAbsolute(folder) || path.resolve(folder) === excluded) continue; +    if (!folder || !path.isAbsolute(folder) || false) continue; 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  1 failed | 50 passed (51) 
+   failing cases: 1; by file:  1 node-installs-files.test.ts;
+   by group:  1 shims (C-4);
+   e.g. node-installs-files.test.ts > shims (C-4) > finds an image copy on the start PATH, never the store's own bin
+   reverted; tracked changes: 0
+
+=== S3: real lookup: relative folders are not skipped
+   diff: -    if (!folder || !path.isAbsolute(folder) || path.resolve(folder) === excluded) continue; +    if (!folder || path.resolve(folder) === excluded) continue; 
+   result: exit 0; Test Files  3 passed (3) Tests  51 passed (51) 
+   failing cases: 0; by file: 
+   by group: 
+   reverted; tracked changes: 0
+
+=== S4: real lookup: the executable check is gone
+   diff: -      fs.accessSync(candidate, fs.constants.X_OK); +      // executable check removed 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  1 failed | 50 passed (51) 
+   failing cases: 1; by file:  1 node-installs-files.test.ts;
+   by group:  1 shims (C-4);
+   e.g. node-installs-files.test.ts > shims (C-4) > finds an image copy on the start PATH, never the store's own bin
+   reverted; tracked changes: 0
+
+=== S5: open() ignores the start PATH (searches nothing)
+   diff: -      const image = findCommandOnPath(command, this.dependencies.startPath, this.layout.binDir); +      const image = findCommandOnPath(command, "", this.layout.binDir); 
+   result: exit 1; Test Files  1 failed | 2 passed (3) Tests  15 failed | 36 passed (51) 
+   failing cases: 15; by file:  15 agent-runtime-node-installs.test.ts;
+   by group:  6 AgentRuntimeNodeInstalls: start (DS-001, DS-002); 7 AgentRuntimeNodeInstalls: update (C-10); 2 AgentRuntimeNodeInstalls: use previous (DS-004);
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous
+   e.g. agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image
+   reverted; tracked changes: 0
+
+final: HEAD a59fca83958b2e001a290ffc61d51dbad4cdd49d; tracked changes 0; untracked under autobyteus-server-ts: 0
+# exit 0  (2026-12-15T01:36:11Z)

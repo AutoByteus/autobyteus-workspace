@@ -1,0 +1,734 @@
+# IMP-03-files-at-base | 4a97949460 | 2026-12-15T00:35Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts --no-watch --reporter=verbose
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > writes the five shims at open: image copies run directly with their self-update switch; a missing one exits 127 19ms
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, and writes the exact state shape 59ms
+   → expected { runtimes: { codex: { …(1) }, …(3) } } to deeply equal { Object (runtimes) }
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > keeps a newer store copy over an older image copy and refreshes the image reference it keeps as previous 98ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > switches to a newer image copy, keeps the store copy as previous and re-checks the row (DS-008) 53ms
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished 95ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers 91ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image 45ms
+   → expected { runtimes: { codex: { …(1) }, …(2) } } to deeply equal { runtimes: { grok: { …(1) } } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous 35ms
+   → expected { …(3) } to deeply equal { codex: { active: { …(2) }, …(1) } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versions back 75ms
+   → expected { codex: { active: { …(2) } }, …(3) } to deeply equal { dsh: { active: { …(2) }, …(1) } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check) 50ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) }, …(1) } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and skipped (post-switch check) 57ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { grok: { active: { …(2) }, …(1) } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again 48ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one installs and ends the skip 55ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) }, …(1) } }
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs nothing 26ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { codex: { active: { …(2) } } }
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > two installs of different commands at once each use their own npm cache; neither removes the other's (CR-002) 91ms
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing 30ms
+   → expected { codex: { active: { …(2) } }, …(2) } to deeply equal { codex: { active: { …(2) } } }
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed install leaves no staging folder behind 30ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > agy installs with its vendor script, without a Node, into the version folder it reports 57ms
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left 64ms
+   → expected { codex: { active: { …(2) } }, …(3) } to deeply equal { dsh: { active: { …(2) }, …(2) } }
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > switches back and fails when the previous copy does not report its version 36ms
+ × tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed 63ms
+   → expected { codex: { active: { …(2) } }, …(3) } to deeply equal { dsh: { active: { …(2) } } }
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs nothing on a temporary computer or with automatic updates off 8ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > fails with the reason when the newest version cannot be read, and leaves no copy 8ms
+stderr | tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps the old Node when the new pin cannot be downloaded; the shims keep using it
+AGENT_RUNTIME_PRIVATE_NODE_FAILED Error: network down
+    at Object.downloadFile [as download] (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts:87:38)
+    at installPrivateNode (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/private-node.ts:78:32)
+    at AgentRuntimeNodeInstalls.ensureNode (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:316:26)
+    at AgentRuntimeNodeInstalls.applyNodePin (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:307:16)
+    at AgentRuntimeNodeInstalls.reconcile (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:117:16)
+    at processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:391:5
+    at file:///home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > moves node-runner copies to a new pin at the next start and removes the old Node 64ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps the old Node when the new pin cannot be downloaded; the shims keep using it 57ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps no Node without a node-runner store copy 24ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > state.json (C-2) > writes exactly { runtimes: { <command>: { active?, previous?, skipped? } } } 4ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > state.json (C-2) > reads tolerantly: invalid fields read as absent, unknown fields and commands are dropped, a bad file is empty 2ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > shims (C-4) > quotes paths, exports the switch, and passes the arguments on 3ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > shims (C-4) > without a copy prints that it is not installed and exits 127 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > shims (C-4) > finds an image copy on the start PATH, never the store's own bin 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > the pin satisfies the Node engine range of every npm entry 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > the image's Node for dsh has the same pin, and dsh's wrapper runs the catalog's entry 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > names the five commands once, with node runners only for JS entries 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > the catalog and the private Node pin (C-5, C-6) > refuses a Node tarball whose SHA-256 differs from the pin and leaves nothing behind 18ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > runs npm with the private Node into staging, its own cache beside staging and the Node first on PATH 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > removes its own npm cache when npm fails, and only its own (CR-002) 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts > package installs (RuntimePackageInstall) > runs the vendor script with --dir and reports its failure output 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker false, environment {}: mode user, temporary false 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment {}: mode node, temporary false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: '1' }: mode node, temporary true 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: 'true' }: mode node, temporary false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker false, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: '1' }: mode user, temporary true 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'user', temporary: false } on the desktop's own node false: checks false, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'user', temporary: false } on the desktop's own node true: checks true, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: false } on the desktop's own node false: checks true, installs by default true 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: true } on the desktop's own node false: checks false, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: true } on the desktop's own node true: checks true, installs by default false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > reads node installs from the image marker of this process 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > prepareAgentRuntimeNodeInstalls (DS-001) > does nothing on user installs 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > prepareAgentRuntimeNodeInstalls (DS-001) > on node installs writes the shims and puts the store's bin first on PATH 74ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, and writes the exact state shape
+AssertionError: expected { runtimes: { codex: { …(1) }, …(3) } } to deeply equal { Object (runtimes) }
+
+- Expected
++ Received
+
+@@ -10,7 +10,19 @@
+        "active": {
+          "source": "image",
+          "version": "2.1.340",
+        },
+      },
++     "codex": {
++       "active": {
++         "source": "image",
++         "version": "0.177.3",
++       },
++     },
++     "grok": {
++       "active": {
++         "source": "image",
++         "version": "1.0.106",
++       },
++     },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:64:21
+     62|     const { installs, state, announced } = await open({ images: { clau…
+     63|     await installs.reconcile();
+     64|     expect(state()).toEqual({
+       |                     ^
+     65|       runtimes: {
+     66|         claude: { active: { source: "image", version: "2.1.340" } },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+
+- Expected
++ Received
+
+@@ -2,7 +2,23 @@
+    "claude": {
+      "active": {
+        "source": "store",
+        "version": "2.1.346",
+      },
++     "previous": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
++     },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:115:30
+    113|     next.open();
+    114|     await next.reconcile();
+    115|     expect(state().runtimes).toEqual({ claude: { active: { source: "st…
+       |                              ^
+    116|   });
+    117|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+
+- Expected
++ Received
+
+@@ -3,6 +3,18 @@
+      "active": {
+        "source": "image",
+        "version": "2.1.340",
+      },
+    },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
++     },
++   },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:128:30
+    126|     next.open();
+    127|     await next.reconcile();
+    128|     expect(state().runtimes).toEqual({ claude: { active: { source: "im…
+       |                              ^
+    129|     expect(await run("claude")).toBe("2.1.340");
+    130|     expect(fs.readdirSync(path.join(store, "claude"))).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image
+AssertionError: expected { runtimes: { codex: { …(1) }, …(2) } } to deeply equal { runtimes: { grok: { …(1) } } }
+
+- Expected
++ Received
+
+@@ -1,7 +1,19 @@
+  {
+    "runtimes": {
++     "claude": {
++       "active": {
++         "source": "image",
++         "version": "2.1.341",
++       },
++     },
++     "codex": {
++       "active": {
++         "source": "image",
++         "version": "0.177.3",
++       },
++     },
+      "grok": {
+        "active": {
+          "source": "image",
+          "version": "1.0.112",
+        },
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:140:21
+    138|     next.open();
+    139|     await next.reconcile();
+    140|     expect(state()).toEqual({ runtimes: { grok: { active: { source: "i…
+       |                     ^
+    141|     await installs.reconcile();
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous
+AssertionError: expected { …(3) } to deeply equal { codex: { active: { …(2) }, …(1) } }
+
+- Expected
++ Received
+
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
+    "codex": {
+      "active": {
+        "source": "store",
+        "version": "0.178.0",
+      },
+      "previous": {
+        "source": "image",
+        "version": "0.177.4",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
+      },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:158:30
+    156|     expect(fs.readFileSync(shim("codex"), "utf8")).toContain(`exec '${…
+    157|     expect(await run("codex")).toBe("0.178.0");
+    158|     expect(state().runtimes).toEqual({
+       |                              ^
+    159|       codex: { active: { source: "store", version: "0.178.0" }, previo…
+    160|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versions back
+AssertionError: expected { codex: { active: { …(2) } }, …(3) } to deeply equal { dsh: { active: { …(2) }, …(1) } }
+
+- Expected
++ Received
+
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
+    "dsh": {
+      "active": {
+        "source": "store",
+        "version": "0.3.0",
+      },
+      "previous": {
+        "source": "store",
+        "version": "0.3.0-rc.2",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
+      },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:171:30
+    169|     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.3.0-rc.1",…
+    170|     await installs.startUpdate(strategyOf("dsh"), "dsh", "0.3.0-rc.2",…
+    171|     expect(state().runtimes).toEqual({
+       |                              ^
+    172|       dsh: { active: { source: "store", version: "0.3.0" }, previous: …
+    173|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) }, …(1) } }
+
+- Expected
++ Received
+
+@@ -7,6 +7,18 @@
+      "skipped": {
+        "reason": "failedCheck",
+        "version": "2.1.350",
+      },
+    },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
++     },
++   },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:184:30
+    182|     const outcome = await installs.startUpdate(strategyOf("claude"), "…
+    183|     expect(outcome).toEqual({ result: "failed", error: "claude 2.1.350…
+    184|     expect(state().runtimes).toEqual({
+       |                              ^
+    185|       claude: { active: { source: "image", version: "2.1.340" }, skipp…
+    186|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { grok: { active: { …(2) }, …(1) } }
+
+- Expected
++ Received
+
+@@ -1,6 +1,18 @@
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
+    "grok": {
+      "active": {
+        "source": "image",
+        "version": "1.0.106",
+      },
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:200:30
+    198|     expect(reads).toBe(1);
+    199|     expect(outcome).toEqual({ result: "failed", error: "grok 1.0.112 d…
+    200|     expect(state().runtimes).toEqual({
+       |                              ^
+    201|       grok: { active: { source: "image", version: "1.0.106" }, skipped…
+    202|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) } } }
+
+- Expected
++ Received
+
+@@ -3,6 +3,18 @@
+      "active": {
+        "source": "image",
+        "version": "2.1.340",
+      },
+    },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
++     },
++   },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:214:30
+    212|     expect(await installs.startUpdate(strategyOf("claude"), "claude", …
+    213|       .toEqual({ result: "failed", error: "npm ERR! network ETIMEDOUT"…
+    214|     expect(state().runtimes).toEqual({ claude: { active: { source: "im…
+       |                              ^
+    215|   });
+    216|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one installs and ends the skip
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { claude: { active: { …(2) }, …(1) } }
+
+- Expected
++ Received
+
+@@ -7,6 +7,18 @@
+      "previous": {
+        "source": "image",
+        "version": "2.1.340",
+      },
+    },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
++     },
++   },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:227:30
+    225|     expect(await installs.startUpdate(strategyOf("claude"), "claude", …
+    226|       .toEqual({ result: "installed", version: "2.1.351" });
+    227|     expect(state().runtimes).toEqual({
+       |                              ^
+    228|       claude: { active: { source: "store", version: "2.1.351" }, previ…
+    229|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs nothing
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { codex: { active: { …(2) } } }
+
+- Expected
++ Received
+
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
+    "codex": {
+      "active": {
+        "source": "image",
+        "version": "0.177.4",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
+      },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:238:30
+    236|     expect(outcome).toEqual({ result: "failed", error: "Could not inst…
+    237|     expect(packageInstalls).toEqual([]);
+    238|     expect(state().runtimes).toEqual({ codex: { active: { source: "ima…
+       |                              ^
+    239|   });
+    240|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing
+AssertionError: expected { codex: { active: { …(2) } }, …(2) } to deeply equal { codex: { active: { …(2) } } }
+
+- Expected
++ Received
+
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
+    "codex": {
+      "active": {
+        "source": "image",
+        "version": "0.177.4",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
+      },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:274:30
+    272|       .toEqual({ result: "failed", error: "disk unplugged" });
+    273|     expect(fs.readdirSync(path.join(store, ".staging"))).toEqual([]);
+    274|     expect(state().runtimes).toEqual({ codex: { active: { source: "ima…
+       |                              ^
+    275|   });
+    276|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left
+AssertionError: expected { codex: { active: { …(2) } }, …(3) } to deeply equal { dsh: { active: { …(2) }, …(2) } }
+
+- Expected
++ Received
+
+@@ -1,6 +1,18 @@
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
+    "dsh": {
+      "active": {
+        "source": "image",
+        "version": "0.2.2",
+      },
+@@ -9,8 +21,14 @@
+        "version": "0.3.0-rc.1",
+      },
+      "skipped": {
+        "reason": "wentBack",
+        "version": "0.3.0-rc.1",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
+      },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:309:30
+    307|     expect(await operation.finished).toEqual({ result: "installed", ve…
+    308|     expect(await run("dsh")).toBe("0.2.2");
+    309|     expect(state().runtimes).toEqual({
+       |                              ^
+    310|       dsh: {
+    311|         active: { source: "image", version: "0.2.2" }, previous: { sou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+AssertionError: expected { codex: { active: { …(2) } }, …(3) } to deeply equal { dsh: { active: { …(2) } } }
+
+- Expected
++ Received
+
+  {
++   "claude": {
++     "active": {
++       "source": "image",
++       "version": "2.1.341",
++     },
++   },
++   "codex": {
++     "active": {
++       "source": "image",
++       "version": "0.177.3",
++     },
++   },
+    "dsh": {
+      "active": {
+        "source": "store",
+        "version": "0.3.0-rc.1",
++     },
++   },
++   "grok": {
++     "active": {
++       "source": "image",
++       "version": "1.0.106",
+      },
+    },
+  }
+
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:340:30
+    338|     expect(await operation!.finished).toEqual({ result: "installed", v…
+    339|     expect(await run("dsh")).toBe("0.3.0-rc.1");
+    340|     expect(state().runtimes).toEqual({ dsh: { active: { source: "store…
+       |                              ^
+    341|   });
+    342|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  14 failed | 37 passed (51)
+   Start at  00:35:49
+   Duration  2.92s (transform 302ms, setup 273ms, import 231ms, tests 1.45s, environment 0ms)
+
+# exit 1

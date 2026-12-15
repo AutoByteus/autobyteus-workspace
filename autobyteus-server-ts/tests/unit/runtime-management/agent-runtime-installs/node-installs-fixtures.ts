@@ -53,6 +53,9 @@ export const harness = async (input: Readonly<{
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "node-installs-"));
   const imageBin = path.join(root, "image-bin");
   fs.mkdirSync(imageBin);
+  /** Stands in for the machine's system folders (`/usr/bin`, `/bin`): empty, so no agent runtime of the machine is found. */
+  const systemBin = path.join(root, "system-bin");
+  fs.mkdirSync(systemBin);
   for (const [command, version] of Object.entries(input.images ?? {})) versionProgram(path.join(imageBin, command), command, version!);
   const tarballs = path.join(root, "tarballs");
   const tarball = await fakeNodeTarball(tarballs, input.pin ?? PIN.version);
@@ -75,7 +78,7 @@ export const harness = async (input: Readonly<{
   });
   const reopen = () => new AgentRuntimeNodeInstalls({
     storeDir: path.join(root, "data", "agent-runtimes"),
-    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter),
+    startPath: [imageBin, systemBin].join(path.delimiter),
     isAutomatic: () => settings.automatic,
     isTemporaryComputer: () => settings.temporary,
     nodePlatformKey: "linux-x64",

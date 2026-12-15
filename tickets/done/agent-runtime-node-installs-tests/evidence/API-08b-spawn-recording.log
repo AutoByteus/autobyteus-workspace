@@ -1,0 +1,38 @@
+# API-08b-spawn-recording | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:37:38Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/record-spawn.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== TMPDIR (the test's temp root): /tmp/api108r13/gate/tmp
+=== the base harness, target file (the 14 failing cases start the machine's own runtimes?)
+HEAD e6a31694c9
+--- base-target: tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts
+    vitest: Test Files  1 failed (1) Tests  14 failed | 12 passed (26) 
+    child processes started by the test worker: 143; programs inside the test's temp root: 81; outside it: 62
+      outside: 20 x /usr/bin/claude --version
+      outside: 16 x /usr/bin/codex --version
+      outside: 26 x /usr/bin/grok --version
+    of the outside ones, a real agent runtime of the machine (codex/claude/grok/dsh/agy): 62
+
+=== HEAD, target file
+HEAD a59fca8395
+--- head-target: tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts
+    vitest: Test Files  1 passed (1) Tests  26 passed (26) 
+    child processes started by the test worker: 85; programs inside the test's temp root: 85; outside it: 0
+    of the outside ones, a real agent runtime of the machine (codex/claude/grok/dsh/agy): 0
+
+=== HEAD, node-installs-files.test.ts
+--- head-files: tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+    vitest: Test Files  1 passed (1) Tests  12 passed (12) 
+    child processes started by the test worker: 2; programs inside the test's temp root: 2; outside it: 0
+    of the outside ones, a real agent runtime of the machine (codex/claude/grok/dsh/agy): 0
+
+=== HEAD, agent-runtime-node-policy.test.ts (sets PATH to /usr/bin:/bin and calls prepareAgentRuntimeNodeInstalls + reconcile)
+--- head-policy: tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts
+    vitest: Test Files  1 passed (1) Tests  13 passed (13) 
+    child processes started by the test worker: 6; programs inside the test's temp root: 0; outside it: 6
+      outside: 2 x /usr/bin/claude --version
+      outside: 2 x /usr/bin/codex --version
+      outside: 2 x /usr/bin/grok --version
+    of the outside ones, a real agent runtime of the machine (codex/claude/grok/dsh/agy): 6
+returned to a59fca83958b2e001a290ffc61d51dbad4cdd49d; tracked changes: 0
+# exit 0  (2026-12-15T01:37:48Z)

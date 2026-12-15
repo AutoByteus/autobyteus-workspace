@@ -1,0 +1,28 @@
+# API-11b-failing-files-at-base | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:55:13Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/base-files.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+files with a failing case at HEAD in the whole-suite run: 4
+  tests/architecture/others/web-generated-graphql-current.test.ts
+  tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+  tests/unit/api/rest/user-files/user-file-routes.test.ts
+  tests/unit/computers/computer-folder-refusals.test.ts
+HEAD now e6a31694c938ad2eb11b6416fc85313342c0f71c (the base)
+base run exit: 1
+Test Files  4 failed (4)
+Tests  6 failed | 31 passed (37)
+cases of these files: at base 37, at HEAD 37
+failing at base: 6; failing at HEAD: 5
+=== failing at HEAD and not at base (a regression candidate; empty = none)
+tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+=== failing at base and not at HEAD (empty = none)
+tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+=== failing in both
+tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of ra
+tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder
+returned to a59fca83958b2e001a290ffc61d51dbad4cdd49d; tracked changes: 0
+# exit 0  (2026-12-15T01:55:26Z)

@@ -1,0 +1,25 @@
+# API-12-gated-container-e2e-check | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:56:20Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/docker-check.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== what the file's gate needs (from its header): RUN_NODE_INSTALLS_CONTAINER_E2E=1, Docker, NODE_INSTALLS_CONTAINER_SERVER_PACKAGE (built with docker buildx), the image autobyteus/autobyteus-server:beta, the network (npm, nodejs.org, the vendors)
+60:const GATE = process.env.RUN_NODE_INSTALLS_CONTAINER_E2E === "1";
+198:describe.skipIf(!READY)("Node installs on a real image node, through GraphQL", () => {
+=== Docker CLI and daemon in this sandbox
+command -v docker: not found
+docker in PATH folders: <end>
+absent  /var/run/docker.sock
+absent  /run/docker.sock
+env of this sandbox has RUN_NODE_INSTALLS_CONTAINER_E2E: 0  NODE_INSTALLS_CONTAINER_SERVER_PACKAGE: 0
+=== network in this sandbox (loopback only): lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> ;; routes: ''
+=== the file as the repository runs it, without the gate: it must report skipped, not passed
+↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-01 (AC-007): automatic updates off: newer versions
+↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-02 (C-10): three updates at the same time all succ
+↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-03 (AC-006): Use previous version runs the image c
+↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-04 (AC-005): Codex's newest version does not start
+↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-05 (T-1): automatic updates on: the next check ins
+↓ tests/e2e/runtime/runtime-management/agent-runtime-node-installs-container.e2e.test.ts > Node installs on a real image node, through GraphQL > NI-06 (UC-009, UC-008): a restart keeps the store, th
+Test Files  1 skipped (1)
+Tests  6 skipped (6)
+=== does the file import the changed fixtures file? 0 (0 = no)
+# exit 0  (2026-12-15T01:56:21Z)

@@ -1,0 +1,14 @@
+# API-13a-others-layers-list | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:43:30Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/others-layers.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== layers of the always-run group others (catalog: pnpm -s test-catalog:files others)
+  harness:conversation-order: 3 files
+  harness:native-input-history: 1 files
+  package:autobyteus-ts: 2 files
+  scripts-node: 8 files
+  server-integration: 1 files
+  server-unit: 34 files
+  web-nuxt: 6 files
+  web-probe: 1 files
+# exit 0  (2026-12-15T01:43:30Z)

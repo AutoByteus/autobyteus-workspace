@@ -1,0 +1,44 @@
+# IMP-11-unit-suite-compare | a73084b7e9 | 2026-12-15T01:17Z | the two console logs of 'pnpm -C autobyteus-server-ts test:unit' (before: code = base, after: the change), compared by case
+# cmd: python3 -I evidence/IMP-scripts/imp-unit-compare.py
+# before (base code):  Test Files 8 failed | 1246 passed | 5 skipped (1259) |  Tests 22 failed | 10833 passed | 15 skipped (10870)
+# after  (the change): Test Files 6 failed | 1248 passed | 5 skipped (1259) |  Tests 10 failed | 10845 passed | 15 skipped (10870)
+# files with a result line: before 1259, after 1259
+# failing cases: before 22, after 10
+
+## failing before and not after (fixed): 15
+   - tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when install
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a refer
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store fold
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first 
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, remo
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; th
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips no
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and instal
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the 
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versio
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped 
+   - tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left
+
+## failing after and not before (new): 3
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+
+## files whose test count or status differs:
+    tests/architecture/others/application-framework-boundaries.test.ts ('❯', 26) -> ('✓', 26)
+    tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts ('❯', 26) -> ('✓', 26)
+
+## failing in both (the known-red list at the base): 7
+    tests/architecture/others/web-generated-graphql-current.test.ts 1 case(s)
+    tests/unit/agent-package-definitions/unreadable-package-root.test.ts 2 case(s)
+    tests/unit/api/graphql/updates/update-notifications-schema.test.ts 1 case(s)
+    tests/unit/api/rest/user-files/user-file-routes.test.ts 1 case(s)
+    tests/unit/computers/computer-folder-refusals.test.ts 1 case(s)
+    tests/unit/config/app-config.test.ts 1 case(s)
+
+## the target file's failing cases at the base: 14 | of them fixed: 14
+## result: all of the target file's base failures fixed: True | newly failing cases: 3
+# exit 0
