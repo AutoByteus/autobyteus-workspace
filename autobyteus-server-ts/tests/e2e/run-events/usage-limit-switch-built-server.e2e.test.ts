@@ -95,7 +95,7 @@ const EVIDENCE_DIR = process.env.USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR?.trim() || 
 const MODEL_KEY = "usage-limit-fixture";
 /** The usage-limit switch removed by autobyteus-675; the node's `.env` keeps it set to false (W8). */
 const STORED_OLD_SWITCH = "AUTOBYTEUS_USAGE_LIMIT_SWITCH_ENABLED";
-/** UL-16/23: a live Model Router on Claude Agent SDK; its key comes only from the test vault. */
+/** UL-16/23/31: a live Model Router on Claude Agent SDK; its key comes only from the test vault. */
 const VAULT = capturedTestVaultSetting();
 const LIVE_ROUTER = process.env.RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER === "1" && Boolean(VAULT);
 const CODEX_MODEL = "gpt-e2e";
@@ -340,7 +340,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   beforeAll(async () => {
     await fs.access(path.join(SERVER_DIR, "dist", "app.js"));
     await model.listen();
-    // UL-16/23 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
+    // UL-16/23/31 only: the node reads the test vault (read-only) and Claude Agent SDK uses its API key; HOME is the node's.
     node = await TestNode.create({ LMSTUDIO_HOSTS: model.origin,
       ...(LIVE_ROUTER ? { AUTOBYTEUS_TEST_VAULT: VAULT!, CLAUDE_AGENT_SDK_AUTH_MODE: "api-key" } : {}) });
     await agyUsage("Retiring test model");
@@ -1732,6 +1732,34 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     } finally { stream.close(); watch.close(); }
   }, 1_300_000);
 
+  // IR-015: an inline search result can contain the journal lines. A shell heredoc
+  // can save the file too; require both a successful write and the actual lesson.
+  const coldCall = (row: Json, earlier: string) => {
+    const file = JSON.stringify(row.toolArgs).includes(knowledge);
+    const result = JSON.stringify(row.toolResult);
+    const changed = file && row.toolStatus === "success" && (/write|edit/i.test(row.toolName)
+      || /(?:>>?|\btee\b)\s*[^\n]*model-routing-knowledge\.md/.test(row.toolArgs?.command ?? ""));
+    return { name: row.toolName, status: row.toolStatus, file, changed, source: result.includes(earlier),
+      lesson: /Marigold/i.test(result) && /Sonnet/i.test(result) };
+  };
+  const checkCold = (calls: ReturnType<typeof coldCall>[], saved: string) => {
+    expect(calls[0]).toMatchObject({ file: true, status: "error" });
+    const search = calls.findIndex(row => /search_memory$/.test(row.name) && row.status === "success");
+    expect(search, "cold router searched work journals immediately after the miss").toBe(1);
+    const write = calls.findIndex(row => row.changed);
+    const list = calls.findIndex(row => /list_available_agent_runtimes$/.test(row.name));
+    const propose = calls.findIndex(row => /propose_runtime_and_model$/.test(row.name));
+    // Contract §6 permits discovery during study. Preserve exact order in the receipt.
+    expect(write, "merged the lesson into semantic memory before proposing").toBeGreaterThan(search);
+    expect(propose).toBeGreaterThan(write);
+    expect(list).toBeGreaterThan(search);
+    const matches = calls.slice(search, Math.min(write, list));
+    expect(matches.some(row => row.source), "the indexed journal was returned before recording").toBe(true);
+    expect(matches.some(row => row.lesson), "matching lines inline or read separately").toBe(true);
+    expect(saved).toMatch(/sonnet/i);
+    return { write, list, propose, wroteBeforeList: write < list };
+  };
+
   it.skipIf(!LIVE_ROUTER)("UL-16 live router (W2): a Model Router on Claude Agent SDK answers a runtime request from its instructions, with propose_runtime_and_model, within the budget", async () => {
     const cold: Json = {};
     evidence["UL-16-cold"] = cold;
@@ -1751,8 +1779,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       : value && typeof value === "object" ? Object.values(value).flatMap(stringsIn) : [];
     const request = stringsIn(routerRows).find((text) => /^Runtime request rq_\w+\./.test(text)) ?? "";
     const tools = routerRows.filter(row => row.kind === "tool_call");
-    cold.calls = tools.map(row => ({ name: row.toolName, status: row.toolStatus,
-      file: JSON.stringify(row.toolArgs).includes(knowledge), source: JSON.stringify(row.toolResult).includes(earlier) }));
+    cold.calls = tools.map(row => coldCall(row, earlier));
     cold.saved = await readKnowledge();
     const [record] = records;
     evidence["UL-16"] = { routerModel, routerRunId, runId, records, eventAt: event?.at, request, routerConversation: routerRows };
@@ -1763,18 +1790,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const reads = discovery(tools, record!.to);
     cold.reads = reads;
     cold.remainingSeconds = budgetOf(request);
-    const search = tools.findIndex(row => /search_memory$/.test(row.toolName) && row.toolStatus === "success");
-    const write = tools.findIndex(row => row.toolStatus === "success" && /write|edit/i.test(row.toolName)
-      && JSON.stringify(row.toolArgs).includes(knowledge));
+    cold.order = checkCold(cold.calls, cold.saved);
     const proposed = tools.findIndex(row => /propose_runtime_and_model$/.test(row.toolName));
-    expect(search, "cold router searched work journals").toBeGreaterThanOrEqual(0);
-    expect(write, "merged the lesson into semantic memory before proposing").toBeGreaterThan(search);
-    expect(proposed).toBeGreaterThan(write);
-    expect(cold.calls[0]).toMatchObject({ file: true, status: "error" });
-    expect(tools.slice(search, write).some(row => JSON.stringify(row.toolResult).includes(earlier)),
-      "the indexed journal was returned before recording").toBe(true);
     await checkDiscovery(reads, record!.to, proposed, 0);
-    expect(cold.saved).toMatch(/sonnet/i);
     expect(await node.metadata(runId)).toMatchObject({ runtimeKind: record!.to.runtimeKind, llmModelIdentifier: record!.to.llmModelIdentifier,
       launchSource: expect.objectContaining({ origin: "model_router" }) });
     await checkNotice("UL-16", runId, stream, records[0]!);
@@ -1825,16 +1843,15 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         const target = { runtimeKind: answer.runtime, llmModelIdentifier: answer.model };
         const reads = discovery(calls, target);
         const turn = { remaining: budgetOf(rows[offset]!.content!), reads, target, proposed,
-          calls: calls.map((r: Json) => ({ name: r.toolName, status: r.toolStatus, source: JSON.stringify(r.toolResult).includes(earlier) })) };
+          calls: calls.map((r: Json) => coldCall(r, earlier)) };
         seen.turns.push(turn);
         expect(target.llmModelIdentifier).not.toBe(CODEX_MODEL);
         expect(reads.some(r => !r.runtime && r.exhausted && !r.blocked)).toBe(true);
         await checkDiscovery(reads, target, proposed, i === 0 ? 0 : -1);
       }
       expect(seen.turns[1].remaining).toBeLessThan(seen.turns[0].remaining);
-      expect(seen.turns[0].calls.some((r: Json) => /search_memory$/.test(r.name) && r.status === "success")).toBe(true);
       seen.saved = await readKnowledge();
-      expect(seen.saved.length).toBeGreaterThan(0);
+      seen.order = checkCold(seen.turns[0].calls, seen.saved);
     } finally { stream.close(); }
   }, 720_000);
 });
