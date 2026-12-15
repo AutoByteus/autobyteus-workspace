@@ -1,0 +1,9 @@
+Tue Dec 15 03:07:11 AM UTC 2026
+6e9276780090f14f56fc22bf1ef44ed386c526fc
+# scripts/check_secrets.sh v1.5.17-beta.5..HEAD
+secret gate: scanning 76 commit(s) in v1.5.17-beta.5..HEAD
+secret gate: PASS (no secrets found)
+# python3 scripts/check_licensing.py
+Licensing is consistent.
+# python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.

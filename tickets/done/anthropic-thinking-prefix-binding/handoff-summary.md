@@ -18,7 +18,7 @@ Ticket `anthropic-thinking-prefix-binding` (Project Task autobyteus-102). Reques
 - Accepted unverified risk: `DEC-007` (AC-009, no real non-Anthropic provider request; emulation on the built server proves the bytes on the wire).
 - Review findings: source review `CRR-001` Pass (9.95/10); CR-001 (Low, wording on the discard path) **closed by delivery's docs sync** (one design-document sentence and two doc comments in `memory-manager.ts`; emitted JavaScript proven identical, 497 non-empty lines); test-code review `CRR-003` Pass (TR-001 resolved).
 - Docs: `autobyteus-ts/docs/agent_memory_design.md` (§ 8.3 corrected), the five documents the ticket updated checked and standing (`docs-sync-report.md`).
-- Release decision: `Beta` (the user, 2026-12-14; SR-004, REQ-009, AC-010, DEC-006). The beta is cut after the merge on `personal`; its tag, pipelines and assets are in `release-deployment-report.md`.
+- Release decision: `Beta` (the user, 2026-12-14; SR-004, REQ-009, AC-010, DEC-006). Released as **`v1.5.17-beta.6`**, tag commit `6e736a7a8a46b0cfc46c1b70c39ab576dc129f17` (it contains the merge `3cf1b29c90`). All four pipelines succeeded (Desktop after one rerun of a platform job, a macOS runner that was never acquired); 30 assets; Docker `1.5.17-beta.6` and `:beta` on one multi-arch digest. The release smoke's three Codex rows failed on the test account's usage limit; the user waived Codex for this release only ("Waive all because Claude works right?", 2026-12-15, relayed by the Solution Designer) and the beta's notes list it as a known gap. Details: `release-deployment-report.md`.
 
 ## Known gaps and follow-ups
 

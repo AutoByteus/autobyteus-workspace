@@ -4,7 +4,7 @@
 
 | Revision ID | Entry Point / Trigger | Prior Result | Current Result | Affected Canonical Artifacts |
 | --- | --- | --- | --- | --- |
-| DR-001 | Code reviewer handoff after CRR-005 | N/A | Delivery Completed (no release) | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md` |
+| DR-001 | Code reviewer handoff after CRR-005; beta added by SR-005 | N/A | Delivery Completed: beta `v1.5.17-beta.5` released (Codex waived in the release smoke) | `docs-sync-report.md`, `handoff-summary.md`, `release-deployment-report.md` |
 
 ## Revision Entries
 
@@ -13,7 +13,7 @@
 - Delivery round and trigger: round 1, the code reviewer's handoff (CRR-005 Pass).
 - Triggering upstream report, verification, or evidence: `api-e2e-execution-coverage-report.md` (API-REV-003), `api-e2e-test-review-report.md` (CRR-005)
 - Prior authoritative result: N/A
-- Current authoritative result: `Delivery Completed` (no release)
+- Current authoritative result: `Delivery Completed`, beta `v1.5.17-beta.5` (tag on `f9183fc90b`), all four workflows succeeded after platform reruns; Codex waived in the release smoke on the founder's word
 - Docs sync report: `docs-sync-report.md` (implementation's docs checked; none added)
 - Handoff summary: `handoff-summary.md`
 - Release/publication/deployment report: `release-deployment-report.md`

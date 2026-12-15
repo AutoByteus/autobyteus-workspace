@@ -132,3 +132,38 @@ autobyteus-344: agent runtimes installed and updated on every image node.
   - Grok passed 3/3, so no Grok waiver was used. Claude, Antigravity and AutoByteus are not waived and passed.
   - The beta's release notes list the waiver as a known gap.
 - Beta notes with a user action: none. No ticket since `v1.5.17-beta.4` (autobyteus-100, autobyteus-101, autobyteus-840 records, this ticket) has a "What you need to do" section, and this ticket needs none. Existing nodes get dsh with their normal server update, and installed launchers keep working.
+
+### Release results
+
+- Release script (`bash scripts/desktop-release.sh beta --branch finalize/autobyteus-344-harnesses-on-every-node --no-push`):
+  - signing readiness rerun by the script, witness `v1.5.17-beta.4`;
+  - `migrations:record-released` had nothing to add;
+  - release commit **`f9183fc90b`** (`autobyteus-web/package.json` 1.5.17-beta.4 → 1.5.17-beta.5) and annotated tag **`v1.5.17-beta.5`** (`REL-07-release-script-excerpt.log`).
+- Push: `origin/personal` fetched and still `ff73938c3b`; Secret Gate PASS; pushed `ff73938c3b..f9183fc90b`, then the tag (2026-12-14 17:32 UTC).
+- Workflows (`REL-11-release-runs.json`). The guide's triage rule applied to every failed job:
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Desktop Release | 49349052510 | Attempt 1: Build macOS ARM64 and Build macOS Intel x64 **cancelled**, "The job was not acquired by Runner of type hosted even after multiple attempts". **Platform** (RELEASE.md names this line); publish skipped, nothing desktop published. `gh run rerun --failed` → attempt 2 **success** (publish included) |
+| iOS App Store Connect Release | 49349052920 | Attempt 1: "Archive And Upload To App Store Connect" **cancelled**, same runner message, no steps ran. **Platform**. `gh run rerun --failed` → attempt 2 **success** |
+| Android APK Release | 49349052537 | success |
+| Server Docker Release | 49349052807 | success |
+
+- The founder asked for the macOS reruns ("Retrigger the Mac jobs it was cancelled by github").
+- GitHub release: https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.17-beta.5. Pre-release, not a draft.
+  - **30 assets**, as the guide's table says: APK and `.sha256`; six server package files; Linux x64 and ARM64 AppImages with signed release records; macOS ARM64 and x64 `.dmg`/`.zip` with blockmaps; the Windows `.exe`; the WSL archive's `.json` and two parts; four `latest*.yml` (`REL-10-release-assets.tsv`).
+  - Every `latest*.yml` is newer than all six server package files.
+- Release notes: GitHub's generated notes, with a **"Known gaps"** section put above them for the Codex waiver (`gh release edit`; only the notes changed).
+- Docker Hub (`REL-08-docker-tags.log`):
+  - `autobyteus/autobyteus-server:1.5.17-beta.5` = `sha256:36d96ed27ab6…` (amd64, arm64);
+  - `:beta` equal to it at the time;
+  - `:latest` unchanged (`sha256:f4b4ddb919ff…`, last updated 2026-12-13).
+  - Later, `v1.5.17-beta.6` (another ticket, 2026-12-15 03:16 UTC) moved `:beta` forward, as the guide intends.
+- **Five agent runtimes in the published image** (`REL-09-published-image-runtimes.log`). From the registry, without a pull: the manifests of `1.5.17-beta.5` (index `sha256:36d96ed…`, amd64 `sha256:d7d470b8b138…`, arm64 `sha256:0f391dd5788b…`) both hold:
+  - the install layer of `@openai/codex`, `@anthropic-ai/claude-code`, Antigravity and `@xai-official/grok` (built by run 49349052807);
+  - the `agent-runtimes` layer installing `@deepseek-ai/dsh` with the private Node 24.24.0;
+  - `/opt/autobyteus/system-level`.
+  - The image's own build steps ran `agy --version`, `grok --version` and `dsh --version` inside it.
+  - Codex and Claude Code have no version call in those steps. Their execution is proven on the image built from the same Dockerfile (API-04: all five versions from login shells as root and vncuser; API-11 and API-12).
+  - Not done: a local run of the published image. `docker pull` of it hung on this machine for hours and was stopped. Recorded as a limit of this check, not a release failure.
+- **Release result: Completed.** All four workflows succeeded, after platform reruns of three cancelled macOS-runner jobs.

@@ -1,0 +1,6 @@
+autobyteus/autobyteus-server:1.5.17-beta.5 sha256:36d96ed27ab6c6b4c1e48400751e30160762364566ea21069d5065d48877ae4c ['amd64', 'arm64'] 2026-12-14T17:41:09.747887Z
+autobyteus/autobyteus-server:beta sha256:36d96ed27ab6c6b4c1e48400751e30160762364566ea21069d5065d48877ae4c ['amd64', 'arm64'] 2026-12-14T17:41:18.455428Z
+autobyteus/autobyteus-server:latest sha256:f4b4ddb919ff5e4356b7fb20aab81ea000424a83507cf5f5283cebdaa090b506 ['amd64', 'arm64'] 2026-12-13T14:30:26.467451Z
+autobyteus/autobyteus-server:1.5.17-beta.4 sha256:c89eecfd974b925085efc88994d60f5056c55dc042a003ff0dfcd0f8f364f4ec ['amd64', 'arm64'] 2026-12-14T12:54:49.195215Z
+beta == 1.5.17-beta.5: True
+latest != 1.5.17-beta.5: True
