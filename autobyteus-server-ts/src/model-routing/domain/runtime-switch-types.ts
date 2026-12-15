@@ -43,5 +43,5 @@ export type SwitchRecord = Readonly<{
   accepted?: boolean | null;
 }>;
 
-/** How far back an agent's launches and earlier switches count (C-2 reads, C-8). */
+/** How far back an agent's launches count for a history pick (C-8). */
 export const AGENT_LAUNCH_HISTORY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;

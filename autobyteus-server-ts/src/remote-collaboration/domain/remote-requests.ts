@@ -90,6 +90,8 @@ export type StartDelegatedRunRequest = RemoteEnvelope & Readonly<{
    * name the Task. `taskId` is null when the caller creates the Task only after the start.
    */
   task: Readonly<{ text: string; title: string; taskKey: string | null; projectId: string | null; taskId: string | null }>;
+  /** Time allowed for routing plus start on this node; absent from an older sender. */
+  answerWithinMs?: number;
   /**
    * autobyteus-771 (UC-007, UC-008): explicit launches, layer 1 on the called node, checked usable there: the delegator's
    * `runtime_model` with `node`, or the person's choice on the delegation card. The delegator's choice shape

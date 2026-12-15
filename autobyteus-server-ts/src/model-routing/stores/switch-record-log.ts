@@ -69,7 +69,7 @@ export class SwitchRecordLog {
     return this.log.append([record]);
   }
 
-  /** One agent definition's records since `since`, most recent first (the router request's earlier switches). */
+  /** One agent definition's records since `since`, most recent first. */
   async recentOf(agentDefinitionId: string, since: Date): Promise<readonly SwitchRecord[]> {
     const records: SwitchRecord[] = [];
     for (const name of [...await this.log.fileNames()].reverse()) {

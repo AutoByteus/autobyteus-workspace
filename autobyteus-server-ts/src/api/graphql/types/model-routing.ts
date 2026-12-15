@@ -57,6 +57,13 @@ export class ModelRoutingResolver {
     return current.router.status();
   }
 
+  @Mutation(() => GraphQLJSON)
+  async setModelRoutingTimeLimit(@Arg("minutes", () => Int) minutes: number): Promise<ModelRoutingStatus> {
+    const current = routing();
+    try { current.settings.setTimeLimit(minutes); } catch (error) { throw invalid(error instanceof Error ? error.message : String(error)); }
+    return current.router.status();
+  }
+
   /** Auto-approve (contract § 3): a root-held run switches to the router's proposal by itself at a usage limit. */
   @Mutation(() => GraphQLJSON)
   async setModelRoutingAutoApprove(@Arg("enabled", () => Boolean) enabled: boolean): Promise<ModelRoutingStatus> {

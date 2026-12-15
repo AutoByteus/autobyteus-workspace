@@ -122,7 +122,7 @@ export class CollaboratorLaunchResolver {
   async resolve(plans: readonly CollaboratorDefinitionPlan[], base: CollaboratorLaunchBase, work: DelegationWork,
     choice: RuntimeChoice | null): Promise<ResolvedCopies> {
     if (plans.length === 0) return { plans: [], modelRoutingOn: false, launchNotes: [] };
-    const routing = choice ? null : await this.dependencies.router.openDelegation();
+    const routing = choice ? null : await this.dependencies.router.openDelegation(work.answerWithinMs);
     const context = launchContextOf(base);
     const { launches, launchNotes } = choice ? await this.dependencies.choiceCheck.check({
       chooser: choice.chooser,

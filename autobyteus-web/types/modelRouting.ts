@@ -17,6 +17,7 @@ export type ModelRoutingStatus = Readonly<{
   enabled: boolean
   /** A root-held run switches to the router's proposal by itself at a usage limit; false while effectively off. */
   autoApprove: boolean
+  timeLimitMinutes: number
   routerLaunch: ModelRouterLaunch | null
   active: boolean
   reasonCode: ModelRoutingReasonCode | null

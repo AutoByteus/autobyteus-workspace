@@ -195,6 +195,7 @@ const parseStartRequest = (value: unknown): StartDelegatedRunRequest => {
     delegator: runRef(body.delegator, "delegator"),
     delegatingRun: runRefOf(body.delegatingRun, "delegatingRun"),
     task: parseStartTask(body.task),
+    ...(body.answerWithinMs === undefined ? {} : { answerWithinMs: sizeOf(body.answerWithinMs, "answerWithinMs") }),
     ...(body.launches === undefined || body.launches === null ? {} : { launches: parseLaunches(body.launches) }),
   };
 };

@@ -61,6 +61,8 @@ import {
   MODEL_ROUTER_MODEL_SETTING_KEY,
   MODEL_ROUTER_RUNTIME_SETTING_KEY,
   MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY,
+  MODEL_ROUTING_TIME_LIMIT_KEY,
+  normalizeRoutingTimeLimit,
   MODEL_ROUTING_ENABLED_SETTING_KEY,
   normalizeModelRouterLlmConfigForPersistence,
   normalizeModelRouterModelForPersistence,
@@ -234,6 +236,13 @@ export class ServerSettingsService {
       "Model Routing: the node's Model Router proposes a runtime, model and settings for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Default: on; it does nothing until the router's runtime and model are set. Set on Settings → Model Routing.",
       true,
       { normalizeForPersistence: normalizeModelRoutingEnabledForPersistence },
+    );
+
+    this.registerPredefinedSetting(
+      MODEL_ROUTING_TIME_LIMIT_KEY,
+      "Time the Model Router may take per request, in whole minutes (1–30). Default: 10. Set on Settings → Model Routing.",
+      true,
+      { normalizeForPersistence: normalizeRoutingTimeLimit },
     );
 
     this.registerPredefinedSetting(

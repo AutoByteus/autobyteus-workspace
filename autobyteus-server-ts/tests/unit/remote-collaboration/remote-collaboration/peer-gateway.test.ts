@@ -81,6 +81,14 @@ describe("PeerGateway", () => {
     expect(f.peerRunMembers.apply).toHaveBeenCalledOnce();
   });
 
+  it("passes the start window to admission and rejects a malformed budget", async () => {
+    const f = gateway();
+    await f.gate.startDelegatedRun(startBody({ answerWithinMs: 40_000 }), PEER_CALLER);
+    expect(f.delegatedRuns.start).toHaveBeenCalledWith(expect.objectContaining({ answerWithinMs: 40_000 }), PEER);
+    await f.gate.startDelegatedRun(startBody({ answerWithinMs: -1 }), PEER_CALLER);
+    expect(f.delegatedRuns.start).toHaveBeenCalledTimes(1);
+  });
+
   it("dispatches an admitted request to the one handler of its kind, with the calling peer; every answer names this node", async () => {
     const f = gateway();
     await expect(f.gate.startDelegatedRun(startBody(), PEER_CALLER)).resolves.toEqual({ status: 200, answer: { accepted: true, kind: "agent", agentRunId: "publisher_7f3", nodeId: SELF } });

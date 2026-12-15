@@ -55,7 +55,6 @@ const setup = (behaviour: Behaviour = "answer", facts = nodeFacts()) => {
   const fake = fakeAgent(sessions, behaviour);
   const router = new ModelRouter({ ...requestFacts,
     agent: fake.agent, sessions,
-    statistics: { taskKindsInUse: async () => [{ taskKind: "implementation", count: 41 }, { taskKind: "code review", count: 17 }] },
     readNodeRuntimes: async () => facts,
   });
   return { router, sessions, ...fake };
@@ -74,7 +73,7 @@ describe("ModelRouter (DS-003)", () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "false");
     const read = vi.fn();
     const router = new ModelRouter({ ...requestFacts, agent: fakeAgent(testSessions()).agent, sessions: testSessions(),
-      statistics: { taskKindsInUse: async () => [] }, readNodeRuntimes: read });
+      readNodeRuntimes: read });
     await expect(router.openDelegation()).resolves.toBeNull();
     expect(read).not.toHaveBeenCalled();
     await expect(router.status()).resolves.toMatchObject({ enabled: false, active: false, reasonCode: "OFF" });
@@ -97,7 +96,7 @@ describe("ModelRouter (DS-003)", () => {
     await expect(setup().router.status()).resolves.toMatchObject({ active: true, reasonCode: null, agentRunId: "router_run_1" });
   });
 
-  it("routes one request through the agent's run: a system notice with the Task, agents, task kinds and settings, answered by the tool", async () => {
+  it("routes one request through the agent's run: a system notice with the Task, agents and settings, answered by the tool", async () => {
     turnOn();
     const { router, posted, run } = setup();
     const routing = await router.openDelegation();
@@ -112,7 +111,7 @@ describe("ModelRouter (DS-003)", () => {
     expect(text).toContain('Task autobyteus-303: "Agent runtimes tool"');
     expect(text).toContain("- /set/implementation_engineer — implementation engineer: Engineer: Implements the design.\n  Why it needs a launch: no default. It must stay on codex_app_server.");
     expect(text).toContain("Already set: /set/solution_designer → claude_agent_sdk / sonnet (agent default)");
-    expect(text).toContain("Task kinds used here so far (reuse one when it fits): implementation (41), code review (17).");
+    expect(text).not.toMatch(/Task kinds used|earlier switches|last 30 days/);
     expect(text).toContain('First read your saved routing knowledge as instructed. Then choose from "Usable now"');
     expect(text).not.toContain("knowledge.md");
     expect(text).toContain('gpt-sol [effort: "low" | "high"]');
@@ -160,10 +159,10 @@ describe("ModelRouter (DS-003)", () => {
   it("releases the queue if preparation outlives the session and does not post the late text", async () => {
     vi.useFakeTimers();
     turnOn();
-    const { router, posted } = setup();
     let release!: () => void;
     const blocked = new Promise<void>(resolve => { release = resolve; });
-    const read = vi.spyOn(requestFacts.history, "launchesOf").mockImplementationOnce(async () => { await blocked; return []; });
+    const read = vi.spyOn(requestFacts, "modelSettings").mockImplementationOnce(async () => { await blocked; return new Map(); });
+    const { router, posted } = setup();
     try {
       const first = (await router.openDelegation())!.route(routingRequest());
       await vi.advanceTimersByTimeAsync(40_000);
@@ -192,6 +191,28 @@ describe("ModelRouter (DS-003)", () => {
     expect(posted).toHaveLength(0);
   });
 
+  it("uses the configured window once and gives the router only the remaining time", async () => {
+    vi.useFakeTimers();
+    turnOn();
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES", "10");
+    const { router, posted } = setup();
+    const routing = await router.openDelegation(3_600_000);
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES", "20");
+    await vi.advanceTimersByTimeAsync(360_000);
+    await routing!.route(routingRequest());
+    expect(posted[0]!.text).toContain("Answer within 4 minutes.");
+    await (await router.openDelegation(3_600_000))!.route(routingRequest());
+    expect(posted[1]!.text).toContain("Answer within 20 minutes.");
+  });
+
+  it("below the start floor no router turn opens", async () => {
+    turnOn();
+    const { router, posted } = setup();
+    const routing = await router.openDelegation(19_999);
+    await expect(routing!.route(routingRequest())).resolves.toMatchObject({ kind: "failed" });
+    expect(posted).toHaveLength(0);
+  });
+
   it("QR-001: no valid answer within 40 s is a router failure", async () => {
     vi.useFakeTimers();
     turnOn();
@@ -199,7 +220,7 @@ describe("ModelRouter (DS-003)", () => {
     const routing = await router.openDelegation();
     const outcome = routing!.route(routingRequest());
     await vi.advanceTimersByTimeAsync(40_000);
-    await expect(outcome).resolves.toEqual({ kind: "failed", reason: "no valid answer within 40 seconds" });
+    await expect(outcome).resolves.toEqual({ kind: "failed", reason: "no valid answer by the delegation deadline" });
   });
 
   it("SR-012: the turn carrying the request fails, so the routing fails at once with that reason", async () => {
@@ -218,6 +239,19 @@ describe("ModelRouter (DS-003)", () => {
     expect(run.postUserMessage).toHaveBeenCalledTimes(3);
   });
 
+  it("stopping the carrying turn fails both the posted and waiting sessions immediately", async () => {
+    vi.useFakeTimers();
+    turnOn();
+    const { router, posted, run } = setup("silent");
+    const calls = await Promise.all([1, 2].map(() => router.openDelegation(3_600_000)));
+    const outcomes = calls.map(call => call!.route(routingRequest()));
+    await vi.advanceTimersByTimeAsync(0);
+    run.postUserMessage.mock.calls[0]![1].lifecycleObserver!({ kind: "interrupted", turnId: "turn_1" });
+    for (const outcome of outcomes) await expect(outcome).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn was interrupted" });
+    expect(posted).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("SR-016: a request that waits past its budget behind a busy run is never sent: 'the Model Router was busy'", async () => {
     vi.useFakeTimers();
     turnOn();
@@ -226,7 +260,7 @@ describe("ModelRouter (DS-003)", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     const second = (await router.openDelegation())!.route(routingRequest());
     await vi.advanceTimersByTimeAsync(40_000);
-    await expect(first).resolves.toEqual({ kind: "failed", reason: "no valid answer within 40 seconds" });
+    await expect(first).resolves.toEqual({ kind: "failed", reason: "no valid answer by the delegation deadline" });
     await expect(second).resolves.toEqual({ kind: "failed", reason: "the Model Router was busy" });
     expect(posted).toHaveLength(1);
   });
@@ -284,7 +318,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       };
       const agent = new RealAgent({ agentRuns, stateDir: path.join(root, "model-routing"),
         internalWorkspaces: { pathFor: (id: string) => path.join(root, "internal-workspaces", id) } });
-      const router = new ModelRouter({ ...requestFacts, agent, sessions, statistics: { taskKindsInUse: async () => [] }, readNodeRuntimes: async () => nodeFacts() });
+      const router = new ModelRouter({ ...requestFacts, agent, sessions, readNodeRuntimes: async () => nodeFacts() });
 
       await expect((await router.openDelegation())!.route(routingRequest())).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn failed (Antigravity runtime stopped unexpectedly.)" });
       const startedAt = Date.now();

@@ -23,9 +23,6 @@ export type RoutingStatisticsView = Readonly<{
   routerFailures: number;
 }>;
 
-/** A task-kind label with how many agents carry it. */
-export type TaskKindUse = Readonly<{ taskKind: string; count: number }>;
-
 const DAY_MS = 86_400_000;
 
 const byCountThenName = <T extends { count: number }>(name: (item: T) => string) => (left: T, right: T): number =>
@@ -87,12 +84,5 @@ export class RoutingStatistics {
       notRouted: groupOf(records.filter((record) => record.source !== "model_router")),
       routerFailures: records.filter((record) => record.routerFailure !== null).length,
     });
-  }
-
-  /** Every task-kind label used on this node, most used first: the routing request lists them for reuse (REQ-011). */
-  async taskKindsInUse(): Promise<readonly TaskKindUse[]> {
-    return Object.freeze([...byTaskKind(await this.log.readAll()).values()]
-      .map(({ label, records }) => Object.freeze({ taskKind: label, count: records.length }))
-      .sort(byCountThenName((item) => item.taskKind)));
   }
 }

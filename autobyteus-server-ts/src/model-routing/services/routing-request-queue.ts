@@ -20,7 +20,7 @@ type Waiting = { request: QueuedRoutingRequest; timer: ReturnType<typeof setTime
  */
 export class RoutingRequestQueue {
   private readonly waiting: Waiting[] = [];
-  private inFlight = false;
+  private inFlight: Waiting | null = null;
 
   constructor(
     private readonly run: ModelRouterRunIdleState,
@@ -35,6 +35,12 @@ export class RoutingRequestQueue {
     entry.timer.unref?.();
     this.waiting.push(entry);
     this.pump();
+  }
+
+  /** The old run no longer carries requests. A late completion must not release the next run's turn. */
+  reset(): void {
+    for (const entry of this.waiting.splice(0)) if (entry.timer) clearTimeout(entry.timer);
+    this.inFlight = null;
   }
 
   /** Requests waiting (not yet sent). */
@@ -57,11 +63,12 @@ export class RoutingRequestQueue {
     if (!this.waiting.length || !this.run.isIdle()) return;
     const next = this.waiting.shift()!;
     if (next.timer) clearTimeout(next.timer);
-    this.inFlight = true;
+    this.inFlight = next;
     void next.request.send()
       .then(({ turnEnded }) => turnEnded, () => undefined)
       .finally(() => {
-        this.inFlight = false;
+        if (this.inFlight !== next) return;
+        this.inFlight = null;
         this.pump();
       });
   }

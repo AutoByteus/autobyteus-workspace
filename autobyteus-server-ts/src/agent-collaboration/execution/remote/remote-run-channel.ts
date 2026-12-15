@@ -158,6 +158,7 @@ export interface RemoteRunChannel {
   /** autobyteus-587 CR-587-03: this owner's label for a peer that is still registered; null when it is no longer one. */
   registeredPeerName(nodeId: string): Promise<string | null>;
   startDelegatedRun(input: Readonly<{
+    callBoundMs: number;
     nodeId: string;
     /** The target's catalog address on that node. */
     address: string;

@@ -108,7 +108,8 @@ const setup = (options: { codexEnabled?: boolean; codexSignedOut?: boolean; prep
   const receiver = new RemoteDelegationReceiver({ admission: () => admission, catalogPort: new NodeCatalogPort(TEMP), starter: new DelegatedRunStarter({ agentRuns: { prepareAgentRun }, teamRuns: {} as never }),
     teams: { start: startTeam }, decisions,
     suggestions: { fallbackLaunch: async () => (options.history ? { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "sol-6.1", chosenBy: "agent_history" as const } : null) } });
-  const start = (address: string, launches?: unknown) => receiver.start({
+  const start = (address: string, launches?: unknown, answerWithinMs?: number) => receiver.start({
+    answerWithinMs,
     fromNodeId: "srv_node_a", toNodeId: "srv_node_b", address, ...(launches ? { launches: launches as never } : {}),
     delegator: { agentRunId: "lead_run" }, delegatingRun: { kind: "agent_team", runId: "team_a" }, task: { text: "Publish it.", title: "Publish it.", taskKey: null, projectId: null, taskId: null },
   }, { nodeId: "srv_node_a", name: "desktop", address: "http://a", addedAt: "2026-10-21T00:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false });
@@ -116,6 +117,15 @@ const setup = (options: { codexEnabled?: boolean; codexSignedOut?: boolean; prep
 };
 
 describe("RemoteDelegationReceiver resolves through the shared catalog admission", () => {
+  it("carries the peer budget through admission to routing, including its absence from an older peer", async () => {
+    const openDelegation = vi.fn(routingOn.openDelegation);
+    const node = setup({ modelRouter: { openDelegation } });
+    await node.start("/publisher", undefined, 40_000);
+    expect(openDelegation).toHaveBeenCalledWith(40_000);
+    await node.start("/publisher");
+    expect(openDelegation).toHaveBeenLastCalledWith(undefined);
+  });
+
   it("AC-201 / AC-205: prepares a run of the Agent at its catalog address with its default, the temp workspace and auto-approve on", async () => {
     const node = setup();
     await expect(node.start("/publisher")).resolves.toEqual({ accepted: true, kind: "agent", agentRunId: "publisher_7f3a",

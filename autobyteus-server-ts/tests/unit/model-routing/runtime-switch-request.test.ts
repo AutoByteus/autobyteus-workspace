@@ -73,22 +73,18 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour) => {
     isIdle: () => idle,
     onIdleChange: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); },
   };
-  return { agent: agent as unknown as ModelRouterAgent, posted };
+  return { agent: agent as unknown as ModelRouterAgent, posted, run };
 };
 
 const routerOf = (behaviour: Behaviour = "answer") => {
   const sessions = testSessions();
   const fake = fakeAgent(sessions, behaviour);
   return { router: new ModelRouter({ ...requestFacts,
-    history: { launchesOf: async () => [{ runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", runs: 4, lastUsedAt: "2026-11-20T10:00:00.000Z" }] },
-    switchRecords: { recentOf: async () => [{ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-a", agentDefinitionId: "operator",
-      from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus" },
-      chosenBy: "model_router", reason: "Claude handled its browser tasks well.", routerFailure: null, outcome: "switched" }] },
-    agent: fake.agent, sessions, statistics: { taskKindsInUse: async () => [] }, readNodeRuntimes: async () => nodeFacts() }), ...fake };
+    agent: fake.agent, sessions, readNodeRuntimes: async () => nodeFacts() }), ...fake };
 };
 
 describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
-  afterEach(() => { vi.unstubAllEnvs(); });
+  afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 
   it("Model Routing off, or the router not active: failed with the reason, nothing posted", async () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "false");
@@ -113,10 +109,39 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     expect(text).toContain("operator — computer use operator: Operates a browser.");
     expect(text).toContain("Why it needs a launch: its usage limit was reached on codex_app_server / gpt-sol; it resets 2026-11-27 09:00 UTC (also blocked: gpt-mini).");
     expect(text).toContain("- claude_agent_sdk:\n  - sonnet [no settings: {}]\n  - opus [no settings: {}]");
-    expect(text).toContain("Its launches in the last 30 days: claude_agent_sdk / opus (4 runs, last 2026-11-20).");
-    expect(text).toContain("- 2026-11-25 06:43 UTC: codex_app_server / gpt-sol → claude_agent_sdk / opus, chosen by you: Claude handled its browser tasks well. (switched)");
+    expect(text).not.toMatch(/last 30 days|earlier switches|Task kinds used/);
     expect(text).toContain('First read your saved routing knowledge as instructed. Then choose from "Usable now"');
     expect(text).not.toContain("knowledge.md");
+  });
+
+  it.each([true, false])("a second failure waits six minutes, then is sent only if still open (%s)", async open => {
+    vi.useFakeTimers();
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
+    const { router, posted, run } = routerOf();
+    const send = run.postUserMessage.getMockImplementation()!;
+    run.postUserMessage.mockImplementationOnce(async (...args) => {
+      await new Promise(resolve => setTimeout(resolve, 360_000));
+      return send(...args);
+    });
+    const first = router.requestRuntimeChoices({ ...switchRequest(), deadlineAt: Date.now() + 595_000 });
+    await vi.advanceTimersByTimeAsync(1_000);
+    const second = router.requestRuntimeChoices({ ...switchRequest(), deadlineAt: Date.now() + 595_000, stillNeeded: async () => open });
+    await vi.advanceTimersByTimeAsync(359_000);
+    await expect(first).resolves.toMatchObject({ kind: "chosen" });
+    await expect(second).resolves.toMatchObject({ kind: open ? "chosen" : "failed" });
+    expect(posted).toHaveLength(open ? 2 : 1);
+    if (open) expect(posted[1]!.text).toContain("Answer within 3 minutes 56 seconds.");
+  });
+
+  it("does not post a usage-limit request for a turn closed before dispatch", async () => {
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
+    const { router, posted } = routerOf();
+    await expect(router.requestRuntimeChoices({ ...switchRequest(), stillNeeded: async () => false }))
+      .resolves.toMatchObject({ kind: "failed", reason: "the failed turn is no longer open" });
+    expect(posted).toHaveLength(0);
+    await expect(router.requestRuntimeChoices(switchRequest())).resolves.toMatchObject({ kind: "chosen" });
   });
 
   it("a turn that ends without an answer fails the request", async () => {

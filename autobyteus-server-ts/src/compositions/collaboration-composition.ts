@@ -305,6 +305,7 @@ export const composeCollaboration = async (input: Readonly<{
     // autobyteus-587 RF-14 (SR-010 R2, SR-011): which node a run is on, and the refusals; read by the router and the delegation.
     const nodes = new PeerRunNodes({ activeRoots: input.activeRoots, tree: () => tree, channel: input.remoteChannel });
     const delegation = new TaskDelegation({
+      runtimeOf: id => runs.agentRunService.getAgentRun(id)?.runtimeKind,
       nodes,
       deliverToRun: (message) => crossRun.route(message),
       tasks: () => tasks,

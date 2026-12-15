@@ -76,7 +76,7 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
     const ref = await admission.catalogDefinitionAt(port, request.address);
     // The detail is the address nothing was found at; the delegating node words it.
     if (!ref) return refuse(REMOTE_REFUSAL.AGENT_NOT_FOUND, request.address);
-    const work: DelegationWork = { text: request.task.text, task: { taskId: request.task.taskId, taskKey: request.task.taskKey,
+    const work: DelegationWork = { answerWithinMs: request.answerWithinMs, text: request.task.text, task: { taskId: request.task.taskId, taskKey: request.task.taskKey,
       projectId: request.task.projectId, title: request.task.title } };
     let resolved: CatalogTaskSource;
     try {

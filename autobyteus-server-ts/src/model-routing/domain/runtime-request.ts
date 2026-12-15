@@ -8,10 +8,7 @@ export type RuntimeRequestNeed =
   | Readonly<{ kind: "no_usable_default"; skipped: readonly RoutingSkippedLayer[] }>
   | Readonly<{ kind: "usage_limit"; data: UsageLimitReachedData }>;
 
-/**
- * One agent a runtime request asks a launch for (contract § 6). The router's text adds the agent's launches of the last
- * 30 days and its earlier switches, read by its definition.
- */
+/** One agent a runtime request asks a launch for (contract § 6). */
 export type RuntimeRequestAgent = Readonly<{
   /** The key of its choice: the agent's address in a delegated copy, or the switching run's agent name. */
   address: string;
@@ -53,6 +50,8 @@ export type RuntimeRequest = Readonly<{
   delegatingLaunch: SwitchLaunch | null;
   usable: readonly UsableRuntime[];
   launchContext: RuntimeRequestLaunchContext;
+  /** A person can close the failed turn while this request waits behind another. */
+  stillNeeded?(): Promise<boolean>;
   deadlineAt: number;
 }>;
 

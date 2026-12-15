@@ -74,6 +74,11 @@ export class ModelRoutingSessions {
     return Object.freeze({ requestId, outcome, fail: (reason: string) => this.open.get(requestId)?.settle({ kind: "failed", reason }) });
   }
 
+  /** A stopped or replaced router cannot answer queued requests from the previous run. */
+  failAll(reason: string): void {
+    for (const session of this.open.values()) session.settle({ kind: "failed", reason });
+  }
+
   isOpen(requestId: string): boolean { return this.open.has(requestId); }
 
   async submit(requestId: string, submitted: readonly SubmittedRouterChoice[]): Promise<SubmitResult> {

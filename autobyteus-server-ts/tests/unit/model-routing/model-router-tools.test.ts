@@ -53,7 +53,11 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(procedure).toContain("already read it in this conversation and it has not changed");
     expect(procedure).toContain("If the file does not exist, continue");
     expect(procedure).toContain("what you learned from that file");
-    expect(procedure).toContain("about 40 seconds in total");
+    expect(procedure).toMatch(/missing or does not cover.*search_memory.*Read the journal lines/s);
+    expect(procedure).toMatch(/Before answering, merge what holds.*Choose, for every agent/s);
+    expect(procedure).toContain("time limit the platform states");
+    expect(procedure).toContain("Do not study after answering");
+    expect(instructions).not.toMatch(/40 seconds|last 30 days/);
     expect(instructions).toMatch(/Record what holds .*merged with what is already there/);
     expect(instructions).toContain("tell the user in a short summary what you recorded");
     expect(instructions).toContain("they can ask you to change or remove any of it");

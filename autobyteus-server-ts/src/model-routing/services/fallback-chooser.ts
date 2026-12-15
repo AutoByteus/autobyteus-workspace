@@ -1,6 +1,6 @@
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import type { UsageLimitReachedData } from "../../run-events/run-event-types.js";
-import { readModelRouterLaunch, readModelRoutingMode } from "../model-routing-settings.js";
+import { readModelRouterLaunch, readRoutingState } from "../model-routing-settings.js";
 import type { RuntimeRequest, RuntimeRequestOutcome } from "../domain/runtime-request.js";
 import type { AgentLaunchHistoryEntry, ProposedBy, ProposedLaunch, SwitchLaunch, UsableRuntime } from "../domain/runtime-switch-types.js";
 
@@ -30,6 +30,7 @@ export type FallbackRequest = Readonly<{
   agentName: string;
   agentDescription: string | null;
   why: UsageLimitReachedData;
+  stillNeeded?(): Promise<boolean>;
   /** The failed run's workspace, where the router's settings are checked (AR-008). */
   workspaceRootPath: string;
 }>;
@@ -106,22 +107,22 @@ export class FallbackChooser {
     router: Readonly<{ requestRuntimeChoices(request: RuntimeRequest): Promise<RuntimeRequestOutcome> }>;
   }>) {}
 
-  /** `deadlineAt` (epoch ms): when the router's answer is due (contract § 6: the failure's time + 35 s). */
+  /** `deadlineAt` (epoch ms): when the router's answer is due (contract § 6: five seconds before the card window ends). */
   async choose(request: FallbackRequest, deadlineAt: number): Promise<FallbackChoice> {
     const facts = await this.readFacts();
     if (!facts) return { kind: "no_fallback", routerFailure: null };
     const usable = usableRuntimesNow(facts, this.dependencies.exhaustion);
     if (!usable.length) return { kind: "no_fallback", routerFailure: null };
-    const history = await this.dependencies.history.launchesOf(request.agentDefinitionId).catch((error: unknown) => {
-      console.warn(`Runtime fallback: the launch history of '${request.agentDefinitionId}' could not be read (${String(error)}).`);
-      return [] as const;
-    });
     const routed = await this.askRouter(request, usable, deadlineAt);
     if (routed.kind === "chosen") {
       const [choice] = routed.choices;
       return { kind: "chosen", launch: Object.freeze({ runtimeKind: choice!.runtimeKind, llmModelIdentifier: choice!.llmModelIdentifier, llmConfig: choice!.llmConfig }),
         chosenBy: "model_router", reason: choice!.reason, routerFailure: null };
     }
+    const history = await this.dependencies.history.launchesOf(request.agentDefinitionId).catch((error: unknown) => {
+      console.warn(`Runtime fallback: the launch history of '${request.agentDefinitionId}' could not be read (${String(error)}).`);
+      return [] as const;
+    });
     const fromHistory = historyPick(history, usable);
     const picked: ChosenLaunch | null = fromHistory
       ? { launch: withDefaultSettings(fromHistory), chosenBy: "agent_history", reason: HISTORY_CHOICE_REASON }
@@ -156,7 +157,7 @@ export class FallbackChooser {
 
   /** The router's proposal (one agent, usage limit), while Model Routing is effectively on and its own model is not exhausted. */
   private async askRouter(request: FallbackRequest, usable: readonly UsableRuntime[], deadlineAt: number): Promise<RuntimeRequestOutcome> {
-    if (!readModelRoutingMode().enabled) return { kind: "failed", reason: "Model Routing is off" };
+    if (!readRoutingState().enabled) return { kind: "failed", reason: "Model Routing is off" };
     const routerLaunch = readModelRouterLaunch();
     const routerExhausted = routerLaunch ? this.dependencies.exhaustion.isExhausted(routerLaunch.runtimeKind, routerLaunch.llmModelIdentifier) : null;
     if (routerExhausted) return { kind: "failed", reason: `the Model Router's own runtime is exhausted until ${routerExhausted.until}` };
@@ -166,7 +167,7 @@ export class FallbackChooser {
         description: request.agentDescription, why: { kind: "usage_limit" as const, data: request.why }, mustStayOn: null })],
       covered: [], delegation: null, delegatingLaunch: null, usable,
       launchContext: { kind: "switch" as const, workspaceRootPath: request.workspaceRootPath, failed },
-      deadlineAt,
+      stillNeeded: request.stillNeeded, deadlineAt,
     })).catch((error: unknown) => ({ kind: "failed" as const, reason: `the runtime request failed (${String(error)})` }));
   }
 

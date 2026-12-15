@@ -23,8 +23,8 @@ export class ProposedLaunch {
 }
 
 /**
- * What a failed turn's card preselects (autobyteus-771, contract § 5): `ASKING` while the Model Router is being asked (at
- * most 40 s after the failure) with the history pick meanwhile, else `READY`; `proposal: null` means nothing is usable now.
+ * What a failed turn's card preselects (autobyteus-771, contract § 5): `ASKING` within the failed turn’s request window
+ * while awaiting the router with the history pick meanwhile, else `READY`; `proposal: null` means nothing is usable now.
  */
 @ObjectType()
 export class SwitchProposal {

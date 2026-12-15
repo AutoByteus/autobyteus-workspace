@@ -2,6 +2,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 
 /** 设置 → 模型路由；第一部分“当前可用的智能体运行时”（此节点现在能运行什么）。 */
 const modelRoutingSettingsMessages = {
+  "settings.modelRouting.timeLimit.label": "模型路由器可用的时间（分钟）",
+  "settings.modelRouting.timeLimit.hint": "仅适用于新请求。委派任务时，可用时间可能更短。",
   "settings.modelRouting.title": "模型路由",
   "settings.modelRouting.runtimesNow.title": "当前可用的智能体运行时",
   "settings.modelRouting.runtimesNow.description": "直接读取各运行时的实时状态，读取不消耗 token。",

@@ -220,6 +220,7 @@
     "SetModelRouterLaunch": "settings",
     "SetModelRoutingAutoApprove": "settings",
     "SetModelRoutingEnabled": "settings",
+    "SetModelRoutingTimeLimit": "settings",
     "SetNodeVisibility": "peers",
     "SetPersonAvatar": "settings",
     "SetSearchConfig": "settings",

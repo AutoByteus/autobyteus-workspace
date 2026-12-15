@@ -5,31 +5,13 @@ import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/dom
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
 import { InternalWorkspaces } from "../../workspaces/internal-workspaces.js";
 import { MODEL_ROUTER_AGENT_DEFINITION_ID } from "../../built-in-agents/built-in-agent-registry.js";
-import type { ModelRouterLaunch, ModelRouterLlmConfig } from "../model-routing-settings.js";
+import { sameRouterLaunch, type ModelRouterLaunch, type ModelRouterLlmConfig } from "../model-routing-settings.js";
 
 /** Statuses in which the agent's run is busy with a turn (or starting one). */
 const BUSY_STATUSES: ReadonlySet<string> = new Set(["running", "initializing"]);
 
 /** `<appData>/model-routing/model-router-agent.json`: the node's Model Router agent run and the launch it was created with. */
 type StoredAgentRun = Readonly<{ runId: string; runtimeKind: string; llmModelIdentifier: string; llmConfig: ModelRouterLlmConfig | null }>;
-
-/** JSON text of `value` with object keys sorted, so two equal settings objects compare equal whatever their key order. */
-const canonicalJson = (value: unknown): string => {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
-  if (typeof value === "object" && value !== null) {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`).join(",")}}`;
-  }
-  return JSON.stringify(value) ?? "null";
-};
-
-/** Equal model settings: both none, or structurally equal objects (none is not the same as an empty object). */
-const sameLlmConfig = (a: ModelRouterLlmConfig | null, b: ModelRouterLlmConfig | null): boolean =>
-  a === null || b === null ? a === b : canonicalJson(a) === canonicalJson(b);
-
-/** The stored run was made with exactly `launch`: runtime, model and model settings (autobyteus-313 REQ-003). */
-const madeWith = (stored: StoredAgentRun, launch: ModelRouterLaunch): boolean =>
-  stored.runtimeKind === launch.runtimeKind && stored.llmModelIdentifier === launch.llmModelIdentifier
-    && sameLlmConfig(stored.llmConfig, launch.llmConfig);
 
 /** Whether the agent's run is idle (its turn ended, no other input waiting or running), and when that changes. */
 export type ModelRouterRunIdleState = Readonly<{
@@ -42,6 +24,7 @@ export type ModelRouterAgentDependencies = Readonly<{
   internalWorkspaces?: Pick<InternalWorkspaces, "pathFor">;
   /** `<appData>/model-routing/`. */
   stateDir: string;
+  onStopped?(): void;
 }>;
 
 const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException | null)?.code === "ENOENT";
@@ -103,7 +86,7 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
 
   private async ensureOnce(launch: ModelRouterLaunch): Promise<AgentRun> {
     const stored = await this.readState();
-    if (stored && madeWith(stored, launch)) {
+    if (stored && sameRouterLaunch(stored, launch)) {
       const restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId).catch((error: unknown) => {
         console.warn(`Model Routing: the Model Router agent's run ${stored.runId} could not be restored; a new run starts (${error instanceof Error ? error.message : String(error)}).`);
         return null;
@@ -137,6 +120,7 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
       if (event.eventType === AgentRunEventType.AGENT_STATUS && typeof event.payload.status === "string") this.status = event.payload.status;
       else if (event.eventType === AgentRunEventType.AGENT_INPUT_STATE && Array.isArray(event.payload.entries)) this.pendingInputs = event.payload.entries.length;
       else return;
+      if (event.eventType === AgentRunEventType.AGENT_STATUS && this.status === "offline") this.dependencies.onStopped?.();
       this.listeners.forEach((listener) => listener());
     });
     this.watched = Object.freeze({ run, unsubscribe });

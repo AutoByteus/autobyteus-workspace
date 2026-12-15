@@ -49,7 +49,7 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
   const readNodeRuntimes = async () => nodeFacts();
   const exhaustion = { isExhausted: (runtime: string) => runtime === data.runtimeKind ? { until: "2099-01-01T00:00:00Z" } : null };
   const router = new ModelRouter({ ...requestFacts, agent, exhaustion, readNodeRuntimes,
-    sessions: testSessions(), statistics: { taskKindsInUse: async () => [] } });
+    sessions: testSessions() });
   const chooser = new FallbackChooser({ readNodeRuntimes, router, exhaustion,
     history: { launchesOf: async () => [], launchesOfNode: async () => [] } });
   const log = new ProposalLog({ dir });
@@ -65,11 +65,13 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
       ready.resolve();
       await posted.promise;
     }
-    await vi.advanceTimersByTimeAsync(34_999);
+    await vi.advanceTimersByTimeAsync(594_999);
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES", "1");
+    expect(await log.latestFor(root.runId, turn.turnId)).toMatchObject({ status: "asking", proposal: null, askUntil: started + 600_000 });
     const before = await card();
     await vi.advanceTimersByTimeAsync(1);
     // If the deadline fired, finish the disk write before inspecting the card.
-    if (append.mock.calls.length) await work;
+    if (append.mock.calls.length === 2) await work;
     await vi.advanceTimersByTimeAsync(5_000);
     const atClose = await card();
     const storedAtClose = await log.latestFor(root.runId, turn.turnId);
@@ -82,7 +84,7 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
     expect(before.status).toBe("asking");
     expect(atClose.status).toBe("ready");
     expect(storedAtClose).toMatchObject({ proposedBy: "node_fallback", routerFailure: expect.any(String) });
-    expect(Date.parse(stored!.at) - started).toBe(35_000);
+    expect(Date.parse(stored!.at) - started).toBe(595_000);
   } finally {
     ready.resolve();
     // The request deadline does not cancel the shared agent startup. Join its state-file write before removing the directory.

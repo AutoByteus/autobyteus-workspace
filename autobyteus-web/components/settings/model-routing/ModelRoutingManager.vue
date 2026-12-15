@@ -44,6 +44,23 @@
           <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="autoApprove ? 'translate-x-5' : 'translate-x-0.5'" />
         </button>
       </div>
+      <div v-if="status?.routerLaunch" class="mt-3 flex items-center justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3">
+        <div>
+          <label for="model-routing-time-limit" class="block text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.timeLimit.label') }}</label>
+          <p id="model-routing-time-hint" class="mt-0.5 text-sm text-gray-500">{{ t('settings.modelRouting.timeLimit.hint') }}</p>
+        </div>
+        <select
+          id="model-routing-time-limit"
+          data-testid="model-routing-time-limit"
+          aria-describedby="model-routing-time-hint"
+          class="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+          :value="status.timeLimitMinutes"
+          :disabled="saving"
+          @change="setTimeLimit"
+        >
+          <option v-for="minute in 30" :key="minute" :value="minute">{{ minute }}</option>
+        </select>
+      </div>
       <ModelRoutingStatusStrip :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" />
       <p v-if="error" class="mt-2 text-sm text-red-600" role="alert" data-testid="model-routing-error">{{ error }}</p>
     </header>
@@ -93,7 +110,7 @@ import { isOwnNodeWindow } from '~/utils/ownNodeWindow'
 import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingStatusQuery } from '~/graphql/queries/modelRoutingQueries'
-import { OpenModelRouterAgent, SetModelRouterLaunch, SetModelRoutingAutoApprove, SetModelRoutingEnabled } from '~/graphql/mutations/modelRoutingMutations'
+import { OpenModelRouterAgent, SetModelRouterLaunch, SetModelRoutingAutoApprove, SetModelRoutingEnabled, SetModelRoutingTimeLimit } from '~/graphql/mutations/modelRoutingMutations'
 import type { DecisionLocator, ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
 import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
@@ -147,6 +164,13 @@ const setEnabled = (next: boolean): Promise<void> => mutate(async () =>
   (await getApolloClient().mutate({ mutation: SetModelRoutingEnabled, variables: { enabled: next } })).data.setModelRoutingEnabled)
 const setAutoApprove = (next: boolean): Promise<void> => mutate(async () =>
   (await getApolloClient().mutate({ mutation: SetModelRoutingAutoApprove, variables: { enabled: next } })).data.setModelRoutingAutoApprove)
+const setTimeLimit = async (event: Event): Promise<void> => {
+  const select = event.target as HTMLSelectElement
+  const minutes = Number(select.value)
+  await mutate(async () =>
+    (await getApolloClient().mutate({ mutation: SetModelRoutingTimeLimit, variables: { minutes } })).data.setModelRoutingTimeLimit)
+  select.value = String(status.value?.timeLimitMinutes)
+}
 const setLaunch = (launch: ModelRouterLaunch): Promise<void> => mutate(async () =>
   (await getApolloClient().mutate({ mutation: SetModelRouterLaunch, variables: { ...launch } })).data.setModelRouterLaunch)
 

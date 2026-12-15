@@ -2,6 +2,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 
 /** Settings → Model Routing; its first section, "Agent runtimes now" (what the node can run now). */
 const modelRoutingSettingsMessages = {
+  "settings.modelRouting.timeLimit.label": "Time the Model Router may take (minutes)",
+  "settings.modelRouting.timeLimit.hint": "Applies to new requests. A delegation may have a shorter time limit.",
   "settings.modelRouting.title": "Model Routing",
   "settings.modelRouting.runtimesNow.title": "Agent runtimes now",
   "settings.modelRouting.runtimesNow.description": "Read live from each runtime; reading spends no tokens.",

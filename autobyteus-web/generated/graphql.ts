@@ -2036,6 +2036,7 @@ export type Mutation = {
   setModelRouterLaunch: Scalars['JSON']['output'];
   setModelRoutingAutoApprove: Scalars['JSON']['output'];
   setModelRoutingEnabled: Scalars['JSON']['output'];
+  setModelRoutingTimeLimit: Scalars['JSON']['output'];
   setNodeVisibility: NodeVisibilityGql;
   setPersonAvatar: PersonProfile;
   setSearchConfig: Scalars['String']['output'];
@@ -2618,6 +2619,11 @@ export type MutationSetModelRoutingAutoApproveArgs = {
 
 export type MutationSetModelRoutingEnabledArgs = {
   enabled: Scalars['Boolean']['input'];
+};
+
+
+export type MutationSetModelRoutingTimeLimitArgs = {
+  minutes: Scalars['Int']['input'];
 };
 
 
@@ -5603,6 +5609,13 @@ export type SetModelRoutingEnabledMutationVariables = Exact<{
 
 
 export type SetModelRoutingEnabledMutation = { __typename?: 'Mutation', setModelRoutingEnabled: any };
+
+export type SetModelRoutingTimeLimitMutationVariables = Exact<{
+  minutes: Scalars['Int']['input'];
+}>;
+
+
+export type SetModelRoutingTimeLimitMutation = { __typename?: 'Mutation', setModelRoutingTimeLimit: any };
 
 export type SetModelRoutingAutoApproveMutationVariables = Exact<{
   enabled: Scalars['Boolean']['input'];
@@ -10605,6 +10618,33 @@ export function useSetModelRoutingEnabledMutation(options: VueApolloComposable.U
   return VueApolloComposable.useMutation<SetModelRoutingEnabledMutation, SetModelRoutingEnabledMutationVariables>(SetModelRoutingEnabledDocument, options);
 }
 export type SetModelRoutingEnabledMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetModelRoutingEnabledMutation, SetModelRoutingEnabledMutationVariables>;
+export const SetModelRoutingTimeLimitDocument = gql`
+    mutation SetModelRoutingTimeLimit($minutes: Int!) {
+  setModelRoutingTimeLimit(minutes: $minutes)
+}
+    `;
+
+/**
+ * __useSetModelRoutingTimeLimitMutation__
+ *
+ * To run a mutation, you first call `useSetModelRoutingTimeLimitMutation` within a Vue component and pass it any options that fit your needs.
+ * When your component renders, `useSetModelRoutingTimeLimitMutation` returns an object that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - Several other properties: https://v4.apollo.vuejs.org/api/use-mutation.html#return
+ *
+ * @param options that will be passed into the mutation, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/mutation.html#options;
+ *
+ * @example
+ * const { mutate, loading, error, onDone } = useSetModelRoutingTimeLimitMutation({
+ *   variables: {
+ *     minutes: // value for 'minutes'
+ *   },
+ * });
+ */
+export function useSetModelRoutingTimeLimitMutation(options: VueApolloComposable.UseMutationOptions<SetModelRoutingTimeLimitMutation, SetModelRoutingTimeLimitMutationVariables> | ReactiveFunction<VueApolloComposable.UseMutationOptions<SetModelRoutingTimeLimitMutation, SetModelRoutingTimeLimitMutationVariables>> = {}) {
+  return VueApolloComposable.useMutation<SetModelRoutingTimeLimitMutation, SetModelRoutingTimeLimitMutationVariables>(SetModelRoutingTimeLimitDocument, options);
+}
+export type SetModelRoutingTimeLimitMutationCompositionFunctionResult = VueApolloComposable.UseMutationReturn<SetModelRoutingTimeLimitMutation, SetModelRoutingTimeLimitMutationVariables>;
 export const SetModelRoutingAutoApproveDocument = gql`
     mutation SetModelRoutingAutoApprove($enabled: Boolean!) {
   setModelRoutingAutoApprove(enabled: $enabled)

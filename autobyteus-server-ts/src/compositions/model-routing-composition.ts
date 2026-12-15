@@ -37,6 +37,7 @@ export const composeModelRouting = (input: Readonly<{
   const switchRecords = new SwitchRecordLog({ dir: stateDir });
   const launchHistory = nodeLaunchHistory(input.memoryDir);
   const agent = new ModelRouterAgent({
+    onStopped: () => router.cancelRequests("the Model Router agent stopped"),
     stateDir,
     agentRuns: {
       createAgentRun: (runInput) => getAgentRunService().createAgentRun(runInput),
@@ -45,7 +46,7 @@ export const composeModelRouting = (input: Readonly<{
     },
   });
   const router = new ModelRouter({
-    agent, sessions, statistics, exhaustion: PROCESS_RUNTIME_EXHAUSTION, history: launchHistory, switchRecords,
+    agent, sessions, exhaustion: PROCESS_RUNTIME_EXHAUSTION,
     modelSettings: async (runtimeKind, workspaceRootPath) => new Map((await input.modelCatalog.listLlmModels(runtimeKind, workspaceRootPath))
       .map((model) => [model.model_identifier, modelSettingsView(model)] as const)),
     readNodeRuntimes: () => {
@@ -55,6 +56,7 @@ export const composeModelRouting = (input: Readonly<{
     },
   });
   const routing = configureModelRouting({ router, agent, sessions, log, statistics, settings: new ModelRoutingSettings({
+    cancelRequests: reason => router.cancelRequests(reason),
     writer: getServerSettingsService(), validator: input.modelSelectionValidator, workspaceRootPath: () => agent.workspacePath(),
   }) });
   const recorder = configureRoutingDecisionRecorder(log);

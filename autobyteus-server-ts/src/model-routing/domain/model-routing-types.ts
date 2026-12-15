@@ -17,6 +17,8 @@ export type DelegationTaskIdentity = Readonly<{
 export type DelegationWork = Readonly<{
   /** The Task's description (a saved Task's comments follow it), as the copy receives it. */
   text: string;
+  /** Caller budget for routing and starting the copy together (absent on older peers). */
+  answerWithinMs?: number;
   task: DelegationTaskIdentity;
 }>;
 
@@ -94,10 +96,10 @@ export type DelegationRouting = Readonly<{
 /** The port `agent-collaboration` resolves launches through (design § Dependency Rules). */
 export interface ModelRouterPort {
   /**
-   * Model Routing on: reads the node's runtime facts once and starts this delegation's 40 s routing budget. Off: null,
+   * Model Routing on: reads the node's runtime facts once and starts this delegation's routing budget. Off: null,
    * with nothing read (REQ-002, DEC-022).
    */
-  openDelegation(): Promise<DelegationRouting | null>;
+  openDelegation(answerWithinMs?: number): Promise<DelegationRouting | null>;
 }
 
 /** A server that does not compose Model Routing (an application execution scope, a unit test): always off. */

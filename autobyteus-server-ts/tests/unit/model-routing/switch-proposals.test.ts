@@ -3,9 +3,9 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import type { TurnFailureRecord } from "../../../src/agent-execution/turn-failures/turn-failure-records.js";
 import {
   MODEL_ROUTER_MODEL_SETTING_KEY, MODEL_ROUTER_RUNTIME_SETTING_KEY, MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY, MODEL_ROUTING_ENABLED_SETTING_KEY,
-  readModelRoutingMode,
+  MODEL_ROUTING_TIME_LIMIT_KEY, normalizeRoutingTimeLimit, readModelRoutingMode,
 } from "../../../src/model-routing/model-routing-settings.js";
-import { CARD_ASKS_FOR_MS, ROUTER_DUE_AFTER_FAILURE_MS, SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
+import { SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
 
 /** autobyteus-771: the mode (contract § 3) and the failed turn's card preselection (contract § 5, AR-002). */
 const settings = (values: Record<string, string | undefined>) =>
@@ -15,22 +15,37 @@ const ROUTER = { [MODEL_ROUTER_RUNTIME_SETTING_KEY]: "claude_agent_sdk", [MODEL_
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("readModelRoutingMode", () => {
+  it.each(["0", "31", "bad", "3.5", "1e1", ""])("defaults invalid %j once and refuses persistence", value => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    settings({ ...ROUTER, [MODEL_ROUTING_TIME_LIMIT_KEY]: value });
+    expect(readModelRoutingMode().timeLimitMs).toBe(600_000);
+    expect(readModelRoutingMode().timeLimitMs).toBe(600_000);
+    expect(warning).toHaveBeenCalledTimes(1);
+    expect(normalizeRoutingTimeLimit(value)[0]).toBe(false);
+  });
+
+  it.each([1, 10, 30])("reads and saves %i whole minutes", minutes => {
+    settings({ ...ROUTER, [MODEL_ROUTING_TIME_LIMIT_KEY]: String(minutes) });
+    expect(readModelRoutingMode().timeLimitMs).toBe(minutes * 60_000);
+    expect(normalizeRoutingTimeLimit(String(minutes))).toEqual([true, String(minutes)]);
+  });
+
   it("absent means on; on is effective only with a router; auto-approve only while effectively on", () => {
     settings({});
-    expect(readModelRoutingMode()).toEqual({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
     settings({ ...ROUTER });
-    expect(readModelRoutingMode()).toEqual({ enabled: true, autoApprove: false, reason: null });
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: true, autoApprove: false, reason: null });
     settings({ ...ROUTER, [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
-    expect(readModelRoutingMode()).toEqual({ enabled: true, autoApprove: true, reason: null });
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: true, autoApprove: true, reason: null });
     settings({ [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
-    expect(readModelRoutingMode()).toEqual({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
   });
 
   it("OFF wins over ROUTER_NOT_SET", () => {
     settings({ [MODEL_ROUTING_ENABLED_SETTING_KEY]: "false" });
-    expect(readModelRoutingMode()).toEqual({ enabled: false, autoApprove: false, reason: "OFF" });
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "OFF" });
     settings({ ...ROUTER, [MODEL_ROUTING_ENABLED_SETTING_KEY]: "false", [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
-    expect(readModelRoutingMode()).toEqual({ enabled: false, autoApprove: false, reason: "OFF" });
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "OFF" });
   });
 });
 
@@ -65,15 +80,31 @@ const proposals = (options: Readonly<{ now: number; record?: TurnFailureRecord |
 };
 
 describe("SwitchProposals", () => {
-  it("asks the chooser with the answer due 35 s after the failure, and stores the proposal for that failed turn", async () => {
+  it("asks the chooser with the answer due 595 s after the failure, and stores the proposal for that failed turn", async () => {
     settings({ ...ROUTER });
     const { service, stored, choose } = proposals({ now: FAILED_AT_S * 1000 + 1_000 });
     await service.propose(event, subject);
-    expect(ROUTER_DUE_AFTER_FAILURE_MS).toBe(35_000);
-    expect(choose).toHaveBeenCalledWith(expect.objectContaining({ agentDefinitionId: "def-a" }), FAILED_AT_S * 1000 + 35_000);
+    expect(stored.shift()).toMatchObject({ status: "asking", askUntil: FAILED_AT_S * 1000 + 600_000, proposal: null });
+    expect(choose).toHaveBeenCalledWith(expect.objectContaining({ agentDefinitionId: "def-a" }), FAILED_AT_S * 1000 + 595_000);
     expect(stored).toEqual([expect.objectContaining({ agentRunId: "run-a", turnId: "turn-1", proposal: ROUTER_PICK, proposedBy: "model_router", reason: "Sonnet is free." })]);
     await expect(service.proposalFor(root, "run-a", "turn-1")).resolves.toEqual({
       status: "ready", proposal: ROUTER_PICK, proposedBy: "model_router", reason: "Sonnet is free.", routerFailure: null });
+  });
+
+  it("reopens the stored window after a settings change and settles at the original boundary", async () => {
+    settings({ ...ROUTER });
+    let now = FAILED_AT_S * 1000;
+    const h = proposals({ get now() { return now; } });
+    await h.service.propose(event, subject);
+    h.stored.pop(); // only the opening line survived
+    settings({ ...ROUTER, [MODEL_ROUTING_TIME_LIMIT_KEY]: "20" });
+    now += 599_999;
+    await expect(h.service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "asking", askUntil: now + 1 });
+    now++;
+    await expect(h.service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({
+      status: "ready", proposal: HISTORY, routerFailure: expect.stringContaining("did not answer"),
+    });
+    await expect(proposals({ now }).service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "asking", askUntil: now + 600_000 });
   });
 
   it("stores nothing without an open failed turn (no card exists)", async () => {
@@ -84,18 +115,17 @@ describe("SwitchProposals", () => {
     expect(stored).toEqual([]);
   });
 
-  it("while the router is asked: asking with the history pick, until 40 s after the failure; then ready with it", async () => {
+  it("while the router is asked: asking with the history pick, until 600 s after the failure; then ready with it", async () => {
     settings({ ...ROUTER });
-    expect(CARD_ASKS_FOR_MS).toBe(40_000);
-    const asking = await proposals({ now: FAILED_AT_S * 1000 + 39_999 }).service.proposalFor(root, "run-a", "turn-1");
+    const asking = await proposals({ now: FAILED_AT_S * 1000 + 599_999 }).service.proposalFor(root, "run-a", "turn-1");
     expect(asking).toMatchObject({ status: "asking", proposal: HISTORY, proposedBy: "agent_history" });
-    const late = await proposals({ now: FAILED_AT_S * 1000 + 40_000 }).service.proposalFor(root, "run-a", "turn-1");
+    const late = await proposals({ now: FAILED_AT_S * 1000 + 600_000 }).service.proposalFor(root, "run-a", "turn-1");
     expect(late).toMatchObject({ status: "ready", proposal: HISTORY });
   });
 
-  it("a queued router request that reaches its due time: the card stops asking at 40 s with the history pick", async () => {
+  it("a queued router request that reaches its due time: the card stops asking at 600 s with the history pick", async () => {
     settings({ ...ROUTER });
-    const h = proposals({ now: FAILED_AT_S * 1000 + 36_000 });
+    const h = proposals({ now: FAILED_AT_S * 1000 + 596_000 });
     h.choose.mockResolvedValueOnce({ kind: "chosen", launch: HISTORY, chosenBy: "agent_history", reason: null,
       routerFailure: "The Model Router did not answer in time." } as never);
     await h.service.propose(event, subject);
@@ -109,7 +139,7 @@ describe("SwitchProposals", () => {
     const h = proposals({ now: reclassifiedAt * 1000 + 5_000, record: failure({ ts: reclassifiedAt }), open: failure({ ts: reclassifiedAt }) });
     await expect(h.service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "asking" });
     await h.service.propose(event, subject);
-    expect(h.choose).toHaveBeenCalledWith(expect.anything(), reclassifiedAt * 1000 + 35_000);
+    expect(h.choose).toHaveBeenCalledWith(expect.anything(), reclassifiedAt * 1000 + 595_000);
   });
 
   it("does not ask: Model Routing effectively off, a failure that is not a usage limit, or a root-held run with auto-approve on", async () => {
@@ -140,9 +170,9 @@ describe("SwitchProposals", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("sleeps only to the failure's +40 s boundary, then answers immediately with history", async () => {
+  it("sleeps only to the failure's +600 s boundary, then answers immediately with history", async () => {
     settings({ ...ROUTER });
-    vi.useFakeTimers({ now: FAILED_AT_S * 1000 + 39_900 });
+    vi.useFakeTimers({ now: FAILED_AT_S * 1000 + 599_900 });
     const h = proposals({ get now() { return Date.now(); }, applicationOwned: true });
     const answer = h.service.settledProposalFor(root, "run-a", "turn-1");
     await vi.advanceTimersByTimeAsync(100);

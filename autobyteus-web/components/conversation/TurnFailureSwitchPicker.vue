@@ -129,7 +129,7 @@ const reveal = async () => {
 };
 
 /**
- * The node's proposal (autobyteus-771 DS-B): the stored one, or while the Model Router is being asked (at most 40 s after
+ * The node's proposal (autobyteus-771 DS-B): the stored one, or while the Model Router is being asked (until the request window ends after
  * the failure) the history pick, read again every 3 s until it is ready. A proposal is preselected only when it is one of
  * the models the reading lists, and never over the person's own choice.
  */

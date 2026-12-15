@@ -59,7 +59,7 @@ const ChatModelOptionControl = {
  * JSON answers (synthesized). The Runtimes tab is `AgentRuntimesNowSection.spec.ts`.
  */
 const status = (overrides: Partial<ModelRoutingStatus> = {}): ModelRoutingStatus => ({
-  enabled: true, autoApprove: false, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: { reasoning_effort: 'medium' } }, active: true,
+  enabled: true, autoApprove: false, timeLimitMinutes: 10, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: { reasoning_effort: 'medium' } }, active: true,
   reasonCode: null, reasonParams: {}, reasonText: null, agentRunId: 'router_run_1', ...overrides,
 })
 const record = (overrides: Partial<RoutingDecisionRecord>): RoutingDecisionRecord => ({
@@ -129,6 +129,7 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
       const name = mutation.definitions[0].name.value
       if (name === 'SetModelRoutingEnabled') { current = status({ enabled: variables.enabled }); return { data: { setModelRoutingEnabled: current } } }
       if (name === 'SetModelRoutingAutoApprove') { current = status({ autoApprove: variables.enabled }); return { data: { setModelRoutingAutoApprove: current } } }
+      if (name === 'SetModelRoutingTimeLimit') { current = status({ timeLimitMinutes: variables.minutes }); return { data: { setModelRoutingTimeLimit: current } } }
       if (name === 'SetModelRouterLaunch') { current = status({ routerLaunch: variables }); return { data: { setModelRouterLaunch: current } } }
       if (name === 'OpenModelRouterAgent') return { data: { openModelRouterAgent: 'router_run_1' } }
       throw new Error(`unexpected mutation ${name}`)
@@ -298,11 +299,29 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
   })
 
+  it('saves whole minutes from 1 to 30 and restores the saved value on error', async () => {
+    await mountPage()
+    const field = get('model-routing-time-limit')
+    const select = field.element as HTMLSelectElement
+    expect(select.value).toBe('10')
+    expect([...select.options].map(option => Number(option.value))).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
+    await field.setValue('30')
+    await flushPromises()
+    expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { minutes: 30 } }))
+    expect(select.value).toBe('30')
+    io.mutate.mockRejectedValueOnce(new Error('Save failed'))
+    await field.setValue('1')
+    await flushPromises()
+    expect(select.value).toBe('30')
+    expect(get('model-routing-error').text()).toContain('Save failed')
+  })
+
   it('off with no router chosen: the switch stays usable (turning it on then asks for the router); the router row waits for the switch', async () => {
     current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
     route.query.tab = 'setup'
     await mountPage()
     expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+    expect(has('model-routing-time-limit')).toBe(false)
     expect(get('model-routing-router-row').attributes('aria-disabled')).toBe('true')
   })
 })

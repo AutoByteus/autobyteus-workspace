@@ -45,7 +45,7 @@ describe("PeerClient", () => {
     await expect(f.client.startDelegatedRun(start)).resolves.toEqual({ accepted: true, kind: "agent", agentRunId: "publisher_7f3", launches: [] });
     const [url, init] = f.fetch.mock.calls[0]!;
     expect(url).toBe("http://peer:29700/rest/remote/delegated-runs");
-    expect(JSON.parse(String(init.body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, address: "/publisher",
+    expect(JSON.parse(String(init.body))).toEqual({ fromNodeId: SELF, toNodeId: PEER.nodeId, address: "/publisher", answerWithinMs: 40_000,
       delegator: { agentRunId: "agent_a1" }, delegatingRun: { kind: "agent", runId: "agent_a1" }, task: { text: "Publish the video draft.", title: "Publish the video draft.", taskKey: null, projectId: null, taskId: null } });
     const headers = init.headers as Record<string, string>;
     expect(headers["content-type"]).toBe("application/json");
@@ -55,6 +55,16 @@ describe("PeerClient", () => {
     await expect(peerVerifier().verify({ method: "POST", pathWithQuery: "/rest/remote/delegated-runs", headers }))
       .resolves.toMatchObject({ ok: true, identity: { kind: "peer", nodeId: SELF } });
     expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("sends the long caller window and keeps a transport margin on both sides", async () => {
+    const f = client(async () => answer({ accepted: true, nodeId: PEER.nodeId, kind: "agent", agentRunId: "copy", launches: [] }));
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    try {
+      await f.client.startDelegatedRun({ ...start, callBoundMs: 3_600_000 });
+      expect(JSON.parse(String(f.fetch.mock.calls[0]![1].body)).answerWithinMs).toBe(3_580_000);
+      expect(timeout).toHaveBeenCalledWith(3_590_000);
+    } finally { timeout.mockRestore(); }
   });
 
   it("NAS-20 a peer at a gateway base path: the request goes to the base path and the signature covers the node route", async () => {

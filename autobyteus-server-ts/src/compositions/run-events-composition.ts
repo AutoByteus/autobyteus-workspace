@@ -10,11 +10,11 @@ import { publishRunNotice } from "../agent-execution/services/run-notice-publica
 import { findAvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 import type { NodeRuntimesReading } from "../available-agent-runtimes/available-agent-runtimes-report.js";
 import { turnFailureOf } from "../agent-execution/turn-failures/turn-failure-records.js";
-import { readModelRoutingMode, usageLimitAction } from "../model-routing/model-routing-settings.js";
+import { readModelRoutingMode, readRoutingState, usageLimitAction } from "../model-routing/model-routing-settings.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { findModelRouting } from "../model-routing/services/model-routing-binding.js";
 import { PersonSwitchRecorder } from "../model-routing/services/person-switch-recorder.js";
-import { ROUTER_DUE_AFTER_FAILURE_MS, SwitchProposals } from "../model-routing/services/switch-proposals.js";
+import { usageLimitWindow, SwitchProposals } from "../model-routing/services/switch-proposals.js";
 import { configureSwitchProposals } from "../model-routing/services/switch-proposals-binding.js";
 import { ProposalLog } from "../model-routing/stores/proposal-log.js";
 import { switchRecordLogDir, type SwitchRecordLog } from "../model-routing/stores/switch-record-log.js";
@@ -79,7 +79,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   let proposalsBinding: Readonly<{ close(): void }> | null = null;
   const detector = new UsageLimitDetector({
     publish: (event) => hub.publish(event),
-    enabled: () => readModelRoutingMode().enabled,
+    enabled: () => readRoutingState().enabled,
     roots: getActiveCollaborationRootDirectory(),
     runtimes: { readRuntime: (kind) => findAvailableAgentRuntimesService()?.readRuntime(kind) ?? Promise.resolve(null) },
   });
@@ -120,7 +120,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
       },
     });
     const listener = new UsageLimitListener({
-      actionFor: runKind => usageLimitAction(readModelRoutingMode(), runKind === "application_owned"),
+      actionFor: runKind => usageLimitAction(readRoutingState(), runKind === "application_owned"),
       describeRun: async (agentRunId) => {
         const live = liveFailureRun(agentRunId);
         if (!live) return null;
@@ -134,7 +134,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
           workspaceRootPath: (run.config.workspaceId ? await getWorkspaceManager().getRegisteredWorkspaceRootPath(run.config.workspaceId).catch(() => null) : null)
             ?? process.cwd() };
       },
-      chooser: { choose: (request, failedAt) => chooser.choose(request, Date.parse(failedAt) + ROUTER_DUE_AFTER_FAILURE_MS) },
+      chooser: { choose: (request, failedAt) => chooser.choose(request, usageLimitWindow(Date.parse(failedAt), readModelRoutingMode().timeLimitMs).deadlineAt) },
       proposals,
       switcher: { switchAgentRuntime: (agentRunId, action) => switcher.switchAgentRuntime(agentRunId,
         { ...action, launch: { ...action.launch, runtimeKind: action.launch.runtimeKind as RuntimeKind } }) },

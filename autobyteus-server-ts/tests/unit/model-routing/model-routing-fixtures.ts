@@ -66,9 +66,7 @@ export const testSessions = () => {
   });
 };
 
-export const requestFacts: Pick<ModelRouterDependencies, "exhaustion" | "history" | "switchRecords" | "modelSettings"> = {
+export const requestFacts: Pick<ModelRouterDependencies, "exhaustion" | "modelSettings"> = {
   exhaustion: { isExhausted: () => null },
-  history: { launchesOf: async () => [] },
-  switchRecords: { recentOf: async () => [] },
   modelSettings: async () => new Map([["gpt-sol", [{ name: "effort", type: "string", values: ["low", "high"] }]]]),
 };

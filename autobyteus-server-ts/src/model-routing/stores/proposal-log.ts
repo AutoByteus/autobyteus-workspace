@@ -7,6 +7,9 @@ import { isProposedBy, type ProposedBy, type ProposedLaunch, type SwitchLaunch }
  * the turn failure, the card's one source of it). `proposal` is null when nothing is usable now.
  */
 export type SwitchProposalRecord = Readonly<{
+  /** Pre-window records without a status are settled proposals. */
+  status?: "asking" | "ready";
+  askUntil?: number;
   at: string;
   agentRunId: string;
   turnId: string;
@@ -32,12 +35,17 @@ const parseRecord = (value: unknown): SwitchProposalRecord | string => {
   if (!isText(value.agentRunId) || !isText(value.turnId) || !isText(value.agentDefinitionId)) return "agentRunId, turnId and agentDefinitionId must be text";
   if (!isLaunch(value.from)) return "from is not a launch";
   if (!isPlainObject(value.need) || value.need.kind !== "usage_limit") return "need is unknown";
+  const window = value.status === "asking";
+  if (value.status !== undefined && !window && value.status !== "ready") return "status is unknown";
+  if (window && (!Number.isFinite(value.askUntil) || value.proposal !== null || value.proposedBy !== null)) return "invalid asking window";
   const proposal = value.proposal;
   if (proposal !== null && !(isLaunch(proposal) && isPlainObject((proposal as Record<string, unknown>).llmConfig))) return "proposal is not a launch with settings or null";
   if (value.proposedBy !== null && !isProposedBy(value.proposedBy)) return "proposedBy is unknown";
   if (!nullableText(value.reason) || !nullableText(value.routerFailure)) return "reason and routerFailure must be text or null";
   const launch = proposal as (ProposedLaunch | null);
   return Object.freeze({
+    ...(window ? { status: "asking" as const, askUntil: value.askUntil as number }
+      : value.status === "ready" ? { status: "ready" as const } : {}),
     at: value.at, agentRunId: value.agentRunId, turnId: value.turnId, agentDefinitionId: value.agentDefinitionId,
     from: Object.freeze({ runtimeKind: value.from.runtimeKind, llmModelIdentifier: value.from.llmModelIdentifier }),
     need: Object.freeze({ kind: "usage_limit" as const }),

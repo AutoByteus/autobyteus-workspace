@@ -1,3 +1,4 @@
+import { callBoundOf } from "../../../agent-execution/backends/agent-tools-call-bound.js";
 import { RuntimeChoiceError, type RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
 import { delegatedLaunchList } from "./delegated-launch-list.js";
 import { ownNameRefusal, prepareWork, type NewRunWork } from "./new-run-work.js";
@@ -115,6 +116,8 @@ export class TaskDelegation {
     discard(run: TaskExecutionReference): Promise<void>;
     /** The peer channel; `null` where remote collaboration is not composed (the application host). */
     channel(): RemoteRunChannel | null;
+    /** The actual tool caller, not the root's default runtime or the catalog owner. */
+    runtimeOf(agentRunId: string): string | undefined;
     /** autobyteus-587: a peer delegation's reference files, uploaded to that node before its run starts (DS-001). */
     outgoing: Pick<OutgoingFiles, "send">;
     /** A message to a run on a peer node, over its link, with the files already on that node (`deliverMessageToPeerRun`, autobyteus-591 DN-8). */
@@ -165,7 +168,8 @@ export class TaskDelegation {
     const sent = await this.dependencies.outgoing.send({ senderAgentRunId: input.sender.agentRunId, nodeId: placement.peer.nodeId,
       peerName: placement.peer.name, referenceFiles: work.referenceFiles, ...(work.task ? { taskContextFiles: work.referenceFiles } : {}) });
     if (!sent.ok) return refused(sent.refusal.message);
-    const started = await channel.startDelegatedRun({ nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
+    const started = await channel.startDelegatedRun({
+      callBoundMs: callBoundOf(this.dependencies.runtimeOf(input.sender.agentRunId)), nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
       delegatingRun: { kind: input.senderRun.rootSubjectKind, runId: input.senderRun.rootRunId }, work: work.delegation, launches: input.launches ?? null });
     if (!started.accepted) {
       // autobyteus-771 UC-007: a refusal for want of a launch, which a person can resolve on the delegating node's card.
@@ -238,8 +242,9 @@ export class TaskDelegation {
     const ownNameRefused = ownNameRefusal(input.senderRun, ownName, input.spawn.recipient_address);
     if (ownNameRefused) throw ownNameRefused;
     const choice = input.runtimeChoice ? { ...input.runtimeChoice, chooser: getAgentTeamAddressBasename(input.sender.memberAddress)! } : null;
+    const routingWork = { ...work.delegation, answerWithinMs: callBoundOf(this.dependencies.runtimeOf(input.sender.agentRunId)) };
     try {
-      placement = await input.resolvePlacement(work.delegation, folder, choice);
+      placement = await input.resolvePlacement(routingWork, folder, choice);
     } catch (error) {
       if (error instanceof RuntimeChoiceError) return { delegated: false, message: error.message };
       // Today's refusal of the placement step: nothing at the address the sender can delegate to; anything else throws.
@@ -248,7 +253,7 @@ export class TaskDelegation {
       let fromDelegator: LocalDelegationPlacement | null;
       try {
         fromDelegator = await this.dependencies.delegatorCatalog.placementAt({ senderRun: input.senderRun, senderAgentRunId: input.sender.agentRunId,
-          address: input.spawn.recipient_address, work: work.delegation, folder, choice });
+          address: input.spawn.recipient_address, work: routingWork, folder, choice });
       } catch (cause) {
         if (cause instanceof RuntimeChoiceError) return { delegated: false, message: cause.message };
         if ((cause as { code?: unknown } | null)?.code === "COLLABORATION_TARGET_NOT_FOUND") return { delegated: false, message: message(cause) };

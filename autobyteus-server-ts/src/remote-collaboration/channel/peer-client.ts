@@ -61,15 +61,12 @@ import type { PeerIdentityProbe } from "../settings/peer-directory.js";
 import { transportFailureReason, type TransportFailureReason } from "./transport-failure-reason.js";
 import type { PeerUnreachableReason, PrivateNetworkReachability } from "./private-network-reachability.js";
 import { fetchOptionsOf, routeOf, type NetworkMachine, type PeerConnector } from "./peer-connector.js";
+import { peerStartWindow } from "../../model-routing/domain/start-window.js";
+import { callBoundOf } from "../../agent-execution/backends/agent-tools-call-bound.js";
 import type { PeerRequestSigner } from "./peer-request-signer.js";
 
 /** QR-102: a call to a peer answers or is refused within this bound, under the runtimes' tool-call timeouts (A-11). */
 export const PEER_REQUEST_TIMEOUT_MS = 20_000;
-/**
- * autobyteus-32 QR-001: the start request gets its own bound, so the peer's routing (≤ 40 s) and its start fit inside it,
- * under the runtimes' tool-call time-outs (Codex 60 s).
- */
-export const PEER_START_REQUEST_TIMEOUT_MS = 50_000;
 /** autobyteus-587: one file piece (≤ 8 MiB) gets its own bound, for a slow upload link (8 MiB at 1 MiB/s is 8 s). */
 export const PEER_FILE_PIECE_TIMEOUT_MS = 120_000;
 
@@ -186,13 +183,16 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
   }
 
   async startDelegatedRun(input: Readonly<{
+    callBoundMs?: number;
     nodeId: string; address: string; delegatorAgentRunId: string; delegatingRun: DelegatingRunRef; work: DelegationWork;
     /** autobyteus-771: explicit launches, layer 1 on the peer (the delegator's `runtime_model`, or the person's card). */
     launches?: RuntimeChoice | null;
   }>): Promise<RemoteStartedRun> {
+    const { answerWithinMs, httpTimeoutMs } = peerStartWindow(input.callBoundMs ?? callBoundOf());
     return this.call(input.nodeId, REMOTE_DELEGATED_RUNS_PATH, (envelope): StartDelegatedRunRequest => ({
       ...envelope,
       address: input.address,
+      answerWithinMs,
       delegator: { agentRunId: input.delegatorAgentRunId },
       delegatingRun: { kind: input.delegatingRun.kind, runId: input.delegatingRun.runId },
       task: { text: input.work.text, title: input.work.task.title, taskKey: input.work.task.taskKey,
@@ -200,7 +200,7 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       ...(input.launches ? { launches: input.launches } : {}),
     }), "did not answer in time", (answer, peer) => startedRunOf(answer)
       ?? refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without the run it started")),
-    PEER_START_REQUEST_TIMEOUT_MS);
+    httpTimeoutMs);
   }
 
   /** autobyteus-261: whether the peer takes this node's requests now (accepted), or the refusal that says why not. */
@@ -466,7 +466,12 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       const target = await this.dependencies.connector.target(peer, typeof path === "string" ? path : path(envelope));
       if (target.kind === "unavailable") return unreachable(target.detail);
       const response = await this.fetchJson(target.url.toString(), {
-        ...fetchOptionsOf(target),
+        // Undici otherwise stops waiting for headers after five minutes, before a long
+        // proposal can finish. Keep the chosen direct/relay dispatcher and the same HTTP bound.
+        ...fetchOptionsOf(path === REMOTE_DELEGATED_RUNS_PATH ? {
+          dispatcher: target.dispatcher.compose(dispatch => (options, handler) =>
+            dispatch({ ...options, headersTimeout: timeoutMs }, handler)),
+        } : target),
         method,
         headers: {
           "content-type": built instanceof RawPeerBody ? "application/octet-stream" : "application/json",
