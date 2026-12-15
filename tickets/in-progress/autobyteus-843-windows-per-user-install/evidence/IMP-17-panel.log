@@ -1,0 +1,9 @@
+# IMP-17 — 2026-12-15 macOS 26.5.2 arm64, Node 22.23.1; 0ffa2532f8. Synthetic panel only.
+# From fixture directory in IMP-17-fixture.md: node render.mjs "$web" "$plugin".
+Selected, recommended and QR enabled: Ready: Tailscale is on, on this computer. rgb(16, 185, 129)
+Advanced: tailscale serve --bg 29695 Check that this port is free first: run `tailscale serve status`.
+QR rendered; synthetic POST {"serverBaseUrl":"http://100.101.102.103:29695","serverName":"Test Computer","connectionWay":"tailscale","trustedPrivateHttpAcknowledged":true}
+Rechecked; only Serve probed; now selects https://desktop.example-tailnet.ts.net
+No Tailscale facts: Wi-Fi selected, Tailscale disabled, Check again visible, no Advanced
+Browser errors: 0
+Closed isolated browser and fixture server
