@@ -1,0 +1,52 @@
+# IMP-21 | autobyteus-771 CR-008 | macOS 2026-12-15 Node 22.23.1 pnpm 10.28.2 | worktree root
+# set -o pipefail; env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts --maxWorkers=2
+# Raw logs /tmp/771ir5{red,green}.log, excerpts omit Nuxt duplicate import warnings and ANSI colors.
+# Red cf6e9c582d
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/__tests__/build-release/mobileBuildChecks.spec.ts > the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else
+AssertionError: expected { unanswered: [ …(5) ], …(2) } to deeply equal { unanswered: [], stale: [], …(1) }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unanswered": [],
++   "unanswered": [
++     "CancelPendingRemoteStart",
++     "PendingRemoteStarts",
++     "RemoteLaunchOptions",
++     "SetModelRoutingAutoApprove",
++     "StartPendingRemoteStart",
++   ],
+    "unexplained": [],
+  }
+
+ ❯ scripts/__tests__/build-release/mobileBuildChecks.spec.ts:89:107
+     87|     const coverage = demoOperationCoverage(sourceOperations(webRoot), …
+     88|     // The names, so a failure says what to add to or remove from demo…
+     89|     expect({ unanswered: coverage.unanswered, stale: coverage.stale, u…
+       |                                                                                                           ^
+     90|     expect(coverage.compiled).toBeGreaterThan(200);
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  13:34:35
+   Duration  446ms (transform 49ms, setup 109ms, collect 14ms, tests 116ms, environment 0ms, prepare 52ms)
+
+# Green cd1ba29615, same command; followed by
+# cd autobyteus-web && node --input-type=module -e "import {sourceOperations,demoOperationCoverage} from './scripts/mobile-build-checks.mjs'; console.log(demoOperationCoverage(sourceOperations(process.cwd()),process.cwd()))"
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 200ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:35:10
+   Duration  573ms (transform 49ms, setup 116ms, collect 14ms, tests 200ms, environment 0ms, prepare 72ms)
+
+{ unanswered: [], stale: [], unexplained: [], compiled: 282 }
