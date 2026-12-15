@@ -1,0 +1,11 @@
+# IMP-11-web | 91cc05c2c1 | 2026-12-15T18:26:25Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-web typecheck
+# iso: env -i scratch HOME=/tmp/imp-119-UUt01D/home TMPDIR=/tmp/imp-119-UUt01D/temp private loopback only, Corepack offline
+
+> autobyteus@1.5.18-beta.3 typecheck /home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches/autobyteus-web
+> pnpm prepare:shared-types && nuxt prepare && node ./scripts/typecheck.mjs
+
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+Network access disabled by the environment; can't reach https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

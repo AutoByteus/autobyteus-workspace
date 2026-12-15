@@ -1,0 +1,29 @@
+# SD-02 option (a) prototype: model.py + regenerated states (scratch copy /tmp/r119-model; not committed)
+check: the committed fixture equals the unmodified model's export (cmp ok)
+
+--- /home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches/tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py	2026-12-15 17:41:32.085196877 +0000
++++ /tmp/r119-model/model.py	2026-12-15 18:07:48.311759002 +0000
+@@ -530,6 +530,7 @@
+         if kind == "agent": res["target_agent_run_id"] = run_id
+         else: res.update({"target_team_run_id": run_id, "target_team_coordinator_agent_run_id": agent_run["coordinatorAgentRunId"]})
+         if role == "assigned" and not task_key: res["task_id"] = task["taskId"]
++        res["launches"] = ELL  # what each started run launched with (ad23a1cde5); its values are the launch's, not the contract's
+         self.result = res; self.receiver_sees = None
+         return role
+     def delegate_existing(self, sender, target_run, task_key, message_id, at):
+
+## states whose expected result changes (id, fields, launches):
+5.1 S1 ['results']
+5.1 S5 ['results']
+5.1 S6 ['results']
+5.1 S13 ['results']
+5.1 S15 ['results']
+5.1 S17 ['results']
+5.1 S20 ['results']
+5.1 S25 ['results']
+5.2 U3 ['results']
+5.2 U5 ['results']
+5.2 U8 ['results']
+5.3 O5 ['results']
+5.3 O8 ['results']
+(§5.3 runs with compareModel false since autobyteus-685 B-4: O5/O8 are driven, not compared)

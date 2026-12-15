@@ -1,0 +1,5 @@
+# IMP-05-export | 91cc05c2c1 | 2026-12-15T18:23:39Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 -I autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model /tmp/imp-119-UUt01D/after-cleanup.json
+# iso: env -i scratch HOME=/tmp/imp-119-UUt01D/home TMPDIR=/tmp/imp-119-UUt01D/temp private loopback only, Corepack offline
+written /tmp/imp-119-UUt01D/after-cleanup.json
+# exit 0

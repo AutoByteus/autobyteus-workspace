@@ -138,7 +138,8 @@
        "delegated": true,
        "target_kind": "team",
        "target_team_run_id": "software_engineering_team_0218",
-       "target_team_coordinator_agent_run_id": "solution_designer_65a9"
+       "target_team_coordinator_agent_run_id": "solution_designer_65a9",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -1499,7 +1500,8 @@
        "delegated": true,
        "target_kind": "team",
        "target_team_run_id": "product_team_e03d",
-       "target_team_coordinator_agent_run_id": "product_designer_1a2b"
+       "target_team_coordinator_agent_run_id": "product_designer_1a2b",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -1977,7 +1979,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "image_maker_33f0"
+       "target_agent_run_id": "image_maker_33f0",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -6453,7 +6456,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "upscaler_e1a1"
+       "target_agent_run_id": "upscaler_e1a1",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -8043,7 +8047,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "image_maker_88e8"
+       "target_agent_run_id": "image_maker_88e8",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -11364,7 +11369,8 @@
        "node": "node-b",
        "target_team_run_id": "research_team_77aa",
        "target_team_coordinator_agent_run_id": "lead_0c11",
-       "task_id": "adhoc_task_7c7c"
+       "task_id": "adhoc_task_7c7c",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -13900,7 +13906,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "research_agent_9b10"
+       "target_agent_run_id": "research_agent_9b10",
+       "launches": "…"
       }
      ],
      "refused": {
@@ -16733,7 +16740,8 @@
        "target_kind": "team",
        "node": "node-b",
        "target_team_run_id": "research_team_5c5c",
-       "target_team_coordinator_agent_run_id": "lead_6d6d"
+       "target_team_coordinator_agent_run_id": "lead_6d6d",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -20230,7 +20238,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "image_maker_44a1"
+       "target_agent_run_id": "image_maker_44a1",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -20842,7 +20851,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "upscaler_55b2"
+       "target_agent_run_id": "upscaler_55b2",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -22046,7 +22056,8 @@
        "delegated": true,
        "target_kind": "agent",
        "target_agent_run_id": "research_agent_8f80",
-       "task_id": "adhoc_task_91a1"
+       "task_id": "adhoc_task_91a1",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -24897,7 +24908,8 @@
        "delegated": true,
        "target_kind": "team",
        "target_team_run_id": "dev_team_9a9a",
-       "target_team_coordinator_agent_run_id": "dev_lead_9a01"
+       "target_team_coordinator_agent_run_id": "dev_lead_9a01",
+       "launches": "…"
       }
      ],
      "refused": null,
@@ -25963,7 +25975,8 @@
       {
        "delegated": true,
        "target_kind": "agent",
-       "target_agent_run_id": "release_agent_66c3"
+       "target_agent_run_id": "release_agent_66c3",
+       "launches": "…"
       }
      ],
      "refused": null,
