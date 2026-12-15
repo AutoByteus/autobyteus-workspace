@@ -1,6 +1,6 @@
 # Handoff Summary: autobyteus-344-harnesses-on-every-node
 
-- Status: verified from the evidence (audited; only the merge's rerun plan ran), archived and finalized on `personal`. **No release**: no image publication or release without the founder's word (requirements, Out Of Scope; RELEASE.md default).
+- Status: verified from the evidence (audited; only the merge's rerun plan ran), archived, finalized on `personal` (`4367a3156c`) and **released as beta `v1.5.17-beta.5`** on the founder's word (SR-005: REQ-013, AC-014, DEC-012). Codex is waived in the release smoke check: the test account hit its usage limit. Results are in the Release section below.
 - Classification: `task_size=Large`, `architectural_risk=High`, reviewed route.
   - Architecture review ARCH-REV-002 Pass.
   - Code review: CRR-002 and CRR-004 Pass (CR-001 and CR-002 fixed); CRR-003 was the failure-origin review of API-10/NI-02.
@@ -49,7 +49,7 @@
 
 ## Release
 
-- None. The image is not published and nothing is tagged. A release is available on the founder's word.
+- Beta `v1.5.17-beta.5`, tag on `f9183fc90b`: the release commit on `personal` after `ff73938c3b`. Workflow results, assets, image tags and the five-runtime check are in `release-deployment-report.md` ("Beta Release").
 
 ## Follow-ups
 

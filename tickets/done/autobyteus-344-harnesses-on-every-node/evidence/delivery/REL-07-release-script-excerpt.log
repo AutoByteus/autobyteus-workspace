@@ -1,0 +1,9 @@
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.17-beta.4',
+  runId: 49289568497,
+Updating autobyteus-web/package.json: 1.5.17-beta.4 -> 1.5.17-beta.5
+      Tests  1 passed (1)
+[finalize/autobyteus-344-harnesses-on-every-node f9183fc90b] chore(release): bump workspace release version to 1.5.17-beta.5
+Release prepared locally (not pushed).
