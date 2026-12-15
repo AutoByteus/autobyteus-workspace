@@ -10,7 +10,8 @@
 | IR-004 | CRR-005 after API-REV-002 | CR-007 / F-771-02 | Local Fix | SR-017, ARCH-REV-008, CRR-005, API-REV-002 | Ready for targeted source review |
 | IR-005 | CRR-007 after API-REV-003 | CR-008 / F-771-03 | Local Fix | SR-016/017, ARCH-REV-008, CRR-007, API-REV-003 | Passed CRR-008 |
 | IR-006 | Integration with 844 and founder decisions | AR-025, AR-026 | Design delta | SR-018–020, ARCH-REV-009–011, DEC-022–024 | Passed CRR-009 |
-| IR-007 | Automatic switch visibility | AR-027, AR-028 | Design delta | SR-021–023, ARCH-REV-012/013, DEC-025 | Ready for targeted source review |
+| IR-007 | Automatic switch visibility | AR-027, AR-028 | Design delta | SR-021–023, ARCH-REV-012/013, DEC-025 | Failed CRR-010 on CR-009 |
+| IR-008 | Code review CRR-010 | CR-009 | Local Fix | SR-021–023, ARCH-REV-013, CRR-010 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -60,3 +61,9 @@
 - Prior: [CRR-009](code-review-revision-record.md) passed IR-006, including AR-026's read-time binding. Trigger: [ARCH-REV-013](architecture-review-revision-record.md) after [SR-021/022](design-spec.md) DEC-025; ARCH-REV-012 AR-027 resolved, AR-028 strict payload schema addressed. API-REV-004 covers earlier source; no new API finding, DR N/A.
 - Current authority: [handoff](implementation-handoff.md), `9be06f04c3..cf5b095013`. UC-002/REQ-001, V33–36. The listener tags only the automatic usage-limit continue input. Both trace writers and the live and replay projections preserve opaque data. The web shows the switch facts in the notice and offers the original input under “Show the full message”. The strict schema and tracked dist accept an optional record. [SR-023](design-spec.md) clarified copy for the two node fallback paths, `6aeaec33ad` (en/zh-CN, segment test), no data change. Older history requires no migration. No SDK change (FU-002).
 - IMP-31–39: native 18, contracts 30/40/12, 162 server, 49 web (31 rechecked for SR-023), 85 conversation-order checks. Type gates at baseline, project guards and ticket cycles passed. Inspected en/zh-CN rendered notices at desktop and phone widths and the original-message toggle in isolated Chrome. No full stack or phone-device claim. Large / High confirmed; targeted code review then API/E2E V33–36 on rebuilt packages. No merge or release.
+
+### IR-008 — Share thinking-setting ownership in switch notices
+
+- Trigger: [CRR-010](code-review-report.md), [revision](code-review-revision-record.md) failed IR-007 on CR-009 (Medium). CR-001–008 remain resolved. UC-002, DEC-025 V33, SR-021–023, ARCH-REV-013 unchanged. API-REV-004 F-771-04 (V32 consent) separate from this delta; no API trigger, DR N/A.
+- Current authority: [handoff](implementation-handoff.md), `73fe9cd0d6..bfcb8c311a`. llmThinkingConfigAdapter exports a schema-free predicate from its provider keys. runtimeSwitchNotice uses it instead of a divergent list. The segment test exercises Claude's toggle plus effort and an unrelated service tier in en and zh-CN. No runtime or schema inquiry, no persistence change.
+- IMP-40–42: reproduced the old string, then 63 tests passed; type gates at baseline, project guards and ticket cycles passed. Offline desktop/phone-width inspection of Nuxt-mounted rows confirmed grouped values, separate service tier and disclosure. Large / High confirmed. Ready for targeted re-review of CR-009, then API/E2E V33–36 on rebuilt hosts. No live journey claimed.
