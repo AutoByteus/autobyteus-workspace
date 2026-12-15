@@ -912,6 +912,11 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     records: async () => objectsIn((await beta.gql(`{modelRoutingDecisions(limit:50)}`)).modelRoutingDecisions).filter((record) => typeof record.agentAddress === "string"),
   };
 
+  const betaTeamDefinition = async (name: string, nodes: Array<[string, string]>, defaultLaunchConfig: Rec | null) => (await beta.gql(
+    `mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}`,
+    { input: { name, description: `${name} (remote Teams E2E)`, instructions: "Work as a team.", coordinatorMemberName: nodes[0]![0],
+      nodes: nodes.map(([memberName, ref]) => ({ memberName, ref, refScope: "SHARED" })), ...(defaultLaunchConfig ? { defaultLaunchConfig } : {}) } })).createAgentTeamDefinition.id as string;
+
   beforeAll(async () => {
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "remote-collab-two-server-")));
     const [alphaPort, betaPort, toBetaPort, toAlphaPort] = [await getFreePort(), await getFreePort(), await getFreePort(), await getFreePort()];
@@ -987,10 +992,6 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     defs.betaPm = await agentDefinition(beta, "Project Task Manager");
     // Beta's shared Teams (247).
     defs.checker = await agentDefinition(beta, "Checker");
-    const betaTeamDefinition = async (name: string, nodes: Array<[string, string]>, defaultLaunchConfig: Rec | null) => (await beta.gql(
-      `mutation($input:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$input){id}}`,
-      { input: { name, description: `${name} (remote Teams E2E)`, instructions: "Work as a team.", coordinatorMemberName: nodes[0]![0],
-        nodes: nodes.map(([memberName, ref]) => ({ memberName, ref, refScope: "SHARED" })), ...(defaultLaunchConfig ? { defaultLaunchConfig } : {}) } })).createAgentTeamDefinition.id as string;
     defs.studioTeam = await betaTeamDefinition("Studio Team", [["lead", defs.publisher], ["checker", defs.checker]], agyDefault("alt-model"));
     defs.hollowTeam = await betaTeamDefinition("Hollow Team", [["lead", defs.blank]], null);
     defs.codexTeam = await betaTeamDefinition("Codex Team", [["lead", defs.blank]], { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5", llmConfig: null });
@@ -3808,6 +3809,70 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     record("RC-41", { slow: { elapsedMs: slow.elapsedMs, notes: slow.launch_notes }, failed: { text: textOf(failed), elapsedMs: failed.elapsedMs, answer } });
   }, 300_000);
 
+  // autobyteus-771: run these after RC-03 (pairing). This Team is created after the discovery inventory checks.
+  it("RC-771A DEC-021: an explicit peer choice leaving two members uncovered names both to the delegator, without a card", async () => {
+    const node = LABEL.beta;
+    const actor = await createStandalone(alpha, defs.delegator, "partial explicit choice");
+    await betaTeamDefinition("Partial Crew", [["lead", defs.blank], ["editor", defs.checker], ["writer", defs.bystander]], null);
+    const before = captured.length;
+    const refused = await calls(actor, "delegate_task", { node, recipient_address: "/partial_crew", description: "Check the release note.",
+      runtime_model: { members: [{ name: "lead", runtime: "antigravity_cli", model: MODEL }] } });
+    const starts = remoteRequests(before).filter(entry => entry.path === PATHS.runs);
+    const answer = starts[0]?.answer as Rec;
+    const cards = (await alpha.gql(`query($id:String!){pendingRemoteStarts(agentRunId:$id){id}}`, { id: actor.runId })).pendingRemoteStarts;
+    record("RC-771A", { refused, answer, cards });
+    expect(starts).toHaveLength(1);
+    expect(refused).toMatchObject({ delegated: false });
+    expect(refused).not.toHaveProperty("pending_start_id");
+    expect(cards).toEqual([]);
+    expect(answer.needsLaunch.map((need: Rec) => need.address.split("/").at(-1)).sort()).toEqual(["editor", "writer"]);
+    // The model sees only the tool result, not the peer refusal envelope.
+    expect.soft(textOf(refused)).toMatch(/editor|checker/i);
+    expect.soft(textOf(refused)).toMatch(/writer|bystander/i);
+  }, 150_000);
+
+  it("RC-771B W13: one peer proposal for two uncovered members, Start applies both and retains the third member's default", async () => {
+    const actor = await createStandalone(alpha, defs.delegator, "peer proposal");
+    await betaTeamDefinition("Writing Crew", [["lead", defs.publisher], ["editor", defs.checker], ["writer", defs.bystander]], null);
+    await betaRouting.router("antigravity_cli", MODEL);
+    try {
+      await betaRouting.enable(true);
+      await beta.gql("mutation{setModelRoutingAutoApprove(enabled:false)}");
+      await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Peer writing model." });
+      const before = (await routerLog()).length;
+      const result = await calls(actor, "delegate_task", { node: LABEL.beta, recipient_address: "/writing_crew", description: "Draft release notes." });
+      expect(result, JSON.stringify(result)).toMatchObject({ delegated: false, pending_start_id: expect.any(String) });
+      const cards = (await alpha.gql(`query($id:String!){pendingRemoteStarts(agentRunId:$id){id status needsLaunch{
+        address why suggestion{runtimeKind llmModelIdentifier proposedBy reason}}}}`, { id: actor.runId })).pendingRemoteStarts;
+      const [card] = cards;
+      await until(async () => (await routerLog()).length > before, "beta recorded the router answer", 30_000);
+      const asked = (await routerLog()).slice(before);
+      record("RC-771B", { result, cards, asked });
+      expect(card).toMatchObject({ id: result.pending_start_id, status: "WAITING" });
+      expect(asked).toHaveLength(1);
+      expect(asked[0]!.addresses.map((address: string) => address.split("/").at(-1)).sort()).toEqual(["editor", "writer"]);
+      expect(card.needsLaunch).toHaveLength(2);
+      const launches = card.needsLaunch.map((need: Rec) => {
+        expect(need).toMatchObject({ why: "auto_approve_off", suggestion: { runtimeKind: "antigravity_cli", llmModelIdentifier: "alt-model",
+          proposedBy: "model_router", reason: "Peer writing model." } });
+        return { address: need.address, runtimeKind: need.suggestion.runtimeKind, llmModelIdentifier: need.suggestion.llmModelIdentifier };
+      });
+      const action = (await alpha.gql(`mutation($id:String!,$l:[RemoteLaunchInput!]!){startPendingRemoteStart(pendingId:$id,launches:$l){
+        refusal pendingStart{status lastError startedRunId noticeUndelivered}}}`, { id: card.id, l: launches })).startPendingRemoteStart;
+      record("RC-771B", { action });
+      expect(action).toMatchObject({ refusal: null, pendingStart: { status: "STARTED", lastError: null, noticeUndelivered: null } });
+      const teamId = action.pendingStart.startedRunId;
+      const members = (await betaTeamTree(teamId)).rootTeam.members as Rec[];
+      const models = members.map(m => [m.address, m.launchConfiguration.llmModelIdentifier]).sort();
+      record("RC-771B", { models, notice: await receives(actor, teamId) });
+      expect(models)
+        .toEqual([["/editor", "alt-model"], ["/lead", MODEL], ["/writer", "alt-model"]]);
+      expect((await routerLog()).slice(before)).toHaveLength(1);
+    } finally {
+      await betaRouting.enable(false);
+    }
+  }, 240_000);
+
   it("RC-27 261 AC-401/QR-401: list_peer_nodes gives every registered peer in registration order with its status now — beta available; a stopped peer and a peer that no longer knows alpha unavailable; list_available_agents gives each one's reason (the same as delegate_task); a peer that does not answer is unavailable within the bound", async () => {
     const scout = standaloneActor(alpha, ids.scout, "alpha scout");
     const extra = { gamma: new NodeServer("gamma", root, await getFreePort()), epsilon: new NodeServer("epsilon", root, await getFreePort()) };
@@ -4707,7 +4772,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
           counts.receiverAddress = (counts.receiverAddress ?? 0) + 1;
         }
       }
-      expect(sortedKeys(body), `fields of request ${entry.seq} (${kind})`).toEqual(keysByKind[kind]);
+      const expectedKeys = kind === PATHS.runs && "launches" in body ? [...keysByKind[kind]!, "launches"].sort() : keysByKind[kind];
+      expect(sortedKeys(body), `fields of request ${entry.seq} (${kind})`).toEqual(expectedKeys);
       expect(entry.method).toBe("POST");
       counts[kind] = (counts[kind] ?? 0) + 1;
     }
