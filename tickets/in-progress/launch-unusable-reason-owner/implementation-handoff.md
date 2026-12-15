@@ -60,7 +60,7 @@ IMP-01 and IMP-12, ticket mode, target origin/personal and merge base 95ab764bdb
 
 ## Checks run
 
-I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Evidence through IMP-10 committed at `cfe1af6b3b`, IMP-11 at `f3493fe65b`. Full logs under `/tmp/leaf-118-FKr9qs`. Heavy checks serialized. No user node, user data or real credential used.
+I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Evidence through IMP-10 committed at `cfe1af6b3b`, IMP-11 at `f3493fe65b`, IMP-12–18 at `f093fa1f80`. Full logs under `/tmp/leaf-118-FKr9qs`. Heavy checks serialized. No user node, user data or real credential used.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -87,6 +87,7 @@ I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, 
 | IMP-17b | python3 scripts/check_licensing.py | 4c3f8e80a1 | I | Licensing | AC-004 | Pass | [Licenses](evidence/IMP-17b-license.log) | Licensing is consistent |
 | IMP-17c | python3 scripts/check_repository_artifact_hygiene.py | 4c3f8e80a1 | I | Tracked files | AC-004 | Pass | [Artifacts](evidence/IMP-17c-hygiene.log) | hygiene check passed |
 | IMP-18 | Scope diff and grep, compare declarations and TS emit at base, type-only and final revisions | 4c3f8e80a1 | I | Leaf, usability, stored reasons, layers, dead export | AC-001/003 | Pass | [Delta](evidence/IMP-18-final.log) | 1 deletion only since type-only commit; 783 → 708 bytes |
+| IMP-19 | bash scripts/check_secrets.sh 95ab764bdb..HEAD | f093fa1f80 | I | Ticket through IMP-18 | Hygiene | Pass | [Secrets](evidence/IMP-19-secret.log) | 11 commits, no secrets found |
 
 IMP-08: TypeScript 5.9.3 ts.transpileModule, tsconfig.build.json, removeComments: true. For package ESM (virtual .mts name), both revisions emit 9,065 bytes for the check and 783 for launch source, with identical hashes. The leaf emits only the module marker. An isolated .ts file under NodeNext without package context emits CommonJS: 9,949 and 1,130 bytes, matching SD-01.
 
