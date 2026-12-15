@@ -59,8 +59,8 @@ final class VoiceAudioInputTests: XCTestCase {
             guard case .finished(let base64, false) = event, let wav = Data(base64Encoded: base64) else {
                 return XCTFail("Expected a complete WAV")
             }
-            XCTAssertGreaterThan(wav.count, 3000)
-            XCTAssertLessThanOrEqual(wav.count, 3244)
+            // 100 ms of 44.1 kHz input must retain even the converter's last buffered samples.
+            XCTAssertEqual(wav.count, 44 + 1600 * 2)
             XCTAssertEqual(Array(wav[20..<28]), [1, 0, 1, 0, 128, 62, 0, 0])
             XCTAssertTrue(wav.dropFirst(44).contains { $0 != 0 })
         }

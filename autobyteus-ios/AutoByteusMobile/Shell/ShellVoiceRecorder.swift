@@ -20,10 +20,21 @@ private final class VoiceSamples {
     }
 
     func consume(_ input: AVAudioPCMBuffer) throws -> Bool {
+        try lock.withLock {
+            _ = try convert(input)
+            return wav.full
+        }
+    }
+
+    private func convert(_ input: AVAudioPCMBuffer?) throws -> AVAudioConverterOutputStatus {
         var supplied = false
         var error: NSError?
         output.frameLength = 0
         let status = converter.convert(to: output, error: &error) { _, flag in
+            guard let input else {
+                flag.pointee = .endOfStream
+                return nil
+            }
             if supplied {
                 flag.pointee = .noDataNow
                 return nil
@@ -34,13 +45,20 @@ private final class VoiceSamples {
         }
         if let error { throw error }
         guard status != .error, let samples = output.int16ChannelData else { throw CocoaError(.coderInvalidValue) }
-        return lock.withLock {
-            wav.append(UnsafeBufferPointer(start: samples[0], count: Int(output.frameLength)))
-            return wav.full
-        }
+        wav.append(UnsafeBufferPointer(start: samples[0], count: Int(output.frameLength)))
+        return status
     }
 
-    func recording() -> VoiceWav { lock.withLock { wav } }
+    /// A converter can retain the tail of the last tap buffer until it receives end-of-stream.
+    func recording() throws -> VoiceWav {
+        try lock.withLock {
+            while !wav.full {
+                let status = try convert(nil)
+                if status != .haveData || output.frameLength == 0 { break }
+            }
+            return wav
+        }
+    }
 }
 
 /// One attempt, including the permission prompt. The owning handler is the sole authority for its lifetime.
@@ -111,8 +129,11 @@ final class ShellVoiceRecorder {
     func finish() {
         guard let samples else { return }
         releaseInput()
-        let wav = samples.recording()
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let wav = try? samples.recording() else {
+                DispatchQueue.main.async { [weak self] in self?.notify?(.interrupted) }
+                return
+            }
             let encoded = wav.data().base64EncodedString()
             DispatchQueue.main.async { [weak self] in self?.notify?(.finished(encoded, wav.full)) }
         }
