@@ -47,6 +47,12 @@ python3 -I … same args … --check     # exits 0
 
 Expected diff: `"launches": "…"` added to the results of S1, S5, S6, S13, S15, S17, S20, S25, U3, U5, U8, O5, O8, nothing else (SD-02).
 
+### 2b. Dead code in the touched model module (SR-003, REQ-005), its own commit after 1–2
+
+- `model.py`: drop `json` from `import copy, json` (:7); delete `agent_dir` (:62), `agents_of` (:114), `run_by_key` (:156), `handoff_rules` (:425–427).
+- `stories.py`: drop the unused `Refused` and `addr_of_def` from its import (:3).
+- Proof: regenerate to a scratch path and compare with the committed fixture (byte-identical; `--check` passes); render `walkthrough.py` in memory (`render_index()`/`render()`) before and after and compare (byte-identical). Never run `walkthrough.py --write` (AR-001).
+
 ### 3. No other change
 
 The test file, its KNOWN_DIFFERENCES and production code are unchanged.
@@ -57,6 +63,7 @@ The test file, its KNOWN_DIFFERENCES and production code are unchanged.
 | --- | --- | --- |
 | `tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py` | One line | REQ-001 |
 | `autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json` | Regenerated | REQ-002 |
+| `tickets/done/…/collaboration-model/model.py`, `stories.py` | Dead code removed, own commit (2b) | REQ-005 |
 
 Deliberately left alone: `target-collaboration-contract.md` (461's record, E6), the test, production code. Follow-ups found: none.
 
@@ -79,7 +86,7 @@ Deliberately left alone: `target-collaboration-contract.md` (461's record, E6), 
 
 ## Legacy Removal Policy / Removal Plan (Mandatory)
 
-- Nothing removed. Dead code: none in the touched model function or fixture.
+- Dead code in the touched module removed (2b, E9), found by implementation (DI-001). My SR-002 check looked at the touched function only, not the whole module: the same miss as Round 21's DI-001, whose lesson I had recorded but not applied here.
 
 ## Backward-Compatibility Rejection Log (Mandatory)
 
