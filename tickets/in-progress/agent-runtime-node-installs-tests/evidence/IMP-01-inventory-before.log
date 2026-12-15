@@ -1,0 +1,35 @@
+# IMP-01-inventory-before | 4a97949460 | 2026-12-15T00:34Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/agent-runtime-node-installs-tests/evidence/IMP-scripts/imp-inventory.sh
+## /bin and /usr/bin on this machine
+lrwxrwxrwx 1 root root    7 Apr 22  2024 /bin -> usr/bin
+drwxr-xr-x 1 root root 4096 Dec 12 10:34 /usr/bin
+## the catalog's commands
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts:33:    command: "codex",
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts:43:    command: "claude",
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts:53:    command: "agy",
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts:63:    command: "grok",
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-install-catalog.ts:74:    command: "dsh",
+## agent runtimes in the system folders the harness put on its start PATH
+lrwxrwxrwx 1 root root 46 Dec 12 10:34 /usr/bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 root root 46 Dec 12 10:34 /bin/codex -> ../lib/node_modules/@openai/codex/bin/codex.js
+lrwxrwxrwx 1 root root 60 Dec 10 20:33 /usr/bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+lrwxrwxrwx 1 root root 60 Dec 10 20:33 /bin/claude -> ../lib/node_modules/@anthropic-ai/claude-code/bin/claude.exe
+lrwxrwxrwx 1 root root 47 Dec  8 13:33 /usr/bin/grok -> ../lib/node_modules/@xai-official/grok/bin/grok
+lrwxrwxrwx 1 root root 47 Dec  8 13:33 /bin/grok -> ../lib/node_modules/@xai-official/grok/bin/grok
+## the harness's start PATH (before the change)
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:10:const startPath = process.env.PATH;
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:12:  process.env.PATH = startPath;
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:45:    expect(process.env.PATH).toBe(startPath);
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts:78:    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter),
+## startPath in src
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:32:  startPath: string;
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:96:      const image = findCommandOnPath(command, this.dependencies.startPath, this.layout.binDir);
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:18:  const startPath = process.env.PATH ?? "";
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:21:    startPath,
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:32:  process.env.PATH = [installs.layout.binDir, startPath].filter(Boolean).join(path.delimiter);
+## importers of the fixtures
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:8:import { harness, versionProgram, type Harness } from "./node-installs-fixtures.js";
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts:16:import { fakeNodeTarball, script } from "./node-installs-fixtures.js";
+## the real lookup's own test
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts:87:  it("finds an image copy on the start PATH, never the store's own bin", () => {
+# exit 0

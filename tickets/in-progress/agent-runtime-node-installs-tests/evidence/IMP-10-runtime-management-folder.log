@@ -1,0 +1,295 @@
+# IMP-10-runtime-management-folder | a73084b7e9 | 2026-12-15T00:57Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/runtime-management --no-watch --reporter=default
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-real-child-retry.test.ts (1 test) 14070ms
+     ✓ reports failed stop while the same test-owned child stays alive, then proves same-child exit/IO on retry  14068ms
+stdout | tests/unit/runtime-management/grok/grok-build-capability.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/runtime-management/grok/grok-build-capability.test.ts > Grok Build capability > discovers models through an initialize-only handshake (no session, no prompt), keeping the answer's list when Grok announces none
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/runtime-management/grok/grok-build-capability.test.ts (10 tests) 14020ms
+     ✓ reads the real result of a command that exited before its bound but whose close comes after it  4058ms
+     ✓ discovers models through an initialize-only handshake (no session, no prompt), keeping the answer's list when Grok announces none  3082ms
+       ✓ offers the built-in list when Grok announces nothing  3071ms
+     ✓ classifies an empty catalog and a failed handshake without provider output  3187ms
+stdout | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > enables AGY availability using capabilities rather than release text
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > makes AGY runtime availability await discovery and report only a safe failure
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > reports a signed-out CLI as not signed in with the recovery step and no CLI output
+AgentFactory (Singleton) initialized.
+
+stderr | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > bounds hang-help (`--help`) at 10000 ms and returns a sanitized timeout rather than hanging
+RUNTIME_PROBE_TIMED_OUT {
+  runtime: 'antigravity',
+  command: '/tmp/98r13-imp-63gc/temp/agy-discovery-unit-SJiUo8/agy-fake --help',
+  boundMs: 10000
+}
+
+stderr | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > bounds hang-models (`models`) at 30000 ms and returns a sanitized timeout rather than hanging
+RUNTIME_PROBE_TIMED_OUT {
+  runtime: 'antigravity',
+  command: '/tmp/98r13-imp-63gc/temp/agy-discovery-unit-SJiUo8/agy-fake models',
+  boundMs: 30000
+}
+
+stderr | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > bounds a hung `--version` at 10 s and reads no version
+RUNTIME_PROBE_TIMED_OUT {
+  runtime: 'antigravity',
+  command: '/tmp/98r13-imp-63gc/temp/agy-discovery-unit-SJiUo8/agy-fake --version',
+  boundMs: 10000
+}
+
+stderr | tests/unit/runtime-management/antigravity-cli-capability.test.ts > bounded AGY CLI discovery > shares one step deadline across --help and models: a hanging second command ends by it and is killed (AR-002)
+RUNTIME_PROBE_TIMED_OUT {
+  runtime: 'antigravity',
+  command: '/tmp/98r13-imp-63gc/temp/agy-discovery-unit-SJiUo8/agy-fake models',
+  boundMs: 1481
+}
+
+ ✓ tests/unit/runtime-management/antigravity-cli-capability.test.ts (58 tests) 10217ms
+     ✓ enables AGY availability using capabilities rather than release text  1269ms
+     ✓ returns the real result of a `--help` that exited before its bound but whose close comes after it  4073ms
+     ✓ times out a `--help` that exited but whose close does not come within the grace, logging the command and bound  1524ms
+     ✓ shares one step deadline across --help and models: a hanging second command ends by it and is killed (AR-002)  1580ms
+     ✓ keeps a concurrent health request responsive while model discovery waits  579ms
+ ✓ tests/unit/runtime-management/acp/acp-discovery-handshake.test.ts (5 tests) 3732ms
+     ✓ returns the answer alone after the window when no follow-up comes; other notifications do not count  435ms
+     ✓ ends the wait shortly before the process's bound: the answer is returned, never a time-out  2766ms
+     ✓ waits up to 90 s for an agent's answer, then fails with the time-out kind  317ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-process-operation.test.ts (6 tests) 3570ms
+     ✓ ends a running process on cancel, with SIGKILL when it ignores SIGTERM  3319ms
+stdout | tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts
+AgentFactory (Singleton) initialized.
+
+stdout | tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts > Grok usage limits over ACP > sends initialize then _x.ai/billing, opens no session, and maps the answer (AC-006)
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/runtime-management/grok/grok-usage-limits-acp.test.ts (2 tests) 2558ms
+     ✓ ends a request that never answers at the step deadline  2526ms
+ ✓ tests/unit/runtime-management/probe-time-bound.test.ts (6 tests) 1522ms
+     ✓ returns the real result of a child that exited while the main thread was blocked past the bound  1514ms
+stdout | tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:33652) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-strategies.test.ts (30 tests) 1343ms
+     ✓ Codex: a request that never answers ends at the deadline and releases the lease (AR-002)  308ms
+     ✓ Antigravity: agy -p /usage --output-format json; a failed command throws, a hanging one throws the step's time-out  372ms
+ ✓ tests/unit/runtime-management/acp/acp-client-connection.test.ts (14 tests) 949ms
+stderr | tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: the private Node pin (C-6) > keeps the old Node when the new pin cannot be downloaded; the shims keep using it
+AGENT_RUNTIME_PRIVATE_NODE_FAILED Error: network down
+    at Object.downloadFile [as download] (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts:90:38)
+    at installPrivateNode (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/private-node.ts:78:32)
+    at AgentRuntimeNodeInstalls.ensureNode (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:316:26)
+    at AgentRuntimeNodeInstalls.applyNodePin (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:307:16)
+    at AgentRuntimeNodeInstalls.reconcile (/home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:117:16)
+    at /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:391:5
+    at file:///home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20
+
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (26 tests) 591ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:34044) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts > ClaudeSdkClient.listModels with a deadline (CR-002) > lets the deadline's time-out through, so the read says 'timed out'; without a deadline it gives [] as before
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-control-query.test.ts (7 tests) 466ms
+ ✓ tests/unit/runtime-management/read-deadline.test.ts (3 tests) 310ms
+     ✓ the command runner: an ordinary time-out is an ordinary failure; one set by the deadline is the step's time-out  307ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-process-owner.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-process-owner.test.ts (7 tests) 95ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:34085) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts > retained SDK opening — actual pinned SDK / public hook > preserves SDK launch options and uses a distinct explicit debug log under test config root
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data
+
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts > retained SDK opening — actual pinned SDK / public hook > preserves SDK launch options and uses a distinct explicit debug log under test config root
+Claude CLI debug log: /tmp/98r13-imp-63gc/temp/claude-debug-owner-test-VeLGdR/config/debug/autobyteus-cli-3af354cb-2948-4d74-a178-5062c6a76bfe.log
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-session-opening.test.ts (4 tests) 87ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-service.test.ts (24 tests) 78ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts (13 tests) 81ms
+ ✓ tests/unit/runtime-management/codex/client/codex-app-server-client-manager.test.ts (10 tests) 67ms
+stdout | tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:34170) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/runtime-management/deepseek-harness/deepseek-harness-runtime.test.ts (11 tests) 45ms
+ ✓ tests/unit/runtime-management/acp/acp-layer-neutrality.test.ts (2 tests) 43ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-status-node-installs.test.ts (10 tests) 36ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts (12 tests) 34ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:34213) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts > ClaudeSdkClient > resolves the selected value only from the open session's supported-model metadata and fails closed
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/agent-runtime-node-installs-tests/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-client.test.ts (20 tests) 30ms
+ ✓ tests/unit/runtime-management/agent-runtimes/agent-runtime-update-automation.test.ts (8 tests) 24ms
+ ✓ tests/unit/runtime-management/codex/client/codex-app-server-client.test.ts (16 tests) 17ms
+ ✓ tests/unit/runtime-management/agent-runtimes/usage-limits/usage-limit-parsers.test.ts (11 tests) 9ms
+stdout | tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/grok/grok-build-launch-profile.test.ts (7 tests) 6ms
+ ✓ tests/unit/runtime-management/codex/client/codex-app-server-launch-config.test.ts (13 tests) 6ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-spawn-environment.test.ts (15 tests) 6ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-streaming-session.test.ts (4 tests) 5ms
+stdout | tests/unit/runtime-management/runtime-availability-service.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/runtime-availability-service.test.ts (2 tests) 5ms
+ ✓ tests/unit/runtime-management/agent-runtimes/runtime-version.test.ts (18 tests) 4ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-model-normalizer.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-model-normalizer.test.ts (6 tests) 5ms
+ ✓ tests/unit/runtime-management/acp/acp-agent-capabilities.test.ts (4 tests) 4ms
+ ✓ tests/unit/runtime-management/agent-runtimes/user-installs.test.ts (3 tests) 5ms
+stdout | tests/unit/runtime-management/runtime-availability-antigravity-signed-out.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/runtime-availability-antigravity-signed-out.test.ts (2 tests) 4ms
+stdout | tests/unit/runtime-management/claude/client/claude-sdk-model-selection-presentation.test.ts
+AgentFactory (Singleton) initialized.
+
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-model-selection-presentation.test.ts (5 tests) 3ms
+ ✓ tests/unit/runtime-management/claude/claude-prompt-cache-setting.test.ts (5 tests) 3ms
+ ✓ tests/unit/runtime-management/codex/codex-sandbox-mode-setting.test.ts (3 tests) 3ms
+ ✓ tests/unit/runtime-management/claude/client/claude-sdk-setting-sources.test.ts (3 tests) 2ms
+ ✓ tests/unit/runtime-management/agent-runtimes/sign-in-browser-availability.test.ts (4 tests) 2ms
+ ✓ tests/unit/runtime-management/claude/claude-shell-time-limit-setting.test.ts (2 tests) 2ms
+ ✓ tests/unit/runtime-management/model-context-capacity.test.ts (1 test) 2ms
+
+ Test Files  42 passed (42)
+      Tests  413 passed (413)
+   Start at  00:57:08
+   Duration  82.57s (transform 2.88s, setup 2.00s, import 20.13s, tests 54.06s, environment 2ms)
+
+# exit 0
