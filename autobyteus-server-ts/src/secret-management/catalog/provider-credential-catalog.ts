@@ -19,6 +19,7 @@ const SEARCH_BINDINGS: Readonly<Record<string, string>> = Object.freeze({
  */
 export const TEST_ONLY_SECRET_IDS = Object.freeze({
   githubToken: secretId("test.github.token"),
+  tavilyApiKey: secretId("test.tavily.api-key"),
 });
 
 /**
