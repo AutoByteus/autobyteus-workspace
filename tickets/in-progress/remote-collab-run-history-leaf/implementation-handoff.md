@@ -41,7 +41,7 @@ Scope Guardrail: **Yes**. IMP-08 proves a single file outside this ticket and no
 
 ## Checks run
 
-I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --reporter=verbose; server paths below relative to S. Full logs in `/tmp/leaf-115-97SlIC`. Serialized heavy jobs. No user node, user data or real credential used.
+I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --reporter=verbose; server paths below relative to S. Evidence through IMP-08b committed in `f196dd0043`. Full logs in `/tmp/leaf-115-97SlIC`. Serialized heavy jobs. No user node, user data or real credential used.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,6 +56,7 @@ I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, 
 | IMP-07c | python3 scripts/check_repository_artifact_hygiene.py | 8dfe42e453 | I | Tracked files | AC-004 | Pass | [Artifacts](evidence/IMP-07c-hygiene.log) | hygiene check passed |
 | IMP-08 | git diff --stat 074271268c HEAD; grep -rn remote-collaboration src/run-history; compare TS 5.9.3 ESM emit and tsc build, check SD-02 tree | 8dfe42e453 | I | Scope, selection, import removal, JS equality | AC-001–004 | Pass | [Scope](evidence/IMP-08-scope.log) | grep exit 1, same S tree, JS identical |
 | IMP-08b | ts.transpileModule for both revisions, removeComments: true, compare compiler modes | 8dfe42e453 | I | Reproduce SD-02 emit length | AC-003 | Pass | [Emit](evidence/IMP-08b-emit.log) | 7542 7542 identical true |
+| IMP-09 | bash scripts/check_secrets.sh 074271268c..HEAD | f196dd0043 | I | Ticket through IMP-08b | Hygiene | Pass | [Secrets](evidence/IMP-09-secret.log) | no secrets found |
 
 IMP-08 uses tsconfig.build.json and a virtual .mts filename so the isolated transpiler respects the package's ESM format: without comments, both outputs are 6,913 bytes, SHA-256 6d2c2f51…; with comments, both match the local server build (7,527 bytes). IMP-08b reproduces SD-02's 7,542 bytes for an isolated .ts input with NodeNext/ES2022, which produces CommonJS without the package context. Both comparisons are byte-for-byte, not just length checks.
 
