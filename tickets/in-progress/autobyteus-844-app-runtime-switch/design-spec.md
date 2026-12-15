@@ -550,7 +550,7 @@ A header switch stays pending until the run is next activated (I-21, I-23), and 
 - `resetsAt`'s runtime reading is measured in the built-server e2e (page read time with and without an open usage-limit failure). If it is slow, the field is left `null` on the page and shown in the picker (DESIGN.md rule 3).
 
 - `resetsAt` costs a runtime reading. Limited to the newest open usage-limit failure on the newest page. If it proves slow, drop it from the page and show it in the picker (no contract break: the field is nullable).
-- 771 changes the pick service's shape: the switch-options service is its one caller here.
+- 771 changes the pick service's shape: the switch-options service is its one caller here. Agreed with 771 (its SR-005): `ConversationSwitchOptions` takes `SwitchProposals.proposalFor`'s current proposal; app-owned runs only ever get proposals (no automatic switch); after a committed card switch with a `turnId`, the app binding calls `SwitchRecords.recordPersonSwitch`. Whichever ticket merges second adds the two calls.
 - The standalone host must compose the claims; missed, Continue would not be one per failure across Model Routing (771) and the user.
 
 ## Design Walk
