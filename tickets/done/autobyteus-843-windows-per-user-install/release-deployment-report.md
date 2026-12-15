@@ -1,4 +1,90 @@
-# Delivery and beta report — autobyteus-843 · DR-001
+# Delivery and beta report — autobyteus-843 · DR-002
+
+## Verification and release decision · 2026-12-15
+
+Small / High, reviewed. SR-006 → ARCH-REV-006 Pass 9.95 (AR-005
+corrected in 983d2d3585) → IR-004 0ffa2532f8 → CRR-005 Pass 10
+8a56e6876f → API-REV-002 5c238c0c69 Pass 95% → CRR-006 fc1daf200c
+N/A (no durable test diff from API). See [handoff](handoff-summary.md),
+[docs](docs-sync-report.md), [execution](api-e2e-execution-coverage-report.md)
+and [review](api-e2e-test-review-report.md).
+
+**Evidence judgement: sufficient for finalization and beta publication.**
+Opened the underlying evidence, not just the scores. AC-1–8 stand for
+unchanged installer and server behavior per DR-001, including the testing
+deviation, the equivalent beta.1 upgrade source and DEC-6. The beta.2
+desktop outcome required additional proof:
+
+- AC-9: IMP-15 red 5/67 then green 67/67; IMP-16 checks those specs in
+  611 green tests and 116 scripts; IMP-17-panel.log shows the synthetic
+  HTTPS switch and IP request. Store and resolver cover wrong identity,
+  missing marks, non-mirrored and other node kinds. HTTPS success here
+  is fixture evidence, not a change to the founder’s Serve configuration.
+- AC-10: API-843-19 run 49556066528 on 8a56e6876f (build only; beta.2
+  version string), payload and hash chain into 20, isolated profile and
+  WSL2 alongside the original under DEC-8. Viewed 21-panel.png and log:
+  green, Recommended, enabled action, one HTTPS status query, zero IP
+  self-probes. 22-pair.log and probe: QR independently decoded; direct
+  tailnet socket from the Mac to 100.94.167.5:42817, anonymous 401,
+  exchange 201, authenticated GraphQL 200, revoked 403. 23-WiFi.png and
+  log: separate LAN consent, QR and cleanup; no LAN exchange claimed.
+  24-restore.log vs 20 shows guest/task/profile removed, same original
+  PID, version and EXE/ASAR hashes. No Serve or firewall change.
+- Agree with 95% (665/7, floor 90%): real PC and peer; phone protocol
+  on a Mac, not native hardware, no permanent two-machine fixture. AC-11
+  follows publication and update; Solution Designer obtains read-only
+  observation. No terminal receipt on test-build evidence alone.
+
+## Integrated-state rerun plan and results
+
+Fetched origin/personal 0c6fd3a63b. Checkpoint 3e75732438 preserved two
+architecture records. Merged --no-ff; confirmed 44c3c5f8e5 parents separately.
+Compared git diff --name-only f16a53a1cc to each parent. Only overlap:
+autobyteus-web/docs/remote_access.md, automatically combined; verified
+both hunks. No behavior conflict. Tested phoneConnectionWays.ts identical
+to 8a56e6876f. Incoming 112 changes test tooling; 848 adds paired
+dictation, not setup or QR handling.
+
+1. Cheap gates and preparation on 44c3c5f8e5 (macOS arm64, Node 22.23.1,
+   pnpm 10.28.2, serial). Commands below all exit 0. No changed GraphQL
+   operations, generated output or contract packages; no codegen or
+   contract rebuild check. Strict cycles, target and base 0c6fd3a63b,
+   no new pairs or findings. Catalog 3636 files, 65 groups. Production
+   errors zero; unchanged test baselines web 85/35 files, server 848/275.
+   Nuxt duplicate import warning unrelated to resolver. No new warnings
+   requiring action.
+2. No manual resolutions.
+3. Rechecked the three AC-9 specs and the changed shellBridge spec in
+   IMP-16's set (79 passed), plus two mobile shell consumers (30 passed).
+4. No incoming tests use the desktop resolver. Remaining results stand,
+   including real peer, native clients, build-only, isolation and guards.
+   No packaging or gate change here; no second build-only dispatch.
+
+```sh
+pnpm check:test-catalog
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+scripts/check_secrets.sh origin/personal..HEAD
+pnpm install --frozen-lockfile --offline
+pnpm check:module-cycles
+nice -n 10 pnpm -C autobyteus-server-ts prebuild
+nice -n 10 pnpm -C autobyteus-web exec nuxt prepare
+env NODE_OPTIONS=--v8-pool-size=1 nice -n 19 pnpm -C autobyteus-server-ts typecheck
+env NODE_OPTIONS=--v8-pool-size=1 nice -n 19 pnpm -C autobyteus-web typecheck
+# testenv: env -i with PATH, disposable HOME/TMPDIR, LANG and COREPACK_HOME, nice -n 10 pnpm
+testenv -C autobyteus-web test:nuxt utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts stores/__tests__/phone/phoneAccessStore.spec.ts components/settings/phone/__tests__/PhonesPanel.spec.ts utils/remoteAccess/__tests__/remote-access/shellBridge.spec.ts --run --maxWorkers=2
+testenv -C autobyteus-web test:nuxt components/mobile/__tests__/MobileRemoteAccessShell.spec.ts pages/__tests__/phone/mobile-root.spec.ts --run --maxWorkers=1
+```
+
+DEC-7 founder direction: next beta only, no waiver. Solution Designer
+confirmed the before-tag line to founder and PM (843 plus 848 phone
+dictation, 112 tooling and release docs). Follow RELEASE.md at 0c6fd3a63b.
+Collect the [843 action and fix](release-notes.md) and 848 phone/computer
+update and Voice Input instructions. No hosted deployment required.
+
+---
+
+## Historical record · DR-001 (beta.2, superseded)
 
 ## Scope and authority
 
