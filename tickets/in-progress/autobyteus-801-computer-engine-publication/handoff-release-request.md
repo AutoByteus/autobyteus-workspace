@@ -105,4 +105,4 @@ From the Task, verbatim:
 
 ## 8. Route
 
-Classified `Release Requested`; handoff rule → `/delivery_engineer`. Sent 2026-12-15 (see the message).
+Classified `Release Requested`; handoff rule → `/delivery_engineer`. Delivered 2026-12-15 to run `delivery_engineer_b2e1175e65254674b7d718e5e8592de1`, with this file and `follow-ups.md` attached.
