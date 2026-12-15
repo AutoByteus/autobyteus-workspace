@@ -11,7 +11,8 @@
 | IR-005 | CRR-007 after API-REV-003 | CR-008 / F-771-03 | Local Fix | SR-016/017, ARCH-REV-008, CRR-007, API-REV-003 | Passed CRR-008 |
 | IR-006 | Integration with 844 and founder decisions | AR-025, AR-026 | Design delta | SR-018–020, ARCH-REV-009–011, DEC-022–024 | Passed CRR-009 |
 | IR-007 | Automatic switch visibility | AR-027, AR-028 | Design delta | SR-021–023, ARCH-REV-012/013, DEC-025 | Failed CRR-010 on CR-009 |
-| IR-008 | Code review CRR-010 | CR-009 | Local Fix | SR-021–023, ARCH-REV-013, CRR-010 | Ready for targeted source review |
+| IR-008 | Code review CRR-010 | CR-009 | Local Fix | SR-021–023, ARCH-REV-013, CRR-010 | CRR-012 closed CR-009; CR-010 still open |
+| IR-009 | CRR-011/012 after API-REV-004 | CR-010 / F-771-04 | Local Fix on revised basis | SR-024, DEC-026, CRR-011/012, API-REV-004 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -67,3 +68,9 @@
 - Trigger: [CRR-010](code-review-report.md), [revision](code-review-revision-record.md) failed IR-007 on CR-009 (Medium). CR-001–008 remain resolved. UC-002, DEC-025 V33, SR-021–023, ARCH-REV-013 unchanged. API-REV-004 F-771-04 (V32 consent) separate from this delta; no API trigger, DR N/A.
 - Current authority: [handoff](implementation-handoff.md), `73fe9cd0d6..bfcb8c311a`. llmThinkingConfigAdapter exports a schema-free predicate from its provider keys. runtimeSwitchNotice uses it instead of a divergent list. The segment test exercises Claude's toggle plus effort and an unrelated service tier in en and zh-CN. No runtime or schema inquiry, no persistence change.
 - IMP-40–42: reproduced the old string, then 63 tests passed; type gates at baseline, project guards and ticket cycles passed. Offline desktop/phone-width inspection of Nuxt-mounted rows confirmed grouped values, separate service tier and disclosure. Large / High confirmed. Ready for targeted re-review of CR-009, then API/E2E V33–36 on rebuilt hosts. No live journey claimed.
+
+### IR-009 — Record and report journal-derived knowledge on request
+
+- Prior: [CRR-012](code-review-revision-record.md) resolved CR-009, still Fail because CRR-011 CR-010 remained open. Trigger: [API-REV-004](api-e2e-execution-coverage-report.md) F-771-04 and [review basis change](code-review-report.md) after [SR-024](design-spec.md) DEC-026. The new decision replaces, rather than adds to, the original consent-precedence instruction. REQ-005 / V32. No new ARCH-REV (SR-020 / ARCH-REV-011 memory design retained); DR N/A.
+- Current authority: [handoff](implementation-handoff.md), `d2b356e41d..f301806af8`. The built-in Model Router agent.md now instructs recording and explaining what was saved, with changes/removals by request. No ask-first step and no application reader. The shipped template test checks this and retains read-before-answer and tool expectations.
+- IMP-43/44: previous template failed the revised expectation; 41 unit tests passed after. Prepared type gates and repository checks passed. No UI change. Large / High confirmed; targeted review then API/E2E's three guarded live V32 runs (UL-23 revised separately in 71cde03130), UL-16 and V33–36. Live compliance not inferred from template text.

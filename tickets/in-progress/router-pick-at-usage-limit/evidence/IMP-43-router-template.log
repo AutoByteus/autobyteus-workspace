@@ -1,0 +1,33 @@
+# IMP-43 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-009 f301806af8 (CR-010, SR-024)
+Red: new DEC-026 expectations against the former template. Raw /tmp/771ir9red.
+python3 - <<'END'
+import os,tempfile,subprocess
+with tempfile.TemporaryDirectory(prefix='771-router-',dir='/private/tmp') as home:
+ env={**{k:os.environ[k] for k in ('PATH','USER','TMPDIR')},'HOME':home,'LANG':'en_US.UTF-8'}
+ raise SystemExit(subprocess.run(['pnpm','-C','autobyteus-server-ts','exec','vitest','run',*["tests/unit/model-routing/model-router-tools.test.ts","-t","one runtime request"],'--no-watch'],env=env).returncode)
+END
+
+ FAIL  tests/unit/model-routing/model-router-tools.test.ts > The Model Router agent's tools per runtime (AC-011) > one runtime request covers starts and usage limits, with required settings and agent-owned memory
+AssertionError: expected '---\nname: Model Router\ndescription:…' to match /Record what holds .*merged with what …/
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+Green: built-in templates, bootstrap, agent, tools and runtime requests. Raw /tmp/771ir9green.
+python3 - <<'END'
+import os,tempfile,subprocess
+with tempfile.TemporaryDirectory(prefix='771-router-',dir='/private/tmp') as home:
+ env={**{k:os.environ[k] for k in ('PATH','USER','TMPDIR')},'HOME':home,'LANG':'en_US.UTF-8'}
+ raise SystemExit(subprocess.run(['pnpm','-C','autobyteus-server-ts','exec','vitest','run',*["tests/unit/model-routing/model-router-tools.test.ts","tests/unit/built-in-agents/built-in-agent-templates.test.ts","tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts","tests/unit/model-routing/model-router-agent.test.ts","tests/unit/model-routing/runtime-switch-request.test.ts","tests/unit/model-routing/model-router.test.ts"],'--no-watch'],env=env).returncode)
+END
+
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 80ms
+ ✓ tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts (9 tests) 643ms
+ ✓ tests/unit/model-routing/model-router.test.ts (12 tests) 34ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 32ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (4 tests) 9ms
+ ✓ tests/unit/built-in-agents/built-in-agent-templates.test.ts (2 tests) 3ms
+ Test Files  6 passed (6)
+      Tests  41 passed (41)
+   Duration  5.76s (transform 2.27s, setup 313ms, import 3.63s, tests 801ms, environment 0ms)
+rg -l 'model-routing-knowledge.md' autobyteus-server-ts/src
+autobyteus-server-ts/src/built-in-agents/templates/model-router/agent.md
+No production code reads or names the file. No live calls, credentials or user journals. These checks cover instructions, not compliance of a live model.
