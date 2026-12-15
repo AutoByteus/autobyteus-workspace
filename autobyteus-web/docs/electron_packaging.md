@@ -318,13 +318,13 @@ itself.
 **Installing an update.** The update installs without the installer's pages and
 reopens the app: the app calls `quitAndInstall(true, true)`, and the installer
 also makes itself silent when `electron-updater` starts it (`customInit` in
-`build/windows/uninstall.nsh`), because the arguments come from the version
+`build/windows/installer.nsh`), because the arguments come from the version
 already installed. An install for all users still shows Windows' permission
 prompt. If the user declines it, or nobody is there to answer it during an
 automatic update, nothing is installed and the app stays closed until it is
 opened again.
 
-**Uninstall** (`build/windows/uninstall.nsh`). An interactive uninstall asks
+**Uninstall** (`build/windows/installer.nsh`). An interactive uninstall asks
 whether to remove **Your AutoByteus** and all its data; the default is to keep
 it for the next install. A silent or update uninstall always keeps it.
 
@@ -563,7 +563,7 @@ const options: Configuration = {
   linux: {
     extraResources: [{ from: "resources/server", to: "server" }],
   },
-  nsis: { include: "build/windows/uninstall.nsh" }, // Windows carries no server
+  nsis: { include: "build/windows/installer.nsh" }, // Windows carries no server
   extraResources: [
     { from: "build/icons", to: "icons" },
     NO_VNC_THIRD_PARTY_NOTICE_EXTRA_RESOURCE,

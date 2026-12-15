@@ -265,7 +265,7 @@ const options: Configuration = {
     artifactName: `${artifactBaseName}_windows-\${version}.\${ext}`
   },
   nsis: {
-    include: 'build/windows/uninstall.nsh',
+    include: 'build/windows/installer.nsh',
     oneClick: false,                    // Allow user to customize installation
     allowToChangeInstallationDirectory: true, // Allow user to change installation directory
     perMachine: false,                  // Install for current user only by default
