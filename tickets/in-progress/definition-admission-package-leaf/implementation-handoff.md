@@ -44,7 +44,7 @@ Initial [IR-001](implementation-revision-record.md), SR-001/002 and ARCH-REV-001
 
 ## Checks run
 
-I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Full logs under `/tmp/leaf-116-Y60HZ4`. Heavy checks serialized. No user node, user data or real credential used.
+I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Evidence through IMP-08 committed at `7a45c9c554`. Full logs under `/tmp/leaf-116-Y60HZ4`. Heavy checks serialized. No user node, user data or real credential used.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -59,6 +59,7 @@ I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, 
 | IMP-07b | python3 scripts/check_licensing.py | d6d2fe57b6 | I | Licensing | AC-004 | Pass | [Licenses](evidence/IMP-07b-license.log) | Licensing is consistent |
 | IMP-07c | python3 scripts/check_repository_artifact_hygiene.py | d6d2fe57b6 | I | Tracked files | AC-004 | Pass | [Artifacts](evidence/IMP-07c-hygiene.log) | hygiene check passed |
 | IMP-08 | git diff 4e0cf3e49e HEAD; grep -rn agent-package-definitions src/collaboration-definition-admission; body and emit comparisons; git grep -l DefinitionAdmissionService -- tests | d6d2fe57b6 | I | Source scope, default, trial identity and test selection | AC-001–004 | Pass | [Scope](evidence/IMP-08-scope.log) | grep exit 1, same S tree, body and JS identical |
+| IMP-09 | bash scripts/check_secrets.sh 4e0cf3e49e..HEAD | 7a45c9c554 | I | Ticket through IMP-08 | Hygiene | Pass | [Secrets](evidence/IMP-09-secret.log) | no secrets found |
 
 IMP-08 uses TypeScript 5.9.3 ts.transpileModule with tsconfig.build.json and removeComments: true. For package ESM (virtual .mts name), both outputs are byte-identical at 8,135 bytes. An isolated .ts file under NodeNext without package context emits CommonJS: both 8,680 bytes, matching SD-01. With comments retained, the ESM build differs only by the requested documentation.
 
