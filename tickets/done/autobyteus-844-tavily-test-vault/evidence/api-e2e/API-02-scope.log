@@ -1,0 +1,15 @@
+# API-02 Tue Dec 15 11:52:36 UTC 2026 macOS arm64 34c905e7af/e395d8e | git grep and diff check
+GLOSSARY.md:383:  test-only IDs `test.github.token` and `test.tavily.api-key` (source alias
+autobyteus-server-ts/docs/modules/secret_management.md:439:  `test.tavily.api-key` (source alias `AUTOBYTEUS_TEST_TAVILY_API_KEY`):
+RELEASE.md:20:- A release is cut only when the user (Ryan) says so. Before it, **one real search with a real Tavily key** must pass, because the application cannot work without a Tavily key (the real-Tavily gate of the ticket's DEC-021: `tests/e2e/live/live-full-run.ts … real`, see TESTING.md). Only run it with the founder's approval, using `test.tavily.api-key` from the AutoByteus test vault selected by `AUTOBYTEUS_TEST_VAULT` (setup file alias `AUTOBYTEUS_TEST_TAVILY_API_KEY`). A `vault-stub` run checks that path with a placeholder, not the real service, and does not satisfy this gate. Until it has passed, neither the README nor the release notes may state a lead count; until a Claude login has been tested they may not say Claude runs were tested, and they may not name Nebius as tested. The licence is Apache-2.0 (`LICENSE`; `package.json` says the same). The repository stays private until the user makes it public.
+TESTING.md:190:  `test.tavily.api-key` using the built server's `autobyteus-ts` and sends it only to the throwaway node's own vault.
+tests/e2e/live/live-full-run.ts:13:// Both vault modes read test.tavily.api-key (setup file alias AUTOBYTEUS_TEST_TAVILY_API_KEY) via the built server's
+Former key input: 0 tracked hits
+RELEASE.md
+TEST-CATALOG.md
+TESTING.md
+tests/e2e/live/live-full-run.ts
+tests/e2e/support/test-vault-key.ts
+tests/tavily/test-vault-key.test.ts
+ autobyteus-web/package.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

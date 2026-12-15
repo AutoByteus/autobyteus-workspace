@@ -1,0 +1,24 @@
+IMP-02 | 2026-12-15 | macOS Node 22.23.1 | AutoByteus f90118258a, Lead Radar e395d8e (where used)
+env -i with PATH, temporary HOME and TMPDIR; nice 19. Serial build steps, all exited 0:
+pnpm -C autobyteus-ts build
+pnpm -C autobyteus-server-ts exec prisma generate --schema ./prisma/schema.prisma
+npm_config_workspace_concurrency=1 pnpm -C autobyteus-server-ts prepare:shared
+pnpm -C autobyteus-server-ts build:full
+
+> autobyteus-ts@1.0.0 build <AutoByteus>/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+[verify:runtime-deps] OK
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 128ms
+> autobyteus-server-ts@0.1.1 prepare:shared <AutoByteus>/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+> autobyteus-ts@1.0.0 build <AutoByteus>/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+[verify:runtime-deps] OK
+> @autobyteus/application-sdk-contracts@0.5.0 build <AutoByteus>/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+> @autobyteus/application-backend-sdk@0.5.0 build <AutoByteus>/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+> autobyteus-server-ts@0.1.1 build:full <AutoByteus>/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.

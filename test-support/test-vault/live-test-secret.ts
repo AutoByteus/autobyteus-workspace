@@ -1,9 +1,7 @@
 import type { TestContext } from 'vitest';
 import type { SecretValue } from '../../autobyteus-ts/src/secrets/secret-value.js';
 import { TEST_VAULT_SETTING_NAME } from '../../autobyteus-ts/src/secrets/test-vault-setting.js';
-import { openVerifiedTestVault } from '../../autobyteus-ts/src/secrets/vault/open-test-vault.js';
-import { readSecretEntry } from '../../autobyteus-ts/src/secrets/vault/read-secret-entry.js';
-import { secretId } from '../../autobyteus-ts/src/secrets/vault/secret-id.js';
+import { readTestVaultSecret } from '../../autobyteus-ts/src/secrets/vault/open-test-vault.js';
 import { SecretVaultError } from '../../autobyteus-ts/src/secrets/vault/secret-vault-types.js';
 import { TEST_VAULT_SETUP_COMMAND } from '../../autobyteus-ts/src/secrets/vault/test-vault-location.js';
 import { LIVE_STRICT_GATE } from './live-provider-test.js';
@@ -29,19 +27,12 @@ export const readLiveTestSecret = async (context: TestContext, id: string): Prom
 
   const setting = capturedTestVaultSetting();
   if (!setting) return unavailable(`no test vault selected; set ${TEST_VAULT_SETTING_NAME}`);
-  let vault: Awaited<ReturnType<typeof openVerifiedTestVault>>;
   try {
-    vault = await openVerifiedTestVault(setting);
+    return await readTestVaultSecret(setting, id);
   } catch (error) {
-    if (error instanceof SecretVaultError) return unavailable(`test vault unusable: ${error.instructionCode}`);
+    if (!(error instanceof SecretVaultError)) throw error;
+    if (error.code === 'NOT_FOUND') return unavailable(`test vault ${setting}`);
+    if (error.code.startsWith('TEST_VAULT_')) return unavailable(`test vault unusable: ${error.instructionCode}`);
     throw error;
-  }
-  try {
-    return await readSecretEntry(vault.store, vault.rootKey, vault.metadata, secretId(id));
-  } catch (error) {
-    if (error instanceof SecretVaultError && error.code === 'NOT_FOUND') return unavailable(`test vault ${vault.location.directory}`);
-    throw error;
-  } finally {
-    vault.close();
   }
 };
