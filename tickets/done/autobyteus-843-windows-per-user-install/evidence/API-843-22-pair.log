@@ -1,0 +1,14 @@
+# API-843-22 / 8a56e6876f / 2026-12-15 14:36:45 UTC / macOS client + Windows x64 WSL2 mirrored
+# Mac mobile protocol against direct tailnet IP, one-use data in memory only. curl status first (before enabling); Playwright for isolated PC UI only.
+destination: 100.64.0.0
+  interface: utun6
+tailnet status response 200 local=100.127.30.107 remote=100.94.167.5:42817
+2026-12-15T14:36:58.656Z tailscale pairing session POST 201 exact serverBaseUrl true way matches true HTTP acknowledged true
+2026-12-15T14:37:01.086Z SVG exactly matches regenerated QR; independent OpenCV scan matches true
+2026-12-15T14:37:01.086Z QR v1, mobile origin and payload serverBaseUrl both http://100.94.167.5:42817 ; code present
+2026-12-15T14:37:01.111Z direct socket 100.127.30.107 -> http://100.94.167.5:42817 ; anonymous GraphQL 401
+2026-12-15T14:37:01.139Z POST pairing-exchanges 201 same address true credential returned true
+2026-12-15T14:37:01.156Z POST /graphql PhoneCredentialCheck bearer 200 Query root true errors false
+2026-12-15T14:37:01.444Z only active device API843-Test-Mac Tailscale label true
+2026-12-15T14:37:01.700Z zero active; same test device in revoked history
+2026-12-15T14:37:01.716Z same POST with revoked bearer 403 REMOTE_ACCESS_DEVICE_REVOKED true

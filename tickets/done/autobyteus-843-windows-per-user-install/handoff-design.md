@@ -13,3 +13,10 @@
 - 2026-12-15 PM: FU-843-04 is autobyteus-827 (keep out of 843); v1.5.18-beta.1 is autobyteus-844's release; 843's beta is the next number after the tags (probably v1.5.18-beta.2), and the "what rides along" line includes 844.
 - 2026-12-15 SR-005: CRR-002 CR-2 resolved in design (change 6 narrowed, DEC-6); to `/architecture_reviewer` (High route), installer part continues in API/E2E.
 - 2026-12-15 ARCH-REV-005 Pass on SR-005 (9.95); AR-004 (Basis line) fixed; founder already told DEC-6 in plain words; the reviewer routes to `/implementation_engineer`.
+
+## Round 2 (SR-006, 2026-12-15)
+- Trigger: on v1.5.18-beta.2 the Tailscale way is still grey on the founder's PC (P-9). Founder: fix it here, test enough this time, then a new beta (DEC-7); testing on his PC allowed without asking (DEC-8).
+- Worktree as before, branch fast-forwarded to origin/personal f16a53a1cc; ticket folder moved back from tickets/done.
+- Classification: Small / High (package basis); change 7 is one desktop rule. Route: `/architecture_reviewer`.
+- Delivery: beta.2's receipt and round 2 close together; beta.3 after round 2 merges, with the before-tag line.
+- 2026-12-15 ARCH-REV-006 Pass on SR-006 (9.95); AR-005 text fixed; the reviewer routes change 7 to `/implementation_engineer`.

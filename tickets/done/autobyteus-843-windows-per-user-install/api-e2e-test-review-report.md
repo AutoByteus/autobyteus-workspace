@@ -1,6 +1,47 @@
-# API/E2E Test Review Report — autobyteus-843
+# API/E2E Test Review Report — autobyteus-843 (round 2: change 7; round 1 below)
 
-## Review Meta
+**Latest: round 2 (CRR-006), after API-REV-002: `Not Applicable`** (no durable test changed). The package goes to delivery.
+
+## Round 2 — Test-code review after API-REV-002 (CRR-006)
+
+### Review Meta
+
+- Review Round: 2
+- Trigger: API/E2E Pass, API-REV-002 (95%), evidence commit `5c238c0c69` on CRR-005 `8a56e6876f` (product `0ffa2532f8`)
+- Original Code Review Report: `code-review-report.md` (CRR-005 Pass 10, change 7)
+- Current Code Review Revision ID: `CRR-006`
+- Execution Coverage Report: `api-e2e-execution-coverage-report.md` (section "Round 2 — API-REV-002")
+- Project testing guideline(s) applied: TESTING.md
+- Supported Product Scenario Basis Confirmed: `Yes` (CRR-005, UC-5 / REQ-9)
+
+### Changed Durable Test Scope
+
+`git diff --stat 8a56e6876f..5c238c0c69 -- . ':!tickets'` is empty. API/E2E changed only its reports and evidence (14 files under the ticket folder). The Mac pairing probe in API-843-22 is ticket evidence, not a shipped test. The durable AC-9 specs (`phoneConnectionWays.spec.ts`, `phoneAccessStore.spec.ts`, `PhonesPanel.spec.ts`) came from implementation and were reviewed in CRR-005.
+
+- No durable test file changed: `Yes`
+- Review result: `Not Applicable`
+
+### Findings
+
+None.
+
+### Notes for delivery
+
+- **The founder's PC this round.** The test ran there under DEC-8. Unlike round 1, it ran beside his install, not over it: an unpacked CI payload under `D:\ab843-phone`, its own WSL distribution, profile and port. API-843-24 records the restore: the test registration, task, root and ports are gone, and his beta.2 process, hashes and HKCU are unchanged. No Serve or firewall change.
+- **Target overlap.** The target advanced to `0c6fd3a63b` during validation. From `f16a53a1cc`, among change 7's files only `autobyteus-web/docs/remote_access.md` changed on the target (+6 lines), so expect a text merge there. The phone dictation and shellBridge changes need the integrated gates on the actual merge.
+- **AC-11** is delivery's, after beta.3. The beta.2 known-issue release note needs reconciling now that AC-10 passed (handoff `#ir004`).
+- **Residual:** DEC-6.
+
+### Latest Authoritative Result (round 2)
+
+- Review Decision: `Not Applicable` (no durable test changed)
+- Recommended Recipient: `/delivery_engineer`
+
+---
+
+## Round 1 — Test-code review after API-REV-001 (CRR-004)
+
+### Review Meta
 
 - Review Round: 1
 - Trigger: API/E2E Pass, API-REV-001, commit `aa8c382e1a` (source `e280546976`)

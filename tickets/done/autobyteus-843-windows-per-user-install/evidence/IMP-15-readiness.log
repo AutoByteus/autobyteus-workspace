@@ -1,0 +1,30 @@
+# IMP-15 — AC-9 red/green. 2026-12-15 macOS 26.5.2 arm64, Node 22.23.1; env -i, scratch HOME and TMPDIR
+# pnpm -C autobyteus-web test:nuxt utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts stores/__tests__/phone/phoneAccessStore.spec.ts components/settings/phone/__tests__/PhonesPanel.spec.ts --run --maxWorkers=2
+# Baseline 983d2d3585 + new specs only. Initial run also had a missing shared package; this repeat is after pnpm -C autobyteus-web prepare:shared-types.
+ FAIL  stores/__tests__/phone/phoneAccessStore.spec.ts > 792 Windows Phone access > recommends mirrored Tailscale over allowed Wi-Fi and makes the code without probing either IP
+AssertionError: expected [ …(3) ] to deeply equal [ Array(1) ]
++   "http://100.101.102.103:29695/rest/remote-access/status",
++   "http://100.101.102.103:29695/rest/remote-access/status",
+ FAIL  stores/__tests__/phone/phoneAccessStore.spec.ts > 792 Windows Phone access > switches from the mirrored IP to Serve on recheck only when the name reaches this node
+AssertionError: expected null to be 'http://100.101.102.103:29695' // Object.is equality
+ FAIL  utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts > phoneConnectionWays > Windows mirrored networking > checks Serve, company and VPN but not the mirrored IPs; prefers reached Serve over the reported IP
+AssertionError: expected [ 'https://company.example.com', …(3) ] to deeply equal [ 'https://company.example.com', …(2) ]
++   "http://100.101.102.103:29695",
+ FAIL  utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts > phoneConnectionWays > Windows mirrored networking > uses the IP without a Serve name, but never invents Tailscale when the node reports none
+AssertionError: expected [ Array(2) ] to deeply equal [ 'http://10.8.0.2:29695' ]
++   "http://100.101.102.103:29695",
+ FAIL  components/settings/phone/__tests__/PhonesPanel.spec.ts > PhonesPanel > shows the mirrored Tailscale tab ready with QR enabled and Advanced even when no self-check answers
+AssertionError: expected 'false' to be 'true' // Object.is equality
+ Test Files  3 failed (3)
+      Tests  5 failed | 62 passed (67)
+# After fix, focused working-tree run (before dropping the unused field and simplifying test setup).
+ ✓ components/settings/phone/__tests__/PhonesPanel.spec.ts (13 tests) 165ms
+ ✓ stores/__tests__/phone/phoneAccessStore.spec.ts (36 tests) 2032ms
+ ✓ utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts (18 tests) 5ms
+ Test Files  3 passed (3)
+      Tests  67 passed (67)
+# Same specs in full group run on 0ffa2532f8 with cleanup (IMP-16).
+ ✓ stores/__tests__/phone/phoneAccessStore.spec.ts (36 tests) 2033ms
+ ✓ components/settings/phone/__tests__/PhonesPanel.spec.ts (13 tests) 318ms
+ ✓ utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts (18 tests) 5ms
+# Raw focused output (local test folder): /private/tmp/843r4.lNAcId/{red,prep,red2,green}

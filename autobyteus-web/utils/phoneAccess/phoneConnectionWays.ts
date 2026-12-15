@@ -19,13 +19,11 @@ export type PhoneNodeKind = 'embedded' | 'local_container' | 'remote';
 export type AllowAnswerKeeper = 'target' | 'embedded';
 
 export type ComposedWays = {
-  /** Base URLs to check per way, best first; a way is ready when one of them reaches the node. */
+  /** Candidate base URLs per way, best first. */
   candidates: Record<ConnectionWay, string[]>;
   /** The Tailscale `https://` name among the Tailscale candidates, when there is one. */
   tailscaleHttpsUrl: string | null;
-  /** Whether the target's computer runs Tailscale at all (the Advanced command is offered only then). */
-  tailscaleDetected: boolean;
-  /** Only the PC's own app cannot probe its mirrored Wi-Fi address. */
+  /** The PC cannot reach its own mirrored node through its Wi-Fi or Tailscale IP. */
   mirroredEmbedded?: true;
   localNetwork: { networkId: string; allowed: boolean; keeper: AllowAnswerKeeper };
 };
@@ -172,7 +170,6 @@ export const composeConnectionWays = (input: {
       local_network: unique(candidates.local_network),
     },
     tailscaleHttpsUrl,
-    tailscaleDetected: Boolean(facts?.tailscale),
     ...(input.kind === 'embedded' && input.targetNetwork.wslNetworking === 'mirrored' && { mirroredEmbedded: true as const }),
     localNetwork: {
       networkId: localFacts?.networkId ?? THIS_COMPUTER_NETWORK_ID,
@@ -182,20 +179,34 @@ export const composeConnectionWays = (input: {
   };
 };
 
-export const addressesToProbe = (ways: ComposedWays) => [...new Set(
-  CONNECTION_WAY_PRIORITY.flatMap(way => way === 'local_network' && ways.mirroredEmbedded ? [] : ways.candidates[way]),
-)];
+const skipsIpProbe = (way: ConnectionWay, ways: ComposedWays): boolean =>
+  ways.mirroredEmbedded === true && (way === 'local_network' || way === 'tailscale');
 
-/** The embedded mirrored address follows the node's admission, not a self-probe that can never work. */
+export const addressesToProbe = (ways: ComposedWays) => unique(
+  CONNECTION_WAY_PRIORITY.flatMap((way) => {
+    if (!skipsIpProbe(way, ways)) return ways.candidates[way];
+    // Serve runs on Windows and forwards to loopback, so its HTTPS name can still reach the node.
+    return way === 'tailscale' && ways.tailscaleHttpsUrl ? [ways.tailscaleHttpsUrl] : [];
+  }),
+);
+
+/** On the PC's own mirrored node, Wi-Fi follows admission and Tailscale uses the reported IP unless Serve answers. */
 export const readinessFromChecks = (
   candidates: Record<ConnectionWay, string[]>,
   reached: ReadonlySet<string>,
   ways?: ComposedWays,
 ): WayReadiness => {
+  const readyAddress = (way: ConnectionWay): string | null => {
+    if (ways && skipsIpProbe(way, ways)) {
+      if (way === 'local_network') return ways.localNetwork.allowed ? candidates.local_network[0] ?? null : null;
+      const https = ways.tailscaleHttpsUrl;
+      if (https && reached.has(https)) return https;
+      return candidates.tailscale.find((address) => address !== https) ?? null;
+    }
+    return candidates[way].find((address) => reached.has(address)) ?? null;
+  };
   const entry = (way: ConnectionWay) => {
-    const address = way === 'local_network' && ways?.mirroredEmbedded
-      ? (ways.localNetwork.allowed ? candidates.local_network[0] ?? null : null)
-      : candidates[way].find((candidate) => reached.has(candidate)) ?? null;
+    const address = readyAddress(way);
     return { ready: address !== null, address };
   };
   return {

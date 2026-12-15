@@ -740,3 +740,21 @@ Principle 1 (trace each entry form of a mechanism), Principle 3 (each field's re
 - **What it missed:** `receivePair` has two entry forms. The grant form is used only by the node this node's owner made a grant for, and computer pairing always uses it. The request-ID form is open to anyone who reaches the node, because `POST /rest/remote/pair` is exempt. On that form the per-address reasons let any caller find out, for up to 8 addresses on the node's loopback or LAN: closed or filtered, whether a name resolves, and whether an HTTP service is AutoByteus. The fixed text before SR-036 revealed none of this. Architecture review passed it; code review found it by reading the route permissions.
 - **The fix (SR-037):** the answer depends on the entry form. A grant holder gets the reasons; the request-ID form keeps the fixed answer and logs nothing per address. The retry needed only the code, which both forms carry.
 - **Notice it by:** when an answer, error or log line gains detail, list every entry form that reaches it and who can use each: authenticated, granted, or open. Write the reader of the new field for each form. A form whose caller is not the party the detail is about should not get it.
+
+### Case 55: A Mark Supplied By The Party It Should Identify (autobyteus-843, CRR-002 CR-2)
+
+Principle 1 (trace each scenario through the real dependency), Principle 3 (each field's source).
+
+- **The design said (SR-003):** a `100.64/10` address counts as Tailscale when it carries one of Tailscale's own marks (a `.ts.net` reverse name, a `fd7a:115c:a1e0::/48` IPv6 on the same interface), also on an interface with a hardware address, so that Windows' mirrored WSL, where Tailscale's adapter shows a hardware address, is recognised. Architecture review passed it twice.
+- **What it missed:** on an interface with a hardware address, both marks come from the network that interface joined: its DNS answers the reverse name, its router advertisement can hand out the IPv6. A hostile Wi-Fi could fake both and win Tailscale's admission (phones admitted without "Allow phones on this network?") and the "encrypted" Tailscale way, on macOS and Linux too. Code review found it.
+- **The fix (SR-005):** a hardware-address interface can be Tailscale only where the case needs it (the Windows app's mirrored WSL) and only with a single `/32` address, as Tailscale assigns; elsewhere exactly as before. The remaining crafted-network case was accepted as low (DEC-6) and told to the founder.
+- **Notice it by:** for each signal a check trusts, write who supplies it on the path in question. A signal the checked party (or the network in between) can set is not evidence about that party; narrow the case to where the supplier is trusted.
+
+### Case 56: The Walk Named A Step It Did Not Trace (autobyteus-843 round 2, SR-006)
+
+Principle 19 (walk the design against its use cases), Principle 1.
+
+- **The design said (SR-003, change 6):** the node recognises Tailscale in mirrored WSL; the walk ended "the desktop then checks `http://100.94.167.5:<port>/rest/remote-access/status` as for any way". Reviews, unit tests and a packaged node in the PC's WSL all passed; v1.5.18-beta.2 shipped.
+- **What it missed:** that check is the desktop probing its own node from Windows, and in mirrored WSL Windows cannot reach its own Linux on any address but loopback. The same file already exempted Same Wi-Fi from this self-probe ("a self-probe that can never work"). The way stayed grey on the founder's PC; a tailnet device reached the node fine.
+- **The fix (SR-006):** one shared exception for ways the PC cannot self-probe on its own mirrored node: Tailscale readiness follows the node's own recognition, like Same Wi-Fi's follows its admission. Round 2's tests run the real app on the PC and pair a tailnet device.
+- **Notice it by:** in a walk, every "then X checks/uses Y as for any …" is a step to trace to its code, not a summary. When a nearby case of the same mechanism already has an exception, ask whether the new case meets the same condition. Prove the outcome the user sees (here the screen), not only the layer that changed.

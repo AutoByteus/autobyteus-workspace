@@ -1,8 +1,42 @@
 # Design Review Report — autobyteus-843 round 1: Windows installs for the current user only
 
-Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install`, branch `codex/autobyteus-843-windows-per-user-install` @ `63c2e78c2d` (SR-005; round 4 was at `2bc38ab5ac`, SR-004; round 3 was at `78705b61b8`, SR-003; round 2 was at `cf2681ac66`, SR-002; round 1 at `2e25c20b04`, SR-001), base `origin/personal` `940936fd26`. Templates read: app-builder-lib 25.1.8 (`templates/nsis/`), the version in `pnpm-lock.yaml`.
+Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install`, branch `codex/autobyteus-843-windows-per-user-install` @ `68cd4edf62` (SR-006, round 2 of the ticket, base `origin/personal` `f16a53a1cc`; round 5 was at `63c2e78c2d`, SR-005; round 4 was at `2bc38ab5ac`, SR-004; round 3 was at `78705b61b8`, SR-003; round 2 was at `cf2681ac66`, SR-002; round 1 at `2e25c20b04`, SR-001), base `origin/personal` `940936fd26`. Templates read: app-builder-lib 25.1.8 (`templates/nsis/`), the version in `pnpm-lock.yaml`.
 
-**Latest: round 5, ARCH-REV-005, `Pass` (9.95).** See "Round 5" below and "Latest Authoritative Result" at the end.
+**Latest: round 6, ARCH-REV-006, `Pass` (9.95).** See "Round 6" below and "Latest Authoritative Result" at the end.
+
+## Round 6: SR-006, Change 7: Tailscale Way Readiness On The PC's Mirrored Node (ARCH-REV-006)
+
+- Trigger: SR-006 @ `68cd4edf62` (ticket round 2). On v1.5.18-beta.2 the Tailscale way stays grey on the founder's PC (P-9). New: REQ-9, AC-9…11, DEC-7, DEC-8, P-9, design change 7, design cases 55 and 56. Changes 1–6 and their passes (ARCH-REV-002, ARCH-REV-005) are unchanged; round 1 shipped.
+- Evidence checked (at `68cd4edf62`):
+  - `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts`:
+    - l.176: `mirroredEmbedded` is set only for `embedded` with `wslNetworking === 'mirrored'`;
+    - l.185-187: `addressesToProbe` skips only `local_network` for it;
+    - l.190-207: `readinessFromChecks` exempts only `local_network`;
+    - l.142-151: the Tailscale candidates are the `https://` name, then `http://<address>:<port>`, and exist only when the node reports `tailscale`;
+    - l.225: `httpAcknowledgedFor('tailscale')` is true.
+  - `autobyteus-web/stores/phoneAccessStore.ts`:
+    - l.229-240: `checkAddresses` is the only caller of both functions, and passes `ways`;
+    - l.146-149: `tailscaleHttpsReady` and `offersTailscaleServeCommand` (follows readiness);
+    - l.267: the selected way;
+    - `checkAgain` re-reads and re-checks through the same path.
+  - `components/settings/phone/PhoneWayTab.vue` l.103-150: a grey dot and a disabled code button when not ready; the Advanced section shows only when `offersTailscaleServeCommand`.
+  - `utils/phoneAccess/tailscaleServeCommand.ts` l.72-91: on Windows the command is `tailscale serve --bg <nodePort>`. That forwards to Windows' loopback, which reaches the mirrored node (P-9: `127.0.0.1` answers).
+  - P-9: from Windows only loopback answers; from a tailnet device, the Tailscale address answers with the same node ID.
+
+| Check | Verdict |
+| --- | --- |
+| Cause (P-9) | Confirmed from the code. In mirrored mode the Tailscale `http://` candidate is probed from Windows, which reaches its own mirrored node only on loopback. So `reached` never holds it, and readiness is false whatever the node recognised. The `local_network` exemption beside it exists for the same reason. |
+| UC-5 / REQ-9 walk | Pass. Facts carry `tailscale` → candidates are the `https://` name and `http://100.94.167.5:29695` → only the name is probed → it does not answer → Tailscale is ready with the `http://` address → recommended (above Same Wi-Fi) → a code with the address and the HTTP acknowledgement → a tailnet device opens it → admission admits its `100.64/10` client (change 6's facts) → pairing. |
+| Trust of the unprobed readiness | Pass. The address and the `tailscale` fact both come from the window's own embedded node about its own computer. That is the same basis Same Wi-Fi already uses there. A self-probe gives no extra proof in mirrored mode, because it can never succeed. |
+| DEC-6 consequence | Noted. Before change 7, the failing self-probe happened to keep a crafted mirrored `/32` network (DEC-6) out of Phone Setup on Windows. Now such a network would be offered as the Tailscale way. DEC-6's text already covers this ("would be taken for Tailscale"), and the founder has been told. See Residual Risks. |
+| The other ways on the mirrored node | Not affected. The VPN way gets no candidates there: every mirrored adapter shows a Hyper-V hardware address (P-7), and the VPN rule requires none. A company address is reached through its configured name, not through this PC's own address. No supported case meets the self-probe condition, so the exception rightly stays with `local_network` and `tailscale`. |
+| Non-mirrored kinds | Pass. NAT mode, Docker on the PC (`local_container`), remote nodes and macOS/Linux embedded nodes have no `mirroredEmbedded`, so every candidate is probed as before. AC-9 tests that. |
+| Ownership | Pass. `phoneConnectionWays.ts` stays the one owner of composition and readiness. One shared exception rule for both exempt ways stops them drifting apart. The store, the component and the Serve command are unchanged. |
+| Dependencies / interfaces | Pass. No new import. Signatures are unchanged; `readinessFromChecks`'s optional `ways` is already passed by its one production caller. |
+| Data contract | N/A. No stored or exchanged shape changes (`ComposedWays` is internal and keeps its fields). |
+| Newly reachable UI | Accepted. With Tailscale ready, the Advanced Serve section now appears on Windows. On a mirrored node, `readTailscaleServe` runs inside the node's Linux, where no `tailscale` program exists, so it answers `unreadable`. The section then shows port 443 with the "check the port is free" caution. That is the existing caution for an unreadable Serve status, now shown on Windows. The design's "nothing else changes" holds. |
+| Tests | Pass. AC-9 has unit, store and component tests for the walk's shapes and for every non-mirrored kind. AC-10 is end to end on the founder's PC under DEC-8: the real app's screenshot, then a tailnet device pairing over the Tailscale address only and making an authenticated request, then everything undone. AC-11 runs after beta.3. That answers DEC-7 and case 56's "prove the outcome the user sees". |
+| Document consistency | **Low (AR-005).** The round-1 text that change 7 overturns is still in the documents. |
 
 ## Round 5: SR-005 Re-review of Change 6 After CRR-002 CR-2 (ARCH-REV-005)
 
@@ -148,6 +182,8 @@ None needed. AR-001 rests on the templates' own call order, not an assumed scena
 
 ## Review Decision
 
+Round 6 (ARCH-REV-006): `Pass`, with one Low (AR-005).
+
 Round 5 (ARCH-REV-005): `Pass`, with one Low (AR-004).
 
 Round 4 (ARCH-REV-004): `Pass`.
@@ -159,6 +195,20 @@ Round 2 (ARCH-REV-002): `Pass`.
 Round 1 (ARCH-REV-001): `Fail` (Design Impact, AR-001).
 
 ## Findings
+
+Round 6 (ARCH-REV-006):
+
+### AR-005 — Low — category 1 (Behavior Basis): text that change 7 overturns is still in the design and requirements
+
+- Type: writing, cross-artifact consistency. Protects: REQ-9 and the scope guardrail that later roles judge scope by.
+- design-spec:
+  - l.1, the title, says "round 1".
+  - l.4, the Basis line, lists REQ-1…8, AC-1…8, DEC-1…6 and P-1…P-8, without REQ-9, AC-9…11, DEC-7, DEC-8 or P-9.
+  - l.5, the Classification evidence, says "no data, API or desktop change". Its escalation trigger names "what the desktop offers", which change 7 now changes by design.
+  - l.34, in change 6, says "No change to the desktop".
+  - l.53, the round-1 UC-5 walk, still ends "the desktop then checks `http://100.94.167.5:<port>/…` as for any way". That is the step change 7 removes.
+- requirements-doc l.27: the scope guardrail lists "the Tailscale recognition of UC-5 (DEC-5)" but not REQ-9's desktop readiness (DEC-7).
+- Fix in writing: update the title, the Basis and the Classification evidence (Small / High is kept); mark l.34 and l.53 as superseded by change 7; add REQ-9 / DEC-7 to the scope guardrail. No design change.
 
 Round 5 (ARCH-REV-005):
 
@@ -208,6 +258,24 @@ Round 1 (ARCH-REV-001):
 - Proportionate: two conditions and two walk lines, on the exact `.onInit` order the Solution Designer asked me to check.
 
 ## Review Scorecard
+
+Round 6 (ARCH-REV-006), change 7 scored; changes 1–6 are carried from ARCH-REV-002 and ARCH-REV-005:
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1 | Use Cases And Behavior Basis | 9.5 | AR-005 (Low) |
+| 2 | Data Contract And Persisted Data | N/A | — (no stored or exchanged shape changes) |
+| 3 | Data-Flow Spines | 10 | — (facts → composition → probes → readiness → recommendation → code → tailnet device → admission → pairing) |
+| 4 | Boundary Encapsulation | 10 | — |
+| 5 | Ownership Overlap And Reuse | 10 | — (one exception rule in the existing owner) |
+| 6 | Dependency Graph | 10 | — (no new import) |
+| 7 | Interface Boundaries | 10 | — |
+| 8 | Shared Structures | 10 | — |
+| 9 | Owner-To-File Mapping | 10 | — |
+| 10 | Removal And Legacy | 10 | — |
+| 11 | Design Walk | 10 | — (UC-5 round 2 with and without Serve answering; Tailscale off; NAT; Docker on the PC; remote; macOS/Linux) |
+
+Overall: 9.95 / 10. No category is below 9.5.
 
 Round 5 (ARCH-REV-005), change 6 rescored; the installer categories are carried from ARCH-REV-002:
 
@@ -269,6 +337,8 @@ Overall: 9.8 / 10 (10 applicable categories). Category 11 is below 9.5.
 
 ## Classification
 
+Round 6: none (`Pass`; AR-005 Low). Small / High is kept: change 7 alone would be Small / Low, but the package's High basis (the installer) stays.
+
 Round 5: none (`Pass`; AR-004 Low).
 
 Round 4: none (`Pass`).
@@ -280,6 +350,8 @@ Round 2: none (`Pass`).
 Round 1: `Design Impact` (AR-001).
 
 ## Recommended Recipient
+
+Round 6: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
 Round 5: `/implementation_engineer` (Pass), then the informational notice to the Solution Designer.
 
@@ -293,12 +365,28 @@ Round 1: Solution Designer.
 
 ## Residual Risks
 
+- **Change 7, the `https://` probe from Windows.** The walk says that once Serve is set up on Windows, the name answers from the PC itself. P-9 did not test that (there is no Serve on his PC). If Windows cannot reach its own Serve name, the way stays ready over `http://`, and the Advanced section keeps showing the command after the user has run it. This harms nothing, but would look puzzling. Recommendation (not a condition): AC-10 records what the Advanced section shows on his PC. Do not set up or reset Serve there: `serve reset` would remove his own mappings.
+- **Change 7 and DEC-6.** On Windows, a crafted mirrored `/32` network (DEC-6) is now also offered in Phone Setup as the Tailscale way. Before, the failing self-probe hid it there. This is within DEC-6 as told to the founder.
 - **DEC-6 (change 6).** On Windows with mirrored WSL, a network that deliberately leases a single `100.64/10` address and fakes a `.ts.net` reverse name or a `fd7a` IPv6 is still taken for Tailscale. Its devices then pass admission without "Allow phones on this network?", and Phone Setup labels that network as encrypted Tailscale. The Solution Designer accepted this as low risk and will tell the founder. CR-2's option (c) asked for the founder's word to accept a risk. The Solution Designer chose (a)+(b) instead and accepts only what is left; deciding whether that needs the founder's word is its call, not this review's. Recommendation (not a condition): send the founder that plain line now rather than with the beta, so a request for something stricter comes before the code review rather than after the release.
 - Phone reachability over Tailscale through the Windows/Hyper-V firewall is untested (no tailnet on the runners).
 - The go-back pattern relies on NSIS page navigation from a PRE function. It is a known community pattern, not documented API. AC-2 on the runner is its proof.
 - If a probe folder's parents did not exist, `CreateDirectory` creates them too. On success the install needs them anyway. On a refusal nothing is created, because creation fails at the first folder the user cannot write.
 
 ## Latest Authoritative Result
+
+- Review Decision: `Pass` (ARCH-REV-006, SR-006 at `68cd4edf62`), with one Low (AR-005). Change 7 passes. Changes 1–6 keep their passes (ARCH-REV-002, ARCH-REV-005).
+- Material-Premise Gate: `Pass`. The cause is measured (P-9) and read from the code. The one unverified step, the `https://` probe answering from Windows, has a safe fallback (Residual Risks).
+- Score: overall 9.95 / 10. Category 1 = 9.5 (AR-005); category 2 N/A; every other category 10.
+- Follow-up recorded: FU-843-03 (unchanged).
+- Implementation notes for change 7 (not findings):
+  1. **One rule:** a single helper (for example `selfProbeImpossible(way, ways)`: `ways.mirroredEmbedded && (way === 'local_network' || way === 'tailscale')`). `addressesToProbe` uses it to drop the self-address candidates. For `tailscale`, drop only `http://` candidates and keep `ways.tailscaleHttpsUrl`. `readinessFromChecks` uses it to choose the readiness source.
+  2. **Tailscale readiness when exempt:** the first reached candidate, which can only be the `https://` name. Otherwise the `http://` candidate is the one that is not `ways.tailscaleHttpsUrl`; do not rely on its position. No candidate means not ready. `local_network` keeps "follows the node's admission".
+  3. **Comments:** update `ComposedWays.mirroredEmbedded`'s comment ("Only the PC's own app cannot probe its mirrored Wi-Fi address") and the one above `readinessFromChecks`, so they name both ways.
+  4. **Tests (AC-9):** the walk's shapes. With mirrored embedded and Tailscale facts, the probe list holds the `https://` name and no `http://100.…`. Readiness is http when the name is unreached and https when it is reached. Without Tailscale: not ready, and Same Wi-Fi unchanged. NAT, `local_container`, remote and macOS/Linux embedded: the probe list and readiness are as before. The store's `load()` selects `tailscale`, and the code request carries the Tailscale address. In `PhoneWayTab`: a green status, the code button enabled, and the Advanced section shown.
+  5. **AC-10 (DEC-8):** record what the Advanced section shows. Use only the Tailscale address from the Mac. Revoke the test device and restore his copy afterwards. Do not touch his Serve configuration.
+- Fix AR-005 (Low) in passing; it is the Solution Designer's text, in the design spec and the requirements doc.
+
+## Round 5 Result (ARCH-REV-005, superseded)
 
 - Review Decision: `Pass` (ARCH-REV-005, SR-005 at `63c2e78c2d`), with one Low (AR-004). Change 6 as narrowed for CRR-002 CR-2 passes; changes 1–5 (installer) keep ARCH-REV-002's Pass.
 - Material-Premise Gate: `Pass`. S-7 (an untrusted network's operator) is a supported trigger; every input of the rule was checked by who controls it.

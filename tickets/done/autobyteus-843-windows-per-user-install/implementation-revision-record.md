@@ -8,7 +8,8 @@ The current code and `implementation-handoff.md` remain authoritative; this reco
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 (Pass, 10/10) | N/A | `Initial Baseline` | SR-001, SR-002, ARCH-REV-001, ARCH-REV-002 | Implemented and checked on macOS; code review Pass (CRR-001) |
 | IR-002 | Architecture Reviewer, ARCH-REV-004 (Pass, 10/10), SR-004 | N/A | `Initial Baseline` (change 6) | SR-003, SR-004, ARCH-REV-003, ARCH-REV-004 | Implemented and checked on macOS; Fail (CRR-002, CR-2); reworked in IR-003 |
-| IR-003 | Architecture Reviewer, ARCH-REV-005 (Pass, 9.95, SR-005); Code Reviewer CRR-002 CR-2 | CR-2 | `Design Impact` (resolved by SR-005; implemented here) | SR-005, ARCH-REV-005, CRR-002 | Implemented and checked on macOS; source review next (Small / High) |
+| IR-003 | Architecture Reviewer, ARCH-REV-005 (Pass, 9.95, SR-005); Code Reviewer CRR-002 CR-2 | CR-2 | `Design Impact` (resolved by SR-005; implemented here) | SR-005, ARCH-REV-005, CRR-002 | Code review Pass (CRR-003, 10/10); shipped in beta.2 |
+| IR-004 | Ticket round 2: SR-006 / ARCH-REV-006 | P-9; no code finding | Initial baseline for change 7 | SR-006, ARCH-REV-006; CRR-003 passed change 6 | AC-9 implemented; independent source review next (Small / High) |
 
 ## Revision Entries
 
@@ -69,3 +70,13 @@ The current code and `implementation-handoff.md` remain authoritative; this reco
 - Local validation and result: IMP-11 groups (server unit 1015, e2e on the built server 88, `others` all pass but the base's red harness test, FU-843-04), IMP-12 gates (both typechecks at baseline, no new module cycle, test catalog OK), IMP-13 (the test-only commit), IMP-14 (round 2 classifier and twelve mutations, all caught).
 - Next recipient or routing: Code Reviewer (Small / High route).
 - Remaining limitations or risks: DEC-6 (a deliberate `/32` lease with faked marks on mirrored WSL, accepted by the Solution Designer); nothing shows a phone over a real tailnet.
+
+### IR-004 — Use the mirrored PC's recognised Tailscale IP for Phone Setup
+
+- Trigger: post-beta.2 investigation P-9 in `investigation-notes.md`, designer SR-006 (DEC-7/8), `design-review-report.md` ARCH-REV-006 pass (9.95). AR-005 was a document correction by the designer at `983d2d3585`. No open implementation finding. Classification: initial baseline of change 7.
+- Prior: IR-003, CRR-003 pass for change 6; ticket round 1 shipped as beta.2. The node recognised Tailscale but the PC's failed self-check still kept the tab grey. New API/E2E and delivery revisions: N/A; AC-10 and AC-11 outstanding.
+- Current: `0ffa2532f8` on ticket round 2 base `f16a53a1cc`; UC-5, REQ-9, AC-9, Small / High. In `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts` share the mirrored IP exception with Wi-Fi; probe and prefer a reached Serve name, else use the node's Tailscale IP. Remove the unread internal `tailscaleDetected` field. Update `docs/remote_access.md` and the phoneConnectionWays, phoneAccessStore and PhonesPanel specs in that package. No node, protocol or installer changes.
+- Why: on Windows a check from the same PC does not reflect another device's ability to reach its mirrored node. The same firewall and DEC-6 limitations as in SR-006 apply. The actual PC, tailnet pairing, revocation and restoration (DEC-8) and released build still need downstream validation.
+- Prior downstream references: API-REV-001 covered the installer and node, CRR-004 test-code review N/A; DR-001 recorded the post-release Design Impact leading to SR-006. No new API-REV or DR yet.
+- Local validation: [IR-004 checks](implementation-handoff.md#ir004), IMP-15 five failures reproduced then 67 passing, IMP-16 611 web and 116 scripts tests passed, both typechecks at baseline and repository checks passed. IMP-17 isolated rendered panel: QR request used the IP then switched to a matching HTTPS name; Wi-Fi remained available without Tailscale. No real Windows or tailnet claim.
+- Next: Code Reviewer, Small / High. AC-10 and AC-11 remain open.

@@ -136,3 +136,53 @@ None open.
   - The execution report records installer testing on the founder's PC, a recorded departure from TESTING.md rule 2 with his agreement; the PC was restored to beta.1 all-users.
   - Docs sync: `electron_packaging.md`.
   - DEC-6 residual.
+
+### CRR-005 — Implementation review of change 7 (IR-004, ticket round 2): Pass, 10
+
+- Canonical review report updated: `code-review-report.md` (Round 4 section on top)
+- Review entry point and round: implementation review, round 4
+- Review scope: `Full Review` of change 7 (a new change in a file no earlier round reviewed); changes 1–6 carried from CRR-001 and CRR-003
+- Triggering role, report path, and finding or case IDs: implementation, `implementation-handoff.md#ir004`, commits `0ffa2532f8` (on `983d2d3585`) and `363cc1574b`
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: N/A (AC-10 next)
+- Relevant delivery revision IDs: DR-001 (beta.2 post-release Design Impact that led to P-9)
+- Prior authoritative result: test review `Not Applicable` (CRR-004); last implementation review Pass 10 (CRR-003)
+- Current authoritative result: `Pass`, 10 / 10
+- What changed in the review result and why: change 7 reviewed. On the PC's own mirrored node, one rule (`skipsIpProbe`) skips the IP self-probe for Same Wi-Fi and Tailscale; the Serve name is still probed and preferred only when it answers with this node's ID; other kinds unchanged.
+- Supported product scenario / material-premise basis changes: none (P-9 and DEC-6 as approved)
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none. Candidates C-4-1…C-4-5 rejected.
+- Material score or classification changes: none; Small / High kept
+- Recommended recipient: `/api_e2e_engineer`
+- Remaining risks or uncertainty: whether Windows reaches its own Serve name, and real tailnet pairing, are AC-10 on the founder's PC (DEC-8); AC-11 after beta.3; DEC-6 residual.
+
+### CRR-006 — Test-code review after API-REV-002: Not Applicable
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (Round 2 section on top)
+- Review entry point and round: proportional test-code review, round 2
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002, Pass, 95%, cases API-843-18…25), commit `5c238c0c69`
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass 10 (CRR-005)
+- Current authoritative result: test review `Not Applicable`
+- What changed in the review result and why: API/E2E changed no durable test (`git diff --stat 8a56e6876f..5c238c0c69 -- . ':!tickets'` is empty)
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the target advanced to `0c6fd3a63b`, where `autobyteus-web/docs/remote_access.md` also changed (+6); integrated gates on the actual merge; AC-11 after beta.3; DEC-6 residual.
