@@ -21,8 +21,6 @@ import {
 } from '~/types/voiceInput';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
 
-export { VOICE_INPUT_MICROPHONE_STORAGE_KEY } from '~/stores/voiceInput/computerDictationHome';
-
 const t = (key: string, params?: Record<string, string | number>): string => localizationRuntime.translate(key, params);
 const message = (key: string): string => t(`settings.voiceInput.store.${key}`);
 
@@ -34,6 +32,7 @@ const COMPUTER_CODE_MESSAGES: Record<VoiceCaptureErrorCode, string> = {
   SELECTED_MICROPHONE_UNAVAILABLE: 'selectedAudioSourceUnavailable',
   NO_INPUT_DEVICES: 'noAudioInputDevices',
   FAILED: 'failedToAccessMicrophone',
+  ENGINE_NOT_RUNNING: 'audioEngineStayedState',
 };
 const PHONE_CODE_MESSAGES: Record<VoiceCaptureErrorCode, string> = {
   ...COMPUTER_CODE_MESSAGES,
@@ -49,8 +48,17 @@ const END_MESSAGES: Record<VoiceCaptureEnd, string> = {
 
 const captureErrorMessage = (error: unknown, onPhone: boolean): string => {
   if (!(error instanceof VoiceCaptureError)) return error instanceof Error ? error.message : message('failedToAccessMicrophone');
+  if (error.code === 'ENGINE_NOT_RUNNING') return t('settings.voiceInput.store.audioEngineStayedState', { state: error.detail ?? 'unknown' });
   if (error.code === 'FAILED' && error.detail) return error.detail;
   return message((onPhone ? PHONE_CODE_MESSAGES : COMPUTER_CODE_MESSAGES)[error.code]);
+};
+
+const phoneTranscriptionMessage = (error: unknown): string => {
+  const keys: Record<string, string> = {
+    EXTENSION_OFF: 'off', EXTENSION_NOT_INSTALLED: 'notInstalled', EXTENSION_BUSY: 'busy',
+    RECORDING_TOO_LONG: 'tooLong', NODE_UNREACHABLE: 'unreachable',
+  };
+  return message((error instanceof ExtensionActionError && keys[error.code]) || 'voiceTranscriptionFailed');
 };
 
 /** The home is chosen once, by runtime: the phone app's microphone on the open node, or this computer's on the embedded node. */
@@ -110,17 +118,15 @@ export const useVoiceInputStore = defineStore('voiceInput', {
 
     /** Whether a target's microphone shows: dictation is available, or this target's dictation is still running (ARCH-REV-004 AR-008). */
     isVoiceButtonShownFor(): (targetKey: string | null | undefined) => boolean {
-      return (targetKey) => this.isAvailable || (Boolean(targetKey) && this.transcriptTarget?.key === targetKey);
+      return (targetKey) => Boolean(targetKey) && (this.isAvailable || this.transcriptTarget?.key === targetKey);
     },
 
     microphoneDeviceId: (state): string | null => state.computer?.microphone.deviceId ?? null,
     audioInputDevices: (state): VoiceInputAudioInputDevice[] => state.computer?.microphone.devices ?? [],
     microphonePermissionState: (state): VoiceInputPermissionState => state.computer?.microphone.permissionState ?? 'unsupported',
-    selectedAudioInputDeviceId(): string | null { return this.microphoneDeviceId; },
 
     selectedAudioInputUnavailable(): boolean {
-      const selected = this.microphoneDeviceId;
-      return Boolean(selected && this.audioInputDevices.length > 0 && !this.audioInputDevices.some((device) => device.deviceId === selected));
+      return this.computer?.selectedUnavailable() ?? false;
     },
 
     selectedAudioInputLabel(): string {
@@ -250,7 +256,9 @@ export const useVoiceInputStore = defineStore('voiceInput', {
           void this.refreshAvailability();
         }
         if (!isCurrent()) return;
-        this.fail(source, error instanceof Error ? error.message : message('voiceTranscriptionFailed'), source !== 'settings-test', diagnostics);
+        const text = this.computer === null ? phoneTranscriptionMessage(error)
+          : error instanceof Error ? error.message : message('voiceTranscriptionFailed');
+        this.fail(source, text, source !== 'settings-test', diagnostics);
       } finally {
         await this.releaseCapture();
         this.isTranscribing = false;

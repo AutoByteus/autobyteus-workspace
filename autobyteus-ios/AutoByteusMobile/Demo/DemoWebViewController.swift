@@ -109,7 +109,7 @@ final class DemoWebViewController: UIViewController, WKNavigationDelegate, Shell
             fullScreen.set(on, for: self)
         case .saveFile(let fileName, let mimeType, let base64):
             ShellFileSaver.present(fileName: fileName, mimeType: mimeType, base64: base64, from: self)
-        case .hello, .pageReady, .paired, .showNodeList, .startScan, .playMedia:
+        case .hello, .startRecording, .stopRecording, .cancelRecording, .pageReady, .paired, .showNodeList, .startScan, .playMedia:
             // The demo pairs nothing and switches to no node (Out of Scope); its page shows at once.
             break
         }

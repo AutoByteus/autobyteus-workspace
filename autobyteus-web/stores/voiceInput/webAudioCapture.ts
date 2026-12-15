@@ -99,9 +99,9 @@ export const createWebAudioCapture = (microphone: ComputerMicrophone): VoiceCapt
 
         audioContext = new AudioContext({ latencyHint: 'interactive' });
         if (String(audioContext.state || 'unknown') !== 'running' && typeof audioContext.resume === 'function') await audioContext.resume();
-        const state = String(audioContext.state || 'unknown');
-        if (state !== 'running') throw new VoiceCaptureError('FAILED', `The audio engine stayed in "${state}" state.`);
         if (!await stillWanted()) return;
+        const state = String(audioContext.state || 'unknown');
+        if (state !== 'running') throw new VoiceCaptureError('ENGINE_NOT_RUNNING', state);
 
         await audioContext.audioWorklet.addModule(new URL('@/workers/voice-input-recorder.worklet.js', import.meta.url));
         if (!await stillWanted()) return;

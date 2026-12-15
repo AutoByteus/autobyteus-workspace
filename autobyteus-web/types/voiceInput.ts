@@ -37,7 +37,7 @@ export type VoiceTranscription = { text: string; noSpeech: boolean; detectedLang
  */
 export type VoiceCaptureErrorCode =
   | 'PERMISSION_DENIED' | 'MICROPHONE_UNAVAILABLE' | 'BUSY'
-  | 'SELECTED_MICROPHONE_UNAVAILABLE' | 'NO_INPUT_DEVICES' | 'FAILED';
+  | 'SELECTED_MICROPHONE_UNAVAILABLE' | 'NO_INPUT_DEVICES' | 'ENGINE_NOT_RUNNING' | 'FAILED';
 
 export class VoiceCaptureError extends Error {
   constructor(readonly code: VoiceCaptureErrorCode, readonly detail: string | null = null) {

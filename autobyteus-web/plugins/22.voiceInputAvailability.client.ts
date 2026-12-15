@@ -7,5 +7,8 @@ import { useVoiceInputStore } from '~/stores/voiceInputStore';
  */
 export default defineNuxtPlugin(() => {
   if (!process.client) return;
-  void useVoiceInputStore().initialize();
+  const voice = useVoiceInputStore();
+  // pagehide also covers a page kept in the back-forward cache, whose composer may never unmount.
+  window.addEventListener('pagehide', () => { void voice.cleanup(); });
+  void voice.initialize();
 });

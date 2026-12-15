@@ -52,6 +52,8 @@
       </array>
     </dict>
   </dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>AutoByteus records your dictation and sends it to your connected node to turn speech into draft text.</string>
   <key>NSCameraUsageDescription</key>
   <string>AutoByteus uses the camera only to scan Phone Access QR codes from your desktop node.</string>
   <key>NSLocalNetworkUsageDescription</key>

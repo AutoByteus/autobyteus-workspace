@@ -50,7 +50,7 @@ export const callExtensionAction = async (
 /** N-1: whether this node can dictate (Voice Input installed, on and ready); false when the node cannot be read. */
 export const readVoiceInputAvailable = async (nodeBaseUrl: string): Promise<boolean> => {
   try {
-    const response = await authorizedFetch(`${deriveNodeEndpoints(nodeBaseUrl).rest}/voice-input`)
+    const response = await authorizedFetch(`${deriveNodeEndpoints(nodeBaseUrl).rest}/voice-input`, { redirect: 'error', cache: 'no-store' })
     if (!response.ok) return false
     return ((await response.json()) as { available?: unknown }).available === true
   } catch {
@@ -63,5 +63,6 @@ export const transcribeWithVoiceInput = async (nodeBaseUrl: string, wav: ArrayBu
   await requestOutput(() => authorizedFetch(`${deriveNodeEndpoints(nodeBaseUrl).rest}/voice-input/transcribe`, {
     method: 'POST',
     headers: { 'content-type': 'audio/wav' },
+    redirect: 'error',
     body: wav,
   })) as VoiceTranscription

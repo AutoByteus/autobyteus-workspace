@@ -22,7 +22,8 @@ vi.mock('~/services/extensions/extensionActionClient', async (importOriginal) =>
 }))
 vi.mock('~/composables/useToasts', () => ({ useToasts: () => ({ addToast: addToastMock }) }))
 
-import { useVoiceInputStore, VOICE_INPUT_MICROPHONE_STORAGE_KEY } from '../../voiceInputStore'
+import { useVoiceInputStore } from '../../voiceInputStore'
+import { VOICE_INPUT_MICROPHONE_STORAGE_KEY } from '../../voiceInput/computerDictationHome'
 import { ExtensionActionError } from '~/services/extensions/extensionActionClient'
 
 type Context = { contextId: string; requirement: string }
@@ -273,8 +274,8 @@ describe('voiceInputStore (desktop)', () => {
     await store.startRecording({ source: 'settings-test' })
     expect(audio.resume).toHaveBeenCalledOnce()
     expect(store.isRecording).toBe(false)
-    expect(store.latestResult).toMatchObject({ outcome: 'error', error: 'The audio engine stayed in "suspended" state.' })
-    expect(addToastMock).toHaveBeenCalledWith('The audio engine stayed in "suspended" state.', 'error')
+    expect(store.latestResult).toMatchObject({ outcome: 'error', error: 'Voice Input recorder could not start because the audio engine stayed in "suspended" state.' })
+    expect(addToastMock).toHaveBeenCalledWith('Voice Input recorder could not start because the audio engine stayed in "suspended" state.', 'error')
     expect(audio.close).toHaveBeenCalledOnce()
     expect(audio.addModule).not.toHaveBeenCalled()
   })
@@ -393,6 +394,7 @@ describe('voiceInputStore (desktop)', () => {
       const store = useVoiceInputStore()
       await store.initialize()
       expect(store.isAvailable).toBe(true)
+      expect(store.isVoiceButtonShownFor(null)).toBe(false)
       expect(availableMock).toHaveBeenLastCalledWith('http://127.0.0.1:29695')
       availableMock.mockResolvedValueOnce(false)
       await store.refreshAvailability()
@@ -450,7 +452,7 @@ describe('voiceInputStore (desktop)', () => {
       store.setMicrophone('usb-mic')
       expect(window.localStorage.getItem(VOICE_INPUT_MICROPHONE_STORAGE_KEY)).toBe('usb-mic')
       setActivePinia(createPinia())
-      expect(useVoiceInputStore().selectedAudioInputDeviceId).toBe('usb-mic')
+      expect(useVoiceInputStore().microphoneDeviceId).toBe('usb-mic')
       useVoiceInputStore().setMicrophone(null)
       expect(window.localStorage.getItem(VOICE_INPUT_MICROPHONE_STORAGE_KEY)).toBeNull()
     })

@@ -1,6 +1,7 @@
 import { subscribePageResume } from '~/services/liveStreamLifecycle/pageResumeSignal';
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 import type { DictationHome } from '~/types/voiceInput';
+import { getActiveRemoteAccessCredential } from '~/utils/remoteAccess/authorizedTransport';
 import { getShellBridge } from '~/utils/remoteAccess/shellBridge';
 import { createShellVoiceCapture } from './shellVoiceCapture';
 
@@ -13,7 +14,12 @@ export const createPhoneDictationHome = (): DictationHome => {
   let appRecords: boolean | null = null;
 
   return {
-    nodeBaseUrl: () => useWindowNodeContextStore().nodeBaseUrl || null,
+    nodeBaseUrl: () => {
+      // Before pairing (and after Unpair) this window can still have a base URL, but no authorized node.
+      if (!getActiveRemoteAccessCredential()) return null;
+      const base = useWindowNodeContextStore().nodeBaseUrl;
+      return base && new URL(base).origin === window.location.origin ? base : null;
+    },
     canRecord: async () => {
       if (appRecords !== null) return appRecords;
       const hello = await getShellBridge()?.hello() ?? null;

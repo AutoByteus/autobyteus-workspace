@@ -10,7 +10,16 @@
     class="flex items-center justify-center rounded-full focus:outline-none focus:ring-2 transition-all duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
     :class="[voiceButtonClass, compact ? 'h-8 w-8' : large ? 'h-11 w-11' : 'p-2']"
   >
+    <!-- A running conversation has another red Stop right beside this one. On the phone, keep the microphone
+         alongside the recording stop glyph so the owner can tell the two actions apart. -->
     <Icon
+      v-if="ownsOperation && voiceInputStore.isRecording"
+      icon="heroicons:microphone-solid"
+      aria-hidden="true"
+      class="hidden h-5 w-5 shrink-0 -mr-1 [.mobile-remote-access-shell_&]:block"
+    />
+    <Icon
+      class="shrink-0"
       :icon="voiceInputStore.isRecording ? 'heroicons:stop-solid' : voiceInputStore.isStarting ? 'heroicons:arrow-path-solid' : 'heroicons:microphone-solid'"
       :class="[compact ? 'h-4 w-4' : 'h-5 w-5', voiceInputStore.isStarting ? 'animate-spin motion-reduce:animate-none' : '']"
     />

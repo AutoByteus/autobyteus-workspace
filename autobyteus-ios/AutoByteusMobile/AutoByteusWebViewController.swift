@@ -79,6 +79,7 @@ final class AutoByteusWebViewController: UIViewController, WKNavigationDelegate,
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        bridge?.cancelRecording()
         onPageStarted(webView.url?.absoluteString ?? currentURL)
     }
 

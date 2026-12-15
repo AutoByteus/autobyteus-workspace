@@ -17,10 +17,19 @@ public final class MediaAudioSession {
     /// The player shows: the playback category for media, and the session active. Whether it is active.
     @discardableResult
     public func begin() -> Bool {
-        guard previous == nil else { return true }
+        begin(category: .playback, mode: .moviePlayback)
+    }
+
+    /// The recorder and player never overlap. Both restore the earlier category in end().
+    public func beginRecording() -> Bool {
+        begin(category: .record, mode: .default)
+    }
+
+    private func begin(category: AVAudioSession.Category, mode: AVAudioSession.Mode) -> Bool {
+        guard previous == nil else { return session.category == category }
         previous = (session.category, session.mode, session.categoryOptions)
         do {
-            try session.setCategory(.playback, mode: .moviePlayback)
+            try session.setCategory(category, mode: mode)
             try session.setActive(true)
             return true
         } catch {

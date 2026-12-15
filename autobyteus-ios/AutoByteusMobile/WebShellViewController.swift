@@ -63,7 +63,7 @@ final class WebShellViewController: UIViewController, ShellBridgeDelegate {
                 kind: request.kind, url: request.url, title: request.title, nodeID: entry.id, nodeOrigin: entry.origin,
                 credential: request.credential
             )), animated: true)
-        case .hello, .leaveDemo: break
+        case .hello, .startRecording, .stopRecording, .cancelRecording, .leaveDemo: break
         }
     }
 

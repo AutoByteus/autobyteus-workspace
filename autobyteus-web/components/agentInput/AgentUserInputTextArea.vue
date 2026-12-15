@@ -410,6 +410,7 @@ const composerPadding = computed(() => {
   const actions = voiceInputStore.isVoiceButtonShownFor(voiceTarget.value?.key) ? 2 : 1;
   return `10px calc(${actions} * var(--composer-action-size, 36px) + ${actions * 12 + 8}px) 10px 12px`;
 });
+watch(composerPadding, adjustTextareaHeight, { flush: 'post' });
 </script>
 
 <style scoped>

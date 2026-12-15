@@ -38,6 +38,7 @@ import org.autobyteus.mobile.media.MediaCache
 import org.autobyteus.mobile.media.MediaPlayerActivity
 import org.autobyteus.mobile.web.AutoByteusWebView
 import org.autobyteus.mobile.web.DownloadsSaver
+import org.autobyteus.mobile.voice.VoiceRecordingCoordinator
 import org.autobyteus.mobile.web.ShellBridge
 import org.autobyteus.mobile.web.ShellBridgeAction
 import org.autobyteus.mobile.web.WebFileChooserCoordinator
@@ -53,6 +54,12 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     private lateinit var flow: NodeConnectionFlow
     private lateinit var reachability: NodeReachability
     private lateinit var externalActions: AndroidExternalActions
+    private var foreground = false
+    private val voice by lazy {
+        VoiceRecordingCoordinator(this) {
+            foreground && currentWebHost != null && screen == Screen.Web && pageState.overlay == null
+        }
+    }
     private lateinit var qrScanCoordinator: QrScanCoordinator
     private lateinit var fileChooserCoordinator: WebFileChooserCoordinator
     /** Saves the page's PDFs and images to Downloads (autobyteus-472). */
@@ -136,6 +143,17 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         if (screen == Screen.Scan) scanScreen.resume()
     }
 
+    override fun onStart() {
+        super.onStart()
+        foreground = true
+    }
+
+    override fun onStop() {
+        foreground = false
+        voice.cancel(reason = "BACKGROUND")
+        super.onStop()
+    }
+
     override fun onPause() {
         if (screen == Screen.Scan) scanScreen.pause()
         super.onPause()
@@ -150,6 +168,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        voice.permissionResult(requestCode, grantResults)
         qrScanCoordinator.handleRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
@@ -222,7 +241,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
             shellBridge = ShellBridge(entry, bridgeActions),
             // A new document ends the old one's full screen and its request (432 D-2); it decides nothing about
             // visibility: only the page's pageReady shows the page (DS-006).
-            onPageStarted = { fullScreenRequest.clear() },
+            onPageStarted = { voice.cancel(); fullScreenRequest.clear() },
             onDiagnostic = { diagnostic -> showWebDiagnostic(diagnostic) },
             onOpenedOutside = { Toast.makeText(this, "Opening outside AutoByteus", Toast.LENGTH_SHORT).show() },
         )
@@ -248,6 +267,9 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
         }
         override fun onDesktopFullScreen(on: Boolean) =
             fullScreenRequest.onRequest(on, plainPageOnScreen = screen == Screen.Web && pageState.overlay == null)
+        override fun onStartRecording(id: String, reply: (String) -> Unit) = voice.start(id, reply)
+        override fun onStopRecording(id: String) = voice.stop(id)
+        override fun onCancelRecording(id: String) = voice.cancel(id)
         override fun onSaveFile(file: ShellBridgeAction.SaveFile) = downloadsSaver.save(file)
         /**
          * The page's video or audio file, in the app's player (autobyteus-574 D-3, D-5; autobyteus-642 D-2): the
@@ -255,6 +277,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
          */
         override fun onPlayMedia(entryId: String, media: ShellBridgeAction.PlayMedia) {
             val entry = currentWebHost?.entry?.takeIf { it.id == entryId } ?: return
+            voice.cancel(reason = "INTERRUPTED")
             val token = NativeMediaPlayback.put(NativeMediaPlayback.Request(
                 nodeId = entry.id, nodeOrigin = entry.origin, url = media.url, title = media.title, credential = media.credential,
             ))
@@ -413,11 +436,13 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
      * destroyed or a new document starts loading (`onPageStarted`), so a page that wants it asks again.
      */
     private fun showScreen(view: View) {
+        voice.cancel(reason = "BACKGROUND")
         fullScreenRequest.otherScreenShown()
         setContentView(view)
     }
 
     private fun destroyWebHost() {
+        voice.cancel()
         fullScreenRequest.clear()
         currentWebHost?.destroy()
     }

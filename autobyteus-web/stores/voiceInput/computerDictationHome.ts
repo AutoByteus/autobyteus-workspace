@@ -21,6 +21,7 @@ export type ComputerMicrophoneState = {
 
 export type ComputerDictationHome = DictationHome & {
   readonly microphone: Readonly<ComputerMicrophoneState>;
+  selectedUnavailable(): boolean;
   setMicrophone(deviceId: string | null): void;
   /** Reads the devices and the permission; the first call also follows device changes. */
   refreshAudioInputDevices(): Promise<void>;
@@ -78,6 +79,7 @@ export const createComputerDictationHome = (): ComputerDictationHome => {
 
   return {
     microphone,
+    selectedUnavailable: access.selectedUnavailable,
     nodeBaseUrl: () => useNodeStore().getEntryById(EMBEDDED_ENTRY_ID)?.baseUrl || null,
     canRecord: async () => true,
     createCapture: () => createWebAudioCapture(access),
