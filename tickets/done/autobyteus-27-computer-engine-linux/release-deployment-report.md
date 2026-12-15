@@ -7,7 +7,7 @@ None. The founder authorized finalization only (DEC-042); no release, tag or cat
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` as integrated at `a853e7a533` (from `origin/personal` `6e736a7a8a`). E has no guide of its own; W's guide ("AutoByteus Extensions") and E's README apply.
-- Deviations from the guide and why: none from `RELEASE.md`. One from the requirements (Constraints): the merge runs on the founder's direct word to the Solution Designer (DEC-042), not through the Mac PTM, and without a Mac parity check first. The Project Task Manager was told before the merge; its hold arrived after the workspace push (Repository Finalization).
+- Deviations from the guide and why: none from `RELEASE.md`. One from the requirements (Constraints): the merge runs on the founder's direct word to the Solution Designer (DEC-042), not through the Mac PTM, and without a Mac parity check first. The Project Task Manager was told before the merge; its hold arrived after the workspace push, and it lifted the hold after the Mac check (Repository Finalization).
 - Proposed guide fixes: none.
 
 ## Handoff Summary
@@ -15,7 +15,7 @@ None. The founder authorized finalization only (DEC-042); no release, tag or cat
 - Handoff summary artifact: [handoff-summary.md](handoff-summary.md)
 - Handoff summary status: `Updated`
 - Delivery revision record: [delivery-revision-record.md](delivery-revision-record.md)
-- Current delivery revision ID: `DR-003`
+- Current delivery revision ID: `DR-004`
 
 ## Initial Delivery Integration Refresh
 
@@ -75,6 +75,7 @@ Everything below and API-REV-003 stands.
 - Evidence judged: `Sufficient`. 11 of 13 acceptance criteria are proven on the Linux x64 host (live runs, plus unit and component tests for platform-independent parts). AC-006 is an accepted risk (DEC-041) and AC-008 is outside the approved scope. QR-001 is accepted as measured by the founder (DEC-040), QR-003 under DEC-041.
 - Evidence relied on: API-REV-003 as updated at `e92fc21348`, `evidence/API-linux/RLY/rly-sr040-*`, `evidence/API-linux/API-15/`, the cited unit tests, the DR-002 audit runs and the DR-001 spot checks of API-11l, API-08c and API-15.
 - API-REV-003 still reads `Fail` pending DEC-040: it was written before the founder's decision of 2026-12-15. That was its only remaining item.
+- Mac check, as reported by the Project Task Manager (delivery did not see its evidence): the Mac PTM checked the four shared files in `a7a92da758` and the extensions package at `b837020e`, 86/86 on the Mac.
 
 | Acceptance-Criteria ID | Cases And Files Checked | What You Saw | Judgement |
 | --- | --- | --- | --- |
@@ -118,15 +119,16 @@ None.
 ## Repository Finalization
 
 - Bootstrap context source: investigation notes and execution gate.
-- Authorization: DEC-042, founder, 2026-12-15, relayed by the Solution Designer.
+- Authorization: DEC-042, founder, 2026-12-15, relayed by the Solution Designer; then the Project Task Manager's `GO`.
 - Ticket branches, pushed after the Secret Gate passed: W `design/autobyteus-27-computer-engine-linux` `734c770887` (175 commits scanned); E `feat/autobyteus-27-computer-engine-linux` `b837020e3c` (5 commits, gitleaks 8.30.1 with W's `.gitleaks.toml`).
-- Notice to the Project Task Manager: sent and delivered before the merge. Delivery merged and pushed at once, without waiting for an answer.
-- W into `origin/personal`: **done.** `--no-ff` merge `a7a92da758b251394c1a8a24314f2884db2c5ca7` (parents `6e736a7a8a`, `734c770887`), tree equal to the ticket branch head. Secret Gate (176 commits), artifact hygiene and licensing passed on it. Pushed 2026-12-15T03:26:22Z.
-- Project Task Manager's hold, received after that push: Task constraint 5 requires the Mac checks before the merge, and the Mac parity check it asked for has no answer yet. Nothing was reverted or force-pushed.
-- E into `origin/main`: **not done, held.** `origin/main` is `c279b6aa56`. No local merge either.
-- Workflows: GitHub showed no run for the merge commit.
-- User's checkout of `personal`: `Not updated:` finalization is held; left as it was.
-- Repository finalization status: `Blocked` (partial: W pushed, E held).
+- W into `origin/personal`: merge `a7a92da758b251394c1a8a24314f2884db2c5ca7` (parents `6e736a7a8a`, `734c770887`), pushed 2026-12-15T03:26:22Z.
+- Sequence, for the record: delivery told the Project Task Manager, then merged and pushed W at once without waiting. Its hold (Task constraint 5: Mac checks before the merge) arrived after that push. Nothing was reverted or force-pushed; E and all further pushes waited.
+- `GO` from the Project Task Manager after the Mac check: the W merge stays; merge E; no release freeze.
+- E into `origin/main`: merge `79126723dc07a0b046d60f6c78016b5c2664f30b` (parents `c279b6a`, `b837020`), tree equal to the ticket branch head, gitleaks passed, pushed 2026-12-15T03:30:34Z.
+- Workflows: GitHub showed no run for either merge commit.
+- Records: this records-only commit follows on `personal`, after the Secret Gate.
+- User's checkout of `personal` (`/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-workspace`): updated by `--ff-only` from `de78c96233` to `a7a92da758`, untracked files unchanged; updated again after this records commit is pushed. There is no separate user checkout of E.
+- Repository finalization status: `Completed`
 
 ## Release / Publication / Deployment
 
@@ -135,14 +137,11 @@ None.
 
 ## Post-Finalization Cleanup
 
-- Not started: both worktrees and all branches are kept until finalization resumes. Delivery's scratch `ab27/delivery` is removed; API/E2E's scratch under `ab27/` is not delivery's and is untouched.
-
-## Escalation / Reroute
-
-- Classification: `Unclear`: the founder's authorization (DEC-042, no mention of Mac checks) and the Project Task Manager's hold under Task constraint 5 disagree.
-- Recommended recipient: `/solution_designer`
-- Why final handoff could not complete: E is not merged, and the workspace merge went ahead of the Mac check.
-- Risk while held: `personal` carries the shared pairing code the Mac has not checked, so a release cut from it ships that code. The Project Task Manager was asked to hold releases until the Mac answers.
+- Ticket scratch `/home/ryan-ai/hdd_drive/ab27` (5.3 GB, including delivery's and API/E2E's): removed, on the Project Task Manager's request. No mount, process or VM was using it. The curated evidence is in the ticket; raw harness logs and test homes went with the scratch.
+- E clone: on `main` `79126723dc`; merged local branches `feat/…` and `finalize/…` deleted.
+- W worktree and its merged local branches `design/…` and `finalize/…`: removed after this records commit is pushed; the result is in the terminal message.
+- Kept on purpose: the unmerged backup branches from before the rebases, W `backup/autobyteus-27-pre-808` `2e77051eda`, E `backup/autobyteus-27-pre-808` `4230519ac9` and `backup/autobyteus-27-pre-792-A2` `93885237a9`. The E ones exist only in that clone (`autobyteus-worktrees/autobyteus-27-extensions`, 2 MB), so the clone stays.
+- Kept: the remote ticket branches in both repositories, as earlier tickets' are.
 
 ## Release Notes Summary
 
@@ -156,7 +155,7 @@ None.
 
 ## Rollback Criteria
 
-If the Mac check fails: fix forward, or revert `a7a92da758` against its first parent in a reviewed change (the founder's or Project Task Manager's call). No data conversion, tag or published artifact is involved; E is not merged.
+Fix forward, or revert the merge commit (W `a7a92da758`, E `79126723dc`) against its first parent in a reviewed change. No data conversion, tag or published artifact is involved.
 
 ## Required residual lines
 
@@ -170,8 +169,8 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (W merged and pushed; E held)
+- Repository finalization complete: `Yes`
 - Applicable release/deployment/rollout complete or not required: `Yes` (none applicable)
-- Applicable safe cleanup complete or not required: `No` (waits for finalization)
-- Unresolved blocker: the Project Task Manager's hold for the Mac parity check.
-- Successful terminal package eligible for return: `No`
+- Applicable safe cleanup complete or not required: `Yes`, once the W worktree is removed after this push (terminal message)
+- Unresolved blocker: none. Open outside this merge: AC-008 (linux-arm64), tested by the Mac in a VM.
+- Successful terminal package eligible for return: `Yes`, after the steps above
