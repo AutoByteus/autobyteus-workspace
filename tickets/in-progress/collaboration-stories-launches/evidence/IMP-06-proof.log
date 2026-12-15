@@ -1,0 +1,31 @@
+# IMP-06-proof | 91cc05c2c1 | 2026-12-15T18:24:30Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 -I -B /tmp/imp-119-UUt01D/final.py /tmp/imp-119-UUt01D 7fa69d388f 04f3ea3660 91cc05c2c1 tickets/in-progress/collaboration-stories-launches tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py
+# iso: env -i scratch HOME=/tmp/imp-119-UUt01D/home TMPDIR=/tmp/imp-119-UUt01D/temp private loopback only, Corepack offline
+04f3ea3660^ -> 04f3ea3660 (unfiltered) autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py
+04f3ea3660 -> 91cc05c2c1 (unfiltered) tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/stories.py
+7fa69d388f -> 91cc05c2c1 outside current ticket autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/stories.py
+PASS: first commit is exactly the design line after base :532 plus the generated fixture.
+PASS: launch commit fixture, final fixture and IMP-05 regenerated file identical; 843603 bytes, SHA-256 59aaa9e6d02a2cdc002947b39e3600077acf62419f1b8d9803fa551ef188658d
+PASS: gitleaks-pinned upscaler_55b2 retained (same count).
+5.1 S1 results[0].launches = … team local
+5.1 S5 results[0].launches = … team local
+5.1 S6 results[0].launches = … agent local
+5.1 S13 results[0].launches = … agent local
+5.1 S15 results[0].launches = … agent local
+5.1 S17 results[0].launches = … team peer
+5.1 S20 results[0].launches = … agent local
+5.1 S25 results[0].launches = … team peer
+5.2 U3 results[0].launches = … agent local
+5.2 U5 results[0].launches = … agent local
+5.2 U8 results[0].launches = … agent local
+5.3 O5 results[0].launches = … team local
+5.3 O8 results[0].launches = … agent local
+PASS: 50 states; only 13 exact key insertions and required commas; S12/U11 (existing) still omit launches. O5/O8 driven only.
+PASS: cleanup is just four World methods and three import names; no other script, test, production code, rules or archived Markdown changed.
+04f3ea3660 render_index() 4187 bytes SHA-256 638bf56fe5f67af6f871ee5102feb33ce79fd385fb58155311116b044ec213ba
+04f3ea3660 render() 209729 bytes SHA-256 70a2eab34cc16159c001f45b58e28ac303dc5357187f1ba5bdbc49ec1f5f5d88
+91cc05c2c1 render_index() 4187 bytes SHA-256 638bf56fe5f67af6f871ee5102feb33ce79fd385fb58155311116b044ec213ba
+91cc05c2c1 render() 209729 bytes SHA-256 70a2eab34cc16159c001f45b58e28ac303dc5357187f1ba5bdbc49ec1f5f5d88
+PASS: Python compile on both snapshots; render_index() and render() each byte-identical. No archived file written.
+PASS: whole-module Python AST reference check (imports, module assignments and definitions, class methods plus exporter), no unused candidates.
+# exit 0

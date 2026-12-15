@@ -18,38 +18,79 @@ Before branch edits, at `24a0c496c6`. Only ticket records changed since IMP-01/0
 ## Upstream artifact package
 
 - Worktree `/home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches`, branch `codex/collaboration-stories-launches`, base origin/personal `7fa69d388f`. Ticket: `tickets/in-progress/collaboration-stories-launches`.
-- At `f07200bf8e`: [approved requirements](requirements-doc.md) SR-001, [design](design-spec.md) SR-002, [investigation](investigation-notes.md), [solution history](solution-revision-record.md), [handoff](solution-handoff.md), [SD-01](evidence/SD-01-base-all-differences.log) and [SD-02](evidence/SD-02-model-prototype.log).
-- At `bfe50f5ed9`: [architecture report](design-review-report.md) and [revision record](architecture-review-revision-record.md), ARCH-REV-001 Pass 9.95. AR-001 (Low) addressed in the plan above.
+- [Approved requirements](requirements-doc.md) SR-001 and [design](design-spec.md) SR-002 at `f07200bf8e`, revised by **SR-003** at `a7d8ce5dc8` (REQ-005, DEC-005, AC-003). [Investigation](investigation-notes.md) E1–E9, [history](solution-revision-record.md), [solution handoff](solution-handoff.md) at `0bf70566cf`, [SD-01](evidence/SD-01-base-all-differences.log) and [SD-02](evidence/SD-02-model-prototype.log).
+- [Architecture report](design-review-report.md) and [revision record](architecture-review-revision-record.md). ARCH-REV-001 at `bfe50f5ed9` passed (9.95, AR-001 Low). ARCH-REV-002 at `24a0c496c6` passed (10.0, AR-001 resolved).
 
 ## Current implementation summary
 
-Initial [IR-001](implementation-revision-record.md). Related SR-001/002 and ARCH-REV-001; CRR, API-REV, DR: N/A. Test Impact Plan `e04a1fad8e`. **Design Impact DI-001** identified in the whole-file check before source edits. Only ticket records committed. The proposed change and the removal control were exercised in scratch, not applied to the worktree.
+Rework [IR-002](implementation-revision-record.md) after DI-001. SR-001/002/003 and ARCH-REV-001/002. CRR, API-REV and DR: N/A. Plans `e04a1fad8e` and `1f33dfb9a4`. Two implementation commits:
+
+1. `04f3ea3660`: added the single approved expectation to World._delegate. Regenerated the fixture, preserving the existing comparison logic and the list of known differences.
+2. `91cc05c2c1`: removed seven unused items in the same model module. No generated output changed in this commit.
 
 ## Routing classification
 
-**task_size: Small; architectural_risk: Low — confirmed** (design § Task Size And Architectural Risk). Test oracle and generated content only; no runtime, public contract or persistence change. **Solution Designer** for DI-001 before continuing. Independent code review under DEC-004 still required after implementation.
-
-## Design health and removal check
-
-- Local test-oracle drift after ad23a1cde5; no production refactor needed. The existing model owns the expected results. A separate KNOWN_DIFFERENCES entry would mask the missing key. No compatibility branch or duplicate owner proposed. Persisted state: **Not Affected**. No UI change; frontend rendered-result check: **Not Applicable**. These are test evidence files, not production implementation files.
-- **DI-001 · Principle 17 versus exact Change Scope.** SR-002 specifies one addition and nothing else in M/model.py. REQ-004/AC-003 permit only the model line and regenerated JSON outside the current ticket. The removal check in the design covers just the function, but Principle 17 requires the entire touched file. M/model.py also has an unused `json` import (:7) and four unused World methods: `agent_dir` (:62), `agents_of` (:114), `run_by_key` (:156), `handoff_rules` (:425–427). No member references, reflective dispatch, public package entry point or other consumer found. The `get_handoff_rules()` strings in stories.py are prose; the operations there send messages instead.
-- IMP-01 compares both generators with and without those five items, at base and with the launch change: identical within each pair. The scratch launch change is exactly SD-02. **Request**: reconcile the one-line-only constraint with Principle 17. Suggested separate removal commit in M/model.py, retaining the exact 13-state fixture diff and proving that cleanup alone changes neither generated output. No change to the executable test, production, contract text or rules. Separate, untouched stories.py imports are [FU-001](follow-ups.md), not part of this proposal.
-- Scope Guardrail respected: **Yes**. No unauthorized cleanup. The implementation and approvals are not complete for this conflict.
+**task_size: Small; architectural_risk: Low — confirmed** (design § Task Size And Architectural Risk). Test model and generated expectations only. No product interface, data, runtime or deployment change. Lightweight self-review complete. DI-001 resolved; no new escalation or material uncertainty. **Independent Code Review** required under DEC-004 even for Small/Low, then API/E2E validation.
 
 ## Reviewed behavior implementation trace
 
-| Use case | Path and current outcome | Evidence |
+| Use case | Actual path and result | Evidence |
 | --- | --- | --- |
-| UC-001 · REQ-001–003 | M/World._delegate → export_contract_states.py → contract-states.json → collaboration-contract-stories.e2e.test.ts:44,140–178,292–308. In scratch only, add launches = ELL to the result after optional task_id. The key must exist and its value is unrestricted. 13 additions, 11 compared plus O5/O8 driven only. The gated test has not run on a fixed branch. | SD-01, IMP-01 |
-| UC-002 · REQ-001/004 | task-delegation.ts:203 (peer), :320 (local) → task-delegation-tool-serialization.ts:35. New results include launches; delegate_existing is a separate model path. No product, test code, refusal or existing-run expectation changed. | E1, IMP-01 |
+| UC-001 · REQ-001–003 | M/model.py:527 adds `res["launches"] = ELL` to the result after optional task_id. export_contract_states.py serializes the states. collaboration-contract-stories.e2e.test.ts:44 reads the fixture; :140–178 checks key presence before matching any value. S1, S5, S6, S13, S15, S17, S20, S25, U3, U5 and U8 now expect the key. §5.3 O5/O8 do too but the test drives that story without model comparison. AC-002 is pending API/E2E. | SD-01, IMP-03–07 |
+| UC-002 · REQ-001/004 | Product unchanged: task-delegation.ts:203 (peer), :320 (local) → task-delegation-tool-serialization.ts:35. New results include launches. M/model.py:530,554 keeps delegate_existing independent. S12/U11 still omit the key. No changes to refusals, headers, disk or trees. The unit test covers launch contents separately. | E1, IMP-06, IMP-08 |
+| Both · REQ-005 | M/model.py and M/stories.py cleanup → exporter and in-memory walkthrough each unchanged from the launches commit. | IMP-01/02, IMP-04–06 |
+
+Scope Guardrail: **Yes**. Outside this ticket's records, the complete delta is M/model.py, M/stories.py and S/tests/fixtures/collaboration-contract/contract-states.json (+29/−21). No production code, test harness, KNOWN_DIFFERENCES, archived text, rules, gates or exporter changed.
+
+## Design health and removal check
+
+- **No Refactor Needed** in the product. Local test-oracle drift after ad23a1cde5. The existing model owns the expected results; the change neither suppresses a difference nor duplicates launch selection logic. No compatibility branch, new shared structure or legacy path. Persisted state: **Not Affected**. Both Python files and the generated JSON are test evidence, not production implementation files.
+- **DI-001 resolved.** Principle 17 applies to the whole module. Removed the unused json import and World.agent_dir, agents_of, run_by_key and handoff_rules in model.py; dropped only Refused and addr_of_def from stories.py's import. E9 and IMP-02 cover callers. IMP-06 checks the final AST, compiles both snapshots, verifies the exact approved edits and compares outputs. No unused candidates remain in this check. [FU-001](follow-ups.md) was absorbed by SR-003: no new task needed. No deviations.
+- **AR-001 resolved.** See the plan above. The archived text remains 461's record. We compared the two raw Python return values separately, without joining them or adding print delimiters: render_index() 4,187 bytes and render() 209,729 bytes, identical across the two commits. No walkthrough --write.
 
 ## Checks run
 
-I = Linux aarch64, Node 22.23.5, Python 3.13.18, clean environment, scratch HOME and TMPDIR, private loopback. Full scratch records: `/tmp/imp-119-UUt01D`.
+I = Linux aarch64, Node 22.23.5, Python 3.13.18, pnpm 10.28.2, clean environment, scratch HOME and TMPDIR, offline Corepack, private loopback. Full logs in `/tmp/imp-119-UUt01D`. Heavy checks serialized. No user node, user data or real provider used. IMP-01/02 committed at `89446a8f24`.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IMP-01 | Compare base with SD-01, inspect AST, in scratch export base and SD-02 each with and without unused model items; compare JSON bytes and in-memory walkthrough.render_index()/render() | e04a1fad8e | I | All 50 states and both generators | AC-001, DI-001 | Pass (diagnostic) | [Outputs](evidence/IMP-01-oracle.log) | 11 missing keys reproduced from SD-01, 13 additions in scratch; both pairs byte-identical across cleanup |
 | IMP-02 | git grep import sites, member references and dynamic dispatch across tracked code and probes | e04a1fad8e | I | Model reachability | DI-001 | Pass (diagnostic) | [References](evidence/IMP-02-refs.log) | No member reference (grep exit 1) |
+| IMP-03 | Apply model line, python3 -I export_contract_states.py M fixture --check, regenerate, --check (full paths in log) | 1f33dfb9a4 + edits committed as 04f3ea3660 | I | Stale fixture control and generation | AC-001 | Pass | [Regeneration](evidence/IMP-03-generate.log) | stale exit 1, regenerated exit 0 |
+| IMP-04 | python3 -I export_contract_states.py M fixture --check | 91cc05c2c1 | I | Final model vs committed JSON | AC-001/003 | Pass | [Check](evidence/IMP-04-check.log) | matches the model |
+| IMP-05 | python3 -I export_contract_states.py M scratch/after-cleanup.json | 91cc05c2c1 | I | Final independent export | AC-003 | Pass | [Export](evidence/IMP-05-export.log) | written; see IMP-06 |
+| IMP-06 | Compare git snapshots with design §§1–2b, scratch export, exact JSON and byte deltas, compile and AST checks, render each snapshot in an isolated Python process | 91cc05c2c1 | I | Both generators, 50 states, exclusions | AC-001/003 | Pass | [Proof](evidence/IMP-06-proof.log) | 13 keys with required commas only; 843,603 bytes; both renders identical |
+| IMP-07 | pnpm -C autobyteus-server-ts build | 91cc05c2c1 | I | Worktree dist/app.js for the stories | AC-002 prerequisite | Pass | [Build](evidence/IMP-07-build.log) | Sanitized built-module/bootstrap smoke passed without DATABASE_URL. |
+| IMP-08 | pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-collaboration/delegation/task-delegation.test.ts --no-watch --maxWorkers=1 --reporter=verbose | 91cc05c2c1 | I | Local, peer, existing-run, refusal and launch value checks | UC-002, AC-003 | Pass | [Cases](evidence/IMP-08-delegation.excerpt.log) | 36 passed |
+| IMP-09 | pnpm check:module-cycles --ticket | 91cc05c2c1 | I | Committed folder graph | AC-003 | Pass | [Graph](evidence/IMP-09-cycles.log) | 0 new, 0 removed, no review finding |
+| IMP-10 | pnpm -C autobyteus-server-ts typecheck | 91cc05c2c1 | I | Server and tests | AC-003 | Pass | [Server](evidence/IMP-10-server.log) | production 0; tests 848 in 275 files, baseline |
+| IMP-11 | pnpm -C autobyteus-web typecheck | 91cc05c2c1 | I | Web prerequisite | Environment | Fail (setup only) | [Cache](evidence/IMP-11-web.log) | Corepack could not fetch pnpm-10.28.1.tgz; compiler not started |
+| IMP-11b | pnpm -C autobyteus-web typecheck after scratch cache correction | 91cc05c2c1 | I | Web and cross-package imports | AC-003 | Pass | [Web](evidence/IMP-11b-web.log) | production 0; tests 85 in 35 files, baseline |
+| IMP-12a | pnpm check:test-catalog | 91cc05c2c1 | I | Test map | AC-003 | Pass | [Catalog](evidence/IMP-12a-catalog.log) | 3637 test files in 65 groups |
+| IMP-12b | python3 scripts/check_licensing.py | 91cc05c2c1 | I | Licensing | AC-003 | Pass | [Licenses](evidence/IMP-12b-license.log) | Licensing is consistent. |
+| IMP-12c | python3 scripts/check_repository_artifact_hygiene.py | 91cc05c2c1 | I | Tracked files | AC-003 | Pass | [Artifacts](evidence/IMP-12c-hygiene.log) | Repository artifact hygiene check passed. |
 
-No base merge. No branch fixture, build, typecheck or case result claimed yet. After the scope decision: apply the approved change, validate the fixture and scope, build from the branch and complete the plan above. API/E2E owns the AC-002 gated run after independent code review. No user nodes or real data; no release, publish, version or tag. Do not disturb the parked stale-ETag branch/worktree or commit the two untracked SDK dist/ folders.
+IMP-11: the scratch Corepack cache initially held only the root package's pnpm 10.28.2. The nested invocation from autobyteus-web/package.json:4 needs pnpm 10.28.1. Copied that version from the local Corepack cache into the scratch cache, confirmed offline pnpm --version in autobyteus-web was 10.28.1, then resumed at IMP-11b without a repo, dependency or network setting change.
+
+IMP-09: ticket mode, target origin/personal and merge base `7fa69d388f`, candidate `91cc05c2c1`. Totals remain 86/224/258. No new or removed pairs and no warning to dispose. No base merge. Node's SQLite warning and Nuxt's duplicate-import warnings do not affect these checks.
+
+## Frontend rendered-result check
+
+Not Applicable: test data only. No frontend or interaction change.
+
+## Downstream coverage and limits
+
+**AC-002 remains for API/E2E after independent code review.** IMP-07 built this worktree's server; reuse that build while its inputs are unchanged. Implementation did not run the gated E2E or the web guards. The base failure was reproduced by the designer (SD-01); do not repeat it or set CONTRACT_STORIES_CONTINUE. Run once from the worktree root with the pinned pnpm available on PATH even under a fresh HOME, a fresh scratch TMPDIR and an empty scratch evidence directory:
+
+```bash
+scratch="$(cd "$(mktemp -d)" && pwd -P)"
+evidence="$scratch/evidence"
+mkdir "$scratch/home" "$scratch/tmp" "$evidence"
+env -i PATH="$PATH" HOME="$scratch/home" TMPDIR="$scratch/tmp" \
+  RUN_AGY_FAILURE_E2E=1 CONTRACT_STORIES_EVIDENCE_DIR="$evidence" \
+  ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" \
+  pnpm -C autobyteus-server-ts exec vitest run \
+  tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --no-watch --maxWorkers=1
+```
+
+Require 3 passes, no failures or skips. Check all 28/12/10 report entries and zero unexpected differences. Record a summary by section, not bulk IDs or raw bindings. Test-owned scratch nodes only. No contract-text edits. Re-fetch before merge and report the merge SHA via Solution Designer to the Project Task Manager. No release, publish, version or tag. Do not disturb the parked stale-ETag branch/worktree or commit either untracked SDK dist/ folder.
