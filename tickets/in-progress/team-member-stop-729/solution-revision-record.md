@@ -8,6 +8,7 @@
 | SR-002 | Mixed (Approval + Architecture Design) | The PM's message (2026-12-04): DEC-004 (b) decided in the founder's name; REQ-002, REQ-004 approved; "write the DESIGN now" | N/A | Ready for Approval | Requirements Approved; design Ready | BEH-005; REQ-005; AC-007; DEC-004; design DS-001…005 | Approved; design-spec written; Medium / Low; build held until beta.10 is published |
 | SR-003 | Mixed (Requirements + Approval + Architecture Design + Product Design Request) | The founder's change of the Settings stop (2026-12-04, 2026-12-14); the Task rewritten with Part 2 (2026-12-13); his confirmation proposal (2026-12-14); his note request and Product delegation (2026-12-15) | N/A | Requirements Approved (SR-002); design Ready (SR-002) | Requirements Approved (SR-003); design Draft (UI from the Product Team pending) | UC-001…UC-014; REQ-002 (rev), REQ-006…REQ-014; AC-008…AC-022; DEC-002 (reversed), DEC-005…DEC-010 | Member stop and live Save designed; one Team-change rule; Product Team asked for the UI |
 | SR-004 | Mixed (Product Design Integration + Requirements refinement + Architecture Design) | Product round 1 reviewed and approved in the founder's name (2026-12-15); Product "Design Completed" (package team-member-stop-729, design repo personal 9328e7a5/86b4fcaa); requirement-ID correction 1efc4a42 | Product F-1…F-4 | Requirements Approved (SR-003); design Draft | Requirements Approved (SR-003 + Product UI); design Ready for architecture review | REQ-011 (rev), REQ-015, REQ-016 (new); AC-023…AC-025 (new); design DS-005, DS-007, view rows | UI integrated; Large / High confirmed; routed to architecture review |
+| SR-005 | Mixed (Architecture Design revision + Requirements refinement + Product wording) | Architecture review ARCH-REV-001: Fail, AR-001 (High) … AR-007; Product wording e068727a | AR-001…AR-007 | Requirements Approved; design Ready for architecture review | Requirements Approved (SR-005); design Ready for architecture re-review | REQ-011 (several Teams), AC-026; DS-003 (fences), DS-005 steps 5–7, DS-007; `TeamMemberControl`; removal of `checkStoppedSelections` | All findings addressed; A-39 corrected; FU-729-08 |
 
 ## Revision Entries
 
@@ -125,4 +126,23 @@
 - Post-design classification: `Large` / `High` (confirmed).
 - Applied handoff-rule outcome: Architecture Design Complete, Large/High → `/architecture_reviewer`.
 - The Product delegation had no task_id of its own (I am a task agent), so there is nothing to close.
+
+### SR-005: revision after architecture review ARCH-REV-001 (2026-12-15)
+
+- Trigger: the architecture review failed the design (Design Impact), score 9.3 out of 10. The report is `design-review-report.md` and the review record is `architecture-review-revision-record.md`.
+- Findings, each verified at its lines, and what changed:
+  - **AR-001 (High).** My A-39 premise was false: the root's gate counts operations and does not serialize them. The live Save now holds the changed members' activation fences in address order, around the stops, a stopped re-check, the commit and the selection swap (precedent: 5dd930d8be). The fences are taken before the root lock, and nothing under the lock waits on a fence (A-50). A message that arrives meanwhile waits, then starts its member on the new launch. A-39 is corrected; A-48…A-50 are added.
+  - **AR-002.** `TeamMemberControl` (in `team-run-backend.ts`) is returned by `directAgentControl`, and the Save calls the user stop on it itself.
+  - **AR-003.** `teamScopeEditable` takes `directlyEdited`. Save-off is owned by the stores' `canSave` and applies only to a Save with no Team-level change. A started member that was edited directly goes under "Working now" when the Save includes a Team-level change.
+  - **AR-004.** In a Save that covers several Teams, the Teams are confirmed one at a time in row order, driven by `ExistingRunConfigEditor.save`. The title "(k of n)" comes from the Product Team (e068727a). Cancel stops the remaining saves, and a refusal reopens only that Team. REQ-011 is extended and AC-026 is added, within the direction.
+  - **AR-005.** `checkStoppedSelections` is removed.
+  - **AR-006.** File paths, the docs to update, the one member-stop client in `agentTeamRunStore`, and the third caller `DelegatedStopButton` are named.
+  - **AR-007.** `applicationOwned` comes from `applicationRuns.ownerOfRun`.
+- The reviewer's residual risks:
+  - the member runtime switch's window is recorded as follow-up FU-729-08;
+  - "working" includes an idle member with background work, now stated in the node docs;
+  - `reloadCanonical` must keep other scopes' edits, now a store unit test.
+- Approval: there is no change to the founder's direction. The several-Teams rule is a detail within it, decided by the Solution Designer, and the founder is told in this conversation.
+- Classification: `Large` / `High`, unchanged.
+- Route: Architecture Design Complete → `/architecture_reviewer` for re-review.
 

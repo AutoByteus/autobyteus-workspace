@@ -2,15 +2,15 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (SR-003 requirements with the Product UI integrated)
+- Current solution revision ID: `SR-005` (SR-004 revised after architecture review ARCH-REV-001)
 - Approved requirements baseline: `requirements-doc.md` at SR-003 with the Product UI integrated (UC-001…UC-014, REQ-001…REQ-016, AC-001…AC-025, DEC-001…DEC-010), approved as its Document Status records:
   - Part 1: the founder's words;
   - Part 2: the Task and his confirmation proposal;
   - REQ-014: his request of 2026-12-15;
   - the details within his direction: Solution Designer, founder informed.
-- Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…020 desktop, VIS-101…113 phone), at design repository `personal` 1efc4a42. It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
+- Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…020 desktop, VIS-101…113 phone), at design repository `personal` e068727a. It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
 - User approval of the design: `Not required`. DEC-005, DEC-007, DEC-008, DEC-009 and DEC-010 are shown to him before delivery.
-- Design status: `Ready for architecture review` (2026-12-15).
+- Design status: `Ready for architecture re-review` (SR-005, 2026-12-15; ARCH-REV-001 findings AR-001…AR-007 addressed).
   - Node and web logic (the contract, spines, owners, files): complete and walked.
   - View rows: mapped to the approved Product UI (UI integration, below).
 - Canonical investigation notes: `investigation-notes.md` (A-01…A-47; SR-003 architecture A-37…A-47).
@@ -27,11 +27,11 @@
 - There is no stop for one member. `useRunStopAction` calls the Team's terminate; a Team copy's member calls the copy's terminate (A-12, A-46).
 - A live Team cannot be saved (`RUN_ACTIVE`, A-20, A-37).
 
-**What the node already has for one member** of a live Team, all inside the root's gate (A-33, A-39):
+**What the node already has for one member** of a live Team (A-33, A-39, A-48):
 - the tested user stop `releaseRuntimeForUserStop()`: input left open; the next message restores the member on its saved, possibly replaced, selection (A-34, A-40). It has no production caller;
 - `TeamMemberRuntimeSwitch`, which stops one member quietly, commits only its launch into the live tree, and swaps the handle's selection (A-18, A-38).
 
-Messages to members wait in the same gate (A-39).
+Messages to members and member commands are admitted by the root's `materializationGate`, but **the gate does not serialize** (A-39 corrected at SR-005): it only counts operations so a shutdown can drain them. What holds a member's activation is the member's own **activation fence** (`withActivationFence`, A-48). While a fence is held, a message to that stopped member waits, then activates on the member's then-current launch. The removed copy Save used exactly this (A-49).
 
 **What a Team change does to the members.** Two web rules decide it today:
 - A Team he started, on the desktop, and every Team on the phone: members that matched the Team at draft start follow it (A-25, A-44).
@@ -52,14 +52,15 @@ The node applies the patches it receives (A-24, A-37).
   - One rule replacing two.
 - Escalation trigger:
   - V-1 needs more than the one-line `offline` publication;
-  - or the live Save cannot keep handles and tree in step inside the gate;
+  - or the live Save cannot keep handles and tree in step under the members' activation fences;
   - or a member stop reaches runs the member delegated (461).
 
 ## Architecture Investigation Evidence
 
 | Source | Exact Path / Reference | Observation | Design Decision Supported | Remaining Uncertainty |
 | --- | --- | --- | --- | --- |
-| A-33, A-39 | `root-team-run.ts:317-388` | Member commands, deliveries and the switch run in `materializationGate` | Member stop = a member command; the live Save in the gate | — |
+| A-33, A-39 | `root-team-run.ts:317-388`; `root-team-run-materialization-gate.ts:9-24` | Member commands, deliveries and the switch are admitted by `materializationGate`, which only counts them for shutdown draining; it does not serialize | Member stop = a member command; the live Save is admitted by the gate | — |
+| A-48, A-49, A-50 | `configured-agent-execution.ts:28-42`; `configured-agent-execution-support.ts:9-31`; `configured-agent-execution-handle.ts:216-233, 305-314`; git 5dd930d8be; `team-run-persistence-coordinator.ts:34-70` | The activation fence holds a member's activation; the stops and the swap do not take it; the root lock's work never waits on a fence | The live Save's serialization point: fences in address order, then the lock | — |
 | A-34, A-40 | `configured-agent-execution-handle.ts:226-229`; its test `:522-538` (2 pass, 2026-12-15) | User stop releases with input open; `replaceSelection` allowed; the next activation restores on the new model | The member stop; DEC-005 (a) needs no new code | — |
 | A-41 | `configured-agent-execution-handle.ts:132-141` | A member with no run reads `offline`; the release clears the overlay | V-1: the first red test checks the `offline` event | Whether the release pushes it |
 | A-37 | `agent-team-run-manager.ts:298-354`; `team-run-delegated-launch-plan.ts:20-63` | Stopped Save: validate all, pure tree change, one write | The live Save reuses the validation and the pure change | — |
@@ -76,11 +77,14 @@ The node applies the patches it receives (A-24, A-37).
 ## Intended Change
 
 - **The member stop.** "This agent" → stop → only that member stops. One new member command in the root's gate.
-- **The live Team Save,** in the root's gate:
+- **The live Team Save,** admitted by the root's gate and serialized by the changed members' activation fences:
   - one validated plan;
+  - hold the changed members' fences (address order);
   - stop the members it changes: quietly when idle; with the user stop when named as working;
+  - re-check that each is stopped;
   - one tree write;
-  - swap the handles' selections.
+  - swap the handles' selections;
+  - release the fences: a message that arrived meanwhile then starts its member on the new launch.
 
   A working member that was not named makes it refuse, with the names, and nothing changes.
 - **One web rule:** a Team change reaches every member (the Team draft), for started Teams and copies, desktop and phone.
@@ -140,7 +144,7 @@ The node applies the patches it receives (A-24, A-37).
 | Artifact Path | Purpose | Related IDs | Relationship | Status |
 | --- | --- | --- | --- | --- |
 | `evidence/repro/team-member-stop-repro.mjs` | What each stop does | REQ-002, REQ-005 | R3 shows today's Team-wide stop | Current |
-| Product Team `ui-ux-spec.md` + `visual-references/` (design repo `personal` 1efc4a42); brief `product-design-request.md` | The views | REQ-002, 006, 007, 009…016 | Normative for the view rows | Approved 2026-12-15 |
+| Product Team `ui-ux-spec.md` + `visual-references/` (design repo `personal` e068727a); brief `product-design-request.md` | The views | REQ-002, 006, 007, 009…016 | Normative for the view rows | Approved 2026-12-15 |
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -326,37 +330,54 @@ The node applies the patches it receives (A-24, A-37).
   2. `null` → save with `stopWorkingMemberAddresses: []`.
   3. Otherwise the store sets its `teamChange` state (`{ confirmation, refusedNames: null, saving: false }`) and the view opens the confirmation. Cancel or Escape → the state clears, the edit stays. Confirm → `saving: true`; the rows of `working` show "Stopping…" until the result; save with `working`.
   4. On `MEMBERS_WORKING`: the state stays open with `working` = the node's list and `refusedNames` = the names the confirmation had not listed (rule (c), "<names> started working. Nothing was saved.").
-  5. If only a member scope changed (the "This agent" view): no confirmation; the note "<b> is working; stop it to change it".
+  5. A Save with no Team-level change (only member scopes, the "This agent" view): no confirmation. Save is off while an edited member is not stopped (DS-007 `lock: member_started`); a refusal from the node shows that note.
+  6. **A Save with a Team-level change and a directly edited member that started again** (AR-003): no Save-off. That member is a changed working member, so it appears under "Working now, will be stopped", and its own edit is kept (it is in `kept`). Confirming stops it and saves its own choice: one rule, REQ-010 and REQ-011 (a).
+  7. **Several Teams in one Save** (desktop delegator, AR-004; Product spec "Several Teams in one Save", design repo e068727a):
+     - The one-Save orchestrator stays `ExistingRunConfigEditor.save` (`components/workspace/config/ExistingRunConfigEditor.vue:410-421`, SR-064). It saves the run's own settings first, then each copy in row order. Before the first save, it counts the Teams of this Save whose `teamChangeConfirmation` is not `null` (`total`).
+     - Each Team is confirmed just before its own save, one at a time, in that order. The stores' Save callers (`existingRunConfigStore.saveTeam`; `delegatedLaunchDraftStore.save` per copy) take `{ index, total }` for the title and return `saved | cancelled | refused`.
+     - When `total > 1`, the title is "Change all members of {{team}}? ({{index}} of {{total}})". Otherwise it is "Change all members?". The lead, the lists and the buttons are unchanged.
+     - Cancel or Escape on Team k → the orchestrator stops; Teams already saved stay saved; Team k and the later Teams keep their edits (as today, where a refusal stops the Save there).
+     - `MEMBERS_WORKING` on Team k → only Team k's confirmation shows again (same index, step 4); the Teams before it stay saved.
+     - A Team that needs a confirmation only because a member started after the count is shown with `total + 1`.
+     - The phone saves one run, so one Team, at a time: always "Change all members?".
+     - `delegatedLaunchDraftStore` holds one `teamChange` at a time: the copy being confirmed.
 - **DS-008**, attached at DS-005 at the Team draft:
   1. Team card edit (`updateExistingTeamScopeModelConfig('/')`).
   2. Every member's draft takes the Team's choice: Team members are `linkedToParentAtDraftStart: true`.
   3. A member edited directly in the same edit keeps its own (the existing `directlyEdited` rule).
   4. The Team view's members list reads these draft selections: the REQ-014 preview.
   5. Save patches every changed scope.
-- **DS-007:** `teamScopeEditable({ teamEditable, teamLive, scope, scopeDirty })` gives `{ editable, lock }`:
+- **DS-007:** `teamScopeEditable({ teamEditable, teamLive, scope, directlyEdited })` gives `{ editable, lock }`. Here `directlyEdited` is the member scope's own edit, made in its "This agent" view (the draft's `directlyEdited` mark). It is not a value the member inherited from a Team-level edit, so a member that only follows a Team change never gets `member_started` (AR-003):
   - the Team scope is editable when `teamEditable`;
   - a member scope is editable when `teamEditable` and either the Team is not live or the member's status is `offline`;
-  - `lock` says why a member scope is locked: `member_running` (the note "Stop <member> to change its settings."), or `member_started` when it has unsaved edits (the amber note "<member> started again (a message arrived). Stop it to save your changes.", Save off, the edit kept; AC-025). The views show the note from `lock`; they do not decide it.
-- **Inside `TeamLaunchSave.run`:**
-  1. Plan, or refuse (nothing done).
-  2. For each changed member that is not stopped:
-     - named → user stop later;
-     - otherwise `tryPrepareTerminationIfQuiescent()`, which gives a prepared stop or `null` (working).
-  3. Any working unnamed member → cancel the prepared stops; return `MEMBERS_WORKING` (all working changed members).
-  4. Finish the prepared stops and the user stops. On a failure → `MEMBER_STOP_FAILED`; no write.
-  5. `commitExecutionTreeMutation`:
-     - `prepareAgainstCurrent` applies the planned targets to the current tree (`applyTeamRunSelectionPatches`);
-     - `commitAfterDurability` → `replaceTree`;
-     - a failure after the live commit started → `enterLifecycleFailStop` (as A-38).
-  6. `replaceSelection(memberSelectionOf(committedNode))` for each changed member.
-  7. `UPDATED`.
+  - `lock` says why a member scope is locked: `member_running` (the note "Stop <member> to change its settings."), or `member_started` when `directlyEdited` (the amber note "<member> started again (a message arrived). Stop it to save your changes.", the edit kept; AC-025). The views show the note from `lock`; they do not decide it.
+  - **Save-off owner:** the stores' `canSave` (`existingRunConfigStore.canSave`; `delegatedLaunchDraftStore.changesAllowed`). It is false when the Save has no Team-level change and some directly edited member scope has `lock: member_started`. With a Team-level change, DS-005 step 6 applies instead.
+- **Inside `TeamLaunchSave.run`** (SR-005, ARCH-REV-001 AR-001; precedent A-49):
+  1. Plan, or refuse (nothing done). No fence is held.
+  2. Resolve each changed member's `TeamMemberControl` (`memberControl(agentRunId)`, AR-002) and sort them by member address.
+  3. **Hold their activation fences**, nested in address order (`withFences`, as A-49). Fences are always taken before the root lock and never inside it (A-50). A fixed order means two Saves cannot deadlock; the switch, the member stop and deliveries take no fence. Inside the fences:
+     1. For each changed member that is not `isStopped()`:
+        - named in `stopWorkingMemberAddresses` → user stop in step 3;
+        - otherwise `tryPrepareTerminationIfQuiescent()`, which gives a prepared stop or `null` (working).
+     2. Any `null` → cancel the prepared stops; return `MEMBERS_WORKING` with every working changed member (the `null` ones and the named ones). Nothing is written.
+     3. Finish the prepared stops; call `releaseRuntimeForUserStop()` on each named member (on the control itself, not through `executeAgentCommand`). On a failure → `MEMBER_STOP_FAILED`; nothing is written; members already stopped stay stopped (Key Tradeoffs).
+     4. **Re-check:** every changed member `isStopped()`. Otherwise → `MEMBERS_WORKING` with those members, nothing written. This is defensive: the fence keeps a stopped member stopped.
+     5. `commitExecutionTreeMutation`:
+        - `prepareAgainstCurrent` applies the planned targets to the current tree (`applyTeamRunSelectionPatches`);
+        - `commitAfterDurability` → `replaceTree`;
+        - a failure after the live commit started → `enterLifecycleFailStop` (as A-38).
+     6. `replaceSelection(memberSelectionOf(committedNode))` for each changed member. It cannot throw "is running", because each member is stopped and fenced.
+  4. The fences are released, in reverse order. A message that reached a changed member while they were held was waiting in `ensureReady` (A-48). It now activates that member on the **new** launch: DEC-005 (a) on the new settings.
+     - The sender's delivery waits; it is not refused. The wait covers the stops plus one tree write.
+     - A message to a member that was still running when the fence was taken goes to that run as today. That member is then either named (user-stopped), or found working (`MEMBERS_WORKING`).
+  5. `UPDATED`.
 
 ## Spine Narratives (Mandatory)
 
 | Spine ID | Narrative | Subjects | Owner | Off-Spine |
 | --- | --- | --- | --- | --- |
 | DS-001 | He presses "Stop b" in b's view. In the Team's gate the node stops only b: it interrupts b's turn and releases b's runtime with input left open. The rest is untouched. | member, Team run | `RootTeamRun` | application refusal; status |
-| DS-003 | He saves. The node validates like a stopped Save and stops the members it changes: idle ones quietly, the confirmed working ones by the user stop. It writes the tree once and gives each changed handle its new launch. An unconfirmed working member stops the Save before anything happens. | Team, members, tree | `TeamLaunchSave` | plan; persistence |
+| DS-003 | He saves. The node validates like a stopped Save, then holds the changed members' activation fences so no message can start one of them midway. It stops those members (idle ones quietly, the confirmed working ones by the user stop), writes the tree once and gives each changed handle its new launch, then lets waiting messages through on the new launch. An unconfirmed working member stops the Save before anything is written. | Team, members, tree | `TeamLaunchSave` | plan; persistence; fences |
 | DS-005 | Before sending a Team change, the web asks the Team draft who loses an own setting and who works, and asks him only if someone does. | Team draft | `existingTeamModelConfigDraft` | dialog |
 | DS-008 | Editing the Team sets every member's draft to the Team's choice (except his own same-edit changes), and the members list shows it at once. | Team draft | `existingTeamModelConfigDraft` | — |
 | DS-009 | A teammate's message to stopped b passes the gate; b's handle restores b on its saved launch. | member | handle | — |
@@ -378,12 +399,12 @@ RootTeamRun (agent-team-execution/domain/root-team-run.ts; existing, modified)
 - Does not own: validation (planTeamLaunchSave), persistence (TeamRunPersistenceCoordinator), the handle's stop
 
 TeamLaunchSave (agent-team-execution/services/team-launch-save.ts; planned)
-- Decides: the live Save sequence and its outcomes (MEMBERS_WORKING, MEMBER_STOP_FAILED)
+- Decides: the live Save sequence, its serialization (the changed members' activation fences in address order) and its outcomes (MEMBERS_WORKING, MEMBER_STOP_FAILED)
 - Holds or writes: no state; the tree only through commitExecutionTreeMutation + replaceTree
 - Creates / Starts: none
 - Publishes to: its result
 - Used by: DS-003 step 9
-- Does not own: validation, the pure tree change, the handle's stop mechanics, the gate
+- Does not own: validation, the pure tree change, the handle's stop and fence mechanics (it calls them on `TeamMemberControl`), the gate
 
 planTeamLaunchSave (agent-team-execution/services/team-launch-save-plan.ts; renamed from team-run-delegated-launch-plan.ts)
 - Decides: Now: resolve, validate, apply to a stopped tree (:20-63). After: resolve and validate; return normalized targets; callers apply them to the tree they commit
@@ -490,7 +511,7 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | From | To | Used By | Rule |
 | --- | --- | --- | --- |
 | `agent-team-execution/domain/root-team-run.ts` | `agent-team-execution/services/team-launch-save.ts` | DS-003 | Allowed (as the switch) |
-| `team-launch-save.ts` | `team-launch-save-plan.ts`, `team-run-selection-mutator.ts`, `team-run-persistence-coordinator.ts` (type), `backends/team-run-backend.ts` (`TeamMemberSwitchControl` type), `agent-collaboration/execution/domain/configured-agent-execution.ts` | DS-003 | Allowed |
+| `team-launch-save.ts` | `team-launch-save-plan.ts`, `team-run-selection-mutator.ts`, `team-run-persistence-coordinator.ts` (type), `backends/team-run-backend.ts` (`TeamMemberControl` type), `agent-collaboration/execution/domain/configured-agent-execution.ts` | DS-003 | Allowed |
 | `team-member-runtime-switch.ts` | `configured-agent-execution.ts` | switch | Allowed |
 | `agent-team-run-manager.ts` | `root-team-run.ts` | DS-003 | Allowed |
 | `team-run-service.ts` | `root-team-run.ts` | DS-001 | Allowed |
@@ -498,6 +519,8 @@ useRunStopAction (web composables/runSettings/useRunStopAction.ts; modified)
 | web `stores/delegatedLaunchDraftStore.ts` | `services/runConfigEditing/existingTeamModelConfigDraft.ts` | DS-005, DS-008 | Allowed (new) |
 | web `utils/runSettings/delegatedLaunchRows.ts` | `utils/runSettings/teamScopeEditable.ts` | DS-007 | Allowed |
 | web `components/**` | `existingTeamModelConfigDraft.ts` | — | Forbidden: views read the lists from their store |
+
+Member control (AR-002): `team-run-backend.ts` gains `TeamMemberControl = TeamMemberSwitchControl & Pick<RetainedAgentExecutionControl, "isStopped" | "withActivationFence" | "releaseRuntimeForUserStop">`. `TeamRunBackend.directAgentControl`, `FlatTeamExecutionManager.directAgentControl` (`:148`), `FlatTeamRunBackend` and `TeamRun.directAgentControl` return it; `FlatTeamAgentExecutionHandle` already implements every member (A-48). `TeamMemberRuntimeSwitch` keeps taking `TeamMemberSwitchControl` (a structural subset), unchanged. `RootTeamRun`'s `memberControl` collaborator (`root-team-run.ts:197`) returns `TeamMemberControl`.
 
 Contracts shared by pattern: None. Collaborators are passed in: `TeamLaunchSave` gets `getTree`, `validator`, `persistence`, `replaceTree`, `assertAdmitting`, `enterLifecycleFailStop` and `memberControl` from `RootTeamRun`'s constructor, as `treeCommits` and the switch get them (`root-team-run.ts:192-197`). No process-wide lookup is added.
 
@@ -561,37 +584,40 @@ See the Target mapping (one table).
 | `autobyteus-server-ts/src/api/graphql/types/agent-team-run.ts` | File | Modify | resolver | `stopTeamRunMember`; `updateTeamRunSelections` with the new fields | rules | `updateStoppedTeamRunSelections` |
 | `…/src/run-history/services/studio-run-model-config-service.ts` | File | Modify | Save service | `updateTeamRunSelections` | live routing | `updateStoppedTeamRunSelections` |
 | `…/src/run-history/domain/run-model-config.ts` | File | Modify | outcomes, editability | `MEMBERS_WORKING`, `MEMBER_STOP_FAILED`; `teamRunModelConfigEditability` | — | — |
-| `…/src/run-history/services/team-run-history-service.ts` | File | Modify | resume config | the Team editability | — | — |
+| `…/src/run-history/services/team-run-history-service.ts` | File | Modify | resume config | the Team editability, with `applicationOwned: Boolean(await this.applicationRuns.ownerOfRun(teamRunId))` (the service already has it, `:136-138`; A-54), so an application's live Team never looks editable | — | — |
 | `…/src/agent-team-execution/services/team-model-config-update-result.ts` | File | Modify | result | Team editability; `workingMemberAddresses` | — | — |
 | `…/src/agent-team-execution/services/team-run-service.ts` | File | Modify | service | `stopTeamRunMember`; `updateSelections` | handles | `updateStoppedSelections` |
 | `…/src/agent-team-execution/services/agent-team-run-manager.ts` | File | Modify | manager | live → `root.saveLaunches`; stopped → store | live writes | `updateStoppedSelections`; its live `RUN_ACTIVE` branch |
 | `…/src/agent-team-execution/services/team-run-delegated-launch-plan.ts` | File | Rename/Move | plan | → `team-launch-save-plan.ts`, returns targets | writes | `planStoppedTeamLaunchSave` |
-| `…/src/agent-team-execution/services/team-launch-save.ts` | File | Add | `TeamLaunchSave` | live Save sequence | gate, validation | — |
+| `…/src/agent-team-execution/services/team-launch-save.ts` | File | Add | `TeamLaunchSave` | live Save sequence under the members' fences (`withFences` in address order) | gate, validation | — |
+| `…/src/agent-team-execution/backends/team-run-backend.ts` | File | Modify | backend contract | `TeamMemberControl`; `directAgentControl` returns it | — | — |
+| `…/src/agent-team-execution/local/flat-team-run-backend.ts`, `…/domain/team-run.ts` | Files | Modify (types) | backend, Team run | `directAgentControl` return type | — | — |
 | `…/src/agent-team-execution/services/team-run-selection-mutator.ts` | File | Modify (comment) | pure change | CR-461-089 comment updated | — | — |
 | `…/src/agent-team-execution/services/team-member-runtime-switch.ts` | File | Modify | switch | `memberSelectionOf` | — | inline mapping |
 | `…/src/agent-team-execution/services/team-member-runtime-switch-committer.ts` | File | Keep | — | — | — | — |
 | `…/src/agent-team-execution/domain/root-team-run.ts` | File | Modify | root | `saveLaunches`; `stop` branch | — | — |
 | `…/src/agent-team-execution/domain/team-member-execution-command.ts` | File | Modify | contract | `{kind:"stop"}` | — | — |
-| `…/src/agent-team-execution/local/flat-team-execution-manager.ts` | File | Modify | manager | `case "stop"` | — | — |
+| `…/src/agent-team-execution/local/flat-team-execution-manager.ts` | File | Modify | manager | `case "stop"`; `directAgentControl` returns `TeamMemberControl` | — | — |
 | `…/src/agent-team-execution/local/flat-team-agent-execution-handle.ts` | File | Keep | — | — | — | — |
 | `…/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts` | File | Modify only if V-1 is red | handle | `offline` after the user stop | — | — |
 | `…/src/agent-collaboration/execution/domain/configured-agent-execution.ts` | File | Modify | contract | `memberSelectionOf` | — | — |
 | `…/src/agent-collaboration/execution/run-status-service.ts` | File | Keep | REQ-005 | — | — | — |
-| `autobyteus-server-ts/docs/modules/agent_team_execution.md` | File | Modify | docs | member stop; live Save | — | — |
+| `autobyteus-server-ts/docs/modules/agent_team_execution.md` | File | Modify | docs | member stop; live Save under the members' fences; "working" means not quiet (an idle member with background work counts) | — | — |
+| `autobyteus-server-ts/docs/modules/run_history.md` (:72, :192, :264), `agent_communication.md` (:670) | Files | Modify | docs | the renamed `updateTeamRunSelections` | — | the old name |
 | `autobyteus-web/graphql/mutations/agentTeamRunMutations.ts`, `generated/graphql.ts`, `demo/graphql/operations.ts`, `demo/graphql/runControl.ts` | Files | Modify | operations | rename; `stopTeamRunMember` | — | old operation |
 | `…/services/runConfigEditing/existingRunModelConfigMutationClient.ts` | File | Modify | client | `updateTeamRunSelections(…, stopWorkingMemberAddresses)` | — | — |
 | `…/services/runConfigEditing/existingTeamModelConfigDraft.ts` | File | Modify | Team draft | every member follows; build from a tree or launches; `teamChangeConfirmation` | dialog | the link computation for Teams |
 | `…/services/runConfigEditing/existingHierarchicalModelConfigDraft.ts` | File | Keep | Org rule | — | — | — |
-| `…/services/runConfigEditing/delegatedLaunchSelectionClient.ts` | File | Modify | copy client | one Team Save per copy; member stop | — | per-row Team Save |
+| `…/services/runConfigEditing/delegatedLaunchSelectionClient.ts` | File | Modify | copy client | one Team Save per copy (no member stop here: that is `agentTeamRunStore.stopTeamRunMember`) | — | per-row Team Save |
 | `…/stores/existingRunConfigStore.ts` | File | Modify | store | live Team editable; Save → DS-005; `teamChange` state with `confirmTeamChange` / `cancelTeamChange`; `MEMBERS_WORKING` → `refusedNames`; `resetMember`; the phone uses it for copies too | following rule; confirmation lists | — |
-| `…/stores/delegatedLaunchDraftStore.ts` | File | Modify | copy store | Team draft per copy; one Save; DS-005 with the same `teamChange` state and actions; `resetMember`; member stop ref; no "running" refusal for Team copies | following rule; confirmation lists | per-target Team choices |
-| `…/stores/agentTeamRunStore.ts` | File | Modify | store | `stopTeamRunMember` | — | — |
+| `…/stores/delegatedLaunchDraftStore.ts` | File | Modify | copy store | Team draft per copy; one Save per copy taking `{index,total}` and returning `saved/cancelled/refused`; DS-005 with the same `teamChange` state and actions (one copy at a time); `resetMember`; `stop(root, reference)`, where a reference with a member stops that member and one without stops the copy. Callers: `ExistingRunConfigEditor`, `delegatedLaunchRows`, and `components/workspace/history/DelegatedStopButton.vue:31` (copy reference, unchanged behaviour, A-55). No "running" refusal for Team copies | following rule; confirmation lists | per-target Team choices |
+| `…/stores/agentTeamRunStore.ts` | File | Modify | store | **the one** `stopTeamRunMember(teamRunId, memberRunId)` client function (GraphQL op in `agentTeamRunMutations.ts`). Its callers: `useRunStopAction` (`team_member`) and `delegatedLaunchDraftStore.stop` (copy member) | — | — |
 | `…/utils/runSettings/delegatedLaunchRows.ts` | File | Modify | rows | member: own liveness, stop ref, `teamScopeEditable`, values from the Team draft | following rule | `draftLaunch` Team rule |
 | `…/utils/runSettings/runMemberTree.ts` | File | Modify | node type | `stop` with `{teamRunId, memberRunId}` | — | — |
 | `…/utils/runSettings/teamScopeEditable.ts` | File | Add | editability | DS-007 | — | three inline locks |
 | `…/composables/runSettings/useRunStopAction.ts` | File | Modify | stop action | `team_member`; labels | — | — |
 | `…/components/run-settings/ExistingRunSettings.vue` | File | Modify | desktop Settings view | the stop by view (`headerStop` from `useRunStopAction`: `team_member` in "This agent", `team` in the Team view); the note from `teamScopeEditable.lock`, the failed stop and the refused save; the applies-to-all note under the Team card; members with dots and preview; opens `TeamChangeConfirmDialog` from the store's `teamChange`; forwards Reset (UIS-001, UIS-002) | following, confirmation lists, locks | the Team terminate in "This agent" |
-| `…/components/run-settings/ExistingRunConfigEditor.vue` | File | Modify | container | wires the stores' `teamChange`, `confirmTeamChange`, `cancelTeamChange`, `resetMember` and member statuses to the view | rules | — |
+| `autobyteus-web/components/workspace/config/ExistingRunConfigEditor.vue` | File | Modify | container; the one-Save orchestrator (SR-064) | wires the stores' `teamChange`, `confirmTeamChange`, `cancelTeamChange`, `resetMember` and member statuses to the view; the several-Teams sequence (DS-005 step 7) | following rule, confirmation lists | — |
 | `…/components/run-settings/RunSubjectHeader.vue` | File | Modify | header | status `stopping` ("Stopping…", pulsing grey dot); name row `min-height 1.75rem` (DC-02) | — | — |
 | `…/components/run-settings/RunMembersSection.vue`, `RunMemberRow.vue` | Files | Modify | members list | a status dot per member (screen-reader text); the preview head in blue-700 when the member's draft differs from its saved setting; "Stopping…" while its stop runs (DC-04) | following | — |
 | `…/components/run-settings/RunSubjectCard.vue` | File | Modify | member card | emits `reset` (DC-09, REQ-016) | — | — |
@@ -602,7 +628,7 @@ See the Target mapping (one table).
 | `…/components/run-settings/useRunSettingsPresentation.ts` | File | Modify | presentation | `settingSummary(selection)` | — | — |
 | `…/services/runConfigEditing/existingTeamModelConfigDraft.ts` (also above) | File | Modify | Team draft | `resetMemberToTeam(draft, address, field)`: the member takes the Team's current draft value and follows again (REQ-016) | — | — |
 | localization `en`/`zh-CN` (`runSettings`, `mobile.settings`) | Files | Modify | texts | every text of the spec's "Content, Labels" table | — | `mobile.settings.stopRun` on members |
-| `autobyteus-web/docs/settings.md` | File | Modify | docs | AC-021 | — | :1101-1116, :1176-1183 |
+| `autobyteus-web/docs/settings.md` | File | Modify | docs | AC-021; the several-Teams Save | — | :1101-1116, :1176-1183, :1234, :1369 |
 | `autobyteus-web/tests/e2e/settings/settings-saved-model-refresh-cases.mjs` | File | Modify | probe | SSR-002 rewritten (autobyteus-832) | — | old assertion |
 | member-stop/live-Save probe cases; `tests/e2e/phone/mobile-every-run-settings-cases.mjs` | Files | Add / Modify | probes | AC-008…AC-022 | — | MSP-67/70 Team-stop assertions |
 
@@ -643,6 +669,7 @@ N/A.
 | `mobile.settings.stopRun` on a Team member | Replaced | the member stop's words | Agent runs keep "Stop run" |
 | SSR-002's old assertion | Rule reversed | rewritten SSR-002 | Closes 832 |
 | inline mapping in `team-member-runtime-switch.ts:55-56` | Shared | `memberSelectionOf` | — |
+| `AgentTeamRunManager.checkStoppedSelections` (`agent-team-run-manager.ts:290-296`) and its tests | No caller (`git grep -n checkStoppedSelections`, 2026-12-15: only the definition, A-52); wraps the renamed stopped plan | Nothing | Removed with its tests |
 
 Dead code: none beyond these rows. Every removed export is checked by the type checks and `git grep` in implementation.
 
@@ -657,7 +684,7 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
 
 | Topic | Good | Avoided | Why |
 | --- | --- | --- | --- |
-| Live Save | `RootTeamRun.saveLaunches` runs `TeamLaunchSave` in the gate | The web calls `stopTeamRunMember` per working member, then Saves | One owner, one gate; no window for a teammate's message |
+| Live Save | `RootTeamRun.saveLaunches` runs `TeamLaunchSave`; it holds the changed members' activation fences (address order) around stops, re-check, commit and swap | The web calls `stopTeamRunMember` per working member, then Saves; or relying on the gate (it does not serialize) | One owner; the fences close the window in which a teammate's message would restart a member on its old launch (A-48) |
 | Following | the Team draft sets every member unless directly edited; rows read it | rows computing member values from the Team row | One rule (Case 11) |
 | Confirmation | `teamChangeConfirmation` → `null` → save at once | a dialog on every Team Save | DEC-008, DEC-010 |
 | "Already stopped" | an explicit accepted branch | relying on `releaseRuntime` finding nothing | Case 6 |
@@ -678,10 +705,17 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
    - `MEMBERS_WORKING` with nothing changed (QR-002);
    - a named working member user-stopped (AC-018);
    - `MEMBER_STOP_FAILED` writes nothing;
-   - a commit failure after the live commit started fails-stops.
+   - a commit failure after the live commit started fails-stops;
+   - **the race of AR-001 (MP-001):** a delivery to a changed stopped member during the Save waits on the fence and then activates on the new launch; `replaceSelection` never throws; tree and handle agree;
+   - two concurrent Saves over overlapping members do not deadlock (address order);
+   - a member restarted before the fence and found working → `MEMBERS_WORKING`, nothing written.
 5. **`memberSelectionOf`;** the switch's tests stay green.
 6. **The web Team draft:** every member follows; built from launches; `teamChangeConfirmation`. Units: AC-016, AC-017, AC-022 logic.
-7. **The stores:** `existingRunConfigStore`, `delegatedLaunchDraftStore`, `teamScopeEditable`, `useRunStopAction` `team_member`.
+7. **The stores:** `existingRunConfigStore`, `delegatedLaunchDraftStore`, `teamScopeEditable`, `useRunStopAction` `team_member`. Units:
+   - `canSave` off only for a member-only Save with `member_started` (AR-003);
+   - a Team-level Save with a started directly edited member lists it under "Working now";
+   - the several-Teams sequence: order, title "(k of n)", Cancel stops the rest, `MEMBERS_WORKING` reopens only that Team (AR-004, AC-026);
+   - after a member stop, `reloadCanonical()` keeps the unsaved edits of other scopes.
 8. **The views per the approved Product UI** (`ui-ux-spec.md`; check each against its VIS reference): header and stop (DC-01, DC-02), notes (DC-03, DC-06), Team view with note, dots and preview (DC-04), desktop dialog and phone sheet (DC-05), phone switch (DC-07), the model menu drill-in (DC-08) and member Reset (DC-09), texts in en and zh-CN. Web unit tests: AC-012, 013, 014, 020, 022, 023, 024, 025; rules (a)–(c) and the keyboard rule (e).
 9. **Probes on the isolated instance** (TESTING.md; one heavy job at a time):
    - SSR-002 rewritten (AC-017; report for autobyteus-832);
@@ -728,10 +762,17 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
 | Overlap check | Pass | 3 passes |
 | Dependencies used by spine steps | Pass | — |
 | Inventory covers the area | Pass | View rows mapped to UIS-001…UIS-005 |
+| SR-005: UC-004/008/010 with a teammate's message during the live Save (MP-001) | Fixed | The gate does not serialize (A-39 corrected): the changed members' activation fences now hold their activation around stops, re-check, commit and swap; the message waits and starts the member on the new launch |
+| SR-005: two Saves at once; Save with the switch; Save with root shutdown | Pass | Fences in address order; the switch and deliveries take no fence; the root lock's work never waits on a fence (A-50); shutdown drains the gate as before |
+| SR-005: the named user stop from inside the Save | Fixed | `TeamMemberControl` gives the Save `releaseRuntimeForUserStop`, `isStopped` and the fence (AR-002) |
+| SR-005: a live Team change with working members (AR-003) | Fixed | `member_started` only for a directly edited member; a started directly edited member in a Team-level Save goes under "Working now" |
+| SR-005: a delegator Save over two Team copies (AR-004) | Fixed | One Team at a time in row order, "(k of n)" title, Cancel stops the rest, refusal reopens only that Team |
+| SR-005: an application's live Team in the resume config (AR-007) | Fixed | `applicationOwned` from `applicationRuns.ownerOfRun` |
 
 ## Guidance For Implementation
 
 - Reproduction: `evidence/repro/team-member-stop-repro.mjs` (R3, today's Team-wide stop). Add a member-stop step after the fix; run under `env -i` on the isolated instance.
 - Start with V-1.
-- Every member stop and live Save stays inside the root's gate; never call a handle from a service.
+- Every member stop and live Save is admitted by the root's gate (for shutdown draining); never call a handle from a service.
+- The gate does not serialize. The live Save serializes each changed member with its activation fence, in address order, taken before the root lock.
 - Isolated instance and test data only; one heavy job at a time.
