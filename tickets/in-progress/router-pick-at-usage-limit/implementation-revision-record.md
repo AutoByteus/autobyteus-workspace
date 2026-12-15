@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture review round 8 | N/A | Initial Baseline | SR-014/015/016, ARCH-REV-006/007/008 | Ready for independent code review |
 | IR-002 | Code review CRR-001 | CR-001–005 | Local Fix | SR-014–017, ARCH-REV-008, CRR-001 | Ready for targeted delta review |
+| IR-003 | CRR-003 after API-REV-001 | CR-006 / F-771-01 | Local Fix | SR-017, ARCH-REV-008, CRR-003, API-REV-001 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -25,3 +26,9 @@
 - CR-002: usageLimitAction in model-routing-settings, injected through the listener port and read by SwitchProposals. Composition projects the same active ownership to the listener and RunFailureFacts; inactive reads use stored metadata/tree.
 - CR-003/004: runtime-switch-types owns PROPOSED_BY, ProposedBy and the guard used by the proposal/switch logs and peer refusal reader; collaborator suggestion imports the type. Moved the misplaced chooser comment.
 - IMP-10–14 passed (151 server and 67 web; typechecks, targeted rendered binding and repo gates). No live transport verified. Next: targeted source review of CR-001–005, then independent executable validation.
+
+### IR-003 — Explain incomplete explicit remote choices to the delegator
+
+- Trigger: [CRR-003](code-review-report.md) failure-origin review, CR-006 High from [API-REV-001](api-e2e-execution-coverage-report.md) F-771-01. IR-002 passed CRR-002 on CR-001–005, but the omitted members were lost when serializing the peer refusal. Local Fix, UC-008/DEC-021 (SR-017 correction; ARCH-REV-008, DR N/A).
+- Current result: `96872e5107..cddaee5128`, [handoff](implementation-handoff.md). RemoteDelegation.delegate uses the peer's needsLaunch list for an explicit-choice refusal, names each member and address, attributes the routing bypass to this choice and gives discovery and retry guidance. No pending record. Remote collaboration doc and tool-boundary regression including UC-007 no-choice control added.
+- IMP-15 reproduced before and passed after. IMP-16 red/green, 45 passed; IMP-17 gates pass. No paired-node assertion claimed. Large / High confirmed; return to Code Reviewer for CR-006 then API/E2E.

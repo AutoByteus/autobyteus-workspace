@@ -1,0 +1,23 @@
+# IMP-16 | 2026-12-15 | macOS, Node 22.23.1, pnpm 10.28.2; env -i PATH HOME=<private temp> USER TMPDIR LANG=en_US.UTF-8; no live provider
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-tools/task-delegation/peer-launch-refusal.test.ts tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts tests/unit/agent-collaboration/execution/remote/pending-remote-starts.test.ts tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts --no-watch
+# Raw output: /tmp/771ir3red2, /tmp/771ir3finalgreen (temporary)
+
+Before: 96872e5107 (IMP-16 adds regression test)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts (24 tests) 62ms
+ ✓ tests/unit/agent-collaboration/execution/remote/pending-remote-starts.test.ts (11 tests) 61ms
+ ✓ tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts (8 tests) 13ms
+AssertionError: expected 'There is no default runtime configure…' to contain 'Copy Editor (/editor)'
+Expected: "Copy Editor (/editor)"
+Received: "There is no default runtime configured for Partial Crew, and Model Routing is off on node "beta"."
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 44 passed (45)
+   Duration  5.72s (transform 3.39s, setup 220ms, import 4.58s, tests 146ms, environment 0ms)
+
+After: cddaee5128 (precommit)
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts (24 tests) 66ms
+ ✓ tests/unit/agent-collaboration/execution/remote/pending-remote-starts.test.ts (11 tests) 65ms
+ ✓ tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts (8 tests) 14ms
+ ✓ tests/unit/agent-tools/task-delegation/peer-launch-refusal.test.ts (2 tests) 7ms
+ Test Files  4 passed (4)
+      Tests  45 passed (45)
+   Duration  7.47s (transform 3.87s, setup 566ms, import 5.56s, tests 152ms, environment 0ms)

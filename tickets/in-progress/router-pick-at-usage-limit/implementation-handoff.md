@@ -7,11 +7,11 @@ changed, so the design's citations hold).
 
 ## Upstream Artifact Package
 
-All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-017 (contract clarification only) and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-008, building on ARCH-REV-006. SR-016 supersedes the designated parts of SR-015; its peer, card and records terms remain. No separate UI package. Rework trigger: [code-review-report.md](code-review-report.md), [code-review-revision-record.md](code-review-revision-record.md), CRR-001.
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-017 and its DEC-021 correction and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-008, building on ARCH-REV-006. SR-016 supersedes the designated parts of SR-015; its peer, card and records terms remain. No separate UI package. Rework trigger: [code-review-report.md](code-review-report.md), [code-review-revision-record.md](code-review-revision-record.md), CRR-003 after [API-REV-001](api-e2e-execution-coverage-report.md) F-771-01.
 
 ## Current Implementation Summary
 
-Rework [IR-002](implementation-revision-record.md), Local Fix for CRR-001 CR-001–005. SR-014/015/016, SR-017 clarification; ARCH-REV-006/007/008; API-REV and DR N/A. Current source `88ee610ef6` (base `940936fd26`, delta since IR-001 `bf47aa6014`). Delegated failed turns read their own execution roots; both surfaces use the same usage-limit rule and active ownership; one proposer vocabulary validates stored lines and peer answers. No scope or migration change. Baseline: server routing `3f01a72a69`, peer delegation `edc1dfe6dc`, type ownership `4bb3e59e60`, UI/validation/contracts `1771bb5475`, refusal refresh `fe83bdd0e1`, EOF only `1f13cee44d`. All work on ticket branch, no release.
+Rework [IR-003](implementation-revision-record.md), Local Fix for CRR-003 CR-006 / API-REV-001 F-771-01. SR-014/015/016 and SR-017 correction, ARCH-REV-008, DR N/A. Current source `cddaee5128` (base `940936fd26`, delta since `96872e5107`). On a partial explicit peer delegation the tool now names each uncovered member and address and explains how to complete the choice. No new card or peer contract. IR-002 `88ee610ef6` passed CRR-002 (CR-001–005). Delegated failed turns read their own execution roots; both surfaces use the same usage-limit rule and active ownership; one proposer vocabulary validates stored lines and peer answers. No scope or migration change. Baseline: server routing `3f01a72a69`, peer delegation `edc1dfe6dc`, type ownership `4bb3e59e60`, UI/validation/contracts `1771bb5475`, refusal refresh `fe83bdd0e1`, EOF only `1f13cee44d`. All work on ticket branch, no release.
 
 ## Routing Classification
 
@@ -28,7 +28,7 @@ Rework [IR-002](implementation-revision-record.md), Local Fix for CRR-001 CR-001
 | UC-005 | Other failures use history, not a router request. | switchProposal, failure kind watcher, activeContextStore |
 | UC-006 | Application run proposes, never automatically switches; shared read for 844, not a separate app UI. | application runtime notice sources, detector gate, RunFailureFacts and SwitchProposals |
 | UC-007 | Peer can propose at step 3 without starting. Hold unresolved remote start, edit each member, Start/Cancel, record result and notify delegator. | CollaboratorNeedsLaunchError → receiver → TaskDelegation.toPeerRun → RemoteDelegation/PendingRemoteStarts → pending GraphQL, ToolCallSegment, DelegationLaunchCard/Row, DelegationNotices |
-| UC-008 | Node-scoped report and explicit launch checked on receiving peer; rejected explicit choice goes back to delegator. | list_available_agent_runtimes, discovery channel, peer client/gateway, delegate_task runtime_model and receiver layer 1 |
+| UC-008 | Node-scoped report and explicit launch checked on receiving peer; rejected explicit choice goes back to delegator. A partial choice names each uncovered member/address and how to retry; only the no-choice branch opens a card. | list_available_agent_runtimes, discovery channel, peer client/gateway, delegate_task runtime_model and receiver layer 1 |
 
 Scope Guardrail: Yes. FU-001 was folded into this ticket by DEC-016.
 
@@ -140,6 +140,10 @@ Coverage decisions: recorded per slice below as the code lands (`Needs Update` f
 
 Same picked groups, especially agent-runs, runtime-switch, llm-providers, server-lifecycle/compositions, collaboration and remote-collaboration. Search: git grep -lE 'activeRunRoot|createRunFailureFacts|UsageLimitListener|SwitchProposals|ProposedBy|needsLaunchOf' -- '*.test.ts' '*.spec.ts' found only switch-proposals, usage-limit-listener and TurnFailureSegment. Needs Update: listener constructor fixtures; Add: root matrix in activeContextStore and run-failure-facts composition tests, including wrong member and active vs inactive ownership. Still Valid: picker/segment, proposals, stored records, peer and resolver tests. No changed GraphQL operations or layout.
 
+### IR-003 impact before CRR-003 correction
+
+UC-008/DEC-021: remote-collaboration, collaboration, agent-tools; no web, peer schema, persisted data or local delegation change. Search: git grep -lE 'RemoteDelegation\(|launchNeeded|pending_start_id|partial explicit' -- autobyteus-server-ts/tests/unit. Still Valid: pending-remote-starts and task-delegation-runtime-descriptions (serializer and card lifecycle). Add a durable delegate_task boundary regression for partial explicit peer choice, including the no-choice control. API-02T temporary source used for exact local reproduction; paired E2E remains API/E2E's.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -159,6 +163,12 @@ Same picked groups, especially agent-runs, runtime-switch, llm-providers, server
 | IMP-12 | server prepare:source then node scripts/typecheck.mjs; web typecheck | 88ee610ef6 | server + web | Pass, production 0, unchanged baselines | IMP-12-typecheck.log |
 | IMP-13 | Chrome 159 Nuxt dev, fixture below | 88ee610ef6 | UC-001, delegated Team member | Pass, task-team on every read, submitted sonnet | IMP-13-render.log, IMP-13-asking.png, IMP-13-ready.png |
 | IMP-14 | catalog, licensing, artifact hygiene, ticket module cycles | 88ee610ef6 | committed source | Pass, 3628 test files, zero new reciprocal pairs | IMP-14-gates.log |
+| IMP-15 | API-02T temporary **unit** repro, extraction/command in log | 96872e5107 → cddaee5128 | UC-008/DEC-021, real receiver and client with in-process transport | Fail → Pass, one case. Tool result now includes editor (/editor), writer (/writer) and no pending ID. Invalid member control still names ghost. | IMP-15-refusal.log |
+| IMP-16 | server Vitest four filters in log | 96872e5107 + new test → cddaee5128 | tool serialization, explicit vs no choice, pending lifecycle, peer client | Fail 1/45 → Pass 45/45, including both new cases | IMP-16-refusal.log |
+| IMP-17 | server node scripts/typecheck.mjs; catalog, licensing, artifact hygiene, ticket module cycles | cddaee5128 | IR-003 | Pass; 0 production errors, baseline 848 test errors; 3629 test files, 0 new reciprocal pairs | IMP-17-gates.log |
+
+IR-003: no merge. Unit runs with disposable HOME and no live variables. Initial collection of the new test lacked application SDK dist; restored unchanged local prepare:source outputs from IR-002 before red/green. No full builds or paired-node probes under host load. Ticket cycles target origin/personal fffc6a9fa7, base 940936fd26, candidate cddaee5128, identical six findings/dispositions to IMP-14. No imports, wire, persistence, runtime settings or UI changes; reuse unaffected web and codegen gates. Handwritten source stayed below guardrails. No new architecture risk, design change, exception or follow-up. Large / High, return to Code Review for CR-006.
+
 
 IR-002 checks IMP-10–13 used the changes before commit (only docs and one blank line excluded). IMP-14 ticket mode, target origin/personal fffc6a9fa7, base 940936fd26, HEAD 88ee610ef6: identical findings to IMP-09, same six dispositions. Reuse earlier unaffected checks including GraphQL, localization and other rendered states. No merge.
 
@@ -191,4 +201,4 @@ Verify the design’s V scenarios and W1–W18 as applicable, especially late cl
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Independent group pick and executable investigation by API/E2E. Inspect server tests/e2e/{model-routing,run-events,remote-collaboration}, tests/fixtures/agy-failure-cli.mjs and web tests/e2e/{llm-providers/model-routing-decisions-probe.mjs,fixtures/switch-settings-model.mjs} for retired names/payloads, required settings, modes and card scenarios. Built-server, multi-peer and live-gated coverage are not implementation sign-off; use TESTING.md, isolated nodes and vault rules. No provider keys used.
+After CR-006 review return to API/E2E for F-771-01 (paired RC-03/RC-771A/RC-771B) then remaining [API-REV-001](api-e2e-revision-record.md) work. Implementation unit probes do not count as paired-node validation. Inspect server tests/e2e/{model-routing,run-events,remote-collaboration}, tests/fixtures/agy-failure-cli.mjs and web tests/e2e/{llm-providers/model-routing-decisions-probe.mjs,fixtures/switch-settings-model.mjs} for retired names/payloads, required settings, modes and card scenarios. Built-server, multi-peer and live-gated coverage are not implementation sign-off; use TESTING.md, isolated nodes and vault rules. No provider keys used.
