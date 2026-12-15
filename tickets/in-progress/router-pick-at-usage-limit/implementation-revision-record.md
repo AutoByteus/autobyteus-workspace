@@ -19,7 +19,7 @@
 | IR-013 | ARCH-REV-019–021 | AR-035/036 resolved, AR-037 | Approved solution revision | SR-030/031/032 DEC-032, CRR-017 | Pass CRR-018 |
 | IR-014 | CRR-019 after API-REV-007 | CR-012/013, F-771-06 | Local Fix | DEC-026/027/032, SR-030/031/032, ARCH-REV-021 | Pass CRR-020 |
 | IR-015 | CRR-021 after API-REV-008 | CR-012 reopened, F-771-07 | Local Fix | DEC-027/032/033, ARCH-REV-021 | Pass CRR-022 |
-| IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | Ready for targeted source review |
+| IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | [Pass](code-review-report.md) [CRR-024](code-review-revision-record.md), CR-014 resolved |
 
 ## Revision Entries
 
