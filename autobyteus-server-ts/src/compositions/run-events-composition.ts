@@ -111,7 +111,7 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
     const facts = createRunFailureFacts(wiring.memoryDir, id => liveFailureRun(id)?.applicationOwned ?? null);
     const proposals = new SwitchProposals({ chooser, log: proposalLog, failures: wiring.turnFailures, failureOf: turnFailureOf, facts });
     const personSwitches = new PersonSwitchRecorder({ log: proposalLog, switchRecords, failureOf: turnFailureOf, facts });
-    proposalsBinding = configureSwitchProposals(proposals);
+    proposalsBinding = configureSwitchProposals({ proposals, personSwitches });
     const switcher = new LiveAgentRoots({
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {

@@ -1,19 +1,24 @@
+import type { PersonSwitchRecorder } from "./person-switch-recorder.js";
 import type { SwitchProposals } from "./switch-proposals.js";
 
-let configured: SwitchProposals | null = null;
+type Switching = Readonly<{ proposals: SwitchProposals; personSwitches: PersonSwitchRecorder }>;
+let configured: Switching | null = null;
 
-/**
- * Binds the node's switch proposals until `close()` (`startSwitching`, before GraphQL is registered): the card's
- * `switchProposal` query reads them through it.
- */
-export const configureSwitchProposals = (proposals: SwitchProposals): Readonly<{ close(): void }> => {
+/** Both readers are bound together by startSwitching, after Studio constructs its application services. */
+export const configureSwitchProposals = (switching: Switching): Readonly<{ close(): void }> => {
   if (configured) throw new Error("Switch proposals are already configured.");
-  configured = proposals;
-  return Object.freeze({ close: () => { if (configured === proposals) configured = null; } });
+  configured = switching;
+  return Object.freeze({ close: () => { if (configured === switching) configured = null; } });
 };
 
-/** The node's switch proposals; throws on a server that did not compose them (never answered silently). */
-export const requireSwitchProposals = (): SwitchProposals => {
-  if (!configured) throw new Error("Model Routing is not composed on this server");
+export class SwitchingNotComposed extends Error {
+  constructor() { super("Model Routing is not composed on this server"); }
+}
+
+const requireSwitching = (): Switching => {
+  if (!configured) throw new SwitchingNotComposed();
   return configured;
 };
+
+export const requireSwitchProposals = (): SwitchProposals => requireSwitching().proposals;
+export const requirePersonSwitchRecorder = (): PersonSwitchRecorder => requireSwitching().personSwitches;

@@ -25,12 +25,11 @@ export type RunFailureFacts = Readonly<{
  * view with `proposal: null` means nothing is usable now.
  */
 export type SwitchProposalView = Readonly<{
-  status: "asking" | "ready";
   proposal: ProposedLaunch | null;
   proposedBy: ProposedBy | null;
   reason: string | null;
   routerFailure: string | null;
-}>;
+}> & (Readonly<{ status: "ready" }> | Readonly<{ status: "asking"; askUntil: number }>);
 
 /** The run's agent, as the listener described it (`describeRun`). */
 export type ProposalSubject = Readonly<{
@@ -93,10 +92,22 @@ export class SwitchProposals {
     const failure = this.dependencies.failureOf(facts.memoryDir, turnId);
     const failed = failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : undefined;
     const pick = await this.dependencies.chooser.fallbackLaunch(facts.agentDefinitionId, true, failed);
-    const asking = failure?.errorKind === USAGE_LIMIT_ERROR_KIND
-      && usageLimitAction(readModelRoutingMode(), facts.applicationOwned) === "propose"
-      && this.now() < failure.ts * 1000 + CARD_ASKS_FOR_MS;
-    return Object.freeze({ status: asking ? "asking" : "ready", proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null,
-      reason: pick?.reason ?? null, routerFailure: null });
+    const choice = { proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null, reason: pick?.reason ?? null, routerFailure: null };
+    if (failure?.errorKind === USAGE_LIMIT_ERROR_KIND && usageLimitAction(readModelRoutingMode(), facts.applicationOwned) === "propose") {
+      const askUntil = failure.ts * 1000 + CARD_ASKS_FOR_MS;
+      if (this.now() < askUntil) return Object.freeze({ ...choice, status: "asking", askUntil });
+    }
+    return Object.freeze({ ...choice, status: "ready" });
+  }
+
+  /** The app picker cannot refresh an interim pick. Poll the same card until ready, never starting a new window (DEC-022). */
+  async settledProposalFor(root: RunRootRef, agentRunId: string, turnId: string): Promise<SwitchProposalView> {
+    let view = await this.proposalFor(root, agentRunId, turnId);
+    while (view.status === "asking") {
+      const remaining = view.askUntil - this.now();
+      if (remaining > 0) await new Promise<void>((resolve) => setTimeout(resolve, Math.min(1_000, remaining)));
+      view = await this.proposalFor(root, agentRunId, turnId);
+    }
+    return view;
   }
 }

@@ -28,11 +28,11 @@ const metadata = (overrides: Partial<AgentRunMetadata> = {}): AgentRunMetadata =
 });
 
 describe("The Model Router agent's tools per runtime (AC-011)", () => {
-  it("the shipped template is internal and lists exactly its tools: no shell, no collaboration tools", async () => {
+  it("the shipped template is internal and lists exactly its tools: shell included, no collaboration tools", async () => {
     const config = JSON.parse(await fs.readFile(path.join(templateDir, "agent-config.json"), "utf8")) as { internal?: boolean; toolNames: string[] };
     expect(config.internal).toBe(true);
     expect(config.toolNames).toEqual([
-      "list_available_agent_runtimes", "propose_runtime_and_model", "search_web", "read_url", "read_file", "write_file", "edit_file",
+      "list_available_agent_runtimes", "propose_runtime_and_model", "search_memory", "search_web", "read_url", "read_file", "write_file", "edit_file", "run_bash",
     ]);
   });
 
@@ -43,7 +43,12 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(instructions).toContain('starts with "Runtime request <id>"');
     expect(instructions).toContain("Answer with `propose_runtime_and_model`");
     expect(instructions).toContain("`agent` (as listed), `runtime`, `model`, `settings`, `taskKind` and `reason`");
-    expect(instructions).toContain("semantic memory");
+    expect(instructions).toContain("Use your file tools and the terminal to read, organize and update your semantic memory.");
+    expect(instructions).toContain("Keep your knowledge in one file");
+    expect(instructions).toContain("When the user asks you to learn from earlier work");
+    expect(instructions).toContain("with `search_memory`");
+    expect(instructions).toContain("ask before recording");
+    expect(instructions).toContain("Answer every request in one turn and do not ask questions in it");
     expect(instructions).not.toMatch(/submit_runtime_switch|submit_launch_choices/);
   });
 
@@ -60,9 +65,9 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(ordinary).not.toHaveProperty("systemRunOwner");
   });
 
-  it("all runtimes: without a member context the requested tools are the template list plus the platform-given search_memory (no send_message_to, delegate_task, get_handoff_rules)", async () => {
+  it("all runtimes: without a member context the requested tools are the template list with search_memory only once (no send_message_to, delegate_task, get_handoff_rules)", async () => {
     const exposure = buildRuntimeAgentToolExposure(await templateTools(), null);
-    expect(exposure.requestedToolNames).toEqual([...(await templateTools()), "search_memory"]);
+    expect(exposure.requestedToolNames).toEqual(await templateTools());
     expect(exposure.sendMessageToEnabled).toBe(false);
     expect(exposure.enabledTaskDelegationToolNames).toEqual([]);
     expect(exposure.getHandoffRulesEnabled).toBe(false);
@@ -83,8 +88,4 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(tooling.allowedTools).toEqual([]);
   });
 
-
-  it("AutoByteus: the run gets only the listed tools, with no shell tool", async () => {
-    expect((await templateTools()).some((name) => name === "run_bash")).toBe(false);
-  });
 });

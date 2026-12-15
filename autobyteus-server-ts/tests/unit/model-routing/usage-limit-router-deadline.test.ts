@@ -45,6 +45,7 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
       getAgentRun: () => run as never, resolveCommandReadyAgentRun: async () => run as never,
     },
   });
+  const startup = vi.spyOn(agent, "ensureRun");
   const readNodeRuntimes = async () => nodeFacts();
   const exhaustion = { isExhausted: (runtime: string) => runtime === data.runtimeKind ? { until: "2099-01-01T00:00:00Z" } : null };
   const router = new ModelRouter({ ...requestFacts, agent, exhaustion, readNodeRuntimes,
@@ -84,6 +85,8 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
     expect(Date.parse(stored!.at) - started).toBe(35_000);
   } finally {
     ready.resolve();
+    // The request deadline does not cancel the shared agent startup. Join its state-file write before removing the directory.
+    await Promise.all(startup.mock.results.map(result => result.value));
     await fs.rm(dir, { recursive: true, force: true });
   }
 }, 15_000);

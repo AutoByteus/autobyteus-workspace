@@ -12,7 +12,7 @@ const settings = (values: Record<string, string | undefined>) =>
   vi.spyOn(appConfigProvider, "config", "get").mockReturnValue({ get: (key: string) => values[key] } as never);
 const ROUTER = { [MODEL_ROUTER_RUNTIME_SETTING_KEY]: "claude_agent_sdk", [MODEL_ROUTER_MODEL_SETTING_KEY]: "sonnet" };
 
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("readModelRoutingMode", () => {
   it("absent means on; on is effective only with a router; auto-approve only while effectively on", () => {
@@ -123,6 +123,32 @@ describe("SwitchProposals", () => {
     await expect(proposals({ now }).service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "ready" });
     // An application's run is never switched behind the app: it is still asked with auto-approve on.
     await expect(proposals({ now, applicationOwned: true }).service.proposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "asking" });
+  });
+
+  it("an application opened at +10 s waits for the stored pick at +25 s, even with auto-approval", async () => {
+    settings({ ...ROUTER, [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
+    vi.useFakeTimers({ now: FAILED_AT_S * 1000 + 10_000 });
+    const h = proposals({ get now() { return Date.now(); }, applicationOwned: true });
+    const received = vi.fn();
+    const pending = h.service.settledProposalFor(root, "run-a", "turn-1").then(received);
+    await vi.advanceTimersByTimeAsync(14_999);
+    expect(received).not.toHaveBeenCalled();
+    await h.service.propose(event, { ...subject, runKind: "application_owned" });
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(received).toHaveBeenCalledWith(expect.objectContaining({ status: "ready", proposal: ROUTER_PICK }));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("sleeps only to the failure's +40 s boundary, then answers immediately with history", async () => {
+    settings({ ...ROUTER });
+    vi.useFakeTimers({ now: FAILED_AT_S * 1000 + 39_900 });
+    const h = proposals({ get now() { return Date.now(); }, applicationOwned: true });
+    const answer = h.service.settledProposalFor(root, "run-a", "turn-1");
+    await vi.advanceTimersByTimeAsync(100);
+    await expect(answer).resolves.toMatchObject({ status: "ready", proposal: HISTORY });
+    await expect(h.service.settledProposalFor(root, "run-a", "turn-1")).resolves.toMatchObject({ status: "ready", proposal: HISTORY });
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("an unknown run reads as nothing usable", async () => {

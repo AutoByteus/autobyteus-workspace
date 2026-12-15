@@ -4,11 +4,11 @@
  */
 import { findAvailableAgentRuntimesService, AvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 import { getProcessProviderRelayAccess } from "../credential-proxy/provider-relays/provider-relay-process-access.js";
-import { PROCESS_FALLBACK_LAUNCH } from "../launch-preferences/launch-fallback-ports.js";
 import { getLlmProviderService } from "../llm-management/llm-providers/services/llm-provider-service.js";
 import { createProviderUsageReaders } from "../llm-management/provider-usage/provider-usage-readers.js";
 import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import type { ConversationSwitchSources } from "../model-routing/services/conversation-switch-options.js";
+import { requirePersonSwitchRecorder, requireSwitchProposals } from "../model-routing/services/switch-proposals-binding.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { AgentRuntimeSignInReader } from "../runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import { createAgentRuntimeStrategies } from "../runtime-management/agent-runtimes/strategies/create-agent-runtime-strategies.js";
@@ -27,7 +27,12 @@ export const studioConversationSwitchSources = (): ConversationSwitchSources => 
     readWithSettings: async () => requireStudioRuntimeReport().readWithSettings(),
     readRuntime: async (runtimeKind) => requireStudioRuntimeReport().readRuntime(runtimeKind),
   },
-  suggest: (agentDefinitionId, failed) => PROCESS_FALLBACK_LAUNCH.fallbackLaunch(agentDefinitionId, true, failed),
+  proposals: {
+    async proposalFor({ root, agentRunId, turnId }) {
+      return (await requireSwitchProposals().settledProposalFor(root, agentRunId, turnId)).proposal;
+    },
+  },
+  switchRecorder: { record: async (input) => requirePersonSwitchRecorder().record(input) },
 });
 
 /**
@@ -54,6 +59,12 @@ export const standaloneConversationSwitchSources = (input: Readonly<{
   });
   return {
     runtimes: { readWithSettings: () => report.readWithSettings(), readRuntime: (runtimeKind) => report.readRuntime(runtimeKind) },
-    suggest: async (agentDefinitionId, failed) => (await chooser.fallbackLaunch(agentDefinitionId, true, failed))?.launch ?? null,
+    proposals: {
+      async proposalFor({ agentDefinitionId, failed }) {
+        const pick = await chooser.fallbackLaunch(agentDefinitionId, true, failed);
+        return pick ? { ...pick.launch, llmConfig: null } : null;
+      },
+    },
+    switchRecorder: { record: async () => {} },
   };
 };

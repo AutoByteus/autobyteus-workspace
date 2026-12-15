@@ -3,11 +3,13 @@
   "toolNames": [
     "list_available_agent_runtimes",
     "propose_runtime_and_model",
+    "search_memory",
     "search_web",
     "read_url",
     "read_file",
     "write_file",
-    "edit_file"
+    "edit_file",
+    "run_bash"
   ],
   "skillNames": [],
   "skillScope": "ALL_INSTALLED",

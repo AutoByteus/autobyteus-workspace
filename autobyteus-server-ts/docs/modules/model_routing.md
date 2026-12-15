@@ -129,8 +129,11 @@ until its reset). A skipped default becomes a launch note.
   not `RuntimeChoice`, which is `runtime_model`).
 - **Knowledge** is the router's own, in its semantic memory; no code reads a
   knowledge file. Its template (`built-in-agents/templates/model-router/`) has
-  one "Runtime requests" section and may merge an old `knowledge.md` into its
-  memory.
+  one "Runtime requests" section and names the semantic memory file into which
+  the router merges an old workspace `knowledge.md`. Its tools include
+  `run_bash` and `search_memory`. Learning from work journals is on the
+  user's request only: summarize and ask before recording, never as part of
+  answering a runtime request.
 - **The agent** (`services/model-router-agent.ts`). One run per node, created on
   first need from the built-in definition `autobyteus-model-router`, stored in
   `<appData>/model-routing/model-router-agent.json` with its launch; reused
@@ -239,8 +242,17 @@ agentRunId, turnId): SwitchProposal!` with `status: ASKING | READY`,
 statistics, the switch records and the launch history, and binds them for the
 process (`configureModelRouting`/`findModelRouting`).
 `compositions/run-events-composition.ts` builds the chooser, the proposal log,
-`SwitchProposals` (bound) and `PersonSwitchRecorder` (given to the failed-turn
-continuation). `build-studio-server.ts` releases them on shutdown.
+`SwitchProposals` and `PersonSwitchRecorder`, bound together. The failed-turn
+continuation also receives the recorder directly. `build-studio-server.ts` releases them on shutdown.
+
+Studio application conversations resolve both bindings at use time. The SDK
+picker cannot refresh an interim suggestion, so `settledProposalFor` polls
+the card until ready (at most until the failure's 40-second deadline).
+The picker keeps the proposal's settings only for a listed model. After a
+committed switch for a failed turn, the application binding records the
+person's choice against the same agent or Team member. The standalone
+application host has neither a router nor a switch log: its picker reads
+history immediately and it records nothing.
 
 ## Tests
 

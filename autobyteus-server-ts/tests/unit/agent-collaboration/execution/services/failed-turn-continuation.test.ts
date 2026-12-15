@@ -24,17 +24,18 @@ describe("FailedTurnContinuation", () => {
     switchAgentRuntime: vi.fn(async (_request: unknown) => (input.switched ?? { kind: "switched" }) as never),
   });
   /** autobyteus-771 AR-009: the person's switch records the continuation asks for. */
-  let personSwitches: { record: ReturnType<typeof vi.fn> };
+  const recorder = () => ({ record: vi.fn(async () => undefined) });
+  let personSwitches: ReturnType<typeof recorder>;
   const ROOT = { kind: "agent", runId: "run-1" } as const;
   const click = (target: ReturnType<typeof targetOf>, extra: Record<string, unknown> = {}) =>
-    new FailedTurnContinuation({ claims, personSwitches: personSwitches as never })
+    new FailedTurnContinuation({ claims, personSwitches })
       .continueTurn({ target: target as never, root: ROOT, turnId: "turn-1", switchTo: null, ...extra } as never);
 
   beforeEach(() => {
     run = new RunTraceFixture("failed-turn-continuation-");
     run.user("turn-1").failure("turn-1");
     claims = new TurnFailureClaims(new AgentRunMemoryRecorder());
-    personSwitches = { record: vi.fn(async () => undefined) };
+    personSwitches = recorder();
   });
   afterEach(() => run.cleanup());
 
