@@ -236,7 +236,7 @@ The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plu
 
 | ID | Use cases | Start → end | Governing owner |
 | --- | --- | --- | --- |
-| S-1 dictate | UC-001–003, 008 | button → text in the draft | `voiceDictation` (flow) |
+| S-1 dictate | UC-001–003, 008 | button → text in the draft | `voiceInputStore` (the flow) |
 | S-2 availability | UC-004 | input shown or app foreground → button state | `voiceInputStore` via the home |
 | S-3 phone capture (secondary, at S-1 "capture") | UC-001–007 | `startRecording` → WAV | the app's `VoiceRecorder` (Android) / `ShellVoiceRecorder` (iOS) |
 | S-4 app lifecycle end (event, at S-3) | UC-006 | the app reaches the background (Android `onStop`, iOS `sceneDidEnterBackground`), an audio interruption, a new document in the web host, the web host destroyed (node switch), or the player starting → the recorder cancels → `recordingEnded` (when the page still exists) → the store ends the dictation | Android `VoiceRecordingCoordinator`, iOS `ShellBridgeHandler` (below) |
@@ -298,7 +298,7 @@ The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plu
 
 Pass 1:
 - **"Is Voice Input available":** today the web derives it from the item (`voiceInputStore.ts:48`). After: one owner, `isVoiceInputAvailable` on the node. The web reads `available`, and the web getter's rule is removed.
-- **"Which node dictates":** one owner per runtime, inside its home. `voiceDictation` does not decide it.
+- **"Which node dictates":** one owner per runtime, inside its home. The store's flow does not decide it.
 - **Recording identity:** the page makes it (`shellVoiceCapture`), and the app echoes it. One owner.
 - **The 10-minute limit:** the app only, with `limitReached` read by the flow (its message). One owner.
 - **The phone's microphone permission:** the app only. The web never asks `navigator.permissions` on the phone (`webAudioCapture` is not used there).
@@ -365,7 +365,7 @@ Pass 2: nothing new.
 | Removed | Replaced by |
 | --- | --- |
 | `localVoiceInput.ts` | `computerDictationHome.ts` |
-| `voiceRecording.ts` | `voiceDictation.ts` and `webAudioCapture.ts` |
+| `voiceRecording.ts` | the flow in `voiceInputStore.ts`, and `webAudioCapture.ts` |
 | the web availability rule (`voiceInputStore.ts:48`) and the extension-list read for availability | N-1 |
 | the desktop's transcription through the generic action route | N-2 |
 | the comment "voice on the phone is a later stage" | — |
