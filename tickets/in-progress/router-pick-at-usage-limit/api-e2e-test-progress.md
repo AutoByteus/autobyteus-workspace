@@ -328,3 +328,21 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 16:21:14 | API-01R9 | Completed | Fail | mr9trace: observer forwards to unmodified cancelRequests. During first post-crash call, termination.ts:198 canonical status → offline → cancelRequests. Observer removed. |
 | 16:21:22 | API-08R9 | Started | - | test-catalog after b11b915cde |
 | 16:21:31 | API-08R9 | Completed | Pass | UL targeted compiler diagnostics zero and catalog OK 3643 in 65 groups. MR private observer restored. |
+| 16:38:46 | API-00R10 | Started | - | CRR-024 e46cee8bc0 isolated build:full server-only |
+| 16:39:08 | API-00R10 | Completed | Pass | Server-only build:full smoke passed; prompt hashes unchanged vs R9. |
+| 16:39:08 | API-01R10 | Started | - | e46cee8bc0 m10solo one scoped invocation |
+| 16:39:52 | API-01R10 | Completed | Pass | m10solo MR-09 unmodified crash interrupted and next call routed. |
+| 16:39:53 | API-01R10 | Started | - | e46cee8bc0 m10pair one scoped invocation |
+| 16:40:43 | API-01R10 | Completed | Pass | m10pair MR-02 MR-09 unmodified both passed. |
+| 16:40:44 | API-03R10 | Started | - | e46cee8bc0 ust10 one scoped invocation |
+| 16:41:19 | API-03R10 | Completed | Pass | ust10 posted and queued UL-32 stop settled both via terminateAgentRun. |
+| 16:41:20 | API-03R10 | Started | - | e46cee8bc0 uq10 one scoped invocation |
+| 16:42:44 | API-03R10 | Completed | Pass | uq10 continue/disable/replace UL-27/28/29 all passed. Guarded vault CLI check configured. |
+| 16:42:45 | API-04R10 | Started | - | e46cee8bc0 ls16 one scoped invocation |
+| 16:43:24 | API-04R10 | Completed | Fail | ls16 qualifying Sonnet 5.5 search returned lesson, both discovery reads and switch, no write before proposal; absent saved text. F-771-09. Run independent Team queue. |
+| 16:43:24 | API-04R10 | Started | - | e46cee8bc0 qs16 one scoped invocation |
+| 16:44:12 | API-04R10 | Completed | Pass | qs16 UL-31 V37 and V52 double prime: search, list full/focused then save and propose; both ready. |
+| 16:44:13 | API-02R10 | Started | - | e46cee8bc0 peer10 one scoped invocation |
+| 16:44:34 | API-08R10 | Started | - | UL diagnostics and test catalog |
+| 16:44:36 | API-08R10 | Completed | Pass | UL targeted compiler diagnostics zero and catalog OK. |
+| 16:46:01 | API-02R10 | Completed | Pass | peer10 direct paired rebuilt hosts RC-03/39/40/41: 4 passed; slow, silent, inactive and agent/team routing. |

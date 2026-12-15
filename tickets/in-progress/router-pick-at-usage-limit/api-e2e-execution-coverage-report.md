@@ -519,3 +519,48 @@ Durable changes at f63a3872b3: autobyteus-server-ts/tests/e2e/run-events/usage-l
 | Durable regressions | 75% | 90% | Cold regression guarded and confirmed, MR-09 catches actual regression. |
 
 **Fail 75.0% → 77.1% (540/7). Broader validation Required, partial.** Focused failure-origin review only. Next Round: MR-09 alone and with MR-02, stop/interrupt/queue controls, repeat affected live boundaries if restoration path changes. Then RC-03/39/40/41, UL-18 delegated roots, UL-20/30/24 ordering, 844 SW/TM and standalone switch surface, TFC continuation and V33–36 rendering, final repository gates, fresh frozen macOS build and isolated desktop instance. Not claimed as passes. Signing/other platforms Not Tested (runner-only).
+
+## API-REV-010 — CRR-024 IR-016
+
+Large / High. Source 69e2f9795e at e46cee8bc0 (review at 2887633359). Reuse 198 focused server checks IMP-59 and prepared types/guards IMP-60 for unchanged paths. E1 disposable macOS clone, clean as API-01R10-restore.log. One scoped worker, no personal data or 848 devices.
+
+### Cases
+
+| Case | Outcome | Evidence |
+|---|---|---|
+| API-00R10 | Pass | API-01R10-restore.log build:full sanitized bootstrap. Both live prompt hashes unchanged from IR-015. |
+| API-01R10 MR-09 solo then MR-02 + MR-09 | Pass | API-01R10-restore.log m10solo/m10pair. No test change. Crash reason interrupted, next delegation reached CLI and routed in 1,704/1,735 ms. Seven MR-09 requests received, all status active, throw recovered, replacement launch worked. No leftover. **F-771-08 resolved**. |
+| API-03R10 UL-32 / 27–29 SR-028 | Pass | API-03R10-queue.log ust10/uq10. Two ASKING and one posted. terminateAgentRun interrupted both, disabling or replacing closed both with matching reason, history on both, no late second post. Continuing the waiting turn early leaves it closed and only the first receives the proposal. |
+| API-04R10 DEC-033 UL-16 | **Fail** | API-04R10-sonnet.log ls16:3–113 and final supporting trace. Fresh Sonnet 5.5 switch used the journal at +12,915 ms but **did not write** before the proposal (F-771-09). Manual continuation not reached. |
+| API-04R10 DEC-033 UL-31 V37'' V52'' | Pass | API-04R10-sonnet.log qs16:114 onward. Separate fresh Team. Search with exact earlier run and lesson, both lists, persisted knowledge, proposal. 592→580 s. Second read succeeded, both READY, exhausted-only model avoided. Wrote after listing but before proposing; valid per CRR-023. |
+| API-08R10 | Pass delta | ae376f2ba8: autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts adds UL-32 stop and checks learning before proposal without ordering against list. Targeted diagnostic zero (tsconfig.tests.json) and test catalog 3643 files / 65 groups OK. |
+| API-02R10 UC-004/007/008 | Pass | API-02R10-peers.log peer10. Rebuilt signed loopback pair RC-03/39/40/41, 4 passed. Off and signed-out reasons, agent and Team choices on beta. Slow accepted +22,789 ms, silent +30,561 ms MODEL_ROUTER_FAILED with history card, no copy. Both hosts stopped, root removed. |
+
+### F-771-09 — journal match used in the decision, not saved before proposing
+
+UC-002; REQ-002/005 context; DEC-027/032/033, SR-025 B, V37'' learning condition and contract §6. CRR-023 explicitly requires a journal search and reading the match, then writing the lesson **before the proposal**. The order of writing relative to listing is not a gate. This is a separate miss from F-771-07: the agent searched and used the finding, but did not save it.
+
+- Reproduce with API-01R10-restore.log:1–8 and API-04R10-sonnet.log:1–4, test ae376f2ba8:1754–1767 and :1771–1801. Scoped test vault Anthropic provider configured, synthetic isolated node. The catalog guard resolved Claude Agent SDK sonnet to claude-sonnet-5-5. Prior journal indexed and returned by exact run ID before a scripted Codex limit. Real router, empty knowledge. No rerun of ls16.
+- Full prompt line in receipt; +592 s left at dispatch. Failed cat of missing file → search_memory (inline Marigold entry including outcome) → full list → Claude focused list with reasoning_effort → successful proposal referencing that exact outcome. No write operation of any kind before proposal. File still empty at switch, index −1 vs search 1; not a missed Bash heredoc or order-dependent detector. No claim about any later actions. No time pressure, router shutdown, CLI error after the initial expected miss or rejected answer. No manual follow-on in this run.
+- Contrast qs16, same host build and model, separate scenario: successful Bash write *after* full and focused list *before* proposal, accepted by the very same assertion. IR-015 ls9/10/11 and qt1 traced earlier successful writes. Request text and template hashes match IR-015. Not evidence of a fault in IR-016 activation handling. The qualifying miss prevents a pass under DEC-033 even though the switch worked.
+- Preliminary **Design Impact** on autonomous learning reliability (DEC-027), following CRR-021/022's direction for another qualifying miss after explicit mandatory wording. Request focused failure-origin review by code_reviewer; recommend solution_designer after adjudication. Not a request to add a platform file reader, relax acceptance, or repeat inference until it passes.
+
+### Acceptance-Criteria Proof — API-REV-010
+
+- UC-004 W18 F-771-08 and SR-028: recovery proven in both test orders and real posted/queued stop/disable/replace. Peer branch independently verified, stable history fallback on timeout.
+- UC-001/002: UL-31 passes for two near-simultaneous Team failures, V52'' and discovery; UL-16 **Fail** for cold recording. No new V32 teaching or manual-tap claim: retain API-04S9-sonnet.log kt1–3 and ls11 for unchanged prompt, not proof of cold autonomous reliability. No real quota depletion.
+- UC-003/005–008 prior controls as in API-REV-009. No migration or UI delta. Residuals unchanged: thrown peer start until restart, app refresh FU-002, relay idle >5 min not tested. No personal data, emulator or phone, no active test left. Private scratch retained; only sanitized receipt excerpts checked in.
+
+### Confidence and disposition
+
+| Category | Repository | After broader checks | Basis |
+|---|---:|---:|---|
+| Requirements | 90% | 50% | Activation repair passed, required live write missing. |
+| Directness | 95% | 95% | Matched lines, actual file state and ordered calls plus switch and peer receipts. |
+| Integration realism | 90% | 90% | Live Sonnet, real nodes, scripted limits/CLI crash. |
+| Environment | 75% | 75% | Scoped builds; frozen release proof due. |
+| Failure/lifecycle | 95% | 95% | Old offline, pending, stop, interruption, replacement and deadline controls. |
+| User surfaces | 90% | 90% | Chrome and production phone layout previously, installed instance outstanding. |
+| Durable regressions | 90% | 90% | MR-09, new UL-32, updated cold detector catches missing write. |
+
+**Fail 89.3% → 83.6% (585/7). Broader Required, partial.** Focused failure-origin review, not passing-test review. Next Round after adjudication: recheck F-771-09 and affected boundaries on approved evidence basis first. Then outstanding API-REV-009 items UL-18 delegated roots, UL-20/30/24, app SW/TM and standalone switch surface, TFC continuation and V33–36 rendering, final gates, fresh frozen macOS build and isolated desktop. These are deferred until the failed candidate is resolved; not claimed as passes. Signing and non-host platforms Not Tested (runner-only).

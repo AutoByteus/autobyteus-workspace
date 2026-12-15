@@ -54,3 +54,7 @@ Large / High CRR-020 IR-014 031f78f898 handoff a44a295ad7. Prior API-REV-007 Fai
 ### API-REV-009 — Sonnet recovery, delegation cancellation
 
 Large / High CRR-022 IR-015 6f565ebc55, ccf1672dbb. Prior Fail 80.7% → **Fail 77.1%**. F-771-07 cold study restored, immediate search and lesson before proposal on all cold runs; V32 three fresh trials, UL-31, UL-16 with manual accepted. See API-04S9-sonnet.log and report for two diagnostic failures and literal order caveat. Test b11b915cde. New F-771-08: MR-09 first valid request after a crash inherited instead of routing, reproduced alone with trace (API-01R9-recovery.log). Broader Required, partial. Request focused failure-origin review by code_reviewer, recommend implementation_engineer; recheck restoration then outstanding list in report. No successful-test review yet.
+
+### API-REV-010 — restoration fixed; autonomous save missed
+
+Large / High CRR-024 IR-016 69e2f9795e handoff e46cee8bc0. Prior Fail 77.1% → **Fail 83.6%**. F-771-08 resolved MR-09 solo and after MR-02, UL-27/28/29/32 and RC-03/39/40/41 passed. Tests ae376f2ba8. API-04R10-sonnet.log: qualifying ls16 successful search and use but no write before proposal; separate Team qs16 passed. F-771-09, preliminary Design Impact DEC-027 per CRR-021/022. Request focused failure-origin review by code_reviewer, recommend solution_designer after review. Broader Required, partial. Cases, proof and next-round list in execution report. No successful-test review yet.

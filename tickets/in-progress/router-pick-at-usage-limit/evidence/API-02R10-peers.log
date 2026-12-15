@@ -1,0 +1,76 @@
+API-02R10 | e46cee8bc0 2026-12-15 E1 macOS as API-01R10-restore.log. Two signed peer hosts loopback, scripted AGY. Selected fields from remote-two-server-receipt.json only.
+rc=autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+agy REMOTE_E2E_EVIDENCE_DIR="$D/peer10" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${rc#*/}" --no-watch --maxWorkers=1 -t 'RC-03 |RC-39 |RC-4[01] '
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; ther
+     ✓ RC-39 autobyteus-32 AC-005: unconfigured or inactive router: missing defaults wait at cards, with beta’s reason  3597ms
+     ✓ RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result
+     ✓ RC-41 autobyteus-32 QR-001/AC-005: a slow router answer within the bound starts the copy (past the former 20 s request bound); a router that does not answer is refused MODEL_ROUTER_FAILED
+ Test Files  1 passed (1)
+      Tests  4 passed | 66 skipped (70)
+   Duration  102.76s (transform 370ms, setup 125ms, import 435ms, tests 101.71s, environment 0ms)
+{
+  "off": [
+    [
+      "NO_DEFAULT_RUNTIME",
+      {
+        "state": "off"
+      }
+    ],
+    [
+      "NO_DEFAULT_RUNTIME",
+      {
+        "state": "off"
+      }
+    ]
+  ],
+  "inactive": "SIGNED_OUT",
+  "agent": [
+    "blank_slate: runs on Antigravity CLI / alt-model, chosen by the Model Router (writing): Gemini has limit left on beta."
+  ],
+  "team": [
+    "lead: runs on Antigravity CLI / alt-model, chosen by the Model Router (writing): Gemini has limit left on beta."
+  ],
+  "decisions": 2,
+  "slow": {
+    "elapsedMs": 22789,
+    "notes": [
+      "blank_slate: runs on Antigravity CLI / alt-model, chosen by the Model Router (writing): Slow but valid."
+    ]
+  },
+  "failed": {
+    "text": "Waiting for the person to choose a runtime for blank_slate on node \"beta-node\" (1 agent). You will be told when it starts or is cancelled; do not delegate it again.",
+    "elapsedMs": 30561,
+    "answer": {
+      "accepted": false,
+      "code": "MODEL_ROUTER_FAILED",
+      "message": "no valid answer by the delegation deadline",
+      "target": {
+        "kind": "agent",
+        "name": "Blank Slate"
+      },
+      "agentName": "Blank Slate",
+      "needsLaunch": [
+        {
+          "address": "/blank_slate",
+          "name": "Blank Slate",
+          "why": "router_failed",
+          "detail": "no valid answer by the delegation deadline",
+          "suggestion": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "alt-model",
+            "llmConfig": null,
+            "proposedBy": "agent_history",
+            "reason": null
+          }
+        }
+      ],
+      "nodeId": "srv_m88azQWYr6aZrr-f5coxw5KGbvxMaQPs"
+    }
+  },
+  "cleanup": {
+    "rootRemoved": true,
+    "serversStopped": true,
+    "leftoverAgy": [],
+    "errors": []
+  }
+}
