@@ -3,7 +3,6 @@ import type { ApplicationEngineStatus } from "@autobyteus/application-sdk-contra
 import type { ApplicationBundleService } from "../../application-bundles/services/application-bundle-service.js";
 import type { ApplicationStorageLifecycleService } from "../../application-storage/services/application-storage-lifecycle-service.js";
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
-import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import type { ApplicationStopMarks } from "../../application-orchestration/stores/application-stop-marks-store.js";
 import { ApplicationStoppedError } from "../domain/application-stopped-error.js";
@@ -26,6 +25,7 @@ import {
   type ApplicationEngineRuntimeHandle,
 } from "./application-engine-state-registry.js";
 import { ApplicationEngineContextCapabilityHandler } from "./application-engine-context-capability-handler.js";
+import type { ApplicationBackendConfiguration } from "./application-engine-context-capability-handler.js";
 import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 import { runApplicationEngineControlRequest } from "./application-engine-control-request.js";
 
@@ -39,7 +39,7 @@ export class ApplicationEngineLauncher {
     storageLifecycleService: ApplicationStorageLifecycleService;
     orchestrationHostService: ApplicationOrchestrationHostService;
     agentStreamingService: ApplicationAgentStreamingService;
-    applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+    applicationConfiguration: ApplicationBackendConfiguration;
     /** autobyteus-752: the backend's `context.computers`. */
     computers: Pick<ApplicationComputerService, "list" | "remove">;
     controller: ApplicationEngineController;
