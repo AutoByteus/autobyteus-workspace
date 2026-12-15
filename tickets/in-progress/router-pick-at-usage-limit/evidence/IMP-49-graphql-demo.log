@@ -1,0 +1,26 @@
+# IMP-49 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-011 ec1471f43c (SR-028, unless noted below)
+Operation, schema and iOS demo (3d50404ebb; unchanged by caller-bound injection ec1471f43c).
+Generated using the repository architecture test's source schema and codegen-local.mjs --schema-file in an exclusive temporary test, without --check for the write. Removed that test. Standard byte comparison + negative schema check from source, disposable HOME:
+python3 - <<'END'
+import os,tempfile,subprocess
+with tempfile.TemporaryDirectory(prefix='771-router-',dir='/private/tmp') as home:
+ env={**{k:os.environ[k] for k in ('PATH','USER','TMPDIR')},'HOME':home,'LANG':'en_US.UTF-8'}
+ raise SystemExit(subprocess.run(['pnpm','-C','autobyteus-server-ts','exec','vitest','run',*["tests/architecture/others/web-generated-graphql-current.test.ts"],'--no-watch'],env=env).returncode)
+END
+
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts (1 test) 3713ms
+     ✓ equals the web codegen output for the current server schema, and the check fails on a changed schema  3585ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  11.87s (transform 5.33s, setup 127ms, import 7.49s, tests 3.71s, environment 0ms)
+IMP-48 includes mobileBuildChecks (8/8). The phone demo has no Settings, so SetModelRoutingTimeLimit joins the settings exclusions.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 autobyteus-ios/scripts/prepare-demo-web.sh --build && diff -qr autobyteus-web/dist-mobile-demo/public autobyteus-ios/DemoWeb
+autobyteus-application-sdk-contracts build: Done
+autobyteus-agent-presentation-contracts build: Done
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-application-frontend-sdk build: Done
+autobyteus-team-stream-contracts build: Done
+The demo answers all 283 compiled operations (handled or listed as unreachable).
+Demo web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-ios/DemoWeb ( 13M).
+Exit 0 including directory comparison. Raw /tmp/771ir11{gen,codegen,demo}. No Xcode or deployment.

@@ -13,7 +13,8 @@
 | IR-007 | Automatic switch visibility | AR-027, AR-028 | Design delta | SR-021–023, ARCH-REV-012/013, DEC-025 | Failed CRR-010 on CR-009 |
 | IR-008 | Code review CRR-010 | CR-009 | Local Fix | SR-021–023, ARCH-REV-013, CRR-010 | CRR-012 closed CR-009; CR-010 still open |
 | IR-009 | CRR-011/012 after API-REV-004 | CR-010 / F-771-04 | Local Fix on revised basis | SR-024, DEC-026, CRR-011/012, API-REV-004 | Passed CRR-013 |
-| IR-010 | CRR-014 after API-REV-005 | CR-011 / F-771-05 | Local Fix | SR-024, DEC-026, CRR-014, API-REV-005 | Ready for targeted source review |
+| IR-010 | CRR-014 after API-REV-005 | CR-011 / F-771-05 | Local Fix | SR-024, DEC-026, CRR-014, API-REV-005 | Pass CRR-015 |
+| IR-011 | ARCH-REV-017 | AR-031–034; AR-026/028 previously resolved | Approved solution revision | SR-025 A/B, SR-027 structure, SR-028 DEC-030, CRR-015, API-REV-006 | Ready for source review |
 
 ## Revision Entries
 
@@ -81,3 +82,9 @@
 - Prior: [CRR-013](code-review-revision-record.md) passed IR-009, CR-010 resolved. Trigger: [CRR-014](code-review-report.md) classified [API-REV-005 F-771-05](api-e2e-execution-coverage-report.md) as CR-011 High. Three guarded fresh readers proposed without reading. REQ-005 / V32, SR-024 DEC-026, original architecture ARCH-REV-011 / SR-020, no new architecture review or DR (N/A).
 - Current authority: [handoff](implementation-handoff.md), `2387e93919..7f129d6645`. agent.md procedure now starts with the read, when to reuse and how to continue if absent. The generic runtime request reminds the router to read before choosing. No file named or read by the application. Template, delegation and switch notice guards updated.
 - IMP-45/46: all three new assertions failed on the prior source, then 43 passed. Both type gates at baseline, project checks passed. Large / High confirmed. Targeted review then three new UL-23 V32 runs plus UL-16 on rebuilt hosts. No new live result claimed.
+
+### IR-011 — Router-owned learning and configurable windows
+
+- Prior: [CRR-015](code-review-revision-record.md) passed IR-010 and [API-REV-006](api-e2e-execution-coverage-report.md) confirmed its scoped live reader. Trigger: [ARCH-REV-014 through 017](architecture-review-revision-record.md), pass at 017; [SR-025 A/B, SR-027 timed structure and SR-028](design-spec.md) with the designer's corrections to ACP classification, caller margins and removal of historical counts. [DEC-027 and DEC-030](requirements-doc.md) supersede earlier history and fixed deadline decisions. AR-026/028 already in IR-006/007. No new code finding; DR N/A.
+- [Current handoff](implementation-handoff.md), 2456b7a540..ec1471f43c. UC-001/002/004/006/007, REQ-005, V32, V37/39/42/43/45–49. In 3d50404ebb: built-in instructions learn on demand before answering; ModelRouter and runtime-request-text no longer read the agent's past. ModelRoutingSettings → server persistence, GraphQL and desktop selector. Failure-relative limit with stored opening record; skip a closed turn at dispatch. Caller budgets reach local admission and signed peer starts with transport/start margins and floor. In ec1471f43c, composition injects the caller bound into TaskDelegation, resolving the new execution/backends reciprocal pair found during self-check.
+- IMP-47…50: unit, fake clock and peer boundaries, rendered Settings, operation generation and compiled demo, type gates and repository checks. Large / High confirmed. Independent source review next. Live autonomous learning, long wall-clock waits, paired versions and post-merge integration still require API/E2E or delivery checks. Not a release.
