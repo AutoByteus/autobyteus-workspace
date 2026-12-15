@@ -1,0 +1,49 @@
+# API-12 reconnect Tue Dec 15 08:20:19 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env AB_WEB=/private/tmp/ab844-api.qVaOwy/mac/autobyteus-web bash /private/tmp/ab844-api.qVaOwy/reattach
+322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/electron.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:92745) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+TimeoutError: locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for locator('[data-nav-key="applications"]') to be visible
+
+ ❯ tests/e2e/page/electron.e2e.test.ts:156:57
+    154|     const main=await waitFor("Electron renderer",()=>pages().find((p:J…
+    155|     await main.waitForLoadState("load");
+    156|     await main.getByRole('button',{name:'Applications',exact:true}).fi…
+       |                                                         ^
+    157|     console.log("PACKAGED",instance.executablePath,instance.instanceId…
+    158|     const before=new Set(pages());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Start at  09:20:20
+   Duration  64.32s (transform 69ms, setup 0ms, collect 85ms, tests 64.06s, environment 0ms, prepare 45ms)
+
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-56939-0e7b",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/tmp/ab844-api.qVaOwy/tmp/autobyteus-isolated-root-FKrDy6",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+# exit 1

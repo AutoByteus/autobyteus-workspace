@@ -1,0 +1,10 @@
+# API-06 add-assertions probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+    const stored = (await conversationOf(environment, search.searchId)).entries.at(-1);
+    expect(stored.kind).toBe("TURN_FAILURE");
+    expect(stored.message.length).toBeGreaterThan(0);
+    expect(await text(errors.locator(".abc-failure-title"))).toBe("An Error Occurred");
+    expect(await text(errors.locator(".abc-failure-guide"))).toBe("Continue to try again, or switch the model.");
+    expect(await errors.locator(".abc-failure-message").innerText()).toBe(stored.message);
+    expect(await errors.locator('[data-testid="agent-chat-switch-model"]').count()).toBe(1);
+    console.log("NONLIMIT",await text(errors),"matches stored failure");
+    await shot("nonlimit.png");

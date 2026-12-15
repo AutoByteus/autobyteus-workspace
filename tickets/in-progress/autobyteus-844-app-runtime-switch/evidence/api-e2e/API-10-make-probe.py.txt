@@ -1,0 +1,7 @@
+# API-10 make-probe.py probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+from pathlib import Path
+src=Path('lr/tests/e2e/page/lead-radar.ui.e2e.test.ts').read_text()
+start=src.index('import fs')
+end=src.index('  it("API-33')
+s=src[start:end].replace('["--no-sandbox", "--disable-dev-shm-usage"]','["--disable-dev-shm-usage","--host-resolver-rules=MAP 192.168.77.31 127.0.0.1"]').replace('height: 1100','height: 900')
+Path('lr/tests/e2e/page/probe.e2e.test.ts').write_text(s+Path('probe').read_text()+'\n});\n')

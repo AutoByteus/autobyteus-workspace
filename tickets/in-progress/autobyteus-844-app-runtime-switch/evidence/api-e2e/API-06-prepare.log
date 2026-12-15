@@ -1,0 +1,26 @@
+# API-06 prepare Tue Dec 15 07:38:10 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/lr; env -i bash -ec npm ci --include=dev --no-audit --no-fund; pnpm -C "$R/check/autobyteus-application-frontend-sdk" build; for pkg in application-{sdk-contracts,backend-sdk,frontend-sdk}; do cp -R "$R/check/autobyteus-$pkg/dist/." "node_modules/@autobyteus/$pkg/dist/"; done; npm run build; npm run package:release; shasum -a 256 release/*.tar.gz
+
+added 69 packages in 2s
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> @autobyteus/application-frontend-sdk@0.4.2 build /private/tmp/ab844-api.qVaOwy/check/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/lead-radar@1.2.2 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/ab844-api.qVaOwy/lr/dist/importable-package
+Generated application root at /private/tmp/ab844-api.qVaOwy/lr/dist/importable-package/applications/lead-radar
+
+> @autobyteus/lead-radar@1.2.2 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.2.2.tar.gz
+sha256 16b7173c37718c96fc4f00def3a4e02078dba7858f8da32d8f7a8a8e892578f6
+16b7173c37718c96fc4f00def3a4e02078dba7858f8da32d8f7a8a8e892578f6  release/lead-radar-1.2.2.tar.gz
+# exit 0

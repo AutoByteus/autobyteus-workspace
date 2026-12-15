@@ -1,0 +1,95 @@
+# API-09 types-server Tue Dec 15 07:47:13 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i pnpm -C autobyteus-server-ts typecheck
+
+> autobyteus-server-ts@0.1.1 pretypecheck /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 128ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
+
+
+> autobyteus-server-ts@0.1.1 typecheck /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.9s
+[typecheck] server tests (tsconfig.tests.json): 900 errors, exit 2, 33.6s
+
+Production files must have no type errors:
+../applications/brief-studio/backend-src/agent-tools/get-brief-context.ts(3,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/agent-tools/get-brief-context.ts(10,89): error TS7006: Parameter '_input' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/agent-tools/get-brief-context.ts(10,97): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-artifact.ts(1,49): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-artifact.ts(4,62): error TS7006: Parameter 'event' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-artifact.ts(4,69): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-failed.ts(1,46): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-run-failed.ts(4,60): error TS7006: Parameter 'envelope' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-failed.ts(4,70): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-orphaned.ts(1,46): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-run-orphaned.ts(4,62): error TS7006: Parameter 'envelope' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-orphaned.ts(4,72): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-started.ts(1,46): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-run-started.ts(4,61): error TS7006: Parameter 'envelope' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-started.ts(4,71): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-terminated.ts(1,46): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/event-handlers/on-run-terminated.ts(4,64): error TS7006: Parameter 'envelope' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/event-handlers/on-run-terminated.ts(4,74): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/graphql/index.ts(5,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/graphql/index.ts(52,3): error TS7006: Parameter 'request' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/graphql/index.ts(53,3): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/index.ts(1,35): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/index.ts(17,21): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(7,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(26,41): error TS7006: Parameter 'member' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(47,48): error TS7006: Parameter 'candidate' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(124,83): error TS2339: Property 'path' does not exist on type '{ updatedAt: string; createdAt: string; }'.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(131,34): error TS2339: Property 'revisionId' does not exist on type '{ updatedAt: string; createdAt: string; }'.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(132,28): error TS2339: Property 'path' does not exist on type '{ updatedAt: string; createdAt: string; }'.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(133,35): error TS2339: Property 'description' does not exist on type '{ updatedAt: string; createdAt: string; }'.
+../applications/brief-studio/backend-src/services/brief-artifact-reconciliation-service.ts(164,45): error TS7006: Parameter 'member' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-projection-service.ts(4,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/services/brief-read-service.ts(1,48): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/services/brief-read-service.ts(46,15): error TS7006: Parameter 'binding' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-read-service.ts(48,13): error TS7006: Parameter 'binding' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-read-service.ts(58,14): error TS7006: Parameter 'left' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-read-service.ts(58,20): error TS7006: Parameter 'right' implicitly has an 'any' type.
+../applications/brief-studio/backend-src/services/brief-review-service.ts(2,48): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/services/brief-run-launch-service.ts(5,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/brief-studio/backend-src/services/run-binding-correlation-service.ts(6,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/domain/lesson-model.ts(6,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/graphql/index.ts(4,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/graphql/index.ts(46,78): error TS7006: Parameter 'request' implicitly has an 'any' type.
+../applications/socratic-math-teacher/backend-src/graphql/index.ts(46,87): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts(8,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts(22,41): error TS7006: Parameter 'member' implicitly has an 'any' type.
+../applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts(34,48): error TS7006: Parameter 'candidate' implicitly has an 'any' type.
+../applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts(103,34): error TS2339: Property 'revisionId' does not exist on type '{ updatedAt: string; createdAt: string; }'.
+../applications/socratic-math-teacher/backend-src/services/lesson-artifact-reconciliation-service.ts(104,28): error TS2339: Property 'path' does not exist on type '{ updatedAt: string; createdAt: string; }'.
+../applications/socratic-math-teacher/backend-src/services/lesson-projection-service.ts(4,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/services/lesson-read-service.ts(1,48): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/services/lesson-runtime-service.ts(5,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+../applications/socratic-math-teacher/backend-src/services/run-binding-correlation-service.ts(6,8): error TS2307: Cannot find module '@autobyteus/application-backend-sdk' or its corresponding type declarations.
+[typecheck] fewer errors than the baseline: tests/unit/application-backend/brief-artifact-startup-catchup.test.ts (1, baseline 2)
+[typecheck] production errors: 53; test-file errors: 847 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1
