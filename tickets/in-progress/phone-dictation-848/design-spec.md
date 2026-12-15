@@ -332,6 +332,7 @@ Pass 2 (after the revision): nothing new.
   - `voiceInputStore → utils/remoteAccess/mobileRuntime` (read once, for the home choice).
 - **Android:** `ShellBridge → ShellBridge.Actions` (its own interface); `MainActivity → VoiceRecordingCoordinator → VoiceRecorder`. No `ShellBridge → VoiceRecorder` edge.
 - **iOS:** `ShellBridgeHandler → ShellVoiceRecorder`; `ShellVoiceRecorder → MediaAudioSession` (`beginRecording`, `end`); the web view controller's navigation delegate → `ShellBridgeHandler` (the new-document end).
+- **Input seam (DEC-012):** `VoiceAudioInput` has one implementation in the app and one in the test target. Principle 8's empty-indirection check (a) allows that: a test needs a fake because the real microphone cannot be used safely here. It is not a test-only branch (DESIGN.md rule 11): production code reads the parameter in every run.
 - **Port check (Principle 8):** `VoiceCapture` has two implementations at a real I/O boundary (web audio, the native app), so it is not empty indirection. `DictationHome` combines a node and a capture per runtime for one consumer, the store; also not empty.
 
 ## Final File Responsibility Mapping
@@ -361,6 +362,9 @@ Pass 2 (after the revision): nothing new.
 | `autobyteus-ios/AutoByteusMobile/Info.plist` | Modify | `NSMicrophoneUsageDescription` |
 | `autobyteus-ios/AutoByteusMobile/Shell/ShellVoiceRecorder.swift` | Add | `AVAudioEngine` and `AVAudioSession`, 16 kHz conversion, WAV, limit, interruption, background |
 | `autobyteus-ios/AutoByteusMobile/Shell/ShellBridgeHandler.swift` | Modify | B-1; owns its `ShellVoiceRecorder` and its ends |
+| `autobyteus-ios/AutoByteusMobile/Shell/ShellVoiceRecorder.swift` (seam, DEC-012) | Modify | takes its audio input as a constructor parameter, `VoiceAudioInput` (a protocol: start a tap delivering PCM buffers, stop). Production's implementation is `DeviceMicrophoneInput` (`AVAudioEngine.inputNode`), in the app. Hosted tests supply a synthetic input from the test target |
+| `ShellBridgeHandler` construction (seam, DEC-012) | Modify | receives a recorder factory from its composition (`WebShellViewController`), which passes the device-microphone one. Hosted tests build the handler with a factory over the synthetic input, so the whole chain from the handler onward stays real |
+| Android `VoiceRecorder` (seam, only if the emulator's `injectAudio` is unavailable) | Modify | the same: a `VoiceAudioInput` parameter whose production implementation is `AudioRecord`; the coordinator is built with a recorder factory |
 | `autobyteus-ios/AutoByteusMobileCore/Media/MediaAudioSession.swift` | Modify | `beginRecording()`; the one category writer |
 | `autobyteus-server-ts/docs/design/node_access_model.md` | Modify | NA-7 adds: dictation routes `/rest/voice-input*` for owners and phones. New NAS rows for: a phone reads availability; a phone transcribes; a phone on another extension action gets 403; a peer on dictation gets 403 |
 | `autobyteus-server-ts/docs/modules/extensions.md`, `autobyteus-web/docs/remote_access.md` | Modify | dictation on the phone |
