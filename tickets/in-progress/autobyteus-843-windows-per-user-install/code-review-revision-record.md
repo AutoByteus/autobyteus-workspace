@@ -161,3 +161,28 @@ None open.
 - Material score or classification changes: none; Small / High kept
 - Recommended recipient: `/api_e2e_engineer`
 - Remaining risks or uncertainty: whether Windows reaches its own Serve name, and real tailnet pairing, are AC-10 on the founder's PC (DEC-8); AC-11 after beta.3; DEC-6 residual.
+
+### CRR-006 — Test-code review after API-REV-002: Not Applicable
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (Round 2 section on top)
+- Review entry point and round: proportional test-code review, round 2
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E, `api-e2e-execution-coverage-report.md` (API-REV-002, Pass, 95%, cases API-843-18…25), commit `5c238c0c69`
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: DR-001
+- Prior authoritative result: Pass 10 (CRR-005)
+- Current authoritative result: test review `Not Applicable`
+- What changed in the review result and why: API/E2E changed no durable test (`git diff --stat 8a56e6876f..5c238c0c69 -- . ':!tickets'` is empty)
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the target advanced to `0c6fd3a63b`, where `autobyteus-web/docs/remote_access.md` also changed (+6); integrated gates on the actual merge; AC-11 after beta.3; DEC-6 residual.
