@@ -17,7 +17,7 @@ The plan: what must be proven, how, the decisions about existing tests, and the 
 - Code Review Revision Record: `code-review-revision-record.md`
 - Delivery Revision Record / Relevant Delivery Revision IDs: `N/A — not applicable` (first validation round)
 - API/E2E Revision Record (created after the first completed result): `api-e2e-revision-record.md`
-- Current API/E2E Revision ID: `N/A` until the first result is recorded
+- Current API/E2E Revision ID: `API-REV-001`
 - Current Investigation Round: Round 1 of ticket `private-network-nas08-container-tests` (Task autobyteus-107 / Task 98 Round 12, urgent)
 - Trigger: implementation handoff, direct route (Small / Low), from `/implementation_engineer` (run id `implementation_engineer_81aab3b5e4b34125bf19dda3a3414e5c`)
 - Prior Investigation Reviewed: `None` for this ticket. I read the implementation handoff's text (summary, Checks Run) when it arrived, but I wrote the Independent Group Pick below from the diff, `TEST-CATALOG.md` and my own searches, before I read `implementation-coverage-investigation.md`. (Rounds 10 and 11, tickets `module-dependency-r10-gemini-helper-endpoint` and `module-dependency-r11-node-visibility-settings`, are the model for the method; their lessons are in my semantic memory.)
@@ -158,7 +158,9 @@ None.
 
 | Issue | Classification | Evidence | Recommended Owner |
 | --- | --- | --- | --- |
-| (filled in after the run) | | | |
+| The container family and the other known-red cases of the server unit suite (21 cases in five files in my unprivileged sandbox; the implementer's root-mapped run also saw `unreadable-package-root` and `app-config`) are red on the base too and are not touched by this ticket. | none for this ticket (out of scope, existing follow-up) | API-11a/11b/11c, `follow-ups.md` FU-001 (the implementer's row; my first-hand evidence is added to it) | Solution Designer (already sent by the implementer) |
+| No test asserts that the private-network composition gives the role the real container detection (`private-network-composition.ts:136`): the dropped-wiring mutant S3 survives the whole private-network unit folder, `peer-connector.test.ts` and, in a container, the base's resolver file as well. Not a loss of this ticket. | none for this ticket; a follow-up | API-07 (S3, S3b), API-07b | Solution Designer: `follow-ups.md` FU-002, not urgent |
+| The stand-in works only because vitest isolates each file: with `--no-isolate` the real module is already loaded and the two NAS-08 cases fail again in a container. The project's config and scripts do not disable isolation. | none (informational) | API-10 control Z, API-03 | none |
 
 ## Investigation Decision
 
@@ -166,4 +168,4 @@ None.
 - Repository-Resident Durable Coverage Will Be Added / Updated / Removed: `No`
 - Reroute Required Before Validation Execution: `No`
 - Recommended Owner If Reroute Required: `N/A`
-- Notes: the plan is complete before any case ran; order and results are in the progress log and the execution report.
+- Notes: the plan was complete before any case ran (the Planned Cases above); the cases ran as API-01 … API-17 with sub-IDs where a case split in two (API-05a/b, API-08a/b, API-09a/b/c, API-11a/b/c, API-12a/b, API-13a/b/c, API-14a–f, API-15a/b); API-07b and API-13c were added during the run (mutant details, mDNS relevance). Order and results are in the progress log and the execution report.
