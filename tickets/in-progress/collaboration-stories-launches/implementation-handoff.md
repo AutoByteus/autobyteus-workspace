@@ -11,6 +11,10 @@ Before edits, 2026-12-15 at `bfe50f5ed9` (only ticket records since base `7fa69d
 - **others · AC-003:** inspect whole-file references and generator consumers. Verify exact scope against base. On the committed change check module cycles in ticket mode, server and web typechecks, catalog, licensing, artifact hygiene and secret scan. No gate inputs, cross-package imports, package contracts, GraphQL operations or tracked generated web files changed; no fresh-clone or release build. API/E2E owns web guards. Scratch paths only. One heavy job at a time; --maxWorkers=1.
 - **AR-001 (Low), addressed:** the other generator, M/walkthrough.py, writes the generated part of target-collaboration-contract.md §5.1–§5.3 and collaboration-walkthrough.md. Its --check **already exits 1 on the base** (ARCH-REV-001, E6): 492 and 587 updated the model and left those two documents as 461's record. This is not a new regression. **Do not run walkthrough.py --write.** The archived text is out of scope (REQ-004).
 
+### IR-002 impact update · SR-003
+
+Before branch edits, at `24a0c496c6`. Only ticket records changed since IMP-01/02. Keep those diagnostics and the plan above. SR-003 resolves DI-001 and absorbs this ticket's FU-001: model.py, stories.py and walkthrough.py are one test module. Remove the seven unused items in a separate commit after the launches change. For REQ-005/AC-003, compare the export bytes and both in-memory renders across those two commits, check the final exporter against the fixture, compile the Python modules and verify no other changes. The two unused stories.py imports have no readers, and neither generator needs them. Run the server build and implementation checks once on the final candidate. Reserve AC-002 for API/E2E after independent code review.
+
 ## Upstream artifact package
 
 - Worktree `/home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches`, branch `codex/collaboration-stories-launches`, base origin/personal `7fa69d388f`. Ticket: `tickets/in-progress/collaboration-stories-launches`.
