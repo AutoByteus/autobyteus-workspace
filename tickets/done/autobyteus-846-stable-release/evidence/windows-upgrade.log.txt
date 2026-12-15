@@ -1,0 +1,12 @@
+2026-12-15T06:44:08.4633933Z INSTALL[old] installer_sha256=2e6dcce246d114be02561b682a0addcc97ce32ea2c0d775b11d0dbb13c371720 exit=0 installed_version=1.5.16.0 app_processes_after_install=0
+2026-12-15T06:44:39.1675974Z START[1.5.16] outcome=listening after 15s main_pid=7820
+2026-12-15T06:44:39.3370955Z QUIT[1.5.16] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 7820.
+2026-12-15T06:44:43.3629455Z QUIT[1.5.16] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=0
+2026-12-15T06:45:42.3615575Z INSTALL[upgrade] installer_sha256=5fed86b5f4f5a8a9c57f964c15f607df452acdd37617968ffbfc53a702cb0cc0 exit=0 installed_version=1.5.17.0 app_processes_after_install=0
+2026-12-15T06:45:42.3666138Z Confirmed identical native database and marker
+2026-12-15T06:46:53.2688920Z WINDOWS_SETUP {"step":"wsl","status":"needsUser","download":2777653682,"visible":"Setting up your AutoByteus…\n\nOn Windows, AutoByteus runs in its own computer on this PC. The app sets it up once.\n\nTurn on WSL (Windows Subsystem for Linux)\n\nAlready on\n\n2\n\nDownload your AutoByteus\n\n3\n\nSet up on D:\n\n4\n\nStart your AutoByteus\n\nNeeds about 10 GB of free space on D:.\nChange"}
+2026-12-15T06:46:53.2692682Z Confirmed identical native database and marker
+2026-12-15T06:46:53.3046308Z QUIT[upgrade] taskkill (no /F): SUCCESS: Sent termination signal to the process with PID 8172.
+2026-12-15T06:46:57.3153327Z QUIT[upgrade] mode=graceful main_exited_after=1s app_processes_left=0 server_exit_code=none
+2026-12-15T06:46:57.3182279Z Confirmed identical native database and marker
+2026-12-15T06:46:57.3194681Z PASS: upgrade to WSL first screen, retained native database and marker. Did not continue setup.

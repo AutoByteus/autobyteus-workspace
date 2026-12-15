@@ -1,0 +1,67 @@
+Android APK Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49483165776 success
+Server Docker Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49483165823 success
+Desktop Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49483165806 success
+iOS App Store Connect Release https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49483165854 success
+Upload IPA to App Store Connect/TestFlight success
+https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.17 Latest stable at 875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6
+2026-12-15T07:01:02Z AutoByteus_personal_android-1.5.17-release.apk 4669376 sha256:e87cb965e0953fe7b3941f8568adb92efc9ca8ce39c0760f2beb7198ce2115c8
+2026-12-15T07:01:02Z AutoByteus_personal_android-1.5.17-release.apk.sha256 113 sha256:2cb5b05077131ff409b0f0a0cd7fa9bea180243ffb83e407b43f62509940b9b8
+2026-12-15T07:06:04Z autobyteus-server-1.5.17-linux-arm64.tar.gz 150256480 sha256:63f2582070b16cd69c7277df0123730909f55aacf627de0945e83315b572d6c1
+2026-12-15T07:06:10Z autobyteus-server-1.5.17-linux-arm64.json 4054 sha256:8d2c6e5b8c2df6cc283d1fd375212639050401e0f0782b86e5c6300755d3af92
+2026-12-15T07:06:12Z autobyteus-server-1.5.17-linux-arm64.json.sig 88 sha256:7f13fdb47f04604bf94bed71428bb4aacb64e0b61e1626c36a3c4dd071d0aa0a
+2026-12-15T07:06:25Z autobyteus-server-1.5.17-linux-x64.tar.gz 151068542 sha256:6f70a4f0d37e0681dc16ed76890b7df7eae7e19e42406f9c38baa41b92089078
+2026-12-15T07:06:31Z autobyteus-server-1.5.17-linux-x64.json 4050 sha256:bc170cea5d82de313953eb604cd323c4252acfbc34c7cbc916470342a18f7500
+2026-12-15T07:06:32Z autobyteus-server-1.5.17-linux-x64.json.sig 88 sha256:3c53a7973e22aa68b65d12b4152a7a516040505cf92611257fc26fd048b45931
+2026-12-15T07:32:09Z autobyteus-wsl-1.5.17-x64.json 552 sha256:789b2659eace426404b7b54d255ce9edb6e96fd81bb51cf8763a33cb4c095e69
+2026-12-15T07:32:09Z autobyteus-wsl-1.5.17-x64.tar.gz.001 1900000000 sha256:b161b20e8d03445f049e2f4e17183926b1b2f8ce5ce1722e3895a353fa0d771c
+2026-12-15T07:32:09Z autobyteus-wsl-1.5.17-x64.tar.gz.002 877640896 sha256:f0437cffdaa0c09d6bca6d5f8789b97f0237fa62df1abbfef385ad6628337f51
+2026-12-15T07:32:09Z AutoByteus_personal_linux-arm64-1.5.17.AppImage 352195494 sha256:da5b577efbd0927dbc6fa7517e64b3e1593daaf9a8c799e0c84d7ab602d15d86
+2026-12-15T07:32:09Z AutoByteus_personal_linux-arm64-1.5.17.AppImage.release.json 248 sha256:887d7c47bdf44b15fcc091194fbf53cabf19230f13bda6c98d385fc9af827776
+2026-12-15T07:32:09Z AutoByteus_personal_linux-arm64-1.5.17.AppImage.release.json.sig 88 sha256:2a5cf610d7029ec30fa952203447488a8ebb96c0686223465a4896fc86958ac5
+2026-12-15T07:32:09Z AutoByteus_personal_linux-x64-1.5.17.AppImage 361507450 sha256:714fe397d425ab5781941cd9ab2d07c6729e2a438e5e3b347103f483a171a7e9
+2026-12-15T07:32:09Z AutoByteus_personal_linux-x64-1.5.17.AppImage.release.json 246 sha256:45fc357c19f9b6cfdae3006c50408b3bc0ecf04e36e9343ed6c6d287a9d7e2c5
+2026-12-15T07:32:09Z AutoByteus_personal_linux-x64-1.5.17.AppImage.release.json.sig 88 sha256:f1d7f66171689982525ee7835f1f9541ef520bd16bf096c5abc37fdb3fdc7e29
+2026-12-15T07:32:09Z AutoByteus_personal_macos-arm64-1.5.17.dmg 402916160 sha256:a851f11d66b2873ad6ded4808b98ae44bbc5747ee82e6cbcb997568781cf5f2c
+2026-12-15T07:32:09Z AutoByteus_personal_macos-arm64-1.5.17.dmg.blockmap 422885 sha256:a74aeffcaa4338211300edb61847ffec8d270077cc70ae599bb5136f6a8e6c3e
+2026-12-15T07:32:09Z AutoByteus_personal_macos-arm64-1.5.17.zip 399779048 sha256:0f48389b92369803c52a2229d8cd990efb8c7bb015548322900c185b13402a28
+2026-12-15T07:32:09Z AutoByteus_personal_macos-arm64-1.5.17.zip.blockmap 408573 sha256:d88d8905b369ecac756ebf76d627817592f58388b793f77ba50c25a98ffa4542
+2026-12-15T07:32:09Z AutoByteus_personal_macos-x64-1.5.17.dmg 427444117 sha256:8159c70c626613063226fcf2e3a2fe96c7d3ffa0398dfce8eb4ec607525c4bd4
+2026-12-15T07:32:09Z AutoByteus_personal_macos-x64-1.5.17.dmg.blockmap 447198 sha256:aaa667e0c7357dc74876e3609321ed75ef2e1da1e50d7c17904542001bf0db46
+2026-12-15T07:32:09Z AutoByteus_personal_macos-x64-1.5.17.zip 423544757 sha256:bca21c1b65247970f286659c5f96a144e096ea5326ab528638eca4e22a343599
+2026-12-15T07:32:09Z AutoByteus_personal_macos-x64-1.5.17.zip.blockmap 431504 sha256:f387293e7d4a335ffc3b318c78821c2c63819e40d9920f1d5594c7a422d91382
+2026-12-15T07:32:09Z AutoByteus_personal_windows-1.5.17.exe 144286319 sha256:b85e411b83bb37225dab3997c66b50608a720098f13caca0cbf45a504af81a58
+2026-12-15T07:33:50Z latest-linux-arm64.yml 417 sha256:42b38250df7a3d05d058224dd4d1e760dc249eb11aed5c0ab3033eed43ab0fb5
+2026-12-15T07:33:50Z latest-linux.yml 413 sha256:8c3ee64ecde72bbc0b89500d8e2dc759fcf36cf7d55a93e3896bec741ed9ed23
+2026-12-15T07:33:50Z latest-mac.yml 897 sha256:f354435f6de49fb6d36f82b5bb9dacb93cbf598e4f02b814742a812dd58e009b
+2026-12-15T07:33:50Z latest.yml 354 sha256:2e0f3accba6f5d81159284bb92cedd690ccb2bb915e1e1b21a6f7346c0cbe608
+30 complete; all four updater manifests after all six server assets.
+Published notes match curated notes.
+autobyteus-wsl-1.5.17-x64.tar.gz.001 1900000000 b161b20e8d03445f049e2f4e17183926b1b2f8ce5ce1722e3895a353fa0d771c verified
+autobyteus-wsl-1.5.17-x64.tar.gz.002 877640896 f0437cffdaa0c09d6bca6d5f8789b97f0237fa62df1abbfef385ad6628337f51 verified
+joined WSL 2777640896 22552925160e764c8d1632f205b352ca9c181da3cddf37ebca9a7758f00e0b84 verified
+autobyteus-server-1.5.17-linux-x64.json signature, system level 3, version, architecture, digest metadata and size verified using tagged public key and release listing.
+autobyteus-server-1.5.17-linux-arm64.json signature, system level 3, version, architecture, digest metadata and size verified using tagged public key and release listing.
+autobyteus/autobyteus-server:1.5.17 sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314 ['amd64', 'arm64'] 2026-12-15T07:04:32.185061Z
+autobyteus/autobyteus-server:beta sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314 ['amd64', 'arm64'] 2026-12-15T07:04:37.856979Z
+autobyteus/autobyteus-server:latest sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314 ['amd64', 'arm64'] 2026-12-15T07:04:33.548041Z
+windows AutoByteus_personal_windows-1.5.17.exe 144286319 digest matches GitHub
+GET /rest/download/autobyteus/windows/1.5.17 206 32 bytes
+macos-intel AutoByteus_personal_macos-x64-1.5.17.dmg 427444117 digest matches GitHub
+GET /rest/download/autobyteus/macos-intel/1.5.17 206 32 bytes
+macos-silicon AutoByteus_personal_macos-arm64-1.5.17.dmg 402916160 digest matches GitHub
+GET /rest/download/autobyteus/macos-silicon/1.5.17 206 32 bytes
+android AutoByteus_personal_android-1.5.17-release.apk 4669376 digest matches GitHub
+GET /rest/download/autobyteus/android/1.5.17 206 32 bytes
+linux-amd64 AutoByteus_personal_linux-x64-1.5.17.AppImage 361507450 digest matches GitHub
+GET /rest/download/autobyteus/linux-amd64/1.5.17 206 32 bytes
+linux-arm64 AutoByteus_personal_linux-arm64-1.5.17.AppImage 352195494 digest matches GitHub
+GET /rest/download/autobyteus/linux-arm64/1.5.17 206 32 bytes
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.17',
+  sha: '875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6',
+  runId: 49483165806,
+  attempt: 1,
+  signingCode: '2be8978256'
+}

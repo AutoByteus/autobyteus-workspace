@@ -1,0 +1,21 @@
+2026-12-15 06:31 UTC https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49479977963/job/152320797992
+diag/autobyteus-846-wsl ae80658dc35dc69ce7e8f3520f170a37d93f2a5f; job mirrored: failure. Host load immediately before dispatch:
+ 7:31  up 2 days, 20 mins, 8 users, load averages: 39.65 39.07 43.06
+Selected lines from gh run view 49479977963 --log (UTC, ANSI and step prefixes removed):
+2026-12-15T06:31:34.7144151Z OS=Microsoft Windows Server 2025 Datacenter build=26100 architecture=64-bit
+2026-12-15T06:31:37.1012062Z VirtualMachinePlatform=Enabled
+2026-12-15T06:31:37.6330405Z Microsoft-Windows-Subsystem-Linux=Enabled
+2026-12-15T06:31:39.4511168Z Verified SHA256 8af82a61a0745b6528c5cad4a17c5f399a0d01508a14730ebaa28b54c859dd42
+2026-12-15T06:32:33.4906778Z WSL install result=0
+2026-12-15T06:32:34.0316720Z WSL version: 3.1.0.0
+2026-12-15T06:32:34.0317292Z Kernel version: 6.18.64.2-1
+2026-12-15T06:32:34.0318702Z Windows version: 10.0.26100.33828
+2026-12-15T06:32:35.3366266Z Verified SHA256 0e5cc5702ad72a4e151f219976ba946d50161c3acce210ef3b122a529aba1270
+2026-12-15T06:32:38.0591605Z wsl: The specified request is unsupported.
+2026-12-15T06:32:38.0592220Z Error code: RegisterDistro/CreateVm/ConfigureNetworking/0x803b0015
+2026-12-15T06:32:38.0593821Z wsl: Failed to configure network (networkingMode Mirrored), falling back to networkingMode None.
+2026-12-15T06:32:38.1601011Z The operation completed successfully.
+2026-12-15T06:32:40.0109579Z <3>WSL (10 - Relay) ERROR: CreateProcessCommon:885: execvpe(/usr/lib/wsl/lib/wslinfo) failed: No such file or directory
+2026-12-15T06:32:40.0515493Z Effective networking mode=
+2026-12-15T06:32:42.9639462Z The operation completed successfully.
+2026-12-15T06:32:43.3206066Z ##[error]Process completed with exit code 1.

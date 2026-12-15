@@ -1,0 +1,28 @@
+lead-radar-1.2.0.tar.gz: OK
+AutoByteus/autobyteus-lead-radar v1.2.0 86bbff46a2ef0d50c7f4de1c97fb84bc165fb03070839f604ae26b44086419ea
+lead-radar-1.2.2.tar.gz: OK
+AutoByteus/autobyteus-lead-radar v1.2.2 609f2f495b5e8f568174a896ccdaf6b54216a469b4510d4186b71fe21a1ab162
+proofline-0.3.0.tar.gz: OK
+AutoByteus/autobyteus-proofline v0.3.0 589c9d55718f6cce45959241364bd43a8d65d44dfcc6103d9200ff189f8c9833
+proofline-0.3.1.tar.gz: OK
+AutoByteus/autobyteus-proofline v0.3.1 e966bbc1712c92ddccebc0fd61656bf756683262574eff30dc224ea10f20b88f
+AutoByteus_personal_macos-arm64-1.5.16.zip: OK
+AutoByteus/autobyteus-workspace v1.5.16 0861a831ab333f119b6efe3466d70e44f549c0d24f7325c2cf261c2128fc976f
+Test signed listing 1.2.0 0.3.0
+Start released v1.5.16 seed
+Search 1 done 3 leads
+Search 2 done 3 leads
+Search 3 done 3 leads
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"4b3b40a3abf10673713d10d0182813396d56be78f790109cd1d7ab33a81e9e0d"}
+Stopped snapshot saved
+Test signed listing 1.2.2 0.3.1
+Start ticket direct
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.0"],["autobyteus/proofline","0.3.0"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"4b3b40a3abf10673713d10d0182813396d56be78f790109cd1d7ab33a81e9e0d"}
+Both apps available before manual updates; all records, settings, IDs, folders and encrypted rows match
+Both updates available
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.2"],["autobyteus/proofline","0.3.1"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"4b3b40a3abf10673713d10d0182813396d56be78f790109cd1d7ab33a81e9e0d"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+Start ticket direct
+Data {"totals":{"searches":3,"leads":9,"drafts":9},"records":[["autobyteus/lead-radar","1.2.2"],["autobyteus/proofline","0.3.1"]],"folders":["lead-radar","proofline"],"secretEntries":3,"configured":"set","model":"stand-in/other-model","detailsDigest":"4b3b40a3abf10673713d10d0182813396d56be78f790109cd1d7ab33a81e9e0d"}
+Matched all prior search, lead and draft fields, settings, app ID, vault ciphertext and folders; Proofline compared: true
+After second start PASS
