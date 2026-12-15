@@ -1,0 +1,75 @@
+# IMP-08-scope | 8dfe42e453 | 2026-12-15T15:39:13Z | Linux aarch64, Node v22.23.5
+# iso env D=/tmp/leaf-115-97SlIC W=/home/autobyteus/workspace/.codex/worktrees/remote-collab-run-history-leaf S=autobyteus-server-ts T=tickets/in-progress/remote-collab-run-history-leaf bash /tmp/leaf-115-97SlIC/scope
+env -i scratch HOME=/tmp/leaf-115-97SlIC/home TMPDIR=/tmp/leaf-115-97SlIC/temp private loopback only, Corepack offline, pnpm 10.28.2
+git diff --stat 074271268c HEAD; merge base 074271268c00e9fc9bfdae726da2e5b9be0adb8a, target 074271268c00e9fc9bfdae726da2e5b9be0adb8a
+ .../services/workspace-run-history-service.ts      |   9 +-
+ .../architecture-review-revision-record.md         |  35 +++
+ .../design-review-report.md                        | 248 +++++++++++++++++++++
+ .../remote-collab-run-history-leaf/design-spec.md  | 158 +++++++++++++
+ .../evidence/SD-01-variant-a-throwaway.log         |  88 ++++++++
+ .../evidence/SD-02-variant-b-measure.log           | 100 +++++++++
+ .../remote-collab-run-history-leaf/follow-ups.md   |   4 +
+ .../implementation-handoff.md                      |  10 +
+ .../investigation-notes.md                         |  64 ++++++
+ .../requirements-doc.md                            | 125 +++++++++++
+ .../solution-handoff.md                            |  23 ++
+ .../solution-revision-record.md                    |  21 ++
+ 12 files changed, 882 insertions(+), 3 deletions(-)
+PASS: autobyteus-server-ts/src/run-history/services/workspace-run-history-service.ts is the only changed file outside the ticket. All tests, both hosts, supplier and wiring unchanged.
+SD-02 experiment vs HEAD: git diff --exit-code 9f9b92ca03208a07e70e50487c0d40e7fd07e2e9 HEAD -- . ':!tickets'
+S tree of SD-02: 7fc1edd896576f6174b57cef4f896fdf05d25881
+S tree of HEAD:  7fc1edd896576f6174b57cef4f896fdf05d25881
+PASS: identical to SD-02 outside ticket records
+Before:
+074271268c:autobyteus-server-ts/src/run-history/services/workspace-run-history-service.ts:7:import type { ClosedDelegations } from "../../remote-collaboration/inbound/closed-delegations.js";
+After: grep -rn remote-collaboration src/run-history
+grep exit 1 (1 = no match)
+The three existing services edges into agent-collaboration/execution/remote:
+074271268c:src/run-history/services/agent-org-member-run-view-projection-service.ts:1:import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
+074271268c:src/run-history/services/delegated-work-guard.ts:4:import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
+074271268c:src/run-history/services/team-member-run-view-projection-service.ts:1:import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
+Selection: git grep -lE WorkspaceRunHistoryService|ClosedDelegations|NO_CLOSED_DELEGATIONS -- tests/*.test.ts
+tests/e2e/agent/standalone-error-termination-lifecycle.e2e.test.ts
+tests/e2e/workspaces/run-history/archive-run-history-graphql.e2e.test.ts
+tests/e2e/workspaces/run-history/workspace-run-history-graphql.e2e.test.ts
+tests/integration/run-history/application-run-visibility.integration.test.ts
+tests/unit/api/graphql/run-history/run-history-window-schema.test.ts
+tests/unit/api/graphql/types/run-history/run-history.test.ts
+tests/unit/remote-collaboration/remote-collaboration/closed-delegations.test.ts
+tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts
+tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+tests/unit/run-history/services/collaboration-root-history-readiness.test.ts
+tests/unit/run-history/services/workspace-run-history-service.test.ts
+Unchanged DN-6 assertion location:
+119:  it("autobyteus-591 DN-6: leaves out a peer-started run its delegating node closed, agent or team, by the record in memory", async () => {
+Comparing ESM transpile of both git revisions with removeComments set, then with comments retained against dist
+Non-empty lines before/after = 210 212
+TypeScript 5.9.3 ts.transpileModule (tsconfig.build.json options, .mts virtual filename for package type module)
+{
+  removeComments: true,
+  label: 'base',
+  bytes: 6913,
+  sha256: '6d2c2f51a4c652cc707d310014f498a5da4b6052090c36c293a5ac29417e07db'
+}
+{
+  removeComments: true,
+  label: 'HEAD',
+  bytes: 6913,
+  sha256: '6d2c2f51a4c652cc707d310014f498a5da4b6052090c36c293a5ac29417e07db'
+}
+PASS: emitted JS identical, removeComments = true
+{
+  removeComments: false,
+  label: 'base',
+  bytes: 7527,
+  sha256: 'fb7793452598214074b85b2e4cbf583e0b21ecf337a88efd3729934e23130767'
+}
+{
+  removeComments: false,
+  label: 'HEAD',
+  bytes: 7527,
+  sha256: 'fb7793452598214074b85b2e4cbf583e0b21ecf337a88efd3729934e23130767'
+}
+PASS: emitted JS identical, removeComments = false
+PASS: also matches actual tsc build
+# exit 0

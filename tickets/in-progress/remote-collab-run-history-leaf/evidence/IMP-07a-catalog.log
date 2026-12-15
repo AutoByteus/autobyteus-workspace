@@ -1,0 +1,9 @@
+# IMP-07a-catalog | 8dfe42e453 | 2026-12-15T15:43:59Z | Linux aarch64, Node v22.23.5
+# iso pnpm check:test-catalog
+env -i scratch HOME=/tmp/leaf-115-97SlIC/home TMPDIR=/tmp/leaf-115-97SlIC/temp private loopback only, Corepack offline, pnpm 10.28.2
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/remote-collab-run-history-leaf
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3637 test files in 65 groups, 718 folder lines; OK
+# exit 0
