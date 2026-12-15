@@ -476,3 +476,46 @@ Durable changes at f63a3872b3: autobyteus-server-ts/tests/e2e/run-events/usage-l
 | Durable regressions | 75% | 75% | Two live regressions red; final gates pending. |
 
 **Fail, 78.6% → 80.7% (565/7). Broader validation Required, partial.** Request focused failure-origin review only. Next Round: UL-16 first, three fresh UL-23 and UL-31 on corrected Sonnet 5.5 prompt. Then MR-02/09, RC-03/39/40/41, UL-18 delegated roots, UL-20/30/24 ordering, 844 SW/TM and standalone switch surface, TFC continuation and V33–36 rendering, final repository gates, fresh frozen macOS build and isolated desktop instance. Not passing claims. Signing and other OS builds Not Tested (runner-only).
+
+## API-REV-009 — CRR-022 IR-015
+
+**Fail — F-771-08.** Large / High, 3bf583cf1d..6f565ebc55, handoff ccf1672dbb. Real Sonnet cold learning restored. Separate lifecycle regression: a first new delegation after a crash bypassed the router. No production edits.
+
+### Cases
+
+| ID | E1 execution, results and evidence |
+|---|---|
+| API-00R9 | Pass. Private clone at ccf1672dbb, unchanged frozen dependencies. Server-only build:full and sanitized smoke, vault CLI configured; hashes, isolation, live gates and exact filters API-04S9-sonnet.log:1–16. Reuse 39 IMP-57 tests and IMP-58 type and guard results for source. |
+| API-04L9 UL-16 ls9 | Test Fail, valid product trace. API-04S9-sonnet.log:17–150. Missing file, search next (returned synthetic journal text), shell heredoc saved exact lesson, full then focused then proposed, switch +14,604 ms. Old test looked only for Write/Edit; Bash is allowed and the saved text matched. No manual result. |
+| API-04L9 UL-16 ls10 | Strict diagnostic Fail. Lines 151–297. Search next with inline journal, full then focused, wrote and proposed. +13,604 ms. Did not literally write before listing; no manual result. Read the ordering disposition below. |
+| API-04K9 UL-23 V32/V52 | Pass, instruction-based. Lines 298–708 kt1/2/3: separate fresh Sonnet 5.5 trials, no retry. Every teacher Read (absent), search_memory, Read, Write, disclosed saved switch; 288/392/341 bytes. Each fresh reader returned that lesson in the first tool call, then successful full and runtime-focused settings, proposal and completed turn. |
+| API-04L9 UL-31 V37''/V52'' | Pass. Lines 709–966 qt1. Two Team limits, time remaining 592→577 s. Cold Read miss, immediate search with lesson, Write before listing. Next Read returned saved lesson. Both full lists showed memory-only Codex exhaustion, both read focused settings and proposed another runtime, ASKING→READY without auto-switch. Actual inference; API-07-studio.log u72/u75 provides separate long delay and expiry controls. |
+| API-04L9 UL-16 ls11 | Pass product, not literal write-before-list. Lines 967–end. Search next with journal, full and focused, Bash saved the lesson then proposed; automatic switch +13,699 ms, live and replayed notice. Next request history ASKING→READY router; real continue via WS, person accepted true. No router stop. |
+| API-01R9 MR-02 / MR-09 | MR-02 Pass, MR-09 **Fail**. API-01R9-recovery.log:1–39 mr9, :40–69 mr9solo (same failure alone), :70–end mr9trace (same failure with stack observer). Exact commands, note text, request counts, status and cancellation sources. Test-owned Studio/GraphQL/WS/MCP, scripted AGY CLI, one worker. Not an LLM instruction check. |
+| API-08R9 | Pass delta only. Targeted UL diagnostics under tsconfig.tests.json zero, git diff --check and pnpm check:test-catalog OK (3643 files / 65 groups). b11b915cde: autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts only. |
+
+### F-771-08 — the first delegation after a router crash inherits the caller's launch
+
+- UC-004, W18, contract §§4/6, SR-028 stop/queue recovery, existing MR-09 C-05 (the test's historical CR-005 is not ticket 771's identically numbered root test finding). A real router process exits mid-turn. An already waiting request may fail. **A new delegation made after the failure returned**, with enabled/active settings and a valid plan, must reach the restored router, not inherit by default.
+- In both unmodified runs and the diagnostic, crash and first new request got “the Model Router agent stopped”, inherited launch. Follow-up 2 got “chosen by the Model Router (general): Back after crash.” Exception without process exit, both subsequent choices and launch replacement behaved normally. In mr9solo seven sequential delegations produced **six** received requests, even though all delegated true. Test first stops asserting at :490 (expected “turn was interrupted”); merely updating that string leaves the independent provenance mismatch at :495. Do not equate the two errors.
+- Observer mr9trace: API-01R9-recovery.log:77–85. The crash produces two offline callbacks. New call starts 16:20:34.640Z. At 16:20:35.810Z, agent-run-termination.ts:198 dispatches canonical status; model-router-agent.ts:123 → model-routing-composition.ts:37 calls cancelRequests. No matching CLI receipt. After crash 2 succeeds. Trace preserved with the forwarding spy patch, then removed. Same behavior before instrumentation.
+- Preliminary **implementation**, recommend implementation_engineer after focused code_reviewer origin review. Suspected in-scope 3d50404ebb: every offline event invokes onStopped, including old termination during restoration. model-router.ts:196 opens a new session before ensureRun; :125–128 fails all sessions and resets the queue. Distinguish new demand from genuinely pending sessions on stop. Confirm cancellation scope and reason precedence independently; keep true-stop, interruption, disable and replacement behavior. No production change attempted.
+
+### Acceptance-Criteria Proof — API-REV-009
+
+- UC-001/002 DEC-026/027/032/033: **F-771-07 resolved for cold learning**. All four cold setups (ls9/10/11, qt1) called search immediately after the miss, received journal text before discovery, saved a lesson before proposing, read both reports. Strict IR-015 prompt sequence observed on ls9 and qt1 only. ls10/11 did not literally save before listing. Contract §6 explicitly allows checking runtimes during study before recording, as do SR-025 B steps 2–3 and CRR-021's supported scenario. Therefore report that order separately, do not claim literal compliance. Updated check requires search next, indexed match with actual lesson before list/write, saved file before proposing, full and applicable focused reads; records exact order. Replayed extracted check on ls1 (still rejected: search −1), ls9 and ls10 (write/list/propose 2/3/5 and 4/2/5). Test failures retained. Sonnet 5.5 only; no real quota deliberately depleted.
+- UC-004 partial: normal same-node choice MR-02 confirmed, recovery fails. UC-003/005–008 prior controls reused as in API-REV-008 for unchanged behavior, including peer receipts, clients, timing and restarts. No change to ownership or storage. Residuals FU-002, thrown peer call until restart and external relay idle >5 min unchanged. No 848 device, personal data or running test left; MR receipts show no leftover. Scratch clone retained privately.
+
+### Confidence and disposition
+
+| Category | Repository | After broader checks | Basis |
+|---|---:|---:|---|
+| Requirements | 50% | 50% | UC-004 fails despite live learning success. |
+| Directness | 95% | 95% | Actual request count, launch provenance, offline stack, saved file and calls. |
+| Integration realism | 90% | 90% | Real Sonnet 5.5 and local transport, controlled crash and quota. |
+| Environment | 75% | 75% | Clean isolated builds, release-equivalent clone still due. |
+| Failure/lifecycle | 50% | 50% | First restored request lost in every run. |
+| User surfaces | 90% | 90% | Reuse production phone layout and Chrome; isolated desktop due. |
+| Durable regressions | 75% | 90% | Cold regression guarded and confirmed, MR-09 catches actual regression. |
+
+**Fail 75.0% → 77.1% (540/7). Broader validation Required, partial.** Focused failure-origin review only. Next Round: MR-09 alone and with MR-02, stop/interrupt/queue controls, repeat affected live boundaries if restoration path changes. Then RC-03/39/40/41, UL-18 delegated roots, UL-20/30/24 ordering, 844 SW/TM and standalone switch surface, TFC continuation and V33–36 rendering, final repository gates, fresh frozen macOS build and isolated desktop instance. Not claimed as passes. Signing/other platforms Not Tested (runner-only).

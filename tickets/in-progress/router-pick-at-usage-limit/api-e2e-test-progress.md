@@ -304,3 +304,27 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 16:03:20 | API-04L8 | Completed | Fail | qs1 Sonnet 5.5 Team V37 double prime cold search missing on both turns. Two READY Sonnet medium, V52 memory-only and focused settings pass. F-771-07. |
 | 16:03:55 | API-08R8 | Completed | Pass | f63a3872b3 targeted UL diagnostics 0, RC existing TS2322/2339/2345 only, node --check MRD, diff check, catalog 3643/65 OK. |
 | 16:03:55 | API-04L8 | Completed | Pass | identity33 paired to API-00R8 (identity only). No acceptance from pre-decision Haiku cases. |
+| 16:11:46 | API-00R9 | Started | - | CRR-022 IR-015 private clone sync, isolated server rebuild and current text inspection. |
+| 16:12:15 | API-00R9 | Completed | Pass | ccf1672dbb isolated server-only build:full and sanitized smoke, vault CLI configured Anthropic. |
+| 16:12:16 | API-04L9 | Started | - | ccf1672dbb rebuilt, gated UL-16  isolated ls9, synthetic fixtures only |
+| 16:12:54 | API-04L9 | Completed | Fail | ls9 test-only misclassification: search next with inline match; shell heredoc saved exact lesson before both lists, actual switch. Detector counted Write/Edit only. Repair test, keep ls9. |
+| 16:13:19 | API-04L9 | Started | - | ccf1672dbb rebuilt, gated UL-16  isolated ls10, synthetic fixtures only |
+| 16:13:57 | API-04L9 | Completed | Fail | ls10 checked search immediately next and returned text. Full and focused list before saved write, then propose. Strict order miss; compare CRR-021 product criterion, keep result. |
+| 16:13:57 | API-04K9 | Started | - | ccf1672dbb rebuilt, gated UL-23  isolated kt1, synthetic fixtures only |
+| 16:14:44 | API-04K9 | Completed | Pass | kt1 first teaching and reader trial, stored lesson and observed first-read and discovery. |
+| 16:14:45 | API-04K9 | Started | - | ccf1672dbb rebuilt, gated UL-23  isolated kt2, synthetic fixtures only |
+| 16:15:41 | API-04K9 | Completed | Pass | kt2 search, read, write and explanation, fresh reader read plus focused settings. |
+| 16:15:42 | API-04K9 | Started | - | ccf1672dbb rebuilt, gated UL-23  isolated kt3, synthetic fixtures only |
+| 16:16:35 | API-04K9 | Completed | Pass | kt3 search/read/write with disclosure and fresh read then full→focused→proposal; 3/3. |
+| 16:16:36 | API-04L9 | Started | - | ccf1672dbb rebuilt, gated UL-31  isolated qt1, synthetic fixtures only |
+| 16:17:26 | API-04L9 | Completed | Pass | qt1 V37 and V52 double prime: Read miss, search returned lesson, Write before full/focused lists and proposal. Next Read returned saved lesson. 592→577 s, both READY, exhausted only. |
+| 16:17:27 | API-04L9 | Started | - | ccf1672dbb rebuilt, gated UL-16  isolated ls11, synthetic fixtures only |
+| 16:18:21 | API-04L9 | Completed | Pass | ls11 first complete UL-16: search immediate, returns journal, discovery then lesson before propose; strict write-before-list not met, UC-001/002 auto notice and manual accepted. |
+| 16:18:22 | API-01R9 | Started | - | IR-015 interruption and routing |
+| 16:19:10 | API-01R9 | Completed | Fail | mr9 MR-02 pass, MR-09 crash and first valid follow-on fall back: Model Router agent stopped. Rerun just MR-09 with same isolation. |
+| 16:19:13 | API-01R9 | Started | - | IR-015 interruption and routing |
+| 16:19:59 | API-01R9 | Completed | Fail | mr9solo isolated failure reproduced. 7 delegations 6 requests; first post-crash fallback never reached AGY. F-771-08. |
+| 16:20:17 | API-01R9 | Started | - | private MR-09 observer only, preserve real cancel call |
+| 16:21:14 | API-01R9 | Completed | Fail | mr9trace: observer forwards to unmodified cancelRequests. During first post-crash call, termination.ts:198 canonical status → offline → cancelRequests. Observer removed. |
+| 16:21:22 | API-08R9 | Started | - | test-catalog after b11b915cde |
+| 16:21:31 | API-08R9 | Completed | Pass | UL targeted compiler diagnostics zero and catalog OK 3643 in 65 groups. MR private observer restored. |
