@@ -7,6 +7,7 @@
 | IR-001 | Architecture review round 8 | N/A | Initial Baseline | SR-014/015/016, ARCH-REV-006/007/008 | Ready for independent code review |
 | IR-002 | Code review CRR-001 | CR-001–005 | Local Fix | SR-014–017, ARCH-REV-008, CRR-001 | Ready for targeted delta review |
 | IR-003 | CRR-003 after API-REV-001 | CR-006 / F-771-01 | Local Fix | SR-017, ARCH-REV-008, CRR-003, API-REV-001 | Ready for targeted source review |
+| IR-004 | CRR-005 after API-REV-002 | CR-007 / F-771-02 | Local Fix | SR-017, ARCH-REV-008, CRR-005, API-REV-002 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -32,3 +33,9 @@
 - Trigger: [CRR-003](code-review-report.md) failure-origin review, CR-006 High from [API-REV-001](api-e2e-execution-coverage-report.md) F-771-01. IR-002 passed CRR-002 on CR-001–005, but the omitted members were lost when serializing the peer refusal. Local Fix, UC-008/DEC-021 (SR-017 correction; ARCH-REV-008, DR N/A).
 - Current result: `96872e5107..cddaee5128`, [handoff](implementation-handoff.md). RemoteDelegation.delegate uses the peer's needsLaunch list for an explicit-choice refusal, names each member and address, attributes the routing bypass to this choice and gives discovery and retry guidance. No pending record. Remote collaboration doc and tool-boundary regression including UC-007 no-choice control added.
 - IMP-15 reproduced before and passed after. IMP-16 red/green, 45 passed; IMP-17 gates pass. No paired-node assertion claimed. Large / High confirmed; return to Code Reviewer for CR-006 then API/E2E.
+
+### IR-004 — Enforce the router deadline during cold startup
+
+- Trigger: [CRR-005](code-review-report.md) failure-origin review, CR-007 High from [API-REV-002](api-e2e-execution-coverage-report.md) F-771-02. CRR-004 passed IR-003; the subsequent cold-start test found a proposal arriving after the card stopped asking. Local Fix, UC-001/002/004/006/007, AR-002 V2/V22, SR-017 § 6, ARCH-REV-008, DR N/A.
+- Current authority: [handoff](implementation-handoff.md), `4e6d6fa6aa..cb7ab28b17`. ModelRouter.carry arms the timer before ensureRun and races both startup waits and text preparation against settlement. It checks the absolute deadline and open session before enqueue or post. No late send; startup, busy, preparation and unanswered requests have distinct reasons. Queue ownership unchanged.
+- Added delegation cold-start, pre-post restore, preparation and rejection cases. IMP-18 red/green (111 passed), IMP-19 wall-clock unit reproduced correct attribution with simulated tap, IMP-20 typecheck and repository gates pass. No live or paired-node validation claimed. Large / High, next targeted review CR-007 then API/E2E.
