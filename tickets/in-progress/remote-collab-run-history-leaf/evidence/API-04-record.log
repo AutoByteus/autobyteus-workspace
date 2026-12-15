@@ -1,0 +1,59 @@
+# API-04 Tue Dec 15 15:49:15 UTC 2026 cf28ec4666 Linux arm64 v22.23.5 from autobyteus-server-ts; iso per API-03. probe via stdin:
+fb7793452598214074b85b2e4cbf583e0b21ecf337a88efd3729934e23130767  dist/run-history/services/workspace-run-history-service.js
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {ClosedDelegations, NO_CLOSED_DELEGATIONS} from './dist/remote-collaboration/inbound/closed-delegations.js';
+import {WorkspaceRunHistoryService} from './dist/run-history/services/workspace-run-history-service.js';
+const data=fs.mkdtempSync(path.join(process.env.TMPDIR,'closed-'));
+const workspaceRootPath=path.join(data,'notes');
+fs.mkdirSync(workspaceRootPath);
+const peer='peer-a',agent={kind:'agent',runId:'publisher_r1'},team={kind:'agent_team',runId:'studio_team_b'};
+const all=['publisher_r1','publisher_r2','studio_team_b','studio_team_c'];
+const agents=all.slice(0,2).map(runId=>({runId}));
+const teams=all.slice(2).map(teamRunId=>({teamRunId,workspaceRootPath,teamDefinitionId:'studio',teamDefinitionName:'Studio'}));
+const service=closedDelegations=>new WorkspaceRunHistoryService({
+ tree:{parentOf:()=>null},closedDelegations,
+ agentRunHistoryService:{listRunHistory:async(_,listed)=>[{workspaceRootPath,workspaceName:'notes',agents:[{agentDefinitionId:'publisher',agentName:'Publisher',runs:agents.filter(listed)}]}]},
+ teamRunHistoryService:{listTeamRunHistory:async listed=>teams.filter(listed)}
+});
+const ids=g=>[...g.agentDefinitions.flatMap(a=>a.runs.map(r=>r.runId)),...g.teamDefinitions.flatMap(t=>t.runs.map(r=>r.teamRunId))];
+async function check(stage,s,expected){
+ const list=await s.listWorkspaceRunHistory(6);
+ assert.equal(list.length,1);
+ const grouped=ids(list[0]), scoped=ids(await s.getWorkspaceRunHistory(workspaceRootPath,6));
+ assert.deepEqual(grouped,expected); assert.deepEqual(scoped,expected);
+ console.log('TRACE',stage,JSON.stringify({grouped,scoped}));
+}
+const load=async()=>{const r=ClosedDelegations.inAppDataDir(data); await r.load();return r};
+try{
+ const r=await load(), s=service(r);
+ await check('initial',s,all);
+ await r.close(agent,peer); await r.close(team,peer);
+ const openOnly=[all[1],all[3]];
+ await check('closed',s,openOnly);
+ const restored=await load(), fresh=service(restored);
+ await check('reload',fresh,openOnly);
+ await restored.openedBy(agent,peer);
+ await check('agent-reopened',fresh,[all[0],all[1],all[3]]);
+ await restored.openedBy(team,peer);
+ await check('both-reopened',fresh,all);
+ await check('reloaded-open',service(await load()),all);
+ await check('standalone',service(NO_CLOSED_DELEGATIONS),all);
+}finally{fs.rmSync(data,{recursive:true,force:true}); console.log('TRACE cleanup',!fs.existsSync(data))}
++ /tmp/api115-VIfRZxnn/iso node --input-type=module
+RTNETLINK answers: Operation not permitted
+AgentFactory (Singleton) initialized.
+(node:28140) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TRACE initial {"grouped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"],"scoped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"]}
+TRACE closed {"grouped":["publisher_r2","studio_team_c"],"scoped":["publisher_r2","studio_team_c"]}
+TRACE reload {"grouped":["publisher_r2","studio_team_c"],"scoped":["publisher_r2","studio_team_c"]}
+TRACE agent-reopened {"grouped":["publisher_r1","publisher_r2","studio_team_c"],"scoped":["publisher_r1","publisher_r2","studio_team_c"]}
+TRACE both-reopened {"grouped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"],"scoped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"]}
+TRACE reloaded-open {"grouped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"],"scoped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"]}
+TRACE standalone {"grouped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"],"scoped":["publisher_r1","publisher_r2","studio_team_b","studio_team_c"]}
+TRACE cleanup true
++ echo exit 0
+exit 0
