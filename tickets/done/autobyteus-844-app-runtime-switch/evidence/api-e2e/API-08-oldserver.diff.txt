@@ -1,0 +1,20 @@
+# API-08 oldserver.diff probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+--- -	2026-12-15 08:48:44
++++ lr/tests/e2e/page/oldserver.e2e.test.ts	2026-12-15 08:40:54
+@@ -925,6 +925,16 @@
+     await errors.waitFor({ state: "visible", timeout: 60_000 });
+     await app().locator('[data-testid="agent-chat-working"]').waitFor({ state: "hidden", timeout: 60_000 });
+     expect(await errors.count()).toBe(1);
++    expect(await errors.getByRole("button", {name: "Try again", exact: true}).count()).toBe(1);
++    expect(await log.getByRole("button", {name: "Continue the failed turn"}).count()).toBe(0);
++    const stored = (await conversationOf(environment, search.searchId)).entries.at(-1);
++    expect(stored.kind).toBe("TURN_FAILURE");
++    expect(stored.message.length).toBeGreaterThan(0);
++    expect(await errors.locator("p").innerText()).toBe(stored.message);
++    expect(await app().locator('[data-testid="agent-chat-model"]').count()).toBe(0);
++    expect(requestsSeen.filter(r=>r.url.includes("/switch-options")).length).toBe(0);
++    console.log("New SDK on v1.5.17: visible reason matches stored failure; exactly one Try again, no Continue, model or options request");
++    await shot("old-error.png");
+     expect(await log.locator(".abc-user .abc-bubble", { hasText: message }).count()).toBe(1);
+     await app().locator('[data-testid="agent-chat-close"]').click();
+   }, 300_000);

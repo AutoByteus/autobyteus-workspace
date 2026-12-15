@@ -380,7 +380,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 - **Vault secret ID:** the stable name of one vault entry (`SecretId`), for
   example `provider.openai.api-key`, an MCP secret's `mcp.<uuid>`, or the
-  test-only `test.github.token`. It is not a server ID or a field.
+  test-only IDs `test.github.token` and `test.tavily.api-key` (source alias
+  `AUTOBYTEUS_TEST_TAVILY_API_KEY` for Lead Radar's `vault-stub` and `real`
+  checks). It is not a server ID or a field.
 - **Secret reference:** what an owner stores in place of a secret value, its
   `vaultSecretId`: `{ "vaultSecretId": "mcp.<uuid>" }` in `mcps.json`, or
   `app-config.<uuid>` in the `vault_secret_id` column of an application's
@@ -466,8 +468,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   memory, and the computers its runs created. The user's Delete in the run list refuses an installed application's run and says to delete it in that
   application (or to remove the application). The user sees an application's runs live in the studio, read-only.
 - **Conversation** (autobyteus-789): one application binding with its run and stored history, seen as a chat; for a team
-  binding, one member's. A page reads it page by page (`agentCommunication.readConversation`, `ApplicationAgentConversationPage`)
-  and shows it with the frontend SDK's `agent-chat` panel.
+  binding, one member's. `agentCommunication.readConversation` returns `ApplicationAgentConversationPage` or
+  `ApplicationAgentConversationPageV2`. On the latter, the SDK's `agent-chat` can change this conversation's model
+  for its next input or continue its latest failed turn once, without resending the question (autobyteus-844).
 - **Reopen** (autobyteus-789): bring an ended (TERMINATED) binding back to ATTACHED: its run is restored with its memory
   and observed again (`agentExecution.reopen`, the page's `agentCommunication.reopen`). A restore that fails is refused
   `RUN_NOT_RESTORED` with the node's reason; an ORPHANED binding (its run is gone) cannot be reopened. Not the node's

@@ -14,6 +14,8 @@ import type { AgentRunService } from "../services/agent-run-service.js";
 import type { AgentRunManager } from "../services/agent-run-manager.js";
 import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
+import type { StandaloneAgentRunLifecycleService } from "../services/standalone-agent-run-lifecycle-service.js";
+import type { ApplicationConversationRuns } from "./application-conversation-runs.js";
 
 /**
  * The application platform's one input from the process's run machinery (autobyteus-80, SR-005): the process's one run
@@ -41,6 +43,10 @@ export type ApplicationRunAccess = Readonly<{
     agentViews: Pick<AgentRunViewProjectionService, "getHistory">;
     teamMemberViews: Pick<TeamMemberRunViewProjectionService, "getHistory">;
   }>;
+  /** The runtime switch of an application's own agent run (autobyteus-844): the lifecycle's check and switch, in its transition lane. */
+  agentRuntimeSwitch: Pick<StandaloneAgentRunLifecycleService, "checkInPlaceRuntimeSwitch" | "switchRuntimeInPlace">;
+  /** What a conversation's run is now, and the main product's Continue on its failed turn (autobyteus-844). */
+  conversationRuns: ApplicationConversationRuns;
   /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */
   attachApplicationProfile(profile: AgentRunExecutionProfile): () => void;
 }>;

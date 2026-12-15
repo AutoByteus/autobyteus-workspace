@@ -1,0 +1,16 @@
+# API-04 buildproof probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+R=$(dirname "$0")
+. "$R/vars"
+cd "$R"
+load(){ uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :; }
+load
+"$R/run" API-04 clone git -c pack.threads=1 clone --quiet --no-local "$W" "$R/sdk"
+git -C "$R/sdk" checkout --detach ef8b56b473
+test "$(git -C "$R/sdk" rev-parse --short=10 HEAD)" = ef8b56b473
+load
+"$R/run" API-04 verify env CI=true npm_config_store_dir=/Users/normy/Library/pnpm/store npm_config_child_concurrency=1 npm_config_workspace_concurrency=1 bash "$R/sdk-proof"
+load
+"$R/run" API-05 clone git -c pack.threads=1 clone --quiet --no-local --depth=1 "$R/sdk" "$R/mac"
+load
+"$R/run" API-05 package env CI=true npm_config_store_dir=/Users/normy/Library/pnpm/store npm_config_child_concurrency=1 npm_config_workspace_concurrency=1 GOMAXPROCS=2 ELECTRON_CACHE=/Users/normy/Library/Caches/electron ELECTRON_BUILDER_CACHE=/Users/normy/Library/Caches/electron-builder bash "$R/desktop-proof"

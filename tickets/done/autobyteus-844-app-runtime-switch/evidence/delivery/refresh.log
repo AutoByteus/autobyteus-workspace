@@ -1,0 +1,22 @@
+# refresh-cycles | exit 0 | Tue Dec 15 10:01:28 CET 2026 | 63.91 61.93 55.96
+pnpm check:module-cycles
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+
+# refresh-catalog | exit 0 | Tue Dec 15 10:01:35 CET 2026 | 67.06 62.65 56.29
+pnpm check:test-catalog
+
+# refresh-hygiene | exit 0 | Tue Dec 15 10:01:38 CET 2026 | 67.38 62.79 56.37
+python3 scripts/check_repository_artifact_hygiene.py
+
+# refresh-license | exit 0 | Tue Dec 15 10:01:45 CET 2026 | 65.98 62.58 56.34
+python3 scripts/check_licensing.py
+
+# refresh-dist | exit 0 | Tue Dec 15 10:01:46 CET 2026 | 65.98 62.58 56.34
+pnpm check:contract-dist
+
+# refresh-server | exit 0 | Tue Dec 15 10:01:50 CET 2026 | 66.95 62.84 56.46
+pnpm -C autobyteus-server-ts typecheck
+
+# refresh-web | exit 0 | Tue Dec 15 10:03:03 CET 2026 | 75.62 66.20 58.23
+pnpm -C autobyteus-web typecheck

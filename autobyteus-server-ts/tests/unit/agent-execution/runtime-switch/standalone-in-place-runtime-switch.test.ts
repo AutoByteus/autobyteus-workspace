@@ -71,4 +71,24 @@ describe("StandaloneInPlaceRuntimeSwitch", () => {
     await expect(switchOf({ active: true }).automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", reason: "its agent is still running" });
     await expect(switchOf({ valid: false }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "opus can't run now: its runtime does not offer it" });
   });
+
+  it("SR-006: an application's switch re-edits a pending switch while the run's launch is still `from`", async () => {
+    const pending = metadata({ pendingRuntimeSwitch: { switchId: "sw", from: { runtimeKind: RuntimeKind.GROK_BUILD, llmModelIdentifier: "grok", platformAgentRunId: "g-1" } } as never });
+    const s = switchOf({ metadata: pending });
+    await expect(s.automatic.commit({ ...INPUT, cause: null, pendingSwitch: "re_edit" })).resolves.toMatchObject({ kind: "switched" });
+    // The reference stays the pending switch's `from`: that is the session still on disk.
+    expect(s.validate).toHaveBeenLastCalledWith(expect.objectContaining({ context: expect.objectContaining({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK }) }));
+    const elsewhere = switchOf({ metadata: { ...pending, llmModelIdentifier: "gpt-other" } });
+    await expect(elsewhere.automatic.commit({ ...INPUT, pendingSwitch: "re_edit" })).resolves.toEqual({ kind: "already_switched" });
+    expect(elsewhere.commitRunRuntimeSwitch).not.toHaveBeenCalled();
+  });
+
+  it("a run that never started keeps its agent runtime: no session to hand over yet", async () => {
+    const fresh = metadata({ startedAt: null, platformAgentRunId: null });
+    const s = switchOf({ metadata: fresh });
+    await expect(s.automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "its conversation has not started yet" });
+    await expect(s.automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", reason: "its conversation has not started yet" });
+    expect(s.commitRunRuntimeSwitch).not.toHaveBeenCalled();
+    await expect(s.automatic.check({ ...INPUT, launch: { ...INPUT.launch, runtimeKind: RuntimeKind.CODEX_APP_SERVER } })).resolves.toBeNull();
+  });
 });

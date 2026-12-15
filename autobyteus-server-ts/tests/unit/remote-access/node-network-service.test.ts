@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { InterfaceAddress } from "../../../src/remote-access/services/network-interface-classifier.js";
-import { NodeNetworkService, type NodeNetworkFactsSource } from "../../../src/remote-access/services/node-network-service.js";
+import { NodeNetworkService, parseWslNetworking, type NodeNetworkFactsSource } from "../../../src/remote-access/services/node-network-service.js";
 import { AllowedLocalNetworkStore } from "../../../src/remote-access/stores/allowed-local-network-store.js";
 
 let tempDir = "";
@@ -16,6 +16,7 @@ const v6 = (interfaceName: string, address: string): InterfaceAddress =>
 
 const facts = (overrides: Partial<NodeNetworkFactsSource> = {}): NodeNetworkFactsSource => ({
   runsInContainer: () => false,
+  wslNetworking: () => null,
   configuredBaseUrl: () => "http://localhost:29695",
   networkInterfaces: () => [
     v4("en0", "192.168.1.20", "02:00:00:00:00:01", "192.168.1.20/24"),
@@ -46,8 +47,7 @@ afterEach(async () => {
 
 describe("NodeNetworkService", () => {
   it("reports WSL NAT without exposing private interface addresses", async () => {
-    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", "nat");
-    const { service } = build(facts({ networkInterfaces: () => { throw new Error("not reachable"); } }));
+    const { service } = build(facts({ wslNetworking: () => "nat", networkInterfaces: () => { throw new Error("not reachable"); } }));
     expect(await service.getNodeNetwork()).toEqual({
       computerName: "Test Computer", runsInContainer: false, configuredBaseUrl: null,
       localNetwork: null, tailscale: null, vpnAddresses: [], wslNetworking: "nat",
@@ -55,8 +55,7 @@ describe("NodeNetworkService", () => {
   });
 
   it("uses the same gateway in mirrored mode for the network report, Allow and admission", async () => {
-    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", "mirrored");
-    const { service } = build(facts());
+    const { service } = build(facts({ wslNetworking: () => "mirrored" }));
     const report = await service.getNodeNetwork();
     expect(report.wslNetworking).toBe("mirrored");
     expect(report.localNetwork?.networkId).toMatch(/^gw_/);
@@ -81,11 +80,73 @@ describe("NodeNetworkService", () => {
     });
   });
 
-  it("looks up reverse names only for 100.64/10 tunnel addresses", async () => {
-    const reverseLookup = vi.fn(async () => null);
-    const { service } = build(facts({ reverseLookup }));
-    await service.getNodeNetwork();
-    expect(reverseLookup.mock.calls).toEqual([["100.101.102.103"]]);
+  const MAC = "02:00:00:00:00:02";
+  const mirroredShape = (overrides: Partial<NodeNetworkFactsSource> = {}, lease: string | null = "100.94.167.5/32") => facts({
+    networkInterfaces: () => [
+      v4("eth0", "192.168.1.9", "02:00:00:00:50:01", "192.168.1.9/24"),
+      v4("eth2", "100.94.167.5", MAC, lease),
+      { ...v6("eth2", "fd7a:115c:a1e0::8829:a706%eth2"), mac: MAC },
+      { ...v6("eth2", "fe80::50:2"), mac: MAC },
+    ],
+    reverseLookup: async (address) => (address === "100.94.167.5" ? "pc.example-tailnet.ts.net." : null),
+    defaultRoute: async () => ({ interfaceName: "eth0", gatewayHardwareAddress: "02:00:00:0a:0b:0c" }),
+    ...overrides,
+  });
+
+  it("looks up reverse names only for 100.64/10 tunnels, and for a /32 address with a hardware address only in mirrored WSL", async () => {
+    const interfaces = () => [
+      v4("en0", "192.168.1.20", "02:00:00:00:00:01", "192.168.1.20/24"),
+      v4("utun5", "100.101.102.103"),
+      v4("eth2", "100.94.167.5", MAC, "100.94.167.5/32"),
+      v4("eth3", "100.70.1.2", "02:00:00:00:00:03", "100.70.1.2/10"),
+    ];
+    const none = vi.fn(async () => null);
+    await build(facts({ reverseLookup: none, networkInterfaces: interfaces })).service.getNodeNetwork();
+    expect(none.mock.calls).toEqual([["100.101.102.103"]]);
+    const mirrored = vi.fn(async () => null);
+    await build(facts({ wslNetworking: () => "mirrored", reverseLookup: mirrored, networkInterfaces: interfaces })).service.getNodeNetwork();
+    expect(mirrored.mock.calls).toEqual([["100.101.102.103"], ["100.94.167.5"]]);
+  });
+
+  it("UC-5: in mirrored WSL the founder's shape reports Tailscale and gives admission the interface's IPv4 and IPv6 Tailscale addresses", async () => {
+    const { service } = build(mirroredShape({ wslNetworking: () => "mirrored" }));
+    await expect(service.getNodeNetwork()).resolves.toMatchObject({
+      wslNetworking: "mirrored",
+      tailscale: { address: "100.94.167.5", dnsName: "pc.example-tailnet.ts.net" },
+      localNetwork: { addresses: ["192.168.1.9"] },
+    });
+    await expect(service.readAdmissionFacts()).resolves.toMatchObject({
+      tailscaleAddresses: ["100.94.167.5", "fd7a:115c:a1e0::8829:a706"],
+      localNetwork: { subnets: ["192.168.1.9/24"] },
+    });
+  });
+
+  it("UC-5 (CR-2): the same shape without mirrored WSL, or with a /24 lease or no prefix length in it, is not Tailscale: no reverse lookup, no Tailscale admission address", async () => {
+    const cases: Array<[string, Partial<NodeNetworkFactsSource>, string | null]> = [
+      ["no mode (macOS, Linux, Docker)", { wslNetworking: () => null }, "100.94.167.5/32"],
+      ["a /24 lease in mirrored WSL", { wslNetworking: () => "mirrored" }, "100.94.167.5/24"],
+      ["no prefix length in mirrored WSL", { wslNetworking: () => "mirrored" }, null],
+    ];
+    for (const [, overrides, lease] of cases) {
+      const reverseLookup = vi.fn(async () => "pc.example-tailnet.ts.net.");
+      const { service } = build(mirroredShape({ ...overrides, reverseLookup }, lease));
+      expect((await service.getNodeNetwork()).tailscale).toBeNull();
+      await expect(service.readAdmissionFacts()).resolves.toMatchObject({ tailscaleAddresses: [] });
+      expect(reverseLookup).not.toHaveBeenCalled();
+    }
+  });
+
+  it("UC-5 (CR-2): in NAT-mode WSL admission reads no Tailscale address from the interfaces either", async () => {
+    const reverseLookup = vi.fn(async () => "pc.example-tailnet.ts.net.");
+    const { service } = build(mirroredShape({ wslNetworking: () => "nat", reverseLookup }));
+    await expect(service.readAdmissionFacts()).resolves.toMatchObject({ tailscaleAddresses: [] });
+    expect(reverseLookup).not.toHaveBeenCalled();
+  });
+
+  it("reads the WSL networking mode from AUTOBYTEUS_WSL_NETWORKING in one place: mirrored, nat, or null for anything else", () => {
+    expect(parseWslNetworking("mirrored")).toBe("mirrored");
+    expect(parseWslNetworking("nat")).toBe("nat");
+    for (const other of [undefined, "", "Mirrored", "bridged", "mirrored "]) expect(parseWslNetworking(other)).toBeNull();
   });
 
   it("keeps a company configured address and remembers the allow answer for that network only", async () => {

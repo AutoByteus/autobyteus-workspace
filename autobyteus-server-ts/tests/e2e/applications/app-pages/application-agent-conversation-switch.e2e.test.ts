@@ -1,0 +1,404 @@
+/**
+ * Switching an app chat's runtime and model, and continuing its failed turn, through the BUILT Studio server
+ * (autobyteus-844). The application is the configuration probe (its single agent and its one-member Team) on Codex; only
+ * inference is scripted: Codex is the usage-limit app-server fake, and AutoByteus is a scripted OpenAI-compatible endpoint
+ * announced as an LM Studio host with two models. The page routes and the backend's `switchModel`/`continueTurn` are both
+ * used, as a page and an app backend use them.
+ *
+ *   SW-01 a usage limit fails the first turn: version 1 is today's page; version 2 adds the failure's facts (usage limit,
+ *         reset time, continuable) and the conversation's model (the read's cost with the reset time is printed)
+ *   SW-02 the picker's options: what can run now, without the failed model; refusals change nothing
+ *   SW-03 switch (binding ended as idle, committed); a second pick before any message re-edits it (SR-006)
+ *   SW-04 reopen, watch, continue: the agent gets the hand-over and the continue sentence once; the rows and facts after
+ *   SW-05 WORKING: a switch while a turn runs changes nothing
+ *   SW-06 a header switch taken back before any message leaves no trace; one that stays reaches the next message
+ *   SW-07 a new thinking level on the same model is a switch with no model change row
+ *   TM-01 a Team member: the switch posts nothing and the Team runs on; a second pick; continue; its events still arrive
+ *   TM-02 an ended Team is restored for a member switch
+ *
+ * Run (in autobyteus-server-ts, after `pnpm build`):
+ *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" \
+ *     pnpm exec vitest run tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts --no-watch
+ */
+import { randomBytes } from "node:crypto";
+import fs from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  builtServerEntry,
+  removeOwnedTestRuntime,
+  reserveLoopbackPort,
+  startBuiltTestServer,
+  testRuntimeRoot,
+} from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
+import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } from "../../../fixtures/application-configuration/build-package.mjs";
+
+type Json = Record<string, any>;
+const ENABLED = fs.existsSync(builtServerEntry) && process.platform !== "win32";
+const SERVER_DIR = path.resolve(__dirname, "../../../..");
+const CODEX_FAKE = path.join(SERVER_DIR, "tests", "fixtures", "codex-usage-limit-app-server.mjs");
+const CODEX_MODEL = "gpt-e2e";
+const MODEL_KEYS = ["switch-first", "switch-second"] as const;
+const RESET_AT = new Date(Math.ceil((Date.now() + 3 * 3_600_000) / 60_000) * 60_000).toISOString();
+const CONTINUE = "Continue the task where it was left off.";
+const HAND_OVER = /\[System: runtime hand-over\]/;
+const CODEX = { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL };
+const MEMBER = "/probe";
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const waitUntil = async <T>(label: string, read: () => Promise<T> | T, accept: (value: T) => boolean, timeoutMs = 120_000): Promise<T> => {
+  const deadline = Date.now() + timeoutMs;
+  let last: T | undefined;
+  while (Date.now() < deadline) {
+    try { last = await read(); if (accept(last)) return last; } catch { /* not yet */ }
+    await sleep(200);
+  }
+  throw new Error(`Timed out waiting for ${label}; last: ${JSON.stringify(last)?.slice(0, 1500)}`);
+};
+const textOf = (content: unknown): string => typeof content === "string" ? content
+  : Array.isArray(content) ? content.map((part) => typeof part?.text === "string" ? part.text : "").join("\n") : JSON.stringify(content ?? "");
+
+/** The scripted AutoByteus models: every chat request is kept; "SLOW" in the last user text answers after 8 s. */
+class ScriptedModel {
+  readonly requests: Array<{ model: string; all: string; lastUser: string }> = [];
+  private server: Server | null = null;
+  origin = "";
+  async listen(): Promise<void> {
+    this.server = createServer((req, res) => void this.handle(req, res));
+    await new Promise<void>((resolve) => this.server!.listen(0, "127.0.0.1", resolve));
+    const address = this.server.address();
+    this.origin = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
+  }
+  async close(): Promise<void> { this.server?.closeAllConnections(); await new Promise<void>((resolve) => this.server ? this.server.close(() => resolve()) : resolve()); }
+  private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (req.method === "GET") {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ models: MODEL_KEYS.map((key) => ({ key, max_context_length: 65536, loaded_instances: [{ config: { context_length: 65536 } }] })) }));
+      return;
+    }
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    const body = JSON.parse(raw) as Json;
+    const messages = (body.messages ?? []) as Json[];
+    const request = { model: String(body.model), all: messages.map((message) => textOf(message.content)).join("\n"),
+      lastUser: textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? "") };
+    this.requests.push(request);
+    if (request.lastUser.includes("SLOW")) await sleep(8_000);
+    const chunk = (value: Json, finish: string | null) => ({ id: `s-${this.requests.length}`, object: "chat.completion.chunk", created: 1,
+      model: request.model, choices: [{ index: 0, delta: value, finish_reason: finish }] });
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.end(`data: ${JSON.stringify(chunk({ role: "assistant", content: "OK from AutoByteus." }, null))}\n\ndata: ${JSON.stringify(chunk({}, "stop"))}\n\ndata: [DONE]\n\n`);
+  }
+}
+
+/** The probe's backend with a watch of a conversation's events and the conversation's switch and continue. */
+const WRAPPER = `import base from "./probe-entry-844.mjs";
+const events = new Map();
+const seen = (bindingId) => events.get(bindingId) ?? events.set(bindingId, []).get(bindingId);
+export default {
+  ...base,
+  queries: {
+    ...base.queries,
+    watchProbe: async (input, context) => {
+      const list = seen(input.bindingId);
+      await context.agentExecution.subscribeEventStream({ bindingId: input.bindingId, memberAddress: input.memberAddress ?? null }, {
+        onEvent: async (event) => { list.push(event.event); },
+        onError: async (error) => { list.push({ type: "SUBSCRIPTION_ERROR", message: String(error?.message ?? error) }); },
+        onClosed: async (close) => { list.push({ type: "SUBSCRIPTION_CLOSED", reason: close.reason }); },
+      });
+      return { watching: true };
+    },
+    probeEvents: async (input) => ({ events: seen(input.bindingId) }),
+    getProbe: async (input, context) => ({ status: (await context.agentExecution.get(input.bindingId))?.status ?? null }),
+    reopenProbe: async (input, context) => ({ status: (await context.agentExecution.reopen(input.bindingId)).status }),
+    idleProbe: async (input, context) => ({ shutDown: (await context.agentExecution.shutDownIfIdle(input.bindingId)).shutDown }),
+    switchProbe: async (input, context) => context.agentExecution.switchModel(input),
+    continueProbe: async (input, context) => context.agentExecution.continueTurn(input),
+  },
+};
+`;
+
+const describeIf = ENABLED ? describe : describe.skip;
+describeIf("An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844)", () => {
+  let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
+  let runtimeRoot = "";
+  let applicationId = "";
+  let first = "";
+  let second = "";
+  const model = new ScriptedModel();
+  const folders: string[] = [];
+  const folder = (label: string) => {
+    const created = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `sw844-${label}-`)));
+    folders.push(created);
+    return created;
+  };
+  let codexState = "";
+  let codexLog = "";
+  const setCodex = (mode: "ok" | "limit") => fs.writeFileSync(codexState, JSON.stringify({ mode }));
+  const gql = async (query: string, variables: Json = {}) => {
+    const reply = await fetch(`${server.serverUrl}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const body = await reply.json() as Json;
+    if (body.errors?.length) throw new Error(JSON.stringify(body.errors));
+    return body.data as Json;
+  };
+  const rest = async (method: string, route: string, body?: unknown) => {
+    const reply = await fetch(`${server.serverUrl}/rest${route}`, { method, headers: body === undefined ? {} : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await reply.text();
+    return { status: reply.status, body: text ? JSON.parse(text) : null };
+  };
+  const pagePath = async (): Promise<string> => (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`)).body.pagePath as string;
+  const q = async (name: string, input: unknown) => {
+    const answer = await rest("POST", `${await pagePath()}/backend/queries/${name}`, { input });
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    return answer.body.result as Json;
+  };
+  /** A page's conversation request: the read, its options, a switch or a Continue. */
+  const page = async (bindingId: string, suffix: string, member: string | null, query: Record<string, string> = {}, body?: unknown) => {
+    const search = new URLSearchParams({ ...(member ? { member } : {}), ...query }).toString();
+    const answer = await rest(body === undefined ? "GET" : "POST",
+      `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}${suffix}${search ? `?${search}` : ""}`, body);
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    return answer.body as Json;
+  };
+  const read = (bindingId: string, version: 1 | 2, member: string | null = null) =>
+    page(bindingId, "", member, version === 2 ? { version: "2" } : {});
+  const status = async (bindingId: string) => (await q("getProbe", { bindingId })).status as string;
+  const events = async (bindingId: string): Promise<Json[]> => (await q("probeEvents", { bindingId })).events as Json[];
+  const turnEnds = async (bindingId: string) => (await events(bindingId)).filter((event) => event.type === "TURN_COMPLETED").length;
+  /** The stored record of an agent run, or of a Team run's one member (its launch and pending switch). */
+  const storedLaunch = (runId: string): Json => {
+    const found: string[] = [];
+    const walk = (dir: string) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full); else if (entry.name === "run_metadata.json" && full.includes(runId)) found.push(full);
+    } };
+    walk(runtimeRoot);
+    return JSON.parse(fs.readFileSync(found[0]!, "utf8")) as Json;
+  };
+  const codexTurns = (): Json[] => (fs.existsSync(codexLog) ? fs.readFileSync(codexLog, "utf8") : "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json);
+  const autobyteus = (llmModelIdentifier: string) => ({ runtimeKind: "autobyteus", llmModelIdentifier });
+  const to = (llmModelIdentifier: string) => ({ ...autobyteus(llmModelIdentifier), llmConfig: null });
+  const toCodex = { ...CODEX, llmConfig: null };
+  const kinds = (entries: Json[]) => entries.map((entry) => entry.kind === "NOTICE" ? `NOTICE:${entry.notice}` : entry.kind);
+
+  beforeAll(async () => {
+    await model.listen();
+    const home = folder("home");
+    const state = folder("codex");
+    codexState = path.join(state, "codex-state.json");
+    codexLog = path.join(state, "codex-turns.jsonl");
+    setCodex("limit");
+    runtimeRoot = path.join(testRuntimeRoot, `sw844-${Date.now()}`);
+    server = await startBuiltTestServer({
+      runtimeRoot,
+      port: await reserveLoopbackPort(),
+      timeoutMs: 240_000,
+      environment: { HOME: home, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin,
+        CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: codexState, CODEX_FAKE_LOG: codexLog, CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: RESET_AT },
+    });
+    const models = (await gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`))
+      .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
+    [first, second] = MODEL_KEYS.map((key) => models.find((id: string) => id.startsWith(key)) ?? "");
+    expect([first, second], models.join(", ")).toEqual([expect.stringContaining(MODEL_KEYS[0]), expect.stringContaining(MODEL_KEYS[1])]);
+    const built = buildConfigurationProbePackage({ destination: path.join(folder("pkg"), "package"), applicationId: CONFIGURATION_PROBE_APPLICATION_ID, agent: true, runtimeKind: "codex_app_server", model: CODEX_MODEL });
+    const dist = path.join(built.applicationRoot, "backend", "dist");
+    fs.renameSync(path.join(dist, "entry.mjs"), path.join(dist, "probe-entry-844.mjs"));
+    fs.writeFileSync(path.join(dist, "entry.mjs"), WRAPPER);
+    await gql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }`, { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
+    applicationId = ((await gql("{ listApplications { id localApplicationId } }")).listApplications as Json[])
+      .find((application) => application.localApplicationId === CONFIGURATION_PROBE_APPLICATION_ID)!.id as string;
+    expect((await rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).status).toBe(200);
+  }, 420_000);
+
+  afterAll(async () => {
+    if (server?.child.exitCode === null) await server.stop().catch(() => server.child.kill("SIGKILL"));
+    await model.close();
+    if (runtimeRoot) await removeOwnedTestRuntime(runtimeRoot);
+    for (const created of folders) fs.rmSync(created, { recursive: true, force: true });
+  }, 120_000);
+
+  describe("an agent conversation", () => {
+    let bindingId = "";
+    let agentRunId = "";
+    let failedTurnId = "";
+
+    it("SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts", async () => {
+      ({ bindingId, agentRunId } = await q("launchProbeAgentRun", { launchRequestId: `sw844-${randomBytes(4).toString("hex")}`, text: "FIRST find leads" }) as { bindingId: string; agentRunId: string });
+      await waitUntil("the first turn to fail", () => status(bindingId), (value) => value === "FAILED");
+      const timed = async (version: 1 | 2) => { const at = performance.now(); const answer = await read(bindingId, version); return { answer, ms: Math.round(performance.now() - at) }; };
+      const [v1, v2, v1Again, v2Again] = [await timed(1), await timed(2), await timed(1), await timed(2)];
+      console.info(`SW-01 page read with an open usage-limit failure: version 1 ${v1.ms} ms then ${v1Again.ms} ms, version 2 ${v2.ms} ms then ${v2Again.ms} ms`);
+      expect(v1.answer.version).toBeUndefined();
+      expect(v1.answer.model).toBeUndefined();
+      expect(kinds(v1.answer.entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE"]);
+      expect(Object.keys(v1.answer.entries[1]).sort()).toEqual(["at", "entryId", "kind", "message", "turnId"]);
+      expect(v2.answer.version).toBe(2);
+      expect(v2.answer.model).toEqual({ ...CODEX, llmConfig: v2.answer.model.llmConfig, runtimeName: "Codex App Server", modelName: "GPT E2E (default reasoning: medium)" });
+      const failure = (v2.answer.entries as Json[]).find((entry) => entry.kind === "TURN_FAILURE")!;
+      expect(failure.failure).toEqual({ ...CODEX, runtimeName: "Codex App Server", usageLimit: true, resetsAt: RESET_AT, continuable: true });
+      failedTurnId = failure.turnId as string;
+    }, 300_000);
+
+    it("SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing", async () => {
+      const options = await page(bindingId, "/switch-options", null, { turn: failedTurnId });
+      const offered = (options.models as Json[]).map((entry) => entry.llmModelIdentifier);
+      expect(offered).toEqual(expect.arrayContaining([first, second]));
+      expect(offered).not.toContain(CODEX_MODEL);
+      expect((options.models as Json[]).find((entry) => entry.llmModelIdentifier === first))
+        .toEqual(expect.objectContaining({ runtimeKind: "autobyteus", runtimeName: "AutoByteus", providerName: expect.any(String), modelName: expect.any(String) }));
+      if (options.suggested) expect(offered).toContain(options.suggested.llmModelIdentifier);
+      console.info(`SW-02 suggested for the failure: ${JSON.stringify(options.suggested)}`);
+
+      await expect(q("switchProbe", { address: { bindingId, memberAddress: null }, from: { ...CODEX, llmModelIdentifier: "not-this-model" }, to: to(first), turnId: failedTurnId }))
+        .resolves.toEqual({ outcome: "ALREADY_SWITCHED", reason: null });
+      const refused = await page(bindingId, "/model", null, {}, { from: CODEX, to: to("no-such-model"), turnId: failedTurnId });
+      expect(refused).toEqual({ outcome: "REFUSED", reason: expect.stringContaining("no-such-model") });
+      expect(await status(bindingId)).toBe("FAILED");
+      expect(storedLaunch(agentRunId).runtimeKind).toBe("codex_app_server");
+    }, 120_000);
+
+    it("SW-03: the switch ends the quiet run and commits; a second pick before any message re-edits the pending switch", async () => {
+      const address = { bindingId, memberAddress: null };
+      await expect(q("switchProbe", { address, from: CODEX, to: to(first), turnId: failedTurnId })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(await status(bindingId)).toBe("TERMINATED");
+      expect(storedLaunch(agentRunId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: first, pendingRuntimeSwitch: { from: CODEX } });
+      // Another device that still shows Codex is told so.
+      await expect(q("switchProbe", { address, from: CODEX, to: to(second), turnId: null })).resolves.toEqual({ outcome: "ALREADY_SWITCHED", reason: null });
+      await expect(page(bindingId, "/model", null, {}, { from: autobyteus(first), to: to(second), turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(storedLaunch(agentRunId)).toMatchObject({ llmModelIdentifier: second, pendingRuntimeSwitch: { from: CODEX } });
+      expect((await read(bindingId, 2)).model).toMatchObject(autobyteus(second));
+    }, 120_000);
+
+    it("SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick", async () => {
+      await expect(q("reopenProbe", { bindingId })).resolves.toEqual({ status: "ATTACHED" });
+      await q("watchProbe", { bindingId });
+      await expect(page(bindingId, "/continue", null, {}, { turnId: failedTurnId })).resolves.toEqual({ outcome: "ACCEPTED", reason: null });
+      await waitUntil("the continue turn's end", () => turnEnds(bindingId), (ended) => ended === 1);
+      await expect(q("continueProbe", { address: { bindingId, memberAddress: null }, turnId: failedTurnId }))
+        .resolves.toEqual({ outcome: "ALREADY_CONTINUED", reason: null });
+      await expect(q("switchProbe", { address: { bindingId, memberAddress: null }, from: autobyteus(second), to: to(first), turnId: failedTurnId }))
+        .resolves.toEqual({ outcome: "ALREADY_CONTINUED", reason: null });
+      const continued = model.requests.filter((request) => request.lastUser.includes(CONTINUE));
+      expect(continued).toHaveLength(1);
+      expect(second.startsWith(continued[0]!.model)).toBe(true);
+      expect(continued[0]!.all).toMatch(HAND_OVER);
+      expect(model.requests.filter((request) => request.lastUser.includes("FIRST find leads")), "the question is not resent").toHaveLength(0);
+      expect(kinds((await read(bindingId, 1)).entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "AGENT_TEXT"]);
+      const after = await read(bindingId, 2);
+      expect(kinds(after.entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "NOTICE:MODEL_CHANGED", "NOTICE:CONTINUED", "AGENT_TEXT"]);
+      expect(after.entries[1].failure).toMatchObject({ continuable: false, resetsAt: null });
+      expect(after.entries[2].text).toBe(`Agent runtime changed from Codex App Server (${CODEX_MODEL}) to AutoByteus (${second}).`);
+      expect(after.entries[3].text).toBe("");
+      expect(after.model).toMatchObject({ ...autobyteus(second), runtimeName: "AutoByteus", modelName: expect.any(String) });
+    }, 300_000);
+
+    it("SW-05: a switch while a turn runs is WORKING and changes nothing", async () => {
+      await q("sendProbeInput", { bindingId, text: "SLOW please" });
+      await waitUntil("the slow turn to run", async () => (await read(bindingId, 1)).working, (working) => working === true, 30_000);
+      await expect(page(bindingId, "/model", null, {}, { from: autobyteus(second), to: toCodex, turnId: null }))
+        .resolves.toEqual({ outcome: "WORKING", reason: null });
+      expect(await status(bindingId)).toBe("ATTACHED");
+      expect(storedLaunch(agentRunId).llmModelIdentifier).toBe(second);
+      await waitUntil("the slow turn to end", () => turnEnds(bindingId), (ended) => ended === 2, 60_000);
+    }, 120_000);
+
+    it("SW-06: a header switch taken back before any message leaves no trace; one that stays reaches the next message", async () => {
+      setCodex("ok");
+      const address = { bindingId, memberAddress: null };
+      const offered = (await page(bindingId, "/switch-options", null)).models.map((entry: Json) => entry.llmModelIdentifier);
+      expect(offered).toEqual(expect.arrayContaining([CODEX_MODEL, first, second]));
+
+      await expect(q("switchProbe", { address, from: autobyteus(second), to: toCodex, turnId: null })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(await status(bindingId)).toBe("TERMINATED");
+      await expect(q("switchProbe", { address, from: CODEX, to: to(second), turnId: null })).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(storedLaunch(agentRunId).pendingRuntimeSwitch ?? null).toBeNull();
+      await q("reopenProbe", { bindingId });
+      await q("watchProbe", { bindingId });
+      const seen = await turnEnds(bindingId);
+      await q("sendProbeInput", { bindingId, text: "UNCHANGED after taking it back" });
+      await waitUntil("the message on the same model", () => turnEnds(bindingId), (ended) => ended > seen);
+      expect(model.requests.at(-1)!.lastUser).not.toMatch(HAND_OVER);
+      expect(kinds((await read(bindingId, 2)).entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED")).toHaveLength(1);
+
+      await expect(page(bindingId, "/model", null, {}, { from: autobyteus(second), to: toCodex, turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      await q("reopenProbe", { bindingId });
+      const before = codexTurns().length;
+      await q("sendProbeInput", { bindingId, text: "AFTER the header switch" });
+      const turns = await waitUntil("the message on Codex", codexTurns, (all) => all.length > before);
+      expect(turns.at(-1)!.text).toMatch(/runtime hand-over/);
+      expect(turns.at(-1)!.text).toContain("AFTER the header switch");
+      const after = await waitUntil("the second model change row", () => read(bindingId, 2),
+        (answer) => kinds(answer.entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED").length === 2);
+      expect(after.model).toMatchObject(CODEX);
+    }, 300_000);
+
+    it("SW-07: a new thinking level on the same model is a switch too, with no model change row", async () => {
+      await waitUntil("the Codex turn to end", async () => (await read(bindingId, 1)).working, (working) => working === false, 30_000);
+      const options = (await page(bindingId, "/switch-options", null)).models as Json[];
+      expect(options.find((entry) => entry.llmModelIdentifier === CODEX_MODEL)!.settings.map((setting: Json) => setting.name)).toContain("reasoning_effort");
+      await expect(page(bindingId, "/model", null, {}, { from: CODEX, to: { ...CODEX, llmConfig: { reasoning_effort: "high" } }, turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      const after = await read(bindingId, 2);
+      expect(after.model).toMatchObject({ ...CODEX, llmConfig: { reasoning_effort: "high" } });
+      expect(kinds(after.entries).filter((kind) => kind === "NOTICE:MODEL_CHANGED")).toHaveLength(2);
+    }, 300_000);
+  });
+
+  describe("a Team member's conversation", () => {
+    let bindingId = "";
+    let teamRunId = "";
+    let failedTurnId = "";
+
+    it("TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive", async () => {
+      setCodex("limit");
+      ({ bindingId, teamRunId } = await q("launchProbeRun", { launchRequestId: `sw844-team-${randomBytes(4).toString("hex")}`, text: "TEAM find leads" }) as { bindingId: string; teamRunId: string });
+      // Watched before any switch, as an open chat is.
+      await q("watchProbe", { bindingId, memberAddress: MEMBER });
+      const failed = await waitUntil("the member's turn to fail", () => read(bindingId, 2, MEMBER),
+        (answer) => (answer.entries as Json[]).some((entry) => entry.kind === "TURN_FAILURE" && entry.failure.continuable));
+      const failure = (failed.entries as Json[]).find((entry) => entry.kind === "TURN_FAILURE")!;
+      expect(failure.failure).toMatchObject({ ...CODEX, usageLimit: true, resetsAt: RESET_AT });
+      expect(failed.model).toMatchObject(CODEX);
+      failedTurnId = failure.turnId as string;
+
+      const requests = model.requests.length;
+      await expect(page(bindingId, "/model", MEMBER, {}, { from: CODEX, to: to(first), turnId: failedTurnId }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      await expect(page(bindingId, "/model", MEMBER, {}, { from: CODEX, to: to(second), turnId: null }))
+        .resolves.toEqual({ outcome: "ALREADY_SWITCHED", reason: null });
+      await expect(page(bindingId, "/model", MEMBER, {}, { from: autobyteus(first), to: to(second), turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect((await read(bindingId, 2, MEMBER)).model).toMatchObject(autobyteus(second));
+      expect(model.requests.length, "nothing is posted by a switch").toBe(requests);
+      // The end state of a Team: it runs on (an agent binding is left TERMINATED, SW-03).
+      expect(await status(bindingId)).not.toBe("TERMINATED");
+
+      const seen = await turnEnds(bindingId);
+      await expect(page(bindingId, "/continue", MEMBER, {}, { turnId: failedTurnId })).resolves.toEqual({ outcome: "ACCEPTED", reason: null });
+      await waitUntil("the continue turn's events to reach the app", () => turnEnds(bindingId), (ended) => ended > seen);
+      const continued = model.requests.slice(requests);
+      expect(continued).toHaveLength(1);
+      expect(second.startsWith(continued[0]!.model)).toBe(true);
+      expect(continued[0]!.all).toMatch(HAND_OVER);
+      expect(continued[0]!.lastUser).toContain(CONTINUE);
+      const after = await read(bindingId, 2, MEMBER);
+      expect(kinds(after.entries)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "NOTICE:MODEL_CHANGED", "NOTICE:CONTINUED", "AGENT_TEXT"]);
+      expect(after.entries[1].failure.continuable).toBe(false);
+    }, 300_000);
+
+    it("TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown", async () => {
+      setCodex("ok");
+      await waitUntil("the Team to be quiet", async () => (await q("idleProbe", { bindingId })).shutDown, (shutDown) => shutDown === true);
+      expect(await status(bindingId)).toBe("TERMINATED");
+      await expect(page(bindingId, "/model", MEMBER, {}, { from: autobyteus(second), to: toCodex, turnId: null }))
+        .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+      expect(await status(bindingId)).toBe("ATTACHED");
+      expect((await read(bindingId, 2, MEMBER)).model).toMatchObject(CODEX);
+      expect(teamRunId).toBeTruthy();
+      await waitUntil("the Team to end again", async () => (await q("idleProbe", { bindingId })).shutDown, (shutDown) => shutDown === true);
+    }, 300_000);
+  });
+});

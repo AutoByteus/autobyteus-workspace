@@ -1,0 +1,14 @@
+# API-07 released.diff probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+--- -	2026-12-15 08:48:44
++++ lr/tests/e2e/page/released.e2e.test.ts	2026-12-15 08:38:43
+@@ -925,6 +925,10 @@
+     await errors.waitFor({ state: "visible", timeout: 60_000 });
+     await app().locator('[data-testid="agent-chat-working"]').waitFor({ state: "hidden", timeout: 60_000 });
+     expect(await errors.count()).toBe(1);
++    expect(await errors.getByRole("button", {name: "Try again", exact: true}).count()).toBe(1);
++    expect(await log.getByRole("button", {name: "Continue the failed turn"}).count()).toBe(0);
++    console.log("Released 1.2.2: exactly one Try again, no Continue action");
++    await shot("old-error.png");
+     expect(await log.locator(".abc-user .abc-bubble", { hasText: message }).count()).toBe(1);
+     await app().locator('[data-testid="agent-chat-close"]').click();
+   }, 300_000);

@@ -1,0 +1,7 @@
+IMP-08-panel | 2026-12-15 | macOS Node 22.23.1 | Lead Radar 81d0c87 with 971448af50 SDK dist
+nice -n 19 node /tmp/844-render.cjs (copy: IMP-08-render.cjs.txt), headless Chromium on packed Lead Radar assets, fixture transport; panel captures in IMP-08-*.png.
+
+--- 844-render.log
+1440 passed: limit/reset, picker, high, continue command, both notices, Escape focus, header switch; no overflow or page errors
+390 passed: limit/reset, picker, high, continue command, both notices, Escape focus, header switch; no overflow or page errors
+320 passed: limit/reset, picker, high, continue command, both notices, Escape focus, header switch; no overflow or page errors

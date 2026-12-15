@@ -1,0 +1,9 @@
+# API-01 cycles Tue Dec 15 07:34:55 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /private/tmp/ab844-api.qVaOwy/check
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: cannot compare (exit 2): cannot load the TypeScript and Vue parsers that autobyteus-web/package.json declares, from /private/tmp/ab844-api.qVaOwy/check: Cannot find module 'typescript'; run pnpm install --frozen-lockfile in the tool's checkout
+ ELIFECYCLE  Command failed with exit code 2.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+# exit 2

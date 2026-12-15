@@ -1,0 +1,22 @@
+IMP-06 | 2026-12-15 | macOS Node 22.23.1 | AutoByteus f90118258a, Lead Radar e395d8e (where used)
+env -i with PATH, temporary HOME and TMPDIR; nice 19. Exit 0.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/secret-management/others tests/unit/secret-management/node-access/{editable-test-vault,import-local-environment-secrets-cli,legacy-source-non-authority,local-environment-secret-import-service,mcp-secret-resolver,secret-management-provider-api-key-resolver,secret-vault-inspection-service,secret-vault-lifecycle,test-vault-edit-intake,test-vault-module-graph,test-vault-read-path}.test.ts --no-watch --maxWorkers=1
+
+✓ tests/unit/secret-management/others/live-e2e-harness.test.ts (17 tests) 230ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-lifecycle.test.ts (9 tests) 863ms
+ ✓ tests/unit/secret-management/node-access/test-vault-read-path.test.ts (33 tests) 60ms
+ ✓ tests/unit/secret-management/node-access/local-environment-secret-import-service.test.ts (6 tests) 28ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-boundary.test.ts (10 tests) 23ms
+ ✓ tests/unit/secret-management/node-access/editable-test-vault.test.ts (5 tests) 35ms
+ ✓ tests/unit/secret-management/node-access/import-local-environment-secrets-cli.test.ts (25 tests) 9ms
+ ✓ tests/unit/secret-management/node-access/secret-vault-inspection-service.test.ts (4 tests) 115ms
+ ✓ tests/unit/secret-management/node-access/test-vault-edit-intake.test.ts (8 tests) 321ms
+ ✓ tests/unit/secret-management/node-access/test-vault-module-graph.test.ts (7 tests) 199ms
+ ✓ tests/unit/secret-management/node-access/legacy-source-non-authority.test.ts (2 tests) 22ms
+ ✓ tests/unit/secret-management/others/live-e2e-compaction-observation.test.ts (2 tests) 13ms
+ ✓ tests/unit/secret-management/node-access/secret-management-provider-api-key-resolver.test.ts (6 tests) 5ms
+ ✓ tests/unit/secret-management/node-access/mcp-secret-resolver.test.ts (6 tests) 4ms
+ ✓ tests/unit/secret-management/others/live-e2e-audio-assertions.test.ts (3 tests) 3ms
+ Test Files  15 passed (15)
+      Tests  143 passed (143)
+   Duration  18.40s (transform 3.55s, setup 874ms, import 12.42s, tests 1.93s, environment 1ms)

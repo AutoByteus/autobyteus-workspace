@@ -131,3 +131,23 @@ describe("ApplicationAgentTargetAuthorizationService", () => {
     lease.release();
   });
 });
+
+describe("ApplicationAgentTargetAuthorizationService.authorizeConversation (autobyteus-844)", () => {
+  it("names the run behind an agent conversation or a member's, whatever the binding's status but ORPHANED", async () => {
+    await expect(createService({ ...agentBinding, status: "TERMINATED" }).authorizeConversation("app-1", { bindingId: "binding-1", memberAddress: null }))
+      .resolves.toEqual({ bindingId: "binding-1", run: { agentRunId: "run-1" }, memberRunId: null });
+    await expect(createService(teamBinding).authorizeConversation("app-1", { bindingId: "binding-1", memberAddress: "/writer" }))
+      .resolves.toEqual({ bindingId: "binding-1", run: { teamRunId: "team-run-1", memberRunId: "writer-run-1" }, memberRunId: "writer-run-1" });
+  });
+
+  it("refuses a Team conversation without its member, an unknown member, and an orphaned or foreign binding", async () => {
+    for (const memberAddress of [null, "/nobody"]) {
+      await expect(createService(teamBinding).authorizeConversation("app-1", { bindingId: "binding-1", memberAddress: memberAddress as never }))
+        .rejects.toMatchObject({ code: expect.any(String) });
+    }
+    for (const binding of [null, { ...agentBinding, status: "ORPHANED" }, { ...agentBinding, applicationId: "app-2" }]) {
+      await expect(createService(binding).authorizeConversation("app-1", { bindingId: "binding-1", memberAddress: null }))
+        .rejects.toMatchObject({ code: "TARGET_NOT_AVAILABLE" });
+    }
+  });
+});

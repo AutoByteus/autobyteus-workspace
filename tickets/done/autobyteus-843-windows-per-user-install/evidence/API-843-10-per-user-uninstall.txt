@@ -1,0 +1,56 @@
+# Candidate 683b513103 (e280546976 + version only); GitHub run 49522903039.
+API-843-10 — per-user uninstall, interactive (AC-6a, REQ-6)
+Host: the founder's Windows 11 PC, limited (non-administrator) token, his session. Date 2026-12-15. Build under test installed per user by API-843-08 (HKCU, D:\Program Files\AutoByteus).
+Steps (times are the PC's):
+  12:33:31-12:33:40  closed the app (taskkill without /F: all 6 AutoByteus processes ended).
+  12:33:41  started "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /currentuser (the command of the Apps entry) from the user session, not elevated.
+            It copied itself to C:\Users\[user]\AppData\Local\Temp\~nsu.tmp\Un_A.exe (pid 11152) and ran from there, as the assisted uninstaller always does.
+  Pages: "Welcome to AutoByteus Uninstall" (Next > focused), then "Uninstalling". Pressed Next at 12:34:06.
+  12:34:09  the question box (screenshot API-843-10-per-user-uninstall-question.png), read from the window:
+              "Remove Your AutoByteus and all its data?
+               Yes: Remove it permanently.
+               No: Keep it for the next install."
+            Buttons: Yes (id 6, not focused) and No (id 7). UI Automation reported HasKeyboardFocus=True on No: No is the default answer.
+  12:34:24  pressed Enter (the default key) only after reading that No was focused. I never pressed Yes.
+  12:34:24  Finish page "AutoByteus has been uninstalled from your computer." pressed Finish; Un_A.exe ended 12:34:25.
+No Windows permission prompt at any point: the process watch covering 12:26:50-12:34:34 holds no consent.exe (count 0), and "consent now: 0".
+Result (snap.ps1 12:34:34, below):
+  - HKCU and HKLM entries for AutoByteus: none (no "Apps entry" and no "install key" line).
+  - Shortcuts gone: Start menu (user), Desktop (user).
+  - D:\Program Files\AutoByteus: left as an empty folder (files=0), the same as after the all-users uninstall in API-843-07: existing behaviour, not changed by this ticket.
+  - Kept: %APPDATA%\AutoByteus 63 files, shared-folders json hash 593FE88F4B63B4F7 (unchanged); distro AutoByteus; D:\AutoByteus\Linux\ext4.vhdx 10,325,327,872 bytes (unchanged).
+  - %TEMP%\~nsu.tmp\Un_A.exe remains (its path predates the test; see API-843-12-restore.txt).
+  - .autobyteus holds only logs\app.log (rewritten by the app; not user data).
+
+--- snap.ps1 and watch log output ---
+=== API-843-10 after the per-user uninstall (default answer)  2026-12-15 12:34:34
+folder D:\Program Files\AutoByteus : exists; exe=missing; app.asar=missing; uninstaller=False; files=0
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : False
+app processes: 0
+health: not answering
+appdata AutoByteus: files=63 bytes=3819695; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=54226
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0
+--- consent in the watch log: 0
+--- watch log (short):
+12:33:31.186 END   pid=6132 AutoByteus.exe ::
+12:33:40.403 END   pid=12256 AutoByteus.exe ::
+12:33:40.403 END   pid=5220 AutoByteus.exe ::
+12:33:40.403 END   pid=3748 AutoByteus.exe ::
+12:33:40.403 END   pid=10992 AutoByteus.exe ::
+12:33:40.403 END   pid=8284 AutoByteus.exe ::
+12:33:41.325 START pid=5688 ppid=12612 Uninstall AutoByteus.exe :: "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /currentuser
+12:33:41.513 START pid=11152 ppid=5688 Un_A.exe :: "C:\Users\[user]\AppData\Local\Temp\~nsu.tmp\Un_A.exe"  /currentuser  _?=D:\Program Files\AutoByteus\
+12:33:41.513 END   pid=5688 Uninstall AutoByteus.exe ::
+12:34:25.198 END   pid=11152 Un_A.exe ::
+--- folder D:\Program Files\AutoByteus content:
+--- ~nsu.tmp leftovers:
+Un_A.exe

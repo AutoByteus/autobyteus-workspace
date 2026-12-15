@@ -41,6 +41,7 @@ import { ApplicationExecutionScope } from "../execution/application-execution-sc
 import type { ApplicationExecutionScopeIdentity } from "../execution/application-execution-scope-contracts.js";
 import type { RuntimeAvailabilityService } from "../../runtime-management/runtime-availability-service.js";
 import type { ModelCatalogService } from "../../llm-management/services/model-catalog-service.js";
+import type { ConversationSwitchSources } from "../../model-routing/services/conversation-switch-options.js";
 import type { ModelAvailabilityService } from "../../llm-management/services/model-availability-service.js";
 import type { LlmProviderService } from "../../llm-management/llm-providers/services/llm-provider-service.js";
 import type { CodexAppServerClientManager } from "../../runtime-management/codex/client/codex-app-server-client-manager.js";
@@ -92,6 +93,8 @@ export type ApplicationPlatformBuildInput = Readonly<{
   runLookupStore?: ApplicationRunLookupStore;
   /** autobyteus-810: where each application worker's stderr is also written: the standalone host's `process.stderr`, Studio's `null`. */
   workerStderrEcho: Writable | null;
+  /** Where the apps' model pickers and reset times read from, on this host (autobyteus-844). */
+  conversationSwitching: ConversationSwitchSources;
 }>;
 
 export const buildApplicationPlatformRuntime = (
@@ -175,6 +178,8 @@ export const buildApplicationPlatformRuntime = (
     folderStore,
     agentExecution: executionScope.agentExecution,
     teamExecution: executionScope.teamExecution,
+    conversationRuns: executionScope.conversationRuns,
+    conversationSwitching: input.conversationSwitching,
     streaming: executionScope.streaming,
     artifacts: executionScope.artifacts,
     memory: executionScope.memory,
@@ -334,8 +339,12 @@ export const buildApplicationPlatformRuntime = (
         computers,
         agentConversations: Object.freeze({
           read: services.agentConversationService.read.bind(services.agentConversationService),
+          readWithSwitching: services.agentConversationService.readWithSwitching.bind(services.agentConversationService),
           reopen: services.agentConversationService.reopen.bind(services.agentConversationService),
           interrupt: services.agentConversationService.interrupt.bind(services.agentConversationService),
+          switchOptions: services.agentConversationService.switchOptions.bind(services.agentConversationService),
+          switchModel: services.agentConversationService.switchModel.bind(services.agentConversationService),
+          continueTurn: services.agentConversationService.continueTurn.bind(services.agentConversationService),
         }),
       }),
       realtime: Object.freeze({

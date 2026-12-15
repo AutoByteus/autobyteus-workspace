@@ -1,0 +1,16 @@
+# API-06 lr-run probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+#!/bin/bash
+set -eu
+cd "$R/lr"
+export AUTOBYTEUS_SERVER_DIR="${AB_SERVER:-$R/check/autobyteus-server-ts}"
+export AUTOBYTEUS_WEB_DIR="${AB_WEB:-$W/autobyteus-web}"
+export LEAD_RADAR_E2E_CODEX_AUTH="$R/fake-login.json" RUN_LEAD_RADAR_E2E=1
+export LEAD_RADAR_E2E_SHOTS="$R/shots-$1" LEAD_RADAR_E2E_PRELOAD="$R/scripted.mjs"
+export LEAD_RADAR_RELEASE_FILE="${ARCHIVE:-$PWD/release/lead-radar-1.2.2.tar.gz}"
+if [ "$1" = released ]; then
+ (cd "$R"; shasum -a 256 -c lead-radar-1.2.2.tar.gz.sha256)
+ export LEAD_RADAR_RELEASE_FILE="$R/lead-radar-1.2.2.tar.gz"
+fi
+shasum -a 256 "$LEAD_RADAR_RELEASE_FILE"
+echo "Built server: $AUTOBYTEUS_SERVER_DIR, suite $2"
+npx --no-install vitest run "$2" --no-watch --no-file-parallelism --reporter=verbose

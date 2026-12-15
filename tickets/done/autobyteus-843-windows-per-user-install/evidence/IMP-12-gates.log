@@ -1,0 +1,53 @@
+# IMP-12 — the repository's gates on the reworked tree
+# command: gates.sh (copy: IMP-12-gates.sh); commit 6e1d7cbafd; macOS 26.5.2 arm64, Node v22.23.1; 2026-12-15
+# GATES_RESULT: PASS (every command exit 0)
+# 2026-12-15T09:39:02Z macOS 26.5.2 arm64 Node v22.23.1 load 11.43 34.52 50.93
+# commit 6e1d7cbafd8d823c216a5353908141be5b4a5f3a; uncommitted source: 
+$ pnpm -C autobyteus-server-ts typecheck
+Scope: 3 of 14 workspace projects
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+> autobyteus-server-ts@0.1.1 typecheck /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 42.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit 0
+$ pnpm -C autobyteus-web typecheck
+ WARN  Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+◆  Types generated in .nuxt.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 56.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit 0
+$ pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3619 test files in 65 groups, 718 folder lines; OK
+exit 0
+$ pnpm check:module-cycles --ticket (result lines)
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+$ python3.11 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9939
+exit 0
+$ python3.11 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 124193
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0

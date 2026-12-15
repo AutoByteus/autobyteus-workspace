@@ -1,0 +1,69 @@
+# API-08 old-complete Tue Dec 15 07:40:29 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i bash /private/tmp/ab844-api.qVaOwy/old-build
+875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6
+Scope: 7 of 8 workspace projects
+Lockfile is up to date, resolution step is skipped
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] ok: /private/tmp/ab844-api.qVaOwy/old/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 621ms using pnpm v10.28.2
+
+> autobyteus-server-ts@0.1.1 prebuild /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 8 workspace projects
+
+> autobyteus-ts@1.0.0 build /private/tmp/ab844-api.qVaOwy/old/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+
+> @autobyteus/application-sdk-contracts@0.4.2 build /private/tmp/ab844-api.qVaOwy/old/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-backend-sdk@0.4.2 build /private/tmp/ab844-api.qVaOwy/old/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 138ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+
+
+> autobyteus-server-ts@0.1.1 build /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+Failed to write the release identity. Error: ENOENT: no such file or directory, open '/private/tmp/ab844-api.qVaOwy/old/autobyteus-web/package.json'
+    at async open (node:internal/fs/promises:639:25)
+    at async Object.readFile (node:internal/fs/promises:1252:14)
+    at async main (file:///private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts/scripts/write-release-identity.mjs:14:34) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/private/tmp/ab844-api.qVaOwy/old/autobyteus-web/package.json'
+}
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+# exit 1

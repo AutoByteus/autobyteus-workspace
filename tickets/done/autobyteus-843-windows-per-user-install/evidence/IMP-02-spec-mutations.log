@@ -1,0 +1,28 @@
+# IMP-02 — both installer specs against the include as before this ticket and six one-rule mutations
+# command: python3.11 -I mutate.py (each variant: web-tests.sh runs updater/__tests__/windowsInstallerUpdate.spec and scripts/__tests__/build-release/windowsInstallerPerUser.spec.ts); old include read from the ticket base 940936fd26; commit 9e0d97bc5e; macOS 26.5.2 arm64, Node v22.23.1; 2026-12-15
+# (a first run read the old include from HEAD, where the file is renamed, and stopped before any variant; this is the rerun)
+== V0 the include as it was before this ticket
+   Tests  2 passed (2) | Tests  4 failed | 2 passed (6)
+   fails: checks the folder in a page that is never shown and goes back to the folder page when it is refused
+   fails: forces the current user in the installer and never in the uninstaller
+   fails: refuses a copy for all users unless it is an update or the update's elevated inner run
+   fails: removes only what its probe made and leaves the chosen folder as it is
+== V1 the refusal also stops the elevated inner run
+   Tests  2 passed (2) | Tests  1 failed | 5 passed (6)
+   fails: refuses a copy for all users unless it is an update or the update's elevated inner run
+== V2 the force reaches the uninstaller too
+   Tests  2 passed (2) | Tests  1 failed | 5 passed (6)
+   fails: forces the current user in the installer and never in the uninstaller
+== V3 the folder check changes $INSTDIR
+   Tests  2 passed (2) | Tests  1 failed | 5 passed (6)
+   fails: removes only what its probe made and leaves the chosen folder as it is
+== V4 something runs after the go-back Abort
+   Tests  2 passed (2) | Tests  1 failed | 5 passed (6)
+   fails: checks the folder in a page that is never shown and goes back to the folder page when it is refused
+== V5 a folder that existed is removed
+   Tests  2 passed (2) | Tests  1 failed | 5 passed (6)
+   fails: removes only what its probe made and leaves the chosen folder as it is
+== V6 a non-ASCII character
+   Tests  2 passed (2) | Tests  1 failed | 5 passed (6)
+   fails: stays ASCII: NSIS may read a script without a byte order mark as ANSI
+restored identical: True

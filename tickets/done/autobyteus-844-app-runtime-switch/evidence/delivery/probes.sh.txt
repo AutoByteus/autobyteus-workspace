@@ -1,0 +1,17 @@
+#!/bin/bash
+source /private/tmp/del844/iso
+D=$PWD
+E=$D/tickets/in-progress/autobyteus-844-app-runtime-switch/evidence/api-e2e
+cd "$S"
+for name in "$@"; do
+ case "$name" in
+ race) sed -n '2,/RELOAD identical failure/p' "$E/API-10-desktop.txt" >probe; sed '1d' "$E/API-11-race.txt" >>probe;;
+ first|stale) git -C lr apply "$E/API-11-withdraw.diff.txt"; if [ "$name" = first ];then src=API-10-first;else src=API-11-stale;fi; sed '1d' "$E/$src.txt" >probe;;
+ *) sed '1d' "$E/API-10-$name.txt" >probe;;
+ esac
+ python3 "$E/API-10-make-probe.py.txt"
+ printf '%s\n' '{"mode":"ok"}' >codex-mode.json
+ : >codex-turns.jsonl
+ run lr-$name env W="$D" R="$S" AB_SERVER="$D/autobyteus-server-ts" GOMAXPROCS=2 bash lr-run "$name" tests/e2e/page/probe.e2e.test.ts
+ if [ "$name" = stale ] || [ "$name" = first ]; then git -C lr apply -R "$E/API-11-withdraw.diff.txt"; fi
+done

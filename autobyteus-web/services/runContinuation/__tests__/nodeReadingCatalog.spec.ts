@@ -1,6 +1,7 @@
+import type { RuntimeModelsReading } from "@autobyteus/agent-presentation-contracts";
 import { describe, expect, it } from 'vitest';
 import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes';
-import { nodeReadingCatalog, switchableModels } from '../nodeReadingCatalog';
+import { nodeReadingCatalog, switchableChatOptions } from '../nodeReadingCatalog';
 
 const REPORT: AvailableAgentRuntimesReport = {
   checkedAt: '2026-12-11T10:00:00.000Z',
@@ -19,10 +20,12 @@ const REPORT: AvailableAgentRuntimesReport = {
     ] },
   ],
 };
+// The web report and the server report must satisfy the shared selection rule at compile time.
+REPORT satisfies RuntimeModelsReading;
 const FAILED = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' };
 
-describe('switchableModels (autobyteus-83 RI-1: only what can run now)', () => {
-  const options = switchableModels(REPORT, FAILED);
+describe('switchableChatOptions (autobyteus-83 RI-1: only what can run now)', () => {
+  const options = switchableChatOptions(REPORT, FAILED);
 
   it('lists the models that can run now; not a blocked one, not the failed one, not what the node could not read', () => {
     expect(options.map((option) => `${option.runtimeKind}:${option.llmModelIdentifier}`)).toEqual([
@@ -35,18 +38,10 @@ describe('switchableModels (autobyteus-83 RI-1: only what can run now)', () => {
     expect(options.at(-1)).toMatchObject({ providerName: 'LMSTUDIO' });
   });
 
-  it('the same model of another runtime is not the failed one', () => {
-    const same = switchableModels(REPORT, { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'gpt-5.5' });
-    expect(same.map((option) => option.llmModelIdentifier)).toContain('gpt-5.5');
-  });
-
-  it('a runtime with no model left is not offered: nothing at all when nothing can run', () => {
-    expect(switchableModels({ checkedAt: 'x', agentRuntimes: [REPORT.agentRuntimes[2]!, REPORT.agentRuntimes[3]!] }, FAILED)).toEqual([]);
-  });
 });
 
 describe('nodeReadingCatalog: the model menu\'s source over a fixed list', () => {
-  const catalog = nodeReadingCatalog(switchableModels(REPORT, FAILED));
+  const catalog = nodeReadingCatalog(switchableChatOptions(REPORT, FAILED));
 
   it('lists only runtimes that have a model, all usable, with their model counts', () => {
     expect(catalog.runtimes.value.map((runtime) => [runtime.runtimeKind, runtime.enabled])).toEqual([

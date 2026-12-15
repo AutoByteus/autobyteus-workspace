@@ -53,7 +53,7 @@ test('application client exposes the exact capability groups and notification si
   assert.deepEqual(Object.keys(client).sort(), ['agentCommunication', 'backend', 'computers', 'getApplicationInfo', 'notifications']);
   assert.deepEqual(Object.keys(client.backend).sort(), ['command', 'connectWebSocket', 'graphql', 'query', 'route']);
   assert.deepEqual(Object.keys(client.notifications), ['subscribe']);
-  assert.deepEqual(Object.keys(client.agentCommunication), ['connect', 'readConversation', 'reopen', 'interrupt']);
+  assert.deepEqual(Object.keys(client.agentCommunication), ['connect', 'switchOptions', 'switchModel', 'continueTurn', 'readConversation', 'reopen', 'interrupt']);
   assert.equal('subscribeNotifications' in client.backend, false);
   assert.equal(client.notifications.subscribe(() => undefined), notificationHandle);
 });

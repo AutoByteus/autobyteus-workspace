@@ -1,0 +1,25 @@
+Tue Dec 15 11:31:36 CET 2026
+11:31  up 2 days,  4:20, 9 users, load averages: 55.95 64.26 59.00
+0
+python3 /private/tmp/del844/sdk-check.py
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk not visible yet
+@autobyteus/application-backend-sdk 0.5.0 latest 0.5.0 sha512 verified sha512-X8C70IWBGIOnSz7y01OP9sb6CJZQrWClbfRV4/1s8/MuFiqU2W9kUyINwvXHkrIpkwcSl7+kmNo52FS6OOiMEA== {'url': 'https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-backend-sdk@0.5.0', 'provenance': {'predicateType': 'https://slsa.dev/provenance/v1'}}
+@autobyteus/application-devkit 0.5.0 latest 0.5.0 sha512 verified sha512-wlpxZ+3Y/2ErDXx/tzKHS/iZ2jmZvS8oJaenorAL5lbGTKEfc9ofQgivJPXPuTXxxscSAYy2Ti5KpRHXnkXYtA== {'url': 'https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-devkit@0.5.0', 'provenance': {'predicateType': 'https://slsa.dev/provenance/v1'}}
+@autobyteus/application-frontend-sdk 0.5.0 latest 0.5.0 sha512 verified sha512-JwKh/jU2dP+4xBNzBjnsVX0xThtVoOlyKG/CjdrQK/4hyweGS6GfuGO4QSNPFhXUWZ1PFDqjR5eIPJi6jGPAXA== {'url': 'https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-frontend-sdk@0.5.0', 'provenance': {'predicateType': 'https://slsa.dev/provenance/v1'}}
+@autobyteus/application-sdk-contracts not visible yet
+@autobyteus/application-sdk-contracts not visible yet
+@autobyteus/application-sdk-contracts not visible yet
+@autobyteus/application-sdk-contracts not visible yet
+@autobyteus/application-sdk-contracts not visible yet
+@autobyteus/application-sdk-contracts not visible yet
+@autobyteus/application-sdk-contracts 0.5.0 latest 0.5.0 sha512 verified sha512-6x8CnG1USy+RdpoQ5zWQJCoJtFm9AilGPubhtgq9WpOMMlGMIIoLHZd3wUwg2zlpYXHPmOUQ2/sbGa1X/Q1CTQ== {'url': 'https://registry.npmjs.org/-/npm/v1/attestations/@autobyteus%2fapplication-sdk-contracts@0.5.0', 'provenance': {'predicateType': 'https://slsa.dev/provenance/v1'}}
+PASS

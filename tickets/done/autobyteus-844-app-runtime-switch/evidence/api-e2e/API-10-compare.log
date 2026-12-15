@@ -1,0 +1,32 @@
+# API-10 compare Tue Dec 15 07:59:16 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/conversation/__tests__/runtime-switch/Compare.spec.ts --maxWorkers=2 --no-watch --reporter=verbose
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/check/autobyteus-web
+
+Duplicated imports "getters", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/private/tmp/ab844-api.qVaOwy/check/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/conversation/__tests__/runtime-switch/Compare.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/conversation/__tests__/runtime-switch/Compare.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+stdout | components/conversation/__tests__/runtime-switch/Compare.spec.ts > 844 main product picker from the same Studio node reading
+MAIN lr-fixture:lmstudio@127.0.0.1:53607AutoByteus {"runtimeKind":"autobyteus","llmModelIdentifier":"lr-fixture:lmstudio@127.0.0.1:53607"}
+
+ ✓ components/conversation/__tests__/runtime-switch/Compare.spec.ts > 844 main product picker from the same Studio node reading 19ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:59:19
+   Duration  8.00s (transform 4.09s, setup 7.35s, collect 159ms, tests 20ms, environment 185ms, prepare 127ms)
+
+# exit 0

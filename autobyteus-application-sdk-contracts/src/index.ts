@@ -6,9 +6,13 @@ import type {
   ApplicationExecutionResourceSummary,
 } from "./execution-resources.js";
 import type {
+  ApplicationAgentContinueResult,
+  ApplicationAgentContinueTurnInput,
   ApplicationAgentEventStreamObserver,
   ApplicationAgentEventStreamOptions,
   ApplicationAgentEventStreamSubscription,
+  ApplicationAgentSwitchModelInput,
+  ApplicationAgentSwitchResult,
 } from "./application-agent-communication.js";
 import type {
   ApplicationAgentBinding,
@@ -269,6 +273,18 @@ export type ApplicationAgentExecution = {
    * binding then stays, and a later call finishes the delete. Events of the binding may still arrive after it resolves.
    */
   delete: (bindingId: string) => Promise<void>;
+  /**
+   * Switches the runtime and model one conversation runs on; a team conversation switches only its member. The agent must
+   * not be working. An ATTACHED agent binding is ended first, as idle shutdown does: reopen it and subscribe again before
+   * the next input, which applies the switch. Absent on an AutoByteus without switching.
+   */
+  switchModel?: (input: ApplicationAgentSwitchModelInput) => Promise<ApplicationAgentSwitchResult>;
+  /**
+   * Continues a conversation's failed turn on its current model: the agent gets one continue notice; no message is sent
+   * again. An ended binding is reopened first; to see the turn's events, reopen and subscribe before calling. Absent on an
+   * AutoByteus without it.
+   */
+  continueTurn?: (input: ApplicationAgentContinueTurnInput) => Promise<ApplicationAgentContinueResult>;
   get: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;
   list: (filter?: ApplicationAgentBindingListFilter | null) => Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>;
   findByLaunchRequestId: (launchRequestId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;

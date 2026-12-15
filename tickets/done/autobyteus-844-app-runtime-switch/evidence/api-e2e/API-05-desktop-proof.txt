@@ -1,0 +1,12 @@
+# API-05 desktop-proof probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+cd "$R/mac"
+git rev-parse HEAD
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+pnpm install --frozen-lockfile
+cd autobyteus-web
+NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+cd ..
+sed -n '194,201p;205,225p' .github/workflows/release-desktop.yml | bash -e
+echo "Verified Prisma engines and packaged terminal"

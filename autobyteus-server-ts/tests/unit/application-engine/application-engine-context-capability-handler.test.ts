@@ -108,3 +108,26 @@ describe("ApplicationEngineContextCapabilityHandler agent continuation (autobyte
     expect(orchestrationHostService.shutDownRunBindingIfIdle).toHaveBeenCalledWith("pkg::app-a", "b1");
   });
 });
+
+describe("ApplicationEngineContextCapabilityHandler conversation switch and Continue (autobyteus-844)", () => {
+  it("forwards both to the host as the calling application", async () => {
+    const orchestrationHostService = {
+      switchConversationModel: vi.fn(async () => ({ outcome: "SWITCHED", reason: null })),
+      continueConversationTurn: vi.fn(async () => ({ outcome: "ACCEPTED", reason: null })),
+    };
+    const handler = new ApplicationEngineContextCapabilityHandler({
+      orchestrationHostService: orchestrationHostService as never, agentStreamingService: {} as never,
+      applicationConfiguration: {} as never, computers: {} as never,
+    });
+    const address = { bindingId: "b1", memberAddress: null };
+    const change = { address, from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" },
+      to: { runtimeKind: "autobyteus", llmModelIdentifier: "qwen3", llmConfig: null }, turnId: "t1" };
+
+    await expect(handler.handle("app-a", { capability: "agentExecution", operation: "switchModel", input: change }, {} as never))
+      .resolves.toEqual({ outcome: "SWITCHED", reason: null });
+    await expect(handler.handle("app-a", { capability: "agentExecution", operation: "continueTurn", input: { address, turnId: "t1" } }, {} as never))
+      .resolves.toEqual({ outcome: "ACCEPTED", reason: null });
+    expect(orchestrationHostService.switchConversationModel).toHaveBeenCalledExactlyOnceWith("app-a", change);
+    expect(orchestrationHostService.continueConversationTurn).toHaveBeenCalledExactlyOnceWith("app-a", { address, turnId: "t1" });
+  });
+});

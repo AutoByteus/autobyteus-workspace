@@ -1,0 +1,8 @@
+# API-06 lrall probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -e
+R=$(dirname "$0")
+cd "$R/lr"
+for part in page/current page/lead-radar.phone real-node/lead-radar deletion/search-deletion; do
+ uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :
+ "$R/run" API-06 "${part##*/}" env AB_WEB="$R/check/autobyteus-web" bash "$R/lr-run" "${part##*/}" "tests/e2e/$part.e2e.test.ts"
+done

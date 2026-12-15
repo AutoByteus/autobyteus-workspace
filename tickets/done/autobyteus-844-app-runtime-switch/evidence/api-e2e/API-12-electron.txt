@@ -1,0 +1,7 @@
+# API-12 electron probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+cd "$R/mac"
+pnpm --silent isolated-app start --from-worktree > "$R/instance"
+id=$(node -p "JSON.parse(require('fs').readFileSync(process.env.R+'/instance','utf8')).result.instanceId")
+trap 'pnpm --silent isolated-app stop "$id"' EXIT
+bash "$R/lr-run" electron tests/e2e/page/electron.e2e.test.ts

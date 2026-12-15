@@ -106,6 +106,14 @@ authorized merely because an installation or preflight failed.
   git push origin HEAD:personal
   ```
 
+- **Check the merge before running anything after it.** On this machine's
+  shared, host-mounted workspace, git can briefly list a tracked symlink as
+  modified (with an empty `git diff`), and `git merge` then prints
+  `fatal: stash failed` and merges nothing. So never chain checks after
+  `git merge` in the same command. After the merge, confirm that
+  `git rev-parse HEAD^2` prints the ticket branch's tip. If it doesn't, run
+  `git update-index --refresh` and repeat the merge. Run the Secret Gate and
+  every later check only on a merge confirmed this way.
 - Never commit build output: `*/dist/`, `autobyteus-web/electron-dist/` and
   other packaged app files. CI builds every release from source. The one exception
   is the tracked `dist/` of the three contract packages, which their consumers import

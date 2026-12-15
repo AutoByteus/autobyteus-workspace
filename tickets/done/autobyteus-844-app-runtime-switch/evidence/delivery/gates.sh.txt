@@ -1,0 +1,11 @@
+#!/bin/bash
+source /private/tmp/del844/iso
+run install env HOME=/Users/normy CI=true pnpm install --frozen-lockfile --child-concurrency=2
+run cycles pnpm check:module-cycles
+run catalog pnpm check:test-catalog
+run hygiene python3 scripts/check_repository_artifact_hygiene.py
+run license python3 scripts/check_licensing.py
+run dist pnpm check:contract-dist
+run server pnpm -C autobyteus-server-ts typecheck
+run web pnpm -C autobyteus-web typecheck
+run build pnpm -C autobyteus-server-ts build

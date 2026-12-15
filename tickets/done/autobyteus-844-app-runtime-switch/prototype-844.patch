@@ -1,0 +1,648 @@
+diff --git a/autobyteus-application-sdk-contracts/src/index.ts b/autobyteus-application-sdk-contracts/src/index.ts
+index 8a226da472..da3c315bfb 100644
+--- a/autobyteus-application-sdk-contracts/src/index.ts
++++ b/autobyteus-application-sdk-contracts/src/index.ts
+@@ -268,6 +268,14 @@ export type ApplicationAgentExecution = {
+    * why its run could not be deleted (it is still stopping, a run it delegated to is working, a storage failure); the
+    * binding then stays, and a later call finishes the delete. Events of the binding may still arrive after it resolves.
+    */
++  /** PROTOTYPE autobyteus-844: switch the binding's run to another runtime and model; absent on an AutoByteus without it. */
++  switchModel?: (input: {
++    bindingId: string;
++    from: { runtimeKind: string; llmModelIdentifier: string };
++    to: { runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null };
++  }) => Promise<{ outcome: string; reason: string | null }>;
++  /** PROTOTYPE autobyteus-844: Continue the binding's failed turn; absent on an AutoByteus without it. */
++  continueTurn?: (input: { bindingId: string; turnId: string }) => Promise<{ outcome: string; reason: string | null }>;
+   delete: (bindingId: string) => Promise<void>;
+   get: (bindingId: string) => Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>;
+   list: (filter?: ApplicationAgentBindingListFilter | null) => Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>;
+diff --git a/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts b/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts
+index 777f001ac6..46eacb922f 100644
+--- a/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts
++++ b/autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts
+@@ -14,6 +14,8 @@ import type { AgentRunService } from "../services/agent-run-service.js";
+ import type { AgentRunManager } from "../services/agent-run-manager.js";
+ import type { AgentRunExecutionProfile } from "./agent-run-execution-profile.js";
+ import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
++import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
++import type { InPlaceRuntimeSwitchInput, InPlaceRuntimeSwitchResult } from "../services/standalone-in-place-runtime-switch.js";
+ 
+ /**
+  * The application platform's one input from the process's run machinery (autobyteus-80, SR-005): the process's one run
+@@ -41,6 +43,11 @@ export type ApplicationRunAccess = Readonly<{
+     agentViews: Pick<AgentRunViewProjectionService, "getHistory">;
+     teamMemberViews: Pick<TeamMemberRunViewProjectionService, "getHistory">;
+   }>;
++  /** PROTOTYPE autobyteus-844: the in-place switch of a stopped app-owned agent run (the lifecycle's, in its transition lane). */
++  switchAgentRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult>;
++  checkAgentRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null>;
++  /** PROTOTYPE autobyteus-844: the main product's Continue (claim, then the continue notice) on a live app-owned agent run. */
++  continueAgentTurn(agentRunId: string, turnId: string): Promise<ContinueOutcome>;
+   /** Attaches the Application profile to the one `AgentRunManager`; answers its detach. */
+   attachApplicationProfile(profile: AgentRunExecutionProfile): () => void;
+ }>;
+diff --git a/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts b/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
+index 81ca686662..14d1eb9f8e 100644
+--- a/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
++++ b/autobyteus-server-ts/src/agent-execution/runtime/process-run-supervisor.ts
+@@ -33,6 +33,9 @@ import {
+   releaseProcessAgentRunService,
+ } from "../services/agent-run-service.js";
+ import { StandaloneAgentRunLifecycleService } from "../services/standalone-agent-run-lifecycle-service.js";
++import { FailedTurnContinuation } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
++import { TurnFailureClaims } from "../turn-failures/turn-failure-claims.js";
++import { presentAsNoticePostOptions } from "../input/post-as-notice.js";
+ import { FlatTeamExecutionFactory } from "../../agent-team-execution/local/flat-team-execution-factory.js";
+ import { AgentTeamRunManager } from "../../agent-team-execution/services/agent-team-run-manager.js";
+ import { MemberExecutionContextBuilder } from "../../agent-team-execution/services/member-team-context-builder.js";
+@@ -286,6 +289,8 @@ export class ProcessRunSupervisor {
+         workspaceManager,
+         agentRunIdentityAllocator,
+       });
++      // PROTOTYPE autobyteus-844: its own claims over the process recorder (the real design shares the process's one TurnFailureClaims).
++      const prototypeContinuation = new FailedTurnContinuation({ claims: new TurnFailureClaims(input.memoryRecorder) });
+       const lifecycleService = new StandaloneAgentRunLifecycleService(memoryDir, {
+         storedModelChecks,
+         agentRunManager,
+@@ -361,6 +366,24 @@ export class ProcessRunSupervisor {
+         runRows: createApplicationRunRows({ memoryDir, tree: input.delegationIndex,
+           agentCatalog: historyCatalogService, teamCatalog: teamRunHistoryCatalogService }),
+         attachApplicationProfile: (profile) => processAgentRuns.attachApplicationProfile(profile),
++        // PROTOTYPE autobyteus-844
++        switchAgentRuntimeInPlace: (switchInput) => lifecycleService.switchRuntimeInPlace(switchInput),
++        checkAgentRuntimeSwitch: (switchInput) => lifecycleService.checkInPlaceRuntimeSwitch(switchInput),
++        continueAgentTurn: async (agentRunId, turnId) => {
++          const stored = await metadataService.readMetadata(agentRunId);
++          if (!stored) return { outcome: "not_continuable" };
++          const runMemoryDir = memoryLocationService.getStandaloneLocation({ agentRunId, storedMemoryDir: stored.memoryDir }).memoryDir;
++          return prototypeContinuation.continueTurn({ turnId, switchTo: null, target: {
++            agentRunId, memoryDir: runMemoryDir,
++            postNotice: async (notice) => {
++              const run = agentRunManager?.getActiveRun(agentRunId);
++              if (!run) return { accepted: false, reason: "its run is not live" };
++              const posted = await run.postUserMessage(notice, presentAsNoticePostOptions(notice));
++              return posted.accepted ? { accepted: true } : { accepted: false, reason: posted.message ?? posted.code ?? "not accepted" };
++            },
++            switchAgentRuntime: async () => ({ kind: "failed", reason: "not used by the prototype" }),
++          } });
++        },
+       });
+       const delegatedWorkGuard = new DelegatedWorkGuard({ tree: input.delegationIndex,
+         statusOf: (child) => runOwnStatus({ agentRuns: agentRunService!, teamRuns: teamRunService! }, child), peerRunOf,
+diff --git a/autobyteus-server-ts/src/api/rest/application-page-agent-conversations.ts b/autobyteus-server-ts/src/api/rest/application-page-agent-conversations.ts
+index f963ea2043..081023631d 100644
+--- a/autobyteus-server-ts/src/api/rest/application-page-agent-conversations.ts
++++ b/autobyteus-server-ts/src/api/rest/application-page-agent-conversations.ts
+@@ -11,7 +11,7 @@ import { APPLICATION_PAGE_ROUTE_BASE } from "../security/application-page-origin
+ 
+ export type ApplicationAgentConversationRestContract = ApplicationPlatformRestContracts["agentConversations"];
+ export type ApplicationAgentConversationRouteAction = "read" | "reopen" | "interrupt";
+-type ConversationRequest = Readonly<{ bindingId: string; member?: string; before?: string }>;
++type ConversationRequest = Readonly<{ bindingId: string; member?: string; before?: string; version?: string }>;
+ 
+ /**
+  * Answers one conversation request of a page (autobyteus-789 DS-F3): `200` with the page, `{ status }` or `{}`; a
+@@ -30,7 +30,7 @@ export const sendApplicationAgentConversation = async (
+   const memberAddress = (request.member || null) as ApplicationAgentTargetAddress["memberAddress"];
+   const address: ApplicationAgentTargetAddress = { bindingId: request.bindingId, memberAddress };
+   try {
+-    if (action === "read") return reply.send(await conversations.read(applicationId, address, { before: request.before || null }));
++    if (action === "read") return reply.send(await conversations.read(applicationId, address, { before: request.before || null, ...(request.version === "2" ? { version: 2 } : {}) } as never));
+     if (action === "reopen") return reply.send(await conversations.reopen(applicationId, address));
+     await conversations.interrupt(applicationId, address);
+     return reply.send({});
+@@ -56,12 +56,12 @@ export async function registerApplicationPageAgentConversationRoutes(
+   }>,
+ ): Promise<void> {
+   const base = `${APPLICATION_PAGE_ROUTE_BASE}/agent-conversations/:bindingId`;
+-  type Route = { Params: { applicationId: string; bindingId: string }; Querystring: { member?: string; before?: string } };
++  type Route = { Params: { applicationId: string; bindingId: string }; Querystring: { member?: string; before?: string; version?: string } };
+   const handle = (action: ApplicationAgentConversationRouteAction) =>
+     async (request: { params: Route["Params"]; query: Route["Querystring"] }, reply: FastifyReply) => {
+       await dependencies.lifecycle.awaitReady();
+       return sendApplicationAgentConversation(reply, dependencies.conversations, action, request.params.applicationId, {
+-        bindingId: request.params.bindingId, member: request.query.member, before: request.query.before,
++        bindingId: request.params.bindingId, member: request.query.member, before: request.query.before, version: request.query.version,
+       });
+     };
+   app.get<Route>(base, handle("read"));
+diff --git a/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts b/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts
+index c51d2eca78..a6f8c2d1b7 100644
+--- a/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts
++++ b/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts
+@@ -27,10 +27,10 @@ export class ApplicationAgentConversationMapper {
+    * otherwise `INTERRUPTED`: its turn ended without finishing it) and turn failures. Reasoning, compaction and system
+    * notices are not exposed.
+    */
+-  toEntries(read: HistoryRead, current: Readonly<{ working: boolean; newest: boolean }>): ApplicationAgentConversationEntry[] {
++  toEntries(read: HistoryRead, current: Readonly<{ working: boolean; newest: boolean; version2?: boolean }>): ApplicationAgentConversationEntry[] {
+     const lastTurnId = [...read.replay].reverse().find((event) => "turnGroupId" in event)?.turnGroupId ?? null;
+     const runningTurnId = current.working && current.newest ? lastTurnId : null;
+-    return read.replay.flatMap((event) => this.toEntry(event, runningTurnId) ?? []);
++    return read.replay.flatMap((event) => (current.version2 ? this.toVersion2Entry(event) : null) ?? this.toEntry(event, runningTurnId) ?? []);
+   }
+ 
+   /**
+@@ -54,6 +54,23 @@ export class ApplicationAgentConversationMapper {
+     return { before: page.before, beforeTurnId: page.beforeTurnId };
+   }
+ 
++  /** PROTOTYPE autobyteus-844: the version 2 entries (failure facts, the platform's notices); null: as version 1. */
++  private toVersion2Entry(event: HistoricalReplayEvent): ApplicationAgentConversationEntry | null {
++    if (event.kind === "system_instruction") return null;
++    const base = { entryId: event.eventId, turnId: event.turnGroupId, at: atOf(event.ts) };
++    if (event.kind === "turn_failure") {
++      return { ...base, kind: "TURN_FAILURE", message: event.message,
++        failure: { runtimeKind: event.runtimeKind, llmModelIdentifier: event.llmModelIdentifier, usageLimit: event.errorKind === "usage_limit" } } as never;
++    }
++    if (event.kind === "system_task_notification") {
++      return { ...base, kind: "NOTICE", notice: `SYSTEM:${event.senderId ?? ""}`, text: event.content } as never;
++    }
++    if (event.kind === "message" && event.role === "user" && event.senderId) {
++      return { ...base, kind: "NOTICE", notice: `USER:${event.senderId}`, text: event.content } as never;
++    }
++    return null;
++  }
++
+   private toEntry(event: HistoricalReplayEvent, runningTurnId: string | null): ApplicationAgentConversationEntry | null {
+     if (event.kind === "system_instruction") return null;
+     const base = { entryId: event.eventId, turnId: event.turnGroupId, at: atOf(event.ts) };
+diff --git a/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts b/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts
+index 7fc9cd86ad..2e14121fd5 100644
+--- a/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts
++++ b/autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-service.ts
+@@ -52,9 +52,12 @@ export class ApplicationAgentConversationService {
+     }
+     const ended = binding.status !== "ATTACHED";
+     const working = !ended && this.dependencies.host.isBindingWorking(binding.bindingId);
++    // PROTOTYPE autobyteus-844: version 2 adds the switching facts.
++    const version2 = (options as { version?: number }).version === 2;
+     return {
++      ...(version2 ? { version: 2 } : {}),
+       address: target,
+-      entries: this.dependencies.mapper.toEntries(read, { working, newest: page === null }),
++      entries: this.dependencies.mapper.toEntries(read, { working, newest: page === null, version2 }),
+       earlier: this.dependencies.mapper.toCursor(read),
+       working,
+       ended,
+diff --git a/autobyteus-server-ts/src/application-engine/runtime/protocol.ts b/autobyteus-server-ts/src/application-engine/runtime/protocol.ts
+index a8068bb1b6..9714d4fb26 100644
+--- a/autobyteus-server-ts/src/application-engine/runtime/protocol.ts
++++ b/autobyteus-server-ts/src/application-engine/runtime/protocol.ts
+@@ -115,6 +115,9 @@ export type ApplicationWorkerContextCapabilityInput =
+   | { capability: "agentExecution"; operation: "terminate"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "reopen"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "shutDownIfIdle"; input: { bindingId: string } }
++  // PROTOTYPE autobyteus-844
++  | { capability: "agentExecution"; operation: "switchModel"; input: { bindingId: string; from: { runtimeKind: string; llmModelIdentifier: string }; to: { runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null } } }
++  | { capability: "agentExecution"; operation: "continueTurn"; input: { bindingId: string; turnId: string } }
+   | { capability: "agentExecution"; operation: "delete"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "get"; input: { bindingId: string } }
+   | { capability: "agentExecution"; operation: "list"; input: ApplicationAgentBindingListFilter | null }
+diff --git a/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts b/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
+index 7739e2b8f7..a834663326 100644
+--- a/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
++++ b/autobyteus-server-ts/src/application-engine/services/application-engine-context-capability-handler.ts
+@@ -55,6 +55,9 @@ export class ApplicationEngineContextCapabilityHandler {
+           return null;
+         case "reopen": return orchestration.reopenRunBinding(applicationId, input.input.bindingId);
+         case "shutDownIfIdle": return orchestration.shutDownRunBindingIfIdle(applicationId, input.input.bindingId);
++        // PROTOTYPE autobyteus-844
++        case "switchModel": return orchestration.switchConversationModel(applicationId, input.input.bindingId, { from: input.input.from, to: input.input.to });
++        case "continueTurn": return orchestration.continueConversationTurn(applicationId, input.input.bindingId, input.input.turnId);
+       }
+     }
+     if (input.capability === "agentResources") {
+diff --git a/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts b/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts
+index d48db6c882..735288fc45 100644
+--- a/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts
++++ b/autobyteus-server-ts/src/application-engine/worker/application-handler-context-factory.ts
+@@ -105,6 +105,9 @@ export class ApplicationHandlerContextFactory {
+       reopen: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "reopen", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>,
+       shutDownIfIdle: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "shutDownIfIdle", input: { bindingId } }) as ReturnType<ApplicationAgentExecution["shutDownIfIdle"]>,
+       delete: async (bindingId) => { await this.input.invokeContextCapability({ capability: "agentExecution", operation: "delete", input: { bindingId } }); },
++      // PROTOTYPE autobyteus-844
++      switchModel: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "switchModel", input }) as Promise<{ outcome: string; reason: string | null }>,
++      continueTurn: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "continueTurn", input }) as Promise<{ outcome: string; reason: string | null }>,
+       get: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "get", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
+       list: async (filter) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "list", input: filter ?? null }) as Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>,
+       findByLaunchRequestId: async (launchRequestId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "findByLaunchRequestId", input: { launchRequestId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
+diff --git a/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts b/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
+index aa2efe8d39..b38315cb98 100644
+--- a/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
++++ b/autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts
+@@ -1,3 +1,4 @@
++import { turnIdOfReplayTurnGroup } from "../../run-history/projection/historical-replay-event-identity.js";
+ import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
+ import type {
+   ApplicationEffectiveLaunchConfiguration,
+@@ -270,6 +271,26 @@ export class ApplicationOrchestrationHostService {
+     return toPublicApplicationAgentBinding(await this.dependencies.continuation.reopen(applicationId, bindingId));
+   }
+ 
++  /** PROTOTYPE autobyteus-844: switch the binding's agent run to another runtime and model (the binding ends first). */
++  async switchConversationModel(applicationId: string, bindingId: string, input: Parameters<ApplicationRunBindingContinuationService["switchAgentModel"]>[2]) {
++    await this.dependencies.startupGate.awaitReady();
++    await this.requireApplicationActive(applicationId);
++    return this.dependencies.continuation.switchAgentModel(applicationId, bindingId, input);
++  }
++
++  /** PROTOTYPE autobyteus-844: Continue on the binding's failed turn: reopen when ended, then the main product's continue. */
++  async continueConversationTurn(applicationId: string, bindingId: string, turnId: string): Promise<{ outcome: string; reason: string | null }> {
++    await this.dependencies.startupGate.awaitReady();
++    await this.requireApplicationActive(applicationId);
++    const binding = await this.dependencies.continuation.reopen(applicationId, bindingId);
++    if (binding.runtime.subject !== "AGENT_RUN") return { outcome: "NOT_ACCEPTED", reason: "prototype: agent bindings only" };
++    // The page names a turn by its entries' turnId (the replay turn group); the run's records name it by the runtime's turn id.
++    const runTurnId = turnIdOfReplayTurnGroup(turnId);
++    if (!runTurnId) return { outcome: "NOT_CONTINUABLE", reason: null };
++    const result = await this.dependencies.agentExecution.continueFailedTurn(binding.runtime.agentRunId, runTurnId);
++    return { outcome: result.outcome.toUpperCase(), reason: "reason" in result ? String((result as { reason?: unknown }).reason ?? "") || null : null };
++  }
++
+   /** Idle shutdown (autobyteus-789 DS-F2): ends the binding's run only when its owner finds it quiet. */
+   async shutDownRunBindingIfIdle(applicationId: string, bindingId: string): Promise<{
+     shutDown: boolean; binding: ApplicationAgentBinding | ApplicationAgentTeamBinding | null;
+diff --git a/autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts b/autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts
+index 469c303c9a..0821e999fe 100644
+--- a/autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts
++++ b/autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts
+@@ -91,6 +91,44 @@ export class ApplicationRunBindingContinuationService {
+     });
+   }
+ 
++  /**
++   * PROTOTYPE autobyteus-844: switch an agent binding's run to another runtime and model, in the binding's queue. A live
++   * binding (ATTACHED or FAILED) is first ended by its owner's idle shutdown (refused WORKING when not quiet); then the
++   * stopped run's in-place switch commits; the binding stays TERMINATED (the app reopens it, the hand-over applies then).
++   */
++  switchAgentModel(applicationId: string, bindingId: string, input: Readonly<{
++    from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
++    to: Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
++  }>): Promise<{ outcome: "SWITCHED" | "ALREADY_SWITCHED" | "WORKING" | "REFUSED"; reason: string | null }> {
++    return this.dependencies.queue.run(applicationId, bindingId, async () => {
++      const binding = await this.dependencies.bindingStore.getBinding(applicationId, bindingId);
++      if (!binding || binding.status === "ORPHANED") throw targetNotAvailable("its run is gone.");
++      if (binding.runtime.subject !== "AGENT_RUN") return { outcome: "REFUSED", reason: "prototype: agent bindings only" };
++      if (binding.status === "TERMINATING") return { outcome: "WORKING", reason: null };
++      const switchInput = {
++        agentRunId: binding.runtime.agentRunId, from: input.from,
++        launch: { runtimeKind: input.to.runtimeKind as never, llmModelIdentifier: input.to.llmModelIdentifier, llmConfig: input.to.llmConfig },
++        cause: null,
++      };
++      // The switch's own checks before the binding is ended: a refused switch leaves the conversation as it was.
++      const refusal = await this.dependencies.agentExecution.checkRuntimeSwitch(switchInput);
++      if (refusal) return refusal.kind === "already_switched" ? { outcome: "ALREADY_SWITCHED", reason: null } : { outcome: "REFUSED", reason: refusal.reason };
++      if (binding.status === "ATTACHED" || binding.status === "FAILED") {
++        const prepared = await this.prepare(binding);
++        if (prepared.kind !== "prepared") return { outcome: "WORKING", reason: null };
++        await this.dependencies.runObserverService.detachBinding(bindingId);
++        if (!(await this.finish(prepared))) await this.stopAsOwner(binding);
++        await this.dependencies.terminalTransitionService.transition({
++          applicationId, bindingId, status: "TERMINATED", reason: IDLE_SHUTDOWN_REASON, endedWhileWorking: false,
++        });
++      }
++      const switched = await this.dependencies.agentExecution.switchRuntimeInPlace(switchInput);
++      if (switched.kind === "switched") return { outcome: "SWITCHED", reason: null };
++      if (switched.kind === "already_switched") return { outcome: "ALREADY_SWITCHED", reason: null };
++      return { outcome: "REFUSED", reason: switched.reason };
++    });
++  }
++
+   private prepare(binding: ApplicationAgentBindingRecord): Promise<RunIdleShutdownPreparation> {
+     return binding.runtime.subject === "AGENT_RUN"
+       ? this.dependencies.agentExecution.prepareIdleShutdown(binding.runtime.agentRunId)
+diff --git a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts
+index 815e258bae..38924e0116 100644
+--- a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts
++++ b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts
+@@ -1,3 +1,5 @@
++import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
++import type { InPlaceRuntimeSwitchInput, InPlaceRuntimeSwitchResult } from "../../agent-execution/services/standalone-in-place-runtime-switch.js";
+ import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
+ import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
+ import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
+@@ -72,6 +74,11 @@ export interface ApplicationAgentExecution {
+   prepareIdleShutdown(runId: string): Promise<RunIdleShutdownPreparation>;
+   /** Interrupts the live run's current turn; nothing when it is not live or no turn runs. */
+   interruptAgentRun(runId: string): Promise<void>;
++  /** PROTOTYPE autobyteus-844: the in-place switch of the stopped run. */
++  switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult>;
++  checkRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null>;
++  /** PROTOTYPE autobyteus-844: Continue on the live run's failed turn. */
++  continueFailedTurn(runId: string, turnId: string): Promise<ContinueOutcome>;
+   observeAgentRunLifecycle(
+     runId: string,
+     listener: (event: ObservedRunLifecycleEvent) => void,
+diff --git a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts
+index f9c434175f..e5a4d1359e 100644
+--- a/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts
++++ b/autobyteus-server-ts/src/application-platform/execution/application-execution-scope.ts
+@@ -70,6 +70,9 @@ export class ApplicationExecutionScope {
+       },
+       prepareIdleShutdown: (runId) => this.access.agentRuns.prepareIdleShutdownAsOwner(runId),
+       interruptAgentRun: async (runId) => { await this.access.agentRunReads.getActiveRun(runId)?.interrupt(null); },
++      switchRuntimeInPlace: (input) => this.access.switchAgentRuntimeInPlace(input),
++      checkRuntimeSwitch: (input) => this.access.checkAgentRuntimeSwitch(input),
++      continueFailedTurn: (runId, turnId) => this.access.continueAgentTurn(runId, turnId),
+       observeAgentRunLifecycle: (runId, listener) =>
+         this.access.agentRuns.observeAgentRunLifecycle(runId, listener),
+     });
+diff --git a/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-switch-prototype-844.e2e.test.ts b/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-switch-prototype-844.e2e.test.ts
+new file mode 100644
+index 0000000000..667d636cdd
+--- /dev/null
++++ b/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-switch-prototype-844.e2e.test.ts
+@@ -0,0 +1,291 @@
++/**
++ * PROTOTYPE autobyteus-844 (design rule 13): an app-owned agent run's switch and continue, on the BUILT server, through the
++ * draft contract. Nothing real is called: Codex is the scripted usage-limit app-server, AutoByteus is a scripted LM
++ * Studio-like model that keeps every request.
++ *
++ *   P-1 a Codex usage limit fails the app's first turn; the version-1 read is today's shape; the version-2 read carries the
++ *       failure's facts.
++ *   P-2 refusals: a switch from a launch the run is not on is ALREADY_SWITCHED and leaves the binding as it was.
++ *   P-3 switch (binding FAILED → ended by idle shutdown → committed), again → ALREADY_SWITCHED; reopen, watch, continue →
++ *       ACCEPTED; AutoByteus gets the hand-over and the continue sentence; continue again → ALREADY_CONTINUED; reads.
++ *   P-4 WORKING: a switch while a turn runs changes nothing.
++ *   P-5 the header switch: an ATTACHED, quiet binding is ended by idle shutdown, switched back to Codex, reopened; the next
++ *       message reaches Codex with the hand-over.
++ *
++ * Run (in autobyteus-server-ts, after `pnpm build`):
++ *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_844_PROTOTYPE=1 \
++ *     pnpm exec vitest run tests/e2e/applications/app-pages/application-agent-switch-prototype-844.e2e.test.ts --no-watch
++ */
++import { randomBytes } from "node:crypto";
++import fs from "node:fs";
++import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
++import os from "node:os";
++import path from "node:path";
++import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import {
++  builtServerEntry,
++  removeOwnedTestRuntime,
++  reserveLoopbackPort,
++  startBuiltTestServer,
++  testRuntimeRoot,
++} from "../../../../../test-support/live-e2e/test-runtime-bootstrap.mjs";
++import { buildConfigurationProbePackage, CONFIGURATION_PROBE_APPLICATION_ID } from "../../../fixtures/application-configuration/build-package.mjs";
++
++type Json = Record<string, any>;
++const ENABLED = process.env.RUN_844_PROTOTYPE === "1" && fs.existsSync(builtServerEntry) && process.platform !== "win32";
++const SERVER_DIR = path.resolve(__dirname, "../../../..");
++const CODEX_FAKE = path.join(SERVER_DIR, "tests", "fixtures", "codex-usage-limit-app-server.mjs");
++const CODEX_MODEL = "gpt-e2e";
++const MODEL_KEY = "switch-prototype";
++const RESET_AT = new Date(Math.ceil((Date.now() + 3 * 3_600_000) / 60_000) * 60_000).toISOString();
++const CONTINUE = "Continue the task where it was left off.";
++const HAND_OVER = /\[System: runtime hand-over\]/;
++const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
++const waitUntil = async <T>(label: string, read: () => Promise<T> | T, accept: (value: T) => boolean, timeoutMs = 120_000): Promise<T> => {
++  const deadline = Date.now() + timeoutMs;
++  let last: T | undefined;
++  while (Date.now() < deadline) {
++    try { last = await read(); if (accept(last)) return last; } catch { /* not yet */ }
++    await sleep(200);
++  }
++  throw new Error(`Timed out waiting for ${label}; last: ${JSON.stringify(last)?.slice(0, 1500)}`);
++};
++const textOf = (content: unknown): string => typeof content === "string" ? content
++  : Array.isArray(content) ? content.map((part) => typeof part?.text === "string" ? part.text : "").join("\n") : JSON.stringify(content ?? "");
++
++/** The scripted AutoByteus model: every chat request is kept; "SLOW" in the last user text answers after 8 s. */
++class ScriptedModel {
++  readonly requests: Array<{ all: string; lastUser: string }> = [];
++  private server: Server | null = null;
++  origin = "";
++  async listen(): Promise<void> {
++    this.server = createServer((req, res) => void this.handle(req, res));
++    await new Promise<void>((resolve) => this.server!.listen(0, "127.0.0.1", resolve));
++    const address = this.server.address();
++    this.origin = `http://127.0.0.1:${typeof address === "object" && address ? address.port : 0}`;
++  }
++  async close(): Promise<void> { this.server?.closeAllConnections(); await new Promise<void>((resolve) => this.server ? this.server.close(() => resolve()) : resolve()); }
++  private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
++    if (req.method === "GET") {
++      res.setHeader("content-type", "application/json");
++      res.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 65536, loaded_instances: [{ config: { context_length: 65536 } }] }] }));
++      return;
++    }
++    let raw = "";
++    for await (const chunk of req) raw += chunk;
++    const messages = ((JSON.parse(raw) as Json).messages ?? []) as Json[];
++    const request = { all: messages.map((message) => textOf(message.content)).join("\n"),
++      lastUser: textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? "") };
++    this.requests.push(request);
++    if (request.lastUser.includes("SLOW")) await sleep(8_000);
++    const chunk = (value: Json, finish: string | null) => ({ id: `p-${this.requests.length}`, object: "chat.completion.chunk", created: 1,
++      model: MODEL_KEY, choices: [{ index: 0, delta: value, finish_reason: finish }] });
++    res.writeHead(200, { "content-type": "text/event-stream" });
++    res.end(`data: ${JSON.stringify(chunk({ role: "assistant", content: "OK from AutoByteus." }, null))}\n\ndata: ${JSON.stringify(chunk({}, "stop"))}\n\ndata: [DONE]\n\n`);
++  }
++}
++
++const WRAPPER = `import base from "./probe-entry-844.mjs";
++const events = [];
++export default {
++  ...base,
++  queries: {
++    ...base.queries,
++    watchProbe: async (input, context) => {
++      await context.agentExecution.subscribeEventStream({ bindingId: input.bindingId, memberAddress: null }, {
++        onEvent: async (event) => { events.push(event.event); },
++        onError: async (error) => { events.push({ type: "SUBSCRIPTION_ERROR", message: String(error?.message ?? error) }); },
++        onClosed: async (close) => { events.push({ type: "SUBSCRIPTION_CLOSED", reason: close.reason }); },
++      });
++      return { watching: true };
++    },
++    probeEvents: async () => ({ events }),
++    getProbe: async (input, context) => ({ status: (await context.agentExecution.get(input.bindingId))?.status ?? null }),
++    reopenProbe: async (input, context) => ({ status: (await context.agentExecution.reopen(input.bindingId)).status }),
++    hasSwitch: async (_input, context) => ({ switchModel: typeof context.agentExecution.switchModel, continueTurn: typeof context.agentExecution.continueTurn }),
++    switchProbe: async (input, context) => context.agentExecution.switchModel(input),
++    continueProbe: async (input, context) => context.agentExecution.continueTurn(input),
++  },
++};
++`;
++
++const describeIf = ENABLED ? describe : describe.skip;
++describeIf("PROTOTYPE autobyteus-844: an app-owned agent run switches runtime and continues (built server)", () => {
++  let server: Awaited<ReturnType<typeof startBuiltTestServer>>;
++  let runtimeRoot = "";
++  let applicationId = "";
++  let autobyteusModel = "";
++  let bindingId = "";
++  let agentRunId = "";
++  let failedTurnId = "";
++  const model = new ScriptedModel();
++  const folders: string[] = [];
++  const evidence: Json = {};
++  const folder = (label: string) => {
++    const created = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `p844-${label}-`)));
++    folders.push(created);
++    return created;
++  };
++  let codexState = "";
++  let codexLog = "";
++  const setCodex = (mode: "ok" | "limit") => fs.writeFileSync(codexState, JSON.stringify({ mode }));
++  const gql = async (query: string, variables: Json = {}) => {
++    const reply = await fetch(`${server.serverUrl}/graphql`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
++    const body = await reply.json() as Json;
++    if (body.errors?.length) throw new Error(JSON.stringify(body.errors));
++    return body.data as Json;
++  };
++  const rest = async (method: string, route: string, body?: unknown) => {
++    const reply = await fetch(`${server.serverUrl}/rest${route}`, { method, headers: body === undefined ? {} : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
++    const text = await reply.text();
++    return { status: reply.status, body: text ? JSON.parse(text) : null };
++  };
++  const pagePath = async (): Promise<string> => (await rest("GET", `/applications/${encodeURIComponent(applicationId)}/page`)).body.pagePath as string;
++  const q = async (name: string, input: unknown) => {
++    const answer = await rest("POST", `${await pagePath()}/backend/queries/${name}`, { input });
++    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
++    return answer.body.result as Json;
++  };
++  const read = async (version: 1 | 2) =>
++    (await rest("GET", `${await pagePath()}/agent-conversations/${encodeURIComponent(bindingId)}${version === 2 ? "?version=2" : ""}`)).body as Json;
++  const metadata = (): Json => {
++    const found: string[] = [];
++    const walk = (dir: string) => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
++      const full = path.join(dir, entry.name);
++      if (entry.isDirectory()) walk(full); else if (entry.name === "run_metadata.json" && full.includes(agentRunId)) found.push(full);
++    } };
++    walk(runtimeRoot);
++    return JSON.parse(fs.readFileSync(found[0]!, "utf8")) as Json;
++  };
++  const events = async (): Promise<Json[]> => (await q("probeEvents", {})).events as Json[];
++  const codexTurns = (): Json[] => (fs.existsSync(codexLog) ? fs.readFileSync(codexLog, "utf8") : "").split("\n").filter(Boolean).map((line) => JSON.parse(line) as Json);
++
++  beforeAll(async () => {
++    await model.listen();
++    const home = folder("home");
++    const state = folder("codex");
++    codexState = path.join(state, "codex-state.json");
++    codexLog = path.join(state, "codex-turns.jsonl");
++    setCodex("limit");
++    runtimeRoot = path.join(testRuntimeRoot, `p844-${Date.now()}`);
++    server = await startBuiltTestServer({
++      runtimeRoot,
++      port: await reserveLoopbackPort(),
++      timeoutMs: 240_000,
++      environment: { HOME: home, OLLAMA_HOSTS: "http://127.0.0.1:9", LMSTUDIO_HOSTS: model.origin,
++        CODEX_APP_SERVER_COMMAND: CODEX_FAKE, CODEX_FAKE_STATE: codexState, CODEX_FAKE_LOG: codexLog, CODEX_FAKE_MODEL: CODEX_MODEL, CODEX_FAKE_RESET_AT: RESET_AT },
++    });
++    const models = (await gql(`mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}`))
++      .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
++    autobyteusModel = models.find((id: string) => id.startsWith(MODEL_KEY)) ?? "";
++    expect(autobyteusModel, models.join(", ")).toBeTruthy();
++    const built = buildConfigurationProbePackage({ destination: path.join(folder("pkg"), "package"), applicationId: CONFIGURATION_PROBE_APPLICATION_ID, agent: true, runtimeKind: "codex_app_server", model: CODEX_MODEL });
++    const dist = path.join(built.applicationRoot, "backend", "dist");
++    fs.renameSync(path.join(dist, "entry.mjs"), path.join(dist, "probe-entry-844.mjs"));
++    fs.writeFileSync(path.join(dist, "entry.mjs"), WRAPPER);
++    await gql(`mutation($input: ImportApplicationPackageInput!) { importApplicationPackage(input: $input) { packageId } }`, { input: { sourceKind: "LOCAL_PATH", source: built.packageRoot } });
++    applicationId = ((await gql("{ listApplications { id localApplicationId } }")).listApplications as Json[])
++      .find((application) => application.localApplicationId === CONFIGURATION_PROBE_APPLICATION_ID)!.id as string;
++    expect((await rest("POST", `/applications/${encodeURIComponent(applicationId)}/backend/ensure-ready`)).status).toBe(200);
++  }, 420_000);
++
++  afterAll(async () => {
++    const out = process.env.P844_EVIDENCE;
++    if (out) fs.writeFileSync(out, JSON.stringify(evidence, null, 2));
++    if (server?.child.exitCode === null) await server.stop().catch(() => server.child.kill("SIGKILL"));
++    await model.close();
++    if (runtimeRoot) await removeOwnedTestRuntime(runtimeRoot);
++    for (const created of folders) fs.rmSync(created, { recursive: true, force: true });
++  }, 120_000);
++
++  it("P-1: the usage-limit failure; version 1 is today's page, version 2 carries the failure's facts", async () => {
++    expect(await q("hasSwitch", {})).toEqual({ switchModel: "function", continueTurn: "function" });
++    ({ bindingId, agentRunId } = await q("launchProbeAgentRun", { launchRequestId: `p844-${randomBytes(4).toString("hex")}`, text: "FIRST find leads" }) as { bindingId: string; agentRunId: string });
++    await waitUntil("the first turn to fail", async () => (await q("getProbe", { bindingId })).status, (status) => status === "FAILED" || status === "TERMINATED");
++    const v1 = await read(1);
++    const v2 = await read(2);
++    evidence.p1 = { status: (await q("getProbe", { bindingId })).status, v1, v2 };
++    expect(v1.version).toBeUndefined();
++    expect((v1.entries as Json[]).map((entry) => entry.kind)).toEqual(["USER_MESSAGE", "TURN_FAILURE"]);
++    expect(Object.keys((v1.entries as Json[])[1]!).sort()).toEqual(["at", "entryId", "kind", "message", "turnId"]);
++    expect(v2.version).toBe(2);
++    const failure = (v2.entries as Json[]).find((entry) => entry.kind === "TURN_FAILURE")!;
++    expect(failure.failure).toEqual({ runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL, usageLimit: true });
++    failedTurnId = failure.turnId as string;
++  }, 300_000);
++
++  it("P-2: a switch from a launch the run is not on is ALREADY_SWITCHED, and the binding is left as it was", async () => {
++    const before = (await q("getProbe", { bindingId })).status;
++    const refused = await q("switchProbe", { bindingId, from: { runtimeKind: "codex_app_server", llmModelIdentifier: "not-this-model" },
++      to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null } });
++    evidence.p2 = { before, refused, after: (await q("getProbe", { bindingId })).status };
++    expect(refused).toEqual({ outcome: "ALREADY_SWITCHED", reason: null });
++    expect((await q("getProbe", { bindingId })).status).toBe(before);
++  }, 120_000);
++
++  it("P-3: switch (binding ended, committed), reopen, follow, continue: AutoByteus gets the hand-over and the continue sentence once", async () => {
++    const from = { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL };
++    const to = { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: null };
++    const switched = await q("switchProbe", { bindingId, from, to });
++    const statusAfterSwitch = (await q("getProbe", { bindingId })).status;
++    const stored = metadata();
++    const again = await q("switchProbe", { bindingId, from, to });
++    const reopened = await q("reopenProbe", { bindingId });
++    await q("watchProbe", { bindingId });
++    const continued = await q("continueProbe", { bindingId, turnId: failedTurnId });
++    evidence.p3early = { switched, statusAfterSwitch, again, reopened, continued, failedTurnId };
++    const request = await waitUntil("the continue turn on AutoByteus", () => model.requests.find((entry) => entry.all.includes(CONTINUE)), Boolean, 120_000);
++    await waitUntil("the continue turn's end", events, (seen) => seen.some((event) => event.type === "TURN_COMPLETED"), 120_000);
++    const twice = await q("continueProbe", { bindingId, turnId: failedTurnId });
++    const v1 = await read(1);
++    const v2 = await read(2);
++    evidence.p3 = { switched, statusAfterSwitch, launch: { runtimeKind: stored.runtimeKind, llmModelIdentifier: stored.llmModelIdentifier, pendingRuntimeSwitch: stored.pendingRuntimeSwitch ?? null },
++      again, reopened, continued, request: request?.lastUser.slice(0, 1200), events: (await events()).map((event) => event.type), twice, v1, v2 };
++    expect(switched).toEqual({ outcome: "SWITCHED", reason: null });
++    expect(statusAfterSwitch).toBe("TERMINATED");
++    expect(stored.runtimeKind).toBe("autobyteus");
++    expect(again).toEqual({ outcome: "ALREADY_SWITCHED", reason: null });
++    expect(reopened.status).toBe("ATTACHED");
++    expect(continued.outcome).toBe("ACCEPTED");
++    expect(request!.all).toMatch(HAND_OVER);
++    expect(model.requests.filter((entry) => entry.lastUser.includes(CONTINUE))).toHaveLength(1);
++    expect(model.requests.filter((entry) => entry.lastUser.includes("FIRST find leads")), "the question is not resent as a new message").toHaveLength(0);
++    expect(twice.outcome).toBe("ALREADY_CONTINUED");
++    expect((v1.entries as Json[]).map((entry) => entry.kind)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "AGENT_TEXT"]);
++    expect((v2.entries as Json[]).map((entry) => entry.kind === "NOTICE" ? `NOTICE:${entry.notice}` : entry.kind)).toEqual(
++      ["USER_MESSAGE", "TURN_FAILURE", "NOTICE:SYSTEM:system.runtime_handover", "NOTICE:SYSTEM:system.failed_turn_continue", "AGENT_TEXT"]);
++  }, 300_000);
++
++  it("P-4: a switch while a turn runs is WORKING and changes nothing", async () => {
++    await q("sendProbeInput", { bindingId, text: "SLOW please" });
++    await waitUntil("the slow turn to run", async () => (await read(1)).working, (working) => working === true, 30_000);
++    const refused = await q("switchProbe", { bindingId, from: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel },
++      to: { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL, llmConfig: null } });
++    const status = (await q("getProbe", { bindingId })).status;
++    evidence.p4 = { refused, status };
++    expect(refused).toEqual({ outcome: "WORKING", reason: null });
++    expect(status).toBe("ATTACHED");
++    expect(metadata().runtimeKind).toBe("autobyteus");
++    await waitUntil("the slow turn to end", async () => (await read(1)).working, (working) => working === false, 60_000);
++  }, 120_000);
++
++  it("P-5: the header switch of an ATTACHED, quiet conversation: ended, switched to Codex, reopened; the next message reaches Codex with the hand-over", async () => {
++    setCodex("ok");
++    const before = (await q("getProbe", { bindingId })).status;
++    const switched = await q("switchProbe", { bindingId, from: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel },
++      to: { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL, llmConfig: null } });
++    const after = (await q("getProbe", { bindingId })).status;
++    const reopened = await q("reopenProbe", { bindingId });
++    await q("watchProbe", { bindingId });
++    const turnsBefore = codexTurns().length;
++    await q("sendProbeInput", { bindingId, text: "AFTER the header switch" });
++    const turn = await waitUntil("the message on Codex", codexTurns, (turns) => turns.length > turnsBefore && JSON.stringify(turns.slice(turnsBefore)).includes("AFTER the header switch"), 120_000);
++    const v2 = await read(2);
++    evidence.p5 = { before, switched, after, reopened, codexTurn: JSON.stringify(turn.slice(turnsBefore)).slice(0, 2000), v2 };
++    expect(before).toBe("ATTACHED");
++    expect(switched).toEqual({ outcome: "SWITCHED", reason: null });
++    expect(after).toBe("TERMINATED");
++    expect(reopened.status).toBe("ATTACHED");
++    expect(JSON.stringify(turn.slice(turnsBefore))).toMatch(/runtime hand-over/);
++  }, 300_000);
++});

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationAgentTargetError } from "@autobyteus/application-sdk-contracts";
 import { ApplicationAgentConversationMapper } from "../../../src/application-agent-communication/services/application-agent-conversation-mapper.js";
+import { ApplicationAgentConversationModelNames } from "../../../src/application-agent-communication/services/application-agent-conversation-model-names.js";
 import { ApplicationAgentConversationService } from "../../../src/application-agent-communication/services/application-agent-conversation-service.js";
 import { APPLICATION_AGENT_EVENT_TEXT_LIMIT } from "../../../src/application-communication-limits.js";
 import type { HistoricalReplayEvent } from "../../../src/run-history/projection/historical-replay-event-types.js";
@@ -129,6 +130,8 @@ describe("ApplicationAgentConversationService", () => {
     };
     const service = new ApplicationAgentConversationService({
       host: host as never, history: historyPort, mapper: new ApplicationAgentConversationMapper(),
+      // The version-1 read asks none of the switching facts.
+      runs: {} as never, modelNames: {} as never, resetsAtOf: async () => null,
     });
     return { host, historyPort, service };
   };
@@ -176,5 +179,117 @@ describe("ApplicationAgentConversationService", () => {
     expect(host.reopenRunBinding).toHaveBeenCalledWith("app", "b1");
     await service.interrupt("app", { bindingId: "b1", memberAddress: null });
     expect(host.interruptRun).toHaveBeenCalledWith("app", { bindingId: "b1", memberAddress: null });
+  });
+});
+
+const notice = (eventId: string, turnGroupId: string, senderId: string, content: string) =>
+  ({ eventId, turnGroupId, kind: "system_task_notification", senderId, content, messageId: null, ts: 1797066070 }) as HistoricalReplayEvent;
+const failure = (eventId: string, turnGroupId: string, turnId: string, errorKind: "usage_limit" | null) => ({
+  eventId, turnGroupId, kind: "turn_failure", turnId, code: "X", message: "You've hit your usage limit.", errorKind,
+  runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a", ts: 1797066060,
+}) as HistoricalReplayEvent;
+
+describe("ApplicationAgentConversationService version-2 read (autobyteus-844 contract A)", () => {
+  const CONTINUE = "Continue the task where it was left off.";
+  const switched: HistoricalReplayEvent[] = [
+    message("u1", T1, "user", "Find 5 leads"),
+    failure("f1", T1, "t1", null),
+    notice("n1", T2, "system.runtime_handover", "Model changed from gpt-a to gpt-b."),
+    notice("n2", T2, "system.failed_turn_continue", CONTINUE),
+    notice("n3", T2, "system.usage_limit", CONTINUE),
+    notice("n4", T2, "system.usage_limit", "Usage limits reached: Codex for about an hour. No other runtime can run now."),
+    notice("n5", T2, "system.task_delegation", "New task"),
+    failure("f2", T2, "turn-2", "usage_limit"),
+  ];
+
+  const setup = (options: Readonly<{ openTurnId?: string | null; earlier?: string | null; facts?: object | null }> = {}) => {
+    const host = {
+      getRunBinding: vi.fn(async () => ({
+        bindingId: "b1", status: "ATTACHED", runtime: { subject: "AGENT_RUN", agentRunId: "run-1", definitionId: "d", members: [] },
+      })),
+      isBindingWorking: vi.fn(() => false),
+    };
+    const runs = {
+      factsOf: vi.fn(async () => (options.facts === undefined
+        ? { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a", llmConfig: { reasoning_effort: "low" } }
+        : options.facts) as never),
+      continuableTurnOf: vi.fn(async () => (options.openTurnId === undefined ? "turn-2" : options.openTurnId)),
+    };
+    const modelNames = { of: vi.fn(async () => "GPT A") };
+    const resetsAtOf = vi.fn(async () => "2026-12-19T11:26:00.000Z");
+    const service = new ApplicationAgentConversationService({
+      host: host as never,
+      history: { agentRunHistory: async () => ({ replay: switched, earlier: options.earlier ?? null }), teamMemberHistory: async () => ({ replay: [], earlier: null }) },
+      mapper: new ApplicationAgentConversationMapper(), runs, modelNames, resetsAtOf,
+    });
+    return { service, runs, resetsAtOf, modelNames };
+  };
+  const address = { bindingId: "b1", memberAddress: null };
+
+  it("adds the conversation's model, each failure's facts and the two platform notices", async () => {
+    const { service, resetsAtOf, runs } = setup();
+    const page = await service.readWithSwitching("app", address);
+    expect(page).toMatchObject({ version: 2, working: false, ended: false });
+    expect(page.model).toEqual({ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a", llmConfig: { reasoning_effort: "low" },
+      runtimeName: "Codex App Server", modelName: "GPT A" });
+    expect(page.entries.map((entry) => entry.kind === "NOTICE" ? [entry.entryId, entry.notice, entry.text] : [entry.entryId, entry.kind])).toEqual([
+      ["u1", "USER_MESSAGE"], ["f1", "TURN_FAILURE"],
+      ["n1", "MODEL_CHANGED", "Model changed from gpt-a to gpt-b."], ["n2", "CONTINUED", ""], ["n3", "CONTINUED", ""],
+      ["f2", "TURN_FAILURE"],
+    ]);
+    const failures = page.entries.flatMap((entry) => entry.kind === "TURN_FAILURE" ? [entry.failure] : []);
+    expect(failures).toEqual([
+      { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a", runtimeName: "Codex App Server", usageLimit: false, resetsAt: null, continuable: false },
+      { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a", runtimeName: "Codex App Server", usageLimit: true, resetsAt: "2026-12-19T11:26:00.000Z", continuable: true },
+    ]);
+    expect(resetsAtOf).toHaveBeenCalledExactlyOnceWith("codex_app_server", "gpt-a");
+    expect(runs.continuableTurnOf).toHaveBeenCalledWith({ agentRunId: "run-1" });
+  });
+
+  it("reads no reset time when no usage-limit failure is open, and none for an earlier page", async () => {
+    const closed = setup({ openTurnId: null });
+    const page = await closed.service.readWithSwitching("app", address);
+    expect(page.entries.some((entry) => entry.kind === "TURN_FAILURE" && entry.failure.continuable)).toBe(false);
+    expect(closed.resetsAtOf).not.toHaveBeenCalled();
+
+    const other = setup({ openTurnId: "t1" });
+    await other.service.readWithSwitching("app", address);
+    expect(other.resetsAtOf).not.toHaveBeenCalled();
+
+    const paged = setup({ earlier: "older" });
+    const first = await paged.service.readWithSwitching("app", address);
+    paged.resetsAtOf.mockClear();
+    await paged.service.readWithSwitching("app", address, { before: first.earlier });
+    expect(paged.resetsAtOf).not.toHaveBeenCalled();
+  });
+
+  it("answers no model for a run without a record, and leaves version 1 as it was", async () => {
+    const gone = setup({ facts: null, openTurnId: null });
+    await expect(gone.service.readWithSwitching("app", address)).resolves.toMatchObject({ version: 2, model: null });
+    const { service, runs } = setup();
+    const page = await service.read("app", address);
+    expect(Object.keys(page).sort()).toEqual(["address", "earlier", "ended", "entries", "working"]);
+    expect(page.entries.map((entry) => entry.kind)).toEqual(["USER_MESSAGE", "TURN_FAILURE", "TURN_FAILURE"]);
+    expect(Object.keys(page.entries[2]!).sort()).toEqual(["at", "entryId", "kind", "message", "turnId"]);
+    expect(runs.factsOf).not.toHaveBeenCalled();
+  });
+});
+
+describe("ApplicationAgentConversationModelNames", () => {
+  it("answers the catalog's name, reading it once", async () => {
+    const catalog = { resolveExactCurrentLlmModel: vi.fn(async () => ({ display_name: "GPT A" }) as never) };
+    const names = new ApplicationAgentConversationModelNames(catalog);
+    await expect(names.of("codex_app_server", "gpt-a")).resolves.toBe("GPT A");
+    await expect(names.of("codex_app_server", "gpt-a")).resolves.toBe("GPT A");
+    expect(catalog.resolveExactCurrentLlmModel).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers the identifier when the model is not listed, the list fails, or it is too slow", async () => {
+    const catalog = { resolveExactCurrentLlmModel: vi.fn(async () => null) };
+    await expect(new ApplicationAgentConversationModelNames(catalog).of("autobyteus", "qwen3")).resolves.toBe("qwen3");
+    catalog.resolveExactCurrentLlmModel.mockRejectedValueOnce(new Error("Codex isn't signed in."));
+    await expect(new ApplicationAgentConversationModelNames(catalog).of("codex_app_server", "gpt-a")).resolves.toBe("gpt-a");
+    const slow = { resolveExactCurrentLlmModel: vi.fn(() => new Promise<never>(() => undefined)) };
+    await expect(new ApplicationAgentConversationModelNames(slow, 5).of("codex_app_server", "gpt-a")).resolves.toBe("gpt-a");
   });
 });

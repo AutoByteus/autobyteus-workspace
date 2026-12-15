@@ -1,0 +1,33 @@
+IMP-03 | 2026-12-15 | macOS Node 22.23.1 | AutoByteus f90118258a, Lead Radar e395d8e (where used)
+Lead Radar e395d8e; npm ci --include=dev --no-audit --no-fund on the unchanged lock. Excerpts.
+env -i with PATH, temporary HOME and TMPDIR; nice 19. All exited 0:
+npm run typecheck
+npm test -- --maxWorkers=1 --minWorkers=1
+scripts/check_secrets.sh (tracked files only; no release build)
+
+> @autobyteus/lead-radar@1.3.0 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+> @autobyteus/lead-radar@1.3.0 test
+> vitest run --no-watch --maxWorkers=1 --minWorkers=1
+ ✓ tests/tavily/tavily.test.ts (53 tests) 302ms
+ ✓ tests/lifecycle/search-lifecycle-service.test.ts (46 tests) 425ms
+ ✓ tests/results/result-rules.test.ts (31 tests) 289ms
+ ✓ tests/results/search-result-service.test.ts (32 tests) 668ms
+ ✓ tests/chat/search-chat-service.test.ts (14 tests) 128ms
+ ✓ tests/start/search-settings.test.ts (19 tests) 132ms
+ ✓ tests/others/test-catalog.test.ts (15 tests) 12ms
+ ✓ tests/chat/page-chat.test.ts (15 tests) 17ms
+ ✓ tests/results/read-and-decision.test.ts (7 tests) 71ms
+ ✓ tests/deletion/search-deletion-service.test.ts (5 tests) 66ms
+ ✓ tests/results/quote-matcher.test.ts (16 tests) 5ms
+ ✓ tests/agent/manifest.test.ts (7 tests) 3ms
+ ✓ tests/tavily/test-vault-key.test.ts (6 tests) 15ms
+ ✓ tests/database/migration.test.ts (1 test) 12ms
+ ✓ tests/database/busy-database.test.ts (2 tests) 909ms
+ ✓ tests/others/secret-gate.test.ts (7 tests) 283ms
+ ✓ tests/agent/agent-instructions.test.ts (2 tests) 2ms
+ ✓ tests/page/search-style.test.ts (1 test) 1ms
+ Test Files  18 passed | 5 skipped (23)
+      Tests  279 passed | 42 skipped (321)
+   Duration  7.35s (transform 314ms, setup 0ms, collect 770ms, tests 3.34s, environment 2ms, prepare 810ms)
+No secret-like value in 108 files.

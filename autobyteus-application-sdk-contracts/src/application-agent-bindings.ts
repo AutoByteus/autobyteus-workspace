@@ -96,8 +96,8 @@ export const isApplicationAgentTargetErrorCode = (value: unknown): value is Appl
   typeof value === "string" && (APPLICATION_AGENT_TARGET_ERROR_CODES as readonly string[]).includes(value);
 
 /**
- * The refusal of `agentExecution.reopen` (backend) and of `agentCommunication.readConversation` / `reopen` / `interrupt`
- * (page). `instanceof` recognises it by its name and code, not by class identity: an application's self-contained
+ * The refusal of `agentExecution.reopen` / `switchModel` / `continueTurn` (backend) and of a page's conversation read,
+ * reopen, interrupt, switch and Continue. `instanceof` recognises it by its name and code, not by class identity: an application's self-contained
  * bundle carries its own copy of this class, and the worker's host bridge throws the host's copy.
  */
 export class ApplicationAgentTargetError extends Error {

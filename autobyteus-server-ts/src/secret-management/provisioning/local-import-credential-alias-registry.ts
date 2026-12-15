@@ -36,6 +36,7 @@ export const localImportSecretIdForAlias = (alias: string): SecretId | null =>
 /** Aliases `test-vault setup` accepts in addition to the ones above; any other import refuses them. */
 const testVaultOnlyCredentialAliases = Object.freeze({
   AUTOBYTEUS_TEST_GITHUB_TOKEN: TEST_ONLY_SECRET_IDS.githubToken,
+  AUTOBYTEUS_TEST_TAVILY_API_KEY: TEST_ONLY_SECRET_IDS.tavilyApiKey,
 } satisfies Readonly<Record<string, SecretId>>);
 
 export const testVaultOnlySecretIdForAlias = (alias: string): SecretId | null =>

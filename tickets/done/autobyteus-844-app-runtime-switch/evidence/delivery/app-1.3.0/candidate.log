@@ -1,0 +1,146 @@
+--- ci
+Tue Dec 15 13:03:39 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 19.58 47.49 48.81
+0
+npm ci --include=dev --no-audit --no-fund
+--- type
+Tue Dec 15 13:03:40 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 19.58 47.49 48.81
+0
+npm run typecheck
+--- test
+Tue Dec 15 13:03:42 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 18.73 46.85 48.57
+0
+npm test -- --maxWorkers=2 --minWorkers=1
+ ✓ tests/tavily/tavily.test.ts (53 tests) 375ms
+ ✓ tests/lifecycle/search-lifecycle-service.test.ts (46 tests) 449ms
+ ✓ tests/results/result-rules.test.ts (31 tests) 305ms
+ ✓ tests/chat/search-chat-service.test.ts (14 tests) 145ms
+ ✓ tests/results/search-result-service.test.ts (32 tests) 613ms
+ ✓ tests/start/search-settings.test.ts (19 tests) 154ms
+ ✓ tests/others/test-catalog.test.ts (15 tests) 12ms
+ ✓ tests/chat/page-chat.test.ts (15 tests) 17ms
+ ✓ tests/results/read-and-decision.test.ts (7 tests) 85ms
+ ✓ tests/results/quote-matcher.test.ts (16 tests) 4ms
+ ✓ tests/deletion/search-deletion-service.test.ts (5 tests) 83ms
+ ✓ tests/tavily/test-vault-key.test.ts (6 tests) 15ms
+ ✓ tests/agent/manifest.test.ts (7 tests) 3ms
+ ✓ tests/database/migration.test.ts (1 test) 10ms
+ ✓ tests/others/secret-gate.test.ts (7 tests) 269ms
+ ✓ tests/agent/agent-instructions.test.ts (2 tests) 2ms
+ ✓ tests/database/busy-database.test.ts (2 tests) 827ms
+   ✓ a busy database > a tool write waits for a reader in another process and succeeds  420ms
+   ✓ a busy database > a failure write waits for a reader in another process and the search ends failed  407ms
+ ✓ tests/page/search-style.test.ts (1 test) 1ms
+ Test Files  18 passed | 5 skipped (23)
+      Tests  279 passed | 42 skipped (321)
+   Duration  3.98s (transform 379ms, setup 0ms, collect 867ms, tests 3.37s, environment 2ms, prepare 798ms)
+--- build
+Tue Dec 15 13:03:48 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 25.24 47.73 48.87
+0
+env GOMAXPROCS=2 npm run build
+--- validate
+Tue Dec 15 13:03:51 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 25.24 47.73 48.87
+0
+npm run validate -- --target package
+Package is valid: /private/tmp/del844/prq/release/dist/importable-package
+--- pack
+Tue Dec 15 13:03:51 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 25.24 47.73 48.87
+0
+env COPYFILE_DISABLE=1 npm run package:release
+sha256 a5c6b03b2791d94eee3985fdac79f8b6fd63e93f53b0e7fdf9857303d35e3eeb
+--- secrets
+Tue Dec 15 13:03:52 CET 2026
+13:03  up 2 days,  5:52, 9 users, load averages: 25.24 47.73 48.87
+0
+bash scripts/check_secrets.sh
+No secret-like value in 121 files.
+--- upgrade-from-1.1.0
+Tue Dec 15 13:06:32 CET 2026
+13:06  up 2 days,  5:55, 9 users, load averages: 53.41 46.80 47.98
+0
+env LEAD_RADAR_E2E_CODEX_AUTH=(login-path) AUTOBYTEUS_SERVER_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-web AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/del844/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/del844/lr110/release/lead-radar-1.1.0.tar.gz LEAD_RADAR_RELEASE_FILE=/private/tmp/del844/prq/release/release/lead-radar-1.3.0.tar.gz RUN_LEAD_RADAR_E2E=1 GOMAXPROCS=2 npx --no-install vitest run tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+ ✓ tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads 10321ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  10.66s (transform 62ms, setup 0ms, collect 71ms, tests 10.41s, environment 0ms, prepare 53ms)
+--- lead-radar.ui
+Tue Dec 15 13:06:44 CET 2026
+13:06  up 2 days,  5:55, 9 users, load averages: 58.35 48.09 48.42
+0
+env LEAD_RADAR_E2E_CODEX_AUTH=(login-path) AUTOBYTEUS_SERVER_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-web AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/del844/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/del844/lr110/release/lead-radar-1.1.0.tar.gz LEAD_RADAR_RELEASE_FILE=/private/tmp/del844/prq/release/release/lead-radar-1.3.0.tar.gz RUN_LEAD_RADAR_E2E=1 GOMAXPROCS=2 npx --no-install vitest run tests/e2e/page/lead-radar.ui.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 1656ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 2543ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1438ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1751ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4719ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 3296ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 22411ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 675ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 614ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Duration  61.71s (transform 80ms, setup 0ms, collect 95ms, tests 61.44s, environment 0ms, prepare 35ms)
+--- lead-radar.phone
+Tue Dec 15 13:07:46 CET 2026
+13:07  up 2 days,  5:56, 9 users, load averages: 61.96 51.39 49.66
+0
+env LEAD_RADAR_E2E_CODEX_AUTH=(login-path) AUTOBYTEUS_SERVER_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-web AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/del844/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/del844/lr110/release/lead-radar-1.1.0.tar.gz LEAD_RADAR_RELEASE_FILE=/private/tmp/del844/prq/release/release/lead-radar-1.3.0.tar.gz RUN_LEAD_RADAR_E2E=1 GOMAXPROCS=2 npx --no-install vitest run tests/e2e/page/lead-radar.phone.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+ ✓ tests/e2e/page/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 7340ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  13.65s (transform 60ms, setup 0ms, collect 78ms, tests 13.41s, environment 0ms, prepare 44ms)
+--- search-deletion
+Tue Dec 15 13:08:01 CET 2026
+13:08  up 2 days,  5:56, 9 users, load averages: 68.21 53.35 50.39
+0
+env LEAD_RADAR_E2E_CODEX_AUTH=(login-path) AUTOBYTEUS_SERVER_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-web AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/del844/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/del844/lr110/release/lead-radar-1.1.0.tar.gz LEAD_RADAR_RELEASE_FILE=/private/tmp/del844/prq/release/release/lead-radar-1.3.0.tar.gz RUN_LEAD_RADAR_E2E=1 GOMAXPROCS=2 npx --no-install vitest run tests/e2e/deletion/search-deletion.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-01: a done search goes with its leads, drafts, companies, Tavily rows and its run everywhere; another search stays; deleting again changes nothing 1515ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-02: a failed search goes with its run 631ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-03: a stopped search goes with its run 594ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-05: a running search with its run view open is stopped, then goes with its run; the view does not show it running; the model's late reply brings nothing back 1394ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-789-10: a search the user chatted with goes with its whole conversation, also while the agent works from a message; the late reply brings nothing back 2053ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes 1222ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards 1859ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Duration  13.74s (transform 62ms, setup 0ms, collect 72ms, tests 13.52s, environment 0ms, prepare 33ms)
+--- lead-radar
+Tue Dec 15 13:08:15 CET 2026
+13:08  up 2 days,  5:56, 9 users, load averages: 63.01 52.93 50.29
+0
+env LEAD_RADAR_E2E_CODEX_AUTH=(login-path) AUTOBYTEUS_SERVER_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts AUTOBYTEUS_WEB_DIR=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-web AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/del844/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/del844/lr110/release/lead-radar-1.1.0.tar.gz LEAD_RADAR_RELEASE_FILE=/private/tmp/del844/prq/release/release/lead-radar-1.3.0.tar.gz RUN_LEAD_RADAR_E2E=1 GOMAXPROCS=2 npx --no-install vitest run tests/e2e/real-node/lead-radar.e2e.test.ts --no-watch --no-file-parallelism --reporter=verbose
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required 118ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order 95ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings 1337ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer 35466ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it 2585ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called 393ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 3339ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing 3275ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs 816ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest 6572ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned 167077ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing 1910ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done 4241ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-01: the search box takes a sentence: it goes to the agent as the user's request, is kept with the search, and a web address in it is the product's site 392ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-02: each posts result reaches the agent with the date its source reports; the lead keeps the date the agent gives, or none 729ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-03: a finished search's run ends idle; its conversation reads back; a question in the chat reopens the same run with its memory, is answered, and changes nothing else 882ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-04: "find 2 more" adds new posts after the others (a duplicate is refused), re-ranks, drafts the new ones, and keeps the user's edits and decisions; a Tavily refusal in the chat changes nothing 1111ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-05: a draft rewritten at the user's request replaces its text and waits for a decision again; others stay; the rewrite keeps the disclosure rule 661ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-06: asking for another order re-ranks every lead exactly once (a missing or unknown lead is refused); the list follows the agent's order 751ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-07: a message sent while the first search works is taken by the same run, the search still ends done, and the agent answers it 500ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-08: Stop during chat work ends that work at once and keeps every result; a late tool call changes nothing; the next message reopens and works 3903ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-09: after AutoByteus restarts, the conversation reads back and a new message continues it with its context 8293ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it 106ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set 98ms
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Duration  249.02s (transform 88ms, setup 0ms, collect 102ms, tests 248.78s, environment 0ms, prepare 33ms)
+6b5c26f359263c7d11534830ad625d241054749c373d1102439a2f6d516c5ce8 13 plain files
+a5c6b03b2791d94eee3985fdac79f8b6fd63e93f53b0e7fdf9857303d35e3eeb 13 plain files
+PASS: identical paths, file modes, contents, including LICENSE except generated README build path only

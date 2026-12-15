@@ -1,0 +1,46 @@
+# Candidate 683b513103 (e280546976 + version only); GitHub run 49522903039.
+API-843-11 — nested new folder (REQ-2 extra) and the probe's leftovers
+Host: the founder's Windows 11 PC, limited token for the interactive install (his session). Date 2026-12-15 (PC times).
+1. Starting point: the per-user copy of API-843-09 was removed with a silent per-user uninstall as the user (12:37:47-12:38:02, no consent.exe, 0 files left, no HKCU entry). Silent uninstall keeps the data.
+2. Interactive install of the build under test (ab843-new.exe, no arguments), first page default folder C:\Users\[user]\AppData\Local\Programs\AutoByteus. Typed D:\ab843-work\nested\New\AutoByteus, a path whose two parent folders did not exist (checked before: nested exists = False). Pressed Next.
+   12:38:02 started; 12:38:17 finish page reached (about 10 s of installing).
+   Files in the nested folder: 97 (the same count as the D:\Program Files install); .autobyteus-write-check files under D:\ab843-work\nested: 0.
+   Finish pressed with "Run AutoByteus" ticked: the app opened, health 200, 6 processes, all "not elevated"; no consent.exe in the process watch (count 0).
+   HKCU Apps entry "...\nested\New\AutoByteus\Uninstall AutoByteus.exe /currentuser"; no HKLM entry. Data: %APPDATA%\AutoByteus shared-folders hash 593FE88F4B63B4F7; distro AutoByteus; ext4.vhdx 10,325,327,872 bytes.
+3. Refusal of a folder that does not exist yet: C:\Program Files\New\AutoByteus was refused with the designed text and created nothing (C:\Program Files\New does not exist, no probe file): see API-843-08-fresh-interactive-install.txt (3).
+4. Uninstall of the nested copy: this clean-up step ran from the administrator SSH session, not from the user's session (the script could not close the app window from SSH, so the uninstaller itself stopped the running app). Silent, /S /currentuser, 12:39:27-12:39:29. Not a test of the per-user uninstall (that is API-843-10).
+   After: no HKCU and no HKLM entry; D:\ab843-work\nested\New\AutoByteus exists and is empty (0 items); D:\ab843-work\nested\New and D:\ab843-work\nested remain with one item each (the empty parent folders: accepted, C-2 of the design).
+   Data kept: 65 files, shared-folders hash 593FE88F4B63B4F7, distro AutoByteus, ext4.vhdx unchanged.
+
+--- snapshot while the nested copy ran ---
+=== API-843-11 nested folder install, app running  2026-12-15 12:38:41
+HKCU Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\ab843-work\nested\New\AutoByteus\Uninstall AutoByteus.exe" /currentuser
+HKCU install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\ab843-work\nested\New\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=missing; app.asar=missing; uninstaller=False; files=0
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : exists; exe=1.5.18.0 12-15 12:04; app.asar=35283FB1BF36B582; uninstaller=True; files=97
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : True
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : False
+app processes: 6
+health: 200
+appdata AutoByteus: files=65 bytes=3833463; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=154
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0
+--- consent in the watch log: 0
+--- elevation
+AutoByteus, not elevated: 6 process(es)
+
+--- clean-up output ---
+12:39:26.602 app processes left: 6
+12:39:31.394 uninstall finished; Un_A running: 0; consent: 0
+D:\ab843-work\nested\New\AutoByteus: exists=True; items inside=0
+D:\ab843-work\nested\New: exists=True; items inside=1
+D:\ab843-work\nested: exists=True; items inside=1
+HKCU entry: 0; HKLM entry: 0
+appdata files=65; shared-folders hash: 593FE88F4B63B4F7; distro: AutoByteus; ext4.vhdx bytes: 10325327872
+consent in the watch log: 0

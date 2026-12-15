@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   classifyInterfaces,
   flattenNetworkInterfaces,
-  listTailscaleRangeTunnelAddresses,
+  listTailscaleRangeAddresses,
+  tailscaleRangeAddressesOf,
   type InterfaceAddress,
 } from "../../../src/remote-access/services/network-interface-classifier.js";
 
@@ -44,10 +45,11 @@ const linuxServer: InterfaceAddress[] = [
 
 describe("network interface classifier", () => {
   it("macOS: Tailscale by its .ts.net reverse name, Wi-Fi as the local network, bridges and link-local excluded", () => {
-    expect(listTailscaleRangeTunnelAddresses(macosLaptop)).toEqual(["100.101.102.103"]);
+    expect(listTailscaleRangeAddresses(macosLaptop, null)).toEqual(["100.101.102.103"]);
     const result = classifyInterfaces({
       entries: macosLaptop,
       reverseNames: new Map([["100.101.102.103", "laptop.example-tailnet.ts.net."]]),
+      wslNetworking: null,
       defaultRouteInterfaceName: "en0",
     });
     expect(result).toEqual({
@@ -62,6 +64,7 @@ describe("network interface classifier", () => {
     const result = classifyInterfaces({
       entries: linuxServer,
       reverseNames: new Map([["100.88.1.2", null]]),
+      wslNetworking: null,
       defaultRouteInterfaceName: "enp3s0",
     });
     expect(result).toEqual({
@@ -80,6 +83,7 @@ describe("network interface classifier", () => {
         v4("wlan0", "192.168.0.7", "02:00:00:00:20:02"),
       ],
       reverseNames: new Map([["100.90.1.2", "host.example.com"]]),
+      wslNetworking: null,
       defaultRouteInterfaceName: "wlan0",
     });
     expect(result).toEqual({
@@ -90,6 +94,159 @@ describe("network interface classifier", () => {
     });
   });
 
+  // autobyteus-843 UC-5. On Windows, the app's WSL runs in mirrored mode and shows Windows' Tailscale adapter (a tunnel
+  // without a hardware address on Windows) as an `ethN` with one and a single-address lease (`/32`, as Tailscale assigns).
+  const MAC = "02:00:00:00:50:02";
+  const mirroredEntries = (lease: string | null, ipv6: string | null = "fd7a:115c:a1e0::8829:a706"): InterfaceAddress[] => [
+    v4("lo", "127.0.0.1", NO_MAC, true),
+    v4("eth0", "192.168.1.9", "02:00:00:00:50:01", false, "192.168.1.9/24"),
+    v4("eth2", "100.94.167.5", MAC, false, lease),
+    ...(ipv6 ? [v6("eth2", ipv6, MAC)] : []),
+    v6("eth2", "fe80::50:2", MAC),
+  ];
+  const classify = (entries: InterfaceAddress[], reverseName: string | null, wslNetworking: "mirrored" | null) =>
+    classifyInterfaces({ entries, reverseNames: new Map([["100.94.167.5", reverseName]]), wslNetworking, defaultRouteInterfaceName: "eth0" });
+  const NOT_TAILSCALE = { tailscale: null, vpnAddresses: [], localAddresses: ["192.168.1.9"], localSubnets: ["192.168.1.9/24"] };
+
+  it("UC-5: in mirrored WSL the founder's shape (a /32 lease with a hardware address, Tailscale IPv6, a .ts.net name) is Tailscale, and 192.168 stays the local network", () => {
+    const entries = mirroredEntries("100.94.167.5/32");
+    expect(listTailscaleRangeAddresses(entries, "mirrored")).toEqual(["100.94.167.5"]);
+    expect(classify(entries, "pc.example-tailnet.ts.net.", "mirrored")).toEqual({
+      tailscale: { address: "100.94.167.5", dnsName: "pc.example-tailnet.ts.net" },
+      vpnAddresses: [],
+      localAddresses: ["192.168.1.9"],
+      localSubnets: ["192.168.1.9/24"],
+    });
+  });
+
+  it("UC-5: in mirrored WSL a .ts.net reverse name alone, or the interface's Tailscale IPv6 alone, confirms the /32 address", () => {
+    expect(classify(mirroredEntries("100.94.167.5/32", null), "pc.example-tailnet.ts.net", "mirrored").tailscale)
+      .toEqual({ address: "100.94.167.5", dnsName: "pc.example-tailnet.ts.net" });
+    expect(classify(mirroredEntries("100.94.167.5/32"), null, "mirrored").tailscale).toEqual({ address: "100.94.167.5", dnsName: null });
+    expect(classify(mirroredEntries("100.94.167.5/32"), "pc.isp.example", "mirrored").tailscale).toEqual({ address: "100.94.167.5", dnsName: null });
+  });
+
+  it("UC-5: in mirrored WSL a tailscale* interface name alone confirms a /32 address with a hardware address", () => {
+    const result = classifyInterfaces({
+      entries: [v4("Tailscale", "100.94.167.5", MAC, false, "100.94.167.5/32")],
+      reverseNames: new Map([["100.94.167.5", null]]),
+      wslNetworking: "mirrored",
+      defaultRouteInterfaceName: null,
+    });
+    expect(result.tailscale).toEqual({ address: "100.94.167.5", dnsName: null });
+  });
+
+  it("UC-5 (CR-2): the same shape with no mirrored WSL (macOS, Linux, Docker, NAT-mode WSL) is excluded, with no reverse lookup, whatever marks the network supplies", () => {
+    const entries = mirroredEntries("100.94.167.5/32");
+    expect(listTailscaleRangeAddresses(entries, null)).toEqual([]);
+    expect(classify(entries, "pc.example-tailnet.ts.net.", null)).toEqual(NOT_TAILSCALE);
+  });
+
+  it("UC-5 (CR-2): in mirrored WSL a lease that is not a single address (/24) or has no prefix length (null) is excluded, with no reverse lookup, even with a .ts.net name and a Tailscale IPv6", () => {
+    for (const lease of ["100.94.167.5/24", "100.94.167.5/10", null]) {
+      const entries = mirroredEntries(lease);
+      expect(listTailscaleRangeAddresses(entries, "mirrored")).toEqual([]);
+      expect(classify(entries, "pc.example-tailnet.ts.net.", "mirrored")).toEqual(NOT_TAILSCALE);
+    }
+  });
+
+  it("UC-5: in mirrored WSL a /32 address with a hardware address and no mark is excluded (carrier-grade NAT), and is still looked up", () => {
+    const entries = mirroredEntries("100.94.167.5/32", null);
+    expect(listTailscaleRangeAddresses(entries, "mirrored")).toEqual(["100.94.167.5"]);
+    expect(classify(entries, "host.isp.example", "mirrored")).toEqual(NOT_TAILSCALE);
+    // The IPv6 mark is the candidate's own interface's: another interface's Tailscale IPv6 proves nothing for it.
+    expect(classify([...entries, v6("eth5", "fd7a:115c:a1e0::9", "02:00:00:00:50:05")], "host.isp.example", "mirrored")).toEqual(NOT_TAILSCALE);
+  });
+
+  it("UC-5: a tunnel (no hardware address) with a mark is Tailscale in every mode, as before", () => {
+    const entries = [v4("utun5", "100.101.102.103"), v6("utun5", "fd7a:115c:a1e0::1")];
+    for (const wslNetworking of [null, "mirrored"] as const) {
+      expect(listTailscaleRangeAddresses(entries, wslNetworking)).toEqual(["100.101.102.103"]);
+      const result = classifyInterfaces({ entries, reverseNames: new Map([["100.101.102.103", null]]), wslNetworking, defaultRouteInterfaceName: null });
+      expect(result.tailscale).toEqual({ address: "100.101.102.103", dnsName: null });
+    }
+  });
+
+  it("UC-5: carrier-grade NAT (hardware address, no mark) stays excluded in every mode, even when another interface has Tailscale's IPv6", () => {
+    for (const wslNetworking of [null, "mirrored"] as const) {
+      const result = classifyInterfaces({
+        entries: [
+          v4("eth0", "100.70.1.2", "02:00:00:00:60:01", false, "100.70.1.2/10"),
+          v6("eth0", "2001:db8::70:1", "02:00:00:00:60:01"),
+          v6("utun9", "fd7a:115c:a1e0::9"),
+        ],
+        reverseNames: new Map([["100.70.1.2", "100-70-1-2.isp.example"]]),
+        wslNetworking,
+        defaultRouteInterfaceName: "eth0",
+      });
+      expect(result).toEqual({ tailscale: null, vpnAddresses: [], localAddresses: [], localSubnets: [] });
+    }
+  });
+
+  it("UC-5: a NetBird-like wt0 tunnel in 100.64/10 (no hardware address, no mark of its own) is a local-network address, not Tailscale, even when another interface has Tailscale's IPv6", () => {
+    const result = classifyInterfaces({
+      entries: [v4("wt0", "100.80.1.2"), v6("wt0", "fe80::80:1"), v6("utun9", "fd7a:115c:a1e0::9")],
+      reverseNames: new Map([["100.80.1.2", "host.netbird.selfhosted"]]),
+      wslNetworking: "mirrored",
+      defaultRouteInterfaceName: null,
+    });
+    expect(result).toEqual({ tailscale: null, vpnAddresses: [], localAddresses: ["100.80.1.2"], localSubnets: [] });
+  });
+
+  it("UC-5: the first confirmed address wins, in OS order", () => {
+    const result = classifyInterfaces({
+      entries: [
+        v4("eth3", "100.100.0.9", "02:00:00:00:70:01", false, "100.100.0.9/32"),
+        v6("eth3", "fd7a:115c:a1e0::9", "02:00:00:00:70:01"),
+        v4("eth2", "100.94.167.5", MAC, false, "100.94.167.5/32"),
+        v6("eth2", "fd7a:115c:a1e0::5", MAC),
+      ],
+      reverseNames: new Map([["100.100.0.9", null], ["100.94.167.5", "pc.example-tailnet.ts.net"]]),
+      wslNetworking: "mirrored",
+      defaultRouteInterfaceName: null,
+    });
+    expect(result.tailscale).toEqual({ address: "100.100.0.9", dnsName: null });
+  });
+
+  it("UC-5: a Tailscale IPv6 address with a %zone suffix still counts", () => {
+    const result = classifyInterfaces({
+      entries: [v4("eth2", "100.94.167.5", MAC, false, "100.94.167.5/32"), v6("eth2", "fd7a:115c:a1e0::5%eth2", MAC)],
+      reverseNames: new Map([["100.94.167.5", null]]),
+      wslNetworking: "mirrored",
+      defaultRouteInterfaceName: null,
+    });
+    expect(result.tailscale).toEqual({ address: "100.94.167.5", dnsName: null });
+  });
+
+  it("UC-5: the lookup list has every candidate and nothing else: tunnels in any mode, /32 hardware-address addresses only in mirrored WSL", () => {
+    const entries = [
+      v4("eth0", "100.70.1.2", "02:00:00:00:60:01", false, "100.70.1.2/10"),
+      v4("eth2", "100.94.167.5", MAC, false, "100.94.167.5/32"),
+      v4("utun5", "100.101.102.103"),
+      v4("docker0", "100.64.0.1", "02:42:00:00:00:01", false, "100.64.0.1/32"),
+      v4("lo", "100.64.0.2", NO_MAC, true),
+      v4("wlan0", "192.168.0.7", "02:00:00:00:20:02"),
+      v4("eth9", "100.128.0.1", "02:00:00:00:60:09", false, "100.128.0.1/32"),
+      v6("eth0", "fd7a:115c:a1e0::1", "02:00:00:00:60:01"),
+    ];
+    expect(listTailscaleRangeAddresses(entries, null)).toEqual(["100.101.102.103"]);
+    expect(listTailscaleRangeAddresses(entries, "mirrored")).toEqual(["100.94.167.5", "100.101.102.103"]);
+  });
+
+  it("UC-5: tailscaleRangeAddressesOf gives one interface's Tailscale IPv4 and IPv6 addresses, without the %zone, and nothing for another interface", () => {
+    const entries = [
+      v4("eth2", "100.94.167.5", MAC),
+      v6("eth2", "fd7a:115c:a1e0::8829:a706%eth2", MAC),
+      v6("eth2", "fe80::50:2", MAC),
+      v4("eth2", "192.168.9.9", MAC),
+      v6("eth2", "fd7b::1", MAC),
+      v4("eth0", "100.70.1.2", "02:00:00:00:60:01"),
+    ];
+    expect(tailscaleRangeAddressesOf(entries, "eth2")).toEqual(["100.94.167.5", "fd7a:115c:a1e0::8829:a706"]);
+    expect(tailscaleRangeAddressesOf(entries, "eth0")).toEqual(["100.70.1.2"]);
+    expect(tailscaleRangeAddressesOf(entries, "nope")).toEqual([]);
+  });
+
   it("puts the default-route interface's address first, then the rest in OS order", () => {
     const result = classifyInterfaces({
       entries: [
@@ -98,6 +255,7 @@ describe("network interface classifier", () => {
         v4("eth1", "172.20.0.5", "02:00:00:00:30:03"),
       ],
       reverseNames: new Map(),
+      wslNetworking: null,
       defaultRouteInterfaceName: "wlan0",
     });
     expect(result.localAddresses).toEqual(["192.168.1.9", "10.0.0.5", "172.20.0.5"]);
@@ -114,6 +272,7 @@ describe("network interface classifier", () => {
         v6("eth0", "2001:db8::10", "02:00:00:00:40:01"),
       ],
       reverseNames: new Map(),
+      wslNetworking: null,
       defaultRouteInterfaceName: "eth0",
     });
     expect(result).toEqual({ tailscale: null, vpnAddresses: [], localAddresses: [], localSubnets: [] });
@@ -124,6 +283,7 @@ describe("network interface classifier", () => {
     const result = classifyInterfaces({
       entries: [v4("lo", "127.0.0.1", NO_MAC, true), v4("eth0", "172.17.0.2", "02:42:ac:11:00:02")],
       reverseNames: new Map(),
+      wslNetworking: null,
       defaultRouteInterfaceName: "eth0",
     });
     expect(result.localAddresses).toEqual(["172.17.0.2"]);

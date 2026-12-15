@@ -1,0 +1,16 @@
+# API-06 mobile-setup Tue Dec 15 07:43:53 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i pnpm --filter autobyteus-web... --filter autobyteus-server-ts... --filter @autobyteus/application-frontend-sdk... install --frozen-lockfile --offline --child-concurrency=1 --store-dir /Users/normy/Library/pnpm/store/v10
+No projects matched the filters "autobyteus-web" in "/private/tmp/ab844-api.qVaOwy/check"
+Scope: 8 of 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] ok: /private/tmp/ab844-api.qVaOwy/check/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 617ms using pnpm v10.28.2
+# exit 0

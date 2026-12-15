@@ -1,0 +1,9 @@
+IMP-10-catalog | 2026-12-15 | macOS Node 22.23.1 | 971448af50 before commit; same test paths
+pnpm check:test-catalog
+
+--- 844-catalog.log
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3609 test files in 65 groups, 718 folder lines; OK

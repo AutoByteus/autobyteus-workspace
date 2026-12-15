@@ -1,0 +1,13 @@
+API-843-14 2026-12-15 gh run view --json jobs,headSha,conclusion,url (Server Docker build only; Desktop archive job; no release upload)
+e280546976205e2429eeb643453abf74a8bd7182
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49518708897
+success
+152452153860	Resolve Release Metadata	success	Resolve publish metadata: success	Summarize publish plan: success
+152452202114	Build Server Image (linux/amd64)	success	Build and push the image: success	Post Build and push the image: success
+152452202234	Build Server Image (linux/arm64)	success	Build and push the image: success	Post Build and push the image: success
+152457759516	Publish Server Image	success	Publish summary: success
+152458008599	Publish Server Package (linux/amd64)	success	Extract the built-in server package: success	Upload the server package to the release: skipped	Summarize the build-only server package: success
+152458008662	Publish Server Package (linux/arm64)	success	Extract the built-in server package: success	Upload the server package to the release: skipped	Summarize the build-only server package: success
+e280546976205e2429eeb643453abf74a8bd7182
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49518704129
+152453291849	Build and verify Windows Linux archive	success	Set up job: success	Run actions/checkout@v4: success	Run actions/setup-node@v4: success	Build the release image, export it for WSL and check the rejoined archive: success	Run actions/upload-artifact@v4: success	Post Run actions/setup-node@v4: success	Post Run actions/checkout@v4: success	Complete job: success

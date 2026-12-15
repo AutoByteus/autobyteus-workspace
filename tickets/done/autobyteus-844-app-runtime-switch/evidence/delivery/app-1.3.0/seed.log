@@ -1,0 +1,11 @@
+13:15  up 2 days,  6:04, 9 users, load averages: 32.87 45.43 47.81
+(node:9288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Studio's dev server was still optimizing dependencies (load 1 of /chat).
+[844 seed] node up {"status":"ok","message":"Server is running"}
+[844 seed] http://127.0.0.1:54035 verified listing {"listingId":"autobyteus/lead-radar","installedVersion":null,"version":"1.2.2","updateAvailable":false,"needsNewerAutoByteus":false,"minimumAutoByteus":null}
+[844 seed] installed 1.2.2 starting local scripted run with Tavily stub
+[844 seed] search 1 done 3 leads
+[844 seed] executed {"records":[["autobyteus/lead-radar","1.2.2"]],"searches":1,"leads":3,"drafts":3,"vaultEntries":1,"detailsDigest":"f5cfb0a811317cd4"}
+[844 seed] opened 1 saved searches; Find leads enabled: true
+[844 seed] PASS

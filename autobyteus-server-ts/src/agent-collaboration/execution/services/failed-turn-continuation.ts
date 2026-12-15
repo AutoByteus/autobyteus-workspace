@@ -6,18 +6,26 @@ import type { TurnFailureClaims } from "../../../agent-execution/turn-failures/t
 import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest, NoticePostOutcome } from "../domain/agent-runtime-switch-request.js";
 
 /**
- * One agent of one root its handler admitted and restored, as the continuation acts on it (autobyteus-83 SR-014): where
- * its traces are (the claims read its failure there), and the two things a Continue does to it. Built from the root the
- * restore returned, by the one translation per root kind (`agentInputTargetOf`), so it delivers through the root that
- * holds the agent by construction: there is no second lookup of a live root (Model Routing's `LiveAgentRoots`, whose
- * premise, a run that is already live, a Continue on a stopped run does not meet).
+ * One agent as a Continue on the same model acts on it: where its traces are (the claims read its failure there) and how
+ * the notice reaches it. An agent of no root (an application's own agent run, autobyteus-844) is exactly this: its binding
+ * switches its runtime itself, before the Continue.
  */
-export type AgentInputTarget = Readonly<{
+export type AgentNoticeTarget = Readonly<{
   agentRunId: string;
   /** Where the agent's raw traces, and so its failed turns, are kept: its stored folder, which holds before the agent is ready. */
   memoryDir: string;
-  /** Posts `notice` to the agent as an input shown as a notice, in its root's own gate. */
+  /** Posts `notice` to the agent as an input shown as a notice. */
   postNotice(notice: AgentInputUserMessage): Promise<NoticePostOutcome>;
+}>;
+
+/**
+ * One agent of one root its handler admitted and restored, as the continuation acts on it (autobyteus-83 SR-014): a notice
+ * target whose root also switches it. Built from the root the restore returned, by the one translation per root kind
+ * (`agentInputTargetOf`), so it delivers through the root that holds the agent by construction: there is no second lookup
+ * of a live root (Model Routing's `LiveAgentRoots`, whose premise, a run that is already live, a Continue on a stopped run
+ * does not meet).
+ */
+export type AgentInputTarget = AgentNoticeTarget & Readonly<{
   /** Switches the agent's runtime in place and posts the request's notice, as the root's own action. */
   switchAgentRuntime(request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome>;
 }>;
@@ -32,7 +40,8 @@ export type ContinueSwitchTo = Readonly<{ runtimeKind: string; llmModelIdentifie
  * - `not_continuable`: the turn has no failure to continue, or a newer turn started since;
  * - `already_switched`: the run is no longer on the failed launch, or a switch is pending: nothing changed;
  * - `switch_refused`: the switch was refused before anything changed, in the node's words;
- * - `not_accepted`: the agent was busy or did not take the notice: nothing changed, try again;
+ * - `not_accepted`: the agent was busy or did not take the notice (`reason`: the post's words, when it gave them): nothing
+ *   changed, try again;
  * - `switched_not_continued`: the model was switched but the notice was not taken; Continue again (DEC-017).
  */
 export type ContinueOutcome =
@@ -41,8 +50,18 @@ export type ContinueOutcome =
   | Readonly<{ outcome: "not_continuable" }>
   | Readonly<{ outcome: "already_switched" }>
   | Readonly<{ outcome: "switch_refused"; reason: string }>
-  | Readonly<{ outcome: "not_accepted" }>
+  | Readonly<{ outcome: "not_accepted"; reason?: string }>
   | Readonly<{ outcome: "switched_not_continued" }>;
+
+/**
+ * One Continue: the failed turn, the agent, and the model picked for "Switch and continue" (`null`: the same model). The
+ * target's `memoryDir` is the one source along the continuation: the claim and the failure lookup both read it from here,
+ * so a member or unit that has not started yet (no recorder attached) still continues. Only a switch needs a root.
+ */
+export type ContinueTurnInput = Readonly<{ turnId: string }> & (
+  | Readonly<{ target: AgentNoticeTarget; switchTo: null }>
+  | Readonly<{ target: AgentInputTarget; switchTo: ContinueSwitchTo | null }>
+);
 
 /**
  * The user's Continue on a failed turn (autobyteus-83 DS-007, REQ-005, REQ-007): the sequence from the click to the agent
@@ -58,16 +77,7 @@ export class FailedTurnContinuation {
     claims: Pick<TurnFailureClaims, "claim" | "markContinued" | "release">;
   }>) {}
 
-  async continueTurn(input: Readonly<{
-    /**
-     * The agent, bound to the root its handler restored. Its `memoryDir` is the one source along the continuation: the
-     * claim and the failure lookup both read it from here, so a member or unit that has not started yet (no recorder
-     * attached) still continues.
-     */
-    target: AgentInputTarget;
-    turnId: string;
-    switchTo: ContinueSwitchTo | null;
-  }>): Promise<ContinueOutcome> {
+  async continueTurn(input: ContinueTurnInput): Promise<ContinueOutcome> {
     const { claims } = this.dependencies;
     const { target } = input;
     const claimed = await claims.claim(target.agentRunId, input.turnId, target.memoryDir);
@@ -85,13 +95,13 @@ export class FailedTurnContinuation {
     }
   }
 
-  private async act(input: Parameters<FailedTurnContinuation["continueTurn"]>[0]): Promise<ContinueOutcome> {
+  private async act(input: ContinueTurnInput): Promise<ContinueOutcome> {
     const { notice, postOptions } = buildContinueNotice();
-    const { target } = input;
     if (!input.switchTo) {
-      const posted = await target.postNotice(notice);
-      return posted.accepted ? { outcome: "accepted" } : { outcome: "not_accepted" };
+      const posted = await input.target.postNotice(notice);
+      return posted.accepted ? { outcome: "accepted" } : { outcome: "not_accepted", reason: posted.reason };
     }
+    const { target } = input;
     const failure = turnFailureOf(target.memoryDir, input.turnId);
     if (!failure) return { outcome: "not_continuable" };
     const switched = await target.switchAgentRuntime({
