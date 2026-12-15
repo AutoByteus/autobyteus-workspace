@@ -90,7 +90,7 @@ Deliberately left alone (Keep, on the spines): `agent-run-service.ts`, `team-run
 
 ## Ownership Overlap Check (Principle 10)
 
-- One pass. The vocabulary `"AGENT_RUN" | "TEAM_RUN"` is written inline in many places today (E13). The event's field and the binding record's `runtime.subject` are two records sharing a vocabulary, not one fact: different writers (the run services vs application orchestration, which writes its binding records), different lifecycles. Deriving one from the other did not give the vocabulary an owner; it only coupled the runtime event to the application record. A named owner of the vocabulary is FU-001, out of scope by the Task. Nothing else found.
+- One pass. The event's `runtimeSubject` and the binding record's `runtime.subject` are **one vocabulary, the bindable run kinds**: the event is a bound run's lifecycle, and the gateway chooses the observation by the binding's subject (`application-bound-run-lifecycle-gateway.ts:28`), so a requirement such as "applications can bind Org runs" would change both together (corrected by ARCH-REV-001 AR-001; my first wording, "two records sharing a vocabulary, not one fact", failed Principle 10's requirement-change test). That vocabulary has no owner today: it is written inline across the server and the SDK (E13). Deriving the event's type from the binding record did not give it an owner; it made the runtime contract depend on an application record. This round removes that wrong-direction derivation and, by the Task's scope, adds one more inline copy, pinned to the old type by the probe (E8) so drift fails at compile time. Giving the vocabulary one owner is FU-001. Nothing else found.
 
 ## Existing Capability / Subsystem Reuse Check
 
