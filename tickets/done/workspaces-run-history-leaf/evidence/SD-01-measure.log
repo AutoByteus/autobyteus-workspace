@@ -18,12 +18,12 @@ index d877955019..c15c3fa6ea 100644
  import { InternalWorkspaces } from "./internal-workspaces.js";
 -import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
  import { readShowInternalAgents } from "../config/show-internal-agents-setting.js";
- 
+
  const logger = {
 @@ -32,6 +31,12 @@ export interface RemoveWorkspaceResult {
    workspaceRootPath: string | null;
  }
- 
+
 +/**
 + * Whether Workspaces lists a folder: installed applications' folders only while "Show application runs" is on
 + * (autobyteus-732, DS-007). The studio composition supplies run history's rule; this folder needs only the answer.
@@ -39,18 +39,18 @@ index d877955019..c15c3fa6ea 100644
    /** Installed applications' folders, shown only while "Show application runs" is on (autobyteus-732, DS-007). */
 -  private applicationRunVisibility: Pick<ApplicationRunVisibility, "isFolderListed"> | null = null;
 +  private applicationRunVisibility: FolderListing | null = null;
- 
+
    static getInstance(): WorkspaceManager {
      if (!WorkspaceManager.instance) {
 @@ -58,7 +63,7 @@ export class WorkspaceManager {
    }
- 
+
    /** Set once by the studio composition, which creates the visibility before the application platform exists. */
 -  useApplicationRunVisibility(visibility: Pick<ApplicationRunVisibility, "isFolderListed">): void {
 +  useApplicationRunVisibility(visibility: FolderListing): void {
      this.applicationRunVisibility = visibility;
    }
- 
+
 
 ## node scripts/module-cycles/check.mjs --ticket
 module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
