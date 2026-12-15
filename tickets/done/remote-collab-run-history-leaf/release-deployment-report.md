@@ -19,3 +19,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 ## Release decision
 
 DEC-004 authorizes finalization only. No ticket branch publication under project workflow. No SDK changes, dry run, release notes, bump, tag, publication, rollout, deployment or data transition. No long-lived documentation impact.
+
+## Repository finalization
+
+Archived under tickets/done/remote-collab-run-history-leaf on codex/remote-collab-run-history-leaf as 9c8d9ba953. After ticket secret scan and re-fetch, merged with --no-ff on finalize/remote-collab-run-history-leaf as a04b6debae1ff5f9252b71db3f8f5af2ab9d949e. Verified parent two equals the ticket, parent one equals 074271268c and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD a04b6debae, same removal, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Typecheck and behavioral evidence stands; only records changed after validation.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from 074271268c to a04b6debae. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback: git revert -m 1 a04b6debae restores the previous type dependency; no external rollback.
