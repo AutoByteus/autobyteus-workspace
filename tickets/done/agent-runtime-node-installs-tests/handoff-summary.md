@@ -1,5 +1,23 @@
 # autobyteus-98 · Round 13 (autobyteus-108) · The node-installs unit tests stop reading the machine's installed agent runtimes
 
+## DR-002 · 2026-12-15 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 108 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit, so that autobyteus-16 can be updated): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was `e6a31694c9` at 02:04, 02:08, 02:09 and 02:10 UTC (fetched again immediately before the push), so the DR-001 results stand on the merged state and nothing was integrated or rerun.
+- **No SDK dry run.** RELEASE.md asks for it only when a change touches one of the four SDK packages; this ticket touches one test helper of `autobyteus-server-ts`, and the SDK workflow's path filter matches none of its paths. The ticket branch was never pushed, and the push to `personal` started no workflow run. Nothing was published and no tag was created.
+- Ticket archive commit **`d39db3fb32e50f1fd515e6eb8db16f5ea233dc99`** moved the folder to `tickets/done/agent-runtime-node-installs-tests` (116 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not. The `--no-ff` merge is **`7d721e7bb65a2ef81c0d4ae1c86958b7021242b8`** (first parent `e6a31694c9`, second `d39db3fb32`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager (so that autobyteus-16 can be updated).**
+- On the merge commit: the strict `pnpm check:module-cycles` (server `src` 83/672/76, 306/1943/113, 397/2484/133; 90 / 225 / 259; no pair gone, 0 new; no finding), licensing (9,926 files), repository artifact hygiene (123,254 files), `pnpm check:test-catalog` (3,614 files, 65 groups), the Secret Gate over 12 commits and the scope oracle (the one test helper path) all passed. Both typechecks stand on the validated product tree (the merge's product tree equals it: 0 paths differ outside `tickets/`). A normal push (`e6a31694c9..7d721e7bb6`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- No incident: the parents and the tree of the merge were checked before any gate, `git stash create` exited 0 before the merge, and no tracked modification showed at checkout.
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and no tracked modification, and was fast-forwarded with `git merge --ff-only` (`e6a31694c9` to the merge). Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched; its status was identical before and after; no stash exists. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: after the records-only commit is pushed, the dedicated worktree, the `finalize/` branch, the merged local `codex/agent-runtime-node-installs-tests` branch (never pushed) and the scratch folders are removed.
+- No release, publish, version change or tag. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer, all three not urgent and for it to send: [FU-001](follow-ups.md) (the architecture test `application-framework-boundaries.test.ts` under vitest's default timeout), [FU-002](follow-ups.md) (`agent-runtime-node-policy.test.ts` starts the machine's own runtimes) and [FU-003](follow-ups.md) (the real lookup's relative-folder guard is unpinned). Round 9's FU-003 (the tracked-symlink status flicker) is still for the Solution Designer to send.
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
 ## DR-001 · 2026-12-15 UTC · Verified locally; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round is the second urgent one the user's standing rule asks for first: tests that are red on the base commit. In the AutoByteus image `/usr/bin` holds the agent runtimes `claude`, `codex` and `grok`; the harness of `autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts` gave the store's image-copy lookup the start PATH `[imageBin, "/usr/bin", "/bin"]`, so 14 of the 26 cases of `agent-runtime-node-installs.test.ts` found the machine's real programs (and started them with `--version`) next to the fake image programs the test writes.
