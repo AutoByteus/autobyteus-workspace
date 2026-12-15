@@ -22,6 +22,7 @@
 | IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | [Pass](code-review-report.md) [CRR-024](code-review-revision-record.md), CR-014 resolved |
 | IR-017 | Solution Designer SR-033 after CRR-025 / API-REV-010 | CR-012 reopened, F-771-09 | Design Impact → instruction revision | DEC-026/027/032/033, ARCH-REV-021 | [Pass](code-review-report.md) [CRR-026](code-review-revision-record.md), CR-012 resolved in source |
 | IR-018 | Solution Designer SR-034 and ARCH-REV-022 | DEC-034, FU-003 folded into 771 | Approved solution revision | DEC-033/034, CRR-026 | [Pass](code-review-report.md) [CRR-027](code-review-revision-record.md) |
+| IR-019 | Solution Designer SR-034a after CRR-027 | Wording caveat, no finding | Approved instruction revision | DEC-033/034, ARCH-REV-022 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -137,3 +138,9 @@
 - [CRR-026](code-review-revision-record.md) passed IR-017; [API-REV-011](api-e2e-execution-coverage-report.md) covers SR-033. Solution Designer [SR-034](solution-revision-record.md), DEC-034, [ARCH-REV-022](architecture-review-revision-record.md) passed, no new finding, DR N/A. Large / High retained.
 - [Current handoff](implementation-handoff.md), fb78d01af3..e56006fa49. d5cf43c736 commits the designer's short template, two configured skills, runtime-request-text, template tests and UL-03/23 checks unchanged. e56006fa49 verifies both notice paths and an exact startup mirror through a second bootstrap. UC-001/002, V32, REQ-005. Catalog visibility to ALL_INSTALLED agents and Skills page as designed.
 - [IMP-63](evidence/IMP-63-router-skills.log): contracts built, exact asset copy, 203 tests passed. [IMP-64](evidence/IMP-64-gates.log): both type gates and repository checks. Targeted review then built UL-03, cold UL-16/31 and UL-23 on Sonnet 5.5. No live run, merge or release.
+
+### IR-019 — Allow skill loading before the knowledge read
+
+- [CRR-027](code-review-revision-record.md) passed IR-018 with a step 1 caveat. [SR-034a](solution-revision-record.md) clarified it at the founder's direction. ARCH-REV-022 retained; triggering API-REV and DR N/A. Large / High retained.
+- [Implementation handoff](implementation-handoff.md), 1a101029f7..2e8720396e. The answer-runtime-request skill still requires the knowledge read but no longer calls it the first tool call. Updated model-router-tools guard. V32 and REQ-005 unchanged.
+- [IMP-65](evidence/IMP-65-skill-read.log): exact asset copy and 15 tests passed. [IMP-66](evidence/IMP-66-gates.log): both type gates and repository checks. Targeted review; API/E2E owns UL-16/31 and UL-23 on this wording. No live run, merge or release.
