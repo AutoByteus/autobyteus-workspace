@@ -14,13 +14,11 @@ import { UpdateNotificationService } from "../../../../../src/update-notificatio
 import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
 import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
 
-// An ordinary node: not an AutoByteus image, whose marker turns agent-runtime updates and checks on (autobyteus-344), not a
-// temporary computer and not the desktop's own node. The node policy's four answers are stood in; the image node's defaults
-// have their own tests (the update-automation-settings-service and agent-runtime-node-policy tests).
+// Use ordinary-node defaults for the two settings the automation service reads. The AutoByteus image
+// marker enables agent-runtime updates and checks; update-automation-settings-service.test.ts and
+// agent-runtime-node-policy.test.ts cover those image defaults.
 vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js")>()),
-  agentRuntimeInstallMode: () => "user",
-  isTemporaryComputer: () => false,
   installsAgentRuntimesByDefault: () => false,
   checksAgentRuntimes: () => false,
 }));
