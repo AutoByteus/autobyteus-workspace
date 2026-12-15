@@ -80,13 +80,14 @@ This report is written in steps: the part up to "Docs Sync Result" before the ar
 - More evidence requested (from whom, what, result): `None`. Delivery added one run of its own (the integrated-state rerun above); it did not ask API/E2E for more.
 - User check needed: `No`. Nothing here needs the user's accounts or nodes; the user's earlier decision (the beta) is recorded below.
 - User check reference, when needed: N/A
-- Re-verification after later re-integration: `Not needed` so far; see Repository Finalization for the fetch right before the push.
+- Re-verification after later re-integration: after the finalization push the base moved once more before the tag (three other tickets, fast-forward from my tip); the second refresh and what it reran are in "Release / Publication / Deployment". The user's own check was never needed.
 - Accepted unverified risks (Solution Designer's evidence decision): `DEC-007` (AC-009: no real non-Anthropic provider request; an OpenAI-compatible emulation on the built server proves the bytes on the wire; the provider-facing request shape is untouched and the only renderer change is dropping one `await`). Residual risks the reports list, none a gap in a critical criterion: compaction pruning with media proven in-process only; the Sonnet 5.5 overwrite was not reproduced live on the synthetic workload (Sonnet 5.5 kept no thinking there); pre-existing failures `FU-002`, `FU-003`, `FU-004` fail the same way on the base commit.
 
 ## Release Decision
 
 - Decision: `Beta` (`vX.Y.Z-beta.N`, the next unused number; see below)
 - Decided by: the user, 2026-12-14, in the Solution Designer's conversation ("There should be a beta release for this ticket write in the requirement please"), recorded as `SR-004`, `REQ-009`, `AC-010`, `DEC-006` in `requirements-doc.md` and `solution-revision-record.md`. Delivery does not ask again. The Task's earlier "No release in this Task" is replaced by it.
+- **Waiver for the release smoke (RELEASE.md "Release smoke check": the user explicitly waives a named runtime at the release decision):** the user, 2026-12-15, in the Solution Designer's conversation, relayed to delivery by the Solution Designer's message (run `solution_designer_b98f4f0b5179465781a4b7831df9a4c7`): "Waive all because Claude works right?" The Solution Designer applied it to Codex, the only runtime that failed (he had been asked about Codex alone), and wrote: "The waiver therefore covers Codex for v1.5.17-beta.6. No other runtime failed ... so nothing else is waived. Record it as a waiver for this release only. List Codex in the beta's notes as the known gap, then tag." Applied exactly so: Codex only, `v1.5.17-beta.6` only. The earlier waiver for `v1.5.17-beta.5` was not reused. The smoke still prints `FAIL` for the three Codex rows and exits 1; every other row passed (claude 3/3, grok 3/3, antigravity 2/2, autobyteus 2/2); the beta's notes list Codex as a known gap.
 
 ## Docs Sync Result
 
@@ -101,8 +102,10 @@ This report is written in steps: the part up to "Docs Sync Result" before the ar
 
 ## Version / Tag / Release Commit
 
-- Next beta: `v1.5.17-beta.6`. The local tag list lacked `v1.5.17-beta.5` (`python3 scripts/release_versions.py next-beta` printed `1.5.17-beta.5` before the tags were fetched); after `git fetch origin 'refs/tags/*:refs/tags/*'` the highest tag is `v1.5.17-beta.5` and the helper prints `1.5.17-beta.6`.
-- Tag and release commit: not created yet; see "Release / Publication / Deployment" (state: waiting for the user's decision on the Codex smoke).
+- Version: `v1.5.17-beta.6` (annotated tag object `a34b30708a78476860a9132769190f5b5cf8a8ec`, pointing at commit `6e736a7a8a46b0cfc46c1b70c39ab576dc129f17`, pushed 2026-12-15 03:09:02 UTC). The local tag list lacked `v1.5.17-beta.5` at first (`python3 scripts/release_versions.py next-beta` printed `1.5.17-beta.5`); after `git fetch origin 'refs/tags/*:refs/tags/*'` the highest tag was `v1.5.17-beta.5` and the helper printed `1.5.17-beta.6`.
+- Release commit: `6e736a7a8a46b0cfc46c1b70c39ab576dc129f17` `chore(release): bump workspace release version to 1.5.17-beta.6` (only `autobyteus-web/package.json`, `1.5.17-beta.5` to `1.5.17-beta.6`; `released-migration-order.json` was unchanged, no migration in this release). Parent `6e92767800` = `origin/personal` at that moment. Created by `bash scripts/desktop-release.sh beta --branch finalize/anthropic-thinking-prefix-binding --no-push` (`evidence/DEL-07-T2-release-script-beta.log`; the script ran the signing-readiness check and the migrations recorder first), then `git fetch origin personal` (still `6e92767800`), `git push origin HEAD:personal`, `git push origin v1.5.17-beta.6`.
+- The tag's commit contains this ticket: merge `3cf1b29c90ea0deed4da08154f29e3be33fe211f` is its ancestor (`git merge-base --is-ancestor 3cf1b29c90 v1.5.17-beta.6`), and so is the fix commit `4f386fb71d`.
+- Also in this beta (what `personal` held when it was tagged): module-dependency r10 (Gemini helper endpoint), the DESIGN.md rule 12 clarification, r11 node-visibility settings (`autobyteus-106`), the NAS-08 container tests (`autobyteus-107`), the node-installs harness tests (`autobyteus-108`); none has release notes with a "What you need to do" section.
 
 ## Repository Finalization
 
@@ -125,31 +128,43 @@ This report is written in steps: the part up to "Docs Sync Result" before the ar
 ## Release / Publication / Deployment
 
 - Applicable: `Yes` (beta, REQ-009 / AC-010)
-- Method: `Release Script` (`scripts/desktop-release.sh beta --branch finalize/anthropic-thinking-prefix-binding --no-push`, then pushes), following RELEASE.md "Cutting The Release" and "Watching The Rollout"
-- State when this section was written: **not tagged; waiting for the user's decision on the Codex smoke rows.**
+- Method: `Release Script` (`scripts/desktop-release.sh beta`, then the pushes), following RELEASE.md "Cutting The Release" and "Watching The Rollout"
 
-Checks before tagging, on the merged commit `3cf1b29c90` (the finalize branch equals `origin/personal` at that commit):
+**Checks before tagging.** On the merged commit `3cf1b29c90` (first pass, 2026-12-14 21:00 to 21:07 UTC; the finalize branch equalled `origin/personal` at that commit):
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Desktop signing readiness | Pass. Witness `v1.5.17-beta.5` (sha `f9183fc90b`, run 49349052510, attempt 2, signing code `2be8978256`); `gh` login `ryan-zheng-teki` has admin (`gh api repos/AutoByteus/autobyteus-workspace --jq .permissions` = admin true). The release script runs it again before it tags | `DEL-06-P7-signing-readiness.log` |
-| `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` | Pass (on the merge) | `DEL-05-merge-gates-and-push.log` |
-| Secret Gate `v1.5.17-beta.5..HEAD` | Pass (36 commits) | `DEL-06-P1-secret-gate-v1.5.17-beta.5-to-HEAD.log` |
-| Release smoke (`python3 scripts/release_smoke.py`, after `pnpm install --frozen-lockfile --offline` and `pnpm -C autobyteus-server-ts prebuild`, both exit 0) | **Exit 1.** claude 3/3 PASS, grok 3/3 PASS, antigravity 2/2 PASS, autobyteus 2/2 PASS, **codex 0/3 FAIL**: every case "You've hit your usage limit ... try again at Dec 19th, 2026 10:26 AM". Models `{"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}`; duration live 82 s | `DEL-06-P4-release-smoke.log` and the three per-suite logs |
-| Extensions catalog | Pass: built-in key equals `catalog-public-key.pem`; release `catalog` holds `extensions-catalog.json` and `.sig`; the catalog lists `voice-input` | `DEL-06-P6-extensions-catalog-check.log` |
-| Applications listing | Pass: key equals `listing-public-key.pem`; release `listing` holds the json and `.sig`; a built node (server build of the merged tree) verifies the released listing with no override: `status: verified entries: 2` | `DEL-06-P5-applications-listing-check.log` |
+| Desktop signing readiness | Pass. Witness `v1.5.17-beta.5` (sha `f9183fc90b`, run 49349052510, attempt 2, signing code `2be8978256`); `gh` login `ryan-zheng-teki` has admin. The release script ran it again before it tagged | `DEL-06-P7-signing-readiness.log`, `DEL-07-T2-release-script-beta.log` |
+| `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` | Pass | `DEL-05-merge-gates-and-push.log`, rerun on the tagged tree in `DEL-07-T1-*.log` |
+| Secret Gate `v1.5.17-beta.5..HEAD` | Pass (36 commits on `3cf1b29c90`; 76 commits on `6e92767800`) | `DEL-06-P1-*.log`, `DEL-07-T1-*.log` |
+| Release smoke (`python3 scripts/release_smoke.py`) | Exit 1: claude 3/3, grok 3/3, antigravity 2/2, autobyteus 2/2 PASS; **codex 0/3 FAIL** on "You've hit your usage limit ... try again at Dec 19th, 2026 10:26 AM". Models `{"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}`. **Waived for Codex only, see Release Decision** | `DEL-06-P4-release-smoke*.log` |
+| Extensions catalog | Pass: built-in key equals `catalog-public-key.pem`; release `catalog` holds `extensions-catalog.json` and `.sig`; lists `voice-input` | `DEL-06-P6-extensions-catalog-check.log` |
+| Applications listing | Pass: key equals `listing-public-key.pem`; release `listing` holds the json and `.sig`; a built node verifies it: `status: verified entries: 2` | `DEL-06-P5-applications-listing-check.log` |
 
-- Triage of the one failed check (RELEASE.md "Triage every pipeline failure first"): the Codex smoke rows fail on the account's usage limit. Classification **Platform** (a quota refusal, not our code; the same refusal ended beta.5's smoke). This ticket changes only the native runtime; Codex code is untouched. Action: RELEASE.md allows the tag only after the reset or the user's explicit waiver of the named runtime for this release; the earlier waiver (for `v1.5.17-beta.5` only) does not carry over. The decision was requested from the Solution Designer at about 21:05 UTC (a message to the Solution Designer with the smoke log attached). No tag has been pushed.
-- Pipelines triggered and their results: none yet.
+**The base moved before the tag (second refresh).** Between my records push (`f8e276e709`, 2026-12-14 21:06 UTC) and the user's waiver (2026-12-15), three other tickets merged into `personal` (tip `6e92767800`, a fast-forward from my tip: r11 node-visibility, NAS-08 container tests, node-installs tests). I fast-forwarded the finalize branch (`git merge --ff-only origin/personal`; nothing of mine was unpushed) and tagged that tip, so the tag carries what `personal` held. Plan, by the rules of "Rerun by impact": the incoming set `3cf1b29c90..6e92767800` has 4 non-ticket files (`autobyteus-server-ts/src/private-network/node-visibility.ts` and three server unit-test files); none is one of this ticket's 46 own files; no lockfile, config, extensions or application-packages file (`git diff --name-only 3cf1b29c90 6e92767800 -- autobyteus-server-ts/src/extensions autobyteus-server-ts/src/application-packages` = 0). Each of those tickets passed its own gates on its integrated tree. Rerun here: the cheap pre-tag checks (Secret Gate, licensing, hygiene: pass) and, because `closure.py` shows all three smoke suites load `node-visibility.ts` through the server composition, the two scripted smoke suites on `6e92767800`: autobyteus `configured-skill-on-demand-loading` `4 passed (4)`, antigravity `agy-linked-skills-transport` `10 passed (10)` (`DEL-07-R1-*.log`, `DEL-07-R2-*.log`). Not rerun, with the reason: the three live CLI rows (Claude, Codex, Grok) of the smoke stand from `3cf1b29c90` because no runtime, skill or agent-run code changed in the incoming set, and a second live run would spend the Grok free tier (150-240k of 600k tokens per rolling 24 h; the first run used it about 7 hours earlier) for nothing the incoming files could change; the extensions and applications checks stand (their sources are untouched). Typechecks and the module-cycle gate stand with the tickets that merged them.
+
+**Pipelines the tag started** (all on head `6e736a7a8a`, started 2026-12-15 03:09:04 UTC):
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Android APK Release | 49452644267 | success (03:16:55 UTC) |
+| Server Docker Release | 49452644206 | success (03:20:15 UTC) |
+| iOS App Store Connect Release | 49452644216 | success (03:50:34 UTC) |
+| Desktop Release | 49452644155 | attempt 1 failed (one platform job, below); **attempt 2 (`gh run rerun 49452644155 --failed`) success** (04:11:49 UTC), including "Publish GitHub Release" |
 
 | Failed Run And Job | Classification (`Platform`/`Ours`) | Log Lines That Show The Cause | Action (rerun, or handed to whom) | Result |
 | --- | --- | --- | --- | --- |
-| Release smoke, live suite, `codex` x3 (a local check, not a pipeline) | Platform | `You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 19th, 2026 10:26 AM.` | Waiver or wait, the user's decision through the Solution Designer | Pending |
+| Desktop Release 49452644155 attempt 1, job `Build macOS Intel x64` (id 152230844931) | Platform | check-run annotation: `The job was not acquired by Runner of type hosted even after multiple attempts` (no runner name, no steps ran; the run's own notice: `Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times`) | Waited until the run had completed (macOS ARM64 was still building; a failed-only rerun needs a finished run), then `gh run rerun 49452644155 --failed` at 03:42:10 UTC. No manual dispatch, no new version | Attempt 2: `Build macOS Intel x64` success, `Publish GitHub Release` success; the run concluded success |
+| Release smoke, live suite, `codex` x3 (a local check) | Platform | `You've hit your usage limit ... try again at Dec 19th, 2026 10:26 AM.` | The user's waiver (Release Decision) | Waived for this release |
 
-- Published artifacts checked against what the release should produce: not yet.
-- Release/publication/deployment result: `Blocked` (waiting for the user's decision; no code or evidence problem)
-- Release notes handoff result: `Not required` for a beta (generated notes). The user-action sections of tickets in the release: none (`git diff --name-only v1.5.17-beta.5 HEAD -- 'tickets/done/*/release-notes.md'` lists no file with a "What you need to do" heading). If the Codex row is waived, the published notes get a short "known gap" paragraph for it, as the guide requires.
-- Blocker (if applicable): the user's decision on the Codex smoke rows.
+**Published artifacts, checked against RELEASE.md's list** (`evidence/DEL-08-release-rollout-v1.5.17-beta.6.log`):
+- GitHub release `v1.5.17-beta.6`: pre-release, not a draft, 30 assets (27 + the WSL archive's `.json` and two `.tar.gz` parts): APK and `.sha256`; macOS arm64 and x64 `.dmg`, `.zip` and their blockmaps; Linux x64 and arm64 AppImages with `.release.json` and `.sig`; the Windows `.exe`; six server package files (`x64` and `arm64`: `.tar.gz`, `.json`, `.json.sig`); `autobyteus-wsl-1.5.17-beta.6-x64.json`, `.tar.gz.001`, `.002`; `latest.yml`, `latest-linux.yml`, `latest-linux-arm64.yml`, `latest-mac.yml`.
+- Order: the last server package file was created at 03:20:05 UTC, the first `latest*.yml` at 04:11:41 UTC: every updater file is newer than all six server files, as AC-005 of autobyteus-412 requires.
+- Docker Hub `autobyteus/autobyteus-server`: `1.5.17-beta.6` and `beta` both `sha256:ecb99927687572364ccae48b0047d71ea16eccb8ec8c5f0571d217a34d918883`, `amd64` and `arm64`.
+- Release notes: the generated notes (two "Full Changelog" lines, which is normal: desktop and Android jobs) with a "Known gap in this beta" paragraph for Codex put above them by `gh release edit v1.5.17-beta.6 --notes-file` (`evidence/DEL-08-release-notes-v1.5.17-beta.6.md`). The paragraph's last sentence, "No Codex runtime code changed in this beta", was checked: `git diff --name-only v1.5.17-beta.5 v1.5.17-beta.6 -- . ':!tickets'` has 0 files with `codex` in the path.
+- Release/publication/deployment result: `Completed` (all four pipelines succeeded; the assets are complete; one platform job was rerun)
+- Release notes handoff result: `Used` (known-gap paragraph only; a beta uses generated notes; no ticket in the release has a user action)
+- Blocker (if applicable): None
 
 ## Environment Or Persisted-Data Transition Notes
 
@@ -160,3 +175,39 @@ Checks before tagging, on the merged commit `3cf1b29c90` (the finalize branch eq
 ## Rollback Criteria
 
 Revert the merge on `personal` and cut a new release (RELEASE.md "Rollback"); `:beta` on Docker Hub only moves forward. Roll back if native runs fail to start a turn after the upgrade, or a pinned copy fills a disk (the folder is bounded by what the history names and goes with the run).
+
+## Post-Finalization Cleanup
+
+Performed after the records commit that contains this text is pushed; the terminal message states each result with the commands' output.
+
+- Dedicated ticket worktree path: `/home/autobyteus/workspace/.codex/worktrees/anthropic-thinking-prefix-binding` (created for this task; the archived ticket is already in the user's checkout after its fast-forward, so nothing needs extracting)
+- Worktree cleanup: `git -C /home/autobyteus/workspace/autobyteus-workspace worktree remove --force <path>` (`--force` only for the untracked `autobyteus-application-*/dist/` folders that builds leave; `git status --porcelain` shows nothing else first) and `git worktree prune`
+- Local branches: `codex/anthropic-thinking-prefix-binding` (`git branch -d`: merged into `personal`) and `finalize/anthropic-thinking-prefix-binding` (`git branch -D` only after `git ls-remote origin refs/heads/personal` equals its tip)
+- Remote branch cleanup: `Not required` (the ticket branch was never pushed; no remote ticket branch exists)
+- Scratch outside the repository: `/tmp/ab102-del` (delivery scripts and logs; copies are in `evidence/DEL-*`), removed at the end. API/E2E's own scratch (`/root/.autobyteus-e2e/a102`) is its own to keep or remove.
+
+## Release Notes Summary
+
+- Release notes artifact created before verification / acceptance: `Not required` (a beta uses generated notes; this ticket needs no user action)
+- Archived release notes artifact used for release/publication: `N/A`; the published notes are copied to `evidence/DEL-08-release-notes-v1.5.17-beta.6.md`
+- Release notes status: `Updated` on the GitHub release (known-gap paragraph for the waived Codex smoke rows)
+
+## Deployment Steps
+
+None beyond the release (this repository deploys no hosted service). Users get the fix through the beta channel: desktop installs with "Receive beta updates" on (after `latest*.yml`), Docker nodes `:beta` / `1.5.17-beta.6` (`autobyteus-docker upgrade --all --tag beta`, or `update` with the signed server package).
+
+## Verification Checks
+
+- Pipelines and assets: see "Release / Publication / Deployment" (4 of 4 pipelines `success`, 30 assets, updater files after server packages, Docker digest on both tags).
+- The user's own node was not touched by delivery; the beta reaches it through the update channel.
+
+## Final Status
+
+- Verification complete (from the evidence, or the user's check where needed): `Yes` (from the evidence; no user check needed; the user's waiver of the Codex smoke rows is a release decision, not a verification step)
+- Repository finalization complete: `Yes` (merge `3cf1b29c90`, records, release commit `6e736a7a8a`, all on `origin/personal`)
+- Applicable release/deployment/rollout complete or not required: `Yes` (`v1.5.17-beta.6`)
+- Applicable safe cleanup complete or not required: `Yes` after the cleanup above (the terminal message confirms it)
+- Unresolved blocker: `None`
+- Successful terminal package eligible for return: `Yes`
+- Terminal package sent to the Solution Designer: `Yes`, after this commit's push (the message names this file)
+- Terminal message/reference: the `Delivery Completed` message to `/solution_designer` that follows this commit
