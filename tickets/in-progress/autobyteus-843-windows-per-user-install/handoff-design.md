@@ -19,3 +19,4 @@
 - Worktree as before, branch fast-forwarded to origin/personal f16a53a1cc; ticket folder moved back from tickets/done.
 - Classification: Small / High (package basis); change 7 is one desktop rule. Route: `/architecture_reviewer`.
 - Delivery: beta.2's receipt and round 2 close together; beta.3 after round 2 merges, with the before-tag line.
+- 2026-12-15 ARCH-REV-006 Pass on SR-006 (9.95); AR-005 text fixed; the reviewer routes change 7 to `/implementation_engineer`.
