@@ -1,0 +1,30 @@
+# API-08a-startpath-recording | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:37:05Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/record-startpath.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== HEAD harness (the value is [imageBin, systemBin].join)
+--- head: recording expression wraps the harness; the value it returns: [imageBin, systemBin].join(path.delimiter)
+    -    startPath: [imageBin, systemBin].join(path.delimiter),
+    +    startPath: ((p: string) => { const rows = p.split(path.delimiter).map((f) => { let names: string[] = []; try { names = fs.readdirSync(f); } catch { names =
+    vitest exit 0; Test Files  2 passed (2) Tests  38 passed (38) 
+    reverted; tracked changes: 0
+    stores opened: 35 over 28 temp roots; folders per store: at most 2
+    folders under the test's own temp root: {'image-bin': 35, 'system-bin': 35}; system-bin entries non-empty: 0
+    folders OUTSIDE the temp root: 0 {}
+    outside folders that hold one of the five runtimes (count of stores): 0
+    runtimes found inside image-bin (test-created fakes), by name: {'claude': 10, 'codex': 16, 'agy': 2, 'grok': 4, 'dsh': 2}
+
+=== control: the BASE harness value ([imageBin, '/usr/bin', '/bin'].join) with the same recording
+--- base-control: recording expression wraps the harness; the value it returns: [imageBin, "/usr/bin", "/bin"].join(path.delimiter)
+    -    startPath: [imageBin, systemBin].join(path.delimiter),
+    +    startPath: ((p: string) => { const rows = p.split(path.delimiter).map((f) => { let names: string[] = []; try { names = fs.readdirSync(f); } catch { names =
+    vitest exit 1; Test Files  1 failed | 1 passed (2) Tests  14 failed | 24 passed (38) 
+    reverted; tracked changes: 0
+    stores opened: 35 over 28 temp roots; folders per store: at most 3
+    folders under the test's own temp root: {'image-bin': 35}; system-bin entries non-empty: 0
+    folders OUTSIDE the temp root: 70 {'/usr/bin': 35, '/bin': 35}
+    outside folders that hold one of the five runtimes (count of stores): 70; e.g. ('/usr/bin', ['claude', 'codex', 'grok'])
+    runtimes found inside image-bin (test-created fakes), by name: {'claude': 10, 'codex': 16, 'agy': 2, 'grok': 4, 'dsh': 2}
+
+final: HEAD a59fca83958b2e001a290ffc61d51dbad4cdd49d; tracked changes 0
+# exit 0  (2026-12-15T01:37:12Z)

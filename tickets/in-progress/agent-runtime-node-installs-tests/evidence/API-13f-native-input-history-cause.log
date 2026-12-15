@@ -1,0 +1,11 @@
+# API-13f-native-input-history-cause | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:58:11Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/nih-cause.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+--- the harness file imports the module (HEAD): HEAD:test-support/native-input-history/native-accepted-input-history.integration.test.ts:1 
+--- the same at the base: e6a31694c938ad2eb11b6416fc85313342c0f71c:test-support/native-input-history/native-accepted-input-history.integration.test.ts:1 
+--- the module exists at HEAD: 0 (0 = absent); at the base: 0
+--- the commit that deleted it:
+c17a11f2ef normy 2026-11-15 refactor(461): a peer run's output leaves its delegator's views (SR-086 G-D1, removals)
+--- changed by this ticket: 0 files under test-support or autobyteus-web (0 = none)
+# exit 0  (2026-12-15T01:58:11Z)

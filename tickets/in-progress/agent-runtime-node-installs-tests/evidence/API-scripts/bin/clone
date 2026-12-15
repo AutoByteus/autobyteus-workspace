@@ -1,0 +1,16 @@
+#!/bin/bash
+# Clone the committed candidate (no hardlinks, no build output) into $D/$1/clone, owned by the unprivileged user.
+set -eu
+D=/tmp/api108r13
+F=$D/$1; SRC=$2; SHA=$3
+date -u; echo "git -c pack.threads=1 clone -q --no-local --single-branch $SRC $F/clone ; checkout --detach $SHA"
+mkdir -p -m700 "$F"; chown 65534:65534 "$F"
+setpriv --reuid=65534 --regid=65534 --clear-groups env -i HOME=$F PATH=/usr/bin:/bin:/usr/sbin:/sbin bash -ec '
+cd "$HOME"
+git -c pack.threads=1 clone -q --no-local --single-branch "'"$SRC"'" "$HOME/clone"
+git -C "$HOME/clone" checkout -q --detach "'"$SHA"'"
+cd "$HOME/clone"
+git rev-parse HEAD; git status -sb; test -z "$(git status --porcelain)"
+for x in node_modules autobyteus-ts/dist autobyteus-server-ts/dist autobyteus-application-frontend-sdk/dist autobyteus-web/.nuxt autobyteus-web/electron-dist .gitmodules; do test ! -e "$x"; echo "no $x"; done
+test -z "$(git status --porcelain --ignored)"; echo "git status --porcelain --ignored: empty"'
+date -u

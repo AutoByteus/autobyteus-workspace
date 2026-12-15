@@ -1,0 +1,89 @@
+# API-03-inventory-scope | a59fca83958b2e001a290ffc61d51dbad4cdd49d | 2026-12-15T01:30:23Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api108r13/probes/inventory.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api108r13/gate/clone HEAD=a59fca83958b2e001a290ffc61d51dbad4cdd49d
+=== 1. the diff against the base outside tickets/ (names, numstat)
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts
+4	1	autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts
+=== 2. src paths in the diff (must be 0): 0; any other test file changed (must be 0): 0
+=== 3. the exact added and removed lines (no context)
++  /** Stands in for the machine's system folders (`/usr/bin`, `/bin`): empty, so no agent runtime of the machine is found. */
++  const systemBin = path.join(root, "system-bin");
++  fs.mkdirSync(systemBin);
+-    startPath: [imageBin, "/usr/bin", "/bin"].join(path.delimiter),
++    startPath: [imageBin, systemBin].join(path.delimiter),
+=== 4. every assertion line in the three files of the folder is untouched: diff of the two other files and the target test against the base
+  agent-runtime-node-installs.test.ts changed since the base: 0
+  node-installs-files.test.ts changed since the base: 0
+  agent-runtime-node-policy.test.ts changed since the base: 0
+=== 5. who imports the changed fixtures file
+  autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts
+  autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-files.test.ts
+  what each importer takes from it:
+    8:import { harness, versionProgram, type Harness } from "./node-installs-fixtures.js";
+    9-
+    --
+    16:import { fakeNodeTarball, script } from "./node-installs-fixtures.js";
+    17-
+=== 6. every construction of the real store class (new AgentRuntimeNodeInstalls) in src and tests
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:19:  const installs = new AgentRuntimeNodeInstalls({
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts:79:  const reopen = () => new AgentRuntimeNodeInstalls({
+=== 7. every use of startPath in src and tests
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:32:  startPath: string;
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-installs.ts:96:      const image = findCommandOnPath(command, this.dependencies.startPath, this.layout.binDir);
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:18:  const startPath = process.env.PATH ?? "";
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:21:    startPath,
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:32:  process.env.PATH = [installs.layout.binDir, startPath].filter(Boolean).join(path.delimite
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:10:const startPath = process.env.PATH;
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:12:  process.env.PATH = startPath;
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:45:    expect(process.env.PATH).toBe(startPath);
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/node-installs-fixtures.ts:81:    startPath: [imageBin, systemBin].join(path.delimiter),
+=== 8. the real lookup: the five commands and the function that searches PATH
+6:export const NODE_INSTALL_COMMANDS = ["codex", "claude", "agy", "grok", "dsh"] as const;
+export const findCommandOnPath = (command: string, searchPath: string, excludedDir: string): string | null => {
+  const excluded = path.resolve(excludedDir);
+  for (const folder of searchPath.split(path.delimiter)) {
+    if (!folder || !path.isAbsolute(folder) || path.resolve(folder) === excluded) continue;
+    const candidate = path.join(folder, command);
+    try {
+      if (!fs.statSync(candidate).isFile()) continue;
+      fs.accessSync(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+};
+=== 9. the changed fixtures file reads no process or machine PATH: lines with process.env, /usr, /bin (only the stand-in comment, the harmless /bin/sh shebang and the fake node's exec /bin/sh)
+22:  fs.writeFileSync(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+31:  script(path.join(folder, name, "bin", "node"), 'exec /bin/sh "$@"');
+56:  /** Stands in for the machine's system folders (`/usr/bin`, `/bin`): empty, so no agent runtime of the machine is found. */
+=== 10. the folders the harness's startPath lists at HEAD
+81:    startPath: [imageBin, systemBin].join(path.delimiter),
+53:  const root = fs.mkdtempSync(path.join(os.tmpdir(), "node-installs-"));
+54:  const imageBin = path.join(root, "image-bin");
+57:  const systemBin = path.join(root, "system-bin");
+=== 11. the other places in the tests tree that name /usr/bin or /bin as a PATH entry
+autobyteus-server-ts/tests/unit/credential-proxy/relayed-launch-shapes.test.ts:54:  const own = { ANTHROPIC_API_KEY: "sk-own", CLAUDE_CODE_OAUTH_TOKEN: "own-token", CLAUDE_AGENT_SDK_AUTH_MODE: "api-ke
+autobyteus-server-ts/tests/unit/credential-proxy/relayed-launch-shapes.test.ts:57:    expect(env).toMatchObject({ ANTHROPIC_BASE_URL: RELAY.baseUrl, ANTHROPIC_API_KEY: "rp_node_pass", PATH: "/bin" });
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:51:      process.env.PATH = ["/usr/bin", "/bin"].join(path.delimiter);
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:55:      expect(process.env.PATH).toBe([bin, "/usr/bin", "/bin"].join(path.delimiter));
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtimes/sign-in-browser-availability.test.ts:21:    expect(isSignInBrowserAvailable("linux", { PATH: "/usr/bin", HOME: "/root" })).toBe(false)
+=== 12. no test or fixture here writes outside its temp root: calls with an absolute path other than the temp root in the changed fixtures file
+21:  fs.mkdirSync(path.dirname(file), { recursive: true });
+22:  fs.writeFileSync(file, `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+32:  fs.mkdirSync(path.join(folder, name, "lib", "node_modules", "npm", "bin"), { recursive: true });
+55:  fs.mkdirSync(imageBin);
+58:  fs.mkdirSync(systemBin);
+125:  const cleanup = () => fs.rmSync(root, { recursive: true, force: true });
+=== 13. the machine's own copies of the five commands (read only), per folder of a typical PATH
+  codex: /usr/bin/codex(exec) /bin/codex(exec)
+  claude: /usr/bin/claude(exec) /bin/claude(exec)
+  grok: /usr/bin/grok(exec) /bin/grok(exec)
+  dsh: none
+  agy: /usr/local/bin/agy(exec)
+  /bin is a link to: /usr/bin; /sbin to: /usr/sbin
+  the old harness PATH = image-bin:/usr/bin:/bin finds: codex@/usr/bin claude@/usr/bin grok@/usr/bin 
+=== 14. PATH of the process that will run the tests (the sandbox): /tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+# exit 0  (2026-12-15T01:30:23Z)
