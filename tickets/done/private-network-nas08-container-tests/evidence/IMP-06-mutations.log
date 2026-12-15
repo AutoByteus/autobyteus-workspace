@@ -1,0 +1,15 @@
+# IMP-06-mutations | 0529a7fe98 | 2026-12-14T22:38Z | Linux aarch64 container, marker /.dockerenv present; env -i, scratch HOME and TMPDIR, private loopback-only namespace
+# cmd: python3 -I evidence/IMP-scripts/imp-mutations.py
+## the stand-in line the mutants start from: vi.mock("../../../src/server-addressing/runs-in-container.js", () => ({ runsInContainer: () => false }));
+## control (unmutated): exit 0; passed 6 of 6; failed: []
+
+## M1 the stand-in is removed (the real /.dockerenv check answers): exit 1; passed 4 of 6
+   failed: NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   failed: NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+
+## M2 the stand-in answers true (a container): exit 1; passed 4 of 6
+   failed: NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   failed: NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+
+## mutants whose failing set is not exactly the two NAS-08 cases: none (of 2 )
+# exit 0

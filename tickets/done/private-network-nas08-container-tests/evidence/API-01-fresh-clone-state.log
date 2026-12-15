@@ -1,0 +1,32 @@
+# API-01-fresh-clone-state | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:10:51Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/state.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+branch: HEAD
+base 81bc988980ce46447d3f459b7851a5b041da470b present in the clone: commit
+git status --porcelain --ignored lines: 0
+absent  node_modules
+absent  autobyteus-ts/dist
+absent  autobyteus-server-ts/dist
+absent  autobyteus-application-sdk-contracts/dist
+absent  autobyteus-application-backend-sdk/dist
+absent  autobyteus-application-frontend-sdk/dist
+absent  .gitmodules
+product tree equals the implementer's only product commit 0529a7fe98 (files differing outside tickets/): 0
+--- product diff against the base (non-ticket), with renames:
+M	autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts
+--- shortstat (all product):
+ 1 file changed, 5 insertions(+)
+--- shortstat (src only; empty = none):
+--- commits base..HEAD:
+070d4f121e AutoByteus Code Reviewer docs(private-network-nas08-container-tests): code review CRR-001 Pass 10/10
+7f3367f53f AutoByteus Implementation Engineer docs(private-network-nas08-container-tests): [implementation] handoff, revision record IR-001 and secret
+196b01001b AutoByteus Implementation Engineer docs(private-network-nas08-container-tests): [implementation] evidence logs, scripts, follow-up FU-001 a
+0529a7fe98 AutoByteus Implementation Engineer test(autobyteus-server-ts): [implementation] the private-network resolver tests stand in for container d
+c8acf93153 AutoByteus Implementation Engineer docs(private-network-nas08-container-tests): [implementation] coverage investigation before any check
+87ebd5570c AutoByteus Delivery Engineer docs(private-network-nas08-container-tests): [architecture-review] ARCH-REV-001 Pass
+d908aca489 AutoByteus Delivery Engineer docs(ticket): Round 12 NAS-08 container test stand-in solution package (autobyteus-107)
+--- the machine marker the container test reads (the file is not touched by me):
+-rwxr-xr-x 1 nobody nogroup 0 Dec  8 15:07 /.dockerenv
+# exit 0  (2026-12-14T23:10:51Z)

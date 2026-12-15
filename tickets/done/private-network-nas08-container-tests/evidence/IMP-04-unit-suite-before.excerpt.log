@@ -1,0 +1,62 @@
+# IMP-04-unit-suite-before | c8acf93153 | 2026-12-14T22:17Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: iso pnpm -C autobyteus-server-ts test:unit -- --reporter=default --reporter=json --outputFile.json=/tmp/98r12-imp-J0HP/IMP-04-unit-suite-before.json
+# EXCERPT of the full console log (1600276 bytes, not committed): the failing cases, the failing files, the summary
+ ❯ tests/unit/config/app-config.test.ts (47 tests | 1 failed) 105ms
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts (26 tests | 14 failed) 1417ms
+ ❯ tests/unit/private-network/private-network-resolver.test.ts (6 tests | 2 failed) 28ms
+ ❯ tests/unit/api/rest/user-files/user-file-routes.test.ts (24 tests | 1 failed) 160ms
+ ❯ tests/unit/api/graphql/updates/update-notifications-schema.test.ts (5 tests | 1 failed) 184ms
+ ❯ tests/unit/computers/computer-folder-refusals.test.ts (7 tests | 1 failed) 60ms
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests | 2 failed) 33ms
+ ❯ tests/architecture/others/web-generated-graphql-current.test.ts (1 test | 1 failed) 185ms
+ FAIL  tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+ ❯ tests/architecture/others/web-generated-graphql-current.test.ts:42:65
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:55:97
+ FAIL  tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+ ❯ tests/unit/agent-package-definitions/unreadable-package-root.test.ts:66:55
+ FAIL  tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder
+ ❯ tests/unit/computers/computer-folder-refusals.test.ts:68:39
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+ ❯ tests/unit/config/app-config.test.ts:463:57
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:72:59
+ FAIL  tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+ ❯ tests/unit/private-network/private-network-resolver.test.ts:93:81
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, and writes the exact state shape
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:64:21
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:115:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:128:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:140:21
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:158:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versions back
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:171:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:184:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:200:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:214:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one installs and ends the skip
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:227:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs nothing
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:238:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:274:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:309:30
+ FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+ ❯ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts:340:30
+ FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range
+ ❯ tests/unit/api/graphql/updates/update-notifications-schema.test.ts:126:93
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+ ❯ tests/unit/api/rest/user-files/user-file-routes.test.ts:143:32
+ Test Files  8 failed | 1246 passed | 5 skipped (1259)
+      Tests  23 failed | 10832 passed | 15 skipped (10870)
+   Start at  22:17:46
+   Duration  1136.73s (transform 32.59s, setup 54.63s, import 611.62s, tests 294.20s, environment 76ms)
+# exit 1

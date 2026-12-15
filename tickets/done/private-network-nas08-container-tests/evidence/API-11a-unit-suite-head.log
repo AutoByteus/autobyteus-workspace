@@ -1,0 +1,48 @@
+# API-11a-unit-suite-head | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:34:48Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# bash /tmp/api107r12/probes/suite-excerpt.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+$ pnpm -C autobyteus-server-ts test:unit --reporter=verbose   (script: "test:unit": "vitest run tests/unit tests/app-data-migrations tests/architecture tests/agent-work-journal --exclude \"**/*.integration.test.ts\"")
+saved output: 3685054 bytes, sha256 d2037514abe00c32…; suite exit code in the run's first log line: 1 (failures below)
+=== summary lines
+Test Files  5 failed | 1249 passed | 5 skipped (1259)
+Tests  21 failed | 10839 passed | 10 skipped (10870)
+Start at  23:21:12
+Duration  800.27s (transform 28.07s, setup 46.69s, import 384.28s, tests 270.32s, environment 74ms)
+=== failing cases (verbose × lines, names only, sorted)
+× tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+× tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range
+× tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+× tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+× tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+× tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+× tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: install a missing agent runtime (DS-009) > installs the newest version when installs are allowed
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > drops a previous copy equal to the active one, and a reference to an image copy that vanished
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > falls back to the previous copy when the active store folder is missing, and prunes leftovers
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > reads an unreadable state file as empty state and rebuilds it from the image
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: start (DS-001, DS-002) > records the image copies with their versions on the first start, and writes the exact state shape
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a failed download sets no skip, so the version is tried again
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not run through the shim is switched back, removed and skipped (post-switch check)
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > a version that does not start in staging is removed and skipped; the active copy stays (pre-switch check)
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an install that throws leaves no staging folder behind and skips nothing
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > an update without the private Node fails with the reason and installs nothing
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > installs beside the image copy with the private Node, switches the shim, and keeps the image copy as previous
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > keeps one previous copy: a second update prunes the copy two versions back
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: update (C-10) > never installs a skipped version; a newer version than the skipped one installs and ends the skip
+× tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts > AgentRuntimeNodeInstalls: use previous (DS-004) > swaps active and previous and skips the version left
+=== failing files (FAIL lines)
+FAIL  tests/architecture/others/web-generated-graphql-current.test.ts
+FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts
+FAIL  tests/unit/computers/computer-folder-refusals.test.ts
+FAIL  tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts
+=== the changed file's cases
+✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 Found is the owner's: a phone is refused; the owner reads both lists
+✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 C-5 NAS-67: Use / Stop using this network are the owner's and answer the card's VPN part; a refusal keeps its code
+✓ tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > autobyteus-736 REQ-008 NAS-65: removing the routed provider that was on turns visibility off; removing anything else changes nothing
+=== cases by status (verbose lines): 10839 passed, 21 failed, 10 skipped
+# exit 0  (2026-12-14T23:34:48Z)

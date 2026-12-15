@@ -1,0 +1,28 @@
+# IMP-11-unit-suite-compare | 0529a7fe98 | 2026-12-14T23:03Z | the two console logs of 'pnpm -C autobyteus-server-ts test:unit' (before: code = base, after: the change), compared by case
+# cmd: python3 -I evidence/IMP-scripts/imp-unit-compare.py
+# before (base code):  Test Files 8 failed | 1246 passed | 5 skipped (1259) |  Tests 23 failed | 10832 passed | 15 skipped (10870)
+# after  (the change): Test Files 7 failed | 1247 passed | 5 skipped (1259) |  Tests 22 failed | 10833 passed | 15 skipped (10870)
+# files with a result line: before 1259, after 1259
+# failing cases: before 23, after 22
+
+## failing before and not after (fixed): 2
+   - tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 REQ-017 joined: the overview names the peers that last looked blocked, read against the current peers
+   - tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 the private network's overview is the owner's: a phone is refused; the owner reads state and machines
+
+## failing after and not before (new): 1
+   - tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+
+## files whose test count or status differs:
+    tests/unit/private-network/private-network-resolver.test.ts ('❯', 6) -> ('✓', 6)
+
+## failing in both (the known-red list at the base): 21
+    tests/architecture/others/web-generated-graphql-current.test.ts 1 case(s)
+    tests/unit/agent-package-definitions/unreadable-package-root.test.ts 2 case(s)
+    tests/unit/api/graphql/updates/update-notifications-schema.test.ts 1 case(s)
+    tests/unit/api/rest/user-files/user-file-routes.test.ts 1 case(s)
+    tests/unit/computers/computer-folder-refusals.test.ts 1 case(s)
+    tests/unit/config/app-config.test.ts 1 case(s)
+    tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-installs.test.ts 14 case(s)
+
+## result: the two NAS-08 cases fixed: True | newly failing cases: 1
+# exit 0

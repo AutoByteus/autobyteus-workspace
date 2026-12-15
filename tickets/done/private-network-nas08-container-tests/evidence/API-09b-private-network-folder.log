@@ -1,0 +1,164 @@
+# API-09b-private-network-folder | 070d4f121e367cdfc4735fc2bb9739aaf8015bb3 | 2026-12-14T23:20:17Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/private-network --no-watch
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api107r12/gate/clone HEAD=070d4f121e367cdfc4735fc2bb9739aaf8015bb3
+
+ RUN  v4.1.12 /tmp/api107r12/gate/clone/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/tmp/api107r12/gate/clone/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/private-network/private-network-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:49790) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/private-network/private-network-resolver.test.ts > PrivateNetworkResolver > NAS-08 a phone is refused; the owner reads and changes the switches, and the local one names why it cannot turn on
+Initialized server settings service with 39 predefined settings
+
+ ✓ tests/unit/private-network/private-network-resolver.test.ts (6 tests) 19ms
+ ✓ tests/unit/private-network/provider-switch.test.ts (5 tests) 166ms
+stdout | tests/unit/private-network/node-info.test.ts > POST /rest/remote/info > is exempt (no credential: an asking node is no peer yet), and answers over each network by its own switch
+Platform detection: Windows=false
+App root directory: /tmp/api107r12/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api107r12/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > GET /rest/private-network/relay > NAS-54 gives the network relay's port and credential to the owner only (the desktop's proxy); a phone or no credential is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/private-network/relay from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch?to=x from 127.0.0.1
+
+stderr | tests/unit/private-network/node-info.test.ts > /rest/private-network/provider-switch (autobyteus-736 C-5) > NAS-67 is the owner's: the preview (no-store) and the switch, which answers 202 once started; a refusal is 409 with its code
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/private-network/provider-switch from 127.0.0.1
+
+ ✓ tests/unit/private-network/node-info.test.ts (12 tests) 78ms
+stdout | tests/unit/private-network/found-nodes.test.ts > FoundNodes over a network > AC-003 finds the other node through the relay and its caller socket while it is visible, and not after it turns Visible off
+Platform detection: Windows=false
+App root directory: /tmp/api107r12/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api107r12/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+ ✓ tests/unit/private-network/found-nodes.test.ts (6 tests) 77ms
+ ✓ tests/unit/private-network/local-network.test.ts (6 tests) 68ms
+stdout | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Platform detection: Windows=false
+App root directory: /tmp/api107r12/gate/clone/autobyteus-server-ts
+App data directory: /tmp/api107r12/gate/clone/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > NAS-47 a peer paired on the private network is admitted from its machine only; its caller is readable by the route
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > autobyteus-737 NAS-47: the paired machine ID arriving through another provider's network is another machine, and is refused
+Node request refused NODE_CREDENTIAL_INVALID /rest/remote/availability from unknown
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > REQ-003 the private network's admission is its own: the TCP port from this computer is refused here, a handed-over connection is not
+Node request refused NODE_NETWORK_REFUSED /rest/remote/availability from 127.0.0.1
+
+stderr | tests/unit/private-network/private-network-gate.test.ts > the gate and private-network connections > credentials still apply on the private network: an unsigned request to a peer route is refused
+Node request refused NODE_CREDENTIAL_REQUIRED /rest/remote/availability from unknown
+
+ ✓ tests/unit/private-network/private-network-gate.test.ts (4 tests) 66ms
+ ✓ tests/unit/private-network/private-network-listener.test.ts (8 tests) 46ms
+ ✓ tests/unit/private-network/private-network-role.test.ts (9 tests) 11ms
+ ✓ tests/unit/private-network/vpn-scanner.test.ts (2 tests) 5ms
+
+ Test Files  9 passed (9)
+      Tests  58 passed (58)
+   Start at  23:20:18
+   Duration  6.14s (transform 2.43s, setup 479ms, import 3.59s, tests 535ms, environment 1ms)
+
+# exit 0  (2026-12-14T23:20:24Z)

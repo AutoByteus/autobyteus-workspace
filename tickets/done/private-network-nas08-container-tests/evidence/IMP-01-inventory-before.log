@@ -1,0 +1,26 @@
+# IMP-01-inventory-before | c8acf93153 | 2026-12-14T22:15Z | Linux aarch64 container, Node v22.23.5, pnpm 10.28.2; env -i, scratch HOME and TMPDIR, private loopback-only network namespace; synthetic data only
+# cmd: bash tickets/in-progress/private-network-nas08-container-tests/evidence/IMP-scripts/imp-inventory.sh
+## the marker on this machine
+-rwxr-xr-x 1 root root 0 Dec  8 15:07 /.dockerenv
+## importers of runs-in-container.js in S src and tests
+autobyteus-server-ts/src/compositions/extensions-composition.ts:14:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/node-access-composition.ts:23:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/compositions/private-network-composition.ts:19:import { runsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-access/services/node-network-service.ts:10:import { runsInContainer } from "../../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:30:import { runsInContainer as processRunsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts:26:import { runsInContainer } from "../../../src/server-addressing/runs-in-container.js";
+autobyteus-server-ts/tests/integration/api/server-lifecycle/studio-server-http-contract.integration.test.ts:22:import { runsInContainer } from "../../../../src/server-addressing/runs-in-container.js";
+## the module's exports
+autobyteus-server-ts/src/server-addressing/runs-in-container.ts:9:export const runsInContainer = (): boolean => {
+## where the three consumers ask
+autobyteus-server-ts/src/private-network/private-network-role.ts:229:    if (this.dependencies.runsInContainer?.()) return overview("container");
+autobyteus-server-ts/src/remote-access/services/node-network-service.ts:120:    if (this.facts.runsInContainer()) {
+autobyteus-server-ts/src/remote-access/services/node-network-service.ts:169:    if (this.facts.runsInContainer()) {
+autobyteus-server-ts/src/remote-access/services/node-network-service.ts:176:    if (this.facts.runsInContainer()) {
+autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:30:import { runsInContainer as processRunsInContainer } from "../server-addressing/runs-in-container.js";
+autobyteus-server-ts/src/remote-collaboration/remote-collaboration-services.ts:107:  const runsInContainer = input.runsInContainer ?? processRunsInContainer;
+## the container state's own test
+autobyteus-server-ts/tests/unit/private-network/private-network-role.test.ts:95:      await expect(vpnState({ container: true, status: IN_USE })).resolves.toEqual({ state: "container", vpns: [], inUse: null, previous: null });
+## the file under change: vi.mock lines and runs-in-container mentions (before the change)
+(none)
+# exit 0
