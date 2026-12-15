@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 ready for source review | N/A | Fail (Local Fix), 9.8 / 10 | CR-001, CR-002, CR-003 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2 / IR-002 Local Fix | Fail (CRR-001) | Pass, 10 / 10 | CR-001, CR-002, CR-003 (resolved) |
+| CRR-003 | `api-e2e-test-review-report.md` | Proportional test-code review / API-REV-001 Pass | Pass (CRR-002) | Pass | none |
 
 ## Revision Entries
 
@@ -62,3 +63,32 @@ None.
 - Material score or classification changes: category 5 went from 8 to 10 and category 11 from 9.5 to 10. Overall went from 9.8 to 10. No classification.
 - Recommended recipient: `/api_e2e_engineer`, then an informational note to `/implementation_engineer`
 - Remaining risks or uncertainty: AC-008, AC-009 and AC-012 remain for API/E2E, which should rebuild the server from `80858a3ec7` or later. The `readConversation` type widening needs a release note. The branch is behind `origin/personal` `ef1543f079`.
+
+### CRR-003 — Proportional test-code review after API-REV-001
+
+- Canonical review report updated: `tickets/in-progress/autobyteus-844-app-runtime-switch/api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: N/A (test review). The one durable addition is `autobyteus-server-ts/tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts` (`ef8b56b473`). There are no product edits since `80858a3ec7`.
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-09 / AC-012
+- Relevant solution revision IDs: SR-006
+- Relevant architecture-review revision IDs: ARCH-REV-003
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002, implementation review)
+- Current authoritative result: Pass (test review)
+- What changed in the review result and why: the new standalone-host e2e enters through the built host's public routes in the SDK's order and proves AC-012: switch, continue exactly once, then the duplicate is refused. It is isolated and reuses the existing fixtures. It is placed in the `app-pages` group, and the catalog check is OK.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: none
+- Material score or classification changes: none (no scorecard for a test review)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: these stay with delivery:
+  - the `readConversation` type release note;
+  - the SDK 0.5.0 stamp and dependency after publication;
+  - 771 SR-010 coordination at merge;
+  - `origin/personal` at `940936fd26`.
