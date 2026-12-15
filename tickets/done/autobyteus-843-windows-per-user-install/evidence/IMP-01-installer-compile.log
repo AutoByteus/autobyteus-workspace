@@ -1,0 +1,67 @@
+# IMP-01 — the installer compiles with the real include; one misspelled flag per hook fails in its own hook
+# command: nsis-compile.sh (copy: IMP-01-installer-compile.sh); commit 9e0d97bc5e, no uncommitted source; macOS 26.5.2 arm64, Node v22.23.1, electron-builder 25.1.8; 2026-12-15
+# 2026-12-15T08:43:46Z macOS 26.5.2 arm64 Node v22.23.1 electron-builder 25.1.8 electron 42.11.16
+# commit 9e0d97bc5e0c5ca18494f56bf2230000364b8b21; uncommitted source:
+# control init differs from the real include by:
+<   ${AndIfNot} ${UAC_IsInnerInstance}
+>   ${AndIfNot} ${UAC_IsInnerInstanceTypo}
+# control mode differs from the real include by:
+<     StrCpy $isForceCurrentInstall "1"
+>     StrCpy $isForceCurrentInstallTypo "1"
+# control page differs from the real include by:
+<   Page custom abtFolderCheck
+>   Page custom abtFolderCheckTypo
+• building        target=nsis file=out/AutoByteus Setup 1.5.18-beta.1.exe archs=x64 oneClick=false perMachine=false
+• signing with signtool.exe  path=/private/tmp/i843/nsis/app/resources/elevate.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+• signing with signtool.exe  path=out/__uninstaller-nsis-autobyteus.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+• signing with signtool.exe  path=out/AutoByteus Setup 1.5.18-beta.1.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+real exit 0
+real: uninstaller pass compiled and signed (skipped)
+AutoByteus Setup 1.5.18-beta.1.exe
+• building        target=nsis file=out/AutoByteus Setup 1.5.18-beta.1.exe archs=x64 oneClick=false perMachine=false
+• signing with signtool.exe  path=/private/tmp/i843/nsis/app/resources/elevate.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+• signing with signtool.exe  path=out/__uninstaller-nsis-autobyteus.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+⨯ /private/tmp/i843/nsis/cache/nsis/nsis-3.0.4.1/mac/makensis process failed ERR_ELECTRON_BUILDER_CANNOT_EXECUTE
+Error output:
+!insertmacro: macro "_And" requires 4 parameter(s), passed 2!
+Error in macro customInit on macroline 7
+Error in script "<stdin>" on line 152 -- aborting creation process
+!insertmacro: macro "_And" requires 4 parameter(s), passed 2!
+Error in macro customInit on macroline 7
+ctl-init exit 1
+ctl-init: uninstaller pass compiled and signed (skipped)
+ctl-init: no installer (the installer pass failed)
+• building        target=nsis file=out/AutoByteus Setup 1.5.18-beta.1.exe archs=x64 oneClick=false perMachine=false
+• signing with signtool.exe  path=/private/tmp/i843/nsis/app/resources/elevate.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+• signing with signtool.exe  path=out/__uninstaller-nsis-autobyteus.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+⨯ /private/tmp/i843/nsis/cache/nsis/nsis-3.0.4.1/mac/makensis process failed ERR_ELECTRON_BUILDER_CANNOT_EXECUTE
+Error output:
+Error in macro customInstallMode on macroline 2
+Error in macro FUNCTION_INSTALL_MODE_PAGE_FUNCTION on macroline 12
+Error in macro PAGE_INSTALL_MODE on macroline 11
+Error in script "<stdin>" on line 112 -- aborting creation process
+Error in macro customInstallMode on macroline 2
+ctl-mode exit 1
+ctl-mode: uninstaller pass compiled and signed (skipped)
+ctl-mode: no installer (the installer pass failed)
+• building        target=nsis file=out/AutoByteus Setup 1.5.18-beta.1.exe archs=x64 oneClick=false perMachine=false
+• signing with signtool.exe  path=/private/tmp/i843/nsis/app/resources/elevate.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+• signing with signtool.exe  path=out/__uninstaller-nsis-autobyteus.exe
+• no signing info identified, signing is skipped  signHook=false cscInfo=null
+⨯ /private/tmp/i843/nsis/cache/nsis/nsis-3.0.4.1/mac/makensis process failed ERR_ELECTRON_BUILDER_CANNOT_EXECUTE
+Error output:
+Error: resolving create-page function "abtFolderCheckTypo" in install pages
+Error - aborting creation process
+Error: resolving create-page function "abtFolderCheckTypo" in install pages
+Error - aborting creation process
+ctl-page exit 1
+ctl-page: uninstaller pass compiled and signed (skipped)
+ctl-page: no installer (the installer pass failed)

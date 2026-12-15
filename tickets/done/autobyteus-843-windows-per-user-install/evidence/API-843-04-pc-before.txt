@@ -1,0 +1,22 @@
+# API-843-04: the founder's PC as found, before any change (read-only snapshot over SSH, 2026-12-15 10:05 PC time, UTC+1)
+# Command: powershell snap.ps1 (registry reads, folder and file hashes, process list; no change). Windows 11 Home 10.0.22631, user [pc-name]\[user], UAC: EnableLUA=1 ConsentPromptBehaviorAdmin=5 PromptOnSecureDesktop=1 (read at 10:01).
+# The app was updated by him or by itself to the released 1.5.17 for all users (exe written 08:05 today); this is the previous build for the all-users cases. The beta.3 installer is still in his Downloads.
+
+=== snap  2026-12-15 10:05:31
+HKLM Apps entry: AutoByteus 1.5.17 v1.5.17 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.17.0 12-15 08:05; app.asar=420D6360BD8A6480; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 6
+health: 200
+appdata AutoByteus: files=65 bytes=3819034; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=188679
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10261364736
+consent now: 0

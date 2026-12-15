@@ -380,7 +380,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 - **Vault secret ID:** the stable name of one vault entry (`SecretId`), for
   example `provider.openai.api-key`, an MCP secret's `mcp.<uuid>`, or the
-  test-only `test.github.token`. It is not a server ID or a field.
+  test-only IDs `test.github.token` and `test.tavily.api-key` (source alias
+  `AUTOBYTEUS_TEST_TAVILY_API_KEY` for Lead Radar's `vault-stub` and `real`
+  checks). It is not a server ID or a field.
 - **Secret reference:** what an owner stores in place of a secret value, its
   `vaultSecretId`: `{ "vaultSecretId": "mcp.<uuid>" }` in `mcps.json`, or
   `app-config.<uuid>` in the `vault_secret_id` column of an application's

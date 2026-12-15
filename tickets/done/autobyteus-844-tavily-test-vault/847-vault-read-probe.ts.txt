@@ -1,0 +1,14 @@
+import { createRequire } from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const serverDir = process.env.AUTOBYTEUS_SERVER_DIR!;
+const req = createRequire(path.join(serverDir, "package.json"));
+const open = await import(pathToFileURL(req.resolve("autobyteus-ts/secrets/vault/open-test-vault.js")).href);
+const read = await import(pathToFileURL(req.resolve("autobyteus-ts/secrets/vault/read-secret-entry.js")).href);
+const ids = await import(pathToFileURL(req.resolve("autobyteus-ts/secrets/vault/secret-id.js")).href);
+const vault = await open.openVerifiedTestVault(process.env.AUTOBYTEUS_TEST_VAULT!);
+try {
+  const v = await read.readSecretEntry(vault.store, vault.rootKey, vault.metadata, ids.secretId("test.github.token"));
+  console.log("printed:", String(v), "matches placeholder:", v.revealToTrustedConsumer() === "placeholder-not-a-real-token-847");
+} finally { vault.close(); }
+try { await open.openVerifiedTestVault(process.env.AUTOBYTEUS_TEST_VAULT! + "-missing"); } catch (e: any) { console.log("missing vault:", e.code, e.instructionCode); }

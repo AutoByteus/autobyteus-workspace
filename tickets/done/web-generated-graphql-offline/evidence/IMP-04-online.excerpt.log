@@ -1,0 +1,14 @@
+# IMP-04-online | 1f9b6e0392 | 2026-12-15T09:26:30Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# bash /tmp/graphql-112-NZw1tK/single online
+# Excerpt: invocation conditions, verdict and diagnostics.
+uid 0, interfaces up: 2, pnpm /usr/lib/node_modules/corepack/dist/pnpm.js
+HOME=/tmp/graphql-112-NZw1tK/home TMPDIR=/tmp/graphql-112-NZw1tK/temp COREPACK_HOME=/tmp/graphql-112-NZw1tK/cold COREPACK_ENABLE_NETWORK=unset LOCALAPPDATA=unset
+Caches at start:
+/tmp/graphql-112-NZw1tK/home/.cache/node/corepack: 10.28.1 10.28.2
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 7865ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:26:31
+   Duration  21.28s (transform 8.96s, setup 249ms, import 12.37s, tests 7.87s, environment 0ms)
+cache after run: 10.28.1
+# exit 0

@@ -1,0 +1,35 @@
+API-843-16 2026-12-15 683b513103 mirrored WSL x64 Linux, Node 22.23.5. GitHub run 49522903039 windows + wsl artifacts from attempt 1.
+Downloaded wsl-x64, checked ZIP SHA256 from Actions and part + combined SHA256 against JSON. Streamed only opt/autobyteus/server-package/ into a transport tarball with Python tarfile, copied to private /dev/shm scratch and compared SHA256 again. No installation.
+2026-12-15T11:45:18Z job 152468950419 artifact wsl-x64 16870577702 2777548567 sha256:d7f42fb00695a4bf51360434f8652f72b36b13a3387a767f0073fbf5adbd0541
+autobyteus-wsl-1.5.18-beta.1-x64.json 573
+autobyteus-wsl-1.5.18-beta.1-x64.tar.gz.001 1900000000
+autobyteus-wsl-1.5.18-beta.1-x64.tar.gz.002 877547450
+2026-12-15T11:55:30Z wsl-x64 ZIP verified and unpacked
+2026-12-15T11:55:32Z part autobyteus-wsl-1.5.18-beta.1-x64.tar.gz.001 1900000000 verified
+2026-12-15T11:55:33Z part autobyteus-wsl-1.5.18-beta.1-x64.tar.gz.002 877547450 verified
+2026-12-15T11:55:33Z joined 2777547450 c1c5723d6b02147a206445fe2f2ed7f3cc99ff624fb6981f2620eba3bc75cb4d verified, unpackedBytes 6968029184
+2026-12-15T11:55:33Z ok
+package files and bytes: 33693 456408854
+env -i PATH=/usr/bin:/bin python3 -u - <API-843-16-wsl-probe.py ; actual reports on private loopback launches. Adapter masked only for first child; no user data or network changes.
+Test-only transport archive: 1d0a7af39405eebe16e796966e86d8ca11a9d751265a3f9ead88ad97bf3ecca7
+Transferring into WSL scratch in RAM
+0+4033 records in
+0+4033 records out
+167351944 bytes (167 MB, 160 MiB) copied, 6.36725 s, 26.3 MB/s
+server-package.tgz: OK
+507M	server-package
+mode: mirrored server package: 1.5.18-beta.1
+adapter: filtered in process only
+45709 /rest/health 200
+45709 /rest/remote-access/network 200
+mode: mirrored container: False tailscale: False local address count: 1 allowed: False
+node exit 0
+adapter: system (unmodified)
+45907 /rest/health 200
+45907 /rest/remote-access/network 200
+mode: mirrored container: False tailscale: True local address count: 1 allowed: False
+matched actual /32 interface; .ts.net: True
+node exit 0
+PASS: unchanged local network, Tailscale only with actual adapter
+Two isolated test databases; both server children ended
+RAM scratch present: False tmp dir present: False

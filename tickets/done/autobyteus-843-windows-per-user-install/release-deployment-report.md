@@ -1,0 +1,224 @@
+# Delivery and beta report — autobyteus-843 · DR-001
+
+## Scope and authority
+
+Small / High, reviewed; round 1 only. [Handoff](handoff-summary.md),
+[revision record](delivery-revision-record.md), [docs sync](docs-sync-report.md),
+[notes](release-notes.md). Root RELEASE.md at ed51757be7 (last edit
+e66d99f7f4); no release-guide deviations or proposed changes. Target
+origin/personal, ticket codex/autobyteus-843-windows-per-user-install per
+requirements. No hosted deployment, data migration or automatic scope move.
+Rollback: revert on personal and release forward; never move a tag.
+
+## Integration, 2026-12-15
+
+Verified package: CRR-001 / CRR-003, e280546976, API-REV-001 aa8c382e1a,
+CRR-004 227002c08d. Checkpoint dec0fd3e24 preserved two architecture
+records and FU-843-03. Merged ed51757be7 into the ticket at 07472eb516
+before delivery edits. Compared git diff --name-only 940936fd26 dec0fd3e24
+with dec0fd3e24..07472eb516: **no common paths or conflicts**. Ticket:
+Windows packaging and remote-access discovery. Incoming: ETag tests,
+application conversation switching, contracts and SDK, app version,
+test-vault support and records.
+
+1. Cheap gates on the integrated commit (Node 22.23.1): pnpm install
+   --frozen-lockfile --offline, pnpm -C autobyteus-server-ts prebuild,
+   pnpm -C autobyteus-web exec nuxt prepare, pnpm -C autobyteus-server-ts
+   typecheck and pnpm -C autobyteus-web typecheck passed (production 0;
+   test baselines 848/275 and 85/35 respectively). Nuxt's duplicate store
+   import warnings did not affect the checks. pnpm check:contract-dist
+   passed all three; no GraphQL operation/generated delta. pnpm
+   check:test-catalog: 3626 files / 65 groups. pnpm check:module-cycles
+   integrated strict, target and base ed51757be7, HEAD 07472eb516: no
+   new pairs, no warnings. python3 scripts/check_licensing.py and python3
+   scripts/check_repository_artifact_hygiene.py passed.
+2. No manual resolution or intersecting files to retest.
+3. Application routes and test-vault changes reach the previous node-access
+   group; server composition reaches phone routes. The checks below passed
+   under env -i, scratch HOME and TMPDIR, one worker (104 unit, 39 E2E).
+4. No incoming test directly references the changed classifier, service
+   or NSIS hooks. No lockfile, shared setup, Prisma or relevant dependency
+   change. Contract additions affect application chat, not network facts.
+   Version only in web package.json. Reuse the rest of API-REV-001, including
+   the branch builds, IMP-04 web guards and IMP-11 group results; not
+   counting the known failed native-input-history import (FU-843-04, 827).
+
+```bash
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/node-route-permissions.test.ts tests/unit/secret-management/node-access/{live-test-secret,local-environment-source-reader,provider-credential-catalog}.test.ts tests/unit/remote-access/{network-interface-classifier,node-network-service}.test.ts --no-watch --maxWorkers=1
+pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts tests/e2e/remote-access --no-watch --maxWorkers=1
+```
+
+## Pre-tag verification: sufficient for the tested cases; see post-tag finding
+
+Reviewed the [proof and case index](api-e2e-execution-coverage-report.md)
+and the underlying files below (API-843- prefixes in evidence/). 95% final,
+90% minimum category. The repository-only checks could not show Windows
+dialog order or actual network facts. No repeat installer check required. The later desktop observation supersedes
+the inference that server evidence was sufficient for the whole user outcome.
+
+| AC | Files inspected | Result |
+| --- | --- | --- |
+| 1 | 03 manifests, 08 log and folder screenshot | Proven: asInvoker, folder first, no consent observed, HKCU only. |
+| 2 | 08 refusals and screenshot, 11 nested-folder | Proven: two protected paths refused, Next restored, no probe residue, writable D: retry and nested install succeeded. |
+| 3 | 09 per-user update | Proven: same folder, different payload, no consent or wizard observed, six non-elevated processes and health 200. |
+| 4 | 04b, both 06 logs and image | Proven: unanswered prompt left old app closed; on acceptance elevated inner run, HKLM retained, payload replaced, settings marker intact and app reopened. |
+| 5 | 05 dialog, log and hashes; 07 and 08 logs, 08 app screenshot | Proven: explicit Keep instructions, silent exit 2, prior installation unchanged. After Keep, HKCU install opened existing workspace with distribution and marker intact. |
+| 6 | 07, 10 log and dialog, 15 identity | Proven: No focused, no per-user consent, data survived. Remove reused from 792: identical 1496-byte hook. All-users prompt and elevated removal observed separately, not continuous Settings UI. |
+| 7 | IMP-04, 02 desktop | Proven: build.ts identical outside NSIS; build-only 49522903039 passed all targets after runner allocation retry. |
+| 8 | 13a/b, IMP-14 mutations, 14 and 16 | Proven within DEC-6: 37 unit cases, admission addresses present only in mirrored mode for the hardware adapter; Docker 49518708897 passed; WSL archive parts and joined hash verified, health/network 200 in both children. Only the child seeing the adapter reported Tailscale, local allowance false in both. |
+
+- The test PC auto-updated before the exercise. Released beta.1 and v1.5.17
+  have identical installer/updater sources (diff of web build and electron/updater).
+  The candidate used matching version metadata (683b513103), with payload
+  AF2A49C27BB4FC44 → 35283FB1BF36B582. Updater arguments, not a feed or
+  download test. Solution Designer confirmed this equivalence.
+- **Testing deviation:** previous API/E2E ran against the founder's active
+  PC with his help, contrary to TESTING.md rule 2 and guest isolation.
+  12 restore shows original HKLM, payload, data marker, six processes and
+  HTTP 200; no byte comparison of caches/logs. Not permission to repeat.
+  All six images reviewed for credentials before delivery push.
+- **DEC-6:** a deliberately forged /32 and mark in mirrored WSL may pass
+  detection. Founder and PM informed. Client authentication still applies.
+  Phone connectivity through a real firewall/tailnet is outside AC-8;
+  only after release with his permission.
+
+## Release decision
+
+DEC-4: founder via PM, “after that deploy after this ticket is done right
+deploy another beta version just in this ticket this ticket should have
+the requirement for deploy as well”. Solution Designer confirmed the
+pre-tag notice to founder and PM and renewed go. No standing waiver.
+Since stable v1.5.17: test fixes, failed app chat model switching (already
+in beta.1), SDK 0.5.0, test-vault work and this change. Only 843 supplied
+user-action notes since beta.1. The original Phone Setup claim was withdrawn after publication (below).
+
+## Repository finalization and tag
+
+Archived under tickets/done/autobyteus-843-windows-per-user-install.
+The archive tip masks the Windows host, full reverse name and hardware
+address in the initial notes (not a rewrite of earlier CI history).
+The founder subsequently confirmed the use of his Windows account:
+“That's fine it uses my user that's correct because real user will not
+use guest”. This clarifies the test context, not a change to TESTING.md.
+
+Secret Gate passed on 28 ticket commits; pushed the branch at 6d0d856c0f.
+Target still ed51757be7. In the ticket worktree on finalize/autobyteus-843-windows-per-user-install,
+merged --no-ff at fd65cceef6 (same tree as ticket). Integrated cycles
+against ed51757be7: 0 new pairs, no warnings. Licensing, hygiene and
+Secret Gate (29 commits) passed. Pushed to personal and fast-forwarded
+the main checkout to fd65cceef6; 51 local entries unchanged.
+
+### Before tagging
+
+- gh admin access confirmed under the release owner. Desktop trust
+  passed (witness 49505027990, signing code 2be8978256).
+- Both built-in keys matched the publisher keys. Both signed asset pairs
+  present; extensions catalog includes voice-input.
+- pnpm install --frozen-lockfile --offline, server prebuild and build
+  passed. The built-node applications probe first failed with
+  “APPLICATIONS_LISTING_UNREACHABLE … TypeError: fetch failed”. Platform:
+  public asset and signature fetches then returned 200; one rerun of
+  the same built probe with no overrides verified Proofline 0.3.1 and
+  Lead Radar 1.3.0. No bypass.
+- Release smoke (python3 scripts/release_smoke.py, clean environment),
+  exit 0. No waiver:
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    fd65cceef686a1fe789210380ef64784536c7359
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 109s, antigravity 27s, autobyteus 17s
+result    PASS
+```
+
+- personal advanced to 9134e92d3c during preparation: 844 ticket records
+  only. Fast-forwarded; git diff fd65cceef6 HEAD -- . ':!tickets' empty.
+  The tested release inputs and live results stand. Licensing, hygiene
+  and Secret Gate v1.5.18-beta.1..HEAD passed again (41 commits).
+- Latest free number confirmed locally and remotely. Ran
+  bash scripts/desktop-release.sh beta --branch finalize/autobyteus-843-windows-per-user-install --no-push.
+  Migration-order check passed, only web package version changed.
+  Secret Gate on the version commit passed. Rechecked base, pushed
+  9498dbb4fc to personal, verified remote, then pushed annotated tag
+  v1.5.18-beta.2 (3eaee03ac2), peeled target verified. Main checkout
+  fast-forwarded to 9498dbb4fc, same 51 local entries.
+
+### Rollout
+
+| GitHub Actions | Run | Outcome |
+| --- | --- | --- |
+| Desktop Release | [49539955919](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539955919) | Success, attempt 1, all five builds plus archive, Linux signing and publication |
+| Android APK Release | [49539956208](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539956208) | Success, attempt 1 |
+| Server Docker Release | [49539955965](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539955965) | Success, attempt 1 |
+| iOS App Store Connect Release | [49539955863](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539955863) | Success, attempt 1; job 152553319885 “UPLOAD SUCCEEDED with no errors” at 13:29:58 UTC |
+
+[GitHub beta](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.18-beta.2):
+pre-release, not draft. Stable Latest v1.5.17 untouched. Verified the full
+set of 30 names and nonempty uploaded files. All four updater metadata
+files follow the six server files. Versions and declared sizes checked.
+Windows EXE asInvoker, SHA-512 matches latest.yml. Signed Android APK
+SHA-256 matches published sidecar. Downloaded through this release's
+WslArchive: both parts (1,900,000,000 + 877,711,568 bytes) and joined
+SHA-256 f1ac41d613792adbad12064690228c602c907d8390570f0cad9c616c322ca4d2
+verified. No installation. Docker Hub linux/amd64 and linux/arm64:
+1.5.18-beta.2 and beta both sha256:a615731d81269c41ccc7352fbb2964dcba9d294c44184e592ccec58eb29497a0;
+latest still equals 1.5.17 (1463a51a60b1…).
+
+All four release workflows passed on attempt 1. Mac updated itself to beta.2
+(platform notice 13:27 UTC). After the upload, published 843's installer
+action and the corrected known issue above the generated notes, retaining
+one Full Changelog link. Read back the exact notes and all 30 assets unchanged.
+No hosted service or separate SDK/catalog deployment.
+
+## Post-tag finding — Design Impact, not a release workflow failure
+
+On 2026-12-15 Solution Designer reported that the founder’s beta.2 Windows
+Phone Setup still showed Tailscale as unavailable. The mirrored server
+saw the adapter with both marks. The Mac reached /rest/remote-access/status
+over Tailscale and got HTTP 200 from the expected node. On Windows,
+loopback answered but both non-loopback self-checks timed out.
+
+I checked autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts at the
+tag. Lines 185–198 special-case only local_network for mirroredEmbedded.
+The Tailscale choice still needs a successful self-probe. API-843-16
+tested the server's report, not this second decision. **AC-1–7 stand;
+AC-8 server cases stand; UC-5/REQ-8 not achieved.** Neither a successful
+build nor a reachable address proves the desktop option is usable.
+
+Solution Designer owns the design correction and approved the known-issue
+wording in place of the proposed Phone Setup fix claim. The ticket had
+already been archived when the hold arrived. Keep that folder in done,
+keep the worktree and branches, and return the local ticket branch to
+current personal for Solution Designer. No round 2 changes by delivery;
+any further tag needs separate approval. No rollback or tag replacement.
+
+**Update:** Solution Designer relayed the founder’s approval for round 2
+and another beta afterwards. This does not authorize tagging this state
+again. Next beta only after the new design, implementation, review,
+validation, merge and fresh before-tag notice. Do not reuse the AC-8
+server report as proof of the desktop choice.
+
+## Status
+
+- Repository finalization and beta.2 publication **completed**. During
+  rollout personal advanced to fdb987faf5 (RELEASE.md only). Fast-forwarded
+  before the records commit; checked fd65cceef6 parents ed51757be7 and
+  6d0d856c0f against the new guide. No product change or rerun needed.
+- Product delivery **blocked — Design Impact**, return to Solution Designer.
+  No terminal receipt. Cleanup of branches/worktree deferred for SR-006
+  by explicit instruction. Disposable delivery artifacts only are removed.

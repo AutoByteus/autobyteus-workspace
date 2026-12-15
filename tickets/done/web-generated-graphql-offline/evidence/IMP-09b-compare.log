@@ -1,0 +1,14 @@
+# IMP-09b-compare | 1f9b6e0392 | 2026-12-15T10:00:02Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# python3 /tmp/graphql-112-NZw1tK/compare.py
+IMP-09-unit.log 1254 passed | 5 skipped (1259) 10886 passed | 15 skipped (10901)
+IMP-07a-suite.excerpt.log 1 failed | 1253 passed | 5 skipped (1259) 1 failed | 10885 passed | 15 skipped (10901)
+a no longer failing: ['tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema']
+a new failures: []
+IMP-07b-suite.excerpt.log 2 failed | 1252 passed | 5 skipped (1259) 2 failed | 10884 passed | 15 skipped (10901)
+b no longer failing: ['tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005', 'tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema']
+b new failures: []
+IMP-07c-suite.excerpt.log 2 failed | 1252 passed | 5 skipped (1259) 2 failed | 10884 passed | 15 skipped (10901)
+c no longer failing: ['tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority', 'tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema']
+c new failures: []
+Target passed, total cases and skips unchanged. Exact failure sets outside target match run(s): ['a']
+# exit 0

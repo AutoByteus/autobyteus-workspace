@@ -1,0 +1,10 @@
+# IMP-03-runner | 1f9b6e0392 | 2026-12-15T09:26:08Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/web-generated-graphql-current.test.ts --no-watch --reporter=verbose
+# Excerpt: invocation conditions, verdict and diagnostics.
+Private net: loopback only. COREPACK_HOME=/tmp/graphql-112-NZw1tK/cache with 10.28.1 10.28.2, network flag=0
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 5881ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:26:09
+   Duration  21.47s (transform 9.80s, setup 362ms, import 14.30s, tests 5.88s, environment 0ms)
+# exit 0

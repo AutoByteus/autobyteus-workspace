@@ -434,10 +434,18 @@ The vault is an ordinary current-schema application database plus key:
   `RUN_GITHUB_PRIVATE_REPOSITORY_E2E=1`; the token must read a private
   repository; also `github-private-repository-built-server.e2e.test.ts`, same gate, and
   `github-private-repository-docker-node.e2e.test.ts`,
-  `RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E=1` with `GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE`). Such an ID is known to `isKnownSecretId` and listed by
+  `RUN_GITHUB_PRIVATE_REPOSITORY_DOCKER_E2E=1` with `GITHUB_PRIVATE_DOCKER_SERVER_PACKAGE`).
+  Lead Radar's live release check (in its own repository) uses
+  `test.tavily.api-key` (source alias `AUTOBYTEUS_TEST_TAVILY_API_KEY`):
+  `vault-stub` uses a placeholder in a throwaway vault and a local stand-in;
+  `real` uses the approved test key for a paid search. The script calls
+  `readTestVaultSecret(directory, id)` from `autobyteus-ts/secrets/vault/open-test-vault.js`
+  in the server build. It reads one entry read-only, closes the vault and
+  returns a redacted `SecretValue` to send to the throwaway node's own vault.
+  Each test-only ID is known to `isKnownSecretId` and listed by
   `listFixedSecretIds` (so `status` shows it), but `resolve` returns it for no
   consumer. Only `test-vault setup` accepts its alias; `secrets:import` into an
-  application vault refuses it (`IMPORT_MAPPING_INVALID`). The test reads it
+  application vault refuses it (`IMPORT_MAPPING_INVALID`). In this repository live tests read it
   with `readLiveTestSecret(context, id)` (`test-support/test-vault/live-test-secret.ts`:
   read-only, skipped with its reason when missing).
 - **Refused locations.** Every command and a selected vault refuse, before any

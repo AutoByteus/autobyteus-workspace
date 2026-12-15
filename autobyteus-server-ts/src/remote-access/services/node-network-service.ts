@@ -5,7 +5,6 @@ import type {
   NetworkAdmissionFacts,
   NetworkAdmissionFactsSource,
 } from "../../node-access/domain/network-admission-facts.js";
-import { TAILSCALE_NETWORKS, createIpNetworkSet } from "../../node-access/domain/ip-network.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { runsInContainer } from "../../server-addressing/runs-in-container.js";
 import {
@@ -23,7 +22,8 @@ import { localNetworkIdFor, readDefaultRoute, type DefaultRoute } from "./defaul
 import {
   classifyInterfaces,
   flattenNetworkInterfaces,
-  listTailscaleRangeTunnelAddresses,
+  listTailscaleRangeAddresses,
+  tailscaleRangeAddressesOf,
   type ClassifiedInterfaces,
   type InterfaceAddress,
 } from "./network-interface-classifier.js";
@@ -42,6 +42,8 @@ export type VpnAdmissionSource = () => Promise<Readonly<{ acceptedRanges: readon
 /** The facts this service reads from the computer; replaced in tests. */
 export type NodeNetworkFactsSource = {
   runsInContainer(): boolean;
+  /** The Windows app's WSL networking mode, or `null` outside it: read once here for the network report, admission and the classifier. */
+  wslNetworking(): NodeNetwork["wslNetworking"];
   configuredBaseUrl(): string;
   networkInterfaces(): InterfaceAddress[];
   reverseLookup(address: string): Promise<string | null>;
@@ -60,8 +62,13 @@ const reverseLookupWithShortTimeout = async (address: string): Promise<string | 
   }
 };
 
+/** The start script's `AUTOBYTEUS_WSL_NETWORKING`: `mirrored` or `nat`; any other value (or none) is not a WSL mode. */
+export const parseWslNetworking = (value: string | undefined): NodeNetwork["wslNetworking"] =>
+  value === "mirrored" || value === "nat" ? value : null;
+
 const systemFactsSource: NodeNetworkFactsSource = {
   runsInContainer,
+  wslNetworking: () => parseWslNetworking(process.env.AUTOBYTEUS_WSL_NETWORKING),
   configuredBaseUrl: () => appConfigProvider.config.getBaseUrl(),
   networkInterfaces: () => flattenNetworkInterfaces(os.networkInterfaces()),
   reverseLookup: reverseLookupWithShortTimeout,
@@ -80,16 +87,10 @@ const phoneReachableConfiguredBaseUrl = (raw: string): string | null => {
   }
 };
 
-const tailscaleNetworks = createIpNetworkSet(TAILSCALE_NETWORKS);
-
 /** Every address of the interface that carries this computer's Tailscale IPv4 address, in the Tailscale ranges. */
 const tailscaleInterfaceAddresses = (entries: InterfaceAddress[], tailscaleAddress: string): string[] => {
   const interfaceName = entries.find((entry) => entry.address === tailscaleAddress)?.interfaceName;
-  return entries
-    .filter((entry) => entry.interfaceName === interfaceName)
-    .map((entry) => ({ address: entry.address.split("%", 1)[0] ?? entry.address, family: entry.family === "IPv6" ? "ipv6" as const : "ipv4" as const }))
-    .filter((entry) => tailscaleNetworks.contains(entry.address, entry.family))
-    .map((entry) => entry.address);
+  return interfaceName === undefined ? [] : tailscaleRangeAddressesOf(entries, interfaceName);
 };
 
 type ComputerInterfaces = Readonly<{
@@ -135,7 +136,7 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
     }
 
     // Only the active mode inside our Linux is authoritative. NAT addresses are not reachable from a phone.
-    const mode = process.env.AUTOBYTEUS_WSL_NETWORKING;
+    const mode = this.facts.wslNetworking();
     if (mode === "nat") {
       return {
         computerName, runsInContainer: false, wslNetworking: "nat", configuredBaseUrl: null,
@@ -216,15 +217,17 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
 
   private async readComputerInterfaces(): Promise<ComputerInterfaces> {
     const entries = this.facts.networkInterfaces();
-    const tunnelAddresses = listTailscaleRangeTunnelAddresses(entries);
+    const wslNetworking = this.facts.wslNetworking() === "mirrored" ? "mirrored" : null;
+    const rangeAddresses = listTailscaleRangeAddresses(entries, wslNetworking);
     const [defaultRoute, reverseNameList] = await Promise.all([
       this.facts.defaultRoute(),
-      Promise.all(tunnelAddresses.map((address) => this.facts.reverseLookup(address))),
+      Promise.all(rangeAddresses.map((address) => this.facts.reverseLookup(address))),
     ]);
-    const reverseNames = new Map(tunnelAddresses.map((address, index) => [address, reverseNameList[index] ?? null]));
+    const reverseNames = new Map(rangeAddresses.map((address, index) => [address, reverseNameList[index] ?? null]));
     const classified = classifyInterfaces({
       entries,
       reverseNames,
+      wslNetworking,
       defaultRouteInterfaceName: defaultRoute.interfaceName,
     });
     return { entries, classified, localNetworkId: localNetworkIdFor(defaultRoute.gatewayHardwareAddress) };
