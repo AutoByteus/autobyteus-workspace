@@ -1,0 +1,20 @@
+# API-06 repack probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+cd "$R/lr"
+mkdir "$R/metadata"
+original=release/lead-radar-1.2.2.tar.gz
+cp "$original" "$R/metadata/before.tar.gz"
+npm run package:release
+python3 - <<'PY'
+import os,tarfile,hashlib
+def read(p):
+ with tarfile.open(p) as t:
+  files=[m for m in t if m.isfile()]
+  def extra(f):return os.path.basename(f.name).startswith('._')
+  print(p,"sidecars",sum(extra(f) for f in files))
+  return {f.name:hashlib.sha256(t.extractfile(f).read()).hexdigest() for f in files if not extra(f)}
+before=read(os.environ['R']+'/metadata/before.tar.gz')
+after=read("release/lead-radar-1.2.2.tar.gz")
+assert before==after
+print("Identical application files:",len(after))
+PY

@@ -1,0 +1,19 @@
+# API-02 | Tue Dec 15 11:51:37 UTC 2026 | macOS arm64 Node v22.23.1 | e395d8e archive with installed npm ci deps | env -i scratch HOME/TMPDIR COPYFILE_DISABLE=1 npm run build; npm run package:release
+
+> @autobyteus/lead-radar@1.3.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/ab844-prq.leVPD5/app/dist/importable-package
+Generated application root at /private/tmp/ab844-prq.leVPD5/app/dist/importable-package/applications/lead-radar
+npm notice
+npm notice New major version of npm available! 10.9.8 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+
+> @autobyteus/lead-radar@1.3.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.3.0.tar.gz
+sha256 18aa5b37af85cf2ac5429ded3c2dd39ecf422bc712a53d16c0ded12753822d20
+lead-radar-1.3.0.tar.gz: OK

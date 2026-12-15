@@ -1,0 +1,59 @@
+# API-08 old-build Tue Dec 15 07:40:10 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i bash /private/tmp/ab844-api.qVaOwy/old-build
+875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6
+Scope: 3 of 4 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+.                                        | +448 ++++++++++++++++++++++++++++++++
+Progress: resolved 448, reused 448, downloaded 0, added 215
+Progress: resolved 448, reused 448, downloaded 0, added 444
+Progress: resolved 448, reused 448, downloaded 0, added 448, done
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab844-api.qVaOwy/old/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 3.3s using pnpm v10.28.2
+
+> autobyteus-server-ts@0.1.1 prebuild /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+No projects matched the filters "@autobyteus/application-sdk-contracts" in "/private/tmp/ab844-api.qVaOwy/old"
+Scope: 2 of 4 workspace projects
+
+> autobyteus-ts@1.0.0 build /private/tmp/ab844-api.qVaOwy/old/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+
+> @autobyteus/application-backend-sdk@0.4.2 build /private/tmp/ab844-api.qVaOwy/old/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+src/application-agent-target-address.ts(6,8): error TS2307: Cannot find module '@autobyteus/application-sdk-contracts' or its corresponding type declarations.
+src/application-agent-target-address.ts(7,52): error TS2307: Cannot find module '@autobyteus/application-sdk-contracts' or its corresponding type declarations.
+src/application-agent-target-address.ts(59,22): error TS7006: Parameter 'member' implicitly has an 'any' type.
+src/index.ts(1,33): error TS2307: Cannot find module '@autobyteus/application-sdk-contracts' or its corresponding type declarations.
+src/index.ts(69,8): error TS2307: Cannot find module '@autobyteus/application-sdk-contracts' or its corresponding type declarations.
+src/index.ts(142,8): error TS2307: Cannot find module '@autobyteus/application-sdk-contracts' or its corresponding type declarations.
+src/launch-profile.ts(5,8): error TS2307: Cannot find module '@autobyteus/application-sdk-contracts' or its corresponding type declarations.
+src/launch-profile.ts(48,54): error TS7006: Parameter 'scope' implicitly has an 'any' type.
+src/launch-profile.ts(56,52): error TS7006: Parameter 'leaf' implicitly has an 'any' type.
+/private/tmp/ab844-api.qVaOwy/old/autobyteus-application-backend-sdk:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @autobyteus/application-backend-sdk@0.4.2 build: `tsc -p tsconfig.build.json`
+Exit status 2
+ ELIFECYCLE  Command failed with exit code 2.
+ ELIFECYCLE  Command failed with exit code 2.
+ ELIFECYCLE  Command failed with exit code 2.
+# exit 2

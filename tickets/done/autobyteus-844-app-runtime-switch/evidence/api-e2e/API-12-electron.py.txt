@@ -1,0 +1,52 @@
+# API-12 electron.py probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+from pathlib import Path
+src=Path('lr/tests/e2e/page/lead-radar.ui.e2e.test.ts').read_text()
+s=src[src.index('import fs'):src.index('    const port = await reserveLoopbackPort();')]
+s="\n".join(line for line in s.splitlines() if "if (new URL(page.url()).pathname" not in line)+"\n"
+s=s.replace('    await openSetup();','    await globalThis.enterFromWindow();').replace('  await openSetup();','  await globalThis.enterFromWindow();')
+s+="""
+    environment = await startEnvironment();
+    const env=environment.node, R=process.env.R!;
+    const instance=JSON.parse(fs.readFileSync(R+"/instance","utf-8")).result;
+    const {execFileSync}=await import("node:child_process");
+    const {readAccessCode}=await import(/* @vite-ignore */ process.env.AUTOBYTEUS_SERVER_DIR+"/dist/node-access/domain/access-code.js");
+    const response=execFileSync(process.execPath,[process.env.AUTOBYTEUS_SERVER_DIR+"/dist/node-access-cli.js","access-code","--data-dir",env.dataDir,"--address",new URL(env.baseUrl).host],{encoding:"utf8"});
+    const setup=readAccessCode(response.split("Access code: ")[1].split("\\n")[0]);
+    if(!setup)throw new Error("setup unavailable");
+    browser=await loadBrowser(webDir!).chromium.connectOverCDP(instance.controlEndpoint);
+    const pages=()=>browser.contexts().flatMap((c:Json)=>c.pages());
+    const main=await waitFor("Electron renderer",()=>pages().find((p:Json)=>p.url().includes('renderer/index.html')),60000);
+    await main.waitForLoadState("load");
+    await main.getByRole('button',{name:'Applications',exact:true}).first().waitFor({timeout:60000});
+    console.log("PACKAGED",instance.executablePath,instance.instanceId,instance.controlPort,instance.serverPort);
+    const before=new Set(pages());
+    const id=await main.evaluate(async(baseUrl:string)=>{
+      const id="remote-844-"+Date.now(),now=new Date().toISOString();
+      await window.electronAPI.upsertNodeRegistry({type:"add",node:{id,name:"Lead Radar 844",baseUrl,nodeType:"remote",createdAt:now,updatedAt:now}});
+      return id;
+    },env.baseUrl);
+    const connected=await main.evaluate(async({id,code})=>Boolean((await window.electronAPI.connectNode(id,code))?.ok),{id,code:setup.setupCode});
+    if(!connected)throw new Error("test node connection failed");
+    await main.evaluate(async(id:string)=>{await window.electronAPI.openNodeWindow(id)},id);
+    page=await waitFor("node window",()=>pages().find((p:Json)=>!before.has(p)&&p.url().includes("renderer/index.html")),60000);
+    await page.waitForLoadState("load");
+    console.log("CONNECTED",await page.evaluate(()=>location.protocol));
+    page.on("pageerror",()=>browserErrors.push("pageerror"));
+    page.on("request",(r:Json)=>{if(r.url().includes("/switch-options"))requestsSeen.push({url:"/switch-options",method:"GET",body:""})});
+  },180000);
+  afterAll(async()=>{
+    await environment?.cleanup();
+    await browser?.close();
+  },90000);
+  globalThis.enterFromWindow=async()=>{
+    await page.getByRole('button',{name:'Applications',exact:true}).first().click({timeout:60000});
+    await page.getByTestId("application-card").filter({hasText:"Lead Radar"}).getByRole("button").first().click({timeout:30000});
+    await page.getByTestId("application-configuration-section").waitFor({timeout:30000});
+  };
+"""
+d=Path("desktop").read_text()
+d=d[:d.index('    await page.reload();')]+d[d.index('    const optionsResponse='):]
+d=d[:d.index('    await td("close").click()')]+'''    expect(browserErrors).toEqual([]);
+  },300000);
+'''
+Path("lr/tests/e2e/page/electron.e2e.test.ts").write_text(s+d+"\n});\n")

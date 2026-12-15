@@ -1,0 +1,30 @@
+IMP-05-builds | 2026-12-15 | macOS Node 22.23.1 | 971448af50 + Lead Radar 81d0c87
+pnpm -C autobyteus-application-{sdk-contracts,frontend-sdk,backend-sdk} build, individually. Lead Radar npm run typecheck and npm run build on local dist overlays. All exit 0.
+
+--- 844-contract-build.log
+
+> @autobyteus/application-sdk-contracts@0.4.2 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+--- 844-frontend-build.log
+
+> @autobyteus/application-frontend-sdk@0.4.2 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+--- 844-backend-build.log
+
+> @autobyteus/application-backend-sdk@0.4.2 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+--- 844-lead-type.log
+
+> @autobyteus/lead-radar@1.2.2 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit
+
+--- 844-lead-build.log
+
+> @autobyteus/lead-radar@1.2.2 build
+> autobyteus-app pack
+
+Generated importable package at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-lead-radar/dist/importable-package
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-lead-radar/dist/importable-package/applications/lead-radar

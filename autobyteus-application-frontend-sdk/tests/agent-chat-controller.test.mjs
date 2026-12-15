@@ -207,3 +207,152 @@ test('a custom launcher label names the button without visible text, and a long 
   assert.equal(doc.body.byTestId('agent-chat-input').placeholder, placeholder);
   assert.match(doc.head.textContent, /\.abc-input::placeholder\s*\{[^}]*white-space:\s*nowrap/);
 });
+
+// autobyteus-844: the deployed SDK talks to both generations of node. No script below calls a real provider.
+const from = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt' };
+const model = { ...from, runtimeName: 'Codex App Server', modelName: 'GPT', llmConfig: { service_tier: 'fast' } };
+const failure = { ...from, runtimeName: model.runtimeName, usageLimit: true, resetsAt: '2026-12-19T10:26:00Z', continuable: true };
+const failed = { ...FAILED_SECOND_TURN, version: 2, model,
+  entries: [...FAILED_SECOND_TURN.entries.slice(0, -1), { ...FAILED_SECOND_TURN.entries.at(-1), failure }] };
+const suggested = { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null };
+const settings = [{ name: 'reasoning_effort', type: 'string', values: ['low', 'high'], default: 'low' }];
+const option = { ...suggested, runtimeName: 'Claude Agent SDK', modelName: 'Sonnet', settings };
+const by = (id) => doc.body.byTestId('agent-chat-' + id);
+const click = (id) => by(id).dispatch('click');
+const level = (text) => {
+  doc.body.querySelector('.abc-select-compact').dispatch('click');
+  [...doc.body.descendants()].find((node) => node.getAttribute('role') === 'option' && node.textContent === text).dispatch('click');
+};
+
+test('old node and custom send without a continue handler retain Try again; neither bypasses the app', async () => {
+  for (const data of [FAILED_SECOND_TURN, failed]) {
+    const { agent } = fakeAgent([data]);
+    const sent = [];
+    const handle = mount(agent, { address: ADDRESS, send: async (text) => sent.push(text) });
+    try {
+      await flush();
+      assert.equal(by('continue'), null);
+      assert.equal(by('model')?.tagName, data.version ? 'DIV' : undefined);
+      assert.match(errorTexts()[0], /Try again/);
+      doc.body.querySelector('.abc-retry').dispatch('click');
+      await flush();
+      assert.deepEqual(sent, ['Rewrite the first draft']);
+    } finally { handle.dispose(); }
+  }
+});
+
+test('app-owned continue gets the suggested model and new level; switch refusal keeps the picker and choice', async (t) => {
+  const { agent } = fakeAgent([failed]);
+  const actions = [];
+  agent.switchOptions = async (address, turnId) => {
+    assert.deepEqual([address, turnId], [ADDRESS, 't2']);
+    return { models: [option], suggested };
+  };
+  const handle = mount(agent, { address: ADDRESS, send: async () => assert.fail('resent'),
+    continueTurn: async (input) => {
+      actions.push(input);
+      return { switched: { outcome: 'REFUSED', reason: 'Blocked.' }, continued: null };
+    } });
+  t.after(() => handle.dispose());
+  await flush();
+  assert.match(by('turn-failure').textContent, /Codex App Server usage limit reachedResets at/);
+  assert.equal(by('error'), null);
+  click('switch-model');
+  assert.match(by('picker').textContent, /Looking for models/);
+  await flush();
+  assert.match(by('picker-model').textContent, /SonnetSuggested/);
+  level('High');
+  click('picker-submit');
+  assert.equal(by('continue').disabled, true);
+  await flush();
+  assert.deepEqual(actions, [{ turnId: 't2', from, switchTo: { ...suggested, llmConfig: { reasoning_effort: 'high' } } }]);
+  assert.match(by('refusal').textContent, /Blocked. Nothing changed/);
+  assert.match(by('picker').textContent, /High/);
+  click('picker-cancel');
+  assert.equal(by('picker'), null);
+});
+
+test('the default switch reopens and connects before continuing; the stored notices replace the actions', async (t) => {
+  const { agent } = fakeAgent([failed]);
+  const order = [];
+  agent.switchOptions = async () => ({ models: [option], suggested });
+  agent.switchModel = async (address, change) => {
+    order.push(['switch', address, change]);
+    return { outcome: 'SWITCHED', reason: null };
+  };
+  agent.reopen = async () => { order.push('reopen'); return { status: 'ATTACHED' }; };
+  agent.connect = () => {
+    order.push('connect');
+    const connection = scriptedConnection();
+    connection.becomeReady();
+    connection.sendInput = () => assert.fail('resent');
+    return connection;
+  };
+  agent.continueTurn = async (address, turnId) => {
+    order.push(['continue', address, turnId]);
+    agent.readConversation = async () => ({ ...failed, model: option, entries: [
+      ...failed.entries.slice(0, -1), { ...failed.entries.at(-1), failure: { ...failure, continuable: false } },
+      { kind: 'NOTICE', notice: 'MODEL_CHANGED', entryId: 'n1', text: 'Model changed.' },
+      { kind: 'NOTICE', notice: 'CONTINUED', entryId: 'n2', text: '' },
+    ] });
+    return { outcome: 'ACCEPTED', reason: null };
+  };
+  const handle = mount(agent, { address: ADDRESS });
+  t.after(() => handle.dispose());
+  await flush();
+  click('switch-model');
+  await flush();
+  click('picker-submit');
+  await flush();
+  assert.deepEqual(order, [['switch', ADDRESS, { from, to: suggested, turnId: 't2' }], 'reopen', 'connect', ['continue', ADDRESS, 't2']]);
+  assert.equal(by('continue'), null);
+  assert.match(by('model').textContent, /Sonnet/);
+  assert.match(by('log').textContent, /Agent runtime changedModel changed.Continued after an error$/);
+});
+
+test('a live failure settles to an ordinary error; no alternative keeps Continue available; stale claim closes actions', async (t) => {
+  const { agent, calls } = fakeAgent([{ ...failed, working: true, ended: false, entries: FIRST_TURN }]);
+  const handle = mount(agent, { address: ADDRESS, continueTurn: async () => {
+    agent.readConversation = async () => ({ ...failed, entries: [{ ...failed.entries.at(-1), failure: { ...failure, continuable: false } }] });
+    return { switched: null, continued: { outcome: 'ALREADY_CONTINUED', reason: null } };
+  } });
+  t.after(() => handle.dispose());
+  await flush();
+  assert.equal(by('model').tagName, 'DIV');
+  calls.connects[0].becomeReady();
+  await flush();
+  agent.readConversation = async () => ({ ...failed, entries: [{ ...failed.entries.at(-1), failure: { ...failure, usageLimit: false } }] });
+  agent.switchOptions = async () => ({ models: [], suggested: null });
+  calls.connects[0].fireEvent({ type: 'ERROR', message: 'Error' });
+  assert.equal(doc.body.querySelector('.abc-retry'), null);
+  await flush();
+  assert.match(by('turn-failure').textContent, /An Error OccurredThe model refused/);
+  click('switch-model');
+  await flush();
+  assert.match(by('picker').textContent, /No other model can run now/);
+  click('continue');
+  await flush();
+  assert.equal(by('continue'), null);
+  assert.match(by('refusal').textContent, /Already continued/);
+});
+
+test('empty conversation hides model; header switches Thinking only and preserves other config, sending nothing', async (t) => {
+  const { agent } = fakeAgent([{ ...failed, entries: [] }, failed]);
+  const handle = mount(agent, { address: ADDRESS });
+  t.after(() => handle.dispose());
+  await flush();
+  assert.equal(by('model'), null);
+  handle.setConversation({ address: ADDRESS });
+  await flush();
+  const changes = [];
+  agent.switchOptions = async () => ({ models: [{ ...model, settings }, option], suggested: null });
+  agent.switchModel = async (_, change) => { changes.push(change); return { outcome: 'SWITCHED', reason: null }; };
+  click('model');
+  await flush();
+  assert.equal(by('picker-submit'), null);
+  level('High');
+  click('picker-submit');
+  await flush();
+  assert.equal(by('model-layer'), null);
+  assert.deepEqual(changes, [{ turnId: null, from, to: { ...from, llmConfig: { service_tier: 'fast', reasoning_effort: 'high' } } }]);
+});

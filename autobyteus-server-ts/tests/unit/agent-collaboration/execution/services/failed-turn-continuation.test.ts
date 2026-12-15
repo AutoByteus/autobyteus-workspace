@@ -73,6 +73,17 @@ describe("FailedTurnContinuation", () => {
     expect(await click(targetOf())).toEqual({ outcome: "accepted" });
   });
 
+  it("continues through a target that can only be posted to, and says why a post was not accepted (autobyteus-844)", async () => {
+    const target = { agentRunId: "run-1", memoryDir: run.dir,
+      postNotice: vi.fn(async (_notice: unknown) => ({ accepted: false, reason: "its run is not available" }) as never) };
+    const continuation = new FailedTurnContinuation({ claims });
+    await expect(continuation.continueTurn({ turnId: "turn-1", switchTo: null, target }))
+      .resolves.toEqual({ outcome: "not_accepted", reason: "its run is not available" });
+    expect(stateOfTurn1()).toBe("open");
+    target.postNotice.mockResolvedValueOnce({ accepted: true } as never);
+    await expect(continuation.continueTurn({ turnId: "turn-1", switchTo: null, target })).resolves.toEqual({ outcome: "accepted" });
+  });
+
   it("a post that throws gives the claim back and lets the error through", async () => {
     const target = { ...targetOf(), postNotice: vi.fn(async (_notice: unknown): Promise<never> => { throw new Error("root gone"); }) };
     await expect(click(target)).rejects.toThrow("root gone");

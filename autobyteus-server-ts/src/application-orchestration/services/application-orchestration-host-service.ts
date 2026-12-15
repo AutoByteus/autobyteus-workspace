@@ -1,4 +1,13 @@
 import { toPublicApplicationAgentBinding, type ApplicationAgentBindingRecord } from "../domain/models.js";
+import {
+  ApplicationAgentTargetError,
+  type ApplicationAgentContinueResult, type ApplicationAgentContinueTurnInput,
+  type ApplicationAgentSwitchModelInput, type ApplicationAgentSwitchOptions, type ApplicationAgentSwitchResult,
+} from "@autobyteus/application-sdk-contracts";
+import { turnIdOfReplayTurnGroup } from "../../run-history/projection/historical-replay-event-identity.js";
+import { turnFailureOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
+import type { ConversationSwitchOptions } from "../../model-routing/services/conversation-switch-options.js";
+import { requireConversationModelSwitch, requireConversationTurnId } from "../domain/application-conversation-change-validator.js";
 import type {
   ApplicationEffectiveLaunchConfiguration,
   ApplicationAgentBinding,
@@ -28,6 +37,7 @@ import type { AgentRunHistoryService } from "../../run-history/services/agent-ru
 import type { TeamRunHistoryService } from "../../run-history/services/team-run-history-service.js";
 import type {
   ApplicationAgentExecution,
+  ApplicationExecutionConversationRuns,
   ApplicationExecutionMemoryLookup,
   ApplicationPublishedArtifactAccess,
   ResolvedApplicationAgentExecutionTarget,
@@ -68,6 +78,8 @@ export class ApplicationOrchestrationHostService {
       teamExecution: ApplicationTeamExecution;
       artifacts: ApplicationPublishedArtifactAccess;
       memory: ApplicationExecutionMemoryLookup;
+      conversationRuns: ApplicationExecutionConversationRuns;
+      switchOptions: Pick<ConversationSwitchOptions, "read">;
       agentTargetAuthorizationService: ApplicationAgentTargetAuthorizationService;
       terminalTransitionService: ApplicationRunBindingTerminalTransitionService;
       runRemoval: ApplicationRunRemoval;
@@ -289,6 +301,44 @@ export class ApplicationOrchestrationHostService {
     if (runtime.subject === "AGENT_RUN") return this.dependencies.agentExecution.interruptAgentRun(runtime.agentRunId);
     await Promise.all(runtime.producers.map((producer) =>
       this.dependencies.teamExecution.interruptTeamMember(runtime.teamRunId, producer.agentRunId)));
+  }
+
+  /**
+   * Switches one conversation's runtime and model (autobyteus-844 DS-003), for its page or its app's backend. The request
+   * names a failed turn as the page's entries do; one that names no turn of a run can no longer be continued.
+   */
+  async switchConversationModel(applicationId: string, input: ApplicationAgentSwitchModelInput): Promise<ApplicationAgentSwitchResult> {
+    const change = requireConversationModelSwitch(input);
+    const { bindingId, memberRunId } = await this.dependencies.agentTargetAuthorizationService.authorizeConversation(applicationId, input.address);
+    const turnId = change.turnId === null ? null : turnIdOfReplayTurnGroup(change.turnId);
+    if (change.turnId !== null && !turnId) return { outcome: "ALREADY_CONTINUED", reason: null };
+    return this.dependencies.continuation.switchModel(applicationId, bindingId, { memberRunId, from: change.from, to: change.to, turnId });
+  }
+
+  /** Continues one conversation's failed turn on its current model (DS-004). */
+  async continueConversationTurn(applicationId: string, input: ApplicationAgentContinueTurnInput): Promise<ApplicationAgentContinueResult> {
+    const turnGroupId = requireConversationTurnId(input?.turnId);
+    const { bindingId, memberRunId } = await this.dependencies.agentTargetAuthorizationService.authorizeConversation(applicationId, input.address);
+    const turnId = turnIdOfReplayTurnGroup(turnGroupId);
+    if (!turnId) return { outcome: "NOT_CONTINUABLE", reason: null };
+    return this.dependencies.continuation.continueTurn(applicationId, bindingId, { memberRunId, turnId });
+  }
+
+  /** What one conversation's model picker offers (DS-002); `turnGroupId`: the failed turn it is for, `null`: none. */
+  async readSwitchOptions(
+    applicationId: string,
+    address: ApplicationAgentTargetAddress,
+    turnGroupId: string | null,
+  ): Promise<ApplicationAgentSwitchOptions> {
+    const { run } = await this.dependencies.agentTargetAuthorizationService.authorizeConversation(applicationId, address);
+    const facts = await this.dependencies.conversationRuns.factsOf(run);
+    if (!facts) throw new ApplicationAgentTargetError("TARGET_NOT_AVAILABLE", "The application agent target is not available: its run is gone.");
+    const turnId = turnGroupId ? turnIdOfReplayTurnGroup(turnGroupId) : null;
+    const failure = turnId ? turnFailureOf(facts.memoryDir, turnId) : null;
+    return this.dependencies.switchOptions.read({
+      agentDefinitionId: facts.agentDefinitionId,
+      failed: failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : null,
+    });
   }
 
   /** Whether the binding's run is working now, as its observer saw it (autobyteus-789 conversation read). */

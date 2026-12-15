@@ -4,7 +4,7 @@ import type { RunModelSelectionValidationResult, RunModelSelectionValidator } fr
 import type { AgentRunHistoryCatalogService } from "../../run-history/services/agent-run-history-catalog-service.js";
 import type { AgentRunMetadataService } from "../../run-history/services/agent-run-metadata-service.js";
 import type { AgentRunMetadata, RuntimeSwitchCause } from "../../run-history/store/agent-run-metadata-types.js";
-import { inPlaceSwitchLaunchSource } from "../../run-history/domain/runtime-selection-rule.js";
+import { inPlaceSwitchLaunchSource, type PendingSwitchRule } from "../../run-history/domain/runtime-selection-rule.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { AgentRunManager } from "./agent-run-manager.js";
 import { selectionContextFor } from "./stopped-run-selection-context.js";
@@ -17,6 +17,8 @@ export type InPlaceRuntimeSwitchInput = Readonly<{
   launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
   /** Model Routing's cause; `null` for a person's switch. */
   cause: RuntimeSwitchCause | null;
+  /** Default `refuse`. With `re_edit` a pending switch is changed, while the run's launch is still `from`. */
+  pendingSwitch?: PendingSwitchRule;
 }>;
 
 /** The switch's own outcomes and texts (for C-2 `switch_failed` and the log); never a person's Settings texts. */
@@ -87,8 +89,12 @@ export class StandaloneInPlaceRuntimeSwitch {
     const metadata = state.kind === "present" ? state.metadata : null;
     if (!metadata) return { kind: "refused", reason: "the run's record was not found" };
     // R-12: the run's own state says whether this event still applies.
-    if (metadata.pendingRuntimeSwitch || metadata.runtimeKind !== input.from.runtimeKind
+    if ((metadata.pendingRuntimeSwitch && input.pendingSwitch !== "re_edit") || metadata.runtimeKind !== input.from.runtimeKind
       || metadata.llmModelIdentifier !== input.from.llmModelIdentifier) return { kind: "already_switched" };
+    // A run that never started has no session to hand over: only its own agent runtime's models can be saved for it.
+    if (!metadata.startedAt && input.launch.runtimeKind !== metadata.runtimeKind) {
+      return { kind: "refused", reason: "its conversation has not started yet" };
+    }
     // A unit run of an Org container has no row of its own: its standing is its Org's (`standingOf`).
     const standing = await this.deps.historyCatalogService.standingOf(input.agentRunId);
     if (standing === "absent") return { kind: "refused", reason: "the run's record was not found" };

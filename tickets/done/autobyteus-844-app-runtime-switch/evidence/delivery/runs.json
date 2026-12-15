@@ -1,0 +1,42 @@
+[
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 49505028030,
+    "headSha": "8016b7327c4f6825b1de90de601a3d8f1e5ed447",
+    "name": "Android APK Release",
+    "status": "completed",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49505028030",
+    "workflowName": "Android APK Release"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 49505028031,
+    "headSha": "8016b7327c4f6825b1de90de601a3d8f1e5ed447",
+    "name": "Server Docker Release",
+    "status": "completed",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49505028031",
+    "workflowName": "Server Docker Release"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 49505027990,
+    "headSha": "8016b7327c4f6825b1de90de601a3d8f1e5ed447",
+    "name": "Desktop Release",
+    "status": "completed",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49505027990",
+    "workflowName": "Desktop Release"
+  },
+  {
+    "attempt": 1,
+    "conclusion": "success",
+    "databaseId": 49505028249,
+    "headSha": "8016b7327c4f6825b1de90de601a3d8f1e5ed447",
+    "name": "iOS App Store Connect Release",
+    "status": "completed",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49505028249",
+    "workflowName": "iOS App Store Connect Release"
+  }
+]

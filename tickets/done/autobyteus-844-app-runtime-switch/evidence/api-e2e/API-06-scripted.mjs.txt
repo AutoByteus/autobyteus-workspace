@@ -1,0 +1,6 @@
+# API-06 scripted.mjs probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+process.env.CODEX_APP_SERVER_COMMAND = "/private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs";
+process.env.CODEX_FAKE_MODEL = "gpt-5.6-luna";
+process.env.CODEX_FAKE_STATE = "/private/tmp/ab844-api.qVaOwy/codex-mode.json";
+process.env.CODEX_FAKE_LOG = "/private/tmp/ab844-api.qVaOwy/codex-turns.jsonl";
+process.env.CODEX_FAKE_RESET_AT = new Date(Math.ceil((Date.now() + 3*3600000)/60000)*60000).toISOString();

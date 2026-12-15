@@ -1,0 +1,40 @@
+IMP-12 | macOS Node 22.23.1 | 2026-12-15 | 1cd70f0570 | server: pnpm exec vitest run <paths below> --no-watch --maxWorkers=1
+tests/architecture/others/agent-provider-composition-boundaries.test.ts
+tests/architecture/others/application-framework-boundaries.test.ts
+tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts
+tests/unit/agent-execution/agent-runs/process-run-supervisor-ownership.test.ts
+tests/unit/agent-execution/runtime-switch/standalone-in-place-runtime-switch.test.ts
+tests/unit/agent-execution/turn-failures/turn-failure-claims.test.ts
+tests/unit/agent-org-execution/container/org-units-remote-files-and-renewal.test.ts
+tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts
+tests/unit/api/rest/app-pages/application-page-agent-conversations.test.ts
+tests/unit/application-agent-communication/application-agent-conversation-service.test.ts
+tests/unit/application-engine/application-engine-context-capability-handler.test.ts
+tests/unit/application-engine/application-handler-context-factory.test.ts
+tests/unit/application-orchestration/application-agent-target-authorization-service.test.ts
+tests/unit/application-orchestration/application-conversation-change-validator.test.ts
+tests/unit/application-orchestration/application-orchestration-host-continuation-entries.test.ts
+tests/unit/application-orchestration/application-orchestration-host-service.test.ts
+tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts
+tests/unit/application-orchestration/application-team-input-root-dispatch.test.ts
+tests/unit/application-platform/application-execution-scope.test.ts
+tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+tests/unit/application-platform/application-scope-session-renewal.test.ts
+tests/unit/compositions/failed-turn-continuation-composition.test.ts
+tests/unit/compositions/live-agent-root-of.test.ts
+tests/unit/compositions/required-host-owners.test.ts
+tests/unit/model-routing/conversation-switch-options.test.ts
+tests/unit/node-access/node-route-permissions.test.ts
+tests/unit/run-events/usage-limit-switch-listener.test.ts
+tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts
+tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts
+tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+tests/unit/standalone-agent-run-root/runtime-switch/org-unit-runtime-switch.test.ts
+tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts
+tests/unit/standalone-application-host/host-session-renewal-wiring.test.ts
+tests/unit/standalone-application-host/standalone-application-host-delegation.test.ts
+tests/unit/standalone-application-host/standalone-application-host-lifecycle.test.ts
+ Test Files  35 passed (35)
+      Tests  400 passed (400)
+   Start at  08:07:40
+   Duration  41.04s (transform 5.45s, setup 1.23s, import 20.89s, tests 15.43s, environment 2ms)

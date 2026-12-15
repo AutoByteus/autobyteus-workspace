@@ -1,0 +1,38 @@
+# IMP-01-base | be56b31641 | 2026-12-15T07:30:03Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/user-files/user-file-routes.test.ts --no-watch --reporter=verbose
+# Excerpt: identity (if applicable), cases, failures, totals, exit status.
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 31ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 4ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 5ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: 206 for a Range, the ETag, 304 for it, and Cache-Control no-cache 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 4ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ × tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 5ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ × tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: 416 outside the file, 200 whole otherwise 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: 416 outside the file, 200 whole otherwise 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: 416 outside the file, 200 whole otherwise 1ms
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1797319811000-1797319811449.728-3…' not to be '"25-1797319811000-1797319811449.728-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-files/user-file-routes.test.ts:143:32
+ FAIL  tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+AssertionError: expected '"25-1797319811000-1797319811463.728-3…' not to be '"25-1797319811000-1797319811463.728-3…' // Object.is equality
+ ❯ tests/unit/api/rest/user-files/user-file-routes.test.ts:143:32
+ Test Files  1 failed (1)
+      Tests  2 failed | 22 passed (24)
+   Start at  07:30:04
+   Duration  7.06s (transform 3.70s, setup 200ms, import 5.86s, tests 292ms, environment 0ms)
+# exit 1

@@ -4,6 +4,7 @@ import type { SecretValue } from "../secret-value.js";
 import { providerSecretId } from "./provider-secret-id.js";
 import { ReadOnlySecretVaultStore } from "./read-only-secret-vault-store.js";
 import { readSecretEntry } from "./read-secret-entry.js";
+import { secretId } from "./secret-id.js";
 import type { SecretVaultMetadataRecord } from "./secret-vault-records.js";
 import { SecretVaultError } from "./secret-vault-types.js";
 import {
@@ -89,6 +90,16 @@ export const openVerifiedTestVault = async (
       store.close();
     },
   });
+};
+
+/** Read one entry for a live check, without leaving the vault or its root key open. */
+export const readTestVaultSecret = async (directory: string, id: string): Promise<SecretValue> => {
+  const vault = await openVerifiedTestVault(directory);
+  try {
+    return await readSecretEntry(vault.store, vault.rootKey, vault.metadata, secretId(id));
+  } finally {
+    vault.close();
+  }
 };
 
 /** Reads provider keys from a verified test vault, by provider and slot. */

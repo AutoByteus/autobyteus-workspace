@@ -26,12 +26,15 @@ import type { TeamChangeNoticeSource } from "../../agent-team-execution/membersh
 import type { ApplicationRunOf } from "../../runtime-management/domain/application-owned-run.js";
 import type { ApplicationRunVisibility } from "../../run-history/services/application-run-visibility.js";
 import type { AgentRunMemoryRecorder } from "../../agent-memory/services/agent-run-memory-recorder.js";
+import type { TurnFailureClaims } from "../turn-failures/turn-failure-claims.js";
 
 /** What the host composition gives the process run supervisor: its definitions, owners and dispositions. */
 export type ProcessRunSupervisorInput = Readonly<{
   memoryDir: string;
   /** The process's memory recorder (autobyteus-83 SR-009): it records the runs' failed turns too, and the composition shares it with the continuation's claims. */
   memoryRecorder: AgentRunMemoryRecorder;
+  /** The process's one claim per failed turn over `memoryRecorder`: an application's Continue claims through it too (autobyteus-844). */
+  turnFailureClaims: TurnFailureClaims;
   contextFilePathEnvironment: ContextFilePathEnvironment;
   agentDefinitionService: AgentDefinitionService;
   agentTeamDefinitionService: AgentTeamDefinitionService;
@@ -92,8 +95,8 @@ export type ProcessRunSupervisorInput = Readonly<{
    * The memory port of an agent runtime switch (autobyteus-316), forwarded to the standalone lifecycle. It takes the
    * fresh-session steps of a switch and of a session renewal (autobyteus-599); its hand-over notice comes from a
    * `RuntimeHandoverNoticeService` in `platformInputNotices`, so a composition gives both. Every composition gives it: the
-   * studio uses it for switches and renewals; the standalone application host only for renewals, since it serves no
-   * run-selection surface (only the application backend proxy), so no switch is ever saved there.
+   * studio uses it for switches and renewals; the standalone application host for renewals and for its application's
+   * switches (autobyteus-844), since it serves no run-selection surface of its own.
    */
   runtimeSwitching: RuntimeSwitching;
 }>;
@@ -107,6 +110,7 @@ export const requireProcessRunSupervisorInput = (
     || typeof input.memoryDir !== "string"
     || !input.memoryDir.trim()
     || !input.memoryRecorder
+    || !input.turnFailureClaims
     || !input.contextFilePathEnvironment
     || typeof input.contextFilePathEnvironment.appDataDir !== "string"
     || !input.contextFilePathEnvironment.appDataDir.trim()

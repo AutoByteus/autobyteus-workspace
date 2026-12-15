@@ -22,6 +22,7 @@ describe('ProviderCredentialCatalog', () => {
     { kind: 'modelDiscovery', modelKind: 'llm', providerId: 'AUTOBYTEUS', credentialSlot: 'apiKey' },
     { kind: 'llm', providerId: 'GEMINI', credentialSlot: 'apiKey' },
     { kind: 'media', mediaKind: 'image', providerId: 'ANTHROPIC', credentialSlot: 'apiKey' },
+    { kind: 'search', providerId: 'tavily', credentialSlot: 'apiKey' },
     { kind: 'search', providerId: 'unknown', credentialSlot: 'apiKey' },
   ] as const)('rejects unauthorized provider/subject/slot combinations', (consumer) => {
     expect(() => catalog.resolve(consumer as never)).toThrow('SECRET_CONSUMER_NOT_AUTHORIZED');
@@ -40,6 +41,7 @@ describe('ProviderCredentialCatalog', () => {
   it.each([
     'provider.openai.api-key',
     'test.github.token',
+    'test.tavily.api-key',
     'mcp.not-a-uuid',
     'mcp.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d.extra',
   ])('refuses an mcpServer consumer for %s', (id) => {
@@ -55,6 +57,7 @@ describe('ProviderCredentialCatalog', () => {
   it.each([
     'provider.openai.api-key',
     'test.github.token',
+    'test.tavily.api-key',
     'mcp.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d',
     'app-config.not-a-uuid',
     'app-config.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d.extra',
@@ -66,9 +69,9 @@ describe('ProviderCredentialCatalog', () => {
     expect(() => catalog.resolve({ kind: 'mcpServer', vaultSecretId: 'app-config.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d' as never })).toThrow('SECRET_CONSUMER_NOT_AUTHORIZED');
   });
 
-  it('knows the test-only GitHub token ID (test-vault setup and status) without widening to mcp.* IDs', () => {
-    expect(catalog.isKnownSecretId('test.github.token' as never)).toBe(true);
-    expect(catalog.listFixedSecretIds()).toContain('test.github.token');
+  it.each(['test.github.token', 'test.tavily.api-key'])('knows and lists %s only for test-vault setup and status', (id) => {
+    expect(catalog.isKnownSecretId(id as never)).toBe(true);
+    expect(catalog.listFixedSecretIds()).toContain(id);
     expect(catalog.isKnownSecretId('mcp.0c6f2f0a-5b7e-4c1d-9a2b-3e4f5a6b7c8d' as never)).toBe(false);
   });
 });

@@ -1,0 +1,55 @@
+# API-12 role Tue Dec 15 08:21:41 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env AB_WEB=/private/tmp/ab844-api.qVaOwy/mac/autobyteus-web bash /private/tmp/ab844-api.qVaOwy/electron
+322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/electron.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:94357) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+PACKAGED /private/tmp/ab844-api.qVaOwy/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus iso-57227-035c 57227 57228
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+CONNECTED file:
+
+ × tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 387ms
+   → Cannot read properties of undefined (reading 'url')
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+TypeError: Cannot read properties of undefined (reading 'url')
+ ❯ applicationUrl tests/e2e/page/electron.e2e.test.ts:37:45
+     35|   await page.screenshot({ path: path.join(shotsDir, name), fullPage: t…
+     36| };
+     37| const applicationUrl = (): string => `${web.url}/applications/${encode…
+       |                                             ^
+     38| /** The application's own page: an iframe inside Studio's immersive vi…
+     39| const app = (): Json => page.frameLocator("iframe").first();
+ ❯ ensureEntered tests/e2e/page/electron.e2e.test.ts:87:55
+ ❯ tests/e2e/page/electron.e2e.test.ts:196:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:21:47
+   Duration  6.11s (transform 70ms, setup 0ms, collect 83ms, tests 5.86s, environment 0ms, prepare 45ms)
+
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-57227-035c",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/tmp/ab844-api.qVaOwy/tmp/autobyteus-isolated-root-7V9KUU",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+# exit 1

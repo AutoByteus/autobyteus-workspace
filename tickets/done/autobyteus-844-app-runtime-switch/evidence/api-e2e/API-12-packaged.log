@@ -1,0 +1,41 @@
+# API-12 packaged Tue Dec 15 08:19:54 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env AB_WEB=/private/tmp/ab844-api.qVaOwy/mac/autobyteus-web bash /private/tmp/ab844-api.qVaOwy/electron
+322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/electron.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:90551) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ↓ tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+TypeError: Cannot use 'in' operator to search for 'endpointURL' in undefined
+ ❯ BrowserType.connectOverCDP ../mac/node_modules/.pnpm/playwright-core@1.58.2/node_modules/playwright-core/lib/client/browserType.js:160:39
+ ❯ tests/e2e/page/electron.e2e.test.ts:152:49
+    150|     const setup=readAccessCode(response.split("Access code: ")[1].spli…
+    151|     if(!setup)throw new Error("setup unavailable");
+    152|     browser=await loadBrowser(webDir!).chromium.connectOverCDP(instanc…
+       |                                                 ^
+    153|     const pages=()=>browser.contexts().flatMap((c:Json)=>c.pages());
+    154|     const main=await waitFor("Electron renderer",()=>pages().find((p:J…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 skipped (1)
+   Start at  09:20:00
+   Duration  4.73s (transform 82ms, setup 0ms, collect 100ms, tests 4.43s, environment 0ms, prepare 77ms)
+
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "stop",
+  "error": {
+    "code": "INSTANCE_NOT_FOUND",
+    "message": "No isolated instance with id undefined"
+  }
+}
+# exit 4

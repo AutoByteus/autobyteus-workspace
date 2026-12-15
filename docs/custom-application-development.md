@@ -35,10 +35,15 @@ The four packages always carry the same version. A version records the applicati
 | 0.4.0 | 5 | 7 | 7 | 1 | 1.5.16-beta.7 |
 | 0.4.1 | 5 | 7 | 7 | 1 | 1.5.16-beta.9 |
 | 0.4.2 | 5 | 7 | 7 | 1 | 1.5.17-beta.1 |
+| 0.5.0 | 5 | 7 | 7 | 1 | 1.5.18-beta.1 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
 **0.4.2:** The chat button is a round icon-only button; its state is its accessible name and tooltip. The message hint stays on one line.
+
+**0.5.0:** [Switch models and continue failed turns](#change-the-model-or-continue-a-failed-turn) in application chat.
+`readConversation` now resolves to `ApplicationAgentConversationPage | ApplicationAgentConversationPageV2`.
+Narrow the result before using the new fields. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
@@ -606,11 +611,39 @@ frontend SDK contract 7). Your page shows it and the user can write to it again.
 - **Errors:** `ApplicationAgentTargetError` (from either SDK) has a `code`: `APPLICATION_NOT_AVAILABLE`,
   `TARGET_NOT_AVAILABLE`, `INVALID_TARGET` or `RUN_NOT_RESTORED`.
 
+### Change the model or continue a failed turn
+
+The frontend SDK requests version 2 of the conversation. From SDK 0.5.0, the resolved type of
+`readConversation` is `ApplicationAgentConversationPage | ApplicationAgentConversationPageV2`.
+Use `"version" in page && page.version === 2` before reading the new fields. A version 2 page adds:
+
+- `model`, the conversation's launch (or `null` without a stored launch);
+- `failure` on `TURN_FAILURE` entries, including the facts for the card;
+- `NOTICE` entries for `MODEL_CHANGED` and `CONTINUED`. Handle these in exhaustive entry renderers.
+
+Older nodes still return the original page. Older panels on an updated node still get that page too.
+This is negotiated per read, not a change to frontend contract 7.
+
+Use the panel below for the default controls. If building your own, the methods on `client.agentCommunication` are:
+
+- `switchOptions(address, turnId)` reads runnable models and an optional suggestion. For a failed turn, pass its
+  ID: the failed model is excluded. Without alternatives, offer Continue on the current model.
+- `switchModel(address, { from, to, turnId })` checks the model the user saw against the node's current choice.
+  Pass `turnId: null` for a change from the header. A switch on a quiet conversation sends nothing. The new
+  choice can be edited before the next message and does not change defaults or other Team members.
+- `continueTurn(address, turnId)` asks the agent to continue, **not** to run a copy of the user's message.
+  After a requested switch, proceed only on `SWITCHED`. Reopen and reconnect to follow the new turn.
+  Only `ACCEPTED` starts it; if another device claimed it, refresh the page instead of retrying.
+  A switch that succeeded stays in effect even if continuation fails.
+
 ### The chat panel
 
 `@autobyteus/application-frontend-sdk/agent-chat` gives your page a ready-made chat with one conversation:
 a round chat button (its label is its name and tooltip), a panel docked on wide pages and a sheet on narrow ones, the stored conversation with earlier pages on scroll, live
-text and tool steps, a waiting message while the agent works, Stop, and an error box with Try again.
+text and tool steps, a waiting message while the agent works, and Stop. On a switching-capable conversation,
+the header shows the model and lets you change it while idle. The current failed turn offers Continue and
+Switch model, with the reset time when known. Earlier cards keep their explanation but lose their actions.
+A refused send before a turn starts still offers Try again.
 
 ```ts
 import { mountAgentChat } from "@autobyteus/application-frontend-sdk/agent-chat";
@@ -628,7 +661,15 @@ chat.open();
 ```
 
 By default a message reopens the binding, connects and sends; give `send` (and `stop`) when your backend owns that, for
-example to queue work. After a turn the panel reads the stored conversation. It also reads once when the live
+example to queue work. With a custom `send`, also supply `conversation.continueTurn({ turnId, from, switchTo })`
+to opt in to switching. This callback returns `{ switched, continued }` (use `null` for a step not attempted).
+Use your backend's work queue. When `switchTo` is not null, call
+`context.agentExecution.switchModel({ address, from, to: switchTo, turnId })` first. Stop on any outcome
+other than `SWITCHED`. Reopen, follow the binding and call `context.agentExecution.continueTurn({ address, turnId })`.
+Check for these optional capabilities before using them. On older nodes or without the callback for a custom
+sender, the panel keeps Try again rather than bypassing the application.
+
+After a turn the panel reads the stored conversation. It also reads once when the live
 connection closes, so a turn that finished before the panel connected still appears, including a failure. The
 panel does not reconnect automatically. If the connection drops during ongoing work, reload to see later changes.
 `setConversation` switches to another binding, and `addNote` shows a line of your own (not stored). The

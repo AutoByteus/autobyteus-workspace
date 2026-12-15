@@ -2,6 +2,10 @@ import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-in
 import type { CollaborationMemberExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import type { ApplicationExecutionProducer } from "@autobyteus/application-sdk-contracts";
 import type { AgentTeamAddress } from "../../agent-collaboration/domain/agent-team-address.js";
+import type { AgentRuntimeSwitchOutcome } from "../../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
+import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
+import type { ApplicationConversationRun, ApplicationConversationRuns } from "../../agent-execution/runtime/application-conversation-runs.js";
+import type { InPlaceRuntimeSwitchInput, InPlaceRuntimeSwitchResult } from "../../agent-execution/services/standalone-in-place-runtime-switch.js";
 import type { ApplicationRunAccess } from "../../agent-execution/runtime/application-run-access.js";
 import type { AgentRunTerminationResult, CreateAgentRunInput } from "../../agent-execution/services/agent-run-service.js";
 import type { TeamMemberAgentMemoryLocation } from "../../agent-memory/domain/agent-memory-location.js";
@@ -72,6 +76,12 @@ export interface ApplicationAgentExecution {
   prepareIdleShutdown(runId: string): Promise<RunIdleShutdownPreparation>;
   /** Interrupts the live run's current turn; nothing when it is not live or no turn runs. */
   interruptAgentRun(runId: string): Promise<void>;
+  /** The runtime switch's checks, without writing: `null` when it would switch (autobyteus-844). */
+  checkRuntimeSwitch(input: InPlaceRuntimeSwitchInput): Promise<Exclude<InPlaceRuntimeSwitchResult, { kind: "switched" }> | null>;
+  /** Switches the stopped run's runtime and model; its next input applies it. */
+  switchRuntimeInPlace(input: InPlaceRuntimeSwitchInput): Promise<InPlaceRuntimeSwitchResult>;
+  /** Continues the run's failed turn on its current model, restoring the run when needed. */
+  continueFailedTurn(runId: string, turnId: string): Promise<ContinueOutcome>;
   observeAgentRunLifecycle(
     runId: string,
     listener: (event: ObservedRunLifecycleEvent) => void,
@@ -97,12 +107,25 @@ export interface ApplicationTeamExecution {
   prepareIdleShutdown(teamRunId: string): Promise<RunIdleShutdownPreparation>;
   /** Interrupts one member's current turn; nothing when the Team run is not live or no turn runs. */
   interruptTeamMember(teamRunId: string, memberRunId: string): Promise<void>;
+  /** Switches one member of the live Team run and posts nothing; the other members keep running (autobyteus-844). */
+  switchMemberRuntime(
+    teamRunId: string,
+    memberRunId: string,
+    input: Omit<InPlaceRuntimeSwitchInput, "agentRunId">,
+  ): Promise<AgentRuntimeSwitchOutcome>;
+  /** Continues one member's failed turn on its current model, restoring the Team run when needed. */
+  continueMemberTurn(teamRunId: string, memberRunId: string, turnId: string): Promise<ContinueOutcome>;
   observeTeamRunLifecycle(
     teamRunId: string,
     listener: (event: ObservedRunLifecycleEvent) => void,
   ): Promise<(() => void) | null>;
   requireLiveTeamMember(identity: CollaborationMemberExecutionIdentity): Promise<void>;
 }
+
+export type { ApplicationConversationRun, InPlaceRuntimeSwitchInput };
+
+/** What a conversation's run is now, and whether a failed turn of it can be continued (autobyteus-844). */
+export type ApplicationExecutionConversationRuns = Pick<ApplicationConversationRuns, "factsOf" | "failureStateOf" | "continuableTurnOf">;
 
 export interface ApplicationExecutionStreaming {
   attach(

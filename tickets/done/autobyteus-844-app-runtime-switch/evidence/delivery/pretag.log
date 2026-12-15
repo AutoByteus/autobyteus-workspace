@@ -1,0 +1,48 @@
+## HEAD (no branch)
+?? autobyteus-application-backend-sdk/dist/
+?? autobyteus-application-frontend-sdk/dist/
+?? autobyteus-application-sdk-contracts/dist/
+ba2c8579a14ceca5812db01e47e2506d924bedbb
+ba2c8579a1 Merge autobyteus-844: change the model and continue a failed turn in application chat
+1afbb5246d Merge autobyteus-111: stabilize user file ETag tests across timestamp resolutions
+fcd90015af Merge autobyteus-110: isolate update schema defaults and read-only app config tests
+/private/tmp/del844/licensing-tag.log: python3 scripts/check_licensing.py
+10:05  up 2 days,  2:54, 8 users, load averages: 42.50 63.90 59.48
+10
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9959
+/private/tmp/del844/hygiene-tag.log: python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 124401
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+secret gate: scanning 68 commit(s) in v1.5.17..HEAD
+secret gate: PASS (no secrets found)
+e30029d839b1411368f90525f846fb4473e07c85b239265961c625a9ee8c7675  /private/tmp/del844/catalog/expected
+e30029d839b1411368f90525f846fb4473e07c85b239265961c625a9ee8c7675  /private/tmp/del844/catalog/actual
+extensions-catalog.json
+extensions-catalog.json.sig
+917e7abb837baaab23aa6e875554e52f9487169ed0038b7843fa5cc0752ab3de  /private/tmp/del844/listing/expected
+917e7abb837baaab23aa6e875554e52f9487169ed0038b7843fa5cc0752ab3de  /private/tmp/del844/listing/actual
+applications-listing.json
+applications-listing.json.sig
+voice-input
+/private/tmp/del844/listing-probe.log: node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+url: https://github.com/AutoByteus/autobyteus-applications/releases/download/listing/applications-listing.json
+status: verified entries: 2
+  autobyteus/proofline 0.3.1
+  autobyteus/lead-radar 1.2.2
+PASS: a built node verifies the released listing
+/private/tmp/del844/smoke.log: env HOME=/Users/normy USER=normy LOGNAME=normy python3 scripts/release_smoke.py
+10:10  up 2 days,  2:59, 8 users, load averages: 98.35 76.90 65.60
+Desktop signing code to tag: 2be8978256
+Desktop signing witness: {
+  fingerprint: 'e26a2e7404817c8277f6d64d2bd77e40852c172f576f18ebd673a4070ad9debe',
+  tag: 'v1.5.17',
+  sha: '875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6',
+  runId: 49483165806,
+  attempt: 1,
+  signingCode: '2be8978256'
+}

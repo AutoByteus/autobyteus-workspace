@@ -1,0 +1,83 @@
+# IMP-05-mutations | db7ec490f2 | 2026-12-15T07:34:51Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/etag-111-5hzfkE/mutate
+## ctimeMs: private bind mount, one line replaced
+--- autobyteus-server-ts/src/api/rest/user-file-reply.ts	2026-12-15 07:22:14.931363023 +0000
++++ /tmp/etag-111-5hzfkE/ctimeMs.ts	2026-12-15 07:34:51.589708008 +0000
+@@ -34 +34 @@
+-  `"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-${stat.ino}"`;
++  `"${stat.size}-${stat.mtimeMs}-0-${stat.ino}"`;
+run 1 exit 1: Tests 8 failed | 17 passed (25)
+  F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  the version tells apart a change of modification time, change time or inode alone
+run 2 exit 1: Tests 8 failed | 17 passed (25)
+  F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  the version tells apart a change of modification time, change time or inode alone
+run 3 exit 1: Tests 8 failed | 17 passed (25)
+  F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  the version tells apart a change of modification time, change time or inode alone
+caught ctimeMs in 3/3; clean outside namespaces
+## ino: private bind mount, one line replaced
+--- autobyteus-server-ts/src/api/rest/user-file-reply.ts	2026-12-15 07:22:14.931363023 +0000
++++ /tmp/etag-111-5hzfkE/ino.ts	2026-12-15 07:35:10.863731003 +0000
+@@ -34 +34 @@
+-  `"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-${stat.ino}"`;
++  `"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-0"`;
+run 1 exit 1: Tests 3 failed | 22 passed (25)
+  F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  the version tells apart a change of modification time, change time or inode alone
+run 2 exit 1: Tests 2 failed | 23 passed (25)
+  F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  the version tells apart a change of modification time, change time or inode alone
+run 3 exit 1: Tests 1 failed | 24 passed (25)
+  the version tells apart a change of modification time, change time or inode alone
+caught ino in 3/3; clean outside namespaces
+## mtimeMs: private bind mount, one line replaced
+--- autobyteus-server-ts/src/api/rest/user-file-reply.ts	2026-12-15 07:22:14.931363023 +0000
++++ /tmp/etag-111-5hzfkE/mtimeMs.ts	2026-12-15 07:35:29.197731011 +0000
+@@ -34 +34 @@
+-  `"${stat.size}-${stat.mtimeMs}-${stat.ctimeMs}-${stat.ino}"`;
++  `"${stat.size}-0-${stat.ctimeMs}-${stat.ino}"`;
+run 1 exit 1: Tests 1 failed | 24 passed (25)
+  the version tells apart a change of modification time, change time or inode alone
+run 2 exit 1: Tests 1 failed | 24 passed (25)
+  the version tells apart a change of modification time, change time or inode alone
+run 3 exit 1: Tests 1 failed | 24 passed (25)
+  the version tells apart a change of modification time, change time or inode alone
+caught mtimeMs in 3/3; clean outside namespaces
+## wait: private bind mount, one line replaced
+--- autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts	2026-12-15 07:30:27.470305288 +0000
++++ /tmp/etag-111-5hzfkE/wait.ts	2026-12-15 07:35:47.632937006 +0000
+@@ -151 +151 @@
+-      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body), true);
++      const inPlace = rewrite((body) => fs.writeFileSync(filePath, body));
+run 1 exit 1: Tests 2 failed | 23 passed (25)
+  F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+run 2 exit 1: Tests 3 failed | 22 passed (25)
+  F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+run 3 exit 1: Tests 2 failed | 23 passed (25)
+  F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+  F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced
+caught wait in 3/3; clean outside namespaces
+# exit 0

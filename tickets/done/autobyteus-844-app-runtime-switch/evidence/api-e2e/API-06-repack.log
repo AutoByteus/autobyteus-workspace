@@ -1,0 +1,11 @@
+# API-06 repack Tue Dec 15 08:06:45 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env COPYFILE_DISABLE=1 bash /private/tmp/ab844-api.qVaOwy/repack
+
+> @autobyteus/lead-radar@1.2.2 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.2.2.tar.gz
+sha256 322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2
+/private/tmp/ab844-api.qVaOwy/metadata/before.tar.gz sidecars 22
+release/lead-radar-1.2.2.tar.gz sidecars 0
+Identical application files: 13
+# exit 0

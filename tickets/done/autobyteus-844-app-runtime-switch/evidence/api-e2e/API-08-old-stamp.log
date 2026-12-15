@@ -1,0 +1,10 @@
+# API-08 old-stamp Tue Dec 15 07:41:07 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/old/autobyteus-server-ts; env -i bash -ec mkdir -p ../autobyteus-web; git -C "$W" show v1.5.17:autobyteus-web/package.json > ../autobyteus-web/package.json; node scripts/write-release-identity.mjs; node scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs; cat dist/release-identity.json; node -e "require(\"node:assert\").equal(require(\"./dist/release-identity.json\").version,\"1.5.17\")"
+AgentFactory (Singleton) initialized.
+(node:92010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+{
+  "version": "1.5.17"
+}
+# exit 0

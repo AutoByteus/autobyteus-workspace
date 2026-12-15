@@ -1,0 +1,42 @@
+# API-06 upgrade Tue Dec 15 08:06:19 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/lr; env -i env AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/ab844-api.qVaOwy/lr110/release/lead-radar-1.1.0.tar.gz bash /private/tmp/ab844-api.qVaOwy/lr-run upgrade tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts
+16b7173c37718c96fc4f00def3a4e02078dba7858f8da32d8f7a8a8e892578f6  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:50754) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads
+API-09 applications listed by the new node before the 1.2.0 install: []
+
+ × tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads 7420ms
+   → {"code":"APPLICATION_PACKAGE_REFUSED","message":"The package must hold exactly one application folder under applications/."}: expected 400 to be 200 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads
+AssertionError: {"code":"APPLICATION_PACKAGE_REFUSED","message":"The package must hold exactly one application folder under applications/."}: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts:171:60
+    169|     console.log("API-09 applications listed by the new node before the…
+    170|     const replaced = await installFile(release120, true);
+    171|     expect(replaced.status, JSON.stringify(replaced.body)).toBe(200);
+       |                                                            ^
+    172|     expect(replaced.body.replaced).toBe(true);
+    173|     applicationId = await leadRadarId();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:06:20
+   Duration  7.72s (transform 60ms, setup 0ms, collect 67ms, tests 7.50s, environment 0ms, prepare 41ms)
+
+# exit 1

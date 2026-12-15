@@ -42,12 +42,23 @@ export class TurnFailureClaims {
     // A just-emitted failure is visible to the claim once its record is written. Everything after this wait is one
     // synchronous step, so two clicks never both pass the check below.
     await this.records.whenPersisted(runId);
-    if (this.hasContinued(runId, turnId) || this.claims.get(runId) === turnId) return { kind: "already_continued" };
-    const state = turnFailureStateOf(memoryDir, turnId);
-    if (state.kind === "continued") return { kind: "already_continued" };
-    if (state.kind !== "open") return { kind: "not_continuable" };
+    const state = this.check(runId, turnId, memoryDir);
+    if (state !== "open") return { kind: state };
     this.claims.set(runId, turnId);
     return { kind: "claimed", turnId };
+  }
+
+  /** What a claim of `turnId` would answer now, without taking it (an app's switch asks only this). */
+  async stateOf(runId: string, turnId: string, memoryDir: string): Promise<"open" | "already_continued" | "not_continuable"> {
+    await this.records.whenPersisted(runId);
+    return this.check(runId, turnId, memoryDir);
+  }
+
+  /** The turn whose failure a continue can take now, or null; nothing is claimed (an app's conversation read). */
+  async continuableTurnOf(runId: string, memoryDir: string): Promise<string | null> {
+    await this.records.whenPersisted(runId);
+    const open = openTurnFailureOf(memoryDir);
+    return open && !this.isTaken(runId, open.turnId) ? open.turnId : null;
   }
 
   /**
@@ -59,7 +70,7 @@ export class TurnFailureClaims {
     const memoryDir = this.records.memoryDirOf(runId);
     const open = memoryDir ? openTurnFailureOf(memoryDir) : null;
     if (!open) return { kind: "not_continuable" };
-    if (this.hasContinued(runId, open.turnId) || this.claims.get(runId) === open.turnId) return { kind: "already_continued" };
+    if (this.isTaken(runId, open.turnId)) return { kind: "already_continued" };
     this.claims.set(runId, open.turnId);
     return { kind: "claimed", turnId: open.turnId };
   }
@@ -77,7 +88,15 @@ export class TurnFailureClaims {
     if (this.claims.get(runId) === turnId) this.claims.delete(runId);
   }
 
-  private hasContinued(runId: string, turnId: string): boolean {
-    return this.continued.get(runId)?.has(turnId) ?? false;
+  private check(runId: string, turnId: string, memoryDir: string): "open" | "already_continued" | "not_continuable" {
+    if (this.isTaken(runId, turnId)) return "already_continued";
+    const state = turnFailureStateOf(memoryDir, turnId);
+    if (state.kind === "continued") return "already_continued";
+    return state.kind === "open" ? "open" : "not_continuable";
+  }
+
+  /** A continue holds the failure, or already took it. */
+  private isTaken(runId: string, turnId: string): boolean {
+    return this.claims.get(runId) === turnId || (this.continued.get(runId)?.has(turnId) ?? false);
   }
 }

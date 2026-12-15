@@ -1,0 +1,9 @@
+# API-08 old-build probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -euo pipefail
+mkdir -p "$R/old"
+cd "$W"
+git rev-parse 'v1.5.17^{commit}'
+git archive v1.5.17 -- package.json pnpm-lock.yaml pnpm-workspace.yaml scripts test-support autobyteus-server-ts autobyteus-ts autobyteus-{agent-presentation,team-stream,collaboration-stream,application-sdk}-contracts autobyteus-application-backend-sdk | tar -x -C "$R/old"
+cd "$R/old"
+pnpm --filter 'autobyteus-server-ts...' install --offline --frozen-lockfile --store-dir /Users/normy/Library/pnpm/store/v10 --child-concurrency=1
+npm_config_workspace_concurrency=1 pnpm -C autobyteus-server-ts build

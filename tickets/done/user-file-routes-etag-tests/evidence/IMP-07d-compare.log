@@ -1,0 +1,19 @@
+# IMP-07d-compare | db7ec490f2 | 2026-12-15T08:52:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# python3 /tmp/etag-111-5hzfkE/compare.py
+IMP-12-unit-suite-after.excerpt.log 2 failed | 1252 passed | 5 skipped (1259) 4 failed | 10881 passed | 15 skipped (10900)
+Previously failing in target: 3
+Unrelated inherited failure: tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+IMP-07a-suite.log 1 failed | 1253 passed | 5 skipped (1259) 1 failed | 10885 passed | 15 skipped (10901)
+a target: 25 passed, new failures: [] other baseline failures absent: []
+Non-target failures identical to baseline? True
+Timeout lines: []
+IMP-07b-suite.log 2 failed | 1252 passed | 5 skipped (1259) 2 failed | 10884 passed | 15 skipped (10901)
+b target: 25 passed, new failures: ['tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005'] other baseline failures absent: []
+Non-target failures identical to baseline? False
+Timeout lines: ['Error: Test timed out in 5000ms.']
+IMP-07c-suite.log 2 failed | 1252 passed | 5 skipped (1259) 2 failed | 10884 passed | 15 skipped (10901)
+c target: 25 passed, new failures: ['tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority'] other baseline failures absent: []
+Non-target failures identical to baseline? False
+Timeout lines: ['Error: Test timed out in 5000ms.']
+Three runs: target passed, +1 case, unchanged skip count. Failure differences listed above.
+# exit 0
