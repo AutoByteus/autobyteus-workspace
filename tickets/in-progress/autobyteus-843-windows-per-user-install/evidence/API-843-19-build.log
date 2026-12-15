@@ -1,0 +1,34 @@
+# API-843-19 / 8a56e6876f / 2026-12-15 14:29:07 UTC / macOS client + Windows x64 WSL2 mirrored
+# gh workflow run release-desktop.yml --ref e2e/843-phone-validation -f publish_release=false; gh run view; verify artifacts, NSIS payload and WSL manifest
+{"conclusion":"success","event":"workflow_dispatch","headBranch":"e2e/843-phone-validation","headSha":"8a56e6876f7c166a5c39444c5088b9bef2cf8588","url":"https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49556066528"}
+Resolve Release Metadata	completed	success
+Build Windows x64	completed	success
+Build Linux x64	completed	success
+Build macOS ARM64	completed	success
+Build Linux ARM64	completed	success
+Build and verify Windows Linux archive	completed	success
+Build macOS Intel x64	completed	success
+Sign authenticated Linux desktop releases	completed	skipped
+Publish GitHub Release	completed	skipped
+2026-12-15T14:06:53Z job 152584219922 artifact windows-x64 16888297007 144036533 sha256:2f24fad79604ba3d4a26994b0822a0f4dd311c1d3afa44403451cbadebfb9856
+AutoByteus_personal_windows-1.5.18-beta.2.exe 144286978
+latest.yml 375
+2026-12-15T14:07:24Z windows-x64 ZIP verified and unpacked
+2026-12-15T14:09:31Z job 152584220125 artifact wsl-x64 16888725638 2777701427 sha256:f7498677f99f3e925330f2dfe0c5fad056ad5dd29235c09f339d97ae1f08fb89
+autobyteus-wsl-1.5.18-beta.2-x64.json 573
+autobyteus-wsl-1.5.18-beta.2-x64.tar.gz.001 1900000000
+autobyteus-wsl-1.5.18-beta.2-x64.tar.gz.002 877700310
+2026-12-15T14:28:51Z wsl-x64 ZIP verified and unpacked
+2026-12-15T14:28:53Z part autobyteus-wsl-1.5.18-beta.2-x64.tar.gz.001 1900000000 verified
+2026-12-15T14:28:53Z part autobyteus-wsl-1.5.18-beta.2-x64.tar.gz.002 877700310 verified
+2026-12-15T14:28:53Z joined 2777700310 fdd502ab9668613fba8c58fd520b92b4fe93ebbdbbad6033c5c0490a8f238c63 verified, unpackedBytes 6968217600
+2026-12-15T14:28:53Z ok
+installer AutoByteus_personal_windows-1.5.18-beta.2.exe 144286978 bytes, SHA-512 matches latest.yml
+payload 143445729 bytes, 103 entries; resources/server entries: 0
+{
+  "isolatedLaunchContract": 2
+}
+67f290aec1f5d3ea329e12d9982c9ed44b3a1464e4e16ac28ea3dce7a8fa5b9b  copy.tar
+5fb7568ebf2cd1e3547c23f471c53714b0b197ec5fefd7a2256dda74fbb3de2d  copy/AutoByteus.exe
+19d306db9c014e8b922d4ad8c96c468e2b6f27fde0f4bfb996afadc8f82b87d8  copy/resources/app.asar
+b7369fd2a24bfef518373e7ffc57bcb336c0412c8cbf73a1af430e44e6a76060  launch.cjs

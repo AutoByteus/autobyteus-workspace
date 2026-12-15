@@ -94,6 +94,52 @@ None by API/E2E. Existing changes reviewed upstream: web `scripts/__tests__/buil
 | WSL scratch | Yes | 13 removed. 16: two isolated test databases in RAM, both children stopped, private RAM and temporary directories removed. |
 | Temporary build branch / Mac scratch and detached gate worktree | Yes | Detached worktree removed. Removed temporary branch at verified SHA 683b513103 and local scratch; retained only ticket evidence. CI artifacts follow workflow retention. |
 
-## Latest authoritative result
+## Round 1 result (historical)
 
 **Pass — 95%, API-REV-001, broader validation Required and completed.** All eight ACs supported, no applicable category below 90%, no evidence-decision request. No in-scope failures outstanding. DEC-6 residual and user-only post-beta phone path above. The existing native-input-history failure remains assigned separately. Desktop build 49522903039 succeeded on attempt 2. This is branch evidence, not proof of the later merge or a release. The target advanced during the run; delivery must use the current target, check overlap and apply integrated gates before tagging. Next: proportional test review on the reviewed route.
+
+## Round 2 — API-REV-002 (current)
+DR-001/P-9, SR-006, IR-004, CRR-005. Reviewed Small / High. Cases 01–17 above retained as scoped in investigation; do not infer desktop readiness from 13/16. Same evidence folder. Base f16a53a1cc includes beta.2. No new base merge in this round.
+
+### Cases — 2026-12-15 UTC
+From ticket worktree root on macOS, commit 8a56e6876f (product 0ffa2532f8), unless specified. Evidence names relative to the same evidence folder above. Cases 01–17 retained for changes 1–6 only: IR-004 touches none of their product files. P-9 was not proven by them and needs its own desktop and peer cases.
+
+| API-843- | Kind / scope | Command or step and environment | Result, evidence and notes |
+|---|---|---|---|
+| 18 | Reused / AC-9 | IMP-15 Vitest web focused; IMP-16 group + gates; IMP-17 Chromium fixture, exact invocations in headers and IMP-17-fixture.md | Pass. IMP-15-readiness.log (5 red before, 67 green after), IMP-16-gates.log (611 web including these, 116 script), IMP-17-panel.log, IMP-17-ready.png and IMP-17-off.png (selected with QR action vs disabled). No non-ticket paths in git diff 0ffa2532f8..8a56e6876f. These cover resolver, store, panel and Serve preference; no claim of actual Windows reachability. |
+| 25 | Repository / gates | Clean detached tree, installed modules linked; pnpm check:module-cycles --ticket then pnpm check:test-catalog | Pass. API-843-25-static.log: target and base origin/personal f16a53a1cc, candidate 8a56e6876f, no findings or warnings, 3626 files in 65 groups. Tree removed. |
+| 19 | Real build / AC-10 | gh workflow run release-desktop.yml --ref e2e/843-phone-validation -f publish_release=false; verify run SHA, gh api artifact ZIPs, match installer SHA-512 to latest.yml and WSL part and combined SHA-256 to manifest. Extract intact app-64.7z with bsdtar. | Pass. API-843-19-build.log: 49556066528 success, no publish; Windows 16888297007, WSL 16888725638. Version string beta.2; identify test by SHA, not label. App asar 19d306db…; joined 2777700310 bytes fdd502ab…. |
+| 20 | Real Windows, setup / AC-10 | PowerShell via SSH. Verified free root, task, ports, registration and original app first. Installed unpacked CI payload without patching under D:\ab843-phone; verified remote hashes. wsl.exe --import AutoByteus-E2E-02ee760b2f7f64770a68 under profile’s distribution folder with matching archive --version 2. Run copy\AutoByteus.exe from limited interactive task, AUTOBYTEUS_ELECTRON_LAUNCH_PROFILE=e2e, AUTOBYTEUS_ELECTRON_DATA_ROOT=D:\ab843-phone\profile, AUTOBYTEUS_ELECTRON_SERVER_PORT=42817. | Pass. API-843-20-install.log: matching hashes, medium integrity, contract 2, PID 11212 owns loopback CDP 42818, two running distributions, wslinfo --networking-mode mirrored, loopback response 200. Deliberate variation from round 1: side-by-side installation of the same files the installer writes, not running NSIS over the active beta.2. No replacement, migration or re-test of the installer wizard. |
+| 21 | Real Windows UI / AC-10 | Playwright over SSH to test-only CDP, Nodes → Phone Setup → Advanced. Observe renderer requests and screenshot panel before showing a code. | Pass. API-843-21-panel.png: selected green Tailscale, Recommended, enabled Turn on and show QR code, default 443 command (no --https override) and free-port caution. API-843-21-panel.log: one HTTPS .ts.net status request, no LAN or tailnet IP self-probe, Serve status unreadable. No Serve command executed. Phone access initially off is distinct from readiness. |
+| 22 | Real peer / AC-10 | Mac, route -n get 100.94.167.5, curl --noproxy '*' --interface 100.127.30.107 to status. Click QR, decode rendered SVG in memory, use mobileNodeSessionStore protocol over direct node:http socket bound to that source, validate peer on every response. Reopen panel for active devices and revoke only API843-Test-Mac. | Pass. API-843-22-pair.log: utun6, session 201 acknowledged HTTP, independent OpenCV scan matches, both origins http://100.94.167.5:42817. GraphQL anonymous 401, POST /rest/remote-access/pairing-exchanges 201, bearer POST /graphql PhoneCredentialCheck 200 Query without errors, active device labelled Tailscale, then zero active and same credential 403 REMOTE_ACCESS_DEVICE_REVOKED. API-843-22-probe.txt: temporary source excerpt for cases 22/23, paths generalized. No proxy, LAN, SSH data path, redirect or stored credential; SSH for UI only. |
+| 23 | Real Windows / AC-10 | Select Same Wi-Fi or LAN separately. Allow in isolated profile and generate code; scan as in 22, check mirrored help, close and forget. | Pass. API-843-23-WiFi.png: allow action and Tailscale still recommended. API-843-23-wifi.log: POST 201, scan http://192.168.2.137:42817, help and cleanup. Tab and code test, no LAN pairing. Both screenshots mask text containing the machine name and predate the respective QR. |
+| 24 | Restore / AC-10 | Turn off isolated phone access; window.close(), close SSH control master, verify task idle, guest registry path, root marker and no test processes or ports. wsl.exe --unregister only the test name, unregister owned task and remove owned root. Compare PowerShell preflight, remove validation ref using SHA lease, delete Mac scratch. | Pass. API-843-24-restore.log vs 20: app exit 0, root/task absent, no test ports or WSL registration, installed HKCU beta.2 PID 2492, creation time and both hashes unchanged. Original AutoByteus WSL running. Neither firewall nor Serve changed. No user app restart or test data in original profile. CI artifacts follow normal retention. |
+
+### Acceptance-Criteria Proof — round 2
+
+| Criterion | Cases | Result and boundary |
+|---|---|---|
+| AC-1…8 | 01–17 | Proven for unchanged changes 1–6, with the original limitations and DEC-6 above. AC-8 only proves the node side. |
+| AC-9 | 18, 21–23 | Proven. Mirrored embedded IP fallback, no self-check, HTTPS retained and preferred only for matching node, no Tailscale fact and non-mirrored / remote / Docker controls. Unit and store checks supply the working-Serve and other mode variants. |
+| AC-10 | 19–24 | Proven. The PC did not select its own Serve name; the actual QR carried its tailnet IP. A separate Mac using that QR, not the desktop itself, completed pairing, authenticated and lost access on revocation. Same Wi-Fi separate, original copy intact. No inference about other Serve configurations or a physical phone app. |
+| AC-11 | Delivery after beta.3 | Not tested here / not yet proven. Explicit release-stage check in design, not an API-stage gate. The running beta.2 is not evidence of the released fix. Verify the updated installed app on this PC read-only after release. |
+
+### Confidence and broader validation — round 2
+
+**Required and completed**: the mocked probe and panel can pass even if the packaged app cannot make a usable code or a peer cannot reach it. Use the actual PC + isolated release-workflow app + mirrored WSL and a separate tailnet client (19–24). No live provider keys, configuration of Serve or phone hardware needed. Scores after repository checks assess change 7 before real proof; final scores include retained round 1 risks.
+
+| Category | Repository | Final | Evidence and remaining limit |
+|---|---:|---:|---|
+| Requirements and acceptance criteria | 50% | 95% | 18 plus direct AC-10; staged release check remains Delivery’s. |
+| Changed-boundary directness | 75% | 100% | 18 exercises resolver/store; 21–23 execute actual desktop and real routes. |
+| Cross-boundary realism | 50% | 95% | 20–23; Mac implements the phone protocol, not an installed mobile client. |
+| Environment, identity and fixture | 50% | 95% | Real PC, WSL and peer, isolated profile and port rather than personal install. |
+| Failure, edge, lifecycle and recovery | 75% | 95% | 18 negative controls, 22 unauthorized and revoked reads, 24 restoration. No live Serve reconfiguration. |
+| User surface / desktop | 50% | 95% | 21, 23 packaged UI, with working HTTPS variant covered by fixture only. |
+| Durable regressions | 95% | 90% | Red-to-green resolver/store/panel cases retained. Combined score capped by round 1 installer fixture limit; no permanent two-machine fixture. |
+
+Repository mean 445/7 = 63.6%; final 665/7 = **95%**. No applicable category below 90%. No unresolved API-stage blocker or evidence decision. Durable regression coverage unchanged here: keep IR-004 phoneConnectionWays.spec.ts, phoneAccessStore.spec.ts and PhonesPanel.spec.ts. The temporary Mac probe is evidence, not a catalog change.
+
+### Latest authoritative result
+
+**Pass — API-REV-002, 95%, Small / High, reviewed route; request proportional test review.** P-9 resolved on the reviewed build, not a release claim. Target advanced to 0c6fd3a63b during validation, including phone dictation and shellBridge changes. No base merge here. Delivery should check overlap, rerun applicable integration gates on the actual merge, and retain AC-11 for the released copy.

@@ -1,0 +1,47 @@
+# API-843-24 / 8a56e6876f / 2026-12-15 14:37:29 UTC / macOS client + Windows x64 WSL2 mirrored
+# Turn off isolated Phone access, close app, verify ownership, unregister and remove test resources, compare PC baseline
+2026-12-15T14:37:31.533Z test phone access off, empty active list; closing isolated window
+2026-12-15T14:35:51.182Z medium integrity; profile=e2e, WSL=AutoByteus-E2E-02ee760b2f7f64770a68 contract=2 server=42817
+2026-12-15T14:35:51.285Z app PID 11212
+test app present: True
+listen 127.0.0.1 42818 pid 11212
+task Running
+WSL list: NAME                                   STATE           VERSION
+
+* AutoByteus                             Running         2
+
+  AutoByteus-E2E-02ee760b2f7f64770a68    Running         2
+Exit request sent.
+2026-12-15T14:35:51.182Z medium integrity; profile=e2e, WSL=AutoByteus-E2E-02ee760b2f7f64770a68 contract=2 server=42817
+2026-12-15T14:35:51.285Z app PID 11212
+2026-12-15T14:37:35.099Z app exit 0
+test app present: False
+task Ready
+WSL list: NAME                                   STATE           VERSION
+
+* AutoByteus                             Running         2
+
+  AutoByteus-E2E-02ee760b2f7f64770a68    Stopped         2
+root links: 0
+Removed AutoByteus-E2E-02ee760b2f7f64770a68, ab843-phone, D:\ab843-phone
+interactive session same user: True
+root in use: False task in use: False
+WSL list: NAME          STATE           VERSION
+
+* AutoByteus    Running         2
+C free GiB: 49
+D free GiB: 131
+ports used: 0
+rule exists: 0 filter available: True
+node version v24.13.0
+App: 6 processes
+HKCU AutoByteus 1.5.18-beta.2
+original non-child count 1
+original main PID 2492 created 2026-12-15T13:08:56.6183420Z
+original exe sha256 C21BFEE0D230FA06C678506543278315CB54D0092E682F1FFB919E2860D2F660
+original asar sha256 8795184DC4E10C4F0256201DA9E467ABDDCB3975A1078FAC54F046227A153C39
+WSL config present: True
+Task start menu exists: False
+baseline checks match Tue Dec 15 14:38:15 UTC 2026
+ - [deleted]               e2e/843-phone-validation
+Mac scratch, CDP tunnel and detached worktree absent Tue Dec 15 14:38:43 UTC 2026
