@@ -1,0 +1,27 @@
+# SD-01 gated contract stories on base 7fa69d388f, CONTRACT_STORIES_CONTINUE=1 (2026-12-15T18:08:13Z)
+built server: pnpm build in this worktree (dist/app.js); command:
+env -i PATH HOME=$(mktemp -d) TMPDIR RUN_AGY_FAILURE_E2E=1 CONTRACT_STORIES_CONTINUE=1 CONTRACT_STORIES_EVIDENCE_DIR=/tmp/r119-ev ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --no-watch --maxWorkers=1
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Duration  1289.27s (transform 12.38s, setup 210ms, import 16.97s, tests 1271.27s, environment 0ms)
+exit=1
+
+== contract-stories-5.1.json
+S1 | result[0].launches: not in the contract ([{"name":"solution_designer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"},{"n)
+S5 | result[0].launches: not in the contract ([{"name":"product_designer","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"},{"na)
+S6 | result[0].launches: not in the contract ([{"name":"image_maker","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+S13 | result[0].launches: not in the contract ([{"name":"upscaler","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+S15 | result[0].launches: not in the contract ([{"name":"image_maker","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+S17 | result[0].launches: not in the contract ([{"name":"lead","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"},{"name":"analyst)
+S20 | result[0].launches: not in the contract ([{"name":"research_agent","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+S25 | result[0].launches: not in the contract ([{"name":"lead","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"},{"name":"analyst)
+states: 28 with unexpected differences: 8 ; known matched: 674
+== contract-stories-5.2.json
+U3 | result[0].launches: not in the contract ([{"name":"image_maker","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+U5 | result[0].launches: not in the contract ([{"name":"upscaler","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+U8 | result[0].launches: not in the contract ([{"name":"research_agent","runtime":"antigravity_cli","model":"gemini-3.8-flash-low","chosen_by":"agent_default"}])
+states: 12 with unexpected differences: 3 ; known matched: 109
+== contract-stories-5.3.json
+states: 10 with unexpected differences: 0 ; known matched: 0
