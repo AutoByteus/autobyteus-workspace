@@ -932,7 +932,8 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     // INFO on alpha: a confirmed delegated-run state is logged at info (TASK_PEER_NOTICE_CONFIRMED, autobyteus-591).
     alpha = new NodeServer("alpha", root, alphaPort, { LOG_LEVEL: "INFO",
       ...(codexBudget ? { CODEX_APP_SERVER_COMMAND: path.join(serverRoot, "tests/fixtures/codex-usage-limit-app-server.mjs"),
-        CODEX_FAKE_PEER_BUDGET: "1" } : {}) });
+        CODEX_FAKE_PEER_BUDGET: "1", CODEX_FAKE_STATE: path.join(root, "alpha", "codex-state.json"),
+        CODEX_FAKE_RESET_AT: new Date(Date.now() + 3_600_000).toISOString() } : {}) });
     // Codex is unavailable on beta, deterministically (245 AC-203).
     if (!fs.existsSync(path.join(BRIEF_STUDIO_PACKAGE, "applications", "brief-studio", "application.json"))) {
       throw new Error(`Brief Studio's importable package is missing (${BRIEF_STUDIO_PACKAGE}); run pnpm -C autobyteus-server-ts test:integration:prepare`);
@@ -4827,6 +4828,64 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model" });
     }
   }, 240_000);
+
+  // RC-03 pairs these nodes. Only alpha has a scripted Codex, with a healthy usage report even on a failed turn.
+  it.skipIf(!codexBudget)("RC-771I V52'' V54 V55 peer exhaustion is not a reported block", async () => {
+    const runtime = "codex_app_server", model = "gpt-e2e";
+    const state = alpha.extraEnv.CODEX_FAKE_STATE!;
+    const setState = (mode: string) => fsp.writeFile(state, JSON.stringify({ mode, reported: false }));
+    const events = async () => (await fsp.readFile(path.join(alpha.dataDir, "run-events", "events_active.jsonl"), "utf8")
+      .catch(() => "")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line) as Rec);
+    const scout = await createStandalone(beta, await agentDefinition(beta, "Peer Scout", ["list_available_agent_runtimes"]), "beta scout");
+    const report = async () => {
+      const reading = await calls(scout, "list_available_agent_runtimes", { node: LABEL.alpha, runtime });
+      return reading.agentRuntimes.find((entry: Rec) => entry.runtime === runtime).models.find((m: Rec) => m.id === model);
+    };
+    const before = await report();
+    expect(before).toMatchObject({ id: model });
+    expect(before).not.toHaveProperty("exhausted");
+    await alpha.gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"antigravity_cli",llmModelIdentifier:$m)}', { m: MODEL });
+    await alpha.gql("mutation{setModelRoutingEnabled(enabled:true)}");
+    await alpha.gql("mutation{setModelRoutingAutoApprove(enabled:false)}");
+    try {
+      await setState("limit");
+      const created = (await alpha.gql("mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}", {
+        i: { ...runConfig(alpha), agentDefinitionId: defs.delegator, runtimeKind: runtime, llmModelIdentifier: model },
+      })).createAgentRun;
+      expect(created.success, created.message).toBe(true);
+      const id = created.runId;
+      const { frames, socket } = await connect(alpha, "agent", id, list => list.some(f => f.type === "CONNECTED"));
+      socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), agent_run_id: id,
+        context_file_paths: [], image_urls: [], content: "Remember the limit." } }));
+      const failures = () => frames.filter(f => f.type === "TURN_FAILED").map(f => f.payload);
+      const limits = async () => (await events()).filter(r => r.kind === "usage_limit_reached" && r.agentRunId === id);
+      await until(async () => failures().length === 1 && (await limits()).length === 1, "one remembered limit", 45_000);
+      const after = await report();
+      const limit = (await limits())[0]!;
+      expect(limit.data.resetAt).toBeNull();
+      const untilTime = new Date(Date.parse(limit.at) + 3_600_000).toISOString(); // no reported reset: one-hour cooldown
+      expect(after).toMatchObject({ id: model, exhausted: { until: untilTime } });
+      expect(after).not.toHaveProperty("blocked");
+      await setState("error");
+      socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failures()[0]!.turn_id } }));
+      await until(() => failures().length === 2, "ordinary error after Continue", 45_000);
+      const chosen = await calls(scout, "delegate_task", { node: LABEL.alpha, recipient_address: "/delegator",
+        runtime_model: { runtime, model }, description: "Start explicitly on the previously used model." });
+      expect(chosen).toMatchObject({ delegated: true, node: LABEL.alpha });
+      const copy = chosen.target_agent_run_id;
+      const trace = path.join(alpha.memory, "agents", copy, "raw_traces_active.jsonl");
+      await until(async () => (await fsp.readFile(trace, "utf8").catch(() => "")).includes("Model service unavailable."), "copy failed normally", 45_000);
+      await new Promise(resolve => setTimeout(resolve, 3_000)); // allow the asynchronous usage reader to classify the errors
+      const persisted = (await events()).filter(r => r.kind === "usage_limit_reached" && [id, copy].includes(r.agentRunId));
+      record("RC-771I", { before, after, chosen, failures: failures(), persisted });
+      expect(persisted).toHaveLength(1);
+      expect(failures()[1]!.error_kind).toBeNull();
+      expect((await report()).exhausted).toEqual({ until: untilTime });
+    } finally {
+      await setState("ok");
+      await alpha.gql("mutation{setModelRoutingEnabled(enabled:false)}");
+    }
+  }, 180_000);
 
   it("RC-771G W15 W16: defaults still start; silence with auto-approve off leaves history and a failure note", async () => {
     const actor = await createStandalone(alpha, defs.delegator, "peer silent");
