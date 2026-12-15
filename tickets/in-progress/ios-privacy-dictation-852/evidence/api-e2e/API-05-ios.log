@@ -1,0 +1,45 @@
+# API-05 516ac0893e 2026-12-15T17:58:46Z
+Xcode 26.1.1
+Build version 17B100
++ export npm_config_workspace_concurrency=1
++ autobyteus-ios/scripts/prepare-demo-web.sh --build
+Demo web content copied to /Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852-api-e2e/autobyteus-ios/DemoWeb ( 13M).
++ autobyteus-ios/scripts/generate-project.sh
+++ xcrun simctl create '852 api iPhone 17' com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-1
++ xcrun simctl boot D926472F-FDD0-4B3C-A718-E30D96E0D377
++ xcrun simctl bootstatus D926472F-FDD0-4B3C-A718-E30D96E0D377
++ xcrun simctl privacy D926472F-FDD0-4B3C-A718-E30D96E0D377 grant microphone org.autobyteus.mobile
++ xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination 'platform=iOS Simulator,id=D926472F-FDD0-4B3C-A718-E30D96E0D377' -derivedDataPath /private/tmp/api852/derived -jobs 2 -parallel-testing-enabled NO -only-testing:AutoByteusMobileCoreTests/VoiceWavTests -only-testing:AutoByteusMobileCoreTests/MediaRangeCacheTests -only-testing:AutoByteusMobileCoreTests/SavedNodeStoreTests -only-testing:AutoByteusMobileAppHostedTests/VoiceAudioInputTests test
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testAChangedFileHasANewEntrySoItsOldBytesAreNeverServed]' passed (0.009 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testAReopenOfWhatIsHeldNeedsNothingFetched]' passed (0.004 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testKeysAndFileNamesAreHashesThatSpellOutNoPath]' passed (0.006 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testOverlappingAndAdjacentRangesMergeIntoOne]' passed (0.006 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testPartialRangesAreKeptReadBackAndTheirGapsNamed]' passed (0.005 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testRemovingANodeDeletesItsEntriesAndNoOtherNodes]' passed (0.004 seconds).
+Test Case '-[AutoByteusMobileCoreTests.MediaRangeCacheTests testTheLeastRecentlyUsedEntryIsDroppedAboveTheLimit]' passed (3.340 seconds).
+Test Suite 'MediaRangeCacheTests' passed at 2026-12-15 19:00:43.367.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 3.374 (3.376) seconds
+Test Case '-[AutoByteusMobileCoreTests.SavedNodeStoreTests testPersistsOnlySavedNodeMetadataAndSelection]' passed (0.006 seconds).
+Test Case '-[AutoByteusMobileCoreTests.SavedNodeStoreTests testRemoveSelectsNextEntry]' passed (0.004 seconds).
+Test Suite 'SavedNodeStoreTests' passed at 2026-12-15 19:00:43.379.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Case '-[AutoByteusMobileCoreTests.VoiceWavTests testLittleEndianMonoPCM16At16kAndTenMinuteCap]' passed (0.007 seconds).
+Test Suite 'VoiceWavTests' passed at 2026-12-15 19:00:43.386.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'AutoByteusMobileCoreTests.xctest' passed at 2026-12-15 19:00:43.386.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 3.391 (3.395) seconds
+Test Suite 'Selected tests' passed at 2026-12-15 19:00:43.387.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 3.391 (3.397) seconds
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput]' passed (0.138 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio]' passed (0.042 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio]' passed (0.036 seconds).
+Test Suite 'VoiceAudioInputTests' passed at 2026-12-15 19:00:51.581.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.216 (0.218) seconds
+Test Suite 'AutoByteusMobileAppHostedTests.xctest' passed at 2026-12-15 19:00:51.582.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.216 (0.218) seconds
+Test Suite 'Selected tests' passed at 2026-12-15 19:00:51.582.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.216 (0.218) seconds
+** TEST SUCCEEDED **
++ xcrun simctl shutdown D926472F-FDD0-4B3C-A718-E30D96E0D377
++ xcrun simctl delete D926472F-FDD0-4B3C-A718-E30D96E0D377
+exit 0
