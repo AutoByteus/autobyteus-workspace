@@ -1,0 +1,11 @@
+# API-06 the public policy URLs before the merge (AC-004 baseline), 2026-12-15T17:43:26Z
+blob: https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/privacy/ios-mobile-privacy-policy.md
+  HTTP 200
+  'Last updated: June 28, 2026' in page: 2
+  'Microphone and dictation' in page: 0
+raw: https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/docs/privacy/ios-mobile-privacy-policy.md
+  HTTP 200
+  raw equals the base file a7ebaa88b0: yes
+  'Microphone and dictation' in raw: 0
+  raw sha256: ff02fd9c3b77a064
+After the merge (delivery, AC-004): the same two URLs must show 'Microphone and dictation' and the merge date.

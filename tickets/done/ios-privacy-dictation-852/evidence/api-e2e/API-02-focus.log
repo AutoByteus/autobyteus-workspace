@@ -1,0 +1,52 @@
+# API-02 focused, 5dbe8306b1, v22.23.1, 2026-12-15T17:54:08Z
+pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/node-access-boundaries.test.ts --no-watch
+ FAIL  tests/architecture/others/node-access-boundaries.test.ts > node access boundaries > names every scenario of the contract's table (NAS-01…) in at least one test
+AssertionError: expected [ 'NAS-80' ] to deeply equal []
++   "NAS-80",
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+exit 1
+pnpm test:native-input-history
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+ Test Files  1 failed (1)
+      Tests  no tests
+exit 1
+Candidate vs base: git diff --name-only a7ebaa88b0 5dbe8306b1
+docs/privacy/ios-mobile-privacy-policy.md
+tickets/in-progress/ios-privacy-dictation-852/app-privacy-assessment.md
+tickets/in-progress/ios-privacy-dictation-852/design-spec.md
+tickets/in-progress/ios-privacy-dictation-852/evidence/implementation/IMP-01-02-text-and-diff.log
+tickets/in-progress/ios-privacy-dictation-852/evidence/implementation/IMP-03-github-render.html
+tickets/in-progress/ios-privacy-dictation-852/evidence/implementation/IMP-04-guards.log
+tickets/in-progress/ios-privacy-dictation-852/evidence/implementation/IMP-05-others-node-only.log
+tickets/in-progress/ios-privacy-dictation-852/follow-ups.md
+tickets/in-progress/ios-privacy-dictation-852/handoff.md
+tickets/in-progress/ios-privacy-dictation-852/implementation-handoff.md
+tickets/in-progress/ios-privacy-dictation-852/implementation-revision-record.md
+tickets/in-progress/ios-privacy-dictation-852/investigation-notes.md
+tickets/in-progress/ios-privacy-dictation-852/requirements-doc.md
+tickets/in-progress/ios-privacy-dictation-852/solution-revision-record.md
+git ls-tree a7ebaa88b0 -- autobyteus-server-ts autobyteus-web scripts test-support
+040000 tree 63cabb7581f8d0d4b203bf7ab21d73d8322be375	autobyteus-server-ts
+040000 tree 466ed72619204e87aa7e942397ef29c7e43674e1	autobyteus-web
+040000 tree ec45d2a07c84fe1491d70702d5e86e913121bc01	scripts
+040000 tree 8abceb9a496c14f19d1095c137ae594ec7a0b114	test-support
+git ls-tree 5dbe8306b1 -- autobyteus-server-ts autobyteus-web scripts test-support
+040000 tree 63cabb7581f8d0d4b203bf7ab21d73d8322be375	autobyteus-server-ts
+040000 tree 466ed72619204e87aa7e942397ef29c7e43674e1	autobyteus-web
+040000 tree ec45d2a07c84fe1491d70702d5e86e913121bc01	scripts
+040000 tree 8abceb9a496c14f19d1095c137ae594ec7a0b114	test-support
+git ls-tree 516ac0893e -- autobyteus-server-ts autobyteus-web scripts test-support
+040000 tree 63cabb7581f8d0d4b203bf7ab21d73d8322be375	autobyteus-server-ts
+040000 tree 466ed72619204e87aa7e942397ef29c7e43674e1	autobyteus-web
+040000 tree ec45d2a07c84fe1491d70702d5e86e913121bc01	scripts
+040000 tree 8abceb9a496c14f19d1095c137ae594ec7a0b114	test-support
+Guard, existing abbreviated name, harness import and available modules (source at 516ac0893e):
+115:    const unnamed = contractIds.filter((id) => !testNames.some((name) => new RegExp(`\\b${id}\\b`).test(name)));
+131:  it("NAS-79/80 an owner and a phone read availability and transcribe a WAV through Voice Input", async () => {
+import { hydrateAgentRunCollaborationChild } from '~/services/agentCollaboration/agentRunCollaborationChildHydration';
+__tests__
+agentRunCollaborationContext.ts
+agentRunCollaborationHydration.ts
+agentRunCollaborationStreamingService.ts

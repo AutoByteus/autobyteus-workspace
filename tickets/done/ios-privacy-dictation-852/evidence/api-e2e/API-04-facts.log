@@ -1,0 +1,87 @@
+# API-04 5dbe8306b1 v22.23.1 2026-12-15T17:54:45Z
++ pnpm -C autobyteus-web test:nuxt composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts stores/__tests__/extensions/phoneDictation.spec.ts stores/__tests__/extensions/voiceInputStore.spec.ts services/extensions/__tests__/extensionActionClient.spec.ts --run --maxWorkers=2 --reporter=verbose
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > hides the button without polling: browser 2ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > hides the button without polling: demo 1ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > hides the button without polling: unpaired 0ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > hides the button without polling: another origin 0ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > rechecks when resumed after a failed availability read 53ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > commits starting synchronously, guards duplicate starts, and cancels without a late commit 3ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > disposes resources acquired by a startup invalidated before commit 52ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > clears starting state and preserves the permission-denied error path 2ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > marks the permission denied when the browser refuses the microphone 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > disposes acquired resources and clears starting when AudioWorklet setup fails 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > cancels only the matching recording source and preserves transcription 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > appends transcript text into the current draft without sending, through the embedded node's dictation route 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > surfaces transcription failure without mutating the draft 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > does not mutate the draft when no speech is detected 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > distinguishes empty transcript from true no-speech 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > discards a transcript when its composer destination is no longer current 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > uses the selected audio input device when starting recording 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > resumes a suspended audio context before marking recording active 0ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > fails with the engine state when the audio context never reaches running 0ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > fails fast when recording starts but no capture frames ever arrive 2ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > feeds the live input level from the capture's frames 0ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > resets the settings-level test state without requiring app restart 0ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > fails early when no audio input devices are available 0ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > delivers project-task only to its live target 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > delivers project-description only to its live target 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > settles a cancelled pending FLUSH, stops media and releases global busy without a transcription 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > ignores uncancellable late text after Cancel while keeping global busy until settlement 51ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > disposes capture when its sink becomes ineligible before flush completion (guard contract, not node journey) 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > availability from the embedded node (design AR-001; autobyteus-848 N-1) > shows the microphone only when the embedded node answers available 0ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > availability from the embedded node (design AR-001; autobyteus-848 N-1) > reads again when the window regains focus, and keeps only the latest answer 53ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > availability from the embedded node (design AR-001; autobyteus-848 N-1) > hides the microphone at once when a dictation finds Voice Input off, and reads again 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > availability from the embedded node (design AR-001; autobyteus-848 N-1) > shows a target's microphone while available, or while that target's own dictation runs; never for a missing target 1ms
+ ✓ stores/__tests__/extensions/voiceInputStore.spec.ts > voiceInputStore (desktop) > availability from the embedded node (design AR-001; autobyteus-848 N-1) > keeps this computer's microphone choice in the renderer's storage, shared by every window 0ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > sends the one stopped WAV only to the bound node with the phone credential and appends once 54ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > fails to start: PERMISSION_DENIED 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > fails to start: MICROPHONE_UNAVAILABLE 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > fails to start: BUSY 52ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > discards audio on BACKGROUND 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > discards audio on INTERRUPTED 52ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > drops the previous member’s recording and late reply 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > ignores a transcript arriving after leaving the draft, even if the same member is reopened 104ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > drops a pending permission request on leaving and rejects a late start 53ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > transcribes at the limit and reports silence 104ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > leaves the draft alone and explains EXTENSION_OFF 52ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > leaves the draft alone and explains EXTENSION_NOT_INSTALLED 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > leaves the draft alone and explains EXTENSION_BUSY 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > leaves the draft alone and explains RECORDING_TOO_LONG 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > leaves the draft alone and explains NODE_UNREACHABLE 51ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > leaves the draft alone and explains ACTION_FAILED 53ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > retains the exact sink/key across presentation, draft, and live-access refreshes 5ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > replaces an exact context even if the runId/key are the same, without revival 2ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > retires observed null eligibility and never revives that sink 1ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > retires observed read_only eligibility and never revives that sink 2ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > retires on actual node rebinding, but not on rebinding the same node 1ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > isolates mounted owners and retires only the unmounted owner 1ms
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts > mounted composer voice destination lifetime > starts without a destination and never issues a current sink after teardown 1ms
+ ✓ services/extensions/__tests__/extensionActionClient.spec.ts > callExtensionAction > posts JSON to the node's action route and returns the output 3ms
+ ✓ services/extensions/__tests__/extensionActionClient.spec.ts > callExtensionAction > posts a recording as audio/wav 1ms
+ ✓ services/extensions/__tests__/extensionActionClient.spec.ts > callExtensionAction > throws the node's code and message, or NODE_UNREACHABLE 1ms
+ Test Files  4 passed (4)
+      Tests  59 passed (59)
+exit 0
++ pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/extensions/voice-input-routes.test.ts tests/unit/api/rest/extensions/extensions-routes.test.ts tests/unit/extensions/voice-input-availability.test.ts tests/unit/logging/http-access-log-policy.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > classifies the dictation routes as owner and phone, by the default (NA-7) 1ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > answers not available, and refuses a transcription, while Voice Input is not installed 16ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > NAS-79/80 an owner and a phone read availability and transcribe a WAV through Voice Input 31ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > answers not available while Voice Input is not ready, and when it is off; a transcription while off is EXTENSION_OFF 9ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > answers the generic codes: a failed transcription is ACTION_FAILED, a recording over the limit RECORDING_TOO_LONG 3ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > NAS-82 a peer is refused on both dictation routes 1ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts > the dictation routes (N-1, N-2) > NAS-81 a phone stays refused on Voice Input's other actions and its generic transcribe action (AC-007) 9ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts > extension routes and GraphQL > classifies every extension route as owner only (SP-1) 1ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts > extension routes and GraphQL > NAS-43 refuses a phone or no credential on the list, every mutation, actions and pages (AC-006) 27ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts > extension routes and GraphQL > NAS-42 lists and installs through GraphQL for the owner 24ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts > extension routes and GraphQL > calls an action with JSON or a WAV body and answers { output } or { code, message } 23ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts > extension routes and GraphQL > serves the page and its files from ui/ with the sandbox CSP, and nothing outside ui/ (contract §2, §5) 6ms
+ ✓ tests/unit/logging/http-access-log-policy.test.ts > http-access-log-policy > marks health and graphql routes as noisy 1ms
+ ✓ tests/unit/logging/http-access-log-policy.test.ts > http-access-log-policy > suppresses success logs in errors mode 0ms
+ ✓ tests/unit/logging/http-access-log-policy.test.ts > http-access-log-policy > suppresses noisy success logs in all mode when includeNoisyRoutes is false 0ms
+ ✓ tests/unit/logging/http-access-log-policy.test.ts > http-access-log-policy > emits warn and error levels for 4xx and 5xx 0ms
+ ✓ tests/unit/logging/http-access-log-policy.test.ts > http-access-log-policy > does not register hook when mode is off 0ms
+ ✓ tests/unit/extensions/voice-input-availability.test.ts > isVoiceInputAvailable > is true only when Voice Input is installed, on and ready 1ms
+ ✓ tests/unit/extensions/voice-input-availability.test.ts > isVoiceInputAvailable > is false without Voice Input, and while it is off, not ready, installing, updating or failed 0ms
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+exit 0
