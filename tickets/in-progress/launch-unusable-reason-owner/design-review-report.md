@@ -3,17 +3,17 @@
 ## Review Round Meta
 
 - Upstream Requirements Doc: `tickets/in-progress/launch-unusable-reason-owner/requirements-doc.md` (SR-001, Approved)
-- Upstream Investigation Notes: `tickets/in-progress/launch-unusable-reason-owner/investigation-notes.md` (E1–E11)
+- Upstream Investigation Notes: `tickets/in-progress/launch-unusable-reason-owner/investigation-notes.md` (E1–E12)
 - Upstream Solution Revision Record: `tickets/in-progress/launch-unusable-reason-owner/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/launch-unusable-reason-owner/design-spec.md` (SR-002, commit `713a093cf5`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md` (empty), `evidence/SD-01-measure.log`, `evidence/SD-02-union-equality-probe.log`
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Reviewed Design Spec: `tickets/in-progress/launch-unusable-reason-owner/design-spec.md` (SR-002 at `713a093cf5`; SR-003 at `6a0a494fe5`)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md` (empty), `evidence/SD-01-measure.log`, `evidence/SD-02-union-equality-probe.log`; round 2: `implementation-handoff.md` (DI-001), `evidence/IMP-10-layers.log`
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
 - Architecture Review Revision Record: `tickets/in-progress/launch-unusable-reason-owner/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
-- Trigger: Architecture Design Complete. Task autobyteus-118 (Task 98 Round 21), Small/Low, reviewed under the standing user rule.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
+- Trigger: design revision SR-003, which resolves implementation's Design Impact DI-001 (the dead `CONFIGURED_LAUNCH_LAYERS` in a touched file). Small/Low, reviewed under the standing user rule.
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Pass 9.95, SR-002)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
   - base `origin/personal` `95ab764bdb`;
   - worktree `/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner`, HEAD `713a093cf5` (ticket documents only);
@@ -35,6 +35,7 @@
   - REQ-001: the six reasons move to launch-preferences in an import-free file. The verdict uses them, and agent-collaboration composes the eight.
   - REQ-002: no behavior change. The stored list, the schema and the frozen copies are untouched.
   - REQ-003: the pair is gone at d1, with 0 new pairs. The file-level group is not enlarged, and the new folder edge has a disposition.
+  - REQ-004 (SR-003): the dead current constant `CONFIGURED_LAUNCH_LAYERS` is removed in its own commit, after the type-only commit.
 
 ### Current code (verified at the cited lines)
 
@@ -205,6 +206,26 @@ Pass.
 | --- | --- | --- | --- | --- | --- |
 | The `LaunchConfigurationFallbackReason` import in launch-preferences | Pass | Pass | Pass | Pass | |
 | The eight-literal definition | Pass | The composed union | Pass | Pass | |
+| `CONFIGURED_LAUNCH_LAYERS` (dead, SR-003) | Pass | None needed: no current reader | Pass (its own commit; `ConfiguredLaunchLayer`, `SKIPPABLE_LAUNCH_LAYERS`, the list and the frozen copies stay) | Pass | See Round 2 below |
+
+**Round 2 (SR-003): the dead constant, verified.**
+
+- **No reader.** `git grep -w CONFIGURED_LAUNCH_LAYERS` over the tracked tree (tickets excluded) finds only:
+  - the declaration (`launch-configuration-source.ts:67` at `6a0a494fe5`, `:72` at base);
+  - the frozen copy (`frozen/server/agent-collaboration/domain/launch-configuration-source.ts:35`);
+  - its two frozen readers, which import the frozen copy (`frozen/server/run-history/store/launch-configuration-source-schema.ts:7`, `released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:12`).
+  
+  Nothing in `tests` or in any other workspace package reads it.
+- **No hidden access.** No `export *`, `import * as` or dynamic `import()` of `launch-configuration-source` exists outside the frozen copies. The server package is `private`.
+- **History confirmed.** d384968700 moved the current schema to `SKIPPABLE_LAUNCH_LAYERS` (IMP-10's diff excerpt). The constant is used 0 times in its own file.
+- **Whole-file check of the three touched files** (my ARCH-REV-001 had also checked only the changed lines): every other export has an outside reader or is used inside its file. `SkippableLaunchLayer`, `LaunchUsabilityResult`, `invalidModelMessage` and `exhaustedDetail` are used in their own files. `CONFIGURED_LAUNCH_LAYERS` is the only dead item.
+- **The emitted-JS proof is sound** (TypeScript 5.9.3, ESNext, comments removed):
+  - the type-only commit `b94d7beae3` emits JavaScript identical to the base;
+  - the base output contains the statement exactly once;
+  - `b94d7beae3` with that line deleted emits exactly the base output minus that statement, 783 → 708 bytes.
+- **Commit sequence:** the separate commit keeps the type-only commit's identical-JS proof meaningful, and isolates the one runtime-visible deletion for code review.
+- **Graph unaffected:** deleting a value export changes no import edge.
+- **Scope:** removing an unreachable export changes no behavior. DEC-006 within the same direction and the Scope Guardrail's out-of-scope note are consistent. Principle 17 and the standing fix-along-the-way rule apply.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -244,11 +265,13 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Pass` (ARCH-REV-002, SR-003).
 
 ## Findings
 
-### AR-001 — Low (writing): the six are not only decided by the usability check
+No open findings. AR-001 is **resolved**. Implementation applied the reworded doc comment in `b94d7beae3`: "Why a launch candidate cannot be used (`LaunchVerdict` with `usable: false`). A skipped layer records one of these reasons or a Model Router reason …". REQ-001 and the design spec still say "the six reasons the usability check decides" in passing. The code, which is the artifact that lasts, is right, so this needs no action.
+
+### AR-001 — Low (writing): the six are not only decided by the usability check — Resolved in Round 2
 
 - **Protects:** REQ-001 (the doc comment says what the type means and who decides it), UC-002.
 - **Where:**
@@ -266,7 +289,7 @@ None.
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 9.5 | AR-001 (Low, writing) |
+| 5 | Ownership Overlap And Reuse | 10 | — (AR-001 resolved) |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
@@ -274,7 +297,7 @@ None.
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: **9.95 / 10** (11 applicable categories). Every category is at least 9.5.
+Overall: **10.0 / 10** (11 applicable categories). Round 1 was 9.95, with category 5 at 9.5 because of AR-001.
 
 ## Classification
 
@@ -282,7 +305,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-`/implementation_engineer`, fixing AR-001 in passing, then an independent code review before merge. An informational note goes to `/solution_designer`.
+`/implementation_engineer`, to continue from `f3493fe65b` with the SR-003 deletion commit, then an independent code review before merge. An informational note goes to `/solution_designer`.
 
 ## Residual Risks
 
@@ -292,10 +315,11 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Pass` (ARCH-REV-002, SR-003)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.95/10; category 5 is at 9.5 (AR-001, Low, writing)
+- Score: overall 10.0/10; no category below 10 (AR-001 resolved)
 - Notes:
   - DEC-002 (the six with their verdict, composed into the eight) holds.
   - DEC-003 (one leaf edge inside unchanged d2/d3 groups; no file-group growth) holds, verified on the graph.
   - DEC-004 (no new test: each reason is pinned, the JavaScript is identical, and the union is proven equal with a negative control) holds.
+  - DEC-006 (remove the dead `CONFIGURED_LAUNCH_LAYERS` in its own commit; AC-003 compares against the base output minus exactly that statement) holds, verified.
