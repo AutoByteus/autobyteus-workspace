@@ -93,12 +93,12 @@ type NodeNetwork = {
 };
 ```
 
-The node reads ordinary network facts: `os.networkInterfaces()`, one reverse DNS lookup per `100.64/10` tunnel address (1 s timeout), and the default route. It runs one Tailscale command, read-only: `serve status --json` (`GET /rest/remote-access/network/tailscale-serve`, below); otherwise it changes nothing. IPv4 only:
+The node reads ordinary network facts: `os.networkInterfaces()`, one reverse DNS lookup per `100.64/10` address, with or without a hardware address (1 s timeout), and the default route. It runs one Tailscale command, read-only: `serve status --json` (`GET /rest/remote-access/network/tailscale-serve`, below); otherwise it changes nothing. IPv4 only:
 
-1. Excluded: internal, link-local `169.254/16`, public, and interfaces named `docker*`, `br-*`, `veth*`, `virbr*`, `vmnet*`, `vmenet*`, `vboxnet*`, `vnic*`, `lxcbr*`, `lxdbr*`, `incusbr*`, `cni*`, `flannel*`, `bridge*`, `awdl*`, `llw*`, `anpi*`; a `100.64/10` address with a hardware address (carrier-grade NAT).
-2. Tailscale: a `100.64/10` address whose reverse name ends in `.ts.net` (the DNS name) or on a `tailscale*` interface.
+1. Excluded: internal, link-local `169.254/16`, public, and interfaces named `docker*`, `br-*`, `veth*`, `virbr*`, `vmnet*`, `vmenet*`, `vboxnet*`, `vnic*`, `lxcbr*`, `lxdbr*`, `incusbr*`, `cni*`, `flannel*`, `bridge*`, `awdl*`, `llw*`, `anpi*`; a `100.64/10` address with a hardware address and none of the Tailscale marks of rule 2 (carrier-grade NAT).
+2. Tailscale: a `100.64/10` address with any one mark: its interface is named `tailscale*`, or its interface also has an address in Tailscale's IPv6 range `fd7a:115c:a1e0::/48`, or its reverse name ends in `.ts.net` (the DNS name). The marks are checked first, so Windows' mirrored WSL, which shows Tailscale's adapter with a hardware address, is still Tailscale. The first confirmed address wins.
 3. VPN: a private address (`10/8`, `172.16/12`, `192.168/16`) on an interface without a hardware address.
-4. Local network: a private address with a hardware address, plus unconfirmed `100.64/10` tunnel addresses; the default-route interface's address first.
+4. Local network: a private address with a hardware address, plus unconfirmed `100.64/10` addresses without a hardware address (a NetBird-like tunnel); the default-route interface's address first.
 
 The local network is recognised by its network ID: `gw_<first 16 hex of sha256>` of the router's hardware address (macOS `route -n get default` + `arp -n`; Linux `/proc/net/route` + `/proc/net/arp`), or `this-computer` when it cannot be read. `PUT /rest/remote-access/network/local-networks/:networkId` with `{ allowed: boolean }` remembers or forgets the owner's "Allow phones on this network" answer in `remote-access/allowed-local-networks.json` (`{ networkIds: string[] }`); another ID shape is refused with `REMOTE_ACCESS_NETWORK_ID_INVALID`.
 

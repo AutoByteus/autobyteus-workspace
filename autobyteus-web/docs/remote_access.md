@@ -84,7 +84,7 @@ The **Your VPN** network provider extension (Settings → Extensions → Network
 | Way (`connectionWay`) | Address used | Trust decision |
 | --- | --- | --- |
 | Company address (`company_address`) | The node's configured address (`AUTOBYTEUS_SERVER_HOST`), or one the user types ("Enter the address your IT gave you") | None: typing it and pressing **Use this address** is the decision |
-| Tailscale (`tailscale`) | The node's Tailscale HTTPS name when it reaches this node, else its Tailscale address (`100.x`, confirmed by a `.ts.net` reverse name or a `tailscale*` interface) with the node's port | None: Tailscale encrypts device to device |
+| Tailscale (`tailscale`) | The node's Tailscale HTTPS name when it reaches this node, else its Tailscale address (`100.x`, confirmed by a `.ts.net` reverse name, a `tailscale*` interface, or Tailscale's IPv6 address on the same interface) with the node's port | None: Tailscale encrypts device to device |
 | Your VPN (`vpn`) | A private address on a tunnel interface (WireGuard and similar, also Headscale, NetBird, Netmaker) with the node's port | None |
 | Same Wi-Fi or LAN (`local_network`) | The computer's local address with the node's port, default-route first | Asked once per local network: "Allow phones on this network?" |
 

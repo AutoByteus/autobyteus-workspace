@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+import { TAILSCALE_NETWORKS, createIpNetworkSet } from "../../node-access/domain/ip-network.js";
 import {
   isIpv4LinkLocal,
   isIpv4Private,
@@ -77,22 +79,38 @@ const isConsidered = (entry: InterfaceAddress): boolean =>
 export const isVpnInterfaceAddress = (entry: InterfaceAddress): boolean =>
   isConsidered(entry) && !hasHardwareAddress(entry) && isIpv4Private(parseIpv4Address(entry.address)!);
 
+const tailscaleNetworks = createIpNetworkSet(TAILSCALE_NETWORKS);
+
 /**
- * The `100.64/10` addresses without a hardware address: the only ones whose reverse name decides Tailscale.
- * The caller looks them up and passes the names to `classifyInterfaces`.
+ * The addresses of one interface that lie in Tailscale's own ranges (`TAILSCALE_NETWORKS`: its IPv4 and IPv6 ranges),
+ * without a `%zone` suffix, in OS order. The one check of "this interface carries Tailscale's addresses": the
+ * classifier uses it as a mark, the node's admission facts as the addresses to admit.
  */
-export const listTailscaleRangeTunnelAddresses = (entries: InterfaceAddress[]): string[] =>
+export const tailscaleRangeAddressesOf = (entries: InterfaceAddress[], interfaceName: string): string[] =>
   entries
-    .filter((entry) => isConsidered(entry) && !hasHardwareAddress(entry))
-    .filter((entry) => isIpv4TailscaleRange(parseIpv4Address(entry.address)!))
+    .filter((entry) => entry.interfaceName === interfaceName && (entry.family === "IPv4" || entry.family === "IPv6"))
+    .map((entry) => ({ address: entry.address.split("%", 1)[0] ?? entry.address, family: entry.family === "IPv6" ? "ipv6" as const : "ipv4" as const }))
+    .filter((entry) => tailscaleNetworks.contains(entry.address, entry.family))
+    .map((entry) => entry.address);
+
+/**
+ * Every considered `100.64/10` address, with or without a hardware address: the ones whose reverse name can confirm
+ * Tailscale (Windows' mirrored WSL shows Tailscale's adapter with a hardware address). The caller looks each up once
+ * and passes the names to `classifyInterfaces`.
+ */
+export const listTailscaleRangeAddresses = (entries: InterfaceAddress[]): string[] =>
+  entries
+    .filter((entry) => isConsidered(entry) && isIpv4TailscaleRange(parseIpv4Address(entry.address)!))
     .map((entry) => entry.address);
 
 /**
  * Classifies this computer's IPv4 addresses (IPv6 is never offered):
- * 1. excluded: internal, link-local, public, excluded interface names, `100.64/10` with a hardware address (carrier-grade NAT);
- * 2. Tailscale: `100.64/10`, confirmed by a `.ts.net` reverse name or a `tailscale*` interface;
+ * 1. excluded: internal, link-local, public, excluded interface names, an unconfirmed `100.64/10` address with a
+ *    hardware address (carrier-grade NAT);
+ * 2. Tailscale: `100.64/10`, confirmed by any one mark: a `tailscale*` interface, a Tailscale IPv6 address on the same
+ *    interface, or a `.ts.net` reverse name (the first confirmed address wins);
  * 3. VPN: private with no hardware address;
- * 4. local network: private with a hardware address, plus unconfirmed `100.64/10` tunnel addresses.
+ * 4. local network: private with a hardware address, plus unconfirmed `100.64/10` addresses without one.
  */
 export const classifyInterfaces = (input: {
   entries: InterfaceAddress[];
@@ -109,17 +127,16 @@ export const classifyInterfaces = (input: {
     }
     const octets = parseIpv4Address(entry.address)!;
     if (isIpv4TailscaleRange(octets)) {
-      if (hasHardwareAddress(entry)) {
-        continue;
-      }
       const reverseName = input.reverseNames.get(entry.address) ?? null;
-      const confirmed = isTailscaleDnsName(reverseName) || entry.interfaceName.toLowerCase().startsWith("tailscale");
+      const confirmed = isTailscaleDnsName(reverseName)
+        || entry.interfaceName.toLowerCase().startsWith("tailscale")
+        || tailscaleRangeAddressesOf(input.entries, entry.interfaceName).some((address) => isIP(address) === 6);
       if (confirmed) {
         tailscale ??= {
           address: entry.address,
           dnsName: isTailscaleDnsName(reverseName) ? reverseName.toLowerCase().replace(/\.$/, "") : null,
         };
-      } else {
+      } else if (!hasHardwareAddress(entry)) {
         localEntries.push(entry);
       }
       continue;

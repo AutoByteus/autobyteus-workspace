@@ -5,7 +5,6 @@ import type {
   NetworkAdmissionFacts,
   NetworkAdmissionFactsSource,
 } from "../../node-access/domain/network-admission-facts.js";
-import { TAILSCALE_NETWORKS, createIpNetworkSet } from "../../node-access/domain/ip-network.js";
 import { appConfigProvider } from "../../config/app-config-provider.js";
 import { runsInContainer } from "../../server-addressing/runs-in-container.js";
 import {
@@ -23,7 +22,8 @@ import { localNetworkIdFor, readDefaultRoute, type DefaultRoute } from "./defaul
 import {
   classifyInterfaces,
   flattenNetworkInterfaces,
-  listTailscaleRangeTunnelAddresses,
+  listTailscaleRangeAddresses,
+  tailscaleRangeAddressesOf,
   type ClassifiedInterfaces,
   type InterfaceAddress,
 } from "./network-interface-classifier.js";
@@ -80,16 +80,10 @@ const phoneReachableConfiguredBaseUrl = (raw: string): string | null => {
   }
 };
 
-const tailscaleNetworks = createIpNetworkSet(TAILSCALE_NETWORKS);
-
 /** Every address of the interface that carries this computer's Tailscale IPv4 address, in the Tailscale ranges. */
 const tailscaleInterfaceAddresses = (entries: InterfaceAddress[], tailscaleAddress: string): string[] => {
   const interfaceName = entries.find((entry) => entry.address === tailscaleAddress)?.interfaceName;
-  return entries
-    .filter((entry) => entry.interfaceName === interfaceName)
-    .map((entry) => ({ address: entry.address.split("%", 1)[0] ?? entry.address, family: entry.family === "IPv6" ? "ipv6" as const : "ipv4" as const }))
-    .filter((entry) => tailscaleNetworks.contains(entry.address, entry.family))
-    .map((entry) => entry.address);
+  return interfaceName === undefined ? [] : tailscaleRangeAddressesOf(entries, interfaceName);
 };
 
 type ComputerInterfaces = Readonly<{
@@ -216,12 +210,12 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
 
   private async readComputerInterfaces(): Promise<ComputerInterfaces> {
     const entries = this.facts.networkInterfaces();
-    const tunnelAddresses = listTailscaleRangeTunnelAddresses(entries);
+    const rangeAddresses = listTailscaleRangeAddresses(entries);
     const [defaultRoute, reverseNameList] = await Promise.all([
       this.facts.defaultRoute(),
-      Promise.all(tunnelAddresses.map((address) => this.facts.reverseLookup(address))),
+      Promise.all(rangeAddresses.map((address) => this.facts.reverseLookup(address))),
     ]);
-    const reverseNames = new Map(tunnelAddresses.map((address, index) => [address, reverseNameList[index] ?? null]));
+    const reverseNames = new Map(rangeAddresses.map((address, index) => [address, reverseNameList[index] ?? null]));
     const classified = classifyInterfaces({
       entries,
       reverseNames,

@@ -81,11 +81,42 @@ describe("NodeNetworkService", () => {
     });
   });
 
-  it("looks up reverse names only for 100.64/10 tunnel addresses", async () => {
+  it("looks up reverse names only for 100.64/10 addresses, with or without a hardware address", async () => {
     const reverseLookup = vi.fn(async () => null);
-    const { service } = build(facts({ reverseLookup }));
+    const { service } = build(facts({
+      reverseLookup,
+      networkInterfaces: () => [
+        v4("en0", "192.168.1.20", "02:00:00:00:00:01", "192.168.1.20/24"),
+        v4("utun5", "100.101.102.103"),
+        v4("eth2", "100.94.167.5", "02:00:00:00:00:02"),
+      ],
+    }));
     await service.getNodeNetwork();
-    expect(reverseLookup.mock.calls).toEqual([["100.101.102.103"]]);
+    expect(reverseLookup.mock.calls).toEqual([["100.101.102.103"], ["100.94.167.5"]]);
+  });
+
+  it("UC-5: the mirrored WSL shape reports Tailscale and gives admission the interface's IPv4 and IPv6 Tailscale addresses", async () => {
+    const mirrored = facts({
+      networkInterfaces: () => [
+        v4("eth0", "192.168.1.9", "02:00:00:00:50:01", "192.168.1.9/24"),
+        v4("eth2", "100.94.167.5", "02:00:00:00:50:02"),
+        { ...v6("eth2", "fd7a:115c:a1e0::8829:a706%eth2"), mac: "02:00:00:00:50:02" },
+        { ...v6("eth2", "fe80::50:2"), mac: "02:00:00:00:50:02" },
+      ],
+      reverseLookup: async (address) => (address === "100.94.167.5" ? "pc.example-tailnet.ts.net." : null),
+      defaultRoute: async () => ({ interfaceName: "eth0", gatewayHardwareAddress: "02:00:00:0a:0b:0c" }),
+    });
+    vi.stubEnv("AUTOBYTEUS_WSL_NETWORKING", "mirrored");
+    const { service } = build(mirrored);
+    await expect(service.getNodeNetwork()).resolves.toMatchObject({
+      wslNetworking: "mirrored",
+      tailscale: { address: "100.94.167.5", dnsName: "pc.example-tailnet.ts.net" },
+      localNetwork: { addresses: ["192.168.1.9"] },
+    });
+    await expect(service.readAdmissionFacts()).resolves.toMatchObject({
+      tailscaleAddresses: ["100.94.167.5", "fd7a:115c:a1e0::8829:a706"],
+      localNetwork: { subnets: ["192.168.1.9/24"] },
+    });
   });
 
   it("keeps a company configured address and remembers the allow answer for that network only", async () => {
