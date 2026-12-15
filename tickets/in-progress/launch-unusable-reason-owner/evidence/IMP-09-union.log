@@ -1,0 +1,10 @@
+# IMP-09-union | b94d7beae3 | 2026-12-15T16:57:07Z | Linux aarch64, Node v22.23.5
+# iso env W=/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner S=autobyteus-server-ts T=tickets/in-progress/launch-unusable-reason-owner D=/tmp/leaf-118-FKr9qs bash /tmp/leaf-118-FKr9qs/proof
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+SD-02 method. Scratch only. Inputs: 95ab764bdb:autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts and HEAD:autobyteus-server-ts/{src/agent-collaboration/domain/launch-configuration-source.ts,src/launch-preferences/launch-unusable-reason.ts}, copied with git show.
+Compare both exported fallback types to the original eight literals. Compare LaunchUnusableReason to the six non-router literals. Check the stored fallback field and list element types.
+Control: Seven excludes blocked. Positive: Equal<New,Seven> = false. Negative: only change false to true; require just one TS2322 here.
+TypeScript 5.9.3 NodeNext ES2022 strict noEmit, 4 non-library files.
+PASS: positive compilation, 0 diagnostics. Base and candidate both exactly eight; unusable set exactly six.
+PASS: negative control, 1 diagnostic (only on the seven-value claim): probe.ts:12 TS2322 Type 'true' is not assignable to type 'false'.
+# exit 0

@@ -11,3 +11,73 @@ Searched tests across layers including gated cases for launch-usability-check, l
 - **others** · UC-001 · AC-001/004: agy-live-model (unit with stand-ins, fallback wording only), tracked-imports, both typechecks, catalog, licensing, artifact hygiene and secret scan. Commit before the cycle check; inspect group membership, not only totals. Check no imports from agent-collaboration and no imports in the new file. No build-input, cross-package import, contract package or GraphQL operation change.
 - **projects, collaboration**: leave collaboration-contract-stories and delegated-launch-config-defaults with API/E2E. Both gated by RUN_AGY_FAILURE_E2E and CLI availability (ARCH-REV-001). Do not enable live runtimes. **run-settings, orgs, composer**: keep independent web defaults, note fixtures and projection tests; they consume unchanged values, not the narrowed server type. Web guards and independent executable coverage belong to API/E2E.
 - Other groups: no shared setup or runtime behavior changes. Model-selection kind, tool denial and background-inspection reasons are separate contracts; frozen fixtures, provider cases, independent client decisions, migrations and runtime switching do not depend on the narrowed type. No whole suite, live provider, UI, device or release work. Use isolated scratch paths and private loopback, one heavy job at a time.
+
+## Upstream artifact package
+
+- Worktree `/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner`, branch `codex/launch-unusable-reason-owner`, base `95ab764bdb`. Ticket records under `tickets/in-progress/launch-unusable-reason-owner`.
+- At `713a093cf5`: [approved requirements](requirements-doc.md) SR-001, [design](design-spec.md) SR-002, [investigation E1–E11](investigation-notes.md), [history](solution-revision-record.md), [handoff](solution-handoff.md), [SD-01](evidence/SD-01-measure.log) and [SD-02](evidence/SD-02-union-equality-probe.log).
+- [Architecture review](design-review-report.md) and [revision record](architecture-review-revision-record.md) at `00245c1f83`: ARCH-REV-001 Pass 9.95/10; AR-001 Low (wording).
+
+## Current implementation summary
+
+Initial [IR-001](implementation-revision-record.md), SR-001/002 and ARCH-REV-001. CRR, API-REV, DR and triggering rework: N/A. Test Impact Plan `f2c3c55cab`. Source `b94d7beae3`. SD-01 variant B with **AR-001 addressed**: the new doc comment describes the unusable verdict, without claiming only one writer. No runtime edits.
+
+## Routing classification
+
+**task_size: Small; architectural_risk: Low — confirmed** (design § Task Size And Architectural Risk). Three files, types only, no runtime, data, release or workflow changes. Self-review identified **Design Impact DI-001** below. Route now: **Solution Designer**, not independent code review yet. DEC-005 still requires independent code review before merge.
+
+## Design health and removal check
+
+- **Refactor Needed Now**, as reviewed. The reason type was in the wrong module. Launch preferences owns the six verdict reasons; collaboration composes them with its router reasons. The import-free declaration avoids variant A's file cycle. No duplicate type, legacy path, compatibility wrapper, new shared base or additional behavior.
+- Shared design guidance reapplied. The reverse type import and the repeated eight-literal type definition are gone. Sizes (non-empty): usability check 231 → 231, launch source 72 → 66, new leaf 11. Total +17/−11.
+- **DI-001 · Principle 17 and AC-003 conflict.** The design's Legacy Removal Policy says no dead code in touched files. In the modified launch-configuration-source.ts, the pre-existing runtime constant CONFIGURED_LAUNCH_LAYERS (base :72, now :67) has no current reader. [IMP-10](evidence/IMP-10-layers.log) shows that the current schema switched to SKIPPABLE_LAUNCH_LAYERS in d384968700, both frozen readers use their own migration copy, and neither a dynamic/namespace import nor a public export was found. The ConfiguredLaunchLayer **type** is in use, and LAUNCH_CONFIGURATION_FALLBACK_REASONS is unrelated and required.
+- Removal is not silently deferred: shared ticket-scope and Principle 17 put dead code in touched files in this ticket. But removing this constant changes emitted ESM from 783 to 708 bytes (measured in memory, IMP-10), violating the approved AC-003 and types-only change scope. **Left the constant in place pending design recovery.** No unrelated cleanup or follow-up recorded. Suggested resolution: keep this separately proven type-only commit, then authorize just the deletion of the unused current export and compare against base minus that single statement. Preserve the active list, schema, all frozen copies and every other runtime statement. Only the Solution Designer can adjust the approved scope and proof.
+- Persisted state **Not Affected** (design § Data Contract). No stored field, string, schema, migration or reader changed.
+
+## Reviewed behavior implementation trace
+
+| Use case | Implementation and outcome | Evidence |
+| --- | --- | --- |
+| UC-001 · REQ-001/003 | S/src/launch-preferences/launch-unusable-reason.ts defines the six reasons without imports. launch-usability-check.ts:3,31 uses that type. S/src/agent-collaboration/domain/launch-configuration-source.ts:1,22 imports the leaf, not the check. | IMP-01, 08 |
+| UC-002 · REQ-002 | Delegation → CollaboratorLaunchResolver → LaunchUsabilityCheck.check. The unusable branch now allows only the six reasons already returned (:148,197,205,207,229,231). Resolver :365–366 also constructs incomplete when a runtime-only layer lacks a model; same verdict type and behavior, covered by resolver model-routing §3.2. | IMP-03, 08 |
+| UC-003 · REQ-002 | configuredFallback takes the verdict reason; routerFallback adds router_not_active or router_failed (:82–86,177,180). LaunchConfigurationFallback.reason still carries the original eight values into the note and routing record. | IMP-03, 08, 09 |
+| UC-004 · REQ-002 | Run history still checks fallback.reason at launch-configuration-source-schema.ts:33 against the same list (now :69–72). run-tree-records exercises a Team's runtime_unavailable fallback; team-member-launch-source checks persisted origins. | IMP-03, 04, 08, 09 |
+
+Scope Guardrail: **Yes**. IMP-08 proves exactly the three specified files outside ticket records; relative to SD-01 variant B only the new comment changed. No edits to tests, consumers, product docs, schema, lists or frozen snapshots.
+
+## Graph disposition · DEC-003
+
+IMP-01, ticket mode, target origin/personal and merge base 95ab764bdb, candidate b94d7beae3. Only agent-collaboration ↔ launch-preferences gone, depth 1 87 → 86; depths 2/3 still 224/258, 0 new pairs. **Both review findings accepted per DEC-003**: the same new type-only edge agent-collaboration/domain → launch-preferences (T/V/D 1/0/0) inside the unchanged 243-member depth-2 and 276-member depth-3 groups. It follows the existing top-level direction and ends at an import-free file. No new, enlarged or merged file group. Existing indirect dependencies via agent-execution and agent-team-execution remain separate Task 98 work.
+
+## Checks run
+
+I = Linux aarch64, Node 22.23.5, pnpm 10.28.2, env -i, scratch HOME and TMPDIR, offline Corepack, private loopback. V = pnpm -C autobyteus-server-ts exec vitest run PATHS --no-watch --maxWorkers=2 --reporter=verbose; server config disables file parallelism. Full logs under `/tmp/leaf-118-FKr9qs`. Heavy checks serialized. No user node, user data or real credential used.
+
+| ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| IMP-00 | corepack pnpm install --frozen-lockfile --ignore-scripts (offline) | 00245c1f83 | I | Fresh worktree | Setup | Pass | [Install](evidence/IMP-00-install.excerpt.log) | added 1664, done |
+| IMP-01 | pnpm check:module-cycles --ticket | b94d7beae3 | I | Committed folder graph | AC-001 | Pass | [Graph](evidence/IMP-01-cycles.log) | 87 → 86; review entries disposed above |
+| IMP-02 | pnpm -C autobyteus-server-ts prepare:source | b94d7beae3 | I | prepare:shared + prisma generate | Setup | Pass | [Build](evidence/IMP-02-prepare.log) | Generated Prisma Client |
+| IMP-03 | V paths listed in log header | b94d7beae3 | I | Verdicts, resolver, notes and records | AC-002/004 | Pass | [Cases](evidence/IMP-03-affected.excerpt.log) | 94 passed, 14 files |
+| IMP-04 | V team-member-launch-source and tracked-imports paths in log | b94d7beae3 | I | Readback and tracked import boundaries | AC-001/003 | Pass | [Cases](evidence/IMP-04-readback.excerpt.log) | 3 passed |
+| IMP-05 | pnpm -C autobyteus-server-ts typecheck | b94d7beae3 | I | Server and tests | AC-004 | Pass | [Server](evidence/IMP-05-server.log) | production 0, tests 848 in 275 files |
+| IMP-06 | pnpm -C autobyteus-web typecheck | b94d7beae3 | I | Web and cross-package imports | AC-004 | Pass | [Web](evidence/IMP-06-web.log) | production 0, tests 85 in 35 files |
+| IMP-07a | pnpm check:test-catalog | b94d7beae3 | I | Test inventory | AC-004 | Pass | [Catalog](evidence/IMP-07a-catalog.log) | 3637 test files in 65 groups |
+| IMP-07b | python3 scripts/check_licensing.py | b94d7beae3 | I | Licensing | AC-004 | Pass | [Licenses](evidence/IMP-07b-license.log) | Licensing is consistent |
+| IMP-07c | python3 scripts/check_repository_artifact_hygiene.py | b94d7beae3 | I | Tracked files | AC-004 | Pass | [Artifacts](evidence/IMP-07c-hygiene.log) | hygiene check passed |
+| IMP-08 | Scope diff and grep, TypeScript emit at 95ab764bdb vs HEAD; compare to aa15228c95 | b94d7beae3 | I | Imports, list, reason sites, AR-001 | AC-001–004 | Pass | [Scope](evidence/IMP-08-scope.log) | grep exit 1, zero imports in leaf, JS identical |
+| IMP-09 | Scratch SD-02 equality and seven-value negative control | b94d7beae3 | I | Fallback, list element and unusable unions | AC-003 | Pass | [Proof](evidence/IMP-09-union.log) | positive 0 diagnostics, control one TS2322 |
+| IMP-10 | git grep -w CONFIGURED_LAUNCH_LAYERS, inspect d384968700, simulate removing only that export in memory | b94d7beae3 | I | Dead-code check in modified domain file | DI-001 | Pass (conflict confirmed) | [References](evidence/IMP-10-layers.log) | no current reader, 783 → 708 bytes if removed |
+
+IMP-08: TypeScript 5.9.3 ts.transpileModule, tsconfig.build.json, removeComments: true. For package ESM (virtual .mts name), both revisions emit 9,065 bytes for the check and 783 for launch source, with identical hashes. The leaf emits only the module marker. An isolated .ts file under NodeNext without package context emits CommonJS: 9,949 and 1,130 bytes, matching SD-01.
+
+Base merged this round: **No**. Fresh install warned that the unbuilt devkit CLI could not be linked; no devkit CLI is consumed here. Nuxt prepare warned about duplicate store imports. Untracked dist folders are build outputs only.
+
+## Frontend rendered-result check
+
+Not Applicable: server types only, no rendered frontend or interaction change.
+
+## Downstream coverage and limits
+
+- Resolve DI-001 first. Once the source and design agree, send for independent review. Reuse unchanged checks. No E2E run by Implementation. ARCH-REV-001 reports 14 passed files plus two gated files skipped (six cases). IMP-08 names both gates. API/E2E owns those assessments, the web guards and independent validation. No live-provider evidence required by this type-only change.
+- Delivery decides the optional clause at S/docs/modules/model_routing.md:75, which remains accurate. Re-fetch before merge; report the merge SHA via Solution Designer to the Project Task Manager. No release, publish, version or tag. Do not disturb the parked stale-ETag worktree or branch.
