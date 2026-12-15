@@ -5,6 +5,7 @@
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Solution Designer package SR-001/SR-002, architecture review ARCH-REV-001 (Pass); initial implementation, Round 14 | N/A | `Initial Baseline`, with a `Design Impact` on Intended Change 2 (base moved) | `SR-001`, `SR-002`, `ARCH-REV-001`; `CRR-*` N/A; `API-REV-*` N/A; `DR-*` N/A | Intended Change 1 implemented and validated; Intended Change 2 implemented, then made unnecessary by `origin/personal` and removed by the merge; routed to `/solution_designer` |
+| IR-002 | Solution Designer SR-003 (`ce9222a9ea`) answering IR-001's Design Impact | N/A | `Design Impact` resolved (no code change) | `SR-003`; `ARCH-REV-001` (SR-003's re-review pending); `CRR-*`, `API-REV-*`, `DR-*` N/A | Requirements and design amended as recommended; the implementation stands as it was; handoff re-pointed to the reviewers after the architecture re-review |
 
 ## Revision Entries
 
@@ -27,3 +28,23 @@
 - Local validation and result: see `implementation-handoff.md` Checks Run. Old base: both files reproduced red; after the change 2/2 and 7/7; mutations M1–M5 fail as designed; probes show the stand-ins inactive where the machine has the fact (uid 65534; a test-owned `/System`); the whole unit suite equals the base apart from the 3 fixed cases and the ETag flake family. Merged tree: both typechecks at baseline, 0 new cycle pairs, gates pass, both target files and both group folders pass, the scope oracle passes.
 - Next recipient or routing: `/solution_designer` (Design Impact on Intended Change 2, REQ-002/AC-003 and part of AC-004; recommendation in `implementation-handoff.md` "Routing Classification"). After the documents are revised, the package goes to `/api_e2e_engineer` and `/code_reviewer` (DEC-004).
 - Remaining limitations or risks: the whole-suite comparison is at the old base; the merge was checked only where the two sides meet; macOS not available; the `node:fs` readers (watcher, skill catalog index) are not wired by `denyReads` and the two cases do not need them.
+
+### IR-002 — SR-003 received: the amended requirements and design match the code
+
+- Triggering role, report path, and round: Solution Designer `solution-revision-record.md` SR-003 (commit `ce9222a9ea`), `requirements-doc.md` "SR-003 Amendment", `design-spec.md`; Round 14, after IR-001.
+- Triggering finding IDs: N/A (the Design Impact of IR-001)
+- Classification: `Design Impact` resolved upstream; no implementation change.
+- Prior authoritative result: IR-001 (Intended Change 1 implemented; Intended Change 2 removed by the merge; documents and code disagreed).
+- Current authoritative result: unchanged code (`origin/personal` `21ca4244b7` plus `unreadable-package-root.test.ts`, +46 −2). REQ-002 is met by the base; AC-003, DEC-003 and Intended Change 2 are withdrawn; AC-004 covers `unreadable-package-root.test.ts` only. The recorded checks already measure the amended AC-004 (IMP-14b scope oracle, IMP-11b the suite by case, IMP-16 cycles, IMP-15c both folders).
+- Related solution revision IDs: `SR-003`
+- Related architecture-review revision IDs: `ARCH-REV-001` (the review of SR-003's revised design is pending)
+- Related code-review revision IDs: `N/A`
+- Related API/E2E revision IDs: `N/A`
+- Related delivery revision IDs: `N/A`
+- Why this baseline or implementation revision is recorded: so that a reviewer reads one authoritative state: the code was not touched, the handoff and this record now name SR-003.
+- Approved behavior or requirement IDs affected: REQ-001, AC-001, AC-002, AC-004 (as amended).
+- Implementation delta: none. Documents only: `implementation-handoff.md` (route, SR-003 references, Known Risks 1) and this entry.
+- Changed files or areas: none outside `tickets/`.
+- Local validation and result: nothing needed to rerun; `origin/personal` is still `21ca4244b7` (re-fetched).
+- Next recipient or routing: held for the architecture re-review of SR-003; then `/api_e2e_engineer` and `/code_reviewer` (DEC-004), sent by me when `/architecture_reviewer` reports Pass.
+- Remaining limitations or risks: as in IR-001 (whole-suite comparison at the old base; macOS not available).
