@@ -1,0 +1,31 @@
+# API-03 e309ac1839 v22.23.1 macOS 2026-12-15T18:27:28Z
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10027
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 125270
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3654 test files in 65 groups, 718 folder lines; OK
++ pnpm check:module-cycles --ticket
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852
+> node scripts/module-cycles/check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 499300de9d4ea6ae1f57612296f588a673c651b8
+base:      ce9c8dbcb1005161d615a4f6896668a768af7f9b
+candidate: e309ac1839106bece5be01de3c0992fc7ae58a9a (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+counts (modules/edges/pairs per depth; base -> candidate):
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
++ rc=0
++ set +x
+exit 0

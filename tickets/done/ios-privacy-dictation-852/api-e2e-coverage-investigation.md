@@ -4,27 +4,27 @@ The plan. Results, confidence and the broader-validation decision are in `api-e2
 
 ## Investigation Meta
 
-- Requirements Doc: `requirements-doc.md` (Approved, SR-002)
-- Investigation Notes: `investigation-notes.md` (S-1..S-16)
-- Solution Revision Record: `solution-revision-record.md` (SR-001, SR-002)
+- Requirements Doc: `requirements-doc.md` (Approved, SR-003)
+- Investigation Notes: `investigation-notes.md` (S-1..S-20)
+- Solution Revision Record: `solution-revision-record.md` (SR-001..003)
 - Design Spec: `design-spec.md` (Ready; § "The Policy Text (target)" and its statement → evidence map)
 - Supplemental Task Artifacts: `app-privacy-assessment.md` (for 851; the Solution Designer sends it, AC-005); `follow-ups.md` (FU-852-001..005)
 - Design Review Report: `N/A — not applicable` (direct route)
 - Architecture Review Revision Record: `N/A — not applicable`
-- Implementation Handoff: `implementation-handoff.md` (IR-002)
+- Implementation Handoff: `implementation-handoff.md` (IR-003)
 - Implementation Revision Record: `implementation-revision-record.md`
 - Code Review Report / Revision Record: `code-review-report.md`, `code-review-revision-record.md` (CRR-001, API-02 failure origin only; direct Small / Low)
-- Delivery Revision Record: `N/A`
+- Delivery Revision Record: delivery-revision-record.md DR-001/002 (prior publication)
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `API-REV-002`
-- Current Investigation Round: 2
-- Trigger: Code Reviewer returned CRR-001 on 2026-12-15
-- Prior Investigation Reviewed: API-REV-001 at 1335f0b943
+- Current API/E2E Revision ID: `API-REV-003`
+- Current Investigation Round: 3
+- Trigger: IR-003 after PM reopened 852 on 2026-12-15
+- Prior Investigation Reviewed: API-REV-002 and DR-002
 - Latest Authoritative Investigation: this file
 
 All paths are relative to the ticket folder `tickets/in-progress/ios-privacy-dictation-852/` unless absolute.
 
-**Current commit under test:** `516ac0893e` (IR-002, policy `86a8509514`); R-IMP-06/07 replace R-IMP-01/03. See amendments below.
+**Round 2 commit:** `516ac0893e` (IR-002, policy `86a8509514`); R-IMP-06/07 replace R-IMP-01/03. See amendments below.
 
 **Initial commit under test:** `5dbe8306b1` on `codex/ios-privacy-dictation-852`. The policy commit is `10a0fe0428`;
 `git diff --name-only 10a0fe0428 5dbe8306b1` lists only ticket files. Base: `origin/personal` `a7ebaa88b0`.
@@ -209,3 +209,11 @@ None that blocks validation. The Solution Designer resolved API-01 note 11 in SR
 ## Round 2 — failure-origin review
 
 Recheck API-02 against CRR-001, the original focus evidence and tree identities. Keep both observed failures, excluding only F-1 (FU-852-004) and F-2 (FU-852-005) from this ticket’s verdict. No implementation, policy, fixture, environment or base changes since round 1. Reuse all cases: another run cannot change origin or add evidence for the policy. No test changes or wider validation needed.
+
+## Round 3 — SR-003 / IR-003, current plan
+
+- Current worktree /Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852, codex/ios-privacy-dictation-852-r2 at e309ac1839 (policy 68c4342dae), base ce9c8dbcb1. Reopen after DR-002. IR-003 legacy and persistence checks clean. Root TESTING.md and AGENTS.md unchanged. Only two policy insertions and ticket files since base. No fresh-start trigger.
+- Same independent group selection as above: others, unchanged in implementation plan. DR-001/002 already addressed base integration and gates. Only the policy changed outside tickets since integrated e64f1c4fce. No code or test intersection; reuse per reusing-test-results.md. API-02 remains historical with CRR-001 exclusions, not a green run. API-04/05 stand for the tagged code and unchanged statements; reuse type gates from DR-001. API-03 rerun ticket-mode cycles for new base and candidate, path hygiene, licensing and catalog. API-06 previous publication superseded by DR-002; AC-004 now must show both additions, not just unchanged date/heading.
+- R-IMP-08/09 replace R-IMP-06/07 for target, diff and GFM. API-01 recheck statement 14 and choices (UC-001/002 AC-001/002) against S-12/18/19, inspect S-17/20 build provenance and preservation AC-003. No new legal assessment by validation.
+- API-08: server-unit, existing extension-manager.test.ts Remove success and stop-refusal cases, still valid. Frozen pnpm install, prepare:source, vitest --no-watch, no live credentials. Exercises real removal semantics without user storage.
+- API-09: temporary Node probe with the unmodified released voice-input-v1.0.0 module, generated silence and a protocol worker fixture. Check success, ordinary error, sudden host interruption during transcription, restart and manual deletion in a fresh temporary directory. No real device, personal data or model installation. Stop only the probe's own child. Not durable: implementation belongs to an external extension; this documentation-only ticket changes no code. Distinguish abrupt loss from unmeasured normal quit. No prediction of a future fix.

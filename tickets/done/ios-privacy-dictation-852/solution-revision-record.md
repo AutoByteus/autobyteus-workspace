@@ -49,3 +49,18 @@
 
 - FU-852-004 (NAS-80 not named by a test): sent to the PM 2026-12-15 → **autobyteus-854**.
 - FU-852-005 (`test:native-input-history` cannot collect): sent to the PM 2026-12-15 → its home is the existing **autobyteus-827** (PM added the evidence there).
+
+### SR-003 — Reopened: interrupted transcription can leave the temporary file; build provenance
+
+- Phase and classification: Refinement (evidence and requirements wording; documentation of shipped behavior).
+- Trigger: the PM reopened 852 (2026-12-15) after 851's alignment report (`/tmp/autobyteus-851/alignment-report.md`). The published "then deletes it" did not qualify the interruption case that FU-852-003 records. The PM's direction: correct the text for current behavior, distinguish ordinary cleanup from interruption, explain retention and choices, promise nothing based on the future fix (autobyteus-857), revisit the assessment, substantiate build provenance, merge and reverify both public links.
+- My miss: I recorded U-1 as a follow-up and judged "then deletes it" as describing normal operation (design-spec map). A privacy policy should state a known exception, not leave it to a follow-up. Corrected here.
+- Prior / current status: Approved; Ready → Approved; Ready (text revised).
+- IDs affected: REQ-001 (one clause), REQ-002 (deletion of a left-over file), AC-001/AC-002 map rows; policy "Where it goes" and "Your choices → Data on a node".
+- Evidence added: S-17 (build 404 = run #404 of tag `v1.5.18-beta.3`), S-18 (Remove deletes the folder), S-19 (released Voice Input 1.0.0 = source read), S-20 (beta.4 has no privacy-relevant change). U-1 becomes a fact; A-2 substantiated.
+- Assessment: unchanged answer, with reasons (app-privacy-assessment.md § SR-003).
+- Intended behavior changed: the policy describes one more shipped fact; the app is unchanged.
+- Approval: the Solution Designer within the PM's direction (the approved policy scope); the founder informed.
+- Classification: Small / Low, unchanged. Applied rule: Small/Medium and Low → `/implementation_engineer`.
+- Workspace: worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852`, branch `codex/ios-privacy-dictation-852-r2`, base `origin/personal` `ce9c8dbcb1`; ticket moved back from `tickets/done/` to `tickets/in-progress/`.
+- Next action: implementation applies the two text changes; API/E2E re-checks the changed statements (others stand); delivery merges, keeps "Last updated" on the merge date, verifies blob and raw URLs (raw may be cached briefly: 851 saw the June text there), cleans up, archives.

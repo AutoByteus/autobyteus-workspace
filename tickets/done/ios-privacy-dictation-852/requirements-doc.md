@@ -60,11 +60,11 @@ The founder decides scope. Reviewers judge against this document and the design 
   - microphone access is asked at the first tap of the microphone button and can be turned off in iPhone Settings;
   - the app records only between tap and stop (at most 10 minutes; at 10 minutes it stops by itself and the recording is transcribed and sent like a Stop, SR-002); leaving the app or an interruption ends and discards it;
   - the recording stays in the app's memory and is not saved on the phone;
-  - on Stop it goes only to the connected node; on an AutoByteus node with Voice Input it is transcribed on that computer, and is not sent to the developer or to an online speech service; the temporary file is deleted after transcription; AutoByteus does not log the recording or its text;
+  - on Stop it goes only to the connected node; on an AutoByteus node with Voice Input it is transcribed on that computer, and is not sent to the developer or to an online speech service; the temporary file is deleted after transcription, except that a transcription interrupted by AutoByteus or the computer stopping can leave it on that computer until the user deletes it or removes Voice Input (SR-003); AutoByteus does not log the recording or its text;
   - the text goes into the message box as an editable draft; nothing is sent until Send; a sent message is handled like a typed one;
   - with a node run by someone else, the recording goes to that operator's computer and its handling is theirs;
   - dictation is in version 1.5.18 and later; the app does not use Apple's speech recognition.
-- **REQ-002 (UC-002):**
+- **REQ-002 (UC-002)** (SR-003 adds: how to delete a temporary dictation file left on the user's own node):
   - the local-data list adds the media cache (and its removal with the node);
   - a "Your choices" section covers: turning off camera or microphone access; removing a saved node (deletes its entry and cached media); deleting the app (removes what it stored on the phone); data on a node is kept and deleted by that node's operator; the developer holds no data from the app.
 - **REQ-003 (UC-001, UC-002):** plain language, short sentences; no absolute or legal promises beyond the facts; "Last updated" set to the merge date.

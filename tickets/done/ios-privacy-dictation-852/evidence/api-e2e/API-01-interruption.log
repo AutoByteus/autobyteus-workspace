@@ -1,0 +1,50 @@
+# API-01 SR-003 e309ac1839 git + Node v22.23.1 macOS 2026-12-15T18:26:19Z
+diff target with policy
+exit 0
+diff --stat e64f1c4fce HEAD outside tickets
+ docs/privacy/ios-mobile-privacy-policy.md | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+IR-003 render
+<li><strong>Where it goes.</strong> When you tap stop, or the app stops at 10 minutes, the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. If AutoByteus or that computer stops while a recording is being transcribed (for example a crash or power loss), the temporary file can be left behind on that computer, in the Voice Input folder of AutoByteus's data (<code class="notranslate">extensions/voice-input/data/temp</code>). It stays there until you delete it or remove Voice Input. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.</li>
+<li><strong>Data on a node.</strong> Conversations and other data on a node are kept and deleted by that node: your own AutoByteus, or the person or organization that runs it. On your own computer, you can delete a temporary dictation file left by an interrupted transcription from the folder named above, or remove Voice Input, which deletes its folder.</li>
+git show voice-input-v1.0.0:voice-input/server/index.mjs
+vs 0b81a63 exit 0
+b1c3c3e4354c3a3fd25faa1ed2f8e777678370e0e51e3abd5fcf37c2e4a66192  /private/tmp/852-r2.hDfcDDsX/index.mjs
+12://   temp/             one WAV per transcription while it runs
+37:  temp: path.join(ctx.dir, 'temp'),
+134:function ensureWorker(ctx, installation) {
+237:  async start(ctx) {
+242:      await ensureWorker(ctx, installation)
+266:      await fs.mkdir(p.temp, { recursive: true })
+267:      const audioPath = path.join(p.temp, `recording-${process.pid}-${++requests}.wav`)
+268:      await fs.writeFile(audioPath, input.bytes)
+270:        await ensureWorker(ctx, installation)
+277:          state.child.stdin.write(`${JSON.stringify({ requestId, type: 'transcribe-file', audioPath, languageMode })}\n`)
+281:      } finally {
+283:        await fs.rm(audioPath, { force: true })
+git grep at v1.5.18-beta.3 (server source)
+v1.5.18-beta.3:autobyteus-server-ts/src/compositions/extensions-composition.ts:35:  const store = new ExtensionStateStore(path.join(input.dataDir, "extensions"), input.dataDir);
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/server-parts/server-part-host.ts:11:export const SERVER_PART_STOP_TIMEOUT_MS = 5_000;
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/services/extension-manager.ts:154:          throw new ExtensionError("EXTENSION_STOP_FAILED", `${description?.name ?? id} could not be stopped, so nothing was removed: try again.`);
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/services/extension-manager.ts:160:        await fs.rm(this.deps.store.folder(id), { recursive: true, force: true });
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/services/extension-manager.ts:424:      await fs.mkdir(this.deps.store.dataDir(id), { recursive: true });
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/services/extension-manager.ts:472:    const part = await this.deps.host.load(id, staged, this.deps.store.dataDir(id), entry, this.deps.store.shortDir(id));
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/services/extension-manager.ts:512:      loading = this.readInstalled(id).then((installed) => this.deps.host.load(id, this.deps.store.packageDir(id), this.deps.store.dataDir(id),
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/storage/extension-state-store.ts:22:  folder(id: string): string { return path.join(this.root, id); }
+v1.5.18-beta.3:autobyteus-server-ts/src/extensions/storage/extension-state-store.ts:28:  dataDir(id: string): string { return path.join(this.root, id, "data"); }
+v1.5.18-beta.3 to HEAD: server extension code + composition
+exit 0
+beta.3 vs beta.4 privacy-relevant code
+7570ade7f82e68472ebee64aba25222b4ffe0887
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:59:    github_sha = env.get("GITHUB_SHA", "")
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:60:    github_run_number = env.get("GITHUB_RUN_NUMBER", "")
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:61:    if not BUILD_NUMBER_RE.match(github_run_number) or int(github_run_number) < 1:
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:62:        fail(f"GitHub run number '{github_run_number}' cannot be used as an iOS CFBundleVersion.")
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:73:    artifact_version = f"ci-{github_run_number}"
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:80:        release_ref = github_sha or release_tag
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:101:    if not BUILD_NUMBER_RE.match(github_run_number):
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:102:        fail(f"Resolved build_number '{github_run_number}' must contain only digits.")
+v1.5.18-beta.3:autobyteus-ios/scripts/resolve-ios-release-metadata.py:111:        build_number=github_run_number,
+gh api repos/AutoByteus/autobyteus-workspace/actions/runs/49569396728 and /jobs (selected fields)
+.github/workflows/release-ios.yml	404	push	v1.5.18-beta.3	7570ade7f82e68472ebee64aba25222b4ffe0887	success
+Upload IPA to App Store Connect/TestFlight	2026-12-15T16:56:09Z	success

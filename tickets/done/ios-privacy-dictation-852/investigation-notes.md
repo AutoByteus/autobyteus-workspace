@@ -58,11 +58,20 @@
 | ID | Kind | Statement | Basis / why it does not block |
 | --- | --- | --- | --- |
 | A-1 | Assumption (owner's published statement) | The developer runs no node that App Store users connect to (no hosted AutoByteus). | The current policy says the app "does not provide a hosted AutoByteus cloud account by default"; App Review uses the offline bundled demo (734/738). If this ever changes, the App Privacy answers must be re-assessed. |
-| A-2 | Assumption | Build 404 was built from `v1.5.18-beta.3` source unchanged. | Task statement and the release workflow; the binary itself was not inspected. |
-| U-1 | Unknown, not material | A node stopped mid-transcription leaves the temp WAV in `<node data>/extensions/voice-input/data/temp/`; nothing sweeps it at the next start (S-12). | It is the user's own computer, not the developer's; the policy says "deletes it after transcribing" without an absolute promise. Follow-up FU-852-003. |
+| A-2 | Substantiated (SR-003, S-17); binary not inspected | Build 404 was built from `v1.5.18-beta.3` (`7570ade7f8`). | `release-ios.yml` run #404 built and uploaded it; the build number is the run number. |
+| U-1 | Fact (SR-003; was an unknown) | A node stopped mid-transcription (crash, power loss) leaves the temp WAV in `<node data>/extensions/voice-input/data/temp/`; nothing sweeps it at the next start; Remove deletes it (S-12, S-18, S-19). Whether a normal quit mid-transcription leaves it was not measured. | It stays on that computer, which the user or the node's operator controls; the developer has no access. The policy now states it (SR-003). Follow-up FU-852-003 → autobyteus-857. |
 | U-2 | Unknown | A modified or third-party node can handle audio however its operator chooses. | Stated in the policy as the operator's responsibility. |
 | R-1 | Risk for 851 (out of scope here) | No in-app privacy-policy link (5.1.1(i)); no privacy manifest (S-6). | Build 1.5.15 (380) was approved without either (Computer Use Operator journal, 2026-12-15), and 404 processed to Ready to Submit. Follow-ups FU-852-001, FU-852-002. |
 
 ## Supplemental Artifact Inventory
 
 - `app-privacy-assessment.md` (this folder): the evidence and answer for autobyteus-851, written for the founder/PM.
+
+## SR-003 additions (2026-12-15, reopened for the interruption exception and build provenance)
+
+| # | Source | Finding |
+| --- | --- | --- |
+| S-17 | GitHub Actions API (public), `release-ios.yml` runs; `autobyteus-ios/scripts/resolve-ios-release-metadata.py:57-80` and `release-ios.yml:176` @tag | `CFBundleVersion` = `GITHUB_RUN_NUMBER`, and a tag push builds `release_ref = github_sha`. Run **#404** (id 49569396728): push of tag `v1.5.18-beta.3`, head `7570ade7f8`, success, job "Archive And Upload To App Store Connect" step "Upload IPA to App Store Connect/TestFlight" success, finished 2026-12-15 16:56:22Z = 17:56 CET. That matches 851's App Store Connect reading (upload Dec 15 5:56 PM, build 404, version 1.5.18). Run numbers are unique per workflow, so build 404 comes from this run. The binary itself was not inspected. |
+| S-18 | `autobyteus-server-ts/docs/modules/extensions.md:201,214` @personal | Voice Input's `ctx.dir` is `<data dir>/extensions/voice-input/data/`. Remove deletes `<id>/` (so the temp folder). Update keeps `data/`. |
+| S-19 | `autobyteus-extensions` tag `voice-input-v1.0.0` vs `origin/main` `0b81a63` | `voice-input/server/index.mjs` identical: the released 1.0.0 is the source read (temp handling unchanged; no sweep). |
+| S-20 | `git diff 7570ade7f8 0a9fc54e74` (beta.3 → beta.4) over `autobyteus-ios`, the web voice and remote-access code, the server dictation route and logging | No change. Run #405 (`v1.5.18-beta.4`) was in progress at 2026-12-15 17:55Z; a build 405 would have the same dictation handling. |

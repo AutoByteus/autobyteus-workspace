@@ -26,3 +26,13 @@
 | 2026-12-15 19:01 | API-05 | Completed | Pass | 10 core + 3 hosted passed; no skips; dedicated simulator deleted and absent from simctl. |
 | 2026-12-15 19:04 | API-02 | Started | — | Round 2: recheck origin and evidence per CRR-001, no rerun |
 | 2026-12-15 19:04 | API-02 | Completed | Fail (out of scope) | CRR-001 confirms FU-852-004/005; unchanged input trees and policy rechecked. Prior executions stand. |
+| 2026-12-15 19:26 | setup | Started | — | SR-003 reopened; new r2 worktree, frozen install |
+| 2026-12-15 19:26 | setup | Completed | exit 0 | r2 install |
+| 2026-12-15 19:26 | API-01 | Started | — | SR-003 extension, server, GitHub workflow and approved wording |
+| 2026-12-15 19:26 | API-01 | Completed | Pass | SR-003 insertions agree with S-12/18/19; run 404, upload and tag match. |
+| 2026-12-15 19:26 | API-08 | Started | — | server extension manager removal and refusal |
+| 2026-12-15 19:27 | API-08 | Completed | Pass | 2 selected tests passed; other 34 excluded by name. |
+| 2026-12-15 19:27 | API-03 | Started | — | r2 ticket gates |
+| 2026-12-15 19:28 | API-03 | Completed | Pass | licensing, hygiene, catalog, ticket module cycles 0 new pairs |
+| 2026-12-15 19:28 | API-09 | Started | — | voice-input-v1.0.0 synthetic WAV interruption and fresh process restart |
+| 2026-12-15 19:28 | API-09 | Completed | Pass | success/error: 0 WAVs; abrupt termination and restart: 1 intact WAV; manual deletion: 0; sandbox removed |

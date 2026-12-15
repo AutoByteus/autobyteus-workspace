@@ -1,5 +1,13 @@
 # Delivery handoff — autobyteus-852
 
+## DR-003 — reopened for interrupted transcription
+
+Small / Low direct. SR-003 → IR-003 → API-REV-003 Pass, 96.4%. Validated 62757559b1, integrated personal 499300de9d at 1265ed01c1; checks passed. The iOS policy now explains where interrupted transcription can leave a WAV and how to delete it. No change to app behavior, App Store answers or releases.
+
+AC-001–003 verified. See release-deployment-report.md for the new AC-004 check. AC-005: Solution Designer forwards the revised assessment to PM for 851. The upload for build 404 is substantiated, not a binary inspection. The recommendation is unchanged on the stated assumptions. No physical microphone or normal quit test. The retention fix belongs to 857.
+
+## Previous publication
+
 **DR-002: published on personal at b4722ef65e.** The revised iOS policy covers microphone permission, both stop paths, node-side transcription, editable drafts, media retention and deletion. No App Store change or software release.
 
 - Small / Low, direct. SR-002 → IR-002 → API-REV-002 (96.4%, Pass). CRR-001 classified two unrelated test failures, not an independent source or test-code gate.

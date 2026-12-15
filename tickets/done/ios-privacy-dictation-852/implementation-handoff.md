@@ -3,30 +3,30 @@
 ## Upstream Artifact Package
 
 - Upstream review applicability and handoff-rule result: direct implementation route (`Small` / `Low`); no architecture review selected
-- Requirements doc: `requirements-doc.md` (Approved, SR-002)
+- Requirements doc: `requirements-doc.md` (Approved, SR-003)
 - Investigation notes: `investigation-notes.md`
-- Solution revision record: `solution-revision-record.md` (SR-001, SR-002)
+- Solution revision record: `solution-revision-record.md` (SR-001, SR-002, SR-003)
 - Design spec (required on every route): `design-spec.md` (Ready)
 - Supplemental task artifacts: `app-privacy-assessment.md` (for 851; the Solution Designer sends it, AC-005); `follow-ups.md` (FU-852-001..003, not fixed here)
 - Design review report: `N/A — not applicable`
 - Architecture review revision record: `N/A — not applicable`
-- Triggering rework report, revision record, or evidence: SR-002 (`solution-revision-record.md`), from API/E2E's `evidence/api-e2e/API-01-statement-check.md` statement 11 (in its worktree `ios-privacy-dictation-852-api-e2e`)
+- Triggering rework report, revision record, or evidence: SR-003 (`solution-revision-record.md`, the reopened ticket; `handoff.md` § "SR-003 round"); earlier SR-002 from API/E2E's API-01 statement 11
 
-All paths are in `/Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852/tickets/in-progress/ios-privacy-dictation-852/`. Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852`, branch `codex/ios-privacy-dictation-852`, base `origin/personal` `a7ebaa88b0`.
+All paths are in `/Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852/tickets/in-progress/ios-privacy-dictation-852/`. Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-dictation-852`. Current round (SR-003): branch `codex/ios-privacy-dictation-852-r2`, base `origin/personal` `ce9c8dbcb1` (holds the merged IR-001/IR-002 policy). Earlier rounds: branch `codex/ios-privacy-dictation-852`, base `a7ebaa88b0`, merged on `personal`.
 
 ## Current Implementation Summary
 
 - Implementation cycle: `Rework`
 - Implementation revision record: `implementation-revision-record.md`
-- Current implementation revision ID: `IR-002` (IR-001 the baseline)
-- Related solution revision IDs: `SR-001`, `SR-002`
+- Current implementation revision ID: `IR-003` (IR-001 the baseline, IR-002 SR-002)
+- Related solution revision IDs: `SR-001`, `SR-002`, `SR-003`
 - Related architecture-review revision IDs: `N/A`
-- Related code-review revision IDs: `N/A`
-- Related API/E2E revision IDs: `N/A` (the trigger is API-01 statement 11, before an API/E2E revision entry)
-- Related delivery revision IDs: `N/A`
-- Triggering finding IDs: API-01 #11
+- Related code-review revision IDs: `CRR-001` (the earlier round's review)
+- Related API/E2E revision IDs: `API-REV-001`, `API-REV-002` (earlier rounds; SR-002 came from API-01 statement 11)
+- Related delivery revision IDs: `DR-001`, `DR-002` (the first merge and its verification)
+- Triggering finding IDs: SR-003 (U-1 now a fact); earlier API-01 #11
 
-`docs/privacy/ios-mobile-privacy-policy.md` now holds the design spec's target text (SR-002) word for word (commits `10a0fe0428`, IR-001, and `86a8509514`, IR-002):
+`docs/privacy/ios-mobile-privacy-policy.md` now holds the design spec's target text (SR-003) word for word (commits `10a0fe0428`, IR-001; `86a8509514`, IR-002; `68c4342dae`, IR-003 on the r2 branch):
 
 - a new "Microphone and dictation" section;
 - the media cache added to the local-data list;
@@ -35,6 +35,7 @@ All paths are in `/Users/normy/autobyteus_org/autobyteus-worktrees/ios-privacy-d
 - ", including messages you send," added in the node section;
 - "Last updated: December 15, 2026";
 - IR-002 (SR-002): in "When it records", "At 10 minutes the app stops by itself and turns what you said into text, as if you had tapped stop."; "Where it goes" begins "When you tap stop, or the app stops at 10 minutes, the recording is sent…". Nothing else changed (IMP-07: 2 lines).
+- IR-003 (SR-003): "Where it goes", after "…then deletes it.", gains "If AutoByteus or that computer stops while a recording is being transcribed (for example a crash or power loss), the temporary file can be left behind on that computer, in the Voice Input folder of AutoByteus's data (`extensions/voice-input/data/temp`). It stays there until you delete it or remove Voice Input." "Your choices → Data on a node" gains "On your own computer, you can delete a temporary dictation file left by an interrupted transcription from the folder named above, or remove Voice Input, which deletes its folder." Nothing else changed (IMP-09: 2 lines); no future fix is mentioned.
 
 The camera/QR and contact sections are unchanged. The path is unchanged.
 
@@ -70,6 +71,7 @@ The statement → evidence map is in design-spec.md (AC-001, AC-002), and every 
 | --- | --- | --- |
 | "in the iPhone Settings app, under AutoByteus" | `Info.plist` `CFBundleDisplayName` = `AutoByteus` (the name Settings lists) | Yes |
 | At 10 minutes the app stops by itself and the recording goes to the same node (SR-002) | README: "On Stop or at ten minutes the app returns one mono WAV to the page"; `ShellVoiceRecorder.swift:116` calls `finish()` at the limit; `voiceInputStore.ts:241-244`: `limitReached` only shows a notice, then the same `transcribeWithVoiceInput(nodeBaseUrl, audio.wav)` as a tapped stop | Yes |
+| An interrupted transcription can leave the temp file in `extensions/voice-input/data/temp` until deleted or Voice Input removed (SR-003) | `autobyteus-extensions` tag `voice-input-v1.0.0` `voice-input/server/index.mjs`: `temp: path.join(ctx.dir, 'temp')` (37); the WAV is written before transcription (266-268) and deleted only in `finally` (281-283); `start(ctx)` (237-247) does not touch `temp/`, and nothing else references it. `autobyteus-server-ts/docs/modules/extensions.md`: `ctx.dir` = `<id>/data/`, and Remove deletes `<id>/` | Yes |
 | Removing a node deletes its entry and cached media | `AppShellCoordinator.swift` `presentRemove`: `savedNodeStore.removeEntry`, then `MediaRangeCache.shared.deleteNode(entry.id)` | Yes |
 | Asked at the first tap; leave/call/disconnect ends and discards | `ShellVoiceRecorder.swift`: `AVAudioApplication.requestRecordPermission`; `interrupted` on interruption, on `routeChangeNotification` with `oldDeviceUnavailable`, and on lost input | Yes |
 | The app does not use Apple's speech recognition | `Info.plist` has `NSMicrophoneUsageDescription` and no `NSSpeechRecognitionUsageDescription` | Yes |
@@ -86,8 +88,8 @@ The statement → evidence map is in design-spec.md (AC-001, AC-002), and every 
 
 ## Known Risks
 
-- U-1: a node stopped mid-transcription leaves its temp file. "then deletes it" describes normal operation (design map; FU-852-003).
-- If the merge happens on a day other than December 15, 2026, the date must change to that day (see "The date" above).
+- U-1 is now a fact stated in the policy (SR-003): a transcription cut by a crash or power loss leaves its temp file. Whether a normal quit mid-transcription leaves it was not measured (investigation-notes U-1); the policy's "stops while a recording is being transcribed" covers both without promising either. Remove deletes the folder only when Voice Input's server part stops within 5 s (`extensions.md`: otherwise Remove refuses and deletes nothing, and says so).
+- "Last updated" stays December 15, 2026, today's date. If the r2 merge lands on another day, delivery changes it to that day (see "The date" above).
 
 ## Task Design Health Assessment Implementation Check
 
@@ -151,7 +153,7 @@ Coverage decisions:
 | --- | --- | --- | --- | --- |
 | `others` group | `others` | `Still Valid` | — | No test reads the changed file; no test added (the check of a document's wording is the evidence map, AC-001/002, and the public URL after the merge, AC-004) |
 
-- Selected to run: IMP-04, IMP-05 (the parts that run without an install); IR-002: IMP-06, IMP-07
+- Selected to run: IMP-04, IMP-05 (the parts that run without an install); IR-002: IMP-06, IMP-07; IR-003: IMP-08, IMP-09
 
 ## Checks Run
 
@@ -166,9 +168,12 @@ Evidence is in `evidence/implementation/`. macOS, Node v22.23.1. Load at the che
 | IMP-05 | `node scripts/test-catalog/check.mjs`; `node --test scripts/test-catalog/*.test.mjs` | same | Node v22.23.1, no install | `TEST-CATALOG.md` and the test files | `others` | Pass | `IMP-05-others-node-only.log` | `check:test-catalog: 3637 test files in 65 groups, 718 folder lines; OK`; `tests 27, pass 27, fail 0` |
 | IMP-06 | IR-002: extract the design's revised target text and `diff` it with the file; render with `gh api markdown … -f mode=gfm` | a1fd1e1978 + the change, committed unchanged as 86a8509514 | macOS, `diff`, `gh` | the policy file | AC-001, REQ-001, REQ-003 | Pass | `IMP-06-07-sr002-text.log`, `IMP-06-github-render.html` | `IDENTICAL to the design's target text`; 7 headings, 3 lists, 15 items; both new sentences in the render |
 | IMP-07 | IR-002: `git diff --word-diff=plain 10a0fe0428 -- docs/privacy/ios-mobile-privacy-policy.md` | same | git | the policy file | AC-003, "nothing else changes" | Pass | `IMP-06-07-sr002-text.log` | only `{+At 10 minutes … tapped stop.+}` and `{+or the app stops at 10 minutes,+}`; `2 2 docs/privacy/ios-mobile-privacy-policy.md` |
+| IMP-08 | IR-003: extract the design's SR-003 target text and `diff` it with the file; render with `gh api markdown … -f mode=gfm` | c391e00908 + the change, committed unchanged as 68c4342dae | macOS, `diff`, `gh` | the policy file | AC-001, REQ-001, REQ-003 | Pass | `IMP-08-09-sr003-text.log`, `IMP-08-github-render.html` | `IDENTICAL to the design's target text`; 7 headings, 3 lists, 15 items; both new statements and the `extensions/voice-input/data/temp` code span in the render; `Last updated: December 15, 2026` |
+| IMP-09 | IR-003: `git diff --word-diff=plain ce9c8dbcb1 -- docs/privacy/ios-mobile-privacy-policy.md` | same | git | the policy file | AC-003, "nothing else changes" | Pass | `IMP-08-09-sr003-text.log` | only the two `{+…+}` insertions, no `[-…-]`; `2 2 docs/privacy/ios-mobile-privacy-policy.md`; only the policy changed outside the ticket |
 
-- Base merged this round: `No` (base `a7ebaa88b0`)
+- Base merged this round: `No`. The r2 branch starts on `ce9c8dbcb1`. `origin/personal` has since moved to `499300de9d` (one commit, `docs(801)` evidence archive); it does not touch `docs/privacy` (`git diff --stat ce9c8dbcb1 origin/personal -- docs/privacy`: empty).
 - Reuse after IR-002 (two sentences in the policy): IMP-06 replaces IMP-01 and IMP-03 for the text and its render; IMP-02 still holds (IMP-07 shows the change is inside the dictation section, so camera/QR, node and contact are as in IMP-02). IMP-04 and IMP-05 stand: they do not read the policy (Test Impact Plan search), so the change cannot reach them.
+- Reuse after IR-003 (two additions in the policy): IMP-08 replaces IMP-06 for the text and its render; IMP-09 shows the change stays inside "Where it goes" and "Data on a node", so IMP-02's result for camera/QR, node and contact still holds. IMP-04 and IMP-05 stand: they do not read the policy.
 - Not run, and why:
   - `audit:localization-literals`: it imports packages and this worktree has no install (`ERR_MODULE_NOT_FOUND`). It scans only `autobyteus-web` localization scopes, which this change cannot reach.
   - The module-cycle tests (`scripts/module-cycles/*.test.mjs`): they need `typescript` from the install (all 13 failures in IMP-05's log say so). The check excludes `docs/*.md`.
@@ -179,7 +184,7 @@ Evidence is in `evidence/implementation/`. macOS, Node v22.23.1. Load at the che
 
 - Affected surfaces / journeys: the policy page GitHub serves at `https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/privacy/ios-mobile-privacy-policy.md`, linked from App Store Connect. No app UI changes.
 - Approved references: design-spec.md § "The Policy Text (target)"
-- Rendered surface used: GitHub's GFM renderer through its API (IMP-03; again for IR-002 in IMP-06), the same renderer the blob page uses
+- Rendered surface used: GitHub's GFM renderer through its API (IMP-03; again for IR-002 in IMP-06 and for IR-003 in IMP-08), the same renderer the blob page uses
 - Inspected: heading order and levels, the italic date, the three bulleted lists with bold lead-ins, the contact link
 - Issues found and corrected: none
 - Limitations: the page itself at the public URL can only be checked after the merge (AC-004, delivery)
