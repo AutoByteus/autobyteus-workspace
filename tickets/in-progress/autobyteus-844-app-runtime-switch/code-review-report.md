@@ -14,16 +14,17 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-003
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md` (evidence commit `4471e6b851`)
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: `1`
-- Review Scope: `Full Review`
-- Trigger: implementation engineer, IR-001 ready for independent source review
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
-- Reviewed revisions: AutoByteus branch `codex/autobyteus-844-app-runtime-switch`, HEAD `a68df5d8b6`, source diff `50ec9899f4..6f396cbdb7`; Lead Radar same branch, `20900be..81d0c87`
-- Machine load at review: 60–71 (load averages 60.20/71.41/69.62 at 08:15, 67.14/62.82/65.96 at 08:17); checks ran serially at `nice 19`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: `2`
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): IR-002 source `48bbb1b7ff..80858a3ec7` touches only the files of CR-001 (`conversation-switch-sources-composition.ts`, one test case in `required-host-owners.test.ts`) and CR-002 (`agent-chat.ts`, `conversation-actions.ts`, `agent-chat/index.ts`: a type moved, no logic); CR-003 is handoff evidence. No spine, shared data shape or other file changed. Unaffected checks carried from CRR-001.
+- Trigger: implementation engineer, IR-002 Local Fix for CRR-001
+- Prior Review Round Reviewed: 1 (CRR-001, Fail)
+- Latest Authoritative Round: 2
+- Reviewed revisions: AutoByteus branch `codex/autobyteus-844-app-runtime-switch`, round 1 HEAD `a68df5d8b6`, source diff `50ec9899f4..6f396cbdb7`; round 2 HEAD `e4148152dc`, fix `48bbb1b7ff..80858a3ec7`, evidence `9a6876ef30`; Lead Radar same branch, `20900be..81d0c87` (unchanged in round 2)
+- Machine load at review: 60–71 (load averages 60.20/71.41/69.62 at 08:15, 67.14/62.82/65.96 at 08:17); checks ran serially at `nice 19`; round 2: 45.25/50.08/58.77 at 08:30
 
 ## Routing Classification Review
 
@@ -109,8 +110,8 @@
 | No unjustified duplication | 4 | Pass | `node-launch-history.ts` moved, not copied; `switch-controls.ts` strings mirror the web's copy by design (SDK must not import web) | — |
 | Empty indirection (P8) | 4 | Pass | `ApplicationAgentConversationRunsReading` is an asker-side port re-declaring the union so the communication module does not import agent-execution; it narrows, it does not just forward | — |
 | Authoritative Boundary Rule | 4 | Pass | host depends on the scope's ports, not lifecycle or roots (design rule "Forbidden (through the scope)") | — |
-| Dependency graph (P11) | 5 | Fail | checker below: new SDK file cycle (CR-002) | CR-002 |
-| Visible dependencies (P13) | 5 | Fail | `conversation-switch-sources-composition.ts:25` `findAvailableAgentRuntimesService()?.readRuntime(…) ?? Promise.resolve(null)` (CR-001) | CR-001 |
+| Dependency graph (P11) | 5 | Pass | round 2: SDK file group gone (checker below); CR-002 resolved | — |
+| Visible dependencies (P13) | 5 | Pass | round 2: both Studio readers go through `requireStudioRuntimeReport()` (`conversation-switch-sources-composition.ts:18-22`), which throws when the report is missing; CR-001 resolved | — |
 | Interface clarity | 6 | Pass | one subject per route and port: switch-options, model, continue; explicit `turnId`, `from`, `to` | — |
 | Separation of concerns / file responsibility | 7 | Pass | picker, controls, actions, card/header split into own files | — |
 | File placement | 7 | Pass | `conversation-switch-options.ts` in model-routing (AR-001); validator in orchestration domain; conversation runs beside run access | — |
@@ -123,7 +124,7 @@
 | Test Plan And Placement: outside picked groups | 11 | Pass | 30 changed test files compared with `pnpm test-catalog:files` of the 18 picked groups: only `autobyteus-server-ts/tests/unit/node-access/node-route-permissions.test.ts` is outside, and the plan decides it (search hit, "Needs Update", REQ-011). None undecided | — |
 | Test Plan And Placement: added tests' folder and name | 11 | Pass | `tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts` (app-pages), `tests/unit/model-routing/conversation-switch-options.test.ts` (llm-providers), `tests/unit/application-orchestration/application-conversation-change-validator.test.ts` (app-runtime), `autobyteus-agent-presentation-contracts/tests/switchable-models.test.mjs` (stream-contracts): folders right, names say what they prove. Lead Radar: changed tests in its chat/agent/page groups as planned | — |
 | Test Plan And Placement: catalog entries and check | 11 | Pass | no new group or folder line needed; `pnpm check:test-catalog` at HEAD `a68df5d8b6`: "3609 test files in 65 groups, 718 folder lines; OK", exit 0 | — |
-| API/E2E readiness | 11 | Pass with Low | ready for AC-008/009/012 once CR-001/002 land; cycle record missing (CR-003) | CR-003 |
+| API/E2E readiness | 11 | Pass | round 2: handoff records the ticket cycle check with dispositions (IMP-16) and contract-dist (IMP-17); CR-003 resolved | — |
 
 ### Dependency checker evidence
 
@@ -137,6 +138,8 @@
 | type-only direction of a retained pair now carries value: `application-orchestration → runtime-management` (`application-conversation-change-validator.ts:6 → runtime-kind-enum.ts`, `runtimeKindFromString`) | Accepted: the validator parses the wire value through the runtime-kind owner; the pair already exists |
 
 `pnpm check:contract-dist`: exit 0, "PASS: the tracked dist/ of 3 contract packages matches their source."
+
+Round 2 (CRR-002), my rerun of `pnpm check:module-cycles --ticket`: target `ef1543f079`, base `1100d70291`, HEAD `e4148152dc`, exit 0, new reciprocal folder pairs 0, 5 review items. The frontend SDK group is gone. The remaining four group items and one value-direction item are the ones above, with the same dispositions (also recorded in the handoff, IMP-16).
 
 ## Source File Size And Structure Audit
 
@@ -193,33 +196,35 @@ None. ARCH-REV-003 premises unchanged; its never-started residual risk is answer
 | 2 | Data Contract And Data-Model Tightness | 10 | — |
 | 3 | Data-Flow Spine Clarity And Preservation | 10 | — |
 | 4 | Ownership Clarity And Boundary Encapsulation | 10 | — |
-| 5 | Dependency Graph And Direction | 8 | CR-001 (Medium), CR-002 (Medium) |
+| 5 | Dependency Graph And Direction | 10 | — (CR-001, CR-002 resolved in CRR-002) |
 | 6 | API / Interface / Query / Command Clarity | 10 | — |
 | 7 | Separation Of Concerns And File Placement | 10 | — |
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
 | 10 | Cleanup Completeness | 10 | — |
-| 11 | Tests And API/E2E Readiness | 9.5 | CR-003 (Low) |
+| 11 | Tests And API/E2E Readiness | 10 | — (CR-003 resolved in CRR-002) |
 
-- Overall: 9.8 / 10. Below the pass bar in category 5.
+- Overall: 10 / 10 (CRR-002). Categories 1–4 and 6–10 carried from CRR-001; categories 5 and 11 re-scored. CRR-001 was 9.8 with category 5 at 8.
 
 ## Findings
 
-### CR-001 — Medium, category 5 — silent fallback for a missing runtime report
+All three findings are resolved in CRR-002 (verification in `code-review-revision-record.md`). Kept below for history.
+
+### CR-001 — Medium, category 5 — silent fallback for a missing runtime report — Resolved (CRR-002)
 
 - Protects: UC-001 / AC-001 (reset time on the card), Principle 13 (a missing collaborator fails loudly). Candidate K-1.
 - Problem: `autobyteus-server-ts/src/compositions/conversation-switch-sources-composition.ts:25` is `findAvailableAgentRuntimesService()?.readRuntime(runtimeKind) ?? Promise.resolve(null)`. When the report is not composed, the v2 read silently drops "Resets at" and nothing is logged. Its sibling `readWithSettings` (`:21-24`) rejects loudly for the same missing owner, and `resetsAtOf` (`model-routing/services/conversation-switch-options.ts:64-71`) already catches, logs and answers null. So rejecting costs nothing and the wiring mistake becomes visible. (The same idiom at `run-events-composition.ts:76` predates the ticket and is not part of this finding.)
 - Required action: make `readRuntime` reject like `readWithSettings`; share the one lookup between both. One line plus a unit case for the missing report.
 - Classification: Local Fix, implementation.
 
-### CR-002 — Medium, category 5 — new file cycle in the frontend SDK
+### CR-002 — Medium, category 5 — new file cycle in the frontend SDK — Resolved (CRR-002)
 
 - Protects: Principle 11 and the TESTING.md cycle gate. Candidate K-2.
 - Problem: `autobyteus-application-frontend-sdk/src/agent-chat/agent-chat.ts:12` imports `switchingOffered`, `switchOutcome`, `continueOutcome`, `modelRef` and the `ContinueInput` / `ContinueResult` types from `conversation-actions.ts`. `conversation-actions.ts:6` imports the `AgentChatConversation` type back from `agent-chat.ts`. Checker: "files of autobyteus-application-frontend-sdk/src: new, 2 members". The cause is a type in the wrong module: the conversation contract (`AgentChatConversation` with its `continueTurn` input and result) is defined in the controller that consumes it, while the actions module owns the rest of that contract.
 - Required action: define `AgentChatConversation` beside `ContinueInput` / `ContinueResult` (in `conversation-actions.ts` or a small contract file both import), keeping the public export path unchanged; or have `switchingOffered` take the narrow shape it reads. Rerun `check:module-cycles --ticket`: the SDK group must be gone.
 - Classification: Local Fix, implementation.
 
-### CR-003 — Low, category 11 — cycle check and contract dist not recorded
+### CR-003 — Low, category 11 — cycle check and contract dist not recorded — Resolved (CRR-002)
 
 - Protects: TESTING.md "Cheap gates": "Record mode, target, base, HEAD and warning dispositions"; contract-dist "when a contract package changed". Candidate K-3.
 - Problem: the handoff's Checks Run (IMP-01..13) records neither. The cycle record would have surfaced CR-002 before review.
@@ -232,11 +237,11 @@ None. ARCH-REV-003 premises unchanged; its never-started residual risk is answer
 
 ## Classification
 
-`Local Fix` (CR-001, CR-002, CR-003), owned by implementation. Bounded, no design or requirement change: the design prescribes neither the lookup idiom nor the SDK type's file.
+CRR-002: none (Pass). CRR-001 was `Local Fix` (CR-001..003), owned by implementation, now resolved.
 
 ## Recommended Recipient
 
-- `/implementation_engineer` (Local Fix). Re-review will be a `Targeted Delta Review` of the three findings, then API/E2E.
+- `/api_e2e_engineer` (Pass), then an informational note to `/implementation_engineer`.
 
 ## Residual Risks
 
@@ -245,14 +250,15 @@ None. ARCH-REV-003 premises unchanged; its never-started residual risk is answer
 - Lead Radar validated against local SDK `971448af50` dist; its `package.json` and lock move to `^0.5.0` only after publication (design step 6).
 - Branch is behind `origin/personal` (`ef1543f079`, merge base `1100d70291`); integration and its cycle rerun belong to delivery.
 - Host service at 498 effective lines: the next addition there needs its own file.
-- High machine load during review (60–71); checks ran serially, all exit 0.
+- High machine load during review (60–71 round 1, 45–59 round 2); checks ran serially, all exit 0.
+- API/E2E should rebuild the server from `80858a3ec7` or later before AC-008 / AC-012.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass` (CRR-002)
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8 / 10; category 5 = 8 (CR-001, CR-002); category 11 = 9.5 (CR-003)
-- Recommended Recipient: `/implementation_engineer`
-- Notes: runtime behavior, ownership and the SR-006 / L-1 changes are sound; the failure is two bounded dependency fixes.
+- Score: overall 10 / 10; no category below 10; no open findings
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: CR-001..003 resolved and verified in code and the checker; no Low finding carried.
