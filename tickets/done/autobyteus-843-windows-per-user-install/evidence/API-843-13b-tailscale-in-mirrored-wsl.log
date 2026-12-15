@@ -1,0 +1,78 @@
+# API-843-13b: the real NodeNetworkService (843 code at e280546976, bundled from the checkout with esbuild) run inside the founder's mirrored WSL Linux (distro AutoByteus, user vncuser, /tmp only, removed afterwards)
+# 2026-12-15 about 11:50 PC time. Real: this computer's interfaces and the reverse DNS lookup. Set by the probe: the mode (AUTOBYTEUS_WSL_NETWORKING mirrored / nat / unset). Stubs: default route, config, allowed-network store (not part of the rule). The running server was not touched.
+# Interfaces as the distro sees them: eth2 100.94.167.5/32 and fd7a:115c:a1e0::8829:a706/128 (a /32 lease; Tailscale's adapter in WSL mirrored mode); eth1 192.168.2.137/24 (Wi-Fi).
+
+running server's mode: [not observed by this probe]
+=== mode: mirrored
+{
+ "mode": "mirrored",
+ "reverseLookups": [
+  "100.94.167.5",
+  "100.94.167.5"
+ ],
+ "network": {
+  "computerName": "[pc-name]",
+  "runsInContainer": false,
+  "wslNetworking": "mirrored",
+  "configuredBaseUrl": null,
+  "tailscale": {
+   "address": "100.94.167.5",
+   "dnsName": "[redacted].ts.net"
+  },
+  "vpnAddresses": [],
+  "localNetwork": {
+   "networkId": "this-computer",
+   "addresses": [
+    "192.168.2.137"
+   ],
+   "allowed": false
+  }
+ },
+ "admissionTailscaleAddresses": [
+  "100.94.167.5",
+  "fd7a:115c:a1e0::8829:a706"
+ ]
+}
+=== mode: nat
+{
+ "mode": "nat",
+ "reverseLookups": [],
+ "network": {
+  "computerName": "[pc-name]",
+  "runsInContainer": false,
+  "wslNetworking": "nat",
+  "configuredBaseUrl": null,
+  "localNetwork": null,
+  "tailscale": null,
+  "vpnAddresses": []
+ },
+ "admissionTailscaleAddresses": []
+}
+=== mode: unset
+{
+ "mode": null,
+ "reverseLookups": [],
+ "network": {
+  "computerName": "[pc-name]",
+  "runsInContainer": false,
+  "wslNetworking": null,
+  "configuredBaseUrl": null,
+  "tailscale": null,
+  "vpnAddresses": [],
+  "localNetwork": {
+   "networkId": "this-computer",
+   "addresses": [
+    "192.168.2.137"
+   ],
+   "allowed": false
+  }
+ },
+ "admissionTailscaleAddresses": []
+}
+
+## the start script's mode source
+start script mode lines:
+/usr/local/bin/autobyteus-wsl-start:221:export AUTOBYTEUS_WSL_NETWORKING=$mode AUTOBYTEUS_SHARED_ROOT_FROM_HOST=1
+wslinfo: mirrored
+0
+probe folder removed (0 above = gone)

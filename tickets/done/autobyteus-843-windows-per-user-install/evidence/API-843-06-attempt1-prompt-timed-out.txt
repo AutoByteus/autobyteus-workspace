@@ -1,0 +1,11 @@
+# API-843-06 attempt 1 (2026-12-15 12:07 PC time): the permission prompt of the all-users update was not answered and timed out
+# Installer run 49522903039 / 683b513103, sha256 456e8b34e6c56e8f8b16f4887af98be0b7f93205dca7b43489c0c06de702c738, started unelevated with the updater's arguments: --updated /S --force-run (after closing the app)
+12:07:13.9 installer started (pid 9376)
+12:07:14.5 consent.exe (the Windows permission prompt) started: the all-users update asks for elevation at once, as DEC-3 keeps it
+12:07:15 - 12:09:16 screen capture refused every second (the prompt is on the secure desktop)
+12:09:17.7 consent.exe and the installer ended together, 123 s after the prompt opened: no answer, the prompt timed out (an unanswered Windows prompt is a refusal)
+12:09:44 app processes 0: AutoByteus stayed closed (the declined-update behaviour FU-840-04 records)
+
+## State after, against before (snapshot diff, registry/folders/hashes/shortcuts lines only)
+IDENTICAL: HKLM entry 1.5.18-beta.1, files, app.asar AF2A49C27BB4FC44, uninstaller, shortcuts; nothing installed, nothing removed
+I reopened AutoByteus by hand at 12:10 (health 200 after 12 s).

@@ -1,0 +1,14 @@
+# IMP-09 — the 11 server e2e files that needed the built server, with the server built (the real-server suites read the node's network service)
+# command: e2e-built.sh (copy: IMP-09-e2e-built.sh); commit 92f464617c; macOS 26.5.2 arm64, Node v22.23.1, env -i, one worker; 2026-12-15
+# 2026-12-15T09:13:19Z macOS 26.5.2 arm64 Node v22.23.1 load 47.18 67.23 63.89
+# commit 92f464617ccc6df15730347990c607f4e7928b6b; uncommitted source: 
+$ pnpm -C autobyteus-server-ts build (the e2e suites need the built server: TEST_SERVER_BUILD_REQUIRED)
+(node:64826) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <the 11 files that needed the build> --no-watch --maxWorkers=1
+   1  Test Files  11 passed | 1 skipped (12)
+   1       Tests  42 passed | 2 skipped (44)
+exit 0

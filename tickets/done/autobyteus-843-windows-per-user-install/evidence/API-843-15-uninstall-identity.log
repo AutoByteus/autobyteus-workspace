@@ -1,0 +1,21 @@
+API-843-15 2026-12-15 macOS git show <ref>:autobyteus-web/build/windows/{uninstall,installer}.nsh; compare customUnInstall bytes, including answer default and Remove path
+v1.5.17-beta.3 1496 a5781756ee619b338ce27867c83c7f45ef96d7bbcf4bf663fd5a4afe34d6bb1c
+940936fd26 1496 a5781756ee619b338ce27867c83c7f45ef96d7bbcf4bf663fd5a4afe34d6bb1c
+e280546976 1496 a5781756ee619b338ce27867c83c7f45ef96d7bbcf4bf663fd5a4afe34d6bb1c
+683b513103 1496 a5781756ee619b338ce27867c83c7f45ef96d7bbcf4bf663fd5a4afe34d6bb1c
+identical; original Remove and Keep observations from tickets/done/autobyteus-792-windows-computer-engine/windows-clean-machine-results.md follow
+## Step 6: uninstall, Remove (11:50, about 12 s; the founder clicked, from Settings → Apps)
+
+- The question is "Remove Your AutoByteus and all its data?" with **Yes** (remove) and **No** (keep); No is the default (`MB_DEFBUTTON2`). It appears after the uninstaller has already started deleting the app.
+- **Gone:** the `AutoByteus` distribution, `D:\AutoByteus\Linux` and `\downloads` (7 GB), app files, both shortcuts, the Apps entry, the shared-folder record.
+- **Kept:** his old source checkout in `D:\AutoByteus` (every folder's file count and size as before step 1), `%APPDATA%\AutoByteus`, `%USERPROFILE%\.autobyteus`, `AutoByteus-Shared` (empty), `.wslconfig`, the firewall rule, the WSL feature.
+- **Differs:** an empty `D:\Program Files\AutoByteus` folder stays; `%LOCALAPPDATA%\autobyteus-updater` stays with 275 MB of downloaded installers.
+- Evidence: `CM-6-1-before-uninstall.log`, `CM-6-2-after-uninstall.log`, `CM-6-3`, `CM-6-4`.
+
+## Step 8: uninstall, Keep, reinstall (13:05-13:09, run by API/E2E)
+
+- **Differs:** API/E2E started the uninstaller on his desktop and answered it; he did not click. The program installed then was the per-user install updated to autobyteus-840's test build (840's update check ran after step 7), not released beta.3. Released beta.3's own uninstaller showed the same question with No as the default in step 6.
+- The question defaults to **No** (keep); Enter accepted it. Gone: the app files and the Apps entry. Kept: the `AutoByteus` distribution, `D:\AutoByteus\Linux` and `\downloads`, the shared-folder record, `AutoByteus-Shared`, `.wslconfig`.
+- Released beta.3 was then installed for all users (silently, over SSH). Opened 13:09:09, healthy 13:09:22: no setup page; the test agent's run, its model and the shared folder were there.
+- My first silent install went to `D:\Program`, because I gave `/D=` with an unquoted path and the installer reads it up to the first space. Removed (data kept) and installed again with the path quoted.
+- Evidence: `CM-8-1-uninstall-question-defaults-to-keep.png`, `CM-8-2-after-keep-and-reinstall.png`, `CM-8-3-keep-reinstall.log`.

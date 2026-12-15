@@ -1,0 +1,27 @@
+# API-843-13a: server unit tests of the Tailscale recognition, rerun
+# commit e280546976; macOS arm64, Node v22.23.1; 2026-12-15 10:29 UTC
+$ cd autobyteus-server-ts && pnpm exec vitest run tests/unit/remote-access/network-interface-classifier.test.ts tests/unit/remote-access/node-network-service.test.ts
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ✓ tests/unit/remote-access/node-network-service.test.ts (17 tests) 68ms
+ ✓ tests/unit/remote-access/network-interface-classifier.test.ts (20 tests) 6ms
+
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+   Start at  11:29:26
+   Duration  907ms (transform 136ms, setup 155ms, import 72ms, tests 75ms, environment 0ms)

@@ -1,0 +1,62 @@
+# API-843-06 (REQ-4, AC-4): an all-users copy updated by the installer started the way the app's updater starts it
+# 2026-12-15 12:18 PC time (UTC+1), attempt 2 (attempt 1 timed out unanswered: API-843-06-attempt1-prompt-timed-out.txt).
+# Previous build on the PC: released v1.5.18-beta.1 for all users in D:\Program Files\AutoByteus (old installer code), app.asar AF2A49C27BB4FC44.
+# New build: run 49522903039 on temporary commit 683b513103 (= e280546976 + autobyteus-web version 1.5.18-beta.1), sha256 456e8b34e6c56e8f8b16f4887af98be0b7f93205dca7b43489c0c06de702c738.
+# Started from a limited, non-elevated task in the user's session, after closing the app the way a person does: ab843-new.exe --updated /S --force-run (the exact arguments of electron-updater 6.8.9 NsisUpdater.doInstall for a silent update that reopens the app; the app passes no /D=).
+# Founder answered the permission prompt with Yes.
+
+## Process timeline (watcher on the PC, PC time)
+12:18:21.8  app running (pid 6696 and its children)
+12:18:29.9  app ended (window closed); outer installer started: ab843-new.exe --updated /S --force-run (pid 9456, parent = the helper task, not elevated)
+12:18:30.4  consent.exe started: the Windows permission prompt (the all-users update asks to elevate, as before 843 and as DEC-3 keeps it)
+12:18:36.5  prompt closed (answered Yes after 6 s); the elevated inner run ab843-new.exe started (pid 13304, parent 9456)
+12:18:46.9  AutoByteus.exe started again with --updated (pid 10424, parent pid 7880 = explorer.exe: opened by the installer for the user, not elevated)
+12:18:47.8  inner and outer installer ended
+No installer window was visible at any second between 12:18:36 and the app's start (15 screenshots, one per second; they also show the founder's other windows, so they are not kept). The page of the app after start: API-843-06-app-after-update.png ("Starting AutoByteus..." then the Daily Assistant chat; the Terminal tab runs inside Your AutoByteus).
+
+## Result against before (snapshot script; full text below)
+HKLM entry still "AutoByteus 1.5.18-beta.1", UninstallString still /allusers; no HKCU entry or install key; folder still D:\Program Files\AutoByteus.
+Files replaced: app.asar AF2A49C27BB4FC44 -> 35283FB1BF36B582; uninstaller now 05AC9389463594FD; exe F969D37D97B04074 (file times are the new build's, 12:04).
+Elevation of running processes (token check from an elevated session): AutoByteus.exe, 6 processes, not elevated. The new app answered on /rest/health (200).
+Data: %APPDATA%\AutoByteus 65 -> 64 files (running-app files), windows-shared-folders.json hash unchanged 593FE88F4B63B4F7; distro AutoByteus and D:\AutoByteus\Linux still there; the Computers/Terminal tab worked.
+Shortcuts: ProgramData Start menu and Public Desktop entries still there; none per-user.
+
+## Snapshot before
+=== snap  2026-12-15 12:06:54
+HKLM Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 10:24; app.asar=AF2A49C27BB4FC44; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 6
+health: 200
+appdata AutoByteus: files=65 bytes=3819009; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=192892
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10328473600
+consent now: 0
+
+## Snapshot after
+=== snap  2026-12-15 12:19:04
+HKLM Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 12:04; app.asar=35283FB1BF36B582; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 6
+health: 200
+appdata AutoByteus: files=64 bytes=3819220; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=154
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0

@@ -1,0 +1,27 @@
+# API-843-01: installer specs rerun on the Mac, and why IMP-01..IMP-04 still hold
+# commit 2bc38ab5ac (source as reviewed at 9e0d97bc5e); macOS arm64, Node v22.23.1, vitest 3.2.7; 2026-12-15 09:03 UTC
+# source files changed since 9e0d97bc5e outside tickets/ (git diff --name-only 9e0d97bc5e 2bc38ab5ac -- . ':!tickets'):
+(none above = nothing changed)
+
+$ cd autobyteus-web && pnpm exec vitest run scripts/__tests__/build-release/windowsInstallerPerUser.spec.ts
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/autobyteus-web
+
+ ✓ scripts/__tests__/build-release/windowsInstallerPerUser.spec.ts (6 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  10:03:53
+   Duration  880ms (transform 90ms, setup 273ms, collect 14ms, tests 6ms, environment 0ms, prepare 182ms)
+
+
+$ cd autobyteus-web && pnpm exec vitest run --config electron/vitest.config.ts electron/updater/__tests__/windowsInstallerUpdate.spec.ts
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/autobyteus-web/electron
+
+ ✓ updater/__tests__/windowsInstallerUpdate.spec.ts (2 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  10:03:55
+   Duration  687ms (transform 42ms, setup 0ms, collect 31ms, tests 3ms, environment 0ms, prepare 137ms)

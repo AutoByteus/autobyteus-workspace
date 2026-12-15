@@ -1,0 +1,67 @@
+API-843-02 2026-12-15 macOS gh run view, gh api jobs/logs: Desktop Release workflow_dispatch (build-only) --ref e2e/843-installer-build
+Actions runs in order. Original installer source; exact reviewed head; early version dispatch superseded; then the temporary matching-version commit. No tags.
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49502564362
+2bc38ab5ac76eec73d11a2a674faea91f5e27ec2
+attempt 1 completed success
+152396473718	Resolve Release Metadata	success
+152397268357	Build macOS ARM64	success
+152397268448	Build macOS Intel x64	success
+152397268496	Build and verify Windows Linux archive	success
+152397268534	Build Linux ARM64	success
+152397268577	Build Linux x64	success
+152397268672	Build Windows x64	success
+152402998508	Sign authenticated Linux desktop releases	skipped
+152420756079	Publish GitHub Release	skipped
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49518704129
+e280546976205e2429eeb643453abf74a8bd7182
+attempt 1 completed cancelled
+152452133928	Resolve Release Metadata	success
+152453291668	Build macOS ARM64	cancelled
+152453291745	Build Linux ARM64	success
+152453291764	Build macOS Intel x64	cancelled
+152453291779	Build Windows x64	success
+152453291849	Build and verify Windows Linux archive	success
+152453291912	Build Linux x64	success
+152459275170	Sign authenticated Linux desktop releases	skipped
+152467939796	Publish GitHub Release	cancelled
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49522810322
+d9561061c634d512ed75914ad9287881b476df73
+attempt 1 completed cancelled
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49522903039
+683b513103b9c1af4f5fe7dd1db1b2ff7f943726
+attempt 1 failure, macOS ARM64 never acquired host; Windows + WSL artifacts from this attempt:
+152467943622	Resolve Release Metadata	success
+152468950327	Build macOS Intel x64	success
+152468950382	Build Linux ARM64	success
+152468950419	Build and verify Windows Linux archive	success
+152468950420	Build Windows x64	success
+152468950423	Build Linux x64	success
+152468950539	Build macOS ARM64	cancelled
+152474345646	Sign authenticated Linux desktop releases	skipped
+152486958972	Publish GitHub Release	skipped
+Attempt 1 of 49522903039 macOS ARM64 scheduling (did not start); annotations:
+The job was not acquired by Runner of type hosted even after multiple attempts
+Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+gh run rerun 49522903039 --job 152468950539
+-  "version": "1.5.17",
++  "version": "1.5.18-beta.1",
+WSL job 152468950419:
+2026-12-15T11:07:00.6372566Z Chromium opened the sign-in page; fixture listener closed.
+2026-12-15T11:07:00.7275991Z LISTEN 0      511    127.0.0.1:29700 0.0.0.0:* users:(("node",pid=44,fd=43))
+2026-12-15T11:07:00.7310506Z LISTEN 0      511    127.0.0.1:44433 0.0.0.0:* users:(("node",pid=44,fd=42))
+2026-12-15T11:07:00.7321607Z LISTEN 0      511    127.0.0.1:33739 0.0.0.0:* users:(("node",pid=44,fd=40))
+2026-12-15T11:07:00.7330132Z
+2026-12-15T11:07:00.7332488Z 127.0.0.1:29700 node pid=44 (server)
+Final result (Actions displays new IDs on retry also for carried jobs):
+https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49522903039
+683b513103b9c1af4f5fe7dd1db1b2ff7f943726
+attempt 2 completed success
+152498808542	Build macOS ARM64	success
+152498810190	Resolve Release Metadata	success
+152498810905	Build Windows x64	success
+152498811463	Build Linux ARM64	success
+152498811638	Sign authenticated Linux desktop releases	skipped
+152498811902	Build Linux x64	success
+152498866995	Build macOS Intel x64	success
+152498894726	Build and verify Windows Linux archive	success
+152516086988	Publish GitHub Release	skipped

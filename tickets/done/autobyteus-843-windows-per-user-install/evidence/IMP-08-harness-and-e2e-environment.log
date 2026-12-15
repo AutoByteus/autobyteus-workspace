@@ -1,0 +1,59 @@
+# IMP-08 — the three results of IMP-06 that are not the change's: the load timeout, the suites that need the built server, the harness that fails on the base
+# command: rerun.sh (copy: IMP-08-rerun.sh); commit 92f464617c; macOS 26.5.2 arm64, Node v22.23.1, env -i; 2026-12-15
+# Section 1 passes alone. Section 2: every failure is TEST_SERVER_BUILD_REQUIRED or the missing dist/secret-management/cli/test-vault-cli.js (no server build in the worktree); none is in tests/e2e/remote-access. Section 3: FU-843-04, the harness imports ~/services/agentCollaboration/agentRunCollaborationChildHydration, deleted by c17a11f2ef (2026-11-15); the same import is in the test at the ticket base 940936fd26 and at origin/personal.
+# 2026-12-15T09:11:05Z macOS 26.5.2 arm64 Node v22.23.1 load 91.98 77.04 65.97
+# commit 92f464617ccc6df15730347990c607f4e7928b6b; uncommitted source: 
+-- 1. tracked-imports alone (it timed out at 5 s under load in the layer run)
+$ pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/tracked-imports.test.ts --no-watch
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 2881ms
+     ✓ finds no tracked code importing an untracked file in this repository  2595ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+exit 0
+-- 2. server-e2e of the three groups, every file, per-file result
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <24 files> --no-watch --maxWorkers=2 --reporter=default
+   5 Error: TEST_SERVER_BUILD_REQUIRED
+   2 Error: Cannot find module '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/autobyteus-server-ts/dist/secret-management/cli/test-vault-cli.js'
+   1  FAIL  tests/e2e/secret-management/node-access/test-vault-selection.e2e.test.ts > test vault selection E2E
+   1  FAIL  tests/e2e/secret-management/node-access/test-vault-editing.e2e.test.ts > editable test vault E2E (autobyteus-779)
+   1  FAIL  tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts > server restart one-database secret-vault lifecycle > materializes the immutable template, migra
+   1  FAIL  tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts > secret vault independent-process initialization > serializes two package compos
+   1  FAIL  tests/e2e/secret-management/node-access/removed-remote-provider-leftover-startup.e2e.test.ts > upgrade start with removed remote AutoByteus provider leftovers > starts normally, kee
+   1  FAIL  tests/e2e/secret-management/node-access/provider-secret-lifecycle-graphql.e2e.test.ts > provider and Gemini one-vault GraphQL E2E
+   1  FAIL  tests/e2e/secret-management/node-access/environment-key-source.e2e.test.ts > autobyteus-ts environment key source (built packages) > the server turns the default off: a client witho
+   1  FAIL  tests/e2e/secret-management/node-access/current-database-import-lifecycle.e2e.test.ts > explicit target database importer lifecycle > ignores every implicit redirect, previews read-
+   1  FAIL  tests/e2e/remote-collaboration/pairing-requests-real-servers.e2e.test.ts > pairing by request across real servers (autobyteus-661 contract §3 case 2, NAS-49, NAS-50, NAS-53)
+   1  FAIL  tests/e2e/private-network/private-network-two-server.e2e.test.ts > The private network between two real servers (stand-in program; autobyteus-661 T-4)
+   1  FAIL  tests/e2e/credential-proxy/integrations-graphql.e2e.test.ts > Integrations GraphQL (built server)
+   1 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+   1  Test Files  11 failed | 5 passed | 8 skipped (24)
+   1       Tests  5 failed | 48 passed | 123 skipped (176)
+exit 1
+-- 3. the native-input-history harness alone, with its error
+$ pnpm test:native-input-history
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-843-windows-per-user-install/test-support/native-input-history/native-accepted-input-history.integration.test.ts:19:0
+  20 |  const __vi_import_15__ = await import("@autobyteus/collaboration-stream-contracts");
+  21 |  const __vi_import_16__ = await import("~/services/agentCollaboration/agentRunCollaborationHydration");
+  22 |  const __vi_import_17__ = await import("~/services/agentCollaboration/agentRunCollaborationChildHydration");
+     |                                        ^
+  23 |  const __vi_import_18__ = await import("~/graphql/queries/collaboratorQueries");
+  24 |  const __vi_import_19__ = await import("~/services/agentStreaming/handlers/agentInputStateHandler");
+ ❯ TransformPluginContext._formatLog ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29250:43
+ ❯ TransformPluginContext.error ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29247:14
+ ❯ normalizeUrl ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27370:18
+ ❯ ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27428:32
+ ❯ TransformPluginContext.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:27396:4
+ ❯ EnvironmentPluginContainer.transform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:29048:14
+ ❯ loadAndTransform ../node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/chunks/config.js:22914:26
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  10:11:58
+   Duration  8.96s (transform 4.98s, setup 8.21s, collect 0ms, tests 0ms, environment 268ms, prepare 201ms)
+ ELIFECYCLE  Command failed with exit code 1.
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
