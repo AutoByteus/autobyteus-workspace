@@ -19,3 +19,13 @@
   - Phones commonly use `http` (no secure context).
   - The shells have no microphone permission but do have an origin-scoped bridge.
 - Next: architecture design.
+
+### SR-002 — Design complete
+
+- Changes: design-spec.md written.
+  - Dictation routes `GET /rest/voice-input` and `POST /rest/voice-input/transcribe`: open to owners and phones by the gate's default, while every other extension route stays owner-only. Chosen because the gate judges route patterns, not raw paths.
+  - A dictation home per runtime.
+  - Native recorders behind bridge contract B-1.
+  - DEC-007: a 10-minute phone limit.
+- Classification: Large, High; to architecture review.
+- Open gate: the voice runtime with a 16 kHz WAV (Step 1).
