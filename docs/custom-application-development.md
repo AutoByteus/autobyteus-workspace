@@ -35,10 +35,15 @@ The four packages always carry the same version. A version records the applicati
 | 0.4.0 | 5 | 7 | 7 | 1 | 1.5.16-beta.7 |
 | 0.4.1 | 5 | 7 | 7 | 1 | 1.5.16-beta.9 |
 | 0.4.2 | 5 | 7 | 7 | 1 | 1.5.17-beta.1 |
+| 0.5.0 | 5 | 7 | 7 | 1 | 1.5.18-beta.1 |
 
 **0.4.1:** The chat panel now shows the result or error of a turn that finishes before the panel connects.
 
 **0.4.2:** The chat button is a round icon-only button; its state is its accessible name and tooltip. The message hint stays on one line.
+
+**0.5.0:** [Switch models and continue failed turns](#change-the-model-or-continue-a-failed-turn) in application chat.
+`readConversation` now resolves to `ApplicationAgentConversationPage | ApplicationAgentConversationPageV2`.
+Narrow the result before using the new fields. No manifest or contract version change.
 
 **Upgrading from frontend contract 6 to 7:** Update the SDK packages and devkit together and use an AutoByteus engine that supports contract 7. Set `ui.frontendSdkContractVersion` to `"7"` in `application.json`, rebuild, validate the package and reinstall it. A contract-7 engine rejects a package that still declares `"6"`. If you handle agent events directly, treat `ERROR` as the end of the turn, not as an event followed by completion.
 
