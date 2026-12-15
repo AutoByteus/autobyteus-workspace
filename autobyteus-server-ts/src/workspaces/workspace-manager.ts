@@ -15,7 +15,6 @@ import { WorkspaceRemovalGuard } from "./workspace-removal-guard.js";
 import { canonicalizeWorkspaceRootPath } from "./workspace-path-utils.js";
 import { assertWorkspaceFolder } from "./workspace-folder-check.js";
 import { InternalWorkspaces } from "./internal-workspaces.js";
-import type { ApplicationRunVisibility } from "../run-history/services/application-run-visibility.js";
 import { readShowInternalAgents } from "../config/show-internal-agents-setting.js";
 
 const logger = {
@@ -32,6 +31,12 @@ export interface RemoveWorkspaceResult {
   workspaceRootPath: string | null;
 }
 
+/**
+ * Whether Workspaces lists a folder: installed applications' folders only while "Show application runs" is on
+ * (autobyteus-732, DS-007). The studio composition supplies run history's rule; this folder needs only the answer.
+ */
+type FolderListing = Readonly<{ isFolderListed(rootPath: string): Promise<boolean> }>;
+
 export class WorkspaceManager {
   private static instance: WorkspaceManager | null = null;
   private activeWorkspaces: Map<string, FileSystemWorkspace> = new Map();
@@ -39,7 +44,7 @@ export class WorkspaceManager {
   private readonly workspaceRemovalGuard: WorkspaceRemovalGuard;
   private readonly internalWorkspaces = new InternalWorkspaces();
   /** Installed applications' folders, shown only while "Show application runs" is on (autobyteus-732, DS-007). */
-  private applicationRunVisibility: Pick<ApplicationRunVisibility, "isFolderListed"> | null = null;
+  private applicationRunVisibility: FolderListing | null = null;
 
   static getInstance(): WorkspaceManager {
     if (!WorkspaceManager.instance) {
@@ -58,7 +63,7 @@ export class WorkspaceManager {
   }
 
   /** Set once by the studio composition, which creates the visibility before the application platform exists. */
-  useApplicationRunVisibility(visibility: Pick<ApplicationRunVisibility, "isFolderListed">): void {
+  useApplicationRunVisibility(visibility: FolderListing): void {
     this.applicationRunVisibility = visibility;
   }
 
