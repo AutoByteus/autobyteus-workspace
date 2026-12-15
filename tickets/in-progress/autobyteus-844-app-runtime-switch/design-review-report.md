@@ -5,16 +5,65 @@
 - Upstream Requirements Doc: `tickets/in-progress/autobyteus-844-app-runtime-switch/requirements-doc.md` (SR-002, approved; UC-001..UC-014, REQ-001..REQ-012, AC-001..AC-015, DEC-001..DEC-008; unchanged in SR-004)
 - Upstream Investigation Notes: `investigation-notes.md` (I-01..I-24)
 - Upstream Solution Revision Record: `solution-revision-record.md` (SR-001..SR-004)
-- Reviewed Design Spec: `design-spec.md` at SR-004, branch `codex/autobyteus-844-app-runtime-switch` head `fe3fe671e7` (documents only), base `origin/personal` `9d476b17dd`
+- Reviewed Design Spec: `design-spec.md` at SR-006, branch `codex/autobyteus-844-app-runtime-switch` head `21a2826091` (SR-006 commits `b9571ded7e`, `21a2826091`; documents only), after the merge of `origin/personal` `1100d70291` (`66ca57c837`)
 - Supplemental Task Artifacts Reviewed: `architecture-review-handoff.md` (round 2 section), `prototype-844.patch` (built-server test, 5/5), `follow-ups.md` (FU-001, FU-002), `product-design-request.md` (pending)
-- Relevant Solution Revision IDs: SR-002, SR-003, SR-004
+- Relevant Solution Revision IDs: SR-004 (passed in ARCH-REV-002), SR-005 (Product Team UI; no design change), SR-006 (this round)
 - Architecture Review Revision Record: `architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-002`
-- Current Review Round: 2
-- Trigger: SR-004, the answers to ARCH-REV-001 (AR-001..AR-003)
-- Prior Review Round Reviewed: ARCH-REV-001 (Fail, Design Impact, 9.5; categories 6, 8, 11 at 8)
-- Latest Authoritative Round: ARCH-REV-002
+- Current Architecture Review Revision ID: `ARCH-REV-003`
+- Current Review Round: 3 (SR-006 only, as asked)
+- Trigger: SR-006, DI-1 from implementation: a second app switch before the next message was refused while the first stayed pending
+- Prior Review Round Reviewed: ARCH-REV-002 (Pass, 10)
+- Latest Authoritative Round: ARCH-REV-003
 - Current-State Evidence Basis: the code at the unchanged base `9d476b17dd` (server, both SDKs, web) and the prototype patch. The import graph of `autobyteus-server-ts/src` (2366 files, TypeScript parser, type-only imports included) is reused from ARCH-REV-001, since the base did not change. The diff `110b4635ce..fe3fe671e7` touches documents only.
+
+## Round 3: SR-006 (the pending switch)
+
+Scope: the design spec's "Pending switch (SR-006, DI-1)", the contract C rows `from` and `outcome`, and the walk row "UC-013 (SR-006 …)". Everything else is carried from ARCH-REV-002. SR-006 adds no file, module or import edge, so the dependency graph is unchanged.
+
+**The cause holds against the code.**
+- R-12 refuses while any switch is pending:
+  - standalone: `StandaloneInPlaceRuntimeSwitch.plan`, `standalone-in-place-runtime-switch.ts` (`metadata.pendingRuntimeSwitch || …` → `already_switched`);
+  - member: `memberStillOn` (`team-member-runtime-switch-committer.ts:10`, `!member.pendingRuntimeSwitch && …`).
+- A header switch stays pending until the next activation, and the header path does not reopen. So UC-013 / REQ-012 ("switch at any time the agent is not working") failed on the second change. This is a Design Impact within the approved scope; no requirement changes.
+
+**The write reuses the one existing rule.** Re-editing a pending switch needs no new code; it is already the Settings rule.
+- `applyRuntimeSelection` (`run-history/domain/runtime-selection-rule.ts:50`):
+  - `hand_over` keeps the pending switch's first `from` and its `switchId`;
+  - `same_session` continues `pending.from`'s session and clears the pending switch (the undo).
+- Both paths already use it: `buildRuntimeSwitchMetadata` via `commitRunRuntimeSwitch` (standalone) and `applySelectionToConfiguredMember` (member).
+- `selectionContextFor` (`stopped-run-selection-context.ts:16`) takes the pending `from` as the reference.
+
+I walked the four cases through `RunModelSelectionService.continuationFor` (`run-model-selection-service.ts:141-149`):
+
+| Case | Reference and decision | Result | Matches the design |
+| --- | --- | --- | --- |
+| Back to Codex gpt-5.5 | reference Codex gpt-5.5, `unchanged` → `same_session` | session kept, pending cleared, no marker | Yes |
+| A third model, Claude | reference runtime Codex ≠ Claude → `currentModelIdentifier: null` → `hand_over` | the pending `from` stays Codex: one marker "from Codex … to Claude" | Yes |
+| Thinking only on the pending AutoByteus model | reference Codex → `hand_over` | the pending switch is kept with the new settings | Yes |
+| A person's re-edit | `cause: null` | `withCause` drops an automatic cause | Yes |
+
+**The guard keeps `from`'s protection.**
+- The current launch is the new one while a switch is pending (standalone metadata; a member's `launchConfiguration`, per the doc comment on `applySelectionToConfiguredMember`).
+- So "current equals `from`, pending or not" still gives a second device that shows the old launch `ALREADY_SWITCHED`.
+- The card's switch after a header switch passes the failure's launch, gets `ALREADY_SWITCHED`, and its Continue goes on the new launch. That is consistent with contract C.
+
+**The option is the right owner of the difference.**
+- The in-place switch owns its guard. The two callers differ only in that guard:
+  - an event-driven switch (the main product's failed-turn card, Model Routing) must not apply a stale event, so it keeps R-12;
+  - the app's switch is a person's choice from the state they see, as in Settings.
+- A separate entry point would duplicate `plan` and `commit`.
+- The option defaults to `"refuse"`, so every existing caller keeps R-12 without change:
+  - `usage-limit-switch-listener.ts`;
+  - the main product's continue through `standalone-agent-run-root.ts` and `RootTeamRun.switchAgentRuntime`.
+- Only the application binding passes `"re_edit"`.
+
+**Team member path.**
+- After the first header switch the member is stopped and its Team stays running.
+- A second switch reaches `TeamMemberRuntimeSwitch.run`. The quiet stop of an already stopped member is immediate: `configured-agent-execution-handle.ts:285-289`, where no `agentRun` gives `completedLocalTermination`, and `flat-team-agent-execution-handle.ts:108-110`. So it does not turn into `WORKING`.
+- The guard is read twice:
+  - `run`'s pre-check, `memberStillOn(member, request.from)` at `team-member-runtime-switch.ts:33`, which reads the `AgentRuntimeSwitchRequest`;
+  - the committer's recheck inside the tree mutation, at `team-member-runtime-switch-committer.ts:49`, which reads the `MemberSwitchExpectation`.
+- The design names only "the member's switch expectation". The option must reach both checks, so it also needs a place on `AgentRuntimeSwitchRequest` (L-1). The rule itself is decided; only where it is carried is underspecified.
 
 ## Routing Classification Review
 
@@ -187,7 +236,20 @@ None.
 
 ## Findings
 
-None open. AR-001, AR-002 and AR-003 are resolved; see the revision record, ARCH-REV-002.
+### L-1 — the carrier of the pending-switch option on the Team path is named for only one of its two checks
+
+- Type: Design Impact (wording)
+- Severity: `Low`, category 7 (Interface Boundaries)
+- Protects: UC-013 / REQ-012 on a Team conversation (UC-009)
+- Scope status: `Within Approved Scope`. It changes approved behavior: `No`.
+- Problem: the design puts the option on "`InPlaceRuntimeSwitchInput` and the member's switch expectation". The member path reads R-12 twice: in `TeamMemberRuntimeSwitch.run`, from `AgentRuntimeSwitchRequest.from` (`team-member-runtime-switch.ts:33`), and in the committer, from `MemberSwitchExpectation` (`team-member-runtime-switch-committer.ts:49`). If only the expectation carries it, the pre-check still refuses.
+- Required update (in passing, during implementation):
+  - carry the option on `AgentRuntimeSwitchRequest` (default `"refuse"`; already modified for `notice: null`) into `MemberSwitchExpectation`;
+  - let `memberStillOn` take it, so both checks apply the same guard;
+  - cover it with the Team row of the SR-006 tests.
+- Recipient: implementation engineer (fix in passing); no design round needed.
+
+AR-001, AR-002 and AR-003 stay resolved (ARCH-REV-002).
 
 ## Review Scorecard
 
@@ -199,13 +261,13 @@ None open. AR-001, AR-002 and AR-003 are resolved; see the revision record, ARCH
 | 4 | Boundary Encapsulation | Pass (carried from ARCH-REV-001) | 10 | — |
 | 5 | Ownership Overlap And Reuse | Pass | 10 | — |
 | 6 | Dependency Graph | Pass (AR-001 resolved) | 10 | — |
-| 7 | Interface Boundaries | Pass | 10 | — |
+| 7 | Interface Boundaries | Pass, with one Low | 9.5 | L-1 |
 | 8 | Shared Structures | Pass (AR-003 resolved) | 10 | — |
 | 9 | Owner-To-File Mapping | Pass | 10 | — |
 | 10 | Removal And Legacy | Pass (carried) | 10 | — |
 | 11 | Design Walk | Pass (AR-002 resolved) | 10 | — |
 
-Overall: 10/10.
+Overall: 10.0/10 (9.95 average: ten categories at 10, category 7 at 9.5). Every category is at least 9.5.
 
 ## Classification
 
@@ -221,6 +283,8 @@ These are notes for implementation, not findings:
 - **`resetsAt` cost.** It is measured in the built-server e2e; the fallback is `null` on the page, with the reset time shown in the picker. The Risks section states this twice in consecutive bullets with the same meaning; this is only wording.
 - **Team path proved by code read only.** The planned built-server e2e for the Team, with the member switch without a notice and both end states, is where it is proved.
 - **771 unmerged.** The options service is the only caller of the pick, and it sits beside it in `model-routing`.
+- **A header switch on a prepared run that never started** (SR-006 walk, outside its change). With `startedAt` null, the in-place switch validates with `no_session`. Then `continuationFor` answers `same_session`, and `applyRuntimeSelection` throws when the runtime differs. This is today's behavior of the shared switch, reachable only if an app conversation shows a model before its first turn. Implementation should test the header switch before the first message and, if it is reachable, answer `REFUSED` rather than an error.
+- **A second switch on a stopped Team member** passes through `completedLocalTermination(() => dispose())`. The e2e should assert that the member's events still reach the app's conversation after the second switch and the next message.
 - **Kept mutual pairs** (not extended): `agent-execution` ↔ `agent-collaboration`, `application-engine/services` ↔ `application-orchestration/services`, and `application-orchestration` ↔ `application-platform`. They existed before this ticket. `model-routing` ↔ `agent-execution` (depth 1, `model-routing-binding.ts` ↔ `process-run-supervisor.ts`) also existed before; the options service adds no edge to `agent-execution`, because the host passes the failed launch in.
 - **The Product Team's drawing** of the card, picker and header is still pending. It draws what contract A feeds and does not change the owners.
 
@@ -228,5 +292,5 @@ These are notes for implementation, not findings:
 
 - Review Decision: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 10/10; no category below 10.
-- Notes: SR-004 resolves AR-001 (options service moved to `model-routing/services`, no new cycle), AR-002 (`switchingOffered`: version 2 and (no custom `send` or `continueTurn`)) and AR-003 (`switchableModels(reading: RuntimeModelsReading, exclude | null): SwitchableModel[]`, owned by the shared package; both report types satisfy it). The ARCH-REV-001 verdicts on the data contract, the two-call sequence, compatibility for installed apps and the notice split are unchanged.
+- Score: overall 10.0 (9.95); category 7 = 9.5 (L-1, Low, fixed in passing).
+- Notes: SR-006 is sound. The app's switch re-edits a pending switch through the existing Settings rule, guarded by the current launch equal to `from`, with an option on the in-place switch that defaults to `"refuse"`, so the main product's card and Model Routing keep R-12. Earlier: SR-004 resolves AR-001 (options service moved to `model-routing/services`, no new cycle), AR-002 (`switchingOffered`: version 2 and (no custom `send` or `continueTurn`)) and AR-003 (`switchableModels(reading: RuntimeModelsReading, exclude | null): SwitchableModel[]`, owned by the shared package; both report types satisfy it). The ARCH-REV-001 verdicts on the data contract, the two-call sequence, compatibility for installed apps and the notice split are unchanged.

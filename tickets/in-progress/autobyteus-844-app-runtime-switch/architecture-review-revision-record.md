@@ -8,6 +8,7 @@ The latest `design-review-report.md` is authoritative. This record keeps one ent
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | Round 1, the Solution Designer's handoff at `110b4635ce` | SR-002, SR-003 | N/A | Fail (Design Impact) | 9.5; 8 (categories 6, 8, 11) | AR-001, AR-002, AR-003 |
 | ARCH-REV-002 | Round 2, SR-004 at `fe3fe671e7` | SR-004 | Fail (Design Impact) | Pass | 10; 10 | AR-001, AR-002, AR-003 (resolved) |
+| ARCH-REV-003 | Round 3, SR-006 (DI-1 from implementation) at `21a2826091` | SR-006 | Pass | Pass | 10.0 (9.95); 9.5 (category 7) | L-1 (Low) |
 
 ## Revision Entries
 
@@ -73,3 +74,33 @@ None.
   - 771 unmerged;
   - the Product Team's drawing, pending;
   - the Risks section repeats the `resetsAt` bullet (wording only).
+
+### ARCH-REV-003 — Pass: the app's switch re-edits a pending switch (SR-006)
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-app-runtime-switch/tickets/in-progress/autobyteus-844-app-runtime-switch/design-review-report.md`
+- Review round and trigger: round 3, SR-006 only; DI-1 from the implementation engineer (a second switch before the next message refused while the first is pending)
+- Triggering role, report path, and finding IDs: Solution Designer (from implementation DI-1); handoff "Round 3"
+- Relevant solution revision IDs: SR-006 (SR-005 has no design change)
+- Prior authoritative decision: Pass (ARCH-REV-002)
+- Current authoritative decision: Pass
+- What changed:
+  - Verified the cause: R-12 refuses while pending, in `StandaloneInPlaceRuntimeSwitch.plan` and `memberStillOn`.
+  - Verified the re-edit reuses `applyRuntimeSelection`, `selectionContextFor` and `continuationFor`: back is `same_session`, a third model is `hand_over` keeping the first `from`, Thinking only keeps the pending switch, and a person's edit drops the cause.
+  - The guard keeps two-device protection.
+  - The `"refuse" | "re_edit"` option is the right owner: the default keeps R-12 for the main product's card and Model Routing.
+  - On the Team path, a stopped member's quiet stop is immediate. One Low, L-1: the option must reach both member checks.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001..AR-003 | Resolved (ARCH-REV-002) | Resolved | SR-004 | unchanged by SR-006 |
+
+- New or remaining finding IDs: L-1 (Low, category 7; fixed in passing by implementation)
+- Material classification changes: N/A
+- Score change: category 7 went from 10 to 9.5 (L-1); overall 10.0 (9.95 average)
+- Recommended recipient: `/implementation_engineer`
+- Remaining risks:
+  - a header switch on a prepared, never-started run (`no_session` → `same_session` throws on a runtime change; today's shared behavior; test it);
+  - the member's events after a second switch (e2e);
+  - the earlier notes (`resetsAt`, Team e2e, 771).
