@@ -426,6 +426,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   }, 60_000);
 
   it("MR-08 the router run's agent tools are its template's, without collaboration tools (AC-011)", async () => {
+    await setRouter(AGY, MODEL);
     const routerRunId = (await graphql(`mutation{openModelRouterAgent}`)).openModelRouterAgent as string;
     const socket = new WebSocket(`ws://${url.host}/ws/agent/${routerRunId}`);
     sockets.push(socket);
@@ -442,7 +443,16 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
       return tools.length > 0;
     }, "the router's tool list", 60_000);
     evidence["MR-08"] = tools;
-    expect(tools).toEqual(expect.arrayContaining(["list_available_agent_runtimes", "propose_runtime_and_model"]));
+    // AGY owns shell/file tools (run_command, view_file, write_to_file); they are not MCP tools.
+    expect(tools).toEqual(expect.arrayContaining(["list_available_agent_runtimes", "propose_runtime_and_model", "search_memory"]));
+    await graphql('mutation{updateServerSetting(key:"AUTOBYTEUS_SHOW_INTERNAL_AGENTS", value:"true")}');
+    try {
+      const defs = (await graphql("{agentDefinitions{id toolNames}}")).agentDefinitions as Rec[];
+      const configured = defs.find(entry => entry.id === ROUTER_ID)?.toolNames as string[];
+      evidence["MR-08-configured"] = configured;
+      expect(configured).toEqual(expect.arrayContaining(["run_bash", "read_file", "write_file", "search_memory", "propose_runtime_and_model"]));
+    } finally { await graphql('mutation{updateServerSetting(key:"AUTOBYTEUS_SHOW_INTERNAL_AGENTS", value:"false")}'); }
+    expect(tools.filter(name => name === "search_memory")).toHaveLength(1);
     for (const excluded of ["submit_launch_choices", "submit_runtime_switch", "delegate_task", "send_message_to", "get_handoff_rules", "list_available_agents"]) {
       expect(tools, excluded).not.toContain(excluded);
     }

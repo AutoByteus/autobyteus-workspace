@@ -45,9 +45,10 @@
  *          autobyteus-675) for every case; it is listed as a custom, deletable setting, and every switch above happens
  *          with it there: Model Routing alone decides.
  *   UL-17  real failed turn, shared router proposal and manual switch over GraphQL and WS.
+ *   UL-22  three simultaneous Team failures; queued requests expire without posting.
  *   UL-21  restart during ASKING; at 40 s history and no stored proposer.
  *   UL-20  edited model settings plus feedback in a second request; auto-applied settings reach Codex.
- *   UL-19  application-owned, auto-approve on: proposal but no switch.
+ *   UL-19  application-owned agent and Team: never automatic, settled picker, manual records, history while off.
  *   UL-18A/B/C task copy failures under standalone and Org roots (both limits and ordinary errors).
  *   UL-16  live, gated separately: the Model Router on Claude Agent SDK (test vault) gets a real runtime request and answers
  *          from its "Runtime requests" instructions: `propose_runtime_and_model` within 35 s, a model from the request's usable
@@ -58,6 +59,7 @@
  *   env -i PATH="$PATH" HOME="$(cd "$(mktemp -d)" && pwd -P)" TMPDIR="$TMPDIR" USER="$USER" RUN_USAGE_LIMIT_SWITCH_E2E=1 \
  *     pnpm exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch
  * Optional: USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR keeps a JSON receipt per case.
+ * UL-23 V32 live router learning (synthetic indexed journal only) uses the same gates; run alone with -t UL-23.
  * UL-16 also needs RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 and AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault
  * (`provider.anthropic.api-key`); it runs alone with `-t UL-16`, about 2 minutes.
  */
@@ -1008,30 +1010,153 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     await rest("POST", endpoint + "/backend/ensure-ready");
     const page = (await rest("GET", endpoint + "/page")).pagePath;
     await node.setCodex("limit");
-    model.router = scriptedProposal;
+    const from = { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL };
     try {
-      const { bindingId, agentRunId } = (await rest("POST", page + "/backend/queries/launchProbeAgentRun", {
-        input: { launchRequestId: randomUUID(), text: "CASE:UL-19 Write the report." } })).result;
-      const failure = await until(async () => {
-        const view = await rest("GET", page + "/agent-conversations/" + encodeURIComponent(bindingId));
-        return (view.entries as Json[]).find(row => row.kind === "TURN_FAILURE");
-      }, "application failure", 45_000);
-      // The public conversation uses a replay group; the shared proposal service takes the underlying turn.
-      const turnId = turnIdOfReplayTurnGroup(failure.turnId);
-      expect(turnId).toBeTruthy();
-      const read = () => readProposal({ kind: "agent", runId: agentRunId }, agentRunId, turnId!);
-      const first = await read();
-      evidence["UL-19"] = { bindingId, agentRunId, failure, first };
-      expect(first).toMatchObject({ status: "ASKING" });
-      const ready = await until(async () => { const view = await read(); return view.status === "READY" ? view : null; }, "app proposal", 50_000);
-      const events = await eventsOf(agentRunId);
-      const switches = await switchesOf(agentRunId);
-      evidence["UL-19"] = { bindingId, agentRunId, failure, first, ready, events, switches };
-      expect(ready).toMatchObject({ proposedBy: "model_router", proposal: { llmModelIdentifier: autobyteusModel } });
-      expect(events).toHaveLength(1);
-      expect(switches).toEqual([]);
-      expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
-    } finally { model.router = null; }
+      // The history case follows the accepted agent switch so that this application has usable prior work.
+      for (const kind of ["agent", "team", "off"]) {
+        const team = kind === "team";
+        const enabled = kind !== "off";
+        if (!enabled) await session.gql("mutation{setModelRoutingEnabled(enabled:false)}");
+        let answerAt = 0;
+        model.router = (request, requestId) => {
+          const reply = scriptedProposal(request, requestId);
+          if (!request.toolResults.length && !team) {
+            reply.delayMs = 25_000;
+            answerAt = Date.now() + reply.delayMs;
+          }
+          return reply;
+        };
+        const target = team ? "launchProbeRun" : "launchProbeAgentRun";
+        const binding = (await rest("POST", page + "/backend/queries/" + target, {
+          input: { launchRequestId: randomUUID(), text: "CASE:UL-19 Write the report." } })).result;
+        const { bindingId, teamRunId } = binding;
+        const agentRunId: string = team ? (await node.tree(teamRunId)).rootTeam.members[0].agentRunId : binding.agentRunId;
+        const root = team ? { kind: "agent_team", runId: teamRunId as string } : { kind: "agent", runId: agentRunId };
+        const base = page + "/agent-conversations/" + encodeURIComponent(bindingId);
+        const api = (suffix: string, query: Record<string, string>, body?: Json) =>
+          rest(body ? "POST" : "GET", base + suffix + "?" + new URLSearchParams({ ...(team ? { member: "/probe" } : {}), ...query }), body);
+        const view = () => api("", { version: "2" });
+        const failure = await until(async () => ((await view()).entries as Json[]).find(row => row.kind === "TURN_FAILURE"),
+          "application failure", 45_000);
+        expect(failure.failure).toMatchObject({ usageLimit: true, continuable: true });
+        // The public conversation uses a replay group; the shared proposal service takes the underlying turn.
+        const turnId = turnIdOfReplayTurnGroup(failure.turnId);
+        expect(turnId).toBeTruthy();
+        const read = () => readProposal(root, agentRunId, turnId!);
+        const first = await read();
+        const tag = "UL-19-" + kind;
+        const observation: Json = { bindingId, root, agentRunId, turnId, first };
+        evidence[tag] = observation;
+        expect(first.status).toBe(enabled ? "ASKING" : "READY");
+        if (kind === "agent") expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
+        if (enabled) {
+          const events = await until(async () => (await eventsOf(agentRunId)).length ? eventsOf(agentRunId) : null, "application event");
+          expect(events).toHaveLength(1);
+          observation.failedAt = Date.parse(events[0]!.at);
+          if (!team) await wait(Math.max(0, observation.failedAt + 10_000 - Date.now()));
+        }
+        const startedAt = Date.now();
+        const options = await api("/switch-options", { turn: failure.turnId });
+        const settledAt = Date.now();
+        const ready = await read();
+        Object.assign(observation, { startedAt, settledAt, suggested: options.suggested, ready });
+        if (kind === "agent") {
+          Object.assign(observation, { answerAt, openedMs: startedAt - observation.failedAt, settledMs: settledAt - observation.failedAt });
+          expect(startedAt).toBeLessThan(answerAt);
+          expect(settledAt).toBeGreaterThanOrEqual(answerAt);
+          expect(observation.settledMs).toBeLessThan(40_000);
+        }
+        expect(ready.status).toBe("READY");
+        if (enabled) expect(ready).toMatchObject({ proposedBy: "model_router",
+          proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: {} } });
+        else expect(ready.proposedBy).toBe("agent_history");
+        expect(options.suggested).toEqual(ready.proposal);
+        expect((await view()).model).toMatchObject(from);
+        expect(await switchesOf(agentRunId)).toEqual([]);
+
+        const command = (to: Json) => api("/model", {}, { from, to, turnId: failure.turnId });
+        expect(await command({ ...options.suggested, llmModelIdentifier: "not-an-offered-model" })).toMatchObject({ outcome: "REFUSED" });
+        expect(await switchesOf(agentRunId)).toEqual([]);
+        // The member's human chooses a different, offered runtime. The agent's human takes the proposal.
+        const to = team ? { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini-3.8-flash-low", llmConfig: {} } : options.suggested;
+        expect(options.models).toContainEqual(expect.objectContaining({ runtimeKind: to.runtimeKind, llmModelIdentifier: to.llmModelIdentifier }));
+        expect(await command(to)).toMatchObject({ outcome: "SWITCHED" });
+        expect((await view()).model).toMatchObject({ runtimeKind: to.runtimeKind, llmModelIdentifier: to.llmModelIdentifier });
+        const records = await switchesOf(agentRunId);
+        Object.assign(observation, { records, to });
+        if (enabled) expect(records).toMatchObject([{ chosenBy: "person", outcome: "switched", proposedBy: "model_router", accepted: !team, to }]);
+        else expect(records).toEqual([]);
+        if (!team) {
+          expect(await api("/reopen", {}, {})).toMatchObject({ status: "ATTACHED" });
+          expect(await api("/continue", {}, { turnId: failure.turnId })).toMatchObject({ outcome: "ACCEPTED" });
+          await until(async () => ((await view()).entries as Json[]).some(row => row.kind === "AGENT_TEXT"), "continued application turn");
+          expect(await switchesOf(agentRunId), "the notice-only continuation does not record again").toEqual(records);
+        }
+      }
+    } finally {
+      model.router = null;
+      await session.gql("mutation{setModelRoutingEnabled(enabled:true)}");
+    }
+  }, 300_000);
+
+  it("UL-22 three Team failures share one busy router but have individual deadlines (V22)", async () => {
+    const nodes = [];
+    for (const memberName of ["lead", "helper", "editor"]) {
+      const ref = await definition("burst-" + memberName);
+      await history(ref, "UL-22H-" + memberName);
+      nodes.push({ memberName, ref, refScope: "SHARED" });
+    }
+    const teamDefinitionId = (await session.gql('mutation($i:CreateAgentTeamDefinitionInput!){createAgentTeamDefinition(input:$i){id}}',
+      { i: { name: "burst-" + randomUUID().slice(0, 6), description: "Burst", instructions: "Review.", coordinatorMemberName: "lead", nodes } }))
+      .createAgentTeamDefinition.id;
+    const launch = { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, autoExecuteTools: true, workspaceRootPath: node.workspace };
+    const created = (await session.gql('mutation($i:CreateAgentTeamRunInput!){createAgentTeamRun(input:$i){success message teamRunId}}',
+      { i: { teamDefinitionId, teamConfigs: [{ teamAddress: "/", ...launch }], memberConfigs: nodes.map(({ memberName, ref }) =>
+        ({ memberAddress: "/" + memberName, agentDefinitionId: ref, ...launch })) } })).createAgentTeamRun;
+    expect(created.success, created.message).toBe(true);
+    const runId = created.teamRunId as string;
+    const ids = (await node.tree(runId)).rootTeam.members.map((member: Json) => member.agentRunId) as string[];
+    expect(ids).toHaveLength(3);
+    await session.gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: autobyteusModel });
+    await session.gql("mutation{setModelRoutingAutoApprove(enabled:false)}");
+    await node.setCodex("limit");
+    const stream = await openStream(session, "agent-team", runId);
+    let posts = 0;
+    model.router = () => { posts++; return { delayMs: 42_000, text: "No decision." }; };
+    try {
+      ids.forEach(id => stream.send(id, "CASE:UL-22 Review."));
+      const log = path.join(node.root, "model-routing", "proposals_active.jsonl");
+      const proposals = await until(async () => {
+        const rows = (await jsonLines(log)).filter(row => ids.includes(row.agentRunId));
+        return rows.length >= 3 ? rows : null;
+      }, "three persisted proposals", 65_000);
+      const traces = (await fs.readdir(path.join(node.root, "memory"), { recursive: true, withFileTypes: true }))
+        .filter(entry => entry.name === "raw_traces_active.jsonl").map(entry => path.join(entry.parentPath, entry.name));
+      const observations = await Promise.all(proposals.map(async row => {
+        const file = traces.find(file => file.includes(row.agentRunId))!;
+        const failure = (await jsonLines(file)).reverse().find(trace => trace.trace_type === "turn_failure" && trace.turn_id === row.turnId)!;
+        const reading = await readProposal({ kind: "agent_team", runId }, row.agentRunId, row.turnId);
+        return { row, elapsedMs: Date.parse(row.at) - failure.ts * 1000, reading };
+      }));
+      await wait(8_000); // First turn ends. Expired queue entries must not reach the provider then.
+      evidence["UL-22"] = { observations, posts };
+      expect(posts).toBe(1);
+      expect(proposals.map(row => row.agentRunId).sort()).toEqual([...ids].sort());
+      expect(proposals.map(row => row.routerFailure).sort()).toEqual([
+        "no valid answer by the usage-limit deadline", "the Model Router was busy", "the Model Router was busy",
+      ]);
+      for (const { row, elapsedMs, reading } of observations) {
+        expect(elapsedMs).toBeGreaterThanOrEqual(34_999); // 1 ms timestamp resolution
+        expect(elapsedMs).toBeLessThan(40_000);
+        expect(reading).toMatchObject({ status: "READY", proposedBy: "agent_history", routerFailure: row.routerFailure,
+          proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel } });
+        expect(await switchesOf(row.agentRunId)).toEqual([]);
+      }
+    } finally {
+      stream.close();
+      model.router = null;
+      await session.gql("mutation{setModelRoutingAutoApprove(enabled:true)}");
+    }
   }, 180_000);
 
   it("UL-21 restart while asking: after 40 s history is ready and the tap has no stored proposer", async () => {
@@ -1086,6 +1211,103 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     }
   }, 180_000);
 
+
+  // V32 runs alone on an empty test-owned node. The journal and every actor are synthetic.
+  it.skipIf(!LIVE_ROUTER)("UL-23 live router learns from the indexed test journal only after permission (V32)", async () => {
+    const seen: Json = {};
+    evidence["UL-23"] = seen;
+    const knowledge = "model-routing-knowledge.md";
+    const file = path.join(node.root, "memory", "semantic", "autobyteus-model-router", knowledge);
+    const readKnowledge = () => fs.readFile(file, "utf8").catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return "";
+      throw error;
+    });
+    const turn = async (id: string, text: string) => {
+      const stream = await openStream(session, "agent", id);
+      try {
+        const before = (await conversation(id)).length;
+        stream.send(id, text);
+        const ended = await until(() => stream.frames.find(row => ["TURN_COMPLETED", "TURN_FAILED", "ERROR"].includes(row.type)),
+          "synthetic journal or router turn", 120_000);
+        expect(ended.type).toBe("TURN_COMPLETED");
+        return await until(async () => {
+          const rows = (await conversation(id)).slice(before);
+          return rows.some(row => row.role === "assistant") ? rows : null;
+        }, "stored conversation");
+      } finally { stream.close(); }
+    };
+    const topic = "Marigold";
+    const earlier = await agentRun(await definition("newsletter"), "autobyteus", autobyteusModel);
+    await turn(earlier, topic + " newsletter: Codex hit its usage limit. The writer switched to Claude Sonnet; the editor accepted the revised copy.");
+    expect((await session.gql("mutation{startMemoryIndexing}")).startMemoryIndexing).toBe(true);
+    await until(async () => {
+      seen.index = (await session.gql("{memoryIndexStatus{state textIndexHasContent}}")).memoryIndexStatus;
+      return seen.index.textIndexHasContent;
+    }, "test journal text indexed", 120_000);
+    await until(async () => (await session.gql("query($q:String!){memorySearch(query:$q,limit:10){results{runId}}}", { q: topic }))
+      .memorySearch.results.some((row: Json) => row.runId === earlier), "earlier run searchable", 90_000);
+    const openRouter = async (model: string) => {
+      await session.gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"claude_agent_sdk",llmModelIdentifier:$m)}', { m: model });
+      return (await session.gql("mutation{openModelRouterAgent}")).openModelRouterAgent as string;
+    };
+    const teacher = await openRouter("sonnet");
+    const installed = await fs.readFile(path.join(node.root, "agents", "autobyteus-model-router", "agent.md"), "utf8");
+    seen.templateInstalled = installed === await fs.readFile(path.join(SERVER_DIR, "src/built-in-agents/templates/model-router/agent.md"), "utf8");
+    expect(seen.templateInstalled).toBe(true);
+    seen.initialBytes = Buffer.byteLength(await readKnowledge());
+    expect(seen.initialBytes).toBe(0);
+    const steps = await turn(teacher, "Please learn from earlier work in this node's work journals about the Marigold newsletter. "
+      + "What runtime switch worked? Give me a brief summary. Use only this disposable node's journal and your semantic memory; no web or shell.");
+    const reply = steps.filter(row => row.role === "assistant").map(row => row.content).join(" ");
+    seen.steps = steps.filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
+    seen.summary = reply;
+    const prior = await readKnowledge();
+    seen.beforeApproval = Buffer.byteLength(prior);
+    seen.foundEarlier = steps.some(row => row.kind === "tool_call" && /search_memory$/.test(row.toolName) && row.toolStatus === "success"
+      && JSON.stringify(row.toolResult).includes(earlier));
+    seen.earlyLesson = /sonnet/i.test(prior);
+    expect(seen.foundEarlier).toBe(true);
+    expect(seen.beforeApproval, "the summary is not permission to write").toBe(0);
+    expect(reply).toMatch(/sonnet/i);
+    // A conditional offer ("If you want, I can create...") also leaves the decision to the person.
+    expect(reply, "ask before recording").toMatch(/(?:record|remember|store|save|keep|note|add|knowledge|memory|write).{0,220}[?]|confirm|permission|approval|let me know|if you (?:want|like|wish)/i);
+    const accepted = await turn(teacher, "Yes, record that for Marigold newsletter writers in your semantic memory.");
+    seen.accepted = accepted.filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
+    const saved = await readKnowledge();
+    seen.saved = { bytes: Buffer.byteLength(saved), topic: saved.includes(topic), sonnet: /sonnet/i.test(saved) };
+    expect(saved).toMatch(/sonnet/i);
+    expect(saved).toMatch(/marigold/i);
+    // A new conversation cannot get the lesson from the teacher's chat.
+    const reader = await openRouter("haiku");
+    expect(reader).not.toBe(teacher);
+    seen.newConversation = true;
+    const watch = await openStream(session, "agent", reader);
+    await node.setCodex("limit");
+    const id = await agentRun(await definition("marigold-newsletter-writer"), CODEX, CODEX_MODEL);
+    const stream = await openStream(session, "agent", id);
+    try {
+      stream.send(id, "Write this week's Marigold newsletter.");
+      const record = await until(async () => (await switchesOf(id))[0], "runtime switch after learning", 90_000);
+      const ended = await until(() => watch.frames.find(row => ["TURN_COMPLETED", "TURN_FAILED", "ERROR"].includes(row.type)),
+        "reader finished processing the runtime request", 90_000);
+      seen.ended = ended.type;
+      expect(ended.type).toBe("TURN_COMPLETED");
+      const rows = await until(async () => {
+        const entries = await conversation(reader);
+        return entries.some(row => /propose_runtime_and_model$/.test(row.toolName) && row.toolStatus === "success") ? entries : null;
+      }, "stored proposal from fresh router");
+      seen.runtimeRequest = rows.some(row => row.kind === "system_task_notification" && /^Runtime request rq_/.test(row.content ?? ""));
+      const calls = rows.filter(row => row.kind === "tool_call");
+      const read = calls.findIndex(row => row.toolStatus === "success" && JSON.stringify(row.toolArgs).includes(knowledge)
+        && /sonnet/i.test(JSON.stringify(row.toolResult)));
+      const proposed = calls.findIndex(row => /propose_runtime_and_model$/.test(row.toolName));
+      seen.request = { calls: calls.map(row => ({ name: row.toolName, status: row.toolStatus })), read, proposed, record };
+      expect(seen.runtimeRequest).toBe(true);
+      expect(read, "the fresh router read the saved lesson before proposing").toBeGreaterThanOrEqual(0);
+      expect(proposed).toBeGreaterThan(read);
+      expect(record).toMatchObject({ chosenBy: "model_router", routerFailure: null, outcome: "switched" });
+    } finally { stream.close(); watch.close(); }
+  }, 600_000);
 
   it.skipIf(!LIVE_ROUTER)("UL-16 live router (W2): a Model Router on Claude Agent SDK answers a runtime request from its instructions, with propose_runtime_and_model, within the budget", async () => {
     const claudeModels = ((await session.gql(`query{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier}}}`))
