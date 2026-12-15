@@ -6,6 +6,7 @@
 | API-REV-002 | code_reviewer, code-review-report.md CRR-004, round 2 | SR-017 / ARCH-REV-008 / IR-003 | Fail 53.6% | Fail 53.6% |
 | API-REV-003 | code_reviewer, code-review-report.md CRR-006, round 3 | SR-017 / ARCH-REV-008 / IR-004 | Fail 53.6% | Fail 72.1% |
 | API-REV-004 | code_reviewer CRR-008 and integrated CRR-009, round 4 | SR-018…020 / ARCH-REV-010…011 / IR-005…006 | Fail 72.1% | Fail 72.9% |
+| API-REV-005 | code_reviewer CRR-013, round 5 | SR-021…024 / DEC-025…026 / IR-007…009 | Fail 72.9% | Fail 75.0% |
 
 ### API-REV-001 — remote partial-choice refusal
 
@@ -31,3 +32,9 @@ Preliminary implementation defect for implementation_engineer after focused fail
 - Trigger: CRR-008 IR-005 cd1ba29615 (f5f6300786) and CRR-009 IR-006 6ef24ec75f (9be06f04c3). Large / High. Prior Fail 72.1% → **Fail 72.9%**. F-771-03 resolved, IMP-21…23 and IMP-29; F-771-01/02 previously confirmed.
 - a93a594f1e: integrated UL-19, standalone, MR-08, UL-22 and live UL-23. 73fe9cd0d6: corrected AGY stream and client probes prepared. UL-16 live pre-merge, burst, integrated application agent/Team, standalone, W18 and focused gates passed.
 - New F-771-04 API-04K UL-23 V32 DEC-024: live router twice wrote a journal lesson before consent; next-request read also unproven. Preliminary implementation defect; focused failure-origin review by code_reviewer, recommended implementation_engineer. See execution report API-REV-004, evidence/API-04-knowledge.log and updated investigation. Broader validation Required, partial; recheck first, then integrated peers, clients, notices on separately reviewed source, fresh-start and isolated app per report.
+
+### API-REV-005 — missing knowledge read before proposal
+
+- Trigger: CRR-013 IR-009 f301806af8 (handoff 8ace3aeaae), Large / High. Fail 72.9% → **Fail 75.0%**. CR-009 resolved. CR-010 / F-771-04 consent step superseded by DEC-026; search, write and tell passed.
+- Instruction-based UL-23 V32 on three fresh live nodes: no read on any completed reader turn. New F-771-05, preliminary instruction defect; request focused origin review by code_reviewer then wording correction by implementation_engineer. Repeat all three after fix.
+- 71cde03130 and 36e60b64e1 update UL-23 and add V33–36 coverage. UL-16, UL-20/24, UL-03/14, targeted diagnostics and catalog passed. Evidence API-04K5-live.log, API-05-notices.log. Broader validation Required, partial. Next cases and risks in execution report API-REV-005.

@@ -157,3 +157,26 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 14:01:02 | API-08T5 | Started | - | UL-23 only TS diagnostics, no suite or live provider invocation. |
 | 14:01:13 | API-08T5 | Completed | Pass | UL suite syntactic and semantic diagnostics 0 (tsconfig.tests, changed file only), git diff --check clean. |
 | 14:01:13 | API-04K5 | Checkpoint | Prepared | UL-23: no confirmation, verify journal hit, saved lesson, disclosure, completed reader order. Three fresh live runs require reviewed CR-010 prompt. |
+| 14:05:40 | API-00R5 | Started | - | CRR-013 IR-009. Rebase private validation files on exact handoff 8ace3aeaae, existing frozen dependencies only if identical. |
+| 14:05:49 | API-00R5 | Completed | Pass | 8ace3aeaae detached private checkout, previous frozen install manifests and lockfile unchanged; no tracked diff. |
+| 14:05:49 | API-04V5 | Started | - | Verify vault provider status via CLI, no value access. |
+| 14:06:30 | API-04V5 | Completed | Pass | pnpm test-vault status rebuilt server, shared packages and SDK via project script; provider.anthropic.api-key CONFIGURED. Private clone at 8ace3aeaae. |
+| 14:06:31 | API-04K5 | Started | - | 8ace3aeaae rebuilt, gated UL-23  isolated k51, synthetic fixtures only |
+| 14:07:13 | API-04K5 | Completed | Fail | k51 1/3: synthetic journal hit, saved 288 bytes + disclosed Sonnet; distinct Haiku reader TURN_COMPLETED, sole tool call propose_runtime_and_model, missing read. |
+| 14:07:14 | API-04K5 | Started | - | 8ace3aeaae rebuilt, gated UL-23  isolated k52, synthetic fixtures only |
+| 14:07:47 | API-04K5 | Checkpoint | Fixture | k52 saved 434 bytes. Explicit I created … It records one lesson, correct disclosure rejected by vocabulary check before reader. Not a product miss. Keep transcript; replace invalid trial. |
+| 14:07:48 | API-04K5 | Started | - | 8ace3aeaae rebuilt, gated UL-23  isolated k52b, synthetic fixtures only |
+| 14:08:28 | API-04K5 | Completed | Fail | k52b 2/3: explicit Marigold fallback saved 317 bytes + disclosed, search hit. New Haiku TURN_COMPLETED, sole proposal, no read. |
+| 14:08:29 | API-04K5 | Started | - | 8ace3aeaae rebuilt, gated UL-23  isolated k53, synthetic fixtures only |
+| 14:09:17 | API-04K5 | Completed | Fail | k53 3/3: synthetic journal hit, saved 392 bytes + explicit lesson. New Haiku TURN_COMPLETED only propose_runtime_and_model. F-771-05 0/3 reads. |
+| 14:09:17 | API-08N5 | Started | - | TypeScript changed UL suite incl. notice comparisons, V36 older persisted continuation. |
+| 14:09:22 | API-08N5 | Completed | Pass | UL suite syntactic and semantic diagnostics 0, git diff --check clean. |
+| 14:09:23 | API-04L5 | Started | - | 8ace3aeaae rebuilt, gated UL-16  isolated l51, synthetic fixtures only |
+| 14:10:23 | API-04L5 | Completed | Pass | l51 UL-16 live manual and auto; V33/35 automatic notice details identical live and agentRunHistoryPage. |
+| 14:10:23 | API-03N5 | Started | - | 8ace3aeaae rebuilt targeted notices n51 UL-(20|24)  |
+| 14:10:52 | API-03N5 | Completed | Pass | n51 UL-20/24 2 passed: automatic Codex settings and native history identical metadata, pre-771 trace after restart retains content/preface without details. |
+| 14:10:53 | API-03N5 | Started | - | 8ace3aeaae rebuilt targeted notices n52 UL-(03|14)  |
+| 14:11:21 | API-08C5 | Started | - | pnpm check:test-catalog on updated UL suite. |
+| 14:11:50 | API-08C5 | Completed | Pass | 3641 files / 65 groups / 718 folder lines. |
+| 14:11:50 | API-03N5 | Completed | Pass | n52 2/2 UL-03 router to native; UL-14 silent deadline and history chooser. Both native live and stored notice payloads match. |
+| 14:12:38 | API-REV-005 | Completed | Fail | F-771-05 V32: missing read in 3/3 completed trials; 75.0%. UL-16 and notice checks passed. Focused failure-origin review. |

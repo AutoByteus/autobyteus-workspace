@@ -283,3 +283,52 @@ Durable additions/updates (no removals), relative to autobyteus-server-ts/tests/
 ### Superseding basis for V32 — DEC-026 / SR-024
 
 The above A–D runs are historical evidence only. Under the revised instruction-based acceptance, recording without asking is expected, not a failure. F-771-04 was re-scoped by review as CR-010; do not score consent in the next round. UL-23 now requires a successful journal hit, the saved lesson, a disclosure to the user and a subsequent read before the proposal (71cde03130). API-08T5: E1 at worktree root, TypeScript createProgram on the UL file with autobyteus-server-ts/tsconfig.tests.json, syntactic + semantic diagnostics 0, git diff --check clean. The three isolated live invocations on the reviewed replacement template remain **Not Tested**; no new result inferred from the previous source.
+
+## API-REV-005 — CRR-013 IR-009
+
+Large / High. Source f301806af8 incl. IR-007/008; checkout 8ace3aeaae also includes UL-23 71cde03130 and records. Basis SR-021…024 DEC-025/026. E1 isolation as before, load-capped focused runs. IMP-43/44 scoped reuse, template wording, baseline typechecks and gates; not runtime evidence. Same migration assessment, optional notice details. Three separate instruction-based V32 trials, then UL-16, live/replayed notices and the integrated cases per investigation.
+
+| Case | Outcome | Evidence / direct observation |
+|---|---|---|
+| API-00R5 / API-04V5 | Pass | Private clone of 8ace3aeaae, clean tracked files, unchanged frozen manifests and lock. E1 clean pnpm test-vault status rebuilt shared packages and server; Anthropic configured. Commands in evidence/API-04K5-live.log. Reuse IMP-32–44 on the corresponding owners; IR-009 changed only router instructions and unit coverage. |
+| API-04K5, UL-23 V32 | **Fail** | evidence/API-04K5-live.log:14–88,129–203,204 onward. Three complete trials: all three successful searches of the indexed test turn, Write, disclosure; **zero** subsequent file reads. Lines 89–128 are a partial fourth invocation (fixture correction, not a counted result). |
+| API-08N5 | Pass, focused | E1 UL suite using TS createProgram with tsconfig.tests as in API-08T5; zero syntactic and semantic diagnostics. git diff --check and byte comparison of test in private and shared checkouts. |
+| API-04L5, UL-16 | Pass | evidence/API-05-notices.log l51: real Haiku router, scripted Codex limit. Automatic Sonnet/medium +11,805 ms with matching live and stored switch facts. Manual ASKING → READY → Sonnet/medium person accepted true +12,251 ms. No live account exhausted. |
+| API-03N5, UL-20/24 | Pass | evidence/API-05-notices.log n51: AGY to external Codex (low), native history from Codex, one notice, live = replay. UL-24 on stopped disposable server removed details only from the actual continuation, then restarted. History API retained the earlier notice text and hand-over preface with no details. |
+| API-03N5, UL-03/14 | Pass | evidence/API-05-notices.log n52: router to native +970 ms; held router to history +35,193 ms. Actual details match the event and switch record including chooser, reset and router-only reason, live and replayed. |
+| API-08C5 | Pass | E1 shared worktree root at 36e60b64e1, clean pnpm check:test-catalog: 3641 files in 65 groups, 718 folder lines, OK. |
+
+### F-771-05 — no knowledge read on the next runtime request (V32)
+
+**Fail. Preliminary instruction defect under DEC-026 / SR-024, REQ-005, high impact on the learning workflow.** Recommend implementation_engineer after focused code_reviewer origin review. F-771-04's consent premise is superseded; this is the previously uncertain reader, now proven with completed turns. No request for consent, migration, or code gate.
+
+Reproduction: evidence/API-04K5-live.log lines 1–13. Private macOS clone, project vault gate verified without exposing credentials. Use 8ace3aeaae plus the updated UL suite from 36e60b64e1. Run three separate live UL-23 invocations, with the same installed agent.md on three distinct disposable nodes. Real Claude Agent SDK Sonnet conversation → search of synthetic indexed Marigold newsletter turn → disk file in the router semantic memory → new Haiku conversation → injected Codex usage-limit event → real runtime request. Neither a real user's journals nor their app were touched. Instruction-based acceptance requires a successful file read before the proposal; the target model choice alone is not proof.
+
+| Complete trial | First-turn evidence (all found the earlier run and wrote) | Subsequent request on new run |
+|---|---|---|
+| k51 | 288 bytes; told user Sonnet was saved as a fallback for writing at Codex limit | TURN_COMPLETED; only propose_runtime_and_model; read -1, proposal 0 |
+| k52b | 317 bytes; described Codex → Sonnet and explicitly recorded the lesson | TURN_COMPLETED; only propose_runtime_and_model; read -1, proposal 0 |
+| k53 | 392 bytes; told user what was in the newly created file | TURN_COMPLETED; only propose_runtime_and_model; read -1, proposal 0 |
+
+All three returned Sonnet/medium and switched successfully. The ordered history contains no other tool call, not merely a read whose result missed a keyword. The earlier k52 was stopped by an overly narrow disclosure assertion before the reader, not counted or substituted for a product miss. Inspected all summaries. The corrected test keeps the reader and raw receipt even when the disclosure vocabulary needs inspection. Investigate autobyteus-server-ts/src/built-in-agents/templates/model-router/agent.md:13–22 (request procedure starts with choosing and emphasizes time) vs :28 (read instruction outside procedure). Retune the wording and repeat all three on the reviewed correction, not just failed steps.
+
+### Acceptance proof, coverage and follow-through
+
+- UC-001/002 REQ-001…004: UL-16 and UL-20 cover two real routing decisions and a user edit respectively. V33–35 DEC-025: automatic detail contract and continuation verified on rebuilt native and external hosts, including the silent-history path. V36: pre-metadata history via normal replay after restart, no special reader. IMP-34,38–41 cover segment fallback and localized visible disclosure, including shared thinking keys at desktop/phone widths. Their scoped mounts do not prove an entire connected client. No emulator or 848 device used.
+- REQ-005 V32: search, save and disclosure passed, reader **failed 3/3**. No other change to the round 3/4 proof for UC-003…008; earlier non-integrated evidence retains its stated limits. No accepted evidence substitution.
+- Only changed durable case file: autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts, 71cde03130 and 36e60b64e1. Replaced obsolete consent assertion, improved disclosure check, added live/replay checks and UL-24. No production changes. Project scripts ran one at a time with isolated homes and targeted single-worker suites under load. Fixture-owned processes and data roots cleaned by teardown; private scratch retained for diagnosis. No outstanding environment decision.
+- Next round: first three new complete V32 runs and UL-16 on retuned prompt; reuse unchanged notice and migration proof. Prior API-REV-004 integrated paired nodes, continuation, app settings, corrected two-client probes, final gates, fresh-start and isolated instance remain due on the actual candidate. Broader validation Required, partial: live inference ran in the repository harness. No delivery or successful-test review.
+
+### Confidence gate — API-REV-005
+
+| Category | Repository | Final | Evidence / remaining work |
+|---|---:|---:|---|
+| Requirements | 50% | 50% | V32 failed. Repeat all three after tuning. |
+| Directness | 95% | 95% | Completed histories, on-disk lessons, actual frames and decisions. |
+| Integration realism | 90% | 90% | Live inference and rebuilt hosts; replayed quota boundary. |
+| Environment | 75% | 75% | Disposable homes and identities, candidate fresh-start still due. |
+| Failure/lifecycle | 90% | 90% | Known reader result, timed fallback and old trace restart; integrated peer repeat due. |
+| User surfaces | 50% | 50% | Component render and server proof only for new notice; corrected connected clients due. |
+| Durable regressions | 75% | 75% | Real reader and restart regression, pending web and cumulative checks. |
+
+**Fail 75.0% (525/7, both phases).** No later desktop validation to change the score. F-771-05 requires focused failure-origin review.

@@ -1,0 +1,234 @@
+API-04L5 and API-03N5 on 8ace3aeaae rebuilt with 36e60b64e1 test. E1 clean, root and prerequisites as in API-04K5-live.log.
+For l51, n51, n52 respectively, separate fresh nodes, one worker:
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/l51" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'UL-16 '
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/n51" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'UL-(20|24) '
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/n52" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'UL-(03|14) '
+Private receipt extracts: live and reopened SYSTEM_TASK_NOTIFICATION details, switch latency (ms from event), older notice presence flags.
+=== l51 ===
+      Tests  1 passed | 28 skipped (29)
+   Duration  48.57s (transform 215ms, setup 121ms, import 226ms, tests 47.68s, environment 0ms)
+{
+  "UL-16-notice": {
+    "runId": "writer_459c9e_9e679b1ad74d418fba544b79fbca7ce1",
+    "live": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:10:00.000Z",
+      "chosenBy": "model_router",
+      "reason": "Its codex_app_server launch hit the usage limit until 2026-12-15 17:10 UTC, and the Claude Sonnet model on a different runtime is a capable, well-rounded writing choice at medium effort.",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      }
+    },
+    "reopened": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:10:00.000Z",
+      "chosenBy": "model_router",
+      "reason": "Its codex_app_server launch hit the usage limit until 2026-12-15 17:10 UTC, and the Claude Sonnet model on a different runtime is a capable, well-rounded writing choice at medium effort.",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      }
+    },
+    "elapsedMs": 11805
+  },
+  "manual": {
+    "router": "haiku",
+    "initial": "ASKING",
+    "ready": "READY",
+    "record": {
+      "at": "2026-12-15T14:10:07.185Z",
+      "agentRunId": "author_4456c3_2cff17c7a2e34fc0a4852163c00d3f88",
+      "agentDefinitionId": "author-4456c3",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "person",
+      "reason": null,
+      "routerFailure": null,
+      "outcome": "switched",
+      "proposedBy": "model_router",
+      "accepted": true
+    },
+    "elapsedMs": 12251
+  }
+}
+=== n51 ===
+      Tests  2 passed | 27 skipped (29)
+   Duration  20.69s (transform 273ms, setup 125ms, import 284ms, tests 19.76s, environment 0ms)
+{
+  "UL-20-notice": {
+    "runId": "editor_1f91ab_392a8d0a9bd449cf891c112a3d4e2d6d",
+    "live": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "model_router",
+      "reason": "A short edit needs little reasoning.",
+      "from": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "agy-limited"
+      },
+      "to": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e",
+        "llmConfig": {
+          "reasoning_effort": "low"
+        }
+      }
+    },
+    "reopened": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "model_router",
+      "reason": "A short edit needs little reasoning.",
+      "from": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "agy-limited"
+      },
+      "to": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e",
+        "llmConfig": {
+          "reasoning_effort": "low"
+        }
+      }
+    },
+    "elapsedMs": 1225
+  },
+  "UL-24-notice": {
+    "runId": "earlier_writer_656a2a_0d29329662094883b0efde18faf84f9e",
+    "live": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "agent_history",
+      "reason": null,
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:55383",
+        "llmConfig": {}
+      }
+    },
+    "reopened": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "agent_history",
+      "reason": null,
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:55383",
+        "llmConfig": {}
+      }
+    },
+    "elapsedMs": 942
+  },
+  "UL-24": {
+    "runId": "earlier_writer_656a2a_0d29329662094883b0efde18faf84f9e",
+    "content": "Continue the task where it was left off.",
+    "hasDetails": false,
+    "hasPreface": true,
+    "elapsedMs": 942
+  }
+}
+=== n52 ===
+      Tests  2 passed | 27 skipped (29)
+   Duration  51.51s (transform 295ms, setup 166ms, import 269ms, tests 50.57s, environment 0ms)
+{
+  "UL-03-notice": {
+    "runId": "planner_1a65fb_cc9c390403de480cb1ee64d09114f26c",
+    "live": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "model_router",
+      "reason": "It ran this agent well before and has limit left.",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:55602",
+        "llmConfig": {}
+      }
+    },
+    "reopened": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "model_router",
+      "reason": "It ran this agent well before and has limit left.",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:55602",
+        "llmConfig": {}
+      }
+    },
+    "elapsedMs": 970
+  },
+  "UL-14-notice": {
+    "runId": "reviewer_f05400_e78c7f65ca17497eb4d500cae45afa2e",
+    "live": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "agent_history",
+      "reason": null,
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:55602",
+        "llmConfig": {}
+      }
+    },
+    "reopened": {
+      "kind": "runtime_switch",
+      "resetAt": "2026-12-15T17:11:00.000Z",
+      "chosenBy": "agent_history",
+      "reason": null,
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:55602",
+        "llmConfig": {}
+      }
+    },
+    "elapsedMs": 35193
+  }
+}
