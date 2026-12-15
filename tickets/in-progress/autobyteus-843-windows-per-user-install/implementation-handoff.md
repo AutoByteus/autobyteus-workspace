@@ -1,6 +1,6 @@
 # Implementation handoff — autobyteus-843 (round 1: Windows installs for the current user only; round 2 below: Tailscale recognition, UC-5)
 
-**Round 1 (below) passed code review (CRR-001). Round 2 (change 6, IR-002) starts at "# Round 2" further down.**
+**Round 1 (below) passed code review (CRR-001). Round 2 (change 6, IR-002) starts at "# Round 2" further down; CRR-002 failed it on CR-2 and Round 3 (IR-003, at the end) is the current state of change 6.**
 
 **Implemented and checked on macOS; ready for source review (Small / High).** Source at `9e0d97bc5e` on the rename commit `3da850f932`, branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. **Nothing has run on Windows**: how the installer behaves (pages, elevation, the go-back, leftovers) is open until the isolated Windows runners run AC-1…AC-6. The founder's PC is untouched.
 
@@ -181,7 +181,7 @@ Yes: AC-1…AC-6 on the isolated Windows runners. After the merge, the release's
 
 # Round 2 (IR-002): change 6, Tailscale recognition (UC-5, REQ-8, AC-8)
 
-**Implemented and checked on macOS; ready for source review (Small / High).** Source at `92f464617c` (tests, code and the two rule docs in one commit), on top of round 1 (`3da850f932`, `9e0d97bc5e`; CRR-001 Pass), branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. **Not shown here:** a phone reaching the node over a real tailnet (AC-8 says so too: no tailnet on a runner); what the Windows app's Phone Setup then offers is for the founder's PC after the beta, with his word.
+**Superseded by Round 3 for change 6 (CRR-002 `Fail` on CR-2).** Implemented and checked on macOS at the time. Source at `92f464617c` (tests, code and the two rule docs in one commit), on top of round 1 (`3da850f932`, `9e0d97bc5e`; CRR-001 Pass), branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. **Not shown here:** a phone reaching the node over a real tailnet (AC-8 says so too: no tailnet on a runner); what the Windows app's Phone Setup then offers is for the founder's PC after the beta, with his word.
 
 ## Upstream Artifact Package
 
@@ -313,3 +313,110 @@ Not Applicable: no screen changes. The desktop gets the same report from the nod
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
 For change 6: none that a runner without a tailnet can add beyond the observation above. Round 1's AC-1…AC-6 on the isolated Windows runners are unchanged and still open.
+
+---
+
+# Round 3 (IR-003): change 6 narrowed by SR-005 (CRR-002 CR-2)
+
+**Implemented and checked on macOS; ready for source review (Small / High).** Source at `6e1d7cbafd` plus the test-only `dd4f5c9b70`, on top of round 2 (`92f464617c`, which CRR-002 failed on CR-2) and round 1 (CRR-001 Pass), branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. Rounds 1 and 2 above stay as the record; this round supersedes round 2's classification rule and its checks IMP-06 to IMP-10 for change 6. **Not shown:** a phone over a real tailnet, and the Windows app on mirrored WSL (the founder's PC after the beta, with his word).
+
+Routed by the Architecture Reviewer after ARCH-REV-005 (Pass, 9.95, SR-005 at `63c2e78c2d`; its one Low, AR-004 the design spec's Basis line, the Solution Designer fixed in `c513fa731f`).
+
+## Current Implementation Summary
+
+Round 2 took the marks (`.ts.net` name, Tailscale IPv6) on any interface with a hardware address. A Wi-Fi or Ethernet network supplies both itself (its resolver, its router advertisement), so it could make the node take that network for Tailscale and skip "Allow phones on this network?" (CR-2). Now (`autobyteus-server-ts/src/remote-access/services/`):
+
+- `network-interface-classifier.ts`: one private predicate `isTailscaleCandidate(entry, wslNetworking)`: no hardware address, or (mirrored WSL and the entry's `cidr` ends in `/32`; a `null` cidr is not `/32`). `listTailscaleRangeAddresses(entries, wslNetworking)` and `classifyInterfaces({ entries, reverseNames, wslNetworking, defaultRouteInterfaceName })` both use it, so an address that is not looked up can never be confirmed by the IPv6 mark alone. Any other `100.64/10` address with a hardware address is excluded as before 843: no reverse lookup, no mark read. The three marks, the first-confirmed rule and the rest are unchanged. New exported type `MirroredWsl = "mirrored" | null`.
+- `node-network-service.ts`: `NodeNetworkFactsSource` gains `wslNetworking()`; the system source is `parseWslNetworking(process.env.AUTOBYTEUS_WSL_NETWORKING)` (exported; `mirrored` or `nat`, anything else `null`). `getNodeNetwork` uses the fact instead of `process.env`; `readComputerInterfaces` passes `"mirrored" | null` to both functions. The report, admission and Phone Setup now read one mode.
+- Docs: server `docs/features/remote_access.md` (the lookup sentence, rules 1, 2 and 4) and web `docs/remote_access.md` (the Tailscale row) name the mirrored `/32` condition. `release-notes.md` is unchanged.
+- Implementation cycle `IR-003`; related SR-005, ARCH-REV-005, CRR-002 (CR-2). The design spec is the Solution Designer's: its Basis line was theirs to edit.
+
+## Routing Classification (Mandatory)
+
+Small / High, confirmed (ARCH-REV-005). Route: **Code Review**. No new design impact: I followed SR-005. Notes where I chose within it are below.
+
+## Reviewed Behavior Implementation Trace (round 3)
+
+| Case | Result | Test | Mutation (IMP-14) |
+| --- | --- | --- | --- |
+| The founder's shape in mirrored WSL (`eth2`, hardware address, `100.94.167.5/32`, `fd7a:` address, `.ts.net` name) | Tailscale with its DNS name; admission gets `100.94.167.5` and its `fd7a` address | classifier + service | M0, M1, M2, M5 |
+| `.ts.net` alone; IPv6 alone; `tailscale*` name alone (mirrored `/32`) | Each confirms it | classifier | M8, M9, M10 |
+| The same shape with no mode (macOS, Linux, Docker), or `nat` | Excluded; no reverse lookup; no Tailscale address in admission facts | classifier + service (`null`, `nat`) | M1, M4, M5 |
+| Mirrored with a `/24` or `/10` lease, or `cidr: null`, with a `.ts.net` name and an `fd7a` address | Excluded; no lookup | classifier + service | M2, M3 |
+| Mirrored `/32` with a hardware address and no mark | Excluded (carrier-grade NAT), still looked up | classifier | M6 |
+| A tunnel (no hardware address) with a mark | Tailscale in every mode, as before | classifier | M7 |
+| A tunnel without a mark of its own, another interface has Tailscale's IPv6 | Local network; the IPv6 mark is per interface | classifier | M11 |
+| Carrier-grade NAT (hardware address, no mark) in any mode; NetBird-like `wt0` | Excluded; local network | classifier | M5, M6 |
+| `AUTOBYTEUS_WSL_NETWORKING` | `mirrored`, `nat`, else `null` (one reader) | `parseWslNetworking` test; the e2e `phone-access-running-routes` WSL-mode cases through the system source | — |
+
+## Important Assumptions
+
+Where I chose inside SR-005:
+- The classifier takes `"mirrored" | null` and the service maps `nat` to `null` for it (as the review note said); the NAT branch of `getNodeNetwork` still returns `tailscale: null` before reading interfaces. Admission (`readAdmissionFacts`) does read interfaces in NAT mode; with the mode `null` it gets no hardware-address candidate (a service test holds it).
+- `readComputerInterfaces` reads the fact itself; `getNodeNetwork` reads it once before. Both read the same variable through the one fact; an environment change between the two reads is not a case.
+- `cidr.endsWith("/32")`: `os.networkInterfaces()` gives `address/prefix`; a missing `cidr` or any other prefix is excluded.
+- The export of `parseWslNetworking` is for its test; the facts source is the only caller in `src`.
+
+## Known Risks
+
+- **DEC-6 (accepted by the Solution Designer):** on Windows with mirrored WSL, a network that deliberately gives the PC a single `100.64/10` address (`/32`) and also fakes a `.ts.net` name or a Tailscale IPv6 would still be taken for Tailscale. Ordinary Wi-Fi, hotels and carrier-grade NAT give subnets.
+- Admission, the extra lookup and the "not shown" items of round 2 stand.
+
+## Task Design Health, Legacy, Persisted Data
+
+As round 2: no refactor; no compatibility mechanism; nothing stored (`Not Affected`). Sizes: `network-interface-classifier.ts` 178 → 196 lines, `node-network-service.ts` 233 → 242; both under 500; no changed-line delta over 220 in one source file. FU-843-03 (the IPv4 range's second owner) and FU-843-04 (the red harness test on the base, urgent, with the Solution Designer) stand.
+
+## Environment Or Dependency Notes
+
+As round 2 (one heavy run at a time under `env -i`, scratch HOME and TMPDIR; load 11 to 59 this time). The server was built once for the e2e layer. The mutation run used a scratch copy.
+
+## Test Impact Plan, round 3 (written before the code)
+
+Groups: the same as round 2: `remote-access` (unit and e2e), `node-access`, `remote-collaboration`, `others`. Reason: the classifier, the service and its facts source are `remote-access`'s; admission reads the facts; the private-network composition builds a `NodeNetworkService`. Cross-cutting kind 1 (a required input of a server owner that tests construct directly): `NodeNetworkFactsSource` gains `wslNetworking()`; `classifyInterfaces` and `listTailscaleRangeAddresses` gain the mode.
+
+Search (names changed, owners changed):
+
+| Name Or Owner | Tests Found |
+| --- | --- |
+| `NodeNetworkFactsSource` (new required fact), `networkInterfaces:` / `tailscaleServeStatus:` fakes | `tests/unit/remote-access/node-network-service.test.ts` (the one fake); `server-address-candidate-service.test.ts` only mocks `os.networkInterfaces` (a different owner) |
+| `AUTOBYTEUS_WSL_NETWORKING` (read in `getNodeNetwork` through `process.env`, moves to the fact) | `node-network-service.test.ts` (3 `vi.stubEnv` cases: NAT, mirrored gateway, my round 2 mirrored shape); `tests/e2e/remote-access/phone-access-running-routes.e2e.test.ts` (2 cases through the system source, which still reads the variable); the starter and WSL start tests read the variable in their own code (`docker/starter`, `docker/wsl`), not this service |
+| `classifyInterfaces({ entries, reverseNames, defaultRouteInterfaceName })` and `listTailscaleRangeAddresses(entries)` (both gain the mode) | `network-interface-classifier.test.ts` (every call); the service's one caller |
+
+Coverage decisions:
+
+| Test Path Or Case | Group | Decision | AC | Reason |
+| --- | --- | --- | --- | --- |
+| classifier: the founder's mirrored shape, `.ts.net` only, IPv6 only, `tailscale*` name only, first-confirmed, `%zone`, lookup list | `remote-access` | Needs Update | AC-8 | the hardware-address cases need mirrored mode and a `/32` lease |
+| classifier: the same shape with no mode (macOS/Linux/Docker) and a `/24` lease and a `null` cidr in mirrored mode → excluded, no lookup | `remote-access` | Add | AC-8, CR-2 | a network that supplies the marks |
+| classifier: a tunnel (no hardware address) with marks is Tailscale in either mode | `remote-access` | Add | AC-8 | unchanged behavior |
+| classifier: carrier-grade NAT, NetBird-like, macOS, Linux shapes | `remote-access` | Still Valid (the mode argument added to the calls) | — | |
+| service: NAT, mirrored gateway, mirrored shape | `remote-access` | Needs Update (mode from the facts) | AC-8 | `getNodeNetwork` no longer reads `process.env` |
+| service: the same shape in NAT and in no mode → no reverse lookup, no Tailscale addresses in admission facts | `remote-access` | Add | AC-8, CR-2 | admission and Phone Setup agree |
+| service: lookup list | `remote-access` | Needs Update | AC-8 | the hardware address `/32` is looked up only in mirrored mode |
+| `parseWslNetworking`: `mirrored`, `nat`, anything else → `null` | `remote-access` | Add | CR-2 | the one reader of the variable |
+| e2e `phone-access-running-routes` (WSL mode cases) | `remote-access` | Still Valid | — | through the system source |
+| `network-admission.test.ts`, `provider-switch.test.ts`, `vpn-facts.test.ts` | `node-access`, `remote-collaboration`, `remote-access` | Still Valid | — | no name they use changes |
+
+## Checks Run (round 3)
+
+| Check ID | Command Or Steps | Commit | Code It Exercises | Result | Evidence | Look For |
+| --- | --- | --- | --- | --- | --- | --- |
+| IMP-11 | `groups.sh`: server unit, server build, server e2e, the private-network and `others` integration files, `others` (scripts-node, autobyteus-ts, web-nuxt, both harnesses) | `6e1d7cbafd` | the picked groups: `remote-access`, `node-access`, `remote-collaboration`, `others` | Pass; the one red is FU-843-04 (the base's) | [log](evidence/IMP-11-groups.log) · [script](evidence/IMP-11-groups.sh) | server-unit "1015 passed"; server-e2e "88 passed \| 88 skipped" (8 files skipped by their own gates); scripts-node "# pass 116"; web-nuxt 18; conversation-order 85; harness "Failed to resolve import" |
+| IMP-12 | `gates.sh`: both typechecks, test catalog, module cycles `--ticket`, licensing, hygiene | `6e1d7cbafd` | the repository's gates | Pass | [log](evidence/IMP-12-gates.log) · [script](evidence/IMP-12-gates.sh) | "848 in 275 files (baseline 848 in 275 files)"; web "(baseline 85 in 35 files)"; "no new reciprocal folder pair" |
+| IMP-13 | the two test files, the server typecheck and the test catalog again after the test-only commit | `dd4f5c9b70` | the classifier and service tests | Pass | [log](evidence/IMP-13-recheck.log) · [script](evidence/IMP-13-recheck.sh) | "37 passed (37)"; "848 ... baseline 848"; "3619 test files ... OK" |
+| IMP-14 | `mutate.py` on a scratch copy: the 20-case classifier test against the round 2 classifier and twelve one-rule mutations | `dd4f5c9b70` | the classifier test file | Pass | [log](evidence/IMP-14-classifier-mutations.log) · [script](evidence/IMP-14-classifier-mutations.py) | M0 "3 failed"; M1…M12 each fail the cases that own the rule; "restored identical: True" |
+
+Reused from round 2 (unchanged code reached by neither round 3 change): the installer checks IMP-01 to IMP-05 (round 1). IMP-06 to IMP-10 are round 2's and are replaced for change 6 by IMP-11 to IMP-14. The `others` browser probe was not run (reads nothing of the change). The web layers of the three feature groups were not run (no web code changed beyond one doc line; no web test imports the classifier).
+
+## Frontend Rendered-Result Check
+
+Not Applicable.
+
+## Downstream Coverage Hints / Suggested Scenarios
+
+- The mirrored `/32` case and each hostile-network case are unit tests (classifier and service); nothing about them needs a runner.
+- On a mirrored-WSL Windows runner or the founder's PC (his word, after the beta): the node's `GET /rest/remote-access/network` shows `tailscale` with the `100.x` address and Phone Setup offers the Tailscale way; on the same PC's ordinary Wi-Fi (not `/32`) nothing changes. A phone through Tailscale needs a real tailnet.
+
+## API / E2E / Executable Coverage Investigation And Execution Still Required
+
+None for change 6 beyond the observation above. Round 1's installer cases (AC-1…AC-6) are unchanged and with the API/E2E engineer.

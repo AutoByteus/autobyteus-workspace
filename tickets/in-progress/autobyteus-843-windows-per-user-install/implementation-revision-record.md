@@ -7,7 +7,8 @@ The current code and `implementation-handoff.md` remain authoritative; this reco
 | Revision ID | Triggering Role / Report / Round | Finding IDs | Classification | Related Revision IDs | Result |
 | --- | --- | --- | --- | --- | --- |
 | IR-001 | Architecture Reviewer, `design-review-report.md`, ARCH-REV-002 (Pass, 10/10) | N/A | `Initial Baseline` | SR-001, SR-002, ARCH-REV-001, ARCH-REV-002 | Implemented and checked on macOS; code review Pass (CRR-001) |
-| IR-002 | Architecture Reviewer, ARCH-REV-004 (Pass, 10/10), SR-004 | N/A | `Initial Baseline` (change 6) | SR-003, SR-004, ARCH-REV-003, ARCH-REV-004 | Implemented and checked on macOS; source review next (Small / High) |
+| IR-002 | Architecture Reviewer, ARCH-REV-004 (Pass, 10/10), SR-004 | N/A | `Initial Baseline` (change 6) | SR-003, SR-004, ARCH-REV-003, ARCH-REV-004 | Implemented and checked on macOS; Fail (CRR-002, CR-2); reworked in IR-003 |
+| IR-003 | Architecture Reviewer, ARCH-REV-005 (Pass, 9.95, SR-005); Code Reviewer CRR-002 CR-2 | CR-2 | `Design Impact` (resolved by SR-005; implemented here) | SR-005, ARCH-REV-005, CRR-002 | Implemented and checked on macOS; source review next (Small / High) |
 
 ## Revision Entries
 
@@ -53,3 +54,18 @@ The current code and `implementation-handoff.md` remain authoritative; this reco
 - Local validation and result: IMP-06 groups (with IMP-08 and IMP-09 explaining the three results that are not the change's: a load timeout that passes alone, 11 e2e files that need the built server and pass with it, and a harness red on the base), IMP-07 gates (both typechecks at baseline, no new module cycle, test catalog OK), IMP-10 mutations (M0 and nine one-rule variants, each fails the case that owns it).
 - Next recipient or routing: Code Reviewer (Small / High route).
 - Remaining limitations or risks: nothing shows a phone over a real tailnet; admission's Tailscale addresses now include the confirmed interface's IPv4 and IPv6 (intended, listed in the handoff); FU-843-04 is a red test on the base, not part of this change.
+
+### IR-003 — Tailscale recognition narrowed to mirrored WSL and a `/32` lease (CRR-002 CR-2, SR-005)
+
+- Triggering role, report path, and round: Code Reviewer, `code-review-report.md`, CRR-002 (round 2, `Fail` 9.7); the design answer is SR-005 (design-spec change 6), reviewed in ARCH-REV-005 (Pass, 9.95, SR-005 at `63c2e78c2d`).
+- Triggering finding IDs: CR-2 (High, category 1: on a Wi-Fi or Ethernet interface the network supplies the `.ts.net` name and the Tailscale IPv6 mark, so it could make the node take it for Tailscale and skip "Allow phones on this network?"). Classification of the finding: `Design Impact`, resolved upstream; this round implements the decision.
+- Prior authoritative result: IR-002 at `92f464617c`, `Fail` in CRR-002 (CR-2 only; the rest passed).
+- Current authoritative result: source at `6e1d7cbafd` (code, tests, docs) and `dd4f5c9b70` (two test cases). Small / High, both confirmed. Ready for source review.
+- Related solution revision IDs: SR-005 (also SR-003, SR-004). Architecture-review: ARCH-REV-005. Code-review: CRR-002. API/E2E, delivery: N/A.
+- Why recorded: CR-2.
+- Approved behavior or requirement IDs affected: REQ-8, AC-8, UC-5, DEC-5, DEC-6.
+- Implementation delta: `network-interface-classifier.ts`: `MirroredWsl` type, private `isTailscaleCandidate(entry, wslNetworking)` (no hardware address, or mirrored and `cidr` ends in `/32`), used by `listTailscaleRangeAddresses(entries, wslNetworking)` (new argument) and `classifyInterfaces` (new `wslNetworking` input): any other hardware-address `100.64/10` address is excluded before any lookup or mark. `node-network-service.ts`: `NodeNetworkFactsSource.wslNetworking()`, exported `parseWslNetworking` (the one reader of `AUTOBYTEUS_WSL_NETWORKING`), `getNodeNetwork` and `readComputerInterfaces` use the fact. Tests: classifier 20 cases (the round 2 UC-5 cases updated for the mode and `/32`; added: no mode, `/24`, `/10`, `null` cidr, mirrored `/32` without a mark, a tunnel in both modes, another interface's IPv6); service 17 (the NAT and mirrored cases through the fact; added: no mode / `/24` / null cidr / NAT give no Tailscale address and no lookup; `parseWslNetworking`). Docs: server and web `remote_access.md`.
+- Changed files or areas: `autobyteus-server-ts/src/remote-access/services/{network-interface-classifier,node-network-service}.ts`; `autobyteus-server-ts/tests/unit/remote-access/{network-interface-classifier,node-network-service}.test.ts`; `autobyteus-server-ts/docs/features/remote_access.md`; `autobyteus-web/docs/remote_access.md`.
+- Local validation and result: IMP-11 groups (server unit 1015, e2e on the built server 88, `others` all pass but the base's red harness test, FU-843-04), IMP-12 gates (both typechecks at baseline, no new module cycle, test catalog OK), IMP-13 (the test-only commit), IMP-14 (round 2 classifier and twelve mutations, all caught).
+- Next recipient or routing: Code Reviewer (Small / High route).
+- Remaining limitations or risks: DEC-6 (a deliberate `/32` lease with faked marks on mirrored WSL, accepted by the Solution Designer); nothing shows a phone over a real tailnet.
