@@ -267,3 +267,40 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 15:36:36 | API-08T7 | Started | - | Check test catalog and secrets for API code. |
 | 15:37:54 | API-08T7 | Completed | Pass | check:test-catalog 3643, secrets clean on f8d1e617a7. |
 | 15:37:54 | API-04L7 | Checkpoint | Fail | API-REV-007 F-771-06. Persisting evidence; focused failure-origin review. Next-round cases named in coverage report. |
+| 15:46:19 | API-00R8 | Started | - | Verify private clone and update to IR-014 after CRR-020; only API work in private clone; recheck first failure cold. |
+| 15:46:25 | API-00R8 | Started | - | CRR-020 isolated clone a44a295ad7; server only |
+| 15:47:14 | API-00R8 | Completed | Pass | Server-only build and bootstrap smoke. Scoped CLI confirms configured provider.anthropic.api-key after pnpm test-vault status in round 7. |
+| 15:47:20 | API-04L8 | Started | - | a44a295ad7 rebuilt, gated UL-16  isolated l91, synthetic fixtures only |
+| 15:48:03 | API-04L8 | Checkpoint | Investigate | l91 Read missing → full → search (Marigold) → focused Claude with effort → write → propose Sonnet medium. Cold and focused omissions corrected. Extra ordering guard failed: full report precedes write. Check against CRR-019 and keep full trace. |
+| 15:48:04 | API-04K8 | Started | - | a44a295ad7 rebuilt, gated UL-23  isolated k91, synthetic fixtures only |
+| 15:48:48 | API-04K8 | Completed | Pass | k91 complete 1/3 IR-014 new instructions. First read, full then focused lookup before proposal. |
+| 15:48:51 | API-04K8 | Started | - | a44a295ad7 rebuilt, gated UL-23  isolated k92, synthetic fixtures only |
+| 15:49:37 | API-04K8 | Completed | Pass | k92 trial 2/3: ordered reader and focused reasoning_effort, successful switch. One Edit afterwards; no post-answer search/list. |
+| 15:49:38 | API-04K8 | Started | - | a44a295ad7 rebuilt, gated UL-23  isolated k93, synthetic fixtures only |
+| 15:50:23 | API-04K8 | Completed | Pass | k93 IR-014 3/3 ordered reader and full → focused with reasoning_effort → proposal. |
+| 15:50:24 | API-04L8 | Started | - | a44a295ad7 rebuilt, gated UL-16  isolated l92, synthetic fixtures only |
+| 15:51:19 | API-04L8 | Completed | Pass | l92 full UL-16 first and manual switch paths pass; no knowledge → search/write and both discovery calls before proposal. |
+| 15:51:22 | API-07R8 | Started | - | IR-014 two production phone and desktop contexts, settings proposal |
+| 15:52:04 | API-07R8 | Started | - | IR-014 two production phone and desktop contexts, settings all |
+| 15:52:11 | API-07R8 | Completed | Pass | sw91 SW-proposal paired generic desktop and production phone observe same late failure proposal; local high preserved. |
+| 15:53:17 | API-07R8 | Completed | Pass | sw92 connected phone and desktop agent/team/org/copy/dirty/draft/crew including restart + Model Router and defaults. |
+| 15:53:22 | API-02R8 | Started | - | IR-014 rebuilt scoped pair p91 RC-0[2-9] |RC-1[01] |RC-4[78] |RC-56 587 |RC-20 |RC-771[A-F]  |
+| 15:55:11 | API-02R8 | Completed | Pass | p91 20 passed on IR-014, RC-02..11 /47/48 /56 files /20 and 771A…F. Captured request allowlist includes mandatory answerWithinMs. |
+| 15:55:17 | API-07R8 | Started | - | One settings probe with two nodes, Chrome, MRD-01 through MRD-08 |
+| 15:57:26 | API-07R8 | Completed | Pass | md91 MRD-01…08 two connected nodes and Chrome. Time limit 10→20 reopened, local only. |
+| 15:57:26 | API-00R8 | Started | - | DEC-033 scoped SDK and native catalog identity verification only, guarded temporary filter; no inference. |
+| 15:57:29 | API-04L8 | Started | - | a44a295ad7 rebuilt, gated UL-16  isolated identity33, synthetic fixtures only |
+| 15:58:06 | API-00R8 | Completed | Pass | identity33: no inference. SDK sonnet resolves to claude-sonnet-5-5. Native also listed. Use guarded SDK with runtime catalog assertion. |
+| 15:58:17 | API-04L8 | Started | - | a44a295ad7 rebuilt, gated UL-16  isolated ls1, synthetic fixtures only |
+| 15:58:56 | API-04L8 | Completed | Fail | ls1 DEC-033 cold Sonnet canonical 5-5: missing-file attempt → full and focused → propose. No search_memory or Write. Keep receipt; other scoped trials follow. |
+| 15:59:00 | API-04K8 | Started | - | a44a295ad7 rebuilt, gated UL-23  isolated ks1, synthetic fixtures only |
+| 16:00:52 | API-04K8 | Completed | Pass | ks1 Sonnet 5.5 trial 1: indexed search, record, summary, fresh reader read plus full and focused before proposal. |
+| 16:00:53 | API-04K8 | Started | - | a44a295ad7 rebuilt, gated UL-23  isolated ks2, synthetic fixtures only |
+| 16:01:40 | API-04K8 | Completed | Pass | ks2 Sonnet 5.5 trial 2: search, record, summary, fresh reader read plus full and focused before proposal. |
+| 16:01:41 | API-04K8 | Started | - | a44a295ad7 rebuilt, gated UL-23  isolated ks3, synthetic fixtures only |
+| 16:02:29 | API-04K8 | Completed | Pass | ks3 Sonnet 5.5 trial 3: search, record, summary, fresh reader read plus full and focused before proposal. |
+| 16:02:30 | API-04L8 | Started | - | a44a295ad7 rebuilt, gated UL-31  isolated qs1, synthetic fixtures only |
+| 16:03:09 | API-08R8 | Started | - | test path diagnostics, RC baseline and catalog. |
+| 16:03:20 | API-04L8 | Completed | Fail | qs1 Sonnet 5.5 Team V37 double prime cold search missing on both turns. Two READY Sonnet medium, V52 memory-only and focused settings pass. F-771-07. |
+| 16:03:55 | API-08R8 | Completed | Pass | f63a3872b3 targeted UL diagnostics 0, RC existing TS2322/2339/2345 only, node --check MRD, diff check, catalog 3643/65 OK. |
+| 16:03:55 | API-04L8 | Completed | Pass | identity33 paired to API-00R8 (identity only). No acceptance from pre-decision Haiku cases. |
