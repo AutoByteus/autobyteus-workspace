@@ -1,0 +1,100 @@
+# IMP-09b-ordinary-view-after | 0c2b25fa85 | 2026-12-15T06:18:36Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r15-imp-iwQb/scripts/imp-ordinary-view.sh
+## code under test: 0c2b25fa85 (marker on the machine: /opt/autobyteus/system-level)
+Private net: loopback only; image marker: ls: cannot access '/opt/autobyteus/system-level': No such file or directory
+ ✓ tests/unit/update-notifications/update-check-request-budget.test.ts > automatic checks' GitHub request budget (AC-003, QR-001) > makes no REST request and at most one request per source per inter
+ ✓ tests/unit/update-notifications/update-check-request-budget.test.ts > automatic checks' GitHub request budget (AC-003, QR-001) > a throttling answer stops the pass, and the node makes no request
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists, marks read and refuses to clear a waiting notification
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > serves multi-argument mutations correctly from a second schema
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists package notifications while the skill source registry is
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads and switches the Update checks setting (on by default) 4
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interva
+ ✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts > Agent-runtime notifications after a node rollback (autobyteus-344 DS-005, C-11) > keeps the failure on the notificat
+ ✓ tests/unit/update-notifications/agent-runtime-rollback-notifications.test.ts > Agent-runtime notifications after a node rollback (autobyteus-344 DS-005, C-11) > after Use previous version, no not
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker false, environment {}: mode user, temporary false 1ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment {}: mode node, temporary false 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: '1' }: mode node,
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker true, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: 'true' }: mode no
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > marker false, environment { AUTOBYTEUS_TEMPORARY_COMPUTER: '1' }: mode user
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'user', temporary: false } on the desktop's own node false: checks
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'user', temporary: false } on the desktop's own node true: checks t
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: false } on the desktop's own node false: checks
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: true } on the desktop's own node false: checks f
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > { mode: 'node', temporary: true } on the desktop's own node true: checks tr
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > AgentRuntimeNodePolicy (C-8) > reads node installs from the image marker of this process 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > prepareAgentRuntimeNodeInstalls (DS-001) > does nothing on user installs 0ms
+ ✓ tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts > prepareAgentRuntimeNodeInstalls (DS-001) > on node installs writes the shims and puts the store's bin firs
+ ✓ tests/unit/update-notifications/update-notification-store.test.ts > UpdateNotificationStore (QR-005) > writes the exact current key set under <app-data>/update-notifications/notifications.json an
+ ✓ tests/unit/update-notifications/update-notification-store.test.ts > UpdateNotificationStore (QR-005) > reads a missing file as empty 1ms
+ ✓ tests/unit/update-notifications/update-notification-store.test.ts > UpdateNotificationStore (QR-005) > reads a malformed file as empty with a warning 3ms
+ ✓ tests/unit/update-notifications/update-notification-store.test.ts > UpdateNotificationStore (QR-005) > keeps valid rows, skips rows of an unknown kind or shape, and ignores unknown fields 1ms
+ ✓ tests/unit/update-notifications/update-notification-store.test.ts > UpdateNotificationStore (QR-005) > keeps a valid outcome and reads an absent or unknown outcome as none (DS-008) 4ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > creates one waiting, unread record when the known latest differs from installe
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > does not persist or announce when nothing changed 1ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > replaces a waiting record with the newer revision and makes it unread again (R
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > keeps a waiting record after a failed check that kept the known latest (REQ-00
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > marks a waiting record handled when the installed revision moved since it was
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > removes a waiting record when nothing was installed and the update is no longe
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > deletes the record of a removed source (REQ-008) 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > creates no record while the installed revision is unknown, and leaves an exist
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > keeps a handled record until a newer revision replaces it with a new waiting o
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > keeps a never-checked source's waiting record 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService reconcile (DS-007) > keeps package and skill records apart by kind (compound identity) 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService with an owner that cannot be read > still reconciles, persists and lists the other kinds, and names
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService with an owner that cannot be read > keeps the failing kind's stored records (hidden, not deleted as
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService with an owner that cannot be read > marks the listed kinds read and clears their handled records; h
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService with an owner that cannot be read > shows the kind's records again once its owner can be read 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService commands > markAllRead marks every waiting record read and persists it (REQ-010) 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService commands > clear removes a handled record permanently (REQ-009, AC-009) 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService commands > clear refuses a waiting or unknown record (no dismiss) 0ms
+ ✓ tests/unit/update-notifications/update-notification-service.test.ts > UpdateNotificationService commands > runs operations one at a time, so concurrent reconciles never write stale records 0ms
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_UPDATED applies to the handled record the pass picked and makes
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_UPDATED is not applied to a record still waiting, from another
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_FAILED applies to the waiting record of that revision; a repeat
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_FAILED or AUTO_WAITING for a revision that is no longer the wai
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > AUTO_WAITING: the first wait is unread; the identical wait every tic
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > a wait after a failure (another outcome) makes the record unread aga
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > a newer revision replaces the record and clears its outcome 0ms
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > a manual update after a failure clears the outcome (plain Updated to
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService automatic outcomes (DS-008) > keeps an AUTO_UPDATED outcome on the handled record until a newer re
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService candidates and reading > lists the kind's waiting records, except an automatic failure within the
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService candidates and reading > a waiting automatic outcome stays a candidate (retried every tick) 0ms
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService candidates and reading > markAllRead also marks unread automatic updates read, and leaves other ha
+ ✓ tests/unit/update-notifications/update-notification-outcomes.test.ts > UpdateNotificationService runtime source > lists runtime records only while a runtime source is attached 0ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > checks due sources one at a time: packages, skills, runtimes; never-checked and oldest first 3ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > uses each kind's own interval and a per-process spreading delay of at most a fifth of it, capped a
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > a 24-hour interval spreads by at most 5 minutes 0ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > does nothing, not even listing, while Update checks is off; reconciles nothing when nothing ran 1m
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > stops the GitHub kinds at the source after GitHub's web gate closes; runtimes still run (R-2) 0ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > stops when Update checks is turned off during the pass 0ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > logs a failing check and goes on with the next source; a failing list skips only that kind 1ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > checks no runtime where this node has none (not the desktop's embedded node) 0ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass checks (DS-001, REQ-001..003) > close() stops the pass before the next source 1ms
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > updates nothing for a kind whose switch is off, and does not ask for its cand
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > after the checks, updates each candidate through the owner and records the ou
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > stops a kind's updates when its switch is turned off, Update checks is turned
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > does not start GitHub updates while GitHub asked this node to wait, but updat
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > maps a runtime update's result: updated, failed, agents running (waiting), bu
+ ✓ tests/unit/update-notifications/update-pass.test.ts > UpdatePass automatic updates (DS-002, REQ-005..009, 021, 022) > logs a failing candidate list and continues with the next kind 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > reads the defaults when nothing is stored: 30 / 30 / 60 minutes, all
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > autobyteus-344 C-8: agent runtimes update automatically by default wh
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > stores an interval of 15..1440 whole minutes and announces the change
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > refuses 14 minutes without storing or announcing 1ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > refuses 1441 minutes without storing or announcing 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > refuses 0 minutes without storing or announcing 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > refuses -30 minutes without storing or announcing 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > refuses 30.5 minutes without storing or announcing 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > refuses NaN minutes without storing or announcing 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > stores the automatic switch per kind and announces it 0ms
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > reads an invalid stored value as the default and warns once per value
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > reports until when GitHub asked this node to wait: the later of the t
+ ✓ tests/unit/update-notifications/update-automation-settings-service.test.ts > UpdateAutomationSettingsService (REQ-010..016) > surfaces a refused store as an error and does not announce 0ms
+ ✓ tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > runs the first pass a minute plus a random part of a minute after start (REQ-003) 4ms
+ ✓ tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > ticks every minute after the previous pass finished, so passes never overlap 1ms
+ ✓ tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > logs a failing pass and keeps ticking 2ms
+ ✓ tests/unit/update-notifications/update-check-scheduler.test.ts > UpdateCheckScheduler (DS-007) > close() stops further ticks, also when it comes during a pass 1ms
+ ✓ tests/unit/update-notifications/update-checks-capability-service.test.ts > UpdateChecksCapabilityService (REQ-013) > is on by default without writing the setting 2ms
+ ✓ tests/unit/update-notifications/update-checks-capability-service.test.ts > UpdateChecksCapabilityService (REQ-013) > stores the switch and reads it back 0ms
+ Test Files  11 passed (11)
+      Tests  93 passed (93)
+# exit 0

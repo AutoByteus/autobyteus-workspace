@@ -1,0 +1,55 @@
+# IMP-01-inventory | 610e442a6a | 2026-12-15T05:43:28Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r15-imp-iwQb/scripts/imp-inventory.sh
+## who runs here
+uid=0(root) gid=0(root) groups=0(root)
+uid via node: 0
+## capabilities of this process
+CapEff:	00000000a82425fb
+CapBnd:	00000000a82425fb
+## the image marker the node policy reads (autobyteus-344)
+-rw-r--r-- 1 root root 2 Dec  8 13:35 /opt/autobyteus/system-level
+## the node policy module
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:5:const IMAGE_MARKER = "/opt/autobyteus/system-level";
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:7:export const TEMPORARY_COMPUTER_ENV = "AUTOBYTEUS_TEMPORARY_COMPUTER";
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:16:export const agentRuntimeNodeFactsOf = (input: Readonly<{
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:25:export const installsAgentRuntimesByDefaultOf = (facts: AgentRuntimeNodeFacts): boolean =>
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:29:export const checksAgentRuntimesOf = (facts: AgentRuntimeNodeFacts, desktopEmbeddedNode: boolean): bo
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:36:  facts ??= agentRuntimeNodeFactsOf({ markerExists: fs.existsSync(IMAGE_MARKER), environment: process
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:38:export const agentRuntimeInstallMode = (): AgentRuntimeInstallMode => nodeFacts().mode;
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:41:export const isTemporaryComputer = (): boolean => nodeFacts().temporary;
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:44:export const installsAgentRuntimesByDefault = (): boolean => installsAgentRuntimesByDefaultOf(nodeFac
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.ts:47:export const checksAgentRuntimes = (): boolean => checksAgentRuntimesOf(nodeFacts(), isDesktopEmbedde
+## src importers of the policy
+autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:10:import { agentRuntimeInstallMode } from "../../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+autobyteus-server-ts/src/compositions/build-studio-server.ts:86:import { agentRuntimeInstallMode, checksAgentRuntimes } from "../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js"
+autobyteus-server-ts/src/runtime-management/agent-runtime-installs/prepare-agent-runtime-node-installs.ts:3:import { isTemporaryComputer, type AgentRuntimeInstallMode } from "./agent-runtime-node-poli
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:5:} from "../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+## the service reads the policy for an absent switch and for the checks flag
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:4:  checksAgentRuntimes, installsAgentRuntimesByDefault,
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:22:  checksAgentRuntimes: boolean;
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:61:    checksAgentRuntimes?: () => boolean;
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:62:    installsAgentRuntimesByDefault?: () => boolean;
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:83:    if (stored === null) return kind === "AGENT_RUNTIME" && (this.deps.installsAgentRuntimesByDefault ??
+autobyteus-server-ts/src/update-notifications/services/update-automation-settings-service.ts:97:      checksAgentRuntimes: (this.deps.checksAgentRuntimes ?? checksAgentRuntimes)(),
+## the field resolver the schema includes
+autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:10:import { agentRuntimeInstallMode } from "../../../runtime-management/agent-runtime-installs/agent-runtime-node-policy.js";
+autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:180:  agentRuntimeInstallMode(): AgentRuntimeInstallModeKind {
+autobyteus-server-ts/src/api/graphql/types/agent-runtimes.ts:181:    return agentRuntimeInstallMode() === "node" ? AgentRuntimeInstallModeKind.NODE : AgentRuntimeInstallModeKind.USER;
+## tests that mock or test the policy
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts:14:import type { AgentRuntimeInstallMode } from "../../../../../src/runtime-management/agent-runtime-inst
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts:18:vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", a
+autobyteus-server-ts/tests/unit/api/graphql/runtime-management/agent-runtimes-resolver.test.ts:19:  const actual = await importOriginal<typeof import("../../../../../src/runtime-management/agent-runti
+autobyteus-server-ts/tests/unit/runtime-management/agent-runtime-installs/agent-runtime-node-policy.test.ts:7:} from "../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-polic
+## 0o400 users in the config tests
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:455:    await fsPromises.chmod(envPath, 0o400);
+## the write path of the retired-key removal
+autobyteus-server-ts/src/config/environment-assignment-file.ts:15:  fs.writeFileSync(configFile, upsertEnvironmentAssignment(content, key, value));
+autobyteus-server-ts/src/config/environment-assignment-file.ts:23:  fs.writeFileSync(configFile, removeEnvironmentAssignment(content, key));
+autobyteus-server-ts/src/config/environment-assignment-file.ts:44:    fs.writeFileSync(descriptor, replacement, { encoding: "utf-8" });
+## the file's own mock restore
+autobyteus-server-ts/tests/unit/config/app-config.test.ts:49:    vi.restoreAllMocks();
+## tools for a non-root run and a private mount view
+/usr/bin/setpriv
+/usr/bin/unshare
+/usr/bin/mount
+# exit 0

@@ -14,6 +14,15 @@ import { UpdateNotificationService } from "../../../../../src/update-notificatio
 import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
 import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
 
+// Use ordinary-node defaults for the two settings the automation service reads. The AutoByteus image
+// marker enables agent-runtime updates and checks; update-automation-settings-service.test.ts and
+// agent-runtime-node-policy.test.ts cover those image defaults.
+vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js")>()),
+  installsAgentRuntimesByDefault: () => false,
+  checksAgentRuntimes: () => false,
+}));
+
 // The renderer's actual documents (gql template text, fragments inlined), run against the real
 // schema, resolver and notification service over a test-owned app data directory.
 const documentSource = fs.readFileSync(new URL("../../../../../../autobyteus-web/graphql/updateNotifications.ts", import.meta.url), "utf8");

@@ -1,0 +1,13 @@
+# IMP-04c-base-schema-nobody | 610e442a6a | 2026-12-15T05:45:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r15-imp-iwQb/scripts/imp-nobody-run.sh tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; CapEff=0000000000000000 CapBnd=0000000000000000; network interfaces (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists, marks read and refuses to clear a waiting notification 27ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > serves multi-argument mutations correctly from a second schema built in the same process 53ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > lists package notifications while the skill source registry is unreadable (CR-001) 15ms
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads and switches the Update checks setting (on by default) 4ms
+ × tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+# exit 1

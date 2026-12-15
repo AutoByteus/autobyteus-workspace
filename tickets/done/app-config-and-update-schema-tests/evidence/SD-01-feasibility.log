@@ -1,0 +1,113 @@
+# SD-01 feasibility, autobyteus-110, 2026-12-15T05:35:28Z
+base: 243af4955bfd6ecacb851cd9fc8f9c1908653323
+uid: 0; /.dockerenv: yes; image marker /opt/autobyteus/system-level: exists
+
+## Trial diff (tests only)
+diff --git a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+index cd772f21fd..371e6dd297 100644
+--- a/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
++++ b/autobyteus-server-ts/tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+@@ -14,6 +14,15 @@ import { UpdateNotificationService } from "../../../../../src/update-notificatio
+ import { UpdateChecksCapabilityService } from "../../../../../src/update-notifications/services/update-checks-capability-service.js";
+ import { UpdateAutomationSettingsService } from "../../../../../src/update-notifications/services/update-automation-settings-service.js";
+
++// An ordinary node: not an AutoByteus image (whose marker turns agent-runtime updates and checks on, autobyteus-344)
++// and not the desktop's own node. The image node's defaults have their own tests (update-automation-settings-service
++// and agent-runtime-node-policy tests).
++vi.mock("../../../../../src/runtime-management/agent-runtime-installs/agent-runtime-node-policy.js", async (importOriginal) => ({
++  ...(await importOriginal<object>()),
++  installsAgentRuntimesByDefault: () => false,
++  checksAgentRuntimes: () => false,
++}));
++
+ // The renderer's actual documents (gql template text, fragments inlined), run against the real
+ // schema, resolver and notification service over a test-owned app data directory.
+ const documentSource = fs.readFileSync(new URL("../../../../../../autobyteus-web/graphql/updateNotifications.ts", import.meta.url), "utf8");
+diff --git a/autobyteus-server-ts/tests/unit/config/app-config.test.ts b/autobyteus-server-ts/tests/unit/config/app-config.test.ts
+index 1256f35146..28c886cbf4 100644
+--- a/autobyteus-server-ts/tests/unit/config/app-config.test.ts
++++ b/autobyteus-server-ts/tests/unit/config/app-config.test.ts
+@@ -6,6 +6,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { AppConfig, AppConfigError } from "../../../src/config/app-config.js";
+ import { toPrismaSqliteUrl } from "../../../src/config/application-database-location.js";
+
++// Whether this process may write a file whose mode forbids it (root, or a process with CAP_DAC_OVERRIDE, may).
++const writesIgnoreMode = (() => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-config-mode-probe-"));
++  const file = path.join(dir, "probe");
++  try {
++    fs.writeFileSync(file, "");
++    fs.chmodSync(file, 0o400);
++    fs.writeFileSync(file, "written");
++    return true;
++  } catch {
++    return false;
++  } finally {
++    fs.rmSync(dir, { recursive: true, force: true });
++  }
++})();
++
++// Where the process ignores the mode, stands in for it: writing the file fails with EACCES as it does for an ordinary user.
++const refuseWritesWhereModeIsIgnored = (file: string) => {
++  if (!writesIgnoreMode) return null;
++  const write = fs.writeFileSync;
++  return vi.spyOn(fs, "writeFileSync").mockImplementation((target, ...rest) => {
++    if (target === file) throw Object.assign(new Error(`EACCES: permission denied, open '${file}'`), { code: "EACCES" });
++    return write(target, ...rest);
++  });
++};
++
+ const ENV_KEYS = [
+   "AUTOBYTEUS_SERVER_HOST",
+   "APP_ENV",
+@@ -453,9 +479,11 @@ describe("AppConfig", () => {
+     ].join("\n"));
+     const envPath = path.join(configDir, ".env");
+     await fsPromises.chmod(envPath, 0o400);
++    const readOnly = refuseWritesWhereModeIsIgnored(envPath);
+     const config = new AppConfig({ appDataDir: configDir });
+
+     config.initialize();
++    readOnly?.mockRestore();
+
+     expect(config.get("AUTOBYTEUS_STREAM_PARSER")).toBeUndefined();
+     expect(process.env.AUTOBYTEUS_STREAM_PARSER).toBeUndefined();
+
+## trial, root: tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+      Tests  5 passed (5)
+
+## trial, root: tests/unit/config/app-config.test.ts
+      Tests  47 passed (47)
+
+## trial, nobody: tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+      Tests  5 passed (5)
+
+## trial, nobody: tests/unit/config/app-config.test.ts
+      Tests  47 passed (47)
+
+## base, root: tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+     × reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range
+AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) }
+      Tests  1 failed | 4 passed (5)
+
+## base, root: tests/unit/config/app-config.test.ts
+     × keeps the retired key inert in-session when its persisted file is read-only 9ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/config/app-config.test.ts > AppConfig > keeps the retired key inert in-session when its persisted file is read-only
+AssertionError: expected 'AUTOBYTEUS_SERVER_HOST=http://localho…' to contain 'AUTOBYTEUS_STREAM_PARSER=json'
+      Tests  1 failed | 46 passed (47)
+
+## base, nobody: tests/unit/api/graphql/updates/update-notifications-schema.test.ts
+     × reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/api/graphql/updates/update-notifications-schema.test.ts > Update notifications through the renderer's GraphQL documents > reads the automation settings (defaults) and stores an interval and a switch; refuses an interval out of range
+AssertionError: expected { intervals: { …(3) }, …(3) } to deeply equal { intervals: { …(3) }, …(3) }
+      Tests  1 failed | 4 passed (5)
+
+## base, nobody: tests/unit/config/app-config.test.ts
+      Tests  47 passed (47)
+ .../updates/update-notifications-schema.test.ts    |  9 +++++++
+ .../tests/unit/config/app-config.test.ts           | 28 ++++++++++++++++++++++
+ 2 files changed, 37 insertions(+)

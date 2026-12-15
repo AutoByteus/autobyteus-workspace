@@ -1,0 +1,10 @@
+# IMP-09c-ordinary-final | 6d66a29b1c | 2026-12-15T06:43:29Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# isoordinary pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/graphql/updates/update-notifications-schema.test.ts --no-watch
+Private net: loopback only; image marker: ls: cannot access '/opt/autobyteus/system-level': No such file or directory
+# Excerpt: Vitest results and failure text
+ ✓ tests/unit/api/graphql/updates/update-notifications-schema.test.ts (5 tests) 222ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  06:43:30
+   Duration  14.80s (transform 10.10s, setup 206ms, import 13.55s, tests 222ms, environment 0ms)
+# exit 0

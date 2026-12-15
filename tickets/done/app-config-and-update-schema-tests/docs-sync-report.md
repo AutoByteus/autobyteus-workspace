@@ -1,0 +1,2 @@
+# Documentation review · autobyteus-110
+Small / Low, direct route with mandatory reviews (DEC-004). On f2468e1818 the only ticket changes outside the archive are additions to two existing unit tests. The schema fixture documents the image marker and names both tests of real defaults. The mode probe documents the privilege exception. No runtime, policy, storage, GraphQL document, build procedure, test command, catalog location or release path changed. DESIGN.md, TESTING.md, RELEASE.md and package/user documentation need no change. No new follow-up.
