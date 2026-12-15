@@ -25,3 +25,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 DEC-005 authorizes finalization only. No ticket branch publication under the project workflow. No SDK dry run, release notes, bump, tag, publication, rollout, deployment or data transition. Only an existing test changes; no long-lived docs impact.
 
 Both package typechecks passed with zero production errors and matching test baselines (server 848, web 85); Nuxt duplicate import warnings unrelated. A transient modified status for the archived electron-mac-build-latest.log symlink cleared on scoped status; its target hashes to HEAD blob febbb95527. No file or Git configuration change.
+
+## Repository finalization
+
+Archived under tickets/done/web-generated-graphql-offline on codex/web-generated-graphql-offline as 39a9fef117. After ticket secret scan and re-fetch, merged with --no-ff on finalize/web-generated-graphql-offline as 3a5422f895f25598da2ca46ba967acb44b5ede80. Before running any gates, verified parent two equals the ticket, parent one equals f16a53a1cc and the merge tree equals the ticket tree. Repeated pnpm check:module-cycles (strict, same target/base, HEAD 3a5422f895, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Contract, typecheck and Vitest evidence stands on the identical non-ticket tree.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from a4048795bb to 3a5422f895 with identical porcelain. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback of the test change: git revert -m 1 3a5422f895. No external rollback.
