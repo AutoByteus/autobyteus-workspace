@@ -1,0 +1,26 @@
+# API-02 Tue Dec 15 18:34:01 UTC 2026 e733043a8f Linux arm64 Node v22.23.5 pnpm 10.28.2; IMP-07 build, sha256sum:
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  autobyteus-server-ts/dist/app.js
+59aaa9e6d02a2cdc002947b39e3600077acf62419f1b8d9803fa551ef188658d  autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json
+# scratch D, bin/pnpm linked to /usr/lib/node_modules/corepack/dist/pnpm.js, cached offline pins; iso then run scripts:
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+test -z "$(ls -A "$D/evidence")"
+exec "$D/iso" env RUN_AGY_FAILURE_E2E=1 CONTRACT_STORIES_EVIDENCE_DIR="$D/evidence" ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" bash -ec '
+test -z "${CONTRACT_STORIES_CONTINUE+x}"
+echo "CONTRACT_STORIES_CONTINUE unset"
+exec pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --no-watch --maxWorkers=1'
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+CONTRACT_STORIES_CONTINUE unset
+ ✓ tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts (3 tests) 1259295ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  874161ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  374513ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  10591ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  1280.76s (transform 14.69s, setup 214ms, import 20.44s, tests 1259.29s, environment 0ms)
+exit 0
