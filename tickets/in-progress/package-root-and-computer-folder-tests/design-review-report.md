@@ -5,19 +5,49 @@
 - Upstream Requirements Doc: `tickets/in-progress/package-root-and-computer-folder-tests/requirements-doc.md` (SR-001, Approved)
 - Upstream Investigation Notes: `tickets/in-progress/package-root-and-computer-folder-tests/investigation-notes.md` (E1–E5)
 - Upstream Solution Revision Record: `tickets/in-progress/package-root-and-computer-folder-tests/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/package-root-and-computer-folder-tests/design-spec.md` (SR-002, commit `2e76cafd28`)
+- Reviewed Design Spec: `tickets/in-progress/package-root-and-computer-folder-tests/design-spec.md` (SR-003 revision, head `ce9222a9ea`; SR-002 at `2e76cafd28` reviewed in round 1)
 - Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `evidence/SD-01-stand-in-feasibility.log`
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
 - Architecture Review Revision Record: `tickets/in-progress/package-root-and-computer-folder-tests/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2
 - Trigger: Architecture Design Complete. Task autobyteus-109 (Task 98 Round 14, urgent), Small/Low, reviewed under the standing user rule DEC-004.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Pass, 10.0)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
-  - base `origin/personal` `6e92767800`;
-  - worktree `/home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests`, HEAD `2e76cafd28` (ticket documents only);
+  - base `origin/personal` `21ca4244b7` (moved from `6e92767800`, merged into the branch at `837f5d521d`; re-fetched, still the tip);
+  - worktree `/home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests`, HEAD `ce9222a9ea` (the implementation is in; its diff against the tip, outside `tickets/`, is `unreadable-package-root.test.ts` +46 −2);
   - S = `autobyteus-server-ts`; this container runs as uid 0 and has no `/System`.
+
+## Round 2 (SR-003): Reduction Re-Review
+
+**Trigger.** The implementer raised a Design Impact: the base moved to `21ca4244b7`. That base includes autobyteus-27's `71f7cdc9c0`, which already made `computer-folder-refusals.test.ts` machine-independent. SR-003 therefore withdraws Intended Change 2 and DEC-003, records REQ-002 as met by the base, drops AC-003 and narrows AC-004 to the one file.
+
+**What I verified at the current code.**
+- **The base contains the upstream fix.** `21ca4244b7` is an ancestor of HEAD and is still `origin/personal` after a re-fetch.
+- **The `/System` case is machine-independent at the tip:**
+  - `computer-folder-refusals.test.ts:88` asserts the real `/System` only when `process.platform === "darwin"`;
+  - `/dev` (`:87`) stays real everywhere;
+  - the "platform policy on simulated folders" block (`:103–133`) tests the Linux system roots and the macOS exclusions (`/System`, `/dev`, `/cores`, `/home`, `/net`, `/.hidden`) on simulated folders, independent of the host.
+  - Done-when (2), "an operating-system folder is refused: still tested", is therefore met by the base, with the real macOS case kept on macOS. Adding the withdrawn stand-in on top would be dead code. The withdrawal is correct.
+- **The round-1 basis still holds.** Between `6e92767800` and `21ca4244b7` nothing changed in:
+  - the five definition source folders;
+  - the test helper `agent-package-definitions-test-support.ts`;
+  - `computer-folder-refusals.ts`;
+  - `unreadable-package-root.test.ts`.
+  So my round-1 reader check (every reader these cases reach goes through the shared `fs.promises` object) still holds.
+- **The ticket's diff matches the passed Intended Change 1.** The diff against the tip outside `tickets/` is `unreadable-package-root.test.ts` only:
+  - a sync probe (`ignoresPermissions`);
+  - `denyReads`, which spies on `readdir`, `opendir`, `readFile` and `open` for the folder and below, and on `stat`, `lstat`, `access` and `realpath` below it;
+  - `chmod`, which installs the spies on `0o000` only when `ignoresPermissions`, and restores them otherwise;
+  - `vi.restoreAllMocks()` in `afterEach`;
+  - the comment names "through `fs.promises`", as asked in round 1.
+  - No `expect` changed.
+- **The amended documents are consistent.** The requirements doc's SR-003 amendment (`:9–15`) supersedes the rows it names. The design spec's SR-003 revision (`:9–13`) withdraws Intended Change 2. The solution revision record has SR-003.
+
+**Effect on the round-1 verdicts.** The `/System` rows in the round-1 verdicts below (Use Cases "`/System`", UC-002, Boundary, Reuse, Ownership, the File Mapping row for the refusals test, the Design Walk and the placement detail) describe the withdrawn Intended Change 2. They are superseded: UC-002 is met by the base. All unreadable-folder verdicts stand unchanged.
+
+**Findings.** None.
 
 ## Routing Classification Review
 
@@ -244,7 +274,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-`/implementation_engineer`, then an independent code review before merge (DEC-004). An informational note goes to `/solution_designer`.
+`/implementation_engineer`, who forwards its existing handoff to `/code_reviewer` and `/api_e2e_engineer` (an independent code review before merge, DEC-004). An informational note goes to `/solution_designer`.
 
 ## Residual Risks
 
@@ -255,7 +285,10 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Pass` (round 2, SR-003)
 - Material-Premise Gate: `Pass`
 - Score: overall 10.0/10; no category below 10
-- Notes: DEC-002 (a probe-gated spy on the shared `fs.promises`), DEC-003 (a module mock mapping only `/System`, only where it is absent) and the gating are sound.
+- Notes:
+  - The reduction is correct: the base already makes the `/System` case machine-independent, so DEC-003 and Intended Change 2 are withdrawn.
+  - DEC-002 (a probe-gated spy on the shared `fs.promises`) stands, as implemented.
+  - Next: the implementer's existing handoff goes to `/code_reviewer` and `/api_e2e_engineer` (DEC-004).
