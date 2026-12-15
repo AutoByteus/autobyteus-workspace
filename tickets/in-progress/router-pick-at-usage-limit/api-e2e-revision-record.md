@@ -38,3 +38,7 @@ Preliminary implementation defect for implementation_engineer after focused fail
 - Trigger: CRR-013 IR-009 f301806af8 (handoff 8ace3aeaae), Large / High. Fail 72.9% → **Fail 75.0%**. CR-009 resolved. CR-010 / F-771-04 consent step superseded by DEC-026; search, write and tell passed.
 - Instruction-based UL-23 V32 on three fresh live nodes: no read on any completed reader turn. New F-771-05, preliminary instruction defect; request focused origin review by code_reviewer then wording correction by implementation_engineer. Repeat all three after fix.
 - 71cde03130 and 36e60b64e1 update UL-23 and add V33–36 coverage. UL-16, UL-20/24, UL-03/14, targeted diagnostics and catalog passed. Evidence API-04K5-live.log, API-05-notices.log. Broader validation Required, partial. Next cases and risks in execution report API-REV-005.
+
+### API-REV-006 — focused checkpoint, cumulative validation open
+
+CRR-015 IR-010 7f129d6645 (handoff 51d2a7b902) after CRR-014, Large / High, SR-024 DEC-026. Prior API-REV-005 Fail 75%. F-771-05 / CR-011 now resolved: three fresh V32 trials, all three first-tool reads before proposal; UL-16 no-file auto/manual passed. Unchanged durable test 36e60b64e1, scoped rebuild and receipts in evidence/API-04K6-read-first.log. Interim 78.6% cumulative; not a new final result or a successful-test review request. Broader Required. Repeat the four live cases on any later prompt/request revision; integrated work per report remains.

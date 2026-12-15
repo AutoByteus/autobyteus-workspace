@@ -332,3 +332,33 @@ All three returned Sonnet/medium and switched successfully. The ordered history 
 | Durable regressions | 75% | 75% | Real reader and restart regression, pending web and cumulative checks. |
 
 **Fail 75.0% (525/7, both phases).** No later desktop validation to change the score. F-771-05 requires focused failure-origin review.
+
+## API-REV-006 — CRR-015 IR-010
+
+Large / High. Source 7f129d6645, handoff 51d2a7b902. Instruction-based V32 DEC-026. Reuse IMP-45/46 scoped only; 43 unit passes including changed guards, unchanged type baselines, catalog and gates. E1 load-capped plan in investigation.
+
+### CR-011 focused recheck — corrected on IR-010
+
+| Case | Outcome | Evidence / direct observation |
+|---|---|---|
+| API-00R6 | Pass scoped | evidence/API-04K6-read-first.log:1–50. Private 51d2a7b902 vs full 8ace3aeaae build. Only agent.md and runtime-request-text.ts changed at runtime. Targeted TS build-config emit and project asset copy, byte-compared template, exact compiled delta, both hashes recorded. Same project vault status verified through built CLI. Not a fresh-start build. |
+| API-04K6 k61 | Pass | :51–130. First live turn found indexed earlier turn, saved 293 bytes and explicitly described what was recorded. Fresh reader's first tool Read returned the lesson; proposal second. Reason cites the earlier editor acceptance. |
+| API-04K6 k62 | Pass | :131–210. Same independent sequence, 423 bytes, explained the fallback rule, successful Read then proposal citing the saved newsletter lesson. |
+| API-04K6 k63 | Pass | :211–290. 326 bytes, explained the saved fallback, successful Read then proposal citing the saved notes. |
+| API-04L6 l61 | Pass | :291–394. No prior knowledge file. Request included the new reminder; attempted Read named the file, returned error, and the router continued. Auto switched to Sonnet/medium at +10,789 ms, reason present and live notice = replay. ASKING → READY → Opus/medium chosen by person, proposedBy model_router, accepted true at +12,022 ms. |
+
+**F-771-05 / CR-011 resolved for 7f129d6645.** REQ-005 V32 instruction-based acceptance: 3/3 complete fresh live invocations, no retries. Verified the installed template, first-turn search_memory hit on the synthetic run, successful Write to the named semantic-memory file, on-disk lesson and user disclosure in all three receipts. New Haiku conversations each reached TURN_COMPLETED with Read at index 0 returning both Marigold and Sonnet, then propose_runtime_and_model at index 1. The reasons also refer to the lesson. No consent step or code gate. Contrast API-04K5: 0/3 reads. UL-16 verifies the missing-file path under the reviewed timing, not a physical provider outage. Real Claude inference with injected Codex limit; elapsed times measured to the recorded switch. No new durable test change (36e60b64e1 reused). All four targeted commands serialized, one worker, nice 15, private HOME, test-owned node and journals, fixture teardown. No physical phone, emulator or existing app touched.
+
+### Cumulative checkpoint, not a final Pass
+
+| Category | Repository | To date | Evidence / remaining work |
+|---|---:|---:|---|
+| Requirements | 75% | 75% | V32 direct on IR-010, not the pending prompt. Integrated UI due. |
+| Directness | 95% | 95% | File, response, stored calls, decisions and frames. |
+| Integration realism | 90% | 90% | Real models with scripted limit. |
+| Environment | 75% | 75% | Scoped rebuilt private checkout; clean candidate build due. |
+| Failure/lifecycle | 90% | 90% | Both file states and API-03N5 restart; candidate peer repeat due. |
+| User surfaces | 50% | 50% | Connected desktop and phone work remains. |
+| Durable regressions | 75% | 75% | Live regression and notice tests proven; corrected browser probes still due. |
+
+**78.6% (550/7) cumulative, broader validation Required, partial.** Scoped CRR-015 request complete. No new finding, evidence waiver, delivery handoff or request for successful-test review. SR-025 onward is not in this checkout; its separate architecture review is still open. Revalidate changed prompt/clock on the reviewed candidate, then complete the API-REV-004/005 integrated clients, peer and app cases, candidate gates, fresh start and isolated app. No claim that this superseded timing is the final intended behavior.

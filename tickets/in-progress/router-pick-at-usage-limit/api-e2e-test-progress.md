@@ -180,3 +180,14 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 14:11:50 | API-08C5 | Completed | Pass | 3641 files / 65 groups / 718 folder lines. |
 | 14:11:50 | API-03N5 | Completed | Pass | n52 2/2 UL-03 router to native; UL-14 silent deadline and history chooser. Both native live and stored notice payloads match. |
 | 14:12:38 | API-REV-005 | Completed | Fail | F-771-05 V32: missing read in 3/3 completed trials; 75.0%. UL-16 and notice checks passed. Focused failure-origin review. |
+| 14:22:15 | API-00R6 | Started | - | CRR-015: compare private checkout with full 8ace3aeaae server, prepare focused IR-010 rebuild and recheck vault. |
+| 14:22:41 | API-00R6 | Completed | Pass | 51d2a7b902 exact runtime delta two files. TS targeted emit, copy-build-assets, exact JS delta, cmp template, provider.anthropic.api-key CONFIGURED. |
+| 14:22:42 | API-04K6 | Started | - | 51d2a7b902 rebuilt, gated UL-23  isolated k61, synthetic fixtures only |
+| 14:23:27 | API-04K6 | Completed | Pass | k61 1/3: synthetic journal hit, saved 293 bytes, explicit What I recorded, new Haiku TURN_COMPLETED Read #0 file + lesson, proposal #1. |
+| 14:23:28 | API-04K6 | Started | - | 51d2a7b902 rebuilt, gated UL-23  isolated k62, synthetic fixtures only |
+| 14:24:14 | API-04K6 | Completed | Pass | k62 2/3: synthetic journal hit, saved 423 bytes, explicit It records one lesson, new Haiku TURN_COMPLETED Read #0 file + lesson, proposal #1. |
+| 14:24:15 | API-04K6 | Started | - | 51d2a7b902 rebuilt, gated UL-23  isolated k63, synthetic fixtures only |
+| 14:24:59 | API-04K6 | Completed | Pass | k63 3/3: synthetic journal hit, saved 326 bytes, explicit Recorded disclosure, new Haiku TURN_COMPLETED Read #0 file + lesson, proposal #1. |
+| 14:25:00 | API-04L6 | Started | - | 51d2a7b902 rebuilt, gated UL-16  isolated l61, synthetic fixtures only |
+| 14:25:59 | API-04L6 | Completed | Pass | l61 no prior file: named Read error then proposal success, reminder present. Sonnet medium auto +10789 ms, same live and replay; Opus medium accepted true ASKING → READY +12022 ms. |
+| 14:26:39 | API-REV-006 | Checkpoint | Scoped | IR-010 requested recheck complete, 3/3 V32 + UL-16 pass. Pending delta not covered; cumulative work open. |
