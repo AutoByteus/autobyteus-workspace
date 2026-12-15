@@ -35,3 +35,6 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |14:22:19|API-05|Completed|Pass|MSP-848-1 Pass. 44x44; 64/120 padding; distinct Stop labels, zero unknown errors. API-05-ready.png, API-05-recording.png.|
 |14:22:19|API-07|Checkpoint|-|compile temporary instrumentation single worker|
 |14:22:56|API-07|Checkpoint|-|changed temporary test property to private (internal coordinator visibility); no application change|
+|14:27:57|API-07|Checkpoint|-|isolated single-file Kotlin typecheck passed after correction; app restart at 14:27, no background task to restart|
+|14:31:02|API-08|Checkpoint|-|Isolated single-file Swift fixture typecheck passed after restart. Still need app integration.|
+|14:33:37|API-07|Checkpoint|-|Narrow harness review: javap confirms factory seam in MainActivity; test injector now uses it, no synthetic shell callback wiring.|
