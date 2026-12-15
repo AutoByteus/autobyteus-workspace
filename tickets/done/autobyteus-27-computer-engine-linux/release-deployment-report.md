@@ -7,7 +7,7 @@ None. The founder authorized finalization only (DEC-042); no release, tag or cat
 ## Project Release Guide
 
 - Release guide path and revision: `RELEASE.md` as integrated at `a853e7a533` (from `origin/personal` `6e736a7a8a`). E has no guide of its own; W's guide ("AutoByteus Extensions") and E's README apply.
-- Deviations from the guide and why: none from `RELEASE.md`. One from the requirements (Constraints): the merge runs on the founder's direct word to the Solution Designer (DEC-042), not through the Mac PTM, and without a Mac parity check first. The Project Task Manager is told before the merge.
+- Deviations from the guide and why: none from `RELEASE.md`. One from the requirements (Constraints): the merge runs on the founder's direct word to the Solution Designer (DEC-042), not through the Mac PTM, and without a Mac parity check first. The Project Task Manager was told before the merge; its hold arrived after the workspace push (Repository Finalization).
 - Proposed guide fixes: none.
 
 ## Handoff Summary
@@ -118,10 +118,15 @@ None.
 ## Repository Finalization
 
 - Bootstrap context source: investigation notes and execution gate.
-- Authorization: DEC-042, founder, 2026-12-15.
-- Ticket branch: `design/autobyteus-27-computer-engine-linux` (W); `feat/autobyteus-27-computer-engine-linux` (E)
-- Finalization target: W `origin/personal`; E `origin/main`.
-- Repository finalization status: in progress; the results are added here after the push.
+- Authorization: DEC-042, founder, 2026-12-15, relayed by the Solution Designer.
+- Ticket branches, pushed after the Secret Gate passed: W `design/autobyteus-27-computer-engine-linux` `734c770887` (175 commits scanned); E `feat/autobyteus-27-computer-engine-linux` `b837020e3c` (5 commits, gitleaks 8.30.1 with W's `.gitleaks.toml`).
+- Notice to the Project Task Manager: sent and delivered before the merge. Delivery merged and pushed at once, without waiting for an answer.
+- W into `origin/personal`: **done.** `--no-ff` merge `a7a92da758b251394c1a8a24314f2884db2c5ca7` (parents `6e736a7a8a`, `734c770887`), tree equal to the ticket branch head. Secret Gate (176 commits), artifact hygiene and licensing passed on it. Pushed 2026-12-15T03:26:22Z.
+- Project Task Manager's hold, received after that push: Task constraint 5 requires the Mac checks before the merge, and the Mac parity check it asked for has no answer yet. Nothing was reverted or force-pushed.
+- E into `origin/main`: **not done, held.** `origin/main` is `c279b6aa56`. No local merge either.
+- Workflows: GitHub showed no run for the merge commit.
+- User's checkout of `personal`: `Not updated:` finalization is held; left as it was.
+- Repository finalization status: `Blocked` (partial: W pushed, E held).
 
 ## Release / Publication / Deployment
 
@@ -130,7 +135,14 @@ None.
 
 ## Post-Finalization Cleanup
 
-- Not started; follows the push.
+- Not started: both worktrees and all branches are kept until finalization resumes. Delivery's scratch `ab27/delivery` is removed; API/E2E's scratch under `ab27/` is not delivery's and is untouched.
+
+## Escalation / Reroute
+
+- Classification: `Unclear`: the founder's authorization (DEC-042, no mention of Mac checks) and the Project Task Manager's hold under Task constraint 5 disagree.
+- Recommended recipient: `/solution_designer`
+- Why final handoff could not complete: E is not merged, and the workspace merge went ahead of the Mac check.
+- Risk while held: `personal` carries the shared pairing code the Mac has not checked, so a release cut from it ships that code. The Project Task Manager was asked to hold releases until the Mac answers.
 
 ## Release Notes Summary
 
@@ -144,7 +156,7 @@ None.
 
 ## Rollback Criteria
 
-Revert the merge commit on `personal` (and on E `main`) against its first parent in a reviewed change. No data conversion, tag or published artifact is involved.
+If the Mac check fails: fix forward, or revert `a7a92da758` against its first parent in a reviewed change (the founder's or Project Task Manager's call). No data conversion, tag or published artifact is involved; E is not merged.
 
 ## Required residual lines
 
@@ -158,8 +170,8 @@ Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
 ## Final Status
 
 - Verification complete: `Yes`
-- Repository finalization complete: `No` (in progress)
+- Repository finalization complete: `No` (W merged and pushed; E held)
 - Applicable release/deployment/rollout complete or not required: `Yes` (none applicable)
-- Applicable safe cleanup complete or not required: `No` (follows the push)
-- Unresolved blocker: none.
-- Successful terminal package eligible for return: `No` (not before the push, checkout update and cleanup)
+- Applicable safe cleanup complete or not required: `No` (waits for finalization)
+- Unresolved blocker: the Project Task Manager's hold for the Mac parity check.
+- Successful terminal package eligible for return: `No`

@@ -1,6 +1,6 @@
 # Delivery Handoff Summary: autobyteus-27 Computer Engine on Linux x64
 
-**Verified; finalization authorized by the founder (DEC-042).** The push and merge results are in [release-deployment-report.md](release-deployment-report.md#repository-finalization). No release, tag or catalog change.
+**Result: Blocked (DR-003), finalization half done.** The workspace merge `a7a92da758` is pushed to `personal` (2026-12-15T03:26:22Z). The extensions merge is held: the Project Task Manager wants the Mac check first (Task constraint 5), and that hold arrived after the workspace push. Details in [release-deployment-report.md](release-deployment-report.md#repository-finalization). No release, tag or catalog change.
 
 ## State
 
@@ -27,10 +27,10 @@ Accepted, with their decisions:
 - **AC-006** (DEC-041): the real host check's negative outcomes (no `/dev/kvm`, a missing program) were not run on a real host.
 - **QR-003** (DEC-041): no timed Install over a real connection; about 87 s with downloads cached, plus 963.7 MB to download.
 
-## Open after this merge
+## Open
 
 - **AC-008, linux-arm64:** not validated and not offered. The founder asked for the Mac to test it in a VM, arranged by the Project Task Manager (DEC-042).
-- **No Mac parity check ran before the merge.** The requirements asked for Mac checks; the founder's direction to finalize (DEC-042) is that it works on this machine. Shared code to check on a Mac: `computer-pairing.ts`, `computer-kept.ts`, `peer-pairing.ts`, `remote-collaboration-settings-error.ts`, and `computer-engine/server/index.mjs` in E.
+- **Mac parity check: asked, no answer yet.** The workspace merge went in before it. Until it answers, no release should be cut from `personal`, and E stays unmerged. Shared code to check on a Mac: `computer-pairing.ts`, `computer-kept.ts`, `peer-pairing.ts`, `remote-collaboration-settings-error.ts`, and `computer-engine/server/index.mjs` in E.
 - **Releases** (app reading contract v4, then package 1.0.0, then the catalog) each need the founder's word.
 - A kept computer's node installs its own agent runtimes (about 2 GB, autobyteus-344). RLY-06 saw no install started at any of its three samples; the install itself is unexercised on this engine.
 - Follow-ups: [follow-ups.md](follow-ups.md). The Solution Designer sends them.

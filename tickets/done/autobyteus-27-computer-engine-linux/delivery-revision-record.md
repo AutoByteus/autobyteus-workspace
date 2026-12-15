@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | DR-001 | Code review CRR-009 Pass after API-REV-002 | N/A | Blocked | docs-sync-report.md, handoff-summary.md, release-deployment-report.md, release-notes.md |
 | DR-002 | Code review CRR-010 Pass after API-REV-003 | Blocked | Blocked | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
-| DR-003 | Founder authorized finalization (DEC-042) | Blocked | Finalization in progress | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
+| DR-003 | Founder authorized finalization (DEC-042) | Blocked | Blocked (W pushed, E held) | docs-sync-report.md, handoff-summary.md, release-deployment-report.md |
 
 ## Revision Entries
 
@@ -48,7 +48,7 @@
 - Delivery round and trigger: round 3, the Solution Designer's message after DEC-042.
 - Triggering upstream evidence: requirements-doc.md DEC-040, DEC-041, DEC-042; API-REV-003 as updated at `e92fc21348`.
 - Prior authoritative result: `Blocked` (DR-002)
-- Current authoritative result: finalization in progress; the push results are recorded in this entry's second part.
+- Current authoritative result: `Blocked`. W merged as `a7a92da758` and pushed 2026-12-15T03:26:22Z; E held; no release.
 - What changed since DR-002: QR-001 accepted by the founder; AC-006 and QR-003 accepted under DEC-041; finalization authorized; `origin/personal` `6e736a7a8a` merged as `a853e7a533`; ticket archived to `tickets/done/`.
 - Docs sync report: [docs-sync-report.md](docs-sync-report.md) (`No impact` this round)
 - Handoff summary: [handoff-summary.md](handoff-summary.md)
@@ -56,6 +56,8 @@
 - Integration and post-integration verification: rerun plan passed (cheap gates only; the two sides do not meet).
 - Verification (evidence judgement): `Sufficient`. No user check.
 - Release decision: no release, tag or catalog change.
-- Terminal return to the Solution Designer: `Not yet eligible` while this entry is written.
+- Terminal return to the Solution Designer: `Not yet eligible`.
 - Why recorded: authorization replaced the DR-002 blockers.
-- Remaining blockers and untested scope: none for finalization. AC-008 stays open outside this merge; no Mac parity check ran before the merge; residual lines are in the handoff summary and release report.
+- Blocker: the Project Task Manager's hold (Task constraint 5: Mac checks before the merge), received after the W push. Delivery had told it and then merged at once on DEC-042, without waiting for an answer.
+- Next recipient/action: `/solution_designer`; resume E and the records, checkout update and cleanup on the Project Task Manager's word.
+- Remaining untested scope: AC-008 stays open outside this merge; residual lines are in the handoff summary and release report.
