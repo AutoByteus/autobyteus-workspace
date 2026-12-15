@@ -17,7 +17,8 @@
 | IR-011 | ARCH-REV-017 | AR-031–034; AR-026/028 previously resolved | Approved solution revision | SR-025 A/B, SR-027 structure, SR-028 DEC-030, CRR-015, API-REV-006 | Passed CRR-016 |
 | IR-012 | ARCH-REV-018 | CRR-016 caveats (no open finding) | Approved solution revision | SR-029 DEC-031, CRR-016, API-REV-007 in progress | Pass CRR-017 |
 | IR-013 | ARCH-REV-019–021 | AR-035/036 resolved, AR-037 | Approved solution revision | SR-030/031/032 DEC-032, CRR-017 | Pass CRR-018 |
-| IR-014 | CRR-019 after API-REV-007 | CR-012/013, F-771-06 | Local Fix | DEC-026/027/032, SR-030/031/032, ARCH-REV-021 | Ready for targeted source review |
+| IR-014 | CRR-019 after API-REV-007 | CR-012/013, F-771-06 | Local Fix | DEC-026/027/032, SR-030/031/032, ARCH-REV-021 | Pass CRR-020 |
+| IR-015 | CRR-021 after API-REV-008 | CR-012 reopened, F-771-07 | Local Fix | DEC-027/032/033, ARCH-REV-021 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -109,3 +110,9 @@
 - [CRR-018](code-review-revision-record.md) passed IR-013. [API-REV-007](api-e2e-execution-coverage-report.md) F-771-06 ([l81 and k83](evidence/API-04K7-discovery.log)) → [CRR-019](code-review-report.md) CR-012 High, CR-013 Medium. Local instruction fix under existing [DEC-026/027/032](requirements-doc.md) and [SR-030/031/032](design-spec.md), ARCH-REV-021. DR N/A.
 - [Current handoff](implementation-handoff.md), ba527330e5..031f78f898, V37', V32/V52. The request lead and template now tell the same ordered procedure for both starts and switches. Missing or incomplete knowledge requires search, journal reading and recording before listing. The list omits settings; each chosen runtime must be read with its ID before giving settings. Tool instructions agree. No validation, data, API or UI contract change.
 - IMP-55/56: three new checks red on prior production, then 73 focused tests green, both package type gates and repository checks. Large / High retained. Targeted review then UL-16 and three fresh guarded V32/V52 trials with synthesized journals on rebuilt hosts. No merge or release.
+
+### IR-015 — Require search_memory next on a knowledge miss
+
+- [CRR-020](code-review-revision-record.md) passed IR-014; [API-REV-008](api-e2e-execution-coverage-report.md) F-771-07 ([ls1/qs1](evidence/API-04S8-sonnet.log)) → [CRR-021](code-review-report.md) reopened CR-012 High, not CR-013. Local instruction fix; [DEC-027/032/033](requirements-doc.md), ARCH-REV-021, DR N/A.
+- [Current handoff](implementation-handoff.md), 3bf583cf1d..6f565ebc55. Template and runtime-request-text require journal search, reading and recording before runtime discovery on missing/empty/incomplete knowledge. Step 1 and closing instructions agree. No code gate, newly supplied facts or changes to time and settings rules.
+- IMP-57/58: three regression failures before the fix, then 39 passed; both type gates and repository checks. Large / High retained. Targeted review then UL-16, UL-23 × 3 and UL-31 on Sonnet 5.5. No merge or release.

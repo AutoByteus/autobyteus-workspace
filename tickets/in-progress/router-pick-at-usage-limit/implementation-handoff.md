@@ -10,6 +10,13 @@ All ticket files below are relative to this directory. Requirements and approved
 
 ## Current Implementation Summary
 
+[IR-015](implementation-revision-record.md), **Large / High**, 3bf583cf1d..6f565ebc55. [CRR-020](code-review-revision-record.md) passed IR-014. [API-REV-008](api-e2e-execution-coverage-report.md) F-771-07 on Sonnet 5.5 (DEC-033) → [CRR-021](code-review-report.md) reopened CR-012, High, Local Fix. CR-013 stayed resolved. No design change; ARCH-REV-021, DR N/A.
+
+- UC-001/002, REQ-005, V37'': step 1 sends a missing-file read to learning. Step 2 and the first line of every runtime request now explicitly require search_memory as the next call for missing, empty or incomplete knowledge, followed by journal reading and recording before calling list_available_agent_runtimes. The closing instruction includes learning when needed in the same turn. No file name or supplied facts in the notice. No runtime gate, timer, validation, storage or report change.
+- DEC-027/032 and AR-033 retained. This instructs the model; unit checks cannot prove live compliance.
+
+### IR-014 (prior; cold learning wording superseded above)
+
 [IR-014](implementation-revision-record.md), **Large / High**, ba527330e5..031f78f898. [CRR-018](code-review-revision-record.md) passed IR-013. [API-REV-007](api-e2e-execution-coverage-report.md) F-771-06 → [CRR-019](code-review-report.md) Local Fix CR-012/013. Same approved DEC-026/027/032, ARCH-REV-021. DR N/A.
 
 - CR-012 (High, V37'): both the request's first line (starts and switches) and the built-in agent procedure require learning before discovery if knowledge is missing or does not cover an agent or this work. Search memory, read the matching journal lines and record lessons before listing runtimes. The template owns the file name. Preserve the time bound, fresh-run first read and no study after the proposal.
@@ -252,6 +259,10 @@ SR-030/031/032 DEC-032, ARCH-REV-021 pass. Base d9bebed3d7, CRR-017 passed. Cata
 
 CRR-019 failure-origin Local Fix (CR-012/013, API-REV-007 F-771-06); Large / High, base ba527330e5. Reviewed API-04K7-discovery.log: missing-file read → list → answer in l81 and no focused settings read in k83. DEC-026/027/032, V37', V32/V52. Catalog llm-providers + agent-tools. Searched template procedure, prompt lead, list and proposal descriptions, request and built-host guards. Needs Update: model-router-tools, model-router and runtime-switch-request unit guards for both mandatory steps and ordering. Still Valid: capability exposure, full/focused report transport, validation, deadlines, built-server budgetOf and discovery assertions (latter downstream). No replacement or removal. Red on old wording, green on new; run both type gates, catalog, licensing, hygiene and ticket cycles. No JSON, validation policy or frontend change. API/E2E owns repeated live trials on synthetic data.
 
+### IR-015 impact plan — 2026-12-15 (before implementation)
+
+CRR-021 Local Fix reopens CR-012 via API-REV-008 F-771-07 after CRR-020. Large / High, base 3bf583cf1d. API-04S8-sonnet.log: ls1 and both qs1 turns went from a missing file straight to discovery on Sonnet 5.5; the focused read passed. Catalog llm-providers/model-routing. Search: learn before choosing, missing file, close, expectRequestProcedure, first-line and budgetOf readers. Needs Update: the shared start/switch lead guard and template tool-order test. Still Valid: availability, tool descriptions, queue, time guard, built-server first-line budget, discovery, teaching and decision checks. No replacement/removal. Red/green focused unit runs, both type gates, catalog, licensing, hygiene, cycles. Instruction-only per DEC-027/032; no JSON, validator or frontend delta. DEC-033 live rechecks downstream.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -313,6 +324,10 @@ CRR-019 failure-origin Local Fix (CR-012/013, API-REV-007 F-771-06); Large / Hig
 | IMP-54 | prepared type gates, project guards, ticket cycles | 3792f515e5 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-54-gates.log |
 | IMP-55 | regression guards then focused Vitest (8 files) | ba527330e5 → 031f78f898 | CR-012/013, V37', V52; start and switch procedures | 3 expected failures with old instructions; 73 passed with fix | IMP-55-request-procedure.log |
 | IMP-56 | both type gates, project guards, ticket cycles | 031f78f898 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-56-gates.log |
+| IMP-57 | focused Vitest (3 files red, 6 green) | 3bf583cf1d → 6f565ebc55 | reopened CR-012, V37'', template, both leads, queue and clock | 3 expected failures then 39 passed | IMP-57-cold-learning.log |
+| IMP-58 | type gates, project guards, ticket cycles | 6f565ebc55 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-58-gates.log |
+
+IR-015: both prepared typecheck scripts ran at low priority while load >20. Production zero, unchanged test baselines. Cycle output identical to IR-014 except hashes; same six dispositions. Four files +13/−8, largest production file 60 nonempty lines, no delta >220. Target 4e0cf3e49e not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. Use rebuilt hosts for the live reruns below.
 
 IR-014: both prepared typecheck scripts ran at low priority while load >20. Production zero, unchanged test baselines. Cycle output identical to IR-013 except candidate hash, same six dispositions. Eight files +36/−16, largest production file 60 nonempty lines, no delta >220. Target 074271268c not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. Use rebuilt hosts for the live reruns below.
 
@@ -361,7 +376,7 @@ Build ordering: the initial final web typecheck overlapped the codegen prerequis
 
 ## Frontend Rendered-Result Check
 
-IR-014: server instructions and tool text only. No UI, layout, operations or stored state transition. Both rendered notice strings tested at the server dispatch boundary.
+IR-015/014: server instructions and tool text only. No UI, layout, operations or stored state transition. Both rendered notice strings tested at the server dispatch boundary.
 
 IR-013: no UI change. The web still uses blocked, not exhausted. Server notice content tested at dispatch; no changed component, style, or layout.
 
@@ -390,6 +405,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
+
+IR-015: rerun UL-16, UL-23 × 3, UL-31 on rebuilt hosts with the revised first line AND built-in template. Use DEC-033 Claude Agent SDK sonnet, canonical claude-sonnet-5-5, synthesized indexed journals only. Verify search_memory immediately after the cold miss, journal read and saved lesson before discovery. Check the focused read, warm reuse, second turn and remaining time. Earlier passing live results cannot prove the new wording.
 
 IR-014 priority: UL-16 first with a fresh router, no knowledge file and a synthesized indexed journal. On a rebuilt host with current template, verify read attempt, search_memory, journal read, recorded lesson, full list, focused read on proposed runtime and answer in that order. Repeat three fresh guarded V32/V52 trials, confirming the completed settings result and the proposal occur on the same turn; a full list alone is not evidence. Then resume API/E2E's remaining list. No live result claimed here.
 
