@@ -40,7 +40,7 @@ export const testTaskSide = (tasks: InMemoryTaskExecutionResources, channel?: ()
   const tree = new DelegationIndex(() => tasks, NO_RUN_PARTS);
   tree.build();
   tasks.setEntriesListener(tree);
-  const delegation = new TaskDelegation({ runtimeOf: () => undefined, outgoing,
+  const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing,
     tasks: () => tasks, tree: () => tree,
     starter: { startAgent: notInThisTest, startTeam: notInThisTest } as never,
     deliverWorkPacket: notInThisTest, discard: async () => undefined, recordCollaborating: async () => undefined,

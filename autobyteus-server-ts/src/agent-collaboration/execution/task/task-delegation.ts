@@ -1,4 +1,3 @@
-import { callBoundOf } from "../../../agent-execution/backends/agent-tools-call-bound.js";
 import { RuntimeChoiceError, type RuntimeChoice } from "../../runtime-choice/runtime-choice.js";
 import { delegatedLaunchList } from "./delegated-launch-list.js";
 import { ownNameRefusal, prepareWork, type NewRunWork } from "./new-run-work.js";
@@ -117,7 +116,7 @@ export class TaskDelegation {
     /** The peer channel; `null` where remote collaboration is not composed (the application host). */
     channel(): RemoteRunChannel | null;
     /** The actual tool caller, not the root's default runtime or the catalog owner. */
-    runtimeOf(agentRunId: string): string | undefined;
+    callBoundMsOf(agentRunId: string): number;
     /** autobyteus-587: a peer delegation's reference files, uploaded to that node before its run starts (DS-001). */
     outgoing: Pick<OutgoingFiles, "send">;
     /** A message to a run on a peer node, over its link, with the files already on that node (`deliverMessageToPeerRun`, autobyteus-591 DN-8). */
@@ -169,7 +168,7 @@ export class TaskDelegation {
       peerName: placement.peer.name, referenceFiles: work.referenceFiles, ...(work.task ? { taskContextFiles: work.referenceFiles } : {}) });
     if (!sent.ok) return refused(sent.refusal.message);
     const started = await channel.startDelegatedRun({
-      callBoundMs: callBoundOf(this.dependencies.runtimeOf(input.sender.agentRunId)), nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
+      callBoundMs: this.dependencies.callBoundMsOf(input.sender.agentRunId), nodeId: placement.peer.nodeId, address: placement.address, delegatorAgentRunId: input.sender.agentRunId,
       delegatingRun: { kind: input.senderRun.rootSubjectKind, runId: input.senderRun.rootRunId }, work: work.delegation, launches: input.launches ?? null });
     if (!started.accepted) {
       // autobyteus-771 UC-007: a refusal for want of a launch, which a person can resolve on the delegating node's card.
@@ -242,7 +241,7 @@ export class TaskDelegation {
     const ownNameRefused = ownNameRefusal(input.senderRun, ownName, input.spawn.recipient_address);
     if (ownNameRefused) throw ownNameRefused;
     const choice = input.runtimeChoice ? { ...input.runtimeChoice, chooser: getAgentTeamAddressBasename(input.sender.memberAddress)! } : null;
-    const routingWork = { ...work.delegation, answerWithinMs: callBoundOf(this.dependencies.runtimeOf(input.sender.agentRunId)) };
+    const routingWork = { ...work.delegation, answerWithinMs: this.dependencies.callBoundMsOf(input.sender.agentRunId) };
     try {
       placement = await input.resolvePlacement(routingWork, folder, choice);
     } catch (error) {
