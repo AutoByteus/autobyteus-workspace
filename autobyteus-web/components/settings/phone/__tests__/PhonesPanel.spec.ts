@@ -45,6 +45,7 @@ const setup = (input: { network?: NodeNetwork; phoneAccessEnabled?: boolean; act
   apiServiceMock.get.mockImplementation(async (url: string) => {
     if (url === '/remote-access/settings') return { data: { settings: { phoneAccessEnabled: input.phoneAccessEnabled ?? true, updatedAt: '' } } };
     if (url === '/remote-access/status') return { data: { phoneAccessEnabled: true, pairingAvailable: true, nodeId: NODE_ID } };
+    if (url === '/remote-access/network/tailscale-serve') return { data: { tailscaleServe: { status: 'unreadable' } } };
     if (url === '/remote-access/network') return { data: { network: input.network ?? network() } };
     if (url === '/remote-access/devices') return { data: { devices: input.active ?? [] } };
     if (url === '/remote-access/devices/revoked') return { data: { devices: input.revoked ?? [] } };
@@ -157,6 +158,21 @@ describe('PhonesPanel', () => {
     await wrapper.get('[data-testid="phone-check-again"]').trigger('click');
     await flushPromises();
     expect(wrapper.get('[data-testid="phone-check-note"]').text()).toBe('Still not found. Tailscale isn’t on, on this computer.');
+    wrapper.unmount();
+  });
+
+  it('shows the mirrored Tailscale tab ready with QR enabled and Advanced even when no self-check answers', async () => {
+    setup({ network: network({ wslNetworking: 'mirrored' }) });
+    const wrapper = await mountPanel();
+    expect(wrapper.get('[data-testid="phone-tab-tailscale"]').attributes('aria-selected')).toBe('true');
+    const status = wrapper.get('[data-testid="phone-way-status"]');
+    expect(status.text()).toBe('Ready: Tailscale is on, on this computer.');
+    expect(status.get('span').classes()).toContain('bg-emerald-500');
+    expect(wrapper.get('[data-testid="phone-show-qr"]').attributes('disabled')).toBeUndefined();
+    expect(wrapper.find('[data-testid="phone-check-again"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="phone-advanced-toggle"]').trigger('click');
+    expect(wrapper.get('[data-testid="phone-serve-command"]').text()).toMatch(/serve --bg 29695$/);
+    expect(wrapper.get('[data-testid="phone-serve-port-caution"]').text()).toContain('Check that this port is free');
     wrapper.unmount();
   });
 

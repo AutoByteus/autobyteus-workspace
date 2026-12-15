@@ -1,0 +1,54 @@
+# API-843-20 / 8a56e6876f / 2026-12-15 14:29:09 UTC / macOS client + Windows x64 WSL2 mirrored
+# PowerShell over SSH: preflight; place exact NSIS app payload and matching WSL2 archive; medium-integrity e2e launch
+interactive session same user: True
+root in use: False task in use: False
+WSL list: NAME          STATE           VERSION
+
+* AutoByteus    Running         2
+C free GiB: 49
+D free GiB: 131
+ports used: 0
+rule exists: 0 filter available: True
+node version v24.13.0
+App: 6 processes
+HKCU AutoByteus 1.5.18-beta.2
+original non-child count 1
+original main PID 2492 created 2026-12-15T13:08:56.6183420Z
+original exe sha256 C21BFEE0D230FA06C678506543278315CB54D0092E682F1FFB919E2860D2F660
+original asar sha256 8795184DC4E10C4F0256201DA9E467ABDDCB3975A1078FAC54F046227A153C39
+WSL config present: True
+Task start menu exists: False
+created D:\ab843-phone for AutoByteus-E2E-02ee760b2f7f64770a68
+transfer finished Tue Dec 15 14:34:31 UTC 2026
+verified copy.tar 67f290aec1f5d3ea329e12d9982c9ed44b3a1464e4e16ac28ea3dce7a8fa5b9b
+verified launch.cjs b7369fd2a24bfef518373e7ffc57bcb336c0412c8cbf73a1af430e44e6a76060
+verified wsl.tar.gz fdd502ab9668613fba8c58fd520b92b4fe93ebbdbbad6033c5c0490a8f238c63
+verified copy/AutoByteus.exe 5fb7568ebf2cd1e3547c23f471c53714b0b197ec5fefd7a2256dda74fbb3de2d
+verified copy/resources/app.asar 19d306db9c014e8b922d4ad8c96c468e2b6f27fde0f4bfb996afadc8f82b87d8
+The operation completed successfully.
+checked imported WSL2 AutoByteus-E2E-02ee760b2f7f64770a68 at D:\ab843-phone\profile\AutoByteus-E2E-02ee760b2f7f64770a68\Linux
+SUCCESS: The scheduled task "ab843-phone" has successfully been created.
+{"LogonType":3,"RunLevel":0,"State":"Ready","Action":"/d /c D:\\ab843-phone\\run.cmd"}
+started isolated task at 2026-12-15T14:35:50.3069748Z
+2026-12-15T14:35:51.182Z medium integrity; profile=e2e, WSL=AutoByteus-E2E-02ee760b2f7f64770a68 contract=2 server=42817
+2026-12-15T14:35:51.285Z app PID 11212
+test app present: True
+listen 127.0.0.1 42818 pid 11212
+task Running
+WSL list: NAME                                   STATE           VERSION
+
+* AutoByteus                             Running         2
+
+  AutoByteus-E2E-02ee760b2f7f64770a68    Stopped         2
+mirrored
+loopback response 200
+2026-12-15T14:35:51.182Z medium integrity; profile=e2e, WSL=AutoByteus-E2E-02ee760b2f7f64770a68 contract=2 server=42817
+2026-12-15T14:35:51.285Z app PID 11212
+test app present: True
+listen 127.0.0.1 42818 pid 11212
+task Running
+WSL list: NAME                                   STATE           VERSION
+
+* AutoByteus                             Running         2
+
+  AutoByteus-E2E-02ee760b2f7f64770a68    Running         2

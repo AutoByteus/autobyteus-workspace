@@ -1,6 +1,8 @@
-# Implementation handoff — autobyteus-843 (round 1: Windows installs for the current user only; round 2 below: Tailscale recognition, UC-5)
+# Implementation handoff — autobyteus-843
 
-**Round 1 (below) passed code review (CRR-001). Round 2 (change 6, IR-002) starts at "# Round 2" further down; CRR-002 failed it on CR-2 and Round 3 (IR-003, at the end) is the current state of change 6.**
+**Current: [IR-004, ticket round 2](#ir004).** Changes 1–6 shipped in beta.2; IR-001…003 and their validation limits below describe ticket round 1 at the time, not the current handoff. CRR-003 passed IR-003 (10/10; CR-2 resolved).
+
+**Round 1 (below) passed code review (CRR-001). Round 2 (change 6, IR-002) starts at "# Round 2" further down; CRR-002 failed it on CR-2 and Round 3 (IR-003) is the current state of change 6.**
 
 **Implemented and checked on macOS; ready for source review (Small / High).** Source at `9e0d97bc5e` on the rename commit `3da850f932`, branch `codex/autobyteus-843-windows-per-user-install`, base `940936fd26`, not pushed. **Nothing has run on Windows**: how the installer behaves (pages, elevation, the go-back, leftovers) is open until the isolated Windows runners run AC-1…AC-6. The founder's PC is untouched.
 
@@ -420,3 +422,57 @@ Not Applicable.
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
 None for change 6 beyond the observation above. Round 1's installer cases (AC-1…AC-6) are unchanged and with the API/E2E engineer.
+
+---
+
+<a id="ir004"></a>
+
+# Round 4 (IR-004) — ticket round 2, change 7: mirrored Windows Phone Setup (SR-006)
+
+## Test Impact Plan (before code)
+
+Base `f16a53a1cc` includes changes 1–6 shipped in beta.2. CRR-003 passed IR-003; P-9 found a later desktop check that still left Tailscale grey. Approved UC-5 / REQ-9, DEC-7/8; ARCH-REV-006 pass (9.95, SR-006 at `68cd4edf62`, AR-005 text corrected by designer in `983d2d3585`). Small / High retained. AC-9 here; AC-10 on the PC with API/E2E, AC-11 after release with Delivery.
+
+Catalog search: `pnpm -s test-catalog:files phone remote-access others`; searched web source/tests including probes for phoneConnectionWays, mirroredEmbedded, addressesToProbe, readinessFromChecks, phoneAccessStore, PhoneWayTab, wslNetworking and phone status/tab IDs. No caller-facing signature or owner removed; unused field cleanup below. Cross-feature rule 3 (replaced behavior) reaches the desktop phone tests only.
+
+| Group / cases | Decision and reason |
+| --- | --- |
+| phone: utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts | Add AC-9 composition → probes and readiness for mirrored with and without Tailscale/DNS, Serve, Same Wi-Fi and unaffected node kinds; still valid: priority, acknowledgement, Wi-Fi refusal and composition. |
+| phone: stores/__tests__/phone/phoneAccessStore.spec.ts | Add AC-9: actual load, failed/wrong Serve identity vs matching name, recommendation, code POST and acknowledgement, recheck; still valid: 792 NAT, both Wi-Fi answers, remote and Docker tests. |
+| remote-access: components/settings/phone/__tests__/PhonesPanel.spec.ts | Add AC-9 real PhoneWayTab in panel (green status, enabled QR, no main retry, Advanced caution). Still valid: existing disabled, QR, keyboard, Serve and remote cases. |
+| others (always), adjacent web specs | Run all three groups' web-nuxt layers, scripts-node, web guards, both typechecks, catalog, licensing, hygiene, cycles. Still valid: unchanged infrastructure and non-renderer checks. Browser self-check of panel with synthetic facts; real Windows pairing is not a local check. |
+| Unaffected | Phone mobile bundle, server admission/API, Electron shell, WSL start, installer, other groups and shared harnesses: no changes to those callers or contracts; mobile consumes the same QR payload. NodeAccessNotice only imports portOfBaseUrl; NodeManager, ExtensionsManager and WindowsSetup don't decide these ways. No fresh-build trigger: existing specs and same-package imports only. |
+
+Removal check before cleanup: full tracked search outside tickets for `tailscaleDetected` finds only the ComposedWays member and its constructor expression in phoneConnectionWays.ts; no tests, dynamic reader or public contract. Remove both per principle 17. Advanced already reads readiness via the store. No callers to migrate.
+
+## Current implementation and behavior trace
+
+- Branch `codex/autobyteus-843-windows-per-user-install`, source `0ffa2532f8` on `983d2d3585`. **Small / High**, confirmed against design-spec change 7 and ARCH-REV-006. One local desktop fix; installer deployment risk remains in the ticket classification. Independent code review next. No new design impact.
+- Cause (investigation P-9, design case 56): Windows times out checking its own Tailscale IP under mirrored WSL even when another device reaches it. The node recognises Tailscale already. The missing rule was at the desktop check, not in admission. No new service, state or data transition. Source file `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts`: 215 → 225 nonblank lines, +23/−12, no new imports. Removed the unconsumed `tailscaleDetected` field above. No compatibility branch.
+- UC-5 / REQ-9: `composeConnectionWays` sets `mirroredEmbedded` only for this PC's own embedded mirrored node. One private `skipsIpProbe` covers Same Wi-Fi and Tailscale for both probe selection and readiness. `addressesToProbe` keeps the Serve name when present; company and VPN continue through the usual probes. `phoneAccessStore.checkAddresses` still requires a matching node ID for a probe to count. `readinessFromChecks` prefers a reached Serve URL, otherwise finds the reported Tailscale IP by excluding the Serve name (not by position). Without facts, no Tailscale address. Wi-Fi still follows admission. No store or component production changes.
+- The existing priority selects Tailscale before allowed Wi-Fi. `load` sets the tab; `PhonesPanel` renders `PhoneWayTab`; `showCode` → `createCode` POSTs the chosen address and HTTP acknowledgement. Advanced uses the existing port choice and checks again; a name that answers for another node cannot replace the IP. Unreadable Serve status gives port 443 with the caution. No Serve command is run.
+- Other kinds (Docker on this PC, remote including remote mirrored, native embedded) still require a matching identity. NAT continues to show setup rather than codes. No new endpoints, trust gate, credential, QR format or storage changes. Updated `autobyteus-web/docs/remote_access.md` including the Windows exception. Delivery owns reconciling beta.2's known-issue release note when AC-10 passes.
+- Limits: readiness does not guarantee a connection through a particular firewall; a network deliberately supplying a mirrored /32 lease with spoofed marks remains DEC-6's accepted risk. No change to change 6's classifier or server admission. A real Windows Serve response is unproved; HTTP remains available if it fails.
+
+## Checks Run (IR-004)
+
+2026-12-15, macOS 26.5.2 arm64, Node 22.23.1, clean environment, scratch HOME and TMPDIR. No provider keys. Commands and selected files are in the linked receipts. Checks were sequential, not a packaged Windows or API/E2E run.
+
+| ID / check | Commit and code covered | Result and evidence |
+| --- | --- | --- |
+| IMP-15 · `pnpm -C autobyteus-web test:nuxt <three affected specs> --run --maxWorkers=2` | `983d2d3585` plus regression tests → working fix → `0ffa2532f8` in IMP-16. AC-9 helper, store, panel. | [Red/green](evidence/IMP-15-readiness.log): 5 failed, 62 passed before; 67 passed after. The initial missing shared package was resolved by `pnpm -C autobyteus-web prepare:shared-types` before the red/green comparison. |
+| IMP-16 · catalog-selected `test:nuxt --run --maxWorkers=2` and `node --test` | `0ffa2532f8`, web-nuxt and scripts-node for phone, remote-access, others | [Gates](evidence/IMP-16-gates.log): 611 passed in 75 web files **including** the 67; scripts 116 passed, 0 failed. |
+| IMP-16 · web `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals`, repo `check:test-catalog`, `check:module-cycles --ticket`, licensing, hygiene | `0ffa2532f8`, repository checks; cycles vs `f16a53a1cc` | [Gates](evidence/IMP-16-gates.log): all exit 0. 3626 test files in 65 groups. “result: no new reciprocal folder pair (exit 0)”, “review: no finding”. |
+| IMP-16 · `pnpm -C <package> typecheck` | `0ffa2532f8`, autobyteus-web and autobyteus-server-ts | [Gates](evidence/IMP-16-gates.log): both PASS, 0 production errors; existing test baselines unchanged (85 in 35 files web, 848 in 275 files server). |
+| IMP-17 · [isolated Chrome preview](evidence/IMP-17-fixture.md) | `0ffa2532f8`, real PhonesPanel, PhoneWayTab, Pinia store, QR service; Vite, Tailwind, Windows user agent, synthetic node context, API and probes | [Interaction log](evidence/IMP-17-panel.log): “Browser errors: 0”. [Ready](evidence/IMP-17-ready.png) green Tailscale, enabled Show QR code and Advanced warning. [Absent](evidence/IMP-17-off.png) Same Wi-Fi recommended, Tailscale inspected with disabled code button. |
+
+### Rendered result
+
+At 980 × 860, Tailscale was selected and marked Recommended even with allowed Wi-Fi. Expanded Advanced: the embedded default HTTPS port is 443 (store assertion); the displayed command uses that default implicitly, **tailscale serve --bg 29695**, where 29695 is the node port. Unreadable status displayed “Check that this port is free first” with the status command. Opened the QR, confirmed a rendered image and the synthetic request with the Tailscale IP and HTTP acknowledgement, closed it, simulated the name reaching the correct node, clicked Check again in Advanced and opened the QR again: request switched to HTTPS. Only Serve was probed. At 700 × 820 without Tailscale, Wi-Fi was selected; choosing Tailscale showed Not set up yet, retry, instructions and no Advanced. The tabs wrapped cleanly; text, controls and status labels remained aligned and readable. No visual corrections needed. Browser and preview server closed.
+
+### Scope left for the next stages
+
+- Independent code review of IR-004 next, **Small / High**. Earlier installer and node classification cases remain as in IR-003 / CRR-003 and API-REV-001. CRR-004 test review N/A. DR-001's post-release Design Impact prompted P-9 and change 7; earlier evidence does **not** prove this desktop behavior.
+- No new run of the unchanged installer, classifier/server suites, mobile bundle, unrelated harnesses or live services. No base merge during this round. A simulated response is not evidence that Windows itself can reach Serve.
+- **AC-10 (API/E2E, DEC-8):** test build on the founder's PC, screenshot ready Tailscale, record Advanced including any port caution, verify the code carries `100.94.167.5`, pair this Mac using the Tailscale address only, make an authenticated phone request and check Same Wi-Fi separately. Protect his data, revoke the test device, remove test changes and restore his copy. Do not configure or reset Serve. Test data only; no secrets or pairing codes in evidence.
+- **AC-11 (Delivery):** verify Tailscale available on his updated copy after beta.3. Neither the PC nor the released product was changed by this implementation round.

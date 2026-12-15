@@ -1,0 +1,7 @@
+# API-843-23 / 8a56e6876f / 2026-12-15 14:37:08 UTC / macOS client + Windows x64 WSL2 mirrored
+# After revocation, select Same Wi-Fi, allow in isolated test profile, scan code in memory, close then forget
+2026-12-15T14:37:09.282Z Same Wi-Fi tab This node doesn’t accept devices on this Wi-Fi or LAN yet. ; Allow and show QR code ; Tailscale still recommended
+2026-12-15T14:37:11.860Z local_network pairing session POST 201 exact serverBaseUrl true way matches true HTTP acknowledged true
+2026-12-15T14:37:13.094Z SVG exactly matches regenerated QR; independent OpenCV scan matches true
+2026-12-15T14:37:13.094Z QR v1, mobile origin and payload serverBaseUrl both http://192.168.2.137:42817 ; code present
+2026-12-15T14:37:14.449Z mirrored firewall help present; code closed; network forgotten; no LAN exchange

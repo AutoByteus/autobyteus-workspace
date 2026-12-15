@@ -1,4 +1,28 @@
-# Delivery handoff — 843 · DR-001
+# Delivery handoff — 843 · DR-002
+
+Small / High, reviewed route. SR-006 and IR-004 address the beta.2
+Design Impact. On the Windows app’s own mirrored connection, Phone Setup
+uses the recognised Tailscale IP without testing it from the PC itself.
+It still prefers HTTPS when that name answers for the right computer.
+LAN permission and all other connection checks remain in place.
+
+- [Verification and delivery](release-deployment-report.md): ARCH-REV-006
+  Pass 9.95 (AR-005 text corrected at 983d2d3585), CRR-005 Pass 10,
+  API-REV-002 Pass 95%, CRR-006 N/A. Integrated 0c6fd3a63b at 44c3c5f8e5,
+  gates and 109 targeted tests passed. AC-1–10 sufficient to publish.
+  Real PC and peer pairing proven on the isolated build, not a physical
+  phone. AC-11 is a separate check of the installed beta after publication.
+- DEC-6 stands: a hostile network forging a /32 lease and Tailscale marks
+  could still fool classification in mirrored WSL. Disclosed, not a claim
+  of authentication. DEC-8 authorised the isolated test. Round 1 installer
+  test limitations and separate follow-ups remain as recorded below.
+- DEC-7: one further beta, no stable or hosted deployment. [Notes](release-notes.md)
+  and [docs](docs-sync-report.md) updated. 850 verifies the same tag; it
+  does not cut another release. See [revision history](delivery-revision-record.md).
+
+---
+
+## Historical record · DR-001 (beta.2, superseded)
 
 Windows setup now installs for the signed-in user, checks the folder and
 stops before replacing an all-users copy. To switch, uninstall it once,

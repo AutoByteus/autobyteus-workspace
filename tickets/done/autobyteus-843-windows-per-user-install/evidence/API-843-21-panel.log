@@ -1,0 +1,6 @@
+# API-843-21 / 8a56e6876f / 2026-12-15 14:36:28 UTC / macOS client + Windows x64 WSL2 mirrored
+# Playwright over SSH to test-only CDP: click Nodes then Phone Setup then Advanced, inspect UI and request destinations before showing code
+2026-12-15T14:36:31.959Z Tailscale selected true recommended true green true QR enabled true
+2026-12-15T14:36:31.971Z status Ready: Tailscale is on, on this computer.
+2026-12-15T14:36:31.972Z requests visible on renderer: HTTPS .ts.net status 1 tailnet or LAN IP status 0 Serve status unreadable true
+2026-12-15T14:36:32.123Z Advanced display only: tailscale serve --bg 42817 ; Check that this port is free first: run `tailscale serve status`.

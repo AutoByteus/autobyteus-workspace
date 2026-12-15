@@ -9,6 +9,7 @@
 | ARCH-REV-003 | Round 3: SR-003 delta (UC-5) | SR-003 | Pass | Fail (Design Impact) | 9.75; category 5 = 8 | AR-002, AR-003 |
 | ARCH-REV-004 | Round 4: SR-004 re-review | SR-004 | Fail | Pass | 10; all 10 | AR-002, AR-003 (resolved) |
 | ARCH-REV-005 | Round 5: SR-005 re-review of change 6 (CRR-002 CR-2) | SR-005 | Pass | Pass | 9.95; category 1 = 9.5 | AR-004 (Low) |
+| ARCH-REV-006 | Round 6: SR-006 (ticket round 2), change 7 | SR-006 | Pass | Pass | 9.95; category 1 = 9.5 | AR-005 (Low) |
 
 ## Revision Entries
 
@@ -120,3 +121,25 @@ None.
 - Score change: 10 → 9.95. Category 1: 10 → 9.5 (AR-004).
 - Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
 - Remaining risks or uncertainty: DEC-6's crafted `/32` lease on Windows (recommendation: tell the founder now); phone reachability over Tailscale is untested; FU-843-03.
+
+### ARCH-REV-006 — SR-006: the Tailscale way's readiness on the PC's mirrored node
+
+- Canonical design review report: `tickets/in-progress/autobyteus-843-windows-per-user-install/design-review-report.md` (section "Round 6")
+- Review round and trigger: round 6. SR-006 @ `68cd4edf62` (ticket round 2): on v1.5.18-beta.2 the Tailscale way stays grey on the founder's PC (P-9).
+- Triggering role, report path, and finding IDs: `/solution_designer`; N/A.
+- Relevant solution revision IDs: SR-006
+- Prior authoritative decision: Pass (ARCH-REV-005, 9.95)
+- Current authoritative decision: Pass
+- What changed: design change 7 in `phoneConnectionWays.ts`. With `mirroredEmbedded`, the http Tailscale candidate is not probed. Readiness is the reached `https://` name, otherwise the node-reported http address. One exception rule is shared with `local_network`. REQ-9, AC-9…11, DEC-7, DEC-8 and P-9 are added, and AC-10 tests end to end on the founder's PC.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-004 | Open (Low) | Resolved | SR-005 follow-up | design-spec l.4 lists DEC-6 and P-8 |
+
+- New or remaining finding IDs: AR-005 (Low, category 1: stale title, Basis, Classification evidence, change-6 "no desktop change", the round-1 UC-5 walk line and the scope guardrail).
+- Material classification changes: none (Small / High kept on the package basis).
+- Score change: 9.95 → 9.95. Category 1 = 9.5 (AR-005 replaces AR-004).
+- Recommended recipient: `/implementation_engineer`; then the informational notice to the Solution Designer.
+- Remaining risks or uncertainty: the `https://` probe from Windows is untested (safe fallback); DEC-6 is now also visible in Phone Setup on Windows; FU-843-03.
