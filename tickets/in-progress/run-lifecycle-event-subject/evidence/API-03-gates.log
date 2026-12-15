@@ -1,0 +1,71 @@
+# API-03 Tue Dec 15 20:53:34 UTC 2026 42ecbd99f0 Linux arm64 Node 22.23.5 pnpm 10.28.2, web 10.28.1; iso as API-02
+# pnpm check:module-cycles --ticket
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = bc38f3d7e60bd83edf323e40351dea663ed0bae0
+base:      bc38f3d7e60bd83edf323e40351dea663ed0bae0
+candidate: 42ecbd99f0056f84bca7fdfd497f246fc65f57d1 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2402; depth 1 83/673/71 -> 83/672/70; depth 2 306/1972/112 -> 306/1971/112; depth 3 397/2520/132 -> 397/2519/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1661; depth 1 21/72/11; depth 2 170/982/70; depth 3 213/1232/79
+  total pairs: depth 1 85 -> 84; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: application-orchestration <-> runtime-management
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+exit 0
+# pnpm -C autobyteus-web guard:web-boundary
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> autobyteus@1.5.18-beta.4 guard:web-boundary /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+exit 0
+# pnpm -C autobyteus-web guard:localization-boundary
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> autobyteus@1.5.18-beta.4 guard:localization-boundary /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+exit 0
+# pnpm -C autobyteus-web audit:localization-literals
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+
+> autobyteus@1.5.18-beta.4 audit:localization-literals /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:1184) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0
