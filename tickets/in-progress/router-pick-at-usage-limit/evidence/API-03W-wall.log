@@ -1,0 +1,109 @@
+API-03W | 2026-12-15 685bfede4c E1 | actual clock / held test run creation, not live inference
+At worktree root, extract after marker to autobyteus-server-ts/tests/unit/model-routing/usage-limit-router-deadline-wall.test.ts, run:
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/usage-limit-router-deadline-wall.test.ts --no-watch
+Raw /private/tmp/771-api.KWuxcXXJ/wall.log. Recorder invoked directly as if preselection committed; no actual switch.
+recorder {"at":"2026-12-15T11:42:52.207Z","agentRunId":"writer","agentDefinitionId":"writer","from":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-sol"},"to":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"chosenBy":"person","reason":null,"routerFailure":null,"outcome":"switched","proposedBy":null,"accepted":null}
+read {"before":{"status":"asking","proposal":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"proposedBy":"node_fallback","reason":"the first usable runtime on this node","routerFailure":null},"beforeMs":34004,"atClose":{"status":"ready","proposal":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"sonnet","llmConfig":{}},"proposedBy":"node_fallback","reason":"the first usable runtime on this node","routerFailure":null},"readyMs":40101,"storedAtClose":null}
+release 41001
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":false,"storedMs":41002,"elapsed":41014,"routerFailure":"the Model Router was busy"}
+ ❯ tests/unit/model-routing/usage-limit-router-deadline-wall.test.ts (1 test | 1 failed) 41021ms
+AssertionError: expected null to match object { proposedBy: 'node_fallback', …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Duration  41.86s (transform 225ms, setup 129ms, import 204ms, tests 41.02s, environment 0ms)
+--- temporary diagnostic source ---
+import { PersonSwitchRecorder } from "../../../src/model-routing/services/person-switch-recorder.js";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, expect, it, vi } from "vitest";
+import type { TurnFailureRecord } from "../../../src/agent-execution/turn-failures/turn-failure-records.js";
+import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
+import { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
+import { SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
+import { FallbackChooser } from "../../../src/model-routing/services/fallback-chooser.js";
+import { ProposalLog } from "../../../src/model-routing/stores/proposal-log.js";
+import { nodeFacts, requestFacts, testSessions } from "./model-routing-fixtures.js";
+
+const barrier = () => {
+  let resolve!: () => void;
+  const promise = new Promise<void>(done => { resolve = done; });
+  return { promise, resolve };
+};
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
+
+// autobyteus-771 AR-002: startup and waiting for an answer share one budget. No actual provider or host delay.
+it.each(["starting"])("stores the usage-limit fallback before the card stops asking when the router is %s", async phase => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "proposal-clock-"));
+
+  vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "true");
+  vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
+  vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
+  const started = Date.now();
+  const elapsed = () => Date.now() - started;
+  const untilMs = (ms:number) => new Promise(resolve => setTimeout(resolve, Math.max(0,ms-elapsed())));
+  const data = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", blockedModels: ["gpt-sol"], resetAt: null };
+  const root = { kind: "agent", runId: "writer" } as const;
+  const turn = { ...data, ts: started / 1000, turnId: "turn", errorKind: "usage_limit", code: "LIMIT", message: "weekly limit" } as TurnFailureRecord;
+  const entered = barrier();
+  const ready = barrier();
+  const posted = barrier();
+  const run = { runId: "router", isActive: () => true, getStatusSnapshot: () => ({ status: "idle" }), subscribeToEvents: () => () => {},
+    postUserMessage: async () => { posted.resolve(); return { accepted: true, turnId: null }; } };
+  const agent = new ModelRouterAgent({
+    stateDir: dir, internalWorkspaces: { pathFor: () => dir },
+    agentRuns: {
+      createAgentRun: async () => { entered.resolve(); await ready.promise; return { runId: run.runId } as never; },
+      getAgentRun: () => run as never, resolveCommandReadyAgentRun: async () => run as never,
+    },
+  });
+  const readNodeRuntimes = async () => nodeFacts();
+  const exhaustion = { isExhausted: (runtime: string) => runtime === data.runtimeKind ? { until: "2099-01-01T00:00:00Z" } : null };
+  const router = new ModelRouter({ ...requestFacts, agent, exhaustion, readNodeRuntimes,
+    sessions: testSessions(), statistics: { taskKindsInUse: async () => [] } });
+  const chooser = new FallbackChooser({ readNodeRuntimes, router, exhaustion,
+    history: { launchesOf: async () => [], launchesOfNode: async () => [] } });
+  const log = new ProposalLog({ dir });
+  const service = new SwitchProposals({ chooser, log, failures: { openFailureOf: async () => turn }, failureOf: () => turn,
+    facts: { of: async () => ({ memoryDir: dir, agentDefinitionId: "writer", applicationOwned: false, workspaceRootPath: dir }) } });
+  const card = () => service.proposalFor(root, root.runId, turn.turnId);
+  try {
+    const work = service.propose({ kind: "usage_limit_reached", agentRunId: root.runId, at: new Date(started).toISOString(), data },
+      { agentDefinitionId: "writer", agentName: "Writer", agentDescription: null, runKind: "root_held", workspaceRootPath: dir });
+    await entered.promise;
+    if (phase === "silent") {
+      ready.resolve();
+      await posted.promise;
+    }
+    await untilMs(34_000);
+    const before = await card();
+    const beforeMs = elapsed();
+    await untilMs(40_100);
+    const atClose = await card();
+    const readyMs = elapsed();
+    const storedAtClose = await log.latestFor(root.runId, turn.turnId);
+    const tap = new PersonSwitchRecorder({log, failureOf:()=>turn,
+      facts:{of:async()=>({memoryDir:dir,agentDefinitionId:"writer",applicationOwned:false,workspaceRootPath:dir})},
+      switchRecords:{record:async row=>console.log("recorder",JSON.stringify(row))}});
+    await tap.record({root,agentRunId:root.runId,turnId:turn.turnId,to:atClose.proposal!});
+    console.log("read",JSON.stringify({before,beforeMs,atClose,readyMs,storedAtClose}));
+    await untilMs(41_000);
+    console.log("release",elapsed());
+    ready.resolve();
+    await work;
+    const stored = await log.latestFor(root.runId, turn.turnId);
+    console.info(JSON.stringify({ phase, before: before.status, atClose: atClose.status, storedAtClose: Boolean(storedAtClose),
+      storedMs: stored && Date.parse(stored.at) - started, elapsed: elapsed(), routerFailure: stored?.routerFailure }));
+    expect(before.status).toBe("asking");
+    expect(atClose.status).toBe("ready");
+    expect(storedAtClose).toMatchObject({ proposedBy: "node_fallback", routerFailure: expect.any(String) });
+    expect(Date.parse(stored!.at) - started).toBeLessThan(40_000);
+  } finally {
+    ready.resolve();
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}, 90_000);

@@ -71,3 +71,57 @@ Mean 375/7 = **53.6%** both; no broader run. **Broader validation Required** aft
 **Result: Fail.** Preliminary Implementation Defect, recommended owner implementation_engineer after code_reviewer focused failure-origin review. Not a successful-test review. No prior failures.
 
 Cleanup: isolated MR root clean (API-01 leftover empty); temporary probes removed, source retained only in evidence. Moved both generated untracked application SDK outputs out of the worktree to the mode-700 scratch directory /private/tmp/771-api.KWuxcXXJ with disposable HOME and local logs. No server, browser, user DB or live provider session left by this run. Other roles' uncommitted contract, solution and review files excluded.
+
+## Round 2 — API-REV-002 (current: Fail)
+
+IR-003 cddaee5128 reviewed CRR-004; evidence handoff 685bfede4c. Same E1. Round 1 above historical.
+
+| ID | Boundary / command | Environment | Result | Evidence and signal |
+|---|---|---|---|---|
+| API-02T | Reused same raw parser probe and service regression | E1 | Pass source | IMP-15-refusal.log: 1 passed, editor and writer named, IMP-16-refusal.log 45 passed. Only docs since. API-00/API-01 local retained by delta. |
+| API-02P | Same source chain, diagnostic adjusted for internal field no longer propagated after formatting. Command in evidence. | E1 | Pass | API-02P-fixed.log 1 passed: editor (/editor), writer (/writer) at tool now. |
+| API-03D | Vitest usage-limit-router-deadline, real SwitchProposals → FallbackChooser → ModelRouter/ModelRouterAgent → ProposalLog; synthetic facts, failure, run service and time | E1 | Fail | API-03D-clock.log: 1 pass (silent at 35000 ms), 1 fail (cold absent at 40000 ms, storedMs 41000). |
+| API-03W | Real elapsed time and PersonSwitchRecorder invoked directly; command + reproducer in log | E1; real store, held synthetic run activation, no live inference | Fail | API-03W-wall.log READY 40101 ms with no record; simulated committed tap null/null; write 41002 ms. |
+| API-03D final | Same with in-flight write synchronization | E1 | Fail | API-03D-clock.log final regression: same timestamps. |
+| API-02C | Vitest list MR-05 and paired setup, stale changes, RC-771A/B | E1 | Pass collection | API-02C-round2.log: 10 collected only. |
+| API-00, API-01 local | Round 1 evidence + IMP-17 (server gate before new test edits) | E1 | Reused scope only | No touched local paths except future reset in unselected MR-05. See API-01-local.log; IMP-17-gates.log covers IR-003 only. |
+| API-01 remainder, API-02 built pair | MR-03…09/778, RC-03/771A/771B then wider updated cases | E1 | Next Round | F-771-02 below. Host 1 min load samples 24–55 over threshold 20; project guard precluded build. No proof from stale dist. Use pair command above after rework. |
+| API-03 remainder, API-04 | UL, peer and failed-turn harness updates; isolated live provider | Built server | Next Round | After deadline fix. Verify configured router on/off, late classification, auto path, actual switch attribution and next request. No real usage exhaustion or inference claimed. |
+| API-05, API-06 | Application and delegated roots | Built server | Next Round | After timing fix + API-03 setup. Org task agent/member, standalone task Team, stopped history not proven by a live root. |
+| API-07, API-09 | Two clients, production mobile and isolated desktop | Isolated peers | Next Round | Need corrected clocks, updated web fixtures and built peers. Verify competing taps, stale model, W7, poll and notice. |
+| API-08 | Integration, gates, demo and fresh macOS clone | Final source | Next Round | New fix and test changes pending; no fresh-release proof. |
+
+### F-771-02 — startup can outlive the proposal window
+
+**Fail, reproduced** for UC-001 REQ-003, AR-002, V2, V22 timing invariant, contract §§5–7. The router answer is due 35 s after the failure (not 35 s from startup), leaving 5 s for persistence. The stop-asking behavior itself works. A router already started but silent yields a stored node fallback at +35000 ms. With only run creation held unresolved, the card stops asking at +40000 ms without a stored proposal; the record appears at +41000 ms when creation is released. The timer never bounded that await. API-03D-clock.log also shows the silent-case reason still says “no valid answer within 40 seconds” at +35000; do not treat that text as the clock.
+
+Independent wall clock (API-03W-wall.log): +34004 ms asking; +40101 ms ready, showing a computed node fallback with no failure explanation, log null. Invoking PersonSwitchRecorder directly with this displayed selection as if committed records proposedBy:null/accepted:null. That is expected recorder behavior without a proposal, not a second recorder defect. At +41001 ms the run was released; +41002 ms the proposal appeared with a busy reason. The resulting race can miss feedback and give a later screen a different explanation. No claim that a real provider took 41 s, that a person switched, or that a late model answer was accepted.
+
+**Why:** src/model-routing/services/model-router.ts carry() awaits agent.ensureRun before installing the budget timeout or enqueuing. ModelRouterAgent.ensureOnce awaits the creation or restoration of a command-ready run. AgentRunService.createAgentRun includes preparation and activation; a cold launch is not a guaranteed synchronous operation. When readiness finally resolves, RoutingRequestQueue discards the expired request correctly, but only then can FallbackChooser return and SwitchProposals append. The deadline was passed correctly. This is a startup wait, not a slow disk, missing model, busy CI, or a stale fixture. The durable regression uses the real routing services and disk store, stubbing the agent-run port, failure facts and runtime data. The wall probe uses the same service boundary without a simulated clock. No product edits.
+
+Reproduce at worktree root on Node 22, E1 with private HOME, clean env, installed dependencies and pnpm -C autobyteus-server-ts prepare:source (if needed):
+
+    pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/usage-limit-router-deadline.test.ts --no-watch
+
+Optional wall-clock probe: extract source after marker in API-03W-wall.log as specified in its header and remove after running. No provider required for either. First diagnostic silent double omitted isActive; fixed before comparison. Final regression explicitly drains an observed append before inspecting durable state.
+
+### Acceptance-Criteria Proof — current delta
+
+- **F-771-01 resolved at source**, UC-008 DEC-021: API-02P-fixed.log, IMP-15/16 show both addresses, retry action and no pending ID. Original diagnostic inspected a private field no longer propagated after formatting; moved observation to the pre-format return and kept tool assertion. W11/W12 and paired acceptance still Not Proven; RC-771A now checks addresses, guidance and no false setting claim.
+- **UC-001 REQ-003 fails** timing as above. API-03D silent control proves the normal deadline at this boundary. V2 startup, V22 shared deadline not satisfied; V22 three-way burst itself Not Proven. REQ-004 only direct recorder observation without a stored proposal, not a full switch. V7 restart Not Proven.
+- UC-004 scoped local W9/W18 proof unchanged. Other UC, REQ and V/W statuses from round 1 remain Not Proven for the same reasons, pending outstanding cases above. No user-only or accepted unverified risk.
+- Durable additions: 1e944ab0cf tests/unit/model-routing/usage-limit-router-deadline.test.ts; ed9cd7b0b0 server tests/e2e/{model-routing/model-routing-delegation,remote-collaboration/remote-delegation-two-server}.e2e.test.ts (future reset, RC-04/09/26/39–41, stronger RC-771A and shared approval helper). Collection only on these E2Es. Persisted-data policy unchanged; the proposal store's ordinary current reader was used, not a compatibility branch.
+
+### Confidence and result
+
+| Category | Repository | Final | Basis / remaining proof |
+|---|---:|---:|---|
+| Requirements | 50% | 50% | Explicit refusal fixed, deadline fails. |
+| Directness | 50% | 50% | Real services and store, outstanding actual clients/peers. |
+| Integration realism | 50% | 50% | Wall time confirmed, control over startup, missing live provider and transport. |
+| Environment | 75% | 75% | Isolated current source, not a paired production environment. |
+| Failure/lifecycle | 50% | 50% | Late store reproduced; restart and first action still outstanding. |
+| User surfaces | 50% | 50% | Service card reads, no new browser/app proof. |
+| Durable regressions | 50% | 50% | New red regression; stale UL/browser harness work outstanding. |
+
+**Fail, 53.6%** (375/7 both phases). **Broader validation Required** after rework, not performed. Host load limited heavy runs, not the reason for the failure. No permanent environment exemption needed. Preliminary Implementation Defect for implementation_engineer after code_reviewer focused failure-origin review. Temporary sources removed; test-owned clock state removed by tests. SDK outputs restored to private round-1 scratch after use. No live sessions or process left by this round.
