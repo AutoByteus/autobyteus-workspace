@@ -1,0 +1,18 @@
+# API-04 sdk-proof probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+cd "$R/sdk"
+export RUNNER_TEMP="$R/sdk-runner" REF_TYPE=branch REF_NAME="codex/autobyteus-844-app-runtime-switch"
+mkdir -p "$RUNNER_TEMP"
+python3 - <<'PY'
+from pathlib import Path
+import textwrap, re,os
+job=Path(".github/workflows/release-application-sdk.yml").read_text().split("\n  verify:\n")[1].split("\n  publish:\n")[0]
+parts=[textwrap.dedent(piece[2:] if piece.startswith("|\n") else piece) for piece in re.findall(r"^        run: (\|\n(?:^          .*\n|^\n)+|[^\n]+)",job,re.M)]
+assert len(parts)==7 and parts[1]=="pnpm install --frozen-lockfile" and "--dry-run" in parts[-1]
+for i,text in enumerate(parts):
+    (Path(os.environ["RUNNER_TEMP"])/str(i)).write_text(text)
+PY
+for i in 0 1 2 3 4 5 6; do
+ echo "*** Verify step $i"; uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :
+ bash -e "$RUNNER_TEMP/$i"
+done

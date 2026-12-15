@@ -1,0 +1,18 @@
+# IMP-07a-suite | db7ec490f2 | 2026-12-15T07:42:21Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts test:unit
+# Excerpt of /tmp/etag-111-5hzfkE/IMP-07a-suite.log: target, failing files and cases, cause, totals and exit status.
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts (26 tests) 9854ms
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1634ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2904ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  2246ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts (25 tests) 181ms
+ ❯ tests/architecture/others/web-generated-graphql-current.test.ts (1 test | 1 failed) 196ms
+ FAIL  tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+    [cause]: Error: getaddrinfo EAI_AGAIN registry.npmjs.org
+ ❯ tests/architecture/others/web-generated-graphql-current.test.ts:42:65
+ Test Files  1 failed | 1253 passed | 5 skipped (1259)
+      Tests  1 failed | 10885 passed | 15 skipped (10901)
+   Start at  07:42:22
+   Duration  1265.82s (transform 38.18s, setup 60.07s, import 697.56s, tests 312.77s, environment 79ms)
+# exit 1

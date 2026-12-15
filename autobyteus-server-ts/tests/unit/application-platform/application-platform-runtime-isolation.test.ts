@@ -133,6 +133,7 @@ describe("application platform runtime isolation", () => {
         selectedApplicationIds: new Set([applicationId]),
         computers: { kind: "standalone" },
         workerStderrEcho: null,
+        conversationSwitching: {} as never,
       });
       // Exercise the real startup composition callback, not a mock importer or a
       // full application launch (the latter belongs to API/E2E).
@@ -278,6 +279,7 @@ describe("application platform runtime isolation", () => {
         selectedApplicationIds: new Set(["app-a"]),
         computers: { kind: "standalone" },
         workerStderrEcho: null,
+        conversationSwitching: {} as never,
       });
     }).toThrow(assemblyFailure);
 

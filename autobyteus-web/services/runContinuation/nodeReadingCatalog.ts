@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
+import { agentRuntimeName, switchableModels } from '@autobyteus/agent-presentation-contracts';
 import {
   matchesModelQuery,
   toChatModelOption,
@@ -9,7 +9,7 @@ import {
   type ChatModelOption,
   type ChatRuntimeOption,
 } from '~/composables/chat/useChatModelCatalog';
-import type { AvailableAgentRuntimesReport, AvailableModel } from '~/types/availableAgentRuntimes';
+import type { AvailableAgentRuntimesReport } from '~/types/availableAgentRuntimes';
 
 /** The launch a turn failed on (autobyteus-83): never offered again by the picker. */
 export interface FailedLaunch {
@@ -17,31 +17,11 @@ export interface FailedLaunch {
   llmModelIdentifier: string;
 }
 
-const optionOf = (runtimeKind: string, providerName: string, model: AvailableModel): ChatModelOption => toChatModelOption({
-  runtimeKind, llmModelIdentifier: model.id, providerName, catalogModel: { modelIdentifier: model.id, name: model.name },
-});
-
-/**
- * The models that can run now, as the model menu's rows (autobyteus-83 REQ-009, RI-1): the node's reading, without a model
- * it reports blocked, without the model the turn failed on, and without a runtime or provider whose models it could not read
- * ("unknown: …" holds none). A runtime with no model left is not listed at all.
- */
-export const switchableModels = (report: AvailableAgentRuntimesReport, failed: FailedLaunch): ChatModelOption[] => {
-  const options: ChatModelOption[] = [];
-  for (const entry of report.agentRuntimes) {
-    const pools = 'providers' in entry
-      ? entry.providers.map((provider) => ({ providerName: provider.provider, models: provider.models }))
-      : [{ providerName: agentRuntimeName(entry.runtime), models: entry.models }];
-    for (const pool of pools) {
-      if (typeof pool.models === 'string') continue;
-      for (const model of pool.models) {
-        if (model.blocked || (entry.runtime === failed.runtimeKind && model.id === failed.llmModelIdentifier)) continue;
-        options.push(optionOf(entry.runtime, pool.providerName, model));
-      }
-    }
-  }
-  return options;
-};
+/** The shared rule supplies the rows. Labels and menu metadata are the web's. */
+export const switchableChatOptions = (report: AvailableAgentRuntimesReport, failed: FailedLaunch): ChatModelOption[] =>
+  switchableModels(report, failed).map(({ runtimeKind, llmModelIdentifier, providerName, name }) => toChatModelOption({
+    runtimeKind, llmModelIdentifier, providerName, catalogModel: { modelIdentifier: llmModelIdentifier, name },
+  }));
 
 /**
  * The picker's source for the product's model menu (autobyteus-83 DS-008): the same shape the chat's own catalog has, over a

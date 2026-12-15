@@ -1,4 +1,4 @@
-import type { ApplicationAgentTargetAddress } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentConversationModel } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationAgentConnection } from "../application-agent-connection.js";
 import type { ApplicationClient } from "../application-client.js";
 import { CONVERSATION_PAGE_EXPIRED } from "../application-agent-conversation-client.js";
@@ -6,35 +6,20 @@ import {
   AgentChatModel,
   defaultErrorDescription,
   historyToItems,
-  type AgentChatErrorDescription,
   type AgentChatStep,
 } from "./agent-chat-model.js";
+import {
+  switchingOffered, switchOutcome, continueOutcome, modelRef,
+  type AgentChatConversation, type ContinueInput, type ContinueResult,
+} from "./conversation-actions.js";
 import { ensureAgentChatStyles } from "./agent-chat-styles.js";
 import { createAgentChatView, type AgentChatView } from "./agent-chat-view.js";
-
-/** One agent conversation the panel shows, and how the app sends to it and stops it. */
-export type AgentChatConversation = {
-  address: ApplicationAgentTargetAddress;
-  /** Sends a message. Default: `agentCommunication.reopen(address)`, connect, then the connection's `sendInput`. */
-  send?: (text: string) => Promise<void>;
-  /** Stops the agent's current turn. Default: `agentCommunication.interrupt(address)`. */
-  stop?: () => Promise<void>;
-  /** A step's words for a tool call. Default: the tool's name. */
-  describeStep?: (step: AgentChatStep) => string;
-  /** How a person's stored message shows (`isFirst`: the conversation's first). Default: its text. */
-  presentUserMessage?: (message: { text: string; isFirst: boolean }) => string;
-  /**
-   * The error box's title and reason for a refused send (`during: "send"`) or a failed turn (`"turn"`). Default:
-   * "The agent couldn't start" / "The agent couldn't finish", with the node's reason.
-   */
-  describeError?: (error: { message: string; during: "send" | "turn" }) => AgentChatErrorDescription;
-};
 
 export type AgentChatOptions = {
   client: ApplicationClient;
   /** The agent's name, in the header and the empty state. */
   agentName: string;
-  /** One line under the name: what this conversation is about. */
+  /** Beside the name: what this conversation is about. */
   subtitle?: string;
   placeholder?: string;
   /** Up to four messages offered in an empty conversation; a tap sends one. */
@@ -77,6 +62,12 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
   let conversation: AgentChatConversation | null = null;
   let model = new AgentChatModel(presentersOf(null));
   let generation = 0;
+  let latestRead = 0;
+  let launch: ApplicationAgentConversationModel | null = null;
+  const readFacts = (page: Awaited<ReturnType<typeof agent.readConversation>>) => {
+    launch = "version" in page ? page.model : null;
+    model.switching = switchingOffered(conversation, page);
+  };
   let connection: ApplicationAgentConnection | null = null;
   let releaseConnection: Array<() => void> = [];
   let loaded = false;
@@ -89,6 +80,45 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
 
   const view: AgentChatView = createAgentChatView(doc, {
     ...options,
+    switching: {
+      offered: () => model.switching,
+      launch: () => launch,
+      runnableModels: async (turnId) => agent.switchOptions(conversation!.address, turnId),
+      switchModel: async (from, to) => {
+        const mine = generation;
+        try {
+          const result = await agent.switchModel(conversation!.address, { from: modelRef(from), to, turnId: null });
+          if (mine === generation && result.outcome === "SWITCHED") {
+            if (!conversation!.address.memberAddress) disconnect();
+            await settle(true);
+          }
+          return switchOutcome(result);
+        } catch (error) {
+          return { outcome: "switch_refused", reason: messageOf(error) };
+        }
+      },
+      continueTurn: async (failure, switchTo) => {
+        const current = conversation!;
+        const mine = generation;
+        const input = { turnId: failure.turnId, from: modelRef(failure), switchTo };
+        try {
+          const result = await (current.continueTurn ? current.continueTurn(input) : defaultContinue(current, input));
+          const outcome = continueOutcome(result);
+          if (mine !== generation) return outcome;
+          if (result.switched?.outcome === "SWITCHED" && current.continueTurn && !current.address.memberAddress) disconnect();
+          if (result.continued?.outcome === "ACCEPTED") {
+            model.working = true;
+            draw();
+            if (current.continueTurn) await connect().catch(() => undefined);
+          }
+          // Catch fast turns, other devices' claims and a switch that committed even if the continue was refused.
+          if (mine === generation) await settle(true);
+          return outcome;
+        } catch (error) {
+          return switchTo ? { outcome: "switch_refused", reason: messageOf(error) } : { outcome: "not_accepted" };
+        }
+      },
+    },
     onSubmit: (text) => { void sendText(text); },
     onStop: () => { void stop(); },
     onRetry: (text) => { void sendText(text); },
@@ -125,16 +155,18 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     const current = conversation;
     const mine = generation;
     if (!current) return;
+    const read = ++latestRead;
     const settledTurn = model.turn;
     try {
       const page = await agent.readConversation(current.address);
-      if (mine !== generation) return;
+      if (mine !== generation || read !== latestRead) return;
+      readFacts(page);
       const ids = new Set(page.entries.map((entry) => entry.entryId));
       const older = page.earlier === null ? [] : model.items.filter((item) => item.from === "history" && !ids.has(item.id));
       model.settle(page.entries, page.earlier === null, settledTurn, older);
       if (older.length === 0) earlier = page.earlier;
       ended = page.ended;
-      if (catchUp || !connection) {
+      if (model.turn === settledTurn && (catchUp || !connection)) {
         model.working = page.working;
         if (!page.working) model.endTurn();
       }
@@ -187,6 +219,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     try {
       const page = await agent.readConversation(current.address);
       if (mine !== generation) return;
+      readFacts(page);
       model.items = historyToItems(page.entries, presentersOf(current), page.earlier === null);
       model.working = page.working;
       earlier = page.earlier;
@@ -219,6 +252,22 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
       }
     } finally {
       if (mine === generation) { loadingEarlier = false; draw(false); }
+    }
+  }
+
+  async function defaultContinue(current: AgentChatConversation, input: ContinueInput): Promise<ContinueResult> {
+    const { address } = current;
+    const { turnId, from, switchTo } = input;
+    const mine = generation;
+    const switched = switchTo ? await agent.switchModel(address, { from, to: switchTo, turnId }) : null;
+    if (switched && switched.outcome !== "SWITCHED") return { switched, continued: null };
+    try {
+      if (mine === generation && switched && !address.memberAddress) disconnect();
+      await agent.reopen(address);
+      if (mine === generation) await connect();
+      return { switched, continued: await agent.continueTurn(address, turnId) };
+    } catch (error) {
+      return { switched, continued: { outcome: "NOT_ACCEPTED", reason: messageOf(error) } };
     }
   }
 
@@ -268,6 +317,7 @@ export function mountAgentChat(options: AgentChatOptions): AgentChatHandle {
     generation += 1;
     disconnect();
     conversation = next;
+    launch = null;
     model = new AgentChatModel(presentersOf(next));
     earlier = null;
     loadingEarlier = false;

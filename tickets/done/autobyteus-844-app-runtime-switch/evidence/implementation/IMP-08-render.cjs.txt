@@ -1,0 +1,98 @@
+// IMP-08 | 2026-12-15 | macOS Node 22.23.1 | SDK 971448af50 + Lead Radar 81d0c87 | save as .cjs, run with node from the SDK repository root
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require(path.resolve('autobyteus-web/node_modules/playwright-core'));
+const { APPLICATION_AGENT_COMMUNICATION_PROTOCOL: protocol } = require(path.resolve('autobyteus-application-sdk-contracts/dist/index.js'));
+const ui = path.resolve('../autobyteus-844-lead-radar/dist/importable-package/applications/lead-radar/ui');
+const settings = {draftTone:'friendly', disclosureName:null, platforms:['reddit','hackernews'], maxLeads:20, tavilyKey:'set'};
+const search = {searchId:'s1', request:'cal.com', status:'done', stage:'writing_drafts', createdAt:'2026-12-15T10:00:00Z',finishedAt:'2026-12-15T10:05:00Z',failureKind:null,failureMessage:null, settings, profile:null,queriesRun:[],leads:[],companies:[],working:false,conversation:{bindingId:'b1'},leadCount:0};
+const bootstrap={contractVersion:'1',application:{applicationId:'bundle-app__pkg__lead-radar',localApplicationId:'lead-radar',packageId:'pkg',name:'Lead Radar'},transportPaths:{backendBasePath:'/_autobyteus/backend', backendNotificationsPath:null, backendWebSocketBasePath:null,agentCommunicationWebSocketBasePath:'/_autobyteus/agent'}};
+const codex={runtimeKind:'codex_app_server',runtimeName:'Codex App Server',llmModelIdentifier:'gpt-5.6-sol',modelName:'GPT-5.6 Sol',llmConfig:null};
+const claude={runtimeKind:'claude_agent_sdk',runtimeName:'Claude Agent SDK',llmModelIdentifier:'claude-opus-4-5',modelName:'Claude Opus 4.5',llmConfig:null};
+const toOption=({llmConfig,...m})=>({...m,providerName:m.runtimeName,settings:[{name:'reasoning_effort',type:'string',values:['low','medium','high'],default:'medium'}]});
+const address = {bindingId:'b1',memberAddress:null};
+const event=(id,kind,fields)=>({entryId:'e'+id,turnId:'t'+id,at:'2026-12-15T10:02:01Z',kind,...fields});
+const error={runtimeKind:codex.runtimeKind,runtimeName:codex.runtimeName,llmModelIdentifier:codex.llmModelIdentifier,usageLimit:true,resetsAt:'2026-12-19T10:26:00Z',continuable:true};
+const entry=event(2,'TURN_FAILURE',{message:'You have reached the weekly usage limit. Try again on Dec 19.',failure:error});
+const result={outcome:'SWITCHED',reason:null};
+(async()=>{
+const browser=await chromium.launch({headless:true});
+try {
+for(const width of [1440,390,320]) {
+  const page=await browser.newPage({viewport:{width,height:width===1440?900:844},reducedMotion:'reduce',locale:'en-US',timezoneId:'Europe/Berlin'});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  const history={version:2,model:codex,entries:[event(1,'USER_MESSAGE',{text:'Find five more leads from last month.'}),entry],address,working:false,ended:true,earlier:null};
+  const calls=[];
+  await page.routeWebSocket('**/*',ws=>{ws.send(JSON.stringify({protocol,type:'READY',address}));});
+  await page.route('**/*',async r=>{
+    const url=new URL(r.request().url()), name=url.pathname.split('/').pop();
+    if(['','app.js','styles.css'].includes(name))return r.fulfill({path:path.join(ui,name||'index.html')});
+    if(name==='bootstrap')return r.fulfill({json:bootstrap});
+    if(name==='getSettings')return r.fulfill({json:{result:settings}});
+    if(name==='listSearches')return r.fulfill({json:{result:[search]}});
+    if(name==='getSearch')return r.fulfill({json:{result:search}});
+    if(name==='b1'&&url.searchParams.get('version')==='2')return r.fulfill({json:history});
+    if(name==='switch-options'){
+      const failed=url.searchParams.has('turn');
+      return r.fulfill({json:{models:(failed?[claude]:[codex,claude]).map(toOption),suggested:failed?{runtimeKind:claude.runtimeKind,llmModelIdentifier:claude.llmModelIdentifier,llmConfig:null}:null}});
+    }
+    if(name==='continueChat'){
+      calls.push(r.request().postDataJSON().input);
+      history.model=claude;
+      history.entries[1]={...entry,failure:{...error,continuable:false,resetsAt:null}};
+      history.entries.push(event(3,'NOTICE',{notice:'MODEL_CHANGED',text:'Agent runtime changed from Codex App Server (gpt-5.6-sol) to Claude Agent SDK (claude-opus-4-5).'}),event(4,'NOTICE',{notice:'CONTINUED',text:''}),event(5,'AGENT_TEXT',{text:'I’ll continue the search from the last result.'}));
+      return r.fulfill({json:{result:{switched:result,continued:{outcome:'ACCEPTED',reason:null}}}});
+    }
+    if(name==='model'){history.model=codex; calls.push(r.request().postDataJSON());return r.fulfill({json:result});}
+    errors.push('unhandled: '+url.pathname);return r.fulfill({status:404});
+  });
+  const by=id=>page.getByTestId('agent-chat-'+id);
+  const snap=async label=>{
+    const panel=page.locator('.abc-panel');
+    const over=await panel.evaluate(p=>[p.scrollWidth-p.clientWidth,...[...p.querySelectorAll('.abc-picker,.abc-btn,.abc-layer,.abc-failure-actions')].map(e=>e.scrollWidth-e.clientWidth)]);
+    assert(Math.max(...over)<=1,label+' overflow: '+over);
+    if(width!==320)await panel.screenshot({path:'/tmp/844-'+width+'-'+label+'.png',animations:'disabled'});
+  };
+  try{
+    await page.goto('http://fixture.test/');
+    await by('launcher').click();
+    await by('continue').waitFor();
+    assert.match(await by('turn-failure').innerText(),/Resets at Dec 19, 11:26 AM/);
+    await snap('card');
+    await by('switch-model').click();
+    await by('picker-submit').waitFor();
+    await snap('picker');
+    await by('picker-model').click();
+    assert.equal(await page.getByRole('option').count(),1);
+    await page.getByRole('option').click();
+    await page.locator('.abc-select-compact').click();
+    await page.getByRole('option',{name:'High'}).click();
+    await by('picker-submit').click();
+    await by('notice').last().waitFor();
+    assert.equal(await by('notice').count(),2);
+    assert.equal(await by('continue').count(),0);
+    assert.equal(calls[0].switchTo.llmConfig.reasoning_effort,'high');
+    await snap('continued');
+    await by('model').click();
+    await by('picker-model').waitFor();
+    assert.equal(await by('picker-submit').count(),0);
+    await page.keyboard.press('Escape');
+    assert.equal(await by('model-layer').count(),0);
+    assert(await by('model').evaluate(e=>e===document.activeElement));
+    await by('model').click();
+    await by('picker-model').click();
+    await snap('header');
+    await page.getByRole('option',{name:/GPT/}).click();
+    await by('picker-submit').click();
+    await by('model-layer').waitFor({state:'hidden'});
+    assert.match(await by('model').innerText(),/GPT/);
+    assert.equal(calls[1].turnId,null);
+    assert.deepEqual(errors,[]);
+    console.log(width,'passed: limit/reset, picker, high, continue command, both notices, Escape focus, header switch; no overflow or page errors');
+  }catch(e){console.error((await page.locator('body').innerText()).slice(-800),errors);throw e;}
+  await page.close();
+}
+}finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1;});

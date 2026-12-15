@@ -1,0 +1,18 @@
+# API-06 web-deps Tue Dec 15 07:44:17 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i pnpm --filter ./autobyteus-web... install --frozen-lockfile --offline --child-concurrency=1 --store-dir /Users/normy/Library/pnpm/store/v10
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+.                                        |    +1223 ++++++++++++++++++++++++++++
+Progress: resolved 1223, reused 1220, downloaded 0, added 163
+Progress: resolved 1223, reused 1220, downloaded 0, added 427
+Progress: resolved 1223, reused 1220, downloaded 0, added 847
+Progress: resolved 1223, reused 1220, downloaded 0, added 1092
+Progress: resolved 1223, reused 1220, downloaded 0, added 1223, done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 5.7s using pnpm v10.28.2
+# exit 0

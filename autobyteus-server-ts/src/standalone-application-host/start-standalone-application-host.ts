@@ -78,6 +78,8 @@ import { readPendingRuntimeHandover } from "../agent-memory/services/runtime-han
 import { RuntimeSwitchRecorder } from "../agent-memory/services/runtime-switch-recorder.js";
 import { RuntimeHandoverNoticeService } from "../runtime-handover-notices/services/runtime-handover-notice-service.js";
 import { AgentRunMemoryRecorder } from "../agent-memory/services/agent-run-memory-recorder.js";
+import { TurnFailureClaims } from "../agent-execution/turn-failures/turn-failure-claims.js";
+import { standaloneConversationSwitchSources } from "../compositions/conversation-switch-sources-composition.js";
 
 const logger = createServerLogger("standalone.application-host");
 
@@ -235,11 +237,12 @@ export const startStandaloneApplicationHost = async (
       // No credential proxy on this host: its runs use no integration.
       integrationRunAccess: null,
     });
+    // Application runs record their failed turns too (autobyteus-83); the application continues them (autobyteus-844).
+    const memoryRecorder = new AgentRunMemoryRecorder();
     processRunSupervisor =
       createProcessRunSupervisor({
         memoryDir: processResources.appConfig.getMemoryDir(),
-        // Application runs record their failed turns too; nothing continues them here (autobyteus-83).
-        memoryRecorder: new AgentRunMemoryRecorder(),
+        memoryRecorder, turnFailureClaims: new TurnFailureClaims(memoryRecorder),
         contextFilePathEnvironment,
         agentDefinitionService: hostDefinitionServices.agentDefinitionService,
         agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,
@@ -264,7 +267,7 @@ export const startStandaloneApplicationHost = async (
           ...platformNotices.sources, taskSide.agentActivity,
         ]),
         definitionChanges: hostDefinitionServices.agentDefinitionChanges, teamChangeNotices: platformNotices.teamChangeNotices,
-        // The fresh-session steps of a session renewal. No switch is offered here: this host serves no run-selection surface.
+        // The fresh-session steps of a session renewal and of the application's runtime switch (autobyteus-844).
         runtimeSwitching: { memory: new RuntimeSwitchRecorder() },
         // No peer nodes on this host (ARCH-REV-027; autobyteus-500 FU-011): its file transfer refuses any file.
         remoteChannel: () => null,
@@ -312,6 +315,9 @@ export const startStandaloneApplicationHost = async (
       computers: { kind: "standalone" },
       // The host's stderr is the `dev`/`start` terminal: a handler's stack shows there (autobyteus-810, DS-005).
       workerStderrEcho: process.stderr,
+      conversationSwitching: standaloneConversationSwitchSources({
+        codexClientManager: getCodexAppServerClientManager(), memoryDir: processResources.appConfig.getMemoryDir(),
+      }),
     });
     releaseApplicationHost = applicationHost.bind(applicationRuntime.hostManagement);
     app = await buildStandaloneApplicationServer({

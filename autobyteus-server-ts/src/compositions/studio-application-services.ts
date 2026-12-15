@@ -19,6 +19,7 @@ import { getCodexAppServerClientManager } from "../runtime-management/codex/clie
 import { LLMFactory } from "autobyteus-ts/llm/llm-factory.js";
 import type { WorkspaceManager } from "../workspaces/workspace-manager.js";
 import type { AgentProviderFactoryBuilder } from "../agent-execution/providers/agent-provider-factory-builder.js";
+import { studioConversationSwitchSources } from "./conversation-switch-sources-composition.js";
 
 /**
  * The Studio's application side: its application platform runtime (with the Studio's computers, autobyteus-752) and
@@ -65,6 +66,7 @@ export const createStudioApplicationServices = (input: {
     runLookupStore: input.runLookupStore,
     // Studio's stderr is the desktop's server log: handler stacks stay in each worker log (autobyteus-810, DEC-008).
     workerStderrEcho: null,
+    conversationSwitching: studioConversationSwitchSources(),
   });
   const { packageCommandService, applicationListingService } = composeNodeApplicationPackages({
     dataDir: input.appConfig.getAppDataDir(), registry: input.packages.packageRegistryService, provider: input.packages.bundleProvider,

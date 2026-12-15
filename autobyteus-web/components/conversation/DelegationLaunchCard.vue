@@ -82,7 +82,7 @@ import { peerModelSettings } from '~/services/delegationCard/peerModelSettings';
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog';
 import { useLocalization } from '~/composables/useLocalization';
 import { isMobileRemoteAccessRuntime } from '~/utils/remoteAccess/mobileRuntime';
-import { switchableModels } from '~/services/runContinuation/nodeReadingCatalog';
+import { switchableChatOptions } from '~/services/runContinuation/nodeReadingCatalog';
 import {
   cancelPendingRemoteStart, PENDING_START_POLL_MS, readPendingRemoteStart, readRemoteLaunchOptions, startPendingRemoteStart,
   type ChosenRemoteLaunch, type PendingRemoteStart, type PendingStartAction,
@@ -177,7 +177,7 @@ const readOptions = async () => {
   optionsLoading.value = true;
   const answer = await readRemoteLaunchOptions(props.pendingStartId);
   if (disposed) return;
-  options.value = answer.report ? switchableModels(answer.report, { runtimeKind: '', llmModelIdentifier: '' }) : [];
+  options.value = answer.report ? switchableChatOptions(answer.report, { runtimeKind: '', llmModelIdentifier: '' }) : [];
   optionsError.value = answer.report ? '' : answer.error ?? '';
   optionsLoading.value = false;
 };

@@ -1,0 +1,109 @@
+# IMP-06 — the picked groups on the committed tree (server layers of remote-access, node-access, remote-collaboration; every layer of others except its browser probe)
+# command: groups.sh (copy: IMP-06-groups.sh); commit 92f464617c; macOS 26.5.2 arm64, Node v22.23.1, env -i with scratch HOME and TMPDIR; 2026-12-15
+# Read with IMP-08 and IMP-09: three results here are not failures of the change. (1) server-unit: 1 test timed out at 5 s under load 65 (tests/architecture/others/tracked-imports.test.ts); it passes alone, IMP-08. (2) server-e2e: 11 files failed because the suites need the built server (TEST_SERVER_BUILD_REQUIRED); with the server built they pass, IMP-09. (3) the native-input-history harness fails to load on the ticket base too (FU-843-04), IMP-08. The layer output was cut to its last lines by the script; IMP-08 and IMP-09 show the full lists.
+# 2026-12-15T09:00:08Z macOS 26.5.2 arm64 Node v22.23.1 load 65.13 61.80 55.36
+# commit 92f464617ccc6df15730347990c607f4e7928b6b; uncommitted source: 
+# picks: remote-access, node-access, remote-collaboration, others (server layers of the three feature groups; every layer of others except the browser probe)
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+-- server-unit (remote-access, node-access, remote-collaboration, others): 125 files
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <files> --no-watch --maxWorkers=2
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts
+AgentFactory (Singleton) initialized.
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout.test.ts (1 test) 2ms
+ ✓ tests/unit/test-setup/test-environment-isolation.test.ts (2 tests) 5ms
+ ✓ tests/unit/remote-access/local-trust.test.ts (12 tests) 9ms
+ ✓ tests/unit/remote-access/ip-address-ranges.test.ts (2 tests) 3ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 3ms
+ ✓ tests/unit/e2e-helpers/in-process-server-hook-timeout-default.test.ts (1 test) 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/others/tracked-imports.test.ts:25:3
+     23|   });
+     24|
+     25|   it("finds no tracked code importing an untracked file in this reposi…
+       |   ^
+     26|     const result = runCheck(REPOSITORY_ROOT);
+     27|     expect(result.stdout + result.stderr).toContain("Tracked-import ch…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed | 124 passed (125)
+      Tests  1 failed | 1008 passed (1009)
+   Start at  10:00:12
+   Duration  123.27s (transform 13.21s, setup 7.13s, import 57.30s, tests 44.01s, environment 8ms)
+exit 1
+-- server-e2e (remote-access, node-access, remote-collaboration): 24 files
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <files> --no-watch --maxWorkers=2   (this shell is already env -i)
+ ❯ waitForEvent tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts:111:13
+    109|     if (worker.spawnError) throw worker.spawnError;
+    110|     if (worker.child.exitCode !== null) {
+    111|       throw new Error(
+       |             ^
+    112|         `${worker.name} exited before ${type}.\n${workerEvidence(worke…
+    113|       );
+ ❯ tests/e2e/secret-management/node-access/secret-vault-independent-process-initialization.e2e.test.ts:166:7
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+ FAIL  tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts > server restart one-database secret-vault lifecycle > materializes the immutable template, migrates, and reopens value-free
+Error: TEST_SERVER_BUILD_REQUIRED
+ ❯ stableError ../test-support/live-e2e/test-runtime-bootstrap.mjs:49:17
+     47|
+     48| const stableError = (code) => {
+     49|   const error = new Error(code);
+       |                 ^
+     50|   error.code = code;
+     51|   return error;
+ ❯ startBuiltTestServer ../test-support/live-e2e/test-runtime-bootstrap.mjs:313:47
+ ❯ tests/e2e/secret-management/node-access/server-restart-secret-lifecycle.e2e.test.ts:90:31
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+ Test Files  11 failed | 5 passed | 8 skipped (24)
+      Tests  5 failed | 48 passed | 123 skipped (176)
+   Start at  10:02:19
+   Duration  45.47s (transform 14.41s, setup 1.31s, import 34.14s, tests 6.63s, environment 1ms)
+exit 1
+-- server-integration (the two files that read the classifier's neighbours or the whole tree: 2 files; the five credential-proxy files read nothing of change 6)
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <files> --no-watch
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+Database reset successful
+The following migration(s) have been applied:
+migrations/
+ ↓ tests/integration/private-network/local-network-mdns.integration.test.ts (1 test | 1 skipped)
+ ✓ tests/integration/others/prompt-engineering-removal.integration.test.ts (1 test) 2ms
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 1 skipped (2)
+   Start at  10:03:09
+   Duration  1.13s (transform 229ms, setup 300ms, import 67ms, tests 2ms, environment 0ms)
+exit 0
+-- others scripts-node
+$ nice -n 10 node --test <files>
+# tests 116
+# pass 116
+# fail 0
+# cancelled 0
+# skipped 0
+exit 0
+-- others package:autobyteus-ts
+$ nice -n 10 pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+exit 0
+-- others web-nuxt
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt <files> --run --maxWorkers=2
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+exit 0
+-- others harness (conversation-order, native-input-history)
+$ nice -n 10 pnpm test:conversation-order ; pnpm test:native-input-history
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+exit 0
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+ Test Files  1 failed (1)
+      Tests  no tests
+exit 1
+-- not run: others web-probe (autobyteus-web/tests/e2e/others/native-video-node.mjs): a browser probe; it reads nothing the server change touches

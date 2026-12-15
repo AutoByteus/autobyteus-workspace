@@ -1,0 +1,26 @@
+# API-02 sibling.py probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+from pathlib import Path
+src=Path('check/autobyteus-server-ts/tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts')
+s=src.read_text().replace('    const dist = path.join(built.applicationRoot', '''    const team=path.join(built.applicationRoot,"agent-teams","probe-team");
+    const config=path.join(team,"team-config.json");
+    const c=JSON.parse(fs.readFileSync(config,"utf8"));
+    c.members.push({memberName:"sibling",ref:"sibling",refScope:"team_local"});
+    fs.writeFileSync(config,JSON.stringify(c));
+    fs.cpSync(path.join(team,"agents","probe"),path.join(team,"agents","sibling"),{recursive:true});
+    const md=path.join(team,"agents","sibling","agent.md");
+    fs.writeFileSync(md,fs.readFileSync(md,"utf8").replace("Probe Agent","Sibling Agent"));
+    const dist = path.join(built.applicationRoot''')
+s=s.replace('      const requests = model.requests.length;\n      await expect(page(bindingId, "/model", MEMBER', '''      const sibling=()=>read(bindingId,2,"/sibling");
+      const initial=await sibling();
+      expect(initial.model).toMatchObject(CODEX);
+      expect(initial.entries).toHaveLength(0);
+      console.log("SIBLING before",initial.model.runtimeKind,initial.entries.length);
+      const requests = model.requests.length;
+      await expect(page(bindingId, "/model", MEMBER''')
+s=s.replace('      const after = await read(bindingId, 2, MEMBER);','''      const after = await read(bindingId, 2, MEMBER);
+      const other=await sibling();
+      console.log("SIBLING after",other.model.runtimeKind,other.entries.length,"target",after.model.runtimeKind,after.entries.length);
+      expect(other.model).toEqual(initial.model);
+      expect(other.entries).toEqual(initial.entries);''')
+assert "const sibling=" in s
+src.with_name('sibling.e2e.test.ts').write_text(s)

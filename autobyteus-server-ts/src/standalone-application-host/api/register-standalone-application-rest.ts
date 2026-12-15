@@ -14,6 +14,7 @@ import { sendApplicationComputerList } from "../../api/rest/application-page-com
 import {
   sendApplicationAgentConversation,
   type ApplicationAgentConversationRestContract,
+  type ApplicationAgentConversationQuery,
   type ApplicationAgentConversationRouteAction,
 } from "../../api/rest/application-page-agent-conversations.js";
 import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
@@ -59,17 +60,21 @@ export const registerStandaloneApplicationRest = async (
   });
   app.get("/_autobyteus/computers", async (_request, reply) =>
     sendApplicationComputerList(reply, dependencies.computers, applicationId));
-  type ConversationRoute = { Params: { bindingId: string }; Querystring: { member?: string; before?: string } };
+  type ConversationRoute = { Params: { bindingId: string }; Querystring: ApplicationAgentConversationQuery };
   const conversation = (action: ApplicationAgentConversationRouteAction) =>
-    async (request: { params: ConversationRoute["Params"]; query: ConversationRoute["Querystring"] }, reply: FastifyReply) => {
+    async (request: { params: ConversationRoute["Params"]; query: ConversationRoute["Querystring"]; body?: unknown }, reply: FastifyReply) => {
       await dependencies.lifecycle.awaitReady();
       return sendApplicationAgentConversation(reply, dependencies.agentConversations, action, applicationId, {
-        bindingId: request.params.bindingId, member: request.query.member, before: request.query.before,
+        ...request.query, bindingId: request.params.bindingId, body: request.body,
       });
     };
-  app.get<ConversationRoute>("/_autobyteus/agent-conversations/:bindingId", conversation("read"));
-  app.post<ConversationRoute>("/_autobyteus/agent-conversations/:bindingId/reopen", conversation("reopen"));
-  app.post<ConversationRoute>("/_autobyteus/agent-conversations/:bindingId/interrupt", conversation("interrupt"));
+  const conversationBase = "/_autobyteus/agent-conversations/:bindingId";
+  app.get<ConversationRoute>(conversationBase, conversation("read"));
+  app.get<ConversationRoute>(`${conversationBase}/switch-options`, conversation("switch-options"));
+  app.post<ConversationRoute>(`${conversationBase}/reopen`, conversation("reopen"));
+  app.post<ConversationRoute>(`${conversationBase}/interrupt`, conversation("interrupt"));
+  app.post<ConversationRoute>(`${conversationBase}/model`, conversation("model"));
+  app.post<ConversationRoute>(`${conversationBase}/continue`, conversation("continue"));
   app.get("/_autobyteus/bootstrap", async (_request, reply) => {
     try {
       return reply.send(await bootstrapService.getBootstrap());

@@ -1,0 +1,33 @@
+# API-03 Tue Dec 15 11:52:36 UTC 2026 | macOS arm64 v22.23.1 34c905e7af / e395d8e | scratch app: env -i HOME=<scratch> TMPDIR=<scratch> PATH LANG AUTOBYTEUS_SERVER_DIR=<built branch> nice -n 19 node_modules/.bin/vite-node proof.ts
+(node:93498) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+setup clean true
+setup SECRET test.tavily.api-key true
+status clean true
+status CONFIGURED test.tavily.api-key true
+zero placeholder matches in stdout + stderr true
+zero placeholder matches in model requests true
+model requests 6 exit 0
+live script exit true
+nonempty server log; zero placeholder matches true
+no output redaction needed true
+2026-12-15T11:52:41.266Z node up http://127.0.0.1:64186 runtime=native tavily=vault-stub
+put slot 200
+set key 200
+2026-12-15T11:52:42.018Z startSearch 200
+2026-12-15T11:52:46.033Z done stage=writing_drafts kind=- leads=1 companies=0 drafts=1 tavilyCalls=3
+INSPECT search {"status":"done","failureKind":null,"failureMessage":null,"working":false,"bindingId":"present"}
+tavily calls 3
+the key found in node output or responses: false
+cleaned
+configured and started on native vault-stub true
+unredacted node output + captured responses clean true
+received stub summary true
+observations [{"path":"/extract","authorizationIsKey":true},{"path":"/search","authorizationIsKey":true},{"path":"/search","authorizationIsKey":true}]
+all stub calls carry expected Bearer true
+both routes exercised true
+final {"status":"done","leads":1,"drafts":1,"failureKind":null}
+completed with verified lead and draft true
+search scratch removed true
+model closed and disposable vault removed true
+exit 0

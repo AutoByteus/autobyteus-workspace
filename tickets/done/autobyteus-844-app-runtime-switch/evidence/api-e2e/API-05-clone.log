@@ -1,0 +1,19 @@
+# API-05 clone Tue Dec 15 08:11:04 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i git -c pack.threads=1 clone --quiet --no-local --depth=1 /private/tmp/ab844-api.qVaOwy/sdk /private/tmp/ab844-api.qVaOwy/mac
+Note: switching to 'ef8b56b473cd08822beafaf3cd44dbee41a5e313'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# exit 0

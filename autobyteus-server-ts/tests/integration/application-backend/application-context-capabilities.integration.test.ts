@@ -546,6 +546,8 @@ describe("Application context capability integration", () => {
     };
     const agentActivity = { agentActivityChanged: vi.fn() };
     const orchestrationHostService = new ApplicationOrchestrationHostService({
+      conversationRuns: {} as never,
+      switchOptions: {} as never,
       startupGate: startupGate as never,
       availabilityService: availabilityService as never,
       executionResourceResolver: executionResourceResolver as never,

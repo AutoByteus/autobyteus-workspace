@@ -15,7 +15,7 @@ import { PROCESS_RUNTIME_EXHAUSTION } from "../launch-preferences/launch-fallbac
 import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
 import type { ModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import { SwitchRecordLog } from "../model-routing/stores/switch-record-log.js";
-import { createAgentLaunchHistory } from "./agent-launch-history-composition.js";
+import { nodeLaunchHistory } from "./node-launch-history.js";
 
 /**
  * The node's Model Routing (autobyteus-32) for the studio server: the decision log under `<appData>/model-routing/`,
@@ -35,7 +35,7 @@ export const composeModelRouting = (input: Readonly<{
   const statistics = new RoutingStatistics(log);
   const sessions = new ModelRoutingSessions({ validator: input.modelSelectionValidator });
   const switchRecords = new SwitchRecordLog({ dir: stateDir });
-  const launchHistory = createAgentLaunchHistory(input.memoryDir);
+  const launchHistory = nodeLaunchHistory(input.memoryDir);
   const agent = new ModelRouterAgent({
     stateDir,
     agentRuns: {

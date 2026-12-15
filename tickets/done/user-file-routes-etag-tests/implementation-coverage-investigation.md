@@ -1,0 +1,14 @@
+# Implementation coverage investigation · autobyteus-111 / Round 16
+
+2026-12-15 before checks. Approved SR-001, design SR-002, ARCH-REV-001 pass, Small / Low, DEC-004. Fetched origin/personal ef1543f079, d790566aa0 adds only ticket records. One test file only: autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts (F), catalog user-files.
+
+## Impact and choices
+
+- UC-001/003, REQ-001: update only the fixture of the seven real rewrite cases F3, F9–11, F13–15. Uploaded media, run file changes and message references resolve real stats → sendUserFile → versionOf → If-None-Match. Size and mtime match; only ctime can distinguish the in-place write. Move beyond its old tick with bounded utimes and assert the premise. Keep replacement by rename and every previous assertion, including stale request 200 with changed bytes. No fake stat for these routes.
+- UC-002, REQ-002: add one isolated Fastify case with the actual sender, same XML, controlled stat fields. Pin stable identical input and independently vary mtime, ctime, ino. The existing inode coverage is conditional on ctime tying (E5). No new production hook.
+- UC-003: keep F's remaining sandbox/content, range/304/cache and 416 cases. Keep neighboring run-file-changes, user-file-reply and user-file-ranges unit tests (real Range/If-Range, stale rewrite, HEAD and transport cases); run the folder. Architecture user-file-replies runs in the full unit suite. Search across layers found context-files integration and node-files E2E (including the formula and rewrite) exercising unchanged production code, not this test fixture. No shared harness, route, web, model, persistence or release input changes. No tests removed; broader coverage belongs to API/E2E.
+- UC-004, REQ-003: **yes**, changed bytes within a tick can receive 304. SD-01 real writes: 43/100 stale responses. Already reported as autobyteus-113 (FU-001). Keep that limit explicit, do not fix production here.
+
+## Checks selected
+
+AC-001: reproduce on base (SD-02 also records 4/1/2 failures), then 30 consecutive F runs and three full server unit runs. AC-002: repeat on workspace TMPDIR, run as uid 65534 without capabilities. AC-003: drop ctime, inode, mtime one at a time in private scratch views of versionOf (3 runs each); remove wait as negative control. AC-004: diff scope and assertions, folder, module cycles --ticket, server/web typechecks, catalog, licensing, artifact hygiene, secret gate. Compare to Round 15 IMP-12 (0c2b25fa85, its schema-only narrowing rechecked at 6d66a29b1c; from there to this base outside tickets only web version and release notes differ). Known red: web-generated-graphql-current offline Corepack, plus the ETag family in F. Record all discrepancies. Use clean private network namespaces, scratch HOME and TMPDIR; serialize heavy runs, check load before starting. No live services, user data or release.

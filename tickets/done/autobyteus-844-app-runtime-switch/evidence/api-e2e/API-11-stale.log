@@ -1,0 +1,46 @@
+# API-11 stale Tue Dec 15 07:51:12 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/lr; env -i bash /private/tmp/ab844-api.qVaOwy/lr-run stale tests/e2e/page/probe.e2e.test.ts
+16b7173c37718c96fc4f00def3a4e02078dba7858f8da32d8f7a8a8e892578f6  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/probe.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:8259) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+START {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+FAILED {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE"],"actions":1,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+CARD Codex App Server usage limit reached Resets at 10:52 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RELOAD identical failure
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+WITHDRAWN 0 undefined
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+REFUSED Couldn’t switch: lr-fixture:lmstudio@127.0.0.1:51733 can't run now: its runtime does not offer it Nothing changed.
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+EMPTY No other model can run now; continue after the reset. Cancel
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RESET {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","CONTINUED","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RESET OK 1 no question resent
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+TYPED {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","CONTINUED","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 7296ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:51:13
+   Duration  30.12s (transform 61ms, setup 0ms, collect 76ms, tests 29.88s, environment 0ms, prepare 44ms)
+
+# exit 0

@@ -1,0 +1,75 @@
+# IMP-06-folder | db7ec490f2 | 2026-12-15T07:36:07Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/user-files --no-watch --reporter=verbose
+# Excerpt: identity (if applicable), cases, failures, totals, exit status.
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 21ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 4ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 5ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 4ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: HTML, SVG and XML are sandboxed and not sniffed, body and type unchanged 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: 206 for a Range, the ETag, 304 for it, and Cache-Control no-cache 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: 206 for a Range, the ETag, 304 for it, and Cache-Control no-store 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F3 uploaded media: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 4ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F9 run file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F10 team member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F11 org member file change: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: a same-size, same-mtime rewrite gets a new ETag, in place or replaced 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > the version tells apart a change of modification time, change time or inode alone 5ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F13 message reference, Team root: 416 outside the file, 200 whole otherwise 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F14 message reference, Org root: 416 outside the file, 200 whole otherwise 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-routes.test.ts > user-file routes F3, F9–F15 > F15 message reference, standalone root: 416 outside the file, 200 whole otherwise 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST run-file-change routes > streams committed text file content from the resolved workspace path 128ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST run-file-change routes > streams binary media content when the resolved file exists 6ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST run-file-change routes > streams SVG media content with image/svg+xml when the resolved file exists 5ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST run-file-change routes > returns 404 when the file-change entry is missing 3ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST run-file-change routes > returns 409 when an active file-change row exists but the file is not ready yet 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST run-file-change routes > returns 404 when a historical file-change file is no longer available 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > streams a 'team member''s file through its owner's member-view service 9ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > streams a 'org member''s file through its owner's member-view service 5ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > answers 404 when the 'team member' is not in the named owner 5ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > answers 404 when the 'org member' is not in the named owner 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > answers 404 when the 'team member' has no such recorded file change 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > answers 404 when the 'org member' has no such recorded file change 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > answers 409 for the 'team member''s pending file while its owner runs 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > answers 409 for the 'org member''s pending file while its owner runs 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > does not turn other 'team member' lookup errors into not found 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > does not turn other 'org member' lookup errors into not found 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > requires the path query for a 'team member' 2ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > requires the path query for a 'org member' 1ms
+ ✓ tests/unit/api/rest/user-files/run-file-changes.test.ts > REST owner-scoped file-change content routes > requires memberAddress for a 'org member' 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > without Range: 200, the whole file, Accept-Ranges, a strong ETag, no-cache and no Last-Modified 15ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > Range bytes=100-199: 206 with exactly bytes 100-199 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > Range bytes=900-: 206 with exactly bytes 900-999 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > Range bytes=-50: 206 with exactly bytes 950-999 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > Range bytes=990-5000: 206 with exactly bytes 990-999 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > Range bytes=0-0: 206 with exactly bytes 0-0 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > an unsatisfiable Range bytes=1000-: 416 with the size 0ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > an unsatisfiable Range bytes=5000-6000: 416 with the size 0ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > an unsatisfiable Range bytes=-0: 416 with the size 2ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > a multi-range or malformed Range bytes=0-9,20-29: 200 with the whole file 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > a multi-range or malformed Range items=0-9: 200 with the whole file 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > a multi-range or malformed Range bytes=9-0: 200 with the whole file 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > a multi-range or malformed Range bytes=abc: 200 with the whole file 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > If-None-Match with the current version: 304, no body; with another version or a list without it: the file 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > If-Range with the current version serves the range; with an old version or a date, the whole file 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > a route that sets no-store keeps it, and still serves ranges 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > a rewritten file is never answered 304 for the old version: new bytes and a new ETag 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-ranges.test.ts > sendUserFile ranges, versions and freshness > HEAD answers the headers of the whole file or the range, without a body 1ms
+ ✓ tests/unit/api/rest/user-files/user-file-reply.test.ts > sendUserFile > serves x.html with its type, the body unchanged, sandbox allow-scripts and nosniff 127ms
+ ✓ tests/unit/api/rest/user-files/user-file-reply.test.ts > sendUserFile > serves x.svg with its type, the body unchanged, sandbox allow-scripts and nosniff 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-reply.test.ts > sendUserFile > serves x.xml with its type, the body unchanged, sandbox allow-scripts and nosniff 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-reply.test.ts > sendUserFile > serves x.pdf with its type, the body unchanged, sandbox allow-scripts and nosniff 3ms
+ ✓ tests/unit/api/rest/user-files/user-file-reply.test.ts > sendUserFile > declares the file's length as Content-Length 4ms
+ Test Files  4 passed (4)
+      Tests  67 passed (67)
+   Start at  07:36:08
+   Duration  9.05s (transform 3.53s, setup 420ms, import 6.76s, tests 675ms, environment 0ms)
+# exit 0

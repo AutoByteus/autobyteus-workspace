@@ -194,7 +194,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
     return this.operationGate.run(async () => {
       this.assertAdmitting();
       if (agentRunId.trim() !== this.agentRunId) return { kind: "failed", reason: "it is not this run's agent" };
-      const input = { from: request.from, launch: request.launch, cause: request.cause };
+      const input = { from: request.from, launch: request.launch, cause: request.cause, pendingSwitch: request.pendingSwitch };
       const refusal = await this.options.agentHandle.checkInPlaceRuntimeSwitch(input);
       if (refusal) return refusal.kind === "already_switched" ? refusal : { kind: "failed", reason: refusal.reason };
       const live = this.options.agentHandle.getActiveRun();
@@ -209,6 +209,7 @@ export class StandaloneAgentRunRoot implements ActiveRootMessageBoundary {
       if (switched.kind !== "switched") return switched.kind === "already_switched" ? switched : { kind: "failed", reason: switched.reason };
       // R-15: the root follows its own switch (what its delegations inherit), as a Save's refresh does (FU-008).
       if (isCollaborationEligibleStandaloneRun(switched.metadata)) this.setInheritedLaunch(launchConfigurationOf(switched.metadata));
+      if (!request.notice) return { kind: "switched" };
       const posted = await this.postAgentUserMessage({ message: request.notice, postOptions: request.postOptions ?? {} });
       if (posted.kind === "posted" && posted.post.accepted) return { kind: "switched" };
       return { kind: "switched_not_posted", reason: `the continue message was not taken (${posted.kind === "posted"

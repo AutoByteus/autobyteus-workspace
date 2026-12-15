@@ -1,0 +1,54 @@
+# API-12 window Tue Dec 15 08:22:11 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env AB_WEB=/private/tmp/ab844-api.qVaOwy/mac/autobyteus-web bash /private/tmp/ab844-api.qVaOwy/electron
+322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/electron.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:97634) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+PACKAGED /private/tmp/ab844-api.qVaOwy/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus iso-57425-2f5a 57425 57426
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+CONNECTED file:
+
+ × tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 373ms
+   → enterFromWindow is not defined
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+ReferenceError: enterFromWindow is not defined
+ ❯ ensureEntered tests/e2e/page/electron.e2e.test.ts:87:3
+     85|   await environment.configure([{ key: "tavilyApiKey", action: "SET_SEC…
+     86|   // Entered and in view: the application's own page, not a Studio vie…
+     87|   await enterFromWindow();
+       |   ^
+     88|   try {
+     89|     await waitFor("Enter to open", async () => page.getByRole("button"…
+ ❯ tests/e2e/page/electron.e2e.test.ts:195:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:22:18
+   Duration  6.11s (transform 71ms, setup 0ms, collect 88ms, tests 5.83s, environment 0ms, prepare 47ms)
+
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-57425-2f5a",
+    "wasRunning": true,
+    "forced": false,
+    "dataRoot": "/private/tmp/ab844-api.qVaOwy/tmp/autobyteus-isolated-root-C0ulNA",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+# exit 1

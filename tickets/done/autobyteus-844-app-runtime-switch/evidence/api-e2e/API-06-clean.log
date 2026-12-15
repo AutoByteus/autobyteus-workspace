@@ -1,0 +1,29 @@
+# API-06 clean Tue Dec 15 08:06:46 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/lr; env -i env AUTOBYTEUS_BASE_SERVER_DIR=/private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts LEAD_RADAR_110_RELEASE_FILE=/private/tmp/ab844-api.qVaOwy/lr110/release/lead-radar-1.1.0.tar.gz bash /private/tmp/ab844-api.qVaOwy/lr-run clean tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts
+322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:51110) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads
+API-09 applications listed by the new node before the 1.2.0 install: []
+
+stdout | tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads
+API-09 system prompt of the reopened run (first 300): ## Agent Identity
+
+- Name: Lead Radar
+- Description: Reads the user's request about a product, finds recent public posts from people who need it, ranks them as sales leads, names target companies, drafts replies for a human to approve, and refines the results in a chat with the user.
+
+### Responsibi
+API-09 tools sent: ["run_bash","read_file","edit_file","write_file","search_tools","call_tool"]
+API-09 the reopened run's system prompt is the one 1.1.0 sent: false | holds 1.2.0's "**Another order**": true
+
+ ✓ tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts > A 1.1.0 search after the upgrade to 1.2.0 (autobyteus-789 AC-011) > API-09: install 1.1.0 and search on the base node; upgrade AutoByteus and Lead Radar; the old search reads as before and its chat reopens the run with its memory, the 1.2.0 instructions and rank_leads 7488ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:06:46
+   Duration  7.83s (transform 68ms, setup 0ms, collect 81ms, tests 7.58s, environment 0ms, prepare 48ms)
+
+# exit 0

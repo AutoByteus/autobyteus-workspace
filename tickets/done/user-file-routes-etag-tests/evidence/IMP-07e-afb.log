@@ -1,0 +1,93 @@
+# IMP-07e-afb | db7ec490f2 | 2026-12-15T08:52:47Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/etag-111-5hzfkE/afb.sh
+AFB scan test blob at HEAD, base and Round 13:
+HEAD 60e25b69782aa0366dc54cf22b94edb86cf2ef6a
+ef1543f079 60e25b69782aa0366dc54cf22b94edb86cf2ef6a
+a73084b7e9 60e25b69782aa0366dc54cf22b94edb86cf2ef6a
+All non-ticket differences vs base:
+autobyteus-server-ts/tests/unit/api/rest/user-files/user-file-routes.test.ts
+Cases, roots and walks (AFB-001..005 and SR-011):
+636:  private discoverGovernedFiles(): Map<AfbPolicyId, string[]> {
+643:      ...walkSourceFiles(join(this.serverRoot, "src/api/rest")),
+644:      ...walkSourceFiles(join(this.serverRoot, "src/api/websocket")),
+645:      ...walkSourceFiles(join(this.serverRoot, "src/standalone-application-host/api")),
+650:      ...walkSourceFiles(join(this.webRoot, "components/applications")),
+651:      ...walkSourceFiles(join(this.webRoot, "utils/application")),
+655:      ...walkSourceFiles(join(this.serverRoot, "src/api/graphql")),
+660:      ...walkSourceFiles(join(this.serverRoot, "src/application-packages")),
+661:      ...walkSourceFiles(join(this.serverRoot, "src/application-bundles")),
+665:      ...walkSourceFiles(join(this.serverRoot, "src/application-platform/runtime")),
+666:      ...walkSourceFiles(join(this.serverRoot, "src/application-platform/execution")),
+1716:  it("keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005", () => {
+2573:  it("guards the exact SR-011 host definition and public/general run authority", () => {
+2574:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2587:    const bundleFactoryCallers = walkSourceFiles(serverSourceRoot)
+2696:    const definitionGetterOccurrences = walkSourceFiles(serverSourceRoot).flatMap((file) => {
+2725:    const ambientRunServiceImports = walkSourceFiles(serverSourceRoot).flatMap((file) => {
+2763:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2786:    const controlImporters = walkSourceFiles(serverSourceRoot)
+2819:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2830:    const factoryRoots = walkSourceFiles(serverSourceRoot)
+2839:      const occurrences = walkSourceFiles(serverSourceRoot)
+2855:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2860:    const callers = walkSourceFiles(serverSourceRoot)
+2897:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2912:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2924:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+2934:    const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
+Time of the AFB cases in the three suite logs:
+run a
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  1634ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  2904ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  2246ms
+run b
+     × keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 5161ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  4519ms
+     ✓ guards the exact SR-011 host definition and public/general run authority  3266ms
+Error: Test timed out in 5000ms.
+run c
+     ✓ keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005  4689ms
+     ✓ keeps required tool registration behind the single lifecycle readiness owner  10879ms
+     × guards the exact SR-011 host definition and public/general run authority 5728ms
+Error: Test timed out in 5000ms.
+Control command: pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/application-framework-boundaries.test.ts --no-watch --reporter=verbose -t 'keeps the complete current TS/JS/Vue tree|guards the exact SR-011 host definition'
+isolated run 1
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 3500ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority 3378ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 24 skipped (26)
+isolated run 2
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 2472ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority 3286ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 24 skipped (26)
+isolated run 3
+# case lines from the same run (before the failure tail)
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 3626ms
+ × tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority 5400ms
+ ↓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts
+ ↓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows
+ ↓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture/others/application-framework-boundaries.test.ts:2573:3
+    2571|
+    2572|
+    2573|   it("guards the exact SR-011 host definition and public/general run a…
+       |   ^
+    2574|     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-…
+    2575|     const readServerSource = (relativePath: string): string =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 24 skipped (26)
+   Start at  08:53:06
+   Duration  10.85s (transform 310ms, setup 256ms, import 624ms, tests 9.03s, environment 0ms)
+
+# exit 1

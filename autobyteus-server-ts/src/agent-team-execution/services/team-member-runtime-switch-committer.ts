@@ -1,14 +1,18 @@
 import { randomUUID } from "node:crypto";
-import { applySelectionToConfiguredMember, inPlaceSwitchLaunchSource, type RuntimeSelection } from "../../run-history/domain/runtime-selection-rule.js";
+import { applySelectionToConfiguredMember, inPlaceSwitchLaunchSource, type PendingSwitchRule, type RuntimeSelection } from "../../run-history/domain/runtime-selection-rule.js";
 import type { ConfiguredAgentExecutionNode, TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
 import type { TeamRunPersistenceCoordinator } from "./team-run-persistence-coordinator.js";
 
-/** The member's launch the switch expects (R-12): it acts only while the member is still on the failed launch. */
-export type MemberSwitchExpectation = Readonly<{ memberAddress: string; from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }> }>;
+/** The member's launch the switch expects (R-12): it acts only while the member is still on it. */
+export type MemberSwitchExpectation = Readonly<{
+  memberAddress: string;
+  from: Readonly<{ runtimeKind: string; llmModelIdentifier: string }>;
+  pendingSwitch?: PendingSwitchRule;
+}>;
 
-/** R-12, read from the member's own state: still on the failed launch and no switch pending. */
-export const memberStillOn = (member: ConfiguredAgentExecutionNode, from: MemberSwitchExpectation["from"]): boolean =>
-  !member.pendingRuntimeSwitch && member.launchConfiguration.runtimeKind === from.runtimeKind
+/** R-12, read from the member's own state: still on `from`, and no switch pending unless it may be re-edited. */
+export const memberStillOn = (member: ConfiguredAgentExecutionNode, from: MemberSwitchExpectation["from"], pendingSwitch?: PendingSwitchRule): boolean =>
+  (pendingSwitch === "re_edit" || !member.pendingRuntimeSwitch) && member.launchConfiguration.runtimeKind === from.runtimeKind
   && member.launchConfiguration.llmModelIdentifier === from.llmModelIdentifier;
 
 /** The member is no longer on the failed launch at the commit (R-12); nothing was written. */
@@ -46,7 +50,7 @@ export class TeamMemberRuntimeSwitchCommitter {
           this.options.assertAdmitting();
           const tree = this.options.getTree();
           const current = tree.rootTeam.members.find((node) => node.address === memberAddress);
-          if (!current || !memberStillOn(current, expectation.from)) throw new MemberAlreadySwitchedError(memberAddress);
+          if (!current || !memberStillOn(current, expectation.from, expectation.pendingSwitch)) throw new MemberAlreadySwitchedError(memberAddress);
           const switchId = randomUUID();
           const nextTree: TeamRunExecutionTreeSnapshot = { ...tree, rootTeam: { ...tree.rootTeam,
             // R-19: the member's launch records who chose it.

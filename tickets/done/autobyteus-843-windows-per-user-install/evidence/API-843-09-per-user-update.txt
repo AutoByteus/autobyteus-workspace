@@ -1,0 +1,52 @@
+# Candidate 683b513103 (e280546976 + version only); GitHub run 49522903039.
+API-843-09 — per-user update over a per-user copy (AC-3, REQ-3)
+Host: the founder's Windows 11 PC, limited (non-administrator) token, his session. Date 2026-12-15 (times are the PC's).
+Previous build: the released AutoByteus v1.5.18-beta.1 installer (all-users capable build; app.asar AF2A49C27BB4FC44), installed silently per user:
+  ab843-prev.exe /S /currentuser /D="D:\Program Files\AutoByteus"  12:35:21-12:35:31, exit code 0, no consent.exe;
+  HKCU entry "AutoByteus 1.5.18-beta.1 | ...\Uninstall AutoByteus.exe /currentuser", no HKLM entry.
+  Opened as the user at 12:35:40; health 200 at 12:35:54 (6 app processes).
+Update: closed the app like a person (CloseMainWindow, 12:36:06-12:36:15, 0 processes left), then started the build under test the way the real updater does (electron-updater 6.8.9 NsisUpdater.doInstall: --updated, /S, --force-run), unelevated:
+  12:36:15.077 ab843-new.exe --updated /S --force-run   (ppid 12612 = the agent task in the user's session)
+  12:36:16.374 old-uninstaller.exe /S /KEEP_APP_DATA /currentuser --keep-shortcuts --updated _?=D:\Program Files\AutoByteus   (child of the installer, in %TEMP%\nss2087.tmp)
+  12:36:17.736 old-uninstaller.exe ended
+  12:36:26.386 AutoByteus.exe --updated  (ppid 7880 = explorer.exe, as with every updater launch)  -> the app is open again
+  12:36:27.528 the installer ended
+No permission prompt: consent.exe appears nowhere in the process watch (count 0); "consent now: 0". No installer window: 23 one-per-second screenshots from 12:36:07 to 12:36:31 show no installer window and no permission prompt; the app window appears at 12:36:27 ("Starting AutoByteus...").
+(The frames show the founder's own desktop; they were looked at and deleted, not kept as evidence.)
+Result (snap.ps1 12:36:58, below):
+  - same folder D:\Program Files\AutoByteus; app.asar AF2A49C27BB4FC44 -> 35283FB1BF36B582 (the build under test); exe hash F969D37D97B04074; uninstaller 05AC9389463594FD (equal to API-843-06).
+  - HKCU entry stays, no HKLM entry; shortcuts (user Start menu and Desktop) present; no ProgramData/Public shortcuts.
+  - all 6 AutoByteus processes "not elevated"; health 200.
+  - data kept: %APPDATA%\AutoByteus 64 files (63 + one file of the running app), shared-folders hash 593FE88F4B63B4F7; distro AutoByteus; ext4.vhdx 10,325,327,872 bytes.
+
+--- snap.ps1 and watch log output ---
+=== API-843-09 after the per-user update  2026-12-15 12:36:58
+HKCU Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /currentuser
+HKCU install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 12:04; app.asar=35283FB1BF36B582; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : True
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : False
+app processes: 6
+health: 200
+appdata AutoByteus: files=64 bytes=3819465; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=0
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0
+--- elevation
+--- consent in the watch log: 0
+--- watch log (installer and app start only)
+12:35:21.723 START pid=11068 ppid=12612 ab843-prev.exe :: "D:\ab843-work\stable\ab843-prev.exe" /S /currentuser /D="D:\Program Files\AutoByteus"
+12:35:30.794 END   pid=11068 ab843-prev.exe ::
+12:35:40.670 START pid=2356 ppid=12612 AutoByteus.exe :: "D:\Program Files\AutoByteus\AutoByteus.exe"
+12:36:15.077 START pid=11884 ppid=12612 ab843-new.exe :: "D:\ab843-work\bld\ab843-new.exe" --updated /S --force-run
+12:36:16.374 START pid=9376 ppid=11884 old-uninstaller.exe :: "C:\Users\[user]\AppData\Local\Temp\nss2087.tmp\old-uninstaller.exe" /S /KEEP_APP_DATA /currentuser --keep-shortcuts --updated _?=D:\Program Files\AutoByteus
+12:36:17.736 END   pid=9376 old-uninstaller.exe ::
+12:36:26.386 START pid=4584 ppid=7880 AutoByteus.exe :: "D:\Program Files\AutoByteus\AutoByteus.exe" --updated
+12:36:27.528 END   pid=11884 ab843-new.exe ::
+--- recorded frames (one per second): 23

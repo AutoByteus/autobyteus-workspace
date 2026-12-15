@@ -1,0 +1,50 @@
+# API-843-07 (REQ-6, AC-6b): uninstall of the updated all-users copy
+# 2026-12-15 12:20-12:26 PC time (UTC+1). Copy: the new build (run 49522903039, 683b513103) installed for all users in API-843-06; its own uninstaller (hash 05AC9389463594FD), the Apps entry's string: "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers, here with /S (silent: keeps the data by design and answers the Keep question for me).
+# Why silent: the interactive question can only be answered by a click in an elevated window; my helper (limited token) cannot make it (UIPI), and a wrong Yes would delete his Your AutoByteus. The question's default (No = Keep) is checked on the per-user uninstall (API-843-10), same uninstaller code.
+
+## Attempts started unelevated in his session (what starting it from Settings > Apps gives)
+Attempt 1, 12:20:51: Uninstall AutoByteus.exe /S /allusers (pid 4928, not elevated) copied itself to %TEMP%\~nsu.tmp\Un_A.exe (pid 12252) and ended; 12:20:52 consent.exe (the Windows permission prompt; the program shown is Un_A.exe) opened; 12:22:54 consent.exe and Un_A.exe ended together, 122 s later: unanswered, timed out. Nothing changed.
+Attempt 2, 12:23:12: same; consent.exe 12:23:13; 12:25:20 both ended, 127 s: unanswered again. Nothing changed (HKLM entry, files, shortcuts, data as before).
+So the all-users uninstall does ask Windows for permission (three prompts in all, with API-843-06 attempt 1), as before 843. The founder was asked to click Yes each time; the answers did not arrive in time (the box is on the secure desktop and hides my messages; the name Un_A.exe made him ask first). No further click was requested.
+
+## Attempt 3, 12:26:01: the same uninstaller run from an elevated session (SSH as administrator; no prompt)
+Un_A.exe ran elevated and ended within 4 s. Result (snapshot below): HKLM Apps entry and install key gone; no HKCU entry; folder D:\Program Files\AutoByteus left empty (files=0; as 792 step 6 saw, FU-840-12); exe, app.asar and uninstaller gone; the Start menu (ProgramData) and Public Desktop shortcuts gone.
+Kept: %APPDATA%\AutoByteus (63 files, windows-shared-folders.json hash 593FE88F4B63B4F7 as before); %USERPROFILE%\.autobyteus; distro AutoByteus registered; D:\AutoByteus\Linux\ext4.vhdx 10,325,327,872 bytes (unchanged).
+
+## Snapshot before (after the update, the app running)
+=== snap  2026-12-15 12:20:29
+HKLM Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 12:04; app.asar=35283FB1BF36B582; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 6
+health: 200
+appdata AutoByteus: files=64 bytes=3819220; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=154
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0
+
+## Snapshot after attempt 3
+=== snap  2026-12-15 12:26:06
+folder D:\Program Files\AutoByteus : exists; exe=missing; app.asar=missing; uninstaller=False; files=0
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : False
+app processes: 0
+health: not answering
+appdata AutoByteus: files=63 bytes=3819608; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=54721
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0

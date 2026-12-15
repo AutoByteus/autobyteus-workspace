@@ -1,0 +1,9 @@
+#!/bin/bash
+source /private/tmp/del844/iso
+D=$PWD
+bash "$S/lr-pre"
+run lr-released env W="$D" R="$S" AB_SERVER="$D/autobyteus-server-ts" GOMAXPROCS=2 bash "$S/lr-run" released tests/e2e/page/released.e2e.test.ts
+for part in page/lead-radar.ui page/lead-radar.phone real-node/lead-radar deletion/search-deletion; do
+ run lr-${part##*/} env W="$D" R="$S" AB_SERVER="$D/autobyteus-server-ts" GOMAXPROCS=2 bash "$S/lr-run" "${part##*/}" "tests/e2e/$part.e2e.test.ts"
+done
+bash "$S/probes" restart race stale first

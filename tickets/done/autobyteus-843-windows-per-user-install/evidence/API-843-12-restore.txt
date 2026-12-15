@@ -1,0 +1,30 @@
+API-843-12 — PC time, 2026-12-15. Reinstall release under /S /allusers /D="D:\Program Files\AutoByteus". Compare 04b and 05.
+12:40:07.428 restoring: released v1.5.18-beta.1, all users, D:\Program Files\AutoByteus (elevated session, silent)
+installer sha256: C14DA8F5205C2AEFDEE16EB07DDAA9F77FEF9AC876C00D5ECA324E65329F038C
+12:40:21.303 exited: True code=0
+=== API-843-12 after restore (not opened yet)  2026-12-15 12:40:21
+HKLM Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 10:24; app.asar=AF2A49C27BB4FC44; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : exists; exe=missing; app.asar=missing; uninstaller=False; files=0
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 0
+health: not answering
+appdata AutoByteus: files=65 bytes=3833705; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=48136
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10325327872
+consent now: 0
+12:40:35.258 opening AutoByteus as the user (the Start menu way: the exe, no debug port)
+12:40:47.567 health 200: True; processes: 6
+ending test helper watch 11048 only
+ending test helper agent 12612 only
+test directory remains: False; test tasks left: 0
+app processes: 6
+health: 200
+Both PowerShell helpers ended; scheduled tasks unregistered. The restored app owns its console lifetime (conhost left running; no test script). NSIS temp Un_A.exe has the tested uninstaller hash but its path predates the test (created Dec 14); left to Windows, not deleted.

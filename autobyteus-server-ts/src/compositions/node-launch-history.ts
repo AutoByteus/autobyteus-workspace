@@ -6,7 +6,7 @@ import { TeamRunExecutionTreeStore } from "../run-history/store/team-run-executi
 import { TeamRunHistoryIndexStore } from "../run-history/store/team-run-history-index-store.js";
 
 /** C-8's sources: the agent and Team history indexes, an Agent run's metadata and a Team's tree, read when needed. */
-export const createAgentLaunchHistory = (memoryDir: string): AgentLaunchHistory => {
+export const nodeLaunchHistory = (memoryDir: string): AgentLaunchHistory => {
   const layout = new AgentMemoryLayout(memoryDir);
   const metadata = new AgentRunMetadataStore(memoryDir);
   const trees = new TeamRunExecutionTreeStore();

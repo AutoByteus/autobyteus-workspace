@@ -1,0 +1,84 @@
+# API-06 older Tue Dec 15 08:05:44 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env COPYFILE_DISABLE=1 bash /private/tmp/ab844-api.qVaOwy/base-build
+a8d348cd22fc932225b11786ef79da0436d18fee
+Scope: 7 of 9 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+.                                        | +448 ++++++++++++++++++++++++++++++++
+Progress: resolved 448, reused 448, downloaded 0, added 107
+Progress: resolved 448, reused 448, downloaded 0, added 376
+Progress: resolved 448, reused 448, downloaded 0, added 445
+Progress: resolved 448, reused 448, downloaded 0, added 448, done
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] repaired: /private/tmp/ab844-api.qVaOwy/base/node_modules/.pnpm/node-pty@1.1.0/node_modules/node-pty/prebuilds/darwin-arm64/spawn-helper
+autobyteus-ts postinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 4.2s using pnpm v10.28.2
+
+> autobyteus-server-ts@0.1.1 prebuild /private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 9 workspace projects
+
+> autobyteus-ts@1.0.0 build /private/tmp/ab844-api.qVaOwy/base/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+
+> @autobyteus/application-sdk-contracts@0.2.0 build /private/tmp/ab844-api.qVaOwy/base/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/application-backend-sdk@0.2.0 build /private/tmp/ab844-api.qVaOwy/base/autobyteus-application-backend-sdk
+> tsc -p tsconfig.build.json
+
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 153ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Easily identify and fix slow SQL queries in your app. Optimize helps you enhance your visibility: https://pris.ly/--optimize
+
+
+> autobyteus-server-ts@0.1.1 build /private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /private/tmp/ab844-api.qVaOwy/base/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:50497) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+added 62 packages in 2s
+
+> @autobyteus/lead-radar@1.1.0 build
+> autobyteus-app pack
+
+Generated importable package at /private/tmp/ab844-api.qVaOwy/lr110/dist/importable-package
+Generated application root at /private/tmp/ab844-api.qVaOwy/lr110/dist/importable-package/applications/lead-radar
+
+> @autobyteus/lead-radar@1.1.0 package:release
+> node scripts/package-release.mjs
+
+lead-radar-1.1.0.tar.gz
+sha256 74d882860decccbc4a6cc9c94fb3b562e51be2dff73f5485a0a063e9be715810
+74d882860decccbc4a6cc9c94fb3b562e51be2dff73f5485a0a063e9be715810  release/lead-radar-1.1.0.tar.gz
+# exit 0

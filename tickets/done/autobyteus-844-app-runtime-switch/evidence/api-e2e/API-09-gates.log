@@ -1,0 +1,13 @@
+# API-09 gates Tue Dec 15 07:47:07 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i bash -ec pnpm check:test-catalog; python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py
+
+> autobyteus-workspace@ check:test-catalog /private/tmp/ab844-api.qVaOwy/check
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3610 test files in 65 groups, 718 folder lines; OK
+Repository artifact hygiene check passed.
+Tracked files scanned: 122682
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 9935
+# exit 0

@@ -1,0 +1,26 @@
+# API-06 mobile-build Tue Dec 15 07:44:03 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i env NODE_OPTIONS=--max-old-space-size=6144 GOMAXPROCS=2 NITRO_PRESET=static pnpm -C autobyteus-web build:mobile-web
+
+> autobyteus@1.5.17-beta.5 build:mobile-web /private/tmp/ab844-api.qVaOwy/check/autobyteus-web
+> node ./scripts/build-mobile-web.mjs
+
+
+> autobyteus@1.5.17-beta.5 generate /private/tmp/ab844-api.qVaOwy/check/autobyteus-web
+> nuxt generate
+
+sh: nuxt: command not found
+ ELIFECYCLE  Command failed.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+file:///private/tmp/ab844-api.qVaOwy/check/autobyteus-web/scripts/build-mobile-web.mjs:54
+    reject(new Error(`Command failed (${code}): ${executable} ${args.join(' ')}`))
+           ^
+
+Error: Command failed (1): pnpm generate
+    at ChildProcess.<anonymous> (file:///private/tmp/ab844-api.qVaOwy/check/autobyteus-web/scripts/build-mobile-web.mjs:54:12)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5)
+
+Node.js v22.23.1
+ ELIFECYCLE  Command failed with exit code 1.
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?
+# exit 1

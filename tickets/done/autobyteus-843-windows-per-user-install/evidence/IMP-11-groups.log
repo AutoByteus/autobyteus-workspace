@@ -1,0 +1,58 @@
+# IMP-11 — the picked groups on the reworked tree (server layers of remote-access, node-access, remote-collaboration; every layer of others except its browser probe), with the server built first
+# command: groups.sh (copy: IMP-11-groups.sh); commit 6e1d7cbafd; macOS 26.5.2 arm64, Node v22.23.1, env -i with scratch HOME and TMPDIR; 2026-12-15
+# Read: server-unit 1015 passed, server-e2e 88 passed (8 files skipped by their own gates), integration pass, scripts-node 116, autobyteus-ts 4, web-nuxt 18, conversation-order 85. The native-input-history harness is red on the ticket base too (FU-843-04, IMP-08); it is the only failure.
+# 2026-12-15T09:30:30Z macOS 26.5.2 arm64 Node v22.23.1 load 49.51 58.52 60.55
+# commit 6e1d7cbafd8d823c216a5353908141be5b4a5f3a; uncommitted source: 
+# picks: remote-access, node-access, remote-collaboration, others (server layers of the three feature groups; every layer of others except the browser probe)
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+-- server-unit: 125 files
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <files> --no-watch --maxWorkers=2
+ Test Files  125 passed (125)
+      Tests  1015 passed (1015)
+exit 0
+-- server build (the e2e suites need the built server: TEST_SERVER_BUILD_REQUIRED)
+$ pnpm -C autobyteus-server-ts build
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0
+-- server-e2e: 24 files
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run <files> --no-watch --maxWorkers=1   (this shell is already env -i)
+ Test Files  16 passed | 8 skipped (24)
+      Tests  88 passed | 88 skipped (176)
+exit 0
+-- server-integration (private-network and others: 2 files; the five credential-proxy files read nothing of the change)
+ Test Files  1 passed | 1 skipped (2)
+      Tests  1 passed | 1 skipped (2)
+exit 0
+-- others scripts-node
+$ nice -n 10 node --test <files>
+# tests 116
+# pass 116
+# fail 0
+# cancelled 0
+# skipped 0
+exit 0
+-- others package:autobyteus-ts
+$ nice -n 10 pnpm -C autobyteus-ts exec vitest run tests/unit/others --no-watch
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+exit 0
+-- others web-nuxt
+$ nice -n 10 pnpm -C autobyteus-web test:nuxt <files> --run --maxWorkers=2
+ Test Files  6 passed (6)
+      Tests  18 passed (18)
+exit 0
+-- others harness conversation-order
+$ pnpm test:conversation-order
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+exit 0
+-- others harness native-input-history (red on the base: FU-843-04)
+$ pnpm test:native-input-history
+ FAIL  ../test-support/native-input-history/native-accepted-input-history.integration.test.ts [ ../test-support/native-input-history/native-accepted-input-history.integration.test.ts ]
+Error: Failed to resolve import "~/services/agentCollaboration/agentRunCollaborationChildHydration" from "../test-support/native-input-history/native-accepted-input-history.integration.test.ts". Does 
+ Test Files  1 failed (1)
+      Tests  no tests
+exit 1
+-- not run: others web-probe (autobyteus-web/tests/e2e/others/native-video-node.mjs): a browser probe; it reads nothing the server change touches

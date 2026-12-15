@@ -1,0 +1,16 @@
+# API-06 base-build probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -euo pipefail
+mkdir -p "$R/base"
+cd "$W"
+git rev-parse 'a8d348cd22^{commit}'
+git archive a8d348cd22 -- package.json pnpm-lock.yaml pnpm-workspace.yaml scripts test-support autobyteus-web/package.json autobyteus-server-ts autobyteus-ts autobyteus-{agent-presentation,team-stream,collaboration-stream,application-sdk}-contracts autobyteus-application-backend-sdk | tar -x -C "$R/base"
+cd "$R/base"
+pnpm --filter 'autobyteus-server-ts...' install --offline --frozen-lockfile --store-dir /Users/normy/Library/pnpm/store/v10 --child-concurrency=1
+npm_config_workspace_concurrency=1 pnpm -C autobyteus-server-ts build
+mkdir "$R/lr110"
+git -C "$L" archive bbf2ced | tar -x -C "$R/lr110"
+cd "$R/lr110"
+npm ci --include=dev --no-audit --no-fund
+npm run build
+npm run package:release
+shasum -a 256 release/*.tar.gz

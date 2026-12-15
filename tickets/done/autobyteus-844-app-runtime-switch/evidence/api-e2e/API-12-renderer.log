@@ -1,0 +1,64 @@
+# API-12 renderer Tue Dec 15 08:22:30 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env AB_WEB=/private/tmp/ab844-api.qVaOwy/mac/autobyteus-web bash /private/tmp/ab844-api.qVaOwy/electron
+322975d364754a0899064ed32631d04f8bdb0ae12acfb9a827b761347e2c43b2  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/electron.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:99516) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+PACKAGED /private/tmp/ab844-api.qVaOwy/mac/autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/MacOS/AutoByteus iso-57581-7c27 57581 57582
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend
+CONNECTED file:
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+START {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+FAILED {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE"],"actions":1,"refusal":[]}
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+CARD Codex App Server usage limit reached Resets at 12:23 PM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+OPTIONS [ 'autobyteus' ] autobyteus
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+REQUEST {"handover":true,"notice":true,"resent":false,"working":true}
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+AFTER {"runtime":"autobyteus","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RESULT {"leads":1,"status":"failed","working":false}
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+HEADER {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RETURN {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT","MODEL_CHANGED","USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+ ✓ tests/e2e/page/electron.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 6655ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:22:35
+   Duration  11.13s (transform 71ms, setup 0ms, collect 83ms, tests 10.88s, environment 0ms, prepare 48ms)
+
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-57581-7c27",
+    "wasRunning": true,
+    "forced": true,
+    "dataRoot": "/private/tmp/ab844-api.qVaOwy/tmp/autobyteus-isolated-root-kuOLry",
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+# exit 0

@@ -89,7 +89,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import {
   readSwitchProposal, SWITCH_PROPOSAL_POLL_MS, type RunRoot, type SwitchProposalReading,
 } from '~/services/runContinuation/switchProposalReading';
-import { nodeReadingCatalog, switchableModels, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
+import { nodeReadingCatalog, switchableChatOptions, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 import { readNodeRuntimes } from '~/services/runContinuation/nodeRuntimeReading';
 
 const props = defineProps<{
@@ -172,7 +172,7 @@ const proposalNote = computed(() => {
 onMounted(async () => {
   void reveal();
   const report = await readNodeRuntimes({ force: true });
-  options.value = report ? switchableModels(report, props.failed) : [];
+  options.value = report ? switchableChatOptions(report, props.failed) : [];
   await readProposal();
   loading.value = false;
   void reveal();

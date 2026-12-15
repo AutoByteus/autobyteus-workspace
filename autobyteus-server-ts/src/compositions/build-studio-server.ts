@@ -247,7 +247,7 @@ export const buildStudioServer = async (input: {
     });
     processRunSupervisor = createProcessRunSupervisor({
       memoryDir: input.appConfig.getMemoryDir(),
-      memoryRecorder,
+      memoryRecorder, turnFailureClaims,
       contextFilePathEnvironment,
       agentDefinitionService: hostDefinitionServices.agentDefinitionService,
       agentTeamDefinitionService: hostDefinitionServices.agentTeamDefinitionService,

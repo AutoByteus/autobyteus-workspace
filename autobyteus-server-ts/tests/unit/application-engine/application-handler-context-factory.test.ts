@@ -134,6 +134,21 @@ describe("ApplicationHandlerContextFactory configuration", () => {
     expect(rememberSecret).not.toHaveBeenCalled();
   });
 
+  it("switches a conversation's model and continues its failed turn through the agent execution capability (autobyteus-844)", async () => {
+    const invoke = vi.fn(async (input: { operation: string }) => ({ outcome: input.operation === "switchModel" ? "SWITCHED" : "ACCEPTED", reason: null }));
+    const { context } = createContext(invoke as never);
+    const address = { bindingId: "b1", memberAddress: null };
+    const change = { address, from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" },
+      to: { runtimeKind: "autobyteus", llmModelIdentifier: "qwen3", llmConfig: null }, turnId: null };
+
+    await expect(context.agentExecution.switchModel!(change)).resolves.toEqual({ outcome: "SWITCHED", reason: null });
+    await expect(context.agentExecution.continueTurn!({ address, turnId: "t1" })).resolves.toEqual({ outcome: "ACCEPTED", reason: null });
+    expect(invoke.mock.calls).toEqual([
+      [{ capability: "agentExecution", operation: "switchModel", input: change }],
+      [{ capability: "agentExecution", operation: "continueTurn", input: { address, turnId: "t1" } }],
+    ]);
+  });
+
   it("lists and removes the application's computers through the computers capability (autobyteus-752)", async () => {
     const computers = [{ computerId: "cmp_0123456789", state: "ready", kind: "plain", agentRunId: "run-1", bindingId: "binding-1" }];
     const invoke = vi.fn(async (input: { operation: string }) => (input.operation === "list" ? computers : null));

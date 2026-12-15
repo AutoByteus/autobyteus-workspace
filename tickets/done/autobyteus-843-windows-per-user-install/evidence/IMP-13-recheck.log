@@ -1,0 +1,19 @@
+# IMP-13 — the two test files, the server typecheck and the test catalog again after the test-only commit dd4f5c9b70 (the classifier source is the one of 6e1d7cbafd)
+# command: recheck.sh (copy: IMP-13-recheck.sh); macOS 26.5.2 arm64, Node v22.23.1, env -i; 2026-12-15
+# 2026-12-15T09:42:52Z macOS 26.5.2 arm64 Node v22.23.1 load 58.84 38.61 48.05
+# commit dd4f5c9b70efb4c0a06db12e816907cad92f5e64; uncommitted source: 
+$ nice -n 10 pnpm -C autobyteus-server-ts exec vitest run tests/unit/remote-access/network-interface-classifier.test.ts tests/unit/remote-access/node-network-service.test.ts --no-watch
+ ✓ tests/unit/remote-access/network-interface-classifier.test.ts (20 tests) 8ms
+ ✓ tests/unit/remote-access/node-network-service.test.ts (17 tests) 75ms
+ Test Files  2 passed (2)
+      Tests  37 passed (37)
+exit 0
+$ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.9s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 39.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit 0
+$ pnpm check:test-catalog
+check:test-catalog: 3619 test files in 65 groups, 718 folder lines; OK
+exit 0

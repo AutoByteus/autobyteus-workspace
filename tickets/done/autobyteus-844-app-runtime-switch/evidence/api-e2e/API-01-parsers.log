@@ -1,0 +1,79 @@
+# API-01 parsers Tue Dec 15 07:35:02 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/check; env -i pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /private/tmp/ab844-api.qVaOwy/check
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = ef1543f079c3517599485a969ea432e2e3b57156
+base:      1100d70291c82896d3e051a2c9c9ba0439d86be2
+candidate: 2196a1ba56b98cbf9f8118860807a363ff66d9ef (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4799 source files in 17 scopes (base), 4811 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11 -> 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29 -> 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2378 -> 2385; depth 1 83/673/77 -> 83/677/77; depth 2 306/1944/114 -> 306/1953/114; depth 3 397/2485/134 -> 397/2498/134
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 468; depth 1 11/30/3; depth 2 64/299/42; depth 3 78/348/47
+  autobyteus-web: files 1650; depth 1 21/72/11; depth 2 169/977/70; depth 3 212/1227/79
+  total pairs: depth 1 92; depth 2 227; depth 3 261
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (4)
+  files of autobyteus-server-ts/src: enlarged or merged, 404 members; prior groups [403]; members that were in no cyclic group: autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts -> autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:8 -> autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts -> autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:3 -> autobyteus-server-ts/src/agent-memory/services/agent-memory-location-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts -> autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:4 -> autobyteus-server-ts/src/agent-team-execution/services/team-run-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts -> autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts:18 -> autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-run-access.ts:17 -> autobyteus-server-ts/src/agent-execution/services/standalone-agent-run-lifecycle-service.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts -> autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts:7 -> autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts -> autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/execution/application-execution-scope-contracts.ts:8 -> autobyteus-server-ts/src/agent-execution/services/standalone-in-place-runtime-switch.ts (T)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: application-agent-communication -> agent-execution  T/V/D 0/3/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:7 -> autobyteus-server-ts/src/agent-execution/domain/agent-run-error-kind.ts (V)
+    new edge inside the group: application-agent-communication -> llm-management  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-model-names.ts:1 -> autobyteus-server-ts/src/llm-management/services/model-catalog-service.ts (T)
+    new edge inside the group: application-orchestration -> model-routing  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:9 -> autobyteus-server-ts/src/model-routing/services/conversation-switch-options.ts (T)
+    new edge inside the group: application-platform -> model-routing  T/V/D 1/1/0  autobyteus-server-ts/src/application-platform/runtime/create-application-orchestration-services.ts:12 -> autobyteus-server-ts/src/model-routing/services/conversation-switch-options.ts (V)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+    new edge inside the group: agent-execution/runtime -> agent-execution/turn-failures  T/V/D 2/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:9 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-claims.ts (T)
+    new edge inside the group: application-agent-communication/services -> agent-execution/domain  T/V/D 0/3/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:7 -> autobyteus-server-ts/src/agent-execution/domain/agent-run-error-kind.ts (V)
+    new edge inside the group: application-agent-communication/services -> llm-management/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-model-names.ts:1 -> autobyteus-server-ts/src/llm-management/services/model-catalog-service.ts (T)
+    new edge inside the group: application-orchestration/domain -> runtime-management  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/application-conversation-change-validator.ts:6 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+    new edge inside the group: application-orchestration/services -> agent-execution/turn-failures  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:8 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts (V)
+    new edge inside the group: application-orchestration/services -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:9 -> autobyteus-server-ts/src/model-routing/services/conversation-switch-options.ts (T)
+    new edge inside the group: application-orchestration/services -> run-history/projection  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:7 -> autobyteus-server-ts/src/run-history/projection/historical-replay-event-identity.ts (V)
+    new edge inside the group: application-platform/runtime -> model-routing/services  T/V/D 1/1/0  autobyteus-server-ts/src/application-platform/runtime/create-application-orchestration-services.ts:12 -> autobyteus-server-ts/src/model-routing/services/conversation-switch-options.ts (V)
+    new edge inside the group: standalone-application-host -> agent-execution/turn-failures  T/V/D 0/1/0  autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts:81 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-claims.ts (V)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 276 members; prior groups [276]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/execution/domain -> run-history/domain  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/domain/agent-runtime-switch-request.ts:4 -> autobyteus-server-ts/src/run-history/domain/runtime-selection-rule.ts (T)
+    new edge inside the group: agent-execution/runtime -> agent-collaboration/execution/domain  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:1 -> autobyteus-server-ts/src/agent-collaboration/execution/domain/agent-runtime-switch-request.ts (V)
+    new edge inside the group: agent-execution/runtime -> agent-execution/turn-failures  T/V/D 2/0/0  autobyteus-server-ts/src/agent-execution/runtime/application-conversation-runs.ts:9 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-claims.ts (T)
+    new edge inside the group: application-agent-communication/services -> agent-execution/domain  T/V/D 0/3/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-mapper.ts:7 -> autobyteus-server-ts/src/agent-execution/domain/agent-run-error-kind.ts (V)
+    new edge inside the group: application-agent-communication/services -> llm-management/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-agent-communication/services/application-agent-conversation-model-names.ts:1 -> autobyteus-server-ts/src/llm-management/services/model-catalog-service.ts (T)
+    new edge inside the group: application-orchestration/domain -> runtime-management  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/domain/application-conversation-change-validator.ts:6 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+    new edge inside the group: application-orchestration/services -> agent-collaboration/execution/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-run-binding-continuation-service.ts:22 -> autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts (T)
+    new edge inside the group: application-orchestration/services -> agent-execution/turn-failures  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:8 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts (V)
+    new edge inside the group: application-orchestration/services -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:9 -> autobyteus-server-ts/src/model-routing/services/conversation-switch-options.ts (T)
+    new edge inside the group: application-orchestration/services -> run-history/projection  T/V/D 0/1/0  autobyteus-server-ts/src/application-orchestration/services/application-orchestration-host-service.ts:7 -> autobyteus-server-ts/src/run-history/projection/historical-replay-event-identity.ts (V)
+  ... and 3 more (not shown)
+review: a type-only direction of a retained pair now carries value or dynamic imports (1)
+  autobyteus-server-ts/src depth 1: application-orchestration -> runtime-management  T/V/D 7/1/0  autobyteus-server-ts/src/application-orchestration/domain/application-conversation-change-validator.ts:6 -> autobyteus-server-ts/src/runtime-management/runtime-kind-enum.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+# exit 0

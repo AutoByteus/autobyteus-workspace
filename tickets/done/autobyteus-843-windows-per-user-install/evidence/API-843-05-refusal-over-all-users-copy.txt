@@ -1,0 +1,58 @@
+# API-843-05 (REQ-5, AC-5, first half): the built installer run over an all-users copy
+# Installer: run 49518704129 on e280546976, AutoByteus_personal_windows-1.5.17.exe, sha256 f95755475ce8ed7861b0249edd846277bfbcd4cb446b249969a9b44507d3d260 (copied to D:\ab843-work\bld\ab843-new.exe, hash checked on the PC)
+# PC: the founder's Windows 11 Home, 2026-12-15 11:47-11:51 PC time; AutoByteus 1.5.18-beta.1 installed for all users in D:\Program Files\AutoByteus (old installer code, no 843), app running
+# Started as the logged-on user from a limited, non-elevated task (no administrator token); the PC's permission prompts are on (ConsentPromptBehaviorAdmin=5, EnableLUA=1).
+
+## By hand (no arguments), 11:47:49
+Window after 5 s: "AutoByteus Setup" (a message box, class #32770) with an OK button, no installer page. Its text, read from the window (UI Automation):
+  AutoByteus is installed for all users on this PC.
+  To install it just for you, first uninstall it in Settings > Apps (choose Keep: your agents, chats and settings stay), then run this installer again.
+Screenshot of the box (cropped; the full screen showed other windows): API-843-05-refusal-box.png
+The box sat behind the running app window at first (a background launch is not given the foreground); the box button flashed in the taskbar. Foreground on double-click was not tested. I minimized the app window to capture the box, pressed OK, restored the app window.
+After OK the installer process ended; no consent.exe appeared (watcher log, no line for consent).
+
+## Silent (/S, no --updated), 11:51:29
+exit code: 2 (SetErrorLevel 2); the installer process lived 0.5 s; no box on screen.
+
+## What the PC looked like before and after both runs (snapshot script snap.ps1: HKLM and HKCU entries and install keys, folders with exe version, app.asar hash and file count, probe files, shortcuts, data folder counts and hashes, distro)
+Result: IDENTICAL registry, folders, hashes, shortcuts (diff of snapshot taken while the box was open against the one taken after OK and after the silent run). The data folder %APPDATA%\AutoByteus kept 65 files, 3,819,009 bytes, shared-folders.json hash 593FE88F4B63B4F7 unchanged; health 200.
+
+## Snapshot while the box was open (before OK)
+=== snap  2026-12-15 11:48:43
+HKLM Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 10:24; app.asar=AF2A49C27BB4FC44; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 6
+health: 200
+appdata AutoByteus: files=65 bytes=3819009; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=187838
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10328473600
+consent now: 0
+
+## Snapshot after OK and after the silent run
+=== snap  2026-12-15 11:51:30
+HKLM Apps entry: AutoByteus 1.5.18-beta.1 v1.5.18-beta.1 | "D:\Program Files\AutoByteus\Uninstall AutoByteus.exe" /allusers
+HKLM install key dc8484ba-e1ad-585d-a994-df4004c55b37: D:\Program Files\AutoByteus
+folder D:\Program Files\AutoByteus : exists; exe=1.5.18.0 12-15 10:24; app.asar=AF2A49C27BB4FC44; uninstaller=True; files=97
+folder C:\Program Files\AutoByteus : absent
+folder C:\Users\[user]\AppData\Local\Programs\AutoByteus : absent
+folder D:\ab843-work\nested\New\AutoByteus : absent
+leftover probe files:
+shortcut C:\Users\[user]\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : False
+shortcut C:\ProgramData\Microsoft\Windows\Start Menu\Programs\AutoByteus.lnk : True
+shortcut C:\Users\[user]\Desktop\AutoByteus.lnk : False
+shortcut C:\Users\Public\Desktop\AutoByteus.lnk : True
+app processes: 6
+health: 200
+appdata AutoByteus: files=65 bytes=3819009; shared-folders json: 593FE88F4B63B4F7
+.autobyteus: files=1 bytes=192892
+distro: AutoByteus; D:\AutoByteus\Linux exists: True; ext4.vhdx bytes: 10328473600
+consent now: 0
