@@ -22,7 +22,7 @@
     - It is typed with collaboration's own `CollaborationHandoff`.
     - Nothing of the class's own meaning is copied.
     - The fit is compiler-checked where the resolver assigns the class.
-    
+
     So it is Principle 11's misplaced piece, an interface moved to the owner that asks for it, not a re-declared owner shape.
   - **Reproduced.**
     - d1 86 → 85, d2 and d3 unchanged, 0 new pairs, review "no finding".

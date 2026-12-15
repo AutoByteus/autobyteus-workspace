@@ -17,7 +17,7 @@ index 1152a478ed..7a5b779f8a 100644
    ResolvedTeamDefinitionAgent,
    ResolvedFlatTeamDefinition,
  } from "../../agent-team-definition/services/flat-team-definition-resolver.js";
- 
+
 -export type ResolvedAgentOrgDefinitionAgent = Readonly<{
 +type ResolvedAgentOrgDefinitionAgent = Readonly<{
    kind: "agent";
@@ -25,7 +25,7 @@ index 1152a478ed..7a5b779f8a 100644
    agentDefinitionId: string;
    absolutePath: readonly string[];
  }>;
- 
+
 -export type ResolvedAgentOrgDefinitionTeam = Readonly<{
 +type ResolvedAgentOrgDefinitionTeam = Readonly<{
    kind: "agent_team";
@@ -33,7 +33,7 @@ index 1152a478ed..7a5b779f8a 100644
    teamDefinitionId: string;
 @@ -24,7 +24,8 @@ export type ResolvedAgentOrgDefinitionMember =
    | ResolvedAgentOrgDefinitionTeam;
- 
+
  export type ResolvedAgentOrgDefinition = Readonly<{
 -  definition: AgentOrgDefinition;
 +  /** What collaboration reads of the Org definition: its name and its handoffs (the Org definition resolver supplies the definition). */

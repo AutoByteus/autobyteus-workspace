@@ -20,7 +20,7 @@ index 1152a478ed..92dbfdb094 100644
    ResolvedFlatTeamDefinition,
 @@ -24,7 +24,8 @@ export type ResolvedAgentOrgDefinitionMember =
    | ResolvedAgentOrgDefinitionTeam;
- 
+
  export type ResolvedAgentOrgDefinition = Readonly<{
 -  definition: AgentOrgDefinition;
 +  /** What collaboration reads of the Org definition: its name and its handoffs (the Org definition resolver supplies the definition). */
