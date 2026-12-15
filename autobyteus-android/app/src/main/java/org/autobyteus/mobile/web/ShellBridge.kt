@@ -32,6 +32,9 @@ class ShellBridge(
     private val actions: Actions,
 ) {
     interface Actions {
+        fun onStartRecording(id: String, reply: (String) -> Unit)
+        fun onStopRecording(id: String)
+        fun onCancelRecording(id: String)
         fun nodeCount(): Int
         fun deviceName(): String
         /** The page of the entry [entryId] is mounted. */
@@ -56,7 +59,11 @@ class ShellBridge(
             val origin = sourceOrigin.toString()
             val read = {
                 ShellBridgeMessages.read(data = data, sourceOrigin = origin, isMainFrame = isMainFrame, expectedOrigin = entry.origin)
-                    ?.let { action -> mainThread.post { handle(action, replyProxy) } }
+                    ?.let { action ->
+                        // Handle small messages inline so a queued start cannot outlive its document.
+                        if (Looper.myLooper() == Looper.getMainLooper()) handle(action, replyProxy)
+                        else mainThread.post { handle(action, replyProxy) }
+                    }
             }
             if ((data?.length ?: 0) > ShellBridgeMessages.LARGE_MESSAGE_CHARS) LARGE_MESSAGES.execute { read() } else read()
         }
@@ -71,6 +78,9 @@ class ShellBridge(
                     nodeName = entry.knownName.orEmpty(),
                 ),
             )
+            is ShellBridgeAction.StartRecording -> actions.onStartRecording(action.id) { replyProxy.postMessage(it) }
+            is ShellBridgeAction.StopRecording -> actions.onStopRecording(action.id)
+            is ShellBridgeAction.CancelRecording -> actions.onCancelRecording(action.id)
             ShellBridgeAction.PageReady -> actions.onPageReady(entry.id)
             is ShellBridgeAction.Paired -> actions.onPaired(action.nodeName)
             ShellBridgeAction.ShowNodeList -> actions.onShowNodeList()
@@ -96,6 +106,9 @@ class ShellBridge(
 }
 
 sealed class ShellBridgeAction {
+    data class StartRecording(val id: String) : ShellBridgeAction()
+    data class StopRecording(val id: String) : ShellBridgeAction()
+    data class CancelRecording(val id: String) : ShellBridgeAction()
     data object Hello : ShellBridgeAction()
     data object PageReady : ShellBridgeAction()
     data class Paired(val nodeName: String) : ShellBridgeAction()
@@ -130,6 +143,15 @@ object ShellBridgeMessages {
         if (!isMainFrame || !sameOrigin(sourceOrigin, expectedOrigin) || data == null) return null
         val json = runCatching { JSONObject(data) }.getOrNull() ?: return null
         return when (json.optString("type")) {
+            "startRecording", "stopRecording", "cancelRecording" -> {
+                val id = json.opt("id") as? String ?: return null
+                if (data.length > LARGE_MESSAGE_CHARS || !id.matches(Regex("[a-zA-Z0-9_-]{1,128}"))) return null
+                when (json.getString("type")) {
+                    "startRecording" -> ShellBridgeAction.StartRecording(id)
+                    "stopRecording" -> ShellBridgeAction.StopRecording(id)
+                    else -> ShellBridgeAction.CancelRecording(id)
+                }
+            }
             "hello" -> ShellBridgeAction.Hello
             "pageReady" -> ShellBridgeAction.PageReady
             "paired" -> ShellBridgeAction.Paired(json.optString("nodeName").trim())
@@ -197,6 +219,7 @@ object ShellBridgeMessages {
     /** [nodeName] is the open entry's known name, `""` when it has none: never its address. */
     fun helloReply(nodeCount: Int, deviceName: String, nodeName: String): String = JSONObject()
         .put("type", "shell")
+        .put("recording", true)
         .put("nodeCount", nodeCount)
         .put("deviceName", deviceName)
         .put("nodeName", nodeName)

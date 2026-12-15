@@ -1,0 +1,12 @@
+# IMP-04-imports | d6d2fe57b6 | 2026-12-15T16:13:17Z | Linux aarch64, Node v22.23.5
+# pnpm -C autobyteus-server-ts exec vitest run tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+env -i scratch HOME=/tmp/leaf-116-Y60HZ4/home TMPDIR=/tmp/leaf-116-Y60HZ4/temp private loopback only, Corepack offline, pnpm 10.28.2
+# Excerpt of /tmp/leaf-116-Y60HZ4/IMP-04-imports.log: Vitest, case results and exit status.
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/autobyteus-server-ts
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2457ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 81ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:13:18
+   Duration  3.50s (transform 184ms, setup 230ms, import 12ms, tests 2.54s, environment 0ms)
+# exit 0

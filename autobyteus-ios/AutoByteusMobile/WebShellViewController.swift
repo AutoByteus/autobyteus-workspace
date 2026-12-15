@@ -63,7 +63,7 @@ final class WebShellViewController: UIViewController, ShellBridgeDelegate {
                 kind: request.kind, url: request.url, title: request.title, nodeID: entry.id, nodeOrigin: entry.origin,
                 credential: request.credential
             )), animated: true)
-        case .hello, .leaveDemo: break
+        case .hello, .startRecording, .stopRecording, .cancelRecording, .leaveDemo: break
         }
     }
 
@@ -75,6 +75,10 @@ final class WebShellViewController: UIViewController, ShellBridgeDelegate {
     }
 
     private func addWebHost() {
+        let bridge = URL(string: entry.origin).map { origin in
+            ShellBridgeHandler(origin: origin, makeRecorder: { ShellVoiceRecorder(input: DeviceMicrophoneInput()) })
+        }
+        bridge?.delegate = self
         let host = AutoByteusWebViewController(
             entry: entry,
             initialURL: initialURL,
@@ -82,7 +86,7 @@ final class WebShellViewController: UIViewController, ShellBridgeDelegate {
             onPageFinished: { [weak self] _ in self?.clearDiagnostic() },
             onDiagnostic: { [weak self] diagnostic in self?.showDiagnostic(diagnostic) },
             onExternalURL: { [weak self] url in self?.onOpenExternal(url, self) },
-            bridgeDelegate: self
+            bridge: bridge
         )
         webHost = host
         addChild(host)

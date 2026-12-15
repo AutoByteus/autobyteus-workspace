@@ -1,0 +1,5 @@
+# IMP-10-scope | d2357126d8 | 2026-12-15T14:58:33Z | Linux aarch64, Node v22.23.5
+# Initial scratch harness did not pass D through env -i; D is now passed explicitly.
+# /tmp/leaf-114-a7mTC8/scope-unset-scratch.log
+/tmp/leaf-114-a7mTC8/scope: line 1: source: /lib: is a directory
+# exit 1

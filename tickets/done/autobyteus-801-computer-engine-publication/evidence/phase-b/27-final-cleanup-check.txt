@@ -1,0 +1,35 @@
+== final cleanup check 2026-12-15T16:54:47Z
+17:54  up 2 days, 10:43, 9 users, load averages: 35.40 34.85 38.11
+ls: /private/tmp/ab801*: No such file or directory
+limactl count: 0
+processes of the test app: 0
+VZ pids (only the founder's Docker Desktop VM 15163 expected): 15163 
+-- isolated-app records of mine
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "list",
+  "result": {
+    "instances": []
+  }
+}
+
+-- ~/.lima
+ls: /Users/normy/.lima: No such file or directory
+-- ~/AutoByteus-Shared
+ls: /Users/normy/AutoByteus-Shared: No such file or directory
+-- ~/.docker top-level mtimes
+Dec 13 11:07:57 2026 .
+Dec 15 17:39:43 2026 ..
+Dec 8 07:36:12 2026 .token_seed
+Nov 25 10:33:55 2025 .token_seed.lock
+Jun 17 05:09:20 2026 bin
+Dec 8 07:24:06 2026 buildx
+Nov 25 10:33:06 2025 cli-plugins
+Dec 13 11:06:56 2026 config.json
+Nov 25 10:33:07 2025 contexts
+Dec 13 11:07:57 2026 daemon.json
+Nov 25 10:33:07 2025 desktop-build
+Nov 25 10:33:06 2025 models
+Nov 25 10:33:07 2025 mutagen
+Dec 13 11:07:11 2026 run

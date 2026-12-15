@@ -1,0 +1,4 @@
+{"level":"info","msg":"Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab801i/server-data/vm/c8ce75/c/serial*.log`)","time":"2026-12-15T17:40:08+01:00"}
+{"level":"info","msg":"[VZ] - vm state change: running","time":"2026-12-15T17:40:08+01:00"}
+{"level":"info","msg":"Started vsock forwarder: 127.0.0.1:56057 -\u003e vsock:22 on VM","time":"2026-12-15T17:40:15+01:00"}
+{"level":"info","msg":"Guest agent is running","time":"2026-12-15T17:40:16+01:00"}

@@ -61,7 +61,7 @@ vi.mock('~/stores/teamCommunicationStore', () => ({
 }));
 
 const voiceInputStoreMock = reactive({
-  isAvailable: false,
+  isVoiceButtonShownFor() { return this.isAvailable }, isAvailable: false,
   isRecording: false,
   isTranscribing: false,
   initialize: vi.fn().mockResolvedValue(undefined),

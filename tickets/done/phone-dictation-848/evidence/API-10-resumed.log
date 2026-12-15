@@ -1,0 +1,205 @@
+2026-12-15 CET 5f48dfda01 CRR-003, test source and product retained from API-08c. iPhone 17 iOS 26.1 simulator CCFFC585-E6C8-4B42-A4DF-8182FCDA65AA; Android device deleted before boot. DEC-014 per 2473f8d60b: run despite load, no parallel heavy run of ours, no rebuild. simctl install of retained AutoByteus.app, privacy revoke microphone, xcodebuild -xctestrun <retained>/AutoByteusMobile_iphonesimulator26.1-arm64.xctestrun -destination 'platform=iOS Simulator,id=<private>' -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileAppHostedTests/DictationTests/testJourney test-without-building.
+Production AutoByteusWebViewController and ShellBridgeHandler, test delegate; WKWebsiteDataStore HTTP CONNECT to test-only origin 10.0.2.2:55450; own paired node and signed Voice Input. Hosted test creates ShellVoiceRecorder through the makeRecorder factory with synthetic voice input only (44.1 kHz mono float, 882 frames/20ms, silence after speech). Uses actual OS permission/session and production conversion. UI actions evaluated on page in WKWebView. WebKit performance responseStatus null; real GET/POST responses in server access excerpt in local time. No host mic. All text generated for this case.
+API-10. Absent and installing: no voice; while hidden via simctl launch com.apple.Preferences, install real Voice Input, then return via simctl launch org.autobyteus.mobile. N-1 GET on visible. Revoked microphone: failure, no POST.
+simctl privacy grant microphone: system TCC terminated the hosted process by design on access change. First xcodebuild was NOT green. Continuation in same simulator, same retained xctestrun with permission already granted, same pairing (re-opened /mobile without a link). No rebuild or repeated denial.
+2026-12-15 15:19:56.356 Df tccd[64928:14e9243] [com.apple.TCC:access] Terminating org.autobyteus.mobile[71795] because access to the kTCCServiceMicrophone service changed.
+** TEST EXECUTE FAILED **
+API848 delegate showNodeList
+API848 delegate playMedia(NodeMediaPlayRequest(kind: audio, title: instrumentation.mp3, url: <redacted>, credential: <redacted>))
+Test Case '-[AutoByteusMobileAppHostedTests.DictationTests testJourney]' passed (223.955 seconds).
+** TEST EXECUTE SUCCEEDED **
+new/old = real route notification for newDeviceAvailable/oldDeviceUnavailable, interrupt = AVAudioSessionInterruption began, background = scene didEnterBackground (visibility stays hidden from this post until actual app foreground at 15:22:37). switch/play = real bridge commands to node list and native media handoff (test delegate, not playback rendering); late = replay Stop. Then actual app switch to Settings and back during recording, 15:22:34-39. Toast capture can include earlier text while alerts overlap, see event sequence below. 15:22:45 silence. Off via owner mutation during recording, then re-enable. Node stopped before 15:23:36 Stop and restarted, then reload during recording. 15:24:03 Back while Transcribing... with Team draft BeforeSwitch, server 200, no late text reaches agent or original. Removed during last recording; 404. Demo after 15:24:30, running composer editable without mic. No host mic. No matches for WAV or synthetic phrase patterns in Xcode console.
+server-alpha.log: 0 lines with fixture phrase or WAV patterns
+server.log: 0 lines with fixture phrase or WAV patterns
+Time CET | test instruction | target / parent | visible | draft | voice | message | last event(s) | requests N1,N2 (WebView performance records since navigation)
+14:49:40 setup None
+15:17:49 setup None
+15:17:49 load True
+15:17:54 | state | - / - | visible | None | - | - | [] | {}
+15:18:01 | team | - / - | visible | None | - | - | [] | {}
+15:18:03 | state | lead / Stopped · in Delivery Team | visible | '' | - | - | [] | {('N1', None): 1}
+15:18:07 | back | lead / Stopped · in Delivery Team | visible | '' | - | - | [] | {('N1', None): 1}
+15:18:08 | agent | - / - | visible | None | - | - | [] | {('N1', None): 1}
+15:18:09 | state | Fact Checker / Idle | visible | '' | - | - | [] | {('N1', None): 2}
+15:18:16 | back | Fact Checker / Idle | visible | '' | - | - | [] | {('N1', None): 2}
+15:18:17 | team | - / - | visible | None | - | - | [] | {('N1', None): 2}
+15:18:18 | state | lead / Stopped · in Delivery Team | visible | '' | - | - | [] | {('N1', None): 3}
+15:18:21 | state | lead / Stopped · in Delivery Team | hidden | '' | - | - | [['visible', 'hidden']] | {('N1', None): 3}
+15:19:41 | state | lead / Stopped · in Delivery Team | visible | '' | Start voice input | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', None): 4}
+15:19:48 | type:TeamDraft | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', None): 4}
+15:19:48 | voice | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [['visible', 'hidden'], ['visible', 'visible']] | {('N1', None): 4}
+15:19:49 | state | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again. | [['recordingFailed', 'PERMISSION_DENIED'], ['toast', "Dictation needs the microphone. Allow microphone access for AutoByteus in the phone's Settings, then try again."]] | {('N1', None): 4}
+15:21:00 setup None
+15:21:00 load True
+15:21:04 | state | - / - | visible | None | - | - | [] | {('N1', None): 1}
+15:21:04 | team | - / - | visible | None | - | - | [] | {('N1', None): 1}
+15:21:06 | state | lead / Stopped · in Delivery Team | visible | '' | Start voice input | - | [] | {('N1', None): 2}
+15:21:10 | type:TeamDraft | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [] | {('N1', None): 2}
+15:21:10 | voice | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Start voice input | - | [] | {('N1', None): 2}
+15:21:13 | state | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Stop recording | - | [['recordingStarted', '']] | {('N1', None): 2}
+15:21:13 | voice | lead / Stopped · in Delivery Team | visible | 'TeamDraft' | Stop recording | - | [['recordingStarted', '']] | {('N1', None): 2}
+15:21:15 | state | lead / Stopped · in Delivery Team | visible | 'TeamDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:22 | type:EditedTeam | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:22 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:22 | back | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:23 | org | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 2, ('N2', None): 1}
+15:21:24 | type:OrgDraft | planner / Stopped · in Delivery Org | visible | 'OrgDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 3, ('N2', None): 1}
+15:21:24 | voice | planner / Stopped · in Delivery Org | visible | 'OrgDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 132328]] | {('N1', None): 3, ('N2', None): 1}
+15:21:27 | voice | planner / Stopped · in Delivery Org | visible | 'OrgDraft' | Stop recording | - | [['recordingFinished', 132328], ['recordingStarted', '']] | {('N1', None): 3, ('N2', None): 1}
+15:21:29 | state | planner / Stopped · in Delivery Org | visible | 'OrgDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 3, ('N2', None): 2}
+15:21:39 | back | planner / Stopped · in Delivery Org | visible | 'OrgDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 3, ('N2', None): 2}
+15:21:40 | agent | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 3, ('N2', None): 2}
+15:21:42 | type:AgentDraft | Fact Checker / Idle | visible | 'AgentDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 2}
+15:21:42 | voice | Fact Checker / Idle | visible | 'AgentDraft' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 2}
+15:21:45 | voice | Fact Checker / Idle | visible | 'AgentDraft' | Stop recording | - | [['recordingFinished', 122940], ['recordingStarted', '']] | {('N1', None): 4, ('N2', None): 2}
+15:21:46 | state | Fact Checker / Idle | visible | 'AgentDraft Please summarize the meeting notes.' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:21:58 | type:EditedAgent | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:21:58 | back | Fact Checker / Idle | visible | 'EditedAgent' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:21:59 | team | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 4, ('N2', None): 3}
+15:22:00 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 5, ('N2', None): 3}
+15:22:10 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 122940]] | {('N1', None): 5, ('N2', None): 3}
+15:22:10 new True
+15:22:11 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['recordingFinished', 122940], ['recordingStarted', '']] | {('N1', None): 5, ('N2', None): 3}
+15:22:11 old True
+15:22:12 | late | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:12 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:13 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:14 interrupt True
+15:22:14 | late | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:14 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:15 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:16 background True
+15:22:16 | late | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'hidden'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:16 | state | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'hidden'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:17 | voice | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['visible', 'hidden'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:18 | switch | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Stop recording | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:19 | late | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'BACKGROUND'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:19 | state | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'BACKGROUND'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:19 | voice | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'BACKGROUND'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:20 | play | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Stop recording | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:21 | late | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:21 | state | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:21 | voice | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingEnded', 'INTERRUPTED'], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:22 | back | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Stop recording | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:23 | agent | - / - | hidden | None | - | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 5, ('N2', None): 3}
+15:22:24 | late | Fact Checker / Idle | hidden | 'EditedAgent' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 6, ('N2', None): 3}
+15:22:24 | state | Fact Checker / Idle | hidden | 'EditedAgent' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 6, ('N2', None): 3}
+15:22:24 | back | Fact Checker / Idle | hidden | 'EditedAgent' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 6, ('N2', None): 3}
+15:22:25 | team | - / - | hidden | None | - | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 6, ('N2', None): 3}
+15:22:26 | state | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 7, ('N2', None): 3}
+15:22:33 | voice | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Start voice input | Recording was interrupted, for example by a call. Nothing was sent. | [['recordingStarted', ''], ['toast', 'Recording was interrupted, for example by a call. Nothing was sent.']] | {('N1', None): 7, ('N2', None): 3}
+15:22:34 | state | lead / Stopped · in Delivery Team | hidden | 'EditedTeam' | Stop recording | Recording was interrupted, for example by a call. Nothing was sent. | [['toast', 'Recording was interrupted, for example by a call. Nothing was sent.'], ['recordingStarted', '']] | {('N1', None): 7, ('N2', None): 3}
+15:22:39 | late | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording stopped because AutoByteus left the screen. Nothing was sent. | [['toast', 'Recording was interrupted, for example by a call. Nothing was sent.'], ['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.']] | {('N1', None): 8, ('N2', None): 3}
+15:22:39 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | Recording stopped because AutoByteus left the screen. Nothing was sent. | [['toast', 'Recording was interrupted, for example by a call. Nothing was sent.'], ['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.']] | {('N1', None): 8, ('N2', None): 3}
+15:22:45 silent True
+15:22:46 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['toast', 'Recording was interrupted, for example by a call. Nothing was sent.'], ['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.']] | {('N1', None): 8, ('N2', None): 3}
+15:22:48 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Recording stopped because AutoByteus left the screen. Nothing was sent.'], ['recordingStarted', '']] | {('N1', None): 8, ('N2', None): 3}
+15:22:50 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | No speech detected. | [['recordingFinished', 109288], ['toast', 'No speech detected.']] | {('N1', None): 8, ('N2', None): 4}
+15:23:01 speech True
+15:23:01 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingFinished', 109288], ['toast', 'No speech detected.']] | {('N1', None): 8, ('N2', None): 4}
+15:23:02 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'No speech detected.'], ['recordingStarted', '']] | {('N1', None): 8, ('N2', None): 4}
+15:23:04 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'No speech detected.'], ['recordingStarted', '']] | {('N1', None): 8, ('N2', None): 4}
+15:23:05 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | - | Voice Input is off on this node. | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 9, ('N2', None): 5}
+15:23:22 | back | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | - | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 9, ('N2', None): 5}
+15:23:23 | agent | - / - | visible | None | - | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 9, ('N2', None): 5}
+15:23:24 | state | Fact Checker / Idle | visible | 'EditedAgent' | - | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 10, ('N2', None): 5}
+15:23:26 | back | Fact Checker / Idle | visible | 'EditedAgent' | - | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 10, ('N2', None): 5}
+15:23:26 | team | - / - | visible | None | - | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 10, ('N2', None): 5}
+15:23:28 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 11, ('N2', None): 5}
+15:23:28 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingFinished', 131472], ['toast', 'Voice Input is off on this node.']] | {('N1', None): 11, ('N2', None): 5}
+15:23:29 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Voice Input is off on this node.'], ['recordingStarted', '']] | {('N1', None): 11, ('N2', None): 5}
+15:23:36 | voice | lead / Not reachable | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Voice Input is off on this node.'], ['recordingStarted', '']] | {('N1', None): 11, ('N2', None): 5}
+15:23:37 | state | lead / Not reachable | visible | 'EditedTeam' | Start voice input | Could not reach the node. Check your connection and try again. | [['recordingFinished', 332860], ['toast', 'Could not reach the node. Check your connection and try again.']] | {('N1', None): 11, ('N2', None): 5}
+15:23:42 | state | lead / Not reachable | visible | 'EditedTeam' | Start voice input | - | [['recordingFinished', 332860], ['toast', 'Could not reach the node. Check your connection and try again.']] | {('N1', None): 11, ('N2', None): 5}
+15:23:47 | voice | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Start voice input | - | [['recordingFinished', 332860], ['toast', 'Could not reach the node. Check your connection and try again.']] | {('N1', None): 11, ('N2', None): 5}
+15:23:48 | state | lead / Stopped · in Delivery Team | visible | 'EditedTeam' | Stop recording | - | [['toast', 'Could not reach the node. Check your connection and try again.'], ['recordingStarted', '']] | {('N1', None): 11, ('N2', None): 5}
+15:23:49 reload True
+15:23:52 | state | lead / Stopped · in Delivery Team | visible | '' | Start voice input | - | [] | {('N1', None): 2}
+15:23:52 | team | lead / Stopped · in Delivery Team | visible | '' | Start voice input | - | [] | {('N1', None): 2}
+15:23:54 | state | lead / Stopped · in Delivery Team | visible | '' | Start voice input | - | [] | {('N1', None): 3}
+15:24:00 | type:BeforeSwitch | lead / Stopped · in Delivery Team | visible | 'BeforeSwitch' | Start voice input | - | [] | {('N1', None): 3}
+15:24:00 | voice | lead / Stopped · in Delivery Team | visible | 'BeforeSwitch' | Start voice input | - | [] | {('N1', None): 3}
+15:24:03 | voice | lead / Stopped · in Delivery Team | visible | 'BeforeSwitch' | Stop recording | - | [['recordingStarted', '']] | {('N1', None): 3}
+15:24:03 | back | lead / Stopped · in Delivery Team | visible | 'BeforeSwitch' | Transcribing... | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 3}
+15:24:04 | agent | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 3, ('N2', None): 1}
+15:24:05 | state | Fact Checker / Idle | visible | '' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 4, ('N2', None): 1}
+15:24:05 | back | Fact Checker / Idle | visible | '' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 4, ('N2', None): 1}
+15:24:06 | team | - / - | visible | None | - | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 4, ('N2', None): 1}
+15:24:07 | state | lead / Stopped · in Delivery Team | visible | 'BeforeSwitch' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 5, ('N2', None): 1}
+15:24:12 | type:Keep | lead / Stopped · in Delivery Team | visible | 'Keep' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 5, ('N2', None): 1}
+15:24:12 | voice | lead / Stopped · in Delivery Team | visible | 'Keep' | Start voice input | - | [['recordingStarted', ''], ['recordingFinished', 119528]] | {('N1', None): 5, ('N2', None): 1}
+15:24:13 | state | lead / Stopped · in Delivery Team | visible | 'Keep' | Stop recording | - | [['recordingFinished', 119528], ['recordingStarted', '']] | {('N1', None): 5, ('N2', None): 1}
+15:24:19 | voice | lead / Stopped · in Delivery Team | visible | 'Keep' | Stop recording | - | [['recordingFinished', 119528], ['recordingStarted', '']] | {('N1', None): 5, ('N2', None): 1}
+15:24:21 | state | lead / Stopped · in Delivery Team | visible | 'Keep' | - | Voice Input is not installed on this node. | [['recordingFinished', 311528], ['toast', 'Voice Input is not installed on this node.']] | {('N1', None): 6, ('N2', None): 2}
+15:24:27 demo True
+15:24:31 | state | - / - | visible | None | - | - | [] | {}
+15:24:31 | first | - / - | visible | None | - | - | [] | {}
+15:24:33 | state | Project Task Manager / Running | visible | '' | - | - | [] | {}
+15:24:40 | type:DemoDraft | Project Task Manager / Running | visible | 'DemoDraft' | - | - | [] | {}
+15:24:40 | state | Project Task Manager / Running | visible | 'DemoDraft' | - | - | [] | {}
+15:24:41 end None
+Bridge and visibility events at first observed sample (complete page sequences excluding toasts, recordingFinished value is b64 character count):
+15:18:21 visible hidden
+15:19:41 visible visible
+15:19:49 recordingFailed PERMISSION_DENIED
+15:21:13 recordingStarted
+15:21:15 recordingFinished 132328
+15:21:27 recordingStarted
+15:21:29 recordingFinished 122940
+15:21:45 recordingStarted
+15:21:46 recordingFinished 122940
+15:22:11 recordingStarted
+15:22:12 recordingEnded INTERRUPTED
+15:22:14 recordingStarted
+15:22:14 recordingEnded INTERRUPTED
+15:22:16 recordingStarted
+15:22:16 recordingEnded BACKGROUND
+15:22:16 visible hidden
+15:22:18 recordingStarted
+15:22:19 recordingEnded BACKGROUND
+15:22:20 recordingStarted
+15:22:21 recordingEnded INTERRUPTED
+15:22:22 recordingStarted
+15:22:34 recordingStarted
+15:22:39 recordingEnded BACKGROUND
+15:22:39 visible visible
+15:22:48 recordingStarted
+15:22:50 recordingFinished 109288
+15:23:02 recordingStarted
+15:23:05 recordingFinished 131472
+15:23:29 recordingStarted
+15:23:37 recordingFinished 332860
+15:23:48 recordingStarted
+15:24:03 recordingStarted
+15:24:03 recordingFinished 119528
+15:24:13 recordingStarted
+15:24:21 recordingFinished 311528
+Node access records for iOS, CET:
+15:18:01.819 GET /rest/voice-input 200
+15:18:08.360 GET /rest/voice-input 200
+15:18:16.986 GET /rest/voice-input 200
+15:19:38.712 GET /rest/voice-input 200
+15:21:01.201 GET /rest/voice-input 200
+15:21:04.784 GET /rest/voice-input 200
+15:21:14.482 POST /rest/voice-input/transcribe 200
+15:21:23.370 GET /rest/voice-input 200
+15:21:28.019 POST /rest/voice-input/transcribe 200
+15:21:40.609 GET /rest/voice-input 200
+15:21:45.743 POST /rest/voice-input/transcribe 200
+15:21:59.055 GET /rest/voice-input 200
+15:22:23.489 GET /rest/voice-input 200
+15:22:25.642 GET /rest/voice-input 200
+15:22:37.485 GET /rest/voice-input 200
+15:22:48.589 POST /rest/voice-input/transcribe 200
+15:23:04.539 POST /rest/voice-input/transcribe 409
+15:23:04.546 GET /rest/voice-input 200
+15:23:23.484 GET /rest/voice-input 200
+15:23:26.888 GET /rest/voice-input 200
+15:23:49.801 GET /rest/voice-input 200
+15:23:49.936 GET /rest/voice-input 200
+15:23:52.801 GET /rest/voice-input 200
+15:24:03.869 POST /rest/voice-input/transcribe 200
+15:24:04.057 GET /rest/voice-input 200
+15:24:06.330 GET /rest/voice-input 200
+15:24:19.895 POST /rest/voice-input/transcribe 404
+15:24:19.913 GET /rest/voice-input 200

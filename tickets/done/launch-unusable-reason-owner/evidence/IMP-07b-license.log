@@ -1,0 +1,6 @@
+# IMP-07b-license | b94d7beae3 | 2026-12-15T16:56:54Z | Linux aarch64, Node v22.23.5
+# iso python3 scripts/check_licensing.py
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+Licensing is consistent.
+Tracked files scanned: 9983
+# exit 0

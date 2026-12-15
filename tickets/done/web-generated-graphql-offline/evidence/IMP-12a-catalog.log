@@ -1,0 +1,9 @@
+# IMP-12a-catalog | 1f9b6e0392 | 2026-12-15T09:26:09Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# iso pnpm check:test-catalog
+Private net: loopback only. COREPACK_HOME=/tmp/graphql-112-NZw1tK/cache with 10.28.1 10.28.2, network flag=0
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/web-generated-graphql-offline
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3618 test files in 65 groups, 718 folder lines; OK
+# exit 0

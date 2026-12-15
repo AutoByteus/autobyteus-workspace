@@ -1,0 +1,18 @@
+# IMP-05a-nobody-home | 1f9b6e0392 | 2026-12-15T09:26:52Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# bash /tmp/graphql-112-NZw1tK/nobody home
+# Excerpt: invocation conditions, verdict and diagnostics.
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+interfaces up: 0, pnpm /usr/lib/node_modules/corepack/dist/pnpm.js
+HOME=/tmp/graphql-112-NZw1tK/nonroot-terbcg/home XDG_CACHE_HOME=unset LOCALAPPDATA=unset COREPACK_HOME=unset COREPACK_ENABLE_NETWORK=0
+drwxr-xr-x 4 nobody nogroup 4096 Jun 18 14:40 /tmp/graphql-112-NZw1tK/nonroot-terbcg/home/.cache/node/corepack/v1/pnpm/10.28.1
+ ✓ tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 8593ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:26:53
+   Duration  25.19s (transform 11.05s, setup 275ms, import 15.32s, tests 8.60s, environment 0ms)
+# exit 0

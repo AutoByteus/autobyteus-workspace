@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeNetwork } from '~/types/remoteAccess';
 import {
+  addressesToProbe,
   blockedReason,
   composeConnectionWays,
   httpAcknowledgedFor,
@@ -126,6 +127,58 @@ describe('phoneConnectionWays', () => {
       .toEqual(['http://office-mac.local:8001']);
     const publicHttp = composeConnectionWays({ kind: 'remote', targetBaseUrl: 'http://203.0.113.9:8001', targetNetwork: facts, tailscaleHttpsPort: 443 }).candidates;
     expect(Object.values(publicHttp).flat()).toEqual([]);
+  });
+
+  describe('Windows mirrored networking', () => {
+    const mirrored = network({ ...host, wslNetworking: 'mirrored' });
+    const targetBaseUrl = 'http://127.0.0.1:29695';
+    const http = 'http://100.101.102.103:29695';
+    const https = 'https://desktop.example-tailnet.ts.net:8443';
+
+    it('checks Serve, company and VPN but not the mirrored IPs; prefers reached Serve over the reported IP', () => {
+      const ways = composeConnectionWays({
+        kind: 'embedded', targetBaseUrl, tailscaleHttpsPort: 8443,
+        targetNetwork: { ...mirrored, configuredBaseUrl: 'https://company.example.com' },
+      });
+      expect(addressesToProbe(ways)).toEqual(['https://company.example.com', https, 'http://10.8.0.2:29695']);
+      const fallback = readinessFromChecks(ways.candidates, new Set(), ways);
+      expect(fallback.tailscale).toEqual({ ready: true, address: http });
+      expect(fallback.local_network).toEqual({ ready: true, address: 'http://192.168.1.20:29695' });
+      expect(recommendedWay(fallback)).toBe('tailscale');
+      expect(readinessFromChecks(ways.candidates, new Set([https]), ways).tailscale)
+        .toEqual({ ready: true, address: https });
+    });
+
+    it('uses the IP without a Serve name, but never invents Tailscale when the node reports none', () => {
+      for (const tailscale of [{ address: '100.101.102.103', dnsName: null }, null]) {
+        const ways = composeConnectionWays({
+          kind: 'embedded', targetBaseUrl, tailscaleHttpsPort: 443, targetNetwork: { ...mirrored, tailscale },
+        });
+        expect(addressesToProbe(ways)).toEqual(['http://10.8.0.2:29695']);
+        const readiness = readinessFromChecks(ways.candidates, new Set(), ways);
+        expect(readiness.tailscale).toEqual({ ready: Boolean(tailscale), address: tailscale ? http : null });
+        expect(recommendedWay(readiness)).toBe(tailscale ? 'tailscale' : 'local_network');
+      }
+    });
+
+    it.each([
+      { kind: 'embedded', targetNetwork: host },
+      { kind: 'local_container', targetNetwork: containerFacts() },
+      { kind: 'remote', targetNetwork: mirrored },
+    ] as const)('still requires a successful probe for $kind outside the PC’s own mirrored node', ({ kind, targetNetwork }) => {
+      const ways = composeConnectionWays({
+        kind, targetBaseUrl: kind === 'remote' ? http : targetBaseUrl, targetNetwork,
+        hostNetwork: mirrored, tailscaleHttpsPort: 443,
+      });
+      expect(addressesToProbe(ways)).toEqual([
+        'https://desktop.example-tailnet.ts.net', http, 'http://10.8.0.2:29695',
+        'http://192.168.1.20:29695', 'http://10.0.0.5:29695',
+      ]);
+      const failed = readinessFromChecks(ways.candidates, new Set(), ways);
+      expect(failed.tailscale.ready).toBe(false);
+      expect(failed.local_network.ready).toBe(false);
+      expect(readinessFromChecks(ways.candidates, new Set([http]), ways).tailscale.address).toBe(http);
+    });
   });
 
   it('readiness takes the first checked candidate; the recommendation follows company, Tailscale, VPN, local network', () => {

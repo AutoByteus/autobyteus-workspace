@@ -1,0 +1,200 @@
+# API-04 2026-12-15 macOS arm64 Node v22.23.1 a88afd6341 env -i temporary HOME. pnpm -C autobyteus-web test:e2e:background-contention
+{
+  "result": "Pass",
+  "counts": [
+    "BG-BROWSER-000",
+    "BG-BROWSER-001A",
+    "BG-BROWSER-001B",
+    "BG-BROWSER-001C",
+    "BG-BROWSER-002",
+    "BG-BROWSER-003",
+    "BG-BROWSER-004",
+    "BG-BROWSER-005A",
+    "BG-BROWSER-005B",
+    "BG-BROWSER-006A",
+    "BG-BROWSER-006B",
+    "BG-BROWSER-007"
+  ],
+  "details": {
+    "BG-BROWSER-006A": {
+      "description": "Warmed fake-media voice start at idle",
+      "result": "Pass",
+      "startedAt": "2026-12-15T12:59:05.048Z",
+      "details": {
+        "samples": [
+          {
+            "clickToStartingVisibleMs": 14,
+            "clickToRecordingVisibleMs": 64.5,
+            "raw": {
+              "clickedAt": 38916.60000002384,
+              "startingAt": 38916.70000001788,
+              "startingVisibleAt": 38930.60000002384,
+              "recordingAt": 38972.5,
+              "recordingVisibleAt": 38981.10000002384,
+              "error": null,
+              "isStarting": false,
+              "isRecording": true
+            }
+          },
+          {
+            "clickToStartingVisibleMs": 13.5,
+            "clickToRecordingVisibleMs": 47.19999998807907,
+            "raw": {
+              "clickedAt": 39033.80000001192,
+              "startingAt": 39033.80000001192,
+              "startingVisibleAt": 39047.30000001192,
+              "recordingAt": 39078.5,
+              "recordingVisibleAt": 39081,
+              "error": null,
+              "isStarting": false,
+              "isRecording": true
+            }
+          },
+          {
+            "clickToStartingVisibleMs": 14.400000005960464,
+            "clickToRecordingVisibleMs": 48.30000001192093,
+            "raw": {
+              "clickedAt": 39132.90000000596,
+              "startingAt": 39133,
+              "startingVisibleAt": 39147.30000001192,
+              "recordingAt": 39178.60000002384,
+              "recordingVisibleAt": 39181.20000001788,
+              "error": null,
+              "isStarting": false,
+              "isRecording": true
+            }
+          }
+        ],
+        "starting": {
+          "count": 3,
+          "min": 13.5,
+          "mean": 13.966666668653488,
+          "p95": 14.400000005960464,
+          "max": 14.400000005960464
+        },
+        "recording": {
+          "count": 3,
+          "min": 47.19999998807907,
+          "mean": 53.333333333333336,
+          "p95": 64.5,
+          "max": 64.5
+        }
+      }
+    },
+    "BG-BROWSER-006B": {
+      "description": "Fake-media voice start under aggregate traffic",
+      "result": "Pass",
+      "startedAt": "2026-12-15T12:59:05.364Z",
+      "details": {
+        "samples": [
+          {
+            "clickToStartingVisibleMs": 13.699999988079071,
+            "clickToRecordingVisibleMs": 47.29999998211861,
+            "raw": {
+              "clickedAt": 39233.60000002384,
+              "startingAt": 39233.60000002384,
+              "startingVisibleAt": 39247.30000001192,
+              "recordingAt": 39274.20000001788,
+              "recordingVisibleAt": 39280.90000000596,
+              "error": null,
+              "isStarting": false,
+              "isRecording": true
+            }
+          },
+          {
+            "clickToStartingVisibleMs": 12,
+            "clickToRecordingVisibleMs": 46.20000001788139,
+            "raw": {
+              "clickedAt": 39334.90000000596,
+              "startingAt": 39334.90000000596,
+              "startingVisibleAt": 39346.90000000596,
+              "recordingAt": 39375.20000001788,
+              "recordingVisibleAt": 39381.10000002384,
+              "error": null,
+              "isStarting": false,
+              "isRecording": true
+            }
+          },
+          {
+            "clickToStartingVisibleMs": 14.099999994039536,
+            "clickToRecordingVisibleMs": 47.79999998211861,
+            "raw": {
+              "clickedAt": 39433.20000001788,
+              "startingAt": 39433.30000001192,
+              "startingVisibleAt": 39447.30000001192,
+              "recordingAt": 39475.40000000596,
+              "recordingVisibleAt": 39481,
+              "error": null,
+              "isStarting": false,
+              "isRecording": true
+            }
+          }
+        ],
+        "starting": {
+          "count": 3,
+          "min": 12,
+          "mean": 13.266666660706202,
+          "p95": 14.099999994039536,
+          "max": 14.099999994039536
+        },
+        "recording": {
+          "count": 3,
+          "min": 46.20000001788139,
+          "mean": 47.099999994039536,
+          "p95": 47.79999998211861,
+          "max": 47.79999998211861
+        },
+        "load": {
+          "mode": "aggregate",
+          "elapsedMs": 6501,
+          "windows": 260,
+          "dispatches": 520,
+          "topologyDelta": 0,
+          "navigationReasons": [],
+          "patchDelta": 0,
+          "presentationRevisionDelta": 260,
+          "contentCharacterDelta": 1190,
+          "statusValues": [
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running",
+            "running"
+          ],
+          "longTasks": [],
+          "actionLatencies": []
+        }
+      }
+    }
+  },
+  "failures": [],
+  "cleanup": {
+    "browserContext": "closed",
+    "browser": "closed",
+    "nuxt": {
+      "status": "terminated",
+      "pid": 46663,
+      "exitCode": null,
+      "signalCode": null,
+      "finalExitCode": null,
+      "finalSignalCode": "SIGTERM"
+    },
+    "nuxtLog": "closed",
+    "installedFixture": "removed"
+  }
+}

@@ -1,0 +1,20 @@
+== engine lifecycle: stop all computers 2026-12-15T16:45:51Z
+17:45  up 2 days, 10:34, 9 users, load averages: 39.53 42.04 42.12
+-- processes before (limactl)
+95246 /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/
+{"step":"15-stop-cmp_226c4f8ee3","actionMs":2643}
+stopped at 16:45:55.804
+{"step":"15-stop-cmp_5ae016c597","actionMs":3254}
+stopped at 16:46:00.734
+{"step":"15-stop-cmp_500ebd184e","actionMs":2848}
+stopped at 16:46:05.260
+16:46:05 processes matching limactl|Virtualization(excl. founder's pid 15163): 2 limactl
+16:46:05 processes matching limactl|Virtualization(excl. founder's pid 15163): 2 limactl
+16:46:05 processes matching limactl|Virtualization(excl. founder's pid 15163): 2 limactl
+16:46:05 processes matching limactl|Virtualization(excl. founder's pid 15163): 2 limactl
+16:46:05 processes matching limactl|Virtualization(excl. founder's pid 15163): 2 limactl
+16:46:05 processes matching limactl|Virtualization(excl. founder's pid 15163): 2 limactl
+2026-12-15T16:36:18.473Z install: Docker 29.10.2 answers in the virtual machine
+2026-12-15T16:36:22.561Z install: the virtual machine is set up and stopped
+2026-12-15T16:36:22.562Z install: computer-engine 1.0.0 installed and turned on
+2026-12-15T16:40:07.948Z start: starting the virtual machine with 2 shared folder(s)

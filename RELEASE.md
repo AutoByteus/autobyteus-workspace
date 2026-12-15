@@ -106,6 +106,14 @@ authorized merely because an installation or preflight failed.
   git push origin HEAD:personal
   ```
 
+- **Check the merge before running anything after it.** On this machine's
+  shared, host-mounted workspace, git can briefly list a tracked symlink as
+  modified (with an empty `git diff`), and `git merge` then prints
+  `fatal: stash failed` and merges nothing. So never chain checks after
+  `git merge` in the same command. After the merge, confirm that
+  `git rev-parse HEAD^2` prints the ticket branch's tip. If it doesn't, run
+  `git update-index --refresh` and repeat the merge. Run the Secret Gate and
+  every later check only on a merge confirmed this way.
 - Never commit build output: `*/dist/`, `autobyteus-web/electron-dist/` and
   other packaged app files. CI builds every release from source. The one exception
   is the tracked `dist/` of the three contract packages, which their consumers import
@@ -828,6 +836,14 @@ released without the founder's word.
 - Changing the key (or its built-in copy) makes every installed app refuse the
   other catalog: treat it like the server package key and the desktop signing
   key, a coordinated change, never a fix for a failed run.
+- Verify each extensions release from its public URLs, not only from the
+  workflow's own success: the package's SHA-256 equals its `.sha256` and its
+  packed files equal the tagged source; the catalog's `.sig` verifies with
+  `catalog-public-key.pem` and with the latest app's built-in key; the new
+  catalog's other entries equal the previous catalog's. GitHub's edge keeps
+  serving the previous catalog for up to about two minutes after the upload
+  (`tickets/done/autobyteus-801-computer-engine-publication/evidence/phase-a/public-url-propagation.txt`),
+  so poll a bounded number of times and never judge from the first answer.
 - The extension contract and the node's side are documented in
   `autobyteus-server-ts/docs/modules/extensions.md`.
 

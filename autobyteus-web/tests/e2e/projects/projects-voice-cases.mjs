@@ -1,6 +1,6 @@
 // Opt-in journeys for projects-feature-probe.mjs --voice-input.
 // Production routes/components/stores/native media/worklet/HTTP/database are real.
-// Only this computer's Voice Input (its availability read and its transcribe action on the embedded node) is a
+// Only this computer's Voice Input (its availability read, N-1, and its dictation route, N-2, on the embedded node) is a
 // deterministic fixture, by request.
 // Chrome synthetic input and permission grant are NOT physical mic/OS/model proof.
 // test-catalog-run: --voice-input
@@ -10,13 +10,9 @@ export async function runProjectVoiceCases({ page, context, goto, api, node, run
   // The microphone permission, granted here: an earlier case's clipboard-only grantPermissions (PT-E2E-017) rejects every
   // permission it does not list, so without this the store reads the microphone as denied.
   await context.grantPermissions(['microphone'], { origin: new URL(page.url()).origin })
-  // This computer's Voice Input (installed, on, ready), answered at the network: a page load starts the window-start read
-  // (plugin 22.voiceInputAvailability) before any page script runs, and Apollo gives a later read that same in-flight answer.
-  await context.route('**/graphql', async route => {
-    if (route.request().postDataJSON()?.operationName !== 'GetExtensions') return route.fallback()
-    await route.fulfill({ json: { data: { extensions: { catalog: 'verified', platform: 'darwin-arm64',
-      extensions: [{ id: 'voice-input', state: 'installed', enabled: true, ready: true }] } } } })
-  })
+  // The embedded node can dictate (autobyteus-848 N-1), answered at the network: a page load starts the window-start read
+  // (plugin 22.voiceInputAvailability) before any page script runs.
+  await context.route('**/rest/voice-input', route => route.fulfill({ json: { available: true } }))
   await context.addInitScript(() => {
     localStorage.setItem('autobyteus.localization.preference-mode', 'en')
     const streams = []
@@ -30,7 +26,7 @@ export async function runProjectVoiceCases({ page, context, goto, api, node, run
     const json = body => new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } })
     probe.install = () => { window.fetch = async (input, init) => {
       const url = String(input instanceof Request ? input.url : input)
-      if (!url.endsWith('/rest/extensions/voice-input/actions/transcribe')) return nativeFetch(input, init)
+      if (!url.endsWith('/rest/voice-input/transcribe')) return nativeFetch(input, init)
       probe.calls++
       const header = new DataView(init.body)
       probe.wavs.push({ riff: header.getUint32(0, false), samples: header.getUint32(40, true) / 2 })

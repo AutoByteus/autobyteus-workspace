@@ -1,0 +1,9 @@
+# IMP-10-scope | d2357126d8 | 2026-12-15T14:58:42Z | Linux aarch64, Node v22.23.5
+# With D passed, stand-alone transpileModule assumed CommonJS unlike the actual ESM build. Before/after already identical. Used .mts for both inputs to reflect package type module and verify against actual JS.
+# /tmp/leaf-114-a7mTC8/scope-default-cjs.log
+before 16891 e1f46a8da54e0e570798738b6a7f33dfb4081c1b074244d5dbf15cfa4283af15
+after 16891 e1f46a8da54e0e570798738b6a7f33dfb4081c1b074244d5dbf15cfa4283af15
+actual 15860 447dcc97b2f0b4ec097fd06dcf5158353d662728eb61ef0aa560e4dc989a489f
++   'const skill_service_js_1 = require("../skills/services/skill-service.js");\n' +
+- 'import { SkillService } from "../skills/services/skill-service.js";\n' +
+# exit 1

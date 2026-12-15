@@ -1,0 +1,21 @@
+# IMP-02 Step 1 server unit tests: dictation routes, availability rule, route table, extension routes and manager
+# Command: env -i HOME PATH TMPDIR USER pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/rest/extensions/ tests/unit/node-access/node-route-permissions.test.ts tests/unit/extensions/ --no-watch --maxWorkers=2
+# Commit: the Step 1 commit (see implementation-handoff.md)
+# Environment: macOS arm64, vitest via pnpm
+# Date: 2026-12-15
+
+EXTENSION_FAILED: hello: Its installed files cannot be read: package/extension.json: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+EXTENSION_FAILED: other: status exploded
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+EXTENSION_STOPPING_LISTENER_FAILED: engine: a listener that throws changes nothing
+ ✓ tests/unit/extensions/extension-manager.test.ts (36 tests) 1314ms
+ ✓ tests/unit/extensions/extension-parts.test.ts (21 tests) 266ms
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts (5 tests) 231ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts (7 tests) 147ms
+ ✓ tests/unit/extensions/extension-stopping-listeners.test.ts (2 tests) 24ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/extensions/extension-availability.test.ts (7 tests) 3ms
+ ✓ tests/unit/extensions/voice-input-availability.test.ts (2 tests) 2ms
+ Test Files  8 passed (8)
+      Tests  93 passed (93)

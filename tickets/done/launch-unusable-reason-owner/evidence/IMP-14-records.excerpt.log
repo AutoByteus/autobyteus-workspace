@@ -1,0 +1,14 @@
+# IMP-14-records | 4c3f8e80a1 | 2026-12-15T17:03:24Z | Linux aarch64, Node v22.23.5
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-collaboration/delegation/delegator-source.test.ts tests/unit/agent-collaboration/delegation/run-tree-records.test.ts tests/unit/run-history/store/team-member-launch-source.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+# Excerpt of /tmp/leaf-118-FKr9qs/IMP-14-records.log: Vitest, case results and exit status.
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner/autobyteus-server-ts
+ ✓ tests/unit/run-history/store/team-member-launch-source.test.ts > a team member's launch source > goes from the run's config into its own file and back 13ms
+ ✓ tests/unit/agent-collaboration/delegation/run-tree-records.test.ts > RunTreeView's records > a delegated team's record: its launch and each member's, a member without its own source taking its team's 11ms
+ ✓ tests/unit/agent-collaboration/delegation/run-tree-records.test.ts > RunTreeView's records > F-66, SR-086 G-B2: a peer's record carries its launches from its node's latest answer, kept with its status, never asking the node 1ms
+ ✓ tests/unit/agent-collaboration/delegation/delegator-source.test.ts > round-trips the delegator name and preserves older origins 3ms
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  17:03:25
+   Duration  2.59s (transform 538ms, setup 312ms, import 588ms, tests 31ms, environment 0ms)
+# exit 0

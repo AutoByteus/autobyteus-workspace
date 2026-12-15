@@ -1,0 +1,42 @@
+== first computer in use 2026-12-15T16:44:04Z (engine's own Docker via edocker.sh: DOCKER_HOST=engine socket, never Docker Desktop)
+-- uptime
+17:44  up 2 days, 10:32, 9 users, load averages: 54.09 46.15 43.50
+-- mounts (type source -> destination, mode)
+volume /var/lib/docker/volumes/autobyteus-cmp_500ebd184e-home/_data -> /home/vncuser rw=true
+bind /host/w/private/tmp/ab801i/server-data/computers/cmp_500ebd184e/workspace -> /home/autobyteus/workspace rw=true
+
+-- limits
+memory=6442450944 nanoCpus=4000000000 ports={"5900/tcp":[{"HostIp":"127.0.0.1","HostPort":"56054"}],"6080/tcp":null,"9223/tcp":null}
+-- run a command in the computer
+uid=0(root) gid=0(root) groups=0(root)
+Linux 7.0.0-44-generic aarch64
+Ubuntu 24.04.5 LTS
+/home/vncuser/workspace
+wrote-workspace-file
+total 8
+drwxr-xr-x 3 root root   96 Dec 15 16:44 .
+drwxr-xr-x 3 root root 4096 Dec 15 16:42 ..
+-rw-r--r-- 1 root root   18 Dec 15 16:44 hello-from-computer.txt
+-- chromium debugging port inside
+   "Browser": "Chrome/156.0.8078.129",
+   "Protocol-Version": "1.3",
+-- the same file seen from the Mac
+total 8
+drwxr-xr-x@ 3 normy  wheel  96 Dec 15 17:44:04 2026 .
+drwxr-xr-x@ 3 normy  wheel  96 Dec 15 17:40:07 2026 ..
+-rw-r--r--  1 normy  wheel  18 Dec 15 17:44:04 2026 hello-from-computer.txt
+from-the-computer
+-- host-side VM mounts
+12:mounts:
+13-- location: "/private/tmp/ab801h/AutoByteus-Shared"
+14-  mountPoint: "/host/w/private/tmp/ab801h/AutoByteus-Shared"
+15-  writable: true
+16-- location: "/private/tmp/ab801i/server-data/computers"
+17-  mountPoint: "/host/w/private/tmp/ab801i/server-data/computers"
+18-  writable: true
+19-containerd: { system: false, user: false }
+20-ssh:
+21-  loadDotSSHPubKeys: false
+22-param:
+23-  internal_netplanOptional: "true"
+24-hostResolver:

@@ -1,0 +1,51 @@
+# IMP-16 — 2026-12-15 macOS 26.5.2 arm64; gates on 0ffa2532f8. Serial, nice -n 10. Combined command and result excerpts.
+# Selection: pnpm -s test-catalog:files phone remote-access others; every web-nuxt and scripts-node entry.
+# Raw runner logs (including verbose test diagnostics) in /private/tmp/843r4.lNAcId/<exit label>.log
+date: Tue Dec 15 13:40:19 UTC 2026; HEAD 0ffa2532f840c0c8faeb344800266e056d3515ca; Darwin arm64; Node v22.23.1; clean env scratch HOME and TMPDIR
+$ pnpm -C autobyteus-web test:nuxt components/conversation/__tests__/phone/UserMessageMobileAttachments.spec.ts components/mobile/__tests__/MobilePairingBootstrap.spec.ts components/mobile/__tests__/MobileRemoteAccessShell.spec.ts components/mobile/applications/__tests__/MobileApplicationConfigure.spec.ts components/mobile/applications/__tests__/MobileApplicationHost.spec.ts components/mobile/applications/__tests__/MobileApplicationLinkConfirm.spec.ts components/mobile/applications/__tests__/MobileApplicationsScreen.spec.ts components/mobile/applications/__tests__/MobileUnavailableApplicationRow.spec.ts components/mobile/connection/__tests__/MobileConnectionSheet.spec.ts components/mobile/newRun/__tests__/MobileNewRun.spec.ts components/mobile/newRun/__tests__/MobileRuntimeModelRows.refresh.spec.ts components/mobile/newRun/__tests__/MobileSettingRows.spec.ts components/mobile/runList/__tests__/MobileOnThisPhoneMenu.spec.ts components/mobile/runList/__tests__/MobileRunList.spec.ts components/mobile/runScreen/__tests__/MobileRunMenu.spec.ts components/mobile/runScreen/__tests__/MobileRunScreen.spec.ts components/mobile/views/__tests__/MobileActivity.backgroundTasks.spec.ts components/mobile/views/__tests__/MobileActivityDetail.spec.ts components/mobile/views/__tests__/MobileArtifactsContentViewerIntegration.spec.ts components/mobile/views/__tests__/MobileFileViewer.spec.ts components/mobile/views/__tests__/MobileFileViewer.zoom.spec.ts components/mobile/views/__tests__/MobileNodeDesktop.spec.ts components/mobile/views/__tests__/MobileRunActivityItem.spec.ts components/mobile/views/__tests__/MobileRunSettings.spec.ts components/mobile/views/__tests__/MobileViews.spec.ts components/workspace/agent/__tests__/phone/AgentEventMonitor.mobileFileOpen.spec.ts components/workspace/agent/__tests__/phone/AgentEventMonitor.phoneConversation.spec.ts composables/__tests__/phone/useEventMonitorFilePreview.mobileBoundary.spec.ts composables/mobile/__tests__/useDesktopFullScreenDisplay.spec.ts composables/mobile/__tests__/useMobileAttachmentOpening.spec.ts composables/mobile/__tests__/useMobileFileDownload.spec.ts composables/mobile/__tests__/useMobileKeyboardScrollRestore.spec.ts composables/mobile/__tests__/useMobileLaunchWorkspaces.spec.ts composables/mobile/__tests__/useMobileNavigation.spec.ts composables/mobile/__tests__/useMobileNodeFile.spec.ts composables/mobile/__tests__/useMobileRouteRunSync.spec.ts composables/mobile/__tests__/useMobileRunOpening.spec.ts composables/mobile/__tests__/useMobileRunTreeHolds.spec.ts composables/mobile/__tests__/useMobileRunTreeRevealRow.spec.ts composables/mobile/__tests__/useMobileSplitLayout.spec.ts composables/mobile/__tests__/useMobileSubjectRestore.spec.ts composables/mobile/__tests__/useNativeMediaPlayback.spec.ts display/fontSize/__tests__/phoneTextSizeSteps.spec.ts middleware/__tests__/mobileFeatureGate.global.spec.ts pages/__tests__/phone/mobile-root-shell.spec.ts pages/__tests__/phone/mobile-root.spec.ts stores/__tests__/phone/appFontSizeStore.phoneTextSize.spec.ts stores/__tests__/phone/mobileNodeSessionStore.checks.spec.ts stores/__tests__/phone/mobileRunOpeningStore.spec.ts stores/__tests__/phone/phoneAccessStore.spec.ts tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts utils/__tests__/phone/mobileFeatureGates.spec.ts utils/mobile/__tests__/mobileRunListRows.spec.ts utils/mobile/__tests__/mobileRunSettingsScope.spec.ts utils/phoneAccess/__tests__/phoneConnectionWays.spec.ts utils/phoneAccess/__tests__/phoneNodeName.spec.ts utils/phoneAccess/__tests__/phoneSetupTextKey.spec.ts utils/phoneAccess/__tests__/tailscaleServeCommand.spec.ts utils/remoteAccess/__tests__/phone/mobileConnectionDiagnostics.spec.ts utils/remoteAccess/__tests__/phone/mobileSessionBootstrap.spec.ts components/settings/phone/__tests__/ConnectedPhones.spec.ts components/settings/phone/__tests__/PhonesPanel.spec.ts services/qr/__tests__/qrCodeDataUrlService.spec.ts utils/remoteAccess/__tests__/remote-access/authorizedResourceUrl.spec.ts utils/remoteAccess/__tests__/remote-access/authorizedTransport.spec.ts utils/remoteAccess/__tests__/remote-access/nodeName.spec.ts utils/remoteAccess/__tests__/remote-access/remoteAccessReadRefusal.spec.ts utils/remoteAccess/__tests__/remote-access/shellBridge.spec.ts utils/remoteAccess/__tests__/remote-access/websocketAuth.spec.ts scripts/__tests__/others/demoImportBoundary.spec.ts tests/integration/others/app-font-size-fixed-px-audit.integration.test.ts tests/integration/others/localization-boundary-guard.integration.test.ts tests/integration/others/md-centric-graphql-documents.integration.test.ts tests/integration/others/prompt-engineering-removal.integration.test.ts tests/integration/others/web-boundary-guard.integration.test.ts --run --maxWorkers=2
+ Test Files  75 passed (75)
+      Tests  611 passed (611)
+web exit 0
+$ node --test scripts/module-cycles/check.test.mjs scripts/module-cycles/compare.test.mjs scripts/module-cycles/dependency-graph.test.mjs scripts/module-cycles/git-snapshot.test.mjs scripts/module-cycles/imports.test.mjs scripts/module-cycles/source-index.test.mjs scripts/test-catalog/catalog.test.mjs scripts/test-catalog/commands.test.mjs
+# pass 116
+# fail 0
+scripts exit 0
+$ pnpm -C autobyteus-web guard:web-boundary
+[guard:web-boundary] Passed.
+guards exit 0
+$ pnpm -C autobyteus-web guard:localization-boundary
+[guard:localization-boundary] Passed.
+loc exit 0
+$ pnpm -C autobyteus-web audit:localization-literals
+literals exit 0
+$ pnpm check:test-catalog
+check:test-catalog: 3626 test files in 65 groups, 718 folder lines; OK
+catalog exit 0
+$ pnpm check:module-cycles --ticket
+target:    origin/personal = f16a53a1ccf0fb546f381a041fc66e099768797e
+base:      f16a53a1ccf0fb546f381a041fc66e099768797e
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+cycles exit 0
+$ python3.11 scripts/check_licensing.py
+Licensing is consistent.
+license exit 0
+$ python3.11 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+hygiene exit 0
+$ pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 82.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.5s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 36.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+webtypes exit 0
+$ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 15.4s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 45.8s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+servertypes exit 0
+[audit:localization-literals] Passed with zero unresolved findings.
+candidate: 0ffa2532f840c0c8faeb344800266e056d3515ca (HEAD)

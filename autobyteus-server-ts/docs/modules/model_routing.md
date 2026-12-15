@@ -84,6 +84,7 @@ delegating node shows the delegation card. No decision record is written for a
 proposal. A start on this node with auto-approve off applies the router's choice
 as today (W18, open with the founder).
 
+The six reasons a candidate cannot run are defined in `launch-preferences/launch-unusable-reason.ts`.
 "Can run now" (`launch-preferences/launch-usability-check.ts`) checks the
 runtime is installed, signed in, the model exists, its runtime is not out of
 limits and the model is not blocked; exhaustion is checked only while Model

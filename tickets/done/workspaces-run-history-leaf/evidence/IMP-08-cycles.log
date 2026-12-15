@@ -1,0 +1,45 @@
+# IMP-08-cycles | d2357126d8 | 2026-12-15T15:03:37Z | Linux aarch64, Node v22.23.5
+# iso pnpm check:module-cycles --ticket
+env -i scratch HOME=/tmp/leaf-114-a7mTC8/home TMPDIR=/tmp/leaf-114-a7mTC8/temp private loopback only, Corepack offline, pnpm 10.28.2
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/workspaces-run-history-leaf
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 0c6fd3a63bfb37088f7bd779f8b103748512c91c
+base:      0c6fd3a63bfb37088f7bd779f8b103748512c91c
+candidate: d2357126d89de1700cdfb8919b34814ab05a3b9f (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4816 source files in 17 scopes (base), 4816 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2386; depth 1 83/676/76 -> 83/675/75; depth 2 306/1954/113 -> 306/1953/112; depth 3 397/2499/133 -> 397/2498/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1652; depth 1 21/72/11; depth 2 169/976/70; depth 3 212/1226/79
+  total pairs: depth 1 90 -> 89; depth 2 225 -> 224; depth 3 259 -> 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 3
+  gone autobyteus-server-ts/src depth 1: run-history <-> workspaces
+  gone autobyteus-server-ts/src depth 2: run-history/services <-> workspaces
+  gone autobyteus-server-ts/src depth 3: run-history/services <-> workspaces
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+# exit 0

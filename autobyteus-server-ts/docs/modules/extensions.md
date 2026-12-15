@@ -184,6 +184,14 @@ and live in `src/distribution/` (autobyteus-46); `src/extensions/catalog/` keeps
 | `setExtensionEnabled(id, true)` for a second provider of a role | `EXTENSION_ROLE_TAKEN` (409 on REST): "<id> already provides this on this node: turn it off first" |
 | `GET /rest/extensions/:id/ui/*` | its page files from `package/ui/`, with the sandbox CSP |
 
+The dictation routes (autobyteus-848) are not extension routes: they serve owners **and phones** (Node Access Model
+NAS-79 to NAS-82), and the extension routes above stay owner only.
+
+| Endpoint (owner or phone credential) | Does |
+| --- | --- |
+| `GET /rest/voice-input` (N-1) | `{ available }`: true when this node's Voice Input is installed, on and ready (`isVoiceInputAvailable`, `src/extensions/domain/voice-input-availability.ts`); false on a node without it |
+| `POST /rest/voice-input/transcribe` (N-2) | one `audio/wav` recording (mono PCM16, any rate, ≤ 100 MB) through Voice Input's `transcribe`: `200 { output: { text, noSpeech, detectedLanguage } }` or the action route's `{ code, message }`. Neither the audio nor the text is logged |
+
 - **Catalog fetches** (each bounded at 10 s, shared while one runs): once after the node listens, when the Extensions
   page opens, and at the start of Install and Update, which refuse unless it verifies. Every other read uses the copy in
   memory. Installed extensions are listed whatever the catalog's state.
@@ -241,8 +249,9 @@ is a contract change (an optional field, or a new `contractVersion`).
 ## Voice Input
 
 Offered on the desktop's own node and used by every window: a window of any node records with this computer's
-microphone and sends the WAV to the embedded node's `transcribe` action. The microphone button shows only when that
-node lists Voice Input installed, on and ready. Its server part installs voice runtime 0.3.2 and its speech model into
+microphone and sends the WAV to the embedded node's dictation route (N-2). The microphone button shows only when that
+node answers `available` (N-1). A phone app connected to a node dictates the same way: the app records, and the phone
+page sends the WAV to that node's N-2 (autobyteus-848). Its server part installs voice runtime 0.3.2 and its speech model into
 `ctx.dir`, starts the worker in `start` (the model loads before it reports ready; "Getting ready…" meanwhile), stops it
 after 30 minutes without dictation, and has the actions `transcribe`, `getSettings` and `setLanguage`. The microphone
 choice and the Test are AutoByteus's own (the renderer's storage, shared by every window of the desktop app).

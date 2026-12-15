@@ -1,0 +1,29 @@
+# IMP-21-ios-input | autobyteus-848 | macOS arm64 | 2026-12-15 | 5f48dfda01
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean autobyteus-ios/scripts/generate-project.sh
+# clean xcrun simctl create AB848-IR004 com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-1 → B28C323B-A9A4-4E01-86C3-E25FEE6BB2D3 (saved to /tmp/848-ios4-id)
+# clean xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=$(cat /tmp/848-ios4-id)" -derivedDataPath /tmp/848-derived -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileAppHostedTests/VoiceAudioInputTests -only-testing:AutoByteusMobileAppHostedTests/VoiceReplySizeTests build-for-testing
+# id=$(cat /tmp/848-ios4-id)
+# test "$id" = "B28C323B-A9A4-4E01-86C3-E25FEE6BB2D3" &&
+# clean xcrun simctl bootstatus "$id" -b &&
+# clean xcrun simctl install "$id" /tmp/848-derived/Build/Products/Debug-iphonesimulator/AutoByteus.app &&
+# clean xcrun simctl privacy "$id" grant microphone org.autobyteus.mobile &&
+# clean xcodebuild -project autobyteus-ios/AutoByteusMobile.xcodeproj -scheme AutoByteusMobile -destination "platform=iOS Simulator,id=$(cat /tmp/848-ios4-id)" -derivedDataPath /tmp/848-derived -jobs 1 -parallel-testing-enabled NO -only-testing:AutoByteusMobileAppHostedTests/VoiceAudioInputTests -only-testing:AutoByteusMobileAppHostedTests/VoiceReplySizeTests test-without-building
+# Disposable simulator deleted. Permission only on simulator, input from test target with real audio session, no hardware capture.
+# Raw: /tmp/848-ios4build.log, /tmp/848-ios4tests.log
+
+** TEST BUILD SUCCEEDED **
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput]' started.
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testNewDeviceDoesNotInterruptAndStopConvertsTheInput]' passed (0.118 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio]' started.
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testOldDeviceUnavailableInterruptsInsteadOfReturningPartialAudio]' passed (0.038 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio]' started.
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceAudioInputTests testStoppedEngineInputInterruptsInsteadOfReturningPartialAudio]' passed (0.031 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testCommandsNeedARecordingID]' started.
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testCommandsNeedARecordingID]' passed (0.001 seconds).
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testTenMinutesReachThePageIntact]' started.
+Test Case '-[AutoByteusMobileAppHostedTests.VoiceReplySizeTests testTenMinutesReachThePageIntact]' passed (0.872 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.060 (1.064) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 1.060 (1.064) seconds
+	/tmp/848-derived/Logs/Test/Test-AutoByteusMobile-2026.12.15_13-59-36-+0100.xcresult
+** TEST EXECUTE SUCCEEDED **

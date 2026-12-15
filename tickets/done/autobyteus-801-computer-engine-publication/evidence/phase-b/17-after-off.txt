@@ -1,0 +1,8 @@
+== after Off 16:46:48Z
+-- limactl processes
+-- docker socket
+-- state.json
+{"computer-engine":{"enabled":false}}
+
+-- the computers' records in the app
+{"panel":{"computer-engine-panels":"Turn the Computer Engine on to use shared folders and computers.","computer-engine-off":"Turn the Computer Engine on to use shared folders and computers.","newButton":false},"rows":[]}

@@ -1,0 +1,113 @@
+# API-843-22 / 8a56e6876f / 2026-12-15 14:38:42 UTC / macOS client + Windows x64 WSL2 mirrored
+# Temporary Playwright CDP step go({page,log,dir}, "tailscale"); also case 23 "local_network". Source only; paths generalized. No captured QR, credential or pairing value.
+import http from 'node:http'
+import { spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
+const req = createRequire('<ticket-root>/autobyteus-web/package.json')
+const QR=req('qrcode'),sharp=req('sharp')
+sharp.concurrency(1)
+const tail='http://100.94.167.5:42817', local='http://192.168.2.137:42817', mac='100.127.30.107'
+const device='API843-Test-Mac'
+function check(cond){if(!cond)throw Error('check')}
+function post(base,path,data,credential){
+ check(base===tail)
+ return new Promise((resolve,reject)=>{
+  const payload=JSON.stringify(data)
+  const headers={'Content-Type':'application/json','Content-Length':Buffer.byteLength(payload)}
+  if(credential) headers.Authorization='Bearer '+credential
+  const r=http.request(base+path,{method:'POST',localAddress:mac,headers,agent:false},res=>{
+    const route=res.socket.localAddress===mac&&res.socket.remoteAddress==='100.94.167.5'&&res.socket.remotePort===42817
+    let body=''
+    res.on('data',v=>body+=v)
+    res.on('end',()=>{try{check(route);resolve({status:res.statusCode,body:JSON.parse(body)})}catch(e){reject(e)}})
+    res.on('error',reject)
+  })
+  r.on('error',reject)
+  r.setTimeout(12000,()=>r.destroy(Error('timeout')))
+  r.end(payload)
+ })
+}
+export async function go({page,log,dir},way){
+ let stage='preconditions'
+ const t=id=>page.getByTestId(id), selected=t('phone-tab-'+way)
+ const wifi=way==='local_network',expected=wifi?local:tail
+ page.setDefaultTimeout(15000)
+ try{
+  if(wifi){
+   await selected.click()
+   await t('phone-wifi-question').waitFor()
+   check(await t('phone-tab-tailscale').getByTestId('phone-recommended').isVisible())
+   check((await t('phone-qr-image').count())===0)
+   log('Same Wi-Fi tab',await t('phone-way-status').innerText(),';',await t('phone-show-qr').innerText(),'; Tailscale still recommended')
+   await t('phones-panel').screenshot({path:dir+'API-843-23-WiFi.png',mask:[t('phones-subtitle')],maskColor:'#e2e8f0',animations:'disabled'})
+  }
+  check(await selected.getAttribute('aria-selected')==='true'&&await t('phone-show-qr').isEnabled()&&await t('phones-empty').isVisible())
+  stage='create QR'
+  const [response]=await Promise.all([page.waitForResponse(r=>new URL(r.url()).pathname==='/rest/remote-access/pairing-sessions'&&r.request().method()==='POST'),t('phone-show-qr').click()])
+  const input=response.request().postDataJSON()
+  log(way,'pairing session POST',response.status(),'exact serverBaseUrl',input.serverBaseUrl===expected,'way matches',input.connectionWay===way,'HTTP acknowledged',input.trustedPrivateHttpAcknowledged===true)
+  check(response.ok()&&input.serverBaseUrl===expected&&input.connectionWay===way&&input.trustedPrivateHttpAcknowledged===true)
+  const {qrText}=await response.json()
+  stage='verify exact SVG'
+  const img=t('phone-qr-image')
+  await img.waitFor()
+  const src=await img.getAttribute('src')
+  const svg=decodeURIComponent(src.slice(src.indexOf(',')+1))
+  check(svg===await QR.toString(qrText,{type:'svg',errorCorrectionLevel:'M',margin:1}))
+  stage='decode image'
+  const png=await sharp(Buffer.from(svg),{density:576}).flatten({background:'white'}).extend({top:40,bottom:40,left:40,right:40,background:'white'}).png().toBuffer()
+  const scan=spawnSync('python3',['-c','import sys, cv2, numpy as np; cv2.setNumThreads(1); img=cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(), np.uint8),0); print(cv2.QRCodeDetector().detectAndDecode(img)[0])'],{input:png,encoding:'utf8',timeout:12000,env:{...process.env,PYTHONPATH:'<python-user-site>',OPENBLAS_NUM_THREADS:'1'}})
+  const read=scan.stdout?.trim()
+  log('SVG exactly matches regenerated QR; independent OpenCV scan matches',read===qrText)
+  if(read)check(read===qrText)
+  stage='check QR destination'
+  const url=new URL(read||qrText)
+  const decoded=JSON.parse(Buffer.from(url.searchParams.get('pairing'),'base64url').toString('utf8'))
+  check(url.origin===expected&&url.pathname==='/mobile'&&decoded.version===1&&decoded.serverBaseUrl===expected&&decoded.pairingCode)
+  log('QR v1, mobile origin and payload serverBaseUrl both',expected,'; code present')
+  if(wifi){
+   stage='close Wi-Fi QR and forget network'
+   check(await t('phone-firewall-help').isVisible())
+   await t('phone-code-close').click()
+   await t('phone-wifi-switch').click()
+   await t('phone-wifi-question').waitFor()
+   check(!await img.isVisible())
+   log('mirrored firewall help present; code closed; network forgotten; no LAN exchange')
+   return
+  }
+  const base=decoded.serverBaseUrl
+  stage='no credential control'
+  const query={query:'query PhoneCredentialCheck { __typename }'}
+  const anon=await post(base,'/graphql',query)
+  log('direct socket',mac,'->',base,'; anonymous GraphQL',anon.status)
+  check(anon.status===401)
+  stage='pair via Tailscale'
+  const exchange=await post(base,'/rest/remote-access/pairing-exchanges',{pairingCode:decoded.pairingCode,serverBaseUrl:base,deviceName:device})
+  const cred=exchange.body.credential
+  log('POST pairing-exchanges',exchange.status,'same address',exchange.body.serverBaseUrl===base,'credential returned',!!cred)
+  check(exchange.status>=200&&exchange.status<300&&exchange.body.serverBaseUrl===base&&cred)
+  stage='credential read'
+  const authorized=await post(base,'/graphql',query,cred)
+  log('POST /graphql PhoneCredentialCheck bearer',authorized.status,'Query root',authorized.body.data?.__typename==='Query','errors',!!authorized.body.errors)
+  stage='active list'
+  await t('node-manager-tab-manage').click()
+  await t('phones-panel').waitFor({state:'hidden'})
+  await t('node-manager-tab-phoneSetup').click()
+  const row=t('phones-active-row').filter({hasText:device})
+  await row.waitFor()
+  check(await t('phones-active-row').count()===1)
+  log('only active device',device,'Tailscale label',/tailscale/i.test(await row.innerText()))
+  stage='revoke own device'
+  await row.getByTestId('phones-revoke').click()
+  await t('phones-empty').waitFor()
+  await t('phones-history-toggle').click()
+  await t('phones-history-row').filter({hasText:device}).waitFor()
+  log('zero active; same test device in revoked history')
+  stage='revoked control'
+  const revoked=await post(base,'/graphql',query,cred)
+  log('same POST with revoked bearer',revoked.status,'REMOTE_ACCESS_DEVICE_REVOKED',revoked.body.code==='REMOTE_ACCESS_DEVICE_REVOKED')
+  check(revoked.status===403&&revoked.body.code==='REMOTE_ACCESS_DEVICE_REVOKED')
+  stage='authorized result'
+  check(authorized.status===200&&authorized.body.data?.__typename==='Query'&&!authorized.body.errors)
+ }catch(e){log('STOP',stage,e.name);process.exitCode=1}
+}

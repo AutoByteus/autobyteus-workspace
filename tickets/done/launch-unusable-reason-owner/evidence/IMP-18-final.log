@@ -1,0 +1,41 @@
+# IMP-18-final | 4c3f8e80a1 | 2026-12-15T17:03:44Z | Linux aarch64, Node v22.23.5
+# iso env W=/home/autobyteus/workspace/.codex/worktrees/launch-unusable-reason-owner S=autobyteus-server-ts T=tickets/in-progress/launch-unusable-reason-owner D=/tmp/leaf-118-FKr9qs bash /tmp/leaf-118-FKr9qs/finalscope
+env -i scratch HOME=/tmp/leaf-118-FKr9qs/home TMPDIR=/tmp/leaf-118-FKr9qs/temp private loopback only, Corepack offline, pnpm 10.28.2
+SR-003 scope (whole ticket outside records): git diff --numstat 95ab764bdb HEAD -- . :!tickets/in-progress/launch-unusable-reason-owner
+4	10	autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+11	0	autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
+2	2	autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+Standalone deletion commit (unfiltered):
+diff --git a/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts b/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+index e558ea9e4e..b2a88314a1 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/domain/launch-configuration-source.ts
+@@ -67 +66,0 @@ export const LAUNCH_CONFIGURATION_ORIGINS: readonly LaunchConfigurationOrigin[]
+-export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];
+PASS: schema, all frozen copies and tests unchanged.
+After deletion, git grep -n -w CONFIGURED_LAUNCH_LAYERS HEAD -- . :!tickets (only frozen declarations and readers expected)
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:8:  CONFIGURED_LAUNCH_LAYERS,
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/released-run-package-shapes/released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:38:        layer: oneOf(fallback.layer, CONFIGURED_LAUNCH_LAYERS, `${at}.layer`),
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/agent-collaboration/domain/launch-configuration-source.ts:35:export const CONFIGURED_LAUNCH_LAYERS: readonly ConfiguredLaunchLayer[] = ["agent_default", "team_default"];
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/run-history/store/launch-configuration-source-schema.ts:3:  CONFIGURED_LAUNCH_LAYERS,
+HEAD:autobyteus-server-ts/src/app-data-migrations/frozen/server/run-history/store/launch-configuration-source-schema.ts:32:        layer: oneOf(fallback.layer, CONFIGURED_LAUNCH_LAYERS, `${at}.layer`),
+PASS: no current reference remains.
+PASS: grep -rn agent-collaboration src/launch-preferences exit 1 (no match).
+PASS: new file import-free. Source delta since type-only commit is exactly the one approved declaration.
+Unchanged: export type ConfiguredLaunchLayer = "agent_default" | "team_default";
+Unchanged: export const SKIPPABLE_LAUNCH_LAYERS: readonly SkippableLaunchLayer[] = ["agent_default", "team_default", "model_router"];
+Unchanged: export const LAUNCH_CONFIGURATION_FALLBACK_REASONS: readonly LaunchConfigurationFallbackReason[] = [
+  "incomplete", "runtime_unavailable", "signed_out", "model_unavailable", "blocked", "model_settings_invalid",
+  "router_not_active", "router_failed",
+];
+TypeScript 5.9.3 ts.transpileModule, tsconfig.build.json, virtual .mts name for package ESM, removeComments: true
+95ab764bdb src/launch-preferences/launch-usability-check.ts 9065 bytes, SHA-256 f137c4757400f7a972f2f868c8c6ceb96578469ec5a9f62ecdade7e23a868e6b
+b94d7beae3 src/launch-preferences/launch-usability-check.ts 9065 bytes, SHA-256 f137c4757400f7a972f2f868c8c6ceb96578469ec5a9f62ecdade7e23a868e6b
+4c3f8e80a1 src/launch-preferences/launch-usability-check.ts 9065 bytes, SHA-256 f137c4757400f7a972f2f868c8c6ceb96578469ec5a9f62ecdade7e23a868e6b
+PASS: type-only emit identical to base; final identical to base
+95ab764bdb src/agent-collaboration/domain/launch-configuration-source.ts 783 bytes, SHA-256 8dcddca405f666b4b92053ce7eee1431a89e0cdafd4b6aa225cb28f8db1be084
+b94d7beae3 src/agent-collaboration/domain/launch-configuration-source.ts 783 bytes, SHA-256 8dcddca405f666b4b92053ce7eee1431a89e0cdafd4b6aa225cb28f8db1be084
+4c3f8e80a1 src/agent-collaboration/domain/launch-configuration-source.ts 708 bytes, SHA-256 c87801da27fb3da6edfa980e8ba204addc40549cb3381e87ffa4d2851bee9d8c
+PASS: type-only emit identical to base; final equals base minus exactly export const CONFIGURED_LAUNCH_LAYERS = ["agent_default", "team_default"];
+PASS: launch-unusable-reason.ts emits only export {};
+# exit 0

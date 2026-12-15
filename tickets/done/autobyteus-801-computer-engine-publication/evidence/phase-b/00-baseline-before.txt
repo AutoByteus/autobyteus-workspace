@@ -1,0 +1,38 @@
+== baseline 2026-12-15T16:32:28Z (nonsecret)
+-- uptime
+17:32  up 2 days, 10:21, 9 users, load averages: 63.39 47.21 41.99
+-- cores/mem
+10
+68719476736
+-- macOS
+ProductName:		macOS
+ProductVersion:		26.5.2
+BuildVersion:		25F84
+arm64
+-- founder's Docker Desktop VM (NOT touched; present before this test)
+  PID     ELAPSED  %CPU COMM
+15163 02-06:25:32  48.8 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/co
+-- ~/.lima
+ls: /Users/normy/.lima: No such file or directory
+-- ~/.docker (listing + mtimes, before)
+total 24
+drwxr-xr-x@  14 normy  staff   448 Dec 13 11:07:57 2026 .
+drwxr-x---+ 168 normy  staff  5376 Dec 15 17:31:44 2026 ..
+-rw-------@   1 normy  staff    74 Dec  8 07:36:12 2026 .token_seed
+-rw-------@   1 normy  staff     0 Nov 25 10:33:55 2025 .token_seed.lock
+drwxr-xr-x@   4 normy  staff   128 Jun 17 05:09:20 2026 bin
+drwx------@   9 normy  staff   288 Dec  8 07:24:06 2026 buildx
+drwx------@  16 normy  staff   512 Nov 25 10:33:06 2025 cli-plugins
+-rw-r--r--@   1 normy  staff   215 Dec 13 11:06:56 2026 config.json
+drwxr-xr-x@   3 normy  staff    96 Nov 25 10:33:07 2025 contexts
+-rw-r--r--@   1 normy  staff   124 Dec 13 11:07:57 2026 daemon.json
+drwx------@   3 normy  staff    96 Nov 25 10:33:07 2025 desktop-build
+drwxr-xr-x@   4 normy  staff   128 Nov 25 10:33:06 2025 models
+drwx------@   4 normy  staff   128 Nov 25 10:33:07 2025 mutagen
+drwxr-xr-x@   4 normy  staff   128 Dec 13 11:07:11 2026 run
+-- limactl / qemu / vfkit processes before
+none
+-- isolated-app instances before
+ls: /var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-isolated-app: No such file or directory
+-- free disk
+/dev/disk3s1   1.8Ti   1.6Ti   176Gi    91%     36M  1.8G    2%   /System/Volumes/Data

@@ -1,0 +1,82 @@
+# IMP-08-scope | d6d2fe57b6 | 2026-12-15T16:12:54Z | Linux aarch64, Node v22.23.5
+# iso env W=/home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf S=autobyteus-server-ts T=tickets/in-progress/definition-admission-package-leaf D=/tmp/leaf-116-Y60HZ4 bash /tmp/leaf-116-Y60HZ4/scope
+env -i scratch HOME=/tmp/leaf-116-Y60HZ4/home TMPDIR=/tmp/leaf-116-Y60HZ4/temp private loopback only, Corepack offline, pnpm 10.28.2
+git diff --stat 4e0cf3e49e HEAD; merge base 4e0cf3e49e1ff5777698adcd1f7e72fe328e2e70, target 4e0cf3e49e1ff5777698adcd1f7e72fe328e2e70
+ .../services/definition-admission-service.ts       |   4 +-
+ .../architecture-review-revision-record.md         |  34 +++
+ .../design-review-report.md                        | 263 +++++++++++++++++++++
+ .../design-spec.md                                 | 158 +++++++++++++
+ .../evidence/SD-01-measure.log                     |  81 +++++++
+ .../follow-ups.md                                  |   5 +
+ .../implementation-handoff.md                      |  13 +
+ .../investigation-notes.md                         |  55 +++++
+ .../requirements-doc.md                            | 125 ++++++++++
+ .../solution-handoff.md                            |  20 ++
+ .../solution-revision-record.md                    |  21 ++
+ 11 files changed, 777 insertions(+), 2 deletions(-)
+diff --git a/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts b/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+index 363ce33b34..471460018f 100644
+--- a/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
++++ b/autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts
+@@ -8,7 +8,6 @@ import { AgentOrgDefinitionResolver } from "../../agent-org-definition/services/
+ import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
+ import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
+ import { assertValidFlatTeamDefinition } from "../../agent-team-definition/services/flat-team-definition-validator.js";
+-import type { DefinitionLoadIssue } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+ import type { DefinitionSourceClass } from "../domain/definition-source-descriptor.js";
+ import type {
+   AvailableDefinitionAdmissionResult,
+@@ -32,7 +31,8 @@ type AdmissionSource = Readonly<{
+
+ type PreliminaryResult = AvailableDefinitionAdmissionResult | UnavailableDefinitionAdmissionResult;
+
+-const failureOf = (issue: DefinitionLoadIssue | null): AdmissionSource["failure"] =>
++/** Why a package definition has no current definition, as its definition service reports it (its load issue). */
++const failureOf = (issue: Readonly<{ code: DefinitionAdmissionDiagnosticCode; reason: string }> | null): AdmissionSource["failure"] =>
+   issue ? { code: issue.code, reason: issue.reason } : { code: "DEFINITION_CONTRACT_INVALID", reason: "The definition could not be loaded." };
+
+ /**
+PASS: autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts is the only changed file outside the ticket. All tests, both services and store unchanged.
+SD-01 vs HEAD: git diff --exit-code 41148247317055c32fe081f29292063464b5f990 HEAD -- . ':!tickets'
+S tree of SD-01: 63cabb7581f8d0d4b203bf7ab21d73d8322be375
+S tree of HEAD:  63cabb7581f8d0d4b203bf7ab21d73d8322be375
+File blob: 471460018f57b2f47af901863c5843d94cb7b865
+PASS: identical to SD-01 outside tickets
+Before:
+4e0cf3e49e:autobyteus-server-ts/src/collaboration-definition-admission/services/definition-admission-service.ts:11:import type { DefinitionLoadIssue } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
+After: grep -rn agent-package-definitions src/collaboration-definition-admission
+grep exit 1 (1 = no match)
+The existing reverse edges:
+HEAD:src/agent-package-definitions/domain/agent-package-definition-types.ts:4:import type { DefinitionSourceClass } from "../../collaboration-definition-admission/domain/definition-source-descriptor.js";
+HEAD:src/agent-package-definitions/providers/agent-org-folder-reader.ts:12:import { createDefinitionSourceDescriptor } from "../../collaboration-definition-admission/domain/definition-source-descriptor.js";
+HEAD:src/agent-package-definitions/providers/agent-team-folder-reader.ts:7:import { createDefinitionSourceDescriptor } from "../../collaboration-definition-admission/domain/definition-source-descriptor.js";
+Selection: git grep -l DefinitionAdmissionService -- tests
+tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+tests/helpers/agent-package-definitions-test-support.ts
+tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts
+tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts
+tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts
+tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
+tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts
+tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts
+6 unit files, 3 E2E and one non-test helper. AC-002 sites in the unchanged service suite:
+80:      packageRoot: externalRoot, code: 'DEFINITION_CONTRACT_INVALID', reason: expect.stringContaining('Unsupported keys: schemaVersion'),
+96:      code: 'DEFINITION_IDENTITY_DUPLICATED',
+109:    expect(result).toMatchObject({ status: 'unavailable', sourceClass: 'registered_package', expectedFamily: 'agent_team', code: 'DEFINITION_CONTRACT_INVALID' });
+Comparing line 36 and two compiler modes (comments removed):
+Non-empty lines before/after = 195 195
+PASS: body and all subsequent lines identical, starting at :36:   issue ? { code: issue.code, reason: issue.reason } : { code: "DEFINITION_CONTRACT_INVALID", reason: "The definition could not be loaded." };
+TypeScript 5.9.3 ts.transpileModule, removeComments: true
+tsconfig.build.json options, virtual extension .mts JS starts: import fs from
+base 8135 bytes, SHA-256 b35682701c53a542ed29bba1133511cceb6d0aded9fd2b7c475efeff22cf570d
+HEAD 8135 bytes, SHA-256 b35682701c53a542ed29bba1133511cceb6d0aded9fd2b7c475efeff22cf570d
+PASS: emitted JS identical, removeComments: true
+PASS: HEAD emit with comments also matches the tsc build. Compared to base ESM the build adds only the new doc comment.
+tsconfig.build.json options, virtual extension .ts JS starts: "use strict";
+
+base 8680 bytes, SHA-256 e18334fb33880edbbe20df284d9415563c0e658669ef5d9c5326df719ef81937
+HEAD 8680 bytes, SHA-256 e18334fb33880edbbe20df284d9415563c0e658669ef5d9c5326df719ef81937
+PASS: emitted JS identical, removeComments: true
+# exit 0

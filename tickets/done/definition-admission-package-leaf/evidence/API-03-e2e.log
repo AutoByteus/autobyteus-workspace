@@ -1,0 +1,38 @@
+# API-03 Tue Dec 15 16:21:12 UTC 2026 0d1609a824 Linux arm64 v22.23.5 pnpm 10.28.2 via Corepack, scratch includes web pin; iso wrapper:
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/temp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
++ /tmp/api116-FprLp7nq/iso pnpm -C autobyteus-server-ts exec vitest run tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts --no-watch --reporter=verbose --maxWorkers=1
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > imports and removes a linked local package while preserving runtime discovery behavior 53ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > reloads a linked local package through GraphQL and refreshes package-derived reads 18ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > imports and removes a managed GitHub package through the package-oriented GraphQL contract 26ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > checks and updates a managed GitHub package through GraphQL with staged directory replacement 49ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > stops the update of a legacy managed GitHub record with unknown revision and leaves the package unchanged 14ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > rolls back managed GitHub directory replacement and persists failed status on GraphQL update failure 41ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > names a private or missing repository and says to connect GitHub when this node has no GitHub connection 4ms
+ ✓ tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts > Agent packages GraphQL e2e > rejects invalid import input and invalid managed package shape 7ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts > Agent team definitions GraphQL e2e > TDG-001 creates, updates, keeps and clears the default, lists templates and deletes a Team 119ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts > Agent team definitions GraphQL e2e > TDG-002 reads a file-authored Team with a team-local member and saves a swap between team-local and shared members 49ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts > Agent team definitions GraphQL e2e > TDG-003 exposes the flat md-centric Team contract: members without refType, updates that carry a revision 7ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts > Agent team definitions GraphQL e2e > TDG-004 refuses a coordinator that is not a member 8ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts > Agent team definitions GraphQL e2e > TDG-005 refuses a Team member that names a Team: the flat model has no member type 5ms
+ ✓ tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts > Agent team definitions GraphQL e2e > TDG-006 creates, updates with its revision and deletes an Org of an Agent and a Team 48ms
+ ✓ tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts > Private GitHub repositories through GraphQL (in process, faked GitHub) > connects GitHub from the import area, imports and checks a private repository, disconnects, and keeps every token out 77ms
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Duration  17.58s (transform 7.61s, setup 309ms, import 15.43s, tests 869ms, environment 0ms)
+exit 0
+# git grep -l DefinitionAdmissionService -- tests in S; match *.test.ts to verbose pass lines from IMP-03 and API-03.
+8 tests/e2e/agent-definitions/agent-packages/agent-packages-graphql.e2e.test.ts
+6 tests/e2e/agent-team-definitions/agent-team-definitions-graphql.e2e.test.ts
+1 tests/e2e/integrations/github-private-repository-graphql.e2e.test.ts
+15 tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts
+2 tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts
+3 tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts
+7 tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
+1 tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts
+1 tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts
+helper: {'tests/helpers/agent-package-definitions-test-support.ts'}
+missing: set() direct: 44 additional: 22

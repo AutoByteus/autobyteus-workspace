@@ -13,6 +13,22 @@ class ShellBridgeMessagesTest {
     private val origin = "http://192.168.1.25:29695"
 
     @Test
+    fun recordingNeedsAnIdAndTheNodesMainFrame() {
+        for ((type, action) in mapOf(
+            "startRecording" to ShellBridgeAction.StartRecording("d-7"),
+            "stopRecording" to ShellBridgeAction.StopRecording("d-7"),
+            "cancelRecording" to ShellBridgeAction.CancelRecording("d-7"),
+        )) {
+            val text = """{"type":"$type","id":"d-7"}"""
+            assertEquals(action, read(text))
+            assertNull(read(text, isMainFrame = false))
+            assertNull(read(text, sourceOrigin = "https://example.org"))
+            assertNull(read("""{"type":"$type"}"""))
+            assertNull(read("""{"type":"$type","id":""}"""))
+        }
+    }
+
+    @Test
     fun readsTheFiveMessagesFromTheMainFrameOfTheNodesOrigin() {
         assertEquals(ShellBridgeAction.Hello, read("""{"type":"hello"}"""))
         assertEquals(ShellBridgeAction.PageReady, read("""{"type":"pageReady"}"""))
@@ -58,6 +74,7 @@ class ShellBridgeMessagesTest {
     @Test
     fun answersHelloWithTheNodeCountTheModelNameAndTheOpenNodesName() {
         val reply = JSONObject(ShellBridgeMessages.helloReply(nodeCount = 3, deviceName = "Pixel 8", nodeName = "Test Desktop"))
+        assertEquals(true, reply.getBoolean("recording"))
         assertEquals("shell", reply.getString("type"))
         assertEquals(3, reply.getInt("nodeCount"))
         assertEquals("Pixel 8", reply.getString("deviceName"))
@@ -68,7 +85,7 @@ class ShellBridgeMessagesTest {
         assertEquals(listOf("mp4", "m4v", "mov", "webm", "mkv", "3gp"), listed("video"))
         assertEquals(listOf("mp3", "m4a", "aac", "wav", "ogg", "oga", "opus", "flac"), listed("audio"))
         assertEquals(setOf("video", "audio"), player.keys().asSequence().toSet())
-        assertEquals(setOf("type", "nodeCount", "deviceName", "nodeName", "mediaPlayer"), reply.keys().asSequence().toSet())
+        assertEquals(setOf("type", "nodeCount", "deviceName", "nodeName", "mediaPlayer", "recording"), reply.keys().asSequence().toSet())
     }
 
     @Test

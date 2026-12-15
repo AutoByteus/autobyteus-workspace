@@ -1,0 +1,36 @@
+== macOS policy daemons about the engine's programs, last 20 min (16:47:33Z)
+-- syspolicyd: lines mentioning limactl, lima, vfkit, docker or ab801
+2026-12-15 17:30:49.797 Df syspolicyd[478:165e0ee] [com.apple.syspolicy.exec:default] GK evaluateScanResult: 3, PST: (path: a44dbd9a56bca2e5), (team: 7Y86YBQ7B4), (id: com.autobyteus.app), (bundle_id: com.autobyteus.app), 0, 0, 1, 0, 4, 4, 1
+2026-12-15 17:32:36.911 Df syspolicyd[478:1664b3f] [com.apple.syspolicy.exec:default] GK evaluateScanResult: 3, PST: (path: 1ac569a71f3d6430), (team: 7Y86YBQ7B4), (id: com.autobyteus.app), (bundle_id: com.autobyteus.app), 0, 0, 1, 0, 4, 4, 1
+2026-12-15 17:32:36.911 Df syspolicyd[478:1664b3f] [com.apple.syspolicy.exec:default] Found provenance data on target: TA(e47b56edeb6540f1, 2), PST: (path: 1ac569a71f3d6430), (team: 7Y86YBQ7B4), (id: com.autobyteus.app), (bundle_id: com.autobyteus.app)
+2026-12-15 17:32:36.912 Df syspolicyd[478:1664b3f] [com.apple.syspolicy.exec:default] Created provenance data for target: TA(e47b56edeb6540f1, 2), PST: (path: 1ac569a71f3d6430), (team: 7Y86YBQ7B4), (id: com.autobyteus.app), (bundle_id: com.autobyteus.app)
+2026-12-15 17:35:58.314 Df syspolicyd[478:166b67e] [com.apple.syspolicy.exec:default] GK evaluateScanResult: 2, PST: (path: 5840264ff8faae21), (team: (null)), (id: limactl-55554944775153d980c335ab9a332c8227fe07de), (bundle_id: NOT_A_BUNDLE), 0, 0, 1, 0, 0, 0, 
+2026-12-15 17:35:58.314 Df syspolicyd[478:166b67e] [com.apple.syspolicy.exec:default] Found provenance data on target: TA(e47b56edeb6540f1, 2), PST: (path: 5840264ff8faae21), (team: (null)), (id: limactl-55554944775153d980c335ab9a332c8227fe07de), (bundle_id: N
+2026-12-15 17:35:58.315 Df syspolicyd[478:166b67e] [com.apple.syspolicy.exec:default] Created provenance data for target: TA(e47b56edeb6540f1, 2), PST: (path: 5840264ff8faae21), (team: (null)), (id: limactl-55554944775153d980c335ab9a332c8227fe07de), (bundle_id
+-- tccd: lines mentioning limactl, lima, vfkit, docker or ab801
+2026-12-15 17:28:34.042 Df tccd[635:1658ac2] [com.apple.TCC:access] AUTHREQ_ATTRIBUTION: msgID=97973.2, attribution={responsible={TCCDProcess: identifier=com.autobyteus.app, pid=97973, auid=501, euid=501, responsible_path=/Applications/AutoByteus.app/Contents/
+2026-12-15 17:28:34.043 Df tccd[635:165d8cf] [com.apple.TCC:access] AUTHREQ_ATTRIBUTION: msgID=97973.3, attribution={responsible={TCCDProcess: identifier=com.autobyteus.app, pid=97973, auid=501, euid=501, responsible_path=/Applications/AutoByteus.app/Contents/
+2026-12-15 17:30:49.927 Df tccd[393:165dfc5] [com.apple.TCC:access] AUTHREQ_SUBJECT: msgID=478.176, subject=com.autobyteus.app,
+2026-12-15 17:30:51.871 Df tccd[393:165dfc5] [com.apple.TCC:access] AUTHREQ_ATTRIBUTION: msgID=39495.1, attribution={requesting={TCCDProcess: identifier=com.autobyteus.app, pid=39495, auid=501, euid=501, binary_path=/Applications/AutoByteus.app/Contents/MacOS/
+2026-12-15 17:30:51.876 Df tccd[393:165dfc5] [com.apple.TCC:access] AUTHREQ_SUBJECT: msgID=39495.1, subject=com.autobyteus.app,
+2026-12-15 17:30:51.877 Df tccd[393:165dfc5] [com.apple.TCC:access] -[TCCDAccessIdentity staticCode]: static code for: identifier com.autobyteus.app, type: 0: 0x7cafb4300 at /Applications/AutoByteus.app
+2026-12-15 17:30:51.887 Df tccd[393:165dfc5] [com.apple.TCC:access] Failed to match existing code requirement for subject com.autobyteus.app and service kTCCServiceListenEvent
+	cdhash H"a07a6a21d06939df0305f114fd8540cf8d803ad0"
+-- amfid: lines mentioning limactl, lima, vfkit, docker or ab801
+2026-12-15 17:35:57.640 Df amfid[335:166b67a] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" 
+2026-12-15 17:39:29.448 Df amfid[335:167267a] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" 
+2026-12-15 17:40:07.819 Df amfid[335:1673595] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" 
+2026-12-15 17:46:23.977 Df amfid[335:1687716] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" 
+2026-12-15 17:47:05.026 Df amfid[335:16896a1] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" 
+-- (empty above = no Gatekeeper/TCC/AMFI message about them)
+-- com.apple.quarantine anywhere under the engine's downloaded programs and images:
+(none listed = no quarantine flag)
+2026-12-15 17:35:57.640 Df amfid[335:166b67a] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" UserInfo={NSURL=file:///private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl, NSLocalizedDescription=The file is adhoc signed or signed by an unknown certificate chain}
+2026-12-15 17:39:29.448 Df amfid[335:167267a] /private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl not valid: Error Domain=AppleMobileFileIntegrityError Code=-423 "The file is adhoc signed or signed by an unknown certificate chain" UserInfo={NSURL=file:///private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl, NSLocalizedDescription=The file is adhoc signed or signed by an unknown certificate chain}
+Identifier=limactl-55554944775153d980c335ab9a332c8227fe07de
+CodeDirectory v=20400 size=69737 flags=0x2(adhoc) hashes=2168+7 location=embedded
+Signature=adhoc
+TeamIdentifier=not set
+	[Key] com.apple.security.network.client
+	[Key] com.apple.security.network.server
+	[Key] com.apple.security.virtualization

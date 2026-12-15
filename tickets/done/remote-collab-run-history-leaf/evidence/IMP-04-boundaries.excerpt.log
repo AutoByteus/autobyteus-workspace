@@ -1,0 +1,36 @@
+# IMP-04-boundaries | 8dfe42e453 | 2026-12-15T15:39:44Z | Linux aarch64, Node v22.23.5
+# vit tests/architecture/others/application-framework-boundaries.test.ts
+env -i scratch HOME=/tmp/leaf-115-97SlIC/home TMPDIR=/tmp/leaf-115-97SlIC/temp private loopback only, Corepack offline, pnpm 10.28.2
+# Excerpt of /tmp/leaf-115-97SlIC/IMP-04-boundaries.log: Vitest, case results and exit status.
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/remote-collab-run-history-leaf/autobyteus-server-ts
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps the complete current TS/JS/Vue tree inside AFB-001 through AFB-005 2367ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > keeps required tool registration behind the single lifecycle readiness owner 2646ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > extracts every governed import form without reading comments or arbitrary strings 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces every named AFB-001 private runtime category while retaining exact inputs 8ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces each GraphQL and Studio presentation direction in AFB-002 6ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces every AFB-003 outward owner direction with only the named catalog-transition seam 7ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > fails closed for malformed Vue and unresolved governed source 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves Vue external-script imports from that script while keeping SFC-owned diagnostics 2ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > governs Vue external-script targets under AFB-002 and AFB-005 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves package imports only from the owning manifest 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > uses each AFB-005 importer's own manifest and project root 4ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > resolves named aliases and namespace members for every direct AFB-004 callee 6ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > accepts only the two named assembly roots as process-owner selection exemptions 3ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: rejects every construction of the run machinery in the application platform, and accepts its type import 48ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > enforces the exact scope, orchestration, and platform assembly call shapes 51ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact ApplicationExecutionScope containment and consumer shapes 65ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > rejects synthetic live-aggregate escape and direct consumer access 1ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the exact SR-011 host definition and public/general run authority 2203ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards SR-003 completion-only correlation and the two lifecycle control callsites 360ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > guards the revised root-neutral Agent and flat-Team execution boundary 1428ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: only application-platform/execution calls the owner's Stop; the run services route every other Stop 378ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the module import reader sees multi-line, re-export and dynamic imports, and skips comments 1ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the run machinery imports nothing of the composition root, the application platform or orchestration 400ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 AR-016, AR-017, SR-011: run-history imports nothing of orchestration, and the run's application context reads only the contracts 102ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80: the application platform imports no run history catalog; its rows come as ApplicationRunRows 40ms
+ ✓ tests/architecture/others/application-framework-boundaries.test.ts > application framework architecture boundaries > autobyteus-80 UC-016, UC-017: the node's collaboration asks RunningAgents whether a run is an application's; no path reads the stamp itself 31ms
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  15:39:45
+   Duration  11.55s (transform 251ms, setup 193ms, import 474ms, tests 10.17s, environment 0ms)
+# exit 0

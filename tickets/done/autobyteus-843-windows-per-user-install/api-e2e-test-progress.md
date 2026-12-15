@@ -56,3 +56,24 @@ Your own progress log while tests run. The conversation can be compacted in the 
 | 2026-12-15 11:57:34 | API-843-16 | Completed | Pass | Real WSL package isolated twice, health/network HTTP 200 both, mirrored and local unchanged, tailscale only with actual /32 (.ts.net). Both exit 0. No PC scratch left. |
 | 2026-12-15 11:58:02 | API-843-02 | Checkpoint |  | macOS ARM64 retry acquired host, reached Electron build. Other platforms passed. Waiting for terminal result. |
 | 2026-12-15 12:12:16 | API-843-02 | Completed | Pass | 49522903039 attempt 2 success; prior ARM64 runner capacity issue resolved. No release published. |
+| 2026-12-15 13:53:21 | API-843-18 | Started |  | Review IR-004 coverage delta |
+| 2026-12-15 13:53:21 | API-843-18 | Completed | Pass | IMP-15/16/17 hold on identical product/test sources. 67 focused; 611 group tests; 116 scripts. |
+| 2026-12-15 13:53:21 | API-843-19 | Started |  | Build-only desktop dispatch for reviewed 8a56e6876f on temporary e2e/843-phone-validation. |
+| 2026-12-15 13:59:37 | API-843-19 | Checkpoint |  | 49556066528 on reviewed commit; metadata resolved, all platform jobs acquired runners. Windows dependencies and WSL image building. |
+| 2026-12-15 13:59:53 | API-843-25 | Started |  | Narrow static checks only in clean detached tree at reviewed SHA. |
+| 2026-12-15 14:01:02 | API-843-25 | Completed | Pass | Zero new pairs, no findings; 3626 files in 65 groups. Detached checkout removed. |
+| 2026-12-15 14:07:02 | API-843-19 | Checkpoint |  | Windows x64 and Linux x64 and ARM64 succeeded; Windows ZIP 16888297007. WSL build still running. |
+| 2026-12-15 14:10:51 | API-843-19 | Checkpoint |  | Windows ZIP and latest.yml match; isolated contract 2; exact payload extracted. WSL succeeded, downloading 2777701427 bytes from 16888725638. |
+| 2026-12-15 14:21:07 | API-843-19 | Checkpoint |  | Verified platform jobs except Intel macOS still building. WSL ZIP 1.2G in transit. Local machine load now unusually high; keep to existing download only. |
+| 2026-12-15 14:29:09 | API-843-19 | Completed | Pass | 49556066528 success, publish skipped. Both ZIPs and payloads verified, joined WSL SHA-256 fdd502ab9668… |
+| 2026-12-15 14:29:09 | API-843-20 | Started |  | Fresh baseline; side-by-side install owned root and WSL2 import from same build. |
+| 2026-12-15 14:35:26 | API-843-20 | Checkpoint |  | Running beta.2 main PID 2492, matched sole registration, no resource collisions. Transferred app + WSL archive to D: at 14:34:31, checking hashes and importing. |
+| 2026-12-15 14:36:28 | API-843-20 | Completed | Pass | Separate copy launched at medium integrity PID 11212, mirrored WSL, localhost:42817 HTTP 200, CDP loopback owner matched. |
+| 2026-12-15 14:36:28 | API-843-21 | Started |  | Real app Nodes → Phone Setup, read Tailscale readiness and Advanced, no command execution. |
+| 2026-12-15 14:36:45 | API-843-21 | Completed | Pass | Tailscale selected, recommended, green and enabled. One Serve name probe, no IP probes. Advanced default 443 with caution. Screenshot before any code. |
+| 2026-12-15 14:36:45 | API-843-22 | Started |  | Mac Tailscale-only route, QR, real exchange, auth control, device revocation. |
+| 2026-12-15 14:37:08 | API-843-22 | Completed | Pass | Scanned actual SVG in memory, exact 100.94.167.5:42817, direct Mac 100.127.30.107. Anonymous 401, exchange 201, authorized 200 Query, revoke via UI then same bearer 403. No firewall change. |
+| 2026-12-15 14:37:08 | API-843-23 | Started |  | Same Wi-Fi tab in same test instance; verify code path separately, no LAN pairing. |
+| 2026-12-15 14:37:29 | API-843-23 | Completed | Pass | Same Wi-Fi allow and QR 201, LAN endpoint 192.168.2.137:42817 in independent scan; mirrored help; closed and forgot network. |
+| 2026-12-15 14:37:29 | API-843-24 | Started |  | Turn off test phone access, close app, remove test WSL, task, files, temporary remote ref, confirm original copy unchanged. |
+| 2026-12-15 14:38:43 | API-843-24 | Completed | Pass | Test app exit 0. No second registration, test files, task, ports or branch. Main process identity and hashes, WSL and HKCU match before. Mac scratch removed. |

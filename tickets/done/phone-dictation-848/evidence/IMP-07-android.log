@@ -1,0 +1,27 @@
+# IMP-07-android | autobyteus-848 | macOS arm64 | 2026-12-15 | ab5a2774f4
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# cd autobyteus-android && clean ANDROID_HOME="$HOME/Library/Android/sdk" ./gradlew --no-daemon --max-workers=2 :app:testDebugUnitTest --tests '*VoiceWavTest' --tests '*ShellBridgeMessagesTest' :app:assembleDebug :app:assembleDebugAndroidTest
+# API 35 Google APIs arm64 / pixel_6, test-only AB848Voice -no-audio -no-snapshot -no-window -port 5794 -cores 2; install both debug APKs on this AVD only
+# adb -s emulator-5794 shell am instrument -w -e class org.autobyteus.mobile.web.VoiceReplySizeTest org.autobyteus.mobile.test/androidx.test.runner.AndroidJUnitRunner
+# Raw: /tmp/848-gradle.log, /tmp/848-android-device.log
+
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+
+BUILD SUCCESSFUL in 24s
+69 actionable tasks: 69 executed
+<testsuite name="org.autobyteus.mobile.voice.VoiceWavTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="org.autobyteus.mobile.web.ShellBridgeMessagesTest" tests="19" skipped="0" failures="0" errors="0"
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+
+org.autobyteus.mobile.web.VoiceReplySizeTest:.
+
+Time: 23.462
+
+OK (1 test)
+Expected and received by test: d-test:true:RIFF:19200044. Android 15, WebView 124.0.6367.219, growth limit 192m.
+Teardown observation: after TestRunner finished (1 tests, 0 failed), Chromium logged renderer termination (code -1) on process teardown. This isolated test destroys its WebView; it does not measure reuse or memory in a long-lived conversation.

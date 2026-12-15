@@ -1,0 +1,768 @@
+{
+  "step": "install",
+  "label": "22-reinstall",
+  "at": "2026-12-15T16:48:34.275Z",
+  "target": "file:///private/tmp/autobyteus-801-scratch/app/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/sett",
+  "before": {
+    "text": "Computer Engine 1.0.0 Not installed Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager. Install",
+    "version": "1.0.0",
+    "state": "Not installed",
+    "message": null,
+    "progress": null,
+    "notAvailable": null,
+    "updateBadge": null,
+    "needsNewerApp": null,
+    "installButton": {
+      "text": "Install",
+      "disabled": false
+    },
+    "removeButton": null,
+    "switchChecked": null,
+    "updateButton": false,
+    "logButton": false,
+    "pageToggle": false
+  },
+  "installMs": 154956,
+  "timeline": [
+    {
+      "tMs": 3,
+      "progress": null,
+      "message": null,
+      "state": "Not installed",
+      "switchChecked": null
+    },
+    {
+      "tMs": 3865,
+      "progress": "Downloading Computer Engine 1.0.0",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 7935,
+      "progress": "Downloading Lima 2.3.1 (1 of 4)",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 9981,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 8%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 10994,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 35%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 12006,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 50%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 13024,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 58%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 14046,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 70%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 14857,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 81%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 15869,
+      "progress": "Downloading Lima 2.3.1 (1 of 4) 90%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 16878,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 0%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 17890,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 1%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 18903,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 2%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 19933,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 3%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 20954,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 5%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 21968,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 6%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 22989,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 7%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 24005,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 9%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 25028,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 10%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 26055,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 11%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 27074,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 13%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 29129,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 14%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 31160,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 15%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 34226,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 16%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 35241,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 17%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 36055,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 18%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 37066,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 19%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 38079,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 21%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 39091,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 22%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 40109,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 23%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 41125,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 25%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 42135,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 26%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 43147,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 27%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 44158,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 28%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 46197,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 29%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 49245,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 30%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 51289,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 32%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 52304,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 33%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 53319,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 34%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 54341,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 35%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 55360,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 37%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 56175,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 38%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 57190,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 39%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 58209,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 40%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 59233,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 42%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 60256,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 43%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 61271,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 44%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 63319,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 45%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 66387,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 46%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 67397,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 48%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 68444,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 49%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 69467,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 50%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 70491,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 52%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 71309,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 53%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 72327,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 54%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 73344,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 56%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 74365,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 57%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 75402,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 58%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 76417,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 59%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 77437,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 60%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 79486,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 61%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 83540,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 62%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 84552,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 63%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 85569,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 65%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 86589,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 66%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 87596,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 67%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 88610,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 69%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 89420,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 70%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 90436,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 71%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 91454,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 73%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 92460,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 74%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 93474,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 75%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 98560,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 76%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 100581,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 77%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 101592,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 78%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 102601,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 79%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 103610,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 81%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 104626,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 82%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 105657,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 83%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 106674,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 85%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 107690,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 86%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 108705,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 87%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 109725,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 88%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 110538,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 89%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 112572,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 90%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 115644,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 91%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 116664,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 93%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 117679,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 94%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 118691,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 95%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 119705,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 96%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 120717,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 97%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 121726,
+      "progress": "Downloading Ubuntu 26.04 (2 of 4) 99%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 122735,
+      "progress": "Downloading Docker Engine 29.10.2 (3 of 4) 6%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 123746,
+      "progress": "Downloading Docker Engine 29.10.2 (3 of 4) 23%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 124752,
+      "progress": "Downloading Docker Engine 29.10.2 (3 of 4) 40%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 125762,
+      "progress": "Downloading Docker Engine 29.10.2 (3 of 4) 57%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 126772,
+      "progress": "Downloading Docker Engine 29.10.2 (3 of 4) 69%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 127781,
+      "progress": "Downloading Docker Engine 29.10.2 (3 of 4) 84%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 128792,
+      "progress": "Downloading Docker CLI 29.10.2 (4 of 4) 1%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 129802,
+      "progress": "Downloading Docker CLI 29.10.2 (4 of 4) 100%",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 130811,
+      "progress": "Creating the virtual machine",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 148875,
+      "progress": "Installing Docker in the virtual machine",
+      "message": null,
+      "state": "Installing",
+      "switchChecked": null
+    },
+    {
+      "tMs": 154955,
+      "progress": null,
+      "message": "Stopped: starts when a computer starts",
+      "state": "On",
+      "switchChecked": "true"
+    }
+  ],
+  "after": {
+    "text": "Computer Engine 1.0.0 On Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager. Stopped: starts when a computer starts Show settings View log Remove",
+    "version": "1.0.0",
+    "state": "On",
+    "message": "Stopped: starts when a computer starts",
+    "progress": null,
+    "notAvailable": null,
+    "updateBadge": null,
+    "needsNewerApp": null,
+    "installButton": null,
+    "removeButton": {
+      "text": "Remove",
+      "disabled": false
+    },
+    "switchChecked": "true",
+    "updateButton": false,
+    "logButton": true,
+    "pageToggle": true
+  }
+}

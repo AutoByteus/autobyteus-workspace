@@ -1,0 +1,40 @@
+# Phase A evidence 1: package release computer-engine-v1.0.0 (re-run 2026-12-15T16:34:56Z against the live public assets)
+
+## tag
+  1f5ad56234cbf4cb2b833be0fed0bc11d021fd57	refs/tags/computer-engine-v1.0.0
+  79126723dc07a0b046d60f6c78016b5c2664f30b	refs/tags/computer-engine-v1.0.0^{}
+  object 79126723dc07a0b046d60f6c78016b5c2664f30b
+  type commit
+  tag computer-engine-v1.0.0
+  tagger normy <normy@macbookpro.tail0347f8.ts.net> 1797351008 +0100
+  
+  computer-engine 1.0.0 (autobyteus-801): Computer Engine package, contract version 4, darwin-arm64 and linux-x64
+
+## workflow run 49585611780 (Release an extension)
+  {"conclusion":"success","createdAt":"2026-12-15T16:10:13Z","headBranch":"computer-engine-v1.0.0","headSha":"79126723dc07a0b046d60f6c78016b5c2664f30b","status":"completed","steps":[{"conclusion":"success","name":"Set up job"},{"conclusion":"success","name":"Run actions/checkout@v4"},{"conclusion":"success","name":"Run actions/setup-node@v4"},{"conclusion":"success","name":"Test"},{"conclusion":"success","name":"Pack"},{"conclusion":"success","name":"Publish the package"},{"conclusion":"success","name":"Post Run actions/setup-node@v4"},{"conclusion":"success","name":"Post Run actions/checkout@v4"},{"conclusion":"success","name":"Complete job"}],"updatedAt":"2026-12-15T16:10:38Z"}
+
+## release
+  {"assets":[{"digest":"sha256:8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9","name":"computer-engine-1.0.0.tar.gz","size":16326},{"digest":"sha256:44bec55af6f5ac231cf537f11c39cd279ba523eaa2f2ad006aa4b06af2542d09","name":"computer-engine-1.0.0.tar.gz.sha256","size":95}],"isDraft":false,"isPrerelease":false,"name":"computer-engine 1.0.0","publishedAt":"2026-12-15T16:10:35Z","tagName":"computer-engine-v1.0.0","url":"https://github.com/AutoByteus/autobyteus-extensions/releases/tag/computer-engine-v1.0.0"}
+
+## public download + checksum
+8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9  computer-engine-1.0.0.tar.gz
+computer-engine-1.0.0.tar.gz: OK
+
+## tar listing
+drwxr-xr-x  0 0      0           0 Jan  1  1970 server/
+drwxr-xr-x  0 0      0           0 Jan  1  1970 ui/
+-rw-r--r--  0 0      0        1612 Jan  1  1970 extension.json
+-rw-r--r--  0 0      0       43447 Jan  1  1970 server/index.mjs
+-rw-r--r--  0 0      0        1998 Jan  1  1970 ui/index.html
+packed extension.json == origin/main(computer-engine/extension.json) and the tag's source (tag commit == 79126723dc07)
+d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e  extension.json
+packed server/index.mjs == origin/main(computer-engine/server/index.mjs) and the tag's source (tag commit == 79126723dc07)
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  server/index.mjs
+packed ui/index.html == origin/main(computer-engine/ui/index.html) and the tag's source (tag commit == 79126723dc07)
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  ui/index.html
+
+## decompressed tar equals the locally packed one (only the gzip OS byte differs: CI 0x03, this Mac 0x13)
+  CI:    632b86139a70d59ddc79d566cd3166c4ccdf34621359f16908e0f1ab111521b9  -
+  local: 632b86139a70d59ddc79d566cd3166c4ccdf34621359f16908e0f1ab111521b9  -
+  differing bytes of the .tar.gz files: 1
+  local npm test at 7912672: tests 123 pass 123 fail 0 (run before tagging)

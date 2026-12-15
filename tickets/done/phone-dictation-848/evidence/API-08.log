@@ -1,0 +1,10 @@
+API-08 iOS speech to Team draft, AC-002. Not Tested. 2026-12-15 5f48dfda01 macOS arm64 CET.
+Attempted setup per API-08c.log and API-10a.log, DEC-012. Intended next: xcodebuild same invocation as API-08c but test-without-building with the one hosted test. No method launched; no iOS result inferred.
+TESTING.md check: uptime + ps for other runs and device conflicts; load must be under 20, no waiting loop. Readings while doing other work, 1-min load:
+14:43 99.24, 14:44 109.95 (Android probe already in progress, 771 also using host)
+14:45 48.72, 14:46 26.60 → 25.14, 14:47 19.37, no other active simulator; start one job build-for-testing
+14:48 15.63 boot own simulator and install; bootstatus terminal after 42 s, private iPhone 17 iOS 26.1.
+14:48 100.81 during migration, 14:49 225.58 (vitest and simulator work) at test-start check.
+14:49 259.52 while doing narrower installed resource checks. 14:50 232.73 with another team active. No safe start.
+14:50:17 cleanup: AB848API 1BD26689-A10F-4394-85DB-3ADCB6707A84 shut down and deleted. 14:51 122.79.
+No reserved machine or load waiver. Do not pause other work. Prior Android emulator also gone, own temporary node quit, port 60132 released, temporary database/home removed, leftover FIFO/CONNECT helper terminated. Current demo and app test inputs in API-10a and API-08c.

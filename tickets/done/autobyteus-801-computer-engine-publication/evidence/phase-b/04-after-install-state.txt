@@ -1,0 +1,67 @@
+== after Install 2026-12-15T16:36:47Z (nonsecret)
+17:36  up 2 days, 10:25, 9 users, load averages: 22.41 41.34 41.56
+-- disk use
+3.8G	/private/tmp/ab801i
+1.1G	/private/tmp/ab801i/server-data/extensions/computer-engine
+2.7G	/private/tmp/ab801i/server-data/vm
+2.7G	/private/tmp/ab801i/server-data/vm/c8ce75
+-- extensions folder tree (depth 2)
+extensions/computer-engine
+extensions/computer-engine/extension.log
+extensions/computer-engine/data
+extensions/computer-engine/data/lima
+extensions/computer-engine/data/home
+extensions/computer-engine/data/docker
+extensions/computer-engine/data/engine.json
+extensions/computer-engine/data/docker-config
+extensions/computer-engine/data/vm.yaml
+extensions/computer-engine/data/downloads
+extensions/computer-engine/package
+extensions/computer-engine/package/ui
+extensions/computer-engine/package/server
+extensions/computer-engine/package/extension.json
+-- state.json
+{"computer-engine":{"enabled":true}}
+-- engine setup record (engine.json) pins only
+{
+ "pins": {
+  "lima": "79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1",
+  "cli": "d014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6",
+  "engine": "99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f"
+ },
+ "image": {
+  "file": "ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+  "sha256": "acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89"
+ }
+}
+-- quarantine / provenance xattrs on downloaded programs
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/lima: com.apple.provenance:   | POSIX shell script text executable, ASCII text
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/bin/limactl: com.apple.provenance:   | Mach-O 64-bit executable arm64
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/libexec/lima/privileged/lima-privileged-block-device: com.apple.provenance:   | Mach-O 64-bit executable arm64
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/libexec/lima/limactl-mcp: com.apple.provenance:   | Mach-O 64-bit executable arm64
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/libexec/lima/lima-driver-krunkit: com.apple.provenance:   | Mach-O 64-bit executable arm64
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/libexec/lima/limactl-menu: com.apple.provenance:   | Mach-O 64-bit executable arm64
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/lima/libexec/lima/limactl-url-fedora-rawhide: com.apple.provenance:   | POSIX shell script text executable, ASCII text
+/private/tmp/ab801i/server-data/extensions/computer-engine/data/docker/docker: com.apple.provenance:   | Mach-O 64-bit executable arm64
+-- processes: limactl / vz / qemu
+none
+-- Virtualization VM processes (the founder's Docker Desktop one only expected)
+15163 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices
+-- ~/.lima
+ls: /Users/normy/.lima: No such file or directory
+-- ~/.docker unchanged? (mtimes)
+  total 24
+  drwxr-xr-x@  14 normy  staff   448 Dec 13 11:07:57 2026 .
+  drwxr-x---+ 168 normy  staff  5376 Dec 15 17:35:38 2026 ..
+  -rw-------@   1 normy  staff    74 Dec  8 07:36:12 2026 .token_seed
+  -rw-------@   1 normy  staff     0 Nov 25 10:33:55 2025 .token_seed.lock
+  drwxr-xr-x@   4 normy  staff   128 Jun 17 05:09:20 2026 bin
+  drwx------@   9 normy  staff   288 Dec  8 07:24:06 2026 buildx
+  drwx------@  16 normy  staff   512 Nov 25 10:33:06 2025 cli-plugins
+  -rw-r--r--@   1 normy  staff   215 Dec 13 11:06:56 2026 config.json
+  drwxr-xr-x@   3 normy  staff    96 Nov 25 10:33:07 2025 contexts
+  -rw-r--r--@   1 normy  staff   124 Dec 13 11:07:57 2026 daemon.json
+  drwx------@   3 normy  staff    96 Nov 25 10:33:07 2025 desktop-build
+  drwxr-xr-x@   4 normy  staff   128 Nov 25 10:33:06 2025 models
+  drwx------@   4 normy  staff   128 Nov 25 10:33:07 2025 mutagen
+  drwxr-xr-x@   4 normy  staff   128 Dec 13 11:07:11 2026 run

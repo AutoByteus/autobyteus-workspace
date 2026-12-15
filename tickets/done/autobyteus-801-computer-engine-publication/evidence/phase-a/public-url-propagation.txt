@@ -1,0 +1,10 @@
+# Phase A: public URL propagation after "Release the catalog" (run 49586173619), recorded live 2026-12-15 (UTC)
+# URL: https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json
+16:13:19  release API: assets replaced (extensions-catalog.json 5,208 bytes, updatedAt 2026-12-15T16:13:19Z)
+16:13:51  curl -sI: the 302 has `date: Tue, 15 Dec 2026 16:12:21 GMT` (a cached redirect, older than the upload); curl -sIL final: 200, content-length 3290,
+          last-modified Tue, 08 Dec 2026 14:51:06 GMT, age 2821, x-cache MISS, HIT (the OLD catalog, Azure blob behind Varnish)
+16:14:01  poll: 200 3290   (t+0 s)
+16:14:16  poll: 200 3290   (t+15 s)
+16:14:31  poll: 200 3290   (t+30 s)
+16:14:46  poll: 200 5208   (t+45 s)  -> converged, about 87 s after the upload
+# The polls were `curl -sL` every 15 s, a loop bounded at 40 polls (it needed 4); it only waited for GitHub propagation, never for the machine load.

@@ -8,7 +8,6 @@ import { AgentOrgDefinitionResolver } from "../../agent-org-definition/services/
 import type { AgentTeamDefinition } from "../../agent-team-definition/domain/agent-team-definition.js";
 import type { AgentTeamDefinitionService } from "../../agent-team-definition/services/agent-team-definition-service.js";
 import { assertValidFlatTeamDefinition } from "../../agent-team-definition/services/flat-team-definition-validator.js";
-import type { DefinitionLoadIssue } from "../../agent-package-definitions/domain/agent-package-definition-types.js";
 import type { DefinitionSourceClass } from "../domain/definition-source-descriptor.js";
 import type {
   AvailableDefinitionAdmissionResult,
@@ -32,7 +31,8 @@ type AdmissionSource = Readonly<{
 
 type PreliminaryResult = AvailableDefinitionAdmissionResult | UnavailableDefinitionAdmissionResult;
 
-const failureOf = (issue: DefinitionLoadIssue | null): AdmissionSource["failure"] =>
+/** Why a package definition has no current definition, as its definition service reports it (its load issue). */
+const failureOf = (issue: Readonly<{ code: DefinitionAdmissionDiagnosticCode; reason: string }> | null): AdmissionSource["failure"] =>
   issue ? { code: issue.code, reason: issue.reason } : { code: "DEFINITION_CONTRACT_INVALID", reason: "The definition could not be loaded." };
 
 /**

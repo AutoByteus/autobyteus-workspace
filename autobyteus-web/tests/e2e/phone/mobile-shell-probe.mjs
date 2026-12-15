@@ -308,6 +308,7 @@ import { runFileViewerMediaCases } from './mobile-file-viewer-media-cases.mjs';
 import { runViewerPolishCases } from './mobile-viewer-polish-cases.mjs';
 import { runRunSettingsCases } from './mobile-run-settings-cases.mjs';
 import { runEveryRunSettingsCases } from './mobile-every-run-settings-cases.mjs';
+import { runDictationCases } from './mobile-dictation-cases.mjs';
 import { runStopGenerationCases } from './mobile-stop-generation-cases.mjs';
 import { runSendDeliveryCases } from './mobile-send-delivery-cases.mjs';
 import { runDesktopOrgComposerCases } from '../orgs/desktop-org-composer-cases.mjs';
@@ -2739,6 +2740,7 @@ const runCases = async () => {
   // autobyteus-522: Settings for every run the phone opens (`mobile-every-run-settings-cases.mjs`), before MSP-13 too.
   await runEveryRunSettingsCases({ runCase, page, stack, alpha, sel, toList, openRow, ensureUnfolded, rowsOf, menuOpen, runScreen, shot, sendOver, waitFor, sleep, assert, selected });
   // autobyteus-533: Stop generation on the phone for every run kind (`mobile-stop-generation-cases.mjs`), before MSP-13.
+  await runDictationCases({ runCase, stack, alpha, openPhone, paired, startFromRunList, openRow, composerSend, assert, shot });
   await runStopGenerationCases({ runCase, page, stack, alpha, beta, peer: PEER, sel, toList, openRow, ensureUnfolded, rowsOf, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
   // autobyteus-540: messages are never lost silently on the phone (`mobile-send-delivery-cases.mjs`), before MSP-13.
   await runSendDeliveryCases({ runCase, page, stack, alpha, peer: PEER, sel, toList, openRow, ensureUnfolded, rowsOf, runScreen, shot, waitFor, sleep, assert, selected, phoneWire });
