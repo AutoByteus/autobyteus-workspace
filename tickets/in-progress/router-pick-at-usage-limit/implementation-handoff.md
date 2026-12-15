@@ -6,9 +6,16 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-
 
 ## Upstream Artifact Package
 
-All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-028 (ARCH-REV-017 pass for DEC-030 on DEC-027 and SR-027’s timed structure), including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-029 (ARCH-REV-018 pass for DEC-031 and the startup repair, including the adopted read-time pick), including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
 
 ## Current Implementation Summary
+
+[IR-012](implementation-revision-record.md), **Large / High**, 7f01918057..cf52d36df1. CRR-016 passed IR-011. SR-029 / DEC-031; ARCH-REV-018 passed, with the designer adopting the deferred history pick. DR N/A.
+
+- V50: Studio's application picker polls until the earlier of the card boundary and 60 s from the read. It gets the current history pick if still asking, without interrupting the router. A later read sees the settled proposal. No standalone change.
+- V51: buildStudioServer awaits startSwitching. After retention cleanup, SwitchProposals closes unanswered turns in the proposal log before binding and subscribing. Only a card read asks for history, preserving the restart reason. A log I/O failure warns rather than preventing Studio startup.
+
+### IR-011 (prior; picker wait and restart superseded above)
 
 [IR-011](implementation-revision-record.md), **Large / High**, 2456b7a540..ec1471f43c (3d50404ebb plus the composition fix). [CRR-015](code-review-revision-record.md) passed IR-010; [API-REV-006](api-e2e-execution-coverage-report.md) confirmed its guarded readers. This is a new revision: ARCH-REV-014–017 → pass at 017, SR-025 A/B DEC-027 and SR-028 DEC-030, including Solution Designer corrections after the pass. SR-025 C, SR-026 and the fixed three-minute values are withdrawn. DR N/A.
 
@@ -54,7 +61,7 @@ IR-004 `cb7ab28b17` passed CRR-006 (CR-007). ModelRouter.carry now enforces the 
 | UC-003 | Off/not configured: history; explicit stored false preserved. | mode gate, SwitchProposals.proposalFor and FallbackChooser |
 | UC-004 | Same-node launch order preserved; validated router settings applied. | CollaboratorLaunchResolver step 3 → ModelRouter.openDelegation / ask → ModelRoutingSessions; decision draft on actual start |
 | UC-005 | Other failures use history, not a router request. | switchProposal, failure kind watcher, activeContextStore |
-| UC-006 | Application runs never auto-switch. Studio waits only for the existing card window, keeps listed settings, records committed failed-turn switches. Standalone uses history immediately. | Detector → SwitchProposals.settledProposalFor → ConversationSwitchOptions.read via studioConversationSwitchSources or standalone history; ApplicationRunBindingContinuationService → switchRecorder |
+| UC-006 | Application runs never auto-switch. Studio waits at most 60 s within the existing card window, keeps listed settings, records committed failed-turn switches. Standalone uses history immediately. | Detector → SwitchProposals.settledProposalFor → ConversationSwitchOptions.read via studioConversationSwitchSources or standalone history; ApplicationRunBindingContinuationService → switchRecorder |
 | UC-007 | Peer can propose at step 3 without starting. Hold unresolved remote start, edit each member, Start/Cancel, record result and notify delegator. | CollaboratorNeedsLaunchError → receiver → TaskDelegation.toPeerRun → RemoteDelegation/PendingRemoteStarts → pending GraphQL, ToolCallSegment, DelegationLaunchCard/Row, DelegationNotices |
 | UC-008 | Node-scoped report and explicit launch checked on receiving peer; rejected explicit choice goes back to delegator. A partial choice names each uncovered member/address and how to retry; only the no-choice branch opens a card. | list_available_agent_runtimes, discovery channel, peer client/gateway, delegate_task runtime_model and receiver layer 1 |
 
@@ -72,7 +79,7 @@ The failed-turn picker and Continue eligibility now read the target binding's br
 
 ## Known Risks
 
-FU-002: loading covers the Studio picker's list until settlement and an already-open SDK picker cannot refresh after late classification. Journal search needs a memory index. V32 is a live conversational scenario, not established by template inspection.
+FU-002: loading covers the Studio picker's list while polling (up to 60 s); reopen the picker to see a later answer or late classification. Journal search needs a memory index. V32 is a live conversational scenario, not established by template inspection.
 
 Peer Start is not idempotent. W4 claims before writing starting; W7 restores waiting with a check-runs warning, not automatic retry. Notice delivery failure is visible, not retried. Full usable model/setting lists can make large router requests. No cross-version bridge. Base advanced independently; delivery must validate integrated changes. Preview fixtures don't exercise backend transport.
 
@@ -102,6 +109,8 @@ Implementation details relative to the design:
 - The card links via the opaque pending_start_id in its tool result. It reads options live and caches settings per runtime per card, refreshing on refusal. Only the choice and outcome, not a potentially stale peer catalog, are persisted. The failed launch remains a picker input to filter the catalog, not to resolve the proposal.
 
 ## Persisted Data Transition Check
+
+IR-012: directly usable, no migration. ProposalLog scans complete records oldest first across sealed and active files, tracking only last-open run/turn pairs during repair. Invalid lines warn and are skipped. A restart result has status ready, routerFailure and no proposal or askUntil; explicit proposal null remains settled with no pick. No old rows are rewritten, no live state is consulted, and each completed append prevents another repair on subsequent starts.
 
 IR-007: optional JSON object on system_task_notification raw traces only. Directly usable, no migration or rebuild of stored conversations. Older readers ignore the field on disk; absent, non-object or unrecognized details leave the existing notice unchanged. This is not a mixed-version stream guarantee. Structured facts in the application SDK remain FU-002.
 
@@ -212,6 +221,12 @@ TESTING.md GraphQL operations row; catalog build-release (demo manifest), phone 
 
 Large / High retained. Start 2456b7a540, CRR-015 passed IR-010; now ARCH-REV-017 pass (SR-025 A/B, SR-027 timed structure, SR-028 DEC-030 with the designer's corrections). No unbounded requests or fixed three-minute policy. Check the router template/wording guards, model-routing request, sessions, chooser and statistics tests after deleting all platform-supplied past, including counts. Preserve saved-knowledge read and short task-kind guidance. Exercise default/range, caller bound and both margins, older peer, floor, queue drop and two close calls, durable asking line (AR-034), fallback and app read. Impact search found server-settings-service, GraphQL status, request bindings, both materializers, admission/peer gateway and client, usage listener wiring, proposal logs, runtime-switch-request, usage-limit-router-deadline and switch-proposals; keep the run-events boundary. Verify Settings manager and persistence, desktop render en/zh, generated GraphQL and demo gate; both typechecks, catalog, repository/web guards and cycles. Reuse earlier checks outside these intersections; API/E2E owns provider and paired runs. AR-026 and AR-028 already addressed in IR-006/007.
 
+### IR-012 impact plan — 2026-12-15 (before implementation)
+
+ARCH-REV-018 pass, SR-029 plus designer note, DEC-031. Large / High retained. Base 7f01918057; CRR-016 passed IR-011; API-REV-007 in progress. Catalog: llm-providers/model-routing, runtime-switch, run-events and Studio composition. Searched startSwitching, new SwitchProposals/ProposalLog, SwitchProposalRecord and settledProposalFor constructions across server/web tests and source. Test the read-relative cap vs the failure window, resolved-before-cap and reopened picker, restart across sealed and active files with completed and incomplete keys, no runtime reads during repair, explicit null vs omitted proposal, second startup and Studio startup order. Reuse earlier checks for unchanged UI, schema, transport, timing policy and learning; rerun both type gates and applicable repository checks. No SDK or UI change, no live data.
+
+- Needs Update / Add: switch-proposals.test.ts, synthetic V50/V51 and fake-log interface. Still Valid: switch records/history, deadline, switch recorder, conversation options, Studio construction/teardown (rerun); earlier routing, run-event, API and web checks for unchanged paths reused. No replacement or removal. API/E2E owns built-host V50/V51.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -267,6 +282,10 @@ Large / High retained. Start 2456b7a540, CRR-015 passed IR-010; now ARCH-REV-017
 | IMP-48 | Settings and picker, mobileBuildChecks, mounted edits and offline Chrome inspection | 3d50404ebb | Settings, demo source, UX | 52 passed; two locale mounts; 960 en and 500 zh-CN inspected | IMP-48-settings.log + PNGs |
 | IMP-49 | source-schema codegen check and compiled demo | 3d50404ebb | GraphQL + phone packaging | byte match, negative check, 283 compiled operations accounted for, identical copy | IMP-49-graphql-demo.log |
 | IMP-50 | package typechecks, guards and ticket cycles | 3d50404ebb → ec1471f43c | architecture and package gates | type baselines unchanged, no new reciprocal pair after injection | IMP-50-gates.log |
+| IMP-51 | focused server Vitest (6 files) | cf52d36df1 | app picker, interrupted proposals, history, clock, recorder, Studio construction | 41 passed, including V50/51 | IMP-51-picker-and-restart.log |
+| IMP-52 | prepared type gates, repository checks and ticket cycles | cf52d36df1 | server + web, structure | both baselines held; no new pair | IMP-52-gates.log |
+
+IR-012: reused unchanged prepared dependencies from IMP-50, ran both package typecheck scripts directly at low priority while load >20. No production errors. No new import edges in production; six cycle groups identical to IR-011 below and same dispositions (target now 7570ade7f8, not integrated). Five files +141/−23; largest production file 445 nonempty lines, no delta >220. Inspected startup order and card reads. No new live, demo, GraphQL, or full-suite runs: no operation or frontend delta, broader verification downstream.
 
 IR-011: cycle gate first reported agent-collaboration/execution → agent-execution/backends on 3d50404ebb; removed by injecting the bound via composition, preserving the actual runtime lookup and the one callBoundOf definition. Final check ec1471f43c: retain six groups with the same dispositions as IR-006 below. Server file group still 403→415; server groups 77/243/276 unchanged; depth 3 composition → backend owns the injection and adds no back edge. Web groups 95→96 and 109→110 still the delegation-card service. No new reciprocal pair. Scope 60 files, +630/−235, no hand-written production file >500 nonempty lines or >220 changed in this delta. Early test edits missed one spread fixture and installed the settings spy after constructing the router; corrected before the green runs. Operations and web unchanged after 3d50404ebb.
 
@@ -309,6 +328,8 @@ Build ordering: the initial final web typecheck overlapped the codegen prerequis
 
 ## Frontend Rendered-Result Check
 
+IR-012: no frontend changes. Existing picker, loading and fallback states, no new copy or layout. Built-host observation of the changed wait and restart paths is downstream.
+
 IR-011: IMP-48, production SFC with test-owned status and mutations. Verified whole minutes, successful edit and error restoration, and hidden state without a launch. Inspected selected 20 and keyboard focus in isolated Chrome on [English, 960](evidence/IMP-48-960-en.png) and [Chinese, 500](evidence/IMP-48-500-zh-CN.png); labels wrap, values align, no overflow. Numeric keyboard typeahead changed both to 21. Mounted interaction and offline browser layout are separate checks, not a live connected Studio. API/E2E still needs real persistence and a refreshed screen.
 
 IR-010: not applicable. Agent-directed instruction and request copy only, no frontend change. The posted plain system notices and their tool contract are checked in IMP-45. No new UI or browser claim.
@@ -332,6 +353,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
+
+IR-012: on a rebuilt Studio, open a picker 20 s into a 10-minute window. Delay the proposal beyond the next 60 s: verify interim history at the cap, continued asking on the main card, then the later pick on reopening (V50). Restart with open and settled turns and verify restart reason plus current history without waiting, a settled null remains empty, and no duplicate completion after a second restart (V51). Use synthesized runs only.
 
 IR-011: API/E2E should update old timing and earlier-switch text assumptions in its built-host specs (especially MR-03/04 and UL-14/16/21/23; old 35/40 s and single proposal-line counts no longer apply). Use the 1-minute setting for shorter timed runs, 55 s due, 60 s card. Verify cold autonomous journal learning from synthetic data, same-conversation reuse, 3 guarded V32 trials, no-file behavior and queue close/drop. Verify app picker and open card before/after a setting edit, restart with asking only, old peer and both caller classes. No claim of live model compliance from template tests. Preserve V33–36 checks and W18. The integration target advanced to 0c6fd3a63b; no merge in this round.
 

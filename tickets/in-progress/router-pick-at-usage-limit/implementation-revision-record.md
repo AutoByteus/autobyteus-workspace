@@ -14,7 +14,8 @@
 | IR-008 | Code review CRR-010 | CR-009 | Local Fix | SR-021–023, ARCH-REV-013, CRR-010 | CRR-012 closed CR-009; CR-010 still open |
 | IR-009 | CRR-011/012 after API-REV-004 | CR-010 / F-771-04 | Local Fix on revised basis | SR-024, DEC-026, CRR-011/012, API-REV-004 | Passed CRR-013 |
 | IR-010 | CRR-014 after API-REV-005 | CR-011 / F-771-05 | Local Fix | SR-024, DEC-026, CRR-014, API-REV-005 | Pass CRR-015 |
-| IR-011 | ARCH-REV-017 | AR-031–034; AR-026/028 previously resolved | Approved solution revision | SR-025 A/B, SR-027 structure, SR-028 DEC-030, CRR-015, API-REV-006 | Ready for source review |
+| IR-011 | ARCH-REV-017 | AR-031–034; AR-026/028 previously resolved | Approved solution revision | SR-025 A/B, SR-027 structure, SR-028 DEC-030, CRR-015, API-REV-006 | Passed CRR-016 |
+| IR-012 | ARCH-REV-018 | CRR-016 caveats (no open finding) | Approved solution revision | SR-029 DEC-031, CRR-016, API-REV-007 in progress | Ready for source review |
 
 ## Revision Entries
 
@@ -88,3 +89,9 @@
 - Prior: [CRR-015](code-review-revision-record.md) passed IR-010 and [API-REV-006](api-e2e-execution-coverage-report.md) confirmed its scoped live reader. Trigger: [ARCH-REV-014 through 017](architecture-review-revision-record.md), pass at 017; [SR-025 A/B, SR-027 timed structure and SR-028](design-spec.md) with the designer's corrections to ACP classification, caller margins and removal of historical counts. [DEC-027 and DEC-030](requirements-doc.md) supersede earlier history and fixed deadline decisions. AR-026/028 already in IR-006/007. No new code finding; DR N/A.
 - [Current handoff](implementation-handoff.md), 2456b7a540..ec1471f43c. UC-001/002/004/006/007, REQ-005, V32, V37/39/42/43/45–49. In 3d50404ebb: built-in instructions learn on demand before answering; ModelRouter and runtime-request-text no longer read the agent's past. ModelRoutingSettings → server persistence, GraphQL and desktop selector. Failure-relative limit with stored opening record; skip a closed turn at dispatch. Caller budgets reach local admission and signed peer starts with transport/start margins and floor. In ec1471f43c, composition injects the caller bound into TaskDelegation, resolving the new execution/backends reciprocal pair found during self-check.
 - IMP-47…50: unit, fake clock and peer boundaries, rendered Settings, operation generation and compiled demo, type gates and repository checks. Large / High confirmed. Independent source review next. Live autonomous learning, long wall-clock waits, paired versions and post-merge integration still require API/E2E or delivery checks. Not a release.
+
+### IR-012 — Bound the application picker wait and close interrupted requests
+
+- Prior: [CRR-016](code-review-revision-record.md) passed IR-011. [API-REV-007](api-e2e-execution-coverage-report.md) started on that revision. Trigger: [ARCH-REV-018](architecture-review-revision-record.md) pass on [SR-029](design-spec.md), [DEC-031](requirements-doc.md) and adopted read-time fallback. AR-026/028/034 handled by IR-006/007/011. No new code finding. DR N/A.
+- [Current handoff](implementation-handoff.md), 7f01918057..cf52d36df1, UC-001/006. V50: SwitchProposals.settledProposalFor caps polling at read +60 s without changing the router deadline or the card. V51: buildStudioServer awaits startSwitching, which runs repairAfterRestart before subscription. ProposalLog identifies unanswered turns across rotations; a ready restart line omits proposal, so proposalFor computes history at read time. Explicit null remains definitive. No runtime read during repair.
+- IMP-51/52: focused Vitest (41 passed), prepared typechecks and repository checks. Large / High retained. Review this delta, then verify V50/V51 on rebuilt Studio. FU-002: no refresh in an already-open SDK picker. No release or merge in this round.
