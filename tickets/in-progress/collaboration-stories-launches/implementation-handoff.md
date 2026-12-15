@@ -50,7 +50,7 @@ Scope Guardrail: **Yes**. Outside this ticket's records, the complete delta is M
 
 ## Checks run
 
-I = Linux aarch64, Node 22.23.5, Python 3.13.18, pnpm 10.28.2, clean environment, scratch HOME and TMPDIR, offline Corepack, private loopback. Full logs in `/tmp/imp-119-UUt01D`. Heavy checks serialized. No user node, user data or real provider used. IMP-01/02 committed at `89446a8f24`.
+I = Linux aarch64, Node 22.23.5, Python 3.13.18, pnpm 10.28.2, clean environment, scratch HOME and TMPDIR, offline Corepack, private loopback. Full logs in `/tmp/imp-119-UUt01D`. Heavy checks serialized. No user node, user data or real provider used. IMP-01/02 committed at `89446a8f24`, IMP-03–12 at `6709b7f14e`.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,6 +69,7 @@ I = Linux aarch64, Node 22.23.5, Python 3.13.18, pnpm 10.28.2, clean environment
 | IMP-12a | pnpm check:test-catalog | 91cc05c2c1 | I | Test map | AC-003 | Pass | [Catalog](evidence/IMP-12a-catalog.log) | 3637 test files in 65 groups |
 | IMP-12b | python3 scripts/check_licensing.py | 91cc05c2c1 | I | Licensing | AC-003 | Pass | [Licenses](evidence/IMP-12b-license.log) | Licensing is consistent. |
 | IMP-12c | python3 scripts/check_repository_artifact_hygiene.py | 91cc05c2c1 | I | Tracked files | AC-003 | Pass | [Artifacts](evidence/IMP-12c-hygiene.log) | Repository artifact hygiene check passed. |
+| IMP-13 | bash scripts/check_secrets.sh 7fa69d388f..HEAD | 6709b7f14e | I | Ticket through IMP-12 | Hygiene | Pass | [Secrets](evidence/IMP-13-secret.log) | 11 commits, no secrets found |
 
 IMP-11: the scratch Corepack cache initially held only the root package's pnpm 10.28.2. The nested invocation from autobyteus-web/package.json:4 needs pnpm 10.28.1. Copied that version from the local Corepack cache into the scratch cache, confirmed offline pnpm --version in autobyteus-web was 10.28.1, then resumed at IMP-11b without a repo, dependency or network setting change.
 
