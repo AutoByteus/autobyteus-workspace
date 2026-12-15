@@ -1,6 +1,6 @@
 # Design spec — autobyteus-843 round 1: Windows installs for the current user only
 
-- Revision: SR-002 (ARCH-REV-001 AR-001 resolved: the elevated inner run and the uninstaller walked; review implementation notes adopted).
+- Revision: SR-003 adds UC-5 (DEC-5, change 6 below). SR-002 (ARCH-REV-001 AR-001 resolved: the elevated inner run and the uninstaller walked; review implementation notes adopted).
 - Basis: requirements-doc.md (REQ-1…7, AC-1…7, DEC-1…4; Approved); investigation P-1…P-5. Authorities read: design-principles.md, DESIGN.md, RELEASE.md.
 - Classification: **task_size Small, architectural_risk High.** Evidence: one NSIS include and one build setting; no app, server or data change. High because it changes how every Windows copy is installed (deployment behaviour), uses installer hooks whose page and elevation order matter, and a mistake there blocks installs. Escalation trigger: a need to move all-users installs automatically (DEC-3 says no), to change the uninstaller, or to change the installer type.
 
@@ -23,6 +23,14 @@ Assisted NSIS installer (P-1): welcome → install mode ("for all users" elevate
 
 Not changed: the app and updater (840's `quitAndInstall(true, true)` stays), `customUnInstall`, the WSL layer.
 
+6. **Tailscale recognition (UC-5, REQ-8; server).** `autobyteus-server-ts/src/remote-access/services/network-interface-classifier.ts`:
+   - A helper `hasTailscaleIpv6(entries, interfaceName)`: the same interface has an IPv6 entry in `fd7a:115c:a1e0::/48` (Tailscale's fixed range; add it beside the IPv4 ranges in `ip-address-ranges.ts`).
+   - `listTailscaleRangeTunnelAddresses` returns every considered `100.64/10` address (with or without a hardware address), so each gets its one reverse lookup (1 s timeout, read-only, as today). Carrier-grade NAT users get at most one extra lookup per such address.
+   - In `classifyInterfaces`, a `100.64/10` address is Tailscale when the interface name starts with `tailscale`, or the interface has Tailscale's IPv6, or its reverse name ends in `.ts.net`. Otherwise: with a hardware address it is excluded (carrier-grade NAT, as today); without one it goes to the local network (as today). `dnsName` stays the `.ts.net` name or `null`.
+   - Rule list comments here and in `autobyteus-server-ts/docs/features/remote_access.md` updated (rules 1 and 2).
+   - Unit tests in the existing `network-interface-classifier.test.ts` (and `node-network-service.test.ts` for the lookup list), the AC-8 shapes.
+   - No change to the desktop, the Tailscale Serve command, IPv6 offering (still IPv4 only), or NAT-mode WSL (`tailscale: null` stays there).
+
 ## Walk
 
 - Fresh install (UC-1): `.onInit` → `initMultiUser` (no copy) → `customInit` (nothing) → mode page PRE forces per-user → folder page → check page → install per-user; no elevation anywhere.
@@ -31,6 +39,8 @@ Not changed: the app and updater (840's `quitAndInstall(true, true)` stays), `cu
 - All-users copy, installer run by hand (UC-3): `customInit` refuses before any page; nothing changed. After uninstall (Keep), HKLM is gone → fresh-install path; data in `%APPDATA%` and the WSL distribution (HKCU) are untouched by Keep (792 step 8).
 - All-users copy, update, the elevated inner run (UC-3; P-6): the outer run asks Windows (the prompt) and starts itself elevated; the inner run's `.onInit` runs `initMultiUser` (inner and admin: continues) then `customInit`: the refusal is skipped by `UAC_IsInnerInstance`, whatever arguments reach it; the inner run's install-mode page is not reached by the force (the template's own inner-instance branch picks per-machine first, multiUserUi.nsh l.32) and it installs per-machine as today.
 - Uninstall (UC-4): the uninstaller is built without the force (`BUILD_UNINSTALLER`), so it behaves as today in every case: a per-user copy uninstalls with no elevation; an all-users copy from Settings → Apps (HKLM UninstallString with `/allusers`) elevates; `Uninstall AutoByteus.exe` started by hand on an all-users copy that has updated to this build chooses per-machine as today.
+
+- UC-5 (mirrored WSL, Tailscale on): the node reads `eth2` (`100.94.167.5`, hardware address, Tailscale IPv6) → confirmed Tailscale with `dnsName` → Phone Setup's Tailscale way is offered; the desktop then checks `http://100.94.167.5:<port>/rest/remote-access/status` as for any way. Carrier-grade NAT on a Mac/Linux node (hardware address, no Tailscale IPv6, ISP reverse name) → excluded as today. NetBird or another `100.64/10` VPN without the marks → as today.
 
 ## Tests (API/E2E on the isolated Windows runners, as in 840)
 
@@ -44,6 +54,8 @@ Not changed: the app and updater (840's `quitAndInstall(true, true)` stays), `cu
 - AC-7: a diff of the build config for mac and linux.
 - The founder's PC: nothing installed or changed there without his word (his copy is all-users; switching it is his choice, DEC-3).
 
+- AC-8: unit tests (above) in the server suite. Not provable without a tailnet (no keys on runners): a phone reaching the node over Tailscale through the Windows/Hyper-V firewall; the founder can see the Tailscale way light up on his PC after the beta, and a phone check there needs his word.
+
 ## Change scope
 
-Modifies `autobyteus-web/build/windows/uninstall.nsh` (or renamed), `autobyteus-web/build/scripts/build.ts` (comments, and the `include` path if renamed), any build-config test, and the beta's release notes. Leaves alone: the app, the updater, the uninstaller's Keep/Remove, the other 843 rows. Follow-ups: none new.
+Modifies `autobyteus-web/build/windows/uninstall.nsh` (or renamed), `autobyteus-web/build/scripts/build.ts` (comments, and the `include` path if renamed), any build-config test, and the beta's release notes. Leaves alone: the app, the updater, the uninstaller's Keep/Remove, the other 843 rows. Also modifies (SR-003) `autobyteus-server-ts/src/remote-access/services/network-interface-classifier.ts`, `ip-address-ranges.ts`, their tests and `autobyteus-server-ts/docs/features/remote_access.md`. Follow-ups: FU-843-01 now in scope (DEC-5).
