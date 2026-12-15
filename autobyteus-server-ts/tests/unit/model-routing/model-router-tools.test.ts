@@ -58,8 +58,8 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
 
     const answer = await fs.readFile(path.join(templateDir, "skills", "answer-runtime-request", "SKILL.md"), "utf8");
     const procedure = answer.split("For each request:")[1]!;
-    expect(procedure).toMatch(/^\s*1\. .*read .* in your semantic memory folder/);
-    expect(procedure).toContain("first tool call");
+    expect(procedure).toMatch(/^\s*1\. Read `model-routing-knowledge\.md` in your semantic memory folder with your file tool\./);
+    expect(procedure).not.toContain("first tool call");
     expect(procedure).toContain("already read it in this conversation and it has not changed");
     expect(procedure).toContain("If the file does not exist, go to step 2 and learn.");
     expect(procedure).toMatch(/2\. Learn\. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call `search_memory` next and read the matching journal lines/);

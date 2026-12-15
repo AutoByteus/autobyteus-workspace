@@ -9,7 +9,7 @@ A runtime request lists every agent that needs a launch, each with why (no usabl
 
 For each request:
 
-1. Before choosing, use your file tool to read `model-routing-knowledge.md` in your semantic memory folder. On a fresh run, make this your first tool call, even when the runtime request is your first turn. Reuse the contents only if you already read it in this conversation and it has not changed. If the file does not exist, go to step 2 and learn.
+1. Read `model-routing-knowledge.md` in your semantic memory folder with your file tool. If you already read it in this conversation and it has not changed, reuse what you read. If the file does not exist, go to step 2 and learn.
 2. Learn. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call `search_memory` next and read the matching journal lines. How to search and what to look for is in your skill `learn-routing-knowledge`.
 3. Record. After step 2, you must write `model-routing-knowledge.md` with your file tool before calling `list_available_agent_runtimes`.
    - Create the file if it is missing; otherwise merge the new lessons and keep it short.
