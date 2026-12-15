@@ -1,0 +1,20 @@
+# IMP-06c-disabled | 1f9b6e0392 | 2026-12-15T09:28:39Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# bash /tmp/graphql-112-NZw1tK/single disabled
+# Excerpt: invocation conditions, verdict and diagnostics.
+uid 0, interfaces up: 0, pnpm /usr/lib/node_modules/corepack/dist/pnpm.js
+HOME=/tmp/graphql-112-NZw1tK/home TMPDIR=/tmp/graphql-112-NZw1tK/temp COREPACK_HOME=/tmp/graphql-112-NZw1tK/empty COREPACK_ENABLE_NETWORK=0 LOCALAPPDATA=unset
+Caches at start:
+/tmp/graphql-112-NZw1tK/home/.cache/node/corepack: 10.28.1 10.28.2
+ × tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema 185ms
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+Network access disabled by the environment; can't reach https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+ FAIL  tests/architecture/others/web-generated-graphql-current.test.ts > autobyteus-web/generated/graphql.ts > equals the web codegen output for the current server schema, and the check fails on a changed schema
+AssertionError:
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+Network access disabled by the environment; can't reach https://registry.npmjs.org/pnpm/-/pnpm-10.28.1.tgz
+ ❯ tests/architecture/others/web-generated-graphql-current.test.ts:57:65
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  09:28:40
+   Duration  14.85s (transform 9.83s, setup 290ms, import 13.45s, tests 188ms, environment 0ms)
+# exit 1

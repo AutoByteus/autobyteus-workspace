@@ -1,0 +1,18 @@
+# IMP-10-scope | 1f9b6e0392 | 2026-12-15T09:25:56Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# python3 /tmp/graphql-112-NZw1tK/scope.py
+base a4048795bb0918e2ee8175bef11d4922cf043357 target 8016b7327c4f6825b1de90de601a3d8f1e5ed447
+ .../others/web-generated-graphql-current.test.ts      | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+PASS: identical describe block, 3 expectations, no skip, child retains scratch HOME and TMPDIR
+PASS: one test file, no source, script, generated file, pin or lock delta
+PASS: identical non-ticket baseline to Round 16 IMP-07a/b/c (db7ec490f2)
+package.json pnpm@10.28.2
+autobyteus-web/package.json pnpm@10.28.1
+Corepack cache rule here:
+function getCorepackHomeFolder() {
+  return import_process.default.env.COREPACK_HOME ?? (0, import_path.join)(
+    import_process.default.env.XDG_CACHE_HOME ?? import_process.default.env.LOCALAPPDATA ?? (0, import_path.join)((0, import_os.homedir)(), import_process.default.platform === `win32` ? `AppData/Local` : `.cache`),
+    `node/corepack`
+  );
+}
+# exit 0

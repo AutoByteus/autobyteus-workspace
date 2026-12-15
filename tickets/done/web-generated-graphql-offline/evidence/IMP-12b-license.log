@@ -1,0 +1,6 @@
+# IMP-12b-license | 1f9b6e0392 | 2026-12-15T09:26:14Z | Linux aarch64, Node v22.23.5, Corepack 0.36.0
+# iso python3 scripts/check_licensing.py
+Private net: loopback only. COREPACK_HOME=/tmp/graphql-112-NZw1tK/cache with 10.28.1 10.28.2, network flag=0
+Licensing is consistent.
+Tracked files scanned: 9938
+# exit 0
