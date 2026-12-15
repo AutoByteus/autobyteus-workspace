@@ -47,7 +47,11 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(instructions).toContain("Keep your knowledge in one file");
     expect(instructions).toContain("When the user asks you to learn from earlier work");
     expect(instructions).toContain("with `search_memory`");
-    expect(instructions).toContain("ask before recording");
+    expect(instructions).toContain("before answering a request");
+    expect(instructions).toMatch(/Record what holds .*merged with what is already there/);
+    expect(instructions).toContain("tell the user in a short summary what you recorded");
+    expect(instructions).toContain("they can ask you to change or remove any of it");
+    expect(instructions).not.toContain("ask before recording");
     expect(instructions).toContain("Answer every request in one turn and do not ask questions in it");
     expect(instructions).not.toMatch(/submit_runtime_switch|submit_launch_choices/);
   });
