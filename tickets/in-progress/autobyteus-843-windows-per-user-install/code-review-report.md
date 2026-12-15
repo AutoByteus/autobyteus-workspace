@@ -1,6 +1,83 @@
-# Code Review Report — autobyteus-843 (round 3: Tailscale recognition reworked; round 2; round 1: the installer)
+# Code Review Report — autobyteus-843 (round 4: change 7, mirrored Phone Setup readiness; round 3: Tailscale recognition reworked; round 2; round 1: the installer)
 
-**Latest: round 3 (CRR-003), Implementation Review of change 6 (IR-003): `Pass`, 10.** CR-2 is resolved. The installer (round 1, CRR-001 Pass) is unchanged: `git diff 0f916bcf47..0dcdedbd18` touches no file under `autobyteus-web/build`, `scripts` or `electron`.
+**Latest: round 4 (CRR-005), Implementation Review of change 7 (IR-004, ticket round 2): `Pass`, 10.** No findings. Changes 1–6 are unchanged since CRR-003 and shipped in beta.2: `git diff 983d2d3585..0ffa2532f8 --stat` touches only `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts`, three web specs and `autobyteus-web/docs/remote_access.md`.
+
+## Round 4 — Implementation Review of change 7, Tailscale way readiness on the PC's own mirrored node (CRR-005)
+
+### Review Round Meta
+
+- Review Entry Point: `Implementation Review`. Current Code Review Revision ID: `CRR-005`. Current Review Round: 4 (ticket round 2).
+- Context reviewed:
+  - requirements-doc.md (UC-5, REQ-9, AC-9…AC-11, DEC-6…DEC-8);
+  - investigation-notes.md P-9;
+  - design-spec.md change 7, the UC-5 round-2 walk and "Round 2 tests" (SR-006, AR-005 text at `983d2d3585`);
+  - design-review-report.md ARCH-REV-006 (Pass 9.95, working-tree copy);
+  - implementation-handoff.md `#ir004` (Test Impact Plan, trace, Checks Run) and evidence IMP-15…IMP-17.
+- Reviewed commits: `0ffa2532f8` (source, specs, web doc) on `983d2d3585`; `363cc1574b` (handoff and evidence). Prior: CRR-004 at `227002c08d`.
+- Review Scope: `Full Review` of change 7. It is a new change in a file no earlier round reviewed (the desktop), not a fix of a prior finding, so every structural check ran for it. Changes 1–6 are carried from CRR-001 and CRR-003.
+- Task size `Small`, architectural risk `High`: confirmed. One desktop rule, no server, API, data or installer change. High stays from the ticket's installer part.
+
+### Use Cases And Behavior Basis
+
+| UC ID | Status | Implementation Path And Lifecycle Evidence |
+| --- | --- | --- |
+| UC-5 / REQ-9, mirrored, Tailscale recognised | Confirmed | `composeConnectionWays` sets `mirroredEmbedded` only for `kind === 'embedded'` with `wslNetworking === 'mirrored'` (`phoneConnectionWays.ts:173`). The Tailscale candidates are the `https://` Serve name, then `http://<address>:<port>`, and exist only when the node reports `tailscale` (`:141-149`). One private rule, `skipsIpProbe` (`:182-183`), covers `local_network` and `tailscale` for both probe selection and readiness, as the design asks. `addressesToProbe` (`:185-191`) sends only the Serve name for Tailscale. `readinessFromChecks` (`:199-207`) returns the Serve name when it was reached, otherwise the reported IP (picked by excluding the name, not by position). Store: `checkAddresses` counts a probe only when it answers with this node's ID (`stores/phoneAccessStore.ts:232-235`) and passes `ways` (`:240`); `load` selects `recommendedWay` (`:267`), which ranks Tailscale above Same Wi-Fi; the code carries the way's address with `httpAcknowledgedFor('tailscale') === true` (`phoneConnectionWays.ts:236-237`). |
+| REQ-9 "HTTPS name still checked and preferred when it answers" | Confirmed | `:203`. A name that answers for another node is not in `reached`, so the IP stays (store test "switches from the mirrored IP to Serve on recheck only when the name reaches this node"). |
+| REQ-9 "without Tailscale → not ready; Same Wi-Fi unchanged" | Confirmed | No `tailscale` fact → no Tailscale candidate → `:204` returns `null`. `local_network` keeps "follows the admission answer" (`:201`); `wifiAllowOffer` is unchanged (`:252-254`). |
+| REQ-9 "every other node kind and non-mirrored case keeps today's checks" | Confirmed | Without `mirroredEmbedded`, `skipsIpProbe` is false and both functions fall through to the old path (`:187`, `:206`). NAT has no `tailscale` fact (change 6), so nothing changes there (store test asserts no probe, not ready). `local_container` with mirrored host facts and `remote` with mirrored facts still probe every candidate (unit `it.each`). |
+
+### Candidate Finding And Mechanism Gate (round 4)
+
+| Candidate ID | Observation | Disposition | Reason |
+| --- | --- | --- | --- |
+| C-4-1 | On the mirrored embedded node the Tailscale way becomes ready with no proof that the IP answers | Reject (approved design) | P-9: the self-probe can never succeed from Windows, so it proved nothing there. The address and the `tailscale` fact come from the window's own node about its own computer, the basis Same Wi-Fi already uses (ARCH-REV-006 "Trust of the unprobed readiness"). The crafted-`/32` consequence is DEC-6's accepted residual. |
+| C-4-2 | A Docker node on the same mirrored PC still self-probes this PC's Tailscale IP | Reject | REQ-9 keeps every other node kind's checks. No evidence shows that probe fails: P-9 concerns WSL's mirrored loopback, not a port Docker Desktop publishes on Windows. |
+| C-4-3 | The Advanced Serve section now appears on Windows, showing port 443 with the "check the port is free" caution | Reject (approved design) | ARCH-REV-006 "Newly reachable UI": the existing caution for an unreadable Serve status. The panel spec asserts it. |
+| C-4-4 | `phoneConnectionWays.ts` is over 220 lines | Reject | 246 on the base → 257, under 500, and one cohesive owner of way composition and readiness. The growth is the design's one rule. |
+| C-4-5 | Removing `ComposedWays.tailscaleDetected` | Reject (verified) | `git grep tailscaleDetected -- ':!tickets'` finds nothing. It had no reader. |
+
+### Structural / Design Checks (change 7)
+
+| Check | Category | Result | Evidence |
+| --- | --- | --- | --- |
+| Runtime correctness | 1 | Pass | Use cases above. Red then green: IMP-15, 5 failed / 62 passed before, 67 passed after. |
+| Data contract | 2 | Pass | `ComposedWays` is internal; it only lost an unread field. QR payload, pairing request and API are unchanged. |
+| Spines | 3 | Pass | Facts → compose → probe → readiness → recommend → code, unchanged order |
+| Ownership | 4 | Pass | `phoneConnectionWays.ts` stays the one owner. The two exempt ways share one rule (`skipsIpProbe`), so they cannot drift. The store, component and Serve command are untouched. |
+| Dependencies | 5 | Pass | No new import (`git diff` adds none). IMP-16: `check:module-cycles --ticket`, no new pair. |
+| Interfaces | 6 | Pass | Signatures unchanged; the optional `ways` was already passed by the one production caller |
+| SoC, placement, naming | 7, 8 | Pass | `skipsIpProbe` says what it decides. The comments state the reason (P-9, Serve forwards to loopback). |
+| Legacy, cleanup | 9, 10 | Pass | The old inline `local_network` exception is replaced, not kept beside the new rule. The unread field is removed. |
+| Tests | 11 | Pass | Unit (`phoneConnectionWays.spec.ts`, "Windows mirrored networking": Serve answering, no Serve name, no Tailscale, three other kinds), store (recommendation over allowed Wi-Fi, exact POST body, only the Serve name fetched, recheck switch), panel (real `PhoneWayTab`: green status, QR enabled, no Check again, Advanced caution). Placement: `test-catalog/files.mjs phone` lists the unit and store specs, `remote-access` lists the panel spec; `check.mjs` OK. No test-only value in source. |
+| Docs | — | Pass | Web `remote_access.md`: the probe sentence names the Windows exception, and the Windows bullet says both IPs are skipped only for the own node, Serve is still checked and preferred, and no Tailscale address means unavailable |
+
+### Source File Size (change 7)
+
+| Source File | Base | Now | `>500` | `>220` Delta |
+| --- | --- | --- | --- | --- |
+| `autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts` | 246 | 257 | Pass | +11, see C-4-4 |
+
+### Review Scorecard (round 4: change 7 reviewed; changes 1–6 carried from CRR-001 and CRR-003)
+
+| # | Category | Score | Open finding IDs |
+| --- | --- | --- | --- |
+| 1–11 | All categories | 10 | — |
+
+Overall: **10 / 10**.
+
+### Findings
+
+None.
+
+### Latest Authoritative Result (round 4)
+
+- Review Decision: **Pass**
+- Recommended Recipient: `/api_e2e_engineer`
+- Not provable here: whether Windows reaches its own Serve name, and a tailnet device pairing over `100.94.167.5`. That is AC-10 on the founder's PC (DEC-8), with his copy restored, the test device revoked and Serve neither configured nor reset. AC-11 follows beta.3.
+
+---
+
+**Round 3 (CRR-003), Implementation Review of change 6 (IR-003): `Pass`, 10 (still authoritative for change 6).** CR-2 is resolved. The installer (round 1, CRR-001 Pass) is unchanged: `git diff 0f916bcf47..0dcdedbd18` touches no file under `autobyteus-web/build`, `scripts` or `electron`.
 
 ## Round 3 — Implementation Review of change 6 after CR-2 (CRR-003)
 
