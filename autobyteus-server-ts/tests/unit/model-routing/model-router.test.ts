@@ -58,7 +58,7 @@ const setup = (behaviour: Behaviour = "answer", facts = nodeFacts()) => {
     statistics: { taskKindsInUse: async () => [{ taskKind: "implementation", count: 41 }, { taskKind: "code review", count: 17 }] },
     readNodeRuntimes: async () => facts,
   });
-  return { router, ...fake };
+  return { router, sessions, ...fake };
 };
 
 const turnOn = (runtime = "codex_app_server", model = "gpt-sol") => {
@@ -124,6 +124,71 @@ describe("ModelRouter (DS-003)", () => {
     const message = new AgentInputUserMessage(text, SenderType.SYSTEM, null, posted[0]!.metadata);
     expect(inputRowEvents("router-run", { message, turnId: "turn_1", preface: null }).map((event) => event.payload)).toEqual([
       { sender_id: MODEL_ROUTER_REQUEST_SENDER_ID, content: text, message_id: noticeId, turn_id: "turn_1" }]);
+  });
+
+  it.each(["cold start", "restore before posting"] as const)(
+    "ends a delegation on its deadline during %s and never posts it later (CR-007)", async phase => {
+      vi.useFakeTimers();
+      turnOn();
+      const { router, agent, posted, sessions } = setup();
+      const ensure = vi.mocked(agent.ensureRun);
+      const ready = ensure.getMockImplementation()!;
+      let release!: () => void;
+      const blocked = new Promise<void>(resolve => { release = resolve; });
+      if (phase === "restore before posting") ensure.mockImplementationOnce(ready);
+      ensure.mockImplementationOnce(async launch => { await blocked; return ready(launch); });
+
+      const routing = await router.openDelegation();
+      const outcome = routing!.route(routingRequest());
+      await vi.advanceTimersByTimeAsync(39_999);
+      expect(sessions.isOpen("req_1")).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(sessions.isOpen("req_1")).toBe(false);
+      await expect(outcome).resolves.toEqual({ kind: "failed", reason: "the Model Router agent did not start in time" });
+
+      release();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(posted).toHaveLength(0);
+      expect(ensure).toHaveBeenCalledTimes(phase === "cold start" ? 1 : 2);
+      const next = (await router.openDelegation())!.route(routingRequest());
+      await vi.advanceTimersByTimeAsync(0);
+      await expect(next).resolves.toMatchObject({ kind: "chosen" });
+      expect(posted.map(entry => entry.requestId)).toEqual(["req_2"]);
+    });
+
+  it("releases the queue if preparation outlives the session and does not post the late text", async () => {
+    vi.useFakeTimers();
+    turnOn();
+    const { router, posted } = setup();
+    let release!: () => void;
+    const blocked = new Promise<void>(resolve => { release = resolve; });
+    const read = vi.spyOn(requestFacts.history, "launchesOf").mockImplementationOnce(async () => { await blocked; return []; });
+    try {
+      const first = (await router.openDelegation())!.route(routingRequest());
+      await vi.advanceTimersByTimeAsync(40_000);
+      await expect(first).resolves.toEqual({ kind: "failed", reason: "the Model Router request could not be prepared in time" });
+      const second = (await router.openDelegation())!.route(routingRequest());
+      await vi.advanceTimersByTimeAsync(0);
+      expect(posted.map(entry => entry.requestId)).toEqual(["req_2"]);
+      await expect(second).resolves.toMatchObject({ kind: "chosen" });
+      release();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(posted).toHaveLength(1);
+    } finally {
+      release();
+      read.mockRestore();
+    }
+  });
+
+  it("returns a startup error immediately and closes its session", async () => {
+    turnOn();
+    const { router, agent, posted, sessions } = setup();
+    vi.mocked(agent.ensureRun).mockRejectedValueOnce(new Error("runtime unavailable"));
+    await expect((await router.openDelegation())!.route(routingRequest())).resolves.toEqual({
+      kind: "failed", reason: "the Model Router agent could not start (runtime unavailable)",
+    });
+    expect(sessions.isOpen("req_1")).toBe(false);
+    expect(posted).toHaveLength(0);
   });
 
   it("QR-001: no valid answer within 40 s is a router failure", async () => {

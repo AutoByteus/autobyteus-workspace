@@ -104,13 +104,16 @@ until its reset). A skipped default becomes a launch note.
   context (a start, or a switch with the failed launch) and the deadline. The
   text (`services/runtime-request-text.ts`) is posted as a system notice from
   `system.model_router` beginning "Runtime request <id>"; it lists each usable
-  model with its settings and allowed values (at most 40 models per runtime),
+  model with its settings and allowed values,
   and each agent's launches of the last 30 days and earlier switches with who
   proposed and whether the person took it (read by `agentDefinitionId`).
 - **Budget.** 40 s (`ROUTING_BUDGET_MS`) from when the request opens, including
-  its wait in the queue; at a usage limit the answer is due 35 s after the
-  failure (`ROUTER_DUE_AFTER_FAILURE_MS`). A request still queued at its deadline
-  is never posted.
+  starting or restoring the router agent, waiting in the queue and preparing the request.
+  At a usage limit the answer is due 35 s after the failure (`ROUTER_DUE_AFTER_FAILURE_MS`).
+  Expiry ends the session even during startup. The reason distinguishes slow startup,
+  a busy queue, slow preparation and a posted request without a valid answer.
+  A late start does not post an expired request or cancel the shared agent.
+  A turn already posted still holds the queue until it finishes.
 - **One request at a time** (`services/routing-request-queue.ts`): FIFO; the
   next request is posted only when the agent's run is idle.
 - **The answer.** The agent calls `propose_runtime_and_model({requestId,

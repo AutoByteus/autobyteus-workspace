@@ -20,7 +20,7 @@ import type {
 import { readModelRouterLaunch, readModelRoutingMode, type ModelRouterLaunch } from "../model-routing-settings.js";
 import { usableRuntimesNow, type ExhaustionReading } from "./fallback-chooser.js";
 import type { ModelRouterAgent } from "./model-router-agent.js";
-import type { ModelRoutingSessions } from "./model-routing-sessions.js";
+import type { ModelRoutingSessions, OpenSession } from "./model-routing-sessions.js";
 import { RoutingRequestQueue } from "./routing-request-queue.js";
 import { buildRuntimeRequestText, type AgentPast, type ModelSettingView } from "./runtime-request-text.js";
 import type { RoutingStatistics } from "./routing-statistics.js";
@@ -179,7 +179,7 @@ export class ModelRouter implements ModelRouterPort {
     const inactive = inactiveReason(launch, await this.readFacts(request.deadlineAt));
     if (inactive || !launch) return { kind: "failed", reason: `the Model Router is not active (${inactive?.text ?? "the router has no runtime/model"})` };
     const session = this.dependencies.sessions.openSession(request);
-    return this.carry(launch, request.deadlineAt, session, () => this.requestText(session.requestId, request));
+    return this.carry(launch, request, session);
   }
 
   /** The request's text: each agent's past, the task kinds in use, and the usable models with their settings. */
@@ -218,39 +218,58 @@ export class ModelRouter implements ModelRouterPort {
     }
   }
 
-  /** Carries one open session's request to the router agent: queued, sent when the agent is free, ended by the budget. */
-  private async carry<O>(launch: ModelRouterLaunch, deadlineAt: number,
-    session: Readonly<{ requestId: string; outcome: Promise<O>; fail(reason: string): void }>, buildText: () => Promise<string>): Promise<O> {
-    const startFailure = (error: unknown) => `the Model Router agent could not start (${error instanceof Error ? error.message : String(error)})`;
-    try {
-      await this.dependencies.agent.ensureRun(launch);
-    } catch (error) {
-      session.fail(startFailure(error));
-      return session.outcome;
-    }
-    // A request still waiting when its budget ends was never sent: the router was busy, whichever timer fires first.
-    let sent = false;
-    const budget = setTimeout(() => session.fail(sent ? "no valid answer within 40 seconds" : "the Model Router was busy"),
-      Math.max(0, deadlineAt - this.now()));
+  /**
+   * Startup, waiting and answering share the request's absolute deadline. The agent's start itself is shared:
+   * stop waiting for it when this session ends, without cancelling it for other requests.
+   */
+  private async carry(launch: ModelRouterLaunch, request: RuntimeRequest, session: OpenSession): Promise<RuntimeRequestOutcome> {
+    const { deadlineAt } = request;
+    const startupTimeout = "the Model Router agent did not start in time";
+    let timeoutReason = startupTimeout;
+    const expire = () => session.fail(timeoutReason);
+    const budget = setTimeout(expire, Math.max(0, deadlineAt - this.now()));
     budget.unref?.();
-    this.queue.enqueue({
-      deadlineAt,
-      expire: () => session.fail("the Model Router was busy"),
-      send: async () => {
-        sent = true;
-        let run: AgentRun;
-        try {
-          run = await this.dependencies.agent.ensureRun(launch);
-        } catch (error) {
-          session.fail(startFailure(error));
-          throw error;
-        }
-        return this.send(run, await buildText(), (reason) => session.fail(reason));
-      },
-    });
-    const outcome = await session.outcome;
-    clearTimeout(budget);
-    return outcome;
+    const ended = session.outcome.then(() => null);
+    const open = () => {
+      // A startup or catalog read can finish after the deadline but before the timer callback runs.
+      if (this.now() >= deadlineAt) expire();
+      return this.dependencies.sessions.isOpen(session.requestId);
+    };
+    const ensure = async () => {
+      if (!open()) return null;
+      timeoutReason = startupTimeout;
+      try {
+        return await Promise.race([this.dependencies.agent.ensureRun(launch), ended]);
+      } catch (error) {
+        session.fail(`the Model Router agent could not start (${error instanceof Error ? error.message : String(error)})`);
+        return null;
+      }
+    };
+    try {
+      const started = await ensure();
+      if (!started || !open()) return await session.outcome;
+      timeoutReason = "the Model Router was busy";
+      this.queue.enqueue({
+        deadlineAt, expire,
+        send: async () => {
+          // No turn to wait for if the session closes before posting. Once posted, the queue must
+          // still wait for the real turn to finish, even if its answer times out.
+          const skipped = { turnEnded: Promise.resolve() };
+          const run = await ensure();
+          if (!run || !open()) return skipped;
+          timeoutReason = "the Model Router request could not be prepared in time";
+          const text = await Promise.race([this.requestText(session.requestId, request), ended]);
+          if (text === null || !open()) return skipped;
+          timeoutReason = request.launchContext.kind === "start"
+            ? `no valid answer within ${ROUTING_BUDGET_MS / 1000} seconds`
+            : "no valid answer by the usage-limit deadline";
+          return this.send(run, text, session.fail);
+        },
+      });
+      return await session.outcome;
+    } finally {
+      clearTimeout(budget);
+    }
   }
 
   /** Posts the request as a system notice; resolves with when the turn carrying it ends. */

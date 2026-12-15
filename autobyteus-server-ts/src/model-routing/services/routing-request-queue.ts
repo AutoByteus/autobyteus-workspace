@@ -2,7 +2,7 @@ import type { ModelRouterRunIdleState } from "./model-router-agent.js";
 
 /** One routing request waiting for the Model Router agent. */
 export type QueuedRoutingRequest = Readonly<{
-  /** When its 40 s budget ends (it started when the request was created, so it includes the wait). */
+  /** When its routing budget ends (it started when the request was created, so it includes the wait). */
   deadlineAt: number;
   /** Posts the request; resolves with when the turn that carries it ends. A rejection means it was not posted. */
   send(): Promise<Readonly<{ turnEnded: Promise<void> }>>;
