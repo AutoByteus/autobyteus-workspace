@@ -1,0 +1,16 @@
+#!/bin/bash
+source /private/tmp/del844/iso
+E=$PWD/tickets/in-progress/autobyteus-844-app-runtime-switch/evidence/api-e2e
+set +u
+for suite in applications/app-pages/{application-agent-conversation-switch,sibling,standalone-conversation-switch,application-agent-conversation} applications/app-config/standalone-application-configuration runtime/runtime-switch/runtime-switch-{members,native}-built-server run-events/turn-failure-continue-built-server runtime/autobyteus-runtime/autobyteus-pinned-media-built-server; do
+ args=(); filter=()
+ case $suite in
+ runtime/runtime-switch/*) args=(RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs");;
+ run-events*) args=(RUN_TURN_FAILURE_CONTINUE_E2E=1 USER="$(id -un)");;
+ */sibling) filter=(-t 'Team member');;
+ esac
+ run "${suite##*/}" env "${args[@]}" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/$suite.e2e.test.ts --no-watch --reporter=verbose "${filter[@]}"
+done
+rm autobyteus-server-ts/tests/e2e/applications/app-pages/sibling.e2e.test.ts
+run frontend pnpm -C autobyteus-application-frontend-sdk build
+run mobile env GOMAXPROCS=2 pnpm -C autobyteus-web build:mobile-web

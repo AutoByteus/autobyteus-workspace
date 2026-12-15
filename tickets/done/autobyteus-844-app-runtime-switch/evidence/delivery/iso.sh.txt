@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+S=/private/tmp/del844
+cd /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery
+run(){
+ local out=$S/$1.log
+ shift
+ echo "$out: $*"
+ { date; uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :; echo "$*"; } >"$out"
+ nice -n 10 env -i PATH="$PATH" HOME="$S/home" TMPDIR="$S/tmp" LANG=en_US.UTF-8 COREPACK_HOME=/Users/normy/.cache/node/corepack COREPACK_ENABLE_DOWNLOAD_PROMPT=0 PLAYWRIGHT_BROWSERS_PATH=/Users/normy/Library/Caches/ms-playwright "$@" >>"$out" 2>&1 || { tail -20 "$out"; return 1; }
+ tail -5 "$out"; echo PASS >>"$out"
+}

@@ -59,7 +59,7 @@ Owns application-authored runtime orchestration after an application backend is 
 
 `ApplicationHandlerContext` exposes three orchestration capabilities, plus the application's computers:
 
-- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `reopen(...)` and `shutDownIfIdle(...)` (autobyteus-789), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
+- `agentExecution.startAgent(...)`, `startAgentTeam(...)`, `sendInput(...)`, `terminate(...)`, `delete(...)` (autobyteus-80), `reopen(...)` and `shutDownIfIdle(...)` (autobyteus-789), optional `switchModel(...)` and `continueTurn(...)` (autobyteus-844), `get(...)`, `list(...)`, and `findByLaunchRequestId(...)`
 - `agentResources.listAvailable(...)` and `getConfigured(...)`
 - `publishedArtifacts.list(runId)` and `readRevision({ runId, revisionId })`
 - `computers.list()` and `computers.remove(computerId)` (autobyteus-752; the engine's `computers` capability, served by `ApplicationComputerService`; see [computers.md](./computers.md#computers-for-applications))
@@ -112,7 +112,14 @@ ATTACHED, the terminal transition service writes TERMINATED.
   `{ shutDown: false }`.
 - **One operation at a time per binding:** `ApplicationBindingOperationQueue` (one instance, built in
   `create-application-orchestration-services.ts`) runs a binding's `sendRunInput`, reopen, idle shutdown, terminate, end
-  and delete one after another, so an idle shutdown never runs between an admitted input and its turn.
+  and delete as well as model change and continuation one after another, so an idle shutdown never runs between
+  an admitted input and its turn.
+- **Model change** checks the observed launch and, for a card, that its failure is still open. A live single agent
+  must be quiet: end as idle before committing its next launch. For a Team, reopen if ended and switch only the
+  named member through the Team's own gate. A pending choice can be edited. A header change starts no turn.
+- **Continue** is a separate queued call: reopen an ended binding, then let the run owner claim the failed turn
+  and deliver a continuation notice. A second client cannot continue the same failure again. No message is
+  replayed, and a committed model change survives a failed continuation.
 - **Interrupt** (`interruptRun`, the page's Stop): the authorized ATTACHED or FAILED binding's run is interrupted through
   the run's own `interrupt` (team: the root's member command `kind: "interrupt"`, each member for a team address without
   a member). The run stays open.
