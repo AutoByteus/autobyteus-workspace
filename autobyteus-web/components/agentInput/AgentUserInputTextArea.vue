@@ -9,7 +9,7 @@
         :text="internalRequirement"
         :mentions="targetContext?.requestedMentions"
         :metrics="mirrorMetrics"
-        padding="10px 56px 10px 12px"
+        :padding="composerPadding"
       />
       <textarea
         :value="internalRequirement"
@@ -19,6 +19,7 @@
         ref="textarea"
         class="composer-text relative w-full border-0 focus:ring-0 focus:outline-none resize-none bg-transparent"
         :style="{
+          padding: composerPadding,
           height: `${textareaHeight}px`,
           minHeight: `${MIN_TEXTAREA_HEIGHT}px`,
           maxHeight: `${MAX_TEXTAREA_HEIGHT}px`
@@ -37,10 +38,10 @@
         data-file-drop-target="true"
       ></textarea>
 
-      <VoiceInputButton :target="voiceTarget" class="absolute bottom-2 right-14" />
+      <VoiceInputButton :target="voiceTarget" class="composer-action composer-voice-action absolute bottom-2" />
 
       <MessagePrimaryActionButton
-        class="absolute bottom-2 right-2"
+        class="composer-action absolute bottom-2 right-2"
         :kind="primaryAction.kind === 'interrupt' || primaryAction.kind === 'stopping' ? 'interrupt' : 'send'"
         :disabled="isActionDisabled"
         :busy="primaryAction.kind === 'stopping'"
@@ -107,6 +108,7 @@ import { resolveAgentPrimaryAction } from '~/services/runSubmission/agentPrimary
 import { AgentStatus } from '~/types/agent/AgentStatus';
 import type { ComposerTarget } from '~/composables/agentInput/useComposerTarget';
 import { useComposerVoiceTarget } from '~/composables/voiceInput/useComposerVoiceTarget';
+import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import VoiceInputButton from '~/components/voiceInput/VoiceInputButton.vue';
 import VoiceInputStatusRow from '~/components/agentInput/VoiceInputStatusRow.vue';
 import MessagePrimaryActionButton from '~/components/agentInput/MessagePrimaryActionButton.vue';
@@ -398,6 +400,16 @@ onUnmounted(() => {
   window.removeEventListener('resize', handleResize);
 });
 const voiceTarget = useComposerVoiceTarget(() => props.target);
+const voiceInputStore = useVoiceInputStore();
+/**
+ * The text keeps clear of the visible actions (autobyteus-848 DEC-009): Send, plus the microphone when it shows. Each
+ * action is `--composer-action-size` (36 px; the phone's `/mobile` root sets 44 px, DEC-008), 8 px from the edge, 12 px
+ * apart, and the text stops 12 px before the leftmost. One padding for the textarea and its mention mirror.
+ */
+const composerPadding = computed(() => {
+  const actions = voiceInputStore.isVoiceButtonShownFor(voiceTarget.value?.key) ? 2 : 1;
+  return `10px calc(${actions} * var(--composer-action-size, 36px) + ${actions * 12 + 8}px) 10px 12px`;
+});
 </script>
 
 <style scoped>
@@ -405,7 +417,6 @@ const voiceTarget = useComposerVoiceTarget(() => props.target);
    `--composer-font-size` (the phone's `/mobile` root sets 16 px: WebKit zooms a focused field under 16 px, autobyteus-738). */
 .composer-text {
   box-sizing: border-box;
-  padding: 10px 56px 10px 12px;
   font-family: inherit;
   font-size: var(--composer-font-size, 0.9375rem);
   line-height: 24px;
@@ -419,6 +430,14 @@ const voiceTarget = useComposerVoiceTarget(() => props.target);
 textarea {
   outline: none;
   overflow-y: hidden;
+}
+/* The composer's actions (autobyteus-848 DEC-008): Send at the right edge, the microphone one action and 12 px to its left. */
+.composer-action {
+  width: var(--composer-action-size, 36px);
+  height: var(--composer-action-size, 36px);
+}
+.composer-voice-action {
+  right: calc(var(--composer-action-size, 36px) + 20px);
 }
 textarea::-webkit-scrollbar {
   width: 6px;

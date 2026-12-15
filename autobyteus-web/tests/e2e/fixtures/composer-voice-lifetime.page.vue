@@ -1,5 +1,5 @@
 <!-- Test-only renderer ingress: real Team/selection/composer/button/store and native audio.
-     Only this computer's Voice Input (its availability read and its transcribe action on the embedded node) is a fixture. Installed as an owned page by the durable probe. -->
+     Only this computer's Voice Input (its availability read, N-1, and its dictation route, N-2, on the embedded node) is a fixture. Installed as an owned page by the durable probe. -->
 <template>
   <main class="min-h-screen bg-slate-50 p-4">
     <h1>Composer voice lifetime regression</h1>
@@ -49,12 +49,17 @@ Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: tr
   if (holdStartup.value) await new Promise<void>(resolve => { pendingMedia.value = true; mediaResolve = resolve })
   return stream
 } })
-// This computer's Voice Input on the embedded node: its transcribe action, by request. Its availability read (GetExtensions)
-// is answered by the probe at the network (composer-voice-lifetime-probe.mjs), the window-start read included.
+// The capture's own audio contexts, recorded by a transparent subclass of the native one, to report their state.
+const NativeAudioContext = window.AudioContext
+window.AudioContext = class extends NativeAudioContext {
+  constructor(options?: AudioContextOptions) { super(options); contexts.push(this) }
+}
+// This computer's Voice Input on the embedded node: its dictation route (N-2), by request. Its availability read (N-1) is
+// answered by the probe at the network (composer-voice-lifetime-probe.mjs), the window-start read included.
 const nativeFetch = window.fetch.bind(window)
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input instanceof Request ? input.url : input)
-  if (url.endsWith('/rest/extensions/voice-input/actions/transcribe')) {
+  if (url.endsWith('/rest/voice-input/transcribe')) {
     const audioData = init!.body as ArrayBuffer
     counts.value.transcribe++
     const header = new DataView(audioData)
@@ -94,10 +99,9 @@ function switchMember() { useAgentTeamContextsStore().focusMember('voice-probe-t
 function releaseMedia() { mediaResolve?.(); mediaResolve = null; pendingMedia.value = false }
 function releaseTranscribe() { transcribeResolve?.(); transcribeResolve = null; pendingTranscribe.value = false }
 function snapshot() {
-  if (voice.audioContext && !contexts.includes(voice.audioContext)) contexts.push(voice.audioContext)
   return { kind, visible: visible.value, focused: team.view.getFocusedAgentRunId(),
     starting: voice.isStarting, recording: voice.isRecording, transcribing: voice.isTranscribing,
-    captureStats: voice.hasReceivedCaptureStats, level: voice.liveInputLevel, pendingMedia: pendingMedia.value, pendingTranscribe: pendingTranscribe.value,
+    captureStats: voice.liveInputLevel > 0, level: voice.liveInputLevel, pendingMedia: pendingMedia.value, pendingTranscribe: pendingTranscribe.value,
     key: voice.transcriptTarget?.key, current: voice.transcriptTarget?.isCurrent(), ...counts.value,
     tracks: streams.flatMap(stream => stream.getTracks().map(track => track.readyState)),
     audioContexts: contexts.map(context => context.state), wavs, diagnostics: voice.latestResult?.diagnostics,
@@ -109,6 +113,7 @@ async function dispose() { releaseMedia(); releaseTranscribe(); await voice.clea
 onBeforeUnmount(() => {
   void dispose(); unsubscribeSend(); unsubscribeVoice()
   window.fetch = nativeFetch
+  window.AudioContext = NativeAudioContext
   if (mediaDescriptor) Object.defineProperty(navigator.mediaDevices, 'getUserMedia', mediaDescriptor)
   else Reflect.deleteProperty(navigator.mediaDevices, 'getUserMedia')
   Reflect.deleteProperty(window, '__composerVoiceProbe')

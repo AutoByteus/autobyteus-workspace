@@ -85,8 +85,10 @@ onMounted(() => {
 
 <style scoped>
 /* The phone's composer text is 16 px: WebKit zooms a focused field under 16 px and keeps the zoom after the keyboard
-   closes (autobyteus-738 D-1). Set on the `/mobile` root only; the desktop composer keeps its 15 px default. */
+   closes (autobyteus-738 D-1). Its actions (the microphone and Send) are 44 px, the phone's touch target (autobyteus-848
+   DEC-008). Set on the `/mobile` root only; the desktop composer keeps its 15 px text and 36 px actions. */
 .mobile-remote-access-shell {
   --composer-font-size: 1rem;
+  --composer-action-size: 44px;
 }
 </style>
