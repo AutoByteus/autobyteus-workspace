@@ -157,7 +157,7 @@ The runtime list and the schema are untouched.
 - **Kept, not extended:**
   - launch-preferences still reaches agent-collaboration through third folders, by the existing pairs `agent-execution <-> launch-preferences` and `agent-team-execution <-> launch-preferences`;
   - at d2, launch-preferences still reaches `agent-collaboration/domain` through other folders.
-  
+
   This change adds nothing to those pairs, and they remain on Task 98's list.
 - **Import claims checked by the graph:** "launch-preferences imports nothing from agent-collaboration" holds, and "`launch-unusable-reason.ts` imports nothing" holds (0 out-edges). `Pass`.
 - **Rule 12 not triggered:** `Pass`.
@@ -214,7 +214,7 @@ Pass.
   - the declaration (`launch-configuration-source.ts:67` at `6a0a494fe5`, `:72` at base);
   - the frozen copy (`frozen/server/agent-collaboration/domain/launch-configuration-source.ts:35`);
   - its two frozen readers, which import the frozen copy (`frozen/server/run-history/store/launch-configuration-source-schema.ts:7`, `released-trees-before-task-agent-own-run/launch-configuration-source-schema.ts:12`).
-  
+
   Nothing in `tests` or in any other workspace package reads it.
 - **No hidden access.** No `export *`, `import * as` or dynamic `import()` of `launch-configuration-source` exists outside the frozen copies. The server package is `private`.
 - **History confirmed.** d384968700 moved the current schema to `SKIPPABLE_LAUNCH_LAYERS` (IMP-10's diff excerpt). The constant is used 0 times in its own file.

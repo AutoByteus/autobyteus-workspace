@@ -23,11 +23,11 @@ index 8eac199268..e558ea9e4e 100644
 +
  /** A configured launch layer an agent can take its runtime, model and model settings from. */
  export type ConfiguredLaunchLayer = "agent_default" | "team_default";
- 
+
 @@ -16,15 +18,8 @@ export type SkippableLaunchLayer = ConfiguredLaunchLayer | "model_router";
   */
  export type LaunchConfigurationOrigin = ConfiguredLaunchLayer | "model_router" | "agent_history" | "node_fallback" | "inherited" | "configured" | "settings" | "delegator";
- 
+
 -export type LaunchConfigurationFallbackReason =
 -  | "incomplete"
 -  | "runtime_unavailable"
@@ -39,7 +39,7 @@ index 8eac199268..e558ea9e4e 100644
 -  | "router_failed";
 +/** Why a layer was skipped: the launch check's verdict, or the Model Router's own (`router_not_active`, `router_failed`). */
 +export type LaunchConfigurationFallbackReason = LaunchUnusableReason | "router_not_active" | "router_failed";
- 
+
  /**
   * A layer that was skipped, with what it named and why it could not be used. For the Model Router layer the runtime
 diff --git a/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts b/autobyteus-server-ts/src/launch-preferences/launch-unusable-reason.ts
@@ -77,7 +77,7 @@ index ef5f68ba29..54d809be31 100644
    | Readonly<{ usable: "runtime_only"; runtimeKind: string }>
 -  | Readonly<{ usable: false; reason: LaunchConfigurationFallbackReason; detail: string; exhausted?: true }>;
 +  | Readonly<{ usable: false; reason: LaunchUnusableReason; detail: string; exhausted?: true }>;
- 
+
  /**
   * The inherited launch's model check: usable with its canonical launch, or the reason it is not; `modelNoLongerOffered`
 

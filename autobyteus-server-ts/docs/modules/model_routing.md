@@ -72,6 +72,7 @@ copy; the router never does:
    there is none): the node fallback (origin `node_fallback`, R-17);
 7. otherwise the delegation is refused, and the refusal says why.
 
+The six reasons a candidate cannot run are defined in `launch-preferences/launch-unusable-reason.ts`.
 "Can run now" (`launch-preferences/launch-usability-check.ts`) checks the
 runtime is installed (U1), signed in (U3), the model exists (U2), its runtime is
 not out of limits (U4) and the model is not blocked (U4b). The signed-out and
