@@ -19,3 +19,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 ## Release decision
 
 DEC-004 authorizes finalization only. No ticket branch publication under project workflow. No SDK changes, dry run, release notes, bump, tag, publication, rollout, deployment or data transition. No long-lived documentation impact.
+
+## Repository finalization
+
+Archived under tickets/done/definition-admission-package-leaf on codex/definition-admission-package-leaf as 6a122c7459. After ticket secret scan and re-fetch, merged with --no-ff on finalize/definition-admission-package-leaf as 999fb9a2ce5bf20b9bd71254898488e86aa826df. Verified parent two equals the ticket, parent one equals 4e0cf3e49e and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD 999fb9a2ce, same removal, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Typecheck and behavioral evidence stands; only records changed after validation.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from 4e0cf3e49e to 999fb9a2ce. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback: git revert -m 1 999fb9a2ce restores the previous type dependency; no external rollback.
