@@ -8,3 +8,4 @@
 - 2026-12-15 SR-002: ARCH-REV-001 AR-001 resolved in design-spec.md (inner run, uninstaller, tests); back to `/architecture_reviewer`.
 - 2026-12-15 ARCH-REV-002 Pass on SR-002 (10/10); the reviewer routes to `/implementation_engineer`.
 - 2026-12-15 SR-003: UC-5 Tailscale recognition added by the founder's word (DEC-5); delta to `/architecture_reviewer`; `/implementation_engineer` told the installer part is unchanged.
+- 2026-12-15 SR-004: ARCH-REV-003 AR-002/AR-003 resolved in design-spec.md; back to `/architecture_reviewer`.
