@@ -94,6 +94,18 @@ describe('DelegationLaunchCard (autobyteus-771 UC-007, contract § 5 "The delega
     expect(row.getComponent({ name: 'MobileModelSettingRows' }).props('schema').reasoning_effort.enum).toEqual(['low', 'high']);
   });
 
+  it('keeps a phone runtime selected while the person is still choosing a model across a poll', async () => {
+    vi.useFakeTimers();
+    mobile.active = true;
+    await mountCard();
+    const sheets = rows()[0]!.findAllComponents({ name: 'MobileChoiceSheet' });
+    sheets[0]!.vm.$emit('update:modelValue', 'codex_app_server');
+    await vi.advanceTimersByTimeAsync(5000);
+    await flushPromises();
+    expect(sheets[0]!.props('modelValue')).toBe('codex_app_server');
+    expect(sheets[1]!.props('items')).toMatchObject([{ id: 'gpt-5.4' }]);
+  });
+
   it('preselects each proposal the other node can run now (never a blocked one); Start waits until every agent has a launch', async () => {
     await mountCard();
     expect(rows()[0]!.get('[data-test="chat-model-trigger"]').text()).toContain('sonnet');
@@ -116,6 +128,22 @@ describe('DelegationLaunchCard (autobyteus-771 UC-007, contract § 5 "The delega
     expect(get('delegation-launch-card').attributes('data-status')).toBe('STARTED');
     expect(get('delegation-launch-title').text()).toBe('review_team started on node docker: run team-run-9');
     expect(wrapper!.find('[data-testid="delegation-launch-start"]').exists()).toBe(false);
+  });
+
+  it('refreshes peer options after refusal and drops a now-unavailable model before retrying', async () => {
+    const initial = waiting({ needsLaunch: [waiting().needsLaunch[0]!] });
+    service.readPendingRemoteStart.mockResolvedValue(initial);
+    await mountCard();
+    const refused = { ...initial, lastError: 'Sonnet is blocked.' };
+    service.startPendingRemoteStart.mockResolvedValue({ refusal: null, pendingStart: refused });
+    service.readPendingRemoteStart.mockResolvedValue(refused);
+    service.readRemoteLaunchOptions.mockResolvedValue({ report: { ...REPORT, agentRuntimes: [REPORT.agentRuntimes[0]] }, error: null });
+    await get('delegation-launch-start').trigger('click');
+    await flushPromises();
+    expect(get('delegation-launch-error').text()).toBe('Sonnet is blocked.');
+    expect(rows()[0]!.get('[data-test="chat-model-trigger"]').text()).toMatch(/^Choose/);
+    expect(get('delegation-launch-start').attributes('disabled')).toBeDefined();
+    expect(service.readRemoteLaunchOptions.mock.calls.filter(call => call.length === 1)).toHaveLength(2);
   });
 
   it('a refused Start keeps the card waiting with the other node\'s words; a second screen\'s action is said, nothing changes', async () => {

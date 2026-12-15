@@ -156,7 +156,13 @@ const ready = computed(() => selections.value.length > 0 && selections.value.eve
 /** Each agent starts preselected with the other node's proposal, when that node can run it now. */
 const preselect = (current: PendingRemoteStart) => {
   for (const need of current.needsLaunch) {
-    if (chosen[need.address] !== undefined) continue;
+    const selected = chosen[need.address];
+    if (selected !== undefined) {
+      // Keep edits for still-available models; never resubmit a choice the refreshed catalog dropped.
+      if (selected && !options.value.some(option => option.runtimeKind === selected.runtimeKind
+        && (!selected.llmModelIdentifier || option.llmModelIdentifier === selected.llmModelIdentifier))) chosen[need.address] = null;
+      continue;
+    }
     const suggestion = need.suggestion;
     const usable = suggestion && options.value.some((option) => option.runtimeKind === suggestion.runtimeKind
       && option.llmModelIdentifier === suggestion.llmModelIdentifier);
@@ -177,6 +183,12 @@ const readOptions = async () => {
 };
 
 const show = async (current: PendingRemoteStart | null) => {
+  // A refused Start (including on another screen) can mean the peer's catalog changed (W3).
+  if (current?.status === 'WAITING' && current.lastError
+      && (current.at !== start.value?.at || current.lastError !== start.value?.lastError)) {
+    options.value = [];
+    settings.clear();
+  }
   start.value = current;
   if (current?.status === 'WAITING') {
     await readOptions();
