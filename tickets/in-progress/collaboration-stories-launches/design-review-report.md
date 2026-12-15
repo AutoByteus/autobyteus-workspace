@@ -3,17 +3,17 @@
 ## Review Round Meta
 
 - Upstream Requirements Doc: `tickets/in-progress/collaboration-stories-launches/requirements-doc.md` (SR-001, Approved)
-- Upstream Investigation Notes: `tickets/in-progress/collaboration-stories-launches/investigation-notes.md` (E1–E8)
+- Upstream Investigation Notes: `tickets/in-progress/collaboration-stories-launches/investigation-notes.md` (E1–E9)
 - Upstream Solution Revision Record: `tickets/in-progress/collaboration-stories-launches/solution-revision-record.md`
-- Reviewed Design Spec: `tickets/in-progress/collaboration-stories-launches/design-spec.md` (SR-002, commit `f07200bf8e`)
-- Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md` (empty), `evidence/SD-01-base-all-differences.log`, `evidence/SD-02-model-prototype.log`
-- Relevant Solution Revision IDs: SR-001, SR-002
+- Reviewed Design Spec: `tickets/in-progress/collaboration-stories-launches/design-spec.md` (SR-002 at `f07200bf8e`; SR-003 at `a7d8ce5dc8`, handoff `0bf70566cf`)
+- Supplemental Task Artifacts Reviewed: `solution-handoff.md`, `follow-ups.md` (empty), `evidence/SD-01-base-all-differences.log`, `evidence/SD-02-model-prototype.log`; round 2: `implementation-handoff.md` (DI-001), `evidence/IMP-01-oracle.log`, `evidence/IMP-02-refs.log`
+- Relevant Solution Revision IDs: SR-001, SR-002, SR-003
 - Architecture Review Revision Record: `tickets/in-progress/collaboration-stories-launches/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-001`
-- Current Review Round: 1
+- Current Architecture Review Revision ID: `ARCH-REV-002`
+- Current Review Round: 2 (SR-003, resolving implementation's DI-001: dead code in the touched model module)
 - Trigger: Architecture Design Complete. Task autobyteus-119 (part of Task 98; Round 21's urgent FU-001), Small/Low, reviewed under the standing user rule.
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Prior Review Round Reviewed: 1 (ARCH-REV-001, Pass 9.95, SR-002)
+- Latest Authoritative Round: 2
 - Current-State Evidence Basis:
   - base `origin/personal` `7fa69d388f`;
   - worktree `/home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches`, HEAD `f07200bf8e` (ticket documents only);
@@ -161,7 +161,28 @@ The fixture is read only by `collaboration-contract-stories.e2e.test.ts:44`. The
 
 ## Removal / Decommission Completeness Verdict
 
-`Pass`. Nothing is removed, and there is no dead code in the touched function.
+`Pass` (Round 2, SR-003).
+
+**My Round 1 miss.** Round 1 said "no dead code in the touched function". Like SR-002, I had checked the function, not the module. Implementation caught the dead code (DI-001).
+
+**Whole-module check, Round 2.** I parsed `model.py`, `stories.py` and `walkthrough.py` with Python's `ast` module. I counted every top-level definition, class method, module variable and import against every name and attribute reference in the three files and in `export_contract_states.py`. None of them uses `getattr`, `__dict__` or `globals()`. The unused items are exactly E9's seven:
+- `model.py:7`: `json`;
+- `World.agent_dir` (`:62`), `agents_of` (`:114`), `run_by_key` (`:156`) and `handoff_rules` (`:425–427`);
+- `stories.py:3`: `Refused` and `addr_of_def`.
+
+`walkthrough.py` has none.
+
+**Equality proof reproduced** (scratch copies, removed):
+- I took the model with the `launches` line, then removed the seven, cutting the methods by their AST line spans.
+- The `export_contract_states.py` output is byte-identical: 843,603 bytes.
+- The `walkthrough.py` in-memory render (`render_index()` and `render()`) is byte-identical: 213,923 bytes, including 13 `launches` lines.
+- Both files compile.
+- No `--write` was run.
+
+**DEC-005 holds:**
+- The model folder is one module, so `stories.py`'s two imports belong to this ticket.
+- The separate commit keeps the one-line `launches` change easy to review.
+- Neither generator's output changes.
 
 ## Legacy / Backward-Compatibility Verdict
 
@@ -195,11 +216,14 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Pass` (ARCH-REV-002, SR-003).
 
 ## Findings
 
-### AR-001 — Low (writing): the model's other generated outputs are not mentioned
+### AR-001 — Low (writing): the model's other generated outputs are not mentioned — Resolved in Round 2
+
+SR-003 names `walkthrough.py`, compares its in-memory render, and says "never run `walkthrough.py --write`" (design-spec §2b; AC-003).
+
 
 - **Protects:** REQ-004 (no contract-text change) and AC-003 (the diff is only the model line and the fixture).
 - **What is missing.** The model has a second generator. `M/walkthrough.py --write FILE` rewrites the generated part of `target-collaboration-contract.md` (§5.1–§5.3) and `collaboration-walkthrough.md`. `--check` compares them with the model.
@@ -215,7 +239,7 @@ None.
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 9.5 | AR-001 (Low, writing) |
+| 5 | Ownership Overlap And Reuse | 10 | — (AR-001 resolved) |
 | 6 | Dependency Graph | 10 | — |
 | 7 | Interface Boundaries | 10 | — |
 | 8 | Shared Structures | 10 | — |
@@ -223,7 +247,7 @@ None.
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — |
 
-Overall: **9.95 / 10** (11 applicable categories). Every category is at least 9.5.
+Overall: **10.0 / 10** (11 applicable categories). Round 1 was 9.95 (AR-001).
 
 ## Classification
 
@@ -231,7 +255,7 @@ N/A (Pass).
 
 ## Recommended Recipient
 
-`/implementation_engineer`, noting AR-001 in its handoff, then an independent code review before merge. An informational note goes to `/solution_designer`.
+`/implementation_engineer`, continuing with the `launches` commit, then the separate dead-code commit (2b), then an independent code review before merge. An informational note goes to `/solution_designer`.
 
 ## Residual Risks
 
@@ -240,10 +264,11 @@ N/A (Pass).
 
 ## Latest Authoritative Result
 
-- Review Decision: `Pass`
+- Review Decision: `Pass` (ARCH-REV-002, SR-003)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.95/10; category 5 is at 9.5 (AR-001, Low, writing)
+- Score: overall 10.0/10; no category below 10 (AR-001 resolved)
 - Notes:
   - DEC-002 (a) holds: the product returns `launches` on every local and peer new run, and the wildcard keeps checking presence and absence.
   - DEC-003 holds.
   - SD-02 is reproduced: 13 `launches` lines and nothing else.
+  - DEC-005 holds: exactly the seven dead items, removed in their own commit, with both generators' output byte-identical (reproduced).
