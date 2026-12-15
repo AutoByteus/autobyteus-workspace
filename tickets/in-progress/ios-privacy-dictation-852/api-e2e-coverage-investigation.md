@@ -8,18 +8,18 @@ The plan. Results, confidence and the broader-validation decision are in `api-e2
 - Investigation Notes: `investigation-notes.md` (S-1..S-16)
 - Solution Revision Record: `solution-revision-record.md` (SR-001, SR-002)
 - Design Spec: `design-spec.md` (Ready; § "The Policy Text (target)" and its statement → evidence map)
-- Supplemental Task Artifacts: `app-privacy-assessment.md` (for 851; the Solution Designer sends it, AC-005); `follow-ups.md` (FU-852-001..003)
+- Supplemental Task Artifacts: `app-privacy-assessment.md` (for 851; the Solution Designer sends it, AC-005); `follow-ups.md` (FU-852-001..005)
 - Design Review Report: `N/A — not applicable` (direct route)
 - Architecture Review Revision Record: `N/A — not applicable`
 - Implementation Handoff: `implementation-handoff.md` (IR-002)
 - Implementation Revision Record: `implementation-revision-record.md`
-- Code Review Report / Revision Record: `N/A — not applicable` (direct `Small` / `Low` route)
+- Code Review Report / Revision Record: `code-review-report.md`, `code-review-revision-record.md` (CRR-001, API-02 failure origin only; direct Small / Low)
 - Delivery Revision Record: `N/A`
 - API/E2E Revision Record: `api-e2e-revision-record.md` (created with the first result)
-- Current API/E2E Revision ID: `API-REV-001`
-- Current Investigation Round: 1
-- Trigger: implementation complete (IR-001), message from `/implementation_engineer`, 2026-12-15
-- Prior Investigation Reviewed: none
+- Current API/E2E Revision ID: `API-REV-002`
+- Current Investigation Round: 2
+- Trigger: Code Reviewer returned CRR-001 on 2026-12-15
+- Prior Investigation Reviewed: API-REV-001 at 1335f0b943
 - Latest Authoritative Investigation: this file
 
 All paths are relative to the ticket folder `tickets/in-progress/ios-privacy-dictation-852/` unless absolute.
@@ -205,3 +205,7 @@ None that blocks validation. The Solution Designer resolved API-01 note 11 in SR
 - API-05: include `autobyteus-ios/scripts/prepare-demo-web.sh --build` before generating the project as required by the iOS README.
 - API-07: the TESTING.md cheap gates include both package typechecks even for a document. Run `pnpm -C autobyteus-server-ts typecheck` and `pnpm -C autobyteus-web typecheck` separately. Package AGENTS.md instructions: server vitest --no-watch, web --run.
 - During this run the designer adopted API-01 note 11 as SR-002 (a1fd1e1978, REQ-001/AC-001). Recheck both changed bullets, including the memory-only statement between them (API-01 rows 8, 10 and 11), with the shipped implementation and tests. Verify the policy delta and updated GFM render. Reuse unchanged cases if the tree outside docs and ticket artifacts is identical.
+
+## Round 2 — failure-origin review
+
+Recheck API-02 against CRR-001, the original focus evidence and tree identities. Keep both observed failures, excluding only F-1 (FU-852-004) and F-2 (FU-852-005) from this ticket’s verdict. No implementation, policy, fixture, environment or base changes since round 1. Reuse all cases: another run cannot change origin or add evidence for the policy. No test changes or wider validation needed.

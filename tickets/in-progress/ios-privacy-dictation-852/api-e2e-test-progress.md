@@ -24,3 +24,5 @@
 | 2026-12-15 18:59 | API-05 | Checkpoint | — | demo built; Xcode project generated; isolated simulator created |
 | 2026-12-15 19:00 | API-05 | Checkpoint | — | simulator booted, microphone permission pregranted; xcodebuild running |
 | 2026-12-15 19:01 | API-05 | Completed | Pass | 10 core + 3 hosted passed; no skips; dedicated simulator deleted and absent from simctl. |
+| 2026-12-15 19:04 | API-02 | Started | — | Round 2: recheck origin and evidence per CRR-001, no rerun |
+| 2026-12-15 19:04 | API-02 | Completed | Fail (out of scope) | CRR-001 confirms FU-852-004/005; unchanged input trees and policy rechecked. Prior executions stand. |
