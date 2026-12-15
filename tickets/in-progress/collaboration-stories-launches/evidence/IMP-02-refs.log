@@ -1,0 +1,36 @@
+# IMP-02-refs | e04a1fad8e | 2026-12-15T18:18:12Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-119-UUt01D/refs tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py
+# iso: env -i scratch HOME=/tmp/imp-119-UUt01D/home TMPDIR=/tmp/imp-119-UUt01D/temp private loopback only, Corepack offline
+git grep -nE (from|import) (stories|model) in all tracked Python files:
+HEAD:autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py:17:    from model import Refused  # noqa: E402  (the model directory is only known at run time)
+HEAD:autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py:18:    from stories import STORIES  # noqa: E402
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-11/T001-model-node-probe.py:7:from model import Refused
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-11/T001-model-node-probe.py:8:from stories import standalone
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-R5/model/model-node-probe.py:7:from model import Refused
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-R5/model/model-node-probe.py:8:from stories import standalone
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/stories.py:3:from model import Defs, World, Refused, addr_of_def
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/walkthrough.py:7:from model import Refused
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/walkthrough.py:8:from stories import STORIES
+HEAD:tickets/done/list-running-agents/evidence/IMP-08-row13-probe.py:5:from model import Refused
+HEAD:tickets/done/list-running-agents/evidence/IMP-08-row13-probe.py:6:from stories import standalone
+git grep -nE \.(agent_dir|agents_of|run_by_key|handoff_rules)\b HEAD -- (tracked code, markdown and config)
+No member reference (grep exit 1).
+git grep -nE \b(agent_dir|agents_of|run_by_key|handoff_rules)\b HEAD -- *.py | cut to unique file paths
+HEAD:scripts/migrate-legacy-agent-db-to-files.py
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/data-model-validation/validate_contract_examples.py
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/data-model-validation/validate_task_record_as_lasting_record.py
+Only the model declares the methods. Other name hits are a migration local, two independent validation scripts with a local helper or mapping. No plugin or package entry point for World.
+git grep for model/stories module imports or dynamic dispatch in 461 model folder, exporter and archived probes:
+HEAD:autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py:17:    from model import Refused  # noqa: E402  (the model directory is only known at run time)
+HEAD:autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py:18:    from stories import STORIES  # noqa: E402
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-11/T001-model-node-probe.py:7:from model import Refused
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-11/T001-model-node-probe.py:8:from stories import standalone
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-R5/model/model-node-probe.py:7:from model import Refused
+HEAD:tickets/done/cross-node-file-transfer-587/evidence/API-R5/model/model-node-probe.py:8:from stories import standalone
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/stories.py:3:from model import Defs, World, Refused, addr_of_def
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/walkthrough.py:7:from model import Refused
+HEAD:tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/walkthrough.py:8:from stories import STORIES
+HEAD:tickets/done/list-running-agents/evidence/IMP-08-row13-probe.py:5:from model import Refused
+HEAD:tickets/done/list-running-agents/evidence/IMP-08-row13-probe.py:6:from stories import standalone
+# exit 0
