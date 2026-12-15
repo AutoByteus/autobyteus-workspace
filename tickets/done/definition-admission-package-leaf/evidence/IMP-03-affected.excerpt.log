@@ -1,0 +1,61 @@
+# IMP-03-affected | d6d2fe57b6 | 2026-12-15T16:12:56Z | Linux aarch64, Node v22.23.5
+# pnpm -C autobyteus-server-ts exec vitest run tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts tests/unit/collaboration-definition-admission/definition-admission-service.test.ts tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts tests/unit/agent-package-definitions/unreadable-package-root.test.ts tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts --no-watch --maxWorkers=2 --reporter=verbose
+env -i scratch HOME=/tmp/leaf-116-Y60HZ4/home TMPDIR=/tmp/leaf-116-Y60HZ4/temp private loopback only, Corepack offline, pnpm 10.28.2
+# Excerpt of /tmp/leaf-116-Y60HZ4/IMP-03-affected.log: Vitest, case results and exit status.
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/autobyteus-server-ts
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > reads/admit data authored packages with exact immediate owner, metadata and unchanged bytes 97ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > reads/admit external authored packages with exact immediate owner, metadata and unchanged bytes 81ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > serves the Org-owned Team from its Org unit (never listed as a shared Team) and picks up an edit once detected 29ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > rejects missing owned agent, never borrows same-name shared/other Org children 28ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > rejects missing owned team, never borrows same-name shared/other Org children 26ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > keeps shared and application-owned Team/local-Agent read controls unchanged 21ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > leaves independent owned writes unavailable and package bytes unchanged 34ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > does not fall through to an unrelated shared directory whose name equals a missing tagged Team ID 11ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > plans the Org container's units through real providers and normal cached Team service without activation 33ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > requires current parent membership even when the owned Team folder remains on disk 22ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > classifies agent-org-owned-team:org:team without decoding it into filesystem paths 0ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > classifies agent-org-owned-team:org%20name:team%2Fname without decoding it into filesystem paths 0ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > does not classify other/malformed identity squad as an owned Team 0ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > does not classify other/malformed identity agent-org-owned-agent:org:agent as an owned Team 0ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > does not classify other/malformed identity agent-org-owned-team::team as an owned Team 0ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > does not classify other/malformed identity agent-org-owned-team:org: as an owned Team 0ms
+ ✓ tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts > Org-owned Team -> Team-local Agent production reads > does not classify other/malformed identity agent-org-owned-team:org:team/child as an owned Team 0ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > admits valid Team and Org targets with resolved dependencies 17ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > reports current Org family/path/key/action without a numeric diagnostic 8ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > marks a Team identity present in two packages unavailable without selecting a precedence winner 7ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > does not modify an incompatible external package while reporting target-only unavailability 6ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > reports an unavailable Team dependency with both physical definition paths 7ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > keeps unrelated scanning available when an Org-owned reference has no exact physical mapping 7ms
+ ✓ tests/unit/collaboration-definition-admission/definition-admission-service.test.ts > DefinitionAdmissionService > keeps a working Team available with its last good version when its file breaks (DEC-001) 7ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts > lists every issue of a Team folder on the Team, root first then team-local agents, and none for a clean Team 54ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-load-issues.test.ts > lists org-owned agent, org-owned Team and its local agent issues on the owning Org 22ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts > reads omitted avatars across shared, Org-owned and Team-local placements without changing IDs or source bytes 60ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts > reads null avatars across shared, Org-owned and Team-local placements without changing IDs or source bytes 45ms
+ ✓ tests/unit/collaboration-definition-admission/optional-avatar-placement.test.ts > reads supplied avatars across shared, Org-owned and Team-local placements without changing IDs or source bytes 49ms
+ ✓ tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts > maps unchanged GraphQL enums to strict org_local packages and resolves bundled Agent/Team through the real owned index/providers 82ms
+ ✓ tests/unit/collaboration-definition-admission/tolerant-team-package-reading.test.ts > reads mixed external packages through real scoped providers, admission, catalog and launch gating without rewriting 41ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available 15ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 17ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts > exposes one definition problems query per kind with an explicit kind enum 19ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts > lists agent load issues, last good or not 9ms
+ ✓ tests/unit/api/graphql/types/agent-definitions/definition-problems.test.ts > combines admission unavailability with last-good issues for Teams, without double-listing 8ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > publishes one exact service set and releases it idempotently 2ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing agentDefinitionService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing agentTeamDefinitionService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing agentOrgDefinitionService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing agentRunService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing teamRunService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing agentOrgRunService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing definitionAdmissionService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing collaborationRootHistoryService before publishing any service 1ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing runModelConfigService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing bundleService before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing packageQueries before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing packageCommands before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing applicationListing before publishing any service 0ms
+ ✓ tests/unit/api/graphql/app-pages/studio-application-api-services.test.ts > Studio application API service registration > rejects a missing applicationAgentActivity before publishing any service 0ms
+ Test Files  9 passed (9)
+      Tests  51 passed (51)
+   Start at  16:12:57
+   Duration  19.88s (transform 5.27s, setup 565ms, import 16.49s, tests 878ms, environment 1ms)
+# exit 0
