@@ -346,3 +346,67 @@ Round 1; see api-e2e-execution-coverage-report.md and api-e2e-coverage-investiga
 | 16:44:34 | API-08R10 | Started | - | UL diagnostics and test catalog |
 | 16:44:36 | API-08R10 | Completed | Pass | UL targeted compiler diagnostics zero and catalog OK. |
 | 16:46:01 | API-02R10 | Completed | Pass | peer10 direct paired rebuilt hosts RC-03/39/40/41: 4 passed; slow, silent, inactive and agent/team routing. |
+| 16:55:32 | API-00R11 | Started | - | CRR-026 0c22e881d4 server-only rebuild |
+| 16:55:54 | API-00R11 | Completed | Pass | Clean server build:full and sanitized smoke, template equals source, configured vault via CLI. |
+| 16:55:55 | API-04R11 | Started | - | 0c22e881d4 ls17 one scoped invocation |
+| 16:56:45 | API-04R11 | Started | - | 0c22e881d4 qs17 one scoped invocation |
+| 16:56:50 | API-04R11 | Completed | Pass | ls17 UL-16 checkCold unchanged. Read miss, search hit, Write, full, focused, propose. Warm manual also searched before writing; tap accepted. |
+| 16:57:34 | API-04R11 | Started | - | 0c22e881d4 k171 one scoped invocation |
+| 16:57:43 | API-04R11 | Completed | Pass | qs17 UL-31 cold and warm: both search before Write and discovery, Team READY on both. |
+| 16:58:22 | API-04R11 | Started | - | 0c22e881d4 k172 one scoped invocation |
+| 16:58:37 | API-04R11 | Completed | Pass | k171 UL-23 V32 first teaching plus fresh reader. 341 bytes, no warm write. |
+| 16:59:14 | API-04R11 | Completed | Pass | k172 V32 second teacher and fresh reader, 405 bytes. Read, both lists, proposal. |
+| 16:59:14 | API-04R11 | Started | - | 0c22e881d4 k173 one scoped invocation |
+| 17:00:06 | API-04R11 | Completed | Pass | k173 V32 third teacher and reader. 314 bytes; no extra write. |
+| 17:00:07 | API-03R11 | Started | - | 0c22e881d4 roots17 one scoped invocation |
+| 17:00:55 | API-03R11 | Completed | Pass | roots17 UL-18A/B/C limit and nonlimit six cases pass. |
+| 17:00:56 | API-03R11 | Started | - | 0c22e881d4 un17 one scoped invocation |
+| 17:01:33 | API-03R11 | Completed | Pass | un17 UL-20, UL-30, UL-24 integrated 3 passed. |
+| 17:01:34 | API-07R11 | Started | - | 0c22e881d4 sw171 one scoped invocation |
+| 17:02:47 | API-07R11 | Completed | Fail | sw171 probe matched both the runtime_handover marker and usage_limit notice by reason; UI shows both per UL-01. Narrow to structured summary, preserve evidence. |
+| 17:02:48 | API-07R11 | Started | - | 0c22e881d4 sw172 one scoped invocation |
+| 17:03:50 | API-07R11 | Completed | Fail | sw172 UTC vs Europe/Berlin local time rendered correctly (20:03 vs 21:03). Align test time zones for full string comparison. |
+| 17:03:51 | API-07R11 | Started | - | 0c22e881d4 sw173 one scoped invocation |
+| 17:04:40 | API-07R11 | Completed | Pass | sw173 production mobile and desktop summary and exact original match after replay. No browser errors. |
+| 17:04:50 | API-08R11 | Started | - | Clean-start clone fb78d01af3, hygiene licensing frozen-lockfile, one job, initial load 16.89. |
+| 17:06:44 | API-08R11 | Completed | Pass | Clean fb78d01af3 no-local clone, 124722 paths hygiene, 10004 licensing, frozen install 14 projects success, ignored @google/genai (pnpm default). |
+| 17:06:50 | API-05R11 | Started | - | 0c22e881d4 apps17 one scoped invocation |
+| 17:07:25 | API-05R11 | Completed | Pass | apps17 844 SW-01–07 TM-01/02 and standalone: 10 passed. |
+| 17:07:26 | API-08R11 | Started | - | ARM64 unsigned personal release-equivalent app build in fresh clone pack11 |
+| 17:16:07 | API-08R11 | Started | - | 0c22e881d4 mcp17 one scoped invocation |
+| 17:16:20 | API-08R11 | Completed | Pass | mcp17 real delegation MCP schema integration 3/3. |
+| 17:16:20 | API-08R11 | Started | - | 0e21557f80 catalog, SW syntax, tracked test diff. |
+| 17:16:32 | API-08R11 | Completed | Pass | 0e21557f80 catalog 3643/65 groups, SW syntax, test diff. |
+| 17:19:12 | API-08R11 | Completed | Pass | Unsigned frozen ARM64 build plus staged and packaged terminal, native spawn and Prisma checks. |
+| 17:19:15 | API-00R11 | Started | - | 0e21557f80 IR-018 rebuild server + skills |
+| 17:19:33 | API-00R11 | Completed | Pass | Build, smokes, template comparisons and test vault configured IR-018. |
+| 17:19:36 | API-03R11 | Started | - | 0e21557f80 nat18 one scoped invocation |
+| 17:19:50 | API-03R11 | Completed | Pass | nat18 UL-03 router prompt and both catalog entries; one switch. |
+| 17:19:51 | API-04R11 | Started | - | 0e21557f80 ls18 one scoped invocation |
+| 17:20:47 | API-04R11 | Completed | Pass | ls18 UL-16 CRR-027, superseded while running. Do remaining live runs after SR-034a. |
+| 17:20:48 | API-03R11 | Started | - | 0e21557f80 tfc18 one scoped invocation |
+| 17:23:23 | API-03R11 | Completed | Pass | tfc18 12/12 including two racing clients both orders, TFC-16 Org tree and replay. |
+| 17:23:23 | API-09R11 | Started | - | fb78d01af3 isolated-app from clean packaged worktree, synthetic loopback LMStudio and Codex fixture. |
+| 17:25:29 | API-09R11 | Completed | Pass | Packaged fb78d01af3 live renderer: accepted switch and continued. CLI stopped, data root removed and absent from list. |
+| 17:26:07 | API-00R11 | Started | - | d4ac749eac IR-019 rebuild server + skills |
+| 17:26:28 | API-00R11 | Completed | Pass | Build, smokes, template comparisons and test vault configured IR-019. |
+| 17:26:31 | API-03R11 | Started | - | d4ac749eac nat19 one scoped invocation |
+| 17:26:43 | API-03R11 | Completed | Pass | nat19 native catalog and launch d4ac749eac. |
+| 17:26:44 | API-04R11 | Started | - | d4ac749eac ls19 one scoped invocation |
+| 17:27:40 | API-04R11 | Completed | Pass | ls19 UL-16 cold miss, search, write before list, focused settings and automatic/manual proposal. No explicit skill access. |
+| 17:27:41 | API-04R11 | Started | - | d4ac749eac qs19 one scoped invocation |
+| 17:28:29 | API-04R11 | Started | - | d4ac749eac k191 one scoped invocation |
+| 17:28:38 | API-04R11 | Completed | Pass | qs19 UL-31 explicit Skill before knowledge, search and save before list; second read did not write or search. |
+| 17:29:19 | API-04R11 | Started | - | d4ac749eac k192 one scoped invocation |
+| 17:29:39 | API-04R11 | Completed | Pass | k191 V32 271 bytes, Skill learn, search, Read, Bash error before Write, disclosure plus reader returned lesson and proposed. |
+| 17:30:07 | API-04R11 | Started | - | d4ac749eac k193 one scoped invocation |
+| 17:30:14 | API-04R11 | Completed | Pass | k192 V32 278 bytes, Skill learn, search, Read, Glob, Write + disclosure; Skill answer then reader returned lesson and proposed. |
+| 17:31:13 | API-04R11 | Completed | Pass | k193 V32 270 bytes, Skill learn, search, Read, Read error, Write, disclosure plus reader returned lesson and proposed. |
+| 17:31:43 | API-08R11 | Started | - | 2f0f3f736f prepared server type gate alone, no prebuild |
+| 17:32:19 | API-08R11 | Started | - | 2f0f3f736f tracked gates; scoped one serial command at a time. |
+| 17:32:41 | API-08R11 | Completed | Pass | Server type gate prod 0, tests 848/275 unchanged; licensing, hygiene, catalog and test diff clean. |
+| 17:32:42 | API-08R11 | Started | - | 2f0f3f736f prepared web type gate alone, no prebuild |
+| 17:34:07 | API-08R11 | Completed | Pass | Web typecheck prod 0, tests 85/35 unchanged. |
+| 17:34:07 | API-08R11 | Started | - | 2f0f3f736f ticket cycle check. |
+| 17:35:00 | API-08R11 | Completed | Pass | Ticket cycle check target a7ebaa88b0 base 9498dbb4fc HEAD 2f0f3f736f. Zero new reciprocal pairs, same six dispositions as IMP-64. |
+| 17:36:31 | API-08R11 | Completed | Pass | API-REV-011 95.7% after required broader validation. Cumulative test-code review required; no release. |

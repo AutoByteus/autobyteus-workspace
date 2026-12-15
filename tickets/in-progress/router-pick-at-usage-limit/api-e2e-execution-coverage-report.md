@@ -1,5 +1,7 @@
 # API/E2E execution coverage report — autobyteus-771
 
+**Current: API-REV-011 Pass 95.7%, Large / High, at 2f0f3f736f.** See the final section for current cases, acceptance proof and test-review scope. Older outcomes below are historical.
+
 Round 1 / API-REV-001, Large / High, CRR-002 implementation pass. Plan and upstream chain: api-e2e-coverage-investigation.md. Log: api-e2e-test-progress.md. History: api-e2e-revision-record.md. No prior result.
 Source 88ee610ef6 on 940936fd26, handoff 10449ca7ab. E1: macOS, Node 22, pnpm 10.28.2; commands at worktree root with env -i PATH HOME=<private real temp> TMPDIR USER LANG=en_US.UTF-8. Evidence in this ticket's evidence/ folder.
 
@@ -564,3 +566,87 @@ UC-002; REQ-002/005 context; DEC-027/032/033, SR-025 B, V37'' learning condition
 | Durable regressions | 90% | 90% | MR-09, new UL-32, updated cold detector catches missing write. |
 
 **Fail 89.3% → 83.6% (585/7). Broader Required, partial.** Focused failure-origin review, not passing-test review. Next Round after adjudication: recheck F-771-09 and affected boundaries on approved evidence basis first. Then outstanding API-REV-009 items UL-18 delegated roots, UL-20/30/24, app SW/TM and standalone switch surface, TFC continuation and V33–36 rendering, final gates, fresh frozen macOS build and isolated desktop. These are deferred until the failed candidate is resolved; not claimed as passes. Signing and non-host platforms Not Tested (runner-only).
+
+## API-REV-011 — SR-033 IR-017 CRR-026
+
+Large / High. Source aec677fac3 at 0c22e881d4. Unchanged checkCold (ae376f2ba8), no platform file reads. E1 disposable macOS clone, capped and sequential. IMP-61/62 reused for 140 focused passes and types/cycle controls. API-REV-010 recovery, stop and peer controls stand for unchanged behavior.
+
+### Cases
+
+| Case | Outcome | Evidence |
+|---|---|---|
+| API-00R11 | Pass | API-00R11-build.log. Sanitized build:full smoke, test-vault CLI CONFIGURED, SHA256 of both installed templates identical to built template, both equal current source. qs17 actual notice includes "Then you must write"; no filename. |
+| API-04R11 UL-16 F-771-09 UC-001/002 | Pass | API-04R11-sonnet.log ls17. Claude Sonnet 5.5 with isolated synthetic writer journal. Miss → search with indexed lesson → successful Write → full list → Claude focused → Sonnet proposal. File saved before proposal. Auto-switch +13,484 ms, live and replayed notice; manual ASKING→READY, accepted true. Follow-up Read → search → Write; no write without search. |
+| API-04R11 UL-31 V37''/V52'' | Pass | API-04R11-sonnet.log qs17. Independent cold Team, same ordered steps, saved Marigold lesson, exhausted-only model correctly avoided. Budget 592 then 580 s. Second Read returned the lesson; search then Write again (editor-specific entry), both reports before proposal. No warm write without search; observation only. **F-771-09 recheck passed**, instruction-based, not a guarantee. |
+| API-04R11 V32 UL-23 ×3 | Pass | API-04K11-teaching.log k171/2/3. Fresh guarded Sonnet 5.5 trials, no retry. Every teacher searched, wrote (341/405/314 bytes) and explained the saved Codex→Sonnet lesson. New conversation first Read returned lesson, both lists then proposal each time; none wrote without search. Instruction-based proof. |
+| API-03R11 / API-06 roots | Pass | API-03R11-roots.log roots17 lines 3–265. All six UL-18A/B/C via actual owning root: standalone→task Team and Org→task agent/Team. Limit history ASKING→router READY, other error history without asking. |
+| API-03R11 notices and app | Pass | API-03R11-roots.log un17:266–end. UL-20 manual edit not accepted and next automatic choice applied without injecting history; UL-30 app picker and continued Codex turn both low, accepted true; UL-24 legacy replay kept preface and had no details. |
+| API-07R11 V33/V35 | Pass after probe corrections | API-07R11-notice.log + API-07R11-{live,phone,desktop}.png. sw171 matched both the separate runtime_handover marker and structured usage_limit notice by reason; narrow to the structured notice (UL-01 expects separate rows). sw172 compared local times across zones (UTC desktop 20:03, Berlin phone 21:03); correct rendering, compare in same zone. sw173 UTC both: actual delegated Team member auto-switch; summary and disclosed original identical live on the production mobile shell and reopened on both clients. No browser errors or servers left. Test fb78d01af3 autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs. |
+| API-05R11 844 app and standalone | Pass | API-05R11-apps.log apps17. 10/10 built hosts. SW-01…07 limits, options, re-edits, continued hand-over, working refusal, header and same-model settings; TM-01/02 live and ended Team; standalone failure switched and continued. |
+| API-08R11 schema / catalog | Pass | API-08R11-schema.log mcp17: 3/3 real MCP transport, nested settings and runtime choices. SW node --check and git diff --check; catalog 3643 tests in 65 groups. |
+| API-08R11 fresh start | Pass | API-08R11-build.log. Clone fb78d01af3 hygiene, licensing, frozen install alone, macOS Apple Silicon unsigned personal packaging, generated assets, embedded smoke, Prisma engine and client, staged and bundled terminal + Electron --spawn-probe. Signing, notarization, other runners Not Tested per TESTING.md. |
+| API-00R11 / 03R11 CRR-027 IR-018 | Pass | API-00R11-skills.log and API-03R11-catalog.log nat18. Rebuilt 0e21557f80: agent and two skills match source, UL-03 native sees the job and both catalog entries, launch switches. |
+| API-04R11 ls18 IR-018 | Superseded | API-04R11-pre.log. Both automatic/manual successful, autonomous journal found and lesson written, no separate skill invocation visible. SR-034a arrived while running. Not counted toward final cold evidence. |
+| API-03R11 tfc18 | Pass | API-03R11-continuation.log 12/12. Team and Org across stop and restart, TFC-16 Org automatic signed-out fallback and persisted tree, archived refusal, racing clients in both orders (one winner each), invalid and corrected settings, none usable. |
+| API-09R11 installed desktop | Pass | API-09R11-desktop.log + API-09R11-{picker,done}.png. Frozen build, own isolated renderer and bundled server, synthetic Codex and loopback inference. Actual composer, usage error, Switch model → editor-820 with router reason → Switch and continue → Review complete. One input, one switch, person accepted true. CLI stop used its forced fallback, root removed, ports released and instance absent from list. |
+| API-00R11 / 03R11 CRR-028 IR-019 | Pass | API-00R11-read.log + API-03R11-native.log nat19. Rebuilt d4ac749eac (2e8720396e), bootstrap smoke, byte comparisons, answer-runtime-request skill SHA e5d403bc…; native fixture saw both catalog entries then routed. IMP-65-skill-read.log covers the instruction. |
+| API-04R11 ls19 final UL-16 | Pass | API-04R11-final.log ls19. Claude Sonnet 5.5, 593 s left. Bash miss → search_memory (lesson inline) → Bash saved Codex→Sonnet lesson → full (blocked and exhausted) → focused reasoning_effort → writing/medium proposal. Switched +14,831 ms. Manual repeat read, search, wrote, proposed and accepted true. No explicit skill load. |
+| API-04R11 qs19 final UL-31 | Pass | API-04R11-final.log qs19. Cold **Skill:answer-runtime-request** success index 0 → Bash miss 1 → search 2 → save 3 → full 4 → focused 5 → propose 6. First Team card 592 s; second 580 s, reused saved lesson (Bash read, no search or write). Both avoided memory-only exhaustion, proposed with settings and reason inside their windows. The actual first Skill is a regression case for the old calls[0] test. |
+| API-08R11 final gates | Pass | API-08R11-gates.log 2f0f3f736f: both production error counts 0, test baselines unchanged, catalog 3643/65, licensing 10006, hygiene 124728, six prior groups with no new reciprocal pair. |
+| API-04R11 k191/2/3 final UL-23 V32 DEC-026/033/035 | Pass (3/3, no retry) | API-04R11-study.log:3,172,341. All teachers loaded learn-routing-knowledge, searched, got the Marigold journal, wrote 271/278/270 bytes and explained the saved Codex→Sonnet lesson. k191 also had one failed Bash call despite "no shell" in the synthetic teaching prompt, k193 a failed Read, both before Write; no claim that Sonnet never attempts a shell. All three fresh reader conversations retrieved the lesson before giving a proposal; full report, focused effort and valid proposal with task kind/reason. k192 reader explicitly loaded answer-runtime-request first. Each node's two installed skills matched source. |
+
+Final validation candidate **2f0f3f736f** (test correction) on CRR-028 IR-019 source 2e8720396e, handoff d4ac749eac. Round 11 includes CRR-026…028; intermediate runs are kept separately. Updated cold check finds the missing knowledge read before search rather than requiring it to be call zero. A preceding Skill is proved on qs19. Search, matching journal, persisted write before proposal, disclosure and fresh returned-lesson checks retained. Per SR-034a other earlier calls are allowed. As requested in DEC-035, manually verified the stricter order on **both** final cold runs (save before list); CRR-023's durable order assertion remains before proposal. DEC-035 accepts standalone skill access as observational, not a condition: no explicit skill access in ls19, it did occur in qs19 and V32. The superseded ls18 also meets that behavioral criterion. Revisit before reducing the detailed request text. No behavior guarantee beyond these instruction-based trials.
+
+### Acceptance-Criteria Proof — API-REV-011
+
+Approved UC table and REQ-001–006, as amended by the later decisions. DEC-027/030 replace the old fixed 40 s and injected history in REQ-003/004; a person's decision is recorded, not inserted in the new request. DEC-031 caps the separate application read. Evidence names below are in this ticket's evidence directory. Earlier cases stay applicable where these instruction-only revisions do not touch the tested paths; a failed older trial is not used as a pass.
+
+| Scope | Cases and observation |
+|---|---|
+| UC-001/002 REQ-002/005 DEC-026/033–035 | API-00R11-read.log + API-03R11-native.log, skills configured, copied and named. API-04R11-final.log ls19 and qs19: two independent empty-file cases, both read, searched, saved before listing, read model settings and proposed in time with task kind, reason and settings. API-04R11-study.log: first user request and fresh reader ×3. API-08R11-gates.log: no production literal outside templates; actual request has no file name or pre-filled history. |
+| UC-001/002 REQ-001/003/004, two modes | API-03R11-roots.log UL-18 limit rows: interim history then stored router settings; UL-20 edited pick recorded as not accepted. API-07R8-clients.log sw91: both clients saw ASKING history then the same proposal, edit tested. md91: real Settings and model choices across screens. API-07R11-notice.log sw173 and screenshots: first switch notice, disclosure, same persisted input after replay; UL-24 legacy, IMP-40/41 locale/component controls. A separate handover marker can repeat the reason (UL-01); not two turns. |
+| UC-001/002/006 DEC-030/031 windows, queue, cancellation and restart | API-07-settings.log u71 (10→20 changes only next window); API-07-studio.log u72/u75 two close Team limits, 6 min delayed first answer inside default 10 min, separate 3 min run with 175 s deadlines, no post for expired turn; u73/74 60 s app cap with main card still asking, reopen and one startup repair only. API-03R10-queue.log UL-27/28/29/32 stop, interrupt, replace and disable. These are elapsed-time and stored-state proofs, not a timer mock. |
+| UC-003/005 REQ-003/006 history when off, unconfigured or another error | API-07-studio.log u74 history with routing off; API-03R11-continuation.log TFC-03/04/06/08/12/16/17/820 restore, exactly one continuation, no model and signed-out fallback. API-03R11-roots.log all three delegated non-limit controls (standalone → task Team, Org → task agent and task Team), no router request. Earlier API-03-manual.log and API-07R8-clients.log controls. |
+| UC-004 REQ-002 same-node, W9/18, bad answer, recovery | API-01-local.log explicit scope, API-07-settings.log mr71 MR-02 immediate scripted Team, MR-03 retry and short window, MR-04 serialized queue, API-01R10-restore.log m10solo/m10pair interrupted then successfully routed; API-03R7-discovery.log correction against the frozen reading. API-08R11-schema.log confirms MCP contract. |
+| UC-006 REQ-003/004/006 application boundary | API-07-studio.log u73/u74 agent and Team: no automatic action, matching decisions, no header record; API-03R11-roots.log UL-30 low retained on first turn. API-05R11-apps.log apps17 switch, identity, handover and standalone history without a Studio recorder. |
+| UC-007/008 DEC-016/017/021 peer, W1–8 and W10–17 | API-02R7-peers.log p71/72/82 budgets on real caller transports, explicit omission identifies both with no card, peer exhaustion separate from blocked. API-02R8-peers.log p91 and API-02R10-peers.log: two-node pairing, stale/missing model, competing action, interrupted Start/restart and safety controls. API-07R7-clients.log msp7 and peer PNGs: pending card streamed, peer settings edited; one start, other screen settles. Direct links; no external relay outage test. |
+
+### Regression gates and durable scope
+
+- API-08R11-gates.log: prepared type gates and cheap checks on 2f0f3f736f. No production source, schema or asset change in the validation commit. Cycle mode --ticket, not an integrated or release verdict. Reuse dispositions in implementation-handoff.md where changed groups match.
+
+- IMP-63-router-skills.log and IMP-64-gates.log: source-side bootstrap/catalog and focused tests, no new cycle pairs, both production typechecks zero, test baselines unchanged (server 848/275, web 85/35). IMP-32-contracts.log / IMP-37-gates.log presentation contract and consumers, IMP-49-graphql-demo.log generated operations and compiled demo (283); no later GraphQL, contract or demo change. See API-08R11 logs for fresh build and integration.
+- Cumulative API/E2E additions and updates (no removal; review only the validation deltas in shared files):
+- autobyteus-server-ts/tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts
+- autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+- autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+- autobyteus-server-ts/tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts
+- autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+- autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts
+- autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+- autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs
+- autobyteus-server-ts/tests/unit/model-routing/usage-limit-router-deadline.test.ts
+- autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs
+- autobyteus-web/tests/e2e/fixtures/switch-settings-model.mjs
+- autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs
+- autobyteus-web/tests/e2e/phone/mobile-delegation-card-cases.mjs
+- autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs
+- autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+
+### Confidence and disposition — API-REV-011
+
+**Broader validation Required, completed.** Repository checks alone could not show how the configured Sonnet follows its instructions, what two connected clients see or what the packaged shell stores. The right-hand score includes isolated built hosts, the vault-gated SDK with synthetic journals, paired signed loopback nodes, connected browser journeys and the clean packaged renderer. The two columns score evidence layers, not a second run of each case.
+
+| Category | Repository | With broader | Evidence and remaining uncertainty |
+|---|---:|---:|---|
+| Requirements and acceptance | 90% | 95% | All eight UCs mapped above. Cold learning and three explanations directly observed; instruction adherence is probabilistic. |
+| Changed-boundary directness | 95% | 100% | Actual service, tool, storage, replay, GraphQL/stream, installed catalog, SDK, renderer and packaged shell, rather than only direct reducer or parser calls. |
+| Integration realism and mock gap | 90% | 95% | Paired nodes and real router; controlled CLI limit, silence, restarts and refusal. No real subscription drained. Longer external relay idle behavior untested. |
+| Environment, identity, fixtures | 90% | 95% | Isolated roots, synthetic journal index, distinct reader and teacher, fresh install, disposable app role and peer credentials. Phone browser layout, not a device. |
+| Failure, lifecycle and recovery | 95% | 95% | Crash then next request, deadlines and staggered queue, stale models, deleted/archived runs, first action wins, W7 and V51. A thrown peer Start may still show starting until restart. |
+| User surfaces and desktop shell | 90% | 95% | Two live clients, real picker edit, replay disclosure and Electron action. App picker may need reopening after 60 s (FU-002); native shell smoke used IR-017, subsequent server-only template changes tested on rebuilt hosts. |
+| Durable regressions | 95% | 95% | 15 paths above including real cold miss at indices 0 and 1, incident recovery controls, browser replay. Live tests need the guarded environment and summary inspection. |
+
+**Pass: 645/7 = 92.1% repository → 670/7 = 95.7% final.** No outstanding execution failure or unproven critical acceptance criterion. No broad-suite, release-runner or external relay claim. DEC-035 standalone skill use is observational; do not infer that the detailed request text can now be removed. No user-only check requested. See earlier rounds for resolved findings and case-level command receipts. Evidence directory: tickets/in-progress/router-pick-at-usage-limit/evidence/. Candidate 2f0f3f736f on codex/router-pick-at-usage-limit; scope ticket only, not merged into current personal. No publishing or release.
+
+Cleanup: own paired servers, providers, browsers and disposable app stopped. No real phone or emulator used; no user's app or account data used. Raw scratch is private; the redacted excerpts in evidence are authoritative. Changes to package setup stayed in disposable clones. Test review **Required** (Large / High): request proportional review from code_reviewer for the cumulative 15 paths above, including fb78d01af3 and 2f0f3f736f.
