@@ -53,7 +53,7 @@
   - an invalid read always gets an issue (`:247–258`);
   - an absent read is not stored (`:240`);
   - `markSourceUnavailable` only adds an issue (`:117–129`).
-  
+
   So the default is not reached in production. Its text is unchanged, and the emitted JavaScript is identical. FU-001 records the unreachability correctly, and the Task keeps the default.
 
 ### Scope
@@ -134,7 +134,7 @@
   - `agent-package-definitions ↔ agent-team-definition`
   - `agent-package-definitions ↔ agent-org-definition`
   - (also `agent-definition ↔ agent-package-definitions`)
-  
+
   So the design's statement that "the direction becomes agent-package-definitions → collaboration-definition-admission only" is true of direct imports, which is what the cycle check and REQ-001 measure. It does not separate the folders. This change adds nothing to those pairs, and they remain on Task 98's list. No separate follow-up is needed.
 - **Import claim checked:** the grep is empty on the candidate. `Pass`.
 - **Rule 12 not triggered:** `Pass`.

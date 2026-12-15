@@ -20,14 +20,14 @@ index 363ce33b34..471460018f 100644
  import type {
    AvailableDefinitionAdmissionResult,
 @@ -32,7 +31,8 @@ type AdmissionSource = Readonly<{
- 
+
  type PreliminaryResult = AvailableDefinitionAdmissionResult | UnavailableDefinitionAdmissionResult;
- 
+
 -const failureOf = (issue: DefinitionLoadIssue | null): AdmissionSource["failure"] =>
 +/** Why a package definition has no current definition, as its definition service reports it (its load issue). */
 +const failureOf = (issue: Readonly<{ code: DefinitionAdmissionDiagnosticCode; reason: string }> | null): AdmissionSource["failure"] =>
    issue ? { code: issue.code, reason: issue.reason } : { code: "DEFINITION_CONTRACT_INVALID", reason: "The definition could not be loaded." };
- 
+
  /**
 
 ## check.mjs --ticket

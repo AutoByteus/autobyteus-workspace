@@ -1,0 +1,4 @@
+# Documentation review · autobyteus-116 · Task 98 Round 20
+Small / Low direct plus mandatory independent reviews. Checked b2ae3c9ee9 against bootstrap and refreshed origin/personal 4e0cf3e49e; see release-deployment-report.md.
+
+**No long-lived change needed.** The private parameter now describes the two fields admission reads rather than importing a package load issue type. The producer's DefinitionLoadIssue, diagnostic codes, nullable fallback and last-good behavior remain unchanged. The admission and load issue sections of autobyteus-server-ts/docs/modules/agent_package_definitions.md remain accurate. No API, test, storage, build or release path change. DESIGN.md, TESTING.md, RELEASE.md and the catalog need no edit. AC-003 limits the non-ticket diff to one service. FU-001 concerns a possible future change, not current behavior.
