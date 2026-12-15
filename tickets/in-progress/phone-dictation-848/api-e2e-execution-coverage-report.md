@@ -32,3 +32,43 @@ Repository stage (API-01/02/03/04/06, before production phone bundle and native 
 |API-05|REQ-001/002|build:mobile-web; test:e2e:mobile-shell --cases=MSP-848-1 --output-dir=<msp>|ENV-2|Pass|API-05.log|MSP-848-1 Pass. 44x44; 64/120 padding; distinct Stop labels, zero unknown errors. API-05-ready.png, API-05-recording.png.|
 |API-07|AC-001|Android 15 instrumentation (ENV-A), open agent, Team lead, Org planner, start/stop then edit|ENV-2|Pass|API-07.log|API-07-{agent,team,org}.png; spoken phrase follows prefix; each subsequently edited; 3 × N-2 status 200; API-07-grpc.log setup only.|
 |API-09|AC-003..006|ENV-A, Android absence through enabled, permission, lifetime and real extension refusals per log|ENV-2|Pass|API-09.log|API-09-*.png; Settings on both declines, restored availability, interrupt/switch no new N-2; messages and unchanged drafts. Busy mid-removal then 404 after removal.|
+|API-10a|AC-003|prepare-demo-web.sh --build and compare resources and hello wiring|ENV-2|Pass|API-10a.log|277 compiled operations handled/listed; distinct demo and production, demo nil recorder. Not UI evidence.|
+|API-08c|AC-002..004|iOS build-for-testing, simctl install and resource check; CONNECT using test origin|ENV-2|Pass|API-08c.log|Build, installed bundle and usage description, test proxy supplies exact production index. Not a hosted test execution.|
+|API-08|AC-002|Build and boot succeeded, held before one-case test-without-building|ENV-2|Not Tested|API-08.log|Hosted run over load limit. API-08c proves build/install only; need WK → signed Voice Input → Team draft.|
+|API-10|AC-003..006|Same iOS session as API-08, API-10a supply only|ENV-2|Not Tested|API-10.log|Same load gate. Need iOS foreground, permission, lifetime, media, node/target switch, failures and demo UI.|
+
+## Acceptance-Criteria Proof
+
+Evidence filenames below are relative to the evidence folder above. IMP receipts are reused, not counted as new device runs.
+
+|Criterion|Disposition|Cases and what the evidence proves|
+|---|---|---|
+|AC-001|Proven|API-07.log: 14:41 three POST 200 replies after Stop (not before), phrase appended, next edits persisted across target changes; API-07-agent.png Fact Checker, API-07-team.png lead, API-07-org.png planner. No user bubble; Send still available. API-05.log, API-05-ready.png and API-05-recording.png prove /mobile geometry, 44 px controls, 12 px gap, no overlap (screens captured during color transition; shape limitation FU-001).|
+|AC-002|Not Proven|API-08b.log 44.1 kHz phrase → production converter and IMP-21-ios-input.log hosted native layer, but no complete paired iOS Team draft.|
+|AC-003|Not Proven on iOS|API-09.log + API-09-absent.png / API-09-resume.png: Android no mic when absent, installing or off; button appears after same-page foreground GET. API-05.log plain browser negative and simulated shell. API-10a.log verifies demo build and nil recorder, not demo or paired iOS UI.|
+|AC-004|Not Proven on iOS|API-09-prompt.png, API-09-dismiss.png, API-09-denied.png and API-09.log: Android prompt dismissed, then explicitly denied; Settings message, unchanged draft, no N-2. No live iOS denial.|
+|AC-005|Not Proven on iOS|API-09.log 14:42: four Android ends (loss, Home, switch list and playback), late Stops, target change and reload, no POST between third success and deliberate silence. API-09-switch.png. IMP-14-web-specs.log covers phoneDictation.spec.ts late member and permission replies; API-02.log B-006 stale transcript. IMP-21-ios-input.log proves iOS converter and route handling, not integrated app cancellations.|
+|AC-006|Not Proven on iOS|API-09.log: Android silence (200), disabled (409), unreachable (no node request), busy (409), missing (404) leave text alone; API-09-{silent,off,busy,removed}.png. Other responses in IMP-14-web-specs.log phoneDictation.spec.ts. Missing live iOS messages.|
+|AC-007|Proven|API-01: IMP-02-server-unit-step1.log (voice-input-routes, extensions-routes, voice-input-availability, node-route-permissions; 93 total); IMP-01-step1-gate-16khz-phone.log (real signed extension ready, paired English clip 85,084 bytes, recognized phrase). Only N-1/N-2 exposed to the phone.|
+|AC-008|Proven|API-02.log B-001..007 including stale result; API-03.log Projects 23/23 including voice B-001..006; API-04.log BG-BROWSER-006A/B. API-01 IMP-14-web-specs.log web unit controls. Existing contracts preserved despite fixture updates.|
+|Physical part of AC-001/002/005|Accepted Unverified Risk|DEC-012, FU-002: physical microphone and accessory removal await real phones. API-07-grpc.log: emulator audio injection failed; API-08a-routing.log: no safe dedicated input. Neither native mockups nor browser mocks stand in for the required paired journeys.|
+
+## Final confidence — Blocked
+
+Broader validation **Blocked** after partial execution. Unweighted mean **71.4%**. DEC-012 excludes physical input/route changes, not simulator integration. The remaining platform risk is that WebKit or the iOS session drops an event, delivers audio too late, or applies the transcript to another draft. Run API-08/10 before review; a broader unit run would not answer those questions.
+
+|Category|After broader work|Support and remaining uncertainty|
+|---|---|---|
+|Requirement and AC proof|50%|Android, desktop and server proven. Critical iOS workflow absent.|
+|Changed boundary|80%|Real iOS converter and maximum WebKit delivery, not the combined page.|
+|Cross-boundary realism|75%|Complete Android to paired node to editable drafts; no iOS counterpart.|
+|Environment and identity|90%|App device credential, actual signed engine and model, one real paired shell missing.|
+|Failure, recovery and lifecycle|50%|Real Android refusal, interruption and recovery. Critical end-to-end privacy checks missing on iOS.|
+|User surface|60%|Production mobile layout and Android, desktop controls and contentions. Only iOS layer evidence.|
+|Durable coverage|95%|MSP-848-1 and implementation tests protect main contracts. A dedicated native speech fixture could make device coverage repeatable.|
+
+## Round 1 — Blocked; iOS evidence decision needed
+
+- **Large / High**, reviewed. Not a product failure, not a validation Pass. No proportional review requested yet. Durable test changes: autobyteus-web/tests/e2e/phone/mobile-dictation-cases.mjs (added), mobile-shell-probe.mjs (registration), 13a0e373fe. No removals. No merge or release.
+- Remaining: hosted iOS execution only, not Android or MSP. Use the same DEC-012 paired test with an eligible Mac load and one worker. Count 771's shared work. Do not request a pause or exclusive window. No substitute by permission, route or WAV tests alone. API-08.log and API-10.log give exact stop point. No other host available.
+- Cleanup: owned browser probes and ports closed. Android AVD killed and deleted; iOS simulator shut down and deleted. Removed temporary test files and regenerated local project. Removed signed extension, stopped test server, checked port closed and isolated data gone, terminated remaining test FIFO helper and removed its pairing link. No founder device, mic, Docker or container action. Reusable temporary input/driver files and generated test products retained privately under /private/tmp/api848.lV7VN2 for resumption (see readme); not shipping.

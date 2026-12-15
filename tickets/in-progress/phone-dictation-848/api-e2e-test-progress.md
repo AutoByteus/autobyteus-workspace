@@ -50,3 +50,11 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |14:42:54|API-09|Checkpoint|-|Loss, background, node list, native MediaPlayerActivity launch, Team to agent and late Stop: no fourth N-2. Draft values preserved.|
 |14:44:36|API-09|Completed|Pass|API-09-*.png; Settings on both declines, restored availability, interrupt/switch no new N-2; messages and unchanged drafts. Busy mid-removal then 404 after removal.|
 |14:45:10|API-09|Checkpoint|-|All UI checks finished before ActivityScenario.close threw on teardown. Manual evidence, not a green JUnit run. adb emu kill of confirmed AB848api, process exited 0; private avdmanager deletion confirmed.|
+|14:45:46|API-08|Checkpoint|-|Hosted test target generated and checked; iPhone 17 private ID unbooted, no other simulator booted. Shared host, no window.|
+|14:46:22|API-10a|Completed|Pass|277 compiled operations handled/listed; distinct demo and production, demo nil recorder. Not UI evidence.|
+|14:47:08|API-08|Checkpoint|-|xcodebuild single job (no simulator conflict, 771 counted as one)|
+|14:48:12|API-08|Checkpoint|-|19.37; iOS build-for-testing succeeded|
+|14:49:18|API-08|Checkpoint|-|15.63; iOS Simulator booted after data migration; sim install succeeded; simctl privacy revoke microphone. Re-check gate before hosted run.|
+|14:50:07|API-08c|Completed|Pass|Build, installed bundle and usage description, test proxy supplies exact production index. Not a hosted test execution.|
+|14:51:41|API-08|Completed|Not Tested|Hosted run over load limit. API-08c proves build/install only; need WK → signed Voice Input → Team draft.|
+|14:51:41|API-10|Completed|Not Tested|Same load gate. Need iOS foreground, permission, lifetime, media, node/target switch, failures and demo UI.|
