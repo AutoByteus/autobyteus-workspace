@@ -1,0 +1,9 @@
+Founder's Windows PC (autobyteus-windows, user happy), 2026-12-15, read-only Get-Acl:
+--- D:\
+NT AUTHORITY\Authenticated Users Modify, Synchronize Allow inherited=False
+BUILTIN\Users ReadAndExecute, Synchronize Allow inherited=False
+--- D:\Program Files
+NT AUTHORITY\Authenticated Users Modify, Synchronize Allow inherited=True
+BUILTIN\Users ReadAndExecute, Synchronize Allow inherited=True
+--- C:\Program Files
+BUILTIN\Users ReadAndExecute, Synchronize Allow inherited=False   (no Modify for users)

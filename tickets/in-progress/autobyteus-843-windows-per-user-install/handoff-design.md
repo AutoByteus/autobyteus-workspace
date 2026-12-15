@@ -1,0 +1,7 @@
+# Handoff — autobyteus-843 round 1 (Windows per-user install, then one beta)
+
+- Request: Task autobyteus-843 "Start here" (FU-840-05): the founder, 2026-12-15: "always install for individual user", keep the folder choice (people use D:/E: Program Files), existing all-users copies switch by hand (DEC-3), then one beta in this Task (DEC-4).
+- Documents: requirements-doc.md, investigation-notes.md, design-spec.md, solution-revision-record.md, evidence/P-2-folder-acl.txt.
+- Classification: Small / High (installer deployment behaviour) → architecture review.
+- Constraints: no release or tag without the founder's word (DEC-4 is his order for one beta after merge; waivers only in his own words; no stable); nothing installed or changed on his Windows PC without his word; installer tests on the isolated Windows runners; no keys or passwords.
+- Route: sent to `/architecture_reviewer` on 2026-12-15 (rule: Architecture Design Complete with architectural_risk=High).
