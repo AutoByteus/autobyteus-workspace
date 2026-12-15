@@ -1,0 +1,29 @@
+# IMP-48 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-011 ec1471f43c (SR-028, unless noted below)
+Implementation render and UI tests at 3d50404ebb (web unchanged at ec1471f43c). Raw /tmp/771ir11web, unitrender, layout.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/settings/model-routing/__tests__ scripts/__tests__/build-release/mobileBuildChecks.spec.ts TurnFailureSwitchPicker --maxWorkers=1
+ ✓ scripts/__tests__/build-release/mobileBuildChecks.spec.ts (8 tests) 315ms
+ ✓ components/settings/model-routing/__tests__/llm-providers/ModelRoutingManager.spec.ts (14 tests) 214ms
+ ✓ components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts (18 tests) 127ms
+ ✓ components/settings/model-routing/__tests__/runtime-management/AgentRuntimesNowSection.spec.ts (8 tests) 111ms
+ ✓ components/settings/model-routing/__tests__/llm-providers/modelRoutingPresentation.spec.ts (4 tests) 22ms
+ Test Files  5 passed (5)
+      Tests  52 passed (52)
+   Duration  16.64s (transform 5.00s, setup 13.12s, collect 744ms, tests 788ms, environment 732ms, prepare 484ms)
+Focused UI interaction: actual manager SFC, synthetic Apollo, mounted in Vue test-utils. Whole-minute options 1..30; selected 10 -> 30 saves; rejected write 1 restores 30 and exposes error; no field if router launch missing. Tabs, switches, translations and picker covered.
+Isolated rendered-result check: temporary spec based on ModelRoutingManager.spec.ts using the same synthetic mount and localization runtime per locale. Chose 20, asserted mutation result and captured rendered header with native select value reflected; temporary spec removed in finally.
+cd autobyteus-web; NUXT_TEST=true NUXT_TELEMETRY_DISABLED=1 pnpm exec vitest run components/settings/model-routing/__tests__/llm-providers/ir11-local-render.spec.ts --maxWorkers=1
+ ✓ components/settings/model-routing/__tests__/llm-providers/ir11-local-render.spec.ts (2 tests) 79ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  8.47s (transform 4.73s, setup 7.44s, collect 393ms, tests 79ms, environment 217ms, prepare 143ms)
+Offline Chrome headless, test-owned context; generated Tailwind CSS from app.vue and project config; production header template, app spacing and synthetic state only. Focus native minutes selector, keyboard type 21, check no body overflow and no page/console errors. On macOS ArrowDown alone did not commit the select change; typeahead verified instead.
+cd autobyteus-web && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 nice -n 15 node /tmp/771ir11-layout.cjs
+output /tmp/771ir11-ui-HllwcY
+159.0.8154.59
+en 960 { x: 831, y: 251.5, width: 80, height: 33 }
+typed selection 21
+zh-CN 500 { x: 383, y: 271.5, width: 80, height: 33 }
+typed selection 21
+No browser errors
+closed isolated offline renderer
+Inspected both PNGs: labels, explanatory text, spacing and focus fit at 960 en and 500 zh-CN. Not a full Studio window, real backend or peer interaction. Duplicate-getter warnings from existing Nuxt setup; no new errors.

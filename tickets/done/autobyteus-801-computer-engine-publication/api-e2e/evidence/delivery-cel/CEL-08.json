@@ -1,0 +1,16 @@
+{
+  "left": {
+    "extension": false,
+    "machine": false,
+    "machineProcesses": []
+  },
+  "refused": {
+    "code": "COMPUTER_ENGINE_UNAVAILABLE",
+    "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+  },
+  "nodeHomeLima": [
+    false,
+    false
+  ],
+  "hostDockerCalls": []
+}

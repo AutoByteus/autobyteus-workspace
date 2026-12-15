@@ -2,6 +2,8 @@ import type { TranslationCatalog } from '../../runtime/types';
 
 /** 设置 → 模型路由；第一部分“当前可用的智能体运行时”（此节点现在能运行什么）。 */
 const modelRoutingSettingsMessages = {
+  "settings.modelRouting.timeLimit.label": "模型路由器可用的时间（分钟）",
+  "settings.modelRouting.timeLimit.hint": "仅适用于新请求。委派任务时，可用时间可能更短。",
   "settings.modelRouting.title": "模型路由",
   "settings.modelRouting.runtimesNow.title": "当前可用的智能体运行时",
   "settings.modelRouting.runtimesNow.description": "直接读取各运行时的实时状态，读取不消耗 token。",
@@ -36,7 +38,7 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.runtimesNow.providers.none": "此节点上没有配置了密钥的 API 提供商。",
   "settings.modelRouting.runtimesNow.providers.balance": "余额 {{balance}}",
   "settings.modelRouting.runtimesNow.providers.blocked": "无法运行：{{reason}}",
-  "settings.modelRouting.description": "开启：模型路由器为没有可用默认设置的委派智能体选择运行时和模型，并在运行时达到用量上限时选择运行继续使用的运行时。关闭：两者都不发生；达到用量上限的运行会停止，并显示运行时的消息。",
+  "settings.modelRouting.description": "开启：模型路由器为没有可用默认设置的委派智能体选择运行时和模型，并在运行时达到用量上限时建议运行在哪里继续。关闭：两者都不发生；失败轮次的卡片会推荐该智能体上次可用的模型。",
   "settings.modelRouting.node.remote": "远程节点",
   "settings.modelRouting.tabs.label": "模型路由分区",
   "settings.modelRouting.tabs.setup": "配置",
@@ -49,7 +51,6 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.status.activeDetail": "{{runtime}} · {{model}}",
   "settings.modelRouting.status.notActive": "已开启，但路由器未生效。",
   "settings.modelRouting.status.goToSetup": "前往配置",
-  "settings.modelRouting.problem.notSet": "请为路由器选择运行时和模型。",
   "settings.modelRouting.problem.blockedUntil": "{{model}} {{runtime}} 已被限制，直到 {{time}}（{{by}}）。",
   "settings.modelRouting.problem.blocked": "{{model}} {{runtime}} 已被限制（{{by}}）。",
   "settings.modelRouting.problem.modelMissing": "{{runtime}} 已不再提供 {{model}}。",
@@ -131,6 +132,10 @@ const modelRoutingSettingsMessages = {
   "settings.modelRouting.decisions.hasNotes": "有默认设置未被使用，或路由器失败。展开团队查看。",
   "settings.modelRouting.decisions.taskGone": "此任务已不存在。",
   "settings.modelRouting.switchLabel": "使用模型路由器",
+  "settings.modelRouting.notConfigured": "请先为模型路由器选择运行时和模型。",
+  "settings.modelRouting.autoApprove.label": "自动批准",
+  "settings.modelRouting.autoApprove.switchLabel": "自动批准模型路由器的建议",
+  "settings.modelRouting.autoApprove.description": "开启：运行达到用量上限时，会自动切换到路由器建议的运行时和模型。关闭：建议会显示在失败轮次的卡片上，等待你确认。应用的运行始终等待你确认。",
   "settings.modelRouting.setup.router.teachHint": "告诉它你的偏好，例如“写作任务用 Antigravity”。它会记住学到的内容。",
   "settings.modelRouting.decisions.agentCountOne": "1 个智能体",
 } satisfies TranslationCatalog;

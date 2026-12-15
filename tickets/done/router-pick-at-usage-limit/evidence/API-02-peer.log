@@ -1,0 +1,110 @@
+API-02 2026-12-15 E1 b97312175c; pnpm -C autobyteus-server-ts test:integration:prepare
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<root>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs REMOTE_E2E_EVIDENCE_DIR=<temp> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch -t 'RC-03 |RC-771'
+Excerpts only: /private/tmp/771-api.KWuxcXXJ/peer.log, /private/tmp/771-api.KWuxcXXJ/peer/remote-two-server-receipt.json
+Integration test prerequisites are present.
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API  10210ms
+     ✓ RC-771A DEC-021: an explicit peer choice leaving two members uncovered names both to the delegator, without a card  1632ms
+     ✓ RC-771B W13: one peer proposal for two uncovered members, Start applies both and retains the third member's default  3339ms
+      Tests  3 passed | 60 skipped (63)
+   Duration  21.55s (transform 361ms, setup 125ms, import 409ms, tests 20.52s, environment 0ms)
+{
+  "A": {
+    "refused": {
+      "delegated": false,
+      "message": "Not started on node \"beta-node\". Your explicit runtime_model bypasses Model Routing for this delegation. These agents have no usable default: Checker (/partial_crew/editor), Bystander (/partial_crew/writer). Check list_available_agent_runtimes({node: \"beta-node\"}), complete runtime_model.members for these agents and delegate again.",
+      "isError": false,
+      "elapsedMs": 1377
+    },
+    "cards": [],
+    "addresses": [
+      "/partial_crew/editor",
+      "/partial_crew/writer"
+    ]
+  },
+  "B": {
+    "result": {
+      "delegated": false,
+      "pending_start_id": "ps_f998a8e0c4",
+      "node": "beta-node",
+      "message": "Waiting for the person to choose a runtime for writing_crew on node \"beta-node\" (2 agents). You will be told when it starts or is cancelled; do not delegate it again.",
+      "isError": false,
+      "elapsedMs": 1474
+    },
+    "cards": [
+      {
+        "id": "ps_f998a8e0c4",
+        "status": "WAITING",
+        "needsLaunch": [
+          {
+            "address": "/writing_crew/editor",
+            "why": "auto_approve_off",
+            "suggestion": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "alt-model",
+              "proposedBy": "model_router",
+              "reason": "Peer writing model."
+            }
+          },
+          {
+            "address": "/writing_crew/writer",
+            "why": "auto_approve_off",
+            "suggestion": {
+              "runtimeKind": "antigravity_cli",
+              "llmModelIdentifier": "alt-model",
+              "proposedBy": "model_router",
+              "reason": "Peer writing model."
+            }
+          }
+        ]
+      }
+    ],
+    "asked": [
+      {
+        "requestId": "rq_a13d6e6d",
+        "addresses": [
+          "/writing_crew/editor",
+          "/writing_crew/writer"
+        ],
+        "receivedAt": 1797335636650,
+        "answeredAt": 1797335636848,
+        "results": [
+          {
+            "tool": "propose_runtime_and_model",
+            "isError": false,
+            "text": "Accepted: 2 choices for runtime request rq_a13d6e6d."
+          }
+        ]
+      }
+    ],
+    "action": {
+      "refusal": null,
+      "pendingStart": {
+        "status": "STARTED",
+        "lastError": null,
+        "startedRunId": "writing_crew_0b1dcf201b0748e7b9e0d9cad3031c7c",
+        "noticeUndelivered": null
+      }
+    },
+    "models": [
+      [
+        "/editor",
+        "alt-model"
+      ],
+      [
+        "/lead",
+        "gemini-3.8-flash-low"
+      ],
+      [
+        "/writer",
+        "alt-model"
+      ]
+    ],
+    "notice": "writing_crew started on node \"beta-node\" for Task ad_hoc_task_530d9ece-c2c3-4da9-b738-22d2005b016c: team run writing_crew_0b1dcf201b0748e7b9e0d9cad3031c7c (coordinator run publisher_270d3fd201cf463581a7bcd723413c11; members /lead: publisher_270d3fd201cf463581a7bcd723413c11, /editor: checker_e85befc136b6483eb241c9ef8ae3b109, /writer: bystander_d9e8d7f61fce42649bd51611d903755c)."
+  },
+  "cleanup": {
+    "rootRemoved": true,
+    "serversStopped": true,
+    "leftoverAgy": [],
+    "errors": []
+  }
+}

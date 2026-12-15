@@ -1,0 +1,57 @@
+API-03 TFC | E1 built cb7ab28b17 2026-12-15. Scripted Codex + AutoByteus inference.
+RUN_TURN_FAILURE_CONTINUE_E2E=1 TURN_FAILURE_CONTINUE_E2E_EVIDENCE_DIR=<private> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch -t "TFC-03 |TFC-04[cefhk]|TFC-0[68] |TFC-1[267] |TFC-820 "
+ Test Files  1 passed (1)
+      Tests  12 passed | 17 skipped (29)
+   Duration  150.93s (transform 220ms, setup 128ms, import 218ms, tests 150.11s, environment 0ms)
+     ✓ TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a)  6300ms
+     ✓ TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue  6910ms
+     ✓ TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue  4667ms
+     ✓ TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue  3542ms
+     ✓ TFC-04k an Org running, a direct agent unit: Switch and continue  3997ms
+     ✓ TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member  4401ms
+     ✓ TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded  5669ms
+     ✓ TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org)  5917ms
+     ✓ TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued  96760ms
+     ✓ TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick  3742ms
+     ✓ TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn  2140ms
+     ✓ TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available  1961ms
+{
+  "orders": [
+    {
+      "order": "continue-first",
+      "winner": "continue",
+      "plain": "accepted",
+      "switching": "already_continued"
+    },
+    {
+      "order": "switch-first",
+      "winner": "switch_and_continue",
+      "plain": "already_continued",
+      "switching": "accepted"
+    }
+  ],
+  "restartedTeam": {
+    "runtime_kind": "autobyteus",
+    "llm_model_identifier": "turn-failure-fixture:lmstudio@127.0.0.1:56632"
+  },
+  "org": [
+    {
+      "at": "2026-12-15T12:23:10.113Z",
+      "agentRunId": "worker_b056c7_a89951373017410c95c2c7e05f4ab54e",
+      "agentDefinitionId": "worker-b056c7",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": "the Model Router is not active (Claude Agent SDK is signed out)",
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "turn-failure-fixture:lmstudio@127.0.0.1:56632",
+        "llmConfig": {}
+      },
+      "chosenBy": "node_fallback",
+      "reason": "most used on this node in the last 30 days",
+      "outcome": "switched"
+    }
+  ]
+}

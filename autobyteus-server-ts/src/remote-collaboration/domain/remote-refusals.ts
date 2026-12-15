@@ -50,6 +50,8 @@ export const peerRefusalText = (node: string, code: string, detail: string, targ
       const reason = routing.modelRouting ? `${detail.replace(/\.$/, "")}${modelRoutingSuffix(node, routing.modelRouting)}` : detail;
       return `${subject} on node "${node}" cannot run there: ${reason}`;
     }
+    case REMOTE_REFUSAL.AGENT_NEEDS_LAUNCH:
+      return `${target?.name ?? "The target"} on node "${node}" waits for a runtime to be chosen on this node: ${detail}`;
     case REMOTE_REFUSAL.MODEL_ROUTER_FAILED:
       return `The Model Router on node "${node}" could not choose a runtime for ${routing.agentName ?? target?.name ?? "the target"}: ${detail.replace(/\.$/, "")}.`;
     case REMOTE_REFUSAL.TARGET_NOT_PERMITTED: return `Node "${node}" refused the message: that run is not linked with the sender.`;

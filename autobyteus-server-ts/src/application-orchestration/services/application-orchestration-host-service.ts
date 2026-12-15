@@ -6,6 +6,7 @@ import {
 } from "@autobyteus/application-sdk-contracts";
 import { turnIdOfReplayTurnGroup } from "../../run-history/projection/historical-replay-event-identity.js";
 import { turnFailureOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
+import { conversationSwitchTarget } from "./conversation-switch-target.js";
 import type { ConversationSwitchOptions } from "../../model-routing/services/conversation-switch-options.js";
 import { requireConversationModelSwitch, requireConversationTurnId } from "../domain/application-conversation-change-validator.js";
 import type {
@@ -335,10 +336,10 @@ export class ApplicationOrchestrationHostService {
     if (!facts) throw new ApplicationAgentTargetError("TARGET_NOT_AVAILABLE", "The application agent target is not available: its run is gone.");
     const turnId = turnGroupId ? turnIdOfReplayTurnGroup(turnGroupId) : null;
     const failure = turnId ? turnFailureOf(facts.memoryDir, turnId) : null;
-    return this.dependencies.switchOptions.read({
-      agentDefinitionId: facts.agentDefinitionId,
-      failed: failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : null,
-    });
+    return this.dependencies.switchOptions.read(failure ? {
+      ...conversationSwitchTarget(run), turnId: failure.turnId, agentDefinitionId: facts.agentDefinitionId,
+      failed: { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier },
+    } : { failed: null });
   }
 
   /** Whether the binding's run is working now, as its observer saw it (autobyteus-789 conversation read). */

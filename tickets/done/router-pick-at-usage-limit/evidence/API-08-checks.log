@@ -1,0 +1,12 @@
+API-08 E1 2026-12-15 7c71d5b44f, production cb7ab28b17
+pnpm -C autobyteus-server-ts exec vitest run tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  1.32s (transform 340ms, setup 134ms, import 485ms, tests 162ms, environment 0ms)
+e5b09e0a9b 2026-12-15 E1
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3631 test files in 65 groups, 718 folder lines; OK
+node --check on the five web .mjs changes and git diff --check b97312175c..e5b09e0a9b exited 0.

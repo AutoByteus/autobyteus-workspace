@@ -1,0 +1,122 @@
+{
+  "offered": {
+    "update": "available",
+    "catalogVersion": "1.0.1"
+  },
+  "progress": [
+    "Downloading Computer Engine 1.0.1",
+    "Updating to Lima 2.3.1",
+    "Updating to Docker CLI 29.10.2",
+    "Starting the virtual machine",
+    "Updating Docker in the virtual machine to Docker Engine 29.10.2"
+  ],
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.1",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts"
+  },
+  "log": [
+    "2026-12-15T18:06:23.818Z install: downloading Lima 2.3.0 from /private/tmp/a801/pins/lima-2.3.0-Darwin-arm64.tar.gz",
+    "2026-12-15T18:06:24.871Z install: downloading Docker Engine 29.10.1 from /private/tmp/a801/pins/docker-29.10.1-linux-aarch64.tgz",
+    "2026-12-15T18:06:24.944Z install: downloading Docker CLI 29.10.1 from /private/tmp/a801/pins/docker-29.10.1-darwin-aarch64.tgz",
+    "2026-12-15T18:06:43.407Z install: installing Docker in the virtual machine",
+    "2026-12-15T18:06:46.213Z install: Docker 29.10.1 answers in the virtual machine",
+    "2026-12-15T18:13:43.641Z update: to 1.0.1 from https://127.0.0.1:59757/computer-engine-1.0.1-3b93301d.tar.gz",
+    "2026-12-15T18:13:43.715Z install: downloading Lima 2.3.1 from /private/tmp/a801/pins/lima-2.3.1-Darwin-arm64.tar.gz",
+    "2026-12-15T18:13:43.824Z install: downloading Docker CLI 29.10.2 from /private/tmp/a801/pins/docker-29.10.2-darwin-aarch64.tgz",
+    "2026-12-15T18:13:43.854Z install: downloading Docker Engine 29.10.2 from /private/tmp/a801/pins/docker-29.10.2-linux-aarch64.tgz",
+    "2026-12-15T18:13:43.988Z install: updating Lima 2.3.1, Docker CLI 29.10.2, Docker Engine 29.10.2; the virtual machine is kept",
+    "2026-12-15T18:13:55.613Z install: Docker 29.10.2 answers in the virtual machine",
+    "2026-12-15T18:13:59.222Z install: updated; the virtual machine is kept and stopped",
+    "2026-12-15T18:13:59.231Z update: computer-engine 1.0.1 installed"
+  ],
+  "states": {
+    "research": "stopped",
+    "lab": "stopped"
+  },
+  "before": {
+    "versions": {
+      "lima": "limactl version 2.3.0",
+      "dockerServer": "29.10.1",
+      "dockerClient": "29.10.1"
+    },
+    "disk": {
+      "name": "disk",
+      "size": 107374182400
+    },
+    "diskInode": 950202667,
+    "diskBirth": 1797357986672.6458,
+    "plain": {
+      "image": "sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+      "volumes": [
+        "autobyteus-cmp_7b44a89e36-home"
+      ],
+      "nodeId": null
+    },
+    "paired": {
+      "image": "sha256:4ec589ac13127ac4f2639b5eb7238ced8f686146aa4277b22577c471d138cbbf",
+      "volumes": [
+        "autobyteus-cmp_3737aa672a-data",
+        "autobyteus-cmp_3737aa672a-home",
+        "autobyteus-cmp_3737aa672a-root",
+        "autobyteus-cmp_3737aa672a-server-packages"
+      ],
+      "nodeId": "srv_eP58NvtE6BOcemW7Nmrw9KNSLQETc0kp"
+    },
+    "stamp": {
+      "pins": {
+        "lima": "b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc",
+        "cli": "c4fc3a3afe720b76a23d499a8f43d5b9774a09f7b85f1af75d9005b32a7b2cf4",
+        "engine": "a38c8a9ef6d17bce07499bfd3a3688542274769dc3b4f75c06ea2705fe65053e"
+      },
+      "image": {
+        "file": "ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+        "sha256": "acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89"
+      }
+    },
+    "researchBefore": "ready"
+  },
+  "after": {
+    "versions": {
+      "lima": "limactl version 2.3.1",
+      "dockerServer": "29.10.2",
+      "dockerClient": "29.10.2"
+    },
+    "diskInode": 950202667,
+    "diskBirth": 1797357986672.6458,
+    "plain": {
+      "image": "sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247",
+      "volumes": [
+        "autobyteus-cmp_7b44a89e36-home"
+      ],
+      "nodeId": null
+    },
+    "paired": {
+      "image": "sha256:4ec589ac13127ac4f2639b5eb7238ced8f686146aa4277b22577c471d138cbbf",
+      "volumes": [
+        "autobyteus-cmp_3737aa672a-data",
+        "autobyteus-cmp_3737aa672a-home",
+        "autobyteus-cmp_3737aa672a-root",
+        "autobyteus-cmp_3737aa672a-server-packages"
+      ],
+      "nodeId": "srv_eP58NvtE6BOcemW7Nmrw9KNSLQETc0kp"
+    },
+    "stamp": {
+      "pins": {
+        "lima": "79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1",
+        "cli": "d014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6",
+        "engine": "99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f"
+      },
+      "image": {
+        "file": "ubuntu-26.04-server-cloudimg-arm64-20261129.img",
+        "sha256": "acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89"
+      }
+    }
+  },
+  "back": {
+    "lab": "lab-data\n",
+    "files": "kept-file\njust-written\n",
+    "loggedIn": true
+  }
+}

@@ -299,14 +299,17 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     `mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}`,
     { input: { name: `${label}-${randomUUID().slice(0, 6)}`, role: label, description: `${label} (turn failure E2E)`, instructions: "Answer briefly.", toolNames, skillNames: [] } })).createAgentDefinition.id as string;
   const codexLaunch = () => ({ runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL, llmConfig: null, autoExecuteTools: true, workspaceRootPath: node.workspace });
-  /**
-   * What the Switch model picker reads when it opens (`availableAgentRuntimes` and `fallbackLaunchSuggestion`, as the web does) and the
-   * pick it preselects: the node's suggestion. A model is picked from this reading, never from the test's own list.
-   */
-  const pickerReading = async (agentDefinitionId: string) => {
+  // 771: the card is keyed by the execution root, member and failed turn, including after restart.
+  const proposal = async (root: Root, agentRunId: string, turnId: string) => {
+    const view = (await session.gql(`query($root:RunRootInput!,$id:String!,$turn:String!){
+      switchProposal(root:$root,agentRunId:$id,turnId:$turn){status proposal{runtimeKind llmModelIdentifier}}
+    }`, { root, id: agentRunId, turn: turnId })).switchProposal;
+    expect(view.status).toBe("READY");
+    return view.proposal as { runtimeKind: string; llmModelIdentifier: string } | null;
+  };
+  const pickerReading = async (root: Root, agentRunId: string, turnId: string) => {
     const runtimes = (await session.gql(`{availableAgentRuntimes}`)).availableAgentRuntimes as Json;
-    const suggestion = (await session.gql(`query($d:String!,$r:String!,$m:String!){fallbackLaunchSuggestion(agentDefinitionId:$d,failedRuntimeKind:$r,failedLlmModelIdentifier:$m){runtimeKind llmModelIdentifier}}`,
-      { d: agentDefinitionId, r: CODEX, m: CODEX_MODEL })).fallbackLaunchSuggestion as { runtimeKind: string; llmModelIdentifier: string } | null;
+    const suggestion = await proposal(root, agentRunId, turnId);
     expect(suggestion, "the node suggests the scripted AutoByteus model").toEqual({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel });
     return { runtimes, pick: { runtime_kind: suggestion!.runtimeKind, llm_model_identifier: suggestion!.llmModelIdentifier } };
   };
@@ -376,7 +379,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
       .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
     autobyteusModel = models.find((id: string) => id.startsWith(MODEL_KEY)) ?? "";
     expect(autobyteusModel, models.join(", ")).toBeTruthy();
-    // Model Routing is off by default: a failed turn is the user's to continue, not switched on its own.
+    // Without a configured router Model Routing is effectively off: a failed turn is the user's to continue, not switched on its own.
     expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: false });
   }, 240_000);
 
@@ -493,7 +496,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
   it("TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a)", async () => {
     const { teamRunId, lead, leadDefinition, surface, failed, codexTurnsBefore: codexBefore } = await stoppedAndRestarted("TFC-03");
     await node.setCodex("ok");
-    const { runtimes, pick } = await pickerReading(leadDefinition);
+    const { runtimes, pick } = await pickerReading(surface.root, lead, failed.turn_id);
     const root = await open(surface.rootPath);
     const accepted = await ask(surface, root, lead, failed.turn_id, pick, 120_000);
     expect(accepted.outcome, JSON.stringify(accepted)).toBe("accepted");
@@ -634,7 +637,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
         expect((await ask(surface, view, memberId, failed.turn_id, null)).outcome, "the same failure again").toBe("already_continued");
         evidence[id] = { orgRunId, continueTurn: turn.text };
       } else {
-        const { runtimes, pick } = await pickerReading(unit === "worker" ? made.workerDefinition : made.reviewerDefinition);
+        const { runtimes, pick } = await pickerReading(surface.root, memberId, failed.turn_id);
         const accepted = await ask(surface, view, memberId, failed.turn_id, pick, 120_000);
         // What the refusal can be read against: the unit's own record on disk (the in-place switch needs it and the standalone catalog row).
         const unitRecord = await node.metadata(memberId).then((record) => JSON.stringify({ runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier,
@@ -673,7 +676,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     const continued = await ask(surface, view, worker, workerFailed.turn_id, null, 60_000);
     expect(continued.outcome, JSON.stringify(continued)).toBe("accepted");
     await until(async () => (await continueTurnsOnCodexList()).find((turn) => turn.mode === "ok"), "the direct agent's continue turn on Codex", 60_000);
-    const { pick } = await pickerReading(reviewerDefinition);
+    const { pick } = await pickerReading(surface.root, reviewer, reviewerFailed.turn_id);
     const switched = await ask(surface, view, reviewer, reviewerFailed.turn_id, pick, 60_000);
     expect(switched.outcome, JSON.stringify(switched)).toBe("accepted");
     await until(() => model.requests.find((entry) => entry.lastUser.includes(CONTINUE) && entry.all.includes(reviewer)), "the switched member's continue turn reached AutoByteus", 60_000);
@@ -741,7 +744,11 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
   it("TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded", async () => {
     const made = await org();
     const { orgRunId, worker, surface } = made;
-    expect((await session.gql(`mutation{setModelRoutingEnabled(enabled:true)}`)).setModelRoutingEnabled, "Model Routing on, no router set: history and the node choose").toMatchObject({ enabled: true });
+    // Configured but signed out in the test-owned home: the node decides, with explicit auto-approve.
+    await session.gql('mutation{setModelRouterLaunch(runtimeKind:"claude_agent_sdk",llmModelIdentifier:"haiku")}');
+    await session.gql("mutation{setModelRoutingEnabled(enabled:true)}");
+    expect((await session.gql("mutation{setModelRoutingAutoApprove(enabled:true)}")).setModelRoutingAutoApprove)
+      .toMatchObject({ enabled: true, autoApprove: true, active: false, reasonCode: "SIGNED_OUT" });
     try {
       await node.setCodex("limit");
       const view = await open(surface.rootPath);
@@ -767,7 +774,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     const { orgRunId, worker, surface, workerFailed } = made;
     await node.setCodex("ok");
     const view = await open(surface.rootPath);
-    const { pick } = await pickerReading(made.workerDefinition);
+    const { pick } = await pickerReading(surface.root, worker, workerFailed.turn_id);
     const archived = (await session.gql(`mutation($id:String!){archiveStoredAgentOrgRun(orgRunId:$id){success message}}`, { id: orgRunId })).archiveStoredAgentOrgRun;
     expect(archived, JSON.stringify(archived)).toMatchObject({ success: true });
     const answer = await ask(surface, view, worker, workerFailed.turn_id, pick, 120_000);
@@ -857,7 +864,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
       const subject = await failedAgent(order === "continue-first" ? "TFC-06A" : "TFC-06B");
       const { runId, surface, desktop, phone, failed, definitionId } = subject;
       await node.setCodex("ok");
-      const { pick } = await pickerReading(definitionId);
+      const { pick } = await pickerReading(surface.root, runId, failed.turn_id);
       const codexBefore = await continueTurnsOnCodex();
       const plain = () => ask(surface, desktop, runId, failed.turn_id, null);
       const switching = () => ask(surface, phone, runId, failed.turn_id, pick);
@@ -909,7 +916,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     expect(await node.metadata(runId), "the launch is unchanged").toMatchObject({ runtimeKind: before.runtimeKind, llmModelIdentifier: before.llmModelIdentifier });
     expect((await jsonLines(node.codexLog)).length, "no turn ran").toBe(codexTurns);
     expect(lastStatus(desktop, surface, runId), "still in Error").toMatchObject({ status: "error", last_turn_failed: true });
-    const { pick } = await pickerReading(definitionId);
+    const { pick } = await pickerReading(surface.root, runId, failed.turn_id);
     const accepted = await ask(surface, desktop, runId, failed.turn_id, pick, 120_000);
     expect(accepted.outcome, JSON.stringify(accepted)).toBe("accepted");
     await until(() => continueTurnsOnAutobyteus(runId) >= 1 ? true : null, "the continue turn reached AutoByteus", 90_000);
@@ -1050,8 +1057,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     model.down = true;
     try {
       const reading = (await session.gql(`{availableAgentRuntimes}`)).availableAgentRuntimes as Json;
-      const suggestion = (await session.gql(`query($d:String!,$r:String!,$m:String!){fallbackLaunchSuggestion(agentDefinitionId:$d,failedRuntimeKind:$r,failedLlmModelIdentifier:$m){runtimeKind llmModelIdentifier}}`,
-        { d: definitionId, r: CODEX, m: CODEX_MODEL })).fallbackLaunchSuggestion;
+      const suggestion = await proposal(surface.root, runId, failed.turn_id);
       evidence["TFC-12"] = { reading, suggestion };
       expect(suggestion, "the node has nothing to suggest").toBeNull();
       const usable = ((reading.agentRuntimes ?? []) as Json[]).flatMap((entry) => (entry.providers ? (entry.providers as Json[]).map((provider) => provider.models) : [entry.models])

@@ -14,7 +14,7 @@ import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../src/agent-execution/domain/agent-run-event.js";
 import type { AgentRunPreface } from "../../../../src/agent-execution/domain/agent-run-input-preface.js";
 import { inputRowEvents, type AgentRunInputRow } from "../../../../src/agent-execution/input/agent-run-input-rows.js";
-import { FAILED_TURN_CONTINUE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
+import { FAILED_TURN_CONTINUE_SENDER_ID, USAGE_LIMIT_NOTICE_SENDER_ID } from "../../../../src/agent-execution/domain/system-task-notification-senders.js";
 import { RuntimeMemoryEventAccumulator } from "../../../../src/agent-memory/services/runtime-memory-event-accumulator.js";
 import { ExternalRuntimeMemoryWriter } from "../../../../src/agent-memory/store/external-runtime-memory-writer.js";
 import { AgentMemoryService } from "../../../../src/agent-memory/services/agent-memory-service.js";
@@ -22,6 +22,8 @@ import { MemoryFileStore } from "../../../../src/agent-memory/store/memory-file-
 import { buildHistoricalReplayEvents } from "../../../../src/run-history/projection/transformers/raw-trace-to-historical-replay-events.js";
 import { getAgentRunEventMessageMapper } from "../../../../src/services/agent-streaming/agent-run-event-message-mapper.js";
 import { projectAgentPresentationMessage } from "../../../../src/agent-collaboration/execution/events/agent-presentation-message-projector.js";
+import { AgentRunPresentationAdapter } from "../../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { historyRunEvents } from "../../../../src/run-history/projection/history-run-events.js";
 import { historyEntries } from "../../../helpers/history-entries.js";
 
 const HANDOVER_TEXT = "[Platform notice — runtime changed]\n\nYour earlier work is in the journals under /memory/work_journal.";
@@ -95,6 +97,33 @@ describe("the stored row of an input that carried the hand-over (external runtim
     expect(historyEntries("run-1", buildHistoricalReplayEvents(traces))).toEqual([
       expect.objectContaining({ kind: "message", role: "user", content: "Carry on.", preface: HANDOVER_TEXT }),
     ]);
+  });
+
+  it("preserves opaque switch details and preface on both the live and replayed notice and strict collaboration frame", async () => {
+    const { accumulator, readTraces } = await setup();
+    const details = { kind: "runtime_switch", from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt" },
+      to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: { reasoning_effort: "high" } },
+      chosenBy: "model_router", reason: "Good at review.", resetAt: null };
+    const message = new AgentInputUserMessage("Continue.", SenderType.SYSTEM, [], {
+      message_id: "switch-1", ...presentAsNoticeMetadata({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID, details }),
+    });
+    const row = { message, turnId: "turn-1", preface: handover };
+    const live = rowEvents(row)[0]!;
+    record(accumulator, row.turnId, row);
+    const traces = readTraces();
+    expect(traces[0]).toMatchObject({ traceType: "system_task_notification", details, preface: HANDOVER_TEXT });
+    const replay = historyRunEvents("run-1", buildHistoricalReplayEvents(traces))
+      .find(event => event.eventType === AgentRunEventType.SYSTEM_TASK_NOTIFICATION)!;
+    expect(replay.payload).toEqual(live.payload);
+    const adapter = new AgentRunPresentationAdapter(() => null);
+    for (const event of [live, replay]) {
+      const expected = { details, content: "Continue.", preface: HANDOVER_TEXT, message_id: "switch-1" };
+      expect(getAgentRunEventMessageMapper().map(event).payload).toMatchObject(expected);
+      const result = adapter.adapt(event);
+      if (result.kind !== "publish") throw new Error(result.kind);
+      const frame = projectAgentPresentationMessage(result.event);
+      expect(agentPresentationMessageSchema.parse(frame)).toMatchObject({ payload: expected });
+    }
   });
 
   it("keeps it on the continue notice trace and replays it into the same row", async () => {

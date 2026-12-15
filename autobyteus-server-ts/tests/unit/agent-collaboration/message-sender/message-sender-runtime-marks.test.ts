@@ -36,7 +36,7 @@ describe("S-1: a delegation's work packet is presented as a notice", () => {
     const second = buildTaskAssigneeWorkPacket(PACKET_INPUT);
     expect(first.content).toBe(buildTaskWorkText(PACKET_INPUT));
     expect(first.senderType).toBe(SenderType.SYSTEM);
-    expect(readPresentAsNotice(first.metadata)).toEqual({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID });
+    expect(readPresentAsNotice(first.metadata)).toEqual({ senderId: TASK_DELEGATION_NOTICE_SENDER_ID, details: null });
     expect(TASK_DELEGATION_NOTICE_SENDER_ID).toBe("system.task_delegation");
     expect(first.metadata[SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]).toBe(true);
     expect(first.metadata.message_id).toEqual(expect.any(String));

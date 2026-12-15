@@ -29,6 +29,7 @@ import type { ContinueTurnSwitchTo } from '~/services/runContinuation/continueTu
 import { continueFailedTurn } from '~/services/runContinuation/continueFailedTurn';
 import type { TurnFailureSegment } from '~/types/segments';
 import { useApplicationRunOwner } from '~/composables/applications/useApplicationRunOwner';
+import type { RunRoot } from '~/services/runContinuation/switchProposalReading';
 
 /**
  * @store useActiveContextStore
@@ -229,6 +230,19 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     return continueFailedTurn(card, switchTo, port ? (turnId, picked) => port.continueTurn(turnId, picked) : null);
   };
 
+  // The binding that supplies Continue also names the run being read. A task's enclosing view
+  // (an Agent, Team or Org) is not the delegated run's execution root.
+  const activeRunRoot = computed<RunRoot | null>(() => {
+    const subject = activeWorkspaceTarget.value?.browse;
+    if (!subject) return null;
+    switch (subject.kind) {
+      case 'run': return { kind: 'agent', runId: subject.runId };
+      case 'teamMember': return { kind: 'agent_team', runId: subject.teamRunId };
+      case 'agentOrgMember': return { kind: 'agent_org', runId: subject.orgRunId };
+      case 'peerRun': return null;
+    }
+  });
+
   const { applicationOwnerOfRun } = useApplicationRunOwner();
   /**
    * Whether the shown run takes a Continue on its failed turn (autobyteus-83): it is the run the card belongs to, it is not
@@ -237,8 +251,8 @@ export const useActiveContextStore = defineStore('activeContext', () => {
   const canContinueFailedTurn = (runId: string): boolean => {
     const target = activeWorkspaceTarget.value;
     if (!target || target.context.state.runId !== runId) return false;
-    if (target.access === 'read_only' || target.browse.kind === 'peerRun') return false;
-    return !applicationOwnerOfRun('team' in target ? target.team.rootRunId : runId);
+    const root = activeRunRoot.value;
+    return target.access !== 'read_only' && root !== null && !applicationOwnerOfRun(root.runId);
   };
 
   const postToolExecutionApproval = async (
@@ -330,6 +344,7 @@ export const useActiveContextStore = defineStore('activeContext', () => {
     postToolExecutionApproval,
     continueFailedTurnOf,
     canContinueFailedTurn,
+    activeRunRoot,
     send,
     interruptGeneration,
   };

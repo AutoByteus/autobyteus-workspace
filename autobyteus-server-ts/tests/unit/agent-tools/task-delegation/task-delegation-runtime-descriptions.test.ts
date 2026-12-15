@@ -20,7 +20,7 @@ import {
 } from "../../../../src/agent-collaboration/domain/agent-team-collaboration-llm-contract.js";
 
 import { assertAgentTeamAddress } from "../../../../src/agent-collaboration/domain/agent-team-address.js";
-import { toTaskDelegationToolErrorPayload } from "../../../../src/agent-tools/task-delegation/task-delegation-tool-serialization.js";
+import { toDelegateTaskResult, toTaskDelegationToolErrorPayload } from "../../../../src/agent-tools/task-delegation/task-delegation-tool-serialization.js";
 
 const findParameter = (schema: ParameterSchema, name: string) =>
   schema.parameters.find((parameter) => parameter.name === name);
@@ -159,8 +159,8 @@ describe("task delegation runtime descriptions", () => {
     } as never, "2025-06-18");
     const outputSchema = mcpDefinition?.outputSchema as { type: string; anyOf: Array<Record<string, unknown>> };
     expect(outputSchema.type).toBe("object");
-    expect(outputSchema.anyOf).toHaveLength(3);
-    const [agentCopy, teamCopy, notDelegated] = outputSchema.anyOf;
+    expect(outputSchema.anyOf).toHaveLength(4);
+    const [agentCopy, teamCopy, notDelegated, pendingStart] = outputSchema.anyOf;
     expect(agentCopy).toMatchObject({
       type: "object",
       additionalProperties: false,
@@ -197,6 +197,21 @@ describe("task delegation runtime descriptions", () => {
     // task_id is only an optional success field; no Task status or failed-start Task identity.
     expect(JSON.stringify(notDelegated)).not.toMatch(/task_id|target_|launch_notes/);
     expect(JSON.stringify(outputSchema)).not.toMatch(/"status"/);
+    // autobyteus-771 UC-007: a start on a peer that waits at the delegation card for the person's launch choice.
+    expect(pendingStart).toMatchObject({
+      type: "object",
+      additionalProperties: false,
+      required: ["delegated", "pending_start_id", "node", "message"],
+      properties: { delegated: { const: false }, pending_start_id: { type: "string", minLength: 1 }, node: { type: "string", minLength: 1 } },
+    });
+  });
+
+  it("serializes a held start as the pending result, and a plain refusal without it (autobyteus-771 UC-007)", () => {
+    expect(toDelegateTaskResult({ delegated: false, message: "waiting for the person to choose a runtime for reviewer on node docker",
+      pending: { pendingStartId: "ps_1", node: "docker", target: "reviewer" } }))
+      .toEqual({ delegated: false, pending_start_id: "ps_1", node: "docker", message: "waiting for the person to choose a runtime for reviewer on node docker" });
+    expect(toDelegateTaskResult({ delegated: false, message: "No peer.", launchNeeded: { node: "docker", needsLaunch: [] } }))
+      .toEqual({ delegated: false, message: "No peer." });
   });
 
   it("projects pure task tools through Agent Tools MCP adapter definitions", () => {

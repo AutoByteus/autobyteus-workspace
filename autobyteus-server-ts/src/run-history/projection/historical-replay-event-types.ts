@@ -96,6 +96,7 @@ export interface HistoricalReplaySystemTaskNotificationEvent {
   messageId: string | null;
   /** The platform notice the runtime read in front of this notice (autobyteus-83 REQ-011); absent for none. */
   preface?: string;
+  details?: Readonly<Record<string, unknown>>;
   ts: number | null;
 }
 

@@ -1,0 +1,19 @@
+API-03D | 2026-12-15 E1 1e944ab0cf on 685bfede4c | virtual time, actual service chain + proposal store
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/usage-limit-router-deadline.test.ts --no-watch
+Raw /private/tmp/771-api.KWuxcXXJ/timing{,2,3}.log. Initial silent test double missing isActive; corrected before comparison. Second and final run excerpts:
+Run 2
+{"phase":"silent","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"no valid answer within 40 seconds"}
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":false,"storedMs":41000,"elapsed":41000,"routerFailure":"the Model Router was busy"}
+ ❯ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests | 1 failed) 37ms
+AssertionError: expected null to match object { proposedBy: 'node_fallback', …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Duration  850ms (transform 217ms, setup 127ms, import 195ms, tests 37ms, environment 0ms)
+Run 3
+{"phase":"silent","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"no valid answer within 40 seconds"}
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":false,"storedMs":41000,"elapsed":41000,"routerFailure":"the Model Router was busy"}
+ ❯ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests | 1 failed) 34ms
+AssertionError: expected null to match object { proposedBy: 'node_fallback', …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Duration  939ms (transform 247ms, setup 137ms, import 230ms, tests 34ms, environment 0ms)

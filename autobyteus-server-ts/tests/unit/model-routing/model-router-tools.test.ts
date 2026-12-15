@@ -28,22 +28,59 @@ const metadata = (overrides: Partial<AgentRunMetadata> = {}): AgentRunMetadata =
 });
 
 describe("The Model Router agent's tools per runtime (AC-011)", () => {
-  it("the shipped template is internal and lists exactly its tools: no shell, no collaboration tools", async () => {
-    const config = JSON.parse(await fs.readFile(path.join(templateDir, "agent-config.json"), "utf8")) as { internal?: boolean; toolNames: string[] };
+  it("the shipped template is internal, lists exactly its tools (shell included, no collaboration tools) and its two skills", async () => {
+    const config = JSON.parse(await fs.readFile(path.join(templateDir, "agent-config.json"), "utf8")) as { internal?: boolean; toolNames: string[]; skillNames: string[]; skillScope: string };
     expect(config.internal).toBe(true);
     expect(config.toolNames).toEqual([
-      "list_available_agent_runtimes", "submit_launch_choices", "submit_runtime_switch", "search_web", "read_url", "read_file", "write_file", "edit_file",
+      "list_available_agent_runtimes", "propose_runtime_and_model", "search_memory", "search_web", "read_url", "read_file", "write_file", "edit_file", "run_bash",
     ]);
+    expect(config.skillNames).toEqual(["answer-runtime-request", "learn-routing-knowledge"]);
+    expect(config.skillScope).toBe("CONFIGURED");
+    for (const skill of config.skillNames) {
+      const text = await fs.readFile(path.join(templateDir, "skills", skill, "SKILL.md"), "utf8");
+      expect(text).toMatch(new RegExp(`^---\\nname: ${skill}\\ndescription: .+\\n---`));
+    }
   });
 
-  it("autobyteus-675: its instructions name both jobs and say how to answer a switch request with submit_runtime_switch", async () => {
+  it("a small agent.md names the two jobs and their skills; the skills hold the procedures (founder, 2026-12-15)", async () => {
     const instructions = await fs.readFile(path.join(templateDir, "agent.md"), "utf8");
-    expect(instructions).toMatch(/^description: .*no usable default.*usage limit/m);
-    expect(instructions).toContain("## Routing requests");
-    expect(instructions).toContain("## Switch requests");
-    expect(instructions).toContain('A switch request arrives as a system notice that starts with "Switch request <id>".');
-    expect(instructions).toContain("Choose one runtime and one model from the request's \"Usable now\" list.");
-    expect(instructions).toContain("Answer with `submit_runtime_switch` with the request's `requestId`, `runtime`, `model` and `reason`");
+    expect(instructions).toMatch(/^description: .*delegation start.*usage limit/m);
+    expect(instructions).toContain('starts with "Runtime request <id>"');
+    expect(instructions).toContain("Use your skill `answer-runtime-request`");
+    expect(instructions).toContain("Use your skill `learn-routing-knowledge`");
+    expect(instructions).toContain("Answer every request in one turn");
+    expect(instructions).toContain("do not ask questions in it");
+    expect(instructions).toContain("Do not study after answering");
+    expect(instructions).toContain("`model-routing-knowledge.md`");
+    expect(instructions).toContain("with your file tools and the terminal");
+    expect(instructions).not.toMatch(/40 seconds|last 30 days|Usable now|submit_runtime_switch|submit_launch_choices|ask before recording/);
+    expect(instructions.split("\n").length).toBeLessThan(30);
+
+    const answer = await fs.readFile(path.join(templateDir, "skills", "answer-runtime-request", "SKILL.md"), "utf8");
+    const procedure = answer.split("For each request:")[1]!;
+    expect(procedure).toMatch(/^\s*1\. Read `model-routing-knowledge\.md` in your semantic memory folder with your file tool\./);
+    expect(procedure).not.toContain("first tool call");
+    expect(procedure).toContain("already read it in this conversation and it has not changed");
+    expect(procedure).toContain("If the file does not exist, go to step 2 and learn.");
+    expect(procedure).toMatch(/2\. Learn\. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call `search_memory` next and read the matching journal lines/);
+    expect(procedure).toContain("3. Record. After step 2, you must write `model-routing-knowledge.md` with your file tool before calling `list_available_agent_runtimes`");
+    expect(procedure).toMatch(/If the search found nothing useful, still write one line.*journals searched/);
+    expect(procedure).toContain("Skip this step when you did not search in step 2.");
+    expect(procedure).toContain("4. Call `list_available_agent_runtimes` without arguments");
+    expect(procedure).toMatch(/`blocked`.*`exhausted`.*not usable now/);
+    expect(procedure).toMatch(/full list omits settings.*5\. .*must call `list_available_agent_runtimes` with `runtime`/s);
+    expect(procedure).toMatch(/Use `\{\}` only if the focused report shows no settings.*Answer with `propose_runtime_and_model`/s);
+    expect(procedure).toContain("`agent` (as listed), `runtime`, `model`, `settings`, `taskKind` and `reason`");
+    expect(procedure).toContain("what you learned from that file");
+    expect(procedure).toContain("propose in that same turn");
+
+    const learn = await fs.readFile(path.join(templateDir, "skills", "learn-routing-knowledge", "SKILL.md"), "utf8");
+    expect(learn).toContain("with `search_memory`");
+    expect(learn).toMatch(/Create the file if it is missing; otherwise merge/);
+    expect(learn).toContain("Remove what no longer holds");
+    expect(learn).toContain("When the user teaches you something, record it and say what you recorded.");
+    expect(learn).toContain("they can ask you to change or remove any of it");
+    expect(learn).toContain("record before you answer it");
   });
 
   it("AR-001: a system-owned run is never a collaboration member (no member context), and the marker survives a restore", async () => {
@@ -59,9 +96,9 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(ordinary).not.toHaveProperty("systemRunOwner");
   });
 
-  it("all runtimes: without a member context the requested tools are the template list plus the platform-given search_memory (no send_message_to, delegate_task, get_handoff_rules)", async () => {
+  it("all runtimes: without a member context the requested tools are the template list with search_memory only once (no send_message_to, delegate_task, get_handoff_rules)", async () => {
     const exposure = buildRuntimeAgentToolExposure(await templateTools(), null);
-    expect(exposure.requestedToolNames).toEqual([...(await templateTools()), "search_memory"]);
+    expect(exposure.requestedToolNames).toEqual(await templateTools());
     expect(exposure.sendMessageToEnabled).toBe(false);
     expect(exposure.enabledTaskDelegationToolNames).toEqual([]);
     expect(exposure.getHandoffRulesEnabled).toBe(false);
@@ -73,17 +110,13 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
       runtimeToolExposure: buildRuntimeAgentToolExposure(await templateTools(), null),
       hasMaterializedSkills: false,
       memberExecutionContext: null,
-      agentToolsMcpEnabledToolNames: ["list_available_agent_runtimes", "submit_launch_choices", "submit_runtime_switch"],
+      agentToolsMcpEnabledToolNames: ["list_available_agent_runtimes", "propose_runtime_and_model"],
     });
     expect(tooling.sendMessageToToolingEnabled).toBe(false);
     expect(tooling.taskDelegationToolingEnabled).toBe(false);
-    expect(tooling.agentToolsMcpEnabledToolNames).toEqual(["list_available_agent_runtimes", "submit_launch_choices", "submit_runtime_switch"]);
+    expect(tooling.agentToolsMcpEnabledToolNames).toEqual(["list_available_agent_runtimes", "propose_runtime_and_model"]);
     // Agent Tools are allowed per call from the run's current descriptor, never through allowedTools (autobyteus-324).
     expect(tooling.allowedTools).toEqual([]);
   });
 
-
-  it("AutoByteus: the run gets only the listed tools, with no shell tool", async () => {
-    expect((await templateTools()).some((name) => name === "run_bash")).toBe(false);
-  });
 });

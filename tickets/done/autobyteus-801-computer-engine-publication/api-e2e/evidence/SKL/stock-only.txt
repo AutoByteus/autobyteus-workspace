@@ -1,0 +1,36 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-01 (AC-018, AC-002, AC-008, AC-009, AC-016, AC-017, QR-001): the list, AutoByteus-Shared, each refusal and each access rule
+AssertionError: expected { sharedRoot: { …(4) }, …(2) } to deeply equal { sharedRoot: { …(3) }, …(2) }
+
+- Expected
++ Received
+
+  {
+    "added": [],
+    "maxAdded": 10,
+    "sharedRoot": {
+      "canBeWritable": true,
++     "missing": false,
+      "path": "/private/tmp/a801/testtmp/skl-home-XSQyW2/AutoByteus-Shared",
+      "writable": false,
+    },
+  }
+
+ ❯ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts:283:19
+    281|     expect(fs.existsSync(sharedRoot()), "the test home starts without …
+    282|     const first = await folderView();
+    283|     expect(first).toEqual({ sharedRoot: { path: sharedRoot(), writable…
+       |                   ^
+    284|     expect(fs.statSync(sharedRoot()).isDirectory()).toBe(true);
+    285|     fs.writeFileSync(path.join(sharedRoot(), "kept.txt"), "kept\n");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 skipped (12)
+   Start at  19:06:09
+   Duration  8.07s (transform 191ms, setup 152ms, import 115ms, tests 7.29s, environment 0ms)
+

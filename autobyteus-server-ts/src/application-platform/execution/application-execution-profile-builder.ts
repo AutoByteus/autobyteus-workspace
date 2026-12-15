@@ -1,4 +1,4 @@
-import { AgentRunPlatformNotices } from "../../agent-execution/domain/agent-run-platform-notices.js";
+import { AgentRunPlatformNotices, type AgentRunPlatformNoticeSource } from "../../agent-execution/domain/agent-run-platform-notices.js";
 import { backendFactoriesOf, type AgentRunExecutionProfile } from "../../agent-execution/runtime/agent-run-execution-profile.js";
 import type { AgentDefinitionService } from "../../agent-definition/services/agent-definition-service.js";
 import type { AgentProviderFactoryBuilder } from "../../agent-execution/providers/agent-provider-factory-builder.js";
@@ -32,6 +32,11 @@ export type ApplicationExecutionProfileInput = Readonly<{
   /** The host's provider relays for application runs (`null`: the host runs no credential proxy). */
   providerRelayAccess: ProviderRelayAccess | null;
   peerDiscovery: PeerDiscoveryAccess;
+  /**
+   * The host's other observers of an application's runs (autobyteus-771 AR-004: the studio's usage-limit detector, so an
+   * application's run gets a proposal at its card); none on a host that does not compose them.
+   */
+  platformNoticeSources: readonly AgentRunPlatformNoticeSource[];
 }>;
 
 export type ApplicationExecutionProfile = Readonly<{
@@ -43,7 +48,8 @@ export type ApplicationExecutionProfile = Readonly<{
 /**
  * The rules an application's run runs with (autobyteus-80, the Application profile): runtime sessions with the
  * application's tools and no integration access, its own Agent Tools MCP sessions, the relay of its published artifacts
- * to the application, and the runtime hand-over notice of a session renewal (autobyteus-599) as its only platform notice.
+ * to the application, and the runtime hand-over notice of a session renewal (autobyteus-599) as its only platform notice, with the
+ * host's other observers of its runs (the studio's usage-limit detector).
  */
 export const buildApplicationExecutionProfile = (input: ApplicationExecutionProfileInput): ApplicationExecutionProfile => {
   const assembly = input.agentToolMcpSessionAuthorities.begin({ scopeIdentity: input.scopeIdentity });
@@ -68,7 +74,7 @@ export const buildApplicationExecutionProfile = (input: ApplicationExecutionProf
     const notices = new AgentRunPlatformNotices([new RuntimeHandoverNoticeService({
       journals: getWorkJournalService(),
       readPending: readPendingRuntimeHandover,
-    })]);
+    }), ...input.platformNoticeSources]);
     const profile: AgentRunExecutionProfile = Object.freeze({
       kind: "application",
       backendFactories: backendFactoriesOf(providerFactories),

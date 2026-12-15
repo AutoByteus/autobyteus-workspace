@@ -1,0 +1,26 @@
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+(node:78672) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ × tests/e2e/computers/probe801.e2e.test.ts > AG-01 real MCP and AG-02 control 48047ms
+   → no ready guest after first turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/computers/probe801.e2e.test.ts > AG-01 real MCP and AG-02 control
+Error: no ready guest after first turn
+ ❯ tests/e2e/computers/probe801.e2e.test.ts:63:65
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:30:26
+   Duration  53.90s (transform 258ms, setup 182ms, import 180ms, tests 48.05s, environment 0ms)
+

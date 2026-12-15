@@ -1,3 +1,4 @@
+import type { UiModelConfigSchema } from '~/utils/llmConfigSchema'
 import { useChatModelCatalog } from '~/composables/chat/useChatModelCatalog'
 import { useLocalization } from '~/composables/useLocalization'
 import { useWorkspaceStore } from '~/stores/workspace'
@@ -9,7 +10,7 @@ import type { RunWorkspaceChoice } from '~/types/runSettings/RunWorkspaceChoice'
 import type { RunSettingsValues } from '~/types/runSettings/RunSettings'
 
 /** Labels for run settings in the chat controls' words: read-only values and member summaries. */
-export function useRunSettingsPresentation() {
+export function useRunSettingsPresentation(peerSchema?: () => UiModelConfigSchema | undefined) {
   const catalog = useChatModelCatalog()
   const workspaceStore = useWorkspaceStore()
   const { t } = useLocalization()
@@ -35,7 +36,7 @@ export function useRunSettingsPresentation() {
     values.llmModelIdentifier ? catalog.modelLabel(values.runtimeKind, values.llmModelIdentifier) : ''
 
   const schemaOf = (values: Pick<RunSettingsValues, 'runtimeKind' | 'llmModelIdentifier'>) =>
-    values.llmModelIdentifier ? catalog.schemaFor(values.runtimeKind, values.llmModelIdentifier) : null
+    values.llmModelIdentifier ? peerSchema?.() ?? catalog.schemaFor(values.runtimeKind, values.llmModelIdentifier) : null
 
   const thinkingMenu = (values: RunSettingsValues) =>
     buildChatThinkingMenu(schemaOf(values), values.llmConfig, (key) => t(key))
@@ -52,7 +53,7 @@ export function useRunSettingsPresentation() {
     values.autoExecuteTools || isAutoApproveLockedForRuntime(values.runtimeKind) ? t('chat.approval.autoApprove') : t('chat.approval.askFirst')
 
   return {
-    ensureCatalog: (runtimeKind: string | null | undefined) => { if (runtimeKind) catalog.ensureCatalog(runtimeKind) },
+    ensureCatalog: (runtimeKind: string | null | undefined) => { if (runtimeKind && !peerSchema?.()) catalog.ensureCatalog(runtimeKind) },
     workspaceName,
     workspacePath,
     modelLabel,

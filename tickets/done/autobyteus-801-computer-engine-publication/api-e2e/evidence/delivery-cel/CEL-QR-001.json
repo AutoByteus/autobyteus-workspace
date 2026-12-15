@@ -1,0 +1,23 @@
+{
+  "limitMs": 30000,
+  "timings": [
+    {
+      "case": "CEL-03",
+      "engine": "running",
+      "startedAt": "2026-12-15T17:13:43.709Z",
+      "readyMs": 2417
+    },
+    {
+      "case": "CEL-04",
+      "engine": "stopped",
+      "startedAt": "2026-12-15T17:13:50.380Z",
+      "readyMs": 13311
+    },
+    {
+      "case": "CEL-13",
+      "engine": "stopped",
+      "startedAt": "2026-12-15T17:15:28.067Z",
+      "readyMs": 11858
+    }
+  ]
+}

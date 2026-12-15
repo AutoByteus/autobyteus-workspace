@@ -81,6 +81,7 @@ export class ExternalRuntimeMemoryWriter {
       options.correlationId = input.correlationId;
       options.messageId = input.messageId;
       options.preface = input.preface;
+      options.details = input.details;
     } else if (input.traceType === "turn_failure") {
       options.errorCode = input.errorCode;
       options.errorKind = input.errorKind;

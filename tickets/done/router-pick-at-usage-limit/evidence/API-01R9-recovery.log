@@ -1,0 +1,131 @@
+API-01R9 MR-09 F-771-08 | 2026-12-15 E1 macOS. Isolated ccf1672dbb after IR-015 6f565ebc55. pnpm frozen dependency and SDK builds as API-00R9. No live gate; scripted AGY failure. Real Studio/GraphQL/WS/scoped MCP.
+clean(){ env -i PATH="$PATH" HOME="$D/home" LANG=en_US.UTF-8 USER="$USER" TMPDIR="${TMPDIR:-/private/tmp}" "$@"; }
+agy(){ clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$@"; }
+# First mr9 (MR-02 |MR-09 ), then mr9solo (MR-09 alone); mr9trace repeats solo with the diagnostic below:
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/$n" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch --maxWorkers=1 -t 'MR-02 |MR-09 '
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/$n" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch --maxWorkers=1 -t 'MR-09 '
+The test builds the full step table before its first text assertion. The first valid follow-up, not the reason wording alone, is the regression. No retry redaction.
+=== mr9 ===
+     × MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again 21100ms
+ FAIL  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts > Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch usability, a real router run on scripted AGY; fake Grok) > MR-09 C-05/CR-005: after the router's CLI
+AssertionError: expected 'MR solo 08d8: Model Router could not …' to contain 'the Model Router\'s turn was interrup…'
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 8 skipped (10)
+   Duration  42.52s (transform 9.06s, setup 109ms, import 12.07s, tests 29.85s, environment 0ms)
+MR-09 step Router crash: started 2026-12-15T16:18:45.457Z
+MR-09 step {"label":"Router crash","elapsedMs":1362,"delegated":true,"notes":["MR solo 08d8: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+MR-09 step After crash, 1: started 2026-12-15T16:18:47.848Z
+MR-09 step {"label":"After crash, 1","elapsedMs":1264,"delegated":true,"notes":["MR solo 08d8: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+MR-09 step After crash, 2: started 2026-12-15T16:18:50.102Z
+MR-09 step {"label":"After crash, 2","elapsedMs":1447,"delegated":true,"notes":["MR solo 08d8: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+MR-09 step Router throw: started 2026-12-15T16:18:52.523Z
+MR-09 step {"label":"Router throw","elapsedMs":1255,"delegated":true,"notes":["MR solo 08d8: Model Router could not choose (the Model Router's turn failed (Scripted router failure: Cannot find package 'scripted-missing-module')); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+MR-09 step After throw, 1: started 2026-12-15T16:18:54.739Z
+MR-09 step {"label":"After throw, 1","elapsedMs":1315,"delegated":true,"notes":["MR solo 08d8: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+MR-09 step After throw, 2: started 2026-12-15T16:18:57.061Z
+MR-09 step {"label":"After throw, 2","elapsedMs":1373,"delegated":true,"notes":["MR solo 08d8: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+MR-09 step After a new router launch: started 2026-12-15T16:19:01.513Z
+MR-09 step {"label":"After a new router launch","elapsedMs":1335,"delegated":true,"notes":["MR solo 08d8: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_3f0cf34f61fc41c8a1e1f4a2d46b4202"}}
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and statistics (AC-001, AC-009, AC-012)  6607ms
+Expected: "the Model Router's turn was interrupted"
+Received: "MR solo 08d8: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+{"id":"rq_126014a8","receivedAt":"2026-12-15T16:18:41.522Z","budget":"48 seconds","answeredAt":1797351521763,"agents":2}
+{"id":"rq_724e4589","receivedAt":"2026-12-15T16:18:46.597Z","crashed":true,"agents":1}
+{"id":"rq_2b3b080d","receivedAt":"2026-12-15T16:18:51.153Z","budget":"48 seconds","answeredAt":1797351531328,"agents":1}
+{"id":"rq_a72db451","receivedAt":"2026-12-15T16:18:53.593Z","agents":1}
+{"id":"rq_50846205","receivedAt":"2026-12-15T16:18:55.767Z","budget":"48 seconds","answeredAt":1797351535847,"agents":1}
+{"id":"rq_7b50561a","receivedAt":"2026-12-15T16:18:58.131Z","budget":"48 seconds","answeredAt":1797351538221,"agents":1}
+{"id":"rq_c28a01a1","receivedAt":"2026-12-15T16:19:02.572Z","budget":"48 seconds","answeredAt":1797351542657,"agents":1}
+leftover ""
+=== mr9solo ===
+     × MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again 23943ms
+ FAIL  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts > Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch usability, a real router run on scripted AGY; fake Grok) > MR-09 C-05/CR-005: after the router's CLI
+AssertionError: expected 'MR solo 2870: Model Router could not …' to contain 'the Model Router\'s turn was interrup…'
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Duration  36.42s (transform 7.35s, setup 114ms, import 9.81s, tests 26.04s, environment 0ms)
+MR-09 step Router crash: started 2026-12-15T16:19:27.932Z
+MR-09 step {"label":"Router crash","elapsedMs":1658,"delegated":true,"notes":["MR solo 2870: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+MR-09 step After crash, 1: started 2026-12-15T16:19:30.702Z
+MR-09 step {"label":"After crash, 1","elapsedMs":1315,"delegated":true,"notes":["MR solo 2870: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+MR-09 step After crash, 2: started 2026-12-15T16:19:33.093Z
+MR-09 step {"label":"After crash, 2","elapsedMs":1694,"delegated":true,"notes":["MR solo 2870: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+MR-09 step Router throw: started 2026-12-15T16:19:35.960Z
+MR-09 step {"label":"Router throw","elapsedMs":1260,"delegated":true,"notes":["MR solo 2870: Model Router could not choose (the Model Router's turn failed (Scripted router failure: Cannot find package 'scripted-missing-module')); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+MR-09 step After throw, 1: started 2026-12-15T16:19:38.303Z
+MR-09 step {"label":"After throw, 1","elapsedMs":1874,"delegated":true,"notes":["MR solo 2870: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+MR-09 step After throw, 2: started 2026-12-15T16:19:41.313Z
+MR-09 step {"label":"After throw, 2","elapsedMs":1433,"delegated":true,"notes":["MR solo 2870: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+MR-09 step After a new router launch: started 2026-12-15T16:19:46.332Z
+MR-09 step {"label":"After a new router launch","elapsedMs":1323,"delegated":true,"notes":["MR solo 2870: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_81decec592e34db3a5ac9daa4357769d"}}
+Expected: "the Model Router's turn was interrupted"
+Received: "MR solo 2870: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+{"id":"rq_7ed38aa4","receivedAt":"2026-12-15T16:19:29.317Z","crashed":true,"agents":1}
+{"id":"rq_c5d3c1a1","receivedAt":"2026-12-15T16:19:34.343Z","budget":"48 seconds","answeredAt":1797351574556,"agents":1}
+{"id":"rq_e4354932","receivedAt":"2026-12-15T16:19:36.992Z","agents":1}
+{"id":"rq_46bd1224","receivedAt":"2026-12-15T16:19:39.838Z","budget":"48 seconds","answeredAt":1797351579922,"agents":1}
+{"id":"rq_75f08ef6","receivedAt":"2026-12-15T16:19:42.444Z","budget":"48 seconds","answeredAt":1797351582529,"agents":1}
+{"id":"rq_f339862f","receivedAt":"2026-12-15T16:19:47.372Z","budget":"48 seconds","answeredAt":1797351587456,"agents":1}
+leftover ""
+=== mr9trace ===
+     × MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again 22818ms
+ FAIL  tests/e2e/model-routing/model-routing-delegation.e2e.test.ts > Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch usability, a real router run on scripted AGY; fake Grok) > MR-09 C-05/CR-005: after the router's CLI
+AssertionError: expected 'MR solo cd41: Model Router could not …' to contain 'the Model Router\'s turn was interrup…'
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 skipped (10)
+   Duration  35.57s (transform 7.56s, setup 130ms, import 10.05s, tests 24.90s, environment 0ms)
+MR-09 step Router crash: started 2026-12-15T16:20:31.909Z
+OBSERVE_CANCEL {"at":1797351633234,"reason":"the Model Router agent stopped","stack":["    at Object.onStopped (src/compositions/model-routing-composition.ts:37:29)","    at src/model-routing/services/model-router-agent.ts:123:110","    at dispatchRuntimeEvent (src/agent-execution/backends/shared/runtime-event-dispatch.ts:8:7)","    at AgentRun.deliverToListeners (src/agent-execution/domain/agent-run.ts:527:5)","    at Object.deliver (src/agent-execution/domain/agent-run.ts:338:32)","    at src/agent-execution/events/dispatch-processed-agent-run-events.ts:45:46"]}
+OBSERVE_CANCEL {"at":1797351633237,"reason":"the Model Router agent stopped","stack":["    at Object.onStopped (src/compositions/model-routing-composition.ts:37:29)","    at src/model-routing/services/model-router-agent.ts:123:110","    at dispatchRuntimeEvent (src/agent-execution/backends/shared/runtime-event-dispatch.ts:8:7)","    at AgentRun.deliverToListeners (src/agent-execution/domain/agent-run.ts:527:5)","    at Object.deliver (src/agent-execution/domain/agent-run.ts:338:32)","    at src/agent-execution/events/dispatch-processed-agent-run-events.ts:45:46"]}
+MR-09 step {"label":"Router crash","elapsedMs":1543,"delegated":true,"notes":["MR solo cd41: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+MR-09 step After crash, 1: started 2026-12-15T16:20:34.640Z
+OBSERVE_CANCEL {"at":1797351635810,"reason":"the Model Router agent stopped","stack":["    at Object.onStopped (src/compositions/model-routing-composition.ts:37:29)","    at src/model-routing/services/model-router-agent.ts:123:110","    at dispatchRuntimeEvent (src/agent-execution/backends/shared/runtime-event-dispatch.ts:8:7)","    at AgentRun.deliverToListeners (src/agent-execution/domain/agent-run.ts:527:5)","    at AgentRun.dispatchCanonicalStatus (src/agent-execution/domain/agent-run.ts:513:10)","    at Object.dispatchCanonicalStatus (src/agent-execution/domain/agent-run.ts:120:43)","    at src/agent-execution/domain/agent-run-termination.ts:198:20"]}
+MR-09 step {"label":"After crash, 1","elapsedMs":1371,"delegated":true,"notes":["MR solo cd41: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+MR-09 step After crash, 2: started 2026-12-15T16:20:36.953Z
+MR-09 step {"label":"After crash, 2","elapsedMs":1426,"delegated":true,"notes":["MR solo cd41: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after crash."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+MR-09 step Router throw: started 2026-12-15T16:20:39.501Z
+MR-09 step {"label":"Router throw","elapsedMs":1599,"delegated":true,"notes":["MR solo cd41: Model Router could not choose (the Model Router's turn failed (Scripted router failure: Cannot find package 'scripted-missing-module')); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+MR-09 step After throw, 1: started 2026-12-15T16:20:42.267Z
+MR-09 step {"label":"After throw, 1","elapsedMs":1371,"delegated":true,"notes":["MR solo cd41: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+MR-09 step After throw, 2: started 2026-12-15T16:20:44.644Z
+MR-09 step {"label":"After throw, 2","elapsedMs":1482,"delegated":true,"notes":["MR solo cd41: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+OBSERVE_CANCEL {"at":1797351647152,"reason":"the Model Router was replaced","stack":["    at Object.cancelRequests (src/compositions/model-routing-composition.ts:54:38)","    at ModelRoutingSettings.setRouterLaunch (src/model-routing/model-routing-settings.ts:232:25)","    at ModelRoutingResolver.setModelRouterLaunch (src/api/graphql/types/model-routing.ts:82:11)"]}
+OBSERVE_CANCEL {"at":1797351648219,"reason":"the Model Router was replaced","stack":["    at Object.cancelRequests (src/compositions/model-routing-composition.ts:54:38)","    at ModelRoutingSettings.setRouterLaunch (src/model-routing/model-routing-settings.ts:232:25)","    at ModelRoutingResolver.setModelRouterLaunch (src/api/graphql/types/model-routing.ts:82:11)"]}
+MR-09 step After a new router launch: started 2026-12-15T16:20:49.272Z
+MR-09 step {"label":"After a new router launch","elapsedMs":1367,"delegated":true,"notes":["MR solo cd41: runs on Antigravity CLI / gemini-3.8-flash-low, chosen by the Model Router (general): Back after throw."],"status":{"enabled":true,"autoApprove":false,"timeLimitMinutes":10,"routerLaunch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"active":true,"reasonCode":null,"reasonParams":{},"reasonText":null,"agentRunId":"model_router_2655ad073dc44687bd9fa9d81ed9b279"}}
+Expected: "the Model Router's turn was interrupted"
+Received: "MR solo cd41: Model Router could not choose (the Model Router agent stopped); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+{"id":"rq_3ef02a58","receivedAt":"2026-12-15T16:20:33.231Z","crashed":true,"agents":1}
+{"id":"rq_4c4ab06c","receivedAt":"2026-12-15T16:20:37.990Z","budget":"48 seconds","answeredAt":1797351638170,"agents":1}
+{"id":"rq_dacc160d","receivedAt":"2026-12-15T16:20:40.874Z","agents":1}
+{"id":"rq_81d54fb1","receivedAt":"2026-12-15T16:20:43.337Z","budget":"48 seconds","answeredAt":1797351643423,"agents":1}
+{"id":"rq_eea1d23d","receivedAt":"2026-12-15T16:20:45.825Z","budget":"48 seconds","answeredAt":1797351645904,"agents":1}
+{"id":"rq_a64ae6b1","receivedAt":"2026-12-15T16:20:50.313Z","budget":"48 seconds","answeredAt":1797351650393,"agents":1}
+leftover ""
+=== Temporary MR-09 diagnostic (not in branch). Stack paths made relative to server. Original invoked; no return or event altered. ===
+diff --git a/autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts b/autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+index a2bdb1de70..e32a255371 100644
+--- a/autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
++++ b/autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+@@ -460,6 +460,13 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
+   }, 90_000);
+
+   it("MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again", async () => {
++    const { ModelRouter } = await import("../../../src/model-routing/services/model-router.js");
++    const original = ModelRouter.prototype.cancelRequests;
++    const spy = vi.spyOn(ModelRouter.prototype, "cancelRequests").mockImplementation(function(this: InstanceType<typeof ModelRouter>, reason) {
++      console.log("OBSERVE_CANCEL", JSON.stringify({ at: Date.now(), reason,
++        stack: new Error().stack?.split("\n").filter(l => l.includes("/src/")).slice(0,8) }));
++      return original.call(this, reason);
++    });
+     const manager = await delegator();
+     const route = async (label: string) => {
+       console.log(`MR-09 step ${label}: started ${new Date().toISOString()}`);
+@@ -482,6 +489,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
+     await setRouter(AGY, "mr-blocked-model");
+     await setRouter(AGY, MODEL);
+     observed.push(await route("After a new router launch"));
++    spy.mockRestore();
+     evidence["MR-09"] = observed;
+     console.log(`MR-09 ${JSON.stringify(observed)}`);
+     for (const entry of observed) expect(entry.elapsedMs, `${entry.label}: within the 50 s bound`).toBeLessThan(50_000);

@@ -35,3 +35,13 @@ export const delegatedLaunchesOfResult = (result: unknown): DelegatedLaunches | 
     notes: Array.isArray(record.launch_notes) ? record.launch_notes.filter(text) : [],
   };
 };
+
+/**
+ * A remote start held for the person's launch choice (autobyteus-771 UC-007): `delegated: false` with `pending_start_id`
+ * and `node`. The delegation card sits under that call.
+ */
+export const pendingRemoteStartOfResult = (result: unknown): Readonly<{ pendingStartId: string; node: string }> | null => {
+  const record = toolResultRecord(result);
+  return record?.delegated === false && text(record.pending_start_id) && text(record.node)
+    ? { pendingStartId: record.pending_start_id, node: record.node } : null;
+};

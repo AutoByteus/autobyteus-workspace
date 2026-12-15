@@ -1,4 +1,5 @@
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+import type { RouterChoice } from "./router-choice.js";
 
 /**
  * The Task a fresh delegated copy serves (design § SR-014 D1): a Project Task (key, Project, title), or a Task with no
@@ -16,6 +17,8 @@ export type DelegationTaskIdentity = Readonly<{
 export type DelegationWork = Readonly<{
   /** The Task's description (a saved Task's comments follow it), as the copy receives it. */
   text: string;
+  /** Caller budget for routing and starting the copy together (absent on older peers). */
+  answerWithinMs?: number;
   task: DelegationTaskIdentity;
 }>;
 
@@ -31,6 +34,7 @@ export type RoutingSkippedLayer = Readonly<{
 export type RoutingAgentToChoose = Readonly<{
   /** The agent's address in the copy (the decision tool's key for its choice). */
   address: string;
+  agentDefinitionId: string;
   name: string;
   description: string;
   role: string | null;
@@ -47,25 +51,14 @@ export type RoutingCoveredAgent = Readonly<{
   source: "agent_default" | "team_default";
 }>;
 
-/** One routing request: one delegation's agents that steps 1–2 did not cover. */
+/** One delegation's routing: its agents that steps 1–2 did not cover (the router's runtime request is built from it). */
 export type RoutingRequest = Readonly<{
   work: DelegationWork;
   target: Readonly<{ kind: "agent" | "agent_team"; name: string; description: string }>;
   agents: readonly RoutingAgentToChoose[];
   covered: readonly RoutingCoveredAgent[];
-  /** The delegating run's launch on this node; null for a copy started for a peer node. */
-  delegatingLaunch: Readonly<{ runtimeKind: string; llmModelIdentifier: string }> | null;
-}>;
-
-/** The router's answer for one agent (supplement § 5 "How it answers"). */
-export type LaunchChoice = Readonly<{
-  address: string;
-  runtimeKind: string;
-  llmModelIdentifier: string;
-  /** The router's short free-text label, trimmed, 1–40 characters (REQ-011). */
-  taskKind: string;
-  /** One sentence. */
-  reason: string;
+  /** The copy's workspace, where a chosen launch's model and settings are checked (AR-008). */
+  workspaceRootPath: string;
 }>;
 
 /**
@@ -73,7 +66,7 @@ export type LaunchChoice = Readonly<{
  * why); or it could not choose (and why). Each is an explicit result (Principle 13), never a missing value.
  */
 export type ModelRoutingOutcome =
-  | Readonly<{ kind: "chosen"; choices: readonly LaunchChoice[] }>
+  | Readonly<{ kind: "chosen"; choices: readonly RouterChoice[] }>
   | Readonly<{ kind: "not_active"; reason: string }>
   | Readonly<{ kind: "failed"; reason: string }>;
 
@@ -89,6 +82,11 @@ export type DelegationRouting = Readonly<{
    * active. A runtime-only default is routed on its runtime only while the router is active (§ 3.2).
    */
   notActiveReason: string | null;
+  /**
+   * Auto-approve, as `openDelegation` read the mode (one read per delegation; autobyteus-771 SR-016): off, a start for a
+   * peer node only asks the router for a proposal and the delegating node's card decides (DEC-019).
+   */
+  autoApprove: boolean;
   /** `not_active` with `notActiveReason` when the router is not active. */
   route(request: RoutingRequest): Promise<ModelRoutingOutcome>;
 }>;
@@ -96,10 +94,10 @@ export type DelegationRouting = Readonly<{
 /** The port `agent-collaboration` resolves launches through (design § Dependency Rules). */
 export interface ModelRouterPort {
   /**
-   * Model Routing on: reads the node's runtime facts once and starts this delegation's 40 s routing budget. Off: null,
+   * Model Routing on: reads the node's runtime facts once and starts this delegation's routing budget. Off: null,
    * with nothing read (REQ-002, DEC-022).
    */
-  openDelegation(): Promise<DelegationRouting | null>;
+  openDelegation(answerWithinMs?: number): Promise<DelegationRouting | null>;
 }
 
 /** A server that does not compose Model Routing (an application execution scope, a unit test): always off. */

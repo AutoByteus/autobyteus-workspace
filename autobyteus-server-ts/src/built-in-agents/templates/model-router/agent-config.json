@@ -2,16 +2,20 @@
   "internal": true,
   "toolNames": [
     "list_available_agent_runtimes",
-    "submit_launch_choices",
-    "submit_runtime_switch",
+    "propose_runtime_and_model",
+    "search_memory",
     "search_web",
     "read_url",
     "read_file",
     "write_file",
-    "edit_file"
+    "edit_file",
+    "run_bash"
   ],
-  "skillNames": [],
-  "skillScope": "ALL_INSTALLED",
+  "skillNames": [
+    "answer-runtime-request",
+    "learn-routing-knowledge"
+  ],
+  "skillScope": "CONFIGURED",
   "inputProcessorNames": [],
   "llmResponseProcessorNames": [],
   "toolExecutionResultProcessorNames": [],

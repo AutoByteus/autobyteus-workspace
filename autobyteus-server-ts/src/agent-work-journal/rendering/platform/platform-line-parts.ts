@@ -48,7 +48,7 @@ export const recipientOf = (args: Readonly<Record<string, unknown>>): string | n
 export const textItems = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0) : [];
 
-const parseObject = (text: string | null): Record<string, unknown> | null => {
+export const parseObject = (text: string | null): Record<string, unknown> | null => {
   if (!text) return null;
   try {
     const value: unknown = JSON.parse(text);

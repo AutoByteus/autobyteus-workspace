@@ -1,0 +1,31 @@
+API-02 · E1 on built cb7ab28b17 2026-12-15. Commands as API-02-restart, filters "RC-0[23459] |RC-17 |RC-26 " then "RC-03 |RC-39 |RC-4[01] "
+ Test Files  1 passed (1)
+      Tests  7 passed | 61 skipped (68)
+   Duration  38.36s (transform 407ms, setup 156ms, import 444ms, tests 37.23s, environment 0ms)
+     ✓ RC-02 AC-101: before the nodes pair, delegate_task naming the other node is refused (not a peer) and nothing is sent  637ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no pu
+     ✓ RC-04 245 AC-202/203/204/207: beta refuses each target it can't start, with the reason, before anything starts; nothing is left on alpha  4142ms
+     ✓ RC-05 AC-104/105: a standalone delegator delegates to Publisher on beta and the two runs message each other both ways (view open)  3472ms
+     ✓ RC-09 AC-108, 587 AC-004 / SR-011: a saved Task to an existing remote run without node, a file outside the workspace, a link leading out of it and a folder are refused before anything is sent  2269m
+     ✓ RC-26 261 AC-402/AC-404/AC-406/QR-402: an agent that selects the discovery tools lists exactly what beta offers, each entry only name, kind, address and description; listing writes nothing; every li
+     ✓ RC-17 245 RU-1: after the owner changes Publisher's default to a model beta does not offer, new delegations are refused with that reason and a run already started still exchanges both ways  1255ms
+cleanup {
+  rootRemoved: true,
+  serversStopped: true,
+  leftoverAgy: [],
+  errors: []
+}
+ Test Files  1 passed (1)
+      Tests  4 passed | 64 skipped (68)
+   Duration  112.81s (transform 412ms, setup 144ms, import 463ms, tests 111.62s, environment 0ms)
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no pu
+     ✓ RC-39 autobyteus-32 AC-005: unconfigured or inactive router: missing defaults wait at cards, with beta’s reason  3197ms
+     ✓ RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result notes, the
+     ✓ RC-41 autobyteus-32 QR-001/AC-005: a slow router answer within the bound starts the copy (past the former 20 s request bound); a router that does not answer is refused MODEL_ROUTER_FAILED within the
+cleanup {
+  rootRemoved: true,
+  serversStopped: true,
+  leftoverAgy: [],
+  errors: []
+}
+{ slowMs: 31103, failedMs: 40445, code: 'MODEL_ROUTER_FAILED' }

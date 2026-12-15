@@ -31,6 +31,10 @@ import { PeerStartedRunLaunches } from "../remote-collaboration/inbound/peer-sta
 import type { RemoteRunChannelAccess } from "../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { PeerDiscoveryAccess } from "../agent-collaboration/execution/remote/peer-discovery-channel.js";
 import type { RunningAgentsComposition } from "./running-agents-composition.js";
+import { PROCESS_FALLBACK_LAUNCH } from "../launch-preferences/launch-fallback-ports.js";
+import { AvailableAgentRuntimesAnswer } from "../remote-collaboration/inbound/available-agent-runtimes-answer.js";
+import { listAvailableAgentRuntimes } from "../agent-tools/agent-runtimes/list-available-agent-runtimes-contract.js";
+import { findAvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 
 /**
  * autobyteus-500 FU-011: the studio composes remote collaboration after the run services it serves, so the tools and
@@ -106,7 +110,9 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
     privateNetwork: processPairingPrivateNetwork,
     handlers: (services) => ({
       delegatedRuns: ((starter) => new RemoteDelegationReceiver({ admission: getCollaboratorAdmission, catalogPort: services.catalogPort, starter,
-        teams: new RemoteTeamRunStarter({ starter }), decisions: peerStartedRunDecisions }))(new DelegatedRunStarter({ agentRuns: input.agentRuns, teamRuns: input.teamRuns })),
+        teams: new RemoteTeamRunStarter({ starter }), decisions: peerStartedRunDecisions,
+        // autobyteus-771 SR-010: this node's history pick for an agent a refused start needs a launch for.
+        suggestions: PROCESS_FALLBACK_LAUNCH }))(new DelegatedRunStarter({ agentRuns: input.agentRuns, teamRuns: input.teamRuns })),
       messages: new RemoteMessageReceiver(roots, {
         // autobyteus-269: an accepted work packet's content is the run's title (a peer never starts an Org).
         recordFirstMessage: (root, content) => root.kind === "agent" ? input.agentRuns.recordRunTitle(root.runId, content)
@@ -119,6 +125,7 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
       // FU-003 (DS-007): a Team run a peer started for this node's delegation changed its members there.
       peerRunMembers: new PeerRunMembersReceiver({ tasks: input.taskResources }),
       availableAgents: new RemoteCatalogLister({ policy: () => getCollaboratorAdmission().policy, catalogPort: services.catalogPort }),
+      availableAgentRuntimes: new AvailableAgentRuntimesAnswer({ read: (runtime) => listAvailableAgentRuntimes(findAvailableAgentRuntimesService(), runtime) }),
       // autobyteus-492: this node's running runs a person started, for a peer (no caller here).
       runningAgents: { list: async () => Object.freeze({ accepted: true as const, agents: await input.running.listing.list({ caller: null }) }) },
       // autobyteus-278: what the peer's owner reads and drives here, for runs its delegation started.

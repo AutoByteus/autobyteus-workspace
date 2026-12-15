@@ -1,0 +1,77 @@
+API-08D | 2026-12-15 E1 isolated macOS Node v22.23.1, pnpm 10.28.2 | autobyteus-771
+For each rev: git archive "$rev" -- "autobyteus-web/*.ts" "autobyteus-web/*.vue" "autobyteus-web/*.js" "autobyteus-web/*.mjs" autobyteus-web/demo/graphql/unreachable-operations.json | tar -xf - -C <private>/<rev>
+From each archive autobyteus-web: node --input-type=module -e "import {sourceOperations,demoOperationCoverage} from './scripts/mobile-build-checks.mjs'; console.log(demoOperationCoverage(sourceOperations(process.cwd()),process.cwd()))"
+=== 940936fd26 ===
+{ unanswered: [], stale: [], unexplained: [], compiled: 277 }
+=== cb7ab28b17 ===
+{
+  unanswered: [
+    'CancelPendingRemoteStart',
+    'PendingRemoteStarts',
+    'RemoteLaunchOptions',
+    'SetModelRoutingAutoApprove',
+    'StartPendingRemoteStart'
+  ],
+  stale: [],
+  unexplained: [],
+  compiled: 282
+}
+
+API-08 | 4241b4e0ff + test-only WIP; E1. Same failure when checking reviewed sources in isolation above.
+NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/mobileBuildChecks.spec.ts tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts --maxWorkers=2
+   ✓ the demo coverage of the web source, without a build (autobyteus-584) > reads the operations defined in the source, not in dependencies, build outputs, generated code, tests or the demo 8ms
+   × the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else 204ms
+     → expected { unanswered: [ …(5) ], …(2) } to deeply equal { unanswered: [], stale: [], …(1) }
+stderr | tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ✓ tests/e2e/__tests__/phone/mobile-shell-case-ids.spec.ts (5 tests) 31ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/__tests__/build-release/mobileBuildChecks.spec.ts > the demo coverage of the web source, without a build (autobyteus-584) > every operation the web source defines is answered by the demo or listed with its reason, and the list holds nothing else
+AssertionError: expected { unanswered: [ …(5) ], …(2) } to deeply equal { unanswered: [], stale: [], …(1) }
+
+- Expected
++ Received
+
+  {
+    "stale": [],
+-   "unanswered": [],
++   "unanswered": [
++     "CancelPendingRemoteStart",
++     "PendingRemoteStarts",
++     "RemoteLaunchOptions",
++     "SetModelRoutingAutoApprove",
++     "StartPendingRemoteStart",
++   ],
+    "unexplained": [],
+  }
+
+ ❯ scripts/__tests__/build-release/mobileBuildChecks.spec.ts:89:107
+     87|     const coverage = demoOperationCoverage(sourceOperations(webRoot), …
+     88|     // The names, so a failure says what to add to or remove from demo…
+     89|     expect({ unanswered: coverage.unanswered, stale: coverage.stale, u…
+       |                                                                                                           ^
+     90|     expect(coverage.compiled).toBeGreaterThan(200);
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 12 passed (13)
+   Start at  13:28:39
+   Duration  10.20s (transform 5.11s, setup 9.73s, collect 33ms, tests 261ms, environment 240ms, prepare 182ms)
+
+New operation definitions (tracked at reviewed revision):
+cb7ab28b17:autobyteus-web/graphql/mutations/modelRoutingMutations.ts:12:  mutation SetModelRoutingAutoApprove($enabled: Boolean!) {
+cb7ab28b17:autobyteus-web/graphql/mutations/pendingRemoteStartsMutations.ts:33:  mutation StartPendingRemoteStart($pendingId: String!, $launches: [RemoteLaunchInput!]!) {
+cb7ab28b17:autobyteus-web/graphql/mutations/pendingRemoteStartsMutations.ts:40:  mutation CancelPendingRemoteStart($pendingId: String!) {
+cb7ab28b17:autobyteus-web/graphql/queries/pendingRemoteStartsQueries.ts:5:  query PendingRemoteStarts($agentRunId: String!) {
+cb7ab28b17:autobyteus-web/graphql/queries/pendingRemoteStartsQueries.ts:35:  query RemoteLaunchOptions($pendingId: String!, $runtime: String) {
+No diff in coverage policy, guard, or unreachable list:

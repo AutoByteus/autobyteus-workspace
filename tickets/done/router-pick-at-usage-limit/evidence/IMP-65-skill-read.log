@@ -1,0 +1,26 @@
+# IMP-65 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-019 2e8720396e (SR-034a CRR-027 caveat)
+E1 unit, ticket checkout. Temporary HOME, inherited PATH/USER/TMPDIR only, LANG=en_US.UTF-8; synthetic test app data and DB, no live gates. Raw /tmp/771ir19{unit,asset}.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts tests/unit/model-routing/model-router-tools.test.ts --no-watch
+ ✓ tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts (10 tests) 145ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 41ms
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  18:20:46
+   Duration  4.77s (transform 2.40s, setup 187ms, import 3.77s, tests 186ms, environment 0ms)
+Template tests check step 1 (read with file tool, reuse unchanged, learn if missing) and reject the first-tool-call wording. The bootstrapper mirrors the revised skill at install and refresh. Reuse IMP-63 for unaffected cases. Not live model evidence.
+Isolated asset copy (not a release build):
+set -e
+temp=$(mktemp -d /tmp/771ir19asset.XXXXXX)
+cd autobyteus-server-ts
+mkdir -p "$temp/scripts" "$temp/src/built-in-agents"
+cp scripts/copy-build-assets.mjs "$temp/scripts/"
+cp -R src/built-in-agents/templates "$temp/src/built-in-agents/"
+env -i HOME="$temp" PATH="$PATH" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node "$temp/scripts/copy-build-assets.mjs"
+diff -qr src/built-in-agents/templates/model-router "$temp/dist/built-in-agents/templates/model-router"
+cd "$temp/dist/built-in-agents/templates/model-router"
+shasum -a 256 agent-config.json agent.md skills/*/SKILL.md
+f0cfc8e395d22d77f4fb0c7100a2a55b6ef5bab1ead73fe0bb31bb82f31b6417  agent-config.json
+95d9ef3e6ae783f62141fe86ee5aba3f03c4f8be25b5d94a4f3caf0ce055623c  agent.md
+e5d403bc1724a4b2c95c34cd8b1d40b07939958edc6685958e850aa453f9eedb  skills/answer-runtime-request/SKILL.md
+2b59a48c29787331d540eb58071c540a7ebbfa93847837d5d0b081677532965d  skills/learn-routing-knowledge/SKILL.md
+Exit 0. Only answer-runtime-request/SKILL.md has a new hash relative to IMP-63.

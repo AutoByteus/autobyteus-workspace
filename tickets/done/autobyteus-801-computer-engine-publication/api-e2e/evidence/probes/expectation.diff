@@ -1,0 +1,11 @@
+--- /private/tmp/a801w/autobyteus-server-ts/tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts	2026-12-15 18:25:20
++++ /private/tmp/a801w/autobyteus-server-ts/tests/e2e/computers/probe801-skl.e2e.test.ts	2026-12-15 18:59:43
+@@ -280,7 +280,7 @@
+   it("SKL-01 (AC-018, AC-002, AC-008, AC-009, AC-016, AC-017, QR-001): the list, AutoByteus-Shared, each refusal and each access rule", async () => {
+     expect(fs.existsSync(sharedRoot()), "the test home starts without AutoByteus-Shared").toBe(false);
+     const first = await folderView();
+-    expect(first).toEqual({ sharedRoot: { path: sharedRoot(), writable: false, canBeWritable: true }, added: [], maxAdded: 10 });
++    expect(first).toEqual({ sharedRoot: { path: sharedRoot(), writable: false, canBeWritable: true, missing: false }, added: [], maxAdded: 10 });
+     expect(fs.statSync(sharedRoot()).isDirectory()).toBe(true);
+     fs.writeFileSync(path.join(sharedRoot(), "kept.txt"), "kept\n");
+     await folderView();

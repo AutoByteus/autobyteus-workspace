@@ -3,21 +3,25 @@ import { ToolCategory } from "autobyteus-ts/tools/tool-category.js";
 import { ToolDefinition } from "autobyteus-ts/tools/registry/tool-definition.js";
 import { defaultToolRegistry } from "autobyteus-ts/tools/registry/tool-registry.js";
 import { ToolOrigin } from "autobyteus-ts/tools/tool-origin.js";
+import type { ToolConfig } from "autobyteus-ts/tools/tool-config.js";
 import { toToolResultJson } from "autobyteus-ts/tools/tool-result-json.js";
 import {
   LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION,
   LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME,
   LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE,
   buildListAvailableAgentRuntimesParameterSchema,
-  listAvailableAgentRuntimes,
+  listAvailableAgentRuntimesFor,
 } from "./list-available-agent-runtimes-contract.js";
+import type { PeerDiscoveryAccess } from "../../agent-collaboration/execution/remote/peer-discovery-channel.js";
+import { REMOTE_COLLABORATION_OFF_DISCOVERY } from "../agent-discovery/agent-discovery-refusal.js";
 
 const OWNER = "server-owned-agent-runtimes";
 
 /**
  * The opt-in `list_available_agent_runtimes` tool on the AutoByteus runtime: this node's report as JSON text, by the
  * one tool result rule (empty values left out).
- * Registered in the tool registry so it appears in the tool picker; an agent gets it only when its definition lists it.
+ * Registered in the tool registry so it appears in the tool picker; an agent gets it only when its definition lists it,
+ * created bound with its host's discovery for `node` (autobyteus-771 DEC-017).
  */
 export class AutoByteusListAvailableAgentRuntimesTool extends BaseTool<unknown, Record<string, unknown>, string> {
   static CATEGORY = ToolCategory.SYSTEM;
@@ -26,8 +30,14 @@ export class AutoByteusListAvailableAgentRuntimesTool extends BaseTool<unknown, 
   static getDescription() { return LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION; }
   static getArgumentSchema() { return buildListAvailableAgentRuntimesParameterSchema(); }
 
+  constructor(
+    config?: ToolConfig,
+    /** The host's discovery for `node`; `null` for an unbound instance, which answers as a host without remote collaboration. */
+    private readonly peerDiscovery: PeerDiscoveryAccess | null = null,
+  ) { super(config); }
+
   protected async _execute(_context: unknown, args: Record<string, unknown> = {}): Promise<string> {
-    const report = await listAvailableAgentRuntimes(undefined, args.runtime);
+    const report = await listAvailableAgentRuntimesFor(args, this.peerDiscovery?.() ?? REMOTE_COLLABORATION_OFF_DISCOVERY);
     if (typeof report === "string") throw new Error(report);
     if (!report) throw new Error(LIST_AVAILABLE_AGENT_RUNTIMES_UNAVAILABLE);
     return toToolResultJson(report);
@@ -48,4 +58,11 @@ export const ensureListAvailableAgentRuntimesToolRegistered = (): ToolDefinition
   );
   defaultToolRegistry.registerTool(definition);
   return definition;
+};
+
+export const createBoundListAvailableAgentRuntimesTool = (peerDiscovery: PeerDiscoveryAccess): AutoByteusListAvailableAgentRuntimesTool => {
+  const definition = ensureListAvailableAgentRuntimesToolRegistered();
+  const tool = new AutoByteusListAvailableAgentRuntimesTool(undefined, peerDiscovery);
+  tool.definition = definition;
+  return tool;
 };

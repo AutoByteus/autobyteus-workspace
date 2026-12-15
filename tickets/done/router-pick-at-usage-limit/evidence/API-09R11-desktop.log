@@ -1,0 +1,144 @@
+API-09R11 E1 2026-12-15 macOS arm64, clean unsigned package fb78d01af3. See API-00R11-build.log for clean(). No credentials. No provisioned device. Test doubles at provider and Codex CLI only.
+Start autobyteus-web/tests/e2e/fixtures/switch-settings-model.mjs startSwitchModel() on loopback; model = key + ":lmstudio@" + new URL(origin).host.
+clean pnpm --silent isolated-app start --from-worktree
+Verified executable within scratch clean11, instanceId iso-50519-dd3f, ownsDataRoot true. Only the newly allocated disposable server root configured: LMSTUDIO_HOSTS loopback, OLLAMA_HOSTS unused port, CODEX_APP_SERVER_COMMAND <clone>/autobyteus-server-ts/tests/fixtures/codex-usage-limit-app-server.mjs, CODEX_FAKE_MODEL gpt-e2e, state limit reported:false, reset +1h and own turns file. No real model.
+clean pnpm --silent isolated-app restart iso-50519-dd3f
+Project browser-automation CLI attach-only to own control port 50519; health-check, list-tabs one renderer. Backend 127.0.0.1:50520. GraphQL from that renderer:
+async ({graphqlUrl,workspaceRootPath})=>{
+  const gql=async(query,variables={})=>{
+    const r=await fetch(graphqlUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables})});
+    if(!r.ok) throw Error('GraphQL '+r.status);
+    const {errors,data}=await r.json(); if(errors) throw Error(errors[0].message); return data;
+  };
+  const models=(await gql('mutation{reloadProviderModelCatalog(providerId:"LMSTUDIO",runtimeKind:"autobyteus"){llmModels{modelIdentifier}}}')).reloadProviderModelCatalog.llmModels;
+  const m=models.find(x=>x.modelIdentifier.startsWith('editor-820:lmstudio@127.0.0.1:'))?.modelIdentifier;
+  if(!m) throw Error('loopback LMStudio fixture missing');
+  const launch=await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}',{m});
+  await gql('mutation{setModelRoutingEnabled(enabled:true)}');
+  const auto=await gql('mutation{setModelRoutingAutoApprove(enabled:false)}');
+  if(!auto.setModelRoutingAutoApprove.active || auto.setModelRoutingAutoApprove.autoApprove) throw Error('router not active in manual mode');
+  const runtimeKind='codex_app_server', llmModelIdentifier='gpt-e2e';
+  const agentDefinitionId=(await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',{i:{name:'Packaged reviewer',role:'editor',description:'Fixture only',instructions:'Review.',toolNames:[],defaultLaunchConfig:{runtimeKind,llmModelIdentifier,llmConfig:null}}})).createAgentDefinition.id;
+  const c=(await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',{i:{agentDefinitionId,workspaceRootPath,autoExecuteTools:true,runtimeKind,llmModelIdentifier}})).createAgentRun;
+  if(!c.success) throw Error(c.message);
+  location.hash='/chat?id='+c.runId;
+  return {m,launch,auto,c};
+}
+setup {
+  "m": "editor-820:lmstudio@127.0.0.1:50510",
+  "launch": {
+    "setModelRouterLaunch": {
+      "enabled": true,
+      "autoApprove": false,
+      "timeLimitMinutes": 10,
+      "routerLaunch": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "editor-820:lmstudio@127.0.0.1:50510",
+        "llmConfig": null
+      },
+      "active": true,
+      "reasonCode": null,
+      "reasonParams": {},
+      "reasonText": null,
+      "agentRunId": null
+    }
+  },
+  "auto": {
+    "setModelRoutingAutoApprove": {
+      "enabled": true,
+      "autoApprove": false,
+      "timeLimitMinutes": 10,
+      "routerLaunch": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "editor-820:lmstudio@127.0.0.1:50510",
+        "llmConfig": null
+      },
+      "active": true,
+      "reasonCode": null,
+      "reasonParams": {},
+      "reasonText": null,
+      "agentRunId": null
+    }
+  },
+  "c": {
+    "success": true,
+    "message": "Agent run created successfully.",
+    "runId": "packaged_reviewer_67bbcab942104856848396f800fe0aa1"
+  }
+}
+type [
+  {
+    "ok": true,
+    "action": "type",
+    "target": {
+      "selector": "textarea[aria-label=Message]"
+    },
+    "length": 25
+  },
+  "Please review this draft.",
+  [
+    [
+      "Send message",
+      "Send message",
+      false
+    ]
+  ]
+]
+send {
+  "ok": true,
+  "action": "click",
+  "target": {
+    "selector": "button[aria-label='Send message']"
+  }
+}
+open {
+  "ok": true,
+  "action": "click",
+  "target": {
+    "text": "Switch model"
+  }
+}
+picker "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nIntegrations\nWorkspaces\nspace\nPR\nPackaged reviewer\n(1)\nPlease review this draft.\nnow\nSettings\nPR\nPlease review this draft.\nError\nYou\nPlease review this draft.\nPR\nPackaged reviewer\n\nCodex App Server usage limit reached\n\nSwitch the model, or continue later.\n\nContinue\nSwitch model\nModel\neditor-820:lmstudio@127.0.0.1:50510\nAutoByteus\nSuggested\nThinking\nNot available for this model\n\nProposed by the Model Router: The editor has capacity.\n\nCancel\nSwitch and continue\nShow the runtime’s message\nContext Files (0)\n(drag, paste, or upload)"
+switch {
+  "ok": true,
+  "action": "click",
+  "target": {
+    "text": "Switch and continue"
+  }
+}
+end "Chat\nAgents\nAgent Teams\nAgent Orgs\nProjects\nApplications\nSkills\nMemory\nNodes\nIntegrations\nWorkspaces\nspace\nPR\nPackaged reviewer\n(1)\nPlease review this draft.\nnow\nSettings\nPR\nPlease review this draft.\nIdle\nYou\nPlease review this draft.\nPR\nPackaged reviewer\n\nCodex App Server usage limit reached\n\nSwitch the model, or continue later.\n\nShow the runtime’s message\nAgent runtime changed\n\nAgent runtime changed from Codex App Server (gpt-e2e) to AutoByteus (editor-820:lmstudio@127.0.0.1:50510).\n\nContinued after an error\n\nContinue the task where it was left off.\n\nShow the full message\nPR\nPackaged reviewer\n\nReview complete.\n\nContext Files (0)\n(drag, paste, or upload)"
+verified "continued once, no open Continue"
+One synthetic Codex input. Exactly one switches_active.jsonl line; asserted person/model_router/accepted true/switched:
+{
+  at: '2026-12-15T17:24:56.423Z',
+  agentRunId: 'packaged_reviewer_67bbcab942104856848396f800fe0aa1',
+  agentDefinitionId: 'packaged-reviewer',
+  from: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' },
+  to: {
+    runtimeKind: 'autobyteus',
+    llmModelIdentifier: 'editor-820:lmstudio@127.0.0.1:50510',
+    llmConfig: {}
+  },
+  chosenBy: 'person',
+  reason: null,
+  routerFailure: null,
+  outcome: 'switched',
+  proposedBy: 'model_router',
+  accepted: true
+}
+clean pnpm --silent isolated-app stop iso-50519-dd3f
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "stop",
+  "result": {
+    "instanceId": "iso-50519-dd3f",
+    "wasRunning": true,
+    "forced": true,
+    "dataRootRemoved": true,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+    "logPath": null
+  }
+}
+clean pnpm --silent isolated-app list: instance absent. Own provider stopped.

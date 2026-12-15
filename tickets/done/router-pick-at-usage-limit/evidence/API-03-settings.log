@@ -1,0 +1,138 @@
+API-03 UL-20/21 E1 built cb7ab28b17 2026-12-15. Scripted AGY + LM Studio and Codex. Command as API-03-manual except filter "UL-2[01] ".
+     × UL-21 restart while asking: after 40 s history is ready and the tap has no stored proposer 68522ms
+ FAIL  tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts > A usage limit switches the run's runtime (built server, scripted Codex and AutoByteus) > UL-21 restart while asking: after 40 s history is ready and the tap has no stored
+Error: Timed out after 60000 ms waiting for restored card
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 24 skipped (26)
+   Duration  85.02s (transform 651ms, setup 461ms, import 461ms, tests 83.06s, environment 0ms)
+{
+  "seen": [
+    {
+      "runId": "editor_935b45_fc7bfa2ddbcb435f878a963f1b745f79",
+      "firstTurnEffort": "high",
+      "records": [
+        {
+          "at": "2026-12-15T12:25:26.201Z",
+          "agentRunId": "editor_935b45_fc7bfa2ddbcb435f878a963f1b745f79",
+          "agentDefinitionId": "editor-935b45",
+          "from": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "agy-limited"
+          },
+          "to": {
+            "runtimeKind": "codex_app_server",
+            "llmModelIdentifier": "gpt-e2e",
+            "llmConfig": {
+              "reasoning_effort": "high"
+            }
+          },
+          "chosenBy": "person",
+          "reason": null,
+          "routerFailure": null,
+          "outcome": "switched",
+          "proposedBy": "model_router",
+          "accepted": false
+        }
+      ]
+    },
+    {
+      "runId": "editor_935b45_1ebee192a63c413a97b7a953034e6843",
+      "firstTurnEffort": "low",
+      "records": [
+        {
+          "at": "2026-12-15T12:25:28.850Z",
+          "agentRunId": "editor_935b45_1ebee192a63c413a97b7a953034e6843",
+          "agentDefinitionId": "editor-935b45",
+          "from": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "agy-limited"
+          },
+          "routerFailure": null,
+          "to": {
+            "runtimeKind": "codex_app_server",
+            "llmModelIdentifier": "gpt-e2e",
+            "llmConfig": {
+              "reasoning_effort": "low"
+            }
+          },
+          "chosenBy": "model_router",
+          "reason": "A short edit needs little reasoning.",
+          "outcome": "switched"
+        }
+      ]
+    }
+  ],
+  "nextFeedback": [
+    "  - 2026-12-15 12:25 UTC: antigravity_cli / agy-limited → codex_app_server / gpt-e2e {\"reasoning_effort\":\"high\"}, chosen by the person (you proposed it; the person chose another) (switched)"
+  ]
+}
+UL-21 corrected reconnect: read nested AGENT_STREAM_SNAPSHOT.frames. Same command filter "UL-21 ".
+ Test Files  1 passed (1)
+      Tests  1 passed | 25 skipped (26)
+   Duration  48.03s (transform 206ms, setup 124ms, import 210ms, tests 47.19s, environment 0ms)
+{
+  "runId": "analyst_400d54_262651d9639c436ab604e749c6d7aee4",
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:58235",
+      "llmConfig": {}
+    }
+  },
+  "during": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:58235",
+      "llmConfig": {}
+    }
+  },
+  "elapsedMs": 5628,
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:58235",
+      "llmConfig": {}
+    }
+  },
+  "readyMs": 40481,
+  "result": {
+    "agent_run_id": "analyst_400d54_262651d9639c436ab604e749c6d7aee4",
+    "turn_id": "fake-thread-35920-1-turn-35920-1",
+    "outcome": "accepted",
+    "reason": null
+  },
+  "records": [
+    {
+      "at": "2026-12-15T12:28:06.181Z",
+      "agentRunId": "analyst_400d54_262651d9639c436ab604e749c6d7aee4",
+      "agentDefinitionId": "analyst-400d54",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:58235",
+        "llmConfig": {}
+      },
+      "chosenBy": "person",
+      "reason": null,
+      "routerFailure": null,
+      "outcome": "switched",
+      "proposedBy": null,
+      "accepted": null
+    }
+  ]
+}

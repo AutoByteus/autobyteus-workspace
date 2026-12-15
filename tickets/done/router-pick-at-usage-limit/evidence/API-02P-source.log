@@ -1,0 +1,47 @@
+API-02P · 2026-12-15 · 88ee610ef6 product / 9fbb7e300a + temporary probe, E1
+At worktree root, extract the source below into autobyteus-server-ts/tests/unit/remote-collaboration/remote-collaboration/partial-771.test.ts, then:
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/remote-collaboration/remote-collaboration/partial-771.test.ts --no-watch
+Raw: /private/tmp/771-api.KWuxcXXJ/probe.log (temporary); excerpts:
+peer {"accepted":false,"code":"NO_DEFAULT_RUNTIME","message":"There is no default runtime configured for the target agent team Partial Crew","target":{"kind":"agent_team","name":"Partial Crew"},"modelRouting":{"state":"off"},"needsLaunch":[{"address":"/editor","name":"editor","why":"no_usable_default","detail":"There is no default runtime configured for the target agent team Partial Crew","suggestion":null},{"address":"/writer","name":"writer","why":"no_usable_default","detail":"There is no default runtime configured for the target agent team Partial Crew","suggestion":null}]}
+outcome {"delegated":false,"message":"There is no default runtime configured for the target agent team Partial Crew on node \"beta\", and Model Routing is off on node \"beta\".","launchNeeded":{"node":"beta","needsLaunch":[{"address":"/editor","name":"editor","why":"no_usable_default","detail":"There is no default runtime configured for the target agent team Partial Crew","suggestion":null},{"address":"/writer","name":"writer","why":"no_usable_default","detail":"There is no default runtime configured for the target agent team Partial Crew","suggestion":null}]}} tool {"delegated":false,"message":"There is no default runtime configured for the target agent team Partial Crew on node \"beta\", and Model Routing is off on node \"beta\"."}
+AssertionError: expected 'There is no default runtime configure…' to match /editor/
+AssertionError: expected 'There is no default runtime configure…' to match /writer/
+      Tests  1 failed (1)
+   Duration  1.05s (transform 375ms, setup 139ms, import 428ms, tests 8ms, environment 0ms)
+--- temporary diagnostic source ---
+import {it,expect} from "vitest";
+import { CollaboratorLaunchResolver } from "../../../../src/agent-collaboration/collaborators/collaborator-launch-resolver.js";
+import { RemoteDelegationReceiver } from "../../../../src/remote-collaboration/inbound/remote-delegation-receiver.js";
+import { PeerClient } from "../../../../src/remote-collaboration/channel/peer-client.js";
+import { RemoteDelegation } from "../../../../src/agent-collaboration/execution/remote/remote-delegation.js";
+import { TaskDelegation } from "../../../../src/agent-collaboration/execution/task/task-delegation.js";
+import { toDelegateTaskResult } from "../../../../src/agent-tools/task-delegation/task-delegation-tool-serialization.js";
+it("DEC-021: return both uncovered member names to delegator",async()=>{
+  const plan={name:"Partial Crew",kind:"agent_team",address:"/partial_crew",teamDefault:null,coordinatorAddress:"/lead",
+    members:["lead","editor","writer"].map(name=>({name,address:"/"+name,agentDefinitionId:name,agentDefault:null}))};
+  const resolver=new CollaboratorLaunchResolver({
+    usability:{check:async()=>({verdicts:[],inherited:null})},
+    choiceCheck:{check:async({chooser,requests})=>({launchNotes:[],launches:new Map(requests.map(({key,named,request})=>[key,{chooser,named,launch:request}]))})}
+  } as any);
+  const beta=new RemoteDelegationReceiver({admission:()=>({catalogDefinitionAt:async()=>plan,
+    catalogTaskSourceOf:async(_,q)=>resolver.resolve([plan],{kind:"defaults_only",autoExecuteTools:true,workspaceRootPath:null},q.work,q.choice)}),
+    suggestions:{fallbackLaunch:async()=>null}} as any);
+  const peer=async()=>({name:"beta",nodeId:"beta",paired:true});
+  const client=new PeerClient({peers:{findByName:peer,findByNodeId:peer},ownNodeId:async()=>"alpha",
+    connector:{target:async()=>({url:"http://beta.invalid"})}, signer:{headers:()=>({})},
+    fetch:async(_,init)=>{const answer=await beta.start(JSON.parse(init.body),{} as any);
+      console.log("peer",JSON.stringify(answer));return Response.json({...answer,nodeId:"beta"})}} as any);
+  const channel=()=>client;
+  const delegation=new TaskDelegation({channel,tasks:()=>({assertResourceDataReadable(){}}),tree:()=>({currentTaskOf:()=>null}),
+    outgoing:{send:async()=>({ok:true,files:[]})}} as any);
+  const alpha=new RemoteDelegation({channel,delegation} as any);
+  const outcome=await alpha.delegate({node:"beta",recipient_address:plan.address,description:"Check the release note."},
+    {sender:{memberAddress:"/sender",agentRunId:"sender"},senderRun:{rootRunId:"sender",rootSubjectKind:"agent"}} as any,
+    {whole:null,members:[{name:"lead",request:{runtime:"antigravity_cli",model:"gemini-3.8-flash-low"}}]} as any);
+  const result=toDelegateTaskResult(outcome);
+  console.log("outcome",JSON.stringify(outcome),"tool",JSON.stringify(result));
+  expect(outcome.launchNeeded.needsLaunch.map(n=>n.address)).toEqual(["/editor","/writer"]);
+  expect(result).not.toHaveProperty("pending_start_id");
+  expect.soft(result.message).toMatch(/editor/);
+  expect.soft(result.message).toMatch(/writer/);
+});

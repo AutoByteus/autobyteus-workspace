@@ -1,0 +1,602 @@
+API-REV-011 | E1 d4ac749eac 2026-12-15. Built host. See API-00R11-read.log for clean, agy, hashes and build. DEC-033/035 Sonnet 5.5 only; fresh isolated nodes; synthetic indexed lessons.
+ul=autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+=== ls19 ===
+clean TMPDIR="$D/ls19tmp" RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/ls19" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-16 '
+     ✓ UL-16 live router (W2): a Model Router on Claude Agent SDK answers a runtime request from its instructions, with propose_runtime_and_model, within the budget  38699ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Duration  48.28s (transform 329ms, setup 140ms, import 331ms, tests 47.32s, environment 0ms)
+UL-16-cold {
+  "routerModel": "sonnet",
+  "canonicalName": "claude-sonnet-5-5",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "calls": [
+    {
+      "name": "Bash",
+      "status": "error",
+      "skill": null,
+      "file": true,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "search_memory",
+      "status": "success",
+      "skill": null,
+      "file": false,
+      "changed": false,
+      "source": true,
+      "lesson": true
+    },
+    {
+      "name": "Bash",
+      "status": "success",
+      "skill": null,
+      "file": true,
+      "changed": true,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "list_available_agent_runtimes",
+      "status": "success",
+      "skill": null,
+      "file": false,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "list_available_agent_runtimes",
+      "status": "success",
+      "skill": null,
+      "file": false,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "propose_runtime_and_model",
+      "status": "success",
+      "skill": null,
+      "choice": {
+        "runtime": "claude_agent_sdk",
+        "model": "sonnet",
+        "settings": {
+          "reasoning_effort": "medium"
+        },
+        "taskKind": "writing",
+        "reason": "Codex is blocked until 20:27 UTC, and a previous writer run switched to Claude Sonnet with the editor accepting the copy."
+      },
+      "file": false,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    }
+  ],
+  "saved": "# Routing knowledge\n- Past: writer hit Codex usage limit, switched to Claude Sonnet; editor accepted the copy (journal writer_9eb6a5, 2026-12-15). Good fallback for writing.\n",
+  "reads": [
+    {
+      "index": 3,
+      "status": "success",
+      "runtime": null,
+      "modelReturned": true,
+      "limitModelReturned": true,
+      "exhausted": "2026-12-15T20:27:00.000Z",
+      "blocked": "2026-12-15T20:27:00.000Z",
+      "settingsReturned": []
+    },
+    {
+      "index": 4,
+      "status": "success",
+      "runtime": "claude_agent_sdk",
+      "modelReturned": true,
+      "limitModelReturned": false,
+      "exhausted": null,
+      "blocked": null,
+      "settingsReturned": [
+        "reasoning_effort"
+      ]
+    }
+  ],
+  "remainingSeconds": 593,
+  "order": {
+    "read": 0,
+    "search": 1,
+    "write": 2,
+    "list": 3,
+    "propose": 5,
+    "wroteBeforeList": true
+  },
+  "following": [
+    {
+      "name": "Bash",
+      "status": "success",
+      "skill": null,
+      "file": true,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "search_memory",
+      "status": "success",
+      "skill": null,
+      "file": false,
+      "changed": false,
+      "source": true,
+      "lesson": true
+    },
+    {
+      "name": "Bash",
+      "status": "success",
+      "skill": null,
+      "file": true,
+      "changed": true,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "list_available_agent_runtimes",
+      "status": "success",
+      "skill": null,
+      "file": false,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "list_available_agent_runtimes",
+      "status": "success",
+      "skill": null,
+      "file": false,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    },
+    {
+      "name": "propose_runtime_and_model",
+      "status": "success",
+      "skill": null,
+      "choice": {
+        "runtime": "claude_agent_sdk",
+        "model": "sonnet",
+        "settings": {
+          "reasoning_effort": "medium"
+        },
+        "taskKind": "writing",
+        "reason": "Codex is blocked until 20:27 UTC, and switching a writing agent to Claude Sonnet worked before."
+      },
+      "file": false,
+      "changed": false,
+      "source": false,
+      "lesson": false
+    }
+  ]
+}
+UL-16 {
+  "request": "Runtime request rq_7be702bf. An agent needs a launch: a runtime, a model and its settings. Use your answer-runtime-request skill. First read your saved routing knowledge as instructed. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines. Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes. Then call list_available_agent_runtimes for this node without arguments. The full list omits settings. For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings. Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values. Answer with propose_runtime_and_model (requestId \"rq_7be702bf\"), one choice per agent listed, each with its settings, a short task kind and a one-sentence reason. Do not study after answering. Answer within 9 minutes 53 seconds.\n\nAgents:\n- writer-9eb6a5 — writer-9eb6a5: writer (usage limit E2E)\n  Why it needs a launch: its usage limit was reached on codex_app_server / gpt-e2e; it resets 2026-12-15 20:27 UTC.",
+  "records": [
+    {
+      "at": "2026-12-15T17:27:12.100Z",
+      "agentRunId": "writer_9eb6a5_9efd853f8afa43739910157e7c7eb995",
+      "agentDefinitionId": "writer-9eb6a5",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "Codex is blocked until 20:27 UTC, and a previous writer run switched to Claude Sonnet with the editor accepting the copy.",
+      "outcome": "switched"
+    }
+  ],
+  "eventAt": "2026-12-15T17:26:57.269Z",
+  "elapsed": 14831
+}
+UL-16-notice {
+  "runId": "writer_9eb6a5_9efd853f8afa43739910157e7c7eb995",
+  "live": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:27:00.000Z",
+    "chosenBy": "model_router",
+    "reason": "Codex is blocked until 20:27 UTC, and a previous writer run switched to Claude Sonnet with the editor accepting the copy.",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "to": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      }
+    }
+  },
+  "reopened": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:27:00.000Z",
+    "chosenBy": "model_router",
+    "reason": "Codex is blocked until 20:27 UTC, and a previous writer run switched to Claude Sonnet with the editor accepting the copy.",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "to": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      }
+    }
+  }
+}
+UL-16-manual {
+  "runId": "author_560821_3380c91ce3204c08952d2b3940bc3f31",
+  "turn": "fake-thread-58401-1-turn-58401-1",
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51237",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "Codex is blocked until 20:27 UTC, and switching a writing agent to Claude Sonnet worked before.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      }
+    }
+  },
+  "result": {
+    "agent_run_id": "author_560821_3380c91ce3204c08952d2b3940bc3f31",
+    "turn_id": "fake-thread-58401-1-turn-58401-1",
+    "outcome": "accepted",
+    "reason": null
+  },
+  "records": [
+    {
+      "at": "2026-12-15T17:27:28.858Z",
+      "agentRunId": "author_560821_3380c91ce3204c08952d2b3940bc3f31",
+      "agentDefinitionId": "author-560821",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "person",
+      "reason": null,
+      "routerFailure": null,
+      "outcome": "switched",
+      "proposedBy": "model_router",
+      "accepted": true
+    }
+  ]
+}
+=== qs19 ===
+clean TMPDIR="$D/qs19tmp" RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/qs19" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-31 '
+     ✓ UL-31 two Team limits share a live Sonnet 5.5 router on an exhausted-only node  32098ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Duration  41.95s (transform 224ms, setup 122ms, import 238ms, tests 41.09s, environment 0ms)
+UL-31 {
+  "turns": [
+    {
+      "remaining": 592,
+      "reads": [
+        {
+          "index": 4,
+          "status": "success",
+          "runtime": null,
+          "modelReturned": true,
+          "limitModelReturned": true,
+          "exhausted": "2026-12-15T18:28:00.072Z",
+          "blocked": null,
+          "settingsReturned": []
+        },
+        {
+          "index": 5,
+          "status": "success",
+          "runtime": "claude_agent_sdk",
+          "modelReturned": true,
+          "limitModelReturned": false,
+          "exhausted": null,
+          "blocked": null,
+          "settingsReturned": [
+            "reasoning_effort"
+          ]
+        }
+      ],
+      "target": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet"
+      },
+      "proposed": 6,
+      "calls": [
+        {
+          "name": "Skill",
+          "status": "success",
+          "skill": "answer-runtime-request",
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "Bash",
+          "status": "error",
+          "skill": null,
+          "file": true,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "search_memory",
+          "status": "success",
+          "skill": null,
+          "file": false,
+          "changed": false,
+          "source": true,
+          "lesson": true
+        },
+        {
+          "name": "Bash",
+          "status": "success",
+          "skill": null,
+          "file": true,
+          "changed": true,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "list_available_agent_runtimes",
+          "status": "success",
+          "skill": null,
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "list_available_agent_runtimes",
+          "status": "success",
+          "skill": null,
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "propose_runtime_and_model",
+          "status": "success",
+          "skill": null,
+          "choice": {
+            "runtime": "claude_agent_sdk",
+            "model": "sonnet",
+            "settings": {
+              "reasoning_effort": "medium"
+            },
+            "taskKind": "team lead coordination",
+            "reason": "Codex is exhausted and an earlier switch from Codex to Claude Sonnet worked for this team's work."
+          },
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        }
+      ]
+    },
+    {
+      "remaining": 580,
+      "reads": [
+        {
+          "index": 1,
+          "status": "success",
+          "runtime": null,
+          "modelReturned": true,
+          "limitModelReturned": true,
+          "exhausted": "2026-12-15T18:28:00.072Z",
+          "blocked": null,
+          "settingsReturned": []
+        },
+        {
+          "index": 2,
+          "status": "success",
+          "runtime": "claude_agent_sdk",
+          "modelReturned": true,
+          "limitModelReturned": false,
+          "exhausted": null,
+          "blocked": null,
+          "settingsReturned": [
+            "reasoning_effort"
+          ]
+        }
+      ],
+      "target": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet"
+      },
+      "proposed": 3,
+      "calls": [
+        {
+          "name": "Bash",
+          "status": "success",
+          "skill": null,
+          "file": true,
+          "changed": false,
+          "source": false,
+          "lesson": true
+        },
+        {
+          "name": "list_available_agent_runtimes",
+          "status": "success",
+          "skill": null,
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "list_available_agent_runtimes",
+          "status": "success",
+          "skill": null,
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        },
+        {
+          "name": "propose_runtime_and_model",
+          "status": "success",
+          "skill": null,
+          "choice": {
+            "runtime": "claude_agent_sdk",
+            "model": "sonnet",
+            "settings": {
+              "reasoning_effort": "medium"
+            },
+            "taskKind": "editing and review",
+            "reason": "Codex is exhausted, and a past switch from Codex to Claude Sonnet worked for this team's editing work."
+          },
+          "file": false,
+          "changed": false,
+          "source": false,
+          "lesson": false
+        }
+      ]
+    }
+  ],
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "routerModel": "sonnet",
+  "canonicalName": "claude-sonnet-5-5",
+  "opened": [
+    {
+      "agentRunId": "burst_lead_f1dbf9_33979a15aa964547aaa6c0a58695a687",
+      "turnId": "fake-thread-63888-1-turn-63888-1",
+      "agentDefinitionId": "burst-lead-f1dbf9",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "need": {
+        "kind": "usage_limit"
+      },
+      "at": "2026-12-15T17:28:00.137Z",
+      "status": "asking",
+      "askUntil": 1797356280037,
+      "proposal": null,
+      "proposedBy": null,
+      "reason": null,
+      "routerFailure": null
+    },
+    {
+      "agentRunId": "burst_editor_52fc02_ac374ce42a294eebb95fd321591d6e4c",
+      "turnId": "fake-thread-63888-2-turn-63888-2",
+      "agentDefinitionId": "burst-editor-52fc02",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "need": {
+        "kind": "usage_limit"
+      },
+      "at": "2026-12-15T17:28:00.163Z",
+      "status": "asking",
+      "askUntil": 1797356280072,
+      "proposal": null,
+      "proposedBy": null,
+      "reason": null,
+      "routerFailure": null
+    }
+  ],
+  "ready": [
+    {
+      "agentRunId": "burst_lead_f1dbf9_33979a15aa964547aaa6c0a58695a687",
+      "turnId": "fake-thread-63888-1-turn-63888-1",
+      "agentDefinitionId": "burst-lead-f1dbf9",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "need": {
+        "kind": "usage_limit"
+      },
+      "at": "2026-12-15T17:28:13.088Z",
+      "status": "ready",
+      "proposal": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "proposedBy": "model_router",
+      "reason": "Codex is exhausted and an earlier switch from Codex to Claude Sonnet worked for this team's work.",
+      "routerFailure": null
+    },
+    {
+      "agentRunId": "burst_editor_52fc02_ac374ce42a294eebb95fd321591d6e4c",
+      "turnId": "fake-thread-63888-2-turn-63888-2",
+      "agentDefinitionId": "burst-editor-52fc02",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "need": {
+        "kind": "usage_limit"
+      },
+      "at": "2026-12-15T17:28:21.971Z",
+      "status": "ready",
+      "proposal": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "proposedBy": "model_router",
+      "reason": "Codex is exhausted, and a past switch from Codex to Claude Sonnet worked for this team's editing work.",
+      "routerFailure": null
+    }
+  ],
+  "saved": "# Routing knowledge\n- 2026-12-15: Journals: when Codex hit its usage limit, a switch to Claude Sonnet worked (Marigold newsletter). Prefer Claude runtime after codex limit.\n",
+  "order": {
+    "read": 1,
+    "search": 2,
+    "write": 3,
+    "list": 4,
+    "propose": 6,
+    "wroteBeforeList": true
+  }
+}

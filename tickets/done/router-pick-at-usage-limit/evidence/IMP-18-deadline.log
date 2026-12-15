@@ -1,0 +1,36 @@
+# IMP-18-deadline | 2026-12-15 | macOS Node 22.23.1 pnpm 10.28.2 | IR-004 cb7ab28b17 (unit tests on same staged source)
+# E1 env -i PATH HOME=<private temp> USER TMPDIR LANG=en_US.UTF-8; no live provider
+# Before 4e6d6fa6aa: pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/usage-limit-router-deadline.test.ts --no-watch
+# After: pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing tests/unit/run-events/usage-limit-listener.test.ts tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts --no-watch
+# Raw: /tmp/771ir4red, /tmp/771ir4green
+
+Before:
+{"phase":"silent","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"no valid answer within 40 seconds"}
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":false,"storedMs":41000,"elapsed":41000,"routerFailure":"the Model Router was busy"}
+AssertionError: expected null to match object { proposedBy: 'node_fallback', …(1) }
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Duration  930ms (transform 264ms, setup 139ms, import 250ms, tests 37ms, environment 0ms)
+
+After:
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 135ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 80ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 25ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (6 tests) 37ms
+{"phase":"silent","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"no valid answer by the usage-limit deadline"}
+{"phase":"starting","before":"asking","atClose":"ready","storedAtClose":true,"storedMs":35000,"elapsed":41000,"routerFailure":"the Model Router agent did not start in time"}
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 31ms
+ ✓ tests/unit/run-events/usage-limit-listener.test.ts (15 tests) 28ms
+ ✓ tests/unit/model-routing/model-router.test.ts (12 tests) 27ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 16ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 14ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 9ms
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts (7 tests) 15ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (4 tests) 23ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (8 tests) 8ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (9 tests) 16ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (4 tests) 10ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 5ms
+ Test Files  16 passed (16)
+      Tests  111 passed (111)
+   Duration  5.20s (transform 670ms, setup 885ms, import 1.62s, tests 477ms, environment 1ms)

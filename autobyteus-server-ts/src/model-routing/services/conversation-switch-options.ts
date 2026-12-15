@@ -1,8 +1,19 @@
 import { agentRuntimeName, switchableModels } from "@autobyteus/agent-presentation-contracts";
-import type { ApplicationAgentModelRef, ApplicationAgentSwitchOptions } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentModelChoice, ApplicationAgentModelRef, ApplicationAgentSwitchOptions } from "@autobyteus/application-sdk-contracts";
 import type {
   AvailableAgentRuntimesReport, AvailableModel, ExternalAgentRuntimeEntry,
 } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+import type { PersonSwitchRecorder } from "./person-switch-recorder.js";
+import { SwitchingNotComposed } from "./switch-proposals-binding.js";
+import type { RunRootRef } from "./switch-proposals.js";
+
+type FailedConversationTurn = Readonly<{
+  root: RunRootRef;
+  agentRunId: string;
+  turnId: string;
+  agentDefinitionId: string;
+  failed: ApplicationAgentModelRef;
+}>;
 
 /** What switching reads from the node; each composition root says where from. */
 export type ConversationSwitchSources = Readonly<{
@@ -13,7 +24,8 @@ export type ConversationSwitchSources = Readonly<{
     readRuntime(runtimeKind: string): Promise<ExternalAgentRuntimeEntry | null>;
   }>;
   /** The product's pick of where a failed turn's agent could continue; `null` when nothing fits. */
-  suggest(agentDefinitionId: string, failed: ApplicationAgentModelRef): Promise<ApplicationAgentModelRef | null>;
+  proposals: Readonly<{ proposalFor(turn: FailedConversationTurn): Promise<ApplicationAgentModelChoice | null> }>;
+  switchRecorder: Pick<PersonSwitchRecorder, "record">;
 }>;
 
 const modelsOfEntry = (entry: AvailableAgentRuntimesReport["agentRuntimes"][number]): readonly AvailableModel[] =>
@@ -34,10 +46,10 @@ export class ConversationSwitchOptions {
    * `failed`: the failed turn's launch, left out of the list, and what the suggestion is for; `null`: nothing failed, so the
    * current model is listed and nothing is suggested. A suggestion that is not in the list is not given.
    */
-  async read(input: Readonly<{ agentDefinitionId: string; failed: ApplicationAgentModelRef | null }>): Promise<ApplicationAgentSwitchOptions> {
+  async read(input: FailedConversationTurn | Readonly<{ failed: null }>): Promise<ApplicationAgentSwitchOptions> {
     const [report, suggestion] = await Promise.all([
       this.sources.runtimes.readWithSettings(),
-      input.failed ? this.suggestionFor(input.agentDefinitionId, input.failed) : null,
+      input.failed ? this.suggestionFor(input) : null,
     ]);
     const settings = new Map(report.agentRuntimes.flatMap((entry) =>
       modelsOfEntry(entry).map((model) => [keyOf(entry.runtime, model.id), model.settings] as const)));
@@ -56,7 +68,7 @@ export class ConversationSwitchOptions {
       keyOf(model.runtimeKind, model.llmModelIdentifier) === keyOf(suggestion.runtimeKind, suggestion.llmModelIdentifier));
     return {
       models,
-      suggested: listed ? { runtimeKind: suggestion.runtimeKind, llmModelIdentifier: suggestion.llmModelIdentifier, llmConfig: null } : null,
+      suggested: listed ? suggestion : null,
     };
   }
 
@@ -72,10 +84,11 @@ export class ConversationSwitchOptions {
   }
 
   /** The list is still worth showing without a suggestion. */
-  private async suggestionFor(agentDefinitionId: string, failed: ApplicationAgentModelRef): Promise<ApplicationAgentModelRef | null> {
+  private async suggestionFor(turn: FailedConversationTurn): Promise<ApplicationAgentModelChoice | null> {
     try {
-      return await this.sources.suggest(agentDefinitionId, failed);
+      return await this.sources.proposals.proposalFor(turn);
     } catch (error) {
+      if (error instanceof SwitchingNotComposed) throw error;
       console.warn(`[conversation-switch] no model could be suggested: ${String(error)}`);
       return null;
     }

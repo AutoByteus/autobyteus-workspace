@@ -1,0 +1,12 @@
+API-08R11-schema | macOS 2026-12-15 | API-REV-011 delegation schema E1 0c22e881d4, see API-00R11-build.log clean function
+clean nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/integration/agent-tools/mcp/delegation-runtime-schema.integration.test.ts --no-watch --maxWorkers=1
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Duration  1.36s (transform 338ms, setup 137ms, import 539ms, tests 167ms, environment 0ms)
+0e21557f80
+clean node --check autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+git diff --check 9498dbb4fc..0e21557f80 -- autobyteus-{server-ts,web}/tests
+clean pnpm check:test-catalog
+
+
+check:test-catalog: 3643 test files in 65 groups, 718 folder lines; OK

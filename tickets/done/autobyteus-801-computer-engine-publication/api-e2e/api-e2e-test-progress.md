@@ -1,0 +1,32 @@
+# Progress (UTC)
+- 17:27:58 Recovered tag checkout; digest and four pins matched; found delivery CEL exit 0. Start tag build + vault capability check.
+- 17:29:32 First build lacked prisma bin after interrupted install; completed offline install, pnpm test-vault status built tag OK; vault READY. Next AG-01 Claude SDK Haiku (lowest Claude tier for MCP), AG-02 noVNC control.
+- 17:31:36 AG-01 first turn failed before VM start (20 ms). Retrying with filtered diagnostic; first node stopped, zero VM processes.
+- 17:36:16 AG-01 fresh engine: Haiku invalid package list rejected; corrected create succeeded in 138.747 s. Command result independently confirmed by the test-owned journal; streaming parser missed text. Native tester cannot see test Chrome (cgWindowNotFound); standard RFB test pending.
+- 17:38:16 Start disposable helper with test-only roots; 18:38  up 2 days, 11:26, 9 users, load averages: 25.28 22.57 22.33
+- 17:38:42 AG-01 and AG-02 completed; evidence check passed, native access not proven. Temporary assertion false negative documented. Verified cleanup.
+- 17:38:49 Start image setup; 18:38  up 2 days, 11:27, 9 users, load averages: 23.20 22.34 22.26
+- 17:40:51 PLC Started; 18:40  up 2 days, 11:29, 9 users, load averages: 13.05 18.92 20.92
+- 17:41:07 PLC Completed exit=0       Tests  4 passed (4); 18:41  up 2 days, 11:29, 9 users, load averages: 13.06 18.64 20.78
+- 17:41:07 MIG Started; 18:41  up 2 days, 11:29, 9 users, load averages: 13.06 18.64 20.78
+- 17:41:20 MIG Completed exit=0       Tests  1 passed (1); 18:41  up 2 days, 11:29, 9 users, load averages: 18.26 19.45 21.03
+- 17:41:20 RDC Started; 18:41  up 2 days, 11:29, 9 users, load averages: 18.26 19.45 21.03
+- 17:41:51 RDC Completed exit=0       Tests  3 passed (3); 18:41  up 2 days, 11:30, 9 users, load averages: 17.61 19.13 20.85
+- 17:41:52 Build two test tags from v1.5.17 in test engine; 18:41  up 2 days, 11:30, 9 users, load averages: 17.61 19.13 20.85
+- 17:45:45 DSK Started; 18:45  up 2 days, 11:34, 9 users, load averages: 40.49 27.56 23.90
+- 17:53:09 DSK Completed exit=0       Tests  5 passed | 2 skipped (7); 18:53  up 2 days, 11:41, 9 users, load averages: 25.49 25.18 23.91
+- 17:53:13 Helper stopped; 18:53  up 2 days, 11:41, 9 users, load averages: 24.49 24.97 23.85
+- 17:53:13 RLY Started; 18:53  up 2 days, 11:41, 9 users, load averages: 24.49 24.97 23.85
+- 17:56:01 DSK real-time sweep and stream verified, provider cases gated. Zero containers on disposable helper before removal. RLY fresh node in progress.
+- 17:58:34 RLY Completed exit=0       Tests  7 passed (7); 18:58  up 2 days, 11:47, 9 users, load averages: 48.73 33.28 27.56
+- 17:58:34 Fetch older pins; 18:58  up 2 days, 11:47, 9 users, load averages: 48.73 33.28 27.56
+- 17:58:48 SKL Started; 18:58  up 2 days, 11:47, 9 users, load averages: 47.75 33.79 27.84
+- 17:59:43 RLY passed all seven, no processes. SKL-01 stock expectation stale after 792. Preparing a temporary standalone reproduction using the current exact shape; allow built-in teardown.
+- 18:05:18 Stock SKL-01/03–06 failed, SKL-02 passed. Aborting invalid downstream SKL-07…12: Research was never created, zero records; no VM processes left. Reproduce SKL-01 alone with complete diff, then run all twelve on the test-only copy.
+- 18:05:18 SKL Completed exit=130 ; 19:05  up 2 days, 11:53, 9 users, load averages: 70.47 110.99 77.64
+- 18:06:07 SKLonly Started; 19:06  up 2 days, 11:54, 9 users, load averages: 66.11 103.85 76.91
+- 18:06:17 SKLonly Completed exit=1       Tests  1 failed | 11 skipped (12); 19:06  up 2 days, 11:54, 9 users, load averages: 58.11 100.90 76.18
+- 18:06:17 SKLcheck Started; 19:06  up 2 days, 11:54, 9 users, load averages: 58.11 100.90 76.18
+- 18:06:38 Stock-only reproduction confirmed sole diff +missing:false. Temporary SKLcheck passed setup. Manual stock disk ejected disk6; standalone stock reproduction cleanup also verified.
+- 18:14:26 SKLcheck Completed exit=0       Tests  12 passed (12); 19:14  up 2 days, 12:03, 9 users, load averages: 68.92 58.52 62.55
+- 18:16:03 SKLcheck 12/12 passed. Test disks, temporary homes, runtimes, VM, branch and worktree removed; only original VM 15163 remains. See evidence/cleanup.txt.

@@ -1,0 +1,64 @@
+# IMP-30 | 2026-12-15 macOS Node 22.23.1 IR-006 6ef24ec75f | synthetic picker fixture, no real node or keys
+# cd autobyteus-web && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node /tmp/771ir6-preview.cjs
+# Chrome with isolated page and local routes for the merged SDK's built picker, controls and styles. 390x500. No requests to the network.
+Chrome 159.0.8154.59
+Looking for models that can run now…
+Model / GPT B / Suggested / Codex App Server / Thinking / High / Cancel / Switch and continue
+overflow 0 manual false {"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-b","llmConfig":{"reasoning_effort":"high","speed":"fast"}}
+Looking for models that can run now…
+Model / GPT B / Suggested / Codex App Server / Thinking / High / Cancel / Switch and continue
+overflow 0 manual true {"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-b","llmConfig":{"reasoning_effort":"low","speed":"fast"}}
+# Local fixture used:
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict")
+const { chromium }=require(path.resolve("node_modules/playwright-core"))
+const sdk=path.resolve("../autobyteus-application-frontend-sdk/dist/agent-chat")
+const html=`<!doctype html><meta charset="utf-8"><style>body{font:14px Arial;margin:0}</style><main class="abc-panel"><div style="padding:12px" id="fixture"></div></main>
+<script type="module">
+import {drawPicker,newPicker,loadPicker} from "./model-picker.js"
+import {ensureAgentChatStyles} from "./agent-chat-styles.js"
+ensureAgentChatStyles(document)
+const state=newPicker(null)
+const redraw=()=>document.querySelector("#fixture").replaceChildren(drawPicker({
+ state,key:"test",ariaLabel:"Pick model",submitLabel:"Switch and continue",redraw,onCancel:()=>{},revealList:()=>{},onSubmit:value=>document.body.dataset.result=JSON.stringify(value)
+}))
+redraw()
+const read=new Promise(resolve=>window.release=resolve)
+loadPicker(state,read,redraw)
+</script>`
+async function check(){
+ const browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true})
+ try {
+  console.log("Chrome",browser.version())
+  const page=await browser.newPage({viewport:{width:390,height:500}})
+  page.setDefaultTimeout(4500)
+  page.on("pageerror",err=>console.error(err))
+  await page.route("**/*",route=>{
+   const url=new URL(route.request().url()), name=url.pathname.slice(1)
+   if (url.hostname!=="demo.invalid") return route.abort()
+   if(!name)return route.fulfill({contentType:"text/html",body:html})
+   if(["model-picker.js","switch-controls.js","agent-chat-styles.js"].includes(name))return route.fulfill({contentType:"text/javascript",path:path.join(sdk,name)})
+   return route.abort()
+  })
+  const pick={runtimeKind:"codex_app_server",llmModelIdentifier:"gpt-b",llmConfig:{reasoning_effort:"high",speed:"fast"}}
+  for(const manual of [false,true]){
+   await page.goto("https://demo.invalid/")
+   console.log(await page.getByRole("status").innerText())
+   await page.evaluate(p=>window.release({models:[{...p,modelName:"GPT B",runtimeName:"Codex App Server",providerName:"Codex",settings:[{name:"reasoning_effort",type:"string",values:["low","high"],default:"low"}]}],suggested:p}),pick)
+   const box=page.locator("#fixture")
+   await page.getByText("High",{exact:true}).waitFor()
+   console.log((await box.innerText()).replaceAll("\n"," / "))
+   if(manual){
+    await page.locator(".abc-select-compact").click()
+    await page.getByText("Low",{exact:true}).click()
+   }
+   const overflow=await box.evaluate(el=>el.scrollWidth-el.clientWidth)
+   assert.equal(overflow,0)
+   await box.screenshot({path:"/tmp/771ir6-"+(manual?"edit":"suggested")+".png"})
+   await page.getByText("Switch and continue",{exact:true}).click()
+   const result=JSON.parse(await page.locator("body").getAttribute("data-result"))
+   console.log("overflow",overflow,"manual",manual,JSON.stringify(result))
+   assert.deepEqual(result,manual?{...pick,llmConfig:{reasoning_effort:"low",speed:"fast"}}:pick)
+  }
+ }finally{await browser.close()}
+}
+check().catch(e=>{console.error(e);process.exitCode=1})

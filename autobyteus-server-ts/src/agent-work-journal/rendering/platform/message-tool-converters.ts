@@ -3,6 +3,7 @@ import {
   acceptanceOutcome,
   actionLine,
   messageParts,
+  parseObject,
   readLine,
   recipientOf,
   textItems,
@@ -22,11 +23,18 @@ const sendMessageTo: PlatformToolConverter = (call, result) => {
   };
 };
 
-/** `Delegate task <id> to <recipient>`; a task given as a description has no id yet. */
+/**
+ * `Delegate task <id> to <recipient>`; a task given as a description has no id yet. A start held for the person's
+ * launch choice is `ok (waiting for a runtime choice on node <node>)`.
+ */
 const delegateTask: PlatformToolConverter = (call, result) => {
   const taskId = asText(call.args.task_id);
   const head = `Delegate task${taskId ? ` ${taskId}` : ""} to ${recipientOf(call.args) ?? "(recipient not recorded)"}`;
-  return actionLine(head, result, taskId ? [] : messageParts(asText(call.args.description)));
+  const line = actionLine(head, result, taskId ? [] : messageParts(asText(call.args.description)));
+  // autobyteus-771 UC-007: a remote start held for the person's launch choice.
+  const answer = result?.outcome.kind === "ok" ? parseObject(result.output) : null;
+  const pending = answer?.delegated === false ? asText(answer.pending_start_id) : null;
+  return pending ? { ...line, outcome: { kind: "ok", note: `waiting for a runtime choice on node ${asText(answer!.node) ?? "?"}` } } : line;
 };
 
 const getHandoffRules: PlatformToolConverter = (_call, result) => readLine("Check handoff rules", result);

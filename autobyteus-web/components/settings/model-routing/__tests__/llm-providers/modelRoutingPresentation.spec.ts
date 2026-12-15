@@ -6,7 +6,7 @@ import { routerProblem } from '../../modelRoutingPresentation'
 /** autobyteus-32 supplement § 4: the problem line words each reason code the server gives (CR-002: signed out ≠ missing). */
 const t = (key: string, params?: Record<string, string | number>) => localizationRuntime.translate(key as never, params)
 const status = (reasonCode: ModelRoutingReasonCode, reasonParams: Record<string, string | null> = {}, reasonText: string | null = null): ModelRoutingStatus => ({
-  enabled: true, active: false, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: null }, reasonCode, reasonParams, reasonText, agentRunId: null,
+  enabled: true, autoApprove: false, timeLimitMinutes: 10, active: false, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: null }, reasonCode, reasonParams, reasonText, agentRunId: null,
 })
 
 describe('routerProblem (the page\'s problem line)', () => {
@@ -21,7 +21,6 @@ describe('routerProblem (the page\'s problem line)', () => {
 
   it('every other code keeps its own text', () => {
     expect(routerProblem(status('RUNTIME_UNAVAILABLE', { runtime: 'codex_app_server' }), t, 'en')).toBe('Codex App Server is not available on this node.')
-    expect(routerProblem(status('ROUTER_NOT_SET'), t, 'en')).toBe('choose a runtime and model for the router.')
     expect(routerProblem(status('MODEL_NOT_OFFERED', { runtime: 'codex_app_server', model: 'gpt-sol' }), t, 'en')).toBe('Codex App Server no longer offers gpt-sol.')
     expect(routerProblem(status('MODEL_BLOCKED', { runtime: 'codex_app_server', model: 'gpt-sol', limit: 'weekly' }), t, 'en')).toBe('gpt-sol Codex App Server is blocked (weekly).')
     expect(routerProblem(status('REPORT_UNREADABLE', { runtime: 'codex_app_server' }, 'timed out'), t, 'en')).toBe('Codex App Server could not be read: timed out')

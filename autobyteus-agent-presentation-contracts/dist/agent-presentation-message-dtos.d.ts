@@ -553,6 +553,7 @@ export declare const agentPresentationPayloadSchemas: {
         content: z.ZodString;
         message_id: z.ZodNullable<z.ZodString>;
         preface: z.ZodOptional<z.ZodString>;
+        details: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
     }, z.core.$strict>;
     readonly ARTIFACT_PERSISTED: z.ZodObject<{
         artifact_id: z.ZodString;

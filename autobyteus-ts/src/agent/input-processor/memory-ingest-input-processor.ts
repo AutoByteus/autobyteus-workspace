@@ -70,7 +70,7 @@ export class MemoryIngestInputProcessor extends BaseAgentUserInputMessageProcess
     const recordInput = (content: string, llmMessage: LLMUserMessage) => presentAsNotice
       ? memoryManager.appendRawTrace({
         turnId, traceType: 'system_task_notification', content, senderId: presentAsNotice.senderId, sourceEvent: NATIVE_INPUT_TRACE_SOURCE_EVENT,
-        messageId: identity.messageId, preface: shownPreface,
+        messageId: identity.messageId, preface: shownPreface, details: presentAsNotice.details,
       }).id
       : memoryManager.ingestUserMessage(llmMessage, turnId, NATIVE_INPUT_TRACE_SOURCE_EVENT, fileAttachments,
         resolveInterAgentSenderId(original.metadata), { ...identity, preface: shownPreface });

@@ -1,0 +1,11 @@
+AC-004 | 2026-12-15 18:13:24 UTC | b4722ef65e294000a242b44356e2f4f5552878c1
+Anonymous curl -qfsSL --max-time 25 (exact API-06 URLs, no query strings)
+HTTP 200 https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/privacy/ios-mobile-privacy-policy.md
+HTTP 200 https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/docs/privacy/ios-mobile-privacy-policy.md
+Text / occurrence counts in GitHub HTML, raw Markdown (Python str.count)
+Microphone and dictation: 9, 1
+Last updated: December 15, 2026: 3, 1
+or the app stops at 10 minutes: 3, 1
+Your choices: 9, 1
+Raw bytes equal docs/privacy/ios-mobile-privacy-policy.md in the merged tree.
+SHA256 3245e8a181ccebcda1814364d2c7cc8cb28ca6dbc13fc971bcbab8c9a31dec10

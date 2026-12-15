@@ -1,0 +1,8 @@
+[17:32:13] Create computer with AutoByteus: (packages not recorded) → failed: {"error":{"code":"COMPUTER_ARGUMENT_INVALID","message":"autobyteus.agentPackages must be a non-empty list of strings."}}
+[17:32:16] Create computer → ok
+[17:34:36] Run in computer cmp_97104874c0: hostname → ok
+           {"exitCode":0,"timedOut":false,"stdout":"6ea7fe70f68d\n","truncated":false}
+           computerId: cmp_97104874c0
+           hostname: 6ea7fe70f68d
+[17:38:14] Destroy computer cmp_97104874c0 → ok
+[17:38:15] Agent: Removed computer cmp_97104874c0. Its workspace folders were kept.

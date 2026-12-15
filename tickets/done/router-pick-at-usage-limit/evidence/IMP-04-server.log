@@ -1,0 +1,97 @@
+# IMP-04 | 2026-12-15 | macOS, Node 22.23.1, pnpm 10.28.2, local sanitized JS environment
+# 1771bb5475 (staged tree before commit)
+# cd autobyteus-server-ts; pnpm exec vitest run --no-watch $(cat /tmp/771specs)
+# Original output (local temporary files): /tmp/771finalunit /tmp/771specs
+
+/tmp/771specs:
+tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts
+tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts
+tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts
+tests/unit/agent-collaboration/execution/remote/delegation-notices.test.ts
+tests/unit/agent-collaboration/execution/remote/pending-remote-starts.test.ts
+tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts
+tests/unit/agent-team-execution/teams/agent-team-collaboration-llm-contract.test.ts
+tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts
+tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts
+tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts
+tests/unit/agent-tools/task-delegation/task-delegation-work-source.test.ts
+tests/unit/agent-tools/team-communication/collaboration-result-contracts.test.ts
+tests/unit/api/graphql/collaboration/pending-remote-starts-resolver.test.ts
+tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts
+tests/unit/application-platform/application-execution-scope.test.ts
+tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+tests/unit/application-platform/application-scope-session-renewal.test.ts
+tests/unit/compositions/failed-turn-continuation-composition.test.ts
+tests/unit/remote-collaboration/remote-collaboration/available-agent-runtimes-answer.test.ts
+tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts
+tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts
+tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts
+tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts
+tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts
+tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts
+tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts
+tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts
+tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts
+tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts
+tests/unit/agent-collaboration/delegation/task-delegation.test.ts
+tests/unit/model-routing
+tests/unit/run-events
+tests/architecture/others/tracked-imports.test.ts
+
+ ✓ tests/architecture/others/tracked-imports.test.ts (2 tests) 3440ms
+ ✓ tests/unit/agent-tools/task-delegation/task-delegation-work-source.test.ts (43 tests) 22ms
+ ✓ tests/unit/agent-tools/task-delegation/task-delegation-runtime-descriptions.test.ts (8 tests) 13ms
+ ✓ tests/unit/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.test.ts (10 tests) 10ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/team-remote-delegation.test.ts (16 tests) 1292ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/standalone-remote-delegation.test.ts (24 tests) 948ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/running-agents-messaging.test.ts (9 tests) 353ms
+ ✓ tests/unit/application-platform/application-scope-session-renewal.test.ts (2 tests) 364ms
+ ✓ tests/unit/run-events/usage-limit-detector.test.ts (8 tests) 372ms
+ ✓ tests/unit/api/rest/remote-collaboration/remote-run-observations-route.test.ts (2 tests) 353ms
+ ✓ tests/unit/services/agent-streaming/teams/agent-team-stream-handler.test.ts (43 tests) 265ms
+ ✓ tests/unit/services/agent-streaming/orgs/agent-org-stream-handler.test.ts (39 tests) 265ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/node-identity-hold-back.test.ts (6 tests) 80ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-run-members.test.ts (4 tests) 141ms
+ ✓ tests/unit/compositions/failed-turn-continuation-composition.test.ts (3 tests) 69ms
+ ✓ tests/unit/application-platform/application-platform-runtime-isolation.test.ts (2 tests) 68ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 95ms
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 119ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (6 tests) 50ms
+ ✓ tests/unit/agent-tools/team-communication/collaboration-result-contracts.test.ts (6 tests) 72ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts (24 tests) 62ms
+ ✓ tests/unit/run-events/run-event-hub.test.ts (6 tests) 64ms
+ ✓ tests/unit/agent-collaboration/delegation/task-delegation.test.ts (36 tests) 51ms
+ ✓ tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts (16 tests) 40ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 42ms
+ ✓ tests/unit/run-events/usage-limit-listener.test.ts (15 tests) 27ms
+ ✓ tests/unit/model-routing/model-router.test.ts (8 tests) 29ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-run-view-provider.test.ts (5 tests) 10ms
+ ✓ tests/unit/application-platform/application-execution-scope.test.ts (15 tests) 17ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts (15 tests) 19ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 17ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-gateway.test.ts (17 tests) 17ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 16ms
+ ✓ tests/unit/run-events/runtime-exhaustion-view.test.ts (3 tests) 13ms
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts (6 tests) 10ms
+ ✓ tests/unit/agent-tools/agent-discovery/peer-discovery-tools.test.ts (6 tests) 11ms
+ ✓ tests/agent-work-journal/rendering/work-journal/platform-tool-converters.test.ts (15 tests) 11ms
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts (7 tests) 10ms
+ ✓ tests/unit/agent-collaboration/execution/remote/pending-remote-starts.test.ts (11 tests) 63ms
+ ✓ tests/unit/services/agent-streaming/streaming/continue-turn-command.test.ts (10 tests) 13ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (9 tests) 12ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (4 tests) 10ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 8ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (8 tests) 8ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (4 tests) 6ms
+ ✓ tests/unit/api/graphql/collaboration/pending-remote-starts-resolver.test.ts (5 tests) 6ms
+ ✓ tests/agent-work-journal/rendering/work-journal/platform-completeness.test.ts (3 tests) 6ms
+ ✓ tests/unit/agent-team-execution/teams/agent-team-collaboration-llm-contract.test.ts (6 tests) 5ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 7ms
+ ✓ tests/unit/agent-collaboration/execution/remote/delegation-notices.test.ts (3 tests) 5ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/available-agent-runtimes-answer.test.ts (2 tests) 3ms
+ Test Files  51 passed (51)
+      Tests  536 passed (536)
+   Duration  44.18s (transform 6.37s, setup 2.42s, import 27.03s, tests 9.01s, environment 3ms)

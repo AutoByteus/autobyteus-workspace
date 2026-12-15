@@ -1,3 +1,4 @@
+import type { ApplicationAgentModelChoice } from "@autobyteus/application-sdk-contracts";
 import type { RuntimeModelsReading } from "@autobyteus/agent-presentation-contracts";
 import { describe, expect, it, vi } from "vitest";
 import type { AvailableAgentRuntimesReport, ExternalAgentRuntimeEntry } from "../../../src/available-agent-runtimes/available-agent-runtimes-report.js";
@@ -28,22 +29,24 @@ const report: AvailableAgentRuntimesReport = {
   ],
 };
 
-const sources = (suggested: { runtimeKind: string; llmModelIdentifier: string } | null = null) => {
-  const suggest = vi.fn(async () => suggested);
+const sources = (suggested: ApplicationAgentModelChoice | null = null) => {
+  const proposalFor = vi.fn(async () => suggested);
   const runtimes = {
     readWithSettings: vi.fn(async () => reportSatisfiesTheRule(report) as AvailableAgentRuntimesReport),
     readRuntime: vi.fn(async (kind: string) => (kind === "codex_app_server" ? codex : null)),
   };
-  const all: ConversationSwitchSources = { runtimes, suggest };
-  return { suggest, runtimes, options: new ConversationSwitchOptions(all) };
+  const all: ConversationSwitchSources = { runtimes, proposals: { proposalFor }, switchRecorder: { record: vi.fn() } };
+  return { proposalFor, runtimes, options: new ConversationSwitchOptions(all) };
 };
 const FAILED = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" };
-const QWEN = { runtimeKind: "autobyteus", llmModelIdentifier: "qwen3" };
+const QWEN = { runtimeKind: "autobyteus", llmModelIdentifier: "qwen3", llmConfig: null };
+const TURN = { root: { kind: "agent_team", runId: "team-1" }, agentRunId: "member-1", turnId: "turn-1",
+  agentDefinitionId: "lead", failed: FAILED } as const;
 
 describe("ConversationSwitchOptions", () => {
   it("offers what can run now without the failed model, with names, settings and the suggestion", async () => {
     const s = sources(QWEN);
-    await expect(s.options.read({ agentDefinitionId: "lead", failed: FAILED })).resolves.toEqual({
+    await expect(s.options.read(TURN)).resolves.toEqual({
       models: [
         { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-b", runtimeName: "Codex App Server", providerName: "Codex App Server",
           modelName: "GPT B", settings: [EFFORT] },
@@ -51,23 +54,29 @@ describe("ConversationSwitchOptions", () => {
       ],
       suggested: { ...QWEN, llmConfig: null },
     });
-    expect(s.suggest).toHaveBeenCalledWith("lead", FAILED);
+    expect(s.proposalFor).toHaveBeenCalledWith(TURN);
+  });
+
+  it("keeps the router settings for a listed proposal, and does not invent a pick when none was stored", async () => {
+    const pick = { ...FAILED, llmModelIdentifier: "gpt-b", llmConfig: { reasoning_effort: "high" } };
+    expect((await sources(pick).options.read(TURN)).suggested).toEqual(pick);
+    expect((await sources().options.read(TURN)).suggested).toBeNull();
   });
 
   it("without a failure lists the current model too and suggests nothing", async () => {
     const s = sources(QWEN);
-    const answer = await s.options.read({ agentDefinitionId: "lead", failed: null });
+    const answer = await s.options.read({ failed: null });
     expect(answer.models.map((model) => model.llmModelIdentifier)).toEqual(["gpt-a", "gpt-b", "qwen3"]);
     expect(answer.suggested).toBeNull();
-    expect(s.suggest).not.toHaveBeenCalled();
+    expect(s.proposalFor).not.toHaveBeenCalled();
   });
 
   it("gives no suggestion that is not offered, and still the list when suggesting fails", async () => {
-    await expect(sources({ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-used-up" }).options
-      .read({ agentDefinitionId: "lead", failed: FAILED })).resolves.toMatchObject({ suggested: null });
+    await expect(sources({ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-used-up", llmConfig: null }).options
+      .read(TURN)).resolves.toMatchObject({ suggested: null });
     const failing = sources();
-    failing.suggest.mockRejectedValueOnce(new Error("no history"));
-    const answer = await failing.options.read({ agentDefinitionId: "lead", failed: FAILED });
+    failing.proposalFor.mockRejectedValueOnce(new Error("no history"));
+    const answer = await failing.options.read(TURN);
     expect(answer).toMatchObject({ suggested: null });
     expect(answer.models).toHaveLength(2);
   });

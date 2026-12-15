@@ -77,7 +77,12 @@ it.skipIf(process.platform === "win32" || !fs.existsSync(entry))(
         expect(failed.model).toMatchObject(codex);
         const { turnId, failure } = failed.entries[1];
         expect(failure).toMatchObject({ usageLimit: true, continuable: true, resetsAt: reset });
+        const openedAt = Date.now();
         const options = await request(base + "/switch-options?turn=" + encodeURIComponent(turnId));
+        const elapsedMs = Date.now() - openedAt;
+        console.info("V31 standalone picker", { elapsedMs, suggested: options.suggested });
+        expect(elapsedMs, "standalone does not wait through the Studio window").toBeLessThan(20_000);
+        expect(options.suggested).toEqual({ ...agy, llmConfig: null });
         expect(options.models).toContainEqual(expect.objectContaining(agy));
         expect(options.models).not.toContainEqual(expect.objectContaining(codex));
         expect(await request(base + "/model", { from: codex, to: { ...agy, llmConfig: null }, turnId }))
@@ -95,6 +100,9 @@ it.skipIf(process.platform === "win32" || !fs.existsSync(entry))(
             { kind: "AGENT_TEXT", text: expect.stringMatching(/runtime hand-over[\s\S]*Continue the task where it was left off\./) },
           ],
         });
+        const written = fs.readdirSync(appDataDir, { recursive: true, encoding: "utf8" })
+          .filter(file => /(?:^|[/\\])(?:switches|proposals)_.*[.]jsonl$/.test(file));
+        expect(written, "standalone records neither proposals nor switches").toEqual([]);
       } finally {
         if (child.exitCode === null && child.signalCode === null) {
           const timer = setTimeout(() => child.kill("SIGKILL"), 15_000);

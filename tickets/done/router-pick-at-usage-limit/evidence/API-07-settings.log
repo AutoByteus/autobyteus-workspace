@@ -1,0 +1,97 @@
+IR-011 7f01918057 rebuilt and clean env as evidence/API-04K7-live.log. Synthetic provider. Project frozen packages, Vitest one worker.
+agy(){ clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$@"; }
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/mr71" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch --maxWorkers=1 -t 'MR-0[234] '
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/u71" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t 'UL-(19|20) '
+ Test Files  1 passed (1)
+      Tests  3 passed | 7 skipped (10)
+   Duration  164.82s (transform 8.25s, setup 139ms, import 11.24s, tests 152.90s, environment 0ms)
+ Test Files  1 passed (1)
+      Tests  2 passed | 29 skipped (31)
+   Duration  51.70s (transform 237ms, setup 133ms, import 245ms, tests 50.82s, environment 0ms)
+{
+  "local": 3216,
+  "routed": true,
+  "corrected": [
+    true,
+    false
+  ],
+  "silent": {
+    "elapsedMs": 50256,
+    "notes": [
+      "MR solo a0cd: Model Router could not choose (no valid answer by the delegation deadline); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+    ]
+  },
+  "slow": [
+    {
+      "elapsedMs": 50386,
+      "notes": "MR solo a0cd: Model Router could not choose (the Model Router was busy); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+    },
+    {
+      "elapsedMs": 50332,
+      "notes": "MR solo a0cd: Model Router could not choose (no valid answer by the delegation deadline); it runs on Antigravity CLI / gemini-3.8-flash-low (inherited from the run)."
+    },
+    {
+      "elapsedMs": 33039,
+      "notes": "MR solo a0cd: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is free."
+    }
+  ],
+  "cleanup": "",
+  "efforts": [
+    [
+      "high",
+      "person",
+      false
+    ],
+    [
+      "low",
+      "model_router",
+      null
+    ]
+  ],
+  "UL-19-agent": {
+    "window": 600000,
+    "states": [
+      "asking",
+      "ready"
+    ],
+    "opened": 10002,
+    "settled": 26497,
+    "first": "ASKING",
+    "ready": "model_router",
+    "choice": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51838",
+      "llmConfig": {}
+    },
+    "accepted": [
+      true
+    ]
+  },
+  "UL-19-team": {
+    "window": 1200000,
+    "states": [
+      "asking",
+      "ready"
+    ],
+    "first": "ASKING",
+    "ready": "model_router",
+    "choice": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51838",
+      "llmConfig": {}
+    },
+    "accepted": [
+      false
+    ]
+  },
+  "UL-19-off": {
+    "first": "READY",
+    "ready": "agent_history",
+    "choice": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:51838",
+      "llmConfig": {}
+    },
+    "accepted": []
+  }
+}

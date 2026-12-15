@@ -1,6 +1,7 @@
 import type { AvailableCollaboratorEntry } from "../../collaborators/available-collaborator-entry.js";
 import type { RemoteChannelRefusal } from "./remote-run-channel.js";
 import type { RunningAgentEntry } from "../../running/running-agent-entry.js";
+import type { AvailableAgentRuntimesReport } from "../../../available-agent-runtimes/available-agent-runtimes-report.js";
 
 /** A registered peer as an agent reads it (autobyteus-261 DEC-402): its name (the `node` value) and its status now. */
 export type PeerNodeStatus = Readonly<{ name: string; status: "available" | "unavailable" }>;
@@ -20,6 +21,11 @@ export interface PeerDiscoveryChannel {
    * the same refusals as `listAvailableAgents`.
    */
   listRunningAgents(node: string): Promise<readonly RunningAgentEntry[] | RemoteChannelRefusal>;
+  /**
+   * autobyteus-771 DEC-017: what the peer named `node` can run now (its own `list_available_agent_runtimes` answer),
+   * with one runtime's models and settings when named; the same refusals as `listAvailableAgents`.
+   */
+  listAvailableAgentRuntimes(node: string, runtime?: string): Promise<AvailableAgentRuntimesReport | RemoteChannelRefusal>;
 }
 
 /**

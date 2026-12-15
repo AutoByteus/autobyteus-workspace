@@ -1,0 +1,99 @@
+# API-01 | 2026-12-15 E1 10449ca7ab + AGY and MR test delta
+# RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=<root>/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs MODEL_ROUTING_E2E_EVIDENCE_DIR=<temp> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch -t 'MR-0[12] '
+# First collection: missing untracked SDK dist. pnpm --filter '@autobyteus/application-backend-sdk...' run build then repeat; local logs /private/tmp/771-api.KWuxcXXJ/{mr,mr2}.log
+
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (10 tests | 8 skipped) 51033ms
+     ✓ MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  1036ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and statistics (AC-001, AC-009, AC-012)  47980ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 8 skipped (10)
+   Start at  12:21:34
+   Duration  63.54s (transform 8.75s, setup 132ms, import 11.93s, tests 51.03s, environment 0ms)
+
+{
+  "first": {
+    "result": {
+      "delegated": true,
+      "target_kind": "team",
+      "target_team_run_id": "mr_team_b026_f1fca25e5f994771a3ae80b86c773e45",
+      "target_team_coordinator_agent_run_id": "mr_designer_1ecc_d49c814ac892415abb38bf550ce68b60",
+      "task_id": "ad_hoc_task_5f1e43d9-86d3-4256-829b-9ab12cc702ee",
+      "launches": [
+        {
+          "name": "designer",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "agent_default"
+        },
+        {
+          "name": "engineer",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "inherited"
+        },
+        {
+          "name": "reviewer",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "inherited"
+        }
+      ]
+    }
+  },
+  "second": {
+    "result": {
+      "delegated": true,
+      "target_kind": "team",
+      "target_team_run_id": "mr_team_b026_77b20719eee44f54b1af9474fba62f84",
+      "target_team_coordinator_agent_run_id": "mr_designer_1ecc_c53a45ba8f704720a5ef5bad30f04be5",
+      "task_id": "ad_hoc_task_dd769158-e38d-421f-b547-99ccd5df2058",
+      "launches": [
+        {
+          "name": "designer",
+          "runtime": "antigravity_cli",
+          "model": "gemini-3.8-flash-low",
+          "chosen_by": "agent_default"
+        },
+        {
+          "name": "engineer",
+          "runtime": "grok_build",
+          "model": "grok-4.7",
+          "chosen_by": "model_router",
+          "reason": "Grok is signed in with limit left."
+        },
+        {
+          "name": "reviewer",
+          "runtime": "grok_build",
+          "model": "grok-4.7",
+          "chosen_by": "model_router",
+          "reason": "Grok is signed in with limit left."
+        }
+      ],
+      "launch_notes": [
+        "engineer: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is signed in with limit left.",
+        "reviewer: runs on Grok Build / grok-4.7, chosen by the Model Router (implementation): Grok is signed in with limit left."
+      ]
+    },
+    "elapsedMs": 23598
+  },
+  "requests": [
+    {
+      "requestId": "rq_66f077e4",
+      "addresses": [
+        "/mr_team_b026/engineer",
+        "/mr_team_b026/reviewer"
+      ],
+      "receivedAt": 1797333745575,
+      "answeredAt": 1797333748899,
+      "results": [
+        {
+          "tool": "propose_runtime_and_model",
+          "isError": false,
+          "text": "Accepted: 2 choices for runtime request rq_66f077e4."
+        }
+      ]
+    }
+  ],
+  "leftover": ""
+}

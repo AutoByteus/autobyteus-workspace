@@ -1,0 +1,19 @@
+Tue Dec 15 18:33:14 UTC 2026
+e5aced31319e3c56f598548a9ae87906ccef4b62
+Anonymous curl -qfsSL --max-time 25, exact DR-002 URLs, no query strings
+HTTP 200 https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/privacy/ios-mobile-privacy-policy.md
+HTTP 200 https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/docs/privacy/ios-mobile-privacy-policy.md
+blob 9 Microphone and dictation
+blob 3 Last updated: December 15, 2026
+blob 3 the temporary file can be left behind
+blob 3 extensions/voice-input/data/temp
+blob 3 It stays there until you delete it or remove Voice Input
+blob 3 remove Voice Input, which deletes its folder
+raw 1 Microphone and dictation
+raw 1 Last updated: December 15, 2026
+raw 1 the temporary file can be left behind
+raw 1 extensions/voice-input/data/temp
+raw 1 It stays there until you delete it or remove Voice Input
+raw 1 remove Voice Input, which deletes its folder
+raw SHA256 67e238514756ddbea9d7c4fa78b02d8198613bb645b0d35e10fa0348d7d26889
+PASS: both URLs show SR-003; raw byte-identical to merged file

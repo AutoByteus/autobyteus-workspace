@@ -1,0 +1,36 @@
+# IMP-52 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-012 cf52d36df1 (SR-029)
+Raw /tmp/771ir12{post,wtc,light,cycles}. Load over 20: ran both package gates serially on prepared dependencies, without repeating IR-011's build/Nuxt preparation. Restored unchanged application SDK dist for these checks, compared and moved those copies to /tmp/771ir12-builds.Fhfkqw afterwards. Only the server TS delta changed.
+cd autobyteus-server-ts && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 nice -n 15 node scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.4s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.8s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+cd autobyteus-web && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 nice -n 15 node scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 48.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+set -e
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm check:test-catalog
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+check:test-catalog: 3642 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -s check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 7570ade7f82e68472ebee64aba25222b4ffe0887
+base:      9498dbb4fc6b503ddfb92cb38175a552ea32fb07
+candidate: cf52d36df19a40a0f0740a392c638bae25241813 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 276 members; prior groups [276]; members that were in no cyclic group: none
+  folders at depth 2 of autobyteus-web: enlarged or merged, 96 members; prior groups [95]; members that were in no cyclic group: services/delegationCard
+  folders at depth 3 of autobyteus-web: enlarged or merged, 110 members; prior groups [109]; members that were in no cyclic group: services/delegationCard
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+Server file group 403 -> 415. Same six dispositions as IR-011 in implementation-handoff.md; no new module edges in IR-012.
+git diff --check 7f01918057..cf52d36df1: exit 0.

@@ -4,10 +4,11 @@
  * catalogs (one ready, static catalog per runtime), and every runtime the demo offers enabled.
  */
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
-import type { GetProviderModelCatalogSnapshotsQuery } from '~/generated/graphql';
+import { SwitchProposalStatus, type GetProviderModelCatalogSnapshotsQuery } from '~/generated/graphql';
 import { DEMO_MODELS, DEMO_PROVIDER, DEMO_RUNTIME_KINDS, demoModel, demoModelsOf, type DemoModel } from '../world/content/models';
 import { runLaunchOf, type DemoLaunch, type DemoRun, type DemoWorld } from '../world/DemoWorld';
 import { addressOf } from '../world/projections';
+import { DEMO_USAGE_LIMIT } from '../world/content/runs';
 import type { DemoGraphqlHandlers } from './operations';
 
 type Snapshot = GetProviderModelCatalogSnapshotsQuery['providerModelCatalogSnapshots'][number];
@@ -75,21 +76,27 @@ const runtimesReport = (world: DemoWorld) => {
 };
 
 /**
- * Where the failed turn's agent could continue (the picker's suggested model): a sample model of another runtime that can
- * run now, else another model of the same runtime; never the failed model or one a usage limit holds.
+ * Where the failed turn's agent could continue (the picker's preselection, autobyteus-771): a sample model of another runtime
+ * that can run now, else another model of the same runtime; never the failed model or one a usage limit holds. The demo's
+ * failed turns all failed on the sample usage limit, and its node has no Model Router: the history pick, ready at once.
  */
 const suggestionFor = (world: DemoWorld, failedRuntimeKind: string, failedModel: string) => {
   const usable = DEMO_MODELS.filter((model) => !(model.runtimeKind === failedRuntimeKind && model.identifier === failedModel)
     && !world.usageLimitBlockOf(model.runtimeKind, model.identifier));
   const chosen = usable.find((model) => model.runtimeKind !== failedRuntimeKind) ?? usable[0];
-  return chosen ? { __typename: 'FallbackLaunchSuggestion' as const, runtimeKind: chosen.runtimeKind, llmModelIdentifier: chosen.identifier } : null;
+  return chosen ? { __typename: 'ProposedLaunch' as const, runtimeKind: chosen.runtimeKind, llmModelIdentifier: chosen.identifier, llmConfig: {} } : null;
 };
 
 export const modelHandlers = {
   AvailableAgentRuntimes: (_variables, world) => ({ __typename: 'Query', availableAgentRuntimes: runtimesReport(world) }),
-  FallbackLaunchSuggestion: ({ failedRuntimeKind, failedLlmModelIdentifier }, world) => ({
-    __typename: 'Query', fallbackLaunchSuggestion: suggestionFor(world, failedRuntimeKind, failedLlmModelIdentifier),
-  }),
+  SwitchProposal: (_variables, world) => {
+    const proposal = suggestionFor(world, DEMO_USAGE_LIMIT.runtimeKind, DEMO_USAGE_LIMIT.llmModelIdentifier);
+    return {
+      __typename: 'Query',
+      switchProposal: { __typename: 'SwitchProposal', status: SwitchProposalStatus.Ready, proposal,
+        proposedBy: proposal ? 'agent_history' : null, reason: null, routerFailure: null },
+    };
+  },
   AgentRunModelOptions: ({ agentRunId }, world) => ({
     __typename: 'Query', agentRunModelOptions: { __typename: 'RunModelOptionsObject', ...optionsOf(runOf(world, agentRunId, 'agent').coordinator.launch) },
   }),

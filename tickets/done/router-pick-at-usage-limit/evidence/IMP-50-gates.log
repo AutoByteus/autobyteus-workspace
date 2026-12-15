@@ -1,0 +1,50 @@
+# IMP-50 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-011 ec1471f43c (SR-028, unless noted below)
+Raw /tmp/771ir11{server,fullweb,post,guards,cycles-before,cycles}. Standard server command at 3d50404ebb; web at ec1471f43c rebuilt shared packages, Prisma, Nuxt, then repeated the server gate on those prepared dependencies.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.3s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 35.3s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 45.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.0s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+cd autobyteus-server-ts && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 nice -n 15 node scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 38.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+Untracked SDK dist and generated demo moved outside checkout to /tmp/771ir11-builds.JFBDAS.
+set -e
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm check:test-catalog
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web guard:web-boundary
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web guard:localization-boundary && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web audit:localization-literals
+check:test-catalog: 3642 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Repository artifact hygiene check passed.
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -s check:module-cycles --ticket
+3d50404ebb:   NEW autobyteus-server-ts/src depth 2: agent-collaboration/execution <-> agent-execution/backends
+result: 1 new reciprocal folder pair(s) (exit 1)
+ec1471f43c after injecting the bound through composition:
+target:    origin/personal = 0c6fd3a63bfb37088f7bd779f8b103748512c91c
+base:      9498dbb4fc6b503ddfb92cb38175a552ea32fb07
+candidate: ec1471f43ce5ad2ef5286aea5526fb75d8582aec (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 276 members; prior groups [276]; members that were in no cyclic group: none
+    new edge inside the group: compositions -> agent-execution/backends  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/collaboration-composition.ts:1 -> autobyteus-server-ts/src/agent-execution/backends/agent-tools-call-bound.ts (V)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 96 members; prior groups [95]; members that were in no cyclic group: services/delegationCard
+  folders at depth 3 of autobyteus-web: enlarged or merged, 110 members; prior groups [109]; members that were in no cyclic group: services/delegationCard
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+File group server 403 -> 415 as at IR-006. Dispositions: implementation-handoff IR-011 and IR-006 under Checks Run. No new reciprocal folder pair.
+git diff --check 2456b7a540..ec1471f43c: exit 0.

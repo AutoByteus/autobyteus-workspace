@@ -19,7 +19,8 @@ const LaunchNotesSchema = z.array(NonBlankTaskResultStringSchema).min(1);
  * with no Project. `node` is present only when the task agent runs on a peer node (the peer's name here);
  * `files_sent` only when reference files were copied to that node (autobyteus-587 RF-6).
  * `launches` is present for new runs only. Notes describe skipped layers, routing and unknown usage. Failure (`delegated: false`) carries the
- * reason and no run ID.
+ * reason and no run ID; a remote start that waits for the person's launch choice (autobyteus-771 UC-007) also carries
+ * `pending_start_id` and `node`, and the agent is told later when it starts or is cancelled.
  */
 export const DelegateTaskResultSchema = z.union([
   z.strictObject({
@@ -44,6 +45,12 @@ export const DelegateTaskResultSchema = z.union([
     files_sent: z.number().int().positive().optional(),
   }),
   z.strictObject({ delegated: z.literal(false), message: NonBlankTaskResultStringSchema }),
+  z.strictObject({
+    delegated: z.literal(false),
+    pending_start_id: NonBlankTaskResultStringSchema,
+    node: NonBlankTaskResultStringSchema,
+    message: NonBlankTaskResultStringSchema,
+  }),
 ]);
 
 export type DelegateTaskResult = z.infer<typeof DelegateTaskResultSchema>;

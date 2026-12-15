@@ -9,30 +9,34 @@ import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-r
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
 import { formatBlockTime, reportedModel } from "../../launch-preferences/launch-usability-check.js";
-import type { RuntimeSwitchRequest, RuntimeSwitchRequestOutcome } from "../domain/runtime-switch-types.js";
+import type { RuntimeRequest, RuntimeRequestOutcome } from "../domain/runtime-request.js";
+import { startRoutingMs } from "../domain/start-window.js";
 import type {
   DelegationRouting,
   ModelRouterPort,
   ModelRoutingOutcome,
   RoutingRequest,
 } from "../domain/model-routing-types.js";
-import { readModelRouterLaunch, readModelRoutingEnabled, type ModelRouterLaunch } from "../model-routing-settings.js";
+import { readModelRouterLaunch, readModelRoutingMode, readRoutingState, sameRouterLaunch, type ModelRouterLaunch } from "../model-routing-settings.js";
+import { usableRuntimesNow, type ExhaustionReading } from "./fallback-chooser.js";
 import type { ModelRouterAgent } from "./model-router-agent.js";
-import type { ModelRoutingSessions } from "./model-routing-sessions.js";
+import type { ModelRoutingSessions, OpenSession } from "./model-routing-sessions.js";
 import { RoutingRequestQueue } from "./routing-request-queue.js";
-import { buildRoutingRequestText } from "./routing-request-text.js";
-import { buildSwitchRequestText } from "./switch-request-text.js";
-import type { RoutingStatistics } from "./routing-statistics.js";
+import { buildRuntimeRequestText } from "./runtime-request-text.js";
 
-/** The routing budget: the report read and a valid decision, waiting for the agent included (QR-001, SR-016). */
-export const ROUTING_BUDGET_MS = 40_000;
+/** The Settings status read is not a request for a proposal. */
+const STATUS_READ_MS = 40_000;
 
 /** Why the router is or is not active (D6); the page translates by code, the delegation note uses the English text. */
 export type ModelRoutingReasonCode =
   | "OFF" | "ROUTER_NOT_SET" | "RUNTIME_UNAVAILABLE" | "SIGNED_OUT" | "MODEL_NOT_OFFERED" | "MODEL_BLOCKED" | "REPORT_UNREADABLE";
 
 export type ModelRoutingStatus = Readonly<{
+  /** Effectively on (contract § 3): the setting is not `false` and the router's runtime and model are set. */
   enabled: boolean;
+  /** Auto-approve, while effectively on. */
+  autoApprove: boolean;
+  timeLimitMinutes: number;
   routerLaunch: ModelRouterLaunch | null;
   active: boolean;
   /** Null when active. */
@@ -70,6 +74,17 @@ const inactiveReason = (launch: ModelRouterLaunch | null, facts: NodeRuntimesRea
   return null;
 };
 
+/** A delegation's routing as a start request: its uncovered agents, the node's usable models, the copy's workspace. */
+const startRequest = (request: RoutingRequest, usable: RuntimeRequest["usable"], deadlineAt: number): RuntimeRequest => Object.freeze({
+  agents: request.agents.map((agent) => Object.freeze({ address: agent.address, agentDefinitionId: agent.agentDefinitionId, name: agent.name,
+    role: agent.role, description: agent.description, why: { kind: "no_usable_default" as const, skipped: agent.skipped }, mustStayOn: agent.requiredRuntime })),
+  covered: request.covered,
+  delegation: { work: request.work, target: request.target },
+  usable,
+  launchContext: { kind: "start" as const, workspaceRootPath: request.workspaceRootPath },
+  deadlineAt,
+});
+
 /** The reason a carrying turn that ended without a decision gives. */
 const turnEndedReason = (fact: AgentRunInputLifecycle): string | null => {
   switch (fact.kind) {
@@ -84,16 +99,18 @@ const turnEndedReason = (fact: AgentRunInputLifecycle): string | null => {
 export type ModelRouterDependencies = Readonly<{
   agent: ModelRouterAgent;
   sessions: ModelRoutingSessions;
-  statistics: Pick<RoutingStatistics, "taskKindsInUse">;
   /** The node's runtimes and sign-in facts (the 303 report, single-flight). */
   readNodeRuntimes(): Promise<NodeRuntimesReading>;
+  /** Exhausted models (C-3): not usable at a start either while Model Routing is on (contract § 1). */
+  exhaustion: ExhaustionReading;
   now?: () => number;
 }>;
 
 /**
- * The one owner of a routing (DS-003): whether the router is active, opening a delegation's routing (its runtime facts
- * and budget), and one routing request at a time to the node's Model Router agent through its queue (SR-016). It never
- * decides layer order (the resolver does).
+ * The one owner of asking the node's Model Router (contract § 6, DS-003): whether it is active, opening a delegation's
+ * routing (its runtime facts and budget), and one runtime request at a time to the node's Model Router agent through
+ * its queue (SR-016), for a start and for a usage limit alike. It sends only the need
+ * (the usable models are for validation) and never decides layer order (the resolver does) or what is done with the answer.
  */
 export class ModelRouter implements ModelRouterPort {
   private readonly queue: RoutingRequestQueue;
@@ -104,53 +121,86 @@ export class ModelRouter implements ModelRouterPort {
     this.queue = new RoutingRequestQueue(dependencies.agent, this.now);
   }
 
-  /** The page's status line (D6): the switch, the router's launch, and whether it is active or why not. */
+  /** Release the stopped activation's queue. The posted input still gets its own terminal reason. */
+  agentStopped(): void {
+    this.dependencies.sessions.runStopped();
+    this.queue.reset();
+  }
+
+  /** Disable or replacement ends pending calls, but changing the time limit does not. */
+  cancelRequests(reason: string): void {
+    this.dependencies.sessions.failAll(reason);
+    this.queue.reset();
+  }
+
+  /** The page's status line (D6): the mode, the router's launch, and whether it is active or why not. */
   async status(): Promise<ModelRoutingStatus> {
-    const enabled = readModelRoutingEnabled();
+    const mode = readModelRoutingMode();
+    const timeLimitMinutes = mode.timeLimitMs / 60_000;
     const routerLaunch = readModelRouterLaunch();
     const agentRunId = await this.dependencies.agent.storedRunId();
-    if (!enabled) {
-      return Object.freeze({ enabled, routerLaunch, active: false, reasonCode: "OFF", reasonParams: {}, reasonText: "Model Routing is off", agentRunId });
+    if (mode.reason) {
+      return Object.freeze({ enabled: false, autoApprove: false, timeLimitMinutes, routerLaunch, active: false, reasonCode: mode.reason, reasonParams: {},
+        reasonText: mode.reason === "OFF" ? "Model Routing is off" : "the router has no runtime/model", agentRunId });
     }
-    const facts = routerLaunch ? await this.readFacts(this.now() + ROUTING_BUDGET_MS) : null;
+    const facts = await this.readFacts(this.now() + STATUS_READ_MS);
     const inactive = inactiveReason(routerLaunch, facts);
     return Object.freeze({
-      enabled, routerLaunch, active: !inactive,
+      enabled: true, autoApprove: mode.autoApprove, timeLimitMinutes, routerLaunch, active: !inactive,
       reasonCode: inactive?.code ?? null, reasonParams: inactive?.params ?? {}, reasonText: inactive?.text ?? null, agentRunId,
     });
   }
 
-  async openDelegation(): Promise<DelegationRouting | null> {
-    if (!readModelRoutingEnabled()) return null;
-    const deadlineAt = this.now() + ROUTING_BUDGET_MS;
+  /**
+   * Effectively on: reads the node's facts once and starts this delegation's budget; its `route` asks the router for
+   * the uncovered agents (a start request). Effectively off (not configured included): null, with nothing read (DEC-012).
+   */
+  async openDelegation(answerWithinMs?: number): Promise<DelegationRouting | null> {
+    const mode = readModelRoutingMode();
+    if (!mode.enabled) return null;
+    const budget = startRoutingMs(mode.timeLimitMs, answerWithinMs);
+    if (!budget) {
+      const reason = "not enough time for Model Routing before the delegation must start";
+      return { facts: null, notActiveReason: reason, autoApprove: mode.autoApprove,
+        route: async () => ({ kind: "failed" as const, reason }) };
+    }
+    const deadlineAt = this.now() + budget;
     const facts = await this.readFacts(deadlineAt);
     const launch = readModelRouterLaunch();
     const inactive = inactiveReason(launch, facts);
     return Object.freeze({
       facts,
       notActiveReason: inactive?.text ?? null,
-      route: (request: RoutingRequest): Promise<ModelRoutingOutcome> => inactive || !facts || !launch
-        ? Promise.resolve({ kind: "not_active" as const, reason: inactive?.text ?? "the router is not active" })
-        : this.route(request, launch, facts, deadlineAt),
+      autoApprove: mode.autoApprove,
+      route: async (request: RoutingRequest): Promise<ModelRoutingOutcome> => {
+        if (inactive || !facts || !launch) return { kind: "not_active", reason: inactive?.text ?? "the router is not active" };
+        const outcome = await this.ask(launch, startRequest(request, usableRuntimesNow(facts, this.dependencies.exhaustion), deadlineAt), facts);
+        return outcome.kind === "chosen" ? outcome : { kind: "failed", reason: outcome.reason };
+      },
     });
   }
 
   /**
-   * A switch request (autobyteus-646 C-7): when Model Routing is on and the router active, the router chooses where an
-   * agent continues, through the same one-at-a-time queue and 40 s budget as a routing request. It answers with
-   * `submit_runtime_switch`, checked against `request.usable`.
+   * One runtime request (contract § 6): while Model Routing is effectively on and the router active, the router chooses a
+   * launch for every listed agent through the one-at-a-time queue; its budget ends at `request.deadlineAt`. The answer
+   * comes through `propose_runtime_and_model`, checked against the request.
    */
-  async requestSwitch(request: RuntimeSwitchRequest): Promise<RuntimeSwitchRequestOutcome> {
-    if (!readModelRoutingEnabled()) return { kind: "failed", reason: "Model Routing is off" };
-    const deadlineAt = this.now() + ROUTING_BUDGET_MS;
+  async requestRuntimeChoices(request: RuntimeRequest): Promise<RuntimeRequestOutcome> {
+    if (!readRoutingState().enabled) return { kind: "failed", reason: "Model Routing is off" };
     const launch = readModelRouterLaunch();
-    const inactive = inactiveReason(launch, await this.readFacts(deadlineAt));
-    if (inactive || !launch) return { kind: "failed", reason: `the Model Router is not active (${inactive?.text ?? "the router has no runtime/model"})` };
-    const session = this.dependencies.sessions.openSwitchSession(request);
-    return this.carry(launch, deadlineAt, session, async () => {
-      const knowledge = await this.dependencies.agent.readKnowledge().catch(() => null);
-      return buildSwitchRequestText({ requestId: session.requestId, request, knowledge });
-    });
+    const facts = await this.readFacts(request.deadlineAt);
+    const inactive = inactiveReason(launch, facts);
+    if (inactive || !facts || !launch) return { kind: "failed", reason: `the Model Router is not active (${inactive?.text ?? "the router has no runtime/model"})` };
+    return this.ask(launch, request, facts);
+  }
+
+  private ask(launch: ModelRouterLaunch, request: RuntimeRequest, facts: NodeRuntimesReading): Promise<RuntimeRequestOutcome> {
+    const current = readModelRouterLaunch();
+    if (!current || !readRoutingState().enabled || !sameRouterLaunch(current, launch)) {
+      return Promise.resolve({ kind: "failed", reason: "Model Routing was turned off or the Model Router was replaced" });
+    }
+    const session = this.dependencies.sessions.openSession(request, facts);
+    return this.carry(launch, request, session);
   }
 
   /** The node's facts within the budget; null when they could not be read in time. */
@@ -170,64 +220,70 @@ export class ModelRouter implements ModelRouterPort {
   }
 
   /**
-   * One routing request: the agent's run, a session holding the report it is decided against, then the queue posts it
-   * when the agent is free, to the agent's run made ready again at that moment (a run whose runtime stopped after a
-   * failed turn is restored first, CR-005). The budget, the carrying turn ending without a decision, or the wait running
-   * out ends it.
+   * Startup, waiting and answering share the request's absolute deadline. The agent's start itself is shared:
+   * stop waiting for it when this session ends, without cancelling it for other requests.
    */
-  private async route(request: RoutingRequest, launch: ModelRouterLaunch, facts: NodeRuntimesReading, deadlineAt: number): Promise<ModelRoutingOutcome> {
-    const session = this.dependencies.sessions.openSession(request, facts);
-    const outcome = await this.carry(launch, deadlineAt, session, async () => {
-      const [knowledge, taskKinds] = await Promise.all([
-        this.dependencies.agent.readKnowledge().catch(() => null),
-        this.dependencies.statistics.taskKindsInUse().catch(() => []),
-      ]);
-      return buildRoutingRequestText({ requestId: session.requestId, request, knowledge, taskKinds });
-    });
-    return outcome.kind === "chosen" ? { kind: "chosen", choices: outcome.choices } : { kind: "failed", reason: outcome.reason };
-  }
-
-  /** Carries one open session's request to the router agent: queued, sent when the agent is free, ended by the budget. */
-  private async carry<O>(launch: ModelRouterLaunch, deadlineAt: number,
-    session: Readonly<{ requestId: string; outcome: Promise<O>; fail(reason: string): void }>, buildText: () => Promise<string>): Promise<O> {
-    const startFailure = (error: unknown) => `the Model Router agent could not start (${error instanceof Error ? error.message : String(error)})`;
-    try {
-      await this.dependencies.agent.ensureRun(launch);
-    } catch (error) {
-      session.fail(startFailure(error));
-      return session.outcome;
-    }
-    // A request still waiting when its budget ends was never sent: the router was busy, whichever timer fires first.
-    let sent = false;
-    const budget = setTimeout(() => session.fail(sent ? "no valid answer within 40 seconds" : "the Model Router was busy"),
-      Math.max(0, deadlineAt - this.now()));
+  private async carry(launch: ModelRouterLaunch, request: RuntimeRequest, session: OpenSession): Promise<RuntimeRequestOutcome> {
+    const { deadlineAt } = request;
+    const startupTimeout = "the Model Router agent did not start in time";
+    let timeoutReason = startupTimeout;
+    const expire = () => session.fail(timeoutReason);
+    const budget = setTimeout(expire, Math.max(0, deadlineAt - this.now()));
     budget.unref?.();
-    this.queue.enqueue({
-      deadlineAt,
-      expire: () => session.fail("the Model Router was busy"),
-      send: async () => {
-        sent = true;
-        let run: AgentRun;
-        try {
-          run = await this.dependencies.agent.ensureRun(launch);
-        } catch (error) {
-          session.fail(startFailure(error));
-          throw error;
-        }
-        return this.send(run, await buildText(), (reason) => session.fail(reason));
-      },
-    });
-    const outcome = await session.outcome;
-    clearTimeout(budget);
-    return outcome;
+    const ended = session.outcome.then(() => null);
+    const open = () => {
+      // A startup or failed-turn read can finish after the deadline but before the timer callback runs.
+      if (this.now() >= deadlineAt) expire();
+      return this.dependencies.sessions.isOpen(session.requestId);
+    };
+    const ensure = async () => {
+      if (!open()) return null;
+      timeoutReason = startupTimeout;
+      try {
+        return await Promise.race([this.dependencies.agent.ensureRun(launch), ended]);
+      } catch (error) {
+        session.fail(`the Model Router agent could not start (${error instanceof Error ? error.message : String(error)})`);
+        return null;
+      }
+    };
+    try {
+      const started = await ensure();
+      if (!started || !open()) return await session.outcome;
+      timeoutReason = "the Model Router was busy";
+      this.queue.enqueue({
+        deadlineAt, expire,
+        send: async () => {
+          // No turn to wait for if the session closes before posting. Once posted, the queue must
+          // still wait for the real turn to finish, even if its answer times out.
+          const skipped = { turnEnded: Promise.resolve() };
+          const run = await ensure();
+          if (!run || !open()) return skipped;
+          timeoutReason = "the Model Router request could not be prepared in time";
+          if (request.stillNeeded && !await Promise.race([request.stillNeeded(), ended])) {
+            session.fail("the failed turn is no longer open");
+            return skipped;
+          }
+          if (!open()) return skipped;
+          timeoutReason = request.launchContext.kind === "start"
+            ? "no valid answer by the delegation deadline"
+            : "no valid answer by the usage-limit deadline";
+          const text = buildRuntimeRequestText({ requestId: session.requestId, request, remainingMs: deadlineAt - this.now() });
+          return this.send(run, text, session);
+        },
+      });
+      return await session.outcome;
+    } finally {
+      clearTimeout(budget);
+    }
   }
 
   /** Posts the request as a system notice; resolves with when the turn carrying it ends. */
-  private async send(run: AgentRun, text: string, fail: (reason: string) => void): Promise<Readonly<{ turnEnded: Promise<void> }>> {
+  private async send(run: AgentRun, text: string, session: OpenSession): Promise<Readonly<{ turnEnded: Promise<void> }>> {
     let ended!: () => void;
     const turnEnded = new Promise<void>((resolve) => { ended = resolve; });
     // The request's one notice id: on its message, its stored trace and its published notice (autobyteus-526).
     const noticeId = randomUUID();
+    session.markPosted();
     const result = await run.postUserMessage(new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
       sender_id: MODEL_ROUTER_REQUEST_SENDER_ID,
       [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
@@ -238,13 +294,17 @@ export class ModelRouter implements ModelRouterPort {
         if (fact.kind === "forwarded") return;
         const reason = turnEndedReason(fact);
         if (!reason) return;
-        // The session is already settled when the router answered in this turn; then this changes nothing.
-        fail(reason);
+        // After offline this turn belongs to the old activation: never cancel requests on its successor.
+        if ((fact.kind === "interrupted" || fact.kind === "cancelled") && this.dependencies.sessions.isOpen(session.requestId)) {
+          this.cancelRequests(reason);
+        } else {
+          session.fail(reason);
+        }
         ended();
       },
     });
     if (!result.accepted) {
-      fail(`the Model Router agent did not take the request (${result.message ?? result.code ?? "not accepted"})`);
+      session.fail(`the Model Router agent did not take the request (${result.message ?? result.code ?? "not accepted"})`);
       ended();
     }
     return { turnEnded };

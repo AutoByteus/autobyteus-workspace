@@ -31,7 +31,7 @@ describe("a closure stop and a follow-up Task delivered while the agent run stop
     const first = (await h.manager.resolveRoot(HOST))!;
     const resolver = createCollaborationRootResolver({ standaloneRoots: h.manager, teamRuns: {} as never, orgRuns: {} as never });
     const roots = new Set<unknown>();
-    const delegation = new TaskDelegation({ outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(),
+    const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing: NO_OUTGOING_FILES, tasks: () => tasks, tree: () => tree, starter: {} as never, deliverWorkPacket: vi.fn(), discard: vi.fn(),
       channel: () => null, ...NO_PEER_RUN_PORTS, recordCollaborating: vi.fn(async () => undefined), reachingAddress: async () => null, ownDelegations: { of: async () => null }, delegatorCatalog: { placementAt: async () => null }, conversationOf: async () => ({ entryAddress: "/entry", activity: { kind: "present" as const } }),
       deliverToRun: async (input) => {
         const resolved = await resolver.resolveOrRestore(createAgentRootExecutionIdentity(HOST));

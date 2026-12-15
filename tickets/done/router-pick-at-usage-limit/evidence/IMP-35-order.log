@@ -1,0 +1,15 @@
+# IMP-35 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-007 cf5b095013 (DEC-025)
+python3 - <<'PY'
+import os,tempfile,subprocess
+with tempfile.TemporaryDirectory(prefix='771-order-',dir='/private/tmp') as home:
+ env={**{k:os.environ[k] for k in ('PATH','USER','TMPDIR')},'HOME':home,'LANG':'en_US.UTF-8','NUXT_TELEMETRY_DISABLED':'1'}
+ raise SystemExit(subprocess.run(['pnpm','test:conversation-order','--maxWorkers=1'],env=env).returncode)
+PY
+
+Single-worker synthetic conversation histories; raw /tmp/771ir7order.
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 249ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 170508ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4617ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  206.81s (transform 11.90s, setup 17.94s, collect 11.61s, tests 175.37s, environment 872ms, prepare 452ms)

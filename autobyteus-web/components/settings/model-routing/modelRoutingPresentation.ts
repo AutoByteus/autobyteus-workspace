@@ -54,7 +54,6 @@ export const routerProblem = (
   const runtime = agentRuntimeName(runtimeKind)
   const model = modelLabel(runtimeKind, params.model ?? status.routerLaunch?.llmModelIdentifier ?? '')
   switch (status.reasonCode) {
-    case 'ROUTER_NOT_SET': return t('settings.modelRouting.problem.notSet')
     case 'MODEL_BLOCKED': return params.until
       ? t('settings.modelRouting.problem.blockedUntil', { runtime, model, time: shortDate(Date.parse(params.until), locale), by: params.limit ?? '' })
       : t('settings.modelRouting.problem.blocked', { runtime, model, by: params.limit ?? '' })

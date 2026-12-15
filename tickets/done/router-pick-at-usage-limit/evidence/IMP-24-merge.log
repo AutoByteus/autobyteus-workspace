@@ -1,0 +1,34 @@
+# IMP-24 | 2026-12-15 macOS | git merge --no-edit --no-ff 9498dbb4fc into f5f6300786 -> 3e086fe96e
+# Exact sets (repository root); counts below from git diff --name-only, creation/deletion counted once for a rename.
+own: git diff --name-only 940936fd26 f5f6300786 |sort
+     276
+incoming: git diff --name-only f5f6300786 3e086fe96e |sort
+     479
+both: comm -12 <(own) <(incoming) + resolutions
+GLOSSARY.md
+autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts
+autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-claims.ts
+autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts
+autobyteus-server-ts/src/compositions/build-studio-server.ts
+autobyteus-server-ts/src/compositions/model-routing-composition.ts
+autobyteus-server-ts/src/compositions/studio-application-services.ts
+autobyteus-server-ts/src/standalone-application-host/start-standalone-application-host.ts
+autobyteus-server-ts/tests/unit/agent-collaboration/execution/services/failed-turn-continuation.test.ts
+autobyteus-server-ts/tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+autobyteus-server-ts/tests/unit/application-platform/application-scope-session-renewal.test.ts
+autobyteus-web/components/conversation/DelegationLaunchCard.vue
+autobyteus-web/components/conversation/TurnFailureSwitchPicker.vue
+CONFLICT (content): Merge conflict in autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts
+CONFLICT (content): Merge conflict in autobyteus-server-ts/src/compositions/run-events-composition.ts
+CONFLICT (content): Merge conflict in autobyteus-web/components/conversation/TurnFailureSwitchPicker.vue
+Compared the identical AgentLaunchHistory factories (only function name differed). Kept node-launch-history.ts from personal.
+Application ownership:
+autobyteus-server-ts/src/compositions/run-events-composition.ts:109:      return run ? { run, applicationOwned: Boolean(run.config.applicationExecutionContext) } : null;
+autobyteus-server-ts/src/compositions/run-events-composition.ts:111:    const facts = createRunFailureFacts(wiring.memoryDir, id => liveFailureRun(id)?.applicationOwned ?? null);
+autobyteus-server-ts/src/compositions/run-events-composition.ts:123:      actionFor: runKind => usageLimitAction(readModelRoutingMode(), runKind === "application_owned"),
+autobyteus-server-ts/src/compositions/run-events-composition.ts:127:        const { run, applicationOwned } = live;
+autobyteus-server-ts/src/compositions/run-events-composition.ts:132:          runKind: applicationOwned ? "application_owned" as const : "root_held" as const,
+autobyteus-server-ts/src/model-routing/model-routing-settings.ts:63:  mode: Pick<ModelRoutingMode, "enabled" | "autoApprove">, applicationOwned: boolean,
+autobyteus-server-ts/src/model-routing/model-routing-settings.ts:64:): "off" | "switch" | "propose" => !mode.enabled ? "off" : mode.autoApprove && !applicationOwned ? "switch" : "propose";
+autobyteus-server-ts/src/agent-team-execution/services/team-flat-execution-callbacks.ts:93:  applicationExecutionContext: (identity) => input.teamContext.applicationBinding
+autobyteus-server-ts/src/run-events/detectors/usage-limit-detector.ts:63:    if (!isUsageLimit(event) || !(this.dependencies.roots.placeOf(run.runId) || run.config.applicationExecutionContext)) return;

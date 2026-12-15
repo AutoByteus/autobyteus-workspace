@@ -1,0 +1,10 @@
+Tue Dec 15 18:05:18 UTC 2026
+Stock SKL: abort dependent sequence after SKL-06 when waiting for a computer never created. No limactl, no records.
+{
+  "computers": []
+}
+image-path      : /private/tmp/a801/testtmp/skl-fixtures-3sHn1Q/skl248efa.dmg
+image-alias     : /private/tmp/a801/testtmp/skl-fixtures-3sHn1Q/skl248efa.dmg
+/dev/disk6s1	48465300-0000-11AA-AA11-00306543ECAC	/Volumes/skl248efa
+"disk6" ejected.
+Detached exact volume and removed test runtime. All four test pids gone. Wrapper reported unexpected lima during SIGTERM; subsequent checks:        0 limactl.

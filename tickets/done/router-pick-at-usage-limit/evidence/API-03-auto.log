@@ -1,0 +1,52 @@
+API-03 UL-03 / UL-14; 2026-12-15 E1 cb7ab28b17 scripted models; same as API-03-manual except filter "UL-03 |UL-14 ".
+ Test Files  1 passed (1)
+      Tests  2 passed | 15 skipped (17)
+   Duration  49.65s (transform 197ms, setup 132ms, import 183ms, tests 48.89s, environment 0ms)
+{
+  "answer": [
+    {
+      "at": "2026-12-15T12:04:39.625Z",
+      "agentRunId": "planner_94bc96_09dcbb15ed4a40a59a27f37edcdd9b46",
+      "agentDefinitionId": "planner-94bc96",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:50868",
+        "llmConfig": {}
+      },
+      "chosenBy": "model_router",
+      "reason": "It ran this agent well before and has limit left.",
+      "outcome": "switched"
+    }
+  ],
+  "toolResult": "Accepted: 1 choice for runtime request rq_565bbc8e.",
+  "silent": {
+    "runId": "reviewer_1deb05_c112f26eedf943eea9681a7dab8eda66",
+    "records": [
+      {
+        "at": "2026-12-15T12:05:16.141Z",
+        "agentRunId": "reviewer_1deb05_c112f26eedf943eea9681a7dab8eda66",
+        "agentDefinitionId": "reviewer-1deb05",
+        "from": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-e2e"
+        },
+        "routerFailure": "no valid answer by the usage-limit deadline",
+        "to": {
+          "runtimeKind": "autobyteus",
+          "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:50868",
+          "llmConfig": {}
+        },
+        "chosenBy": "agent_history",
+        "reason": "most used by this agent in the last 30 days",
+        "outcome": "switched"
+      }
+    ],
+    "eventAt": "2026-12-15T12:04:40.990Z"
+  },
+  "elapsed": 35151
+}

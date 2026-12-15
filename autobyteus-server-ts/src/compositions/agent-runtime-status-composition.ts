@@ -12,6 +12,7 @@ import { createAgentRuntimeStrategies } from "../runtime-management/agent-runtim
 import {
   AvailableAgentRuntimesService, configureAvailableAgentRuntimesService,
 } from "../available-agent-runtimes/available-agent-runtimes-service.js";
+import { PROCESS_RUNTIME_EXHAUSTION } from "../launch-preferences/launch-fallback-ports.js";
 import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import { getLlmProviderService } from "../llm-management/llm-providers/services/llm-provider-service.js";
 import { createProviderUsageReaders } from "../llm-management/provider-usage/provider-usage-readers.js";
@@ -59,6 +60,7 @@ export const composeAgentRuntimeStatus = (input: Readonly<{
   const availableBinding = configureAvailableAgentRuntimesService(new AvailableAgentRuntimesService({
     strategies,
     signInReader,
+    exhaustion: PROCESS_RUNTIME_EXHAUSTION,
     modelCatalog: getModelCatalogService(),
     providerCredentials: getLlmProviderService(),
     providerUsageReaders: createProviderUsageReaders(),

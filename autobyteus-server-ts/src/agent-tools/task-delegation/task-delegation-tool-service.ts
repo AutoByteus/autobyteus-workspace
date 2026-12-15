@@ -24,7 +24,7 @@ export class TaskDelegationToolService {
       return toDelegateTaskResult(await this.delegations.delegation.toExistingRun({ sender: source.sender, senderRun: source.senderRun, assign: input.input }));
     }
     const spawn = input.input;
-    if (spawn.node !== undefined) return toDelegateTaskResult(await this.delegations.remote.delegate({ ...spawn, node: spawn.node }, source));
+    if (spawn.node !== undefined) return toDelegateTaskResult(await this.delegations.remote.delegate({ ...spawn, node: spawn.node }, source, input.runtimeChoice ?? null));
     return toDelegateTaskResult(await this.delegations.delegation.toNewRun({ sender: source.sender, senderRun: source.senderRun,
       spawn, runtimeChoice: input.runtimeChoice ?? null,
       resolvePlacement: (work, folder, choice) => source.resolvePlacement(spawn.recipient_address, work, folder, choice) }));

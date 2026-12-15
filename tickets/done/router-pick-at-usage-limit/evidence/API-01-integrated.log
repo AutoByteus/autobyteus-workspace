@@ -1,0 +1,25 @@
+# API-01 DEC-023/024, E1 6ef24ec75f integrated studio source. MR-02 passed; first MR-08 incorrectly demanded AGY-native tools on the Agent Tools MCP list.
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/mr68" pnpm -C autobyteus-server-ts exec vitest run "${mr#*/}" --no-watch --maxWorkers=1 -t 'MR-02 |MR-08 '
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, decisions by Task and statistics (AC-001, AC-009, AC-012)  8872ms
+     × MR-08 the router run's agent tools are its template's, without collaboration tools (AC-011) 74ms
+MR-02 true team
+# MR-08 corrected: configured file/terminal names via installed definition; scoped MCP through the actual agent. AGY owns run_command/view_file/write_to_file (agy-native-tool-policy.ts).
+agy MODEL_ROUTING_E2E_EVIDENCE_DIR="$D/mr8" pnpm -C autobyteus-server-ts exec vitest run "${mr#*/}" --no-watch --maxWorkers=1 -t 'MR-08 '
+ Test Files  1 passed (1)
+      Tests  1 passed | 9 skipped (10)
+   Duration  17.42s (transform 9.59s, setup 153ms, import 12.61s, tests 4.14s, environment 0ms)
+Agent Tools MCP [
+  'list_available_agent_runtimes',
+  'propose_runtime_and_model',
+  'search_memory'
+] installed [
+  'list_available_agent_runtimes',
+  'propose_runtime_and_model',
+  'search_memory',
+  'search_web',
+  'read_url',
+  'read_file',
+  'write_file',
+  'edit_file',
+  'run_bash'
+]

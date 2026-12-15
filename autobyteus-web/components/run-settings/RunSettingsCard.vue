@@ -193,6 +193,7 @@ import {
   type RunSettingFlags,
   type RunSettingsValues,
 } from '~/types/runSettings/RunSettings'
+import type { UiModelConfigSchema } from '~/utils/llmConfigSchema'
 import { useRunSettingsPresentation } from './useRunSettingsPresentation'
 
 /**
@@ -207,6 +208,8 @@ const props = withDefaults(defineProps<{
   locked?: RunSettingFlags
   /** A switch offers only the node's runnable models; the provider catalog still owns their schemas. */
   catalog?: ChatModelCatalog | null
+  /** A peer launch gets both the model list and the schema from the peer, not the local catalog. */
+  peerSchema?: UiModelConfigSchema
   suggested?: ChatModelOption | null
   /** A saved run keeps its runtime: the model menu lists only that runtime’s models. */
   runtimeLocked?: boolean
@@ -240,7 +243,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useLocalization()
-const presentation = useRunSettingsPresentation()
+const presentation = useRunSettingsPresentation(() => props.peerSchema)
 watch(() => props.values.runtimeKind, (runtimeKind) => presentation.ensureCatalog(runtimeKind), { immediate: true })
 
 const fieldLabel = (field: RunSettingField) => ({

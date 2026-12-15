@@ -1,0 +1,460 @@
+API-REV-011 | E1 0c22e881d4 2026-12-15. Built host. See API-00R11-build.log for clean, agy, hashes and build. Scripted quota at built Studio. Real roots, proposals, setting edits, app binding and legacy replay.
+ul=autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+=== roots17 ===
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/roots17" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-18[ABC] '
+     ✓ UL-18A agent → delegated Team member: limit card through the owning root  9189ms
+     ✓ UL-18A agent → delegated Team member: error card through the owning root  2808ms
+     ✓ UL-18B agent_org → delegated agent: limit card through the owning root  9305ms
+     ✓ UL-18B agent_org → delegated agent: error card through the owning root  3106ms
+     ✓ UL-18C agent_org → delegated Team member: limit card through the owning root  9854ms
+     ✓ UL-18C agent_org → delegated Team member: error card through the owning root  2948ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 31 skipped (37)
+   Duration  42.48s (transform 214ms, setup 116ms, import 225ms, tests 41.66s, environment 0ms)
+UL-18A-LIMIT {
+  "enclosing": {
+    "kind": "agent",
+    "runId": "owner_5f4d43_21cac05d36ce4d93a757c9bf380c91e2"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_c9e78c_3eb33666ecb449d6acc349edbdec6017"
+  },
+  "id": "worker_21e01d_d989823a5ecd41a688a27c8a3e90bda7",
+  "failed": {
+    "turn_id": "fake-thread-19758-1-turn-19758-2",
+    "code": "RUNTIME_ERROR",
+    "message": "You've hit your usage limit. Try again later.",
+    "error_kind": "usage_limit",
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-15T17:00:15.305Z"
+  },
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  }
+}
+UL-18A-ERROR {
+  "enclosing": {
+    "kind": "agent",
+    "runId": "owner_094943_dd2f969c204340a19dd40a45a0d51944"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_d9ae35_e7fa613af63c4d418d6644672518b175"
+  },
+  "id": "worker_9bde7e_0d3c46a8614a43edaef38d191656baad",
+  "failed": {
+    "turn_id": "fake-thread-19758-2-turn-19758-4",
+    "code": "RUNTIME_ERROR",
+    "message": "Model service unavailable.",
+    "error_kind": null,
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-15T17:00:24.119Z"
+  },
+  "first": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  }
+}
+UL-18B-LIMIT {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_06fa5c_cc5ad083d07d4fe5bd06caa39b69c29f"
+  },
+  "root": {
+    "kind": "agent",
+    "runId": "worker_275840_438b5e16c6854d5a91504e358261b6ed"
+  },
+  "id": "worker_275840_438b5e16c6854d5a91504e358261b6ed",
+  "failed": {
+    "turn_id": "fake-thread-19758-3-turn-19758-6",
+    "code": "RUNTIME_ERROR",
+    "message": "You've hit your usage limit. Try again later.",
+    "error_kind": "usage_limit",
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-15T17:00:27.312Z"
+  },
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  }
+}
+UL-18B-ERROR {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_df2d45_b042276ca28a4380bfbd3b91f3496bb6"
+  },
+  "root": {
+    "kind": "agent",
+    "runId": "worker_ebef42_dd388418470c4e9d9f9cdac6fa06ae08"
+  },
+  "id": "worker_ebef42_dd388418470c4e9d9f9cdac6fa06ae08",
+  "failed": {
+    "turn_id": "fake-thread-19758-4-turn-19758-8",
+    "code": "RUNTIME_ERROR",
+    "message": "Model service unavailable.",
+    "error_kind": null,
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-15T17:00:36.477Z"
+  },
+  "first": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  }
+}
+UL-18C-LIMIT {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_3bdac1_667c36f93eee4a7ab1e15b5d8c5d9be8"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_740c01_0b80693a7fb049949e8ff08401a79430"
+  },
+  "id": "worker_ae7ae8_fae39141a7324be4b9048d16e8e1fa2d",
+  "failed": {
+    "turn_id": "fake-thread-19758-5-turn-19758-10",
+    "code": "RUNTIME_ERROR",
+    "message": "You've hit your usage limit. Try again later.",
+    "error_kind": "usage_limit",
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-15T17:00:39.822Z"
+  },
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  }
+}
+UL-18C-ERROR {
+  "enclosing": {
+    "kind": "agent_org",
+    "runId": "office_6cf674_f3d84dcd214d4d4287991e6617eb635f"
+  },
+  "root": {
+    "kind": "agent_team",
+    "runId": "crew_9176f7_9fce2ad47f694c84b86cd22022203d69"
+  },
+  "id": "worker_2b1c6a_4f62359f99574c51a1fbbb890f1c8a49",
+  "failed": {
+    "turn_id": "fake-thread-19758-6-turn-19758-12",
+    "code": "RUNTIME_ERROR",
+    "message": "Model service unavailable.",
+    "error_kind": null,
+    "runtime_kind": "codex_app_server",
+    "llm_model_identifier": "gpt-e2e",
+    "occurred_at": "2026-12-15T17:00:49.275Z"
+  },
+  "first": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:60848",
+      "llmConfig": {}
+    }
+  }
+}
+=== un17 ===
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/un17" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-20 |UL-30 |UL-24 '
+     ✓ UL-20 late AGY limit: edit the router's effort, no platform history on the next request, auto-apply the next choice  6754ms
+     ✓ UL-30 V26 nonempty router settings reach the application picker and the first continued turn  10427ms
+     ✓ UL-24 V36 a pre-771 continuation reopens unchanged without automatic switch details  5208ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 34 skipped (37)
+   Duration  28.55s (transform 249ms, setup 126ms, import 268ms, tests 27.66s, environment 0ms)
+UL-20-notice {
+  "runId": "editor_598498_95e9483c46834c5ebfedc0e3e2d993bc",
+  "live": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:01:00.000Z",
+    "chosenBy": "model_router",
+    "reason": "A short edit needs little reasoning.",
+    "from": {
+      "runtimeKind": "antigravity_cli",
+      "llmModelIdentifier": "agy-limited"
+    },
+    "to": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e",
+      "llmConfig": {
+        "reasoning_effort": "low"
+      }
+    }
+  },
+  "reopened": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:01:00.000Z",
+    "chosenBy": "model_router",
+    "reason": "A short edit needs little reasoning.",
+    "from": {
+      "runtimeKind": "antigravity_cli",
+      "llmModelIdentifier": "agy-limited"
+    },
+    "to": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e",
+      "llmConfig": {
+        "reasoning_effort": "low"
+      }
+    }
+  }
+}
+UL-20 {
+  "seen": [
+    {
+      "runId": "editor_598498_aaaf5af3c3be44f099d35886d17b01a9",
+      "firstTurnEffort": "high",
+      "records": [
+        {
+          "at": "2026-12-15T17:01:06.346Z",
+          "agentRunId": "editor_598498_aaaf5af3c3be44f099d35886d17b01a9",
+          "agentDefinitionId": "editor-598498",
+          "from": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "agy-limited"
+          },
+          "to": {
+            "runtimeKind": "codex_app_server",
+            "llmModelIdentifier": "gpt-e2e",
+            "llmConfig": {
+              "reasoning_effort": "high"
+            }
+          },
+          "chosenBy": "person",
+          "reason": null,
+          "routerFailure": null,
+          "outcome": "switched",
+          "proposedBy": "model_router",
+          "accepted": false
+        }
+      ]
+    },
+    {
+      "runId": "editor_598498_95e9483c46834c5ebfedc0e3e2d993bc",
+      "firstTurnEffort": "low",
+      "records": [
+        {
+          "at": "2026-12-15T17:01:08.816Z",
+          "agentRunId": "editor_598498_95e9483c46834c5ebfedc0e3e2d993bc",
+          "agentDefinitionId": "editor-598498",
+          "from": {
+            "runtimeKind": "antigravity_cli",
+            "llmModelIdentifier": "agy-limited"
+          },
+          "routerFailure": null,
+          "to": {
+            "runtimeKind": "codex_app_server",
+            "llmModelIdentifier": "gpt-e2e",
+            "llmConfig": {
+              "reasoning_effort": "low"
+            }
+          },
+          "chosenBy": "model_router",
+          "reason": "A short edit needs little reasoning.",
+          "outcome": "switched"
+        }
+      ]
+    }
+  ],
+  "requests": [
+    "Runtime request rq_02fe3092. An agent needs a launch: a runtime, a model and its settings. First read your saved routing knowledge as instructed. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines. Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes. Then call list_available_agent_runtimes for this node without arguments. The full list omits settings. For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings. Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values. Answer with propose_runtime_and_model (requestId \"rq_02fe3092\"), one choice per agent listed, each with its settings, a short task kind and a one-sentence reason. Do not study after answering. Answer within 9 minutes 54 seconds.\n\nAgents:\n- editor-598498 — editor-598498: editor (usage limit E2E)\n  Why it needs a launch: its usage limit was reached on antigravity_cli / agy-limited; it resets 2026-12-15 20:01 UTC.",
+    "Runtime request rq_5a642adb. An agent needs a launch: a runtime, a model and its settings. First read your saved routing knowledge as instructed. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines. Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes. Then call list_available_agent_runtimes for this node without arguments. The full list omits settings. For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings. Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values. Answer with propose_runtime_and_model (requestId \"rq_5a642adb\"), one choice per agent listed, each with its settings, a short task kind and a one-sentence reason. Do not study after answering. Answer within 9 minutes 54 seconds.\n\nAgents:\n- editor-598498 — editor-598498: editor (usage limit E2E)\n  Why it needs a launch: its usage limit was reached on antigravity_cli / agy-limited; it resets 2026-12-15 20:01 UTC."
+  ]
+}
+UL-30 {
+  "agentRunId": "probe_solo_33a38844463e44dfb13da7c9c4c2f13f",
+  "suggested": {
+    "runtimeKind": "codex_app_server",
+    "llmModelIdentifier": "gpt-e2e",
+    "llmConfig": {
+      "reasoning_effort": "low"
+    }
+  },
+  "card": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e",
+      "llmConfig": {
+        "reasoning_effort": "low"
+      }
+    }
+  },
+  "model": "gpt-e2e",
+  "effort": "low",
+  "records": [
+    {
+      "at": "2026-12-15T17:01:19.332Z",
+      "agentRunId": "probe_solo_33a38844463e44dfb13da7c9c4c2f13f",
+      "agentDefinitionId": "bundle-agent__6170706c69636174696f6e2d6c6f63616c3a25324670726976617465253246766172253246666f6c6465727325324637772532463972345f73315f7334327a3366376331333662706a66307230303030676e2532465425324675736167652d6c696d69742d6532652d4e4a58776857253246666978747572652d6566666f72742d70726f6265__6566666f72742d70726f6265__70726f62652d736f6c6f",
+      "from": {
+        "runtimeKind": "antigravity_cli",
+        "llmModelIdentifier": "agy-limited"
+      },
+      "to": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e",
+        "llmConfig": {
+          "reasoning_effort": "low"
+        }
+      },
+      "chosenBy": "person",
+      "reason": null,
+      "routerFailure": null,
+      "outcome": "switched",
+      "proposedBy": "model_router",
+      "accepted": true
+    }
+  ]
+}
+UL-24-notice {
+  "runId": "earlier_writer_638283_cb36e6885ca94132825046f37d0335ec",
+  "live": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:01:00.000Z",
+    "chosenBy": "agent_history",
+    "reason": null,
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "to": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:61206",
+      "llmConfig": {}
+    }
+  },
+  "reopened": {
+    "kind": "runtime_switch",
+    "resetAt": "2026-12-15T20:01:00.000Z",
+    "chosenBy": "agent_history",
+    "reason": null,
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "to": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:61206",
+      "llmConfig": {}
+    }
+  }
+}
+UL-24 {
+  "runId": "earlier_writer_638283_cb36e6885ca94132825046f37d0335ec",
+  "content": "Continue the task where it was left off.",
+  "hasDetails": false,
+  "hasPreface": true
+}

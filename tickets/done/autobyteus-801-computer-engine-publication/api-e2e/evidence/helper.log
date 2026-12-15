@@ -1,0 +1,22 @@
+2026-12-15T17:38:16.932Z [engine] install: downloading Lima 2.3.1 from /private/tmp/a801/pins/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-15T17:38:17.081Z [engine] install: downloading Ubuntu 26.04 from /private/tmp/a801/pins/ubuntu-26.04-server-cloudimg-arm64-20261129.img
+2026-12-15T17:38:18.630Z [engine] install: downloading Docker Engine 29.10.2 from /private/tmp/a801/pins/docker-29.10.2-linux-aarch64.tgz
+2026-12-15T17:38:18.730Z [engine] install: downloading Docker CLI 29.10.2 from /private/tmp/a801/pins/docker-29.10.2-darwin-aarch64.tgz
+2026-12-15T17:38:19.139Z [engine] install: creating the virtual machine
+2026-12-15T17:38:34.692Z [engine] install: installing Docker in the virtual machine
+2026-12-15T17:38:37.554Z [engine] install: Docker 29.10.2 answers in the virtual machine
+2026-12-15T17:38:41.638Z [engine] install: the virtual machine is set up and stopped
+2026-12-15T17:38:41.638Z installed in 24712 ms
+2026-12-15T17:38:41.662Z [engine] start: starting the virtual machine with 2 shared folder(s)
+2026-12-15T17:38:48.820Z started in 7182 ms with 2 shared folder(s)
+COMPUTER_LIVE_E2E_DOCKER_HOST=unix:///private/tmp/a801/helper/v/c/sock/docker.sock
+COMPUTER_LIVE_E2E_DOCKER_COMMAND=/private/tmp/a801/helper/d/docker/docker
+COMPUTER_LIVE_E2E_DOCKER_CONFIG=/private/tmp/a801/helper/d/docker-config
+2026-12-15T17:38:48.820Z running; SIGINT or SIGTERM stops it
+2026-12-15T17:53:09.196Z SIGTERM: stopping the engine
+time="2026-12-15T18:53:12+01:00" level=info msg="The vz driver process seems already stopped"
+time="2026-12-15T18:53:12+01:00" level=info msg="The host agent process seems already stopped"
+time="2026-12-15T18:53:12+01:00" level=info msg="Removing *.pid *.sock *.tmp under `/private/tmp/a801/helper/v/c`"
+time="2026-12-15T18:53:12+01:00" level=info msg="Removing `/private/tmp/a801/helper/v/c/boot-session.tmp`"
+time="2026-12-15T18:53:13+01:00" level=info msg="Deleted `c` (`/private/tmp/a801/helper/v/c`)"
+2026-12-15T17:53:13.550Z removed /private/tmp/a801/helper/v and /private/tmp/a801/helper/d

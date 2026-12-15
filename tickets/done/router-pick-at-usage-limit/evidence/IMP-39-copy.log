@@ -1,0 +1,11 @@
+# IMP-39 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-007 cf5b095013 + SR-023 6aeaec33ad
+SR-023. Changed only two catalog strings and this spec. Test both languages for the shared node fallback wording.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TEST=true pnpm -C autobyteus-web exec vitest run components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts --maxWorkers=1
+ ✓ components/conversation/segments/__tests__/SystemTaskNotificationSegment.spec.ts (31 tests) 876ms
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+   Duration  16.69s (transform 8.06s, setup 14.75s, collect 198ms, tests 876ms, environment 350ms, prepare 249ms)
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web guard:localization-boundary && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web audit:localization-literals
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+Raw logs /tmp/771ir7{copy,loc}.

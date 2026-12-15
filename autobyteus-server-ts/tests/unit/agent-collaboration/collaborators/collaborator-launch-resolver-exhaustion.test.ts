@@ -33,14 +33,14 @@ const teamPlan = (members: Record<string, DefaultLaunchConfig | null>): Collabor
  */
 const ROUTER_NOT_SET = "the Model Router is not set";
 /** Model Routing on, no router set: the delegation's routing is open, and the router answers "not active". */
-const ON_ROUTER_NOT_SET: ModelRouterPort = { openDelegation: async () => ({ facts: null, notActiveReason: ROUTER_NOT_SET,
+const ON_ROUTER_NOT_SET: ModelRouterPort = { openDelegation: async () => ({ autoApprove: true, facts: null, notActiveReason: ROUTER_NOT_SET,
   route: async () => ({ kind: "not_active" as const, reason: ROUTER_NOT_SET }) }) };
 const resolverOf = (picks: Record<string, string | null> = { operator: "sonnet", worker: "sonnet" }, nodePick: string | null = null,
   router: ModelRouterPort = ON_ROUTER_NOT_SET) => {
   const validator = {
     validate: vi.fn(),
     validateMany: vi.fn(async (inputs: readonly { selection: { llmModelIdentifier: string; llmConfig: unknown } }[]) =>
-      inputs.map(({ selection }) => ({ kind: "valid", selection }))),
+      inputs.map(({ selection }) => ({ kind: "valid", selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> }, continuation: "hand_over" }))),
   } as unknown as RunModelSelectionValidator;
   const fallbackLaunch = vi.fn(async (agentDefinitionId: string, withNodeFallback: boolean) => picks[agentDefinitionId]
     ? { runtimeKind: "claude_agent_sdk", llmModelIdentifier: picks[agentDefinitionId]!, chosenBy: "agent_history" as const }

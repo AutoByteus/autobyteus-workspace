@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readNoticeDetails, type NoticeDetails } from '../../agent/message/present-as-notice-metadata.js';
 import { contextFileReferenceToDict, type ContextFileReference } from '../../agent/message/context-file-reference.js';
 import { parseRawTraceFileAttachments, validateFileAttachments } from './raw-trace-attachments.js';
 import { TURN_FAILURE_TRACE_TYPE } from '../turn-failure-trace.js';
@@ -37,6 +38,8 @@ export type RawTraceItemOptions = {
    * it under "Show the full message" (autobyteus-83 REQ-011). Absent for an input that carried none; an older trace has none.
    */
   preface?: string | null;
+  /** Opaque display data on a system notification, never part of the text the model reads. */
+  details?: NoticeDetails | null;
   /**
    * On a `turn_failure` trace (autobyteus-83 SR-009): the failure's code, its kind (`usage_limit`, else none) and the launch
    * the turn failed on. `content` holds the error message.
@@ -75,6 +78,7 @@ export class RawTraceItem {
   readonly dedupeKey?: string;
   readonly peerOwnerNode?: string;
   readonly preface?: string;
+  readonly details?: NoticeDetails;
   /** A `turn_failure` trace's failure fields; `errorKind` is null when the failure has no kind. */
   readonly errorCode?: string;
   readonly errorKind?: string | null;
@@ -111,6 +115,7 @@ export class RawTraceItem {
       // A notice's one id (autobyteus-526), the same as on its published notice.
       this.messageId = normalizeInputKey(options.messageId);
       this.preface = normalizeInputKey(options.preface);
+      this.details = options.details ?? undefined;
     } else if (this.traceType === TURN_FAILURE_TRACE_TYPE) {
       this.errorCode = normalizeInputKey(options.errorCode);
       this.errorKind = normalizeInputKey(options.errorKind) ?? null;
@@ -148,6 +153,7 @@ export class RawTraceItem {
     } else if (this.traceType === 'system_task_notification') {
       if (this.messageId) data.message_id = this.messageId;
       if (this.preface) data.preface = this.preface;
+      if (this.details) data.details = this.details;
     } else if (this.traceType === TURN_FAILURE_TRACE_TYPE) {
       if (this.errorCode) data.error_code = this.errorCode;
       data.error_kind = this.errorKind ?? null;
@@ -183,6 +189,7 @@ export class RawTraceItem {
       dedupeKey: normalizeInputKey(data.dedupe_key),
       peerOwnerNode: normalizeInputKey(data.peer_owner_node),
       preface: normalizeInputKey(data.preface),
+      details: readNoticeDetails(data.details),
       errorCode: normalizeInputKey(data.error_code),
       errorKind: normalizeInputKey(data.error_kind),
       runtimeKind: normalizeInputKey(data.runtime_kind),

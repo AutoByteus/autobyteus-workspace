@@ -18,7 +18,6 @@ export type DemoOperations = {
   CollaborationParticipantMessages: [{ rootKind: string; rootRunId: string; agentRunId: string; before?: CollaborationParticipantMessagesCursor | null }, { collaborationParticipantMessages: CollaborationParticipantMessagesDto }];
   CreateWorkspace: [G.CreateWorkspaceMutationVariables, G.CreateWorkspaceMutation];
   EnsureProviderModelCatalog: [G.EnsureProviderModelCatalogMutationVariables, G.EnsureProviderModelCatalogMutation];
-  FallbackLaunchSuggestion: [G.FallbackLaunchSuggestionQueryVariables, G.FallbackLaunchSuggestionQuery];
   GetAgentDefinitionAvatars: [G.GetAgentDefinitionAvatarsQueryVariables, G.GetAgentDefinitionAvatarsQuery];
   GetAgentDefinitions: [G.GetAgentDefinitionsQueryVariables, G.GetAgentDefinitionsQuery];
   GetAgentOrgDefinitionAvatars: [G.GetAgentOrgDefinitionAvatarsQueryVariables, G.GetAgentOrgDefinitionAvatarsQuery];
@@ -51,6 +50,7 @@ export type DemoOperations = {
   PrepareAgentRun: [G.PrepareAgentRunMutationVariables, G.PrepareAgentRunMutation];
   RuntimeCurrentModelDescriptors: [G.RuntimeCurrentModelDescriptorsQueryVariables, G.RuntimeCurrentModelDescriptorsQuery];
   SearchFiles: [G.SearchFilesQueryVariables, G.SearchFilesQuery];
+  SwitchProposal: [G.SwitchProposalQueryVariables, G.SwitchProposalQuery];
   TeamRunModelOptions: [G.TeamRunModelOptionsQueryVariables, G.TeamRunModelOptionsQuery];
   TerminateAgentOrgRun: [G.TerminateAgentOrgRunMutationVariables, G.TerminateAgentOrgRunMutation];
   TerminateAgentRun: [G.TerminateAgentRunMutationVariables, G.TerminateAgentRunMutation];

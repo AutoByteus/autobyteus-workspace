@@ -1,3 +1,4 @@
+import { callBoundOf } from "../../agent-tools-call-bound.js";
 import {
   SEND_MESSAGE_TO_TOOL_NAME,
 } from "../../../../agent-communication/services/send-message-to-tool-contract.js";
@@ -15,7 +16,7 @@ import type { JsonObject } from "../codex-app-server-json.js";
  * autobyteus-587 (RFC-001 RF-6): a tool call that sends files to another node waits until they arrived; the largest
  * (4 GiB at 20 Mbit/s) takes about 27 minutes, so the Agent Tools server's calls may take up to an hour.
  */
-export const AGENT_TOOLS_TOOL_CALL_TIMEOUT_SEC = 3600;
+export const AGENT_TOOLS_TOOL_CALL_TIMEOUT_SEC = callBoundOf("codex_app_server") / 1000;
 
 export type CodexAgentToolsMcpServerConfig = {
   url: string;

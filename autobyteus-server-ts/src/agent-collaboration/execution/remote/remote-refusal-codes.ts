@@ -13,6 +13,8 @@ export const REMOTE_REFUSAL = Object.freeze({
   AGENT_CANNOT_RUN: "AGENT_CANNOT_RUN",
   /** autobyteus-32: the peer's Model Router could not choose a runtime for an agent of the target. */
   MODEL_ROUTER_FAILED: "MODEL_ROUTER_FAILED",
+  /** autobyteus-771 DEC-019: the called node's router only proposed (auto-approve off there); the delegating node's card decides. */
+  AGENT_NEEDS_LAUNCH: "AGENT_NEEDS_LAUNCH",
   SAVED_TASK_NOT_SUPPORTED: "REMOTE_SAVED_TASK_NOT_SUPPORTED",
   TARGET_NOT_PERMITTED: "REMOTE_TARGET_NOT_PERMITTED",
   TARGET_NOT_FOUND: "REMOTE_TARGET_NOT_FOUND",

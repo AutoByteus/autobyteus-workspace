@@ -23,13 +23,19 @@ describe("FailedTurnContinuation", () => {
     postNotice: vi.fn(async (_notice: unknown) => input.post ?? { accepted: true as const }),
     switchAgentRuntime: vi.fn(async (_request: unknown) => (input.switched ?? { kind: "switched" }) as never),
   });
+  /** autobyteus-771 AR-009: the person's switch records the continuation asks for. */
+  const recorder = () => ({ record: vi.fn(async () => undefined) });
+  let personSwitches: ReturnType<typeof recorder>;
+  const ROOT = { kind: "agent", runId: "run-1" } as const;
   const click = (target: ReturnType<typeof targetOf>, extra: Record<string, unknown> = {}) =>
-    new FailedTurnContinuation({ claims }).continueTurn({ target: target as never, turnId: "turn-1", switchTo: null, ...extra } as never);
+    new FailedTurnContinuation({ claims, personSwitches })
+      .continueTurn({ target: target as never, root: ROOT, turnId: "turn-1", switchTo: null, ...extra } as never);
 
   beforeEach(() => {
     run = new RunTraceFixture("failed-turn-continuation-");
     run.user("turn-1").failure("turn-1");
     claims = new TurnFailureClaims(new AgentRunMemoryRecorder());
+    personSwitches = recorder();
   });
   afterEach(() => run.cleanup());
 
@@ -76,7 +82,7 @@ describe("FailedTurnContinuation", () => {
   it("continues through a target that can only be posted to, and says why a post was not accepted (autobyteus-844)", async () => {
     const target = { agentRunId: "run-1", memoryDir: run.dir,
       postNotice: vi.fn(async (_notice: unknown) => ({ accepted: false, reason: "its run is not available" }) as never) };
-    const continuation = new FailedTurnContinuation({ claims });
+    const continuation = new FailedTurnContinuation({ claims, personSwitches });
     await expect(continuation.continueTurn({ turnId: "turn-1", switchTo: null, target }))
       .resolves.toEqual({ outcome: "not_accepted", reason: "its run is not available" });
     expect(stateOfTurn1()).toBe("open");
@@ -124,6 +130,29 @@ describe("FailedTurnContinuation", () => {
       expect(await click(targetOf({ switched }), { switchTo })).toEqual(expected);
       expect(stateOfTurn1()).toBe("open");
       expect((await claims.claim("run-1", "turn-1", run.dir)).kind).toBe("claimed");
+    });
+
+    it("autobyteus-771 AR-009: a committed switch asks for the person's switch record with the conversation's root", async () => {
+      await click(targetOf(), { switchTo });
+      expect(personSwitches.record).toHaveBeenCalledExactlyOnceWith({ root: ROOT, agentRunId: "run-1", turnId: "turn-1",
+        to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet-5", llmConfig: { effort: "high" } } });
+    });
+
+    it("autobyteus-771 AR-009: a switch committed without its continue is recorded too", async () => {
+      await click(targetOf({ switched: { kind: "switched_not_posted", reason: "busy" } }), { switchTo });
+      expect(personSwitches.record).toHaveBeenCalledOnce();
+    });
+
+    it("autobyteus-771 AR-009: no switch, or a plain Continue, records nothing", async () => {
+      await click(targetOf({ switched: { kind: "not_quiet" } }), { switchTo });
+      await click(targetOf());
+      expect(personSwitches.record).not.toHaveBeenCalled();
+    });
+
+    it("autobyteus-771: a switch record that cannot be written changes nothing", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      personSwitches.record.mockRejectedValueOnce(new Error("disk full"));
+      expect(await click(targetOf(), { switchTo })).toEqual({ outcome: "accepted" });
     });
   });
 });
