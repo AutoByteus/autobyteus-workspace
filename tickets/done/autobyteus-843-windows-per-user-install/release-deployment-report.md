@@ -48,12 +48,13 @@ pnpm -C autobyteus-server-ts exec vitest run tests/unit/node-access/node-route-p
 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/node-access/node-access-model.e2e.test.ts tests/e2e/remote-access --no-watch --maxWorkers=1
 ```
 
-## Verification: sufficient
+## Pre-tag verification: sufficient for the tested cases; see post-tag finding
 
 Reviewed the [proof and case index](api-e2e-execution-coverage-report.md)
 and the underlying files below (API-843- prefixes in evidence/). 95% final,
 90% minimum category. The repository-only checks could not show Windows
-dialog order or actual network facts. No repeat check by the user required.
+dialog order or actual network facts. No repeat installer check required. The later desktop observation supersedes
+the inference that server evidence was sufficient for the whole user outcome.
 
 | AC | Files inspected | Result |
 | --- | --- | --- |
@@ -89,4 +90,135 @@ the requirement for deploy as well”. Solution Designer confirmed the
 pre-tag notice to founder and PM and renewed go. No standing waiver.
 Since stable v1.5.17: test fixes, failed app chat model switching (already
 in beta.1), SDK 0.5.0, test-vault work and this change. Only 843 supplied
-user-action notes since beta.1. Use both Windows lines after publishing.
+user-action notes since beta.1. The original Phone Setup claim was withdrawn after publication (below).
+
+## Repository finalization and tag
+
+Archived under tickets/done/autobyteus-843-windows-per-user-install.
+The archive tip masks the Windows host, full reverse name and hardware
+address in the initial notes (not a rewrite of earlier CI history).
+The founder subsequently confirmed the use of his Windows account:
+“That's fine it uses my user that's correct because real user will not
+use guest”. This clarifies the test context, not a change to TESTING.md.
+
+Secret Gate passed on 28 ticket commits; pushed the branch at 6d0d856c0f.
+Target still ed51757be7. In the ticket worktree on finalize/autobyteus-843-windows-per-user-install,
+merged --no-ff at fd65cceef6 (same tree as ticket). Integrated cycles
+against ed51757be7: 0 new pairs, no warnings. Licensing, hygiene and
+Secret Gate (29 commits) passed. Pushed to personal and fast-forwarded
+the main checkout to fd65cceef6; 51 local entries unchanged.
+
+### Before tagging
+
+- gh admin access confirmed under the release owner. Desktop trust
+  passed (witness 49505027990, signing code 2be8978256).
+- Both built-in keys matched the publisher keys. Both signed asset pairs
+  present; extensions catalog includes voice-input.
+- pnpm install --frozen-lockfile --offline, server prebuild and build
+  passed. The built-node applications probe first failed with
+  “APPLICATIONS_LISTING_UNREACHABLE … TypeError: fetch failed”. Platform:
+  public asset and signature fetches then returned 200; one rerun of
+  the same built probe with no overrides verified Proofline 0.3.1 and
+  Lead Radar 1.3.0. No bypass.
+- Release smoke (python3 scripts/release_smoke.py, clean environment),
+  exit 0. No waiver:
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    fd65cceef686a1fe789210380ef64784536c7359
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 109s, antigravity 27s, autobyteus 17s
+result    PASS
+```
+
+- personal advanced to 9134e92d3c during preparation: 844 ticket records
+  only. Fast-forwarded; git diff fd65cceef6 HEAD -- . ':!tickets' empty.
+  The tested release inputs and live results stand. Licensing, hygiene
+  and Secret Gate v1.5.18-beta.1..HEAD passed again (41 commits).
+- Latest free number confirmed locally and remotely. Ran
+  bash scripts/desktop-release.sh beta --branch finalize/autobyteus-843-windows-per-user-install --no-push.
+  Migration-order check passed, only web package version changed.
+  Secret Gate on the version commit passed. Rechecked base, pushed
+  9498dbb4fc to personal, verified remote, then pushed annotated tag
+  v1.5.18-beta.2 (3eaee03ac2), peeled target verified. Main checkout
+  fast-forwarded to 9498dbb4fc, same 51 local entries.
+
+### Rollout
+
+| GitHub Actions | Run | Outcome |
+| --- | --- | --- |
+| Desktop Release | [49539955919](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539955919) | Success, attempt 1, all five builds plus archive, Linux signing and publication |
+| Android APK Release | [49539956208](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539956208) | Success, attempt 1 |
+| Server Docker Release | [49539955965](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539955965) | Success, attempt 1 |
+| iOS App Store Connect Release | [49539955863](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49539955863) | Success, attempt 1; job 152553319885 “UPLOAD SUCCEEDED with no errors” at 13:29:58 UTC |
+
+[GitHub beta](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.18-beta.2):
+pre-release, not draft. Stable Latest v1.5.17 untouched. Verified the full
+set of 30 names and nonempty uploaded files. All four updater metadata
+files follow the six server files. Versions and declared sizes checked.
+Windows EXE asInvoker, SHA-512 matches latest.yml. Signed Android APK
+SHA-256 matches published sidecar. Downloaded through this release's
+WslArchive: both parts (1,900,000,000 + 877,711,568 bytes) and joined
+SHA-256 f1ac41d613792adbad12064690228c602c907d8390570f0cad9c616c322ca4d2
+verified. No installation. Docker Hub linux/amd64 and linux/arm64:
+1.5.18-beta.2 and beta both sha256:a615731d81269c41ccc7352fbb2964dcba9d294c44184e592ccec58eb29497a0;
+latest still equals 1.5.17 (1463a51a60b1…).
+
+All four release workflows passed on attempt 1. Mac updated itself to beta.2
+(platform notice 13:27 UTC). After the upload, published 843's installer
+action and the corrected known issue above the generated notes, retaining
+one Full Changelog link. Read back the exact notes and all 30 assets unchanged.
+No hosted service or separate SDK/catalog deployment.
+
+## Post-tag finding — Design Impact, not a release workflow failure
+
+On 2026-12-15 Solution Designer reported that the founder’s beta.2 Windows
+Phone Setup still showed Tailscale as unavailable. The mirrored server
+saw the adapter with both marks. The Mac reached /rest/remote-access/status
+over Tailscale and got HTTP 200 from the expected node. On Windows,
+loopback answered but both non-loopback self-checks timed out.
+
+I checked autobyteus-web/utils/phoneAccess/phoneConnectionWays.ts at the
+tag. Lines 185–198 special-case only local_network for mirroredEmbedded.
+The Tailscale choice still needs a successful self-probe. API-843-16
+tested the server's report, not this second decision. **AC-1–7 stand;
+AC-8 server cases stand; UC-5/REQ-8 not achieved.** Neither a successful
+build nor a reachable address proves the desktop option is usable.
+
+Solution Designer owns the design correction and approved the known-issue
+wording in place of the proposed Phone Setup fix claim. The ticket had
+already been archived when the hold arrived. Keep that folder in done,
+keep the worktree and branches, and return the local ticket branch to
+current personal for Solution Designer. No round 2 changes by delivery;
+any further tag needs separate approval. No rollback or tag replacement.
+
+**Update:** Solution Designer relayed the founder’s approval for round 2
+and another beta afterwards. This does not authorize tagging this state
+again. Next beta only after the new design, implementation, review,
+validation, merge and fresh before-tag notice. Do not reuse the AC-8
+server report as proof of the desktop choice.
+
+## Status
+
+- Repository finalization and beta.2 publication **completed**. During
+  rollout personal advanced to fdb987faf5 (RELEASE.md only). Fast-forwarded
+  before the records commit; checked fd65cceef6 parents ed51757be7 and
+  6d0d856c0f against the new guide. No product change or rerun needed.
+- Product delivery **blocked — Design Impact**, return to Solution Designer.
+  No terminal receipt. Cleanup of branches/worktree deferred for SR-006
+  by explicit instruction. Disposable delivery artifacts only are removed.

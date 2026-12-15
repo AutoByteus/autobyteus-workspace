@@ -14,5 +14,7 @@ The packaging guide now explains why customInstallMode must not govern the
 uninstaller and why the updater is distinct from a manual install (design
 walk, AC-1–6, API-843-05–11). The network guide records the limit of address
 recognition (DEC-6, P-8, API-843-13/16). No end-user configuration or
-data migration was introduced. Both approved Windows lines are in
-[release notes](release-notes.md). **Pass.**
+data migration was introduced. The [release notes](release-notes.md) retain the installer line. After
+the beta.2 check, Solution Designer replaced the proposed Phone Setup fix
+line with a known issue. No new desktop readiness behaviour is claimed.
+**Docs sync: Pass. Product handoff: held for Design Impact.**
