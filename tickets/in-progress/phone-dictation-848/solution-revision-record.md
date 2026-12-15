@@ -59,3 +59,4 @@
 - 2026-12-15, DEC-012 seam (asked by API/E2E): the iOS recorder takes a `VoiceAudioInput` parameter and `ShellBridgeHandler` a recorder factory, with the device microphone in production. Android gets the same seam only if emulator injection is unavailable. Added to implementation's current fix round.
 - 2026-12-15, DEC-013 (IR-004): the input in use going away ends the recording as INTERRUPTED (iOS `oldDeviceUnavailable` or an engine configuration change; Android an `AudioRecord` read error); other route changes are observed only.
 - 2026-12-15, DEC-014 (evidence decision, API-REV-001 Blocked at 71.4%): Android is proven for real. iOS's remaining journey runs on this Mac when TESTING.md allows; it is not accepted untested, with no pause and no other host.
+- 2026-12-15, DEC-014: the founder chose the slot ("Just run no worries") for the two retained single-case runs, one at a time, despite the load.
