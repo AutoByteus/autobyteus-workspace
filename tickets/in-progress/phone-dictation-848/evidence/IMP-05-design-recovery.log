@@ -1,0 +1,50 @@
+# IMP-05: Android dependency and phone cancel entry check. 98662474cf, 2026-12-15 macOS arm64.
+# Unzip classes.jar from pinned webkit AAR, javap -verbose -classpath classes.jar androidx.webkit.JavaScriptReplyProxy
+93:    implementation("androidx.webkit:webkit:1.12.1")
+public abstract class androidx.webkit.JavaScriptReplyProxy
+  #26 = Utf8               Landroidx/annotation/UiThread;
+  public abstract void postMessage(java.lang.String);
+  public abstract void postMessage(byte[]);
+SourceFile: "JavaScriptReplyProxy.java"
+RuntimeInvisibleAnnotations:
+    androidx.annotation.UiThread
+# git grep over production components: phone composer mounts; cancel commands in both voice components.
+HEAD:components/agentInput/AgentUserInputForm.vue:19:      <AgentUserInputTextArea @attach-files="attachments?.attachFiles($event)" :target="target" :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="placeholder" />
+HEAD:components/agentInput/AgentUserInputTextArea.vue:41:      <VoiceInputButton :target="voiceTarget" class="composer-action composer-voice-action absolute bottom-2" />
+HEAD:components/agentInput/AgentUserInputTextArea.vue:98:    <VoiceInputStatusRow class="mx-3 mb-2" />
+HEAD:components/memory/MemorySearchPanel.vue:34:      <VoiceTargetStatus
+HEAD:components/mobile/runScreen/MobileRunTargetView.vue:27:    <AgentEventMonitor
+HEAD:components/projects/ProjectEditor.vue:24:            <VoiceTargetStatus :target="voiceTarget" class="mt-3" status-test-id="project-voice-status" cancel-test-id="project-voice-cancel" />
+HEAD:components/projects/TaskDescriptionComposer.vue:24:    <VoiceTargetStatus :target="target" class="mx-3 mb-3" status-test-id="task-voice-status" cancel-test-id="task-voice-cancel" />
+HEAD:components/workspace/agent/AgentEventMonitor.vue:50:        <AgentUserInputForm :before-send="beforeSend" :skill-tagging="skillTagging" :placeholder="composerPlaceholder" />
+HEAD:components/voiceInput/VoiceInputButton.vue:66:    await voiceInputStore.toggleRecording({ source: props.source ?? 'composer', target });
+HEAD:components/voiceInput/VoiceInputButton.vue:79:  if (old && old.key !== target?.key) void voiceInputStore.cancelOperationForTarget(old.key);
+HEAD:components/voiceInput/VoiceInputButton.vue:83:  if (props.target) void voiceInputStore.cancelOperationForTarget(props.target.key);
+HEAD:components/voiceInput/VoiceTargetStatus.vue:5:        <button v-if="voicePhase === 'recording'" type="button" class="min-h-8 rounded px-1 underline focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500" :data-testid="cancelTestId" @click="cancelVoice">{{ t('voiceInput.status.cancel') }}</button>
+HEAD:components/voiceInput/VoiceTargetStatus.vue:35:const cancelVoice = () => {result.value = null; void voice.cancelOperationForTarget(props.target.key)}
+# sed -n 1,25p components/agentInput/VoiceInputStatusRow.vue
+<template>
+  <div
+    v-if="voiceInputStore.isStarting || voiceInputStore.isRecording || voiceInputStore.isTranscribing"
+    class="flex items-center justify-between rounded-lg border px-3 py-2 text-xs font-medium"
+    :class="voiceStatusClass"
+  >
+    <div class="flex items-center gap-2">
+      <span
+        v-if="voiceInputStore.isStarting"
+        class="h-3 w-3 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600"
+      ></span>
+      <span
+        v-else
+        class="h-2.5 w-2.5 rounded-full"
+        :class="voiceInputStore.isRecording ? 'animate-pulse bg-red-500' : 'bg-blue-500'"
+      ></span>
+      <span>{{ voiceStatusText }}</span>
+      <!-- The voice program may still be starting (up to ~30 s, measured): said after about 2 s of waiting (VIS-V5-03). -->
+      <span v-if="slow" class="font-normal text-blue-700/90" data-testid="voice-status-slow">· {{ t('voiceInput.status.slow') }}</span>
+    </div>
+    <span v-if="voiceInputStore.isRecording" class="tabular-nums text-[0.6875rem] text-current/80">
+      {{ recordingDurationLabel }}
+    </span>
+  </div>
+</template>

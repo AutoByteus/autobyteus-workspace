@@ -1,6 +1,6 @@
 # Implementation Handoff — autobyteus-848 (phone dictation)
 
-Status: **in progress.** The Test Impact Plan is written before any code change. The other sections are filled as the steps land.
+Status: **Design Impact (IR-001).** Return to Solution Designer. Not ready for source review or validation. Large, High, unchanged.
 
 ## Upstream Artifact Package
 
@@ -96,4 +96,24 @@ Coverage decisions:
 
 ## Checks Run
 
-(Filled as the steps land.)
+| Check | Commit / reach | Result and evidence (under evidence/) |
+| --- | --- | --- |
+| IMP-01 signed catalog, real runtime, test gate and Fastify injection | 261f365aeb, N-1/N-2 | Pass: 16 kHz phone clip (85084 bytes), recognized English; desktop English, Chinese, silence. IMP-01-step1-gate-16khz-phone.log and -full.log. Synthesized input and test credential; not a native device test. |
+| IMP-02 server route, extension and permissions units | 261f365aeb | 8 files, 93 passed, IMP-02-server-unit-step1.log |
+| IMP-03 server typecheck | 261f365aeb | PASS, production 0, tests at baseline 848, IMP-03-server-types.log |
+| IMP-04 web typecheck | production changes in 98662474cf before test migration | FAIL: production 0; tests 127 vs 85. IMP-04-web-types-interim.log. Four affected test/fixture files subsequently edited, not rechecked. |
+| IMP-05 Android AAR inspection and composer path trace | 98662474cf | Design Impact: class-level androidx.annotation.UiThread; no Cancel on this path. IMP-05-design-recovery.log |
+
+## Design Impact — recovery needed before continuing
+
+- **DI-001 (B-1; UC-001/002/006):** design-spec.md:274 and Risks prescribe posting the large reply from a background thread. The actual dependency (app/build.gradle.kts:93, androidx.webkit 1.12.1) marks JavaScriptReplyProxy itself @UiThread. Today's worker handles incoming file data, not replies. Do not call postMessage from a worker. Recommend encoding the WAV and forming the message off main, then validating the live recording and page on main before the single UI-thread proxy call. Retain the 10-minute bridge measurement. No request to change B-1 or the duration.
+- **DI-002 (UC-006, REQ-004, AC-005):** design-spec.md:218 says a cancel press drives capture.cancel, but the reviewed map never supplies the control. MobileRunTargetView → AgentEventMonitor → AgentUserInputForm → AgentUserInputTextArea mounts VoiceInputButton (Stop transcribes) and VoiceInputStatusRow (text and timer only). VoiceTargetStatus has Cancel only on unrelated surfaces. Losing the target already cancels but does not implement a separate press while staying in the conversation. Please specify phone-only Cancel placement, visibility phases and owner; suggest a 44 px action in the recording status row scoped to the current target, using voiceInput.status.cancel and cancelOperationForTarget. Clarify what cancellation means once Stop has already sent audio. Preserve UC-008.
+
+## Implementation and remaining work
+
+- **UC-001–003:** server ready. 98662474cf checkpoints the web flow, runtime homes, captures, B-1 page contract, localization, shared visibility and action layout. Neither app implemented. No frontend validation claim.
+- **UC-004/007:** N-1/N-2 implemented with fixed action/id and existing permission gate; generic extension routes stay owner-only. NA-7 and NAS-79..82 documented. Web availability and transcription wiring not yet validated. Finish localized per-cause messages (especially unreachable) and check same-origin/no redirects.
+- **UC-005/006:** web capture port, recording IDs, stale target and cleanup flow in checkpoint. Resolve DI-001/002 before finishing. Native permission, audio sessions, interruptions, lifecycle, demo exclusion and large bridge checks outstanding.
+- **UC-008:** removed localVoiceInput and voiceRecording; desktop now uses computerDictationHome, webAudioCapture and the same N-1/N-2. Storage key unchanged. Restore localized suspended-engine wording, verify microphone Test and guard missing target even when available.
+- **Next round:** finish web test migration including store mocks, background-agent-renderer-contention fixture/probe (streaming group: its GetExtensions stub is affected), phone bridge/store/transport tests, desktop regression, both native steps, remote_access.md. No web spec result (last attempted invocation was rejected), no render/interaction, emulator/simulator, catalog, guards or cycle sign-off. Run pending checks per plan after recovery; API/E2E owns full journeys. No persistence change. Review files modified independently and generated SDK dist directories were excluded from implementation commits.
+- **Classification/routing:** Large/High remains appropriate: credentialed routes, bridge contract and two native recording lifetimes. No waiver. Return to Solution Designer on Design Impact, not a pass. No merge or release.
