@@ -56,6 +56,7 @@ Environment as above; see logs for exact commands, paths and timestamps. V = `pn
 | [IMP-09b](evidence/IMP-09b-license.log) | `python3 scripts/check_licensing.py` | 55fd331024 / worktree | licensing | Pass, 10028 files |
 | [IMP-09c](evidence/IMP-09c-hygiene.log) | `python3 scripts/check_repository_artifact_hygiene.py` | 55fd331024 / worktree | artifacts | Pass, 125517 files |
 | [IMP-10](evidence/IMP-10-proof.log) | Diff, import/reference searches, TS source, JS and d.ts comparisons above | 55fd331024 / vs f1128b47c5 and 74a7dba764 | scope and emit, AC-001/002 | Pass, no back import, only two source files and one test, both `PASS exact expected JS` |
+| [IMP-11](evidence/IMP-11-secret.log) | `bash scripts/check_secrets.sh f1128b47c5..HEAD` | f67e03698d / worktree | seven commits through IR-001 and IMP-01–10 evidence | Pass, `secret gate: PASS (no secrets found)` |
 
 ## Remaining validation
 
