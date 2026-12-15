@@ -22,7 +22,7 @@
 | IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | [Pass](code-review-report.md) [CRR-024](code-review-revision-record.md), CR-014 resolved |
 | IR-017 | Solution Designer SR-033 after CRR-025 / API-REV-010 | CR-012 reopened, F-771-09 | Design Impact → instruction revision | DEC-026/027/032/033, ARCH-REV-021 | [Pass](code-review-report.md) [CRR-026](code-review-revision-record.md), CR-012 resolved in source |
 | IR-018 | Solution Designer SR-034 and ARCH-REV-022 | DEC-034, FU-003 folded into 771 | Approved solution revision | DEC-033/034, CRR-026 | [Pass](code-review-report.md) [CRR-027](code-review-revision-record.md) |
-| IR-019 | Solution Designer SR-034a after CRR-027 | Wording caveat, no finding | Approved instruction revision | DEC-033/034, ARCH-REV-022 | Ready for targeted source review |
+| IR-019 | Solution Designer SR-034a after CRR-027 | Wording caveat, no finding | Approved instruction revision | DEC-033/034, ARCH-REV-022 | [Pass](code-review-report.md) [CRR-028](code-review-revision-record.md) |
 
 ## Revision Entries
 
