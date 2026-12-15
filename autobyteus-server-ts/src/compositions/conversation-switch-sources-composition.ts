@@ -15,14 +15,17 @@ import { createAgentRuntimeStrategies } from "../runtime-management/agent-runtim
 import type { CodexAppServerClientManager } from "../runtime-management/codex/client/codex-app-server-client-manager.js";
 import { nodeLaunchHistory } from "./node-launch-history.js";
 
+const requireStudioRuntimeReport = (): AvailableAgentRuntimesService => {
+  const report = findAvailableAgentRuntimesService();
+  if (!report) throw new Error("the runtime report is not composed on this server");
+  return report;
+};
+
 /** Studio: the process's runtime report and the pick of its failed-turn card. Both are bound later: each read finds them. */
 export const studioConversationSwitchSources = (): ConversationSwitchSources => ({
   runtimes: {
-    readWithSettings: () => {
-      const report = findAvailableAgentRuntimesService();
-      return report ? report.readWithSettings() : Promise.reject(new Error("the runtime report is not composed on this server"));
-    },
-    readRuntime: (runtimeKind) => findAvailableAgentRuntimesService()?.readRuntime(runtimeKind) ?? Promise.resolve(null),
+    readWithSettings: async () => requireStudioRuntimeReport().readWithSettings(),
+    readRuntime: async (runtimeKind) => requireStudioRuntimeReport().readRuntime(runtimeKind),
   },
   suggest: (agentDefinitionId, failed) => PROCESS_FALLBACK_LAUNCH.fallbackLaunch(agentDefinitionId, true, failed),
 });

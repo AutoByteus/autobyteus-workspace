@@ -4,6 +4,10 @@
  * The entry lives inside the panel's folder (SR-013): the package root never imports `agent-chat/`.
  */
 export { mountAgentChat } from "./agent-chat.js";
-export type { AgentChatConversation, AgentChatHandle, AgentChatOptions } from "./agent-chat.js";
+export type { AgentChatHandle, AgentChatOptions } from "./agent-chat.js";
 export type { AgentChatErrorDescription, AgentChatStep } from "./agent-chat-model.js";
-export type { ContinueInput as AgentChatContinueInput, ContinueResult as AgentChatContinueResult } from "./conversation-actions.js";
+export type {
+  AgentChatConversation,
+  ContinueInput as AgentChatContinueInput,
+  ContinueResult as AgentChatContinueResult,
+} from "./conversation-actions.js";

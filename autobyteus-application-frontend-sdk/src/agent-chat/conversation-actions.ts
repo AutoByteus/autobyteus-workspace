@@ -1,9 +1,9 @@
 import type {
-  ApplicationAgentConversationPage, ApplicationAgentConversationPageV2,
+  ApplicationAgentTargetAddress, ApplicationAgentConversationPage, ApplicationAgentConversationPageV2,
   ApplicationAgentModelChoice, ApplicationAgentModelRef,
   ApplicationAgentSwitchResult, ApplicationAgentContinueResult,
 } from "@autobyteus/application-sdk-contracts";
-import type { AgentChatConversation } from "./agent-chat.js";
+import type { AgentChatErrorDescription, AgentChatStep } from "./agent-chat-model.js";
 import type { Outcome } from "./agent-chat-switch.js";
 
 export type ContinueInput = {
@@ -15,6 +15,26 @@ export type ContinueInput = {
 export type ContinueResult = {
   switched: ApplicationAgentSwitchResult | null;
   continued: ApplicationAgentContinueResult | null;
+};
+
+/** One agent conversation the panel shows, and how the app sends to it and stops it. */
+export type AgentChatConversation = {
+  address: ApplicationAgentTargetAddress;
+  /** Sends a message. Default: `agentCommunication.reopen(address)`, connect, then the connection's `sendInput`. */
+  send?: (text: string) => Promise<void>;
+  /** App-owned switch (when requested), reopen, follow and continue. Required to offer switching with a custom send. */
+  continueTurn?: (input: ContinueInput) => Promise<ContinueResult>;
+  /** Stops the agent's current turn. Default: `agentCommunication.interrupt(address)`. */
+  stop?: () => Promise<void>;
+  /** A step's words for a tool call. Default: the tool's name. */
+  describeStep?: (step: AgentChatStep) => string;
+  /** How a person's stored message shows (`isFirst`: the conversation's first). Default: its text. */
+  presentUserMessage?: (message: { text: string; isFirst: boolean }) => string;
+  /**
+   * The error box's title and reason for a refused send (`during: "send"`) or a failed turn (`"turn"`). Default:
+   * "The agent couldn't start" / "The agent couldn't finish", with the node's reason.
+   */
+  describeError?: (error: { message: string; during: "send" | "turn" }) => AgentChatErrorDescription;
 };
 
 // A custom sender owns the app's work rules. Never bypass it with a direct Continue.

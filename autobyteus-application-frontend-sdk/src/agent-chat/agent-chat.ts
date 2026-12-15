@@ -1,4 +1,4 @@
-import type { ApplicationAgentTargetAddress, ApplicationAgentConversationModel } from "@autobyteus/application-sdk-contracts";
+import type { ApplicationAgentConversationModel } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationAgentConnection } from "../application-agent-connection.js";
 import type { ApplicationClient } from "../application-client.js";
 import { CONVERSATION_PAGE_EXPIRED } from "../application-agent-conversation-client.js";
@@ -6,32 +6,14 @@ import {
   AgentChatModel,
   defaultErrorDescription,
   historyToItems,
-  type AgentChatErrorDescription,
   type AgentChatStep,
 } from "./agent-chat-model.js";
-import { switchingOffered, switchOutcome, continueOutcome, modelRef, type ContinueInput, type ContinueResult } from "./conversation-actions.js";
+import {
+  switchingOffered, switchOutcome, continueOutcome, modelRef,
+  type AgentChatConversation, type ContinueInput, type ContinueResult,
+} from "./conversation-actions.js";
 import { ensureAgentChatStyles } from "./agent-chat-styles.js";
 import { createAgentChatView, type AgentChatView } from "./agent-chat-view.js";
-
-/** One agent conversation the panel shows, and how the app sends to it and stops it. */
-export type AgentChatConversation = {
-  address: ApplicationAgentTargetAddress;
-  /** Sends a message. Default: `agentCommunication.reopen(address)`, connect, then the connection's `sendInput`. */
-  send?: (text: string) => Promise<void>;
-  /** App-owned switch (when requested), reopen, follow and continue. Required to offer switching with a custom send. */
-  continueTurn?: (input: ContinueInput) => Promise<ContinueResult>;
-  /** Stops the agent's current turn. Default: `agentCommunication.interrupt(address)`. */
-  stop?: () => Promise<void>;
-  /** A step's words for a tool call. Default: the tool's name. */
-  describeStep?: (step: AgentChatStep) => string;
-  /** How a person's stored message shows (`isFirst`: the conversation's first). Default: its text. */
-  presentUserMessage?: (message: { text: string; isFirst: boolean }) => string;
-  /**
-   * The error box's title and reason for a refused send (`during: "send"`) or a failed turn (`"turn"`). Default:
-   * "The agent couldn't start" / "The agent couldn't finish", with the node's reason.
-   */
-  describeError?: (error: { message: string; during: "send" | "turn" }) => AgentChatErrorDescription;
-};
 
 export type AgentChatOptions = {
   client: ApplicationClient;
