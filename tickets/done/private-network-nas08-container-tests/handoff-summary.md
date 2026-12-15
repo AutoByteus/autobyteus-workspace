@@ -1,5 +1,25 @@
 # autobyteus-98 · Round 12 (autobyteus-107) · The two NAS-08 private-network tests stop depending on the machine
 
+## DR-002 · 2026-12-15 UTC · Merged and pushed to personal
+
+Finalized under the standing rule DEC-005 and the Task 107 constraints (re-fetch before the merge; tell the Project Task Manager the merge commit, so that autobyteus-16 can mark the item done): no separate question, because the round passed its reviews and validation and no scope, release or `Needs user` decision was open. Task autobyteus-98 stays open.
+
+- `origin/personal` was `81bc988980` at 00:15, 00:18, 00:19 and 00:19 UTC (fetched again immediately before the push), so the DR-001 results stand on the merged state and nothing was integrated or rerun.
+- **No SDK dry run.** RELEASE.md asks for it only when a change touches one of the four SDK packages; this ticket touches one test file of `autobyteus-server-ts`, and the SDK workflow's path filter matches none of its paths. The ticket branch was never pushed, and the push to `personal` started no workflow run. Nothing was published and no tag was created.
+- Ticket archive commit **`dd387bf3278ff06cfdf7b31b2a4d2e136297db56`** moved the folder to `tickets/done/private-network-nas08-container-tests` (117 renames, 6 additions: the five delivery records and the DR-001 integration log). Only ticket paths were staged; the untracked `dist/` folders were not. The `--no-ff` merge is **`7f8129458086b682a2db94ddbe54118802731f1f`** (first parent `81bc988980`, second `dd387bf327`), and its tree equals the ticket's tree. **This is the merge commit for the Project Task Manager (so that autobyteus-16 can mark the item done).**
+- On the merge commit: the strict `pnpm check:module-cycles` (server `src` 83/672/76, 306/1943/113, 397/2484/133; 90 / 225 / 259; no pair gone, 0 new; no finding), licensing (9,926 files), repository artifact hygiene (123,131 files), `pnpm check:test-catalog` (3,614 files, 65 groups), the Secret Gate over 11 commits and the scope oracle (the one test path) all passed. Both typechecks stand on the validated product tree (the merge's product tree equals it: 0 paths differ outside `tickets/`). A normal push (`81bc988980..7f81294580`) updated `personal`, and `ls-remote` confirmed the exact merge. [Finalization evidence](evidence/DR-002-finalization.log).
+- No incident: the parents and the tree of the merge were checked before any gate, `git stash create` exited 0 before the merge, and no tracked modification showed at checkout.
+- The user's checkout `/home/autobyteus/workspace/autobyteus-workspace` was on `personal` with 0 local-only commits and no tracked modification, and was fast-forwarded with `git merge --ff-only` (`81bc988980` to the merge). Its untracked paths (`.claude/`, `autobyteus-application-sdk-contracts/dist/`, `task-plans/`, `web-ui-sites/`) were not touched; its status was identical before and after; no stash exists. A records-only commit that follows this one carries the DR-002 records; `personal` and the checkout are fast-forwarded to it too.
+- Cleanup: the merged local `codex/private-network-nas08-container-tests` branch is deleted (it was never pushed); the dedicated worktree, the `finalize/` branch and the scratch folder are removed after the records-only commit.
+- No release, publish, version change or tag. Rollback: revert the merge against its first parent.
+- Follow-ups for the Solution Designer: [FU-001](follow-ups.md) (urgent by the rule, because those tests also fail on the base commit; the implementer's row, the same family as the earlier 98 FU-009) and [FU-002](follow-ups.md) (not urgent). Round 9's FU-003 (the tracked-symlink status flicker) is still for the Solution Designer to send.
+
+---
+
+Everything below is the DR-001 assessment made before the merge. Where it says "finalizing", DR-002 above supersedes it.
+
+---
+
 ## DR-001 · 2026-12-15 UTC · Verified locally; finalizing under DEC-005
 
 Task autobyteus-98 stays open. This round is the urgent one the user's standing rule asks for first: two tests that are red on the base commit. In `autobyteus-server-ts/tests/unit/private-network/private-network-resolver.test.ts` the cases "NAS-08 the private network's overview is the owner's…" and "NAS-08 REQ-017 joined: the overview names the peers that last looked blocked…" read the machine's real container check (`runsInContainer()` is `fs.existsSync("/.dockerenv")`), so in any container the overview's VPN state came out `container` instead of `notRouted`. They were the "Round 11 FU-001" red pair.
