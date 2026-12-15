@@ -88,7 +88,7 @@ Limits of the design that I found, none changes the design:
 - Backward-compatibility mechanisms introduced: **None**. The all-users update path is not a shim: it is the template's own behavior, kept (DEC-3).
 - Legacy old-behavior retained in scope: **No**.
 - Dead code in the touched files and modules removed (Core Principle 17): **Yes**. The 840 spec's exact three-line assertion is replaced.
-- Dead code found elsewhere, added to `follow-ups.md`: **FU-843-01** (`autobyteus-web/dist-scripts/build.js`, a stale tracked compiled copy).
+- Dead code found elsewhere, added to `follow-ups.md`: **FU-843-02** (`autobyteus-web/dist-scripts/build.js`, a stale tracked compiled copy).
 - Shared structures remain tight: **Yes**.
 - Canonical shared design guidance was reapplied during implementation: **Yes**.
 - Deviations from a design principle decided during implementation: **None.**
@@ -128,7 +128,7 @@ Search:
 | `customInit` body | `grep -rIn "customInit" autobyteus-web scripts` | the same spec |
 | `nsis` block of `build.ts` | `grep -rIln "nsis\|NSIS" autobyteus-web scripts .github` (tests only) | `wslLayerBundle.spec.ts` slices `build.ts` from `'  win: {'` to `'  nsis: {'` (that line is unchanged) |
 | install-mode page, `/allusers`, `perMachine`, `consent.exe` | `grep -rIln` over `autobyteus-web scripts .github` | no test of installer pages; the Windows runner cases are API/E2E's |
-| `dist-scripts/build.js` | `git ls-files` | stale compiled copy, no reader (FU-843-01) |
+| `dist-scripts/build.js` | `git ls-files` | stale compiled copy, no reader (FU-843-02) |
 
 Coverage decisions:
 
