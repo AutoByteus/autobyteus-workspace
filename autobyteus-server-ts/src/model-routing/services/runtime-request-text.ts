@@ -38,6 +38,7 @@ export const buildRuntimeRequestText = (input: Readonly<{
   const lines = [
     [
       `Runtime request ${requestId}. ${request.agents.length === 1 ? "An agent needs" : "These agents need"} a launch: a runtime, a model and its settings.`,
+      "Use your answer-runtime-request skill.",
       "First read your saved routing knowledge as instructed.",
       "If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines.",
       "Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes.",

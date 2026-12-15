@@ -11,8 +11,11 @@
     "edit_file",
     "run_bash"
   ],
-  "skillNames": [],
-  "skillScope": "ALL_INSTALLED",
+  "skillNames": [
+    "answer-runtime-request",
+    "learn-routing-knowledge"
+  ],
+  "skillScope": "CONFIGURED",
   "inputProcessorNames": [],
   "llmResponseProcessorNames": [],
   "toolExecutionResultProcessorNames": [],

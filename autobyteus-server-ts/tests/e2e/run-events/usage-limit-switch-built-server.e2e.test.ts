@@ -54,7 +54,7 @@
  *   UL-27/28/29/32 posted and queued turns: continue, disable, replace and stop.
  *   UL-24  pre-771 notice without details replays unchanged after a restart (V36).
  *   UL-16  live, gated separately: the Model Router on Claude Agent SDK (test vault) gets a real runtime request and answers
- *          from its "Runtime requests" instructions: `propose_runtime_and_model` within the default budget, a model discovered through the tools,
+ *          from its `answer-runtime-request` skill: `propose_runtime_and_model` within the default budget, a model discovered through the tools,
  *          a reason and evidence of cold learning before the choice. UL-31 uses the same live gate; run alone
  *          with -t 'UL-31 ' for the live Team queue and memory-only exhaustion. DEC-033: Sonnet 5.5 only.
  *
@@ -993,7 +993,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       expect(replies[2]!.results.join(" ")).toContain("reasoning_effort");
       expect(replies[3]!.results.join(" ")).toContain("blocked until " + RESET_AT.slice(0, 16).replace("T", " ") + " UTC");
       expect(replies[4]!.results.join(" ")).toContain(autobyteusModel);
-      expect(routerRequest?.all, "the router's instructions carry the runtime section").toContain("## Runtime requests");
+      expect(routerRequest?.all, "the router's instructions name its runtime-request job").toContain("Use your skill `answer-runtime-request`");
+      expect(routerRequest?.all, "the router's skill catalog lists the runtime-request skill").toContain("**answer-runtime-request**");
+      expect(routerRequest?.all, "the router's skill catalog lists the learning skill").toContain("**learn-routing-knowledge**");
       await until(() => continueTurnOf(runId), "the continue message reached AutoByteus", 90_000);
       expect(await node.metadata(runId)).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel,
         launchSource: expect.objectContaining({ origin: "model_router" }) });
@@ -1678,6 +1680,10 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const installed = await fs.readFile(path.join(node.root, "agents", "autobyteus-model-router", "agent.md"), "utf8");
     seen.templateInstalled = installed === await fs.readFile(path.join(SERVER_DIR, "src/built-in-agents/templates/model-router/agent.md"), "utf8");
     expect(seen.templateInstalled).toBe(true);
+    for (const skill of ["answer-runtime-request", "learn-routing-knowledge"]) {
+      const installedSkill = await fs.readFile(path.join(node.root, "agents", "autobyteus-model-router", "skills", skill, "SKILL.md"), "utf8");
+      expect(installedSkill, `the ${skill} skill is installed`).toBe(await fs.readFile(path.join(SERVER_DIR, "src/built-in-agents/templates/model-router/skills", skill, "SKILL.md"), "utf8"));
+    }
     seen.initialBytes = Buffer.byteLength(await readKnowledge());
     expect(seen.initialBytes).toBe(0);
     const steps = await turn(teacher, "Please learn from earlier work in this node's work journals about the Marigold newsletter. "
