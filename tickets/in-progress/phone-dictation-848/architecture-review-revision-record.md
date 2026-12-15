@@ -8,6 +8,8 @@
 | ARCH-REV-002 | Round 2, revision for ARCH-REV-001 | SR-003 | Fail | Pass | 9.8; 9.5 (categories 5, 6, 9, 11) | AR-001 to AR-006, L-001 resolved; L-002 open; L-003 to L-005 new |
 | ARCH-REV-003 | Round 3, amendment `1a583a0d99` (the phone's 44 px button) | SR-003 (amendment) | Pass | Fail | 9.7; 8 (category 9) | AR-007 new; L-002 to L-005 carried |
 | ARCH-REV-004 | Round 4, SR-004 (`dd98844cf9`) and the Lows fix (`5e722a3da9`) | SR-004 | Fail | Fail | 9.8; 8 (category 5) | AR-007, L-002 to L-005 resolved; AR-008 new |
+| ARCH-REV-005 | Round 5, the AR-008 fix (`429029f090`) | SR-004 | Fail | Pass | 10; 10 | AR-008 resolved |
+| ARCH-REV-006 | Round 6, IR-001 revision (`6737da9748`) | SR-005 | Pass | Pass | 9.95; 9.5 (category 1) | L-006 new |
 
 ## Revision Entries
 
@@ -152,3 +154,53 @@ None.
   - Category 5 goes from 9.5 to 8 (AR-008; L-005 is resolved).
 - Recommended recipient: Solution Designer.
 - Remaining risks or uncertainty: none new. DEC-009's single visible desktop change is recorded.
+
+### ARCH-REV-005 — AR-008 resolved; Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/tickets/in-progress/phone-dictation-848/design-review-report.md`
+- Review round and trigger: round 5, narrow. Commit `429029f090`.
+- Triggering role, report path, and finding IDs: Solution Designer, `design-spec.md` (the `AgentUserInputTextArea` file-map row). Covers AR-008.
+- Relevant solution revision IDs: SR-004.
+- Prior authoritative decision: Fail (ARCH-REV-004).
+- Current authoritative decision: Pass.
+- What changed: "the microphone shows for this target" has one owner, the store getter `isVoiceButtonShownFor(targetKey)`, moved from `VoiceInputButton.vue:39-42`. The button and the composer's padding both read it. CSS `:has()` was not chosen, and the recorded reason holds (L10, autobyteus-735).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-008 | Open (Medium) | Resolved | `429029f090` | The file-map row names the getter, its condition and both readers; neither reader copies the condition |
+
+- New or remaining finding IDs: none.
+- Material classification changes: Design Impact → none (Pass).
+- Score change: 9.8 → 10. Category 5 goes from 8 to 10.
+- Recommended recipient: Implementation Engineer. The Solution Designer gets an informational note.
+- Remaining risks or uncertainty:
+  - the getter answers `false` for a missing target key (today's `Boolean(props.target && …)` guard);
+  - the iOS handler is held weakly;
+  - Android requests audio focus;
+  - Step 1's 16 kHz gate;
+  - the measurement of a 10-minute WAV.
+
+### ARCH-REV-006 — IR-001 revision (DI-001, DI-002): Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/tickets/in-progress/phone-dictation-848/design-review-report.md`
+- Review round and trigger: round 6, narrow. SR-005, commit `6737da9748`, from implementation's IR-001 (`implementation-handoff.md:109-110`).
+- Triggering role, report path, and finding IDs: Implementation Engineer through the Solution Designer. Covers DI-001 and DI-002.
+- Relevant solution revision IDs: SR-005.
+- Prior authoritative decision: Pass (ARCH-REV-005).
+- Current authoritative decision: Pass.
+- What changed:
+  - DI-001: Android builds the reply off the main thread and posts it on the main thread, after a liveness check by the coordinator.
+  - DI-002: DEC-010 (no cancel press), with UC-006, REQ-004 and AC-005 narrowed; the store's `cancel` drivers are updated (`design-spec.md:218`).
+  - Step 1's gate passed (`261f365aeb`).
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: L-006 (Low, category 1). The stale cancel-press mentions at `design-spec.md:88` and `:405`.
+- Material classification changes: none.
+- Score change: 10 → 9.95. Category 1 goes from 10 to 9.5 (L-006).
+- Recommended recipient: Implementation Engineer (the Solution Designer asked for this). The Solution Designer gets an informational note.
+- Remaining risks or uncertainty: on iOS, `callAsyncJavaScript` is a main-thread call and needs the same current-recording check. A 26 MB post on the main thread is measured in Steps 3 and 4.

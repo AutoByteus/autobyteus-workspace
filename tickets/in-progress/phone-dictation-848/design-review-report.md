@@ -10,8 +10,14 @@
 - Supplemental Task Artifacts Reviewed: `handoff.md` (unchanged).
 - Relevant Solution Revision IDs: SR-001, SR-002, SR-003.
 - Architecture Review Revision Record: `tickets/in-progress/phone-dictation-848/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-004`
-- Current Review Round: 4, narrow. SR-004, commit `dd98844cf9`: AR-007's fix, DEC-008 and DEC-009. Commit `5e722a3da9` fixes L-002 to L-005.
+- Current Architecture Review Revision ID: `ARCH-REV-006`
+- Round 6 (narrow): SR-005, commit `6737da9748`, from implementation's IR-001 (`implementation-handoff.md:109-110`).
+  - DI-001: Android's reply is posted on the UI thread.
+  - DI-002: DEC-010, no separate Cancel button in the message box; UC-006, REQ-004 and AC-005 are narrowed.
+  - Step 1's gate passed in implementation (`261f365aeb`).
+- Earlier rounds:
+- Current Review Round: 5, narrow. Commit `429029f090` fixes AR-008.
+- Round 4 (ARCH-REV-004) was narrow too: SR-004, commit `dd98844cf9`: AR-007's fix, DEC-008 and DEC-009. Commit `5e722a3da9` fixes L-002 to L-005.
 - Round 3 (ARCH-REV-003) was also a narrow amendment.
 - Trigger: commit `1a583a0d99`, after the founder's question.
   - REQ-001 now says the phone's microphone is the desktop's own `VoiceInputButton`, in the same place left of Send, at least 44×44 CSS px on the phone.
@@ -278,6 +284,21 @@ None.
 
 ## Review Decision
 
+`Pass` (ARCH-REV-006, narrow).
+- **DI-001:** the rule holds. androidx.webkit's `JavaScriptReplyProxy.postMessage` is `@UiThread`. The coordinator builds the WAV, the base64 and the message off the main thread, then checks on the main thread that the recording is still current and its web host alive, then posts. One owner (the coordinator) holds the threads and the liveness check.
+- **DI-002:** DEC-010 is a requirements narrowing within the direction, by the Solution Designer with the founder informed. The design follows it: the store's `cancel` drivers are a target no longer current, a source switch and a page unload. That matches the desktop's message box (`VoiceInputStatusRow.vue` is text and timer only).
+- **One Low (L-006):** two older lines still mention a cancel press.
+- Every other category is at 10.
+
+Round 5's decision follows for the record.
+
+`Pass` (ARCH-REV-005).
+- AR-008 is resolved: `isVoiceButtonShownFor(targetKey)` is one store getter, moved from `VoiceInputButton.vue:39-42`. The button and the composer's padding both read it.
+- The design records why it did not choose CSS `:has()`: lesson L10, a WebKit failure to re-evaluate after a stall. That reason holds.
+- Every category is at 10.
+
+Round 4's decision is kept below for the record.
+
 `Fail` (ARCH-REV-004), narrow.
 - AR-007 is resolved, and so are L-002 to L-005.
 - AR-008 is new and Medium: the composer's new padding rule (DEC-009) depends on whether the microphone is visible, and that decision has one owner today, inside `VoiceInputButton`. The design does not say how the composer learns it.
@@ -287,7 +308,9 @@ None.
 
 Round 1's Medium findings AR-001 to AR-006 and L-001 are resolved; see the record's ARCH-REV-002 entry.
 
-### AR-008 — The composer's padding needs the microphone's visibility, which the button decides alone (Design Impact, Medium, Ownership Overlap And Reuse)
+### AR-008 — The composer's padding needs the microphone's visibility, which the button decides alone (Resolved in ARCH-REV-005: the store getter `isVoiceButtonShownFor(targetKey)`, read by the button and the composer)
+
+#### AR-008 (original text)
 
 - Protects: DEC-009 and REQ-001 (the text never runs under either button); UC-001 to UC-003 and UC-008.
 - Scope: Within Approved Scope. Changes approved behavior: No.
@@ -362,11 +385,11 @@ The other open findings are all Low: writing only, changing neither what is buil
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
-| 1 | Use Cases And Behavior Basis | 10 | — |
+| 1 | Use Cases And Behavior Basis | 9.5 | L-006 |
 | 2 | Data Contract And Persisted Data | 10 | — |
 | 3 | Data-Flow Spines | 10 | — (AR-004 resolved) |
 | 4 | Boundary Encapsulation | 10 | — |
-| 5 | Ownership Overlap And Reuse | 8 | AR-008 (AR-005, L-005 resolved) |
+| 5 | Ownership Overlap And Reuse | 10 | — (AR-005, AR-008, L-005 resolved) |
 | 6 | Dependency Graph | 10 | — (AR-002, L-003 resolved) |
 | 7 | Interface Boundaries | 10 | — (AR-001 resolved) |
 | 8 | Shared Structures | 10 | — |
@@ -374,11 +397,17 @@ The other open findings are all Low: writing only, changing neither what is buil
 | 10 | Removal And Legacy | 10 | — |
 | 11 | Design Walk | 10 | — (AR-003, L-002 resolved) |
 
-- Overall: **9.8/10** (108/11). Category 5 is below the 9.5 bar because of AR-008.
+- Overall: **9.95/10** (ARCH-REV-006). Category 1 is at 9.5 (L-006); every other category is at 10.
+
+### L-006 — Two older lines still mention a cancel press (Low, Use Cases And Behavior Basis; ARCH-REV-006)
+
+- `design-spec.md:88` (Use Cases And Production Paths, UC-006) reads "Stop, cancel, a target no longer current, or a page unload → `capture.cancel()`".
+- `design-spec.md:405` (Design Walk) lists "UC-006: a cancel, …".
+- Since DEC-010 there is no cancel press. Write the drivers as in `:218`.
 
 ## Classification
 
-`Design Impact` (AR-008). No requirement change is needed.
+N/A (Pass).
 
 ## Recommended Recipient
 
@@ -404,7 +433,11 @@ Solution Designer.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (ARCH-REV-004, narrow)
+- Review Decision: `Pass` (ARCH-REV-006). Score 9.95/10. Category 1 is at 9.5 (L-006); every other category is at 10.
+- Notes for implementation (ARCH-REV-006): on iOS, `callAsyncJavaScript` is also a main-thread `WKWebView` call. Apply the same check there before posting: the recording is current and the web view is alive. The page's recording `id` check already drops a stray result in a new document.
+- Previous result: `Pass` (ARCH-REV-005)
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10. The only category below 10 is 5 Ownership, at 8 (AR-008).
-- Notes: once the design names the one owner of the microphone's visibility that the composer reads, the review is a Pass with every category at 10.
+- Score: overall 10/10. No category is below 10.
+- Notes for implementation:
+  - The getter must answer `false` for a missing target. Today's button guards with `Boolean(props.target && …)`. Without that guard, a missing key would compare `undefined === undefined` when nothing is recording, and the button would show.
+  - The earlier Residual Risks still apply: the iOS handler held weakly, and Android audio focus requested.
