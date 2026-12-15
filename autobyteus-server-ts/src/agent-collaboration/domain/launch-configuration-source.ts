@@ -1,3 +1,5 @@
+import type { LaunchUnusableReason } from "../../launch-preferences/launch-unusable-reason.js";
+
 /** A configured launch layer an agent can take its runtime, model and model settings from. */
 export type ConfiguredLaunchLayer = "agent_default" | "team_default";
 
@@ -16,15 +18,8 @@ export type SkippableLaunchLayer = ConfiguredLaunchLayer | "model_router";
  */
 export type LaunchConfigurationOrigin = ConfiguredLaunchLayer | "model_router" | "agent_history" | "node_fallback" | "inherited" | "configured" | "settings" | "delegator";
 
-export type LaunchConfigurationFallbackReason =
-  | "incomplete"
-  | "runtime_unavailable"
-  | "signed_out"
-  | "model_unavailable"
-  | "blocked"
-  | "model_settings_invalid"
-  | "router_not_active"
-  | "router_failed";
+/** Why a layer was skipped: the launch check's verdict, or the Model Router's own (`router_not_active`, `router_failed`). */
+export type LaunchConfigurationFallbackReason = LaunchUnusableReason | "router_not_active" | "router_failed";
 
 /**
  * A layer that was skipped, with what it named and why it could not be used. For the Model Router layer the runtime
