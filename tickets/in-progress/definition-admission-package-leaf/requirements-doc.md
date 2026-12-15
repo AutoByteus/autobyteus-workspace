@@ -67,7 +67,7 @@
 | ID | Requirement · use case | Condition → expected outcome | Verification intent |
 | --- | --- | --- | --- |
 | AC-001 | REQ-001, REQ-003 · UC-001 | `grep -rn agent-package-definitions src/collaboration-definition-admission` is empty. `check.mjs --ticket` reports `agent-package-definitions <-> collaboration-definition-admission` gone at d1, totals 87/224/258, 0 new pairs. | Grep, cycle check |
-| AC-002 | REQ-002 · UC-002 | `definition-admission-service.test.ts` (the cases at :71–81, :83–98, :100–115) passes unchanged. | Run |
+| AC-002 | REQ-002 · UC-002 | `definition-admission-service.test.ts` (the cases at :72–83, :85–99, :101–116) passes unchanged. | Run |
 | AC-003 | REQ-002 · UC-003 | The diff outside ticket records is only `definition-admission-service.ts`, and within it only the import line, the parameter type and a doc comment; the emitted JavaScript of that file is identical before and after (`ts.transpileModule`, comments removed). | Diff, emitted-JS comparison |
 | AC-004 | REQ-003 | Typecheck at its baseline (production 0; tests 848 in 275 files). The test files naming `DefinitionAdmissionService` pass. | Typecheck, suites |
 

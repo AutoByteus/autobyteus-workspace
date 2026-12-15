@@ -24,7 +24,7 @@
 | E1 | definition-admission-service.ts:11, :35–36, :129, :135 | Type-only, two fields read | Own shape | — |
 | E2 | agent-package-definitions → admission's source descriptor (3 files) | Real reverse dependency | Keep agent-package-definitions → admission | — |
 | E3 | :30; definition-admission-result.ts:7–13; agent-package-definition-types.ts:14–18 | Admission's shape exists; codes are a subset | Use it; the typecheck enforces the fit | — |
-| E4, E5 | test :71–115; store :117–129, :240–258 | Issue path pinned; default path not produced | No new test; FU-001 | — |
+| E4, E5 | test :72–116; store :117–129, :240–258 | Issue path pinned; default path not produced | No new test; FU-001 | — |
 | E6, E7 | SD-01 | d1 88→87, 0 new; typecheck baseline; 44/44; emitted JS identical | Feasible, no behaviour risk | — |
 
 ## Intended Change
