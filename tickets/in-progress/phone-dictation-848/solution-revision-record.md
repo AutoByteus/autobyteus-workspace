@@ -29,3 +29,15 @@
   - DEC-007: a 10-minute phone limit.
 - Classification: Large, High; to architecture review.
 - Open gate: the voice runtime with a 16 kHz WAV (Step 1).
+
+### SR-003 — Design revision for ARCH-REV-001 (Fail, Design Impact; requirements unchanged)
+
+- AR-001: the members of `VoiceCapture` and `DictationHome`, with who drives each end (`onSelfFinish` for the limit, `onEnded`); error codes, with localized messages owned by the store.
+- AR-002: the store is the dictation flow's owner; no module imports it (`voiceDictation.ts` dropped). Web capture internals move to `webAudioCapture`, and the computer's microphone facts to `computerDictationHome`, served by getters.
+- AR-003: the ends are Android `onStop`, `destroyWebHost`, `onPageStarted` and focus loss, and iOS `sceneDidEnterBackground`, interruption, a new navigation and `deinit`. One owner per app.
+- AR-004: `subscribeRecheck`, which is `subscribePageResume` on the phone.
+- AR-005: `MediaAudioSession` is the one category writer; a recording ends before playback.
+- AR-006: Android `voice/VoiceRecordingCoordinator.kt` owns the permission.
+- L-001: the server file path. L-002: the WAV goes app → page (`replyProxy`, `callAsyncJavaScript`).
+- The iOS demo has no `recording`.
+- Route: back to architecture review.

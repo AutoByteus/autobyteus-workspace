@@ -179,6 +179,59 @@ A `durationMs` was dropped for having no reader.
 
 `Not Affected`: no stored data. The desktop's microphone choice key is unchanged.
 
+## Web Interfaces And State Owners (revised, ARCH-REV-001 AR-001 and AR-002)
+
+The interfaces live in `types/voiceInput.ts`, which owns them; the homes and captures implement them.
+
+```ts
+type VoiceCaptureErrorCode =
+  | 'PERMISSION_DENIED' | 'MICROPHONE_UNAVAILABLE' | 'BUSY'               // both captures
+  | 'SELECTED_MICROPHONE_UNAVAILABLE' | 'NO_INPUT_DEVICES' | 'FAILED';    // web capture
+class VoiceCaptureError extends Error { code: VoiceCaptureErrorCode }
+
+type VoiceCaptureResult = {
+  wav: ArrayBuffer;
+  diagnostics: VoiceInputCaptureDiagnostics | null;  // web capture only; the settings Test shows it
+  limitReached: boolean;                              // phone capture only (DEC-007)
+};
+type VoiceCaptureEnd = 'BACKGROUND' | 'INTERRUPTED' | 'STARTUP_TIMEOUT';  // the audio is discarded
+
+interface VoiceCaptureEvents {
+  onLevel(level: number): void;                          // web capture only (the settings panel's meter)
+  onSelfFinish(result: VoiceCaptureResult): void;        // the capture finished itself: the phone's limit
+  onEnded(reason: VoiceCaptureEnd): void;                // the capture ended itself without audio
+}
+interface VoiceCapture {
+  start(events: VoiceCaptureEvents): Promise<void>;      // rejects with VoiceCaptureError
+  finish(): Promise<VoiceCaptureResult>;                 // the owner pressed stop
+  cancel(): Promise<void>;                               // discards; idempotent
+}
+interface DictationHome {
+  nodeBaseUrl(): string | null;                          // the node dictation uses now
+  canRecord(): Promise<boolean>;                         // phone: hello.recording; desktop: true
+  createCapture(): VoiceCapture;                         // a fresh capture per dictation
+  subscribeRecheck(listener: () => void): () => void;    // desktop: window focus; phone: subscribePageResume (AR-004)
+}
+```
+
+**Who drives each end:**
+- The **store** drives `start`, `finish` (a stop press) and `cancel` (a cancel press, a target no longer current, or a source switch).
+- The **capture** drives two ends of its own:
+  - `onSelfFinish`: the phone's 10-minute limit. The store transcribes the result as if stop were pressed, then shows "Stopped at 10 minutes".
+  - `onEnded`: the app went to the background, an interruption, or the web watchdog's startup timeout. The store ends the dictation with a message, and nothing is sent.
+- **Messages have one owner, the store.** It maps error codes and end reasons to localized messages. Web capture no longer builds localized strings: `buildMicrophoneAccessError` becomes a code mapping inside `webAudioCapture`.
+
+**State owners and direction.** The store reads its collaborators; no module imports the store. The forbidden edges are `stores/voiceInput/* → voiceInputStore` and `types → stores`.
+
+| State group | Owner after | Leaves the store? |
+| --- | --- | --- |
+| dictation: `isStarting`, `isRecording`, `isTranscribing`, `recordingSource`, `transcriptTarget`, `startupAttemptGeneration`, `error`, `latestResult`, `liveInputLevel` (fed by `onLevel`), `available` | `voiceInputStore` (it is the dictation flow's owner) | no |
+| web capture internals: `stream`, `audioContext`, `audioWorklet`, `flushPromiseResolve`, `captureWatchdogTimer`, `hasReceivedCaptureStats` | `webAudioCapture` (per capture instance) | yes |
+| this computer's microphone: `microphoneDeviceId`, `audioInputDevices`, `microphonePermissionState`, `mediaDeviceListenerRegistered`, `focusListenerRegistered` | `computerDictationHome` (reactive state); the store exposes read-only getters plus `setMicrophone` for the settings panel, which keeps depending on the store only | yes, served by getters |
+| `voiceInput` (the extension item) | removed; replaced by `available` from N-1 | removed |
+
+The **dictation flow lives in `voiceInputStore.ts`** (about 120 lines today, plus about 150 for the flow), so there is no flow module and no store/module pair. `voiceDictation.ts` is not created.
+
 ## Data-Flow Spine Inventory
 
 | ID | Use cases | Start → end | Governing owner |
@@ -186,22 +239,57 @@ A `durationMs` was dropped for having no reader.
 | S-1 dictate | UC-001–003, 008 | button → text in the draft | `voiceDictation` (flow) |
 | S-2 availability | UC-004 | input shown or app foreground → button state | `voiceInputStore` via the home |
 | S-3 phone capture (secondary, at S-1 "capture") | UC-001–007 | `startRecording` → WAV | the app's `VoiceRecorder` (Android) / `ShellVoiceRecorder` (iOS) |
-| S-4 app lifecycle end (event, at S-3) | UC-006 | background or interruption → `recordingEnded` → the flow ends | the app recorder |
+| S-4 app lifecycle end (event, at S-3) | UC-006 | the app reaches the background (Android `onStop`, iOS `sceneDidEnterBackground`), an audio interruption, a new document in the web host, the web host destroyed (node switch), or the player starting → the recorder cancels → `recordingEnded` (when the page still exists) → the store ends the dictation | Android `VoiceRecordingCoordinator`, iOS `ShellBridgeHandler` (below) |
 | S-5 node transcription (at S-1 "transcribe") | UC-001–008 | N-2 → the extension's `transcribe` | `api/rest/extensions.ts` dictation routes |
 
-**Primary S-1:** `VoiceInputButton → voiceInputStore.toggleRecording → voiceDictation.start(home.capture) → (capture runs) → voiceDictation.stop → capture.finish() → dictationClient.transcribe(home.nodeBaseUrl()) → node N-2 → target.appendTranscript`
+**S-2 trigger (AR-004):** the home's `subscribeRecheck`. On the phone it is `services/liveStreamLifecycle/pageResumeSignal.ts` `subscribePageResume`, which the phone shell already uses. On the desktop it is the window `focus` listener, moved from `localVoiceInput.ts`. A voice surface mounting also rechecks.
+
+**Primary S-1:** `VoiceInputButton → voiceInputStore.toggleRecording → home.createCapture().start(events) → (capture runs) → voiceInputStore.stopRecording → capture.finish() → dictation client transcribe(home.nodeBaseUrl()) → node N-2 → target.appendTranscript`
+
+## The Apps' Recording Lifetime (revised, ARCH-REV-001 AR-003, AR-005, AR-006)
+
+**Android:**
+- **One owner: `voice/VoiceRecordingCoordinator.kt`** (new), created once by `MainActivity`, as `shell/QrScanCoordinator` is.
+- **Its responsibilities:** the `RECORD_AUDIO` request (its own request code; `MainActivity.onRequestPermissionsResult` forwards the result, as it does for the QR scan, `MainActivity.kt:151-154`), the one `VoiceRecorder` at a time, and every end:
+  - `MainActivity.onStop` (not `onPause`: the permission dialog fires `onPause`, so ending there would cancel UC-005's own start) → `cancel(BACKGROUND)`;
+  - `destroyWebHost()` (`MainActivity.kt:420`, run on every node switch and page close) and the web host's `onPageStarted` (a new document) → `cancel()` with no reply, because the page is gone;
+  - `AudioManager` focus loss → `cancel(INTERRUPTED)`;
+  - `playMedia` arriving while recording → `cancel(INTERRUPTED)` before the player starts.
+- **How a request arrives:** `ShellBridge` passes the three B-1 requests through `ShellBridge.Actions` (`onStartRecording(id, reply)`, `onStopRecording(id, reply)`, `onCancelRecording(id)`), which `MainActivity` implements by calling the coordinator. `reply` posts to that page's `replyProxy`, and the coordinator drops it after a cancel.
+- **Edges:** `MainActivity → VoiceRecordingCoordinator → VoiceRecorder`; `ShellBridge → ShellBridge.Actions` (its own interface, as today).
+
+**iOS:**
+- **One owner of the recorder: the page's `ShellBridgeHandler`.** There is one per `WebShellViewController`, and it owns one `ShellVoiceRecorder`.
+- **Ends:**
+  - the scene's `sceneDidEnterBackground` (not `sceneWillResignActive`, which the permission alert fires; it reaches the handler through the existing scene notification) → `cancel(BACKGROUND)`;
+  - `AVAudioSession.interruptionNotification` → `cancel(INTERRUPTED)`;
+  - the web view's `didStartProvisionalNavigation` (a new document), and the handler's `deinit` when `AppShellCoordinator.openPage` (`:224`) replaces the shell on a node switch → `cancel()` with no reply;
+  - `playMedia` arriving while recording → `cancel(INTERRUPTED)` before the player starts.
+- **The permission:** `AVAudioApplication.requestRecordPermission`, inside `ShellVoiceRecorder.start`.
+- **One writer of the audio session (AR-005): `MediaAudioSession`** (`AutoByteusMobileCore/Media/MediaAudioSession.swift`, which today sets `.playback` and restores the earlier category, `:19-51`). It gains `beginRecording()` (`.record`) and keeps a single "restore the earlier category" in `end()`.
+  - `ShellVoiceRecorder` never calls `AVAudioSession.setCategory` itself.
+  - Recording and playback never overlap: the handler ends a recording before it hands `playMedia` to the player.
+
+**The large WAV, app → page (L-002):**
+- Android posts it with `replyProxy.postMessage` from a background thread, as large messages already go the other way.
+- iOS passes it with `callAsyncJavaScript(arguments:)`, not by building a JavaScript source string.
+- Steps 3 and 4 measure a 10-minute recording on the emulator and the simulator.
+
+**The iOS demo:** its `hello` has no `recording`, so the demo never shows the button.
 
 ## Ownership Map
 
 | Owner | Decides | Holds/writes | Creates | Starts | Publishes to | Used by | Does not own |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `voiceInputStore` (Now: composes the two modules; After: composes `voiceDictation` and the home chosen once) | which home (by runtime, once at creation) | availability (`available` bool), the states, error, latestResult | — | — | the components | all | capture details, node addresses |
-| `voiceDictation` (After: the flow, moved from `voiceRecording.ts`) | the start/stop/cancel sequence; drop when `!target.isCurrent()`; the messages per code | `transcriptTarget`, attempt generation | — | — | target `appendTranscript`, toasts | S-1 | how audio is captured; which node |
+| `voiceInputStore` (Now: composes the two modules, which call back into it; After: the dictation flow's owner, using the home chosen once) | which home (by runtime, once at creation); the start/finish/cancel sequence; dropping a result whose target is not current; the message per code or end | the dictation state group (above) | the recording attempt generation | — | the components; `target.appendTranscript`; toasts | all | capture internals, node addresses, microphone devices |
 | `computerDictationHome` (After; from `localVoiceInput.ts`) | dictation node = embedded node | microphone choice (storage key) | — | device listener | — | UC-008 | capture mechanics |
 | `phoneDictationHome` (new) | dictation node = the window's bound node; capability = `hello.recording` | — | — | — | — | UC-001–007 | recording (the app) |
 | `webAudioCapture` (After; moved from `voiceRecording.ts`) | `getUserMedia`, worklet, watchdog | stream, context | — | watchdog timer | WAV | UC-008, settings Test | the flow |
 | `shellVoiceCapture` (new) | maps B-1 to the capture port; recording identity `id` | current `id` | the recording `id` | — | bridge messages | phone | permission, audio (the app) |
-| Android `VoiceRecorder`, iOS `ShellVoiceRecorder` (new) | the permission request, PCM capture, the 10-minute limit, ending on lifecycle or interruption | the PCM buffer (memory) | — | the recording thread or engine | B-1 replies | S-3, S-4 | the node, the credential |
+| Android `VoiceRecordingCoordinator` (new) | the permission request; one recorder at a time; every end (above) | the current recording and its reply | — | — | B-1 replies through `reply` | S-3, S-4 | PCM capture |
+| Android `VoiceRecorder`, iOS `ShellVoiceRecorder` (new) | PCM capture at 16 kHz, the WAV, the 10-minute limit (iOS: also the permission prompt) | the PCM buffer (memory) | — | the `AudioRecord` thread / `AVAudioEngine` | the result to their owner | S-3 | ends (their owner), the audio session category (iOS `MediaAudioSession`) |
+| iOS `ShellBridgeHandler` (modified) | every end of its recorder (above); the order playback-after-recording | its `ShellVoiceRecorder` | — | — | B-1 replies | S-3, S-4 | the session category |
+| iOS `MediaAudioSession` (modified) | the one category writer: playback or recording, and restore | the earlier category | — | — | — | S-3 | — |
 | dictation routes (`api/rest/extensions.ts`) | N-1/N-2 shapes | — | — | — | responses | S-5 | permission (gate), transcription (extension) |
 | `isVoiceInputAvailable` (extensions domain) | installed && on && ready | — | — | — | — | N-1 | — |
 | `routeAccessFor` (unchanged code) | `/rest/voice-input*` falls into OWNER_AND_PHONE by default | — | — | — | — | N-1/N-2 | — |
@@ -224,14 +312,15 @@ Pass 2: nothing new.
 ## Dependency Rules
 
 - **Allowed:**
-  - `voiceInputStore → voiceDictation`, `→ computerDictationHome`, `→ phoneDictationHome`;
-  - `voiceDictation → types/voiceInput (VoiceCapture, DictationHome)`, `→ dictation client`;
+  - `voiceInputStore → computerDictationHome`, `→ phoneDictationHome`, `→ types/voiceInput`, `→ dictation client`;
   - `phoneDictationHome → shellVoiceCapture → utils/remoteAccess/shellBridge`, and `→ stores/windowNodeContextStore`;
   - `computerDictationHome → webAudioCapture`, `→ nodeStore`;
   - `dictation client → utils/remoteAccess/authorizedTransport`.
 - **Forbidden:**
-  - `voiceDictation →` a home implementation, `isMobileRemoteAccessRuntime`, the bridge or `getUserMedia`;
-  - any home → `voiceDictation`.
+  - `stores/voiceInput/* → voiceInputStore` (it removes today's two store/module pairs, AR-002);
+  - the store's flow → the bridge or `getUserMedia` (the captures own those);
+  - `ShellVoiceRecorder → AVAudioSession.setCategory` (iOS; `MediaAudioSession` only).
+- **The runtime choice:** `isMobileRemoteAccessRuntime` is read once, where the store chooses its home.
 - **The type owner:** `types/voiceInput.ts` owns `VoiceCapture` and `DictationHome`; the homes implement them.
 - **Server:** `api/rest/extensions.ts → extensions domain (isVoiceInputAvailable, callAction)`. No new edges.
 - **Shells:** `ShellBridge → VoiceRecorder` (Android), `ShellBridgeHandler → ShellVoiceRecorder` (iOS).
@@ -242,26 +331,27 @@ Pass 2: nothing new.
 | File | Change | Owns |
 | --- | --- | --- |
 | `autobyteus-web/types/voiceInput.ts` | Modify | `VoiceCapture`, `DictationHome`, `VoiceCaptureError` codes |
-| `autobyteus-web/stores/voiceInput/voiceDictation.ts` | Add, from the flow half of `voiceRecording.ts` | the S-1 flow |
 | `autobyteus-web/stores/voiceInput/webAudioCapture.ts` | Add, from the capture half of `voiceRecording.ts` | web capture |
-| `autobyteus-web/stores/voiceInput/voiceRecording.ts` | Remove | split into the two files above |
+| `autobyteus-web/stores/voiceInput/voiceRecording.ts` | Remove | its capture half goes to `webAudioCapture.ts`, its flow half into `voiceInputStore.ts` |
 | `autobyteus-web/stores/voiceInput/computerDictationHome.ts` | Add, from `localVoiceInput.ts` | the desktop home |
 | `autobyteus-web/stores/voiceInput/localVoiceInput.ts` | Remove | replaced by `computerDictationHome.ts` |
 | `autobyteus-web/stores/voiceInput/phoneDictationHome.ts` | Add | the phone home |
 | `autobyteus-web/stores/voiceInput/shellVoiceCapture.ts` | Add | B-1 on the page |
-| `autobyteus-web/stores/voiceInputStore.ts` | Modify | chooses the home once; `isAvailable` reads `available` |
+| `autobyteus-web/stores/voiceInputStore.ts` | Modify | the dictation flow (from `voiceRecording.ts`), the home chosen once, `isAvailable` = `available`, read-only getters for the panel's microphone facts; about 270 effective lines |
 | `autobyteus-web/services/extensions/extensionActionClient.ts` | Modify | gains `transcribeWithVoiceInput(base, wav)` on N-2 and `readVoiceInputAvailable(base)` on N-1, both through `authorizedFetch`; the generic action stays for the settings panel |
 | `autobyteus-web/utils/remoteAccess/shellBridge.ts` | Modify | B-1 messages, `hello.recording` |
 | `autobyteus-web/localization/messages/{en,zh-CN}/settings.ts` | Modify | the phone messages (permission, interrupted, limit); every new key in both locales (L2) |
 | `autobyteus-server-ts/src/api/rest/extensions.ts` | Modify | N-1, N-2 in the WAV scope |
-| `autobyteus-server-ts/src/extensions/…/voice-input-availability.ts` | Add | `isVoiceInputAvailable` |
+| `autobyteus-server-ts/src/extensions/domain/voice-input-availability.ts` | Add | `isVoiceInputAvailable` (L-001: beside `extension-error.ts`) |
 | `autobyteus-android/app/src/main/AndroidManifest.xml` | Modify | `RECORD_AUDIO` |
 | `autobyteus-android/…/voice/VoiceRecorder.kt` | Add | `AudioRecord` 16 kHz mono PCM16, WAV, limit, end |
 | `autobyteus-android/…/web/ShellBridge.kt`, its messages file | Modify | B-1 |
-| `autobyteus-android/…/MainActivity.kt` | Modify | the permission request and `onPause`/`onStop` end. It has 359 effective lines; if it would pass 500, the permission request goes into `voice/` |
+| `autobyteus-android/…/voice/VoiceRecordingCoordinator.kt` | Add | the permission, the recorder's lifetime, the ends |
+| `autobyteus-android/…/MainActivity.kt` | Modify | creates the coordinator; forwards `onRequestPermissionsResult`, `onStop`, `destroyWebHost` and `onPageStarted`; implements the three `ShellBridge.Actions`. Adds about 15 lines to 359 |
 | `autobyteus-ios/AutoByteusMobile/Info.plist` | Modify | `NSMicrophoneUsageDescription` |
 | `autobyteus-ios/AutoByteusMobile/Shell/ShellVoiceRecorder.swift` | Add | `AVAudioEngine` and `AVAudioSession`, 16 kHz conversion, WAV, limit, interruption, background |
-| `autobyteus-ios/AutoByteusMobile/Shell/ShellBridgeHandler.swift` | Modify | B-1 |
+| `autobyteus-ios/AutoByteusMobile/Shell/ShellBridgeHandler.swift` | Modify | B-1; owns its `ShellVoiceRecorder` and its ends |
+| `autobyteus-ios/AutoByteusMobileCore/Media/MediaAudioSession.swift` | Modify | `beginRecording()`; the one category writer |
 | `autobyteus-server-ts/docs/design/node_access_model.md` | Modify | NA-7 adds: dictation routes `/rest/voice-input*` for owners and phones. New NAS rows for: a phone reads availability; a phone transcribes; a phone on another extension action gets 403; a peer on dictation gets 403 |
 | `autobyteus-server-ts/docs/modules/extensions.md`, `autobyteus-web/docs/remote_access.md` | Modify | dictation on the phone |
 
@@ -308,6 +398,13 @@ No old-path fallback: the desktop moves to N-1/N-2 as a clean cut (DESIGN.md rul
   - UC-008: the desktop.
 - **Every dependency** is used by a spine step.
 - **Every removed file** names its replacement.
+- **Revision walk (ARCH-REV-001):**
+  - UC-005 with the permission dialog: Android `onPause` and iOS `willResignActive` fire with no end, and `onStop` and `didEnterBackground` are not reached, so the start goes on.
+  - A node switch while recording: Android `destroyWebHost` cancels; iOS `deinit` of the replaced handler cancels; no reply; the WAV is discarded.
+  - The limit: `onSelfFinish`, then transcription, then the "10 minutes" message.
+  - Playback during a recording: the recording is cancelled as INTERRUPTED, then the player starts.
+  - The phone returning to the foreground: `subscribePageResume`, then N-1.
+  - The settings Test: `onLevel` drives the meter, and `diagnostics` comes from web capture.
 - **The walk changed** the first idea, a phone exception inside `/rest/extensions/:id/actions/:action`, into the dictation routes, because the gate judges route patterns.
 
 ## Task Size And Architectural Risk (Mandatory)
