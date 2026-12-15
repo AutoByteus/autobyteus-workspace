@@ -135,9 +135,6 @@ const parseHello = (data: unknown): ShellHello | null => {
   }
 };
 
-const RECORDING_FAILURES: readonly string[] = ['PERMISSION_DENIED', 'MICROPHONE_UNAVAILABLE', 'BUSY'];
-const RECORDING_ENDS: readonly string[] = ['BACKGROUND', 'INTERRUPTED'];
-
 /** One of the app's recording messages, or `null` for any other message (a `hello`, or a malformed one). */
 const parseRecordingMessage = (data: unknown): ShellRecordingMessage | null => {
   const text = String(data);
@@ -149,16 +146,20 @@ const parseRecordingMessage = (data: unknown): ShellRecordingMessage | null => {
     switch (message.type) {
       case 'recordingStarted':
         return { type: 'recordingStarted', id };
-      case 'recordingFailed':
-        return RECORDING_FAILURES.includes(String(message.code))
-          ? { type: 'recordingFailed', id, code: message.code as ShellRecordingFailure }
-          : { type: 'recordingFailed', id, code: 'MICROPHONE_UNAVAILABLE' };
+      case 'recordingFailed': {
+        const { code } = message;
+        if (code !== 'PERMISSION_DENIED' && code !== 'MICROPHONE_UNAVAILABLE' && code !== 'BUSY') return null;
+        return { type: 'recordingFailed', id, code };
+      }
       case 'recordingFinished':
         return typeof message.wavBase64 === 'string'
           ? { type: 'recordingFinished', id, wavBase64: message.wavBase64, limitReached: message.limitReached === true }
           : null;
-      case 'recordingEnded':
-        return { type: 'recordingEnded', id, reason: RECORDING_ENDS.includes(String(message.reason)) ? message.reason as ShellRecordingEnd : 'INTERRUPTED' };
+      case 'recordingEnded': {
+        const { reason } = message;
+        if (reason !== 'BACKGROUND' && reason !== 'INTERRUPTED') return null;
+        return { type: 'recordingEnded', id, reason };
+      }
       default:
         return null;
     }
