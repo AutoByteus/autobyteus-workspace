@@ -109,12 +109,13 @@ final class ShellBridgeHandler: NSObject, WKScriptMessageHandler {
 
     private let allowedOrigin: (scheme: String, host: String, port: Int)
     private var recording: (id: String, recorder: ShellVoiceRecorder)?
-    private var supportsRecording: Bool { ["http", "https"].contains(allowedOrigin.scheme) }
+    private let makeRecorder: (() -> ShellVoiceRecorder)?
     weak var delegate: ShellBridgeDelegate?
     weak var webView: WKWebView?
 
     /// `origin` is the open page's (a node's `https://host:port`, or the demo's `autobyteus-demo://app`).
-    init(origin: URL) {
+    init(origin: URL, makeRecorder: (() -> ShellVoiceRecorder)?) {
+        self.makeRecorder = ["http", "https"].contains(origin.scheme ?? "") ? makeRecorder : nil
         self.allowedOrigin = (origin.scheme ?? "", origin.host ?? "", origin.port ?? 0)
         super.init()
         NotificationCenter.default.addObserver(self, selector: #selector(background(_:)),
@@ -137,8 +138,7 @@ final class ShellBridgeHandler: NSObject, WKScriptMessageHandler {
         guard let delegate else { return }
         switch parsed {
         case .hello: reply(delegate.shellBridgeHello())
-        case .startRecording(let id):
-            if supportsRecording { startRecording(id) }
+        case .startRecording(let id): startRecording(id)
         case .stopRecording(let id):
             if recording?.id == id { recording?.recorder.finish() }
         case .cancelRecording(let id):
@@ -168,7 +168,7 @@ final class ShellBridgeHandler: NSObject, WKScriptMessageHandler {
         var body: [String: Any] = [
             "type": "shell", "nodeCount": hello.nodeCount, "deviceName": hello.deviceName, "nodeName": hello.nodeName,
         ]
-        if supportsRecording { body["recording"] = true }
+        if makeRecorder != nil { body["recording"] = true }
         if let player = hello.mediaPlayer {
             body["mediaPlayer"] = Dictionary(uniqueKeysWithValues: player.map { ($0.key.rawValue, $0.value) })
         }
@@ -182,6 +182,7 @@ final class ShellBridgeHandler: NSObject, WKScriptMessageHandler {
     }
 
     private func startRecording(_ id: String) {
+        guard let makeRecorder else { return }
         guard recording == nil else {
             send(["type": "recordingFailed", "id": id, "code": "BUSY"])
             return
@@ -191,7 +192,7 @@ final class ShellBridgeHandler: NSObject, WKScriptMessageHandler {
             send(["type": "recordingEnded", "id": id, "reason": "BACKGROUND"])
             return
         }
-        let recorder = ShellVoiceRecorder()
+        let recorder = makeRecorder()
         recording = (id, recorder)
         recorder.start { [weak self, weak recorder] event in
             guard let self, let recorder, self.recording?.recorder === recorder, self.webView != nil else { return }

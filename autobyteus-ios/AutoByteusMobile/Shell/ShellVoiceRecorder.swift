@@ -54,9 +54,14 @@ final class ShellVoiceRecorder {
     }
 
     private let session = MediaAudioSession()
-    private var engine: AVAudioEngine?
+    private let input: VoiceAudioInput
+    private var routeObserver: NSObjectProtocol?
     private var samples: VoiceSamples?
     private var notify: ((Event) -> Void)?
+
+    init(input: VoiceAudioInput) {
+        self.input = input
+    }
 
     func start(_ notify: @escaping (Event) -> Void) {
         self.notify = notify
@@ -69,24 +74,31 @@ final class ShellVoiceRecorder {
     }
 
     private func record() {
-        guard session.beginRecording(), AVAudioSession.sharedInstance().isInputAvailable else { return unavailable() }
-        let engine = AVAudioEngine()
-        let input = engine.inputNode
-        let format = input.outputFormat(forBus: 0)
-        guard let samples = VoiceSamples(format: format) else { return unavailable() }
+        guard session.beginRecording(), let format = input.format,
+              let samples = VoiceSamples(format: format) else { return unavailable() }
         self.samples = samples
-        self.engine = engine
-        input.installTap(onBus: 0, bufferSize: 2048, format: format) { [weak self] buffer, _ in
-            do {
-                if try samples.consume(buffer) {
-                    DispatchQueue.main.async { [weak self] in self?.finish() }
-                }
-            } catch {
-                DispatchQueue.main.async { [weak self] in self?.notify?(.interrupted) }
+        // This observer belongs to this capture, not to the app. A late notification cannot end a new take.
+        let interrupted = { [weak self] in
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.samples != nil else { return }
+                self.releaseInput()
+                self.notify?(.interrupted)
             }
         }
+        routeObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: nil
+        ) { notification in
+            let reason = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            if reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue { interrupted() }
+        }
         do {
-            try engine.start()
+            try input.start(onBuffer: { [weak self] buffer in
+                do {
+                    if try samples.consume(buffer) {
+                        DispatchQueue.main.async { [weak self] in self?.finish() }
+                    }
+                } catch { interrupted() }
+            }, onInputLost: interrupted)
             notify?(.started)
         } catch { unavailable() }
     }
@@ -107,10 +119,14 @@ final class ShellVoiceRecorder {
     }
 
     private func releaseInput() {
-        engine?.inputNode.removeTap(onBus: 0)
-        engine?.stop()
-        engine = nil
-        samples = nil
+        if let routeObserver {
+            NotificationCenter.default.removeObserver(routeObserver)
+            self.routeObserver = nil
+        }
+        if samples != nil {
+            samples = nil
+            input.stop()
+        }
         session.end()
     }
 

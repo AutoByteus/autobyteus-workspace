@@ -21,12 +21,11 @@ final class AutoByteusWebViewController: UIViewController, WKNavigationDelegate,
         onPageFinished: @escaping (String) -> Void,
         onDiagnostic: @escaping (ConnectionDiagnostic) -> Void,
         onExternalURL: @escaping (URL) -> Void,
-        bridgeDelegate: ShellBridgeDelegate? = nil
+        bridge: ShellBridgeHandler?
     ) {
         self.entry = entry
         self.currentURL = initialURL
-        self.bridge = URL(string: entry.origin).map { ShellBridgeHandler(origin: $0) }
-        self.bridge?.delegate = bridgeDelegate
+        self.bridge = bridge
         self.onPageStarted = onPageStarted
         self.onPageFinished = onPageFinished
         self.onDiagnostic = onDiagnostic

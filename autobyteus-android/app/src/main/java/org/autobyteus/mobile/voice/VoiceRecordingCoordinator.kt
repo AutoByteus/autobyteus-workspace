@@ -11,21 +11,24 @@ import android.os.Looper
 import org.json.JSONObject
 
 /** All state transitions and page replies run on main. Destroying/reloading the host invalidates the attempt. */
-class VoiceRecordingCoordinator(private val activity: Activity, private val pageVisible: () -> Boolean) {
+internal class VoiceRecordingCoordinator(
+    private val activity: Activity,
+    private val makeRecorder: () -> VoiceRecorder,
+    private val pageVisible: () -> Boolean,
+) {
     private val main = Handler(Looper.getMainLooper())
     private val audio = requireNotNull(activity.getSystemService(AudioManager::class.java))
     private var current: Attempt? = null
     private var awaitingPermission = false
 
-    private class Attempt(val id: String, val reply: (String) -> Unit) {
-        val recorder = VoiceRecorder()
+    private class Attempt(val id: String, val reply: (String) -> Unit, val recorder: VoiceRecorder) {
         var focus: AudioFocusRequest? = null
     }
 
     fun start(id: String, reply: (String) -> Unit) {
         if (current != null || awaitingPermission) return reply(failed(id, "BUSY"))
         if (!pageVisible()) return reply(ended(id, "BACKGROUND"))
-        val attempt = Attempt(id, reply)
+        val attempt = Attempt(id, reply, makeRecorder())
         current = attempt
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             begin(attempt)
@@ -69,8 +72,12 @@ class VoiceRecordingCoordinator(private val activity: Activity, private val page
                 val result = message("recordingFinished", id).put("wavBase64", base64).put("limitReached", limit).toString()
                 main.post { complete(attempt, result) }
             },
-            onFailure = { started -> main.post {
-                complete(attempt, if (started) ended(id, "INTERRUPTED") else failed(id, "MICROPHONE_UNAVAILABLE"))
+            onFailure = { failure -> main.post {
+                val result = when (failure) {
+                    VoiceRecorder.Failure.INTERRUPTED -> ended(id, "INTERRUPTED")
+                    VoiceRecorder.Failure.MICROPHONE_UNAVAILABLE -> failed(id, "MICROPHONE_UNAVAILABLE")
+                }
+                complete(attempt, result)
             } },
         )
     }

@@ -13,7 +13,7 @@ final class DemoWebViewController: UIViewController, WKNavigationDelegate, Shell
 
     private let nodeCount: Int
     private let onLeave: () -> Void
-    private let bridge = ShellBridgeHandler(origin: DemoSchemeHandler.origin)
+    private let bridge = ShellBridgeHandler(origin: DemoSchemeHandler.origin, makeRecorder: nil)
     private let fullScreen = DesktopFullScreen()
     private var webView: WKWebView?
 

@@ -13,7 +13,7 @@ final class VoiceReplySizeTests: XCTestCase, WKNavigationDelegate {
     @MainActor
     func testTenMinutesReachThePageIntact() async throws {
         let config = WKWebViewConfiguration()
-        let bridge = ShellBridgeHandler(origin: URL(string: "https://voice.invalid")!)
+        let bridge = ShellBridgeHandler(origin: URL(string: "https://voice.invalid")!, makeRecorder: nil)
         bridge.install(in: config)
         let view = WKWebView(frame: .zero, configuration: config)
         bridge.webView = view

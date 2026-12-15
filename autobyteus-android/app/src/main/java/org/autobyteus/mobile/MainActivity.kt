@@ -38,6 +38,8 @@ import org.autobyteus.mobile.media.MediaCache
 import org.autobyteus.mobile.media.MediaPlayerActivity
 import org.autobyteus.mobile.web.AutoByteusWebView
 import org.autobyteus.mobile.web.DownloadsSaver
+import org.autobyteus.mobile.voice.DeviceMicrophoneInput
+import org.autobyteus.mobile.voice.VoiceRecorder
 import org.autobyteus.mobile.voice.VoiceRecordingCoordinator
 import org.autobyteus.mobile.web.ShellBridge
 import org.autobyteus.mobile.web.ShellBridgeAction
@@ -56,7 +58,7 @@ class MainActivity : Activity(), NodeConnectionFlow.Screens {
     private lateinit var externalActions: AndroidExternalActions
     private var foreground = false
     private val voice by lazy {
-        VoiceRecordingCoordinator(this) {
+        VoiceRecordingCoordinator(this, makeRecorder = { VoiceRecorder(DeviceMicrophoneInput()) }) {
             foreground && currentWebHost != null && screen == Screen.Web && pageState.overlay == null
         }
     }

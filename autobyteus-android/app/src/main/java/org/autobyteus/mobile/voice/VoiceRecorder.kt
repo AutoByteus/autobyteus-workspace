@@ -1,9 +1,5 @@
 package org.autobyteus.mobile.voice
 
-import android.annotation.SuppressLint
-import android.media.AudioFormat
-import android.media.AudioRecord
-import android.media.MediaRecorder
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.Base64
@@ -44,50 +40,43 @@ internal class VoiceWav {
 }
 
 /**
- * Only this thread touches AudioRecord. A stop finishes the current block (20 ms); a cancel discards it.
+ * Only this thread touches the audio input. A stop finishes the current block (20 ms); a cancel discards it.
  * The coordinator checks the attempt again on main before any reply, including a cancel during encoding.
  */
-internal class VoiceRecorder {
+internal class VoiceRecorder(private val input: VoiceAudioInput) {
+    companion object { const val BLOCK_BYTES = VoiceWav.RATE * 2 / 50 } // 20 ms, PCM16
+    enum class Failure { MICROPHONE_UNAVAILABLE, INTERRUPTED }
+
     @Volatile private var finishing = false
     @Volatile private var cancelled = false
 
     fun finish() { finishing = true }
     fun cancel() { cancelled = true }
 
-    @SuppressLint("MissingPermission") // VoiceRecordingCoordinator requests RECORD_AUDIO before start.
-    fun start(onStarted: () -> Unit, onFinished: (String, Boolean) -> Unit, onFailure: (Boolean) -> Unit) {
+    fun start(onStarted: () -> Unit, onFinished: (String, Boolean) -> Unit, onFailure: (Failure) -> Unit) {
         Thread({
-            var started = false
+            var failure = Failure.MICROPHONE_UNAVAILABLE
             try {
-                val mono = AudioFormat.CHANNEL_IN_MONO
-                val pcm = AudioFormat.ENCODING_PCM_16BIT
-                val minimum = AudioRecord.getMinBufferSize(VoiceWav.RATE, mono, pcm)
-                check(minimum > 0)
-                val chunk = ByteArray(640)
+                val chunk = ByteArray(BLOCK_BYTES)
                 val wav = VoiceWav()
                 if (cancelled) return@Thread
-                val input = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, VoiceWav.RATE, mono, pcm,
-                    maxOf(minimum, chunk.size * 4))
                 try {
-                    check(input.state == AudioRecord.STATE_INITIALIZED)
+                    input.start()
                     if (cancelled) return@Thread
-                    input.startRecording()
-                    check(input.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-                    started = true
+                    failure = Failure.INTERRUPTED
                     onStarted()
                     while (!cancelled && !finishing && !wav.full) {
-                        val count = input.read(chunk, 0, chunk.size)
+                        val count = input.read(chunk)
+                        // A read error means the active input went away. Never transcribe the partial take.
                         check(count > 0)
                         wav.append(chunk, count)
                     }
                 } finally {
-                    input.release()
+                    input.stop()
                 }
-                if (!cancelled) {
-                    onFinished(wav.base64(), wav.full)
-                }
+                if (!cancelled) onFinished(wav.base64(), wav.full)
             } catch (_: RuntimeException) {
-                if (!cancelled) onFailure(started)
+                if (!cancelled) onFailure(failure)
             }
         }, "VoiceInput").start()
     }
