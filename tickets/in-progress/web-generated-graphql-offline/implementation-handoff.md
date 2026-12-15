@@ -56,7 +56,7 @@ Linux aarch64, Node 22.23.5, Corepack 0.36.0, installed workspace with Prisma an
 
 ## Checks run
 
-V F = from autobyteus-server-ts, `node ./node_modules/vitest/vitest.mjs run F --no-watch --reporter=verbose`; F is package-relative for commands. PATH uses the pnpm Corepack shim. R and U used `env -i` and `unshare --net`; U switched to uid/gid 65534 with `setpriv --clear-groups --inh-caps=-all --bounding-set=-all` before Vitest. Headers identify the scratch wrappers. Full logs are local in `/tmp/graphql-112-NZw1tK`; excerpts preserve the conditions and verdicts. Fail = actual command failure. IMP-01 reproduces the defect. **IMP-06a–c are required failures**: a stale file, missing pin, or denied download must never pass. IMP-06a appends one comment to a scratch copy of generated/graphql.ts and bind-mounts it only in the private namespace; no worktree bytes changed.
+V F = from autobyteus-server-ts, `node ./node_modules/vitest/vitest.mjs run F --no-watch --reporter=verbose`; F is package-relative for commands. PATH uses the pnpm Corepack shim. R and U used `env -i` and `unshare --net`; U switched to uid/gid 65534 with `setpriv --clear-groups --inh-caps=-all --bounding-set=-all` before Vitest. Evidence through IMP-12 committed in `497579e756`. Headers identify the scratch wrappers. Full logs are local in `/tmp/graphql-112-NZw1tK`; excerpts preserve the conditions and verdicts. Fail = actual command failure. IMP-01 reproduces the defect. **IMP-06a–c are required failures**: a stale file, missing pin, or denied download must never pass. IMP-06a appends one comment to a scratch copy of generated/graphql.ts and bind-mounts it only in the private namespace; no worktree bytes changed.
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +81,7 @@ V F = from autobyteus-server-ts, `node ./node_modules/vitest/vitest.mjs run F --
 | IMP-12a | pnpm check:test-catalog | `1f9b6e0392` | I | Catalog | AC-004 | Pass | [IMP-12a-catalog.log](evidence/IMP-12a-catalog.log) | 3618 test files |
 | IMP-12b | python3 scripts/check_licensing.py | `1f9b6e0392` | I | Licenses | AC-004 | Pass | [IMP-12b-license.log](evidence/IMP-12b-license.log) | Licensing is consistent |
 | IMP-12c | python3 scripts/check_repository_artifact_hygiene.py | `1f9b6e0392` | I | Tracked files | AC-004 | Pass | [IMP-12c-hygiene.log](evidence/IMP-12c-hygiene.log) | hygiene check passed |
+| IMP-13 | bash scripts/check_secrets.sh a4048795bb..HEAD | `497579e756` | I | Commit range | Hygiene | Pass | [IMP-13-secret.log](evidence/IMP-13-secret.log) | no secrets found |
 
 Both typecheck commands passed with zero production errors and unchanged test-file baselines: server 848 in 275 files, web 85 in 35. Nuxt prepare also warned about duplicated store imports outside this change. IMP-09: 10,886 passed, 15 skipped, 0 failed across 1,259 files (5 skipped). The GraphQL case passed in the full suite.
 
