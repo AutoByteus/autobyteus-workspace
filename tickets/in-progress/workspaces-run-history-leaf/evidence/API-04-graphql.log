@@ -1,0 +1,66 @@
+# API-04 Tue Dec 15 15:07:53 UTC 2026 070cfe56b5 Linux arm64 v22.23.5 from autobyteus-server-ts
+447dcc97b2f0b4ec097fd06dcf5158353d662728eb61ef0aa560e4dc989a489f  dist/workspaces/workspace-manager.js
+import 'reflect-metadata';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {graphql} from 'graphql';
+import {appConfigProvider} from './dist/config/app-config-provider.js';
+const root=fs.mkdtempSync(path.join(process.env.TMPDIR,'workspace-'));
+const data=path.join(root,'data');
+fs.mkdirSync(data);
+fs.writeFileSync(path.join(data,'.env'),'APP_ENV=test\nAUTOBYTEUS_SERVER_HOST=http://127.0.0.1:8000\n');
+const appConfig=appConfigProvider.initialize({appDataDir:data});
+appConfig.initialize();
+assert.equal(appConfig.getAppDataDir(),data);
+const {buildGraphqlSchema}=await import('./dist/api/graphql/schema.js');
+const {getWorkspaceManager}=await import('./dist/workspaces/workspace-manager.js');
+const {createLateApplicationHost}=await import('./dist/compositions/late-application-host.js');
+const {ApplicationRunOwners}=await import('./dist/application-orchestration/services/application-run-owners.js');
+const {ApplicationRunLookupStore}=await import('./dist/application-orchestration/stores/application-run-lookup-store.js');
+const {ApplicationFolderStore}=await import('./dist/application-storage/stores/application-folder-store.js');
+const {ApplicationGlobalPlatformStateStore}=await import('./dist/application-storage/stores/application-global-platform-state-store.js');
+const {configureApplicationStorageCapability}=await import('./dist/application-storage/application-storage-capability.js');
+const manager=getWorkspaceManager(), host=createLateApplicationHost(manager);
+const schema=await buildGraphqlSchema();
+configureApplicationStorageCapability(true);
+const globalPlatformStateStore=new ApplicationGlobalPlatformStateStore(appConfig);
+const folderStore=new ApplicationFolderStore({appConfig,globalPlatformStateStore});
+const id='bundle-app__pkg__lead-radar', folder=folderStore.allocate(id,'lead-radar');
+const owned=path.join(data,'applications',folder,'workspace'), regular=path.join(root,'notes');
+for(const dir of [owned,regular])fs.mkdirSync(dir,{recursive:true});
+const runOwners=new ApplicationRunOwners({folderStore,lookupStore:new ApplicationRunLookupStore({globalPlatformStateStore}),bundleService:{
+ getApplicationById:async key=>key===id?{id,name:'Lead Radar',localApplicationId:'lead-radar'}:null
+}});
+const release=host.bind({runOwners,applicationRunOf:async()=>null});
+async function execute(source,variableValues){
+ const result=await graphql({schema,source,variableValues});
+ assert.equal(result.errors,undefined,JSON.stringify(result.errors));
+ return result.data;
+}
+try{
+ assert.equal((await runOwners.folderOwner(owned)).applicationId,id);
+ const app=await manager.ensureWorkspaceByRootPath(owned);
+ const user=(await execute('mutation Add($input: CreateWorkspaceInput!) { createWorkspace(input:$input){ workspaceId } }',{input:{rootPath:regular}})).createWorkspace;
+ assert.notEqual(app.workspaceId,user.workspaceId);
+ for(const show of [false,true,false]){
+  process.env.AUTOBYTEUS_SHOW_APPLICATION_RUNS=String(show);
+  const items=(await execute('query List { workspaces { workspaceId isTemp } }')).workspaces;
+  const ids=items.filter(x=>!x.isTemp).map(x=>x.workspaceId);
+  assert.deepEqual(ids.sort(),(show?[app.workspaceId,user.workspaceId]:[user.workspaceId]).sort());
+  assert.equal((await manager.getOrCreateWorkspace(app.workspaceId)).getBasePath(),owned);
+  console.log('TRACE',JSON.stringify({show,ordinary:ids.includes(user.workspaceId),app:ids.includes(app.workspaceId),openById:true}));
+ }
+}finally{
+ release();
+ for(const ws of manager.getAllWorkspaces())await ws.close();
+ fs.rmSync(root,{recursive:true,force:true});
+ console.log('TRACE cleanup',!fs.existsSync(root));
+}
++ timeout 90 unshare --net env -i HOME=/tmp/api114-aCMi7tvg/home TMPDIR=/tmp/api114-aCMi7tvg/temp PATH=/usr/bin:/bin node --input-type=module
+GraphQL mutation to create workspace metadata
+TRACE {"show":false,"ordinary":true,"app":false,"openById":true}
+TRACE {"show":true,"ordinary":true,"app":true,"openById":true}
+TRACE {"show":false,"ordinary":true,"app":false,"openById":true}
+TRACE cleanup true
+exit 0
