@@ -69,7 +69,7 @@
 | `S/src/launch-preferences/launch-usability-check.ts` | Modify: import removed, function added (private), two `export`s dropped | REQ-001, REQ-004 |
 | `S/tests/unit/launch-preferences/launch-usability-check.test.ts` | Modify: one case | REQ-003 |
 
-Deliberately left alone (Keep): the run-time text, `RUNTIME_NOT_SIGNED_IN`, `RuntimeNotSignedInStartError` and their users; `process-run-supervisor.ts`; the collaborator launch resolver and the delegation paths that embed the detail; docs (E13). Follow-ups found during design: none.
+Deliberately left alone (Keep): the run-time text, `RUNTIME_NOT_SIGNED_IN`, `RuntimeNotSignedInStartError` and their users; `process-run-supervisor.ts`; the collaborator launch resolver and the delegation paths that embed the detail; docs (E13). Follow-ups found during design: FU-001 (the settings-location hint has no owner; ARCH-REV-001 AR-001).
 
 ## Terminology
 
@@ -94,7 +94,7 @@ Deliberately left alone (Keep): the run-time text, `RUNTIME_NOT_SIGNED_IN`, `Run
 
 ## Ownership Overlap Check (Principle 10)
 
-- One pass. Items: the launch detail sentence (after: the launch check only), the run-time text (agent-execution only). Separate owners, with the requirement-change test (E5): different situation and caller (`launch-usability-check.ts:229` vs the backends, e.g. `codex-sign-in-failure.ts`), different sentence form (DEC-010; the launch frames strip the period, hence its parentheses); a change to how launch frames embed the detail touches only the launch sentence; a change to how a running turn reports the failure touches only the run-time text. The shared settings hint is a UI location named in 4 src files and the web app, not owned by this pair. Nothing else found.
+- One pass. Items: the launch detail sentence (after: the launch check only), the run-time text (agent-execution only). Separate owners, with the requirement-change test (E5): different situation and caller (`launch-usability-check.ts:229` vs the backends, e.g. `codex-sign-in-failure.ts`), different sentence form (DEC-010; the launch frames strip the period, hence its parentheses); a change to how launch frames embed the detail touches only the launch sentence; a change to how a running turn reports the failure touches only the run-time text. The shared settings hint is one unowned UI-location fact (user-facing in these two sentences and in two web localization strings; 3 more server mentions are comments; ARCH-REV-001 AR-001). This change keeps its copies as they are; FU-001 records it. Nothing else found.
 
 ## Existing Capability / Subsystem Reuse Check
 
@@ -134,7 +134,7 @@ Deliberately left alone (Keep): the run-time text, `RUNTIME_NOT_SIGNED_IN`, `Run
 
 1. Add the test case; run it (passes on the base files).
 2. The move and the `export` drops (one commit, or the move then the drops).
-3. Cycle check (commit first) including its review block; typecheck; declaration emit; emitted-JS comparison; the 19 affected test files: `grep -rlE "launch-usability-check|LaunchUsabilityCheck|runtime-not-signed-in-error|isn't signed in on the node" tests` from `autobyteus-server-ts` (gated e2e files skip).
+3. Cycle check (commit first) including its review block; typecheck; declaration emit; emitted-JS comparison; the 19 affected test files: `grep -rlE "launch-usability-check|LaunchUsabilityCheck|runtime-not-signed-in-error|isn't signed in on the node" tests` from `autobyteus-server-ts` (three gated e2e files skip; `grok-build-runtime-replay.e2e.test.ts` runs).
 
 ## DESIGN.md Rule 12 Obligations
 

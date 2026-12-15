@@ -73,7 +73,7 @@
 | AC-001 | REQ-001, REQ-005 · UC-001 | `grep -rn "agent-execution/" S/src/launch-preferences` is empty. `check.mjs --ticket` reports `agent-execution <-> launch-preferences` gone at d1, totals 83/224/258, 0 new pairs, review "no finding". | Grep, cycle check |
 | AC-002 | REQ-002, REQ-004 · UC-002, UC-003 | Emitted JavaScript (comments removed): the error file equals the base output minus exactly the moved statement; the launch check equals the base output with the import replaced by that statement without `export`, and `invalidModelMessage` without `export`. Declaration emit 0 errors. The diff touches no other source file. | Emitted-JS comparison, diff |
 | AC-003 | REQ-003 · UC-002 | The new case passes with the base files and with the changed ones (commit it first, or run at both). | Run |
-| AC-004 | REQ-005 · UC-002, UC-003 | Typecheck at its baseline (production 0; tests 848 in 275 files). The 19 affected test files (E9) pass, gated e2e files skipping by their own gates. | Typecheck, suites |
+| AC-004 | REQ-005 · UC-002, UC-003 | Typecheck at its baseline (production 0; tests 848 in 275 files). The 19 affected test files (E9) pass; three gated e2e files skip by their own gates, `grok-build-runtime-replay.e2e.test.ts` runs. | Typecheck, suites |
 
 ## UI, Interaction, And Experience Requirements
 

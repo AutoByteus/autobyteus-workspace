@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Task autobyteus-124 (Round 24 of 98) | N/A → Approved | UC-001–003, REQ-001–005, AC-001–004, DEC-001–005 | The launch check owns its signed-out detail |
 | SR-002 | Design | Approved SR-001; E1–E13 | Design N/A → Ready | REQ-001–005 | Small / Low; architecture review first |
+| SR-003 | Evidence (wording) | ARCH-REV-001 AR-001 (Pass 9.95) | Ready → Ready | E5, E9, AC-004, Overlap Check, FU-001 | Hint counts corrected; FU-001 added; no design change, no re-review |
 
 ## Revision Entries
 
@@ -16,3 +17,7 @@
 ### SR-002 — Initial design · 2026-12-15 UTC
 
 - Route: /architecture_reviewer → implementation → code review → validation → finalization without asking (no release).
+
+### SR-003 — ARCH-REV-001 AR-001 wording · 2026-12-15 UTC
+
+- The reviewer passed the design and confirmed the two sentences are separate owners. Corrected: 3 of the 4 server mentions of "Settings → Agent Runtimes" are comments, so the hint's user-facing copies are the two sentences and two web localization strings: one unowned UI-location fact, recorded as FU-001 (not urgent). Corrected E9: `grok-build-runtime-replay.e2e.test.ts` runs without a gate. Outcome, scope and design unchanged. Lesson: count user-facing copies, not raw grep hits.
