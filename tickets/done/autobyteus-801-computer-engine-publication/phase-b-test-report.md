@@ -79,6 +79,7 @@ The data root has to be at most 65 bytes on macOS; the default isolated root is 
 
 - A clean Mac account or a different Mac (Intel Macs are not offered the engine: the entry lists `darwin-arm64` and `linux-x64` only).
 - Windows (the catalog entry also reaches Windows through WSL; FU-801-01) and Linux x64.
+- **The live E2E suites (the Task says "computer creation/use and suites").** I did not run them. `autobyteus-server-ts/tests/e2e/computers/*-live.e2e.test.ts` (CEL-01 to CEL-13, QR-001, and the others in that folder) start a node **built from source** in a worktree, install the engine from a **test-signed catalog and a locally packed copy** of the package (`COMPUTER_ENGINE_LIVE_E2E_PACKAGE`), need a test disk and `pnpm -C autobyteus-server-ts build` (this worktree has no `node_modules`), so they cannot test the published package or the released app that the Task asks for. The by-hand walk-through above covers the same ground on the released parts (install, create and use, shared folder, stop and restart, off and on, Remove, quit with a computer running); it does not cover the suites' interrupted-install, update and Remove-while-booting cases (CEL-07, CEL-09 to CEL-13). If the founder wants them, they can run against the tagged package folder (`computer-engine-v1.0.0`); say so and I or the 802 team will run them.
 - The agent tool path (`create_computer`, `run_in_computer`), the "AutoByteus" computer kind (2.3 GB image), temporary computers, Update to a newer engine version, a catalog with a bad signature.
 - The native "Add folder" picker.
 
