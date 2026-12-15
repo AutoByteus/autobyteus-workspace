@@ -7,6 +7,7 @@
 | CRR-001 | [code-review-report.md](code-review-report.md) | Implementation Review, IR-002 from `/implementation_engineer` | N/A | Fail (9.5/10; category 1 at 7, category 9 at 8) | CR-848-01, CR-848-02 |
 | CRR-002 | [code-review-report.md](code-review-report.md) (§ Round 2) | Recheck of IR-003 (`e4c05cb9b7`) from `/implementation_engineer` | Fail | Pass (10/10) | CR-848-01, CR-848-02 resolved |
 | CRR-003 | [code-review-report.md](code-review-report.md) (§ Round 3) | IR-004 (`e4c05cb9b7..5f48dfda01`) from `/implementation_engineer` | Pass | Pass (10/10) | none |
+| CRR-004 | [api-e2e-test-review-report.md](api-e2e-test-review-report.md) | Test-code review after API-REV-002 Pass from `/api_e2e_engineer` | Pass (source) | Pass (tests) | none |
 
 ## Revision Entries
 
@@ -101,3 +102,24 @@ All earlier findings remain resolved.
 - Material score or classification changes: none (10/10)
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: a physical microphone and physical route changes (FU-002, accepted by DEC-012)
+
+### CRR-004 — Test-code review after API/E2E (API-REV-002)
+
+- Canonical review report updated: [api-e2e-test-review-report.md](api-e2e-test-review-report.md)
+- Review entry point and round: Successful API/E2E Test-Code Review, round 1
+- Review scope: `13a0e373fe`, which adds `tests/e2e/phone/mobile-dictation-cases.mjs` (MSP-848-1) and registers it in `mobile-shell-probe.mjs`
+- Triggering role, report path, and finding or scenario IDs: `/api_e2e_engineer`, API-REV-002; MSP-848-1
+- Relevant solution revision IDs: DEC-012, DEC-013, DEC-014
+- Relevant API/E2E revision IDs: API-REV-001, API-REV-002
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: the phone composer's 44 px actions, the padding, the gap, the absent microphone in a plain browser, and the draft kept while recording are asserted on the production bundle, with only readiness and the bridge as fixtures.
+- Supported product scenario / material-premise basis changes: none
+
+#### Prior Finding Resolution
+
+None open
+
+- New or remaining finding IDs: none
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: FU-001 and FU-002 are outside the ticket
