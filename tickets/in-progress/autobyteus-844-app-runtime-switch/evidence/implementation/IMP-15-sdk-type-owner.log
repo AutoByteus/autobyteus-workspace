@@ -1,0 +1,38 @@
+IMP-15 | 2026-12-15 | macOS, Node 22.23.1 | AutoByteus 80858a3ec7 | IR-002 | nice -n 19 | CR-002
+In autobyteus-application-frontend-sdk (local pre-publication build)
+pnpm build && node --test --test-concurrency=1 tests/*.test.mjs && node_modules/.bin/tsc -p tsconfig.type-tests.json --noEmit
+Exit 0 including type tests. TAP summary:
+> @autobyteus/application-frontend-sdk@0.4.2 build <AutoByteus>/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 647.454166
+
+Before and after build: find dist -type f -name '*.js' | LC_ALL=C sort | xargs shasum -a 256
+33 files; only digest difference (- IR-001, + IR-002):
+-cb5f3e8ab0aeb4aa3d37523132333c57dde3c1454439a1e852d11c079d54a1ac  dist/agent-chat/agent-chat.js
++b13d0e8d15b51241db721f227c2964973904e6d293dce9f9f4e18f5ee8680191  dist/agent-chat/agent-chat.js
+
+diff -u against copy of IR-001 build used by Lead Radar (one trailing comma):
+--- <AutoByteus>/../autobyteus-844-lead-radar/node_modules/@autobyteus/application-frontend-sdk/dist/agent-chat/agent-chat.js	2026-12-15 08:02:47
++++ autobyteus-application-frontend-sdk/dist/agent-chat/agent-chat.js	2026-12-15 08:25:39
+@@ -1,6 +1,6 @@
+ import { CONVERSATION_PAGE_EXPIRED } from "../application-agent-conversation-client.js";
+ import { AgentChatModel, defaultErrorDescription, historyToItems, } from "./agent-chat-model.js";
+-import { switchingOffered, switchOutcome, continueOutcome, modelRef } from "./conversation-actions.js";
++import { switchingOffered, switchOutcome, continueOutcome, modelRef, } from "./conversation-actions.js";
+ import { ensureAgentChatStyles } from "./agent-chat-styles.js";
+ import { createAgentChatView } from "./agent-chat-view.js";
+ const messageOf = (error) => (error instanceof Error ? error.message : String(error));
+
+Lead Radar 81d0c87ab7fabf230949ac9210837b45ce121232:
+Refresh local frontend dist from 80858a3ec7 over IMP-05 overlay; contracts/backend sources unchanged.
+cp -R autobyteus-application-frontend-sdk/dist/. <LeadRadar>/node_modules/@autobyteus/application-frontend-sdk/dist/
+In Lead Radar: npm run typecheck (exit 0; git status --short empty)
+> @autobyteus/lead-radar@1.2.2 typecheck
+> tsc -p tsconfig.json --noEmit && tsc -p tsconfig.frontend.json --noEmit

@@ -1,0 +1,43 @@
+IMP-14 | 2026-12-15 | macOS, Node 22.23.1 | AutoByteus 80858a3ec7 | IR-002 | nice -n 19 | CR-001
+In autobyteus-server-ts; isolated Vitest test DB. Excerpts omit migration setup.
+
+Before: 48bbb1b7ff + new test only, expected failure
+pnpm exec vitest run tests/unit/compositions/required-host-owners.test.ts --no-watch -t "missing Studio"
+❯ tests/unit/compositions/required-host-owners.test.ts (7 tests | 1 failed | 6 skipped) 5ms
+     × reports missing Studio runtime composition for both the picker and a usage-limit reset 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/compositions/required-host-owners.test.ts > required host owners > reports missing Studio runtime composition for both the picker and a usage-limit reset
+AssertionError: promise resolved "null" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+null
+
+ ❯ tests/unit/compositions/required-host-owners.test.ts:23:66
+     21|     const missing = "the runtime report is not composed on this server…
+     22|     await expect(sources.runtimes.readWithSettings()).rejects.toThrow(…
+     23|     await expect(sources.runtimes.readRuntime("codex_app_server")).rej…
+       |                                                                  ^
+     24|
+     25|     const warning = vi.spyOn(console, "warn").mockImplementation(() =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  08:23:00
+   Duration  6.17s (transform 3.86s, setup 145ms, import 5.46s, tests 5ms, environment 0ms)
+
+After: 80858a3ec7, exit 0
+pnpm exec vitest run tests/unit/compositions/required-host-owners.test.ts tests/unit/model-routing/conversation-switch-options.test.ts --no-watch --maxWorkers=1
+Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  08:25:18
+   Duration  6.33s (transform 3.80s, setup 169ms, import 5.51s, tests 14ms, environment 0ms)
