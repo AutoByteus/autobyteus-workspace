@@ -128,7 +128,11 @@ Deliberately left alone (Keep): `ApplicationConfigurationService` and its users;
 
 ## DESIGN.md Rule 12 Obligations
 
-- Not triggered.
+- **Triggered** (corrected in SR-003 after the implementer's question; SR-002 said "not triggered"). The handler newly imports `@autobyteus/application-sdk-contracts`, a workspace package: rule 12's "an import from one workspace package into code another package's gate compiles", and TESTING.md's Fresh-start build trigger "a new import of another workspace package in any file the build type-checks" (`TESTING.md:335`). Nothing else changes: no `package.json`, tsconfig, script, workflow or lockfile; the server already depends on the package and imports it in application-engine (E3).
+- **What the gates read:** the package's build output (`dist/`, through its `exports`). **The prepare step that builds it, the gate's own:** `autobyteus-server-ts` `prepare:shared` (`--filter @autobyteus/application-sdk-contracts … build`), reached by `pretypecheck` and `prebuild` → `prepare:source` (`S/package.json:15–20`). The one existing owner is used; no second list.
+- **Which release paths compile this file:** the Server Docker Release (`Dockerfile.monorepo:47`, `pnpm -C autobyteus-server-ts build`) and the desktop build (`autobyteus-web` `build:electron:*`: `pnpm typecheck`, whose cross-package test project compiles the server files the web tests import, then `prepare-server`, the server build).
+- **Proof (DEC-005):** API/E2E's Fresh-start build: a fresh clone of the implementation commit (`git clone --no-local`), `pnpm install --frozen-lockfile` alone, then from the clone `pnpm -C autobyteus-server-ts typecheck`, `pnpm -C autobyteus-server-ts build` and `pnpm -C autobyteus-web typecheck`, each to its baseline/pass. The implementer's own clean-clone typechecks count as implementation checks; API/E2E may reuse them under shared/reusing-test-results.md if they ran on the same commit, but the server build is still needed.
+- **Not required:** the desktop packaging (`build:electron:*`), the Docker image and the build-only release run (`RELEASE.md:308–319`). No release workflow, packaging, runner or build step or gate changes, and both release paths compile this file only through the server build and the web typecheck above, after the same frozen install. Record them as "not run, not required (DEC-005)".
 
 ## Key Tradeoffs / Risks
 

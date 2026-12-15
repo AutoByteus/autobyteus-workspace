@@ -69,6 +69,7 @@
 | AC-001 | REQ-001, REQ-003 · UC-001 | `grep -rn "application-platform/" S/src/application-engine` is empty. `check.mjs --ticket` reports `application-engine <-> application-platform` gone at d1, totals 82/224/258, 0 new pairs, review "no finding". | Grep, cycle check |
 | AC-002 | REQ-001, REQ-002 · UC-002, UC-003 | Emitted JavaScript (`ts.transpileModule`, comments removed) of both files equals the base. Declaration emit 0 errors. The contract has exactly the two methods (Read; a type probe against the old Pick shows them equal, with a negative control). The diff touches no other source file. | Emitted-JS comparison, probe, diff |
 | AC-003 | REQ-003 · UC-002, UC-003 | Typecheck at its baseline (production 0; tests 848 in 275 files). The affected suites pass: `tests/unit/application-engine`, `tests/unit/application-platform`, `application-run-control-service.test.ts`, `application-agent-tool-worker-invoker.test.ts`; the application-backend and application-configuration integration suites where the environment allows (a missing built bundle is an environment cause, recorded as such). | Typecheck, suites |
+| AC-004 | REQ-003 · UC-001 | Fresh-start build (DEC-005; TESTING.md "Fresh-start build"): on a fresh clone of the implementation commit, after `pnpm install --frozen-lockfile` alone, `pnpm -C autobyteus-server-ts typecheck` (at its baseline), `pnpm -C autobyteus-server-ts build` and `pnpm -C autobyteus-web typecheck` (at its baseline) pass. Desktop packaging, the Docker image and the build-only release run are recorded as not run, not required. | Fresh clone, runs |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -102,10 +103,11 @@ None behaviour-defining. Evidence: SD-01.
 | DEC-002 | The contract lives in the handler's file: the handler is the one that calls the two methods (E2); the launcher already imports that file (E6), so no file and no file edge is added and no engine-internal cycle can appear. A separate types file was considered: it adds a file for one type with one user and a pass-through. Exactly the two methods the engine reads; `Readonly<{…}>` as in Round 22. | Solution Designer · Decided |
 | DEC-003 | No new test: the change is type-only (emitted JS identical, E9) and the handler's unit test already pins `read`, `resolveSecret` and the refusal (E10). The compiler's check at the assigning site is the fit proof. | Solution Designer · Decided |
 | DEC-004 | Standing user rules: architecture review, code review, finalization without asking, no release. Tell the Project Task Manager the merge commit. | User · Applies |
+| DEC-005 | (SR-003, on the implementer's question) The handler's new import of `@autobyteus/application-sdk-contracts` is a build input under TESTING.md's Fresh-start build trigger and DESIGN.md rule 12, although the server already depends on and imports that package. The proof is the fresh start of the commands through which release paths compile this file: server typecheck, server build, web typecheck (AC-004). The desktop packaging, the Docker image and the build-only release run are not required: no workflow, packaging, runner, build step or gate changes (RELEASE.md "Build-only release run" lists none of them), and both release paths compile the file only through those commands after the same frozen install. | Solution Designer · Decided |
 
 ## Traceability
 
-- UC-001 → REQ-001, REQ-003 → AC-001, AC-003
+- UC-001 → REQ-001, REQ-003 → AC-001, AC-003, AC-004
 - UC-002, UC-003 → REQ-002, REQ-003 → AC-002, AC-003
 
 ## Architecture Phase Input
