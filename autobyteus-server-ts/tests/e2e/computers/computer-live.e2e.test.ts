@@ -39,7 +39,7 @@
  *   its access code: no temporary flag, both switches on, the five runtimes installed from its image, nothing downloaded
  *   at start; Delete removes it.
  *
- * Gate: RUN_COMPUTER_LIVE_E2E=1 on macOS, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
+ * Gate: RUN_COMPUTER_LIVE_E2E=1 on an Apple silicon Mac or Linux x86_64, the test engine (COMPUTER_LIVE_E2E_DOCKER_HOST and
  * COMPUTER_LIVE_E2E_DOCKER_COMMAND, as `helpers/test-engine-host.mjs` prints them), AUTOBYTEUS_TEST_VAULT (the relayed
  * calls spend the vault's Anthropic, OpenAI and xAI keys), a built server (`pnpm -C autobyteus-server-ts build`) and
  * COMPUTER_LIVE_E2E_IMAGE: an image in that engine running this worktree's server package (TESTING.md, Computers), for
@@ -92,7 +92,7 @@ const IMAGE = process.env.COMPUTER_LIVE_E2E_IMAGE?.trim() ?? "";
 const EVIDENCE_DIR = process.env.COMPUTER_LIVE_E2E_EVIDENCE_DIR?.trim() || "";
 const VAULT = capturedTestVaultSetting();
 const ENGINE = testEngineEndpoint();
-const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && ENGINE !== null && process.platform === "darwin";
+const READY = GATE && Boolean(IMAGE) && Boolean(VAULT) && ENGINE !== null;
 const FIXTURE = path.resolve(import.meta.dirname, "../../fixtures/agy-failure-cli.mjs");
 const SUFFIX = randomUUID().slice(0, 8);
 const RUNTIME_ROOT = path.join(testRuntimeRoot, `computer-live-${SUFFIX}`);

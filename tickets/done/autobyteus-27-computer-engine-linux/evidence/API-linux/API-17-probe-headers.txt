@@ -1,0 +1,119 @@
+API-17 | 2026-12-13 UTC · W 7ad999d403 · node v22.23.2, @modelcontextprotocol/client 2.3.1, loopback only, no VM, no network
+Command: node probe.mjs (script below). before = tests/fixtures/agy-failure-cli.mjs at HEAD (c28c117261cb436eec98c1ca201abd48d7db808c5bda29aded2b4ca1c9473ef4), after = with the harness fix (4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2).
+== output
+   0.0 s node v22.23.2 server delay 310 s
+   0.0 s before tool call requested
+   0.0 s after tool call requested
+   0.5 s before server received initialize
+   0.5 s before server received notifications/initialized
+   0.5 s before server received tools/call
+   0.6 s after server received initialize
+   0.6 s after server received notifications/initialized
+   0.6 s after server received tools/call
+ 301.3 s before server saw the client drop the connection before any header was sent
+ 301.3 s before agent turn result: ERROR fetch failed
+ 301.3 s before tool log: {"name":"create_computer","arguments":{},"error":{"message":"fetch failed","code":null}}
+ 310.6 s after server sends headers and result
+ 310.6 s after agent turn result: SUCCESS CALLED:{"content":[{"type":"text","text":"done"}]}
+ 310.6 s after tool log: {"name":"create_computer","arguments":{},"result":{"content":[{"type":"text","text":"done"}]}}
+ 310.6 s probe finished
+== harness fix (git diff)
+diff --git a/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+index b39cb62844..6f2f8dd1c1 100755
+--- a/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
++++ b/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+@@ -152,10 +152,16 @@ if (arg === "--version") {
+     if (!server) throw new Error("autobyteus_agent_tools is not configured for this run");
+     const { Client, StreamableHTTPClientTransport } = await import("@modelcontextprotocol/client");
+     const client = new Client({ name: "agy-fake-cli", version: "1.0.0" });
+-    await client.connect(new StreamableHTTPClientTransport(new URL(server.serverUrl),
+-      { requestInit: { headers: server.headers ?? {} } }));
+     // AGY_FAKE_TOOL_TIMEOUT_MS raises the MCP client's 60 s request timeout for tests that hold a tool call open on purpose.
+     const timeout = Number(process.env.AGY_FAKE_TOOL_TIMEOUT_MS) || undefined;
++    // Node's fetch also gives up after 300 s without response headers, and the server sends none until a tool returns:
++    // with a raised timeout that fetch limit is off, so the request timeout above is the only one.
++    const undici = timeout ? await import("undici") : null;
++    const dispatcher = undici && new undici.Agent({ headersTimeout: 0, bodyTimeout: 0 });
++    await client.connect(new StreamableHTTPClientTransport(new URL(server.serverUrl), {
++      requestInit: { headers: server.headers ?? {} },
++      ...(dispatcher ? { fetch: (url, init) => undici.fetch(url, { ...init, dispatcher }) } : {}),
++    }));
+     // AGY_FAKE_TOOL_LOG: one JSON line per tool call with its result or the error the MCP client raised, so a test can
+     // read the exact outcome the agent saw (a protocol error ends the scripted turn with no `CALLED:` reply).
+     const log = (entry) => { if (process.env.AGY_FAKE_TOOL_LOG) appendFileSync(process.env.AGY_FAKE_TOOL_LOG, JSON.stringify({ name, arguments: args, ...entry }) + "\n"); };
+@@ -165,9 +171,9 @@ if (arg === "--version") {
+       log({ result });
+       return result;
+     } catch (error) {
+-      log({ error: { message: String(error?.message ?? error), code: error?.code ?? null } });
++      log({ error: { message: String(error?.message ?? error), code: error?.code ?? null, cause: error?.cause?.code ?? null } });
+       throw error;
+-    } finally { await client.close(); }
++    } finally { await client.close(); await dispatcher?.destroy(); }
+   };
+   // linked_skills: `LIST_TOOLS` replies `TOOLS:[{name, description, inputSchema}, …]`, the agent tools this run's
+   // Agent Tools MCP session exposes, so a test can prove which tools (and which texts) an agent actually has.
+== probe.mjs
+// autobyteus-27 API-11i focused probe: does the scripted MCP client fail when a tool answers after 310 s?
+// Loopback only, no VM. "before" = fixture at HEAD (as in API-11i), "after" = fixture with the harness fix.
+import http from "node:http";
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import path from "node:path";
+const base = path.dirname(new URL(import.meta.url).pathname);
+const fixtures = "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures";
+const DELAY_MS = 310_000;
+const t0 = Date.now();
+const at = () => ((Date.now() - t0) / 1000).toFixed(1).padStart(6) + " s";
+const out = (...a) => console.log(at(), ...a);
+async function run(variant) {
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      if (req.method !== "POST") { res.writeHead(req.method === "DELETE" ? 200 : 405).end(); return; }
+      const m = JSON.parse(body);
+      out(variant, "server received", m.method);
+      if (m.id === undefined) { res.writeHead(202).end(); return; }
+      const send = (payload) => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, ...payload })); };
+      if (m.method === "initialize") send({ result: { protocolVersion: m.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: "slow", version: "1" } } });
+      else if (m.method === "tools/list") send({ result: { tools: [] } });
+      else if (m.method === "tools/call") {
+        res.on("close", () => { if (!res.writableFinished) out(variant, "server saw the client drop the connection before any header was sent"); });
+        setTimeout(() => { if (!res.destroyed) { out(variant, "server sends headers and result"); send({ result: { content: [{ type: "text", text: "done" }] } }); } }, DELAY_MS);
+      } else send({ error: { code: -32601, message: "Method not found" } });
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const dir = path.join(base, variant);
+  mkdirSync(path.join(dir, ".agents"), { recursive: true });
+  writeFileSync(path.join(dir, ".agents", "mcp_config.json"), JSON.stringify({ mcpServers: { autobyteus_agent_tools: { serverUrl: `http://127.0.0.1:${server.address().port}/mcp`, headers: {} } } }));
+  const toolLog = path.join(dir, "tool.jsonl");
+  const child = spawn(process.execPath, [path.join(fixtures, `probe-agy-${variant}.mjs`)], {
+    cwd: dir, stdio: ["pipe", "pipe", "inherit"],
+    env: { PATH: "/usr/bin:/bin", HOME: dir, AGY_FAKE_CASE: "linked_skills", AGY_FAKE_TOOL_TIMEOUT_MS: "1200000", AGY_FAKE_TOOL_LOG: toolLog },
+  });
+  const done = new Promise((resolve) => {
+    let buffer = "";
+    child.stdout.on("data", (c) => {
+      buffer += c;
+      for (const line of buffer.split("\n").slice(0, -1)) {
+        const event = JSON.parse(line);
+        if (event.event === "result") resolve(event.result);
+      }
+      buffer = buffer.slice(buffer.lastIndexOf("\n") + 1);
+    });
+  });
+  child.stdin.write(JSON.stringify({ message: { content: 'CALL_TOOL:{"name":"create_computer","arguments":{}}' } }) + "\n");
+  out(variant, "tool call requested");
+  const result = await done;
+  out(variant, "agent turn result:", result.status, String(result.error || result.response).slice(0, 160));
+  if (existsSync(toolLog)) out(variant, "tool log:", readFileSync(toolLog, "utf8").trim().slice(0, 300));
+  child.stdin.end();
+  child.kill("SIGTERM");
+  server.closeAllConnections();
+  server.close();
+}
+out("node", process.version, "server delay", DELAY_MS / 1000, "s");
+await Promise.all([run("before"), run("after")]);
+out("probe finished");

@@ -1,0 +1,52 @@
+API-11b | W 83ff948238 + E 93885237a9 Linux x64 | 2026-12-13 UTC | DEC-019 only. Launch: API-11b-supervisor.txt. Clock = UTC observer, guest_s = kernel elapsed when logged; Lima times include UTC offset. Observations from owned logs only.
+2026-12-13T06:08:13.403+00:00 API-11b W/E test launch scratch_B 3156926464 MemAvailable_B 23389335552 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 1.1201171875
+2026-12-13T06:09:11+00:00
+{
+  "data": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX",
+  "dataBytes": 69,
+  "sockets": [
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX/vm/c8ce75/c/ssh.sock.1234567890123456",
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX/vm/c8ce75/c/sock/docker.sock"
+  ],
+  "bytes": [
+    107,
+    98
+  ],
+  "limit": 108
+}
+{
+  "read": {
+    "os": {
+      "target": "/",
+      "device": "/dev/sdc2",
+      "fsType": "ext4",
+      "majorMinor": "8:34",
+      "parent": "sdc"
+    },
+    "test": {
+      "target": "/home/ryan-ai/hdd_drive/ab27/fx/ro",
+      "device": "/dev/sdb1",
+      "fsType": "ext4",
+      "majorMinor": "8:17",
+      "parent": "sdb"
+    }
+  },
+  "write": {
+    "os": {
+      "target": "/",
+      "device": "/dev/sdc2",
+      "fsType": "ext4",
+      "majorMinor": "8:34",
+      "parent": "sdc"
+    },
+    "test": {
+      "target": "/home/ryan-ai/hdd_drive/ab27/fx/home/projects",
+      "device": "/dev/sdb1",
+      "fsType": "ext4",
+      "majorMinor": "8:17",
+      "parent": "sdb"
+    }
+  },
+  "uid": 1000
+}
+1000 2065 27821328 700 /home/ryan-ai/hdd_drive/ab27/fx

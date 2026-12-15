@@ -1,0 +1,129 @@
+API-11e · DEC-025 · 2026-12-13 UTC · W 4ac6a8c7d5 after merge a1f39bf234 (personal de78c96233), pending Linux SKL instrumentation only, E 92ba78f9c1 on c279b6aa56 · one attempt.
+Corrected dual startup · separate from API-11e-supervision-stop.txt, which preceded product release. One product run. Private paid runtime only; no credential output.
+2026-12-13T09:56:03+00:00
+scope absent
+2026-12-13T09:53:07.491+00:00 monitor 1018986 root 1018985
+2026-12-13T09:54:52.336+00:00 waitpid 1020892 0
+2026-12-13T09:55:55.793+00:00 waitpid 1018986 -15
+2026-12-13T09:55:55.914+00:00 waitpid 1018987 -15
+2026-12-13T09:55:55.914+00:00 waitpid 1018999 -15
+2026-12-13T09:55:55.914+00:00 waitpid 1019012 -15
+2026-12-13T09:55:55.915+00:00 waitpid 1019782 -15
+2026-12-13T09:55:55.915+00:00 waitpid 1021872 -9
+2026-12-13T09:55:55.915+00:00 waitpid 1021935 0
+2026-12-13T09:55:56.986+00:00 waitpid 1019811 1
+2026-12-13T09:55:56.987+00:00 reaped all 418642906427837 [(1, 418641706828126, "RuntimeError('unverified QEMU')"), (2, 418641697171204, "RuntimeError('unverified QEMU')"), (3, 418641712087571, 'observer or test monitor exit -15')]
+2026-12-13T09:54:27.700+00:00 sample (3160854528, 22710083584, 5070848) peak 3160854528 elapsed_s 80
+2026-12-13T09:54:47.952+00:00 sample (3160911872, 22387019776, 5070848) peak 3160911872 elapsed_s 100
+2026-12-13T09:55:08.250+00:00 sample (3161088000, 22588264448, 5070848) peak 3161088000 elapsed_s 120
+2026-12-13T09:55:25.278+00:00 event SKL-L-package.json
+2026-12-13T09:55:25.278+00:00 test-signed input d51801eb7ac35a606ce598fa2d64754f428bc8a74033c779249e38726456bc2d
+2026-12-13T09:55:25.279+00:00 extension 2026-12-13T09:55:25.266Z install: computer-engine 1.0.0
+2026-12-13T09:55:25.360+00:00 extension 2026-12-13T09:55:25.334Z install: downloading Lima 2.3.1
+2026-12-13T09:55:25.523+00:00 extension 2026-12-13T09:55:25.496Z install: downloading Ubuntu 26.04
+2026-12-13T09:55:27.785+00:00 extension 2026-12-13T09:55:27.754Z install: downloading Docker 29.10.2
+2026-12-13T09:55:28.512+00:00 sample (4144123904, 22678872064, 5070848) peak 4144123904 elapsed_s 140
+2026-12-13T09:55:29.158+00:00 extension 2026-12-13T09:55:29.144Z install: creating the virtual machine
+2026-12-13T09:55:48.525+00:00 sample (5093670912, 22721638400, 5070848) peak 5093670912 elapsed_s 160
+2026-12-13T09:55:53.725+00:00 lima 2026-12-13T10:55:53+01:00 ['guestagent']
+1000 2065 28704769 700 4096 .
+1000 2065 28704770 700 4096 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 29000808 700 4096 /home/ryan-ai/hdd_drive/ab27/fx
+1000 2065 29000762 600 4489 logs/API-11e-vitest.txt
+1000 2065 29000761 600 1943 logs/API-11e-watch.txt
+1000 2065 29000757 600 4119 logs/guard.txt
+1000 2065 29000760 600 1943 logs/observer.txt
+1000 2065 29000758 600 3777 logs/primary.txt
+1000 2065 29000759 600 733 logs/reaper.txt
+1000 2065 29000819 600 704 API-11e/SKL-L-device.json
+1000 2065 29000976 600 405 API-11e/SKL-L-package.json
+1000 2065 29000822 600 395 API-11e/folders-paths.json
+1000 2065 29000825 600 87 API-11e/response.ndjson
+own mounts 0
+own Unix sockets 0
+4245585920	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:56:03+00:00
+2026-12-13T09:56:17+00:00
+{
+  "id": "computer-engine",
+  "version": "1.0.0",
+  "contractVersion": 4,
+  "signedInput": "d51801eb7ac35a606ce598fa2d64754f428bc8a74033c779249e38726456bc2d",
+  "server": "0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53",
+  "testManifest": "7a7735efca73292962b6512460e98c89379e3f0f737b1fceef332c15456374ae",
+  "page": "ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59"
+}
+{"time":"2026-12-13T09:53:58.766Z","stage":"armed","status":0,"length":0,"classes":[]}
+== logs/primary.txt
+418641699282949 transient 1018987
+418641700085158 term 1019782 41852416 node
+418641700849154 term 1019811 41852465 node
+418641701669740 term 1021419 41861101 node
+418641702556875 term 1021506 41861506 limactl
+418641703484790 term 1021872 41863880 limactl
+418641703639758 exit 1018986 41847341 python3.14
+418641732590219 exit 1018987 41847346 node
+418641732608598 exit 1018999 41847372 node
+418641732614060 exit 1019012 41847393 esbuild
+418641732620176 exit 1019782 41852416 node
+418641732627474 exit 1021419 41861101 node
+418641732635227 exit 1021506 41861506 limactl
+418641733309460 track 1021872 41863880 1018985 1021872 1021506 limactl (2065, 29000994)
+418641733743660 track 1019811 41852465 1018985 1018987 1018987 node (2082, 3541943)
+418641760584577 track 1021934 41864173 1019811 1021934 1021934 limactl (2065, 29000994)
+418641761254456 term 1021934 41864173 limactl
+418641786579896 exit 1021872 41863880 limactl
+418641786589557 exit 1021934 41864173 limactl
+418642908297881 exit 1019811 41852465 node
+== logs/guard.txt
+418641700741535 term 1019782 41852416 node
+418641701596076 term 1019811 41852465 node
+418641705420575 term 1021872 41863880 limactl
+418641730860571 exit 1018986 41847341 python3.14
+418641730870915 exit 1018987 41847346 node
+418641730873951 exit 1018999 41847372 node
+418641730876639 exit 1019012 41847393 esbuild
+418641730879303 exit 1019782 41852416 node
+418641730883572 exit 1021419 41861101 node
+418641730886043 exit 1021506 41861506 limactl
+418641731329565 track 1021872 41863880 1018985 1021872 1021506 limactl (2065, 29000994)
+418641731693414 track 1021921 41864171 1019811 1021921 1021921 limactl (2065, 29000994)
+418641732065794 track 1019811 41852465 1018985 1018987 1018987 node (2082, 3541943)
+418641732820102 term 1021921 41864171 limactl
+418641758293365 exit 1021921 41864171 limactl
+418641760021210 track 1021934 41864173 1019811 1021934 1021934 limactl (2065, 29000994)
+418641761051197 term 1021934 41864173 limactl
+418641786421846 exit 1021872 41863880 limactl
+418641786428113 exit 1021934 41864173 limactl
+418642908297976 exit 1019811 41852465 node
+recorded IDs 30 [1018855, 1018921, 1018985, 1018986, 1018987, 1018999, 1019012, 1019026, 1019055, 1019064, 1019782, 1019809, 1019811, 1020065, 1020104, 1020892, 1021398, 1021405, 1021412, 1021419, 1021500, 1021501, 1021502, 1021503, 1021506, 1021805, 1021872, 1021921, 1021934, 1021935]
+present, no action: []
+loopback ports in saved runner records: []
+still listening: []
+runner markers only []
+2026-12-13T09:56:17+00:00
+
+Controller logs are in API-11e-controllers.txt. Captured QEMU refusal is the safety harness identity gate, not evidence that the actual VM started or refused mounts. No positive guest generation. No values can be inferred for test ports not present in the filtered records; all known processes and private scope absent. Reaper wait −9 for 1021872 (tracked limactl) does not identify the actor. Controller actions were individual pidfd SIGTERM only, no escalation. No retries.
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+Exact post-preservation verification and cleanup. Exclusive roots checked, no follow of symlinks. No changes to pre-existing downloads or shared parent.
+2026-12-13T09:56:45+00:00
+confirmed exact scope and ab27 mounts and bound sockets absent
+fx 29000808 owned entries 6 symlinks, never followed 0
+api 28704769 owned entries 103 symlinks, never followed 0
+w 28704770 owned entries 113174 symlinks, never followed 5120
+4245585920	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T09:56:46+00:00
+2026-12-13T09:56:54+00:00
+removed /home/ryan-ai/hdd_drive/ab27/fx 29000808
+removed /home/ryan-ai/hdd_drive/ab27/api 28704769
+removed /home/ryan-ai/hdd_drive/ab27/w 28704770
+downloads
+963764224	.
+2026-12-13T09:56:55+00:00
+215/240 min through cleanup, 217/240 incl reporting allowance through 09:59:18 UTC. Cumulative high remains 10,625,433,600 B.

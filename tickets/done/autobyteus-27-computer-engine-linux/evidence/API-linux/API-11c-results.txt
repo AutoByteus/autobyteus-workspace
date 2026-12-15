@@ -1,0 +1,24 @@
+API-11c | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations only, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-020/021 changed-build attempt. Launch in API-11c-supervisor.txt.
+Observed SKL-L-start-failure.json, then SKL-L1.json, in that order. Product message ends at colon; no inferred cause:
+2026-12-13T07:07:16+00:00
+{
+  "readyMs": 92965.51943199997,
+  "code": "COMPUTER_START_FAILED",
+  "message": "The computer's image could not be downloaded: failed to resolve reference \"docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247\": failed to do request: Head \"https://registry-1.docker.io/v2/autobyteus/chrome-vnc/manifests/sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247\":"
+}
+{
+  "state": "installed",
+  "message": "Stopped: starts when a computer starts",
+  "failureMessage": null,
+  "ready": true,
+  "progress": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 3)",
+    "Downloading Docker 29.10.2 (3 of 3)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "installMs": 136603.614547,
+  "processes": 0,
+  "hostDockerCalls": []
+}

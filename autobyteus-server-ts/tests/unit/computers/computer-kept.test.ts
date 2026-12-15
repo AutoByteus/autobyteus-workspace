@@ -4,12 +4,15 @@
  * when 4 run), the start sequence (`docker start` when the container matches, else a rebuild with the named volumes),
  * Stop, Edit, Delete, the start generations (Stop and Delete end a start in flight; it writes nothing more), the access
  * code, idleness, the engine's stops and removal, the node's start, and agents' use by name.
+ * autobyteus-27 SR-036: Stop during the pause between two pairing attempts ends the start at once.
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ComputerPairing } from "../../../src/computers/computer-pairing.js";
 import { readAccessCode } from "../../../src/node-access/domain/access-code.js";
+import { RemoteCollaborationSettingsError } from "../../../src/remote-collaboration/domain/remote-collaboration-settings-error.js";
 import {
   APP_RUN, CALLER, HOST, MINUTE, NODE_IMAGE, PLAIN_IMAGE, deferred, harness as harnessIn, listen, plain, refusalOf,
   type Harness,
@@ -72,7 +75,7 @@ describe("New computer and its first start (DS-007, DS-008)", () => {
     expect(spec.image).toBe(NODE_IMAGE);
     expect(spec.volumes.map((volume) => volume.name)).toEqual(["home", "data", "root", "server-packages"].map((part) => `autobyteus-${computerId}-${part}`));
     expect(spec.environment).toMatchObject({ AUTOBYTEUS_PROVIDER_RELAY_PEER: HOST });
-    expect(h.pairing.pair).toHaveBeenCalledWith(expect.anything(), "Research");
+    expect(h.pairing.pair).toHaveBeenCalledWith(expect.anything(), "Research", expect.any(AbortSignal));
     expect((await h.recordOf(computerId))?.node?.nodeId).toBe("srv_Research");
     expect(events).toEqual([]);
   });
@@ -194,6 +197,28 @@ describe("start generations (C-B, review notes 4–5)", () => {
     expect(await stateOf(h, computerId)).toBe("stopped");
     expect(h.execs).toEqual([]);
     expect(containerCalls(h, computerId).slice(-2)).toEqual(["stop", "stop"]);
+  });
+
+  it("Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)", async () => {
+    const h = harness();
+    const missed = vi.fn(async () => {
+      throw new RemoteCollaborationSettingsError("PEER_PAIRING_REFUSED", "missed", { refusedCode: "PAIR_ADDRESS_UNREACHABLE" });
+    });
+    // The real retry over a computer's node that keeps missing this node.
+    const real = new ComputerPairing({ docker: {} as never, pairing: { pair: missed }, discovery: {} as never, hostNodeId: async () => HOST });
+    h.pairing.connect.mockResolvedValueOnce({ baseUrl: "http://127.0.0.1:1", graphql: vi.fn(async () => ({ createPairingGrant: { grant: "g" } })) } as never);
+    h.pairing.pair.mockImplementationOnce((session: unknown, name: string, signal?: AbortSignal) => real.pair(session as never, name, signal));
+    // With `setTimeout` faked and never advanced, only the abort can end the pause: a Stop that waited it out would hang.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const item = await h.manager.createKept({ name: "Research", kind: "autobyteus", folders: [] });
+    await vi.waitFor(() => expect(missed).toHaveBeenCalledTimes(1));
+    // The start is in the pause before its second attempt.
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
+    await h.manager.stopKept(item.computerId);
+    expect(await stateOf(h, item.computerId)).toBe("stopped");
+    expect((await h.recordOf(item.computerId))?.node?.nodeId).toBeNull();
+    expect(missed).toHaveBeenCalledTimes(1);
+    expect(containerCalls(h, item.computerId).at(-1)).toBe("stop");
   });
 
   it("Delete during a start's image download ends it and removes the record; the workspace stays", async () => {

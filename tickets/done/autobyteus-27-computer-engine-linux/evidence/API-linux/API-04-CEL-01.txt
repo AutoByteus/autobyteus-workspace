@@ -1,0 +1,82 @@
+API-04 W 6d1915f83e plus CEL + engine-test-node + engine-test-paths edits Linux x64; 2026-12-13 UTC; clean RUN_COMPUTER_ENGINE_LIVE_E2E=1 COMPUTER_ENGINE_LIVE_E2E_EVIDENCE_DIR=/home/ryan-ai/hdd_drive/ab27/api/API-04 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/computer-engine-live.e2e.test.ts -t CEL-01 --no-watch --bail=1
+2026-12-13T05:12:16.302+00:00 API-04 W/E test launch scratch_B 3156910080 MemAvailable_B 23292678144 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 1.11474609375
+2026-12-13T05:12:36.980+00:00 sample (3159453696, 22962728960, 5070848) peak 3159453696 elapsed_s 20
+2026-12-13T05:12:56.392+00:00 sample (3159478272, 22999056384, 5070848) peak 3159478272 elapsed_s 40
+2026-12-13T05:13:16.582+00:00 sample (3160555520, 22610038784, 5070848) peak 3160555520 elapsed_s 60
+2026-12-13T05:13:36.469+00:00 sample (3160641536, 22867124224, 5070848) peak 3160641536 elapsed_s 80
+2026-12-13T05:13:56.443+00:00 sample (3160707072, 22932922368, 5070848) peak 3160707072 elapsed_s 100
+2026-12-13T05:14:17.371+00:00 sample (3160924160, 22969872384, 5070848) peak 3160924160 elapsed_s 121
+2026-12-13T05:14:33.935+00:00 exit 0 elapsed_s 137.3 minAvail_B 22595964928 maxSwap_B 5070848 delta_B 0 peakEstimate_B 3161477120 actualEnd_B 3157315584 remaining_owned []
+
+(node:901859) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/computers/computer-engine-live.e2e.test.ts (13 tests | 12 skipped) 86893ms
+     ✓ CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the host's Docker is never called  2988ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 12 skipped (13)
+   Start at  06:12:16
+   Duration  136.69s (transform 249ms, setup 210ms, import 141ms, tests 86.89s, environment 0ms)
+
+{
+  "data": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/On6sc3",
+  "dataBytes": 69,
+  "sockets": [
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/On6sc3/vm/c8ce75/c/ssh.sock.1234567890123456",
+    "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/On6sc3/vm/c8ce75/c/sock/docker.sock"
+  ],
+  "bytes": [
+    107,
+    98
+  ],
+  "limit": 108
+}
+{
+  "platform": "linux-x64",
+  "steps": [
+    {
+      "step": "the list cannot be read",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine, and the list of extensions cannot be read now: try again when this computer is online."
+    },
+    {
+      "step": "the verified list does not offer the engine",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this node: the list of extensions does not offer the Computer Engine."
+    },
+    {
+      "step": "offered for win32-x64 only",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers are not available on this computer: the Computer Engine has no build for linux-x64."
+    },
+    {
+      "step": "it needs a newer AutoByteus",
+      "ok": false,
+      "code": "COMPUTER_PLATFORM_NOT_SUPPORTED",
+      "message": "Computers need a newer AutoByteus: this Computer Engine needs it."
+    },
+    {
+      "step": "offered, not installed",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "Computers need the Computer Engine: install it in Settings → Extensions."
+    },
+    {
+      "step": "its install failed",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine failed: the test's install fails on purpose. Install it again in Settings → Extensions."
+    },
+    {
+      "step": "installed and turned off",
+      "ok": false,
+      "code": "COMPUTER_ENGINE_UNAVAILABLE",
+      "message": "The Computer Engine is turned off: turn it on in Settings → Extensions."
+    }
+  ],
+  "hostDockerCalls": [],
+  "records": 0
+}

@@ -1,0 +1,86 @@
+{
+  "started": "2026-12-12T06:50:37.817Z",
+  "cases": {
+    "boot1": {
+      "/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus Shared": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus Shared",
+        "read": "AutoByteus Shared\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus\\x20Shared 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio"
+      },
+      "/home/ryan-ai/hdd_drive/ab27/p2d/plain": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/plain",
+        "read": "plain\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/plain 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio"
+      },
+      "/home/ryan-ai/hdd_drive/ab27/p2d/rw folder": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/rw folder",
+        "read": "rw folder\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/rw\\x20folder 9p rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio"
+      },
+      "/home/ryan-ai/hdd_drive/ab27/p2d/computers": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/computers",
+        "read": "computers\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/computers 9p rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio"
+      },
+      "fstab": [
+        "4:lima-ba9d03c2b0cf4f67^I/host/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus\\040Shared^I9p^Iro,trans=virtio,version=9p2000.L,msize=131072,cache=fscache,nofail,comment=cloudconfig^I0^I0$",
+        "5:lima-e5f60e5502c35088^I/host/home/ryan-ai/hdd_drive/ab27/p2d/plain^I9p^Iro,trans=virtio,version=9p2000.L,msize=131072,cache=fscache,nofail,comment=cloudconfig^I0^I0$",
+        "6:lima-8958bbc6467e162e^I/host/home/ryan-ai/hdd_drive/ab27/p2d/rw\\040folder^I9p^Irw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig^I0^I0$",
+        "7:lima-3821713f838a463d^I/host/home/ryan-ai/hdd_drive/ab27/p2d/computers^I9p^Irw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig^I0^I0$"
+      ],
+      "mountsLog": [
+        "Dec 12 07:54:51 lima-c sudo[2605]: pam_unix(sudo:session): session opened for user root(uid=0) by ryan-ai(uid=1000)",
+        "Dec 12 07:54:51 lima-c sudo[2605]: ryan-ai :  PWD=/home/ryan-ai.guest ; USER=root ; COMMAND=/usr/bin/cat /mnt/lima-cidata/param.env",
+        "Dec 12 07:54:51 lima-c sudo[2605]: pam_unix(sudo:session): session closed for user root",
+        "Dec 12 07:54:51 lima-c snapd[1235]: snapmgr.go:1675: performing periodic snap downloads cache cleanup",
+        "Dec 12 07:54:51 lima-c snapd[1235]: snapmgr.go:1685: cannot clean store downloads cache: open /var/lib/snapd/cache: no such file or directory",
+        "Dec 12 07:54:51 lima-c snapd[1235]: autorepair.go:324: WARNING: the system booted with an old initrd without unlocked status reporting",
+        "Dec 12 07:54:52 lima-c sudo[2779]: pam_unix(sudo:session): session opened for user root(uid=0) by ryan-ai(uid=1000)",
+        "Dec 12 07:54:52 lima-c sudo[2779]: ryan-ai :  PWD=/ ; USER=root ; COMMAND=/usr/bin/journalctl -b --no-pager"
+      ]
+    },
+    "boot2": {
+      "/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus Shared": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus Shared",
+        "read": "AutoByteus Shared\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus\\x20Shared 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio"
+      },
+      "/home/ryan-ai/hdd_drive/ab27/p2d/plain": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/plain",
+        "read": "plain\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/plain 9p ro,relatime,cache=0x8f,access=client,msize=131072,trans=virtio"
+      },
+      "/home/ryan-ai/hdd_drive/ab27/p2d/rw folder": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/rw folder",
+        "read": "rw folder\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/rw\\x20folder 9p rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio"
+      },
+      "/home/ryan-ai/hdd_drive/ab27/p2d/computers": {
+        "inVm": "/host/home/ryan-ai/hdd_drive/ab27/p2d/computers",
+        "read": "computers\nrc=0",
+        "findmnt": "/host/home/ryan-ai/hdd_drive/ab27/p2d/computers 9p rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio"
+      },
+      "fstab": [
+        "4:lima-ba9d03c2b0cf4f67^I/host/home/ryan-ai/hdd_drive/ab27/p2d/AutoByteus\\040Shared^I9p^Iro,trans=virtio,version=9p2000.L,msize=131072,cache=fscache,nofail,comment=cloudconfig^I0^I0$",
+        "5:lima-e5f60e5502c35088^I/host/home/ryan-ai/hdd_drive/ab27/p2d/plain^I9p^Iro,trans=virtio,version=9p2000.L,msize=131072,cache=fscache,nofail,comment=cloudconfig^I0^I0$",
+        "6:lima-8958bbc6467e162e^I/host/home/ryan-ai/hdd_drive/ab27/p2d/rw\\040folder^I9p^Irw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig^I0^I0$",
+        "7:lima-3821713f838a463d^I/host/home/ryan-ai/hdd_drive/ab27/p2d/computers^I9p^Irw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig^I0^I0$"
+      ],
+      "mountsLog": [
+        "Dec 12 07:55:24 lima-c sudo[2557]: pam_unix(sudo:session): session closed for user root",
+        "Dec 12 07:55:24 lima-c snapd[1198]: standby.go:121: standby monitoring stop requested",
+        "Dec 12 07:55:24 lima-c snapd[1198]: overlord.go:577: Released state lock file",
+        "Dec 12 07:55:24 lima-c snapd[1198]: seclog.go:122: security logger disabled",
+        "Dec 12 07:55:24 lima-c snapd[1198]: daemon stop requested to wait for socket activation",
+        "Dec 12 07:55:24 lima-c systemd[1]: snapd.service: Deactivated successfully.",
+        "Dec 12 07:55:24 lima-c sudo[2732]: pam_unix(sudo:session): session opened for user root(uid=0) by ryan-ai(uid=1000)",
+        "Dec 12 07:55:24 lima-c sudo[2732]: ryan-ai :  PWD=/ ; USER=root ; COMMAND=/usr/bin/journalctl -b --no-pager"
+      ]
+    }
+  },
+  "cleanup": {
+    "left": "",
+    "rootGone": true
+  },
+  "finished": "2026-12-12T06:55:32.130Z"
+}

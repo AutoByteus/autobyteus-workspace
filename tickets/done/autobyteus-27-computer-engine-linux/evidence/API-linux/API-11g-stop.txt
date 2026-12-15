@@ -1,0 +1,135 @@
+API-11g | SR-029 DEC-029 · 2026-12-13 UTC · W fb15acfd34 after CRR-006 + pending Linux SKL-L, E d633531330. One changed-build attempt; no attribution for previous results.
+Actual scope armed 10:50:55 UTC. First QEMU generation PID 1058601 at 10:53:33, Lima non-degraded Running at +59.701 s. Observer exit 0. First QEMU recorded EXIT by both before the guard STOP: monotonic 422173083671955/422173094592691 ns vs guard latch 422173753819607. No QEMU TERM evidenced or required. Last extension setup-stopped 10:54:47.715Z, then install: computer-engine 1.0.0 at .724Z; no SKL-L1 result. No proof of completed Install or usable desktop. Observer armed only. No desktop stream or extra boot observed.
+Independent guard (role 2) refusal "helper outside private tree". Predicate below tests parent executable path relative to T=/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp. Reaching it requires system x64 QEMU identity, one full recognized capability vector, parent scoped/owned ancestry and birth tests. Exact vector, rejected PID and parent ID/path not logged. Cannot infer the calling operation or assign identity from nearby processes. No additional probing. Verified worker TERM only per controller records. No diagnosis or retry.
+Full sanitized timeline, test-signed hashes, guard/primary receipts and reaper waits: API-11g-controllers.txt.
+Exact scratch guard.py:113–170 predicate excerpt:
+3732d4ddba0d74f2d66392f6d37854644d14ef51af54e747ae886d7c4b32c819  guard.py
+ return False
+def helper_role(pid,h,parent,b,args):
+ roles={(b'-M',b'none',b'-accel',b'help'):'accel',(b'-M',b'none',b'-netdev',b'help'):'netdev',(b'-machine',b'help'):'machine',(b'-cpu',b'help',b'-machine',b'q35'):'cpu',(b'--version',):'version'}
+ tag=roles.get(tuple(args))
+ if not tag:
+  must(b'help' not in args and b'--version' not in args,'unverified QEMU arguments')
+  return None
+ must(parent>1 and parent in memberlist() and parent not in (v[C],v[P],v[G]),'helper missing Lima parent')
+ ph=os.pidfd_open(parent)
+ try:
+  pd=Path('/proc')/str(parent)
+  pb=birth(parent)
+  must(not done(ph) and scopeof(parent) and ancestry(parent) and pd.stat().st_uid==uid and v[4+C]<=pb<=b,'helper parent identity')
+  exe=Path(os.readlink(pd/'exe'))
+  must(exe.is_relative_to(T),'helper outside private tree')
+  leaf=exe.relative_to(T).parts[0]
+  data=T/leaf;ins=data/'vm/c8ce75/c'
+  must(len(leaf)==6 and leaf.isalnum() and len(bytes(data))<=69 and exe==data/'extensions/computer-engine/data/lima/bin/limactl','helper not private Lima')
+  must(ins.is_dir(),'helper instance absent')
+  must(exe.resolve(strict=True)==exe and exe.stat().st_uid==uid and ident(exe)==ident(pd/'exe') and ins.resolve(strict=True)==ins and ins.stat().st_uid==uid,'helper instance identity')
+  must(instance is None or instance==(leaf,ident(ins)),'helper wrong instance')
+  if done(h):return 'lima-cap-exited'
+  must(not done(ph) and int(status(pid)[1])==parent and birth(parent)==pb and scopeof(parent) and ident(exe)==ident(pd/'exe'),'helper parent changed')
+  return 'lima-cap-'+tag
+ finally:os.close(ph)
+def describe(pid,h):
+ global instance
+ if done(h):return
+ d=Path('/proc')/str(pid)
+ try:
+  if not scopeof(pid):return
+  st=status(pid)
+  if st[0]=='Z':return
+  b=int(st[19])
+  if not ancestry(pid):
+   if done(h):return
+   if not ancestry(pid) and not done(h):raise ValueError('unverified ancestry '+str(pid))
+  must(d.stat().st_uid==uid and b>=v[4+C],'process birth')
+  exe=os.readlink(d/'exe')
+  must(exe.startswith(('/usr/bin/','/usr/lib/','/home/ryan-ai/.nvm/versions/node/v22.23.2/bin/',str(W)+'/',str(run)+'/')),'unrecognized executable '+str(pid)+' '+os.path.basename(exe))
+  xi=ident(d/'exe');name=os.path.basename(exe)
+  if name.startswith('qemu-system'):
+   must(name=='qemu-system-x86_64' and exe=='/usr/bin/qemu-system-x86_64' and xi==(2082,1311693),'QEMU executable identity')
+   raw=(d/'cmdline').read_bytes()
+   if not raw and done(h):return
+   must(raw.endswith(b'\0'),'missing QEMU command')
+   args=raw[:-1].split(b'\0')
+   tag=helper_role(pid,h,int(st[1]),b,args[1:])
+   if tag:name=tag
+   else:
+    candidates=[arg for arg in args if bytes(T)+b'/' in arg and b'/vm/c8ce75/c/' in arg]
+    must(name=='qemu-system-x86_64' and candidates,'unverified QEMU')
+    leaf=candidates[0].split(bytes(T)+b'/')[1].split(b'/')[0].decode('ascii')
+    root=T/leaf;ins=root/'vm/c8ce75/c'
+    must(len(leaf)==6 and leaf.isalnum() and len(bytes(root))<=69 and ins.resolve(strict=True)==ins and ins.stat().st_uid==uid,'unverified instance')
+    key=(leaf,ident(ins))
+    if instance is None:instance=key
+    must(instance==key,'instance changed')
+2026-12-13T10:55:01+00:00
+
+Run-only verification and terminal evidence:
+2026-12-13T10:54:50+00:00
+logs/guard.txt 422099308438436 track 1058601 42209928 1058579 1058601 1058399 qemu-system-x86_64 (2082, 1311693)
+logs/guard.txt 422173083671955 exit 1058601 42209928 qemu-system-x86_64
+logs/primary.txt 422099296945034 track 1058601 42209928 1058579 1058601 1058399 qemu-system-x86_64 (2082, 1311693)
+logs/primary.txt 422173094592691 exit 1058601 42209928 qemu-system-x86_64
+recorded IDs 54 [1055795, 1055859, 1055923, 1055924, 1055925, 1055937, 1055950, 1055964, 1056002, 1056745, 1056775, 1056786, 1056825, 1057759, 1058289, 1058296, 1058303, 1058310, 1058329, 1058330, 1058392, 1058393, 1058399, 1058576, 1058579, 1058590, 1058592, 1058594, 1058596, 1058601, 1059557, 1059622, 1059630, 1059631, 1059693, 1059700, 1059726, 1059791, 1059792, 1059794, 1059795, 1059798, 1059799, 1059805, 1059820, 1059822, 1059823, 1059824, 1059836, 1059881, 1059955, 1059965, 1060166, 1060176]
+present, no action: []
+run port records [35735] still listening []
+own mounts 0 bound sockets 0 scope absent True
+available 22948364288 swap used 5070848
+1000 2065 29229057 700 4096 .
+1000 2065 29229058 700 4096 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 29268983 600 4489 logs/API-11g-vitest.txt
+1000 2065 29268982 600 15653 logs/API-11g-watch.txt
+1000 2065 29268971 600 2152 logs/build.log
+1000 2065 29268978 600 6856 logs/guard.txt
+1000 2065 29268981 600 15653 logs/observer.txt
+1000 2065 29268979 600 6399 logs/primary.txt
+1000 2065 29268980 600 737 logs/reaper.txt
+1000 2065 29268984 600 704 API-11g/SKL-L-device.json
+1000 2065 29268987 600 405 API-11g/SKL-L-package.json
+1000 2065 29268985 600 395 API-11g/folders-paths.json
+1000 2065 29268986 600 87 API-11g/response.ndjson
+1000 2065 29525087 700 4096 /home/ryan-ai/hdd_drive/ab27/fx
+2026-12-13T10:50:55.528+00:00 monitor 1055924 root 1055923
+2026-12-13T10:52:42.726+00:00 waitpid 1057759 0
+2026-12-13T10:54:32.492+00:00 waitpid 1059794 0
+2026-12-13T10:54:38.472+00:00 waitpid 1059795 255
+2026-12-13T10:54:47.260+00:00 waitpid 1058579 0
+2026-12-13T10:54:47.836+00:00 waitpid 1055924 -15
+2026-12-13T10:54:47.852+00:00 waitpid 1055925 -15
+2026-12-13T10:54:47.852+00:00 waitpid 1055937 -15
+2026-12-13T10:54:47.852+00:00 waitpid 1055950 -15
+2026-12-13T10:54:47.852+00:00 waitpid 1056745 -15
+2026-12-13T10:54:48.051+00:00 waitpid 1056775 1
+2026-12-13T10:54:48.051+00:00 reaped all 422173970437680 [(2, 422173753819607, "RuntimeError('helper outside private tree')"), (3, 422173755750536, 'observer or test monitor exit -15')]
+5427118080	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T10:54:50+00:00
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+Second scoped absence check and exact disposal:
+present, no action: []
+run port records [35735] still listening []
+own mounts 0 bound sockets 0 scope absent True
+available 23059132416 swap used 5070848
+2026-12-13T10:55:16+00:00
+confirmed exact scope and ab27 mounts and bound sockets absent
+available 23060791296 swap used 5070848
+fx 29525087 owned entries 6 symlinks, never followed 0
+api 29229057 owned entries 91 symlinks, never followed 0
+w 29229058 owned entries 113196 symlinks, never followed 5120
+available 23097901056 swap used 5070848
+removed /home/ryan-ai/hdd_drive/ab27/fx 29525087
+available 23097901056 swap used 5070848
+removed /home/ryan-ai/hdd_drive/ab27/api 29229057
+available 23097606144 swap used 5070848
+removed /home/ryan-ai/hdd_drive/ab27/w 29229058
+available 23115001856 swap used 5070848
+downloads
+963764224	.
+2026-12-13T10:55:19+00:00
+Live arm to terminal ~232.55 seconds; 10:43:00–10:55:19 UTC including platform update, rechecks, run and cleanup 12m19s, round to 13, cumulative 269/300. Reserve 2 additional for records through 10:58:00 UTC, cumulative 271/300 unless further use. Peak estimate 5429469184 B, max host swap 5070848 B (+0), min RAM available 20743892992 B, prior cumulative high 10625433600 B.

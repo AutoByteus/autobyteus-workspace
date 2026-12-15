@@ -1,0 +1,3 @@
+API-11f | SR-026 DEC-026 · 2026-12-13 UTC · W 6f06bd987c after merge a1f39bf234 with pending Linux SKL instrumentation, E 92ba78f9c1. One replacement, not a result for API-11e.
+2026-12-13T10:01:32.376+00:00 guard 1027369 GUARD-READY 3157008384 23198289920 5070848 16106127360
+2026-12-13T10:04:21.382+00:00 qemu [1030326] swapUsed_B 5070848 available_B 22829047808

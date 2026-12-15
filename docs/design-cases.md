@@ -49,6 +49,8 @@ Principle 1.
 
 - **Again in autobyteus-628 (ARCH-REV-001 AR-001):** the design put a server time on "every agent presentation message, carried by three streams". Only the Org stream carries that message. `/ws/agent` has its own mapper and parser, and the Team stream its own member DTOs. The founder's run was a Team member, so its frames would still have had no time. Fix (SR-005): a table of the three boundaries, each with its writer, reader and an example frame, and one field definition on the shared payload schemas that all three build on. Lesson: when a value must reach every client, list each wire shape the client receives, not the one you read first.
 
+- **Again in autobyteus-27 (ARCH-REV-004 AR27-004):** the Linux host check always said “Install again”. That action exists after a failed Install, not after losing KVM access on an installed engine. The same part hook serves Install and Update and is not told which one called it. Fix: keep the one host check but let status, start and setup supply truthful next steps; on retained setup do not guess a button. Walk the failure through the installed reader and card actions before naming the next click.
+
 ### Case 3: A Reader Of Derived Data Left Out (autobyteus-191, F-002; autobyteus-275, CR-002; autobyteus-269, F-001; autobyteus-278, F-005; autobyteus-280, AR-003; autobyteus-732, SR-011)
 
 Principle 11.
@@ -328,6 +330,10 @@ Principle 1 (trace through the real dependency).
 
 - **Again in autobyteus-673 (ARCH-REV-001 AR-001):** the design said a null limit lets `request.file()` run with no `fileSize`, "so the part streams unbounded". `@fastify/multipart` registers its own default, the app's body limit (1 MiB here), and deep-merges per-request limits over it, so an omitted key keeps 1 MiB. A repository comment ("No plugin-wide limit") carried the same misreading. Fix (SR-002): the cap owner returns `Infinity` explicitly, every route passes it, and a spec runs through the real registered plugin. Lesson: an omitted option means the dependency's default, not "none". Read the dependency's registration code for what the default is.
 
+- **Again in autobyteus-27 (API-11b, SR-019):** Computer Engine pinned the same Ubuntu 26.04 image as Lima but supplied its own VM description. It missed the template parameter for a first-boot interface rename race. The real guest reported a busy rename and failed its network-online wait after 120 seconds. Check a custom description against the pinned image template and the code that consumes its options. Verify the corrected setting on fresh and retained boots: a valid YAML file and a scripted CLI cannot prove a usable network.
+
+- **Again in autobyteus-27 (API-11f, SR-027):** the private Docker CLI, config and socket seemed sufficient to isolate a readiness query. The test CLI echoed a constant. The pinned real `docker info` also enumerates system plugins and executes candidates for metadata, even when formatting one server field. Ask only for the daemon's version through the noninteractive built-in `version` command. Check the exact invocation and all helper discovery paths, not just the executable and target socket. A refused process name alone does not establish its cause.
+
 ### Case 22: A Guard That Reads "Active" Instead Of The Fact Ordered Before Release (autobyteus-460, ARCH-REV-001 AR-001)
 
 Principles 1 (several kinds) and 13 (one owner for a sequence).
@@ -359,6 +365,8 @@ Principles 5 (persisted-data decision from the readers and writers) and 15 (one 
 - **Why it mattered:** every phone that had saved a nameless computer would show the wrong name after updating, with no way for the user to fix it.
 - **Notice it by:** a persisted-data decision that cites the field list but not each writer of each field and the value it wrote when it had nothing to write (a default, a placeholder, an empty string); a new reader whose meaning for "absent" differs from the old writer's.
 - **Again in autobyteus-810 (CRR-001 CR-001):** the public types for an application's declared settings were derived from the declaration's shape: "a field with a `default` always has a value", so non-null. The host's reader (`readForBackend`) answers `null` whenever a saved value no longer satisfies the declaration, default or not; the guide already said so. Typed code such as `values.region.toUpperCase()` would compile and fail after an app update changed a field's options. The fix types every declared value `| null`. The prototype checked the types against a stand-in SDK, never against what the host returns. A type that promises a value is a data contract too: derive it from the code that produces the value, not from the declaration that describes it.
+
+- **Again in autobyteus-27 (ARCH-REV-004 AR27-005/006):** writing the program hashes last did not protect the old package: after a partial engine update it could read matching old hashes from the same data directory and start mixed programs. Mark each changing hash before mutation, atomically replace the record, and check readiness with **both** readers before retry. Trace the installed manifest too: a rejected publish that cannot restore it leaves Install, not Update; a successful publish with failed cleanup is success with a warning (autobyteus-808 SR-025).
 
 ### Case 25: "The Latest File" Taken By Position, Not At The Moment It Is Read (autobyteus-316 → autobyteus-583, PRB-001)
 
@@ -723,3 +731,12 @@ Principle 4 (reuse the owner that already does the work) and Principle 11 (one o
 - **The fix:** a switch and a Settings Save change the same launch. Reuse Settings' model controls, restricting their choices to models that can run now. Report a committed switch through the same row-change feed as Save, including when posting the next message failed after commit.
 - **Why a notice alone was not enough:** Settings can hold edits to several agents, and the notice can be about a different row. Compare each new launch with the original for that scope. Follow clean changes; keep and flag only edits whose launch changed. For a delegated run, compare when the held tree publishes its new rows, not when it starts reading them.
 - **Notice it by:** list every command that changes the value, then trace each view to the read it actually holds. Test an open editor with an unrelated notice, a change to an edited row, and a change to another row.
+
+### Case 54: A Richer Answer Given On Every Entry Form Of An Open Route (autobyteus-27 SR-036/SR-037, CRR-007 CR27-003)
+
+Principle 1 (trace each entry form of a mechanism), Principle 3 (each field's reader).
+
+- **The design said (SR-036):** when no address the asking node offers answers, the pairing answer lists each address's failure (code, transport reason, message), "on every path into `receivePair`". The aim was to let a computer's pairing say why it missed.
+- **What it missed:** `receivePair` has two entry forms. The grant form is used only by the node this node's owner made a grant for, and computer pairing always uses it. The request-ID form is open to anyone who reaches the node, because `POST /rest/remote/pair` is exempt. On that form the per-address reasons let any caller find out, for up to 8 addresses on the node's loopback or LAN: closed or filtered, whether a name resolves, and whether an HTTP service is AutoByteus. The fixed text before SR-036 revealed none of this. Architecture review passed it; code review found it by reading the route permissions.
+- **The fix (SR-037):** the answer depends on the entry form. A grant holder gets the reasons; the request-ID form keeps the fixed answer and logs nothing per address. The retry needed only the code, which both forms carry.
+- **Notice it by:** when an answer, error or log line gains detail, list every entry form that reaches it and who can use each: authenticated, granted, or open. Write the reader of the new field for each form. A form whose caller is not the party the detail is about should not get it.

@@ -1,0 +1,65 @@
+== preflight
+2026-12-14T03:09:13+00:00
+e31d57c507d0eda6422f44e30646b212b31ec744
+b837020e3cbb3d8c6c46be04401c573a72889543
+autobyteus-server-ts/tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts: OK
+autobyteus-server-ts/tests/e2e/computers/helpers/keyless-relay-seam.mjs: OK
+autobyteus-server-ts/tests/e2e/computers/helpers/relayed-node-client.ts: OK
+autobyteus-server-ts/tests/e2e/computers/helpers/scripted-anthropic-provider.ts: OK
+0 2082 1311693 /usr/bin/qemu-system-x86_64
+1000 2082 3541943 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17 
+/dev/sdc2 ext4   8:34 
+3395235840	/home/ryan-ai/hdd_drive/ab27
+Dateisystem       1B-Blöcke     Benutzt    Verfügbar Verw% Eingehängt auf
+/dev/sdb1      491106508800 69314994176 396769398784   15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 04:09:13 up 5 days, 13:30,  1 user,  load average: 0,29, 0,81, 0,84
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 27959963648 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 4874665984 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+docker-29.10.1-linux-x86_64.tgz: OK
+lima-2.3.0-Linux-x86_64.tar.gz: OK
+== copy
+2026-12-14T03:09:18+00:00
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786437 700 /home/ryan-ai/hdd_drive/ab27/w
+3517161472	/home/ryan-ai/hdd_drive/ab27
+5537890304	/home/ryan-ai/hdd_drive/ab27
+== links
+2026-12-14T03:09:24+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+ea0f514de19dcd550075018f90894f2c4eddc2096ce9c977771fe326bf76e4a7  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts
+39af86b16874bce91f804d733b79bc2163041a1f9d3c83491d34c1d9a60af288  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/keyless-relay-seam.mjs
+a73d45defbfa7d7db40a046d058f789abd6d7d321dd382a966ff49b46c272652  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/relayed-node-client.ts
+dacd1efb2dc943287dd4cdcf88e55b01e3f4f5c784f34e785ddd286fb427a337  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/scripted-anthropic-provider.ts
+5c35e64c1037bbedf8fca35fc7937928a2a7a39db79cd256235533d8905ec46b  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/engine-test-node.ts
+4e1f7e625a8c274aed3df7bb0f80dcbe990ab007e2e4bf26d04d31a8e9e079f2  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+ea95b5a2dbb6ab3ceebdd3bb443bebdc946531a01aca7e5eacdabc182fa66060  /home/ryan-ai/hdd_drive/ab27/images/node-images.tar
+== build
+2026-12-14T03:09:36+00:00
+ 04:09:36 up 5 days, 13:31,  1 user,  load average: 0,78, 0,89, 0,86
+(node:1306440) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+5588463616	/home/ryan-ai/hdd_drive/ab27
+2026-12-14T03:10:11+00:00
+PREP OK

@@ -1,0 +1,128 @@
+API-11f | SR-026 DEC-026 · 2026-12-13 UTC · W 6f06bd987c after merge a1f39bf234 with pending Linux SKL instrumentation, E 92ba78f9c1. One replacement, not a result for API-11e.
+2026-12-13T10:05:20+00:00
+scope absent
+2026-12-13T10:01:32.915+00:00 monitor 1027498 root 1027497
+2026-12-13T10:03:19.767+00:00 waitpid 1029325 0
+2026-12-13T10:05:08.669+00:00 waitpid 1031417 0
+2026-12-13T10:05:11.972+00:00 waitpid 1027498 -15
+2026-12-13T10:05:11.988+00:00 waitpid 1031418 0
+2026-12-13T10:05:11.988+00:00 waitpid 1027499 -15
+2026-12-13T10:05:11.988+00:00 waitpid 1027511 -15
+2026-12-13T10:05:11.989+00:00 waitpid 1027524 -15
+2026-12-13T10:05:11.989+00:00 waitpid 1028330 -15
+2026-12-13T10:05:12.603+00:00 waitpid 1030301 0
+2026-12-13T10:05:12.619+00:00 waitpid 1028368 1
+2026-12-13T10:05:12.619+00:00 reaped all 419198538553459 [(1, 419197883677209, "RuntimeError('unrecognized executable 1031497 docker-compose')"), (2, 419197882278034, "RuntimeError('unrecognized executable 1031497 docker-compose')"), (3, 419197891596723, 'observer or test monitor exit -15')]
+2026-12-13T10:05:09.242+00:00 lima 2026-12-13T11:05:09+01:00 ['forwarding']
+2026-12-13T10:05:09.242+00:00 lima 2026-12-13T11:05:09+01:00 ['Forwarding']
+2026-12-13T10:05:09.570+00:00 observer exit 1031436 0
+2026-12-13T10:05:09.570+00:00 guest-observation 1 unprivileged uid 1000
+2026-12-13T10:05:09.570+00:00 guest-observation 1 unit ActiveState inactive
+2026-12-13T10:05:09.570+00:00 guest-observation 1 unit SubState dead
+2026-12-13T10:05:09.570+00:00 guest-observation 1 unit Result success
+2026-12-13T10:05:09.570+00:00 guest-observation 1 unit ConditionResult no
+2026-12-13T10:05:09.571+00:00 guest-observation 1 unit ConditionTimestampMonotonic 13990327
+2026-12-13T10:05:09.571+00:00 guest-observation 1 unit exact ConditionPathIsSymbolicLink /run/systemd/generator/network-online.target.wants/systemd-networkd-wait-online.service trigger False negated False status 0
+2026-12-13T10:05:09.571+00:00 guest-observation 1 guest-config not readable
+2026-12-13T10:05:09.571+00:00 guest-observation 1 guest-link eth0 52:55:55:88:ef:44 UP ipv4 [('192.168.5.15', 24)]
+2026-12-13T10:05:09.571+00:00 guest-observation 1 guest-route eth0 default 192.168.5.2 dhcp
+2026-12-13T10:05:09.571+00:00 guest-observation 1 guest-route eth0 192.168.5.0/24 None kernel
+2026-12-13T10:05:09.571+00:00 guest-observation 1 guest-route eth0 192.168.5.2 None dhcp
+2026-12-13T10:05:09.571+00:00 guest-observation 1 guest-route eth0 192.168.5.3 None dhcp
+1000 2065 28966913 700 4096 .
+1000 2065 28966914 700 4096 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 29262978 700 4096 /home/ryan-ai/hdd_drive/ab27/fx
+1000 2065 29006839 600 4489 logs/API-11f-vitest.txt
+1000 2065 29006838 600 13631 logs/API-11f-watch.txt
+1000 2065 29006827 600 2152 logs/build.log
+1000 2065 29006834 600 6819 logs/guard.txt
+1000 2065 29006837 600 13631 logs/observer.txt
+1000 2065 29006835 600 6984 logs/primary.txt
+1000 2065 29006836 600 842 logs/reaper.txt
+1000 2065 29006840 600 704 API-11f/SKL-L-device.json
+1000 2065 29006843 600 405 API-11f/SKL-L-package.json
+1000 2065 29006841 600 395 API-11f/folders-paths.json
+1000 2065 29006842 600 87 API-11f/response.ndjson
+own mounts 0
+own Unix sockets 0
+1030326 absent
+1031497 absent
+1027433 absent
+1027369 absent
+1027497 absent
+5173997568	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T10:05:20+00:00
+2026-12-13T10:05:35+00:00
+{
+  "id": "computer-engine",
+  "version": "1.0.0",
+  "contractVersion": 4,
+  "signedInput": "c17f5a9c6bc2b35bf68fbaa24fbfa2892be7ed6b73e8916095373ade1c19a322",
+  "server": "0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53",
+  "testManifest": "7a7735efca73292962b6512460e98c89379e3f0f737b1fceef332c15456374ae",
+  "page": "ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59"
+}
+{"time":"2026-12-13T10:02:25.639Z","stage":"armed","status":0,"length":0,"classes":[]}
+logs/guard.txt:419146916589432 track 1030316 41914690 1030301 1030301 1030000 lima-cap-accel (2082, 1311693)
+logs/guard.txt:419146945458613 exit 1030316 41914690 lima-cap-accel
+logs/guard.txt:419146950091955 track 1030320 41914693 1030301 1030301 1030000 lima-cap-machine (2082, 1311693)
+logs/guard.txt:419146976925236 exit 1030320 41914693 lima-cap-machine
+logs/guard.txt:419146981541703 track 1030322 41914695 1030301 1030301 1030000 lima-cap-cpu (2082, 1311693)
+logs/guard.txt:419147008536247 exit 1030322 41914695 lima-cap-cpu
+logs/guard.txt:419147014394239 track 1030326 41914700 1030301 1030326 1030000 qemu-system-x86_64 (2082, 1311693)
+logs/guard.txt:419197883122855 term 1030326 41914700 qemu-system-x86_64
+logs/guard.txt:419197968139028 exit 1030326 41914700 qemu-system-x86_64
+logs/primary.txt:419146919831679 track 1030316 41914690 1030301 1030301 1030000 lima-cap-accel (2082, 1311693)
+logs/primary.txt:419146948638511 exit 1030316 41914690 lima-cap-accel
+logs/primary.txt:419146953294058 track 1030320 41914693 1030301 1030301 1030000 lima-cap-machine (2082, 1311693)
+logs/primary.txt:419146980565907 exit 1030320 41914693 lima-cap-machine
+logs/primary.txt:419146985234081 track 1030322 41914695 1030301 1030301 1030000 lima-cap-cpu (2082, 1311693)
+logs/primary.txt:419147012081722 exit 1030322 41914695 lima-cap-cpu
+logs/primary.txt:419147015663426 track 1030326 41914700 1030301 1030326 1030000 qemu-system-x86_64 (2082, 1311693)
+logs/primary.txt:419197884412164 term 1030326 41914700 qemu-system-x86_64
+logs/primary.txt:419197966931818 exit 1030326 41914700 qemu-system-x86_64
+2026-12-13T10:03:53.519+00:00 extension 2026-12-13T10:03:53.490Z install: computer-engine 1.0.0
+2026-12-13T10:03:53.600+00:00 extension 2026-12-13T10:03:53.541Z install: downloading Lima 2.3.1
+2026-12-13T10:03:53.761+00:00 extension 2026-12-13T10:03:53.681Z install: downloading Ubuntu 26.04
+2026-12-13T10:03:56.024+00:00 extension 2026-12-13T10:03:55.965Z install: downloading Docker 29.10.2
+2026-12-13T10:03:57.397+00:00 extension 2026-12-13T10:03:57.343Z install: creating the virtual machine
+2026-12-13T10:04:21.131+00:00 boot 1 guest instance /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/U5SoOO/vm/c8ce75/c inode 29263393
+2026-12-13T10:04:21.137+00:00 supplied network-config seed inode 29263406 matching QEMU MAC 52:55:55:88:ef:44 optional True dhcp4 True
+2026-12-13T10:04:36.548+00:00 guest-net guest_s=12.596959 cloud-init rename failure busy ('52:55:55:88:ef:44', 'enp0s4', 'eth0')
+2026-12-13T10:04:36.549+00:00 guest-net guest_s=12.603921 cloud-init rename failure busy ('52:55:55:88:ef:44', 'enp0s4', 'eth0')
+2026-12-13T10:04:38.025+00:00 guest-net guest_s=14.030614 cloud-init rename failure busy ('52:55:55:88:ef:44', 'enp0s4', 'eth0')
+2026-12-13T10:04:38.025+00:00 guest-net guest_s=14.034641 cloud-init rename failure busy ('52:55:55:88:ef:44', 'enp0s4', 'eth0')
+2026-12-13T10:05:09.240+00:00 extension 2026-12-13T10:05:09.226Z install: installing Docker in the virtual machine
+2026-12-13T10:05:09.240+00:00 creation-to-provisioning bound seconds 71.843
+2026-12-13T10:05:09.240+00:00 ready 1 extension provisioning after successful limactl return since QEMU command 48.11 s
+2026-12-13T10:05:09.241+00:00 single unprivileged observer 1 1031436
+2026-12-13T10:05:09.241+00:00 Lima running 1 observed seconds since QEMU command 48.111
+2026-12-13T10:05:09.570+00:00 observer exit 1031436 0
+recorded IDs 53 [1027369, 1027433, 1027497, 1027498, 1027499, 1027511, 1027512, 1027524, 1027539, 1027577, 1028330, 1028361, 1028368, 1028377, 1028416, 1029325, 1029861, 1029868, 1029875, 1029882, 1029933, 1029934, 1029996, 1029997, 1030000, 1030236, 1030301, 1030316, 1030320, 1030322, 1030326, 1031058, 1031273, 1031274, 1031278, 1031279, 1031280, 1031342, 1031353, 1031415, 1031417, 1031418, 1031429, 1031430, 1031436, 1031455, 1031457, 1031458, 1031459, 1031472, 1031485, 1031497, 1031531]
+present, no action: []
+loopback ports in saved runner or SSH records: [34013]
+still listening: []
+runner markers only []
+2026-12-13T10:05:35+00:00
+
+Controller logs in API-11f-controllers.txt. The recorded refusal category is an unexpected executable, basename docker-compose. No path, argv, function or daemon contact inferred. No unverified signal or subsequent probe. Dual supervisor used only verified individual TERM. No retry.
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+After evidence preservation, repeated ownership and quiescence checks and exact cleanup:
+2026-12-13T10:05:54+00:00
+confirmed exact scope and ab27 mounts and bound sockets absent
+fx 29262978 owned entries 6 symlinks, never followed 0
+api 28966913 owned entries 91 symlinks, never followed 0
+w 28966914 owned entries 113194 symlinks, never followed 5120
+removed /home/ryan-ai/hdd_drive/ab27/fx 29262978
+removed /home/ryan-ai/hdd_drive/ab27/api 28966913
+removed /home/ryan-ai/hdd_drive/ab27/w 28966914
+downloads
+963764224	.
+2026-12-13T10:05:57+00:00
+224/240 min through disposal. 226/240 incl reporting allowance through 10:08:18 UTC, ≤14 min less other use. Aggregate prior high 10,625,433,600 B.

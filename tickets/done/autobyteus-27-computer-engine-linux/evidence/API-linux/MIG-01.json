@@ -1,0 +1,28 @@
+{
+  "after": {
+    "container": true,
+    "volume": true,
+    "recordsFile": false,
+    "sandboxesFolder": false,
+    "results": [
+      {
+        "workspace": true,
+        "transcript": true
+      },
+      {
+        "workspace": true,
+        "transcript": true
+      }
+    ],
+    "peers": [
+      "lan-peer"
+    ],
+    "env": [
+      "AUTOBYTEUS_COMPUTER_NODE_IMAGE=<the old value>"
+    ]
+  },
+  "unchanged": true,
+  "dockerCalls": [],
+  "firstStartMigrationLines": [],
+  "secondStartMigrationLines": []
+}

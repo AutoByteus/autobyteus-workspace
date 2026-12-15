@@ -1,0 +1,164 @@
+# IMP-05 real-part smoke (autobyteus-27), run 2 (run 1: IMP-05-real-part-smoke-run1.log; two probe expectations corrected)
+# command: node probes/imp/IMP-05-real-part-smoke.mjs <ext>/computer-engine/server/index.mjs /home/ryan-ai/hdd_drive/ab27/imp-05 /home/ryan-ai/hdd_drive/ab27/downloads
+# commit: autobyteus-extensions feat/autobyteus-27-computer-engine-linux 4230519
+# environment: Linux 7.0.0-44-generic x86_64; Ubuntu 26.04 LTS; node v22.23.2; QEMU emulator version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.4)
+# date: 2026-12-12T07:24:28+01:00
+[0.0 s] PASS status-before: {"ready":false,"message":"Not set up: update it again in Settings → Extensions."}
+[0.0 s] progress: Downloading Lima 2.3.1 (1 of 3) 
+[0.0 s] part: install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+[0.0 s] progress: Downloading Lima 2.3.1 (1 of 3) 0
+[0.1 s] progress: Downloading Lima 2.3.1 (1 of 3) 25
+[0.1 s] progress: Downloading Lima 2.3.1 (1 of 3) 50
+[0.1 s] progress: Downloading Lima 2.3.1 (1 of 3) 75
+[0.2 s] progress: Downloading Lima 2.3.1 (1 of 3) 100
+[0.2 s] progress: Downloading Ubuntu 26.04 (2 of 3) 
+[0.2 s] part: install: downloading Ubuntu 26.04 from /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+[0.2 s] progress: Downloading Ubuntu 26.04 (2 of 3) 0
+[0.7 s] progress: Downloading Ubuntu 26.04 (2 of 3) 25
+[1.2 s] progress: Downloading Ubuntu 26.04 (2 of 3) 50
+[1.7 s] progress: Downloading Ubuntu 26.04 (2 of 3) 75
+[2.2 s] progress: Downloading Ubuntu 26.04 (2 of 3) 100
+[2.2 s] progress: Downloading Docker 29.10.2 (3 of 3) 
+[2.2 s] part: install: downloading Docker 29.10.2 from /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+[2.2 s] progress: Downloading Docker 29.10.2 (3 of 3) 0
+[2.3 s] progress: Downloading Docker 29.10.2 (3 of 3) 25
+[2.3 s] progress: Downloading Docker 29.10.2 (3 of 3) 50
+[2.4 s] progress: Downloading Docker 29.10.2 (3 of 3) 75
+[2.4 s] progress: Downloading Docker 29.10.2 (3 of 3) 100
+[3.6 s] progress: Creating the virtual machine 
+[3.6 s] part: install: creating the virtual machine
+[172.8 s] progress: Installing Docker in the virtual machine 
+[172.8 s] part: install: installing Docker in the virtual machine
+[177.1 s] part: install: Docker 29.10.2 answers in the virtual machine
+[184.5 s] part: install: the virtual machine is set up and stopped
+[184.5 s] PASS install: installed in 184.5 s
+[184.5 s] PASS vm-description: qemu, legacyBIOS, 9p
+[184.5 s] PASS cli-only: docker/ holds only the CLI
+[184.5 s] PASS downloads: docker-29.10.2-linux-x86_64.tgz, lima-2.3.1-Linux-x86_64.tar.gz, ubuntu-26.04-server-cloudimg-amd64-20261129.img
+[184.5 s] PASS stamp: four names
+[184.5 s] PASS status-stopped: {"ready":true,"message":"Stopped: starts when an agent creates a computer"}
+[184.6 s] part: start: starting the virtual machine with 2 shared folder(s)
+[208.5 s] PASS start: endpoint in 24.0 s: unix:///home/ryan-ai/hdd_drive/ab27/imp-05/vm/a1b2c3/c/sock/docker.sock
+[208.5 s] PASS kvm: accel=kvm
+[208.6 s] PASS 9p-mmap: /home/ryan-ai/hdd_drive/ab27/imp-05/shared-ro ro,relatime,cache=0x5,access=client,msize=131072,trans=virtio | /home/ryan-ai/hdd_drive/ab27/imp-05/computers rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio
+[208.7 s] PASS ro-read: the read-only folder is readable
+[208.7 s] PASS ro-enforced: touch: cannot touch '/home/ryan-ai/hdd_drive/ab27/imp-05/shared-ro/x': Read-only file system
+[208.8 s] PASS rw-write: written, uid 1000
+[208.8 s] PASS freshness: a host change seen in the machine after 60 ms
+[221.8 s] PASS container: x86_64 | second ownload complete
+06dcde07a92d: Download complete
+916b0eb93fde: Pull complete
+Digest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+Status: Downloaded newer image for alpine:3
+[221.8 s] PASS status-running: {"ready":true,"message":"Running"}
+[226.5 s] PASS stop: stopped in 4.7 s
+[226.5 s] PASS lifecycle-stop: 25 ms on a stopped machine
+[226.5 s] PASS nothing-in-home: ~/.lima, ~/.cache/lima: before false,false, after false,false
+[226.7 s] PASS cleaned: /home/ryan-ai/hdd_drive/ab27/imp-05 removed; machine processes left: 0
+{
+  "passed": 20,
+  "failed": 0,
+  "results": [
+    {
+      "id": "status-before",
+      "ok": true,
+      "detail": "{\"ready\":false,\"message\":\"Not set up: update it again in Settings → Extensions.\"}"
+    },
+    {
+      "id": "install",
+      "ok": true,
+      "detail": "installed in 184.5 s"
+    },
+    {
+      "id": "vm-description",
+      "ok": true,
+      "detail": "qemu, legacyBIOS, 9p"
+    },
+    {
+      "id": "cli-only",
+      "ok": true,
+      "detail": "docker/ holds only the CLI"
+    },
+    {
+      "id": "downloads",
+      "ok": true,
+      "detail": "docker-29.10.2-linux-x86_64.tgz, lima-2.3.1-Linux-x86_64.tar.gz, ubuntu-26.04-server-cloudimg-amd64-20261129.img"
+    },
+    {
+      "id": "stamp",
+      "ok": true,
+      "detail": "four names"
+    },
+    {
+      "id": "status-stopped",
+      "ok": true,
+      "detail": "{\"ready\":true,\"message\":\"Stopped: starts when an agent creates a computer\"}"
+    },
+    {
+      "id": "start",
+      "ok": true,
+      "detail": "endpoint in 24.0 s: unix:///home/ryan-ai/hdd_drive/ab27/imp-05/vm/a1b2c3/c/sock/docker.sock"
+    },
+    {
+      "id": "kvm",
+      "ok": true,
+      "detail": "accel=kvm"
+    },
+    {
+      "id": "9p-mmap",
+      "ok": true,
+      "detail": "/home/ryan-ai/hdd_drive/ab27/imp-05/shared-ro ro,relatime,cache=0x5,access=client,msize=131072,trans=virtio | /home/ryan-ai/hdd_drive/ab27/imp-05/computers rw,relatime,cache=0x5,access=client,msize=131072,trans=virtio"
+    },
+    {
+      "id": "ro-read",
+      "ok": true,
+      "detail": "the read-only folder is readable"
+    },
+    {
+      "id": "ro-enforced",
+      "ok": true,
+      "detail": "touch: cannot touch '/home/ryan-ai/hdd_drive/ab27/imp-05/shared-ro/x': Read-only file system"
+    },
+    {
+      "id": "rw-write",
+      "ok": true,
+      "detail": "written, uid 1000"
+    },
+    {
+      "id": "freshness",
+      "ok": true,
+      "detail": "a host change seen in the machine after 60 ms"
+    },
+    {
+      "id": "container",
+      "ok": true,
+      "detail": "x86_64 | second ownload complete\n06dcde07a92d: Download complete\n916b0eb93fde: Pull complete\nDigest: sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc\nStatus: Downloaded newer image for alpine:3"
+    },
+    {
+      "id": "status-running",
+      "ok": true,
+      "detail": "{\"ready\":true,\"message\":\"Running\"}"
+    },
+    {
+      "id": "stop",
+      "ok": true,
+      "detail": "stopped in 4.7 s"
+    },
+    {
+      "id": "lifecycle-stop",
+      "ok": true,
+      "detail": "25 ms on a stopped machine"
+    },
+    {
+      "id": "nothing-in-home",
+      "ok": true,
+      "detail": "~/.lima, ~/.cache/lima: before false,false, after false,false"
+    },
+    {
+      "id": "cleaned",
+      "ok": true,
+      "detail": "/home/ryan-ai/hdd_drive/ab27/imp-05 removed; machine processes left: 0"
+    }
+  ]
+}
+exit 0

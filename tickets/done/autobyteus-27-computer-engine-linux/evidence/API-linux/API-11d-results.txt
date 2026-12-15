@@ -1,0 +1,63 @@
+API-11d | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-022 single focused reproduction. See API-11d-method.txt.
+
+Initial termination verification and already captured event file (aborted after supervisor loss and guest SIGTERM), test cleanup, install, signed package:
+2026-12-13T07:35:45+00:00
+run-command processes: [('969693', 'node')]
+exact run-path mount count: 0
+run-path Unix sockets: 0
+Known loopback listener ports from test logs: [36211, 46451]
+Still LISTEN: []
+970732 absent
+971763 absent
+972540 absent
+973029 absent
+2026-12-13T07:35:45+00:00
+SKL-L-cleanup.json
+SKL-L-device.json
+SKL-L-package.json
+SKL-L-start-failure.json
+SKL-L1.json
+folders-node-output-1.log
+folders-paths.json
+response.ndjson
+{"time":"2026-12-13T07:29:47.617Z","stage":"armed","status":0,"length":0,"classes":[]}
+{"time":"2026-12-13T07:34:53.957Z","stage":"response","status":200,"length":0,"classes":[]}
+{"time":"2026-12-13T07:35:34.729Z","stage":"aborted","status":200,"length":0,"classes":["unknown"]}
+MemAvailable:   22334008 kB
+SwapFree:        8383652 kB
+2026-12-13T07:35:56+00:00
+verified node test runner scoped SIGTERM 969693
+{
+  "readyMs": 102602.02099499997,
+  "code": "COMPUTER_START_FAILED",
+  "message": "The computer's image could not be downloaded: aborted"
+}
+{
+  "dataLeft": false,
+  "fixtureLeft": false
+}
+{
+  "state": "installed",
+  "message": "Stopped: starts when a computer starts",
+  "failureMessage": null,
+  "ready": true,
+  "progress": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 3)",
+    "Downloading Docker 29.10.2 (3 of 3)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "installMs": 140343.638125,
+  "processes": 0,
+  "hostDockerCalls": []
+}
+{
+  "id": "computer-engine",
+  "version": "1.0.0",
+  "contractVersion": 4,
+  "signedInput": "39438923677f5f4ecce1b0b44f1ed190a4865a009f0b16db55bf22e7f54aea05",
+  "server": "0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53",
+  "testManifest": "7a7735efca73292962b6512460e98c89379e3f0f737b1fceef332c15456374ae",
+  "page": "ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59"
+}

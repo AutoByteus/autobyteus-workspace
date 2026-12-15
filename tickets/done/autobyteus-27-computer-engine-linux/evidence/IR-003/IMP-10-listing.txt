@@ -1,0 +1,115 @@
+IMP-10 / CRR-002 → IR-003 / 2026-12-13 UTC / Linux x64 · Node 22.23.2 · env -i
+E03: compare pre-fix listing with CR27-001 disclosures and actual W CEL-02 precondition (source only).
+E04: node --test --test-concurrency=1 --test-name-pattern='^the (description:|package packs with the contract layout)' tests/computer-engine.test.mjs
+E05: packExtension + readTarGz, exact shipped bytes, role/platforms and same consumer comparisons.
+W 9a17ec5fc7eef4e12d113e480f325d3c94671b68 / E 9b8450be79e47c868fa4099b100bf27521b61adb
+→ E 93885237a9f73903c4d157bf39d2ecdfb72a0612 on 331725ecd9e386cb82401c234de3f1ec026bae31.
+E cwd; R=/home/ryan-ai/hdd_drive/ab27/ir003; HOME R/home, TMPDIR R/t, cache R/cache.
+W=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux
+
+E03 reproduced both findings (false, false, false); E04 2/2; E05 all true on the new package.
+New package SHA-256 129545aad1fe1df2f9d82d523d92e469046d20bc0c73738f75b8e6230b29440f.
+Also node --check tests/computer-engine.test.mjs and git diff --check 331725ec HEAD: exit 0.
+Tests limited to changed description and package; server bytes, page, costs, gates and version unchanged.
+W engine-test-node.ts:274–291 copies description, changing only version. CEL:332 is read as text,
+not imported or run. ExtensionManager:311–318 returns installed description and translations;
+ExtensionCard.vue:29,122–150,200 shows localized text on the same card as Remove. Static checks
+do not establish live CEL-02, rendering or a host/guest test. No catalog, publication or real install.
+Full command outputs below without process list. For E03/E05, the lines after -e up to the blank
+line before the output comprise the single script argument. E04 pattern is quoted as above.
+
+E03
+2026-12-13T04:58:37Z
+ 04:58:37 up 4 days, 15:20,  1 user,  load average: 1.79, 1.14, 1.06
+9b8450be79e47c868fa4099b100bf27521b61adb
+node --input-type=module -e
+import { readFile } from "node:fs/promises"
+import assert from "node:assert/strict"
+const manifest = JSON.parse(await readFile("computer-engine/extension.json","utf8"))
+const cel = await readFile(process.env.W + "/autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts", "utf8")
+const expected = /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+assert.ok(cel.includes("expect(card!.description).toMatch(" + expected + ");"))
+const checks = {
+  macCEL02: expected.test(manifest.description),
+  enRemoval: /Remove leaves QEMU packages installed\..*uninstall them separately.*distribution’s package manager/.test(manifest.description),
+  zhRemoval: /移除计算机引擎不会卸载 QEMU 软件包。.*发行版的软件包管理器单独卸载/.test(manifest.translations["zh-CN"].description)
+}
+console.log("CEL-02 expression verified from source only:", String(expected))
+console.log(checks)
+assert.deepEqual(checks, {macCEL02:false,enRemoval:false,zhRemoval:false})
+
+CEL-02 expression verified from source only: /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+{ macCEL02: false, enRemoval: false, zhRemoval: false }
+exit=0
+2026-12-13T04:58:37Z
+
+E04
+2026-12-13T04:58:57Z
+ 04:58:57 up 4 days, 15:20,  1 user,  load average: 2.27, 1.28, 1.10
+93885237a9f73903c4d157bf39d2ecdfb72a0612
+node --test --test-concurrency=1 --test-name-pattern=^the (description:|package packs with the contract layout) tests/computer-engine.test.mjs
+TAP version 13
+# Subtest: the description: contract version 4, provides computer-engine, every node, Apple silicon and Linux x86_64
+ok 1 - the description: contract version 4, provides computer-engine, every node, Apple silicon and Linux x86_64
+  ---
+  duration_ms: 39.132564
+  type: 'test'
+  ...
+# Subtest: the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+  ---
+  duration_ms: 20.27256
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126.817469
+exit=0
+2026-12-13T04:58:57Z
+
+E05
+2026-12-13T04:58:57Z
+ 04:58:57 up 4 days, 15:20,  1 user,  load average: 2.27, 1.28, 1.10
+93885237a9f73903c4d157bf39d2ecdfb72a0612
+node --input-type=module -e
+import { packExtension } from "./scripts/pack.mjs"
+import { readTarGz } from "./scripts/lib/tar-gz.mjs"
+import { readFile } from "node:fs/promises"
+import assert from "node:assert/strict"
+const {file,sha256} = await packExtension("computer-engine",{ outDir: process.env.R + "/pack",expectVersion:"1.0.0" })
+const packageFiles = readTarGz(await readFile(file))
+const manifest = JSON.parse(packageFiles.get("extension.json"))
+assert.equal(manifest.contractVersion,4)
+assert.equal(manifest.provides,"computer-engine")
+assert.deepEqual(manifest.platforms,["darwin-arm64","linux-x64"])
+for (const [name,bytes] of packageFiles) assert.deepEqual(bytes,await readFile("computer-engine/"+name))
+console.log(file,sha256)
+console.log(manifest.id,manifest.version,manifest.contractVersion,manifest.provides,manifest.platforms,[...packageFiles.keys()])
+const cel = await readFile(process.env.W + "/autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts", "utf8")
+const expected = /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+assert.ok(cel.includes("expect(card!.description).toMatch(" + expected + ");"))
+const checks = {
+  macCEL02: expected.test(manifest.description),
+  enRemoval: /Remove leaves QEMU packages installed\..*uninstall them separately.*distribution’s package manager/.test(manifest.description),
+  zhRemoval: /移除计算机引擎不会卸载 QEMU 软件包。.*发行版的软件包管理器单独卸载/.test(manifest.translations["zh-CN"].description)
+}
+console.log("CEL-02 expression verified from source only:", String(expected))
+console.log(checks)
+assert.deepEqual(checks, {macCEL02:true,enRemoval:true,zhRemoval:true})
+console.log(manifest.description)
+console.log(manifest.translations["zh-CN"].description)
+
+/home/ryan-ai/hdd_drive/ab27/ir003/pack/computer-engine-1.0.0.tar.gz 129545aad1fe1df2f9d82d523d92e469046d20bc0c73738f75b8e6230b29440f
+computer-engine 1.0.0 4 computer-engine [ 'darwin-arm64', 'linux-x64' ] [ 'extension.json', 'server/index.mjs', 'ui/index.html' ]
+CEL-02 expression verified from source only: /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+{ macCEL02: true, enRemoval: true, zhRemoval: true }
+Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager.
+在这台电脑上的一个小型 Linux 虚拟机中为你和你的智能体运行计算机，无需 Docker Desktop。安装时在 Mac 上下载约 1 GB，在 Linux 上下载约 0.90 GiB，之后占用约 4 GB 磁盘；计算机的镜像会让它增长，最多 100 GB，移除后全部释放。每种计算机第一次使用时下载它的镜像（约 1.2 GB，带 AutoByteus 的为 2.3 GB）。在 Mac 上无需管理员密码。在 Linux 上需要 QEMU 和 KVM。安装时会说明缺少什么以及如何补齐。移除计算机引擎不会卸载 QEMU 软件包。你可以通过 Linux 发行版的软件包管理器单独卸载它们。
+exit=0
+2026-12-13T04:58:57Z

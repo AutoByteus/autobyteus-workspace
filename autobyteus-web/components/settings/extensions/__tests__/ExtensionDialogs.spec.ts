@@ -44,4 +44,39 @@ describe('ExtensionDialogs Remove', () => {
     expect(extensions.remove).toHaveBeenCalledWith('voice-input');
     expect(computers.confirmRemoveEngine).not.toHaveBeenCalled();
   });
+
+  it('AC-005: Cancel closes the dialog and removes nothing', async () => {
+    const wrapper = mount(ExtensionDialogs, { props: { nodeName: 'Embedded Node' }, global: { stubs: { Teleport: true } } });
+    store.removeFor = 'voice-input';
+    await wrapper.vm.$nextTick();
+    await wrapper.vm.$nextTick();
+    await wrapper.find('[data-testid="extension-remove-dialog"] button').trigger('click'); // Cancel is the first button in the dialog's footer
+    expect(store.removeFor).toBe(null);
+    expect(extensions.remove).not.toHaveBeenCalled();
+    expect(computers.confirmRemoveEngine).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+});
+
+describe('ExtensionDialogs engine Update card (autobyteus-808 flow 5.9, AC-012)', () => {
+  beforeEach(() => { computers.confirmUpdate.mockClear(); computers.updateAsk = false; });
+
+  it('Confirm asks the computers store to update, which carries out the real version transition', async () => {
+    computers.updateAsk = true; // `computers` is a plain mock object (not reactive), so the flag must be set before mount
+    const wrapper = mount(ExtensionDialogs, { props: { nodeName: 'Embedded Node' }, global: { stubs: { Teleport: true } } });
+    await wrapper.vm.$nextTick();
+    await wrapper.find('[data-testid="engine-update-confirm"]').trigger('click');
+    expect(computers.confirmUpdate).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('Cancel closes the card and starts no update (no success on failure or cancellation; state is kept)', async () => {
+    computers.updateAsk = true;
+    const wrapper = mount(ExtensionDialogs, { props: { nodeName: 'Embedded Node' }, global: { stubs: { Teleport: true } } });
+    await wrapper.vm.$nextTick();
+    await wrapper.find('[data-testid="engine-update-cancel"]').trigger('click');
+    expect(computers.updateAsk).toBe(false);
+    expect(computers.confirmUpdate).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
 });

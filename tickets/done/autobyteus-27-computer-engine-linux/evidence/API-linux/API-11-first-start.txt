@@ -1,0 +1,18 @@
+API-11 | 2026-12-13T05:19:52+00:00 | Linux x64 W 83ff948238 + E 93885237a9 | First machine creation; command API-16-supervisor.txt
+2026-12-13T05:17:11.727+00:00 API-11 W/E test launch scratch_B 3157008384 MemAvailable_B 23441641472 swapUsed_B 5070848 stopAt_B 261070848 vm_B 16106127360 load 0.3232421875
+2026-12-13T05:17:32.111+00:00 sample (3159601152, 23045402624, 5070848) peak 3159601152 elapsed_s 20
+2026-12-13T05:17:52.672+00:00 sample (3159625728, 23062241280, 5070848) peak 3159625728 elapsed_s 40
+2026-12-13T05:18:01.966+00:00 event folders-paths.json
+2026-12-13T05:18:01.966+00:00 event SKL-L-device.json
+2026-12-13T05:18:12.645+00:00 sample (3160662016, 22833172480, 5070848) peak 3160662016 elapsed_s 60
+2026-12-13T05:18:32.515+00:00 sample (3160727552, 22901903360, 5070848) peak 3160727552 elapsed_s 80
+2026-12-13T05:18:52.421+00:00 sample (3160793088, 22588579840, 5070848) peak 3160793088 elapsed_s 100
+2026-12-13T05:19:12.271+00:00 sample (3161001984, 22702460928, 5070848) peak 3161001984 elapsed_s 120
+2026-12-13T05:19:32.103+00:00 sample (5093507072, 23026647040, 5070848) peak 5093507072 elapsed_s 140
+2026-12-13T05:19:44.650+00:00 qemu [908134] swapUsed_B 5070848 available_B 22562922496
+2026-12-13T05:19:51.842+00:00 sample (5116456960, 21928390656, 5070848) peak 5116456960 elapsed_s 160
+2026-12-13T05:19:24.739Z install: computer-engine 1.0.0 from https://127.0.0.1:38385/computer-engine-1.0.0-60f30439.tar.gz
+2026-12-13T05:19:24.799Z install: downloading Lima 2.3.1 from /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+2026-12-13T05:19:24.942Z install: downloading Ubuntu 26.04 from /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+2026-12-13T05:19:27.199Z install: downloading Docker 29.10.2 from /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+2026-12-13T05:19:28.510Z install: creating the virtual machine

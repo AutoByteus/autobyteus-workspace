@@ -1,0 +1,31 @@
+# API-07 AC-009 / REQ-007: the package as packed | ext 4230519 | Node v22.23.2 | 2026-12-12T07:54:15+01:00
+# node -e 'import(scripts/pack.mjs).packExtension("computer-engine", {outDir})' ; tar -tzvf; extension.json platforms; licence lines of ui/index.html; BUILDS keys and pins
+packed computer-engine-1.0.0.tar.gz 80b8482b8f0ab63112424cb1a8bb9ffca8c0c9bec2398c653427f869dd82b2aa
+## tar listing
+drwxr-xr-x 0/0               0 1970-01-01 01:00 server/
+drwxr-xr-x 0/0               0 1970-01-01 01:00 ui/
+-rw-r--r-- 0/0            1274 1970-01-01 01:00 extension.json
+-rw-r--r-- 0/0           35207 1970-01-01 01:00 server/index.mjs
+-rw-r--r-- 0/0            1630 1970-01-01 01:00 ui/index.html
+## extension.json platforms / version
+['darwin-arm64', 'linux-x64'] 1.0.0 3
+## licence lines in ui/index.html
+31:      Lima 2.3.1, Apache License 2.0: github.com/lima-vm/lima
+32:      Ubuntu 26.04 cloud image (release 20261129), Canonical; its packages under their own licences: cloud-images.ubuntu.com
+33:      Docker Engine 29.10.2 (Moby), Apache License 2.0: github.com/moby/moby
+34:      Docker CLI 29.10.2, Apache License 2.0: github.com/docker/cli
+## BUILDS keys and pins (url, sha256)
+darwin-arm64 {"vmType":"vz","arch":"aarch64","mountType":"virtiofs"} socketLimit 104 hostCheck none
+   lima https://github.com/lima-vm/lima/releases/download/v2.3.1/lima-2.3.1-Darwin-arm64.tar.gz 79d2b6c357cfd1c4a93ead440d7f545c5b5e159d1c2090c4a2b418cfa4198bc1 lima-2.3.1-Darwin-arm64.tar.gz
+   image https://cloud-images.ubuntu.com/releases/resolute/release-20261129/ubuntu-26.04-server-cloudimg-arm64.img acb311a9343b123eab094ffd2bc21ba29dea96a39d40f24f0aff3feef1492a89 ubuntu-26.04-server-cloudimg-arm64-20261129.img
+   engine https://download.docker.com/linux/static/stable/aarch64/docker-29.10.2.tgz 99b00c61e432feedd1c723fb95c9d8b639e7d46948d527346764f467611d205f docker-29.10.2-linux-aarch64.tgz
+   cli https://download.docker.com/mac/static/stable/aarch64/docker-29.10.2.tgz d014808f55a299eb8f61c8c13c47fc673bf8092a92ff87c48b33dc975fe895f6 docker-29.10.2-darwin-aarch64.tgz
+linux-x64 {"vmType":"qemu","arch":"x86_64","mountType":"9p","ninePCache":"mmap","legacyBIOS":true} socketLimit 108 hostCheck yes
+   lima https://github.com/lima-vm/lima/releases/download/v2.3.1/lima-2.3.1-Linux-x86_64.tar.gz 7689effbf7725295236084c620d8f6c53e3a5a8d262f14c92fd2e19459e51f13 lima-2.3.1-Linux-x86_64.tar.gz
+   image https://cloud-images.ubuntu.com/releases/resolute/release-20261129/ubuntu-26.04-server-cloudimg-amd64.img 28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d ubuntu-26.04-server-cloudimg-amd64-20261129.img
+   engine https://download.docker.com/linux/static/stable/x86_64/docker-29.10.2.tgz 6813af07af22b513006ef8c5a06ce9de8e19342274fdd300999ebd11ef5501d9 docker-29.10.2-linux-x86_64.tgz
+   cli https://download.docker.com/linux/static/stable/x86_64/docker-29.10.2.tgz 6813af07af22b513006ef8c5a06ce9de8e19342274fdd300999ebd11ef5501d9 docker-29.10.2-linux-x86_64.tgz
+## local pinned files vs linux-x64 sha256
+6813af07af22b513006ef8c5a06ce9de8e19342274fdd300999ebd11ef5501d9  docker-29.10.2-linux-x86_64.tgz
+7689effbf7725295236084c620d8f6c53e3a5a8d262f14c92fd2e19459e51f13  lima-2.3.1-Linux-x86_64.tar.gz
+28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d  ubuntu-26.04-server-cloudimg-amd64-20261129.img

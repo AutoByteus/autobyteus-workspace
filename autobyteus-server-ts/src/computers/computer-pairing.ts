@@ -1,6 +1,8 @@
 import path from "node:path";
 import type { AvailableCollaboratorEntry } from "../agent-collaboration/collaborators/available-collaborator-entry.js";
+import { createServerLogger } from "../logging/server-app-logger.js";
 import type { PeerNodeDiscovery } from "../remote-collaboration/discovery/peer-node-discovery.js";
+import { RemoteCollaborationSettingsError } from "../remote-collaboration/domain/remote-collaboration-settings-error.js";
 import type { PeerPairing } from "../remote-collaboration/pairing/peer-pairing.js";
 import type { ComputerDocker } from "./computer-docker.js";
 import { DATA_IN_COMPUTER } from "./computer-folders.js";
@@ -10,6 +12,9 @@ const LOCAL_CONTROL_SOCKET = `${DATA_IN_COMPUTER}/node-access/local-control.sock
 /** How long one health request may wait for an answer, and the pause between requests. */
 const HEALTH_REQUEST_TIMEOUT_MS = 5_000;
 const HEALTH_RETRY_PAUSE_MS = 250;
+/** A pair the computer's node refused because it reached none of this node's addresses is asked again, after a pause. */
+const PAIR_ATTEMPTS_MAX = 3;
+const PAIR_RETRY_PAUSE_MS = 2_000;
 /** Asks the socket for an access code's parts and prints its setup code and expiry (run with `node -e` inside the computer). */
 const SETUP_CODE_SCRIPT = 'const s=require("net").createConnection(process.argv[1],()=>s.write("access-code\\n"));'
   + 's.setTimeout(5000,()=>process.exit(1));let d="";s.setEncoding("utf8");s.on("data",(c)=>{d+=c});'
@@ -35,7 +40,15 @@ export class ComputerPairingError extends Error {
   }
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const logger = createServerLogger("computers");
+
+/** Waits `ms`; an abort of `signal` ends the wait at once with its reason. */
+const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>((resolve, reject) => {
+  signal?.throwIfAborted();
+  const abort = () => { clearTimeout(timer); reject(signal!.reason); };
+  const timer = setTimeout(() => { signal?.removeEventListener("abort", abort); resolve(); }, ms);
+  signal?.addEventListener("abort", abort, { once: true });
+});
 
 /**
  * A new computer's node's setup as this node performs it (autobyteus-581 DS-003, autobyteus-661 AR-001; 739 keeps it
@@ -131,8 +144,11 @@ export class ComputerPairing {
    * names `host`; this node pairs with it at once with the grant (the computer's node keeps the first of this node's
    * addresses that answers from inside its container, `host.docker.internal` for a node on loopback) and saves it as
    * `peerName` (a temporary computer's ID, a kept computer's name), marked `computer`. Returns the computer's node ID.
+   * A new node may miss this node once (autobyteus-27): when it reaches none of this node's addresses, it has not used
+   * the grant and is asked again with it, up to 3 attempts. `signal` is checked before each attempt and ends a pause at
+   * once with its reason; an attempt already sent is not cut short.
    */
-  async pair(session: ComputerNodeSession, peerName: string): Promise<string> {
+  async pair(session: ComputerNodeSession, peerName: string, signal?: AbortSignal): Promise<string> {
     const failed = (error: unknown) => new ComputerPairingError("COMPUTER_START_FAILED",
       `The computer's node could not pair with this node: ${error instanceof Error ? error.message : String(error)}`);
     let grant: string;
@@ -144,12 +160,18 @@ export class ComputerPairing {
     } catch (error) {
       throw failed(error);
     }
-    try {
-      const outcome = await this.deps.pairing.pair({ address: session.baseUrl, grant, name: peerName, computer: true });
-      if (outcome.state !== "paired" || !outcome.peer.computer) throw new Error("this node did not save it as its computer's peer");
-      return outcome.peer.nodeId;
-    } catch (error) {
-      throw failed(error);
+    for (let attempt = 1; ; attempt += 1) {
+      signal?.throwIfAborted();
+      try {
+        const outcome = await this.deps.pairing.pair({ address: session.baseUrl, grant, name: peerName, computer: true });
+        if (outcome.state !== "paired" || !outcome.peer.computer) throw new Error("this node did not save it as its computer's peer");
+        return outcome.peer.nodeId;
+      } catch (error) {
+        logger.warn(`Computer ${peerName} pairing attempt ${attempt}/${PAIR_ATTEMPTS_MAX} refused: ${error instanceof Error ? error.message : String(error)}`);
+        const missed = error instanceof RemoteCollaborationSettingsError && error.details.refusedCode === "PAIR_ADDRESS_UNREACHABLE";
+        if (!missed || attempt === PAIR_ATTEMPTS_MAX) throw failed(error);
+      }
+      await sleep(PAIR_RETRY_PAUSE_MS, signal);
     }
   }
 

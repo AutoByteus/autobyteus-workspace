@@ -1,0 +1,150 @@
+IMP-19 | Preflight, resource accounting, removal | 2026-12-13 UTC | autobyteus-27 / IR-005 | Linux x64 | Node 22.23.2 | W 072a7eeac40241fb3eb8f591e7cdca7622d51a84
+CWD /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions (E). Empty inherited env, private offline fixture only, no VM/daemon/host plugins/network.
+E 92ba78f9c1 before, d63353133069c0f6256da309d08c3618c7a91551 after. Scratch 10:31:24–10:33:55 UTC. W and E authoring only.
+Largest sampled du aggregate 969,576,448 B at E13 (5,812,224 B above starting level); physical sample, not a byte-perfect maximum. Single small, serial, offline test job. Existing 963,764,224 B kept (downloads subtree 963,760,128). Cumulative observed high unchanged at 10,625,433,600 B. No clone, overlapping heavy job, guest, real CLI, Docker, external probe, install, workflow, provider or download. No expansion of the 25,000,000,000 B cap. 22 GB tripwire.
+Read /proc/meminfo and sampled aggregate du while each program ran; min available 23,192,809,472 B. Swap used 5,070,848 B throughout (delta zero). Timed samples below. No process enumeration. Active ledger in implementation-handoff.md includes time outside scratch period.
+
+Preflight from E (umask 077; W,E,H,R as identified, H=/home/ryan-ai/hdd_drive/ab27 R=$H/ir005):
+set -euo pipefail; umask 077
+date -u '+%FT%TZ'
+test "$H" = '/home/ryan-ai/hdd_drive/ab27'
+test "$R" = "$H/ir005" && test ! -e "$R" && test ! -L "$R" || exit 74
+for d in "$W" "$E" "$H" "$H/downloads"; do test -O "$d" && test "$(realpath "$d")" = "$d" && test ! -L "$d" || exit 75; done
+test "$(git rev-parse HEAD)" = "92ba78f9c1dff018d72c59878776ee9d3b5502fd"
+test "$(git rev-parse origin/main)" = "c279b6aa56a791280c6424fb7d74684b047e7d0b"
+test -z "$(git status --porcelain)"
+git -C "$W" rev-parse HEAD; git diff --check origin/main HEAD; git diff --stat origin/main HEAD
+test -x /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+du -B1 --max-depth=1 "$H" | awk -v h="$H" '{print; if($2==h && $1>=22000000000)exit 75}'
+awk '/^MemAvailable:|^SwapTotal:|^SwapFree:/{printf "%s %.0f\n",$1,$2*1024}' /proc/meminfo
+df -B1 "$H"; uptime
+mkdir "$R"; mkdir "$R"/{home,t,bin,cache,l,logs,pack}
+stat -c '%U %a %d:%i %n' "$R"
+2026-12-13T10:31:24Z
+072a7eeac40241fb3eb8f591e7cdca7622d51a84
+ README.md                        |  46 ++-
+ computer-engine/extension.json   |   7 +-
+ computer-engine/server/index.mjs | 374 +++++++++++++++++------
+ tests/computer-engine.test.mjs   | 620 +++++++++++++++++++++++++++++++++++----
+ 4 files changed, 889 insertions(+), 158 deletions(-)
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+MemAvailable: 23282401280
+SwapTotal: 8589930496
+SwapFree: 8584859648
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66847535104 399236857856  15% /home/ryan-ai/hdd_drive
+ 11:31:24 up 4 days, 20:52,  1 user,  load average: 0.30, 0.24, 0.41
+ryan-ai 700 2065:29229057 /home/ryan-ai/hdd_drive/ab27/ir005
+
+
+E11–14: env -i HOME=$R/home USER=ryan-ai LOGNAME=ryan-ai LIMA_HOME=$R/l PATH=$R/bin:/home/ryan-ai/.nvm/versions/node/v22.23.2/bin:/usr/bin:/bin TMPDIR=$R/t TMP=$R/t TEMP=$R/t XDG_CACHE_HOME=$R/cache XDG_CONFIG_HOME=$R/home/.config PRISMA_GENERATE_SKIP_AUTOINSTALL=1 npm_config_offline=true npm_config_manage_package_manager_versions=false npm_config_cache=$R/cache/npm COREPACK_ENABLE_NETWORK=0 PYTHONDONTWRITEBYTECODE=1 LANG=C.UTF-8 TZ=UTC DOTENV_CONFIG_PATH=/dev/null PRISMA_HIDE_UPDATE_MESSAGE=true CHECKPOINT_DISABLE=1 NUXT_TELEMETRY_DISABLED=1 W=$W E=$E R=$R H=$H bash --noprofile --norc -c ...
+umask 077; set -eo pipefail; guarded owned roots and exact R device:inode and E HEAD; cd "$E".
+Monitor command prefix before each E11–14 command in IMP-16…18, stdout and stderr together:
+python3 -B -c 'import os, sys, subprocess, select, time, re
+p = subprocess.Popen(sys.argv[1:],stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+minimum=10**14
+peak=0
+last=0
+disk=0
+while True:
+    if time.monotonic()-last>0.5:
+        last=time.monotonic()
+        disk=max(disk,int(subprocess.check_output(["du","-sB1",os.environ["H"]]).split()[0]))
+        if disk>=22000000000:
+            p.terminate()
+            raise SystemExit("STOP: storage threshold")
+    with open("/proc/meminfo") as f:
+        m={a:int(b)*1024 for a,b,*_ in map(str.split,f) if a in ("MemAvailable:", "SwapFree:", "SwapTotal:")}
+    minimum=min(minimum,m["MemAvailable:"])
+    peak=max(peak,m["SwapTotal:"]-m["SwapFree:"])
+    if peak-5070848 >= 256000000 or minimum < 4000000000:
+        p.terminate()
+        raise SystemExit("STOP: memory or swap: "+str(m))
+    if select.select([p.stdout],[],[],0.1)[0]:
+        chunk=os.read(p.stdout.fileno(),65536)
+        if not chunk: break
+        sys.stdout.buffer.write(chunk); sys.stdout.flush()
+        if re.search(rb"(?m)^\s*not ok |timed out after [0-9]+ ms|I/O error",chunk):
+            if p.poll() is None: p.terminate()
+            raise SystemExit("STOP: unexpected result")
+code=p.wait()
+print("available minimum",minimum,"swap used peak",peak,"aggregate sampled peak",disk)
+sys.exit(code)'
+
+Before/after each command: date -u; du -B1 --max-depth=1 "$H"; /proc/meminfo converted to bytes; date -u
+2026-12-13T10:32:14Z
+36864	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963801088	/home/ryan-ai/hdd_drive/ab27
+available=23277473792 swapUsed=5070848
+2026-12-13T10:32:14Z
+2026-12-13T10:32:14Z
+40960	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963805184	/home/ryan-ai/hdd_drive/ab27
+available=23296450560 swapUsed=5070848
+2026-12-13T10:32:14Z
+2026-12-13T10:33:08Z
+40960	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963805184	/home/ryan-ai/hdd_drive/ab27
+available=23209676800 swapUsed=5070848
+2026-12-13T10:33:08Z
+2026-12-13T10:33:08Z
+49152	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963813376	/home/ryan-ai/hdd_drive/ab27
+available=23199559680 swapUsed=5070848
+2026-12-13T10:33:08Z
+2026-12-13T10:33:17Z
+69632	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963833856	/home/ryan-ai/hdd_drive/ab27
+available=23312113664 swapUsed=5070848
+2026-12-13T10:33:17Z
+2026-12-13T10:33:21Z
+69632	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963833856	/home/ryan-ai/hdd_drive/ab27
+available=23205511168 swapUsed=5070848
+2026-12-13T10:33:21Z
+2026-12-13T10:33:22Z
+98304	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963862528	/home/ryan-ai/hdd_drive/ab27
+available=23194009600 swapUsed=5070848
+2026-12-13T10:33:22Z
+
+Verified run-created resources and exact removal:
+cd "$H"
+test "$R" = "$H/ir005" && test -O "$R" && test ! -L "$R" && test "$(realpath "$R")" = "$R" || exit 75
+test "$(stat -c '%d:%i' "$R")" = 2065:29229057
+test "$(realpath "$H")" = "$H"
+test -z "$(find "$R" -xdev \( -type s -o ! -uid "$(id -u)" -o -type l \) -print -quit)"
+test -z "$(find "$R/t" -mindepth 1 -print -quit)"
+date -u '+%FT%TZ'
+find "$R" -type f -printf '%P\n'
+du -B1 --max-depth=1 "$H"
+awk '/^MemAvailable:/{m=$2*1024} /^SwapTotal:/{s=$2*1024} /^SwapFree:/{used=s-$2*1024;printf "available=%.0f swapUsed=%.0f\n",m,used; if(used-5070848>=256000000 || m<4000000000)exit 80}' /proc/meminfo
+rm -rf --one-file-system -- "$R"
+test ! -e "$R" && test ! -L "$R" || exit 75
+date -u '+%FT%TZ'
+du -B1 --max-depth=1 "$H"
+2026-12-13T10:33:55Z
+logs/E14.log
+logs/E13.log
+logs/E12.log
+logs/footprint.log
+logs/E11.log
+pack/computer-engine-1.0.0.tar.gz.sha256
+pack/computer-engine-1.0.0.tar.gz
+98304	/home/ryan-ai/hdd_drive/ab27/ir005
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963862528	/home/ryan-ai/hdd_drive/ab27
+available=23301943296 swapUsed=5070848
+2026-12-13T10:33:55Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+
+exit=0

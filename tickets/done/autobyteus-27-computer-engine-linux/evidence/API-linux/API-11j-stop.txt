@@ -1,0 +1,63 @@
+API-11j | DEC-033 clarification (SR-033, 19:37 UTC) · 2026-12-13 UTC · W 4ee45c8fe9 (product and tests = 1e919e0bee) + pending SKL-L a94955ac…d59488; E d633531330 · isolated x86_64 Linux, real KVM, scratch /home/ryan-ai/hdd_drive/ab27
+Command: the launch in API-11j-preflight.txt (vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --bail=1, RUN_COMPUTER_ENGINE_LIVE_E2E=1) under both protectors.
+Stop: 2026-12-13 19:54:13 UTC, during the third boot (second folder start). Monitor rule: any [FAILED] line on the guest console ends the run.
+== reaper.txt (the reason tuple names the line class)
+2026-12-13T19:54:13.229+00:00 waitpid 1168188 -15
+2026-12-13T19:54:13.615+00:00 waitpid 1168215 1
+2026-12-13T19:54:13.631+00:00 waitpid 1170400 1
+2026-12-13T19:54:13.631+00:00 reaped all 454539550159475 [(3, 454539132686864, 'observer or test monitor exit -15'), (4, 454539118127931, 'serial.log guest_s=- [FAILED] guest service ; Install completion event=True')]
+== guest console, third boot: mount lines (serial.log)
+         Mounting host-r-home-ryan\x2dai-hd…ome/ryan-ai/hdd_drive/ab27/fx/ro...
+         Mounting host-w-home-ryan\x2dai-hd…e/ab27/fx/home/AutoByteus-Shared...
+         Mounting host-w-home-ryan\x2dai-hd…/hdd_drive/ab27/fx/home/projects...
+         Mounting host-w-home-ryan\x2dai-hd…r-ts/tests/.tmp/eFlQHa/computers...
+[  OK  ] Finished systemd-journal-flush.ser…lush Journal to Persistent Storage.
+[    7.618604] 9pnet_virtio: no channels available for device lima-b12c87e341a4e50b
+[  OK  ] Mounted host-r-home-ryan\x2dai-hdd…/home/ryan-ai/hdd_drive/ab27/fx/ro.
+[  OK  ] Mounted host-w-home-ryan\x2dai-hdd…ive/ab27/fx/home/AutoByteus-Shared.
+[FAILED] Failed to mount host-w-home-ryan\x…ai/hdd_drive/ab27/fx/home/projects.
+See 'systemctl status "host-w-home-ryan…7-fx-home-projects.mount"' for details.
+[  OK  ] Mounted host-w-home-ryan\x2dai-hdd…ver-ts/tests/.tmp/eFlQHa/computers.
+[  OK  ] Started systemd-udevd.service - Ru…anager for Device Events and Files.
+[  OK  ] Started systemd-ask-password-conso…equests to Console Directory Watch.
+[  OK  ] Reached target cryptsetup.target - Local Encrypted Volumes.
+== this boot's configured mounts: lima.yaml
+/home/ryan-ai/hdd_drive/ab27/fx/home/AutoByteus-Shared -> /host/w/home/ryan-ai/hdd_drive/ab27/fx/home/AutoByteus-Shared writable=True
+/home/ryan-ai/hdd_drive/ab27/fx/ro -> /host/r/home/ryan-ai/hdd_drive/ab27/fx/ro writable=False
+/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers -> /host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers writable=True
+== this boot's cidata.iso mounts given to cloud-init (instance-id iid-1797191642)
+["lima-e38fba60dd38ce6a", "/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/AutoByteus-Shared", "9p", "rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail", "0", "0"]
+["lima-c35467f0c103bece", "/host/r/home/ryan-ai/hdd_drive/ab27/fx/ro", "9p", "ro,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail", "0", "0"]
+["lima-de83b89820383a7b", "/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers", "9p", "rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail", "0", "0"]
+== /etc/fstab saved on the guest disk, read from a throwaway raw copy with debugfs (no boot). mtime: 0x6b1ef640:8ffe0874 -- Sun Dec 13 20:47:12 2026 (host local time, UTC+1)
+LABEL=cloudimg-rootfs	/	 ext4	discard,commit=30,errors=remount-ro	0 1
+LABEL=BOOT	/boot	ext4	defaults	0 2
+LABEL=UEFI	/boot/efi	vfat	umask=0077	0 1
+lima-e38fba60dd38ce6a	/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/AutoByteus-Shared	9p	rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig	0	0
+lima-c35467f0c103bece	/host/r/home/ryan-ai/hdd_drive/ab27/fx/ro	9p	ro,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig	0	0
+lima-b12c87e341a4e50b	/host/w/home/ryan-ai/hdd_drive/ab27/fx/home/projects	9p	rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig	0	0
+lima-de83b89820383a7b	/host/w/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers	9p	rw,trans=virtio,version=9p2000.L,msize=131072,cache=mmap,nofail,comment=cloudconfig	0	0
+== Lima host agent, third boot
+2026-12-13T20:54:02+01:00 info Starting QEMU (hint: to watch the boot progress, see `/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/vm/c8ce75/c/serial*.log`)
+2026-12-13T20:54:13+01:00 debug qemu[stderr]: qemu-system-x86_64: terminating on signal 15 from pid 1167891 (python3)
+2026-12-13T20:54:13+01:00 info Received SIGTERM, shutting down the host agent
+2026-12-13T20:54:13+01:00 info Shutting down the host agent
+2026-12-13T20:54:13+01:00 info Shutting down QEMU with the power button
+2026-12-13T20:54:13+01:00 info QEMU has exited, after killing forcibly
+2026-12-13T20:54:13+01:00 fatal signal: killed
+== computer list after the stop
+{"computers": [{"computerId": "cmp_f1ab7b295d", "owner": {"kind": "run", "runId": "evaluator_0da939_7e4fb666305f4220966ef266c59a42a7"}, "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247", "workspaceFolder": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/eFlQHa/computers/cmp_f1ab7b295d/workspace", "screenPort": 38107, "node": null, "applied": {"folders": [{"name": "ro", "vmPath": "/host/r/home/ryan-ai/hdd_drive/ab27/fx/ro", "writable": false}], "environment": {"CHROMIUM_NO_SANDBOX": "1"}}, "createdAt": "2026-12-13T19:54:02.349Z", "lastUsedAt": "2026-12-13T19:54:02.349Z", "state": "starting"}]}
+== server.log computers/extensions lines
+(none)
+== disposal (harness/dispose-11j.py)
+utc 2026-12-13T20:01:05+00:00
+before: ab27 total 17395511296 B; downloads 963760128 B
+removed /home/ryan-ai/hdd_drive/ab27/fx ino 30311565 exists False
+removed /home/ryan-ai/hdd_drive/ab27/api ino 30015510 exists False
+removed /home/ryan-ai/hdd_drive/ab27/w ino 30015511 exists False
+after: ab27 total 964030464 B; downloads 963760128 B; entries ['downloads', 'harness']
+MemAvailable:   25144192 kB
+SwapTotal:       8388604 kB
+SwapFree:        6905092 kB
+== recheck after disposal, 2026-12-13T20:01:11Z
+no qemu, limactl, vitest or pnpm process; nothing in arguments under ab27/api, w or fx; run ports 40939 and 44401 not listening; 0 unix sockets and 0 mounts under ab27; no ab27 user unit

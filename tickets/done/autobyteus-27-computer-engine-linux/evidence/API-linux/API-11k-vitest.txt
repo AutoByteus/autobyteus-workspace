@@ -1,0 +1,15 @@
+API-11k | full vitest output, colour codes removed (the server migration lines left out) · 2026-12-13 UTC · W 7b6c164d3c + SKL-L a94955ac…d59488 · command in API-11k-preflight.txt
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+Database reset successful
+The following migration(s) have been applied:
+(node:1174458) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts (3 tests | 1 skipped) 595899ms
+     ✓ SKL-L1: install the current Linux build on the isolated node  87720ms
+     ✓ SKL-L2: 808 AC-001,003,004,010 then AC-005 on the very next start  423246ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 1 skipped (3)
+   Start at  21:11:45
+   Duration  641.65s (transform 243ms, setup 222ms, import 139ms, tests 595.90s, environment 0ms)

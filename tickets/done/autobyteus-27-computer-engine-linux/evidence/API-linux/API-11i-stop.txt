@@ -1,0 +1,85 @@
+API-11i | DEC-033 · 2026-12-13 UTC · W 7ad999d403 + pending SKL-L; E d633531330 · isolated x86_64 Linux, real KVM, scratch /home/ryan-ai/hdd_drive/ab27
+Command: the supervised `P:` line in API-11i-preflight.txt (vitest run tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts -t 'SKL-L[12]:' --bail=1, RUN_COMPUTER_ENGINE_LIVE_E2E=1).
+
+Result: STOPPED during the first computer create. SKL-L1 passed; SKL-L2 did not run. vitest printed no summary: the monitor exited 90 on the failure marker and ended the test process.
+== SKL-L1.json (signed Install)
+{
+  "state": "installed",
+  "message": "Stopped: starts when a computer starts",
+  "failureMessage": null,
+  "ready": true,
+  "progress": [
+    "Downloading Computer Engine 1.0.0",
+    "Downloading Ubuntu 26.04 (2 of 3)",
+    "Downloading Docker 29.10.2 (3 of 3)",
+    "Creating the virtual machine",
+    "Installing Docker in the virtual machine"
+  ],
+  "installMs": 93737.03005700001,
+  "processes": 0,
+  "hostDockerCalls": []
+}
+== SKL-L-start-failure.json (the create)
+{
+  "readyMs": 301099.258266,
+  "code": "MCP_CALL_ERROR",
+  "message": "fetch failed"
+}
+== scripted agent tool log (what the caller saw)
+{"name":"create_computer","arguments":{"sharedFolders":[{"name":"ro"}]},"error":{"message":"fetch failed","code":null}}
+== response.ndjson (guest engine image-create response, privacy-filtered observer)
+{"time":"2026-12-13T18:35:49.295Z","stage":"armed","status":0,"length":0,"classes":[]}
+{"time":"2026-12-13T18:39:19.582Z","stage":"response","status":200,"length":0,"classes":[]}
+{"time":"2026-12-13T18:43:52.295Z","stage":"aborted","status":200,"length":0,"classes":["unknown"]}
+== monitor samples: time sample (scratch bytes, MemAvailable bytes, swap used bytes) peak elapsed_s
+2026-12-13T18:38:35.654+00:00 sample (5150404608, 21161361408, 485576704) peak 5150404608 elapsed_s 220
+2026-12-13T18:38:50.921+00:00 event SKL-L1.json
+2026-12-13T18:38:56.491+00:00 sample (5424259072, 22121684992, 524607488) peak 5424259072 elapsed_s 240
+2026-12-13T18:39:15.696+00:00 sample (5428899840, 21913546752, 524607488) peak 5428899840 elapsed_s 260
+2026-12-13T18:39:36.237+00:00 sample (5434519552, 21783330816, 524554240) peak 5434519552 elapsed_s 280
+2026-12-13T18:39:55.725+00:00 sample (5513883648, 21494095872, 524632064) peak 5513883648 elapsed_s 300
+2026-12-13T18:40:16.040+00:00 sample (5589643264, 21551931392, 533819392) peak 5589643264 elapsed_s 320
+2026-12-13T18:40:35.723+00:00 sample (5791760384, 21436772352, 547602432) peak 5791760384 elapsed_s 340
+2026-12-13T18:40:56.476+00:00 sample (5901729792, 21216083968, 555769856) peak 5901729792 elapsed_s 360
+2026-12-13T18:41:16.186+00:00 sample (6151815168, 21112037376, 558329856) peak 6151815168 elapsed_s 380
+2026-12-13T18:41:35.811+00:00 sample (6284984320, 21077352448, 562585600) peak 6284984320 elapsed_s 400
+2026-12-13T18:41:56.252+00:00 sample (6404259840, 20903780352, 565407744) peak 6404259840 elapsed_s 420
+2026-12-13T18:42:15.954+00:00 sample (6404259840, 20961484800, 565362688) peak 6404259840 elapsed_s 440
+2026-12-13T18:42:36.364+00:00 sample (6531268608, 20890034176, 572592128) peak 6531268608 elapsed_s 460
+2026-12-13T18:42:55.758+00:00 sample (6636126208, 20859047936, 583745536) peak 6636126208 elapsed_s 480
+2026-12-13T18:43:16.398+00:00 sample (6662406144, 20729303040, 583741440) peak 6662406144 elapsed_s 500
+2026-12-13T18:43:35.746+00:00 sample (6792495104, 20642836480, 594096128) peak 6792495104 elapsed_s 520
+2026-12-13T18:43:52.269+00:00 event SKL-L-start-failure.json
+== reaper.txt
+2026-12-13T18:34:55.450+00:00 monitor 1146580 root 1146579
+2026-12-13T18:36:43.201+00:00 waitpid 1148426 0
+2026-12-13T18:38:32.709+00:00 waitpid 1150300 0
+2026-12-13T18:38:44.225+00:00 waitpid 1150301 255
+2026-12-13T18:38:50.117+00:00 waitpid 1149271 0
+2026-12-13T18:39:16.993+00:00 waitpid 1151305 0
+2026-12-13T18:43:52.288+00:00 waitpid 1146580 90
+2026-12-13T18:43:52.301+00:00 waitpid 1151306 0
+2026-12-13T18:43:52.317+00:00 waitpid 1146582 -15
+2026-12-13T18:43:52.317+00:00 waitpid 1146594 143
+2026-12-13T18:43:52.317+00:00 waitpid 1147413 -15
+2026-12-13T18:43:52.672+00:00 waitpid 1150758 1
+2026-12-13T18:43:52.810+00:00 waitpid 1147441 1
+2026-12-13T18:43:52.811+00:00 reaped all 450318730042233 [(3, 450318207580523, 'observer or test monitor exit 90'), (4, 450318188103392, 'failure marker SKL-L-start-failure.json')]
+== server.log, computers lines (after teardown had removed the engine)
+[2026-12-13T18:43:52.518Z] [ERROR] [computers] Computer cmp_a496aaf6dc could not be cleaned up after a failed start: Error: docker rm failed: 
+== computer list entry left by the failed create
+{"computerId": "cmp_a496aaf6dc", "owner": {"kind": "run", "runId": "evaluator_a88ca4_14ae7776104748a09fef07f21708b527"}, "image": "autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247", "workspaceFolder": "/home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/RmEasM/computers/cmp_a496aaf6dc/workspace", "screenPort": 34605, "node": null, "applied": {"folders": [{"name": "ro", "vmPath": "/host/r/home/ryan-ai/hdd_drive/ab27/fx/ro", "writable": false}], "environment": {"CHROMIUM_NO_SANDBOX": "1"}}, "createdAt": "2026-12-13T18:38:51.565Z", "lastUsedAt": "2026-12-13T18:38:51.565Z", "state": "removing"}
+== disposal (dispose_11i.py, verified owner/device/inode; scripts kept in /home/ryan-ai/hdd_drive/ab27/harness)
+utc 2026-12-13T19:31:47+00:00
+before: ab27 total 6790496256 B; downloads 963760128 B
+removed fx (ino 30049397), api (ino 29753345), w (ino 29753346); exists False
+after: ab27 total 963837952 B; downloads 963760128 B; entries downloads, harness
+d5257ec2e69660864bd102703db662ab47d0160ba82b2d4f9654f71f63d603ed  bin-clean
+208ab725731474668fdec348ad99868ade5407f034ef79cbe522279ad4a18ebd  bin-pnpm
+98356f77b12761fc50db54549b51d8d397e1192f6ef6b6e209a06592319c1744  controls.py
+7a905f5ead78593e93a28ef782f9d8dcecc17782836c0d2a51eea91db2ede0c0  guard.py
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+8a13a5cee0538f3d22fbb641a62c5fd005ed3b8de73e76fdbc2c9bb724d06b0c  monitor.py
+59aee8a85f8c35036c3ac629513e870acf424de3da266f33ad6f3925d044cef5  observe.mjs
+3ae19694a7c0a9475c5d167b4602c55a6d47f873cf0d5d1139420a8a06d2702a  verify_11i.py
+MemAvailable 24310916 kB, SwapTotal 8388604 kB, SwapFree 7934476 kB

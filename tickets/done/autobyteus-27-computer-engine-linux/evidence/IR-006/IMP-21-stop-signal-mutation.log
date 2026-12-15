@@ -1,0 +1,149 @@
+Check: IMP-21 (IR-006) Stop test without the signal
+Command: vitest run tests/unit/computers/computer-kept.test.ts -t 'pairing attempts' --testTimeout=15000
+Commit: ba5ed1d174751c56c3a90f2bacd1be52e4f89029 with computer-kept.ts temporarily calling pair(session, name) without signal; restored with git checkout
+Environment: Linux x64, Node 22.23.2; env -i, HOME=user home, TMPDIR=/tmp (against the execution gate scratch rule; see IMP-22 for the private-scratch run)
+Date (UTC, run finished): 2026-12-14T13:52Z
+Note: Expected failure: the case times out at 15 s. It passes on the unchanged commit (IMP-22).
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stderr | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+[2026-12-14T13:52:12.636Z] [WARN] [computers] Computer Research pairing attempt 1/3 refused: missed
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+[2026-12-14T13:52:12.685Z] [INFO] [computers] Computer Research stops (user).
+
+ ❯ tests/unit/computers/computer-kept.test.ts (20 tests | 1 failed | 19 skipped) 15043ms
+     ↓ a plain computer: a stopped record, then a rebuild with its home volume and its listed folders at their VM paths
+     ↓ With AutoByteus: four named volumes, paired on its first start under its name, relayed; no ready announcement
+     ↓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+     ↓ Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+     ↓ a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+     ↓ a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+     ↓ a start that fails leaves it stopped with the reason as its note
+     ↓ Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+     × Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27) 15039ms
+     ↓ Delete during a start's image download ends it and removes the record; the workspace stays
+     ↓ Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+     ↓ Edit renames it (and its peer) and changes its folders; a taken name or a folder not listed is refused
+     ↓ an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+     ↓ unused for 30 minutes: a kept computer is stopped, never removed
+     ↓ the provider stops (Off, Update, Remove): kept computers become stopped, temporary ones are removed; a start in flight ends
+     ↓ Restart now: temporary computers removed, kept ones stopped, the engine stopped once
+     ↓ the node's start: kept computers stopped and kept with their peers; one a Delete left removing is dropped
+     ↓ the engine was removed: kept computers and their peers are forgotten; workspaces stay; never rejects
+     ↓ an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+     ↓ the user's Close removes a temporary computer of his own run, not an application's; the list labels its run
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/unit/computers/computer-kept.test.ts:202:3
+    200|   });
+    201|
+    202|   it("Stop during the pause between two pairing attempts ends the star…
+       |   ^
+    203|     const h = harness();
+    204|     const missed = vi.fn(async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  14:51:23
+   Duration  64.33s (transform 382ms, setup 205ms, import 297ms, tests 15.04s, environment 0ms)

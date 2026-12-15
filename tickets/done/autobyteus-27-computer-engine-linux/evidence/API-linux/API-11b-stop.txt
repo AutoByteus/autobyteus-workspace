@@ -1,0 +1,60 @@
+API-11b | W 83ff948238 + E 93885237a9 Linux x64 | 2026-12-13 UTC | DEC-019 only. Launch: API-11b-supervisor.txt. Clock = UTC observer, guest_s = kernel elapsed when logged; Lima times include UTC offset. Observations from owned logs only.
+
+DEC-019 result: STOP, 2026-12-13 06:13:02.175 UTC; supervisor returned 90. No automatic retry.
+See API-11b-watch.txt, API-11b-first-start.txt, API-11b-preflight.txt and API-11b-paths.txt. Key lines, UTC:
+06:10:29.125 Install logged; all three local inputs; 06:10:32.753 creating machine.
+06:10:45.139 Lima reports sshLocalPort 39191, not a login/readiness confirmation. QEMU PID 923850 seen 06:10:45.424. virtio-net-pci net0 MAC 52:55:55:8f:ee:3a, user backend; guest network.target observed.
+06:10:58.741 cloud-init init-local. 06:11:00.790 guest_s=12.841152 and 12.844864: cloud-init warning [busy] renaming enp0s4 to eth0 for that MAC. 06:11:02.015 cloud-init init. No interface address, lease, DHCP or route row or SSH/guest-agent ready confirmation captured before stop. No conclusion that these were absent.
+06:11:02.016 systemd-networkd-wait-onl… - Wait for Network to be Online started. 06:13:02.175 guest serial [FAILED] Failed to start systemd-networkd-w…ce - Wait for Network to be Online. Unit name elided on console. 120.159 s after start, 153.050 s after first Install log, not a 300 s assertion, limactl or runner deadline. No result from Install observed; Docker setup, folders and guest swap not proven. No diagnosis or new probe after stop.
+Scoped supervisor signalled run-owned guest and processes and exited 90. Immediate alert. Watch retained before exact cleanup. Measured physical estimate peak 5,130,203,136 B, minimum available 21,203,886,080 B, max swap 5,070,848 B (+0 B). Quiescence checks: exact run IDs from STOP, command path matching under owned w/api/fx only (5449 excluded), known log and Lima loopback ports, Unix sockets, mounts.
+2026-12-13T06:13:06+00:00
+run-command processes: []
+exact run-path mount count: 0
+run-path Unix sockets: 0
+Known loopback listener ports from test logs: [38695, 39191]
+Still LISTEN: []
+923850 absent
+922818 absent
+923617 absent
+923822 absent
+4245483520	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T06:13:07+00:00
+
+Instance directory already absent at teardown (disposable install failure path removes VM); enclosing ZgIdLX and both stale UID 1000 socket files present. Device, owner, inode and contents verification; no unrelated paths removed.
+2026-12-13T06:13:21+00:00
+directory 2065 1000 27525121 700 /home/ryan-ai/hdd_drive/ab27/api
+directory 2065 1000 27821328 700 /home/ryan-ai/hdd_drive/ab27/fx
+directory 2065 1000 27525122 700 /home/ryan-ai/hdd_drive/ab27/w
+directory 2065 1000 27821332 700 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX
+absent /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX/vm/c8ce75/c
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+3278643200	/home/ryan-ai/hdd_drive/ab27/w
+3047424	/home/ryan-ai/hdd_drive/ab27/api
+28672	/home/ryan-ai/hdd_drive/ab27/fx
+4245483520	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T06:13:25+00:00
+/home/ryan-ai/hdd_drive/ab27/api 2065 27525121
+/home/ryan-ai/hdd_drive/ab27/fx 2065 27821328
+/home/ryan-ai/hdd_drive/ab27/w 2065 27525122
+unresolved hardlink groups 0 exceptions {'residual socket file': 2} fd safe True
+27821452 1000 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX/private-network/caller.sock
+27821449 1000 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/ZgIdLX/node-access/local-control.sock
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+Scoped teardown after preservation; final exclusion checked for active IDs/sockets/listeners/mounts, positive private inode matching with fd-relative removal. No retained disposable resources. Reached original 963,764,224 B total. Charged through cleanup 64 min + 8 min 47 s ≈73 min; reserve 1 min report = 74/240.
+2026-12-13T06:13:40+00:00
+unresolved hardlink groups 0 exceptions {'residual socket file': 2} fd safe True
+Removing exact disposable fx 27821328
+absent True
+Removing exact disposable w 27525122
+absent True
+Removing exact disposable api 27525121
+absent True
+2026-12-13T06:13:42+00:00
+963764224	/home/ryan-ai/hdd_drive/ab27

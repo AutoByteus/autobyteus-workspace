@@ -1,0 +1,307 @@
+IMP-13 · 2026-12-13 UTC · E08 pack/read and E09 pinned limactl validate (current Linux x64 build)
+E 92ba78f9c1dff018d72c59878776ee9d3b5502fd over corrected A2 c279b6aa56a791280c6424fb7d74684b047e7d0b.
+W 2f384447f19651b195d1a15367d2edc290a1894b (no W build/test in this round).
+Linux x64 / Node 22.23.2 / env -i / umask 077; E cwd, R=/home/ryan-ai/hdd_drive/ab27/ir004, H=/home/ryan-ai/hdd_drive/ab27.
+Private HOME R/home, LIMA_HOME R/l, TMPDIR/TMP/TEMP R/t, cache R/cache. PATH R/bin, Node 22 bin,
+usr/bin, bin. No install or VM. UTC, load, commands and full outputs retained except process lists,
+terminal sequences and trailing whitespace. Python -B -c monitor is one argument through sys.exit(code);
+it reads /proc/meminfo and checks the output stream, not a VM supervisor.
+W=/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux. E08/E09 Node -e script is the multiline argument before command output.
+Pack SHA-256 f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3.
+E08: exact three-file match, v4 computer-engine 1.0.0, both platforms, localized disclosures and
+unchanged CEL-02 precondition (expression read as text; no W E2E suite or live install).
+E09: four exit=0 results from verified 2.3.1 limactl validate. Uses the actual new packed server
+part, appending only in-memory exports of the two private functions, no proposed YAML modification.
+Run its writer with the actual Linux descriptor and original Ubuntu image under the verified HDD cache.
+Use controlled test directory triples as data, no actual mounts. Fresh and maintenance produce identical
+empty mount descriptions. Grants and changed show different /host/r and /host/w rights with mmap.
+All four inputs and hashes below. This checks generated syntax and comparison, not a live workflow.
+E07 covers the real caller paths with scripted programs. Mac parser, Mac runtime and older Linux 2.3.0
+fixture are not validated here. See implementation handoff for mandatory later older-parser gate.
+
+E08
+2026-12-13T06:41:07Z
+ 06:41:07 up 4 days, 17:02,  1 user,  load average: 0.47, 0.34, 0.32
+92ba78f9c1dff018d72c59878776ee9d3b5502fd
+python3 -B -c import os, sys, subprocess, select, time, re
+p = subprocess.Popen(sys.argv[1:],stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+minimum=10**14
+peak=0
+while True:
+    with open("/proc/meminfo") as f:
+        m={a:int(b)*1024 for a,b,*_ in map(str.split,f) if a in ("MemAvailable:", "SwapFree:", "SwapTotal:")}
+    minimum=min(minimum,m["MemAvailable:"])
+    peak=max(peak,m["SwapTotal:"]-m["SwapFree:"])
+    if peak-5070848 >= 256000000 or minimum < 4000000000:
+        p.terminate()
+        raise SystemExit("STOP: memory or swap: "+str(m))
+    if select.select([p.stdout],[],[],0.1)[0]:
+        chunk=os.read(p.stdout.fileno(),65536)
+        if not chunk: break
+        sys.stdout.buffer.write(chunk); sys.stdout.flush()
+        if re.search(rb"(?m)^\s*not ok |timed out after [0-9]+ ms|I/O error",chunk):
+            if p.poll() is None: p.terminate()
+            raise SystemExit("STOP: unexpected result")
+code=p.wait()
+print("available minimum",minimum,"swap used peak",peak)
+sys.exit(code) node --input-type=module -e
+import { packExtension } from "./scripts/pack.mjs"
+import { readTarGz } from "./scripts/lib/tar-gz.mjs"
+import { readFile } from "node:fs/promises"
+import assert from "node:assert/strict"
+const {file,sha256} = await packExtension("computer-engine",{ outDir: process.env.R + "/pack",expectVersion:"1.0.0" })
+const packageFiles = readTarGz(await readFile(file))
+const manifest = JSON.parse(packageFiles.get("extension.json"))
+assert.equal(manifest.contractVersion,4)
+assert.equal(manifest.provides,"computer-engine")
+assert.deepEqual(manifest.platforms,["darwin-arm64","linux-x64"])
+for (const [name,bytes] of packageFiles) assert.deepEqual(bytes,await readFile("computer-engine/"+name))
+console.log(file,sha256)
+console.log(manifest.id,manifest.version,manifest.contractVersion,manifest.provides,manifest.platforms,[...packageFiles.keys()])
+const cel = await readFile(process.env.W + "/autobyteus-server-ts/tests/e2e/computers/computer-engine-live.e2e.test.ts", "utf8")
+const expected = /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+assert.ok(cel.includes("expect(card!.description).toMatch(" + expected + ");"))
+const checks = {
+  macCEL02: expected.test(manifest.description),
+  enRemoval: /Remove leaves QEMU packages installed\..*uninstall them separately.*distribution’s package manager/.test(manifest.description),
+  zhRemoval: /移除计算机引擎不会卸载 QEMU 软件包。.*发行版的软件包管理器单独卸载/.test(manifest.translations["zh-CN"].description)
+}
+console.log("CEL-02 expression verified from source only:", String(expected))
+console.log(checks)
+assert.deepEqual(checks,{macCEL02:true,enRemoval:true,zhRemoval:true})
+assert.deepEqual([...packageFiles.keys()].sort(),["extension.json","server/index.mjs","ui/index.html"])
+import {createHash} from "node:crypto"
+const hash=bytes=>createHash("sha256").update(bytes).digest("hex")
+assert.equal(hash(await readFile(file)),sha256)
+for (const [name,bytes] of packageFiles) console.log(name,bytes.length,hash(bytes))
+
+/home/ryan-ai/hdd_drive/ab27/ir004/pack/computer-engine-1.0.0.tar.gz f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3
+computer-engine 1.0.0 4 computer-engine [ 'darwin-arm64', 'linux-x64' ] [ 'extension.json', 'server/index.mjs', 'ui/index.html' ]
+CEL-02 expression verified from source only: /about 1 GB.*about 4 GB of disk.*100 GB.*No administrator password/s
+{ macCEL02: true, enRemoval: true, zhRemoval: true }
+extension.json 1612 d01ce093cbd00a6692030753a9035415f080200d405cb316472dd807467ff24e
+server/index.mjs 43085 0ebe39710e1e26993fc978fdf28a7b6a3360037ec54917d8422f2448dd3fcf53
+ui/index.html 1998 ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59
+available minimum 23258333184 swap used peak 5070848
+exit=0
+2026-12-13T06:41:07Z
+
+E09
+2026-12-13T06:41:29Z
+ 06:41:29 up 4 days, 17:02,  1 user,  load average: 0.34, 0.31, 0.32
+92ba78f9c1dff018d72c59878776ee9d3b5502fd
+python3 -B -c import os, sys, subprocess, select, time, re
+p = subprocess.Popen(sys.argv[1:],stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+minimum=10**14
+peak=0
+while True:
+    with open("/proc/meminfo") as f:
+        m={a:int(b)*1024 for a,b,*_ in map(str.split,f) if a in ("MemAvailable:", "SwapFree:", "SwapTotal:")}
+    minimum=min(minimum,m["MemAvailable:"])
+    peak=max(peak,m["SwapTotal:"]-m["SwapFree:"])
+    if peak-5070848 >= 256000000 or minimum < 4000000000:
+        p.terminate()
+        raise SystemExit("STOP: memory or swap: "+str(m))
+    if select.select([p.stdout],[],[],0.1)[0]:
+        chunk=os.read(p.stdout.fileno(),65536)
+        if not chunk: break
+        sys.stdout.buffer.write(chunk); sys.stdout.flush()
+        if re.search(rb"(?m)^\s*not ok |timed out after [0-9]+ ms|I/O error",chunk):
+            if p.poll() is None: p.terminate()
+            raise SystemExit("STOP: unexpected result")
+code=p.wait()
+print("available minimum",minimum,"swap used peak",peak)
+sys.exit(code) node --input-type=module -e
+import { readTarGz } from "./scripts/lib/tar-gz.mjs"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { createHash } from "node:crypto"
+import { execFileSync } from "node:child_process"
+import assert from "node:assert/strict"
+const {R,H} = process.env
+const hash = data => createHash("sha256").update(data).digest("hex")
+const tar = await readFile(R+"/pack/computer-engine-1.0.0.tar.gz")
+assert.equal(hash(tar),"f0605f536c04a2c0c751dbf9c75259d685e96df965ea4f6bca4a18411ff41da3")
+const code = readTarGz(tar).get("server/index.mjs")
+assert.deepEqual(code,await readFile("computer-engine/server/index.mjs"))
+// Only expose the two private functions to this check. No change to either function or YAML.
+const src = code.toString()+"\nexport {vmYaml,mountsOf}"
+const {vmYaml,mountsOf,BUILDS} = await import("data:text/javascript;base64,"+Buffer.from(src).toString("base64"))
+const {pins,vm} = BUILDS["linux-x64"]
+assert.equal(pins.lima.sha256,"7689effbf7725295236084c620d8f6c53e3a5a8d262f14c92fd2e19459e51f13")
+assert.equal(pins.image.sha256,"28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d")
+const ctx = {dir:H, shortDir:R+"/l"}
+const image = {file:pins.image.file,sha256:pins.image.sha256}
+const grant = (name,writable)=>({path:R+"/"+name,writable,mountPoint:(writable?"/host/w":"/host/r")+R+"/"+name})
+const folders = [grant("shared",true),grant("Tax 2025",false),grant("computers",true)]
+for(const f of folders) await mkdir(f.path)
+const changed = [folders[0],grant("Tax 2025",true),folders[2]]
+const seen = new Map()
+for(const [stage,list] of [["fresh",[]],["grants",folders],["changed",changed],["maintenance",[]]]){
+  const yaml = vmYaml(ctx,vm,stage==="fresh"?pins.image:image,list)
+  assert.equal(yaml.match(/^param:/gm)?.length,1)
+  assert.equal(yaml.match(/internal_netplanOptional/g)?.length,1)
+  assert.match(yaml,/^param:\n  internal_netplanOptional: "true"\nhostResolver:$/m)
+  assert.ok(yaml.includes("sha256:"+image.sha256))
+  assert.equal(yaml.split("cache: \"mmap\"").length-1,list.length)
+  const mounts=mountsOf(yaml)
+  assert.notEqual(mounts,null)
+  for(const f of list) assert.ok(mounts.includes("mountPoint: "+JSON.stringify(f.mountPoint)))
+  seen.set(stage,mounts)
+  const output = R+"/"+stage+".yaml"
+  await writeFile(output,yaml,{flag:"wx"})
+  assert.equal(await readFile(output,"utf8"),yaml)
+  console.log(stage,hash(yaml),yaml)
+  execFileSync(R+"/bin/limactl",["validate",output],{cwd:R,stdio:["ignore","inherit","inherit"]})
+  console.log("limactl validate",stage,"exit=0")
+}
+assert.equal(seen.get("fresh")," []\n")
+assert.equal(seen.get("fresh"),seen.get("maintenance"))
+assert.notEqual(seen.get("grants"),seen.get("changed"))
+console.log("verified 4 descriptions, original image, mount boundary and access reversal")
+
+fresh 1d126c885eba5dbd4c769c25e4756299eb9abb261b6f9177655f60a6e3d0527c vmType: qemu
+os: Linux
+arch: x86_64
+cpus: 8
+memory: 15GiB
+disk: 100GiB
+firmware:
+  legacyBIOS: true
+images:
+- location: "/home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img"
+  arch: x86_64
+  digest: "sha256:28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d"
+mountType: 9p
+mounts: []
+containerd: { system: false, user: false }
+ssh:
+  loadDotSSHPubKeys: false
+param:
+  internal_netplanOptional: "true"
+hostResolver:
+  hosts:
+    host.docker.internal: host.lima.internal
+portForwards:
+- guestSocket: /var/run/docker.sock
+  hostSocket: "{{.Dir}}/sock/docker.sock"
+
+time="2026-12-13T06:41:29Z" level=info msg="`/home/ryan-ai/hdd_drive/ab27/ir004/fresh.yaml`: OK"
+limactl validate fresh exit=0
+grants b82e16c1ea34c9575ca3c8fd247b778a4e382f55d885975a172bdb7374145762 vmType: qemu
+os: Linux
+arch: x86_64
+cpus: 8
+memory: 15GiB
+disk: 100GiB
+firmware:
+  legacyBIOS: true
+images:
+- location: "/home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img"
+  arch: x86_64
+  digest: "sha256:28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d"
+mountType: 9p
+mounts:
+- location: "/home/ryan-ai/hdd_drive/ab27/ir004/shared"
+  mountPoint: "/host/w/home/ryan-ai/hdd_drive/ab27/ir004/shared"
+  writable: true
+  9p:
+    cache: "mmap"
+- location: "/home/ryan-ai/hdd_drive/ab27/ir004/Tax 2025"
+  mountPoint: "/host/r/home/ryan-ai/hdd_drive/ab27/ir004/Tax 2025"
+  writable: false
+  9p:
+    cache: "mmap"
+- location: "/home/ryan-ai/hdd_drive/ab27/ir004/computers"
+  mountPoint: "/host/w/home/ryan-ai/hdd_drive/ab27/ir004/computers"
+  writable: true
+  9p:
+    cache: "mmap"
+containerd: { system: false, user: false }
+ssh:
+  loadDotSSHPubKeys: false
+param:
+  internal_netplanOptional: "true"
+hostResolver:
+  hosts:
+    host.docker.internal: host.lima.internal
+portForwards:
+- guestSocket: /var/run/docker.sock
+  hostSocket: "{{.Dir}}/sock/docker.sock"
+
+time="2026-12-13T06:41:29Z" level=info msg="`/home/ryan-ai/hdd_drive/ab27/ir004/grants.yaml`: OK"
+limactl validate grants exit=0
+changed 25b7a56457d1bfeb03feb3a22d44018d2f89127420ad279822bb011ff8c7804d vmType: qemu
+os: Linux
+arch: x86_64
+cpus: 8
+memory: 15GiB
+disk: 100GiB
+firmware:
+  legacyBIOS: true
+images:
+- location: "/home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img"
+  arch: x86_64
+  digest: "sha256:28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d"
+mountType: 9p
+mounts:
+- location: "/home/ryan-ai/hdd_drive/ab27/ir004/shared"
+  mountPoint: "/host/w/home/ryan-ai/hdd_drive/ab27/ir004/shared"
+  writable: true
+  9p:
+    cache: "mmap"
+- location: "/home/ryan-ai/hdd_drive/ab27/ir004/Tax 2025"
+  mountPoint: "/host/w/home/ryan-ai/hdd_drive/ab27/ir004/Tax 2025"
+  writable: true
+  9p:
+    cache: "mmap"
+- location: "/home/ryan-ai/hdd_drive/ab27/ir004/computers"
+  mountPoint: "/host/w/home/ryan-ai/hdd_drive/ab27/ir004/computers"
+  writable: true
+  9p:
+    cache: "mmap"
+containerd: { system: false, user: false }
+ssh:
+  loadDotSSHPubKeys: false
+param:
+  internal_netplanOptional: "true"
+hostResolver:
+  hosts:
+    host.docker.internal: host.lima.internal
+portForwards:
+- guestSocket: /var/run/docker.sock
+  hostSocket: "{{.Dir}}/sock/docker.sock"
+
+time="2026-12-13T06:41:29Z" level=info msg="`/home/ryan-ai/hdd_drive/ab27/ir004/changed.yaml`: OK"
+limactl validate changed exit=0
+maintenance 1d126c885eba5dbd4c769c25e4756299eb9abb261b6f9177655f60a6e3d0527c vmType: qemu
+os: Linux
+arch: x86_64
+cpus: 8
+memory: 15GiB
+disk: 100GiB
+firmware:
+  legacyBIOS: true
+images:
+- location: "/home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img"
+  arch: x86_64
+  digest: "sha256:28e6cfe70a195c262710462f8047639f7948b48adcb4a3f1417fe1a53850ab6d"
+mountType: 9p
+mounts: []
+containerd: { system: false, user: false }
+ssh:
+  loadDotSSHPubKeys: false
+param:
+  internal_netplanOptional: "true"
+hostResolver:
+  hosts:
+    host.docker.internal: host.lima.internal
+portForwards:
+- guestSocket: /var/run/docker.sock
+  hostSocket: "{{.Dir}}/sock/docker.sock"
+
+time="2026-12-13T06:41:29Z" level=info msg="`/home/ryan-ai/hdd_drive/ab27/ir004/maintenance.yaml`: OK"
+limactl validate maintenance exit=0
+verified 4 descriptions, original image, mount boundary and access reversal
+available minimum 23290089472 swap used peak 5070848
+exit=0
+2026-12-13T06:41:29Z

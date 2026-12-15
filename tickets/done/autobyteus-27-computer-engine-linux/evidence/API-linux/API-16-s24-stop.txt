@@ -1,0 +1,97 @@
+API-16 DEC-024 | 2026-12-13 UTC | W a1f39bf234 + record 958235f945 | inert only
+First pair preg only; gactive/pactive/greg withheld. No product, network or VM.
+2026-12-13T09:36:27+00:00
+ 10:36:27 up 4 days, 19:57,  1 user,  load average: 0.67, 0.28, 0.21
+  8:17  /dev/sdb1
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66845745152 399238647808  15% /home/ryan-ai/hdd_drive
+1000 2065 775 /home/ryan-ai/hdd_drive/ab27
+downloads
+MemAvailable:   22474016 kB
+SwapTotal:       8388604 kB
+SwapFree:        8383652 kB
+/usr/bin/systemd-run
+user bus socket present
+777 0 /usr/bin/cat
+777 0 /usr/bin/python3
+v2
+958235f945 Record incoming testing guidance and Linux refresh plan
+1000 2065 28704769 700
+2026-12-13T09:36:38+00:00
+syntax checked
+disjoint slots: 7 x 29+32, maximum index 252
+f762aacf8c057a35fcd6d0ed95ce4e0e529418a57f0fb771caea7e58e2239c2e  bound.py
+1000 2065 28704769 700 4096 .
+1000 2065 28704770 600 11437 bound.py
+1000 2065 28704774 600 4096 gactive
+1000 2065 28704772 600 4096 greg
+1000 2065 28704773 600 4096 pactive
+1000 2065 28704771 600 4096 preg
+32768	.
+2026-12-13T09:38:26+00:00
+
+Cwd /home/ryan-ai/hdd_drive/ab27/s24; clean foreground commands.
+Guard session 35473: set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:11437;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py g preg ab27-f762aacf-0938-preg.scope
+Primary: set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:11437;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/bin/systemd-run --user --scope --quiet --collect --unit=ab27-f762aacf-0938-preg.scope /usr/bin/env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py p preg ab27-f762aacf-0938-preg.scope
+Primary foreground status 51 (planned)
+{"utc":"2026-12-13T09:38:41.454+00:00","ns":417607373787621,"event":"armed","case":"preg","side":"p","pid":1007166,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-f762aacf-0938-preg.scope","inode":1850047,"c":1007229,"peer":1007102}
+{"utc":"2026-12-13T09:38:41.479+00:00","ns":417607398068568,"event":"planned-foreground-exit","case":"preg","side":"p","pid":1007166,"code":51}
+Guard foreground status 1 (unexpected, immediately stopped)
+{"utc":"2026-12-13T09:38:41.008+00:00","ns":417606927577927,"event":"guard-ready","case":"preg","side":"g","pid":1007102,"avail":22942048256,"swap":5070848,"peak":963796992}
+{"utc":"2026-12-13T09:38:41.455+00:00","ns":417607374283513,"event":"armed","case":"preg","side":"g","pid":1007102,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-f762aacf-0938-preg.scope","inode":1850047,"c":1007229,"peer":1007166}
+{"utc":"2026-12-13T09:38:41.479+00:00","ns":417607398770772,"event":"SURVIVING-ALERT","case":"preg","side":"g","pid":1007102,"det":417607398463174,"cancel":417607398464274,"term":[417607398616711,417607398748243],"targets":[1007233,1007235]}
+{"utc":"2026-12-13T09:38:41.482+00:00","ns":417607401638147,"event":"STOP","case":"preg","side":"g","pid":1007102,"error":"TypeError(\"dict() got multiple values for keyword argument 'ns'\")","roles":[1007166,1007102,1007229,1007230,1007232,1007233,1007235]}
+Traceback (most recent call last):
+  File "/home/ryan-ai/hdd_drive/ab27/s24/bound.py", line 273, in <module>
+    try:main()
+        ~~~~^^
+  File "/home/ryan-ai/hdd_drive/ab27/s24/bound.py", line 272, in main
+    alert('TERMINAL',**details())
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ryan-ai/hdd_drive/ab27/s24/bound.py", line 54, in alert
+    def alert(name,**kw):print(json.dumps(dict(utc=utc(),ns=t(),event=name,case=case,side=side,pid=os.getpid(),**kw),separators=(',',':')),flush=True)
+                                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 'ns'
+
+Scoped teardown and pre-existing in-run memory map on disk (outer platform parent numbers redacted; no inquiry into them).
+2026-12-13T09:38:52+00:00
+scope absent
+mapped events [0, 5070848, 1797155160, 2, 1850047, 417607396777428, 417607398461163, 417607399280620, 963796992, 417607401487529, 1007231, 1007234, 417607387559457, 0, 417607382148112, 417607393523627, 417607398473401]
+1 [1007166, 41760724, 417607369732640, 417607373731380, 417607383941348, 0, 0, 0, 0, 0, 0, 417607398043153, 22937763840, 5070848, 417607396781255, 2195381, 21, 417607395530504, 0, 0, 0, 0, 0, 0, <outer>, 417607395529028, 1007166, 1007166, 1850047]
+2 [1007102, 41760682, 417606927564353, 417607374260095, 417607383929519, 417607395781739, 417607398463174, 417607398464274, 417607398616711, 417607398748243, 417607398753382, 0, 22937763840, 5070848, 417607401174350, 2157638, 303, 0, 0, 0, 0, 0, 417607401171818, 417607401621037, <outer>, 417607395780099, 1007102, 1007102, 1850047]
+3 [1007229, 41760737, 417607373089151, 417607374439366, 0, 0, 0, 0, 0, 0, 0, 0, 22937763840, 5070848, 417607399134540, 1852761, 27, 0, 0, 0, 0, 0, 0, 0, 1007166, 0, 1007166, 1007166, 0]
+4 [1007230, 41760737, 417607375834129, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5250070, 417607387380709, 417607387400428, 128, 417607385634577, 0, 0, 1007229, 417607378364611, 1007230, 1007230, 1850047]
+5 [1007232, 41760737, 417607380422561, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5250076, 417607387411781, 417607387421146, 128, 417607387048327, 0, 0, 1007231, 417607382396147, 1007232, 1007232, 1850047]
+6 [1007233, 41760738, 417607388873774, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5243559, 417607398865267, 417607398886651, 113, 0, 0, 0, 1007229, 417607390071651, 1007233, 1007233, 1850047]
+7 [1007235, 41760739, 417607391880511, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5243565, 417607399108925, 417607399122122, 113, 0, 0, 0, 1007234, 417607393709051, 1007235, 1007235, 1850047]
+1007166 absent
+1007102 absent
+1007229 absent
+1007230 absent
+1007232 absent
+1007233 absent
+1007235 absent
+1007231 absent
+1007234 absent
+1000 2065 28704769 700 4096 .
+1000 2065 28704770 600 11437 bound.py
+1000 2065 28704774 600 4096 gactive
+1000 2065 28704772 600 4096 greg
+1000 2065 28704773 600 4096 pactive
+1000 2065 28704771 600 4096 preg
+da6b82847b91653d62547ab650fea0bbe0aba661a2a7b964ad6c359b36df5b91  preg
+32768	.
+2026-12-13T09:38:52+00:00
+
+Mapped events, monotonic ns unless noted: [unused, swap_used_B baseline, hard reserve epoch_s, stage, scope inode, loss request, dispatcher refusal, child receipt, aggregate_B, finish before print, intermediate pid1, intermediate pid2, first quiescence, unused, intermediate1 wait0, intermediate2 wait0, subreaper reparented].
+Role rows: 1 primary, 2 guard, 3 child subreaper, 4/5 first cat job/helper, 6/7 second cat job/helper. [pid,birth_ticks,ready,armed,ack1,ack2,detect,cancel,TERMjob,TERMhelper,alert,intent,min_available_B,max_swap_B,last_sample,max_gap_ns,count,withheld_ack_or_pipe_inode,observed_exit,reaped,128+waitstatus_exitcode,action,quiet,error,original_parent,adopt_or_pin,pgid,sid,scope_inode]. Zero denotes unset (including second generation action). Child code 128 means clean, 113 means SIGTERM. Native /usr/bin/cat helper first forked by intermediate, setsid then adopted by subreaper; data via private pipes. Only scoped children with stable verified parent, UID, start ticks, executable and cwd, scope inode, session and pipe inode were individually signalled by pinned pidfds. No group action. Foreground voluntary primary loss after both pinned but primary withheld second-generation ACK. Reaper remained parent of jobs while itself reparented. No independent wait status for the orphaned reaper; its mapped child statuses, receipt marker, pidfd exit seen by surviving guard, then scope absent. No printed TERMINAL JSON; not a passing proof.
+After preservation and repeat exact inode/UID/mode/link checks, only five owned single-link files unlinked, empty directory removed.
+s24 removed; pre-existing downloads untouched
+2026-12-13T09:39:06+00:00
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

@@ -1,0 +1,55 @@
+API-11b | W 83ff948238 E 93885237a9 | DEC-019 retry | preflight and local descriptor SHA-256 verification; archive and dependencies same selection as API-16-preflight.txt, no installation.
+2026-12-13T06:05:34+00:00
+f: /home/ryan-ai/hdd_drive/ab27
+drwxr-xr-x root    root    /
+drwxr-xr-x root    root    home
+drwxr-x--- ryan-ai ryan-ai ryan-ai
+drwxr-xr-x ryan-ai ryan-ai hdd_drive
+drwxrwxr-x ryan-ai ryan-ai ab27
+/dev/sdb1 ext4   8:17
+/dev/sdc2 ext4   8:34
+1000 d /home/ryan-ai/hdd_drive/ab27
+1000 d /home/ryan-ai/hdd_drive/ab27/downloads
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/lima-2.3.1-Linux-x86_64.tar.gz
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/ubuntu-26.04-server-cloudimg-amd64-20261129.img
+1000 f /home/ryan-ai/hdd_drive/ab27/downloads/docker-29.10.2-linux-x86_64.tgz
+963764224	/home/ryan-ai/hdd_drive/ab27
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66474082304 399610310656  15% /home/ryan-ai/hdd_drive
+/usr/bin/qemu-system-x86_64
+/usr/bin/ssh
+ 07:05:34 up 4 days, 16:27,  1 user,  load average: 0.19, 0.19, 0.27
+8
+MemTotal: 32513863680 bytes
+MemAvailable: 23402373120 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 8584859648 bytes
+KVM usable, no active QEMU, pnpm, limactl, vitest or tsc
+docker-29.10.2-linux-x86_64.tgz: OK
+lima-2.3.1-Linux-x86_64.tar.gz: OK
+ubuntu-26.04-server-cloudimg-amd64-20261129.img: OK
+2026-12-13T06:05:38+00:00
+2026-12-13T06:05:45+00:00
+1000 2065 27525121 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 27525122 700 /home/ryan-ai/hdd_drive/ab27/w
+1085624320	/home/ryan-ai/hdd_drive/ab27
+3106340864	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T06:07:05+00:00
+2026-12-13T06:07:08+00:00
+/home/ryan-ai/hdd_drive/ab27/api owned, internal symlinks 0 scratch .bin shims relocated 0
+/home/ryan-ai/hdd_drive/ab27/w owned, internal symlinks 5119 scratch .bin shims relocated 497
+proposed bytes 69 107 98
+v22.23.2
+10.28.2
+3107201024	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T06:07:09+00:00
+06:07:13 UTC $A/api/bin/clean pnpm -C autobyteus-server-ts build, same isolated wrapper as API-03c-build.txt; exit 0.
+AgentFactory (Singleton) initialized.
+(node:921799) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+2026-12-13T06:07:46+00:00
+3156914176	/home/ryan-ai/hdd_drive/ab27
+
+Supervisor SHA-256 f90a4e1169c8ead7edfeab1f8f7e3159fa7e1c94616dba36da3e628ca16653de; syntax compiled. SKL-L1,L2 only. Prior API-16-preflight.txt envelope: 3.16 GB stable, +4 GB engine, 1.2 GB compressed and 5 GB unpacked desktop, 3 GB extra disk growth and 2 GB tool reserve, 18.4 GB combined. Stop at 22 GB, no archive or node overlay. Monitor before launch, one baseline, measured swap growth >=256,000,000 B stops; ≥5 GB reserve above VM at launch. Hard time ceiling 09:00:55 UTC with 08:45 UTC supervisor reserve. API-11b-supervisor.txt contains launch.

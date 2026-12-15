@@ -1,0 +1,279 @@
+Check: IMP-28 (IR-007) SR-037 test cases against the source before the change (expected to fail)
+Command: cd autobyteus-server-ts && node node_modules/vitest/vitest.mjs run tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts --no-watch
+Commit: 3df6e4fab7 plus uncommitted:  M autobyteus-server-ts/tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts 
+Environment: Linux x64, Node 22.23.2; env -i, private HOME and TMPDIR under /home/ryan-ai/hdd_drive/ab27/ir007
+Date (UTC, run finished): 2026-12-14T14:41Z
+Exit: 1
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+ ❯ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts (37 tests | 4 failed) 2383ms
+     ✓ NAS-48 AC-004 a grant from B pairs A and B at once: both store the other's key, relation own; signed requests work both ways 128ms
+     ✓ NAS-48 a grant works once; a used, expired, unknown or other-machine grant is refused and nothing is stored 232ms
+     ✓ NAS-46 a host pairs its computer's node: that node names it `host`, the host saves it marked `computer` 92ms
+     ✓ refuses another node answering at the address, and pairing with this node itself 3ms
+     ✓ contract §2: B keeps the first offered address that answers as A, skipping one that does not answer or answers as another node 99ms
+     × contract §2: when A answers at none of its addresses, B refuses and stores nothing; the grant stays unused 15ms
+     ✓ CR-002 one click: A pairs at the first of the window's address and B's own addresses that answers as B 84ms
+     ✓ NAS-53 CR-001 a node held with a key is not taken over: another key is refused with or without a grant, no pending request; the same key pairs again  303ms
+     ✓ NAS-23 Pair again: a pair made before node keys is replaced in place, its name kept 125ms
+     ✓ NAS-49 AC-005 AC-007 Pair waits for the other owner; Accept stores both sides as teammates after A confirms 119ms
+     ✓ AC-005 Reject: A shows declined and nothing is stored; Cancel: a later Accept is refused and B keeps nothing 147ms
+     ✓ NAS-50 an acceptance or rejection this node did not ask for is refused, and nothing is stored 2ms
+     ✓ NAS-51 a forged acceptance naming A's request is not confirmed by the node A asked: nothing stored, the real Accept still works 92ms
+     ✓ keeps at most 20 pending requests, one per asking node: a repeat replaces it and the oldest is dropped 6ms
+     ✓ NAS-52 AC-008 Unpair tells the other node with a signed message; both records are gone and requests are refused 186ms
+     ✓ an unreachable peer is still unpaired here; its own record stays until its next request is refused 136ms
+     ✓ an unsigned unpaired or pair-confirm is not taken (the routes are PEER; the handlers need the peer identity) 1ms
+     ✓ one click for an own node: A asks B through its relay and offers only its private address; B reaches A back through its relay; both records keep the other's machine and account 112ms
+     ✓ PC-F2 one click with a machine, where the window and the grant name only plain addresses: A asks first at B's private address from its own machine list, through its relay; both records keep the machine 98ms
+     ✓ someone else's node: Pair, then their Accept, both over the private network; the records say who added the machine 99ms
+     ✓ refuses pairing over the private network while this node has not joined it, or with a machine the network does not list; nothing is sent 2ms
+     ✓ one click at a VPN address: both records keep the routed provider without a machine, and signed requests work both ways 98ms
+     ✓ Pair and Accept over the VPN: the waiting request and both records name the routed provider 105ms
+     ✓ a pair at an address outside the VPN, while Your VPN is in use, records no provider (reached by plain address) 81ms
+     ✓ B's 409 names each offered address with the probe's own code, reason and message, over the private network too 2ms
+     × CR27-003: only a grant holder learns why; a request-ID pair gets the fixed answer, on any connection, and nothing is kept 3ms
+     ✓ a grant that is not valid here is refused before any address is asked 1ms
+     ✓ A takes the other node's code and entries, cutting a long message and dropping an unknown reason or field 2ms
+     ✓ A drops `addresses` that are not an array, and keeps the refusal and its code 1ms
+     ✓ A drops `addresses` that are an object, and keeps the refusal and its code 1ms
+     ✓ A drops `addresses` that are 17 entries, and keeps the refusal and its code 1ms
+     ✓ A drops `addresses` that are an entry that is no object, and keeps the refusal and its code 1ms
+     ✓ A drops `addresses` that are an entry without a message string, and keeps the refusal and its code 1ms
+     ✓ A drops `addresses` that are an entry without an address string, and keeps the refusal and its code 1ms
+     × one entry with the unknown code PEER_ON_FIRE drops `addresses`; the refusal keeps its code and message 1ms
+     × one entry with the unknown code constructor drops `addresses`; the refusal keeps its code and message 1ms
+     ✓ A drops a code that is no short string, and a refusal without a body still reads as refused 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > contract §2: when A answers at none of its addresses, B refuses and stores nothing; the grant stays unused
+AssertionError: expected RemoteCollaborationSettingsError: This no… { …(2) } to match object { code: 'PEER_PAIRING_REFUSED', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
++ RemoteCollaborationSettingsError {
+    "code": "PEER_PAIRING_REFUSED",
+-   "message": "This node reaches the asking node at none of the addresses it gave.",
+  }
+
+ ❯ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts:218:19
+    216|     // Without a grant the other node says only that it did not reach …
+    217|     const asked = await a.pairing.pair({ address: b.address }).catch((…
+    218|     expect(asked).toMatchObject({ code: "PEER_PAIRING_REFUSED", messag…
+       |                   ^
+    219|     expect((asked as RemoteCollaborationSettingsError).details).toStri…
+    220|     expect([...await a.peers.list(), ...await b.peers.list(), ...b.pai…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > CR27-003: only a grant holder learns why; a request-ID pair gets the fixed answer, on any connection, and nothing is kept
+AssertionError: expected { status: 409, answer: { …(3) } } to strictly equal { status: 409, answer: { …(2) } }
+
+- Expected
++ Received
+
+  {
+    "answer": {
++     "addresses": [
++       {
++         "address": "http://slow:1",
++         "code": "PEER_UNREACHABLE",
++         "message": "http://slow:1 could not be reached: it did not answer in time.",
++         "reason": "timeout",
++       },
++       {
++         "address": "http://another:1",
++         "code": "PEER_IDENTITY_MISMATCH",
++         "message": "A different node answered at http://another:1.",
++       },
++     ],
+      "code": "PAIR_ADDRESS_UNREACHABLE",
+-     "message": "This node reaches the asking node at none of the addresses it gave.",
++     "message": "This node reaches the asking node at none of the addresses it gave: http://slow:1 could not be reached: it did not answer in time.; A different node answered at http://another:1.",
+    },
+    "status": 409,
+  }
+
+ ❯ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts:513:89
+    511|     } });
+    512|     for (const caller of [null, { provider: TS, machine: "machine-alph…
+    513|       await expect(b.pairing.receivePair({ ...asks, requestId: "r".rep…
+       |                                                                                         ^
+    514|         code: "PAIR_ADDRESS_UNREACHABLE", message: "This node reaches …
+    515|       } });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > one entry with the unknown code PEER_ON_FIRE drops `addresses`; the refusal keeps its code and message
+AssertionError: expected { address: 'http://other:1', …(2) } to strictly equal { address: 'http://other:1', …(1) }
+
+- Expected
++ Received
+
+  {
+    "address": "http://other:1",
++   "addresses": [
++     {
++       "address": "http://x:1",
++       "code": "PEER_UNREACHABLE",
++       "message": "late",
++       "reason": "timeout",
++     },
++     {
++       "address": "http://x:1",
++       "code": "PEER_ON_FIRE",
++       "message": "late",
++       "reason": "timeout",
++     },
++   ],
+    "refusedCode": "PAIR_ADDRESS_UNREACHABLE",
+  }
+
+ ❯ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts:571:29
+    569|     const refusal = await refusalFrom({ code: "PAIR_ADDRESS_UNREACHABL…
+    570|     expect(refusal.message).toBe("No.");
+    571|     expect(refusal.details).toStrictEqual({ address: "http://other:1",…
+       |                             ^
+    572|   });
+    573|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > one entry with the unknown code constructor drops `addresses`; the refusal keeps its code and message
+AssertionError: expected { address: 'http://other:1', …(2) } to strictly equal { address: 'http://other:1', …(1) }
+
+- Expected
++ Received
+
+  {
+    "address": "http://other:1",
++   "addresses": [
++     {
++       "address": "http://x:1",
++       "code": "PEER_UNREACHABLE",
++       "message": "late",
++       "reason": "timeout",
++     },
++     {
++       "address": "http://x:1",
++       "code": "constructor",
++       "message": "late",
++       "reason": "timeout",
++     },
++   ],
+    "refusedCode": "PAIR_ADDRESS_UNREACHABLE",
+  }
+
+ ❯ tests/unit/remote-collaboration/remote-collaboration/peer-pairing.test.ts:571:29
+    569|     const refusal = await refusalFrom({ code: "PAIR_ADDRESS_UNREACHABL…
+    570|     expect(refusal.message).toBe("No.");
+    571|     expect(refusal.details).toStrictEqual({ address: "http://other:1",…
+       |                             ^
+    572|   });
+    573|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 33 passed (37)
+   Start at  15:41:03
+   Duration  42.95s (transform 303ms, setup 198ms, import 262ms, tests 2.38s, environment 0ms)
+

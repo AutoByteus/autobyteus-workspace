@@ -1,0 +1,157 @@
+API-16 DEC-024 | W ece2005c83 | corrected timeline and encoder | 2026-12-13 UTC
+Private inert proof; no product, VM, download or network. Cwd /home/ryan-ai/hdd_drive/ab27/s24b.
+2026-12-13T09:39:50+00:00
+ 10:39:50 up 4 days, 20:01,  1 user,  load average: 0.29, 0.36, 0.26
+  8:17  /dev/sdb1
+Filesystem        1B-blocks        Used    Available Use% Mounted on
+/dev/sdb1      491106508800 66845921280 399238471680  15% /home/ryan-ai/hdd_drive
+1000 2065 775 /home/ryan-ai/hdd_drive/ab27
+downloads
+MemAvailable:   22662028 kB
+SwapTotal:       8388604 kB
+SwapFree:        8383652 kB
+user bus socket present
+ece2005c83 Limit DEC-024 correction to terminal event formatting and inert proof
+1000 2065 28704769 700
+2026-12-13T09:39:53+00:00
+syntax checked
+disjoint slots: 7 x 29+32, maximum index 252
+7376039d725b99734ea5235b497ebca1d22488530737f5d82e2a170741238707  bound.py
+1000 2065 28704769 700 4096 .
+1000 2065 28704770 600 13148 bound.py
+1000 2065 28704774 600 4096 gactive
+1000 2065 28704772 600 4096 greg
+1000 2065 28704773 600 4096 pactive
+1000 2065 28704771 600 4096 preg
+36864	.
+2026-12-13T09:40:09+00:00
+PRECHECK (synthetic only, no scope): reserved fields disjoint; ns and timeline separate; exact round trips including wait statuses, errors, identities and event times: guard-ready, armed, planned-foreground-exit, SURVIVING-ALERT, STOP, TERMINAL
+
+Case preg · guard session 26493, independent primary foreground.
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py g preg ab27-7376039d-0940-preg.scope
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/bin/systemd-run --user --scope --quiet --collect --unit=ab27-7376039d-0940-preg.scope /usr/bin/env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py p preg ab27-7376039d-0940-preg.scope
+Primary foreground exit 51
+{"utc":"2026-12-13T09:40:13.425+00:00","ns":417699344136159,"event":"armed","case":"preg","side":"p","pid":1009117,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-preg.scope","inode":1850526,"c":1009180,"peer":1009054}
+{"utc":"2026-12-13T09:40:13.446+00:00","ns":417699365240719,"event":"planned-foreground-exit","case":"preg","side":"p","pid":1009117,"code":51}
+Guard foreground exit 0
+{"utc":"2026-12-13T09:40:12.983+00:00","ns":417698902443558,"event":"guard-ready","case":"preg","side":"g","pid":1009054,"avail":23162417152,"swap":5070848,"peak":963801088}
+{"utc":"2026-12-13T09:40:13.425+00:00","ns":417699344290341,"event":"armed","case":"preg","side":"g","pid":1009054,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-preg.scope","inode":1850526,"c":1009180,"peer":1009117}
+{"utc":"2026-12-13T09:40:13.447+00:00","ns":417699366061872,"event":"SURVIVING-ALERT","case":"preg","side":"g","pid":1009054,"det":417699365651403,"cancel":417699365652924,"term":[417699365867804,417699366042224],"targets":[1009184,1009186]}
+{"utc":"2026-12-13T09:40:13.449+00:00","ns":417699368576936,"event":"TERMINAL","case":"preg","side":"g","pid":1009054,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-preg.scope","inode":1850526,"timeline":[417699355997608,417699365159881,417699365658982,417699365674480,417699366551674,417699368525150],"children":{"4":[1009181,41769934,1009180,1009181,1009181,417699345815996,1850526,417699347016064,417699354103839,417699355850424,417699355883665,0],"5":[1009183,41769934,1009182,1009183,1009183,417699348715596,1850526,417699350786582,417699355520894,417699355898697,417699355908534,0],"6":[1009184,41769935,1009180,1009184,1009184,417699357099404,1850526,417699358229514,0,417699366107248,417699366129666,-15],"7":[1009186,41769935,1009185,1009186,1009186,417699360164440,1850526,417699361929161,0,417699366380482,417699366393446,-15]},"intermediate":[1009182,417699350515523,1009185,417699361760685],"controller":{"1":[1009117,41769922,417699340423016,417699344096025,417699352409940,0,417699363967543,417699365214829,0,0,0,0,0,0,19,1987699,23155449856,5070848],"2":[1009054,41769880,417698902429752,417699344275497,417699352565654,417699364140739,0,0,417699365651403,417699365652924,417699365867804,417699366042224,417699366047809,417699368279885,302,2282975,23155449856,5070848],"3":[1009180,41769934,417699343351764,417699344628334,0,0,0,0,0,0,0,0,0,0,25,1781068,23155449856,5070848]},"aggregate":963801088}
+Post-check (read only)
+2026-12-13T09:40:26+00:00
+1009117 absent
+1009054 absent
+1009180 absent
+1009181 absent
+1009183 absent
+1009184 absent
+1009186 absent
+1009182 absent
+1009185 absent
+private scope absent
+36864	.
+After both completed with expected statuses and independent terminal receipt, outer command selection guard stopped before automated post-check: ASCII whitelist omitted @ in user@1000.service. Reported immediately. Above exact scoped check manual, all nine absent, scope absent, no other test executed at this checkpoint.
+
+SD authorized remaining three cases only. Exact equality with '/user.slice/user-1000.slice/user@1000.service/app.slice/' + preassigned name. No replay. Same private leaf:
+1000 2065 28704769 700 4096 .
+1000 2065 28704770 600 13148 bound.py
+1000 2065 28704774 600 4096 gactive
+1000 2065 28704772 600 4096 greg
+1000 2065 28704773 600 4096 pactive
+1000 2065 28704771 600 4096 preg
+7376039d725b99734ea5235b497ebca1d22488530737f5d82e2a170741238707  bound.py
+36864	.
+2026-12-13T09:40:49+00:00
+
+Case greg · guard session 7634, independent primary foreground.
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py g greg ab27-7376039d-0940-greg.scope
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/bin/systemd-run --user --scope --quiet --collect --unit=ab27-7376039d-0940-greg.scope /usr/bin/env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py p greg ab27-7376039d-0940-greg.scope
+Primary foreground exit 0
+{"utc":"2026-12-13T09:40:58.423+00:00","ns":417744342441596,"event":"armed","case":"greg","side":"p","pid":1010239,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-greg.scope","inode":1850831,"c":1010302,"peer":1010176}
+{"utc":"2026-12-13T09:40:58.447+00:00","ns":417744365896597,"event":"SURVIVING-ALERT","case":"greg","side":"p","pid":1010239,"det":417744365564410,"cancel":417744365565933,"term":[417744365725097,417744365866211],"targets":[1010306,1010308]}
+{"utc":"2026-12-13T09:40:58.448+00:00","ns":417744367179246,"event":"TERMINAL","case":"greg","side":"p","pid":1010239,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-greg.scope","inode":1850831,"timeline":[417744355450215,417744364424780,417744365586804,0,417744366436995,417744367134121],"children":{"4":[1010303,41774434,1010302,1010303,1010303,417744344217681,1850831,417744345368853,417744353565503,417744355306189,417744355325241,0],"5":[1010305,41774434,1010304,1010305,1010305,417744347202650,1850831,417744349090490,417744354953479,417744355341911,417744355352012,0],"6":[1010306,41774435,1010302,1010306,1010306,417744356526698,1850831,417744357683070,0,417744365991289,417744366022387,-15],"7":[1010308,41774435,1010307,1010308,1010308,417744359483284,1850831,417744361348659,0,417744366262762,417744366276291,-15]},"intermediate":[1010304,417744348852103,1010307,417744361178386],"controller":{"1":[1010239,41774422,417744338771653,417744342400180,417744350658470,417744363436084,0,0,417744365564410,417744365565933,417744365725097,417744365866211,417744365876538,417744366949752,23,1921415,23067131904,5070848],"2":[1010176,41774380,417743904096023,417744342929345,417744351037699,0,417744363396916,417744364650703,0,0,0,0,0,0,297,2237414,23067131904,5070848],"3":[1010302,41774434,417744341717822,417744342993778,0,0,0,0,0,0,0,0,0,0,26,1760917,23067131904,5070848]},"aggregate":963801088}
+Guard foreground exit 52
+{"utc":"2026-12-13T09:40:57.985+00:00","ns":417743904109579,"event":"guard-ready","case":"greg","side":"g","pid":1010176,"avail":23071440896,"swap":5070848,"peak":963801088}
+{"utc":"2026-12-13T09:40:58.424+00:00","ns":417744342945095,"event":"armed","case":"greg","side":"g","pid":1010176,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-greg.scope","inode":1850831,"c":1010302,"peer":1010239}
+{"utc":"2026-12-13T09:40:58.445+00:00","ns":417744364668565,"event":"planned-foreground-exit","case":"greg","side":"g","pid":1010176,"code":52}
+Post-check (read only)
+2026-12-13T09:40:58+00:00
+1010239 absent
+1010176 absent
+1010302 absent
+1010303 absent
+1010305 absent
+1010306 absent
+1010308 absent
+1010304 absent
+1010307 absent
+private scope absent
+36864	.
+
+Case pactive · guard session 16806, independent primary foreground.
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py g pactive ab27-7376039d-0940-pactive.scope
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/bin/systemd-run --user --scope --quiet --collect --unit=ab27-7376039d-0940-pactive.scope /usr/bin/env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py p pactive ab27-7376039d-0940-pactive.scope
+Primary foreground exit 51
+{"utc":"2026-12-13T09:40:59.144+00:00","ns":417745062913760,"event":"armed","case":"pactive","side":"p","pid":1010494,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-pactive.scope","inode":1850875,"c":1010557,"peer":1010431}
+{"utc":"2026-12-13T09:40:59.169+00:00","ns":417745088303984,"event":"planned-foreground-exit","case":"pactive","side":"p","pid":1010494,"code":51}
+Guard foreground exit 0
+{"utc":"2026-12-13T09:40:58.697+00:00","ns":417744616426187,"event":"guard-ready","case":"pactive","side":"g","pid":1010431,"avail":23094865920,"swap":5070848,"peak":963801088}
+{"utc":"2026-12-13T09:40:59.144+00:00","ns":417745063126813,"event":"armed","case":"pactive","side":"g","pid":1010431,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-pactive.scope","inode":1850875,"c":1010557,"peer":1010494}
+{"utc":"2026-12-13T09:40:59.170+00:00","ns":417745089101244,"event":"SURVIVING-ALERT","case":"pactive","side":"g","pid":1010431,"det":417745088767488,"cancel":417745088768908,"term":[417745088932859,417745089081236],"targets":[1010561,1010563]}
+{"utc":"2026-12-13T09:40:59.172+00:00","ns":417745091585189,"event":"TERMINAL","case":"pactive","side":"g","pid":1010431,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-pactive.scope","inode":1850875,"timeline":[417745076444130,417745088177293,417745088787079,417745088798399,417745089623926,417745091541240],"children":{"4":[1010558,41774506,1010557,1010558,1010558,417745064975608,1850875,417745066186568,417745074567746,417745076301663,417745076320339,0],"5":[1010560,41774506,1010559,1010560,1010560,417745068310925,1850875,417745070113661,417745075989286,417745076336791,417745076346622,0],"6":[1010561,41774507,1010557,1010561,1010561,417745077505448,1850875,417745078644750,417745086776556,417745089186653,417745089203797,-15],"7":[1010563,41774507,1010562,1010563,1010563,417745080432435,1850875,417745082316839,417745088175233,417745089428514,417745089444672,-15]},"intermediate":[1010559,417745069892622,1010562,417745082129530],"controller":{"1":[1010494,41774494,417745058770360,417745062867690,417745072095918,417745084202815,0,417745088271074,0,0,0,0,0,0,21,2398527,23109373952,5070848],"2":[1010431,41774452,417744616413241,417745063107181,417745072095997,417745084202934,0,0,417745088767488,417745088768908,417745088932859,417745089081236,417745089087298,417745091336026,300,2709388,23094415360,5070848],"3":[1010557,41774506,417745062226116,417745063557338,0,0,0,0,0,0,0,0,0,0,30,1948658,23109373952,5070848]},"aggregate":963801088}
+Post-check (read only)
+2026-12-13T09:40:59+00:00
+1010494 absent
+1010431 absent
+1010557 absent
+1010558 absent
+1010560 absent
+1010561 absent
+1010563 absent
+1010559 absent
+1010562 absent
+private scope absent
+36864	.
+
+Case gactive · guard session 60263, independent primary foreground.
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py g gactive ab27-7376039d-0940-gactive.scope
+set -eu;umask 077;test "$(realpath -e .)" = "/home/ryan-ai/hdd_drive/ab27/s24b";test "$(stat -c "%u:%d:%i:%a" .)" = 1000:2065:28704769:700;test "$(stat -c "%u:%d:%i:%a:%s" bound.py)" = 1000:2065:28704770:600:13148;exec env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus /usr/bin/systemd-run --user --scope --quiet --collect --unit=ab27-7376039d-0940-gactive.scope /usr/bin/env -i HOME="$PWD" TMPDIR="$PWD" TEMP="$PWD" TMP="$PWD" PATH=/usr/bin:/bin LANG=C /usr/bin/python3 -I -B bound.py p gactive ab27-7376039d-0940-gactive.scope
+Primary foreground exit 0
+{"utc":"2026-12-13T09:40:59.873+00:00","ns":417745792048746,"event":"armed","case":"gactive","side":"p","pid":1010749,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-gactive.scope","inode":1850919,"c":1010815,"peer":1010686}
+{"utc":"2026-12-13T09:40:59.902+00:00","ns":417745821121532,"event":"SURVIVING-ALERT","case":"gactive","side":"p","pid":1010749,"det":417745820750404,"cancel":417745820752570,"term":[417745820934736,417745821091710],"targets":[1010819,1010821]}
+{"utc":"2026-12-13T09:40:59.903+00:00","ns":417745822424985,"event":"TERMINAL","case":"gactive","side":"p","pid":1010749,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-gactive.scope","inode":1850919,"timeline":[417745806556644,417745818665630,417745820755157,0,417745821630819,417745822379662],"children":{"4":[1010816,41774579,1010815,1010816,1010816,417745794996035,1850919,417745796172324,417745804520794,417745806360975,417745806384418,0],"5":[1010818,41774579,1010817,1010818,1010818,417745797945013,1850919,417745799818371,417745806018859,417745806407200,417745806422541,0],"6":[1010819,41774580,1010815,1010819,1010819,417745807621948,1850919,417745808774706,417745817154435,417745821188431,417745821212175,-15],"7":[1010821,41774580,1010820,1010821,1010821,417745810643913,1850919,417745812459270,417745818663442,417745821462870,417745821477355,-15]},"intermediate":[1010817,417745799619886,1010820,417745812293289],"controller":{"1":[1010749,41774566,417745787046897,417745791977886,417745801574009,417745814501222,0,0,417745820750404,417745820752570,417745820934736,417745821091710,417745821102659,417745822181501,28,2032598,23130107904,5070848],"2":[1010686,41774524,417745343083244,417745792610557,417745802218727,417745814744691,0,417745819910174,0,0,0,0,0,0,314,2368028,23130046464,5070848],"3":[1010815,41774578,417745791204451,417745793819686,0,0,0,0,0,0,0,0,0,0,32,1789491,23130107904,5070848]},"aggregate":963801088}
+Guard foreground exit 52
+{"utc":"2026-12-13T09:40:59.424+00:00","ns":417745343096318,"event":"guard-ready","case":"gactive","side":"g","pid":1010686,"avail":23130816512,"swap":5070848,"peak":963801088}
+{"utc":"2026-12-13T09:40:59.873+00:00","ns":417745792625781,"event":"armed","case":"gactive","side":"g","pid":1010686,"scope":"/user.slice/user-1000.slice/user@1000.service/app.slice/ab27-7376039d-0940-gactive.scope","inode":1850919,"c":1010815,"peer":1010749}
+{"utc":"2026-12-13T09:40:59.901+00:00","ns":417745819927626,"event":"planned-foreground-exit","case":"gactive","side":"g","pid":1010686,"code":52}
+Post-check (read only)
+2026-12-13T09:40:59+00:00
+1010749 absent
+1010686 absent
+1010815 absent
+1010816 absent
+1010818 absent
+1010819 absent
+1010821 absent
+1010817 absent
+1010820 absent
+private scope absent
+36864	.
+
+After all 36 recorded IDs and four scopes absent: rechecked directory and file dev/UID/inode, mode, size, membership and link counts; preserved receipts, then unlinked exactly the five owned files and removed empty directory. Final digests and disposition:
+7376039d725b99734ea5235b497ebca1d22488530737f5d82e2a170741238707  bound.py
+a565f4d089a6f0b520d9713b883996658ca14c4acf037dfa491713850b972bec  preg
+502e65cac6beecb664c4cb8336bdfbe2d75de9d1a5e32d8874cbd766aed8ef5c  greg
+c24c559ee50912ef2532f3f5928de517a0a5a95ac195cdd42508f3fe242b0415  pactive
+8fbb62c36cd3249e89e14bef2cc28bc92dbc3ec0b300c166f0cf5f2d75a8d51a  gactive
+36864	.
+s24b removed; pre-existing downloads untouched
+2026-12-13T09:41:08+00:00
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.

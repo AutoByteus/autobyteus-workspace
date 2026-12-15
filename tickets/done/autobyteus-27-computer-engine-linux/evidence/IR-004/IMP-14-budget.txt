@@ -1,0 +1,88 @@
+IMP-14 · 2026-12-13 UTC · IR-004 · Linux x64 Node 22.23.2 · resources and teardown
+du -B1 --max-depth=1 /home/ryan-ai/hdd_drive/ab27 plus read-only /proc/meminfo and date -u
+E 92ba78f9c1dff018d72c59878776ee9d3b5502fd, W 2f384447f1. DEC-014/015 and DEC-020 per SR-020.
+Carried 95/240 minutes; IR-004 06:37:50–06:42:00 to cleanup. Reserve 9 minutes total through
+06:46:50 incl. documentation/handoff. 104/240 charged, at most 136 min left minus further use.
+No retry, no live execution, no overlapping clone, no new I/O fault, genuine timeout or failed unit.
+One optional API revision glob had no match; SD confirmed not a storage event. A patch context
+based on truncated tool text was rejected before writing; used only the target hunks instead.
+
+Preflight: /dev/sdb1 available 399609266176, load averages 0.26, 0.28, 0.31. Owned resolved HDD and
+non-link download inputs. Verified absent and created only /home/ryan-ai/hdd_drive/ab27/ir004,
+owned mode 700 2065:27787265. No deliberate outside scratch. No VM or listener. No install or
+new download. Private tmp, home, caches, extracted parser, temporary tar, generated YAML, logs only.
+Baseline swap used 5070848 bytes; threshold +256000000 B. See IMP-12/13 monitor sampling on
+unit, pack and validator runs. No measured growth. New real preflight and continuous monitoring still required.
+IR-004 max sampled physical total 1001476096 including ir004 37711872, not continuous high-water
+telemetry. Cumulative maximum observed in IR-002 10625433600, cap 25000000000 simultaneous.
+
+2026-12-13T06:40:22Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+MemAvailable: 23194378240
+SwapTotal: 8589930496
+SwapFree: 8584859648
+2026-12-13T06:40:32Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+36864	/home/ryan-ai/hdd_drive/ab27/ir004
+963801088	/home/ryan-ai/hdd_drive/ab27
+available=23264153600 swapUsed=5070848
+2026-12-13T06:40:32Z
+2026-12-13T06:40:37Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37621760	/home/ryan-ai/hdd_drive/ab27/ir004
+1001385984	/home/ryan-ai/hdd_drive/ab27
+available=23146233856 swapUsed=5070848
+2026-12-13T06:40:37Z
+2026-12-13T06:40:51Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37621760	/home/ryan-ai/hdd_drive/ab27/ir004
+1001385984	/home/ryan-ai/hdd_drive/ab27
+available=23358382080 swapUsed=5070848
+2026-12-13T06:40:51Z
+2026-12-13T06:40:57Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37642240	/home/ryan-ai/hdd_drive/ab27/ir004
+1001406464	/home/ryan-ai/hdd_drive/ab27
+available=23330750464 swapUsed=5070848
+2026-12-13T06:40:57Z
+2026-12-13T06:41:07Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37642240	/home/ryan-ai/hdd_drive/ab27/ir004
+1001406464	/home/ryan-ai/hdd_drive/ab27
+available=23258808320 swapUsed=5070848
+2026-12-13T06:41:07Z
+2026-12-13T06:41:07Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37670912	/home/ryan-ai/hdd_drive/ab27/ir004
+1001435136	/home/ryan-ai/hdd_drive/ab27
+available=23261810688 swapUsed=5070848
+2026-12-13T06:41:07Z
+2026-12-13T06:41:29Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37670912	/home/ryan-ai/hdd_drive/ab27/ir004
+1001435136	/home/ryan-ai/hdd_drive/ab27
+available=23317209088 swapUsed=5070848
+2026-12-13T06:41:29Z
+2026-12-13T06:41:29Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37711872	/home/ryan-ai/hdd_drive/ab27/ir004
+1001476096	/home/ryan-ai/hdd_drive/ab27
+available=23318634496 swapUsed=5070848
+2026-12-13T06:41:29Z
+
+Teardown: checked exact resolved containment, owner, device/inode and no foreign files, symlinks or
+sockets. Removed only that private ir004 via rm -rf --one-file-system, verified absence including links.
+Existing downloads stayed. All commands finished; no live jobs or run-created services to terminate.
+2026-12-13T06:42:00Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+37711872	/home/ryan-ai/hdd_drive/ab27/ir004
+1001476096	/home/ryan-ai/hdd_drive/ab27
+MemAvailable: 23313645568
+SwapTotal: 8589930496
+SwapFree: 8584859648
+removed only /home/ryan-ai/hdd_drive/ab27/ir004
+2026-12-13T06:42:00Z
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+963764224	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T06:42:00Z

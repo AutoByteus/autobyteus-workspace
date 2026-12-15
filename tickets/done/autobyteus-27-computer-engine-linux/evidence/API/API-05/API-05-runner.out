@@ -1,0 +1,10 @@
+07:56:11 ex2-debian-denied-no-qemu-no-ssh exit 0 
+07:58:17 ex3-qemu-4.2.1-denied exit 0 
+07:59:51 ex4-fedora-absent-no-qemu exit 1 
+08:02:03 ex5-opensuse-no-qemu-no-ssh exit 1 
+08:04:11 ex6-arch-no-ssh exit 0 
+08:06:14 kvm-denied exit 0 
+08:08:13 kvm-absent exit 0 
+08:10:13 qemu-6.1.0 exit 0 
+/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/api-e2e/run-API-05.sh: Zeile 30: Syntaxfehler beim unerwarteten Wort »)«
+/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/tickets/in-progress/autobyteus-27-computer-engine-linux/probes/api-e2e/run-API-05.sh: Zeile 30: `      pnpm -C autobyteus-server-ts exec vitest run tests/e2e/computers/ab27-api05-probe.e2e.test.ts --no-watch ) >> "$log" 2>&1'

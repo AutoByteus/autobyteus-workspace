@@ -1,0 +1,15 @@
+{
+  "installed": {
+    "state": "installed",
+    "installedVersion": "1.0.0"
+  },
+  "seam": 1,
+  "loaded": [
+    "Loaded image: ab27-local/autobyteus-server:1.5.16-skl1",
+    "Loaded image: ab27-local/autobyteus-server:1.5.16-skl2"
+  ],
+  "image": {
+    "tag": "ab27-local/autobyteus-server:1.5.16-skl1",
+    "inspected": "sha256:45629c0988955833a447a00788cae080712cc8fec90d2c2422f6486e7229be4b amd64"
+  }
+}

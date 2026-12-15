@@ -1,0 +1,40 @@
+== engine package unchanged since item 3's repack proof
+b837020e3c
+== source equality
+e31d57c507
+324:    ['--import', '/home/ryan-ai/hdd_drive/ab27/api/observe.mjs', builtServerEntry, '--host', host, '--port', String(port), '--data-dir', materialized.runtimeRoot],
+2526 archived W server src, computers (with the committed relay-keyless suite), fixtures and package files equal
+== pre-launch state
+2026-12-14T03:17:03+00:00
+scope unit ab27-e31d57c5-13.scope
+1000 2065 1082147 600 2908 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+7cf66e1e70823d1120d915332dcdf7c709e17bbdaf0ad485e6bd891e70614b6a  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/dist/app.js
+1000 2065 821767 600 3830 /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+512bc77dfcedb02cfba33b20be7a62972277e5d46ffacad532007020403a0b8d  /home/ryan-ai/hdd_drive/ab27/api/observe.mjs
+1000 2082 3541943 755 124836408 /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+3517c2df0b2f8cd7f422b4b8450ef81c6889f08eb03e281d6de9079b15e6a327  /home/ryan-ai/.nvm/versions/node/v22.23.2/bin/node
+1000 2065 786433 700 /home/ryan-ai/hdd_drive/ab27/api
+1000 2065 786437 700 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 826362 600 control
+29c77a7ac1d71bb761a3b91729446229851753a15fa53084a00142d5cadc0904  guard.py
+2fdba4d5578b09d78939872c0a774021ce00f48449b16e292936a20cfbcab957  monitor.py
+f61da80479b229e2a6233dd7493487cb82706812617224f7aeaa3587b8f01719  controls.py
+512bc77dfcedb02cfba33b20be7a62972277e5d46ffacad532007020403a0b8d  observe.mjs
+1e5b2f5e82aff833f08f19193d26dc7cddf908b200a8255479dd4361e454fada  inert.mjs
+d5257ec2e69660864bd102703db662ab47d0160ba82b2d4f9654f71f63d603ed  bin/clean
+4d6db3d04a4dab0fa33b7c7cbca41c851011f88cebb3f8bf89e110108540e6d4  logs/build.log
+a9144f0176ee5de6d9682e219f68cd20b204e199d740ec48cff201f4baf307e4  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/server/index.mjs
+ca2138b35c29435338d97275358b6f58a1840c4e61a30b30f7e8c0eef04c1b59  /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-extensions/computer-engine/ui/index.html
+ea0f514de19dcd550075018f90894f2c4eddc2096ce9c977771fe326bf76e4a7  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts
+39af86b16874bce91f804d733b79bc2163041a1f9d3c83491d34c1d9a60af288  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/keyless-relay-seam.mjs
+a73d45defbfa7d7db40a046d058f789abd6d7d321dd382a966ff49b46c272652  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/relayed-node-client.ts
+dacd1efb2dc943287dd4cdcf88e55b01e3f4f5c784f34e785ddd286fb427a337  /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/e2e/computers/helpers/scripted-anthropic-provider.ts
+ea95b5a2dbb6ab3ceebdd3bb443bebdc946531a01aca7e5eacdabc182fa66060  /home/ryan-ai/hdd_drive/ab27/images/node-images.tar
+MemTotal: 32513863680 bytes
+MemAvailable: 28031262720 bytes
+SwapTotal: 8589930496 bytes
+SwapFree: 4876054528 bytes
+ 04:17:14 up 5 days, 13:38,  1 user,  load average: 0,41, 0,38, 0,62
+5588750336	/home/ryan-ai/hdd_drive/ab27
+2026-12-14T03:17:14+00:00
+PRE-LAUNCH OK

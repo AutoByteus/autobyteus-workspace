@@ -1,0 +1,54 @@
+API-03c Linux x86_64 W 6d1915f83e 2026-12-13T05:10:27+00:00
+#!/bin/bash
+set -eu
+umask 077
+A=/home/ryan-ai/hdd_drive/ab27
+P=$A/api
+cd "$A/w"
+exec env -i PATH="$P/bin:/home/ryan-ai/.nvm/versions/node/v22.23.2/bin:/usr/bin:/bin:/usr/sbin:/sbin" HOME="$P/home" TMPDIR="$P/tmp" TMP="$P/tmp" TEMP="$P/tmp" XDG_CACHE_HOME="$P/cache" XDG_CONFIG_HOME="$P/config" XDG_STATE_HOME="$P/home/.local/state" npm_config_cache="$P/cache/npm" npm_config_offline=true PRISMA_HIDE_UPDATE_MESSAGE=1 CHECKPOINT_DISABLE=1 CI=1 USER=ryan-ai LOGNAME=ryan-ai LANG=C.UTF-8 "$@"
+pnpm -C autobyteus-server-ts build
+ 06:10:27 up 4 days, 15:31,  1 user,  load average: 1.40, 1.31, 1.18
+3107184640	/home/ryan-ai/hdd_drive/ab27
+
+> autobyteus-server-ts@0.1.1 prebuild /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 753ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Help us improve the Prisma ORM for everyone. Share your feedback in a short 2-min survey: https://pris.ly/orm/survey/release-5-22
+
+
+> autobyteus-server-ts@0.1.1 build /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+> pnpm run build:full
+
+
+> autobyteus-server-ts@0.1.1 build:full /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts
+> node ./scripts/clean-build-output.mjs && tsc -p tsconfig.build.json && node ./scripts/copy-build-assets.mjs && node ./scripts/write-release-identity.mjs && node ./scripts/run-sanitized-built-in-agents-bootstrap-smoke.mjs
+
+AgentFactory (Singleton) initialized.
+(node:900227) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+2026-12-13T05:11:01+00:00
+3156893696	/home/ryan-ai/hdd_drive/ab27

@@ -1,0 +1,71 @@
+API-11c | 2026-12-13 UTC | CRR-004 W 8e3612b0ed68969c482b7d48e51ca4ad55d61825 + SKL observations only, E 92ba78f9c1dff018d72c59878776ee9d3b5502fd | DEC-020/021 changed-build attempt. Launch in API-11c-supervisor.txt.
+
+Supervisor exit 90. STOP at 07:00:44.832 UTC on SKL-L-start-failure.json, no automatic retry. See API-11c-results.txt (exact public error, message ending colon, SKL-L1), API-11c-{preflight,pack,paths,first-start,boot1,boot2,supervisor}.txt. Supervisory marker to stop 30 ms; command-output delivery lag: detected on resumed observation at 07:06:26 UTC and SD notified on receipt, not at original wall-clock event. No post-stop cause investigation.
+
+Boot 1 · PID 952843. Matching MAC 52:55:55:d3:41:10 in supplied seed with optional=true and dhcp4=true; busy rename warning, IPv4 on enp0s4, then observed guest eth0 UP 192.168.5.15/24, default gateway 192.168.5.2 DHCP. One unprivileged observer PID 953375 UID 1000 exited 0; ConditionResult no, ConditionTimestampMonotonic 25832980, inactive/dead, Result success. No exact unmet ConditionPathIsSymbolicLink reason captured; /run/cloud-init/network-config.json not readable by observer, so distinguish supplied seed from guest config. No second read. Normal SSH, guest agent, Lima running. 113.656 s from extension creation to provisioning (<180 s comparison), 99.118 s from QEMU command to observed running; fresh create deadline 600 s unchanged. Installed ready stopped, 136.604 s ≤300 s, zero machine processes/host Docker calls. Supervisor observed qemu [] 06:59:10.856 before L1 completed 06:59:11.466.
+Boot 2 · PID 953933, same machine directory inode 28084540, same MAC. Lima running 30.927 s. Guest image reference HEAD failed; no specific timeout, I/O or /host refusal in captured marker. No inference of cause. No successful desktop, version query (SKL-L-versions.json not reached), paired starts, remount or guest swap. 808:AC-012 blocked separately from Linux AC-012.
+Package descriptor, test-signed input and server hash in API-11c-pack.txt. Component labels below are input versions, not running CLI/daemon observations. Relevant filtered pre-stop test-log milestones:
+folders-node-output-1.log
+extension.log
+2026-12-13T06:56:54.827Z install: computer-engine 1.0.0
+2026-12-13T06:56:54.884Z install: downloading Lima 2.3.1
+2026-12-13T06:56:55.039Z install: downloading Ubuntu 26.04
+2026-12-13T06:56:57.355Z install: downloading Docker 29.10.2
+2026-12-13T06:56:58.761Z install: creating the virtual machine
+2026-12-13T06:58:52.417Z install: installing Docker in the virtual machine
+2026-12-13T06:59:10.849Z install: the virtual machine is set up and stopped
+2026-12-13T06:59:10.888Z install: computer-engine 1.0.0
+API-11c-vitest.txt
+
+
+Teardown: exact run IDs only (952843 boot 1, 953375 single reader, 953933 boot 2, 951119 node, 953895/954598 limactl, 954319 ssh, 951101 Vitest output PID). No signaling on PID alone. Scoped run-path child, mount and live Unix socket checks. TCP ports referenced by scoped logs (including 33363 first and 44979 second, other log references are not necessarily listeners). No connections attempted. Disk ownership check no traversal through links. Two stale unbound UID-1000 Unix socket files.
+2026-12-13T07:07:39+00:00
+run-command processes: []
+exact run-path mount count: 0
+run-path Unix sockets: 0
+Known loopback listener ports from test logs: [5353, 33363, 34691, 39515, 44979, 53811]
+Still LISTEN: []
+952843 absent
+953375 absent
+953933 absent
+951119 absent
+953895 absent
+954319 absent
+954598 absent
+951101 absent
+directory 2065 1000 27787265 700 /home/ryan-ai/hdd_drive/ab27/api
+directory 2065 1000 28084126 700 /home/ryan-ai/hdd_drive/ab27/fx
+directory 2065 1000 27787266 700 /home/ryan-ai/hdd_drive/ab27/w
+directory 2065 1000 28084130 700 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf
+directory 2065 1000 28084540 700 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf/vm/c8ce75/c
+963760128	/home/ryan-ai/hdd_drive/ab27/downloads
+4460085248	/home/ryan-ai/hdd_drive/ab27/w
+3141632	/home/ryan-ai/hdd_drive/ab27/api
+32768	/home/ryan-ai/hdd_drive/ab27/fx
+5427023872	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T07:07:40+00:00
+/home/ryan-ai/hdd_drive/ab27/api 2065 27787265
+/home/ryan-ai/hdd_drive/ab27/fx 2065 28084126
+/home/ryan-ai/hdd_drive/ab27/w 2065 27787266
+unresolved hardlink groups 0 exceptions {'residual socket file': 2} fd safe True
+28084249 1000 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf/private-network/caller.sock
+28084246 1000 /home/ryan-ai/hdd_drive/ab27/w/autobyteus-server-ts/tests/.tmp/qJJfnf/node-access/local-control.sock
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+Scoped cleanup after preservation: repeated exact ID absence, known endpoint release, mount and identity checks, fd-relative removal of exact created trees only. Pre-existing downloads and parent preserved. Measured supervisor peak 5,429,325,824 B, available RAM minimum 19,889,971,200 B, max swap 5,070,848 B (+0 B), previous cumulative peak 10,625,433,600 B. Conservative active charge 108 + 21 through cleanup from 06:47:57 UTC, plus 1 for reporting = 130/240.
+2026-12-13T07:08:37+00:00
+unresolved hardlink groups 0 exceptions {'residual socket file': 2} fd safe True
+Removing exact disposable fx 28084126
+absent True
+Removing exact disposable w 27787266
+absent True
+Removing exact disposable api 27787265
+absent True
+2026-12-13T07:08:40+00:00
+963764224	/home/ryan-ai/hdd_drive/ab27

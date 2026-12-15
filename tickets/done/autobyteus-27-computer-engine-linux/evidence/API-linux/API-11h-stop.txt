@@ -1,0 +1,70 @@
+API-11h | DEC-030 · 2026-12-13 UTC · W c6b83cb438 + pending SKL-L; E d633531330. One replacement, not a result for earlier attempts.
+Swap STOP. G ready 18:18:27.304 UTC baseline 5066752 B, threshold 261066752 B, available 23253917696 B for 16106127360 B guest. At 18:20:56.934 UTC primary latched at 266629120 B used (+261562368), guard 271671296 (+266604544). Peak through quiescence 308531200 (+303464448), min available 22645587968. Monitoring continued through disposal. No causal inference or diagnostic check. Last product step 18:20:54.232Z creating VM; zero verified guest generations. No installed-item or desktop result, no authorized guest Docker swap. No VM verified to stop. P/G individually signaled verified workers, including new in-flight descendants. Reaper all, P/G terminals by 18:20:57.552 UTC. No personal data, no additional launch.
+API-11h-controllers.txt has both controller streams and return codes, watch, signed hashes, process and terminal waits. No listener numbers captured; cannot independently validate unrecorded ports, but no surviving recorded actor, private scope, mount or bound socket.
+2026-12-13T18:21:03+00:00
+recorded IDs 27 [1137571, 1137635, 1137700, 1137701, 1137702, 1137726, 1137739, 1137753, 1137791, 1138539, 1138557, 1138568, 1138578, 1138590, 1138617, 1139600, 1140145, 1140152, 1140159, 1140166, 1140246, 1140247, 1140248, 1140249, 1140252, 1140346, 1140355]
+present, no action: []
+run port records [] still listening []
+own mounts 0 bound sockets 0 scope absent True
+available 23644831744 swap used 308502528
+swap STOP already latched; verification only
+1000 2065 29491201 700 4096 .
+1000 2065 29491202 700 4096 /home/ryan-ai/hdd_drive/ab27/w
+1000 2065 29531127 600 4489 logs/API-11h-vitest.txt
+1000 2065 29531126 600 1763 logs/API-11h-watch.txt
+1000 2065 29531115 600 2140 logs/build.log
+1000 2065 29531122 600 3708 logs/guard.txt
+1000 2065 29531125 600 1763 logs/observer.txt
+1000 2065 29531123 600 3418 logs/primary.txt
+1000 2065 29531124 600 646 logs/reaper.txt
+1000 2065 29531128 600 704 API-11h/SKL-L-device.json
+1000 2065 29531131 600 405 API-11h/SKL-L-package.json
+1000 2065 29531129 600 395 API-11h/folders-paths.json
+1000 2065 29531130 600 87 API-11h/response.ndjson
+1000 2065 29787231 700 4096 /home/ryan-ai/hdd_drive/ab27/fx
+2026-12-13T18:18:27.845+00:00 monitor 1137701 root 1137700
+2026-12-13T18:20:15.431+00:00 waitpid 1139600 0
+2026-12-13T18:20:57.441+00:00 waitpid 1137701 -15
+2026-12-13T18:20:57.464+00:00 waitpid 1137702 -15
+2026-12-13T18:20:57.464+00:00 waitpid 1137739 -15
+2026-12-13T18:20:57.464+00:00 waitpid 1138539 -15
+2026-12-13T18:20:57.464+00:00 waitpid 1137726 -15
+2026-12-13T18:20:57.541+00:00 waitpid 1138568 1
+2026-12-13T18:20:57.542+00:00 reaped all 448943460941457 [(1, 448942846626885, 'memory/swap (23272120320, 266629120)'), (2, 448942853481990, 'memory/swap (23287750656, 271671296)'), (3, 448943360289675, 'observer or test monitor exit -15')]
+4245528576	/home/ryan-ai/hdd_drive/ab27
+2026-12-13T18:21:03+00:00
+
+Unproven on real Linux: writable folder under /mnt or /media.
+Unproven on real Linux: folder under /opt.
+Unproven on real Linux: folder under /tmp.
+Unproven on real Linux: final-source linux-x64 release-pipeline server package and published Docker image.
+Unproven on real Linux: packaged Linux desktop app (Electron).
+Unproven on real Linux: SDK 0.4.1 metadata and unused mobile UI changes.
+
+Second scoped absence check and exact disposal:
+present, no action: []
+run port records [] still listening []
+own mounts 0 bound sockets 0 scope absent True
+available 23338524672 swap used 308502528
+2026-12-13T18:21:21+00:00
+confirmed exact scope and ab27 mounts and bound sockets absent
+available 23349559296 swap used 308502528
+host swap stop in effect, disposal only
+fx 29787231 owned entries 6 symlinks, never followed 0
+api 29491201 owned entries 91 symlinks, never followed 0
+w 29491202 owned entries 113174 symlinks, never followed 5120
+available 23375904768 swap used 308502528
+host swap stop in effect, disposal only
+removed /home/ryan-ai/hdd_drive/ab27/fx 29787231
+available 23375904768 swap used 308502528
+host swap stop in effect, disposal only
+removed /home/ryan-ai/hdd_drive/ab27/api 29491201
+available 23375806464 swap used 308502528
+host swap stop in effect, disposal only
+removed /home/ryan-ai/hdd_drive/ab27/w 29491202
+available 23563505664 swap used 308502528
+host swap stop in effect, disposal only
+downloads
+963764224	.
+2026-12-13T18:21:23+00:00
+Live primary arm to terminal ~149.71s. 18:15:01–18:21:23 UTC through cleanup 6m22s; round to 7, cumulative 282/300. Reserve 2 additional for records through 18:24:01 UTC, cumulative 284/300 unless further use. Peak estimated physical 4890677248 B, prior high 10625433600 B. No retry.

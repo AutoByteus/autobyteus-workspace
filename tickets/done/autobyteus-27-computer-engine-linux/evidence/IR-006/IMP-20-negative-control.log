@@ -1,0 +1,679 @@
+Check: IMP-20 (IR-006) new tests against the old source
+Command: vitest run computer-pairing, computer-kept, computer-manager, peer-pairing, pairing-settings-resolver tests --testTimeout=15000
+Commit: tests: working tree later committed as ba5ed1d174 (before one added assertion in computer-kept.test.ts); the four source files put back to 8e471b5504 for the run, then restored
+Environment: Linux x64, Node 22.23.2; env -i, HOME=user home, TMPDIR=/tmp (against the execution gate scratch rule; see IMP-22 for the private-scratch run)
+Date (UTC, run finished): 2026-12-14T13:49Z
+Note: Expected failure: 22 failed, 92 passed. The Stop-during-pause case passes on old code (no pause existed); IMP-21 covers it.
+
+
+ RUN  v4.1.12 /home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/ryan-ai/hdd_drive/autobyteus_org/autobyteus-worktrees/autobyteus-27-computer-engine-linux/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-14T13:49:43.638Z] [INFO] [computers] Computer cmp_53a5963b12 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-14T13:49:43.648Z] [INFO] [computers] Computer cmp_d70f4e6835 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > Control input counts as use, at most one write a minute; the sweep runs once a minute once started
+[2026-12-14T13:49:43.747Z] [INFO] [computers] Computer cmp_51211942a2 was not used for 2 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > a failed listing of the containers left in the engine is logged; the create goes on
+[2026-12-14T13:49:44.027Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > the provider is stopping with no computer: released, nothing is announced; never rejects
+[2026-12-14T13:49:44.043Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > an engine stop that fails is logged; the next create starts it again
+[2026-12-14T13:49:44.244Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stdout | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > announces removed with each reason: destroyed by its agent, idle, asked by the application side
+[2026-12-14T13:49:44.261Z] [INFO] [computers] Computer cmp_89011e7883 was not used for 30 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > a listener that throws is logged and changes nothing: the computer is still ready
+[2026-12-14T13:49:44.543Z] [WARN] [computers] A computer ready announcement listener failed for cmp_5785cd548a: Error: listener failed
+
+ ❯ tests/unit/computers/computer-manager.test.ts (39 tests | 1 failed) 11552ms
+     ✓ a plain computer: the pinned desktop image, the screen port, the Chromium switch only, no pairing; ready when Chromium answers (UC-001) 24ms
+     ✓ a computer with AutoByteus: the node image, both ports, relayed through this node, paired and imported; no credential (UC-004) 10ms
+     ✓ refuses with its reason and creates nothing: no Computer Engine or not available here, no image of either kind 4ms
+     ✓ refuses a fifth running computer of either kind, and an image Docker cannot find 21ms
+     ✓ an image not in the engine yet is pulled before the container starts; a pull the registry refuses is COMPUTER_IMAGE_UNKNOWN 74ms
+     ✓ refuses folders outside the Shared folders list, never-shared folders, bad names and packages; nothing is created 16ms
+     × a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27) 10038ms
+     ✓ a failed start removes the container, the pairing, the record and its new folders: import or Chromium never answering 77ms
+     ✓ runs an argument list only for the creating run, in the workspace, under `timeout`, with a backstop (UC-003) 37ms
+     ✓ timedOut: exit 124 or 137 after the limit, or the backstop; a program's own quick 124 is its exit code (FU-731-02) 30ms
+     ✓ refuses a command while the computer starts 65ms
+     ✓ destroy removes the container, unpairs and deletes the record, and keeps the folders 40ms
+     ✓ lists a run's own computers (list_computers) and gives the screen of a ready one only (data-contract §2) 50ms
+     ✓ removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays 48ms
+     ✓ a command that ran longer than the idle limit counts as use when it ends 20ms
+     ✓ Control input counts as use, at most one write a minute; the sweep runs once a minute once started 125ms
+     ✓ a request from a computer's node keeps that computer in use; another peer's does nothing; throttled per node (DS-009) 90ms
+     ✓ stops the engine first, then removes every temporary computer and every computer peer no kept computer names; the containers go at the engine's next start 60ms
+     ✓ starts once for two creates, stays for the one left, stops after the last removal and starts again for the next create 55ms
+     ✓ an engine that does not start refuses the create as the role did and leaves no record or container; the next create tries again 18ms
+     ✓ a failed listing of the containers left in the engine is logged; the create goes on 4ms
+     ✓ the provider is stopping (Off, Update, Remove): released at once, every computer removed with computer_engine_stopped, no Docker call 12ms
+     ✓ the provider is stopping with no computer: released, nothing is announced; never rejects 3ms
+     ✓ FO-1: stopping while a computer's container starts: its record removed before the VM goes, no Docker call; the failed start ends COMPUTER_REMOVED_WHILE_STARTING 62ms
+     ✓ stopping during the engine's start: the listener does not wait for it; the endpoint that comes after is not used 130ms
+     ✓ an engine stop that fails is logged; the next create starts it again 11ms
+     ✓ announces ready once, with the computer's summary, in the step that writes ready; lists it for every caller 6ms
+     ✓ announces removed with each reason: destroyed by its agent, idle, asked by the application side 10ms
+     ✓ Stop during start: the starting computer is removed at once; create ends COMPUTER_REMOVED_WHILE_STARTING; no ready, no removed, one docker rm, folders kept 58ms
+     ✓ the application side's remove during start: same; a computer with AutoByteus whose pairing ends after the removal leaves its peer for the next start sweep 61ms
+     ✓ a ready transition attempted on a removing record does not write ready (the claimer still removes it) 106ms
+     ✓ two concurrent removals of one computer claim once and announce once 10ms
+     ✓ a failed start's clean-up is not announced; it removes the record and its new folders 8ms
+     ✓ a removal whose container cannot be removed puts the ready record back; the next removal repeats it and announces once 8ms
+     ✓ the start sweep announces removed(node_restarted) only for records persisted ready, and removes every record (also one left removing) 22ms
+     ✓ a listener that throws is logged and changes nothing: the computer is still ready 7ms
+     ✓ a create held before its record write whose run then ended (Stop or run deletion) is refused COMPUTER_RUN_ENDED: no record, no container, no event 54ms
+     ✓ a team member's create after its team run ended is refused; an active run's create is unaffected 8ms
+     ✓ a create whose record was written before its run ended is found by the remover's list, which waits for the queued write 61ms
+stdout | tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+[2026-12-14T13:49:45.370Z] [INFO] [computers] Computer Zwei stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[2026-12-14T13:49:45.489Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-14T13:49:45.657Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-14T13:49:45.800Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-14T13:49:45.963Z] [INFO] [computers] Computer Research stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-14T13:49:45.984Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-14T13:49:46.170Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-14T13:49:46.230Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[2026-12-14T13:49:46.524Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[2026-12-14T13:49:46.836Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-14T13:49:46.912Z] [INFO] [computers] Computer cmp_edd3e76307 was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-14T13:49:46.916Z] [INFO] [computers] Computer Books stops (idle).
+
+stdout | tests/unit/computers/computer-kept.test.ts > agents and kept computers (C-F, DS-013) > an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[2026-12-14T13:49:47.460Z] [INFO] [computers] Computer Books stops (user).
+
+ ❯ tests/unit/computers/computer-kept.test.ts (20 tests | 1 failed) 2590ms
+     ✓ a plain computer: a stopped record, then a rebuild with its home volume and its listed folders at their VM paths 76ms
+     × With AutoByteus: four named volumes, paired on its first start under its name, relayed; no ready announcement 74ms
+     ✓ refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run  337ms
+     ✓ Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start` 147ms
+     ✓ a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start  311ms
+     ✓ a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows 168ms
+     ✓ a start that fails leaves it stopped with the reason as its note 69ms
+     ✓ Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED 134ms
+     ✓ Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27) 74ms
+     ✓ Delete during a start's image download ends it and removes the record; the workspace stays 82ms
+     ✓ Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record 149ms
+     ✓ Edit renames it (and its peer) and changes its folders; a taken name or a folder not listed is refused 146ms
+     ✓ an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused 150ms
+     ✓ unused for 30 minutes: a kept computer is stopped, never removed 78ms
+     ✓ the provider stops (Off, Update, Remove): kept computers become stopped, temporary ones are removed; a start in flight ends 158ms
+     ✓ Restart now: temporary computers removed, kept ones stopped, the engine stopped once 91ms
+     ✓ the node's start: kept computers stopped and kept with their peers; one a Delete left removing is dropped 141ms
+     ✓ the engine was removed: kept computers and their peers are forgotten; workspaces stay; never rejects 77ms
+     ✓ an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them 101ms
+     ✓ the user's Close removes a temporary computer of his own run, not an application's; the list labels its run 21ms
+(node:1450172) PromiseRejectionHandledWarning: Promise rejection was handled asynchronously (rejection id: 10)
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/computers/computer-pairing.test.ts (18 tests | 11 failed) 833ms
+     ✓ asks the health route again after a dropped connection, then exchanges the setup code once 256ms
+     ✓ refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging  505ms
+     ✓ answers the setup code with its expiry, asking again while the node answers nothing usable 7ms
+     ✓ an aborted signal ends the setup-code and health waits with its reason 4ms
+     ✓ waitUntilAnswering returns once the node answers at its new port 2ms
+     ✓ has the computer's node grant an own pair named `host`, then pairs with it at its published port, marked computer 5ms
+     ✓ refuses COMPUTER_START_FAILED when the computer's node gives no grant or refuses the pair (it reaches the host at none of its addresses) 2ms
+     × asks again after a 2 s pause with the same grant, and pairs on the second attempt 18ms
+     × gives up after 3 attempts with the reasons, each attempt logged 13ms
+     × does not ask again after an invalid grant 3ms
+     × does not ask again after a key conflict 2ms
+     × does not ask again after a refusal without a code 2ms
+     × does not ask again after another node answering 2ms
+     × does not ask again after the computer's node not answering 2ms
+     × does not ask again after any other error 1ms
+     × an abort during the pause ends it at once with its reason, with no further attempt 2ms
+     × an abort during an attempt does not cut it short: its miss ends the start before a pause; its pairing stands 2ms
+     × checks the signal before the first attempt: an ended start sends no pair message 1ms
+ ❯ tests/unit/remote-collaboration/peer-pairing.test.ts (33 tests | 9 failed) 128ms
+     ✓ NAS-48 AC-004 a grant from B pairs A and B at once: both store the other's key, relation own; signed requests work both ways 18ms
+     ✓ NAS-48 a grant works once; a used, expired, unknown or other-machine grant is refused and nothing is stored 11ms
+     ✓ NAS-46 a host pairs its computer's node: that node names it `host`, the host saves it marked `computer` 4ms
+     ✓ refuses another node answering at the address, and pairing with this node itself 2ms
+     ✓ contract §2: B keeps the first offered address that answers as A, skipping one that does not answer or answers as another node 4ms
+     × contract §2: when A answers at none of its addresses, B refuses and stores nothing; the grant stays unused 14ms
+     ✓ CR-002 one click: A pairs at the first of the window's address and B's own addresses that answers as B 4ms
+     ✓ NAS-53 CR-001 a node held with a key is not taken over: another key is refused with or without a grant, no pending request; the same key pairs again 7ms
+     ✓ NAS-23 Pair again: a pair made before node keys is replaced in place, its name kept 3ms
+     ✓ NAS-49 AC-005 AC-007 Pair waits for the other owner; Accept stores both sides as teammates after A confirms 5ms
+     ✓ AC-005 Reject: A shows declined and nothing is stored; Cancel: a later Accept is refused and B keeps nothing 3ms
+     ✓ NAS-50 an acceptance or rejection this node did not ask for is refused, and nothing is stored 1ms
+     ✓ NAS-51 a forged acceptance naming A's request is not confirmed by the node A asked: nothing stored, the real Accept still works 3ms
+     ✓ keeps at most 20 pending requests, one per asking node: a repeat replaces it and the oldest is dropped 5ms
+     ✓ NAS-52 AC-008 Unpair tells the other node with a signed message; both records are gone and requests are refused 4ms
+     ✓ an unreachable peer is still unpaired here; its own record stays until its next request is refused 3ms
+     ✓ an unsigned unpaired or pair-confirm is not taken (the routes are PEER; the handlers need the peer identity) 1ms
+     ✓ one click for an own node: A asks B through its relay and offers only its private address; B reaches A back through its relay; both records keep the other's machine and account 3ms
+     ✓ PC-F2 one click with a machine, where the window and the grant name only plain addresses: A asks first at B's private address from its own machine list, through its relay; both records keep the machine 3ms
+     ✓ someone else's node: Pair, then their Accept, both over the private network; the records say who added the machine 4ms
+     ✓ refuses pairing over the private network while this node has not joined it, or with a machine the network does not list; nothing is sent 1ms
+     ✓ one click at a VPN address: both records keep the routed provider without a machine, and signed requests work both ways 2ms
+     ✓ Pair and Accept over the VPN: the waiting request and both records name the routed provider 2ms
+     ✓ a pair at an address outside the VPN, while Your VPN is in use, records no provider (reached by plain address) 2ms
+     × B's 409 names each offered address with the probe's own code, reason and message, over the private network too 5ms
+     × A takes the other node's code and entries, cutting a long message and dropping an unknown reason or field 2ms
+     × A drops `addresses` that are not an array, and keeps the refusal and its code 1ms
+     × A drops `addresses` that are an object, and keeps the refusal and its code 1ms
+     × A drops `addresses` that are 17 entries, and keeps the refusal and its code 1ms
+     × A drops `addresses` that are an entry that is no object, and keeps the refusal and its code 1ms
+     × A drops `addresses` that are an entry without a message string, and keeps the refusal and its code 1ms
+     × A drops `addresses` that are an entry without an address string, and keeps the refusal and its code 1ms
+     ✓ A drops a code that is no short string, and a refusal without a body still reads as refused 1ms
+stdout | tests/unit/remote-collaboration/pairing-settings-resolver.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:1450192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/remote-collaboration/pairing-settings-resolver.test.ts (4 tests) 25ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 22 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > With AutoByteus: four named volumes, paired on its first start under its name, relayed; no ready announcement
+AssertionError: expected "vi.fn()" to be called with arguments: [ Anything, 'Research', …(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   Anything,
++   {
++     "baseUrl": "http://127.0.0.1:47582",
++     "graphql": [Function Mock],
++   },
+    "Research",
+-   Any<AbortSignal>,
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/unit/computers/computer-kept.test.ts:78:28
+     76|     expect(spec.volumes.map((volume) => volume.name)).toEqual(["home",…
+     77|     expect(spec.environment).toMatchObject({ AUTOBYTEUS_PROVIDER_RELAY…
+     78|     expect(h.pairing.pair).toHaveBeenCalledWith(expect.anything(), "Re…
+       |                            ^
+     79|     expect((await h.recordOf(computerId))?.node?.nodeId).toBe("srv_Res…
+     80|     expect(events).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/22]⎯
+
+ FAIL  tests/unit/computers/computer-manager.test.ts > ComputerManager.create > a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+AssertionError: expected "vi.fn()" to be called 3 times, but got 1 times
+ ❯ vi.waitFor.timeout tests/unit/computers/computer-manager.test.ts:200:43
+    198|     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    199|     const refused = refusalOf(h.manager.create(CALLER, withNode()));
+    200|     await vi.waitFor(() => expect(missed).toHaveBeenCalledTimes(3), { …
+       |                                           ^
+    201|     expect(await refused).toMatchObject({ code: "COMPUTER_START_FAILED…
+    202|     expect(h.pairing.pair.mock.calls[0]).toHaveLength(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/22]⎯
+
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > asks again after a 2 s pause with the same grant, and pairs on the second attempt
+AssertionError: promise rejected "ComputerPairingError: The computer's node… { code: '…' }" instead of resolving
+ ❯ tests/unit/computers/computer-pairing.test.ts:160:25
+    158|     expect(pair).toHaveBeenCalledTimes(1);
+    159|     await vi.advanceTimersByTimeAsync(1);
+    160|     await expect(pairing).resolves.toBe("srv_computer");
+       |                         ^
+    161|     expect(graphql).toHaveBeenCalledTimes(1);
+    162|     expect(pair.mock.calls).toEqual([[INPUT], [INPUT]]);
+
+Caused by: ComputerPairingError: The computer's node could not pair with this node: This node reaches the asking node at none of the addresses it gave: http://host.docker.internal:8000 could not be reached: it did not answer in time.
+ ❯ failed src/computers/computer-pairing.ts:136:40
+ ❯ ComputerPairing.pair src/computers/computer-pairing.ts:152:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'COMPUTER_START_FAILED' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/22]⎯
+
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > gives up after 3 attempts with the reasons, each attempt logged
+AssertionError: expected [ [ { …(4) } ] ] to deeply equal [ [ { …(4) } ], [ { …(4) } ], …(1) ]
+
+- Expected
++ Received
+
+@@ -5,22 +5,6 @@
+        "computer": true,
+        "grant": "grant-1",
+        "name": "Books",
+      },
+    ],
+-   [
+-     {
+-       "address": "http://127.0.0.1:47581",
+-       "computer": true,
+-       "grant": "grant-1",
+-       "name": "Books",
+-     },
+-   ],
+-   [
+-     {
+-       "address": "http://127.0.0.1:47581",
+-       "computer": true,
+-       "grant": "grant-1",
+-       "name": "Books",
+-     },
+-   ],
+  ]
+
+ ❯ tests/unit/computers/computer-pairing.test.ts:171:29
+    169|     await vi.advanceTimersByTimeAsync(2 * PAUSE_MS);
+    170|     await expect(outcome).resolves.toMatchObject({ code: "COMPUTER_STA…
+    171|     expect(pair.mock.calls).toEqual([[INPUT], [INPUT], [INPUT]]);
+       |                             ^
+    172|     expect(warn.mock.calls).toEqual([attempt(1, MISSED), attempt(2, MI…
+    173|     expect(vi.getTimerCount()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/22]⎯
+
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > does not ask again after an invalid grant
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > does not ask again after a key conflict
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > does not ask again after a refusal without a code
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > does not ask again after another node answering
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > does not ask again after the computer's node not answering
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > does not ask again after any other error
+AssertionError: expected [] to deeply equal [ Array(1) ]
+
+- Expected
++ Received
+
+- [
+-   [
+-     "Computer Books pairing attempt 1/3 refused: refused",
+-   ],
+- ]
++ []
+
+ ❯ tests/unit/computers/computer-pairing.test.ts:187:29
+    185|     await expect(pairWith(pair)).rejects.toMatchObject({ code: "COMPUT…
+    186|     expect(pair).toHaveBeenCalledTimes(1);
+    187|     expect(warn.mock.calls).toEqual([attempt(1, "refused")]);
+       |                             ^
+    188|     expect(vi.getTimerCount()).toBe(0);
+    189|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/22]⎯
+
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > an abort during the pause ends it at once with its reason, with no further attempt
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/computers/computer-pairing.test.ts:196:32
+    194|     const outcome = pairWith(pair, granting(), start.signal).catch((er…
+    195|     await vi.advanceTimersByTimeAsync(PAUSE_MS / 2);
+    196|     expect(vi.getTimerCount()).toBe(1);
+       |                                ^
+    197|     start.abort("user");
+    198|     // No timer is advanced: the abort alone ends the wait.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/22]⎯
+
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > an abort during an attempt does not cut it short: its miss ends the start before a pause; its pairing stands
+AssertionError: expected ComputerPairingError: The computer's node… { code: '…' } to be 'engine' // Object.is equality
+
+- Expected:
+"engine"
+
++ Received:
+ComputerPairingError {
+  "message": "The computer's node could not pair with this node: This node reaches the asking node at none of the addresses it gave: http://host.docker.internal:8000 could not be reached: it did not answer in time.",
+  "code": "COMPUTER_START_FAILED",
+  "name": "ComputerPairingError",
+}
+
+ ❯ tests/unit/computers/computer-pairing.test.ts:207:64
+    205|     const missedStart = new AbortController();
+    206|     const miss = vi.fn(async () => { missedStart.abort("engine"); thro…
+    207|     await expect(pairWith(miss, granting(), missedStart.signal)).rejec…
+       |                                                                ^
+    208|     expect(miss).toHaveBeenCalledTimes(1);
+    209|     expect(vi.getTimerCount()).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/22]⎯
+
+ FAIL  tests/unit/computers/computer-pairing.test.ts > ComputerPairing.pair: a computer's node that misses this node (autobyteus-27 SR-036) > checks the signal before the first attempt: an ended start sends no pair message
+AssertionError: expected ComputerPairingError: The computer's node… { code: '…' } to be 'engine' // Object.is equality
+
+- Expected:
+"engine"
+
++ Received:
+ComputerPairingError {
+  "message": "The computer's node could not pair with this node: Cannot read properties of undefined (reading 'state')",
+  "code": "COMPUTER_START_FAILED",
+  "name": "ComputerPairingError",
+}
+
+ ❯ tests/unit/computers/computer-pairing.test.ts:219:58
+    217|     ended.abort("engine");
+    218|     const pair = vi.fn();
+    219|     await expect(pairWith(pair, granting(), ended.signal)).rejects.toB…
+       |                                                          ^
+    220|     expect(pair).not.toHaveBeenCalled();
+    221|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/22]⎯
+
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: your own nodes, one click (contract §3 case 1) > contract §2: when A answers at none of its addresses, B refuses and stores nothing; the grant stays unused
+AssertionError: expected RemoteCollaborationSettingsError: This no… { …(2) } to match object { code: 'PEER_PAIRING_REFUSED', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+- {
++ RemoteCollaborationSettingsError {
+    "code": "PEER_PAIRING_REFUSED",
+    "details": {
+      "address": "http://beta:29700",
+-     "addresses": [
+-       {
+-         "address": "http://nowhere:1",
+-         "code": "PEER_UNREACHABLE",
+-         "message": "http://nowhere:1 could not be reached: refused.",
+-       },
+-       {
+-         "address": "http://other:29700",
+-         "code": "PEER_IDENTITY_MISMATCH",
+-         "message": "A different node answered at http://other:29700.",
+    },
+-     ],
+-     "refusedCode": "PAIR_ADDRESS_UNREACHABLE",
+-   },
+-   "message": "This node reaches the asking node at none of the addresses it gave: http://nowhere:1 could not be reached: refused.; A different node answered at http://other:29700.",
+  }
+
+ ❯ tests/unit/remote-collaboration/peer-pairing.test.ts:209:63
+    207|     const { grant } = b.pairing.createGrant({ relation: "own", forNode…
+    208|     // The asking node keeps the other node's code and why each of its…
+    209|     await expect(a.pairing.pair({ address: b.address, grant })).reject…
+       |                                                               ^
+    210|       message: "This node reaches the asking node at none of the addre…
+    211|         + `http://nowhere:1 could not be reached: refused.; A differen…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/22]⎯
+
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > B's 409 names each offered address with the probe's own code, reason and message, over the private network too
+AssertionError: expected { status: 409, answer: { …(2) } } to strictly equal { status: 409, answer: { …(3) } }
+
+- Expected
++ Received
+
+  {
+    "answer": {
+-     "addresses": [
+-       {
+-         "address": "http://slow:1",
+-         "code": "PEER_UNREACHABLE",
+-         "message": "http://slow:1 could not be reached: it did not answer in time.",
+-         "reason": "timeout",
+-       },
+-       {
+-         "address": "http://relay-down:1",
+-         "code": "PEER_UNREACHABLE",
+-         "message": "http://relay-down:1 could not be reached: the network relay is not running.",
+-       },
+-       {
+-         "address": "http://another:1",
+-         "code": "PEER_IDENTITY_MISMATCH",
+-         "message": "A different node answered at http://another:1.",
+-       },
+-       {
+-         "address": "http://not-a-node:1",
+-         "code": "PEER_NOT_AUTOBYTEUS",
+-         "message": "http://not-a-node:1 is not an AutoByteus node.",
+-       },
+-       {
+-         "address": "http://host-refused:1",
+-         "code": "PEER_HOST_REFUSED",
+-         "message": "http://host-refused:1 refuses the name host-refused.",
+-       },
+-       {
+-         "address": "http://migrating:1",
+-         "code": "NODE_IDENTITY_NOT_MIGRATED",
+-         "message": "http://migrating:1: its identity waits for its data migration.",
+-       },
+-       {
+-         "address": "http://broken:1",
+-         "code": "PEER_UNREACHABLE",
+-         "message": "http://broken:1 could not be reached: Invalid URL.",
+-       },
+-       {
+-         "address": "http://odd:1",
+-         "code": "PEER_UNREACHABLE",
+-         "message": "http://odd:1 could not be reached: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+-       },
+-     ],
+      "code": "PAIR_ADDRESS_UNREACHABLE",
+-     "message": "This node reaches the asking node at none of the addresses it gave: http://slow:1 could not be reached: it did not answer in time.; http://relay-down:1 could not be reached: the network relay is not running.; A different node answered at http://another:1.; http://not-a-node:1 is not an AutoByteus node.; http://host-refused:1 refuses the name host-refused.; http://migrating:1: its identity waits for its data migration.; http://broken:1 could not be reached: Invalid URL.; http://odd:1 could not be reached: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
++     "message": "This node reaches the asking node at none of the addresses it gave.",
+    },
+    "status": 409,
+  }
+
+ ❯ tests/unit/remote-collaboration/peer-pairing.test.ts:482:65
+    480|     ];
+    481|     await expect(b.pairing.receivePair({ nodeId: a.nodeId, name: "alph…
+    482|       { provider: TS, machine: "machine-alpha", account: null })).reso…
+       |                                                                 ^
+    483|         code: "PAIR_ADDRESS_UNREACHABLE",
+    484|         message: `This node reaches the asking node at none of the add…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/22]⎯
+
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A takes the other node's code and entries, cutting a long message and dropping an unknown reason or field
+AssertionError: expected { address: 'http://other:1' } to strictly equal { address: 'http://other:1', …(2) }
+
+- Expected
++ Received
+
+  {
+    "address": "http://other:1",
+-   "addresses": [
+-     {
+-       "address": "http://x:1",
+-       "code": "PEER_UNREACHABLE",
+-       "message": "late",
+-       "reason": "timeout",
+-     },
+-     {
+-       "address": "http://y:1",
+-       "code": "PEER_UNREACHABLE",
+-       "message": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+-     },
+-   ],
+-   "refusedCode": "PAIR_ADDRESS_UNREACHABLE",
+  }
+
+ ❯ tests/unit/remote-collaboration/peer-pairing.test.ts:504:9
+    502|     await expect(detailsAfter({ code: "PAIR_ADDRESS_UNREACHABLE", mess…
+    503|       ENTRY, { address: "http://y:1", code: "PEER_UNREACHABLE", reason…
+    504|     ] })).resolves.toStrictEqual({ address: "http://other:1", refusedC…
+       |         ^
+    505|       ENTRY, { address: "http://y:1", code: "PEER_UNREACHABLE", messag…
+    506|     ] });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/22]⎯
+
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A drops `addresses` that are not an array, and keeps the refusal and its code
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A drops `addresses` that are an object, and keeps the refusal and its code
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A drops `addresses` that are 17 entries, and keeps the refusal and its code
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A drops `addresses` that are an entry that is no object, and keeps the refusal and its code
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A drops `addresses` that are an entry without a message string, and keeps the refusal and its code
+ FAIL  tests/unit/remote-collaboration/peer-pairing.test.ts > PeerPairing: why no address of the asking node answered (autobyteus-27 SR-036) > A drops `addresses` that are an entry without an address string, and keeps the refusal and its code
+AssertionError: expected { address: 'http://other:1' } to strictly equal { address: 'http://other:1', …(1) }
+
+- Expected
++ Received
+
+  {
+    "address": "http://other:1",
+-   "refusedCode": "PAIR_ADDRESS_UNREACHABLE",
+  }
+
+ ❯ tests/unit/remote-collaboration/peer-pairing.test.ts:519:95
+    517|     ["an entry without an address string", [{ ...ENTRY, address: undef…
+    518|   ])("A drops `addresses` that are %s, and keeps the refusal and its c…
+    519|     await expect(detailsAfter({ code: "PAIR_ADDRESS_UNREACHABLE", mess…
+       |                                                                                               ^
+    520|       .resolves.toStrictEqual({ address: "http://other:1", refusedCode…
+    521|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/22]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+ComputerPairingError: The computer's node could not pair with this node: This node reaches the asking node at none of the addresses it gave: http://host.docker.internal:8000 could not be reached: it did not answer in time.
+ ❯ failed src/computers/computer-pairing.ts:136:40
+    134|    */
+    135|   async pair(session: ComputerNodeSession, peerName: string): Promise<…
+    136|     const failed = (error: unknown) => new ComputerPairingError("COMPU…
+       |                                        ^
+    137|       `The computer's node could not pair with this node: ${error inst…
+    138|     let grant: string;
+ ❯ ComputerPairing.pair src/computers/computer-pairing.ts:152:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'COMPUTER_START_FAILED' }
+This error originated in "tests/unit/computers/computer-pairing.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "asks again after a 2 s pause with the same grant, and pairs on the second attempt". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  4 failed | 1 passed (5)
+      Tests  22 failed | 92 passed (114)
+     Errors  1 error
+   Start at  14:48:41
+   Duration  74.84s (transform 5.43s, setup 385ms, import 7.83s, tests 15.13s, environment 1ms)
