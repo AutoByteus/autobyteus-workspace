@@ -1,0 +1,7 @@
+# SD-01 Round 14 feasibility at origin/personal 6e9276780090f14f56fc22bf1ef44ed386c526fc, 2026-12-15T02:23:26Z, Linux aarch64 container, uid 0
+ls: cannot access '/System': No such file or directory
+## base: unreadable-package-root.test.ts 2 failed (2) (as root, chmod 000 does not stop reads: ['alpha','ext'] listed; no load issue)
+## base: computer-folder-refusals.test.ts 1 failed | 6 passed (7): reasonOf('/System') = 'notAFolder' (no /System on Linux; any Linux machine, not only containers)
+## trial 1: chmod helper + probe 'does this process read a 0o000 folder?' -> if so, spies on fs.promises readdir/opendir/readFile/open (folder and below) and stat/lstat/access/realpath (below) throw EACCES; restored at chmod 0o755 -> 2 passed (2)
+## trial 2: vi.mock('node:fs/promises') mapping /System (only where the machine has no /System) to a test-owned folder for realpath/stat -> 7 passed (7)
+## both test files restored afterwards (git status clean)

@@ -1,0 +1,30 @@
+# API-02-frozen-install | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T03:54:46Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534, loopback-only namespace, disposable HOME
+# pnpm install --frozen-lockfile
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +1664
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1664, reused 1660, downloaded 0, added 670
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+ WARN  Failed to create bin at /tmp/api109r14/gate/clone/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/api109r14/gate/clone/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/api109r14/gate/clone/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/api109r14/gate/clone/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/api109r14/gate/clone/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/api109r14/gate/clone/autobyteus-application-devkit/dist/cli.js'
+
+autobyteus-ts postinstall$ node ./scripts/fix-node-pty-permissions.mjs
+autobyteus-ts postinstall: [node-pty-fix] skipped: no spawn-helper found
+autobyteus-ts postinstall: Done
+ WARN  Failed to create bin at /tmp/api109r14/gate/clone/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/api109r14/gate/clone/applications/computer-desk/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/api109r14/gate/clone/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/api109r14/gate/clone/applications/socratic-math-teacher/node_modules/@autobyteus/application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /tmp/api109r14/gate/clone/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/tmp/api109r14/gate/clone/applications/brief-studio/node_modules/@autobyteus/application-devkit/dist/cli.js'
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @google/genai@2.24.0.                               │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 3s using pnpm v10.28.2
+# exit 0  (2026-12-15T03:54:50Z)

@@ -1,0 +1,18 @@
+# API-10c-desktop-stream-real-root-no-lo | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:10:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | REAL ROOT uid 0 (full capabilities), no network interface up, disposable HOME
+# bash /tmp/api109r14/probes/desktop-stream.sh
+Private net (no interface up): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+uid=0 gid=0 CapEff:	00000000a82425fb cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 0, CapEff:	00000000a82425fb, interfaces up:  (lo state: unknown)
+vitest exit: 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  9 failed (9)
+--- first error messages:
+→ connect ENETUNREACH 127.0.0.1:36103 - Local (0.0.0.0:0)
+→ connect ENETUNREACH 127.0.0.1:35883 - Local (0.0.0.0:0)
+→ connect ENETUNREACH 127.0.0.1:44149 - Local (0.0.0.0:0)
+→ connect ENETUNREACH 127.0.0.1:34237 - Local (0.0.0.0:0)
+→ connect ENETUNREACH 127.0.0.1:39549 - Local (0.0.0.0:0)
+→ connect ENETUNREACH 127.0.0.1:33649 - Local (0.0.0.0:0)
+--- the file's git status vs tip (untouched by this ticket): 0 diff lines
+# exit 0  (2026-12-15T04:10:12Z)

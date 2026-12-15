@@ -1,0 +1,36 @@
+# API-07c-mutants-namespace-caps | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:04:06Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | uid 65534 inside a user namespace that keeps its capabilities (CAP_DAC_OVERRIDE), loopback-only, disposable HOME
+# bash /tmp/api109r14/probes/mutations.sh M0 M1 M10
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 65534, CapEff:	000001ffffffffff, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+
+######## M0: control: no change
+mutation diff: (none)
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M1: no stand-in at all: `denyReads` is never called (as at the base)
+mutation diff: -  if (mode === 0o000) denyReads(folder);
++  if (mode === 0o000) { /* M1: nothing */ }
+vitest exit: 1 | Test Files  1 failed (1) | Tests  2 failed (2)
+   × an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: → expected null to match object { …(3) }
+   msg: AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: AssertionError: expected null to match object { …(3) }
+
+######## M10: probe forced false (stand-in never active; the base's behavior)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return false; } catch { return false; }
+vitest exit: 1 | Test Files  1 failed (1) | Tests  2 failed (2)
+   × an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: → expected null to match object { …(3) }
+   msg: AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: AssertionError: expected null to match object { …(3) }
+
+all reverted; tracked changes: 0 HEAD True
+# exit 0  (2026-12-15T04:04:20Z)

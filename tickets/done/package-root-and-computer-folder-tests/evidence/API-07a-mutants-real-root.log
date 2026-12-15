@@ -1,0 +1,154 @@
+# API-07a-mutants-real-root | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:02:11Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | REAL ROOT uid 0 (full capabilities), no network interface up, disposable HOME
+# bash /tmp/api109r14/probes/mutations.sh
+Private net (no interface up): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+uid=0 gid=0 CapEff:	00000000a82425fb cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 0, CapEff:	00000000a82425fb, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+
+######## M0: control: no change
+mutation diff: (none)
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M1: no stand-in at all: `denyReads` is never called (as at the base)
+mutation diff: -  if (mode === 0o000) denyReads(folder);
++  if (mode === 0o000) { /* M1: nothing */ }
+vitest exit: 1 | Test Files  1 failed (1) | Tests  2 failed (2)
+   × an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: → expected null to match object { …(3) }
+   msg: AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: AssertionError: expected null to match object { …(3) }
+
+######## M2: the stand-in is not lifted when the folder is made readable again (the `else` branch removed; only the afterEach restore remains)
+mutation diff: -  else vi.restoreAllMocks();
++  else { /* M2: never lifted */ }
+vitest exit: 1 | Test Files  1 failed (1) | Tests  1 failed | 1 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected { …(4) } to be null
+   msg: AssertionError: expected { …(4) } to be null
+
+######## M3: the folder's own `readdir`/`opendir`/`readFile`/`open` let through (only below it refused)
+mutation diff: -  for (const name of ["readdir", "opendir", "readFile", "open"] as const) refuse(name, true);
++  for (const name of ["readdir", "opendir", "readFile", "open"] as const) refuse(name, false);
+vitest exit: 1 | Test Files  1 failed (1) | Tests  1 failed | 1 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected { …(4) } to match object { …(3) }
+   msg: AssertionError: expected { …(4) } to match object { …(3) }
+
+######## M4: afterEach restore removed (the chmod(0o755) in afterEach still lifts it)
+mutation diff: -  vi.restoreAllMocks();
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M4b: afterEach restore removed AND the lift in `chmod` removed (the stand-in is never lifted anywhere)
+mutation diff: -  else vi.restoreAllMocks();
++  else { /* never lifted */ }
+-  vi.restoreAllMocks();
+vitest exit: 1 | Test Files  1 failed (1) | Tests  1 failed | 1 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected { …(4) } to be null
+   msg: AssertionError: expected { …(4) } to be null
+
+######## M5: only `readdir` refused
+mutation diff: -  for (const name of ["readdir", "opendir", "readFile", "open"] as const) refuse(name, true);
+-  for (const name of ["stat", "lstat", "access", "realpath"] as const) refuse(name, false);
++  for (const name of ["readdir"] as const) refuse(name, true);
++  for (const name of [] as const) refuse(name, false);
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M6: everything except `readdir` refused
+mutation diff: -  for (const name of ["readdir", "opendir", "readFile", "open"] as const) refuse(name, true);
++  for (const name of ["opendir", "readFile", "open"] as const) refuse(name, true);
+vitest exit: 1 | Test Files  1 failed (1) | Tests  1 failed | 1 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected { …(4) } to match object { …(3) }
+   msg: AssertionError: expected { …(4) } to match object { …(3) }
+
+######## M6b: `readdir` and `opendir` only (no readFile/open/stat family)
+mutation diff: -  for (const name of ["readdir", "opendir", "readFile", "open"] as const) refuse(name, true);
+-  for (const name of ["stat", "lstat", "access", "realpath"] as const) refuse(name, false);
++  for (const name of ["readdir", "opendir"] as const) refuse(name, true);
++  for (const name of [] as const) refuse(name, false);
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M7: the folder itself over-refused for `stat`/`lstat`/`access`/`realpath` (POSIX lets it be stat-ed)
+mutation diff: -  for (const name of ["stat", "lstat", "access", "realpath"] as const) refuse(name, false);
++  for (const name of ["stat", "lstat", "access", "realpath"] as const) refuse(name, true);
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M8: wrong error: ENOENT instead of EACCES
+mutation diff: -  Object.assign(new Error(`EACCES: permission denied, '${target}'`), { code: "EACCES", errno: -13, syscall: "access", path: target });
++  Object.assign(new Error(`EACCES: permission denied, '${target}'`), { code: "ENOENT", errno: -2, syscall: "access", path: target });
+vitest exit: 1 | Test Files  1 failed (1) | Tests  1 failed | 1 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected undefined to be 'External' // Object.is equality
+   msg: AssertionError: expected undefined to be 'External' // Object.is equality
+
+######## M9: probe inverted (true where permissions work, false where they are ignored)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return false; } catch { return true; }
+vitest exit: 1 | Test Files  1 failed (1) | Tests  2 failed (2)
+   × an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: → expected null to match object { …(3) }
+   msg: AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: AssertionError: expected null to match object { …(3) }
+
+######## M10: probe forced false (stand-in never active; the base's behavior)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return false; } catch { return false; }
+vitest exit: 1 | Test Files  1 failed (1) | Tests  2 failed (2)
+   × an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: → expected null to match object { …(3) }
+   msg: AssertionError: expected [ 'alpha', 'ext' ] to deeply equal [ 'alpha' ]
+   msg: AssertionError: expected null to match object { …(3) }
+
+######## M11: probe forced true (stand-in active even where permissions work)
+mutation diff: -    try { readdirSync(folder); return true; } catch { return false; }
++    try { readdirSync(folder); return true; } catch { return true; }
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M12: the stand-in is also put up for 0o755 (`denyReads` for every mode)
+mutation diff: -  if (mode === 0o000) denyReads(folder);
+-  else vi.restoreAllMocks();
++  denyReads(folder);
+vitest exit: 1 | Test Files  1 failed (1) | Tests  1 failed | 1 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   × an unreadable registered package folder > keeps the folder's definitio
+   msg: → expected { …(4) } to be null
+   msg: AssertionError: expected { …(4) } to be null
+
+######## M13: `denyReads` does not restore first (spies stack)
+mutation diff: -  vi.restoreAllMocks();
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+######## M14: `below` without the separator (prefix match)
+mutation diff: -  const below = (target: unknown) => typeof target === "string" && target.startsWith(`${folder}${path.sep}`);
++  const below = (target: unknown) => typeof target === "string" && target.startsWith(folder);
+vitest exit: 0 | Test Files  1 passed (1) | Tests  2 passed (2)
+   ✓ an unreadable registered package folder > does not block population: o
+   ✓ an unreadable registered package folder > keeps the folder's definitio
+
+all reverted; tracked changes: 0 HEAD True
+# exit 0  (2026-12-15T04:03:30Z)

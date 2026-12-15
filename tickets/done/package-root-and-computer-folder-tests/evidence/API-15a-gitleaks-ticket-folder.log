@@ -1,0 +1,5 @@
+# API-15a-gitleaks-ticket-folder | cfc8651b40fbb10fe6689d670a84398e370f0b68 (+ uncommitted ticket files) | 2026-12-15T05:12:34Z | host shell, gitleaks 8.30.1
+# gitleaks dir tickets/in-progress/package-root-and-computer-folder-tests --config .gitleaks.toml --redact
+5:12AM INF scanned ~655100 bytes (655.10 KB) in 76.8ms
+5:12AM INF no leaks found
+# exit 0

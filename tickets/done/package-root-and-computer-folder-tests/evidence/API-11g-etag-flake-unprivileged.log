@@ -1,0 +1,24 @@
+# API-11g-etag-flake-unprivileged | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T05:06:22Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash -c N=8 bash /tmp/api109r14/probes/flaky.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+the test file and what it imports reach the changed files or the mocked module? (git grep, 0 = no)
+  mentions of unreadable-package-root / agent-package-definitions in the test file: 0 (0 = none)
+run 1 at base 21ca4244b7: Tests  2 failed | 22 passed (24); failing: F10 F13 
+run 1 at HEAD cfc8651b40: Tests  24 passed (24); failing: 
+run 2 at base 21ca4244b7: Tests  4 failed | 20 passed (24); failing: F3 F10 F13 F15 
+run 2 at HEAD cfc8651b40: Tests  2 failed | 22 passed (24); failing: F9 F13 
+run 3 at base 21ca4244b7: Tests  24 passed (24); failing: 
+run 3 at HEAD cfc8651b40: Tests  2 failed | 22 passed (24); failing: F10 F13 
+run 4 at base 21ca4244b7: Tests  2 failed | 22 passed (24); failing: F10 F13 
+run 4 at HEAD cfc8651b40: Tests  4 failed | 20 passed (24); failing: F10 F11 F14 F15 
+run 5 at base 21ca4244b7: Tests  3 failed | 21 passed (24); failing: F3 F9 F10 
+run 5 at HEAD cfc8651b40: Tests  1 failed | 23 passed (24); failing: F10 
+run 6 at base 21ca4244b7: Tests  2 failed | 22 passed (24); failing: F3 F11 
+run 6 at HEAD cfc8651b40: Tests  2 failed | 22 passed (24); failing: F10 F15 
+run 7 at base 21ca4244b7: Tests  1 failed | 23 passed (24); failing: F13 
+run 7 at HEAD cfc8651b40: Tests  1 failed | 23 passed (24); failing: F11 
+run 8 at base 21ca4244b7: Tests  2 failed | 22 passed (24); failing: F10 F13 
+run 8 at HEAD cfc8651b40: Tests  1 failed | 23 passed (24); failing: F15 
+returned to cfc8651b40fbb10fe6689d670a84398e370f0b68; tracked changes: 0
+# exit 0  (2026-12-15T05:08:11Z)

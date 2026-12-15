@@ -1,0 +1,171 @@
+# IMP-09-nobody | 0db333f960 | 2026-12-15T03:14:43Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r14-imp-chuX/scripts/imp-nobody.sh
+## who: Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; network interfaces seen by this namespace (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+
+## A: the committed file (stand-in code present), ordinary user
+Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; network interfaces seen by this namespace (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available 15ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 17ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+## B: the file as at the base (6e92767800, no stand-in), ordinary user
+ 1 file changed, 2 insertions(+), 46 deletions(-)
+Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; network interfaces seen by this namespace (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available 14ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 19ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+## restored: tree clean
+
+## C: the whole tests/unit/agent-package-definitions folder as committed, ordinary user
+Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; network interfaces seen by this namespace (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > reads the picture of an agent, a team and an org from their own folders 19ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > a replaced agent picture reloads the definition, like a changed definition file, with a new version 15ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > a replaced agent_team picture reloads the definition, like a changed definition file, with a new version 15
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > a replaced agent_org picture reloads the definition, like a changed definition file, with a new version 15m
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > an unchanged picture reloads nothing 15ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > an invalid picture is ignored: the definition loads, with no picture, and the reason is logged once 18ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts > definition readers and the package picture > a definition without a picture has none 14ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports definition changes per folder and ignores skills and other files 10ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > moves a root to FOLDER_MISSING when it is renamed away and resumes watching when it returns 16ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > re-arms a root whose folder was replaced in place (GitHub update rename swap) 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > starts a registered root that is missing as FOLDER_MISSING and arms it when it appears 7ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when watching cannot be set up, and re-arms on the next sync 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when a running watcher fails 7ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > stops watching a removed root and releases it 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once, after the delay, when a watch is armed (default 300 ms) 5ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks once per quiet period after added or removed folders, however many there are 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > keeps file events on their own folder report and asks for nothing 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing after close() 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > stops for a process exit without closing its OS watches, handles no event after it, and a later close() 
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > closes its OS watches on close() without a process-exit stop 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the package folder is missing 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > asks for nothing once the watch is UNAVAILABLE 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > re-arms quietly once when a definition folder on disk is not in the watch, then reconciles after the new
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > repairs a folder that stays unwatched only once, warns, and reconciles on every catch-up 5ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > allows another repair after a folder is added or removed 5ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > does not re-arm when every definition folder on disk is watched, and ignores unwatched layouts 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > checks that the package folder is still there first: a folder renamed away is reported missing, with no 
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher catch-up request > drops the request of a watch that was re-armed and asks again for the new watch 4ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > isolates one invalid agent-config.json: the other agents stay readable (catalog bricking regression) 11ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > treats a folder without definition files as absent and a missing agent.md as invalid 5ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > keeps agent precedence: the default package, then registered roots in order 7ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > reads a Team folder with its team-local agents, and marks a Team in two packages as duplicated 11ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > does not report one physical Team folder registered twice as duplicated (N-4) 5ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > classifies a Team folder that holds an Org config as a family mismatch 5ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > reads an Org folder with its org-owned agents, org-owned Teams and their local agents 20ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts > definition source readers > skips `_`-prefixed template folders 5ms
+ ✓ tests/unit/agent-package-definitions/application-package-list-isolation.test.ts > application-package definitions in the lists (N-7) > lists valid application-package agents and Teams beside a malformed one, skipping only the
+ ✓ tests/unit/agent-package-definitions/application-package-list-isolation.test.ts > application-package definitions in the lists (N-7) > keeps the agent package definitions listed when the application packages cannot be listed 
+ ✓ tests/unit/agent-package-definitions/application-package-list-isolation.test.ts > application-package definitions in the lists (N-7) > does not hold application-package definitions in the agent package definition store 10ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available 14ms
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers 18ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > has none without a picture file, and none for a missing folder 3ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > reads avatar.png: its type and a version from its SHA-256 2ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > reads avatar.jpg: its type and a version from its SHA-256 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > reads avatar.jpeg: its type and a version from its SHA-256 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > reads avatar.webp: its type and a version from its SHA-256 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > ignores a 2 MiB avatar.png, with its reason 2ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > ignores a text file named avatar.webp, with its reason 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > ignores a PNG named avatar.jpg, with its reason 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > ignores two candidates, with its reason 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > ignores a folder named avatar.png, with its reason 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > ignores a symbolic link (N-1), with its reason 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > accepts exactly 1 MiB 2ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > gives a replaced picture a new version 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > does not read an untouched picture again (N-3) 2ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readDefinitionAvatar > reads a replaced picture again, even of the same size with the same whole-second time (N-3, CR-001) 2ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readPackageAvatar > gives the valid picture, and null with no picture 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts > readPackageAvatar > logs an ignored picture once per reason, again only when the reason changes (N-2) 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > listsAffectedBy > names the lists affected by each changed kind, with their dependents 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > populates once on the first read, shared by concurrent reads, without publishing 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > applies a pending change before a read answers, inside the settle window (REQ-018) 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > re-reads a folder a read applied mid-write once after the quiet window, even without a further event 3ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > coalesces a burst into one reconcile and one publication after the quiet window 4ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > caps the settle window for a continuous burst 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > does not publish when a reconcile changes nothing (in-app write echoes) 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the last good definition through an invalid edit and publishes the issue 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > isolates a folder read failure: other folders still reconcile and the failed folder is kept 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reloadFoldersNow applies and publishes an in-app write immediately 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reloadAllPackages reconciles every folder, coalesces concurrent calls and announces every list 2ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > lists a folder nobody marked after the quiet window, and anno
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > announces nothing and re-reads each folder once for an unchan
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > is applied by the next read before it answers 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > keeps the last loaded definitions of a package folder that is
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > reconcilePackageFolder (the watcher's catch-up) > is ignored once the reloader is closed 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts > AgentPackageDefinitionReloader > keeps the folders of a registered root whose folder is missing, and recovers when it returns 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > adds a valid definition and reports no change for the same fingerprint 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > keeps the last good definition with an issue, then clears it when the file is fixed 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > holds a first-seen invalid definition as issue-only (unavailable) 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > removes a definition folder that is gone 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > drops the last good definition for a duplicated identity 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > keeps a folder whose package folder is missing and records the source issue 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > names the read error when a package folder is present but unreadable 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > reconciles nested definitions independently with last good, and indexes them to their folder 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > returns copies that callers cannot use to mutate the stored definition 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts > AgentPackageDefinitionStore reconcile rules > lists a folder's issues root first, then nested definitions in reader (path) order, even when a node 
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agents 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agents/a 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agent-teams/t/agents 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agent-teams/t/agents/a 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agent-orgs/o/agents/a 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agent-orgs/o/agent-teams/t 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition folder /pkg/agent-orgs/o/agent-teams/t/agents/a 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agents/a/agent.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agents/a/agent-config.json 1ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-teams/t/team.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-teams/t/team-config.json 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-teams/t/agents/a/agent.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-orgs/o/org.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-orgs/o/org-config.json 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-orgs/o/agents/a/agent-config.json 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-orgs/o/agent-teams/t/team-config.json 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches definition file /pkg/agent-orgs/o/agent-teams/t/agents/a/agent.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/skills 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/docs/readme.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/.git 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/a/skills 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/a/skills/s/SKILL.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/a/notes.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/_template 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/.hidden 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agent-teams/t/skills 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agent-teams/t/agents/a/skills/x/SKILL.md 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agent-teams/t/agents/_draft 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agent-teams/t/node_modules 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agent-orgs/o/agents/a/scripts/run.sh 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agent-orgs/o/agent-teams/t/docs 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches the package picture /pkg/agents/a/avatar.png, and reloads its definition folder 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches the package picture /pkg/agent-teams/t/avatar.jpg, and reloads its definition folder 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches the package picture /pkg/agent-teams/t/agents/a/avatar.jpeg, and reloads its definition folder 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches the package picture /pkg/agent-orgs/o/avatar.webp, and reloads its definition folder 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > watches the package picture /pkg/agent-orgs/o/agent-teams/t/agents/a/avatar.png, and reloads its definition folder 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/a/avatar.svg (not a package picture) 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/a/avatar.gif (not a package picture) 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > does not watch /pkg/agents/a/images/avatar.png (not a package picture) 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > uses the known path type: a file where a folder belongs is not watched 0ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts > definition structure allow-list > classifies every watched path into its folder 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > addresses a package picture by kind, encoded ID and version 1ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes /rest/definition-avatars/agent/x?v=0123456789ab by its path: true 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes /rest/definition-avatars/agent_org/y?v=stale by its path: true 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes /rest/definition-avatars/agent/x by its path: true 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes http://127.0.0.1:29695/rest/definition-avatars/agent/x?v=1 by its path: true 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes   /rest/definition-avatars/agent/x   by its path: true 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes /rest/files/images/a.png by its path: false 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes https://example.com/avatar.png by its path: false 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes  by its path: false 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > recognizes null by its path: false 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > reads the user's picture from a mutation: absent keeps, null, '' and a package address clear 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > shows the user's or config picture, else the package's, else nothing 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > definition picture addresses > counts as the user's picture only the personal setting where personal settings apply, else the config's 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > toGraphqlDefinitionAvatar (the walks of SR-002) > a package definition with a package picture and no user picture: shown the package's, no user picture 
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > toGraphqlDefinitionAvatar (the walks of SR-002) > a package definition with the user's upload: shown and editable as the user's 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > toGraphqlDefinitionAvatar (the walks of SR-002) > a package definition whose config sets a picture: the package's, not the user's 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > toGraphqlDefinitionAvatar (the walks of SR-002) > the user's own definition: its config's upload wins over its folder file and is the user's 0ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts > toGraphqlDefinitionAvatar (the walks of SR-002) > no picture anywhere: nothing, so the client's fallback shows 0ms
+ Test Files  10 passed (10)
+      Tests  145 passed (145)
+# exit 0

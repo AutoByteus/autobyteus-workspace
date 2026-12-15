@@ -1,0 +1,46 @@
+# API-08c fidelity table: the stand-in against the real kernel | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:05:44Z
+# python3 -I probes/fidelity-compare.py reading API-08-recording-{unprivileged,real-root,namespace-caps}.log (TABLE lines)
+rows: kernel 29, real-root stand-in 29, namespace-caps stand-in 29
+call on the 0o000 folder (or below it)           | kernel (ordinary user) | stand-in (real root)   | stand-in (ns caps)     | same as kernel
+on the folder: stat                              | ok                     | ok                     | ok                     | yes
+on the folder: lstat                             | ok                     | ok                     | ok                     | yes
+on the folder: access(F_OK)                      | ok                     | ok                     | ok                     | yes
+on the folder: access(R_OK)                      | EACCES                 | ok                     | EACCES                 | NO
+on the folder: realpath                          | ok                     | ok                     | ok                     | yes
+on the folder: readdir                           | EACCES                 | EACCES                 | EACCES                 | yes
+on the folder: readdir withFileTypes             | EACCES                 | EACCES                 | EACCES                 | yes
+on the folder: opendir                           | EACCES                 | EACCES                 | EACCES                 | yes
+on the folder: open(r)                           | EACCES                 | EACCES                 | EACCES                 | yes
+on the folder: readFile                          | EACCES                 | EACCES                 | EACCES                 | yes
+below: stat(file)                                | EACCES                 | EACCES                 | EACCES                 | yes
+below: lstat(file)                               | EACCES                 | EACCES                 | EACCES                 | yes
+below: access(file, R_OK)                        | EACCES                 | EACCES                 | EACCES                 | yes
+below: realpath(file)                            | EACCES                 | EACCES                 | EACCES                 | yes
+below: readFile(file)                            | EACCES                 | EACCES                 | EACCES                 | yes
+below: open(file, r)                             | EACCES                 | EACCES                 | EACCES                 | yes
+below: readdir(child folder)                     | EACCES                 | EACCES                 | EACCES                 | yes
+below: opendir(child folder)                     | EACCES                 | EACCES                 | EACCES                 | yes
+below: stat(grandchild file)                     | EACCES                 | EACCES                 | EACCES                 | yes
+below: readFile(grandchild file)                 | EACCES                 | EACCES                 | EACCES                 | yes
+sync fs: readdirSync(folder)                     | EACCES                 | ok                     | ok                     | NO
+sync fs: statSync(file below)                    | EACCES                 | ok                     | ok                     | NO
+sync fs: existsSync(file below)                  | returned-false         | ok                     | returned-false         | NO
+stream: createReadStream(file below)             | EACCES                 | ok                     | ok                     | NO
+write below: writeFile(new file)                 | EACCES                 | ok                     | ok                     | NO
+write below: mkdir(new folder)                   | EACCES                 | ok                     | ok                     | NO
+write below: rename(file)                        | EACCES                 | ok                     | ok                     | NO
+write below: copyFile(file to outside)           | EACCES                 | ok                     | ok                     | NO
+write below: rm(file)                            | EACCES                 | ok                     | ok                     | NO
+
+identical to the kernel's answer: 19 of 29; different: 10
+  differs: on the folder: access(R_OK) | kernel: EACCES | stand-in: ok / EACCES
+  differs: sync fs: readdirSync(folder) | kernel: EACCES | stand-in: ok / ok
+  differs: sync fs: statSync(file below) | kernel: EACCES | stand-in: ok / ok
+  differs: sync fs: existsSync(file below) | kernel: returned-false | stand-in: ok / returned-false
+  differs: stream: createReadStream(file below) | kernel: EACCES | stand-in: ok / ok
+  differs: write below: writeFile(new file) | kernel: EACCES | stand-in: ok / ok
+  differs: write below: mkdir(new folder) | kernel: EACCES | stand-in: ok / ok
+  differs: write below: rename(file) | kernel: EACCES | stand-in: ok / ok
+  differs: write below: copyFile(file to outside) | kernel: EACCES | stand-in: ok / ok
+  differs: write below: rm(file) | kernel: EACCES | stand-in: ok / ok
+real-root and namespace-caps tables identical: False

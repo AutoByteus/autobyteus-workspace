@@ -1,0 +1,21 @@
+# IMP-14-scope-oracle | 0db333f960 | 2026-12-15T03:16:26Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r14-imp-chuX/scripts/imp-scope-oracle.sh
+PASS  the diff outside tickets/ is exactly the two test files
+PASS  no path under autobyteus-server-ts/src changed
+PASS  no helper, package.json, lockfile, docs, TEST-CATALOG.md or rule file (DESIGN/TESTING/RELEASE/AGENTS) changed
+## numstat (added, removed, file):
+46	2	autobyteus-server-ts/tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+31	2	autobyteus-server-ts/tests/unit/computers/computer-folder-refusals.test.ts
+PASS  unreadable-package-root.test.ts: the multiset of lines starting with expect( is identical to the base (9 lines)
+PASS  unreadable-package-root.test.ts: the number of cases is unchanged (2)
+PASS  unreadable-package-root.test.ts: no added line holds an expect(
+PASS  computer-folder-refusals.test.ts: the multiset of lines starting with expect( is identical to the base (35 lines)
+PASS  computer-folder-refusals.test.ts: the number of cases is unchanged (7)
+PASS  computer-folder-refusals.test.ts: no added line holds an expect(
+PASS  U: the removed lines are exactly the vitest import and the old chmod helper
+PASS  R: the removed lines are exactly the vitest import and the one-line afterEach
+FAIL  origin/personal is still the base (re-fetched before this check)
+PASS  no untracked file outside tickets/ and the ignored build output (dist/)
+
+RESULT FAILED
+# exit 0

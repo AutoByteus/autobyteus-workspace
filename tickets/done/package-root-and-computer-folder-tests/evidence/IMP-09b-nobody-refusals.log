@@ -1,0 +1,13 @@
+# IMP-09b-nobody-refusals | 0db333f960 | 2026-12-15T03:15:10Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# bash /tmp/98r14-imp-chuX/scripts/imp-nobody-refusals.sh
+Private net: no interface up (not even loopback); uid 65534 gid 65534 groups [65534]; network interfaces seen by this namespace (/proc/net/dev): lo tunl0 gre0 gretap0 erspan0 ip_vti0 ip6_vti0 sit0 ip6tnl0 ip6gre0 
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > accepts a folder in the home and answers its real path, also when given through a link or `..` 14ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the home, a folder containing it, and every credential, Library or app-data folder under any of its names 16ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses a copy of a credential folder anywhere, and AutoByteus's data folder wherever it is 8ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > refuses the operating system's folders and, on macOS, hidden top-level folders; a missing path or a file is not a folder 7ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > checkShareable > gives each refusal a sentence an agent can act on 2ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > isWithin and canBeWritable > isWithin holds for a folder and its parent under any name 10ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts > isWithin and canBeWritable > allows Read, write in the home and on another disk, never in a hidden folder or ~/Applications 1ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+# exit 0

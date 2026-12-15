@@ -1,0 +1,285 @@
+# IMP-15c-folders-merged | 837f5d521d | 2026-12-15T03:39:38Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-package-definitions tests/unit/computers --no-watch
+Private net: loopback only
+
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:/home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/computers/computer-kept.test.ts > New computer and its first start (DS-007, DS-008) > refuses an invalid or taken name (any case), a folder not in the list, and a fifth computer; made stopped when 4 run
+[2026-12-15T03:39:40.406Z] [INFO] [computers] Computer Zwei stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > Stop stops its container and keeps it; the engine stops with the last running computer; Start uses `docker start`
+[2026-12-15T03:39:40.483Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-15T03:39:40.621Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a changed folder access, a removed folder or a new image rebuilds it with the same volumes; Edit applies at the next start
+[2026-12-15T03:39:40.741Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-15T03:39:40.876Z] [INFO] [computers] Computer Research stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > Stop and start again (DS-008, DS-009) > a listed folder missing at its start is left out and said; ports taken by another program move it; its peer follows
+[2026-12-15T03:39:40.884Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-15T03:39:41.063Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during a start ends it in its browser wait: nothing more written, its container stopped, START_INTERRUPTED
+[2026-12-15T03:39:41.124Z] [INFO] [computers] Computer Books stops (user).
+
+stderr | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+[2026-12-15T03:39:41.142Z] [WARN] [computers] Computer Research pairing attempt 1/3 refused: missed
+
+stdout | tests/unit/computers/computer-kept.test.ts > start generations (C-B, review notes 4–5) > Stop during the pause between two pairing attempts ends the start at once, with no further attempt (autobyteus-27)
+[2026-12-15T03:39:41.196Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > Delete of a running computer removes its container, its volumes and its peer; of a stopped one with the engine stopped, only its record
+[2026-12-15T03:39:41.386Z] [INFO] [computers] Computer Books stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > Delete, Edit and the access code (DS-010, DS-011, DS-012) > an access code of a running computer With AutoByteus names its node at 127.0.0.1:<port>; otherwise refused
+[2026-12-15T03:39:41.651Z] [INFO] [computers] Computer Research stops (user).
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-15T03:39:41.712Z] [INFO] [computers] Computer cmp_fab88b05da was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-kept.test.ts > idleness, the engine's stops and the node's start (DS-014, DS-016) > unused for 30 minutes: a kept computer is stopped, never removed
+[2026-12-15T03:39:41.715Z] [INFO] [computers] Computer Books stops (idle).
+
+stdout | tests/unit/computers/computer-kept.test.ts > agents and kept computers (C-F, DS-013) > an agent lists them and runs in one by name, which starts it; it never destroys one; an application's agents do not see them
+[2026-12-15T03:39:42.184Z] [INFO] [computers] Computer Books stops (user).
+
+ ✓ tests/unit/computers/computer-kept.test.ts (20 tests) 2220ms
+stderr | tests/unit/computers/computer-manager.test.ts > ComputerManager.create > a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+[2026-12-15T03:39:42.681Z] [WARN] [computers] Computer cmp_32163cefdd pairing attempt 1/3 refused: it did not answer in time.
+
+stderr | tests/unit/computers/computer-manager.test.ts > ComputerManager.create > a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+[2026-12-15T03:39:44.705Z] [WARN] [computers] Computer cmp_32163cefdd pairing attempt 2/3 refused: it did not answer in time.
+
+stderr | tests/unit/computers/computer-manager.test.ts > ComputerManager.create > a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)
+[2026-12-15T03:39:46.757Z] [WARN] [computers] Computer cmp_32163cefdd pairing attempt 3/3 refused: it did not answer in time.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-15T03:39:47.157Z] [INFO] [computers] Computer cmp_b83e99aafa was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > removes a ready computer 30 minutes after its last use, keeping its folders; a used one stays
+[2026-12-15T03:39:47.160Z] [INFO] [computers] Computer cmp_09f047172b was not used for 30 minutes.
+
+stdout | tests/unit/computers/computer-manager.test.ts > idle removal (DEC-011, DS-006) > Control input counts as use, at most one write a minute; the sweep runs once a minute once started
+[2026-12-15T03:39:47.234Z] [INFO] [computers] Computer cmp_457c3612a3 was not used for 2 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > a failed listing of the containers left in the engine is logged; the create goes on
+[2026-12-15T03:39:47.433Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > the provider is stopping with no computer: released, nothing is announced; never rejects
+[2026-12-15T03:39:47.465Z] [WARN] [computers] The computers were not stopped as the Computer Engine stopped: Error: unreadable
+
+stderr | tests/unit/computers/computer-manager.test.ts > the Computer Engine's start and stop (autobyteus-770 DS-002, DS-003, DS-004) > an engine stop that fails is logged; the next create starts it again
+[2026-12-15T03:39:47.661Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stdout | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > announces removed with each reason: destroyed by its agent, idle, asked by the application side
+[2026-12-15T03:39:47.703Z] [INFO] [computers] Computer cmp_311f9dd783 was not used for 30 minutes.
+
+stderr | tests/unit/computers/computer-manager.test.ts > lifecycle announcements and the removal claim (autobyteus-752, AR-001) > a listener that throws is logged and changes nothing: the computer is still ready
+[2026-12-15T03:39:48.020Z] [WARN] [computers] A computer ready announcement listener failed for cmp_a9fefd3914: Error: listener failed
+
+ ✓ tests/unit/computers/computer-manager.test.ts (39 tests) 5689ms
+     ✓ a computer with AutoByteus whose node keeps missing this node: 3 attempts without a signal, then nothing is left behind (autobyteus-27)  4307ms
+ ✓ tests/unit/computers/computer-pairing.test.ts (18 tests) 802ms
+     ✓ refuses with COMPUTER_START_FAILED when the port never answers before the deadline, without exchanging  515ms
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > never creates a failed mount on list, host start, resolve, kept start or Add
+[2026-12-15T03:39:49.429Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > host-mounted AutoByteus-Shared (DS-B3a) > rejects a plain directory, its contents and partial mount matches, then sees the exact mount
+[2026-12-15T03:39:49.458Z] [WARN] [computers.shared-folders] AutoByteus-Shared cannot be shared now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > sets access (Read, write only where allowed) and removes a folder, telling the listeners; the files stay
+[2026-12-15T03:39:49.946Z] [WARN] [computers.shared-folders] A shared folder removal listener failed for Tax: Error: listener failed
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-15T03:39:49.982Z] [WARN] [computers.shared-folders] shared-folders.json cannot be read; the default list is used until the list changes: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+stderr | tests/unit/computers/shared-folders.test.ts > the list (C-A) > an unreadable list file reads as the default list, and is kept until the list changes; a bad entry is left out
+[2026-12-15T03:39:49.983Z] [WARN] [computers.shared-folders] Shared folder 1 in shared-folders.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-15T03:39:50.023Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-15T03:39:50.034Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+stderr | tests/unit/computers/shared-folders.test.ts > the folders the VM gets and how computers' folders resolve (DS-001, DS-002, DS-008) > hostFolders: AutoByteus-Shared and the computers folder writable, each present added folder with its access
+[2026-12-15T03:39:50.044Z] [WARN] [computers.shared-folders] Shared folder Gone is missing or refused now; the Computer Engine starts without it.
+
+ ✓ tests/unit/computers/shared-folders.test.ts (13 tests) 744ms
+     ✓ holds at most 10 added folders, also when two adds race  328ms
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-15T03:39:50.374Z] [WARN] [computers] The computer containers and volumes left in the Computer Engine were not listed: Error: daemon busy
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > a leftover pass that fails is logged: the listing, or one removal; the engine runs
+[2026-12-15T03:39:50.375Z] [WARN] [computers] Computer container cmp_a not removed at the engine's start: Error: rm failed
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > CRR-003 CR-6: after a failed start nothing counts as applied, and the next start passes the folders as they are now
+[2026-12-15T03:39:50.376Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+stderr | tests/unit/computers/computer-engine.test.ts > ComputerEngine > stop disconnects, asks the provider and logs a failure; the next start starts again (stop during start: in call order)
+[2026-12-15T03:39:50.430Z] [WARN] [computers] The Computer Engine did not stop: Error: EXTENSION_BUSY
+
+ ✓ tests/unit/computers/computer-engine.test.ts (12 tests) 167ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-readers.test.ts (7 tests) 108ms
+stderr | tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE when a running watcher fails
+AGENT_PACKAGE_FOLDER_WATCH_UNAVAILABLE:/tmp/98r14-imp-chuX/temp/apar-monitor-OAJFPe/pkg Error: too many open files
+    at /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autobyteus-server-ts/tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts:326:51
+    at file:///home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20 {
+  code: 'EMFILE'
+}
+
+ ✓ tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts (22 tests | 1 skipped) 107ms
+ ✓ tests/unit/computers/computer-folder-refusals.test.ts (10 tests) 71ms
+ ✓ tests/unit/agent-package-definitions/definition-folder-readers.test.ts (8 tests) 71ms
+stdout | tests/unit/agent-package-definitions/application-package-list-isolation.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:43702) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ tests/unit/agent-package-definitions/application-package-list-isolation.test.ts (3 tests) 44ms
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:43714) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > does not block population: other packages, admission and Teams stay available
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/tmp/98r14-imp-chuX/temp/apar-unreadable-F1MURe/external: EACCES: permission denied, '/tmp/98r14-imp-chuX/temp/apar-unreadable-F1MURe/external/agents'
+
+stdout | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+Platform detection: Windows=false
+App root directory: /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autobyteus-server-ts
+App data directory: /home/autobyteus/workspace/.codex/worktrees/package-root-and-computer-folder-tests/autobyteus-server-ts/tests/.tmp/server-data
+
+stderr | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/tmp/98r14-imp-chuX/temp/apar-unreadable-RGoQns/external: EACCES: permission denied, '/tmp/98r14-imp-chuX/temp/apar-unreadable-RGoQns/external/agents'
+
+stderr | tests/unit/agent-package-definitions/unreadable-package-root.test.ts > an unreadable registered package folder > keeps the folder's definitions at their last loaded version with an issue naming it, then recovers
+AGENT_PACKAGE_DEFINITIONS_PACKAGE_FOLDER_UNREADABLE:/tmp/98r14-imp-chuX/temp/apar-unreadable-RGoQns/external: EACCES: permission denied, '/tmp/98r14-imp-chuX/temp/apar-unreadable-RGoQns/external/agents'
+
+ ✓ tests/unit/agent-package-definitions/unreadable-package-root.test.ts (2 tests) 35ms
+ ✓ tests/unit/computers/computer-docker-pull.test.ts (5 tests) 26ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-reloader.test.ts (17 tests) 25ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-file.test.ts (17 tests) 25ms
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > leaves out an entry it cannot read (the released shape included) and keeps the others
+[2026-12-15T03:39:58.180Z] [WARN] [computers.records] Computer record 1 in computers.json cannot be read; it is left out.
+[2026-12-15T03:39:58.180Z] [WARN] [computers.records] Computer record 2 in computers.json cannot be read; it is left out.
+[2026-12-15T03:39:58.180Z] [WARN] [computers.records] Computer record 3 in computers.json cannot be read; it is left out.
+[2026-12-15T03:39:58.180Z] [WARN] [computers.records] Computer record 4 in computers.json cannot be read; it is left out.
+[2026-12-15T03:39:58.180Z] [WARN] [computers.records] Computer record 5 in computers.json cannot be read; it is left out.
+[2026-12-15T03:39:58.180Z] [WARN] [computers.records] Computer record 6 in computers.json cannot be read; it is left out.
+
+stderr | tests/unit/computers/computer-images-and-records.test.ts > ComputerRecordsStore (autobyteus-808 C-B) > an unreadable file reads as no computers and is kept as it is until the next write
+[2026-12-15T03:39:58.181Z] [WARN] [computers.records] computers.json cannot be read; no computer is listed: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)
+
+ ✓ tests/unit/computers/computer-images-and-records.test.ts (6 tests) 13ms
+ ✓ tests/unit/computers/computer-docker-endpoint.test.ts (2 tests) 10ms
+ ✓ tests/unit/computers/computer-engine-role.test.ts (25 tests) 10ms
+ ✓ tests/unit/agent-package-definitions/agent-package-definition-store.test.ts (10 tests) 7ms
+ ✓ tests/unit/agent-package-definitions/agent-package-layout.test.ts (41 tests) 6ms
+ ✓ tests/unit/computers/computer-readiness.test.ts (3 tests) 5ms
+ ✓ tests/unit/agent-package-definitions/definition-avatar-address.test.ts (18 tests) 5ms
+ ✓ tests/unit/computers/computer-container-spec.test.ts (5 tests) 4ms
+
+ Test Files  22 passed (22)
+      Tests  302 passed | 1 skipped (303)
+   Start at  03:39:38
+   Duration  20.68s (transform 3.07s, setup 1.11s, import 5.79s, tests 10.20s, environment 1ms)
+
+# exit 0

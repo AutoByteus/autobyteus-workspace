@@ -1,0 +1,6 @@
+# IMP-17b-licensing | 837f5d521d | 2026-12-15T03:42:57Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+Private net: loopback only
+Licensing is consistent.
+Tracked files scanned: 9938
+# exit 0

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Give back to uid 65534 every file the real-root runs created in the clone or the disposable HOME/TMPDIR
+set -eu
+F=/tmp/api109r14/${1:-gate}
+find $F/clone -xdev ! -user 65534 -exec chown -h 65534:65534 {} + 2>/dev/null || true
+chown -R 65534:65534 $F/home $F/tmp $F/rtmp 2>/dev/null || true
+echo "files in clone not owned by 65534: $(find $F/clone -xdev ! -user 65534 | wc -l)"

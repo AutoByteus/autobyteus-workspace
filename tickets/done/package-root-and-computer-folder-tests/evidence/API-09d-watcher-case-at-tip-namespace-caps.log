@@ -1,0 +1,15 @@
+# API-09d-watcher-case-at-tip-namespace-caps | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:07:24Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | uid 65534 inside a user namespace that keeps its capabilities (CAP_DAC_OVERRIDE), loopback-only, disposable HOME
+# bash /tmp/api109r14/probes/watcher-case.sh
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== environment: uid 65534, CapEff:	000001ffffffffff
+file identical at the tip and HEAD: yes
+HEAD now 21ca4244b74bd80027eabc3cbb9a5f2fe1b8d019 (the tip)
+× tests/unit/agent-package-definitions/agent-package-folder-watcher.test.ts > AgentPackageFolderWatcher > reports UNAVAILABLE for a root whose definition folder cannot be listed, and re-arms once it can
+→ expected { state: 'WATCHING', message: null } to deeply equal { state: 'UNAVAILABLE', …(1) }
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { state: 'WATCHING', message: null } to deeply equal { state: 'UNAVAILABLE', …(1) }
+Test Files  1 failed (1)
+Tests  1 failed | 21 passed (22)
+returned to cfc8651b40fbb10fe6689d670a84398e370f0b68; tracked changes: 0
+# exit 0  (2026-12-15T04:07:27Z)

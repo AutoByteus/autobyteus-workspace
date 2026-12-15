@@ -1,0 +1,110 @@
+# API-12a-e2e-layers-unprivileged | cfc8651b40fbb10fe6689d670a84398e370f0b68 | 2026-12-15T04:12:05Z | Linux aarch64, Node v22.23.5, pnpm 10.28.2 | unprivileged uid 65534 (capabilities dropped), loopback-only namespace, disposable HOME
+# bash -c for g in computers agent-packages; do echo; echo "################ group $g"; bash /tmp/api109r14/probes/group.sh $g "server-e2e"; done
+Private net: lo UNKNOWN 00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+uid=65534 cwd=/tmp/api109r14/gate/clone HEAD=cfc8651b40fbb10fe6689d670a84398e370f0b68
+
+################ group computers
+=== environment: uid 65534, CapEff:	0000000000000000, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== layers of the group computers (catalog: node scripts/test-catalog/files.mjs computers)
+  server-e2e: 11 files
+  server-integration: 2 files
+  server-unit: 21 files
+  web-nuxt: 21 files
+  web-probe: 3 files
+
+=== layer server-e2e: 11 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  1 passed | 10 skipped (11)
+Tests  10 passed | 72 skipped (82)
+failing cases: 0
+skipped cases: 72
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-01 (AC-018, AC-002, AC-008, AC-009, AC-016, AC-017, QR-001
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-02 (AC-027 before, AC-018): Install of the older pins; Aut
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-03 (AC-001, AC-003, AC-004, AC-005, AC-010, AC-018; CR-1 p
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-04 (AC-011 on the real VM, AC-015): names and paths, the r
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-05 (AC-006, AC-014, QR-003): a folder added while computer
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-06 (AC-019, AC-024, AC-020): a kept computer and a tempora
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-07 (AC-020, AC-025): Restart now keeps Research; a file wr
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-08 (AC-021): Research's folders change; at its next start 
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-09 (AC-023): the agent lists Research, runs a command in i
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-10 (AC-026, REQ-025, CR-1): a kept computer With AutoByteu
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-11 (AC-027): Update to the current pins keeps the machine;
+↓ tests/e2e/computers/computer-engine-shared-kept-live.e2e.test.ts > shared folders and kept computers in the real Computer Engine (autobyteus-808 SKL-01…SKL-12) > SKL-12 (DS-011, DS-016b): Delete removes a kept computer and i
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-01 (AC-003, QR-002): create, peer role, network, sign-ins, one relayed turn per runtime, direct turns on the host
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-02 (581 QR-002): the relay adds at most 1 s to the time to the first streamed content
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-03 (AC-003): delegation into the computer; the answer and its file arrive; folders, transcript; nothing leaked
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-04 (AC-004): another run is refused; the creator's destroy leaves nothing but the folders
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-05 (581 AC-003): the host unpairs a running computer; its next call is refused before any provider call
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-06 (AC-004, DS-009): a delegated run working on the computer's node is use, with no run_in_computer
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-07 (AC-004 restart): after a host crash with a computer alive and its record lost, the next start removes it
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-08: sharing the home folder is refused and creates nothing
+↓ tests/e2e/computers/computer-live.e2e.test.ts > computers with AutoByteus end to end (autobyteus-739) > CMP-09 (autobyteus-344 AC-003): a kept computer With AutoByteus starts with its image's five agent runtimes and updates th
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine's refusals on a node without one (autobyteus-770 CEL-01) > CEL-01 (AC-006, AC-005 Off, AC-008; C-3): each state refuses with its code and text; the hos
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-09 (UC-001, DS-001): quit, then crash, during Install's machine creation leaves nothing;
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-02 (AC-001 on a test node, QR-005, SR-007): Install brings the engine: progress, On, Rea
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-03 (AC-002 plain, AC-003, AC-005 On, QR-001; R-F): a plain computer in the machine, its 
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-04 (AC-004, QR-004, QR-002): the last computer destroyed stops the machine; the next sta
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-05 (AC-004 node stop, DS-006): the node stops with a computer: no machine left; the next
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-06 (AC-007 Off): Off removes the computers and stops the machine; create is refused; On,
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-07 (AC-007 Update; CRR-002 F-4): Update with the same pins removes the computers, stops 
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-12 (AC-007 Update; SR-009 AR-010): Update right after the last computer went joins the m
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-13 (AC-007 Update; SR-008 FO-2, C-15): Update while the machine boots for a computer can
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-08 (AC-007 Remove, SR-007): Remove with a computer leaves no computer, no machine and no
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-11 (AC-007 Off; DS-004 step 3, SR-008 FO-1): Off while a computer starts (its image down
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > CEL-10 (AC-007 Remove; SR-008 FO-2, C-15): Remove while the machine boots for a computer ans
+↓ tests/e2e/computers/computer-engine-live.e2e.test.ts > the Computer Engine end to end on this host (autobyteus-770 CEL-02…CEL-13) > QR-001 (770 QR-001/002): a plain computer is ready in at most 30 s, with the engine running 
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-01: the app's agent and team member each create a computer; the page l
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-02: the page's stream shows the screen; View drops keys (no use), Cont
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-10: a paired phone is refused the page's list and its desktop stream (
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-03: a fifth desktop stream on the node closes 4429
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-04: the backend removes a viewed computer (4502, removed_by_applicatio
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-05: a user's own run's computer belongs to no application; the second 
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-06: Stop removes the app's ready computer (held until Enter); Stop whi
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-11: the backend deletes its binding whose agent has a ready computer; 
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-07: an unused computer is removed by the idle sweep and the app hears 
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-08: after a node restart the app hears node_restarted; the engine's ne
+↓ tests/e2e/applications/computers/application-computers-live.e2e.test.ts > computers for applications through the built Studio server (autobyteus-752) > CFA-09: removing the application's package removes its computer; the other
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-01: a run's computer is listed for that run, ready; another run's list is empty
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-02: View streams the screen and drops keys (no use); Control types into Chromium (u
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-03: only watched, a computer is removed after the idle time (its stream ends 4502);
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-04: a phone is refused; a removed or unknown computer closes 4404; a fifth desktop 
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-05: four runs create a computer at the same moment; a fifth is refused COMPUTER_LIM
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-06: a delegated run longer than the idle time keeps a computer with AutoByteus; the
+↓ tests/e2e/computers/computer-desktop-live.e2e.test.ts > a computer's screen and lifetime through the node's real routes (autobyteus-739) > DSK-07: a Claude agent with the skills drives the computer's Chromium and hands the sig
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-01: Install, an agent's plain computer, an
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-02 (AC-002): a computer With AutoByteus is
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-03 (AC-002): a native turn on the computer
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-04 (AC-002, AC-003): the host's agent dele
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-05 (AC-003): no key or owner credential re
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-06 (AC-011): a kept computer With AutoByte
+↓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-07: Remove deletes the machine and forgets
+↓ tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts > SKL Linux: final C-2 on the same QEMU disk > SKL-L1: install the current Linux build on the isolated node
+↓ tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts > SKL Linux: final C-2 on the same QEMU disk > SKL-L2: 808 AC-001,003,004,010 then AC-005 on the very next start
+↓ tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts > SKL Linux: final C-2 on the same QEMU disk > SKL-L4: refusals and aliases; unlisted, missing and pending never bind; Later, Restart now and access changes
+↓ tests/e2e/computers/computer-engine-linux-folders-live.e2e.test.ts > SKL Linux: final C-2 on the same QEMU disk > SKL-L3: comparable warm starts with two and twelve grants, then Remove
+↓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else
+↓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running
+↓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it
+↓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-04 (AC-004, DS-003; autobyteus-770 DS-006): at a node's start, the computers from before it are removed
+↓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts > the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011) > RDC-01: the first start removes this node's computer containers and leaves eve
+↓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts > the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011) > RDC-02: a second start calls no docker and changes nothing
+↓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts > the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011) > RDC-03: Docker does not answer: the start goes on, the migration names the con
+↓ tests/e2e/computers/sandboxes-migration-live.e2e.test.ts > the upgrade from sandboxes, live (autobyteus-739 AC-010) > MIG-01: the first start removes the leftovers and keeps the results; a second start changes nothing
+
+################ group agent-packages
+=== environment: uid 65534, CapEff:	0000000000000000, HEAD cfc8651b40fbb10fe6689d670a84398e370f0b68
+=== layers of the group agent-packages (catalog: node scripts/test-catalog/files.mjs agent-packages)
+  server-e2e: 3 files
+  server-integration: 2 files
+  server-unit: 20 files
+  web-nuxt: 4 files
+
+=== layer server-e2e: 3 files; includes unreadable-package-root.test.ts: 0; computer-folder-refusals.test.ts: 0
+exit 0
+Test Files  3 passed (3)
+Tests  22 passed | 2 skipped (24)
+failing cases: 0
+skipped cases: 2
+↓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-007 (SCN-012, AC-015, AC-016): the next delegati
+↓ tests/e2e/agent-definitions/agent-packages/agent-package-definitions-live-refresh.e2e.test.ts > Agent package definitions live refresh at the real server/wire boundary > DCF-E2E-008 (AC-008, REQ-012, DEC-003): an active run ke
+# exit 0  (2026-12-15T04:12:50Z)
