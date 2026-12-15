@@ -33,5 +33,5 @@ export const findModelRouting = (): ModelRouting | null => configured;
  * compose it. Collaboration admission is built before Model Routing is composed, so it asks on each delegation.
  */
 export const PROCESS_MODEL_ROUTING: ModelRouterPort = Object.freeze({
-  openDelegation: () => findModelRouting()?.router.openDelegation() ?? Promise.resolve(null),
+  openDelegation: (answerWithinMs?: number) => findModelRouting()?.router.openDelegation(answerWithinMs) ?? Promise.resolve(null),
 });

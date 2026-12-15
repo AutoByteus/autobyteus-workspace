@@ -112,6 +112,5 @@ describe("RoutingStatistics (D4: agents, not Tasks; this node's records only)", 
         models: [{ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", count: 1 }] },
     ]);
     expect((await statistics.forPeriod("all")).totalAgents).toBe(6);
-    expect(await statistics.taskKindsInUse()).toEqual([{ taskKind: "implementation", count: 3 }, { taskKind: "code review", count: 1 }]);
   });
 });

@@ -1,0 +1,96 @@
+# IMP-23 | autobyteus-771 CR-008 | macOS 2026-12-15 Node 22.23.1 pnpm 10.28.2 | worktree root cd1ba29615
+# set -e
+# env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm check:test-catalog
+# python3 scripts/check_licensing.py
+# python3 scripts/check_repository_artifact_hygiene.py
+# env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -s check:module-cycles --ticket
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3631 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 9973
+Repository artifact hygiene check passed.
+Tracked files scanned: 124258
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = 9498dbb4fc6b503ddfb92cb38175a552ea32fb07
+base:      940936fd26d7dd14c3a723942bbc83d34d002d2b
+candidate: cd1ba29615b7fac9aef3d2aaf089444f361123ee (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4801 source files in 17 scopes (base), 4822 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 11; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 29; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2378 -> 2391; depth 1 83/672/76 -> 83/674/76; depth 2 306/1944/113 -> 306/1965/113; depth 3 397/2485/133 -> 397/2508/133
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1650 -> 1658; depth 1 21/72/11; depth 2 169/977/70 -> 170/982/70; depth 3 212/1227/79 -> 213/1232/79
+  total pairs: depth 1 90; depth 2 225; depth 3 259
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+  files of autobyteus-server-ts/src: enlarged or merged, 407 members; prior groups [402]; members that were in no cyclic group: autobyteus-server-ts/src/agent-collaboration/execution/remote/delegation-notices.ts, autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts, autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts, autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts, autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-service.ts
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/remote/delegation-notices.ts -> autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-run-restorability.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/delegation-notices.ts:9 -> autobyteus-server-ts/src/agent-collaboration/execution/task/delegated-run-restorability.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts -> autobyteus-server-ts/src/agent-collaboration/execution/remote/delegation-notices.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts:8 -> autobyteus-server-ts/src/agent-collaboration/execution/remote/delegation-notices.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts -> autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts:7 -> autobyteus-server-ts/src/agent-collaboration/execution/task/task-delegation.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-collaboration/execution/remote/remote-delegation.ts -> autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/remote-delegation.ts:2 -> autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts.ts (T)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts:27 -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts:28 -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts (V)
+    new edge inside the group: autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts -> autobyteus-server-ts/src/agent-tools/agent-discovery/agent-discovery-refusal.ts  T/V/D 0/1/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts:16 -> autobyteus-server-ts/src/agent-tools/agent-discovery/agent-discovery-refusal.ts (V)
+  folders at depth 1 of autobyteus-server-ts/src: unchanged, 77 members; prior groups [77]; members that were in no cyclic group: none
+    new edge inside the group: remote-collaboration -> available-agent-runtimes  T/V/D 5/0/0  autobyteus-server-ts/src/remote-collaboration/channel/peer-client.ts:2 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-report.ts (T)
+    new edge inside the group: remote-collaboration -> launch-preferences  T/V/D 1/0/0  autobyteus-server-ts/src/remote-collaboration/inbound/remote-delegation-receiver.ts:7 -> autobyteus-server-ts/src/launch-preferences/launch-fallback-ports.ts (T)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 243 members; prior groups [243]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/execution -> available-agent-runtimes  T/V/D 3/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/peer-discovery-channel.ts:4 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-report.ts (T)
+    new edge inside the group: agent-collaboration/execution -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts:7 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts (T)
+    new edge inside the group: agent-execution/backends -> agent-tools/agent-runtimes  T/V/D 0/2/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts:27 -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts (V)
+    new edge inside the group: agent-tools/agent-runtimes -> agent-collaboration/execution  T/V/D 2/0/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts:7 -> autobyteus-server-ts/src/agent-collaboration/execution/remote/peer-discovery-channel.ts (T)
+    new edge inside the group: agent-tools/agent-runtimes -> agent-tools/agent-discovery  T/V/D 0/1/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts:16 -> autobyteus-server-ts/src/agent-tools/agent-discovery/agent-discovery-refusal.ts (V)
+    new edge inside the group: api/graphql -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/api/graphql/types/pending-remote-starts.ts:4 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+    new edge inside the group: application-platform/runtime -> agent-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts:1 -> autobyteus-server-ts/src/agent-execution/domain/agent-run-platform-notices.ts (T)
+    new edge inside the group: compositions -> agent-tools/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/remote-collaboration-composition.ts:36 -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts (V)
+    new edge inside the group: model-routing/services -> agent-execution/turn-failures  T/V/D 2/0/0  autobyteus-server-ts/src/model-routing/services/person-switch-recorder.ts:2 -> autobyteus-server-ts/src/agent-execution/turn-failures/turn-failure-records.ts (T)
+    new edge inside the group: model-routing/services -> llm-management/domain  T/V/D 1/0/0  autobyteus-server-ts/src/model-routing/services/model-routing-sessions.ts:4 -> autobyteus-server-ts/src/llm-management/domain/run-model-selection.ts (T)
+  ... and 10 more (not shown)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 276 members; prior groups [276]; members that were in no cyclic group: none
+    new edge inside the group: agent-collaboration/execution/remote -> agent-collaboration/runtime-choice  T/V/D 4/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-start-log.ts:4 -> autobyteus-server-ts/src/agent-collaboration/runtime-choice/runtime-choice.ts (T)
+    new edge inside the group: agent-collaboration/execution/remote -> available-agent-runtimes  T/V/D 3/0/0  autobyteus-server-ts/src/agent-collaboration/execution/remote/peer-discovery-channel.ts:4 -> autobyteus-server-ts/src/available-agent-runtimes/available-agent-runtimes-report.ts (T)
+    new edge inside the group: agent-collaboration/execution/services -> model-routing/services  T/V/D 1/0/0  autobyteus-server-ts/src/agent-collaboration/execution/services/failed-turn-continuation.ts:7 -> autobyteus-server-ts/src/model-routing/services/switch-proposals.ts (T)
+    new edge inside the group: agent-execution/backends/autobyteus -> agent-tools/agent-runtimes  T/V/D 0/2/0  autobyteus-server-ts/src/agent-execution/backends/autobyteus/autobyteus-agent-tool-resolver.ts:27 -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts (V)
+    new edge inside the group: agent-tools/agent-runtimes -> agent-collaboration/execution/remote  T/V/D 2/0/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts:7 -> autobyteus-server-ts/src/agent-collaboration/execution/remote/peer-discovery-channel.ts (T)
+    new edge inside the group: agent-tools/agent-runtimes -> agent-tools/agent-discovery  T/V/D 0/1/0  autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-tool.ts:16 -> autobyteus-server-ts/src/agent-tools/agent-discovery/agent-discovery-refusal.ts (V)
+    new edge inside the group: api/graphql/types -> agent-collaboration/domain  T/V/D 0/1/0  autobyteus-server-ts/src/api/graphql/types/pending-remote-starts.ts:4 -> autobyteus-server-ts/src/agent-collaboration/domain/agent-team-address.ts (V)
+    new edge inside the group: api/graphql/types -> agent-collaboration/execution/remote  T/V/D 3/1/0  autobyteus-server-ts/src/api/graphql/types/pending-remote-starts.ts:5 -> autobyteus-server-ts/src/agent-collaboration/execution/remote/pending-remote-starts-binding.ts (V)
+    new edge inside the group: application-platform/runtime -> agent-execution/domain  T/V/D 1/0/0  autobyteus-server-ts/src/application-platform/runtime/build-application-platform-runtime.ts:1 -> autobyteus-server-ts/src/agent-execution/domain/agent-run-platform-notices.ts (T)
+    new edge inside the group: compositions -> agent-tools/agent-runtimes  T/V/D 0/1/0  autobyteus-server-ts/src/compositions/remote-collaboration-composition.ts:36 -> autobyteus-server-ts/src/agent-tools/agent-runtimes/list-available-agent-runtimes-contract.ts (V)
+  ... and 12 more (not shown)
+  folders at depth 2 of autobyteus-web: enlarged or merged, 96 members; prior groups [95]; members that were in no cyclic group: services/delegationCard
+    new edge inside the group: components/conversation -> services/delegationCard  T/V/D 1/2/0  autobyteus-web/components/conversation/DelegationLaunchCard.vue:81 -> autobyteus-web/services/delegationCard/peerModelSettings.ts (V)
+    new edge inside the group: services/delegationCard -> types  T/V/D 2/0/0  autobyteus-web/services/delegationCard/peerModelSettings.ts:1 -> autobyteus-web/types/availableAgentRuntimes.ts (T)
+    new edge inside the group: services/delegationCard -> utils  T/V/D 1/1/0  autobyteus-web/services/delegationCard/pendingRemoteStarts.ts:4 -> autobyteus-web/utils/apolloClient.ts (V)
+  folders at depth 3 of autobyteus-web: enlarged or merged, 110 members; prior groups [109]; members that were in no cyclic group: services/delegationCard
+    new edge inside the group: components/conversation -> services/delegationCard  T/V/D 1/2/0  autobyteus-web/components/conversation/DelegationLaunchCard.vue:81 -> autobyteus-web/services/delegationCard/peerModelSettings.ts (V)
+    new edge inside the group: services/delegationCard -> types  T/V/D 2/0/0  autobyteus-web/services/delegationCard/peerModelSettings.ts:1 -> autobyteus-web/types/availableAgentRuntimes.ts (T)
+    new edge inside the group: services/delegationCard -> utils  T/V/D 1/1/0  autobyteus-web/services/delegationCard/pendingRemoteStarts.ts:4 -> autobyteus-web/utils/apolloClient.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status

@@ -46,12 +46,23 @@ describe("ModelRoutingSettings.setRouterLaunch: checked like any agent launch, t
   const setup = (result: RunModelSelectionValidationResult) => {
     const written: [string, string][] = [];
     const validator = { validate: vi.fn(async () => result) };
+    const cancelRequests = vi.fn();
     const settings = new ModelRoutingSettings({
+      cancelRequests,
       writer: { updateSetting: (key, value) => { written.push([key, value]); return [true, value]; } },
       validator, workspaceRootPath: () => "/data/internal-workspaces/autobyteus-model-router",
     });
-    return { settings, validator, written };
+    return { settings, validator, written, cancelRequests };
   };
+
+  it("changing the limit leaves open requests alone; disabling ends them", () => {
+    const { settings, cancelRequests, written } = setup({} as never);
+    settings.setTimeLimit(12);
+    expect(written).toEqual([["AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES", "12"]]);
+    expect(cancelRequests).not.toHaveBeenCalled();
+    settings.setEnabled(false);
+    expect(cancelRequests).toHaveBeenCalledWith("Model Routing was turned off");
+  });
 
   it("AC-002: a valid launch is checked in the router's workspace and stored with the checked model settings", async () => {
     const { settings, validator, written } = setup({ kind: "valid", selection: { llmModelIdentifier: "claude-sonnet-5-5", llmConfig: { thinking_level: "high" } }, continuation: "same_session" });

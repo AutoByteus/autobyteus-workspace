@@ -80,7 +80,7 @@ const createScope = (runAccess = createRunAccess()) => {
     artifactDeliverySink: { accept: vi.fn(async () => undefined) },
     applicationAgentTools,
     providerRelayAccess: null,
-    peerDiscovery: OFF_DISCOVERY,
+    peerDiscovery: OFF_DISCOVERY, platformNoticeSources: [],
   });
   return { scope, runAccess, authority, agentDefinitionService, createForExecution, applicationAgentTools, complete, blockNewSessions, closeAuthority, abort };
 };
@@ -124,7 +124,7 @@ describe("ApplicationExecutionScope (autobyteus-80)", () => {
       agentToolMcpSessionAuthorities: authorityFactory as never,
       agentProviderFactoryBuilder: { createForExecution: () => Object.fromEntries(["autoByteus", "codex", "claude", "antigravity", "grok", "deepSeekHarness"].map((name) => [name, {}])) } as never,
       bindingReader: { getBinding: vi.fn() }, artifactDeliverySink: { accept: vi.fn() }, applicationAgentTools: {} as never,
-      providerRelayAccess: null, peerDiscovery: OFF_DISCOVERY,
+      providerRelayAccess: null, peerDiscovery: OFF_DISCOVERY, platformNoticeSources: [],
     })).toThrow("already attached");
     expect(closeAuthority).toHaveBeenCalledOnce();
   });

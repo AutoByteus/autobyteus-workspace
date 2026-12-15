@@ -1,0 +1,26 @@
+# IMP-06 | 2026-12-15 | macOS Node 22.23.1 pnpm 10.28.2 | sanitized JS environment
+# fe83bdd0e1 server and guards; 1f13cee44d web codegen and solo typecheck
+# pnpm -C autobyteus-server-ts typecheck | /tmp/771servergate
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 13.3s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 44.4s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+# pnpm -C autobyteus-web guard:web-boundary | /tmp/771checkguard:web-boundary
+[guard:web-boundary] Passed.
+# pnpm -C autobyteus-web guard:localization-boundary | /tmp/771checkguard:localization-boundary
+[guard:localization-boundary] Passed.
+# pnpm -C autobyteus-web audit:localization-literals | /tmp/771checkaudit:localization-literals
+[audit:localization-literals] Passed with zero unresolved findings.
+# Initial pnpm -C autobyteus-web typecheck overlapping codegen dependency rebuild | /tmp/771checktypecheck
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 470 errors, exit 2, 28.6s
+../autobyteus-server-ts/src/agent-collaboration/execution/backends/configured-agent-execution-handle.ts(3,44): error TS2307: Cannot find module 'autobyteus-ts/agent/message/agent-input-user-message.js' or its corresponding type declarations.
+# pnpm -C autobyteus-web codegen:check | /tmp/771codegen2
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-web/generated/graphql.ts is current.
+# Solo pnpm -C autobyteus-web typecheck after build | /tmp/771solo
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 48.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

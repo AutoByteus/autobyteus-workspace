@@ -1,0 +1,162 @@
+API-02 · E1 on built cb7ab28b17 2026-12-15. Real two-server pair through capturing loopback proxies; scripted AGY.
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs REMOTE_E2E_EVIDENCE_DIR=<private> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --no-watch -t "RC-03 |RC-771[CDE]"
+ Test Files  1 passed (1)
+      Tests  4 passed | 62 skipped (66)
+   Duration  31.26s (transform 354ms, setup 118ms, import 415ms, tests 30.25s, environment 0ms)
+RC-771C {
+  "offered": [
+    "gemini-3.8-flash-low",
+    "alt-model"
+  ],
+  "stale": {
+    "delegated": false,
+    "message": "The Agent blank_slate on node \"beta-node\" cannot run there: Not started: runtime_model can't be used. Correct it and delegate again:\n- runtime_model.model: antigravity_cli does not offer 'retired-model' for new runs on this node. Usable models: gemini-3.8-flash-low, alt-model.\nNothing was started, assigned or sent.",
+    "isError": false,
+    "elapsedMs": 420
+  },
+  "corrected": {
+    "delegated": true,
+    "node": "beta-node",
+    "launches": [
+      {
+        "name": "blank_slate",
+        "runtime": "antigravity_cli",
+        "model": "alt-model",
+        "chosen_by": "delegator",
+        "chooser": "runtime_scout"
+      }
+    ]
+  }
+}
+RC-771D {
+  "offered": [
+    "gemini-3.8-flash-low",
+    "alt-model"
+  ],
+  "refreshed": [
+    "gemini-3.8-flash-low"
+  ],
+  "refused": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "WAITING",
+      "lastError": "The Agent blank_slate on node \"beta-node\" cannot run there: Not started: runtime_model can't be used. Correct it and delegate again:\n- runtime_model.model: antigravity_cli does not offer 'alt-model' for new runs on this node. Usable models: gemini-3.8-flash-low.\nNothing was started, assigned or sent.",
+      "startedRunId": null,
+      "noticeUndelivered": null
+    }
+  },
+  "results": [
+    {
+      "refusal": "It is already starting.",
+      "pendingStart": null
+    },
+    {
+      "refusal": null,
+      "pendingStart": {
+        "status": "STARTED",
+        "lastError": null,
+        "startedRunId": "blank_slate_e410f6fdf61f4b93984f3dc0191ef6d3",
+        "noticeUndelivered": null
+      }
+    }
+  ]
+}
+RC-771E {
+  "waiting": {
+    "id": "ps_434b145028",
+    "status": "WAITING",
+    "lastError": null,
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent Blank Slate",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "recovered": {
+    "id": "ps_c34544727d",
+    "status": "WAITING",
+    "lastError": "The last Start may have started the run on node \"beta-node\"; check its runs before starting again.",
+    "needsLaunch": [
+      {
+        "address": "/blank_slate",
+        "why": "no_usable_default",
+        "detail": "There is no default runtime configured for the target agent Blank Slate",
+        "suggestion": {
+          "proposedBy": "agent_history"
+        }
+      }
+    ]
+  },
+  "cancelled": {
+    "refusal": null,
+    "pendingStart": {
+      "status": "CANCELLED",
+      "lastError": "The last Start may have started the run on node \"beta-node\"; check its runs before starting again.",
+      "noticeUndelivered": null
+    }
+  }
+}
+cleanup {"rootRemoved":true,"serversStopped":true,"leftoverAgy":[],"errors":[]}
+RC-03 |RC-771[FG] (same invocation, alternate filter)
+ Test Files  1 passed (1)
+      Tests  3 passed | 65 skipped (68)
+   Duration  66.44s (transform 373ms, setup 124ms, import 469ms, tests 65.35s, environment 0ms)
+{
+  "F": {
+    "start": {
+      "refusal": null,
+      "pendingStart": {
+        "status": "CANCELLED",
+        "lastError": "The delegating run no longer exists.",
+        "startedRunId": null,
+        "noticeUndelivered": null
+      }
+    },
+    "cancel": {
+      "refusal": null,
+      "pendingStart": {
+        "status": "CANCELLED",
+        "lastError": "The delegating run no longer exists.",
+        "noticeUndelivered": null
+      }
+    }
+  },
+  "G": {
+    "covered": true,
+    "elapsedMs": 40619,
+    "card": {
+      "id": "ps_407cd9c13a",
+      "status": "WAITING",
+      "lastError": null,
+      "needsLaunch": [
+        {
+          "address": "/blank_slate",
+          "why": "auto_approve_off",
+          "detail": "no valid answer within 40 seconds",
+          "suggestion": {
+            "proposedBy": "node_fallback"
+          }
+        }
+      ]
+    },
+    "cancel": {
+      "refusal": null,
+      "pendingStart": {
+        "status": "CANCELLED",
+        "lastError": null,
+        "noticeUndelivered": null
+      }
+    }
+  },
+  "cleanup": {
+    "rootRemoved": true,
+    "serversStopped": true,
+    "leftoverAgy": [],
+    "errors": []
+  }
+}

@@ -1,0 +1,39 @@
+API-05 UL-19 | E1 cb7ab28b17 2026-12-15. Built node; same command as API-03-manual except filter "UL-19 ". Real application package; scripted Codex/LM Studio.
+ Test Files  1 passed (1)
+      Tests  1 passed | 23 skipped (24)
+   Duration  14.26s (transform 208ms, setup 124ms, import 214ms, tests 13.42s, environment 0ms)
+{
+  "bindingId": "8069cf63-600d-401a-8083-7bc1f4e579f4",
+  "agentRunId": "probe_solo_3ad351786cda4a8c935ee76826ec1f83",
+  "failure": {
+    "entryId": "turn-failure:fake-thread-92426-1-turn-92426-1",
+    "turnId": "turn:v1:32:fake-thread-92426-1-turn-92426-1",
+    "at": "2026-12-15T12:14:24.413Z",
+    "kind": "TURN_FAILURE",
+    "message": "You've hit your usage limit. Try again later."
+  },
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "node_fallback",
+    "reason": "the first usable runtime on this node",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "antigravity_cli",
+      "llmModelIdentifier": "gemini-3.8-flash-low",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:53511",
+      "llmConfig": {}
+    }
+  },
+  "switches": [],
+  "events": 1
+}

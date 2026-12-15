@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ModelRouterAgent, KNOWLEDGE_TEXT_LIMIT_BYTES } from "../../../src/model-routing/services/model-router-agent.js";
+import { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 
 const dirs: string[] = [];
 afterEach(async () => { await Promise.all(dirs.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true }))); });
@@ -67,16 +67,6 @@ describe("ModelRouterAgent (REQ-004, SR-012 point 3, AR-001)", () => {
     await expect(agent.storedRunId()).resolves.toBe("router_3");
   });
 
-  it("REQ-007, RSK-008: reads knowledge.md from its workspace, the first 16 KB, marking a longer file as cut", async () => {
-    const { root, agent } = await setup();
-    await expect(agent.readKnowledge()).resolves.toBeNull();
-    const workspace = path.join(root, "internal-workspaces", "autobyteus-model-router");
-    await fs.mkdir(workspace, { recursive: true });
-    await fs.writeFile(path.join(workspace, "knowledge.md"), "- Use Antigravity for writing.\n");
-    await expect(agent.readKnowledge()).resolves.toEqual({ text: "- Use Antigravity for writing.", truncated: false });
-    await fs.writeFile(path.join(workspace, "knowledge.md"), "x".repeat(KNOWLEDGE_TEXT_LIMIT_BYTES + 10));
-    await expect(agent.readKnowledge()).resolves.toMatchObject({ truncated: true, text: "x".repeat(KNOWLEDGE_TEXT_LIMIT_BYTES) });
-  });
 
   it("SR-016: idle only while its run is idle with no input waiting; listeners hear every change", async () => {
     const { agent, listeners } = await setup();
@@ -148,7 +138,7 @@ describe("ModelRouterAgent with model settings (autobyteus-313 REQ-003, REQ-005)
     expect(agentRuns.createAgentRun).toHaveBeenCalledTimes(2);
     expect(agentRuns.createAgentRun).toHaveBeenLastCalledWith(expect.objectContaining({ llmConfig: { thinking_level: "low", fast: false } }));
     await expect(agent.storedRunId()).resolves.toBe("router_2");
-    await expect(agent.readKnowledge()).resolves.toEqual({ text: "- Use Antigravity for writing.", truncated: false });
+    await expect(fs.readFile(path.join(workspace, "knowledge.md"), "utf8")).resolves.toBe("- Use Antigravity for writing.\n");
   });
 
   it("AC-005: a state written by beta.11 (no model settings) is reused while the router has none; settings added later start a new run", async () => {

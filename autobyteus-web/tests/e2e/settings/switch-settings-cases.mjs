@@ -3,6 +3,7 @@
 // Filter: --settings=agent,team,org,copy,dirty,draft,crew. One device switches, the other holds Settings.
 // The two browsers never share credentials. Only the scripted provider and Codex process are fakes.
 // test-catalog-run: --settings=all
+// Separate catalog, autobyteus-771: --settings=proposal (late AGY usage limit, two simultaneous readers).
 import { ownerHeaders } from '../fixtures/probe-node-access.mjs';
 import { readRunTree } from '../fixtures/run-tree.mjs';
 
@@ -28,7 +29,8 @@ export async function runSwitchSettings({
     serverName: 'Switch test', trustedPrivateHttpAcknowledged: true });
   const mobile = await chromium.launch({ executablePath, headless: true, args: ['--host-resolver-rules=MAP ' + host + ' 127.0.0.1'] });
   try {
-    const phone = await mobile.newPage({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: 'en-US' });
+    // Same time zone as the desktop so the local reset strings can be compared on replay.
+    const phone = await mobile.newPage({ timezoneId: 'UTC', viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true, locale: 'en-US' });
     phone.on('pageerror', err => note('phone: ' + err.message));
     phone.on('console', msg => {
       if (msg.type() === 'error' && !msg.location().url.endsWith('/favicon.ico')) note('phone: ' + msg.text());
@@ -40,9 +42,9 @@ export async function runSwitchSettings({
     const config = { ...launch, autoExecuteTools: true, workspaceRootPath: workspaceDir };
     const define = async (name, toolNames = []) => (await gql('mutation($i:CreateAgentDefinitionInput!){createAgentDefinition(input:$i){id}}',
       { i: { name, role: 'editor', description: 'Read drafts', instructions: 'Edit.', toolNames, defaultLaunchConfig: launch } })).createAgentDefinition.id;
-    const start = async id => {
+    const start = async (id, override = {}) => {
       const created = (await gql('mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success message runId}}',
-        { i: { agentDefinitionId: id, ...config } })).createAgentRun;
+        { i: { agentDefinitionId: id, ...config, ...override } })).createAgentRun;
       assert(created.success, created.message);
       return created.runId;
     };
@@ -269,6 +271,7 @@ export async function runSwitchSettings({
         await configure.waitFor({ state: 'hidden' });
         await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: provider.model });
         await gql('mutation{setModelRoutingEnabled(enabled:true)}');
+        await gql('mutation{setModelRoutingAutoApprove(enabled:true)}');
         await setCodex('limit');
         await send('Please revise it.');
         await waitFor('router choice reaches held card', async () => (await panel.innerText()).includes(provider.reason), 90_000);
@@ -277,12 +280,97 @@ export async function runSwitchSettings({
         assert(automatic.source?.origin === 'model_router' && automatic.llmConfig === null && automatic.llmModelIdentifier === provider.model
           && /Model Router.*runtime switch/i.test(result.automatic) && !result.automatic.includes('View decision'), 'automatic source and defaults', { automatic, shown: result.automatic });
         await shot('switch-crew-router');
+        // 771 V33/V35: compare the conversation notice itself, not the held settings panel.
+        const inspectNotice = async (surface, stage) => {
+          // The separate runtime_handover marker has the same reason, not the structured summary.
+          const row = surface.getByTestId('system-task-notification-segment').filter({ has: surface.locator('.switch-notice') });
+          await row.waitFor({ timeout: 45_000 });
+          const summary = tidy(await row.getByTestId('system-task-notification-body').innerText());
+          const label = await row.getAttribute('aria-label');
+          assert(label === 'Agent runtime changed' && /Switched from Codex App Server/.test(summary)
+            && codex.test(summary) && summary.includes(provider.model) && summary.includes('usage limit resets') && summary.includes('(local time)')
+            && summary.includes('Chosen by the Model Router: ' + provider.reason), 'switch notice ' + stage, { label, summary });
+          const original = row.getByTestId('full-message-text');
+          assert(!await original.isVisible(), 'full input collapsed ' + stage);
+          await row.getByTestId('full-message-toggle').click();
+          await original.waitFor();
+          const input = (await original.innerText()).trim();
+          assert(input.endsWith('Continue the task where it was left off.') && !summary.includes('Continue the task'),
+            'original behind disclosure ' + stage, { summary, length: input.length });
+          await row.getByTestId('full-message-toggle').click();
+          await row.scrollIntoViewIfNeeded();
+          await shot('switch-crew-notice-' + stage, surface);
+          return { summary, input };
+        };
+        const live = await inspectNotice(phone, 'live');
+        await openDesk(target);
+        await openPhone(target);
+        for (const [surface, stage] of [[page, 'desktop'], [phone, 'phone']]) {
+          const replay = await inspectNotice(surface, stage);
+          assert(replay.summary === live.summary && replay.input === live.input, 'same summary and original ' + stage, replay.summary);
+        }
+        result.notice = { summary: live.summary, inputLength: live.input.length, replayedBoth: true };
       }
       return result;
     };
     await phone.goto(pairing.mobileUrl, { waitUntil: 'domcontentloaded' });
     await device('mobile-pair-button').click();
     await device('mobile-pair-button').waitFor({ state: 'hidden' });
+    if (settings === 'proposal') {
+      // Both real clients see history while asking. A local edit survives the eventual answer.
+      await runCase('SW-proposal', async () => {
+        const codexLaunch = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' };
+        const target = await define('proofreader');
+        const prior = await start(target, codexLaunch);
+        await openPhone({ key: 'agent:' + prior, children: [] });
+        await send('Earlier review.');
+        await phone.getByText(/CODEX_OK/).first().waitFor();
+        await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: provider.model });
+        const status = (await gql('mutation{setModelRoutingAutoApprove(enabled:false)}')).setModelRoutingAutoApprove;
+        assert(status.active && !status.autoApprove, 'router available, manual approval', status);
+        provider.choice = { runtime: codexLaunch.runtimeKind, model: codexLaunch.llmModelIdentifier, settings: { reasoning_effort: 'low' } };
+        let answer;
+        provider.hold = new Promise(resolve => { answer = resolve; });
+        try {
+          const id = await start(target, { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'agy-limited' });
+          await openPhone({ key: 'agent:' + id, children: [] });
+          await openDesk({ route: '/chat?id=' + id });
+          await send('Report runtime case: quota');
+          const both = [page, phone];
+          const line = surface => picker(surface).getByTestId('turn-failure-picker-proposal');
+          await Promise.all(both.map(async surface => {
+            await surface.getByTestId('turn-failure-switch').last().click();
+            await waitFor('asking', async () => await line(surface).getAttribute('data-status') === 'asking', 25_000);
+          }));
+          const initial = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
+          assert(initial.every(text => codex.test(text) && /medium/i.test(text)), 'Codex history on both', initial);
+          await shot('proposal-asking', phone);
+          const effort = device('mobile-run-model-setting-reasoning_effort-toggle');
+          await effort.click();
+          await device('mobile-run-model-setting-reasoning_effort-option').filter({ hasText: /^high$/i }).click();
+          await waitFor('edit while asking', async () => /high/i.test(await effort.innerText()));
+          answer();
+          await Promise.all(both.map(surface => waitFor('same reason', async () => (await line(surface).innerText()).includes(provider.reason))));
+          const ready = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
+          assert(/low/i.test(await picker(page).locator(test('chat-thinking-trigger')).innerText()) &&
+            /high/i.test(await effort.innerText()), 'untouched picker follows, edited picker preserves', ready);
+          await shot('proposal-ready');
+          await shot('proposal-edited', phone);
+          const before = (await turnsOf()).length;
+          assert(before === 1, 'only history before the action', before);
+          await picker(phone).getByTestId('turn-failure-picker-submit').click();
+          await Promise.all(both.map(surface => picker(surface).waitFor({ state: 'hidden' })));
+          const turn = await waitFor('Codex turn', async () => (await turnsOf())[before]);
+          assert(turn.effort === 'high' && turn.model === 'gpt-e2e' && (await turnsOf()).length === before + 1,
+            'phone wins, one continuation', turn.effort);
+          return { id, initial, ready, applied: turn.effort };
+        } catch (error) {
+          await shot('proposal-fail-phone', phone);
+          throw error;
+        } finally { answer(); }
+      });
+      return;
+    }
     for (const kind of ['agent', 'team', 'org', 'copy', 'dirty', 'draft', 'crew']) {
       if (settings !== 'all' && !settings.split(',').includes(kind)) continue;
       await runCase('SW-' + kind, async () => {

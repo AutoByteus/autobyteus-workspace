@@ -1,0 +1,23 @@
+# IMP-32 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-007 cf5b095013 (DEC-025)
+Red: new object-details test against the previous tracked dist before rebuild.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node --test autobyteus-agent-presentation-contracts/tests/agent-presentation-contracts.test.mjs
+not ok 10 - a strict system notice optionally carries opaque object details beside its preface
+              "message": "Unrecognized key: \"details\""
+# pass 9
+# fail 1
+Green (package tests incl builds, in dependency order):
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-agent-presentation-contracts test && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-collaboration-stream-contracts test && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-team-stream-contracts test
+ok 11 - a strict system notice optionally carries opaque object details beside its preface
+# tests 30
+# pass 30
+# fail 0
+# duration_ms 176.905083
+# tests 40
+# pass 40
+# fail 0
+# duration_ms 548.279166
+# tests 12
+# pass 12
+# fail 0
+# duration_ms 153.755792
+Raw /tmp/771ir7{red,one,other}. The strict schema accepts the optional object only; the two dependent builds produce no dist delta.

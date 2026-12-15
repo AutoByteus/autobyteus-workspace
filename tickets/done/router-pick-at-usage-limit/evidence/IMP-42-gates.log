@@ -1,0 +1,38 @@
+# IMP-42 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-008 bfcb8c311a (CR-009)
+Prepared type gates (reuse IMP-36 shared output/declarations, IR-007 SDK copies and Prisma, no production dependency change), raw /tmp/771ir8{wtc,stc}:
+cd autobyteus-web && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 pnpm exec nuxt prepare && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 node scripts/typecheck.mjs
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 47.1s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.4s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+cd autobyteus-server-ts && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node scripts/typecheck.mjs
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.5s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+set -e
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm check:test-catalog
+python3 scripts/check_licensing.py
+python3 scripts/check_repository_artifact_hygiene.py
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web guard:web-boundary
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web guard:localization-boundary && env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-web audit:localization-literals
+check:test-catalog: 3641 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10000
+Repository artifact hygiene check passed.
+Tracked files scanned: 124655
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -s check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = f16a53a1ccf0fb546f381a041fc66e099768797e
+base:      9498dbb4fc6b503ddfb92cb38175a552ea32fb07
+candidate: bfcb8c311a3584d9ee55726d60a1ce5d1eb98cc3 (HEAD)
+new reciprocal folder pairs: 0
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (6)
+result: no new reciprocal folder pair (exit 0)
+review: 6 finding(s) above need a recorded disposition; they do not change the exit status
+Raw /tmp/771ir8{guards,cycles}. diff -u /tmp/771ir7cycles /tmp/771ir8cycles differs only in the candidate hash. Retain all six dispositions in IMP-37 and the handoff. No change to contracts, generated sources or license/baseline files.

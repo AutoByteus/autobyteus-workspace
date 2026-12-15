@@ -1,0 +1,7 @@
+API-03 ULP | E1 built cb7ab28b17 2026-12-15. Scripted AGY/Codex/LM Studio. Claude signed out.
+RUN_USAGE_LIMIT_PEER_E2E=1 USAGE_LIMIT_PEER_E2E_EVIDENCE_DIR=<private> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts --no-watch
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  22.04s (transform 198ms, setup 133ms, import 185ms, tests 21.23s, environment 0ms)
+     ✓ ULP-01: the copy alpha delegated fails on beta's Codex, switches on beta to its history runtime, and alpha's tree shows beta's new launch  19196ms
+     ✓ ULP-02: a worker whose default is beta's exhausted Codex model and which has no history there starts on beta's node fallback (no inherited launch on a peer)  1878ms

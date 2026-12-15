@@ -56,6 +56,21 @@ describe('the shown preface on the live rows', () => {
     expect(handleInterAgentMessage({ ...frame, preface: HANDOVER }, c)).toBe(false);
   });
 
+  it('keeps opaque notice details beside the preface on both the live row and a reload', () => {
+    setActivePinia(createPinia());
+    const details = { kind: 'runtime_switch', to: { llmConfig: { reasoning_effort: 'high' } } };
+    const notice = historyFrame.notice({ turnId: 't', messageId: 'n', senderId: 'system.usage_limit',
+      content: NOTICE_TEXT, preface: HANDOVER, ts: 2 });
+    const frame = { ...notice, payload: { ...notice.payload, details } };
+    const parsed = parseServerMessage(JSON.stringify(frame));
+    if (parsed?.type !== 'SYSTEM_TASK_NOTIFICATION') throw new Error('Expected the notice frame');
+    const live = context();
+    handleSystemTaskNotification(parsed.payload, live);
+    const conversation = reloadedConversation('run', [historyFrame.turnStarted('t', 1), frame]);
+    expect(segments(live)).toMatchObject([{ senderId: 'system.usage_limit', preface: HANDOVER, details }]);
+    expect(segments({ conversation })).toEqual(segments(live));
+  });
+
   it('the stream parser accepts the three frames with a preface', () => {
     for (const frame of [
       { type: 'USER_MESSAGE', payload: { turn_id: 't', message_id: 'm', dedupe_key: null, content: 'x', context_file_paths: [], image_urls: [], sender_peer_node: null, occurred_at: at, preface: HANDOVER } },

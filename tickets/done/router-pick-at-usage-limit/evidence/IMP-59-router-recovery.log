@@ -1,0 +1,45 @@
+# IMP-59 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-016 69e2f9795e (CRR-023 CR-014)
+E1 unit, Vitest in ticket checkout. Temporary HOME, inherited PATH/USER/TMPDIR only, LANG=en_US.UTF-8; test app data and DB, synthetic inputs, no live gates. Raw /tmp/771ir16{red,unit}.
+Regression run: updated guards vs 1aa6a80e9f production with the old onStopped callback. Prior live reproduction evidence: API-01R9-recovery.log.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/model-router.test.ts -t MR-09 --no-watch
+ FAIL  tests/unit/model-routing/model-router.test.ts > ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-003 CR-005, MR-09) > MR-09: preserves the failed turn reason and routes the first request after restore
+AssertionError: expected { kind: 'failed', …(1) } to match object { kind: 'chosen' }
+-   "kind": "chosen",
++   "kind": "failed",
+ FAIL  tests/unit/model-routing/model-router.test.ts > ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-003 CR-005, MR-09) > MR-09: preserves the interrupted turn reason and routes the first request after restore
+AssertionError: expected { kind: 'failed', …(1) } to deeply equal { kind: 'failed', …(1) }
+-   "reason": "the Model Router's turn was interrupted",
++   "reason": "the Model Router agent stopped",
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 skipped (15)
+   Start at  17:26:30
+   Duration  904ms (transform 248ms, setup 139ms, import 208ms, tests 39ms, environment 0ms)
+Green run: same scenarios against 69e2f9795e including new composition callback, plus router, composition, lifecycle and delegation coverage.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/ tests/unit/compositions/studio-application-profile-order.test.ts tests/unit/compositions/conversation-switch-sources.test.ts tests/unit/run-events/usage-limit-listener.test.ts tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts --no-watch
+ ✓ tests/unit/model-routing/model-router.test.ts (19 tests) 43ms
+ ✓ tests/unit/agent-execution/agent-runs/standalone-agent-run-lifecycle-service.test.ts (42 tests) 350ms
+ ✓ tests/unit/compositions/studio-application-profile-order.test.ts (1 test) 302ms
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 121ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 88ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (23 tests) 72ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 42ms
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 45ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 39ms
+ ✓ tests/unit/run-events/usage-limit-listener.test.ts (15 tests) 26ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 15ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (8 tests) 15ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 13ms
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts (7 tests) 10ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (9 tests) 8ms
+ ✓ tests/unit/model-routing/conversation-switch-options.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 8ms
+ ✓ tests/unit/compositions/conversation-switch-sources.test.ts (2 tests) 6ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 5ms
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-lifecycle-observation.test.ts (2 tests) 4ms
+ ✓ tests/unit/model-routing/start-window.test.ts (9 tests) 3ms
+ Test Files  22 passed (22)
+      Tests  198 passed (198)
+   Start at  17:27:59
+   Duration  17.56s (transform 7.69s, setup 814ms, import 13.17s, tests 1.23s, environment 1ms)
+Real ModelRouterAgent with synthetic run objects: restore after failure or duplicate offline before interruption; termination publishes offline again while restoring the same run ID. Assert the turn-specific failure and a successful first subsequent request. Also test waiting calls, stale submit, late interruption, deadline without terminal fact, disable and replacement. No built-host or live MR-09 run here.

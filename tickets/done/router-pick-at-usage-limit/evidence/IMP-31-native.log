@@ -1,0 +1,9 @@
+# IMP-31 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-007 cf5b095013 (DEC-025)
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 pnpm -C autobyteus-ts exec vitest run tests/unit/agent/present-as-notice-memory.test.ts tests/unit/agent/platform-input-preface-memory.test.ts tests/unit/memory/raw-trace-id.test.ts --maxWorkers=1 --no-watch
+Tag, preface, native memory ingest and serialization. /tmp/771ir7native
+ ✓ tests/unit/agent/platform-input-preface-memory.test.ts (9 tests) 23ms
+ ✓ tests/unit/agent/present-as-notice-memory.test.ts (6 tests) 15ms
+ ✓ tests/unit/memory/raw-trace-id.test.ts (3 tests) 8ms
+ Test Files  3 passed (3)
+      Tests  18 passed (18)
+   Duration  1.39s (transform 507ms, setup 80ms, import 982ms, tests 45ms, environment 0ms)

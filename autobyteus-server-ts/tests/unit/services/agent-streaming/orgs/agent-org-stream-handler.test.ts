@@ -223,7 +223,7 @@ describe("AgentOrgStreamHandler", () => {
       const unit = await test.run.unitRootOf.mock.results[0]?.value;
       expect(test.unitInputTarget).toHaveBeenCalledExactlyOnceWith(unit, agent.agentRunId);
       const target = await test.unitInputTarget.mock.results[0]?.value;
-      expect(test.continueTurn).toHaveBeenCalledExactlyOnceWith({ target, turnId: "turn-9", switchTo: null });
+      expect(test.continueTurn).toHaveBeenCalledExactlyOnceWith({ target, root: { kind: "agent_org", runId: "org-run-1" }, turnId: "turn-9", switchTo: null });
       expect(lastResult(client)).toEqual({ type: "CONTINUE_TURN_RESULT", payload: { root_subject_kind: "agent_org", root_run_id: orgRunId, command_id: "c-1",
         target_agent_run_id: agent.agentRunId, turn_id: "turn-9", outcome: "accepted", reason: null } });
     });

@@ -1,0 +1,14 @@
+API-00R11-skills | macOS 2026-12-15 | API-REV-011 CRR-027 | E1 macOS isolated clone 0e21557f80. IR-018 e56006fa49. D private scratch, USER TMPDIR PATH allowlisted.
+clean(){ env -i PATH="$PATH" HOME="$D/home" LANG=en_US.UTF-8 USER="$USER" TMPDIR="${TMPDIR:-/private/tmp}" "$@"; }
+agy(){ clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$@"; }
+clean GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 pnpm -C autobyteus-server-ts build:full
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+clean AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" node autobyteus-server-ts/dist/secret-management/cli/test-vault-cli.js status
+CONFIGURED provider.anthropic.api-key
+95d9ef3e6ae783f62141fe86ee5aba3f03c4f8be25b5d94a4f3caf0ce055623c  autobyteus-server-ts/dist/built-in-agents/templates/model-router/agent.md
+f0cfc8e395d22d77f4fb0c7100a2a55b6ef5bab1ead73fe0bb31bb82f31b6417  autobyteus-server-ts/dist/built-in-agents/templates/model-router/agent-config.json
+5866712d112a5721ba91fb44fd28b39d8f8ec4470d170844cbaa2d8f9a04317b  autobyteus-server-ts/dist/built-in-agents/templates/model-router/skills/answer-runtime-request/SKILL.md
+2b59a48c29787331d540eb58071c540a7ebbfa93847837d5d0b081677532965d  autobyteus-server-ts/dist/built-in-agents/templates/model-router/skills/learn-routing-knowledge/SKILL.md
+7c73907aa399298bee9147e7e48c23b868ba4097721318cb1a16985b43f44293  autobyteus-server-ts/dist/model-routing/services/runtime-request-text.js
+ls18 installed agent.md and both SKILL.md byte-identical to source (cmp during test in private TMPDIR)

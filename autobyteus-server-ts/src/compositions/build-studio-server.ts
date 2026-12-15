@@ -298,7 +298,8 @@ export const buildStudioServer = async (input: {
     releaseRemoteCollaboration = () => { computers.release(); remoteCollaboration.release(); };
     remote.bind(remoteCollaboration.services);
     // autobyteus-461 SR-047 steps 4–8: the Task service, delegation and messages between runs, the views' owners, their consumers.
-    const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(), taskSide,
+    const currentCollaboration = collaboration = await composeCollaboration({ memoryDir: input.appConfig.getMemoryDir(),
+      appDataDir: input.appConfig.getAppDataDir(), taskSide,
       runs: processRunSupervisor, rootResolver, activeRoots: getActiveCollaborationRootDirectory(), remoteChannel: remote.channel, episodicCatalog: deletedRuns,
       outgoingFiles: files.outgoingFiles, running, closedDelegations, applicationHost: applicationRuns });
     // autobyteus-587 RF-10: the startup sweep of received files no run uses and of uploads abandoned for 24 hours.
@@ -314,7 +315,7 @@ export const buildStudioServer = async (input: {
     const applicationServices = createStudioApplicationServices({
       appConfig: input.appConfig, packages, definitions: hostDefinitionServices, agentToolsMcpHost, agentProviderFactoryBuilder,
       workspaceManager, modelCatalogService, providerRelayAccess: credentialProxyHost.providerRelayAccess,
-      applicationRunAccess: processRunSupervisor.applicationRunAccess,
+      applicationRunAccess: processRunSupervisor.applicationRunAccess, platformNoticeSources: [runEvents.detector],
       applicationRunRemoval: currentCollaboration.applicationRunRemoval, remote, computers: computers.manager,
       runLookupStore: applicationRunLookup,
     });
@@ -353,10 +354,13 @@ export const buildStudioServer = async (input: {
       codexClientManager: getCodexAppServerClientManager(), nodeInstalls: agentRuntimeNodeInstalls,
     });
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
-    releaseModelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), modelSelectionValidator }).close;
-    // autobyteus-646: the usage-limit switch, once the roots and Model Routing are composed.
-    runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
-      launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService });
+    const modelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
+      modelSelectionValidator });
+    releaseModelRouting = modelRouting.close;
+    // autobyteus-646/771: what happens at a usage limit (proposals and the switch), once the roots and Model Routing are composed.
+    const switching = await runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
+      launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
+      switchRecords: modelRouting.switchRecords, launchHistory: modelRouting.launchHistory });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({
       runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),
@@ -406,6 +410,7 @@ export const buildStudioServer = async (input: {
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).
       const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), claims: turnFailureClaims,
+        personSwitches: switching.personSwitches,
         launchChanged: currentCollaboration.rowChanged, standaloneRuns: processRunSupervisor.standaloneRootManager });
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,

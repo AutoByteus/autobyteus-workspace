@@ -10,10 +10,10 @@ import { UsageLimitDetector } from "../../../src/run-events/detectors/usage-limi
 
 type Listener = (event: AgentRunEvent) => void;
 
-const fakeRun = (runId: string, runtimeKind: string, llmModelIdentifier: string) => {
+const fakeRun = (runId: string, runtimeKind: string, llmModelIdentifier: string, applicationExecutionContext: object | null = null) => {
   const listeners = new Set<Listener>();
   return {
-    run: { runId, runtimeKind, config: { llmModelIdentifier }, subscribeToEvents: (listener: Listener) => { listeners.add(listener); return () => listeners.delete(listener); } } as never,
+    run: { runId, runtimeKind, config: { llmModelIdentifier, applicationExecutionContext }, subscribeToEvents: (listener: Listener) => { listeners.add(listener); return () => listeners.delete(listener); } } as never,
     emit: (payload: Record<string, unknown>, eventType = AgentRunEventType.ERROR) =>
       listeners.forEach((listener) => listener({ eventType, runId, payload, statusHint: eventType === AgentRunEventType.ERROR ? "ERROR" : null })),
     listening: () => listeners.size,
@@ -94,7 +94,15 @@ describe("UsageLimitDetector", () => {
     expect(publish.mock.calls[0]![0]).toMatchObject({ data: { blockedModels: ["gpt-6.1-terra"], resetAt: null } });
   });
 
-  it("skips runs no collaboration root holds (system- and application-owned); a release stops watching", async () => {
+  it("publishes for an application run without a collaboration root", async () => {
+    const { created, publish } = detector({ held: false });
+    const app = fakeRun("app-1", "codex_app_server", "gpt-sol", { applicationId: "chat" });
+    created.runPublished(app.run, "new");
+    app.emit({ error_effect: "terminal", turn_id: "turn-1", error_kind: "usage_limit" });
+    await vi.waitFor(() => expect(publish).toHaveBeenCalledOnce());
+  });
+
+  it("skips system runs no collaboration root holds; a release stops watching", async () => {
     const notHeld = detector({ held: false });
     const router = fakeRun("router", "codex_app_server", "gpt-6.1-terra");
     notHeld.created.runPublished(router.run, "new");

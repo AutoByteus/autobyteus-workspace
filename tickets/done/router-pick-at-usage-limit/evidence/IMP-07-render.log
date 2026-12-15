@@ -1,0 +1,90 @@
+# IMP-07 | 2026-12-15 | macOS, Node 22.23.1, pnpm 10.28.2, local sanitized JS environment
+# 1771bb5475 + W3 edits committed as fe83bdd0e1; phone half-selection poll guard also covered in IMP-05
+# Nuxt dev with local fixture and headless Chrome via node /tmp/771preview.cjs; see handoff steps and IMP-07 PNGs
+# Original output (local temporary files): /tmp/771viewlog
+
+nuxt 83369 53966 53965
+159.0.8154.59
+960 Choose a runtime for review_team on node docker
+
+Reviewer
+
+Auto-approve is off on docker. Review the suggestion before starting.
+
+Proposed by docker’s Model Router: Sonnet reviews code well and has capacity now.
+
+Model
+sonnet
+Claude Agent SDK
+Suggested
+Thinking
+High
+
+Writer
+
+No usable default on docker.
+
+The model this agent last ran on docker.
+
+Model
+GPT 5.4
+Codex App Server
+Suggested
+Cancel
+Start
+Model
+sonnet
+Claude Agent SDK
+Suggested
+Thinking
+Not available for this model
+
+Asking the Model Router…
+
+Cancel
+Switch and continue
+Model Routing
+
+On: the Model Router chooses the runtime and model for delegated agents that have no usable default, and proposes where a run continues when its runtime reaches its usage limit. Off: neither; the failed turn's card offers the agent's last usable model.
+
+Auto-approve
+
+On: at a usage limit, a run switches to the router's proposal by itself. Off: the p
+overflow 0
+submitted sonnet
+review_team started on node docker: run team-42
+390 Choose a runtime for review_team on node docker
+
+Reviewer
+
+Auto-approve is off on docker. Review the suggestion before starting.
+
+Proposed by docker’s Model Router: Sonnet reviews code well and has capacity now.
+
+Runtime
+Claude Agent SDK
+Model
+sonnet
+Thinking
+
+Use the model settings below to control thinking.
+
+Reasoning Effort
+high
+
+Writer
+
+No usable default on docker.
+
+The model this agent last ran on docker.
+
+Runtime
+Codex App Server
+Model
+GPT 5.4
+Cancel
+Start
+overflow 0
+refusal retry disabled: true
+Delegation of review_team to node docker cancelled
+removed disposable renderer fixture, home and server

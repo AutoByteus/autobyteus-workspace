@@ -1,0 +1,59 @@
+API-03 UL-17 | 2026-12-15 E1 cb7ab28b17 built via test:integration:prepare; local scripted providers. Isolated env as in report.
+RUN_USAGE_LIMIT_SWITCH_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR=<private> pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch -t "UL-17 "
+ Test Files  1 passed (1)
+      Tests  1 passed | 16 skipped (17)
+   Duration  14.62s (transform 218ms, setup 141ms, import 211ms, tests 13.76s, environment 0ms)
+{
+  "runId": "author_239379_e3c285e1181a4adfb0de8b133db5d90c",
+  "turn": "fake-thread-85831-1-turn-85831-1",
+  "first": {
+    "status": "ASKING",
+    "proposedBy": "agent_history",
+    "reason": "most used by this agent in the last 30 days",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:50688",
+      "llmConfig": {}
+    }
+  },
+  "ready": {
+    "status": "READY",
+    "proposedBy": "model_router",
+    "reason": "This model can continue the draft.",
+    "routerFailure": null,
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:50688",
+      "llmConfig": {}
+    }
+  },
+  "result": {
+    "agent_run_id": "author_239379_e3c285e1181a4adfb0de8b133db5d90c",
+    "turn_id": "fake-thread-85831-1-turn-85831-1",
+    "outcome": "accepted",
+    "reason": null
+  },
+  "records": [
+    {
+      "at": "2026-12-15T12:04:12.545Z",
+      "agentRunId": "author_239379_e3c285e1181a4adfb0de8b133db5d90c",
+      "agentDefinitionId": "author-239379",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "to": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:50688",
+        "llmConfig": {}
+      },
+      "chosenBy": "person",
+      "reason": null,
+      "routerFailure": null,
+      "outcome": "switched",
+      "proposedBy": "model_router",
+      "accepted": true
+    }
+  ]
+}

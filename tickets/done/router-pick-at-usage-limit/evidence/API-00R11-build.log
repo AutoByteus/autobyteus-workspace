@@ -1,0 +1,15 @@
+API-REV-011 | E1 macOS 2026-12-15 0c22e881d4 after aec677fac3. Private clone D/r4, frozen dependencies reused. D private scratch, USER TMPDIR PATH allowlisted. SR-033, unchanged ae376f2ba8 checkCold.
+clean(){ env -i PATH="$PATH" HOME="$D/home" LANG=en_US.UTF-8 USER="$USER" TMPDIR="${TMPDIR:-/private/tmp}" "$@"; }
+agy(){ clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" "$@"; }
+clean GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 nice -n 15 pnpm -C autobyteus-server-ts build:full
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+clean AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" node autobyteus-server-ts/dist/secret-management/cli/test-vault-cli.js status
+CONFIGURED provider.anthropic.api-key
+0f6453017c55514415b72aec8b733af86dbf82cc9c8384e4b42e332fad1d82cd  autobyteus-server-ts/dist/built-in-agents/templates/model-router/agent.md
+ac99ae20dd25a2cfbcfce9cb711388465df1c436b08ea279c51c26862337cb78  autobyteus-server-ts/dist/model-routing/services/runtime-request-text.js
+For ls17 and qs17 each: mkdir -m700 "$D/${n}tmp"; during execution cmp "$D/${n}tmp"/usage-limit-e2e-*/agents/autobyteus-model-router/agent.md autobyteus-server-ts/src/built-in-agents/templates/model-router/agent.md. Both matched:
+ls17 installed agent.md 0f6453017c55514415b72aec8b733af86dbf82cc9c8384e4b42e332fad1d82cd
+qs17 installed agent.md 0f6453017c55514415b72aec8b733af86dbf82cc9c8384e4b42e332fad1d82cd
+qs17 notice excerpt from temporary router raw_traces_active.jsonl:
+Runtime request rq_fe901551. An agent needs a launch: a runtime, a model and its settings. First read your saved routing knowledge as instructed. If the file is missing, empty or has no lesson for a listed agent or this kind of work, you must call search_memory next and read the matching journal lines. Then you must write what you learned (or that nothing was found) to your saved knowledge with your file tool before calling list_available_agent_runtimes. Then call list_available_agent_runtimes for this node without arguments. The full list

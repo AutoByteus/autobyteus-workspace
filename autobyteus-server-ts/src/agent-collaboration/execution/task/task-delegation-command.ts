@@ -1,3 +1,4 @@
+import type { NeedsLaunchEntry } from "../remote/remote-run-channel.js";
 import type { LaunchConfigurationOrigin } from "../../domain/launch-configuration-source.js";
 import type { CollaborationMemberExecutionIdentity, RootSubjectKind } from "../domain/root-execution-identity.js";
 import type { TaskExecutionReference } from "./task-execution-reference.js";
@@ -52,7 +53,16 @@ export type DelegatedLaunch = Readonly<{
  */
 export type TaskDelegationOutcome =
   | Readonly<{ delegated: true; delegatedRun: DelegatedRun; launches?: readonly DelegatedLaunch[]; taskId?: string; launchNotes?: readonly string[]; node?: string; filesSent?: number }>
-  | Readonly<{ delegated: false; message: string }>;
+  | Readonly<{
+      delegated: false; message: string;
+      /** autobyteus-771 UC-007: the peer refused the start for want of a launch (a person can choose one on the card). */
+      launchNeeded?: Readonly<{ node: string; needsLaunch: readonly NeedsLaunchEntry[] }>;
+    }>
+  /**
+   * autobyteus-771 UC-007 (AR-017): nothing started; the delegation waits at the delegating node's card for the person to
+   * choose launches. The delegating agent is told when it starts or is cancelled.
+   */
+  | Readonly<{ delegated: false; message: string; pending: Readonly<{ pendingStartId: string; node: string; target: string }> }>;
 
 /** The delegated run at a target: its reference and ingress (the Agent itself, or the Team's coordinator). */
 export const delegatedRunOf = (target: Readonly<{ execution: TaskExecutionReference; ingressAgentRunId: string }>): DelegatedRun =>

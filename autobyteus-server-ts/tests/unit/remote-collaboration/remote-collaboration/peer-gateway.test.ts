@@ -26,6 +26,8 @@ const gateway = (input: { registered?: boolean } = {}) => {
   const messages = { accept: vi.fn(async () => ({ accepted: true as const, receiverAddress: "/publisher" })), acceptRunMessage: vi.fn(async () => ({ accepted: true as const, receiverAddress: null })) };
   const runningAgents = { list: vi.fn(async () => ({ accepted: true as const, agents: [{ kind: "agent" as const, name: "PM", agent_run_id: "pm_b", state: "idle" as const }] })) };
   const availableAgents = { list: vi.fn(async () => ({ accepted: true as const, agents: [{ name: "Publisher", kind: "agent" as const, address: "/publisher" }] })) };
+  // autobyteus-771 DEC-017: this node's runtimes report for a peer.
+  const availableAgentRuntimes = { list: vi.fn(async () => ({ accepted: true as const, report: { checkedAt: "2026-12-15T10:00:00.000Z", agentRuntimes: [] } })) };
   // autobyteus-587: the node's received files (DS-003).
   const receivedFiles = {
     status: vi.fn(async (files: readonly { sha256: string }[]) => ({ maxFileBytes: 1024, files: files.map((file) => ({ sha256: file.sha256, receivedBytes: 0, complete: false })) })),
@@ -40,13 +42,14 @@ const gateway = (input: { registered?: boolean } = {}) => {
     delegatedRuns,
     messages,
     availableAgents,
+    availableAgentRuntimes,
     runningAgents,
     runViews: {} as never,
     receivedFiles,
     delegatedRunStates,
     peerRunMembers,
   });
-  return { gate, delegatedRuns, messages, availableAgents, runningAgents, receivedFiles, delegatedRunStates, peerRunMembers };
+  return { gate, delegatedRuns, messages, availableAgents, availableAgentRuntimes, runningAgents, receivedFiles, delegatedRunStates, peerRunMembers };
 };
 
 describe("PeerGateway", () => {
@@ -76,6 +79,14 @@ describe("PeerGateway", () => {
       await expect(f.gate.peerRunMembers(bad, PEER_CALLER)).resolves.toMatchObject({ answer: { accepted: false, nodeId: SELF } });
     }
     expect(f.peerRunMembers.apply).toHaveBeenCalledOnce();
+  });
+
+  it("passes the start window to admission and rejects a malformed budget", async () => {
+    const f = gateway();
+    await f.gate.startDelegatedRun(startBody({ answerWithinMs: 40_000 }), PEER_CALLER);
+    expect(f.delegatedRuns.start).toHaveBeenCalledWith(expect.objectContaining({ answerWithinMs: 40_000 }), PEER);
+    await f.gate.startDelegatedRun(startBody({ answerWithinMs: -1 }), PEER_CALLER);
+    expect(f.delegatedRuns.start).toHaveBeenCalledTimes(1);
   });
 
   it("dispatches an admitted request to the one handler of its kind, with the calling peer; every answer names this node", async () => {
@@ -155,6 +166,28 @@ describe("PeerGateway", () => {
     const refused = gateway({ registered: false });
     await refused.gate.listAvailableAgents(envelope, PEER_CALLER);
     expect(refused.availableAgents.list).not.toHaveBeenCalled();
+  });
+
+  it("autobyteus-771 DEC-017: available agent runtimes go to their handler with the runtime; a blank runtime is malformed", async () => {
+    const envelope = { fromNodeId: PEER.nodeId, toNodeId: SELF };
+    const f = gateway();
+    await expect(f.gate.listAvailableAgentRuntimes({ ...envelope, runtime: " codex_app_server " }, PEER_CALLER)).resolves.toEqual({ status: 200,
+      answer: { accepted: true, nodeId: SELF, report: { checkedAt: "2026-12-15T10:00:00.000Z", agentRuntimes: [] } } });
+    expect(f.availableAgentRuntimes.list).toHaveBeenCalledWith({ ...envelope, runtime: "codex_app_server" });
+    await expect(f.gate.listAvailableAgentRuntimes({ ...envelope, runtime: " " }, PEER_CALLER)).resolves.toMatchObject({ status: 400 });
+    await expect(gateway({ registered: false }).gate.listAvailableAgentRuntimes(envelope, PEER_CALLER)).resolves.toMatchObject({ answer: { code: "PEER_NOT_REGISTERED" } });
+  });
+
+  it("autobyteus-771: a start's explicit launches reach the handler in the choice shape; a malformed one is refused before it", async () => {
+    const f = gateway();
+    const launches = { chooser: "the person", whole: null, members: [{ name: "lead", request: { runtime: "codex_app_server", model: "gpt-5.5", settings: { effort: "high" } } }] };
+    await f.gate.startDelegatedRun(startBody({ launches }), PEER_CALLER);
+    expect(f.delegatedRuns.start).toHaveBeenCalledWith(expect.objectContaining({ launches: expect.objectContaining({ members: [expect.objectContaining({ name: "lead",
+      request: expect.objectContaining({ runtime: "codex_app_server", model: "gpt-5.5", settings: { effort: "high" } }) })] }) }), PEER);
+    await expect(f.gate.startDelegatedRun(startBody({ launches: "x" }), PEER_CALLER)).resolves.toMatchObject({ status: 400 });
+    await expect(f.gate.startDelegatedRun(startBody({ launches: { ...launches, members: [{ name: "lead", request: { runtime: "codex_app_server", model: "m", settings: [1] } }] } }), PEER_CALLER))
+      .resolves.toMatchObject({ status: 400 });
+    expect(f.delegatedRuns.start).toHaveBeenCalledOnce();
   });
 
   describe("autobyteus-492: run-messages and running-agents", () => {

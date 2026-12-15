@@ -1,0 +1,29 @@
+# IMP-10 | 2026-12-15 | macOS Node 22.23.1 pnpm 10.28.2 | sanitized JS environment
+# IR-002 | 88ee610ef6 (precommit for IMP-10–13; docs/blank line excluded)
+# cd autobyteus-server-ts; pnpm exec vitest run --no-watch tests/unit/compositions/run-failure-facts.test.ts tests/unit/compositions/failed-turn-continuation-composition.test.ts tests/unit/run-events tests/unit/model-routing tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts
+# Source log(s) in /tmp: 771ir2server
+
+✓ tests/unit/run-events/usage-limit-detector.test.ts (8 tests) 377ms
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 108ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 97ms
+ ✓ tests/unit/compositions/failed-turn-continuation-composition.test.ts (3 tests) 60ms
+ ✓ tests/unit/run-events/run-event-hub.test.ts (6 tests) 51ms
+ ✓ tests/unit/remote-collaboration/remote-collaboration/peer-client.test.ts (24 tests) 64ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (6 tests) 35ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 35ms
+ ✓ tests/unit/model-routing/model-router.test.ts (8 tests) 29ms
+ ✓ tests/unit/run-events/usage-limit-listener.test.ts (15 tests) 29ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 19ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 15ms
+ ✓ tests/unit/run-events/runtime-exhaustion-view.test.ts (3 tests) 16ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (9 tests) 9ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (4 tests) 10ms
+ ✓ tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts (7 tests) 10ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (8 tests) 10ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 12ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 5ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (4 tests) 7ms
+ ✓ tests/unit/compositions/run-failure-facts.test.ts (2 tests) 23ms
+ Test Files  21 passed (21)
+      Tests  151 passed (151)
+   Duration  7.61s (transform 1.35s, setup 1.32s, import 2.42s, tests 1.02s, environment 1ms)

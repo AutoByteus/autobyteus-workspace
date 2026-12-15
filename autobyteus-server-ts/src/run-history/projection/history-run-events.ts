@@ -1,5 +1,5 @@
 import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
-import { interAgentMessageRowPayload, prefaceOf, userMessageRowPayload } from "../../agent-execution/input/agent-run-input-row-payloads.js";
+import { detailsOf, interAgentMessageRowPayload, prefaceOf, userMessageRowPayload } from "../../agent-execution/input/agent-run-input-row-payloads.js";
 import { TOOL_EXECUTION_INTERRUPTED_TEXT } from "../../agent-memory/domain/tool-result-interruption.js";
 import { turnIdOfReplayTurnGroup } from "./historical-replay-event-identity.js";
 import type { HistoricalReplayEvent } from "./historical-replay-event-types.js";
@@ -85,7 +85,7 @@ export const historyRunEvents = (runId: string, replay: readonly HistoricalRepla
       }
       case "system_task_notification":
         push(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: item.senderId, content: item.content, message_id: item.messageId,
-          ...prefaceOf(item.preface), ...(turnId ? { turn_id: turnId } : {}) }, at);
+          ...prefaceOf(item.preface), ...detailsOf(item.details), ...(turnId ? { turn_id: turnId } : {}) }, at);
         break;
       case "turn_failure":
         push(AgentRunEventType.TURN_FAILED, { turn_id: item.turnId, code: item.code, message: item.message, error_kind: item.errorKind,

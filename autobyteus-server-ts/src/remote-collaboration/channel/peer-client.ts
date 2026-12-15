@@ -1,3 +1,5 @@
+import type { RuntimeChoice } from "../../agent-collaboration/runtime-choice/runtime-choice.js";
+import type { AvailableAgentRuntimesReport } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import { NodeIdentityNotMigratedError, NODE_IDENTITY_NOT_MIGRATED_TEXT } from "../../remote-access/services/node-identity-service.js";
 import type {
   RemoteAgentStreamObserver,
@@ -26,12 +28,14 @@ import type { DelegatingRunRef } from "../../run-history/store/agent-run-metadat
 import type { PeerNode } from "../domain/peer-node.js";
 import type { PeerRefusal } from "../domain/peer-refusal.js";
 import { RemoteCollaborationSettingsError } from "../domain/remote-collaboration-settings-error.js";
-import { localRefusalText, peerRefusalText, REMOTE_REFUSAL, type PeerRefusalRouting } from "../domain/remote-refusals.js";
+import { localRefusalText, peerRefusalText, REMOTE_REFUSAL } from "../domain/remote-refusals.js";
+import { needsLaunchOf, refusalRoutingOf, refusalTargetOf } from "./peer-refusal-answers.js";
 import type { DelegationWork } from "../../model-routing/domain/model-routing-types.js";
 import {
   REMOTE_AGENT_STREAM_SNAPSHOT_PATH,
   REMOTE_AVAILABILITY_PATH,
   REMOTE_AVAILABLE_AGENTS_PATH,
+  REMOTE_AVAILABLE_AGENT_RUNTIMES_PATH,
   REMOTE_DELEGATED_RUN_STATES_PATH,
   REMOTE_PEER_RUN_MEMBERS_PATH,
   REMOTE_DELEGATED_RUNS_PATH,
@@ -49,7 +53,6 @@ import {
   type DelegatedRunStateRequest,
   type PeerRunMembersRequest,
   type OwnerCommandRequest,
-  type RemoteRefusalTarget,
   type RunSummariesRequest,
   type StartDelegatedRunRequest,
 } from "../domain/remote-requests.js";
@@ -58,15 +61,12 @@ import type { PeerIdentityProbe } from "../settings/peer-directory.js";
 import { transportFailureReason, type TransportFailureReason } from "./transport-failure-reason.js";
 import type { PeerUnreachableReason, PrivateNetworkReachability } from "./private-network-reachability.js";
 import { fetchOptionsOf, routeOf, type NetworkMachine, type PeerConnector } from "./peer-connector.js";
+import { peerStartWindow } from "../../model-routing/domain/start-window.js";
+import { callBoundOf } from "../../agent-execution/backends/agent-tools-call-bound.js";
 import type { PeerRequestSigner } from "./peer-request-signer.js";
 
 /** QR-102: a call to a peer answers or is refused within this bound, under the runtimes' tool-call timeouts (A-11). */
 export const PEER_REQUEST_TIMEOUT_MS = 20_000;
-/**
- * autobyteus-32 QR-001: the start request gets its own bound, so the peer's routing (≤ 40 s) and its start fit inside it,
- * under the runtimes' tool-call time-outs (Codex 60 s).
- */
-export const PEER_START_REQUEST_TIMEOUT_MS = 50_000;
 /** autobyteus-587: one file piece (≤ 8 MiB) gets its own bound, for a slow upload link (8 MiB at 1 MiB/s is 8 s). */
 export const PEER_FILE_PIECE_TIMEOUT_MS = 120_000;
 
@@ -133,13 +133,6 @@ const availableAgentsOf = (answer: PeerAnswer): readonly AvailableCollaboratorEn
   return entries.some((entry) => entry === null) ? null : Object.freeze(entries as AvailableCollaboratorEntry[]);
 };
 
-/** The refused target, when the peer named a valid one (`{kind, name}`); anything else is left out. */
-const refusalTargetOf = (value: unknown): RemoteRefusalTarget | undefined => {
-  const target = value as { kind?: unknown; name?: unknown } | null;
-  return target && typeof target === "object" && isKind(target.kind) && nonEmpty(target.name)
-    ? Object.freeze({ kind: target.kind, name: target.name }) : undefined;
-};
-
 const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
 /** The plain cause of an identity probe that got no answer (the settings error the Nodes page words itself). */
@@ -190,18 +183,24 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
   }
 
   async startDelegatedRun(input: Readonly<{
+    callBoundMs?: number;
     nodeId: string; address: string; delegatorAgentRunId: string; delegatingRun: DelegatingRunRef; work: DelegationWork;
+    /** autobyteus-771: explicit launches, layer 1 on the peer (the delegator's `runtime_model`, or the person's card). */
+    launches?: RuntimeChoice | null;
   }>): Promise<RemoteStartedRun> {
+    const { answerWithinMs, httpTimeoutMs } = peerStartWindow(input.callBoundMs ?? callBoundOf());
     return this.call(input.nodeId, REMOTE_DELEGATED_RUNS_PATH, (envelope): StartDelegatedRunRequest => ({
       ...envelope,
       address: input.address,
+      answerWithinMs,
       delegator: { agentRunId: input.delegatorAgentRunId },
       delegatingRun: { kind: input.delegatingRun.kind, runId: input.delegatingRun.runId },
       task: { text: input.work.text, title: input.work.task.title, taskKey: input.work.task.taskKey,
         projectId: input.work.task.projectId, taskId: input.work.task.taskId },
+      ...(input.launches ? { launches: input.launches } : {}),
     }), "did not answer in time", (answer, peer) => startedRunOf(answer)
       ?? refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without the run it started")),
-    PEER_START_REQUEST_TIMEOUT_MS);
+    httpTimeoutMs);
   }
 
   /** autobyteus-261: whether the peer takes this node's requests now (accepted), or the refusal that says why not. */
@@ -217,6 +216,17 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       return agents ? Object.freeze({ accepted: true as const, agents })
         : refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without its list"));
     });
+  }
+
+  /**
+   * autobyteus-771 DEC-017: what the peer can run now (its own `list_available_agent_runtimes` answer), with one runtime's
+   * settings when named; an answer without a report is unreachable ("without its runtimes").
+   */
+  availableAgentRuntimes(nodeId: string, runtime?: string): Promise<Readonly<{ accepted: true; report: AvailableAgentRuntimesReport }> | PeerRefusal> {
+    return this.call(nodeId, REMOTE_AVAILABLE_AGENT_RUNTIMES_PATH, (envelope) => ({ ...envelope, ...(runtime ? { runtime } : {}) }), "did not answer in time",
+      (answer, peer) => answer.report && typeof answer.report === "object" && Array.isArray((answer.report as { agentRuntimes?: unknown }).agentRuntimes)
+        ? Object.freeze({ accepted: true as const, report: answer.report as AvailableAgentRuntimesReport })
+        : refusal(REMOTE_REFUSAL.PEER_UNREACHABLE, peerRefusalText(peer.name, REMOTE_REFUSAL.PEER_UNREACHABLE, "it answered without its runtimes")));
   }
 
   /** autobyteus-492: the peer's running runs a person started; a malformed answer is unreachable ("without its list"). */
@@ -456,7 +466,12 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
       const target = await this.dependencies.connector.target(peer, typeof path === "string" ? path : path(envelope));
       if (target.kind === "unavailable") return unreachable(target.detail);
       const response = await this.fetchJson(target.url.toString(), {
-        ...fetchOptionsOf(target),
+        // Undici otherwise stops waiting for headers after five minutes, before a long
+        // proposal can finish. Keep the chosen direct/relay dispatcher and the same HTTP bound.
+        ...fetchOptionsOf(path === REMOTE_DELEGATED_RUNS_PATH ? {
+          dispatcher: target.dispatcher.compose(dispatch => (options, handler) =>
+            dispatch({ ...options, headersTimeout: timeoutMs }, handler)),
+        } : target),
         method,
         headers: {
           "content-type": built instanceof RawPeerBody ? "application/octet-stream" : "application/json",
@@ -482,8 +497,10 @@ export class PeerClient implements RemoteRunChannel, PeerIdentityProbe {
     if (!answer || typeof answer !== "object" || answer.nodeId !== peer.nodeId) return identityMismatch();
     if (answer.accepted !== true) {
       const code = typeof answer.code === "string" ? answer.code : REMOTE_REFUSAL.BAD_REQUEST;
-      return refusal(code, peerRefusalText(peer.name, code, typeof answer.message === "string" ? answer.message : "no reason given",
+      const refused = refusal(code, peerRefusalText(peer.name, code, typeof answer.message === "string" ? answer.message : "no reason given",
         refusalTargetOf(answer.target), refusalRoutingOf(answer)));
+      const needsLaunch = needsLaunchOf(answer.needsLaunch);
+      return needsLaunch ? Object.freeze({ ...refused, needsLaunch }) : refused;
     }
     return accepted(answer, peer);
   }
@@ -512,14 +529,6 @@ const isNodeIdentityPendingAnswer = async (response: Pick<Response, "json" | "st
   // Only a 503 is read here; a non-OK answer's body is not read again.
   const answer = await response.json().catch(() => null) as { code?: unknown } | null;
   return answer?.code === REMOTE_REFUSAL.NODE_IDENTITY_NOT_MIGRATED;
-};
-
-/** The peer's Model Routing state and failed agent on a refusal (autobyteus-32), read leniently: a malformed one is left out. */
-const refusalRoutingOf = (answer: PeerAnswer): PeerRefusalRouting => {
-  const state = answer.modelRouting as { state?: unknown; reason?: unknown } | undefined;
-  const modelRouting = state?.state === "off" ? { state: "off" as const }
-    : state?.state === "not_active" && nonEmpty(state.reason) ? { state: "not_active" as const, reason: state.reason } : undefined;
-  return { ...(modelRouting ? { modelRouting } : {}), ...(nonEmpty(answer.agentName) ? { agentName: answer.agentName } : {}) };
 };
 
 const refusal = (code: string, message: string, reason?: PeerUnreachableReason): PeerRefusal =>

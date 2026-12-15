@@ -274,7 +274,8 @@ export const startStandaloneApplicationHost = async (
         peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
         receivedFiles: files.receivedFiles, applicationHost,
       });
-    collaboration = await composeCollaboration({ memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,
+    collaboration = await composeCollaboration({ appDataDir: processResources.appConfig.getAppDataDir(),
+      memoryDir: processResources.appConfig.getMemoryDir(), taskSide, runs: processRunSupervisor,
       rootResolver: createCollaborationRootResolver({ standaloneRoots: processRunSupervisor.standaloneRootManager,
         teamRuns: processRunSupervisor.teamRunService, orgRuns: processRunSupervisor.agentOrgRunService }),
       activeRoots: getActiveCollaborationRootDirectory(),
@@ -301,6 +302,8 @@ export const startStandaloneApplicationHost = async (
       providerRelayAccess: null,
       // No peer nodes on this host (autobyteus-500 FU-011).
       peerDiscovery: () => REMOTE_COLLABORATION_OFF_DISCOVERY,
+      // No Model Routing on this host: its applications' runs stop at a usage limit as before autobyteus-646.
+      platformNoticeSources: [],
       modelAvailabilityService: getModelAvailabilityService(),
       llmProviderService: getLlmProviderService(),
       codexClientManager: getCodexAppServerClientManager(),

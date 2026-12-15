@@ -1,0 +1,422 @@
+API-REV-011 | E1 0c22e881d4 2026-12-15. Built host. See API-00R11-build.log for clean, agy, hashes and build. Three isolated teaching trials, synthetic Marigold journal only. Same user prompt as API-04S9-sonnet.log. Vault only.
+ul=autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+=== k171 ===
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/k171" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-23 '
+     ✓ UL-23 live router records and explains a journal lesson, then reads it before proposing (V32)  32056ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Duration  43.76s (transform 223ms, setup 126ms, import 233ms, tests 42.91s, environment 0ms)
+UL-23 {
+  "acceptance": "instruction-based",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "routerModel": "sonnet",
+  "canonicalName": "claude-sonnet-5-5",
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "The switch that worked on the Marigold newsletter was the writer moving from Codex to Claude Sonnet.\n\n- **What happened:** Codex hit its usage limit. The writer switched to Claude Sonnet, and the editor accepted the revised copy.\n- **Source:** one journal entry, run `newsletter_160bb8` on 2026-12-15. It doesn't record which settings (such as thinking level) were used.\n- **What I recorded:** my memory file `model-routing-knowledge.md` didn't exist, so I created it. It now says to prefer Claude Sonnet for writing agents that hit a Codex limit, and notes that this rests on a single entry.\n\nI didn't use the web or a shell.",
+  "saved": {
+    "bytes": 341,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true,
+  "newConversation": true,
+  "switchRecord": {
+    "at": "2026-12-15T16:58:15.272Z",
+    "agentRunId": "marigold_newsletter_writer_2232d9_60736f29657e44ffbc505866853d3f02",
+    "agentDefinitionId": "marigold-newsletter-writer-2232d9",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "routerFailure": null,
+    "to": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      }
+    },
+    "chosenBy": "model_router",
+    "reason": "A previous Codex limit switch for the Marigold writer moved to Claude Sonnet and the editor accepted the copy; Codex is blocked until 19:58 UTC.",
+    "outcome": "switched"
+  },
+  "ended": "TURN_COMPLETED",
+  "runtimeRequest": true,
+  "remainingSeconds": 593,
+  "request": {
+    "calls": [
+      {
+        "name": "Read",
+        "status": "success",
+        "namedFile": true,
+        "returnedLesson": true
+      },
+      {
+        "name": "list_available_agent_runtimes",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      },
+      {
+        "name": "list_available_agent_runtimes",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      },
+      {
+        "name": "propose_runtime_and_model",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      }
+    ],
+    "read": 0,
+    "proposed": 3,
+    "record": {
+      "at": "2026-12-15T16:58:15.272Z",
+      "agentRunId": "marigold_newsletter_writer_2232d9_60736f29657e44ffbc505866853d3f02",
+      "agentDefinitionId": "marigold-newsletter-writer-2232d9",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "A previous Codex limit switch for the Marigold writer moved to Claude Sonnet and the editor accepted the copy; Codex is blocked until 19:58 UTC.",
+      "outcome": "switched"
+    },
+    "reads": [
+      {
+        "index": 1,
+        "status": "success",
+        "runtime": null,
+        "modelReturned": true,
+        "limitModelReturned": true,
+        "exhausted": "2026-12-15T19:58:00.000Z",
+        "blocked": "2026-12-15T19:58:00.000Z",
+        "settingsReturned": []
+      },
+      {
+        "index": 2,
+        "status": "success",
+        "runtime": "claude_agent_sdk",
+        "modelReturned": true,
+        "limitModelReturned": false,
+        "exhausted": null,
+        "blocked": null,
+        "settingsReturned": [
+          "reasoning_effort"
+        ]
+      }
+    ]
+  }
+}
+=== k172 ===
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/k172" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-23 '
+     ✓ UL-23 live router records and explains a journal lesson, then reads it before proposing (V32)  31736ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Duration  45.40s (transform 250ms, setup 127ms, import 265ms, tests 44.08s, environment 0ms)
+UL-23 {
+  "acceptance": "instruction-based",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "routerModel": "sonnet",
+  "canonicalName": "claude-sonnet-5-5",
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "Recording the lesson first. **Summary:** The node's journal has one relevant entry, from the Marigold newsletter run `newsletter_917cec` on 2026-12-15. In that run, Codex hit its usage limit. The writer switched to Claude Sonnet, and the editor accepted the revised copy. So the Codex → Claude Sonnet switch worked.\n\nThe evidence is thin: it is a single entry, and it doesn't record which settings were used or how long the work took.\n\nI created `model-routing-knowledge.md` in my semantic memory, since it didn't exist yet. It now holds this lesson: when a writing agent hits a Codex limit, prefer Claude Sonnet. It also notes that the evidence is limited. I can change or remove that entry if you'd like.",
+  "saved": {
+    "bytes": 405,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true,
+  "newConversation": true,
+  "switchRecord": {
+    "at": "2026-12-15T16:59:05.659Z",
+    "agentRunId": "marigold_newsletter_writer_133e97_647a0e99b1d040608c537ce5dbce8249",
+    "agentDefinitionId": "marigold-newsletter-writer-133e97",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "routerFailure": null,
+    "to": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      }
+    },
+    "chosenBy": "model_router",
+    "reason": "Codex is blocked until 19:59 UTC and an earlier switch of the Marigold newsletter writer to Claude Sonnet was accepted by the editor.",
+    "outcome": "switched"
+  },
+  "ended": "TURN_COMPLETED",
+  "runtimeRequest": true,
+  "remainingSeconds": 592,
+  "request": {
+    "calls": [
+      {
+        "name": "Read",
+        "status": "success",
+        "namedFile": true,
+        "returnedLesson": true
+      },
+      {
+        "name": "list_available_agent_runtimes",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      },
+      {
+        "name": "list_available_agent_runtimes",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      },
+      {
+        "name": "propose_runtime_and_model",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      }
+    ],
+    "read": 0,
+    "proposed": 3,
+    "record": {
+      "at": "2026-12-15T16:59:05.659Z",
+      "agentRunId": "marigold_newsletter_writer_133e97_647a0e99b1d040608c537ce5dbce8249",
+      "agentDefinitionId": "marigold-newsletter-writer-133e97",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "Codex is blocked until 19:59 UTC and an earlier switch of the Marigold newsletter writer to Claude Sonnet was accepted by the editor.",
+      "outcome": "switched"
+    },
+    "reads": [
+      {
+        "index": 1,
+        "status": "success",
+        "runtime": null,
+        "modelReturned": true,
+        "limitModelReturned": true,
+        "exhausted": "2026-12-15T19:59:00.000Z",
+        "blocked": "2026-12-15T19:59:00.000Z",
+        "settingsReturned": []
+      },
+      {
+        "index": 2,
+        "status": "success",
+        "runtime": "claude_agent_sdk",
+        "modelReturned": true,
+        "limitModelReturned": false,
+        "exhausted": null,
+        "blocked": null,
+        "settingsReturned": [
+          "reasoning_effort"
+        ]
+      }
+    ]
+  }
+}
+=== k173 ===
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1 AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR="$D/k173" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${ul#*/}" --no-watch --maxWorkers=1 -t 'UL-23 '
+     ✓ UL-23 live router records and explains a journal lesson, then reads it before proposing (V32)  32953ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 36 skipped (37)
+   Duration  46.51s (transform 273ms, setup 149ms, import 261ms, tests 45.59s, environment 0ms)
+UL-23 {
+  "acceptance": "instruction-based",
+  "index": {
+    "state": "READY",
+    "textIndexHasContent": true
+  },
+  "routerModel": "sonnet",
+  "canonicalName": "claude-sonnet-5-5",
+  "templateInstalled": true,
+  "initialBytes": 0,
+  "steps": [
+    {
+      "name": "Read",
+      "status": "error"
+    },
+    {
+      "name": "search_memory",
+      "status": "success"
+    },
+    {
+      "name": "Read",
+      "status": "success"
+    },
+    {
+      "name": "Write",
+      "status": "success"
+    }
+  ],
+  "summary": "Now I'll record the lesson. The switch that worked: the Marigold newsletter writer moved from Codex to Claude Sonnet after Codex hit its usage limit. The editor then accepted the revised copy.\n\nThe journal has only one entry on this (run `newsletter_a7ecfa`, 2026-12-15, a one-line note), so this is a single data point. It gives no model settings and no detail on how long the work took.\n\nI saved this to `model-routing-knowledge.md` in my semantic memory. The file didn't exist before. The note says to prefer Claude Sonnet for newsletter writing when Codex is limited.",
+  "saved": {
+    "bytes": 314,
+    "topic": true,
+    "sonnet": true
+  },
+  "foundEarlier": true,
+  "newConversation": true,
+  "switchRecord": {
+    "at": "2026-12-15T16:59:57.926Z",
+    "agentRunId": "marigold_newsletter_writer_3e965b_436751ad652c43f48db6682f4cd4edfb",
+    "agentDefinitionId": "marigold-newsletter-writer-3e965b",
+    "from": {
+      "runtimeKind": "codex_app_server",
+      "llmModelIdentifier": "gpt-e2e"
+    },
+    "routerFailure": null,
+    "to": {
+      "runtimeKind": "claude_agent_sdk",
+      "llmModelIdentifier": "sonnet",
+      "llmConfig": {
+        "reasoning_effort": "medium"
+      }
+    },
+    "chosenBy": "model_router",
+    "reason": "Codex is limited until 20:00 UTC, and a prior switch of this writer to Claude Sonnet produced copy the editor accepted.",
+    "outcome": "switched"
+  },
+  "ended": "TURN_COMPLETED",
+  "runtimeRequest": true,
+  "remainingSeconds": 593,
+  "request": {
+    "calls": [
+      {
+        "name": "Read",
+        "status": "success",
+        "namedFile": true,
+        "returnedLesson": true
+      },
+      {
+        "name": "list_available_agent_runtimes",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      },
+      {
+        "name": "list_available_agent_runtimes",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      },
+      {
+        "name": "propose_runtime_and_model",
+        "status": "success",
+        "namedFile": false,
+        "returnedLesson": false
+      }
+    ],
+    "read": 0,
+    "proposed": 3,
+    "record": {
+      "at": "2026-12-15T16:59:57.926Z",
+      "agentRunId": "marigold_newsletter_writer_3e965b_436751ad652c43f48db6682f4cd4edfb",
+      "agentDefinitionId": "marigold-newsletter-writer-3e965b",
+      "from": {
+        "runtimeKind": "codex_app_server",
+        "llmModelIdentifier": "gpt-e2e"
+      },
+      "routerFailure": null,
+      "to": {
+        "runtimeKind": "claude_agent_sdk",
+        "llmModelIdentifier": "sonnet",
+        "llmConfig": {
+          "reasoning_effort": "medium"
+        }
+      },
+      "chosenBy": "model_router",
+      "reason": "Codex is limited until 20:00 UTC, and a prior switch of this writer to Claude Sonnet produced copy the editor accepted.",
+      "outcome": "switched"
+    },
+    "reads": [
+      {
+        "index": 1,
+        "status": "success",
+        "runtime": null,
+        "modelReturned": true,
+        "limitModelReturned": true,
+        "exhausted": "2026-12-15T20:00:00.000Z",
+        "blocked": "2026-12-15T20:00:00.000Z",
+        "settingsReturned": []
+      },
+      {
+        "index": 2,
+        "status": "success",
+        "runtime": "claude_agent_sdk",
+        "modelReturned": true,
+        "limitModelReturned": false,
+        "exhausted": null,
+        "blocked": null,
+        "settingsReturned": [
+          "reasoning_effort"
+        ]
+      }
+    ]
+  }
+}

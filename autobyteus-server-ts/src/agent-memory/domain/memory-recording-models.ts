@@ -88,6 +88,7 @@ export type RuntimeMemorySystemTaskNotificationTraceInput = RuntimeMemoryTraceIn
   messageId?: string;
   /** The platform notice the runtime read in front of this notice's text (an input presented as a notice, autobyteus-83 REQ-011). */
   preface?: string | null;
+  details?: Readonly<Record<string, unknown>> | null;
   media?: never;
   toolName?: never;
   toolCallId?: never;

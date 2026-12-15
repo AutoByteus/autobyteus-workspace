@@ -152,7 +152,7 @@ const buildNodeA = async (network: Network, memoryDir?: string, metadata = new M
   network.set(A_ID, new PeerGateway({
     ownNodeId: async () => A_ID, peers: peerDirectory(A_PEERS), receivedFiles: peerFiles.receivedFiles,
     delegatedRuns: { start: async () => ({ accepted: false as const, code: "AGENT_NOT_FOUND", message: "/" }) },
-    availableAgents: { list: async () => ({ accepted: true as const, agents: [] }) },
+    availableAgentRuntimes: { list: vi.fn() }, availableAgents: { list: async () => ({ accepted: true as const, agents: [] }) },
     messages: new RemoteMessageReceiver({
       storedLinkCheck: async (root, query) => root.kind === "agent" ? manager.storedRemoteLinkCheck(root.runId, query) : "not_found",
       standalone: (runId) => manager.resolveRoot(runId), team: async () => null, org: async () => null,
@@ -208,7 +208,7 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
     listAgentDefinitions: async () => agents, listTeamDefinitions: async () => [team],
     isAgentHidden: () => false,
     getAgentDefinition: async (id) => agents.find((item) => item.id === id) ?? null, getTeamDefinition: async (id) => id === "studio" ? team : null,
-  }, { validate: vi.fn(), validateMany: vi.fn(async (inputs: readonly { selection: unknown }[]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection }))) } as never,
+  }, { validate: vi.fn(), validateMany: vi.fn(async (inputs: readonly { selection: unknown }[]) => inputs.map(({ selection }) => ({ kind: "valid" as const, selection, continuation: "hand_over" as const }))) } as never,
   { getRuntimeAvailability: async (runtimeKind) => ({ runtimeKind, enabled: true, reason: null }) }, NO_MODEL_ROUTING, { read: async () => null });
 
   // The agent runtimes: each started member is a fake run; `busy` members prepare no quiescent termination.
@@ -266,7 +266,7 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
       collaboration: new MemberCollaborationContext({ deliverLogicalMessage: async () => ({ accepted: true }) }), tasks: taskCapability }) } as never,
     taskRecords: new InMemoryTaskExecutionResources(),
     delegationIndex: noDelegations(), viewStreams: testViewStreams(),
-    modelSelectionValidator: { validate: async ({ selection }: any) => ({ kind: "valid", selection }), validateMany: async () => [] } as never,
+    modelSelectionValidator: { validate: async ({ selection }: any) => ({ kind: "valid", selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> }, continuation: "hand_over" }), validateMany: async () => [] } as never,
     activeRootDirectory: new ActiveCollaborationRootDirectory(),
   });
   let allocation = 0;
@@ -294,10 +294,10 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
   await closed.load();
   network.set(B_ID, new PeerGateway({
     ownNodeId: async () => B_ID, peers: peerDirectory(B_PEERS), receivedFiles: peerFiles.receivedFiles,
-    delegatedRuns: new RemoteDelegationReceiver({ admission: () => admission, catalogPort,
+    delegatedRuns: new RemoteDelegationReceiver({ suggestions: { fallbackLaunch: async () => null }, admission: () => admission, catalogPort,
       ...((starter) => ({ starter, teams: new RemoteTeamRunStarter({ starter }) }))(new DelegatedRunStarter({ agentRuns: { prepareAgentRun: vi.fn(async () => { throw new Error("not an Agent"); }) }, teamRuns })),
       decisions: new PeerStartedRunDecisions() }),
-    availableAgents: new RemoteCatalogLister({ policy: () => admission.policy, catalogPort }),
+    availableAgentRuntimes: { list: vi.fn() }, availableAgents: new RemoteCatalogLister({ policy: () => admission.policy, catalogPort }),
     messages: new RemoteMessageReceiver({
       storedLinkCheck: async (root, query) => root.kind === "agent_team" ? teamRuns.storedRemoteLinkCheck(root.runId, query) : "not_found",
       standalone: async () => null, team: (teamRunId) => teamRuns.resolveManagedTeamRun(teamRunId), org: async () => null,

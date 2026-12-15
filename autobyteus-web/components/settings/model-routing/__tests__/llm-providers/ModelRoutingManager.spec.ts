@@ -59,7 +59,7 @@ const ChatModelOptionControl = {
  * JSON answers (synthesized). The Runtimes tab is `AgentRuntimesNowSection.spec.ts`.
  */
 const status = (overrides: Partial<ModelRoutingStatus> = {}): ModelRoutingStatus => ({
-  enabled: true, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: { reasoning_effort: 'medium' } }, active: true,
+  enabled: true, autoApprove: false, timeLimitMinutes: 10, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: { reasoning_effort: 'medium' } }, active: true,
   reasonCode: null, reasonParams: {}, reasonText: null, agentRunId: 'router_run_1', ...overrides,
 })
 const record = (overrides: Partial<RoutingDecisionRecord>): RoutingDecisionRecord => ({
@@ -128,6 +128,8 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     io.mutate.mockImplementation(async ({ mutation, variables }) => {
       const name = mutation.definitions[0].name.value
       if (name === 'SetModelRoutingEnabled') { current = status({ enabled: variables.enabled }); return { data: { setModelRoutingEnabled: current } } }
+      if (name === 'SetModelRoutingAutoApprove') { current = status({ autoApprove: variables.enabled }); return { data: { setModelRoutingAutoApprove: current } } }
+      if (name === 'SetModelRoutingTimeLimit') { current = status({ timeLimitMinutes: variables.minutes }); return { data: { setModelRoutingTimeLimit: current } } }
       if (name === 'SetModelRouterLaunch') { current = status({ routerLaunch: variables }); return { data: { setModelRouterLaunch: current } } }
       if (name === 'OpenModelRouterAgent') return { data: { openModelRouterAgent: 'router_run_1' } }
       throw new Error(`unexpected mutation ${name}`)
@@ -151,25 +153,29 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(get('model-routing-switch').attributes('aria-checked')).toBe('true')
   })
 
-  it('autobyteus-675 W9: one switch; the page says what on and off mean (en, zh-CN); no usage-limit switch', async () => {
+  it('autobyteus-675 W9, autobyteus-771: the Model Routing switch and auto-approve; the page says what on and off mean (en, zh-CN); no usage-limit switch', async () => {
     current = status({ enabled: false, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
     await mountPage()
-    expect(wrapper!.findAll('[role="switch"]')).toHaveLength(1)
+    expect(wrapper!.findAll('[role="switch"]').map((item) => item.attributes('data-testid'))).toEqual(['model-routing-switch', 'model-routing-auto-approve'])
     expect(has('model-routing-usage-limit-switch-row')).toBe(false)
     const description = wrapper!.get('[data-testid="settings-model-routing-panel"] header p').text()
-    expect(description).toBe('On: the Model Router chooses the runtime and model for delegated agents that have no usable default, and the runtime a run '
-      + 'continues on when its runtime reaches its usage limit. Off: neither; a run that reaches its usage limit stops with the runtime\'s message.')
+    expect(description).toBe('On: the Model Router chooses the runtime and model for delegated agents that have no usable default, and proposes where a '
+      + 'run continues when its runtime reaches its usage limit. Off: neither; the failed turn\'s card offers the agent\'s last usable model.')
     await localizationRuntime.setPreference('zh-CN')
     await flushPromises()
     expect(wrapper!.get('[data-testid="settings-model-routing-panel"] header p').text()).toBe('开启：模型路由器为没有可用默认设置的委派智能体选择运行时和模型，'
-      + '并在运行时达到用量上限时选择运行继续使用的运行时。关闭：两者都不发生；达到用量上限的运行会停止，并显示运行时的消息。')
-    expect(wrapper!.findAll('[role="switch"]')).toHaveLength(1)
+      + '并在运行时达到用量上限时建议运行在哪里继续。关闭：两者都不发生；失败轮次的卡片会推荐该智能体上次可用的模型。')
+    expect(wrapper!.findAll('[role="switch"]')).toHaveLength(2)
   })
 
   it('VIS-003 / AC-001, AC-002: on but not set: the app\'s model menu (no native select) saves runtime, model and the model\'s settings made explicit', async () => {
-    current = status({ routerLaunch: null, active: false, reasonCode: 'ROUTER_NOT_SET' })
+    current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'ROUTER_NOT_SET' })
     await mountPage()
-    expect(get('model-routing-status').text()).toContain('choose a runtime and model for the router.')
+    // autobyteus-771: on but not configured is effectively off; the switch waits, saying why, and the router can be chosen.
+    expect(get('model-routing-not-configured').text()).toContain('Choose the Model Router\'s runtime and model first.')
+    expect(get('model-routing-switch').attributes('disabled')).toBeDefined()
+    expect(get('model-routing-switch').attributes('aria-describedby')).toBe('model-routing-not-configured')
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
     expect(get('model-routing-setup').find('select').exists()).toBe(false)
     expect(get('model-routing-router-row').attributes('aria-disabled')).toBeUndefined()
     const menu = wrapper!.getComponent(ChatModelMenu)
@@ -272,5 +278,50 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     await get('model-routing-period-7d').trigger('click')
     await flushPromises()
     expect(io.query).toHaveBeenCalledWith(expect.objectContaining({ variables: { period: 'DAYS_7' } }))
+  })
+
+  // autobyteus-771 contract § 3: auto-approve, only while Model Routing is effectively on.
+  it('auto-approve: off by default; usable while on, it saves the new value; disabled while Model Routing is off', async () => {
+    await mountPage()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('false')
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeUndefined()
+    expect(get('model-routing-auto-approve-row').text()).toContain('An application\'s run always waits for you.')
+    await get('model-routing-auto-approve').trigger('click')
+    await flushPromises()
+    expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { enabled: true } }))
+    expect(io.mutate.mock.calls.at(-1)![0].mutation.definitions[0].name.value).toBe('SetModelRoutingAutoApprove')
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    wrapper!.unmount()
+    current = status({ enabled: false, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
+    await mountPage()
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
+    expect(has('model-routing-not-configured')).toBe(false)
+    expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+  })
+
+  it('saves whole minutes from 1 to 30 and restores the saved value on error', async () => {
+    await mountPage()
+    const field = get('model-routing-time-limit')
+    const select = field.element as HTMLSelectElement
+    expect(select.value).toBe('10')
+    expect([...select.options].map(option => Number(option.value))).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
+    await field.setValue('30')
+    await flushPromises()
+    expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { minutes: 30 } }))
+    expect(select.value).toBe('30')
+    io.mutate.mockRejectedValueOnce(new Error('Save failed'))
+    await field.setValue('1')
+    await flushPromises()
+    expect(select.value).toBe('30')
+    expect(get('model-routing-error').text()).toContain('Save failed')
+  })
+
+  it('off with no router chosen: the switch stays usable (turning it on then asks for the router); the router row waits for the switch', async () => {
+    current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
+    route.query.tab = 'setup'
+    await mountPage()
+    expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+    expect(has('model-routing-time-limit')).toBe(false)
+    expect(get('model-routing-router-row').attributes('aria-disabled')).toBe('true')
   })
 })

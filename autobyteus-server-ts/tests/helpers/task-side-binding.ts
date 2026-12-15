@@ -5,6 +5,7 @@ import type { DelegationRefusal, DelegationSource } from "../../src/agent-collab
 import type { AssignToExistingDelegatedRunInput, SpawnTaskInput, TaskDelegationContext, TaskDelegationOutcome } from "../../src/agent-collaboration/execution/task/task-delegation-command.js";
 import { RemoteDelegation } from "../../src/agent-collaboration/execution/remote/remote-delegation.js";
 import type { InMemoryTaskExecutionResources } from "../fixtures/task-execution-resource-fixtures.js";
+import { PendingRemoteStarts } from "../../src/agent-collaboration/execution/remote/pending-remote-starts.js";
 import type { RemoteRunChannel } from "../../src/agent-collaboration/execution/remote/remote-run-channel.js";
 import type { OutgoingFiles } from "../../src/agent-collaboration/execution/remote/outgoing-files.js";
 import { PeerRunNodes } from "../../src/agent-collaboration/execution/remote/peer-run-nodes.js";
@@ -39,7 +40,7 @@ export const testTaskSide = (tasks: InMemoryTaskExecutionResources, channel?: ()
   const tree = new DelegationIndex(() => tasks, NO_RUN_PARTS);
   tree.build();
   tasks.setEntriesListener(tree);
-  const delegation = new TaskDelegation({ outgoing,
+  const delegation = new TaskDelegation({ callBoundMsOf: () => 60_000, outgoing,
     tasks: () => tasks, tree: () => tree,
     starter: { startAgent: notInThisTest, startTeam: notInThisTest } as never,
     deliverWorkPacket: notInThisTest, discard: async () => undefined, recordCollaborating: async () => undefined,
@@ -51,10 +52,15 @@ export const testTaskSide = (tasks: InMemoryTaskExecutionResources, channel?: ()
     // A test that gives no channel has no peer nodes (autobyteus-500 FU-011).
     channel: channel ?? NO_PEER_CHANNEL,
   });
-  const remote = new RemoteDelegation({ delegation, tree, channel: channel ?? NO_PEER_CHANNEL });
+  const pendingStarts = new PendingRemoteStarts({
+    delegation, channel: channel ?? NO_PEER_CHANNEL,
+    log: { append: async () => undefined, readAll: async () => new Map() },
+    delegatingRunExists: async () => true, notices: { tell: async () => ({ delivered: true }) },
+  });
+  const remote = new RemoteDelegation({ delegation, tree, channel: channel ?? NO_PEER_CHANNEL, pendingStarts });
   const sourceOf = (root: DelegatingRoot, context: TaskDelegationContext) => root.delegationSource(context);
   return Object.freeze({
-    tree, delegation, remote,
+    tree, delegation, remote, pendingStarts,
     delegate: async (root: DelegatingRoot, context: TaskDelegationContext, input: SpawnTaskInput): Promise<TaskDelegationOutcome> => {
       const source = await sourceOf(root, context);
       if (!("sender" in source)) return source;

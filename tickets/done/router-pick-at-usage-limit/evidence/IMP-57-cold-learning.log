@@ -1,0 +1,27 @@
+# IMP-57 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-015 6f565ebc55 (CRR-021 CR-012)
+E1 unit, Vitest in ticket checkout. Temporary HOME, inherited PATH/USER/TMPDIR only, LANG=en_US.UTF-8; test app data and DB, synthetic inputs, no live gates. Raw /tmp/771ir15{red,unit}.
+Regression run: updated guards vs 3bf583cf1d production. Prior live evidence: API-04S8-sonnet.log ls1 and qs1.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/model-router-tools.test.ts tests/unit/model-routing/model-router.test.ts tests/unit/model-routing/runtime-switch-request.test.ts --no-watch
+ FAIL  tests/unit/model-routing/model-router-tools.test.ts > The Model Router agent's tools per runtime (AC-011) > one runtime request covers starts and usage limits, with required settings and agent-owned memory
+AssertionError: expected '\n\n1. Before choosing, use your file…' to match /2\. If the file is missing.*agent or …/
+ FAIL  tests/unit/model-routing/model-router.test.ts > ModelRouter (DS-003) > routes one request through the agent's run: a system notice with the Task and agents but no catalog, answered by the tool
+AssertionError: expected 'Runtime request req_1. These agents n…' to match /First read your saved routing knowled…/
+ FAIL  tests/unit/model-routing/runtime-switch-request.test.ts > ModelRouter.requestRuntimeChoices (C-7) > posts one switch request as a system notice and returns the router's checked answer
+AssertionError: expected 'Runtime request req_1. An agent needs…' to match /First read your saved routing knowled…/
+ Test Files  3 failed (3)
+      Tests  3 failed | 24 passed (27)
+   Start at  17:07:31
+   Duration  1.26s (transform 327ms, setup 174ms, import 373ms, tests 94ms, environment 0ms)
+Green run: same guards against 6f565ebc55 plus deadline, queue and proposal checks.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/model-router-tools.test.ts tests/unit/model-routing/model-router.test.ts tests/unit/model-routing/runtime-switch-request.test.ts tests/unit/model-routing/usage-limit-router-deadline.test.ts tests/unit/model-routing/routing-request-queue.test.ts tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts --no-watch
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 55ms
+ ✓ tests/unit/model-routing/model-router.test.ts (14 tests) 34ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (8 tests) 14ms
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 38ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (5 tests) 6ms
+ Test Files  6 passed (6)
+      Tests  39 passed (39)
+   Start at  17:07:50
+   Duration  1.69s (transform 352ms, setup 253ms, import 489ms, tests 154ms, environment 0ms)
+The template and both dispatched leads require search_memory next on a miss, reading the journal lines and recording lessons before calling list_available_agent_runtimes. Step 1 and the closing line reinforce learning. Focused settings discovery, time limit and single turn retained. Instruction evidence only. No live result claimed.

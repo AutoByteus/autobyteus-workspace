@@ -917,10 +917,24 @@ shows what its Model Router chose (server side:
 [Model Routing](../../autobyteus-server-ts/docs/modules/model_routing.md)).
 
 - **Header.** The one switch (`setModelRoutingEnabled`, autobyteus-675), with a
-  description of what on and off mean: on, the Model Router chooses for delegated
-  agents with no usable default and the runtime a run continues on at its usage
-  limit; off, neither (a run at its limit stops with the runtime's message). Then
-  a status strip from
+  description of what on and off mean: on, the Model Router chooses the runtime
+  and model for delegated agents with no usable default, and proposes where a run
+  continues when its runtime reaches its usage limit; off, neither (the failed
+  turn's card offers the agent's last usable model). Model Routing is effectively
+  on only with a router configured (autobyteus-771, the
+  [contract](../../docs/model-routing-contract.md) § 3): while no router launch is
+  set (`reasonCode` `ROUTER_NOT_SET`) the switch is disabled and a hint says so,
+  with **Go to Configuration**. Below it, **Auto-approve**
+  (`setModelRoutingAutoApprove`, server setting
+  `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`, default off; disabled unless Model
+  Routing is effectively on): on, a run at its usage limit switches to the
+  router's proposal by itself, and a peer's router decides a delegated start at
+  once; off, the person confirms on the failed turn's card or the delegation
+  card. Same-node delegated starts do not wait for confirmation. Application
+  chats always require a person to switch. **Time the Model Router may take
+  (minutes)** sets a limit of 1–30 minutes (default 10) for new requests only
+  (`setModelRoutingTimeLimit`). A delegation may have less time if its tool
+  call expires sooner. Then a status strip from
   `modelRoutingStatus`: off; on and active, with the router's runtime and model;
   or on but not usable, with the reason (no launch set, runtime missing or
   signed out, model unknown or blocked) and a link to Configuration. **Talk to the
@@ -942,11 +956,13 @@ shows what its Model Router chose (server side:
   the new settings. Each change is one `setModelRouterLaunch(runtimeKind,
   llmModelIdentifier, llmConfig)`; a refused one shows the server's message and
   keeps the saved launch. The controls are inert and dimmed while Model Routing
-  is off or a save runs. A changed launch starts a new router run (its
-  `knowledge.md` stays).
+  is switched off or a save runs; with no router set yet they stay usable, so a
+  fresh node can set one (autobyteus-771). A changed launch starts a new router
+  run (the router's semantic memory stays).
   autobyteus-675 removed autobyteus-646's separate "Switch runtime when a usage
-  limit is reached" switch: switching at a usage limit is on exactly while Model
-  Routing is ([Run Events](../../autobyteus-server-ts/docs/modules/run_events.md)).
+  limit is reached" switch; since autobyteus-771 the router proposes at a usage
+  limit while Model Routing is effectively on, and switches by itself only with
+  auto-approve on ([Run Events](../../autobyteus-server-ts/docs/modules/run_events.md)).
   Decisions sources "Agent history" and "Node fallback" mark a delegated launch
   chosen after an exhausted default (autobyteus-646 R-8, R-17).
 - **Names** (autobyteus-313): the page names runtimes and models as the rest of

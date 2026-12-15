@@ -1,0 +1,38 @@
+{
+  "cases": {
+    "MSP-771-1": {
+      "result": "Pass",
+      "seconds": 39.3,
+      "views": {
+        "desktop": {
+          "shown": "Choose a runtime for proofreader on node proofreader-node Proofreader Auto-approve is off on proofreader-node. Review the suggestion before starting. Proposed by proofreader-node\u2019s Model Router: Use the peer editor for this draft. Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Start",
+          "effort": "Low",
+          "overflow": 0
+        },
+        "phone": {
+          "shown": "Choose a runtime for proofreader on node proofreader-node Proofreader Auto-approve is off on proofreader-node. Review the suggestion before starting. Proposed by proofreader-node\u2019s Model Router: Use the peer editor for this draft. Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort low Cancel Start",
+          "effort": "Reasoning Effort\nlow",
+          "overflow": 0
+        }
+      },
+      "launches": [
+        {
+          "model": "gpt-peer-771",
+          "effort": "high"
+        }
+      ],
+      "started": {
+        "id": "ps_bde53662c6",
+        "status": "STARTED",
+        "startedRunId": "proofreader_9bf813112ae1455cb51dc5954d637d4a"
+      }
+    }
+  },
+  "result": "Pass",
+  "browserErrors": [],
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  }
+}

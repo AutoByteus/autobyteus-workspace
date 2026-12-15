@@ -27,6 +27,7 @@ export const REMOTE_COLLABORATION_OFF_DISCOVERY: PeerDiscoveryChannel = Object.f
   listPeerNodes: async () => remoteCollaborationOff(),
   listAvailableAgents: async (_node: string) => remoteCollaborationOff(),
   listRunningAgents: async (_node: string) => remoteCollaborationOff(),
+  listAvailableAgentRuntimes: async (_node: string) => remoteCollaborationOff(),
 });
 
 /**

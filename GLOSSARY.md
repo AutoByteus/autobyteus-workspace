@@ -809,12 +809,13 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   or unknown than the one the run last ran on switches the same way, because there
   is no saved context to resume into unchecked. Since autobyteus-646 a usage limit
   can also make the switch without the user (an **automatic runtime switch**), only
-  while Model Routing is on (autobyteus-675): when a run's turn fails because its
-  runtime reached a usage limit, the run continues on another usable runtime, chosen
-  by the Model Router, else by the agent's history, else by the node's most-used
-  usable runtime (the switch listener; see
-  [Run Events](autobyteus-server-ts/docs/modules/run_events.md) and
-  [Model Routing](autobyteus-server-ts/docs/modules/model_routing.md#runtime-switch-on-a-usage-limit)).
+  while Model Routing is effectively on and **auto-approve** is on (autobyteus-771):
+  when a run a root holds fails its turn because its runtime reached a usage limit,
+  it continues on the **switch proposal** (the Model Router's, else the agent's
+  history, else the node's most-used usable runtime); otherwise the proposal waits on
+  the failed turn's card for the person (see
+  [Run Events](autobyteus-server-ts/docs/modules/run_events.md) and the
+  [Model Routing contract](docs/model-routing-contract.md#5-what-happens-with-a-proposal)).
 - **Lost runtime session:** a run's saved external runtime session that its
   runtime itself reports as not existing when the run is restored (for example
   Claude Code's "No conversation found with session ID", Codex's "no rollout
@@ -999,39 +1000,56 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   without an individual **member choice** in `members`.
 - **Member name:** a member's address relative to its team, e.g. `code_reviewer`. Unique in that team, unlike the definition name.
 - **Chosen launch request** (`ChosenLaunchRequest`): one requested runtime, model and settings before checking.
-  Not the Model Router's Launch choice.
+  Not the Model Router's Router choice.
 - **Chooser:** the delegating agent's name (the basename of its member address). The launch source
   **`delegator`** means the agent named by `chooser` chose those launch values.
 
 ## Model Routing
 
-- **Model Routing:** a node's one switch for automatic runtime choices (off by default; Settings → Model Routing,
-  `AUTOBYTEUS_MODEL_ROUTING_ENABLED`). On, its Model Router chooses in two situations: a runtime and model for the
-  agents of a new delegated run that no usable default covers, and the runtime a run continues on when its runtime
-  reached its usage limit (a switch request). Off, neither happens and nothing else chooses automatically: delegation
-  and usage limits behave as before autobyteus-646 (a run at its limit stops with the runtime's message).
-- **Model Router:** the built-in, internal agent definition `autobyteus-model-router` that makes those choices. Never
-  "router" alone in code.
+The behaviour is the [Model Routing contract](docs/model-routing-contract.md); these are its words.
+
+- **Model Routing:** a node's one switch for automatic runtime choices (on by default; Settings → Model Routing,
+  `AUTOBYTEUS_MODEL_ROUTING_ENABLED`). **Effectively on** only while the switch is on and the Model Router's runtime
+  and model are set (`readModelRoutingMode`); then its Model Router proposes in two situations: a launch for the
+  agents of a new delegated run that no usable default covers, and where a run continues when its runtime reached its
+  usage limit. Effectively off, neither happens and nothing else chooses automatically: delegation and usage limits
+  behave as before autobyteus-646 (a run at its limit stops at the failed turn's card).
+- **Auto-approve:** Model Routing's second setting (off by default, `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`). On, a run
+  a root holds switches to the switch proposal by itself at a usage limit; off, the proposal waits on the failed
+  turn's card. An application's run always waits for the person. On another node it decides whether that node's
+  router may start a delegated agent there, or only propose (the delegation card).
+- **Launch:** a runtime, a model and the model's settings (`llmConfig`; `{}` when it has none).
+- **Model Router:** the built-in, internal agent definition `autobyteus-model-router` that makes those proposals.
+  Never "router" alone in code.
 - **Model Router agent:** the node's one long-lived run of the Model Router (an ordinary agent run, kept across
   restarts) in its own internal workspace. The user talks to it ("Talk to the router"); it is never a collaboration
   member. Never called a "conversation".
 - **Internal workspace:** a workspace under `<appData>/internal-workspaces/`, where an internal agent the server runs
   works; listed only while internal agents are shown.
-- **Routing request:** one system notice (sender `system.model_router`) sent to the Model Router agent for one
-  delegation, identified by its `requestId`; answered with `submit_launch_choices`. One at a time: the next is sent
-  when the agent is idle.
-- **Switch request:** one system notice (sender `system.model_router`) sent to the Model Router agent for one run
-  whose runtime reached its usage limit, identified by its `requestId`; answered with `submit_runtime_switch` from
-  the usable list it carries. Without a valid answer in 40 s, the agent's history decides.
-- **Launch choice:** the Model Router's answer for one agent: runtime, model, task kind and a one-sentence reason
-  (`choiceReason` in a launch source, because `reason` already names a skipped layer's reason).
-- **Knowledge file:** `knowledge.md` in the Model Router agent's workspace, its own durable memory, which it writes
-  with its file tools; every routing request carries its current text.
+- **Runtime request:** one system notice (sender `system.model_router`, "Runtime request <id>") sent to the Model
+  Router agent for one start or one usage limit (`RuntimeRequest`): the agents that need a launch, why and
+  how much time remains. The router reads its own knowledge and discovers runtimes and settings with its tools.
+  It answers with `propose_runtime_and_model`. Requests run one at a time. The configured limit (1–30 minutes,
+  default 10) includes queue time; delegations must also fit the caller's tool deadline.
+- **Router choice** (`RouterChoice`): the Model Router's checked answer for one agent: a launch, a task kind and a
+  one-sentence reason (`choiceReason` in a launch source, because `reason` already names a skipped layer's reason).
+  Not the delegating agent's Runtime choice.
+- **Switch proposal:** the launch a failed turn's card preselects at a usage limit, with who proposed it (`model_router`,
+  `agent_history`, `node_fallback`), the reason and the router's failure; stored per failed turn
+  (`proposals_*.jsonl`). While the router is still asked (within the window opened at failure) the card says "Asking the
+  Model Router…" with the history pick.
+- **Delegation card:** the card in a delegating agent's conversation for a delegation to another node that cannot get
+  a launch there (that node has no usable default and its router may not decide); its `delegate_task` answers
+  `delegated: false` with a `pending_start_id` at once. The person chooses a launch per agent from that node's runtimes
+  and starts it, or cancels; the delegating agent is told (sender `system.delegation`). Held as a **pending remote
+  start** on the delegating node.
 - **Task kind:** the Model Router's short free-text label for a choice (1–40 characters, grouped ignoring letter case),
   such as "implementation"; nothing for the user to manage.
 - **Decision record:** one line of a node's decision log per agent of a new delegated run resolved on that node
-  while Model Routing was on: the Task it serves, the delegation, the launch, its source, task kind, reason, router
-  failure and skipped defaults.
+  while Model Routing was effectively on: the Task it serves, the delegation, the launch, its source, task kind,
+  reason, router failure and skipped defaults.
+- **Switch record:** one line per handled usage limit: from, to (with settings), who chose (`model_router`,
+  `agent_history`, `node_fallback`, or `person`), and for the person who proposed and whether the person took it.
 
 ### Managed Linux desktop installation
 A per-login-UID personal AppImage at a protected fixed path, with administrator-owned

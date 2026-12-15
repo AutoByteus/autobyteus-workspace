@@ -1,0 +1,28 @@
+# Investigation Notes — the router's pick at a usage limit (autobyteus-771)
+
+- Package `router-pick-at-usage-limit`; Project Task **autobyteus-771** (absorbs autobyteus-396), requested by `/project_task_manager` for the founder (his idea of 2026-12-14). Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit`, branch `codex/router-pick-at-usage-limit`, from `origin/personal` `a3492e07f0` (2026-12-14).
+- Authorities read: `solution-designer` SKILL.md as updated 2026-12 (use cases with `UC-*` IDs; design-principles as the design method; architecture-design.md removed), `requirements-engineering.md`, templates.
+
+| ID | Source | Observation |
+| --- | --- | --- |
+| G-01 | `autobyteus-web/components/conversation/segments/TurnFailureSegment.vue` (merge `cacda6f4ae`, "autobyteus-83" of another board) | A failed turn is one card with Continue and Switch model; a usage limit shows its reset time. |
+| G-02 | `autobyteus-web/components/conversation/TurnFailureSwitchPicker.vue:91-121` | Switch model opens a picker; it reads what can run now and `fallbackLaunchSuggestion` together, and preselects the suggestion when it is runnable. |
+| G-03 | `autobyteus-server-ts/src/api/graphql/types/available-agent-runtimes.ts:36-47` | `fallbackLaunchSuggestion` = `FallbackChooser.fallbackLaunch(agent, withNodeFallback=true, failed)`: this agent's history, then the node's most used. It never asks the Model Router. Reads and changes nothing. |
+| G-04 | `compositions/run-events-composition.ts:102,129` (675) | With Model Routing on, the usage-limit detector and switch listener act: the router (switch request, 40 s) or history picks, and the run switches by itself. Off: nothing switches. |
+| G-05 | 675 / 646 | Delegated copies and their members are started by agents; standalone runs, Teams and Orgs the person launches are started by him (run root kinds are known on the server). |
+| G-06 | `agent-collaboration/execution/services/failed-turn-continuation.ts` (`ContinueSwitchTo`) | The card's Switch and continue already carries `runtimeKind`, `llmModelIdentifier`, `llmConfig`. |
+| G-07 | same (`claims`, DEC-016 of autobyteus-83) | One continue per failure, claimed by the person's click or by Model Routing's automatic switch, whichever comes first. |
+| G-08 | `model-routing/domain/runtime-switch-types.ts:13-31`; `stores/switch-record-log.ts` | Switch record `{at, agentRunId, agentDefinitionId, from, to, chosenBy (model_router/agent_history/node_fallback), reason, routerFailure, outcome}` in `switches_*.jsonl`; read into the router's switch request as "earlier switches". |
+| G-09 | `model-routing/services/model-router.ts:143` (`requestSwitch`) | The switch request to the router exists (queue, 40 s). |
+| G-10 | `run-events/detectors/usage-limit-detector.ts:26,62` | The detector publishes only for runs held by a collaboration root (`placeOf`); application-owned and system-owned runs (the Model Router's) are skipped. In 771 the listener only proposes (no switch), so it needs no root: covering application-owned runs is cheap. |
+| G-11 | autobyteus-844 (Solution Designer run `solution_designer_56b5592895ea429e9a346b7eeef9f0d8`, 2026-12-14) | 844 brings the failed-turn card to the application chat panel and must preselect the same pick as the product's card; it asks to call 771's server-side proposal service by `(agentRunId, turnId)`, including for application-owned runs and app Team members. |
+| G-12 | `autobyteus-server-ts/docs/modules/agent_memory.md` § Semantic Memory (autobyteus-554); `agent-memory/services/agent-semantic-memory.ts` | Every run of a definition, the router's included, is told its folder `<memory>/semantic/<encoded definition ID>/` (`prepareForRun`) and the global one; the agent and its skills organize the documents; the system never deletes or rewrites what is in the folders; shown on the Memory page. |
+| G-13 | `built-in-agents/templates/model-router/agent.md` ("What you know"); `model-routing` request texts | The router keeps `knowledge.md` in its internal workspace (`<appData>/internal-workspaces/autobyteus-model-router/`); the server puts its first 16 KB into each request. |
+| H-01 | `agent-execution/turn-failures/turn-failure-claims.ts:57-65`; `turn-failure-records.ts:28-37,170` | `claimOpen` = `whenPersisted` + `openTurnFailureOf(memoryDirOf(runId))`; a `TurnFailureRecord` has `turnId`, `ts`, `errorKind`, `runtimeKind`, `llmModelIdentifier`, `message`. |
+| H-02 | `run-events/listeners/usage-limit-switch-listener.ts:1-41` | run-events declares its collaborators as structural ports; imports nothing from model-routing. |
+| H-03 | `model-routing/services/fallback-chooser.ts:2`; `domain/runtime-switch-types.ts:1` | model-routing → run-events (types) exists. |
+| H-04 | `compositions/run-events-composition.ts:100-160` | detector/listener read `readModelRoutingEnabled`; router reached by `findModelRouting()?.router.requestSwitch(...) ?? failed`; `configureFallbackLaunch` serves delegation's exhausted skip. |
+| H-05 | `compositions/failed-turn-continuation-composition.ts:26`; `build-studio-server.ts:347,395` | `FailedTurnContinuation` built with `claims` only; composed after `startSwitching`. |
+| H-06 | `llm-management/domain/run-model-selection.ts:17-28`; `run-model-selection-service.ts:31` | validation input `{context: {runtimeKind, currentModelIdentifier \| null, workspaceRootPath, handOver}, selection}`. |
+| H-07 | `model-routing/stores/switch-record-log.ts:6` | reader allow-list of `chosenBy`. |
+| H-08 | `available-agent-runtimes/available-agent-runtimes-service.ts:111-116` | `toAvailableModel(model, withSettings)` / `modelSettingsView`. |

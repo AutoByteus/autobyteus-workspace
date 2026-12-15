@@ -1,0 +1,39 @@
+# IMP-61 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-017 aec677fac3 (SR-033 CRR-025 CR-012)
+E1 unit, Vitest in ticket checkout. Temporary HOME, inherited PATH/USER/TMPDIR only, LANG=en_US.UTF-8; test app data and DB, synthetic inputs, no live gates. Raw /tmp/771ir17{red,unit}.
+Regression run: updated guards vs 5fba9907eb production. Prior live reproduction evidence: API-04R10-sonnet.log ls16 (matching journal lines with no saved lesson).
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/model-router-tools.test.ts tests/unit/model-routing/model-router.test.ts tests/unit/model-routing/runtime-switch-request.test.ts --no-watch
+ FAIL  tests/unit/model-routing/model-router-tools.test.ts > The Model Router agent's tools per runtime (AC-011) > one runtime request covers starts and usage limits, with required settings and agent-owned memory
+AssertionError: expected '\n\n1. Before choosing, use your file…' to match /2\. Learn\. If the file is missing, e…/
+ FAIL  tests/unit/model-routing/model-router.test.ts > ModelRouter (DS-003) > routes one request through the agent's run: a system notice with the Task and agents but no catalog, answered by the tool
+AssertionError: expected 'Runtime request req_1. These agents n…' to match /First read your saved routing knowled…/
+ FAIL  tests/unit/model-routing/runtime-switch-request.test.ts > ModelRouter.requestRuntimeChoices (C-7) > posts one switch request as a system notice and returns the router's checked answer
+AssertionError: expected 'Runtime request req_1. An agent needs…' to match /First read your saved routing knowled…/
+ Test Files  3 failed (3)
+      Tests  3 failed | 29 passed (32)
+   Start at  17:50:15
+   Duration  1.53s (transform 403ms, setup 204ms, import 456ms, tests 122ms, environment 0ms)
+Green run: same guards against aec677fac3 plus all model-routing and built-in-agents unit tests.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/ tests/unit/built-in-agents/ --no-watch
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 67ms
+ ✓ tests/unit/model-routing/model-router.test.ts (19 tests) 39ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (8 tests) 14ms
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 143ms
+ ✓ tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts (9 tests) 113ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 79ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (23 tests) 76ms
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 42ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 25ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 15ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 13ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (9 tests) 8ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 8ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (5 tests) 6ms
+ ✓ tests/unit/model-routing/conversation-switch-options.test.ts (5 tests) 6ms
+ ✓ tests/unit/built-in-agents/built-in-agent-templates.test.ts (2 tests) 3ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 6ms
+ ✓ tests/unit/model-routing/start-window.test.ts (9 tests) 3ms
+ Test Files  18 passed (18)
+      Tests  140 passed (140)
+   Start at  17:50:34
+   Duration  6.89s (transform 2.11s, setup 668ms, import 3.62s, tests 668ms, environment 1ms)
+Verify mandatory search and separate file write (also for an empty result) before listing, in the template and in each notice path. Does not verify live model compliance; API/E2E owns UL-16/31 with the unchanged checkCold.

@@ -37,6 +37,7 @@ const agent = (agentDefault: DefaultLaunchConfig | null): CollaboratorDefinition
 const router = (options: { notActiveReason?: string | null; outcome?: ModelRoutingOutcome; facts?: ReturnType<typeof nodeFacts> } = {}) => {
   const requests: RoutingRequest[] = [];
   const routing: DelegationRouting = {
+    autoApprove: true,
     facts: options.facts ?? nodeFacts(),
     notActiveReason: options.notActiveReason ?? null,
     route: vi.fn(async (request: RoutingRequest) => {
@@ -44,7 +45,7 @@ const router = (options: { notActiveReason?: string | null; outcome?: ModelRouti
       if (options.notActiveReason) return { kind: "not_active", reason: options.notActiveReason };
       return options.outcome ?? { kind: "chosen", choices: request.agents.map((asked) => ({
         address: asked.address, runtimeKind: asked.requiredRuntime ?? "codex_app_server", llmModelIdentifier: "gpt-sol",
-        taskKind: "implementation", reason: "Codex has limit left.",
+        llmConfig: { effort: "high" }, taskKind: "implementation", reason: "Codex has limit left.",
       })) };
     }),
   };
@@ -73,7 +74,6 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
       work: WORK, target: { kind: "agent_team", name: "Software Engineering Team" },
       agents: [{ address: "/set/implementation_engineer", requiredRuntime: null }, { address: "/set/code_reviewer" }],
       covered: [{ address: "/set/solution_designer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", source: "agent_default" }],
-      delegatingLaunch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
     });
     if (plan!.kind !== "agent_team") throw new Error("team expected");
     expect(plan!.members.map((member) => [member.address, member.launchConfiguration.runtimeKind, member.launchSource?.origin])).toEqual([
@@ -81,7 +81,7 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
       ["/set/implementation_engineer", "codex_app_server", "model_router"],
       ["/set/code_reviewer", "codex_app_server", "model_router"],
     ]);
-    expect(plan!.members[1]).toMatchObject({ followsTeam: false, launchConfiguration: { llmConfig: null, workspaceRootPath: "/work", autoExecuteTools: true },
+    expect(plan!.members[1]).toMatchObject({ followsTeam: false, launchConfiguration: { llmConfig: { effort: "high" }, workspaceRootPath: "/work", autoExecuteTools: true },
       launchSource: { choiceReason: "Codex has limit left.", taskKind: "implementation" } });
     expect(entryPlanLaunchNotes(plan!)).toEqual([
       "implementation_engineer: runs on Codex App Server / gpt-sol, chosen by the Model Router (implementation): Codex has limit left.",
