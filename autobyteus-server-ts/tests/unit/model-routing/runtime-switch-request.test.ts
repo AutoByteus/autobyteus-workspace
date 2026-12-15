@@ -14,7 +14,7 @@ const switchRequest = (): RuntimeRequest => ({
   agents: [{ address: "operator", name: "computer use operator", agentDefinitionId: "operator", role: null, mustStayOn: null,
     description: "Operates a browser.", why: { kind: "usage_limit", data: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol",
       blockedModels: ["gpt-sol", "gpt-mini"], resetAt: "2026-11-27T09:00:00.000Z" } } }],
-  covered: [], delegation: null, delegatingLaunch: null,
+  covered: [], delegation: null,
   launchContext: { kind: "switch", failed: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, workspaceRootPath: "/work" },
   deadlineAt: Date.now() + 35_000,
   usable: [{ runtimeKind: "claude_agent_sdk", models: ["sonnet", "opus"] }, { runtimeKind: "autobyteus", models: ["deepseek-chat"] }],
@@ -27,7 +27,7 @@ describe("a switch is a runtime request", () => {
   it("accepts only the router, validates settings in the failed run's workspace and rejects a late answer", async () => {
     const validate = vi.fn(async ({ selection }) => ({ kind: "valid" as const, selection, continuation: "hand_over" as const }));
     const sessions = new ModelRoutingSessions({ validator: { validate } });
-    const { requestId, outcome } = sessions.openSession(switchRequest());
+    const { requestId, outcome } = sessions.openSession(switchRequest(), nodeFacts());
     const routing = { sessions, agent: { storedRunId: async () => "router_run_1" } } as unknown as ModelRouting;
     const submit = (choices: unknown) => proposeRuntimeAndModel("router_run_1", { requestId, choices }, routing);
     await expect(proposeRuntimeAndModel("other", { requestId, choices: [answer] }, routing)).resolves.toEqual({
@@ -107,10 +107,10 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     const text = posted[0]!.text;
     expect(text).toMatch(/^Runtime request req_1\. .*propose_runtime_and_model \(requestId "req_1"\)/);
     expect(text).toContain("operator — computer use operator: Operates a browser.");
-    expect(text).toContain("Why it needs a launch: its usage limit was reached on codex_app_server / gpt-sol; it resets 2026-11-27 09:00 UTC (also blocked: gpt-mini).");
-    expect(text).toContain("- claude_agent_sdk:\n  - sonnet [no settings: {}]\n  - opus [no settings: {}]");
+    expect(text).toContain("Why it needs a launch: its usage limit was reached on codex_app_server / gpt-sol; it resets 2026-11-27 09:00 UTC.");
+    expect(text).not.toMatch(/Usable now|gpt-mini|claude_agent_sdk|sonnet|opus|deepseek-chat/);
     expect(text).not.toMatch(/last 30 days|earlier switches|Task kinds used/);
-    expect(text).toContain('First read your saved routing knowledge as instructed. Then choose from "Usable now"');
+    expect(text).toContain('First read your saved routing knowledge as instructed. Then call list_available_agent_runtimes');
     expect(text).not.toContain("knowledge.md");
   });
 
@@ -132,6 +132,23 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     await expect(second).resolves.toMatchObject({ kind: open ? "chosen" : "failed" });
     expect(posted).toHaveLength(open ? 2 : 1);
     if (open) expect(posted[1]!.text).toContain("Answer within 3 minutes 56 seconds.");
+  });
+
+  it("releases the queue when checking the open turn outlives the session, without a late post", async () => {
+    vi.useFakeTimers();
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
+    const { router, posted } = routerOf();
+    let release!: () => void;
+    const pending = new Promise<boolean>(resolve => { release = () => resolve(true); });
+    const first = router.requestRuntimeChoices({ ...switchRequest(), stillNeeded: () => pending });
+    await vi.advanceTimersByTimeAsync(35_000);
+    await expect(first).resolves.toEqual({ kind: "failed", reason: "the Model Router request could not be prepared in time" });
+    await expect(router.requestRuntimeChoices(switchRequest())).resolves.toMatchObject({ kind: "chosen" });
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(posted).toHaveLength(1);
+    expect(posted[0]!.text).toMatch(/^Runtime request req_2/);
   });
 
   it("does not post a usage-limit request for a turn closed before dispatch", async () => {

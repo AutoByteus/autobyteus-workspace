@@ -176,7 +176,6 @@ export class CollaboratorLaunchResolver {
           return planned?.kind === "covered" ? [{ address: slot.address, runtimeKind: planned.launch.runtimeKind,
             llmModelIdentifier: planned.launch.llmModelIdentifier, source: planned.layer }] : [];
         }),
-        delegatingLaunch: inherited ? { runtimeKind: inherited.runtimeKind, llmModelIdentifier: inherited.llmModelIdentifier } : null,
         // A launch usability check without a workspace reads the catalog in the process's folder (as `LaunchUsabilityCheck`).
         workspaceRootPath: launchContextOf(base).workspaceRootPath ?? process.cwd(),
       });

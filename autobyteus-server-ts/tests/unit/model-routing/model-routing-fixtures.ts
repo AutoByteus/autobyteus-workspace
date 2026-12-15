@@ -37,7 +37,6 @@ export const routingRequest = (): RoutingRequest => ({
     { address: "/set/code_reviewer", agentDefinitionId: "cr", name: "code reviewer", description: "Reviews the code.", role: null, skipped: [], requiredRuntime: null },
   ],
   covered: [{ address: "/set/solution_designer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", source: "agent_default" }],
-  delegatingLaunch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
 });
 
 /** Valid choices for `routingRequest()`. */
@@ -47,12 +46,12 @@ export const validChoices = () => [
 ];
 
 export const startRequest = (): RuntimeRequest => {
-  const { work, target, agents, covered, delegatingLaunch, workspaceRootPath } = routingRequest();
+  const { work, target, agents, covered, workspaceRootPath } = routingRequest();
   return {
     agents: agents.map(({ skipped, requiredRuntime, ...agent }) => ({
       ...agent, mustStayOn: requiredRuntime, why: { kind: "no_usable_default", skipped },
     })),
-    covered, delegatingLaunch, delegation: { work, target }, launchContext: { kind: "start", workspaceRootPath },
+    covered, delegation: { work, target }, launchContext: { kind: "start", workspaceRootPath },
     usable: [{ runtimeKind: "codex_app_server", models: ["gpt-sol"] }, { runtimeKind: "claude_agent_sdk", models: ["sonnet"] }],
     deadlineAt: Date.now() + 40_000,
   };
@@ -66,7 +65,6 @@ export const testSessions = () => {
   });
 };
 
-export const requestFacts: Pick<ModelRouterDependencies, "exhaustion" | "modelSettings"> = {
+export const requestFacts: Pick<ModelRouterDependencies, "exhaustion"> = {
   exhaustion: { isExhausted: () => null },
-  modelSettings: async () => new Map([["gpt-sol", [{ name: "effort", type: "string", values: ["low", "high"] }]]]),
 };

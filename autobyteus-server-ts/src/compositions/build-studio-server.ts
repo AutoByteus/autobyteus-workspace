@@ -355,7 +355,7 @@ export const buildStudioServer = async (input: {
     });
     // autobyteus-32: the node's Model Routing (it reads the runtime report composed just above).
     const modelRouting = composeModelRouting({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(),
-      modelSelectionValidator, modelCatalog: modelCatalogService });
+      modelSelectionValidator });
     releaseModelRouting = modelRouting.close;
     // autobyteus-646/771: what happens at a usage limit (proposals and the switch), once the roots and Model Routing are composed.
     const switching = await runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,

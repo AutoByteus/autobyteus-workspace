@@ -7,15 +7,30 @@ import { decisionRecordsOf, type RoutingDecisionRecord } from "../../../src/mode
 import { configureRoutingDecisionRecorder } from "../../../src/model-routing/domain/routing-decision-recorder-binding.js";
 import { PeerStartedRunDecisions } from "../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import { peerRefusalText } from "../../../src/remote-collaboration/domain/remote-refusals.js";
-import { testSessions, startRequest, validChoices } from "./model-routing-fixtures.js";
+import { nodeFacts, testSessions, startRequest, validChoices } from "./model-routing-fixtures.js";
 
 const routingWith = (sessions: ModelRoutingSessions) =>
   ({ sessions, agent: { storedRunId: async () => "router_run_1" } }) as unknown as ModelRouting;
 
 describe("propose_runtime_and_model (DS-004)", () => {
+  it("V53: explains a reader block, then accepts a correction for the same request", async () => {
+    const sessions = testSessions();
+    const session = sessions.openSession(startRequest(), nodeFacts());
+    const routing = routingWith(sessions);
+    const submit = (choices: unknown) => proposeRuntimeAndModel("router_run_1", { requestId: session.requestId, choices }, routing);
+    const blocked = validChoices();
+    blocked[0]!.model = "gpt-mini";
+    await expect(submit(blocked)).resolves.toMatchObject({
+      isError: true, text: expect.stringContaining("codex_app_server / gpt-mini is blocked until 2026-10-27 04:00 UTC (5-hour)"),
+    });
+    expect(sessions.isOpen(session.requestId)).toBe(true);
+    await expect(submit(validChoices())).resolves.toMatchObject({ isError: false });
+    await expect(session.outcome).resolves.toMatchObject({ kind: "chosen" });
+  });
+
   it("accepts only the node's Model Router agent's run; validates and settles through the sessions", async () => {
     const sessions = testSessions();
-    const session = sessions.openSession(startRequest());
+    const session = sessions.openSession(startRequest(), nodeFacts());
     const routing = routingWith(sessions);
     await expect(proposeRuntimeAndModel("another_run", { requestId: "req_1", choices: validChoices() }, routing))
       .resolves.toEqual({ text: PROPOSE_RUNTIME_AND_MODEL_NOT_ROUTER, isError: true });

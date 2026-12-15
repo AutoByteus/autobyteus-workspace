@@ -165,7 +165,7 @@ export class FallbackChooser {
     return this.dependencies.router.requestRuntimeChoices(Object.freeze({
       agents: [Object.freeze({ address: request.agentName, agentDefinitionId: request.agentDefinitionId, name: request.agentName, role: null,
         description: request.agentDescription, why: { kind: "usage_limit" as const, data: request.why }, mustStayOn: null })],
-      covered: [], delegation: null, delegatingLaunch: null, usable,
+      covered: [], delegation: null, usable,
       launchContext: { kind: "switch" as const, workspaceRootPath: request.workspaceRootPath, failed },
       stillNeeded: request.stillNeeded, deadlineAt,
     })).catch((error: unknown) => ({ kind: "failed" as const, reason: `the runtime request failed (${String(error)})` }));

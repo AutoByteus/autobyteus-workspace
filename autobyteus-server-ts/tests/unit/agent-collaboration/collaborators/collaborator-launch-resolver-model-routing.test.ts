@@ -74,7 +74,6 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
       work: WORK, target: { kind: "agent_team", name: "Software Engineering Team" },
       agents: [{ address: "/set/implementation_engineer", requiredRuntime: null }, { address: "/set/code_reviewer" }],
       covered: [{ address: "/set/solution_designer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", source: "agent_default" }],
-      delegatingLaunch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
     });
     if (plan!.kind !== "agent_team") throw new Error("team expected");
     expect(plan!.members.map((member) => [member.address, member.launchConfiguration.runtimeKind, member.launchSource?.origin])).toEqual([

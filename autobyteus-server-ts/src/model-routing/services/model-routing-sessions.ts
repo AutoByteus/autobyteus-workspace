@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
+import { blockedDetail, exhaustedDetail, reportedModel } from "../../launch-preferences/launch-usability-check.js";
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { RunModelValidationContext } from "../../llm-management/domain/run-model-selection.js";
@@ -30,7 +32,7 @@ export type OpenSession = Readonly<{
   fail(reason: string): void;
 }>;
 
-type Session = { request: RuntimeRequest; settle(outcome: RuntimeRequestOutcome): void };
+type Session = { request: RuntimeRequest; facts: NodeRuntimesReading; settle(outcome: RuntimeRequestOutcome): void };
 
 const text = (value: unknown): string | null => typeof value === "string" && value.trim() ? value.trim() : null;
 const isPlainObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -45,6 +47,16 @@ const validationContext = (request: RuntimeRequest, runtimeKind: string): RunMod
 };
 
 type Candidate = Readonly<{ address: string; runtimeKind: string; llmModelIdentifier: string; settings: Record<string, unknown>; taskKind: string; reason: string }>;
+
+/** Explain a rejected choice from the existing reading, without another runtime probe. */
+const unavailableReason = (facts: NodeRuntimesReading, runtime: string, model: string): string => {
+  if (facts.signedOutRuntimes.has(runtime)) return `${runtime} is signed out.`;
+  const reported = reportedModel(facts, runtime, model);
+  const launch = `${runtime} / ${model}`;
+  if (reported?.blocked) return blockedDetail(launch, reported.blocked);
+  if (reported?.exhausted) return exhaustedDetail(launch, reported.exhausted.until);
+  return `${launch} is not usable now. Check list_available_agent_runtimes and choose another model.`;
+};
 
 const closedText = (requestId: string): string => `Runtime request ${requestId} is no longer open (answered or timed out); nothing was changed.`;
 
@@ -66,11 +78,11 @@ export class ModelRoutingSessions {
     this.newRequestId = dependencies.newRequestId ?? (() => `rq_${randomBytes(4).toString("hex")}`);
   }
 
-  openSession(request: RuntimeRequest): OpenSession {
+  openSession(request: RuntimeRequest, facts: NodeRuntimesReading): OpenSession {
     const requestId = this.newRequestId();
     let settle!: (outcome: RuntimeRequestOutcome) => void;
     const outcome = new Promise<RuntimeRequestOutcome>((resolve) => { settle = resolve; });
-    this.open.set(requestId, { request, settle: (result) => { if (this.open.delete(requestId)) settle(result); } });
+    this.open.set(requestId, { request, facts, settle: (result) => { if (this.open.delete(requestId)) settle(result); } });
     return Object.freeze({ requestId, outcome, fail: (reason: string) => this.open.get(requestId)?.settle({ kind: "failed", reason }) });
   }
 
@@ -105,8 +117,7 @@ export class ModelRoutingSessions {
       if (!runtime || !model) errors.push(`${address}: a runtime and a model are required.`);
       else {
         const usable = request.usable.find((candidate) => candidate.runtimeKind === runtime);
-        if (!usable) errors.push(`${address}: ${runtime} is not usable now; choose one of: ${request.usable.map((candidate) => candidate.runtimeKind).join(", ")}.`);
-        else if (!usable.models.includes(model)) errors.push(`${address}: ${model} is not usable on ${runtime} now (see "Usable now").`);
+        if (!usable?.models.includes(model)) errors.push(`${address}: ${unavailableReason(session.facts, runtime, model)}`);
         if (agent.mustStayOn && runtime !== agent.mustStayOn) errors.push(`${address}: it must stay on ${agent.mustStayOn} (its own default names that runtime).`);
       }
       if (!isPlainObject(entry.settings)) errors.push(`${address}: settings is required: an object, {} when the model has none.`);

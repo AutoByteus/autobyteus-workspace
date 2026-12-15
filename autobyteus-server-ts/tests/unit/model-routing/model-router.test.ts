@@ -96,7 +96,7 @@ describe("ModelRouter (DS-003)", () => {
     await expect(setup().router.status()).resolves.toMatchObject({ active: true, reasonCode: null, agentRunId: "router_run_1" });
   });
 
-  it("routes one request through the agent's run: a system notice with the Task, agents and settings, answered by the tool", async () => {
+  it("routes one request through the agent's run: a system notice with the Task and agents but no catalog, answered by the tool", async () => {
     turnOn();
     const { router, posted, run } = setup();
     const routing = await router.openDelegation();
@@ -112,9 +112,9 @@ describe("ModelRouter (DS-003)", () => {
     expect(text).toContain("- /set/implementation_engineer — implementation engineer: Engineer: Implements the design.\n  Why it needs a launch: no default. It must stay on codex_app_server.");
     expect(text).toContain("Already set: /set/solution_designer → claude_agent_sdk / sonnet (agent default)");
     expect(text).not.toMatch(/Task kinds used|earlier switches|last 30 days/);
-    expect(text).toContain('First read your saved routing knowledge as instructed. Then choose from "Usable now"');
+    expect(text).toContain('First read your saved routing knowledge as instructed. Then call list_available_agent_runtimes');
     expect(text).not.toContain("knowledge.md");
-    expect(text).toContain('gpt-sol [effort: "low" | "high"]');
+    expect(text).not.toMatch(/Usable now|gpt-sol|effort:|Delegated from|deepseek-chat/);
     expect(text).toContain("propose_runtime_and_model");
     // The request shows in the agent's conversation as a system notice: the run publishes it in the turn it enters
     // (its row step, autobyteus-688 C-3), with the request message's one notice id (autobyteus-526). The router publishes none.
@@ -155,30 +155,6 @@ describe("ModelRouter (DS-003)", () => {
       await expect(next).resolves.toMatchObject({ kind: "chosen" });
       expect(posted.map(entry => entry.requestId)).toEqual(["req_2"]);
     });
-
-  it("releases the queue if preparation outlives the session and does not post the late text", async () => {
-    vi.useFakeTimers();
-    turnOn();
-    let release!: () => void;
-    const blocked = new Promise<void>(resolve => { release = resolve; });
-    const read = vi.spyOn(requestFacts, "modelSettings").mockImplementationOnce(async () => { await blocked; return new Map(); });
-    const { router, posted } = setup();
-    try {
-      const first = (await router.openDelegation())!.route(routingRequest());
-      await vi.advanceTimersByTimeAsync(40_000);
-      await expect(first).resolves.toEqual({ kind: "failed", reason: "the Model Router request could not be prepared in time" });
-      const second = (await router.openDelegation())!.route(routingRequest());
-      await vi.advanceTimersByTimeAsync(0);
-      expect(posted.map(entry => entry.requestId)).toEqual(["req_2"]);
-      await expect(second).resolves.toMatchObject({ kind: "chosen" });
-      release();
-      await vi.advanceTimersByTimeAsync(0);
-      expect(posted).toHaveLength(1);
-    } finally {
-      release();
-      read.mockRestore();
-    }
-  });
 
   it("returns a startup error immediately and closes its session", async () => {
     turnOn();

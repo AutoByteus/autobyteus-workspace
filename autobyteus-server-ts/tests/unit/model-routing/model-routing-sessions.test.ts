@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { testSessions, startRequest, validChoices } from "./model-routing-fixtures.js";
+import { nodeFacts, testSessions, startRequest, validChoices } from "./model-routing-fixtures.js";
 
 const open = () => {
   const sessions = testSessions();
-  return { sessions, session: sessions.openSession(startRequest()) };
+  return { sessions, session: sessions.openSession(startRequest(), nodeFacts()) };
 };
 
 describe("ModelRoutingSessions validates the router's decision against the session's report (DS-004, REQ-006)", () => {
@@ -12,7 +12,7 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
     const { sessions, session } = open();
     const [ie, cr] = validChoices();
     const wrong = await sessions.submit("req_1", [ie!, { ...cr!, model: "opus" }]);
-    expect(wrong).toEqual({ accepted: false, message: expect.stringContaining("/set/code_reviewer: opus is not usable on claude_agent_sdk now") });
+    expect(wrong).toEqual({ accepted: false, message: expect.stringContaining("/set/code_reviewer: claude_agent_sdk / opus is not usable now") });
     expect(sessions.isOpen("req_1")).toBe(true);
     expect(await sessions.submit("req_1", validChoices())).toEqual({ accepted: true, message: "Accepted: 2 choices for runtime request req_1." });
     await expect(session.outcome).resolves.toEqual({ kind: "chosen", choices: [
@@ -30,11 +30,11 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
     ]);
     expect(result.accepted).toBe(false);
     expect(result.message).toContain("/set/implementation_engineer: it must stay on codex_app_server");
-    expect(result.message).toContain("/set/code_reviewer: antigravity_cli is not usable now");
+    expect(result.message).toContain("/set/code_reviewer: antigravity_cli is signed out");
     expect(result.message).toContain("/set/code_reviewer: taskKind must be 1-40 characters.");
     expect(result.message).toContain("/set/code_reviewer: a one-sentence reason is required.");
     expect((await sessions.submit("req_1", [{ ...ie!, model: "gpt-mini" }])).message).toEqual(expect.stringContaining(
-      "/set/implementation_engineer: gpt-mini is not usable on codex_app_server now"));
+      "/set/implementation_engineer: codex_app_server / gpt-mini is blocked until 2026-10-27 04:00 UTC (5-hour)"));
     expect((await sessions.submit("req_1", [ie!])).message).toContain("/set/code_reviewer: no choice was given.");
     expect((await sessions.submit("req_1", [...validChoices(), { ...ie!, agent: "/other" }])).message).toContain("/other: this request does not list that agent.");
   });
@@ -48,7 +48,7 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
           : { kind: "valid", selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> }, continuation: "hand_over" };
       },
     } });
-    const { requestId } = sessions.openSession(startRequest());
+    const { requestId } = sessions.openSession(startRequest(), nodeFacts());
     const [ie, cr] = validChoices();
     for (const settings of [undefined, null, [], "none"]) {
       expect((await sessions.submit(requestId, [{ ...ie, settings }, cr!])).message).toContain("settings is required");

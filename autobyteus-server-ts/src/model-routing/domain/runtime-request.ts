@@ -46,8 +46,7 @@ export type RuntimeRequest = Readonly<{
   covered: readonly RuntimeRequestCoveredMember[];
   /** The delegation's Task and target; null for a switch. */
   delegation: Readonly<{ work: DelegationWork; target: Readonly<{ kind: "agent" | "agent_team"; name: string; description: string }> }> | null;
-  /** The delegating run's launch on this node; null for a switch or a copy started for a peer node. */
-  delegatingLaunch: SwitchLaunch | null;
+  /** Only for checking the proposal, never sent to the router. */
   usable: readonly UsableRuntime[];
   launchContext: RuntimeRequestLaunchContext;
   /** A person can close the failed turn while this request waits behind another. */

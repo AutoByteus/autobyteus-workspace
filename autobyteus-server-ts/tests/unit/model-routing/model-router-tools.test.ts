@@ -50,6 +50,10 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     const procedure = instructions.split("For each request:")[1]?.split("## What you know")[0];
     expect(procedure).toMatch(/^\s*1\. .*read .* in your semantic memory folder/);
     expect(procedure).toContain("first tool call");
+    expect(procedure).toContain("2. Call `list_available_agent_runtimes` without arguments");
+    expect(procedure).toMatch(/`blocked`.*`exhausted`.*not usable now/);
+    expect(procedure).toContain("with `runtime` for the settings and allowed values");
+    expect(instructions).not.toContain("Usable now");
     expect(procedure).toContain("already read it in this conversation and it has not changed");
     expect(procedure).toContain("If the file does not exist, continue");
     expect(procedure).toContain("what you learned from that file");

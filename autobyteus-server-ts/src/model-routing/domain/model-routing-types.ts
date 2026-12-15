@@ -57,8 +57,6 @@ export type RoutingRequest = Readonly<{
   target: Readonly<{ kind: "agent" | "agent_team"; name: string; description: string }>;
   agents: readonly RoutingAgentToChoose[];
   covered: readonly RoutingCoveredAgent[];
-  /** The delegating run's launch on this node; null for a copy started for a peer node. */
-  delegatingLaunch: Readonly<{ runtimeKind: string; llmModelIdentifier: string }> | null;
   /** The copy's workspace, where a chosen launch's model and settings are checked (AR-008). */
   workspaceRootPath: string;
 }>;

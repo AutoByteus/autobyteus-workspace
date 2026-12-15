@@ -12,8 +12,6 @@ import { RoutingStatistics } from "../model-routing/services/routing-statistics.
 import { RoutingDecisionLog } from "../model-routing/stores/routing-decision-log.js";
 import { getServerSettingsService } from "../services/server-settings-service.js";
 import { PROCESS_RUNTIME_EXHAUSTION } from "../launch-preferences/launch-fallback-ports.js";
-import { modelSettingsView } from "../llm-management/services/model-config-schema-validation.js";
-import type { ModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import { SwitchRecordLog } from "../model-routing/stores/switch-record-log.js";
 import { nodeLaunchHistory } from "./node-launch-history.js";
 
@@ -22,13 +20,12 @@ import { nodeLaunchHistory } from "./node-launch-history.js";
  * statistics, sessions, the Model Router agent and the router, bound for the decision tool, GraphQL, collaboration
  * admission (`PROCESS_MODEL_ROUTING`) and dispatch's decision recording until `close()`. The agent run service and the
  * runtime report are the process's, read when used; a router launch, and every launch the router proposes, is checked
- * with the process's model check. It also owns the switch records and the agents' launch history the router's requests
- * read; the usage-limit switching (`startSwitching`) receives the same instances.
+ * with the process's model check. It also owns the switch records and launch history
+ * used by usage-limit switching (`startSwitching`).
  */
 export const composeModelRouting = (input: Readonly<{
   appDataDir: string; memoryDir: string;
   modelSelectionValidator: Pick<RunModelSelectionValidator, "validate">;
-  modelCatalog: Pick<ModelCatalogService, "listLlmModels">;
 }>) => {
   const stateDir = path.join(input.appDataDir, "model-routing");
   const log = new RoutingDecisionLog({ dir: stateDir });
@@ -47,8 +44,6 @@ export const composeModelRouting = (input: Readonly<{
   });
   const router = new ModelRouter({
     agent, sessions, exhaustion: PROCESS_RUNTIME_EXHAUSTION,
-    modelSettings: async (runtimeKind, workspaceRootPath) => new Map((await input.modelCatalog.listLlmModels(runtimeKind, workspaceRootPath))
-      .map((model) => [model.model_identifier, modelSettingsView(model)] as const)),
     readNodeRuntimes: () => {
       const service = findAvailableAgentRuntimesService();
       if (!service) throw new Error("the runtime report is not composed on this server");

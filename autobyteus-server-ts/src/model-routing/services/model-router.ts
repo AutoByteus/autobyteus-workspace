@@ -22,7 +22,7 @@ import { usableRuntimesNow, type ExhaustionReading } from "./fallback-chooser.js
 import type { ModelRouterAgent } from "./model-router-agent.js";
 import type { ModelRoutingSessions, OpenSession } from "./model-routing-sessions.js";
 import { RoutingRequestQueue } from "./routing-request-queue.js";
-import { buildRuntimeRequestText, type ModelSettingView } from "./runtime-request-text.js";
+import { buildRuntimeRequestText } from "./runtime-request-text.js";
 
 /** The Settings status read is not a request for a proposal. */
 const STATUS_READ_MS = 40_000;
@@ -80,7 +80,6 @@ const startRequest = (request: RoutingRequest, usable: RuntimeRequest["usable"],
     role: agent.role, description: agent.description, why: { kind: "no_usable_default" as const, skipped: agent.skipped }, mustStayOn: agent.requiredRuntime })),
   covered: request.covered,
   delegation: { work: request.work, target: request.target },
-  delegatingLaunch: request.delegatingLaunch,
   usable,
   launchContext: { kind: "start" as const, workspaceRootPath: request.workspaceRootPath },
   deadlineAt,
@@ -104,16 +103,14 @@ export type ModelRouterDependencies = Readonly<{
   readNodeRuntimes(): Promise<NodeRuntimesReading>;
   /** Exhausted models (C-3): not usable at a start either while Model Routing is on (contract § 1). */
   exhaustion: ExhaustionReading;
-  /** The settings of a runtime's models, by model ID (the model catalog's schema, `modelSettingsView`). */
-  modelSettings(runtimeKind: string, workspaceRootPath: string): Promise<ReadonlyMap<string, readonly ModelSettingView[]>>;
   now?: () => number;
 }>;
 
 /**
  * The one owner of asking the node's Model Router (contract § 6, DS-003): whether it is active, opening a delegation's
  * routing (its runtime facts and budget), and one runtime request at a time to the node's Model Router agent through
- * its queue (SR-016), for a start and for a usage limit alike. It builds the request's text (the usable
- * models with their settings) and never decides layer order (the resolver does) or what is done with the answer.
+ * its queue (SR-016), for a start and for a usage limit alike. It sends only the need
+ * (the usable models are for validation) and never decides layer order (the resolver does) or what is done with the answer.
  */
 export class ModelRouter implements ModelRouterPort {
   private readonly queue: RoutingRequestQueue;
@@ -171,7 +168,7 @@ export class ModelRouter implements ModelRouterPort {
       autoApprove: mode.autoApprove,
       route: async (request: RoutingRequest): Promise<ModelRoutingOutcome> => {
         if (inactive || !facts || !launch) return { kind: "not_active", reason: inactive?.text ?? "the router is not active" };
-        const outcome = await this.ask(launch, startRequest(request, usableRuntimesNow(facts, this.dependencies.exhaustion), deadlineAt));
+        const outcome = await this.ask(launch, startRequest(request, usableRuntimesNow(facts, this.dependencies.exhaustion), deadlineAt), facts);
         return outcome.kind === "chosen" ? outcome : { kind: "failed", reason: outcome.reason };
       },
     });
@@ -185,28 +182,19 @@ export class ModelRouter implements ModelRouterPort {
   async requestRuntimeChoices(request: RuntimeRequest): Promise<RuntimeRequestOutcome> {
     if (!readRoutingState().enabled) return { kind: "failed", reason: "Model Routing is off" };
     const launch = readModelRouterLaunch();
-    const inactive = inactiveReason(launch, await this.readFacts(request.deadlineAt));
-    if (inactive || !launch) return { kind: "failed", reason: `the Model Router is not active (${inactive?.text ?? "the router has no runtime/model"})` };
-    return this.ask(launch, request);
+    const facts = await this.readFacts(request.deadlineAt);
+    const inactive = inactiveReason(launch, facts);
+    if (inactive || !facts || !launch) return { kind: "failed", reason: `the Model Router is not active (${inactive?.text ?? "the router has no runtime/model"})` };
+    return this.ask(launch, request, facts);
   }
 
-  private ask(launch: ModelRouterLaunch, request: RuntimeRequest): Promise<RuntimeRequestOutcome> {
+  private ask(launch: ModelRouterLaunch, request: RuntimeRequest, facts: NodeRuntimesReading): Promise<RuntimeRequestOutcome> {
     const current = readModelRouterLaunch();
     if (!current || !readRoutingState().enabled || !sameRouterLaunch(current, launch)) {
       return Promise.resolve({ kind: "failed", reason: "Model Routing was turned off or the Model Router was replaced" });
     }
-    const session = this.dependencies.sessions.openSession(request);
+    const session = this.dependencies.sessions.openSession(request, facts);
     return this.carry(launch, request, session);
-  }
-
-  /** Only the usable models need enrichment. The router learns from its own sources. */
-  private async requestText(requestId: string, request: RuntimeRequest): Promise<string> {
-    const settings = new Map(await Promise.all(request.usable.map(async runtime => [
-      runtime.runtimeKind,
-      await this.dependencies.modelSettings(runtime.runtimeKind, request.launchContext.workspaceRootPath).catch(() => new Map()),
-    ] as const)));
-    return buildRuntimeRequestText({ requestId, request, remainingMs: request.deadlineAt - this.now(),
-      settingsOf: (runtime, model) => settings.get(runtime)?.get(model) ?? [] });
   }
 
   /** The node's facts within the budget; null when they could not be read in time. */
@@ -238,7 +226,7 @@ export class ModelRouter implements ModelRouterPort {
     budget.unref?.();
     const ended = session.outcome.then(() => null);
     const open = () => {
-      // A startup or catalog read can finish after the deadline but before the timer callback runs.
+      // A startup or failed-turn read can finish after the deadline but before the timer callback runs.
       if (this.now() >= deadlineAt) expire();
       return this.dependencies.sessions.isOpen(session.requestId);
     };
@@ -265,8 +253,6 @@ export class ModelRouter implements ModelRouterPort {
           const run = await ensure();
           if (!run || !open()) return skipped;
           timeoutReason = "the Model Router request could not be prepared in time";
-          const text = await Promise.race([this.requestText(session.requestId, request), ended]);
-          if (text === null || !open()) return skipped;
           if (request.stillNeeded && !await Promise.race([request.stillNeeded(), ended])) {
             session.fail("the failed turn is no longer open");
             return skipped;
@@ -275,6 +261,7 @@ export class ModelRouter implements ModelRouterPort {
           timeoutReason = request.launchContext.kind === "start"
             ? "no valid answer by the delegation deadline"
             : "no valid answer by the usage-limit deadline";
+          const text = buildRuntimeRequestText({ requestId: session.requestId, request, remainingMs: deadlineAt - this.now() });
           return this.send(run, text, session);
         },
       });
