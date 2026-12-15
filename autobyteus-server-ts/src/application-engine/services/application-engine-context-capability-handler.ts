@@ -1,5 +1,5 @@
 import type { ApplicationOrchestrationHostService } from "../../application-orchestration/services/application-orchestration-host-service.js";
-import type { ApplicationConfigurationService } from "../../application-platform/configuration/application-configuration-service.js";
+import type { ApplicationConfigurationSnapshot } from "@autobyteus/application-sdk-contracts";
 import type { ApplicationAgentStreamingService } from "../../application-agent-streaming/services/application-agent-streaming-service.js";
 import {
   ApplicationEngineClient,
@@ -9,11 +9,17 @@ import type { ApplicationWorkerContextCapabilityInput } from "../runtime/protoco
 import type { ApplicationComputerService } from "../../application-computers/application-computer-service.js";
 import { createApplicationAgentStreamObserverActivationBarrier } from "./application-agent-stream-observer-activation-barrier.js";
 
+/** What the engine reads of an application's configuration to answer its backend's `configuration` capability (the platform's configuration service supplies it). */
+export type ApplicationBackendConfiguration = Readonly<{
+  readForBackend(applicationId: string): Promise<ApplicationConfigurationSnapshot>;
+  resolveSecretForBackend(applicationId: string, key: string): Promise<string>;
+}>;
+
 export class ApplicationEngineContextCapabilityHandler {
   constructor(private readonly dependencies: {
     orchestrationHostService: ApplicationOrchestrationHostService;
     agentStreamingService: ApplicationAgentStreamingService;
-    applicationConfiguration: Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+    applicationConfiguration: ApplicationBackendConfiguration;
     /** autobyteus-752: `context.computers`, bound to the calling application. */
     computers: Pick<ApplicationComputerService, "list" | "remove">;
   }) {}

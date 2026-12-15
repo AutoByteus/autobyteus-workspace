@@ -1,0 +1,22 @@
+# IMP-05-integration | 37faf47ab8 | 2026-12-15T22:44:31Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/integration/application-configuration tests/integration/application-backend/application-configuration-worker.integration.test.ts tests/integration/application-backend/application-context-capabilities.integration.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-126-kg0Tov/IMP-05-integration.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 05 tests/integration/application-backend/application-configuration-worker.integration.test.ts
+# 02 tests/integration/application-backend/application-context-capabilities.integration.test.ts
+# 08 tests/integration/application-configuration/application-catalog-transition-secrets.integration.test.ts
+# 11 tests/integration/application-configuration/application-configuration-service.integration.test.ts
+ ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts > Application context capability integration > executes all named capabilities and both explicit starts through the real worker/host boundary 333ms
+ ✓ tests/integration/application-backend/application-context-capabilities.integration.test.ts > Application context capability integration > creates only canonical launch-request tables and columns from both built-in fresh baselines 82ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > AC-005: the backend reads values and secret state, sees a later save on its next read, and calls a service with the exact secret 368ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > AC-006/AC-007: a careless backend leaks the value through every outbound path and only the marker arrives 435ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > QR-002: a handler error carrying the value is answered and reported with the marker only 150ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > a 1 secret keeps every frame valid and routable: queries still answer, strings are redacted 161ms
+ ✓ tests/integration/application-backend/application-configuration-worker.integration.test.ts > application configuration through a real worker > a 1234 secret keeps every frame valid and routable: queries still answer, strings are redacted 162ms
+ Test Files  4 passed (4)
+      Tests  26 passed (26)
+   Start at  22:44:32
+   Duration  5.82s (transform 1.19s, setup 374ms, import 1.59s, tests 2.58s, environment 0ms)
+# exit 0

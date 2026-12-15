@@ -1,0 +1,21 @@
+# IMP-11a-types | 37faf47ab8 | 2026-12-15T22:54:36Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso bash /tmp/imp-126-kg0Tov/probe autobyteus-server-ts /tmp/imp-126-kg0Tov/probe.js
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+ts 5.9.3 tsconfig.build.json + virtual in-memory probe (no emit), diagnostics: 1
+import type { ApplicationBackendConfiguration as Current } from "./application-engine/services/application-engine-context-capability-handler.js";
+import type { ApplicationConfigurationService } from "./application-platform/configuration/application-configuration-service.js";
+type Old = Pick<ApplicationConfigurationService, "readForBackend" | "resolveSecretForBackend">;
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
+const equal: Equal<Current, Readonly<Old>> = true;
+const mutable: Equal<{-readonly [K in keyof Current]: Current[K]}, Old> = true;
+declare const x: Current, y: Old;
+const a: Old = x, b: Current = y;
+const readForBackendParameters: Equal<Parameters<Current["readForBackend"]>, Parameters<Old["readForBackend"]>> = true;
+const readForBackendReturnType: Equal<ReturnType<Current["readForBackend"]>, ReturnType<Old["readForBackend"]>> = true;
+const resolveSecretForBackendParameters: Equal<Parameters<Current["resolveSecretForBackend"]>, Parameters<Old["resolveSecretForBackend"]>> = true;
+const resolveSecretForBackendReturnType: Equal<ReturnType<Current["resolveSecretForBackend"]>, ReturnType<Old["resolveSecretForBackend"]>> = true;
+const bad: Equal<ReturnType<Current["resolveSecretForBackend"]>, Promise<number>> = true;
+src/imp-configuration-input-probe.ts 13 7 TS2322 Type 'true' is not assignable to type 'false'.
+PASS Readonly<Pick>, mutable vs Pick, both assignments, both methods' parameters and results
+PASS control: Promise<number> produced the sole TS2322 on the last line
+# exit 0
