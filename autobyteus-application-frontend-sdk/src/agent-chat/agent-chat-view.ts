@@ -1,4 +1,5 @@
 import type { ChatItem } from "./agent-chat-model.js";
+import { createSwitching, type SwitchingConversation } from "./agent-chat-switch.js";
 
 /** What the view draws: the controller's state. */
 export type AgentChatViewState = {
@@ -27,6 +28,8 @@ export type AgentChatViewOptions = {
   onRetry: (text: string) => void;
   onReload: () => void;
   onNearTop: () => void;
+  /** 844: the conversation's model, what can run now, Continue, Switch and continue, and the header's switch. */
+  switching: SwitchingConversation;
 };
 
 const WIDE = "(min-width: 900px)";
@@ -104,9 +107,11 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   const titles = el("div", "abc-titles");
   const title = el("div", "abc-title");
   const status = el("span", "abc-status");
-  title.append(el("span", "", options.agentName), status);
-  const subtitle = el("div", "abc-subtitle", subtitleText);
-  titles.append(title, subtitle);
+  // 844: the app's subtitle moves up beside the name; the second line is the conversation's model.
+  const titleSub = el("span", "abc-title-sub", subtitleText);
+  title.append(el("span", "abc-title-name", options.agentName), titleSub, status);
+  const secondLine = el("div", "abc-second");
+  titles.append(title, secondLine);
   const sizeButton = button("abc-icon-btn abc-size");
   sizeButton.addEventListener("click", () => setSize(size === "half" ? "tall" : "half"));
   header.addEventListener("click", (event) => {
@@ -181,13 +186,39 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   panel.append(handleBar, header, logWrap, workBar, composer);
   doc.body.append(launcher, panel);
 
+  // 844: the failed-turn card, its picker and the header's model.
+  const switching = createSwitching({
+    conversation: options.switching,
+    redraw: () => draw(state, false),
+    makeRoom: () => { if (!wide() && size !== "tall") setSize("tall"); },
+    // The picker opens inside the card: bring the whole card into view; an opened list, as little as needed.
+    reveal: (key, part) => win.requestAnimationFrame(() => {
+      const picker = panel.querySelector<HTMLElement>(`[data-picker-key="${CSS.escape(key)}"]`);
+      const target = part === "list" ? picker?.querySelector<HTMLElement>(".abc-options") : picker?.closest<HTMLElement>(".abc-failure");
+      target?.scrollIntoView({ block: part === "list" ? "nearest" : "end", behavior: win.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }),
+  });
+  let layerWrap: HTMLElement | null = null;
+  /** 844: the card with Continue and Switch model: the latest failed turn, not continued, while the agent is not working. */
+  const openFailure = (): ChatItem | null => {
+    if (state.working) return null;
+    for (let index = state.items.length - 1; index >= 0; index -= 1) {
+      const item = state.items[index]!;
+      if (item.from === "local") continue; // the app's notes do not make a failed turn older
+      return item.kind === "error" && item.failure && item.failure.continuable ? item : null;
+    }
+    return null;
+  };
+
   const atEnd = (): boolean => log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+  // 844: an open picker on the card is the conversation's end: no "Latest" over it.
+  const noJump = (): boolean => atEnd() || log.querySelector(".abc-failure .abc-picker") !== null;
   const scrollToEnd = (smooth = false): void => {
     log.scrollTo({ top: log.scrollHeight, behavior: smooth ? "smooth" : "auto" });
     jump.hidden = true;
   };
   log.addEventListener("scroll", () => {
-    jump.hidden = atEnd();
+    jump.hidden = noJump();
     if (log.scrollTop < 40) options.onNearTop();
   });
 
@@ -260,7 +291,10 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
         }
         return note;
       }
+      case "notice":
+        return switching.drawNotice(item.label, item.text);
       case "error": {
+        if (item.failure && options.switching.offered()) return switching.drawCard(item.failure, item === openFailure(), item.reason);
         const retry = item.retry;
         const box = drawError(item.title, item.reason, () => { if (retry) options.onRetry(retry); });
         if (!retry) box.querySelector(".abc-retry")?.remove();
@@ -293,6 +327,9 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     const fromBottom = log.scrollHeight - log.scrollTop;
     const grewAbove = next.items.length > 0 && state.items.length > 0 && next.items[0] !== state.items[0]
       && next.items.includes(state.items[0]!);
+    // 844: a redraw keeps the keyboard focus on the same control (the card and the picker are drawn again).
+    const focusKey = panel.contains(doc.activeElement) ? (doc.activeElement as HTMLElement)?.dataset?.focusKey : null;
+    const keepTop = log.scrollTop;
     state = next;
     log.replaceChildren();
     if (state.loadError) {
@@ -318,10 +355,36 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     sizeButton.hidden = wide();
     sizeButton.innerHTML = size === "tall" ? ICON.down : ICON.expand;
     sizeButton.setAttribute("aria-label", size === "tall" ? "Make the chat smaller" : size === "peek" ? "Show the chat" : "Make the chat taller");
-    subtitle.textContent = size === "peek" && state.working ? `Working: ${state.currentStep ?? "…"}` : subtitleText;
+    titleSub.textContent = subtitleText;
+    titleSub.hidden = !subtitleText;
+    // 844: the second line is the conversation's model: switchable while the agent is not working, plain text while it
+    // works. In the phone's bar ("peek") a working agent's step shows there instead. An empty conversation (no run yet)
+    // shows no model: the app's own page says what new runs use.
+    const empty = !state.loaded || state.loadError !== null || state.items.length === 0;
+    if (state.working || empty || size === "peek") switching.closeLayer();
+    if (size === "peek" && state.working) secondLine.replaceChildren(el("div", "abc-subtitle", `Working: ${state.currentStep ?? "…"}`));
+    else if (empty) secondLine.replaceChildren();
+    else {
+      const model = switching.drawHeaderModel(state.working || size === "peek" ? "static" : "switchable");
+      secondLine.replaceChildren(...(model ? [model] : []));
+    }
+    secondLine.hidden = secondLine.childElementCount === 0;
+    layerWrap?.remove();
+    layerWrap = switching.drawLayer();
+    logWrap.inert = workBar.inert = composer.inert = layerWrap !== null;
+    if (layerWrap) {
+      layerWrap.style.top = `${header.offsetTop + header.offsetHeight}px`;
+      panel.append(layerWrap);
+    }
     if (grewAbove) log.scrollTop = log.scrollHeight - fromBottom; // earlier messages: keep what the user looks at
     else if (follow && (wasAtEnd || state.working)) scrollToEnd();
-    else jump.hidden = atEnd();
+    else { log.scrollTop = keepTop; jump.hidden = noJump(); }
+    if (focusKey) {
+      // An option disappears when picked. Move focus back to its select rather than to the document body.
+      const returnTo = focusKey.replace(/:option:.*$/, ":model").replace(/:level:.*$/, ":thinking");
+      const control = (key: string) => panel.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(key)}"]`);
+      (control(focusKey) ?? control(returnTo))?.focus({ preventScroll: true });
+    }
     drawLauncher();
   }
 
@@ -349,6 +412,7 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
   }
   function close(): void {
     const hadFocus = panel.contains(doc.activeElement);
+    switching.closeLayer();
     opened = false;
     panel.hidden = true;
     options.roomFor?.classList.remove("abc-room");
@@ -356,7 +420,17 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     drawLauncher();
     if (hadFocus && !launcher.hidden) launcher.focus(); // focus goes back where the chat was opened
   }
-  panel.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+  // 844: Escape closes the header's model picker first (focus back on the model line), then the chat.
+  panel.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (switching.layerOpen()) {
+      switching.closeLayer();
+      draw(state, false);
+      panel.querySelector<HTMLElement>("[data-focus-key='header:model']")?.focus();
+      return;
+    }
+    close();
+  });
   const media = win.matchMedia(WIDE);
   const onMedia = (): void => draw(state, false);
   media.addEventListener("change", onMedia);
@@ -373,7 +447,7 @@ export const createAgentChatView = (doc: Document, options: AgentChatViewOptions
     setSubtitle: (text: string): void => { subtitleText = text; draw(state, false); },
     /** A refused send keeps the typed message in the box. */
     restoreInput: (text: string): void => { if (!input.value.trim()) { input.value = text; grow(); } },
-    resetSteps: (): void => openSteps.clear(),
+    resetSteps: (): void => { openSteps.clear(); switching.reset(); },
     dispose: (): void => {
       media.removeEventListener("change", onMedia);
       launcher.remove();

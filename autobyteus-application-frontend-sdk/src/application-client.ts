@@ -1,6 +1,4 @@
 import type {
-  ApplicationAgentConversationPage,
-  ApplicationAgentConversationReadOptions,
   ApplicationAgentTargetAddress,
   ApplicationBackendCallArgs,
   ApplicationBackendCallResult,
@@ -62,10 +60,10 @@ export type ApplicationClient<D extends ApplicationBackendCalls = ApplicationBac
      * autobyteus-789: a page of the conversation's stored history (whole turns, oldest first; `before`: a page's
      * `earlier`), on an open or an ended conversation.
      */
-    readConversation: (
-      address: ApplicationAgentTargetAddress,
-      readOptions?: ApplicationAgentConversationReadOptions,
-    ) => Promise<ApplicationAgentConversationPage>;
+    readConversation: ApplicationAgentConversationClient["read"];
+    switchOptions: ApplicationAgentConversationClient["switchOptions"];
+    switchModel: ApplicationAgentConversationClient["switchModel"];
+    continueTurn: ApplicationAgentConversationClient["continueTurn"];
     /** Continues an ended conversation: its run is restored with its memory (`RUN_NOT_RESTORED` with the node's reason). */
     reopen: ApplicationAgentConversationClient["reopen"];
     /** Stops the conversation's current turn; the conversation stays open. */
@@ -112,6 +110,9 @@ export const createApplicationClient = <D extends ApplicationBackendCalls = Appl
     agentCommunication: {
       connect: (address, connectOptions) =>
         options.transport.connectAgentCommunication(address, connectOptions),
+      switchOptions: (address, turnId) => conversations().switchOptions(address, turnId),
+      switchModel: (address, change) => conversations().switchModel(address, change),
+      continueTurn: (address, turnId) => conversations().continueTurn(address, turnId),
       readConversation: (address, readOptions) => conversations().read(address, readOptions),
       reopen: (address) => conversations().reopen(address),
       interrupt: (address) => conversations().interrupt(address),

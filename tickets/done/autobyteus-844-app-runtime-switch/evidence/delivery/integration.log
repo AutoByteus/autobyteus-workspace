@@ -1,0 +1,347 @@
+# install | exit 0 | Tue Dec 15 09:32:14 CET 2026 | 82.28 63.44 53.85
+env HOME=/Users/normy CI=true pnpm install --frozen-lockfile --child-concurrency=2
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 9s using pnpm v10.28.2
+
+# cycles | exit 0 | Tue Dec 15 09:32:23 CET 2026 | 87.24 65.16 54.58
+pnpm check:module-cycles
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+review: a type-only direction of a retained pair now carries value or dynamic imports (1)
+  autobyteus-server-ts/src depth 1: application-orchestration -> runtime-management  T/V/D 7/1/0  autobyteus-server-ts/src/application-orchestration/domain/application-conversation-change-validator.ts:6 -> autobyteus-server-ts/src/runtime-m
+result: no new reciprocal folder pair (exit 0)
+review: 5 finding(s) above need a recorded disposition; they do not change the exit status
+
+# catalog | exit 0 | Tue Dec 15 09:32:29 CET 2026 | 88.91 65.87 54.89
+pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery
+> node scripts/test-catalog/check.mjs
+check:test-catalog: 3623 test files in 65 groups, 718 folder lines; OK
+
+# hygiene | exit 0 | Tue Dec 15 09:32:30 CET 2026 | 88.91 65.87 54.89
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 124343
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+
+# license | exit 0 | Tue Dec 15 09:32:33 CET 2026 | 97.40 68.01 55.71
+python3 scripts/check_licensing.py
+ 9:32  up 2 days,  2:21, 8 users, load averages: 97.40 68.01 55.71
+0
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 9959
+
+# dist | exit 0 | Tue Dec 15 09:32:34 CET 2026 | 97.40 68.01 55.71
+pnpm check:contract-dist
+...byteus-collaboration-stream-contracts build$ tsc -p tsconfig.build.json
+...byteus-collaboration-stream-contracts build: Done
+autobyteus-team-stream-contracts build$ tsc -p tsconfig.build.json
+autobyteus-team-stream-contracts build: Done
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+# server | exit 0 | Tue Dec 15 09:32:38 CET 2026 | 101.77 69.41 56.27
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 36.6s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+# web | exit 0 | Tue Dec 15 09:33:37 CET 2026 | 99.22 73.88 58.74
+pnpm -C autobyteus-web typecheck
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+
+# build | exit 0 | Tue Dec 15 09:35:06 CET 2026 | 86.70 77.68 61.80
+pnpm -C autobyteus-server-ts build
+AgentFactory (Singleton) initialized.
+(node:54822) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+# application-agent-conversation-switch | exit 0 | Tue Dec 15 09:35:39 CET 2026 | 64.96 73.06 60.75
+env pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-01: the usage limit fails the first turn; version 1 is today's page, version 2 carries the switching facts 1087ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-02: the options leave out what cannot run and the failed model; a refused switch changes nothing 972ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-03: the switch ends the quiet run and commits; a second pick before any message re-edits the pending switch 255ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-04: reopen, watch, continue: the agent gets the hand-over and the continue sentence once, on the second pick 452ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-05: a switch while a turn runs is WORKING and changes nothing 8207ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-06: a header switch taken back before any message leaves no trace; one that stays reaches the next message 1877ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > an agent conversation > SW-07: a new thinking level on the same model is a switch too, with no model change row 766ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive 1550ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation-switch.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown 228ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+# sibling | exit 0 | Tue Dec 15 09:36:02 CET 2026 | 51.66 69.52 59.76
+env pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/sibling.e2e.test.ts --no-watch --reporter=verbose -t Team member
+SIBLING before codex_app_server 0
+SIBLING after codex_app_server 0 target autobyteus 5
+ ✓ tests/e2e/applications/app-pages/sibling.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-01: the member switches without a notice while the Team runs on, then continues; its events still arrive 1711ms
+ ✓ tests/e2e/applications/app-pages/sibling.e2e.test.ts > An app chat switches runtime and model and continues its failed turn (built server, autobyteus-844) > a Team member's conversation > TM-02: an ended Team is restored for a member switch, and ends by the app's usual idle shutdown 220ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 7 skipped (9)
+
+# standalone-conversation-switch | exit 0 | Tue Dec 15 09:36:08 CET 2026 | 45.89 67.70 59.23
+env pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/applications/app-pages/standalone-conversation-switch.e2e.test.ts > standalone: a failed turn switches to another runtime and continues exactly once 5890ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+# application-agent-conversation | exit 0 | Tue Dec 15 09:36:15 CET 2026 | 44.38 67.03 59.04
+env pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-01: tool events carry the call's ID, the declared tool name, its arguments, then its outcome and error 1398ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-02: the conversation reads the same for the owner and a paired phone; another application, an unknown binding and a wrong page token are refused 38ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-04: while a turn runs the read says working, shutDownIfIdle leaves it (false), and the page's Stop ends the turn with the binding still ATTACHED 1143ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-05: shutDownIfIdle when quiet ends the run idle; sending without reopening is refused; the page's reopen continues the same run with its memory 223ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-06: a long conversation reads in pages back to its start without gaps or repeats; a cursor that is not one is refused 4066ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-07: after a restart of the node the ended conversation reads back, and reopen continues it with its memory 3511ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-08: a background task outlives its turn: shutDownIfIdle at the turn end leaves the run; once the task has ended, shutDownIfIdle stops it 12443ms
+ ✓ tests/e2e/applications/app-pages/application-agent-conversation.e2e.test.ts > An application's agent conversation on a built node (autobyteus-789) > CONV-03: a failed turn ends with one ERROR (no TURN_COMPLETED after it) and shows as TURN_FAILURE in the read, at once; the binding is FAILED, an idle shutdown ends it, and reopen continues the run 2482ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+# standalone-application-configuration | exit 0 | Tue Dec 15 09:36:47 CET 2026 | 36.01 62.86 57.81
+env pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts > standalone host with an application that declares configuration fields > API-27 the backend reads declared defaults and every secret Not set, without a gate, a vault entry or a configuration table (AC-009) 112ms
+ ✓ tests/e2e/applications/app-config/standalone-application-configuration.e2e.test.ts > standalone host with an application that declares configuration fields > API-19: the standalone page reads, reopens and stops its package's agent 935ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+# runtime-switch-members-built-server | exit 0 | Tue Dec 15 09:36:53 CET 2026 | 33.69 61.93 57.51
+env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-01: a Team member native -> Antigravity: the save marks that member only, the first message archives exactly the native agent's records and starts the new file with one marker, the reopened chat shows both 2778ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-02: a Team member Antigravity -> native with a failed start leaves the previous agent's file as it was, and the retry completes with one marker and one segment 1418ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-03: after a server restart the member keeps its agent runtime with no pending field, restores and answers, and the earlier segments are unchanged 2418ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-05: a Team member native -> Antigravity -> native -> Antigravity: the fourth hop back to Antigravity completes on a fresh capsule, with one segment and one marker per switch (autobyteus-440) 950ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-members-built-server.e2e.test.ts > agent runtime switch of Team and Org members on the built server > MS-04: Org members, a direct Agent and an Agent of a mounted Team, switched in one save: each switches by its own first message with its own segment and marker 3879ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+# runtime-switch-native-built-server | exit 0 | Tue Dec 15 09:37:08 CET 2026 | 27.46 58.65 56.44
+env RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-01: native -> Antigravity -> native on one run: each archived segment holds the previous agent's records only, the native candidate's own instruction opens the new file after the marker, the reopened chat shows everything 2701ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced 4408ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-02: settings of a stopped run: running refused, save a switch, undo it, switch again, model-only edit keeps the switch, first message makes it 2063ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-03: a host with a delegated copy saves its own runtime and the copy's model in one Save; the copy, a run of its own, can switch its own runtime 2093ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-04: a pending switch survives a server restart; an activated switch whose notice was not yet delivered still delivers it, once, after a restart 10405ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-05: a failed switch attempt (the archive step fails after the native candidate wrote its instruction) leaves the previous agent's file as it was; the retry completes 2546ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-06: Grok as the switch target: its captured instructions belong to the new file; a failed attempt leaves nothing behind and the retry completes 5105ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-07: a Grok start that fails after the switch became durable (the Grok process ends before the run is published) leaves a completed switch; the retry restores the Grok session and still carries the notice 16052ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-08: a model edit while a switch to the native runtime is pending is a fresh selection (the never-started candidate is not a current model), and the first message runs on it 1404ms
+ ✓ tests/e2e/runtime/runtime-switch/runtime-switch-native-built-server.e2e.test.ts > agent runtime switch, native runtime and stopped-run settings on the built server > RS-10 (runtime-switch-delegated-restore, AC-003, AC-005, AC-007): a delegated copy whose first turn fails before any reply continues with its Task, on its own runtime and after a switch 19926ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+# turn-failure-continue-built-server | exit 0 | Tue Dec 15 09:38:25 CET 2026 | 36.13 53.34 54.54
+env RUN_TURN_FAILURE_CONTINUE_E2E=1 USER=normy pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-01 a Team member, the Team running: one failure, Error on the status frames, Continue accepted once without replaying the failed request; a second is already_continued; a member that never failed has no card 4181ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-02 the Team stopped, the server restarted: the lists keep the member in Error; Continue on a member that has not started since restarts it and continues once (PRB-002, AC-012 b, AC-013) 4727ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-03 the Team stopped, the server restarted, Switch and continue to AutoByteus: one turn on the new runtime with the hand-over and the continue sentence; the Team tree holds the new launch; marker row then continue row with its preface (AC-012 b, AC-013, AC-016 a) 5983ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-13 the Team stopped and restarted, a Settings switch of the failed lead to AutoByteus, then a typed message: the new runtime reads the hand-over before the text, the stored row carries it as its `preface`, no other row does (AC-016 b, REQ-011) 4511ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04 an Org stopped and its server restarted, a direct agent unit: Continue 5245ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04e an Org stopped and its server restarted, a Team unit's member: Switch and continue 5841ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04d an Org stopped (the server not restarted), a direct agent unit: Continue 2579ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04f an Org stopped (the server not restarted), a Team unit's member: Switch and continue 3530ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04h an Org stopped (the server not restarted), a direct agent unit: Switch and continue 3399ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04i an Org stopped (the server not restarted), a Team unit's member: Continue 2634ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04k an Org running, a direct agent unit: Switch and continue 3914ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04g control: a typed message to the same stopped Org's units starts them (the Org restores and the unit takes the input), so only Continue is left out 2346ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04c an Org that is running: Continue on a direct agent unit and Switch and continue on a Team unit's member 3188ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04b a stopped Org's member rows read Error, as REQ-004 says of every status on desktop and phone: the Org's rows as a client builds them (its tree, then the run-status feed of what the rows hold), after the Stop and the server restart 5378ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-04j a stale click on a stopped Org: the failure was continued, the Org stopped again, a second Continue answers already_continued with no second turn (the unit is restored before the claim answers: IR-004 known risk 3, its state recorded) 6662ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded 2186ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-17 an archived Org's direct agent unit: Switch and continue is refused, 'the run was archived', and nothing starts (SR-015: a unit is listed, archived and deleted with its Org) 5346ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-18 a live Org with one unit working and another failed: the Org's own entry in the feed reads running (busy before error) while the failure is open on the failed unit; when the working unit fails too it reads error (DEC-021, the fold the Org row shows) 13964ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-05 two clients click Continue on the same failure (AC-008): one continue turn, the other is already_continued; the continue fails again: a new card, the old card cannot continue again 2038ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-06 Continue and Switch and continue raced from two clients, in both orders (AC-015, QR-002): exactly one continue turn, the other refused as already continued 186232ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-07 the user types a message after a failure (AC-009): it runs, the status leaves Error, the old failure cannot be continued, its card stays 948ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-08 a refused switch changes nothing (a model the node cannot run, an unknown runtime); the same failure then continues on a valid pick 3281ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-820 rejects an invalid switch setting before commit, then applies the corrected effort on the first turn 2099ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011) 9162ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-10 ARCH-REV-009's named residual: a newer turn stopped as soon as it starts (before its first record can be read back): the failed flag is the same on the run's ending frame as on the not-live lists, in every attempt 27655ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-11 the failure card carries the same text the wire carries today, and no raw provider payload (QR-001): on a native run the card's message equals the run's terminal ERROR message, live, in the stored history and in the run's files 433ms
+ ✓ tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts > A failed turn and the user's Continue (built server, scripted Codex and AutoByteus) > TFC-12 no model can run now (AC-014, server side): the node's reading lists no usable model but the failed one's blocked, the suggestion is null, and Continue is still available 2091ms
+ Test Files  1 passed (1)
+      Tests  27 passed | 2 skipped (29)
+
+# autobyteus-pinned-media-built-server | exit 0 | Tue Dec 15 09:43:49 CET 2026 | 51.58 65.26 60.73
+env pnpm -C autobyteus-server-ts exec vitest run tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts --no-watch --reporter=verbose
+ ✓ tests/e2e/runtime/autobyteus-runtime/autobyteus-pinned-media-built-server.e2e.test.ts > pinned media on the built server, OpenAI-compatible provider (autobyteus-102 PM102-E2E-001) > PM102-E2E-001: every request carries the panel the model saw, not the file's current content; the run folder holds one pinned file per image; a restart keeps them; sync skips the folder; deleting the run removes it 3063ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 2 skipped (3)
+
+# frontend | exit 0 | Tue Dec 15 09:43:57 CET 2026 | 48.41 64.37 60.44
+pnpm -C autobyteus-application-frontend-sdk build
+pnpm -C autobyteus-application-frontend-sdk build
+> @autobyteus/application-frontend-sdk@0.4.2 build /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-application-frontend-sdk
+> tsc -p tsconfig.build.json
+
+# mobile | exit 0 | Tue Dec 15 09:43:58 CET 2026 | 45.97 63.60 60.19
+env GOMAXPROCS=2 pnpm -C autobyteus-web build:mobile-web
+●  You can read more in https://nuxt.com/docs/getting-started/deployment#static-hosting.
+│
+└  ✨ You can now deploy dist/public to any static hosting!
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-web/dist-mobile/public
+
+# lr-ci | exit 0 | Tue Dec 15 09:44:29 CET 2026 | 37.51 59.67 58.87
+npm ci --include=dev --no-audit --no-fund
+
+# lr-build | exit 0 | Tue Dec 15 09:44:32 CET 2026 | 37.51 59.67 58.87
+npm run build
+
+# lr-pack | exit 0 | Tue Dec 15 09:44:34 CET 2026 | 37.15 59.23 58.72
+env COPYFILE_DISABLE=1 npm run package:release
+sha256 8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd
+
+# lr-released | exit 0 | Tue Dec 15 09:44:34 CET 2026 | 37.15 59.23 58.72
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash /private/tmp/del844/lr-run released tests/e2e/page/released.e2e.test.ts
+609f2f495b5e8f568174a896ccdaf6b54216a469b4510d4186b71fe21a1ab162  /private/tmp/del844/lead-radar-1.2.2.tar.gz
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 2091ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 3082ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1767ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1858ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4775ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 3161ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 23250ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 784ms
+ ✓ tests/e2e/page/released.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 603ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+# lr-lead-radar.ui | exit 0 | Tue Dec 15 09:45:47 CET 2026 | 22.73 50.41 55.43
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash /private/tmp/del844/lr-run lead-radar.ui tests/e2e/page/lead-radar.ui.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-33: the setup page lists the slot and the five settings; entry waits for the Tavily key; invalid edits are refused; saved edits, the key and Enter work 2333ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-34: a search in the page shows its progress, then leads with their kind and quote label, a company and drafts that follow the settings; decisions are saved 3732ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-35: a search that found nothing shows the queries tried and Run again; a Tavily failure and Stop show their cause and what to do 1804ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-39: the page without the Tavily key or without a site: the start button is off, the problem line and the key-state line say why, and both come back with the setting 1894ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-01: Delete asks first; Cancel keeps the search; OK deletes it, waits as Deleting… and shows the next search; a running search is stopped first 4941ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-80-02: a working search's run opens from Agent activity, live and read-only; its end shows without reopening and after a reload; the Runs list dot follows; Agent activity loses it when the search is deleted 3516ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-01: the sentence search, post ages, and the chat panel: the conversation, a reply, new leads and notes without a reload, Show, a live re-rank, a rewrite and Stop 23752ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > UI-789-02: a failed turn already ended when Send returns shows its error and clears Working without a reload 734ms
+ ✓ tests/e2e/page/lead-radar.ui.e2e.test.ts > Lead Radar in Studio's web frontend > API-36: nothing the browser saw or stored holds the key, and the page's browser errors are none 586ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+# lr-lead-radar.phone | exit 0 | Tue Dec 15 09:46:59 CET 2026 | 21.69 44.23 52.68
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash /private/tmp/del844/lr-run lead-radar.phone tests/e2e/page/lead-radar.phone.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+ ✓ tests/e2e/page/lead-radar.phone.e2e.test.ts > Lead Radar on a paired phone (autobyteus-789) > PHONE-789-01: Lead Radar on the phone: a search, then its chat as the phone's sheet: half, tall while typing, a reply, Show shrinks it to its bar, a live re-rank, close 7617ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+# lr-lead-radar | exit 0 | Tue Dec 15 09:47:14 CET 2026 | 18.91 42.50 51.92
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash /private/tmp/del844/lr-run lead-radar tests/e2e/real-node/lead-radar.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-10: the release file installs Lead Radar and nothing else; the node shows its five settings, and the Tavily key is required 122ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-11: invalid settings are refused and change nothing; a search with a bad target, no site or no key writes no row, in that order 109ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-12: a Tavily search with custom settings reads the page, finds posts by group, and gives checked leads, a company and drafts that follow the settings 1360ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-14: Tavily outcomes: a refused key, no credits, a vanished key, one request of two failing, and a service that does not answer 35423ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-15: the tools refuse at the real boundary, in the designed order, and an empty list needs the searches behind it 2365ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-16: without a Tavily key no search starts: the refusal names the key, and nothing is written, run or called 394ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-17: an agent that gives up, an agent that stops early and a provider that fails each end the search with their own reason 3451ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-18: Stop ends the search at once, frees the run, and a late tool call changes nothing 3298ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-19: a search keeps the settings it started with when they are changed while it runs 839ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-20: draft decisions are saved, and a restart of AutoByteus with a search running fails that search and keeps the rest 6635ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-21: a slow search of about three minutes ends by the monitor's callbacks long after startSearch returned 167101ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-31: writes by the agent's tools, the user's Stop and the monitor wait for a reader of the database instead of failing 1572ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-32: a page that reads during every step of six searches never gets an error, and each search ends done 4165ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-01: the search box takes a sentence: it goes to the agent as the user's request, is kept with the search, and a web address in it is the product's site 382ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-02: each posts result reaches the agent with the date its source reports; the lead keeps the date the agent gives, or none 795ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-03: a finished search's run ends idle; its conversation reads back; a question in the chat reopens the same run with its memory, is answered, and changes nothing else 726ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-04: "find 2 more" adds new posts after the others (a duplicate is refused), re-ranks, drafts the new ones, and keeps the user's edits and decisions; a Tavily refusal in the chat changes nothing 1184ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-05: a draft rewritten at the user's request replaces its text and waits for a decision again; others stay; the rewrite keeps the disclosure rule 685ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-06: asking for another order re-ranks every lead exactly once (a missing or unknown lead is refused); the list follows the agent's order 774ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-07: a message sent while the first search works is taken by the same run, the search still ends done, and the agent answers it 499ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-08: Stop during chat work ends that work at once and keeps every result; a late tool call changes nothing; the next message reopens and works 3948ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-789-09: after AutoByteus restarts, the conversation reads back and a new message continues it with its context 6573ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-13: the Tavily key is in no file, response, log, model request or package the run produced, and only Tavily got it 88ms
+ ✓ tests/e2e/real-node/lead-radar.e2e.test.ts > Lead Radar in a real AutoByteus node > API-22: removing the package removes the key from the vault, and a re-import reads it as not set 92ms
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+
+# lr-search-deletion | exit 0 | Tue Dec 15 09:51:20 CET 2026 | 37.72 33.11 44.88
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash /private/tmp/del844/lr-run search-deletion tests/e2e/deletion/search-deletion.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-01: a done search goes with its leads, drafts, companies, Tavily rows and its run everywhere; another search stays; deleting again changes nothing 1612ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-02: a failed search goes with its run 671ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-03: a stopped search goes with its run 625ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-05: a running search with its run view open is stopped, then goes with its run; the view does not show it running; the model's late reply brings nothing back 1577ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-789-10: a search the user chatted with goes with its whole conversation, also while the agent works from a message; the late reply brings nothing back 2122ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-06: when the node cannot remove the run's folder the delete is refused with its message and the search stays; deleting again after it recovers completes 1192ms
+ ✓ tests/e2e/deletion/search-deletion.e2e.test.ts > Deleting a search on a real AutoByteus node (autobyteus-80) > API-80-07: a working search's run shows its real status live, refuses commands, and shows the ended status afterwards 1884ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+# lr-restart | exit 0 | Tue Dec 15 09:51:35 CET 2026 | 44.29 34.70 45.24
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash lr-run restart tests/e2e/page/probe.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+CARD Codex App Server usage limit reached Resets at 11:52 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+RELOAD identical failure
+OPTIONS [ 'autobyteus' ] autobyteus
+REQUEST {"handover":true,"notice":true,"resent":false,"working":true}
+AFTER {"runtime":"autobyteus","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+HEADER {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+RETURN codex_app_server with hand-over, question, answer
+PHONE MODELS [ 'GPT E2E (default reasoning: medium)\nCurrent', 'lr-fixture' ]
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 15210ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+# lr-race | exit 0 | Tue Dec 15 09:52:17 CET 2026 | 58.98 39.82 46.64
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash lr-run race tests/e2e/page/probe.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+CARD Codex App Server usage limit reached Resets at 11:53 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+RELOAD identical failure
+PHONE Codex App Server usage limit reached Resets at 11:53 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+LIMIT AGAIN true 1
+CLAIM desktop 200 SWITCHED ACCEPTED
+CLAIM phone 200 undefined ALREADY_CONTINUED
+RACE {"runtime":"autobyteus","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","CONTINUED","TURN_FAILURE","MODEL_CHANGED","CONTINUED","AGENT_TEXT"],"actions":0,"refusal":[]}
+COUNTS 0 1 2
+LOSER Already continued.
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 7244ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+# lr-stale | exit 0 | Tue Dec 15 09:52:49 CET 2026 | 73.23 45.69 48.51
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash lr-run stale tests/e2e/page/probe.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+CARD Codex App Server usage limit reached Resets at 11:54 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+RELOAD identical failure
+WITHDRAWN 0 undefined
+REFUSED Couldn’t switch: lr-fixture:lmstudio@127.0.0.1:63101 can't run now: its runtime does not offer it Nothing changed.
+EMPTY No other model can run now; continue after the reset. Cancel
+RESET {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","CONTINUED","AGENT_TEXT"],"actions":0,"refusal":[]}
+RESET OK 1 no question resent
+TYPED {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","CONTINUED","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 8623ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+# lr-first | exit 0 | Tue Dec 15 09:53:24 CET 2026 | 71.57 48.34 49.37
+env W=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery R=/private/tmp/del844 AB_SERVER=/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-844-delivery/autobyteus-server-ts GOMAXPROCS=2 bash lr-run first tests/e2e/page/probe.e2e.test.ts
+8211eadf17d077e721ab905e89c159e3b41d184350a506c4eb26538bbb58d7cd  /private/tmp/del844/lr/release/lead-radar-1.2.2.tar.gz
+CARD Codex App Server usage limit reached Resets at 11:54 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+RELOAD identical failure
+OPTIONS [ 'autobyteus' ] autobyteus
+REQUEST {"handover":true,"notice":true,"resent":false,"working":true}
+AFTER {"runtime":"autobyteus","working":false,"ended":true,"entries":["USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+HEADER {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+RETURN {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT","MODEL_CHANGED","USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+WITHDRAWN 0 undefined
+HEADER REFUSED Couldn’t switch: lr-fixture:lmstudio@127.0.0.1:63258 can't run now: its runtime does not offer it Nothing changed.
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 8400ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

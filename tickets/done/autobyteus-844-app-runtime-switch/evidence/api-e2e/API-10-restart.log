@@ -1,0 +1,58 @@
+# API-10 restart Tue Dec 15 07:49:34 UTC 2026 Darwin arm64 Node v22.23.1 2196a1ba56 / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/lr; env -i bash /private/tmp/ab844-api.qVaOwy/lr-run restart tests/e2e/page/probe.e2e.test.ts
+16b7173c37718c96fc4f00def3a4e02078dba7858f8da32d8f7a8a8e892578f6  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/probe.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:3884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+START {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+FAILED {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE"],"actions":1,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+CARD Codex App Server usage limit reached Resets at 10:50 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RELOAD identical failure
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+OPTIONS [ 'autobyteus' ] autobyteus
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+REQUEST {"handover":true,"notice":true,"resent":false,"working":true}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+AFTER {"runtime":"autobyteus","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RESULT {"leads":1,"status":"failed","working":false}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+HEADER {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE","MODEL_CHANGED","CONTINUED","TOOL_CALL","TOOL_CALL","TOOL_CALL","TOOL_CALL","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RESTART pending launch retained
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RETURN codex_app_server with hand-over, question, answer
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+PHONE MODELS [ 'GPT E2E (default reasoning: medium)\nCurrent', 'lr-fixture' ]
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+FOURTH autobyteus with hand-over, question, answer
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+DEFAULT unchanged; next search uses gpt-5.6-luna
+
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 13074ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:49:35
+   Duration  37.96s (transform 73ms, setup 0ms, collect 85ms, tests 37.71s, environment 0ms, prepare 44ms)
+
+# exit 0

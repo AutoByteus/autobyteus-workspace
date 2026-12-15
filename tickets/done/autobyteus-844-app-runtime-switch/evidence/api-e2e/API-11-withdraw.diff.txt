@@ -1,0 +1,14 @@
+# API-11 withdraw.diff probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+diff --git a/tests/e2e/support/scripted-model.ts b/tests/e2e/support/scripted-model.ts
+index 604d855..2592b32 100644
+--- a/tests/e2e/support/scripted-model.ts
++++ b/tests/e2e/support/scripted-model.ts
+@@ -112,7 +112,7 @@ export const startScriptedModel = async (initial: ModelScript): Promise<Scripted
+   const server = http.createServer(async (request, response) => {
+     if (request.method === "GET") {
+       response.setHeader("content-type", "application/json");
+-      response.end(JSON.stringify({ models: [{ key: MODEL_KEY, max_context_length: 32768, loaded_instances: [{ config: { context_length: 32768 } }] }] }));
++      response.end(JSON.stringify({ models: process.env.PROBE_HIDE_MODEL==="yes"?[]:[{ key: MODEL_KEY, max_context_length: 32768, loaded_instances: [{ config: { context_length: 32768 } }] }] }));
+       return;
+     }
+     let body = "";

@@ -67,8 +67,9 @@ export type ApplicationPlatformRestContracts = Readonly<{
   linkSettings: ApplicationLinkSettingsRestContract;
   /** The page's computer list (autobyteus-752); the standalone host's answers `COMPUTERS_NEED_STUDIO`. */
   computers: Pick<ApplicationComputerService, "list">;
-  /** The page's agent conversation (autobyteus-789): its history read, reopen and interrupt. */
-  agentConversations: Pick<ApplicationAgentConversationService, "read" | "reopen" | "interrupt">;
+  /** The page's agent conversation (autobyteus-789): its history read, reopen and interrupt; switch and continue (autobyteus-844). */
+  agentConversations: Pick<ApplicationAgentConversationService,
+    "read" | "readWithSwitching" | "reopen" | "interrupt" | "switchOptions" | "switchModel" | "continueTurn">;
 }>;
 
 export type ApplicationBackendRealtimeContract = Pick<

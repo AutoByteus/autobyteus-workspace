@@ -1,0 +1,13 @@
+# API-06 upgrades probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+R=$(dirname "$0")
+cd "$R/check"
+load(){ uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :; }
+load
+"$R/run" API-02 sibling pnpm -C autobyteus-server-ts exec vitest run tests/e2e/applications/app-pages/sibling.e2e.test.ts --no-watch --reporter=verbose -t 'Team member'
+load
+cd "$R"
+"$R/run" API-06 older env COPYFILE_DISABLE=1 bash "$R/base-build"
+load
+cd "$R/lr"
+"$R/run" API-06 upgrade env AUTOBYTEUS_BASE_SERVER_DIR="$R/base/autobyteus-server-ts" LEAD_RADAR_110_RELEASE_FILE="$R/lr110/release/lead-radar-1.1.0.tar.gz" bash "$R/lr-run" upgrade tests/e2e/database/upgrade-from-1.1.0.e2e.test.ts

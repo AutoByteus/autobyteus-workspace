@@ -12,12 +12,21 @@ Frontend helper package for application UIs running in AutoByteus Studio or the 
 - sibling `applicationClient.notifications.subscribe(listener)` for backend notifications
 - standard `applicationClient.agentCommunication.connect(address)` connections for application-bound agents and teams, and
   `readConversation(address, { before })`, `reopen(address)` and `interrupt(address)` for a binding's stored conversation
-  (autobyteus-789)
+  plus `switchOptions(address, turnId)`, `switchModel(address, { from, to, turnId })` and `continueTurn(address, turnId)`
 - the separate entry `@autobyteus/application-frontend-sdk/agent-chat` with `mountAgentChat({ client, agentName, conversation })`,
   a ready-made chat panel for one agent conversation (autobyteus-789)
 - re-exported request/notification/context types from `@autobyteus/application-sdk-contracts`
 - `applicationClient.computers.list()` for the application's computers (autobyteus-752), and the separate entry `@autobyteus/application-frontend-sdk/computer-screen` with `showComputerScreen(applicationClient, element, computerId, { mode })`, the only module that imports noVNC
 
+
+## Conversation reads from 0.5.0
+
+`readConversation` now resolves to `ApplicationAgentConversationPage | ApplicationAgentConversationPageV2`.
+Check `"version" in page && page.version === 2` before using `model`, structured failure facts or `NOTICE`
+entries. The unversioned page is still returned by older nodes. The chat panel offers a model change while idle,
+and Continue or Switch model on the current failure. With a custom `conversation.send`, supply
+`conversation.continueTurn` as well to enable them: handle the optional switch, reopen, follow and continue
+through your app, returning `{ switched, continued }`. Never resend the question as a continuation.
 
 ## External custom application guide
 

@@ -6,6 +6,7 @@ import type { ApplicationRunRows } from "../../run-history/services/application-
 import type {
   ApplicationAgentExecution,
   ApplicationAgentLaunchResult,
+  ApplicationExecutionConversationRuns,
   ApplicationExecutionInputDisposition,
   ApplicationExecutionLifecycle,
   ApplicationExecutionMemoryLookup,
@@ -39,6 +40,7 @@ export class ApplicationExecutionScope {
   readonly teamExecution: ApplicationTeamExecution;
   readonly streaming: ApplicationExecutionStreaming;
   readonly history: ApplicationAgentConversationHistory;
+  readonly conversationRuns: ApplicationExecutionConversationRuns;
   readonly artifacts: ApplicationPublishedArtifactAccess;
   readonly memory: ApplicationExecutionMemoryLookup;
   readonly toolReadiness: ApplicationExecutionToolReadiness;
@@ -70,6 +72,15 @@ export class ApplicationExecutionScope {
       },
       prepareIdleShutdown: (runId) => this.access.agentRuns.prepareIdleShutdownAsOwner(runId),
       interruptAgentRun: async (runId) => { await this.access.agentRunReads.getActiveRun(runId)?.interrupt(null); },
+      checkRuntimeSwitch: (input) => this.access.agentRuntimeSwitch.checkInPlaceRuntimeSwitch(input),
+      switchRuntimeInPlace: async (input) => {
+        this.assertAcceptingRuns();
+        return this.access.agentRuntimeSwitch.switchRuntimeInPlace(input);
+      },
+      continueFailedTurn: async (runId, turnId) => {
+        this.assertAcceptingRuns();
+        return this.access.conversationRuns.continueTurn({ agentRunId: runId }, turnId);
+      },
       observeAgentRunLifecycle: (runId, listener) =>
         this.access.agentRuns.observeAgentRunLifecycle(runId, listener),
     });
@@ -98,6 +109,16 @@ export class ApplicationExecutionScope {
       interruptTeamMember: async (teamRunId, memberRunId) => {
         await this.access.teamRunReads.getActiveTeamRun(teamRunId)?.executeAgentCommand(memberRunId, { kind: "interrupt" });
       },
+      switchMemberRuntime: async (teamRunId, memberRunId, input) => {
+        this.assertAcceptingRuns();
+        const root = this.access.teamRuns.getActiveTeamRun(teamRunId);
+        if (!root) return { kind: "failed", reason: "its Team run is not running" };
+        return root.switchAgentRuntime(memberRunId, { ...input, notice: null });
+      },
+      continueMemberTurn: async (teamRunId, memberRunId, turnId) => {
+        this.assertAcceptingRuns();
+        return this.access.conversationRuns.continueTurn({ teamRunId, memberRunId }, turnId);
+      },
       observeTeamRunLifecycle: (teamRunId, listener) =>
         this.access.teamRuns.observeTeamRunLifecycle(teamRunId, listener),
       requireLiveTeamMember: async (identity) => {
@@ -122,6 +143,11 @@ export class ApplicationExecutionScope {
       agentRunHistory: (runId, page) => this.access.runViews.agentViews.getHistory(runId, page),
       teamMemberHistory: (teamRunId, memberRunId, page) =>
         this.access.runViews.teamMemberViews.getHistory(teamRunId, memberRunId, page),
+    });
+    this.conversationRuns = Object.freeze<ApplicationExecutionConversationRuns>({
+      factsOf: (run) => this.access.conversationRuns.factsOf(run),
+      failureStateOf: (run, turnId) => this.access.conversationRuns.failureStateOf(run, turnId),
+      continuableTurnOf: (run) => this.access.conversationRuns.continuableTurnOf(run),
     });
     this.artifacts = Object.freeze<ApplicationPublishedArtifactAccess>({
       getRunPublishedArtifacts: (runId) =>

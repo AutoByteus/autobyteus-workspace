@@ -1,0 +1,11 @@
+# API-10 compare probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+set -eu
+R=$(dirname "$0")
+cd "$R/lr"
+"$R/run" API-10 bound bash "$R/lr-run" routing tests/e2e/page/probe.e2e.test.ts
+cd "$R/check"
+p=components/conversation/__tests__/runtime-switch
+sed '/^describe(/,$d' autobyteus-web/$p/TurnFailureSwitchPicker.spec.ts >autobyteus-web/$p/Compare.spec.ts
+cat "$R/main-probe" >>autobyteus-web/$p/Compare.spec.ts
+uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :
+"$R/run" API-10 compare env NUXT_TEST=true pnpm -C autobyteus-web exec vitest run "$p/Compare.spec.ts" --maxWorkers=2 --no-watch --reporter=verbose

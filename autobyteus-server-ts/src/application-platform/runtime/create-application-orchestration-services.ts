@@ -8,6 +8,8 @@ import { ApplicationAgentCommunicationService } from "../../application-agent-co
 import { ApplicationAgentConversationService } from "../../application-agent-communication/services/application-agent-conversation-service.js";
 import type { ApplicationAgentConversationHistory } from "../../application-agent-communication/domain/application-agent-conversation-history.js";
 import { ApplicationAgentConversationMapper } from "../../application-agent-communication/services/application-agent-conversation-mapper.js";
+import { ApplicationAgentConversationModelNames } from "../../application-agent-communication/services/application-agent-conversation-model-names.js";
+import { ConversationSwitchOptions, type ConversationSwitchSources } from "../../model-routing/services/conversation-switch-options.js";
 import { ApplicationBindingOperationQueue } from "../../application-orchestration/services/application-binding-operation-queue.js";
 import { ApplicationRunBindingContinuationService } from "../../application-orchestration/services/application-run-binding-continuation-service.js";
 import { ApplicationAgentEventMapper } from "../../application-agent-streaming/services/application-agent-stream-event-mapper.js";
@@ -54,6 +56,7 @@ import type { RuntimeAvailabilityService } from "../../runtime-management/runtim
 import type { SkillService } from "../../skills/services/skill-service.js";
 import type {
   ApplicationAgentExecution,
+  ApplicationExecutionConversationRuns,
   ApplicationExecutionMemoryLookup,
   ApplicationExecutionStreaming,
   ApplicationPublishedArtifactAccess,
@@ -91,6 +94,10 @@ export type ApplicationOrchestrationAssemblyInput = Readonly<{
   folderStore: ApplicationFolderStore;
   agentExecution: ApplicationAgentExecution;
   teamExecution: ApplicationTeamExecution;
+  /** The runs behind the apps' conversations, for their switch and continue (autobyteus-844). */
+  conversationRuns: ApplicationExecutionConversationRuns;
+  /** Where a conversation's model picker and reset times read from. */
+  conversationSwitching: ConversationSwitchSources;
   streaming: ApplicationExecutionStreaming;
   artifacts: ApplicationPublishedArtifactAccess;
   memory: ApplicationExecutionMemoryLookup;
@@ -219,6 +226,7 @@ export const createApplicationOrchestrationServices = (
     isStorageReady: isApplicationStorageReady,
   });
   const bindingOperationQueue = new ApplicationBindingOperationQueue();
+  const switchOptions = new ConversationSwitchOptions(input.conversationSwitching);
   const orchestrationHostService = new ApplicationOrchestrationHostService({
     startupGate,
     availabilityService,
@@ -237,6 +245,8 @@ export const createApplicationOrchestrationServices = (
     runRemoval: input.runRemoval,
     agentActivity: runningApplicationsFeed,
     computers: input.computers,
+    conversationRuns: input.conversationRuns,
+    switchOptions,
     queue: bindingOperationQueue,
     continuation: new ApplicationRunBindingContinuationService({
       queue: bindingOperationQueue,
@@ -245,6 +255,7 @@ export const createApplicationOrchestrationServices = (
       terminalTransitionService,
       agentExecution: input.agentExecution,
       teamExecution: input.teamExecution,
+      conversationRuns: input.conversationRuns,
       agentActivity: runningApplicationsFeed,
     }),
   });
@@ -261,6 +272,9 @@ export const createApplicationOrchestrationServices = (
     host: orchestrationHostService,
     history: input.history,
     mapper: new ApplicationAgentConversationMapper(),
+    runs: input.conversationRuns,
+    modelNames: new ApplicationAgentConversationModelNames(input.modelCatalogService),
+    resetsAtOf: (runtimeKind, llmModelIdentifier) => switchOptions.resetsAtOf(runtimeKind, llmModelIdentifier),
   });
   const engineLauncher = new ApplicationEngineLauncher({
     applicationBundleService: input.bundleService,

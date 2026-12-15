@@ -1,0 +1,8 @@
+#!/bin/bash
+source /private/tmp/del844/iso
+D=$PWD
+cd "$S/lr"
+run lr-ci npm ci --include=dev --no-audit --no-fund
+for pkg in application-{sdk-contracts,backend-sdk,frontend-sdk}; do cp -R "$D/autobyteus-$pkg/dist/." "node_modules/@autobyteus/$pkg/dist/"; done
+run lr-build npm run build
+run lr-pack env COPYFILE_DISABLE=1 npm run package:release

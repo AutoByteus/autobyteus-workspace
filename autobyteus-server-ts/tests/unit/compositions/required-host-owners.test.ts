@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { studioConversationSwitchSources } from "../../../src/compositions/conversation-switch-sources-composition.js";
+import { ConversationSwitchOptions } from "../../../src/model-routing/services/conversation-switch-options.js";
 import { requireProcessRunSupervisorInput } from "../../../src/agent-execution/runtime/process-run-supervisor-input.js";
 import { createAgentToolsMcpHost } from "../../../src/agent-tools/mcp/agent-tools-mcp-host.js";
 import { AgentToolMcpCatalog } from "../../../src/agent-tools/mcp/agent-tool-mcp-catalog.js";
@@ -14,10 +16,26 @@ import { NO_ELIGIBLE_STANDALONE_RUNS, NO_ROUTED_RUNS } from "../../helpers/run-r
  * missing fails at start with the owner named. "Off" and "not eligible" are explicit values a host passes.
  */
 describe("required host owners", () => {
+  it("reports missing Studio runtime composition for both the picker and a usage-limit reset", async () => {
+    const sources = studioConversationSwitchSources();
+    const missing = "the runtime report is not composed on this server";
+    await expect(sources.runtimes.readWithSettings()).rejects.toThrow(missing);
+    await expect(sources.runtimes.readRuntime("codex_app_server")).rejects.toThrow(missing);
+
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const options = new ConversationSwitchOptions(sources);
+      await expect(options.resetsAtOf("codex_app_server", "gpt-a")).resolves.toBeNull();
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining(missing));
+    } finally {
+      warning.mockRestore();
+    }
+  });
+
   it("the run supervisor names a missing remoteChannel or peerDiscovery", () => {
     const present = {} as never;
     const complete = {
-      memoryDir: "/tmp/memory", memoryRecorder: present, contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
+      memoryDir: "/tmp/memory", memoryRecorder: present, turnFailureClaims: present, contextFilePathEnvironment: { appDataDir: "/tmp/app", baseUrl: "http://localhost:8000" },
       agentDefinitionService: present, agentTeamDefinitionService: present, agentOrgDefinitionService: present, definitionAdmissionService: present,
       workspaceManager: present, agentProviderFactoryBuilder: present, agentToolMcpSessionAuthorities: present,
       integrationRunAccess: null, providerRelayAccess: null, runPasses: null,
@@ -36,7 +54,7 @@ describe("required host owners", () => {
     // autobyteus-587: the host's file transfer and its received files.
     expect(() => requireProcessRunSupervisorInput({ ...complete, receivedFiles: undefined } as never)).toThrow("receivedFiles");
     // autobyteus-80 SR-006: the platform's input notices, runtime switching and the late application host are required.
-    for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost"]) {
+    for (const missing of ["platformInputNotices", "runtimeSwitching", "applicationHost", "turnFailureClaims"]) {
       expect(() => requireProcessRunSupervisorInput({ ...complete, [missing]: undefined } as never)).toThrow("Complete ProcessRunSupervisor input");
     }
   });

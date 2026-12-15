@@ -11,6 +11,8 @@ import type {
   ApplicationAgentToolCaller,
   ApplicationAgentToolContext,
   ApplicationComputer,
+  ApplicationAgentSwitchResult,
+  ApplicationAgentContinueResult,
 } from "@autobyteus/application-sdk-contracts";
 import {
   ApplicationAgentEventStreamSubscribeError,
@@ -105,6 +107,8 @@ export class ApplicationHandlerContextFactory {
       reopen: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "reopen", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding>,
       shutDownIfIdle: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "shutDownIfIdle", input: { bindingId } }) as ReturnType<ApplicationAgentExecution["shutDownIfIdle"]>,
       delete: async (bindingId) => { await this.input.invokeContextCapability({ capability: "agentExecution", operation: "delete", input: { bindingId } }); },
+      switchModel: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "switchModel", input }) as Promise<ApplicationAgentSwitchResult>,
+      continueTurn: async (input) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "continueTurn", input }) as Promise<ApplicationAgentContinueResult>,
       get: async (bindingId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "get", input: { bindingId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,
       list: async (filter) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "list", input: filter ?? null }) as Promise<Array<ApplicationAgentBinding | ApplicationAgentTeamBinding>>,
       findByLaunchRequestId: async (launchRequestId) => this.input.invokeContextCapability({ capability: "agentExecution", operation: "findByLaunchRequestId", input: { launchRequestId } }) as Promise<ApplicationAgentBinding | ApplicationAgentTeamBinding | null>,

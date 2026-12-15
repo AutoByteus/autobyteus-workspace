@@ -1,0 +1,70 @@
+# API-04 verify Tue Dec 15 08:08:42 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env CI=true npm_config_store_dir=/Users/normy/Library/pnpm/store npm_config_child_concurrency=1 npm_config_workspace_concurrency=1 bash /private/tmp/ab844-api.qVaOwy/sdk-proof
+*** Verify step 0
+runner's npm: 10.9.8
+Ran 11 tests in 6.732s
+OK
+the publish job's npm: 11.21.3
+Ran 11 tests in 8.151s
+OK
+*** Verify step 1
+*** Verify step 2
+*** Verify step 3
+# pass 15
+# fail 0
+# skipped 0
+# pass 54
+# fail 0
+# skipped 0
+      Tests  14 passed (14)
+# pass 126
+# fail 0
+# skipped 0
+# pass 13
+# fail 0
+# skipped 0
+*** Verify step 4
+*** Verify step 5
+[verify-packed] packing the four packages at 0.4.2
+[verify-packed] npm: installing the devkit into an empty folder
+[verify-packed] npm: create a starter with the installed devkit
+[verify-packed] npm: installing the starter
+[verify-packed] npm: typecheck and test
+[verify-packed] npm: a type error fails build
+[verify-packed] npm: pack (no AutoByteus installation)
+[verify-packed] npm: validate --target package (no AutoByteus installation)
+[verify-packed] npm: release
+[verify-packed] pnpm 10.28.2: installing the devkit into an empty folder
+[verify-packed] pnpm 10.28.2: create a starter with the installed devkit
+[verify-packed] pnpm 10.28.2: installing the starter
+[verify-packed] pnpm 10.28.2: typecheck and test
+[verify-packed] pnpm 10.28.2: a type error fails build
+[verify-packed] pnpm 10.28.2: pack (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 10.28.2: release
+[verify-packed] pnpm 11.29.1: installing the devkit into an empty folder
+[verify-packed] pnpm 11.29.1: create a starter with the installed devkit
+[verify-packed] pnpm 11.29.1: installing the starter
+[verify-packed] pnpm 11.29.1: typecheck and test
+[verify-packed] pnpm 11.29.1: a type error fails build
+[verify-packed] pnpm 11.29.1: pack (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 11.29.1: release
+[verify-packed] pnpm 12.29.0: installing the devkit into an empty folder
+[verify-packed] pnpm 12.29.0: create a starter with the installed devkit
+[verify-packed] pnpm 12.29.0: installing the starter
+[verify-packed] pnpm 12.29.0: typecheck and test
+[verify-packed] pnpm 12.29.0: a type error fails build
+[verify-packed] pnpm 12.29.0: pack (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: validate --target package (no AutoByteus installation)
+[verify-packed] pnpm 12.29.0: release
+[verify-packed] the packed packages at 0.4.2 install, create a starter, typecheck, test, pack, validate and release
+*** Verify step 6
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-backend-sdk@0.4.2
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-devkit@0.4.2
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-frontend-sdk@0.4.2
+npm notice Publishing to https://registry.npmjs.org/ with tag latest and public access (dry-run)
++ @autobyteus/application-sdk-contracts@0.4.2
+# exit 0

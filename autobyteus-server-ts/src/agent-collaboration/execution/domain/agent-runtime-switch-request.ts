@@ -1,11 +1,12 @@
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import type { AgentRunInputOptions } from "../../../agent-execution/input/agent-run-input-contract.js";
 import type { RuntimeSwitchCause } from "../../../run-history/store/agent-run-metadata-types.js";
+import type { PendingSwitchRule } from "../../../run-history/domain/runtime-selection-rule.js";
 import type { RuntimeKind } from "../../../runtime-management/runtime-kind-enum.js";
 
 /**
  * An in-place runtime switch of one agent of a live run (autobyteus-646 R-1; autobyteus-83): the launch it continues on,
- * why (stored with its pending switch, R-7), and the continue message posted to it as a system input (C-5). It is
+ * why (stored with its pending switch, R-7), and the continue message posted to it as a system input (C-5), if any. It is
  * automatic when it carries a cause (Model Routing's choice) and a person's when it carries none (the card's "Switch
  * and continue").
  */
@@ -15,7 +16,10 @@ export type AgentRuntimeSwitchRequest = Readonly<{
   launch: Readonly<{ runtimeKind: RuntimeKind; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> | null }>;
   /** Why Model Routing switched; `null` for a person's switch (its marker reads "Model changed …", its launch source is `settings`). */
   cause: RuntimeSwitchCause | null;
-  notice: AgentInputUserMessage;
+  /** Default `refuse`. With `re_edit` a pending switch is changed, while the agent's launch is still `from` (autobyteus-844). */
+  pendingSwitch?: PendingSwitchRule;
+  /** `null`: the switch alone, nothing posted; the agent's next input applies it (autobyteus-844). */
+  notice: AgentInputUserMessage | null;
   /** Passed to the post unchanged: the observer that publishes the continue notice once forwarded (R-10). */
   postOptions?: AgentRunInputOptions;
 }>;
@@ -39,3 +43,7 @@ export type AgentRuntimeSwitchOutcome =
 
 /** How a notice post to one agent of a live root ended (autobyteus-83): taken by the agent's run, or not, with the node's words. */
 export type NoticePostOutcome = Readonly<{ accepted: true }> | Readonly<{ accepted: false; reason: string }>;
+
+/** An input post's result as a notice post's outcome. */
+export const noticePostOutcomeOf = (result: Readonly<{ accepted: boolean; message?: string | null; code?: string | null }>): NoticePostOutcome =>
+  result.accepted ? { accepted: true } : { accepted: false, reason: result.message ?? result.code ?? "not accepted" };

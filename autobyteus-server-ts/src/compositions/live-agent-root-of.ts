@@ -1,5 +1,5 @@
 import type { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
-import type { NoticePostOutcome } from "../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
+import { noticePostOutcomeOf, type NoticePostOutcome } from "../agent-collaboration/execution/domain/agent-runtime-switch-request.js";
 import type { AgentInputTarget } from "../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { LiveAgentRoot } from "../agent-collaboration/execution/services/live-agent-roots.js";
 import { presentAsNoticePostOptions } from "../agent-execution/input/post-as-notice.js";
@@ -29,7 +29,7 @@ const agentRootActions = (root: StandaloneAgentRunRoot, launchChanged: LaunchCha
   switchAgentRuntime: switchReportingTo(root, launchChanged),
   postNotice: async (_agentRunId, notice) => {
     const posted = await root.postAgentUserMessage({ message: notice, postOptions: presentAsNoticePostOptions(notice) });
-    if (posted.kind === "posted") return posted.post.accepted ? { accepted: true } : { accepted: false, reason: posted.post.message ?? posted.post.code ?? "not accepted" };
+    if (posted.kind === "posted") return noticePostOutcomeOf(posted.post);
     return { accepted: false, reason: posted.kind === "refused" ? posted.refusal.message : posted.kind };
   },
 });
@@ -37,10 +37,8 @@ const agentRootActions = (root: StandaloneAgentRunRoot, launchChanged: LaunchCha
 /** A Team root: the same two things for one of its members, as the root's own commands. */
 const teamRootActions = (root: RootTeamRun, launchChanged: LaunchChanged): RootActions => ({
   switchAgentRuntime: switchReportingTo(root, launchChanged),
-  postNotice: async (agentRunId, notice) => {
-    const result = await root.executeAgentCommand(agentRunId, { kind: "post_message", message: notice, postOptions: presentAsNoticePostOptions(notice) });
-    return result.accepted ? { accepted: true } : { accepted: false, reason: result.message ?? result.code ?? "not accepted" };
-  },
+  postNotice: async (agentRunId, notice) => noticePostOutcomeOf(
+    await root.executeAgentCommand(agentRunId, { kind: "post_message", message: notice, postOptions: presentAsNoticePostOptions(notice) })),
 });
 
 const switching = (actions: RootActions): LiveAgentRoot => ({ switchAgentRuntime: actions.switchAgentRuntime });

@@ -1,0 +1,16 @@
+# API-10 main-probe probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+import fs from 'node:fs';
+it('844 main product picker from the same Studio node reading', async () => {
+  const {def,report,pick}=JSON.parse(fs.readFileSync(process.env.R+'/reading.json','utf8'));
+  const failed={ runtimeKind:'codex_app_server', llmModelIdentifier:'gpt-5.6-luna' };
+  runtimes.mockResolvedValue(report);
+  suggestion.mockResolvedValue(pick);
+  const wrapper = mount(TurnFailureSwitchPicker, {props:{ agentDefinitionId:def,failed,submitting:false },attachTo:document.body});
+  await flushPromises();
+  expect(suggestion).toHaveBeenCalledExactlyOnceWith(def,failed);
+  expect(wrapper.get('[data-testid="turn-failure-suggested-chip"]').text()).toBe('Suggested');
+  console.log("MAIN",wrapper.get('[data-test="chat-model-trigger"]').text(),JSON.stringify(pick));
+  await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger("click");
+  expect(wrapper.emitted("submit")![0][0]).toMatchObject(pick);
+  wrapper.unmount();
+});

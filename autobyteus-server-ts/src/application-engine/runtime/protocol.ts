@@ -19,6 +19,8 @@ import type {
   ApplicationStorageContext,
   ApplicationAgentToolCaller,
   ApplicationAgentToolResult,
+  ApplicationAgentSwitchModelInput,
+  ApplicationAgentContinueTurnInput,
 } from "@autobyteus/application-sdk-contracts";
 
 export const APPLICATION_ENGINE_NOTIFICATION_METHOD = "application.notification" as const;
@@ -115,6 +117,8 @@ export type ApplicationWorkerContextCapabilityInput =
   | { capability: "agentExecution"; operation: "terminate"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "reopen"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "shutDownIfIdle"; input: { bindingId: string } }
+  | { capability: "agentExecution"; operation: "switchModel"; input: ApplicationAgentSwitchModelInput }
+  | { capability: "agentExecution"; operation: "continueTurn"; input: ApplicationAgentContinueTurnInput }
   | { capability: "agentExecution"; operation: "delete"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "get"; input: { bindingId: string } }
   | { capability: "agentExecution"; operation: "list"; input: ApplicationAgentBindingListFilter | null }

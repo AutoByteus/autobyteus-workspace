@@ -1,0 +1,37 @@
+# API-10 bound Tue Dec 15 07:58:48 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy/lr; env -i bash /private/tmp/ab844-api.qVaOwy/lr-run routing tests/e2e/page/probe.e2e.test.ts
+16b7173c37718c96fc4f00def3a4e02078dba7858f8da32d8f7a8a8e892578f6  /private/tmp/ab844-api.qVaOwy/lr/release/lead-radar-1.2.2.tar.gz
+Built server: /private/tmp/ab844-api.qVaOwy/check/autobyteus-server-ts, suite tests/e2e/page/probe.e2e.test.ts
+
+ RUN  v3.2.7 /private/tmp/ab844-api.qVaOwy/lr
+
+(node:38720) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+ROUTING true ROUTER_NOT_SET
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+START {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT"],"actions":0,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+FAILED {"runtime":"codex_app_server","working":false,"ended":true,"entries":["USER_MESSAGE","AGENT_TEXT","USER_MESSAGE","TURN_FAILURE"],"actions":1,"refusal":[]}
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+CARD Codex App Server usage limit reached Resets at 11:00 AM Switch the model, or continue after the reset. Continue Switch model Show the runtime’s message
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+RELOAD identical failure
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+OPTIONS [ 'autobyteus' ] autobyteus
+
+stdout | tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar
+BOTH {"runtimeKind":"autobyteus","llmModelIdentifier":"lr-fixture:lmstudio@127.0.0.1:53607"} APP lr-fixture Suggested AutoByteus
+
+ ✓ tests/e2e/page/probe.e2e.test.ts > Lead Radar in Studio's web frontend > 844 - recover through Lead Radar 4879ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  08:58:49
+   Duration  27.35s (transform 63ms, setup 0ms, collect 77ms, tests 27.12s, environment 0ms, prepare 43ms)
+
+# exit 0

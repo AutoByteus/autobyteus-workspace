@@ -79,6 +79,17 @@ them as it uses the page's agent WebSocket. A refusal is `409 { code, message }`
 (`application-agent-communication/services/`) owns which history a page may read and the mapping; it reads history only
 through the execution scope's `history` port over `ApplicationRunAccess.runViews` and reaches the binding through the host.
 
+`GET …?version=2` adds the current model (nullable), failure facts and `NOTICE` entries (model change or
+continuation). Unversioned reads stay on the original shape. On the same Studio, phone and standalone routes:
+
+- `GET …/switch-options` reads runnable choices (optional `turn` query for a failure; optional suggestion).
+- `POST …/model` takes `{ from, to, turnId }`. A null turn means change for the next input, not a continuation.
+- `POST …/continue` takes `{ turnId }`. It claims the same failure as other clients, not a new user message.
+
+Use `member` for a Team member. Distinguish an operation's HTTP 200 result (`outcome` and nullable `reason`,
+including a stale or refused choice) from a route error. The [binding queue](./application_orchestration.md)
+coordinates the writes for page and backend callers alike.
+
 ## Concrete Examples
 
 | Scenario | Mechanism | What Happens |

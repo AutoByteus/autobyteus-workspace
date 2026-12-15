@@ -1,7 +1,12 @@
 import type {
   ApplicationAgentConversationEntry,
+  ApplicationAgentConversationEntryV2,
   ApplicationAgentStreamEvent,
+  ApplicationAgentTurnFailureFacts,
 } from "@autobyteus/application-sdk-contracts";
+
+type Entry = ApplicationAgentConversationEntry | ApplicationAgentConversationEntryV2;
+export type TurnFailure = ApplicationAgentTurnFailureFacts & { turnId: string; message: string };
 
 /** One step of the agent's activity: a tool call, named by the app (`describeStep`). */
 export type ActivityStep = { id: string; label: string; state: "running" | "done" | "failed" };
@@ -23,7 +28,8 @@ export type ChatItem = ChatItemOrigin & { id: string; at: string | null } & (
   | { kind: "agent"; text: string; streaming: boolean }
   | { kind: "activity"; turnId: string | null; steps: ActivityStep[]; open: boolean }
   | { kind: "note"; text: string; action: { label: string; run: () => void } | null }
-  | { kind: "error"; title: string; reason: string; retry: string | null }
+  | { kind: "notice"; label: string; text: string }
+  | { kind: "error"; title: string; reason: string; retry: string | null; failure?: TurnFailure }
   | { kind: "stopped" }
 );
 
@@ -49,11 +55,11 @@ const stepState = (outcome: string): ActivityStep["state"] =>
 
 /**
  * A history page as chat items: a person's messages, replies, the turn's tool calls folded into one activity per turn,
- * and a failed turn's reason with "Try again" (it sends the turn's message again). `firstPage`: the page starts the
+ * and a failed turn with its facts when available. `firstPage`: the page starts the
  * conversation, so its first person's message is the conversation's first.
  */
 export const historyToItems = (
-  entries: readonly ApplicationAgentConversationEntry[],
+  entries: readonly Entry[],
   presenters: AgentChatPresenters,
   firstPage: boolean,
 ): ChatItem[] => {
@@ -74,9 +80,14 @@ export const historyToItems = (
       const last = items[items.length - 1];
       if (last?.kind === "activity" && last.turnId === entry.turnId) last.steps.push(step);
       else items.push({ ...base, kind: "activity", turnId: entry.turnId, steps: [step], open: false });
+    } else if (entry.kind === "NOTICE") {
+      const changed = entry.notice === "MODEL_CHANGED";
+      items.push({ ...base, kind: "notice", label: changed ? "Agent runtime changed" : "Continued after an error",
+        text: changed ? entry.text : "" });
     } else {
       const description = presenters.describeError({ message: entry.message, during: "turn" });
-      items.push({ ...base, kind: "error", ...description, retry: lastUserText });
+      const failure = "failure" in entry ? { ...entry.failure, turnId: entry.turnId, message: entry.message } : undefined;
+      items.push({ ...base, kind: "error", ...description, retry: lastUserText, failure });
     }
   }
   return items;
@@ -89,13 +100,14 @@ export const historyToItems = (
 export class AgentChatModel {
   items: ChatItem[] = [];
   working = false;
+  switching = false;
   /** The live turn's number: a settle replaces the live items of the turns up to the one it read. */
   turn = 0;
 
   constructor(private readonly presenters: AgentChatPresenters) {}
 
   /** Replaces the stored part with the newest page; keeps live items of a later turn, local items and pending messages. */
-  settle(entries: readonly ApplicationAgentConversationEntry[], firstPage: boolean, settledTurn: number, earlier: ChatItem[] = []): void {
+  settle(entries: readonly Entry[], firstPage: boolean, settledTurn: number, earlier: ChatItem[] = []): void {
     const history = [...earlier, ...historyToItems(entries, this.presenters, firstPage)];
     const storedUsers = history.filter((item) => item.kind === "user").map((item) => item.kind === "user" ? item.text : "");
     const kept = this.items.filter((item) => {
@@ -177,7 +189,7 @@ export class AgentChatModel {
         this.endTurn();
         const retry = [...this.items].reverse().find((item) => item.kind === "user");
         this.items.push({ ...live, kind: "error", ...this.presenters.describeError({ message: event.message, during: "turn" }),
-          retry: retry?.kind === "user" ? retry.text : null });
+          retry: !this.switching && retry?.kind === "user" ? retry.text : null });
         return "turn_ended";
       }
       case "TURN_COMPLETED":

@@ -1,0 +1,21 @@
+# API-05 package Tue Dec 15 08:12:41 UTC 2026 Darwin arm64 Node v22.23.1 ef8b56b473 (check=2196a1ba56 + identical test) / Lead Radar 81d0c87; /private/tmp/ab844-api.qVaOwy; env -i env CI=true npm_config_store_dir=/Users/normy/Library/pnpm/store npm_config_child_concurrency=1 npm_config_workspace_concurrency=1 GOMAXPROCS=2 ELECTRON_CACHE=/Users/normy/Library/Caches/electron ELECTRON_BUILDER_CACHE=/Users/normy/Library/Caches/electron-builder bash /private/tmp/ab844-api.qVaOwy/desktop-proof
+ef8b56b473cd08822beafaf3cd44dbee41a5e313
+Repository artifact hygiene check passed.
+Licensing is consistent.
+Done in 10.8s using pnpm v10.28.2
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 52.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 29.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Done in 1.3s using pnpm v10.28.2
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+Mobile web assets written to /private/tmp/ab844-api.qVaOwy/mac/autobyteus-web/dist-mobile/public
+  • skipped macOS code signing  reason=identity explicitly is set to null
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+[terminal-runtime] ok: node-pty spawn probe
+Verified Prisma engines and packaged terminal
+# exit 0

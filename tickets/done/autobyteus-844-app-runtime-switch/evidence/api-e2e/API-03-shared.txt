@@ -1,0 +1,18 @@
+# API-03 shared probe source; 2196a1ba56, 81d0c87; Darwin arm64 Node 22; 2026-12-15
+#!/bin/bash
+set -e
+R=$(dirname "$0")
+cd "$R/check"
+load(){ uptime; ps -A -o comm | grep -Ec 'vitest|pnpm.cjs|nuxt' || :; }
+for pkg in agent-presentation collaboration-stream team-stream; do
+ load; "$R/run" API-03 "$pkg" pnpm -C autobyteus-$pkg-contracts test
+done
+for suite in applications/app-pages/application-agent-conversation applications/app-config/standalone-application-configuration runtime/runtime-switch/runtime-switch-members-built-server runtime/runtime-switch/runtime-switch-native-built-server run-events/turn-failure-continue-built-server; do
+ load
+ args=()
+ case $suite in
+ runtime*) args=(RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs");;
+ run-events*) args=(RUN_TURN_FAILURE_CONTINUE_E2E=1 USER="$(id -un)");;
+ esac
+ "$R/run" API-03 "${suite##*/}" env "${args[@]}" pnpm -C autobyteus-server-ts exec vitest run tests/e2e/$suite.e2e.test.ts --no-watch --reporter=verbose
+done

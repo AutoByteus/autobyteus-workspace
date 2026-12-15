@@ -30,7 +30,7 @@ export class TeamMemberRuntimeSwitch {
   async run(agentRunId: string, request: AgentRuntimeSwitchRequest): Promise<AgentRuntimeSwitchOutcome> {
     const member = this.dependencies.getTree().rootTeam.members.find((node) => node.agentRunId === agentRunId);
     if (!member) return { kind: "failed", reason: "it is not a configured member of this Team" };
-    if (!memberStillOn(member, request.from)) return { kind: "already_switched" };
+    if (!memberStillOn(member, request.from, request.pendingSwitch)) return { kind: "already_switched" };
     const validation = await this.dependencies.validator.validate({
       context: selectionContextFor({ ...member.launchConfiguration, ...(member.pendingRuntimeSwitch ? { pendingRuntimeSwitch: member.pendingRuntimeSwitch } : {}) },
         { runtimeKind: request.launch.runtimeKind }, "available"),
@@ -45,7 +45,7 @@ export class TeamMemberRuntimeSwitch {
     if (!stopped.accepted) return { kind: "failed", reason: stopped.message ?? stopped.code ?? "the member did not stop" };
     let committed;
     try {
-      committed = await this.dependencies.committer.commit({ memberAddress: member.address, from: request.from },
+      committed = await this.dependencies.committer.commit({ memberAddress: member.address, from: request.from, pendingSwitch: request.pendingSwitch },
         { runtimeKind: request.launch.runtimeKind, ...validation.selection, continuation: validation.continuation, ...(request.cause ? { cause: request.cause } : {}) });
     } catch (error) {
       if (error instanceof MemberAlreadySwitchedError) return { kind: "already_switched" };
@@ -54,6 +54,7 @@ export class TeamMemberRuntimeSwitch {
     const launch = committed.launchConfiguration;
     control.replaceSelection({ runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier, llmConfig: launch.llmConfig,
       platformAgentRunId: committed.platformAgentRunId, ...(committed.pendingRuntimeSwitch ? { pendingRuntimeSwitch: committed.pendingRuntimeSwitch } : {}) });
+    if (!request.notice) return { kind: "switched" };
     const posted = await this.dependencies.post(agentRunId, request.notice, request.postOptions);
     return posted.accepted ? { kind: "switched" }
       : { kind: "switched_not_posted", reason: `the continue message was not taken (${posted.message ?? posted.code ?? "not accepted"})` };
