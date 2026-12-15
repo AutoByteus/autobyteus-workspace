@@ -1,0 +1,60 @@
+# IMP-63 | 2026-12-15 macOS Node 22.23.1 pnpm 10.28.2 | autobyteus-771 IR-018 e56006fa49 (SR-034 ARCH-REV-022)
+E1 unit, ticket checkout. Temporary HOME per command, inherited PATH/USER/TMPDIR only, LANG=en_US.UTF-8; synthetic test app data and DB, no live gates. Raw /tmp/771ir18{build,asset,boot,unit}.
+Seven files from Solution Designer, retained byte-for-byte in d5cf43c736 (shasum -c /tmp/771ir18approved). Additional unit guards e56006fa49.
+pnpm -C autobyteus-application-sdk-contracts build
+> @autobyteus/application-sdk-contracts@0.5.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-limit/autobyteus-application-sdk-contracts
+> tsc -p tsconfig.build.json
+Exit 0. Output identical to prior SDK contracts dist; prepared backend and frontend SDK dependencies reused.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts --no-watch
+ ✓ tests/unit/built-in-agents/built-in-agent-bootstrapper.test.ts (10 tests) 134ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  18:11:13
+   Duration  3.58s (transform 1.81s, setup 126ms, import 2.82s, tests 134ms, environment 0ms)
+Model Router: resolved definition has CONFIGURED scope and exactly the two expected names. Both installed SKILL.md files match source. Repeat startup with one changed, one missing and an obsolete skill directory; exact mirror restored.
+pnpm -C autobyteus-server-ts exec vitest run tests/unit/model-routing/ tests/unit/built-in-agents/built-in-agent-templates.test.ts tests/unit/agent-definition/internal-agents.test.ts tests/unit/skills/services/skill-catalog-one-per-name.test.ts tests/unit/skills/services/skill-service-all-installed-scope.test.ts tests/unit/agent-execution/backends/shared/skills/ tests/unit/agent-execution/skills/ --no-watch
+ ✓ tests/unit/agent-execution/backends/shared/skills/run-workspace-skills.test.ts (9 tests) 219ms
+ ✓ tests/unit/model-routing/switch-records-and-launch-history.test.ts (6 tests) 183ms
+ ✓ tests/unit/model-routing/model-router.test.ts (19 tests) 45ms
+ ✓ tests/unit/model-routing/routing-decision-log.test.ts (6 tests) 83ms
+ ✓ tests/unit/model-routing/switch-proposals.test.ts (23 tests) 92ms
+ ✓ tests/unit/agent-execution/backends/shared/skills/workspace-skill-materializer-collision-policy.test.ts (8 tests) 27ms
+ ✓ tests/unit/skills/services/skill-service-all-installed-scope.test.ts (9 tests) 89ms
+ ✓ tests/unit/skills/services/skill-catalog-one-per-name.test.ts (11 tests) 77ms
+ ✓ tests/unit/model-routing/model-router-tools.test.ts (5 tests) 67ms
+ ✓ tests/unit/agent-execution/backends/shared/skills/workspace-skill-materializer.test.ts (16 tests) 64ms
+ ✓ tests/unit/model-routing/usage-limit-router-deadline.test.ts (2 tests) 46ms
+ ✓ tests/unit/model-routing/model-router-agent.test.ts (9 tests) 28ms
+ ✓ tests/unit/model-routing/fallback-chooser.test.ts (10 tests) 18ms
+ ✓ tests/unit/model-routing/runtime-switch-request.test.ts (8 tests) 15ms
+ ✓ tests/unit/agent-definition/internal-agents.test.ts (7 tests) 8ms
+ ✓ tests/unit/model-routing/person-switch-recorder.test.ts (4 tests) 14ms
+ ✓ tests/unit/model-routing/model-routing-settings.test.ts (9 tests) 9ms
+ ✓ tests/unit/model-routing/routing-request-queue.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/conversation-switch-options.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/propose-runtime-and-model-and-records.test.ts (5 tests) 7ms
+ ✓ tests/unit/model-routing/model-routing-sessions.test.ts (4 tests) 6ms
+ ✓ tests/unit/model-routing/start-window.test.ts (9 tests) 4ms
+ ✓ tests/unit/agent-execution/skills/agent-run-apply-definition-skills.test.ts (2 tests) 4ms
+ ✓ tests/unit/built-in-agents/built-in-agent-templates.test.ts (2 tests) 3ms
+ Test Files  24 passed (24)
+      Tests  193 passed (193)
+   Start at  18:11:23
+   Duration  12.26s (transform 3.22s, setup 895ms, import 7.71s, tests 1.12s, environment 1ms)
+Template, both request notice paths, internal visibility, catalog, scope, skill application and workspace checks. This is not a live router run.
+Isolated asset copy (not a release build):
+set -e
+temp=$(mktemp -d /tmp/771ir18asset.XXXXXX)
+cd autobyteus-server-ts
+mkdir -p "$temp/scripts" "$temp/src/built-in-agents"
+cp scripts/copy-build-assets.mjs "$temp/scripts/"
+cp -R src/built-in-agents/templates "$temp/src/built-in-agents/"
+env -i HOME="$temp" PATH="$PATH" TMPDIR="$TMPDIR" LANG=en_US.UTF-8 node "$temp/scripts/copy-build-assets.mjs"
+diff -qr src/built-in-agents/templates/model-router "$temp/dist/built-in-agents/templates/model-router"
+cd "$temp/dist/built-in-agents/templates/model-router"
+shasum -a 256 agent-config.json agent.md skills/*/SKILL.md
+f0cfc8e395d22d77f4fb0c7100a2a55b6ef5bab1ead73fe0bb31bb82f31b6417  agent-config.json
+95d9ef3e6ae783f62141fe86ee5aba3f03c4f8be25b5d94a4f3caf0ce055623c  agent.md
+5866712d112a5721ba91fb44fd28b39d8f8ec4470d170844cbaa2d8f9a04317b  skills/answer-runtime-request/SKILL.md
+2b59a48c29787331d540eb58071c540a7ebbfa93847837d5d0b081677532965d  skills/learn-routing-knowledge/SKILL.md
+Exit 0, no difference from template.

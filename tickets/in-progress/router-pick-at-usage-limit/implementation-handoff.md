@@ -6,9 +6,16 @@ Worktree `/Users/normy/autobyteus_org/autobyteus-worktrees/router-pick-at-usage-
 
 ## Upstream Artifact Package
 
-All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-033 (instruction decision after CRR-025; ARCH-REV-021 pass for DEC-032, after ARCH-REV-018 for DEC-031), including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
+All ticket files below are relative to this directory. Requirements and approved use cases: [requirements-doc.md](requirements-doc.md). Behaviour authority: [model-routing-contract.md](../../../docs/model-routing-contract.md). See [investigation-notes.md](investigation-notes.md), [solution-revision-record.md](solution-revision-record.md) through SR-034 (ARCH-REV-022 for DEC-034 after SR-033's instruction decision; ARCH-REV-021 pass for DEC-032, after ARCH-REV-018 for DEC-031), including DEC-022/023/024/025/026 and [design-spec.md](design-spec.md). Independent architecture review applied and passed: [design-review-report.md](design-review-report.md), [architecture-review-revision-record.md](architecture-review-revision-record.md) ARCH-REV-013 (SR-021/022; AR-027 resolved after ARCH-REV-012), building on ARCH-REV-010/011 and ARCH-REV-008. No separate UI package. [Code review](code-review-report.md) and [revision record](code-review-revision-record.md): CRR-013 passed IR-009 under DEC-026; CR-001–010 resolved. CRR-014 classified [API-REV-005](api-e2e-execution-coverage-report.md) F-771-05 as CR-011, a local instruction fix. No new architecture round for the instruction correction. DR N/A.
 
 ## Current Implementation Summary
+
+[IR-018](implementation-revision-record.md), **Large / High**, fb78d01af3..e56006fa49. [CRR-026](code-review-revision-record.md) passed IR-017. Founder DEC-034, [SR-034](design-spec.md), [ARCH-REV-022](architecture-review-revision-record.md) pass, no new finding, DR N/A. [API-REV-011](api-e2e-execution-coverage-report.md) UL-16/31/23 evidence is on SR-033, not this new skill path.
+
+- d5cf43c736 preserves all seven Solution Designer files as reviewed. The short built-in agent.md directs start and switch requests to answer-runtime-request, and learning with the user to learn-routing-knowledge. The request names its skill and keeps SR-033's ordered instructions. No tools or proposal logic changed. The config uses CONFIGURED with exactly those two skills. The existing build asset copy and startup mirror install them; configured names resolve through the existing catalog. Earlier AR-026/028/034/037 are already implemented (switch-proposals-binding, strict notice schema, asking line with askUntil, runtimes tool description).
+- e56006fa49 adds unit coverage for installation and refresh, including stale, missing and extra files, and checks both notice paths name the skill. No platform access to router knowledge, change to run history or migration. As approved, the two names also appear to ALL_INSTALLED agents and on the Skills page. Both descriptions identify the Model Router.
+
+### IR-017 (prior)
 
 [IR-017](implementation-revision-record.md), **Large / High**, 5fba9907eb..aec677fac3. [CRR-024](code-review-revision-record.md) passed IR-016. [API-REV-010](api-e2e-execution-coverage-report.md) confirmed CR-014 live but found F-771-09. [CRR-025](code-review-report.md) reopened CR-012 High as Design Impact. Solution Designer decided [SR-033](design-spec.md#sr-033--crr-025-f-771-09-recording-is-its-own-required-step): instruction change only, unchanged acceptance. ARCH-REV-021 retained, no new architecture round, DR N/A.
 
@@ -285,6 +292,10 @@ CRR-023 Local Fix for API-REV-009 F-771-08, CR-014, after CRR-022. Base 1aa6a80e
 
 SR-033 after CRR-025, F-771-09 / API-REV-010, CR-012 reopened. Base 5fba9907eb. Large / High retained. Prior live reproduction API-04R10-sonnet.log ls16 (journal lesson found but not saved). Catalog: llm-providers (runtime notices), agent-definitions (built-in template), run-events (cold switch acceptance); no change to tools, inputs or lifecycle. Searched the procedure wording, buildRuntimeRequestText, expectRequestProcedure and checkCold. Needs Update: model-router-tools template guard, model-routing-fixtures shared notice guard used by model-router and runtime-switch-request tests. Still Valid: built-in bootstrap/template, other model-routing tests and checkCold (unchanged; API/E2E runs UL-16/31). No removal/replacement. Red against old wording, then focused unit suites and both type gates, catalog, licensing, hygiene and cycles.
 
+### IR-018 impact plan — 2026-12-15 (before implementation)
+
+SR-034 DEC-034, ARCH-REV-022, Large / High. Reviewed seven designer edits on fb78d01af3 including UL-03/23. Catalog: llm-providers (template and notices), agent-definitions (bootstrapper and internal identity), skills (catalog, scope, workspace), run-events (live acceptance). No new tools or owner APIs. Searched model-router, MODEL_ROUTER_AGENT_DEFINITION_ID, the old section, the two names, expectRequestProcedure, coldCall/checkCold and configured skill paths. Needs Update: designer's template guards plus UL-03/23; strengthen both notice guards and bootstrapper coverage of real installed skills. Still Valid: other built-in, routing, skill, internal visibility and collaboration tests, no change to migration or tools. No removals. Build contracts, run focused suites and type/repository gates. API/E2E owns built UL-03, UL-16/31 cold and UL-23. Preserve the reviewed edits as supplied.
+
 ## Checks Run
 
 2026-12-15. All commands from worktree except as marked, environment as above. Evidence relative to `evidence/`. The '*.log' excerpts include exact commands or selections, counts and local raw log locations. Earlier iterative slices superseded by final runs below.
@@ -352,6 +363,10 @@ SR-033 after CRR-025, F-771-09 / API-REV-010, CR-012 reopened. Base 5fba9907eb. 
 | IMP-60 | type gates, project guards, ticket cycles | 69e2f9795e | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-60-gates.log |
 | IMP-61 | focused Vitest (3 files red, 18 green) | 5fba9907eb → aec677fac3 | SR-033 CR-012, template and both notice paths | 3 expected failures then 140 passed | IMP-61-record-lessons.log |
 | IMP-62 | type gates, project guards, ticket cycles | aec677fac3 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-62-gates.log |
+| IMP-63 | contracts build, asset copy and focused Vitest | d5cf43c736 + e56006fa49 | SR-034 skill installation, refresh, request, catalog, scope, workspace | exact copy, 10 bootstrapper + 193 other passes (25 files total) | IMP-63-router-skills.log |
+| IMP-64 | type gates, project guards, ticket cycles | e56006fa49 | type, catalog and boundary checks | both type baselines held; no new reciprocal pair | IMP-64-gates.log |
+
+IR-018: both prepared typecheck scripts ran serially at low priority under load. Production zero, unchanged test baselines. Same six cycle dispositions as IR-017. Nine files +134/−61; largest production file 62 nonempty lines, no delta >220. Target update not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. Use rebuilt hosts for the live reruns below.
 
 IR-017: both prepared typecheck scripts ran serially at low priority while load >20. Production zero, unchanged test baselines. Same six cycle dispositions as IR-016. Four files +24/−18; largest production file 61 nonempty lines, no delta >220. Target update not integrated. No repeat of UI/demo, codegen or full suites: no frontend/operation delta. Use rebuilt hosts for the live reruns below.
 
@@ -406,6 +421,8 @@ Build ordering: the initial final web typecheck overlapped the codegen prerequis
 
 ## Frontend Rendered-Result Check
 
+IR-018: Not Applicable. Agent instructions and packaged skill data only; the existing Skills page lists catalog entries without any presentation change.
+
 IR-017: Not Applicable. Agent-facing server instructions only, no visual change.
 
 IR-016: Not Applicable. Server router lifecycle only; no frontend change.
@@ -439,6 +456,8 @@ DEC-013, contract §§ 4–5 and design V1/W1/W3/W5. Used Nuxt dev on IPv4 loopb
 IR-002 IMP-13: on a disposable Nuxt page with a simulated task-Team binding under standalone parent, real activeContextStore and TurnFailureSwitchPicker, a local Apollo fixture returned a result only for agent_team/task-team, worker, turn1. At 720×340 inspected ASKING and the subsequent proposal; clicked Switch and continue. Both reads used task-team rather than parent. No UI layout change. Test-only page, server and home removed. This is not a two-node or live provider test.
 
 ## Downstream Coverage Hints / Suggested Scenarios
+
+IR-018: after source review, on rebuilt hosts verify UL-03 prompt catalog and rerun UL-16/31 cold and UL-23 (DEC-033 Sonnet 5.5, synthetic journals). Verify installed skill equality and actual use, journal search and lesson write, proposal and subsequent reading. Check the ordered trace: checkCold currently expects tool call zero to be the missing knowledge file. A SKILL.md read may now precede that miss. Distinguish such a read from skipping knowledge; preserve search, write and saved-lesson evidence. No change to checkCold here.
 
 IR-017: after targeted source review, rerun UL-16 and UL-31 cold on rebuilt hosts with Claude Sonnet 5.5 (DEC-033), synthetic indexed journals and unchanged checkCold. Verify the installed template and notice, successful search, matching lines, actual file write and saved lesson before proposing. Record call order including discovery. A qualifying miss returns to Solution Designer for the founder decision in SR-033.
 

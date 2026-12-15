@@ -21,6 +21,7 @@
 | IR-015 | CRR-021 after API-REV-008 | CR-012 reopened, F-771-07 | Local Fix | DEC-027/032/033, ARCH-REV-021 | Pass CRR-022 |
 | IR-016 | CRR-023 after API-REV-009 | CR-014, F-771-08 | Local Fix | MR-09, W18, SR-028 | [Pass](code-review-report.md) [CRR-024](code-review-revision-record.md), CR-014 resolved |
 | IR-017 | Solution Designer SR-033 after CRR-025 / API-REV-010 | CR-012 reopened, F-771-09 | Design Impact → instruction revision | DEC-026/027/032/033, ARCH-REV-021 | [Pass](code-review-report.md) [CRR-026](code-review-revision-record.md), CR-012 resolved in source |
+| IR-018 | Solution Designer SR-034 and ARCH-REV-022 | DEC-034, FU-003 folded into 771 | Approved solution revision | DEC-033/034, CRR-026 | Ready for targeted source review |
 
 ## Revision Entries
 
@@ -130,3 +131,9 @@
 - [CRR-024](code-review-revision-record.md) passed IR-016. [API-REV-010](api-e2e-execution-coverage-report.md) confirmed crash recovery but found F-771-09 ([ls16](evidence/API-04R10-sonnet.log)). [CRR-025](code-review-report.md) reopened CR-012 High as Design Impact: the lesson was used, not saved. Solution Designer [SR-033](solution-revision-record.md) retained agent-owned learning and the existing acceptance. ARCH-REV-021 retained; no new architecture round, DR N/A.
 - [Current handoff](implementation-handoff.md), 5fba9907eb..aec677fac3, UC-001/002, REQ-005, V32. Template agent.md and runtime-request-text now require a distinct file write after learning and before listing, including when no useful lesson was found. No platform enforcement or change to checkCold.
 - [IMP-61](evidence/IMP-61-record-lessons.log): three wording guards failed on old production then 140 passed. [IMP-62](evidence/IMP-62-gates.log): both type gates and repository checks. Large / High retained. Targeted review then cold UL-16/31 on Sonnet 5.5; a further qualifying miss is a founder question. No live run, merge or release.
+
+### IR-018 — Give each Model Router job a skill
+
+- [CRR-026](code-review-revision-record.md) passed IR-017; [API-REV-011](api-e2e-execution-coverage-report.md) covers SR-033. Solution Designer [SR-034](solution-revision-record.md), DEC-034, [ARCH-REV-022](architecture-review-revision-record.md) passed, no new finding, DR N/A. Large / High retained.
+- [Current handoff](implementation-handoff.md), fb78d01af3..e56006fa49. d5cf43c736 commits the designer's short template, two configured skills, runtime-request-text, template tests and UL-03/23 checks unchanged. e56006fa49 verifies both notice paths and an exact startup mirror through a second bootstrap. UC-001/002, V32, REQ-005. Catalog visibility to ALL_INSTALLED agents and Skills page as designed.
+- [IMP-63](evidence/IMP-63-router-skills.log): contracts built, exact asset copy, 203 tests passed. [IMP-64](evidence/IMP-64-gates.log): both type gates and repository checks. Targeted review then built UL-03, cold UL-16/31 and UL-23 on Sonnet 5.5. No live run, merge or release.
