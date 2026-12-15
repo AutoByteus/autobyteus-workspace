@@ -1,0 +1,13 @@
+# IMP-00-install | caeb1717ab | 2026-12-15T16:09:53Z | Linux aarch64, Node v22.23.5
+# iso env npm_config_store_dir=/root/.local/share/pnpm/store npm_config_offline=true corepack pnpm install --frozen-lockfile --ignore-scripts
+env -i scratch HOME=/tmp/leaf-116-Y60HZ4/home TMPDIR=/tmp/leaf-116-Y60HZ4/temp private loopback only, Corepack offline, pnpm 10.28.2
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+# Excerpt of /tmp/leaf-116-Y60HZ4/IMP-00-install.log: final totals, warnings and exit status.
+Progress: resolved 1664, reused 1660, downloaded 0, added 1664, done
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/applications/brief-studio/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/applications/computer-desk/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/autobyteus-application-devkit/dist/cli.js'
+ WARN  Failed to create bin at /home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/applications/socratic-math-teacher/node_modules/.bin/autobyteus-app. ENOENT: no such file or directory, open '/home/autobyteus/workspace/.codex/worktrees/definition-admission-package-leaf/autobyteus-application-devkit/dist/cli.js'
+
+Done in 36.4s using pnpm v10.28.2
+# exit 0
