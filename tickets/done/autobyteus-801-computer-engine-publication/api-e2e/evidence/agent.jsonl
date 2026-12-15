@@ -1,0 +1,45 @@
+{"at":"2026-12-15T17:30:32.280Z","event":"paths","data":"/private/tmp/a801w/autobyteus-server-ts/tests/.tmp/ag-GhQlxz","dataBytes":60,"sockets":["/private/tmp/a801w/autobyteus-server-ts/tests/.tmp/ag-GhQlxz/vm/c8ce75/c/ssh.sock.1234567890123456","/private/tmp/a801w/autobyteus-server-ts/tests/.tmp/ag-GhQlxz/vm/c8ce75/c/sock/docker.sock"],"bytes":[98,89],"limit":104}
+{"at":"2026-12-15T17:30:39.672Z","event":"runtime","rt":"claude_agent_sdk","model":"haiku"}
+{"at":"2026-12-15T17:31:13.837Z","event":"installed","ms":34120,"version":"1.0.0","ready":true,"state":"installed","records":[]}
+{"at":"2026-12-15T17:31:15.551Z","event":"agent","type":"TOOL_EXECUTION_STARTED","ms":1620,"tool":"create_computer","timeout":false}
+{"at":"2026-12-15T17:31:15.571Z","event":"agent","type":"TOOL_EXECUTION_FAILED","ms":1640,"tool":"create_computer","timeout":false}
+{"at":"2026-12-15T17:31:18.314Z","event":"agent","type":"TURN_COMPLETED","ms":4383,"timeout":false}
+{"at":"2026-12-15T17:31:18.376Z","event":"turn","done":true,"err":false,"ms":4445,"timeout":false,"records":[]}
+{"at":"2026-12-15T17:31:18.376Z","event":"no ready guest","tailTypes":[{"type":"TOOL_EXECUTION_STARTED","ms":1620,"tool":"create_computer","timeout":false},{"type":"TOOL_EXECUTION_FAILED","ms":1640,"tool":"create_computer","timeout":false},{"type":"TURN_COMPLETED","ms":4383,"timeout":false}]}
+{"at":"2026-12-15T17:31:19.259Z","event":"remove","state":"notInstalled","records":[]}
+{"at":"2026-12-15T17:31:20.136Z","event":"stop","signal":"SIGTERM","exitCode":0,"signalCode":null,"tookMs":860}
+{"at":"2026-12-15T17:31:20.230Z","event":"cleanup","processes":0,"hostDockerCalls":[]}
+{"at":"2026-12-15T17:31:38.227Z","event":"paths","data":"/private/tmp/a801w/autobyteus-server-ts/tests/.tmp/ag-Ows6BG","dataBytes":60,"sockets":["/private/tmp/a801w/autobyteus-server-ts/tests/.tmp/ag-Ows6BG/vm/c8ce75/c/ssh.sock.1234567890123456","/private/tmp/a801w/autobyteus-server-ts/tests/.tmp/ag-Ows6BG/vm/c8ce75/c/sock/docker.sock"],"bytes":[98,89],"limit":104}
+{"at":"2026-12-15T17:31:43.167Z","event":"runtime","rt":"claude_agent_sdk","model":"haiku"}
+{"at":"2026-12-15T17:32:12.530Z","event":"installed","ms":29326,"version":"1.0.0","ready":true,"state":"installed","records":[]}
+{"at":"2026-12-15T17:32:13.921Z","event":"diagnostic","detail":"{\"invocation_id\":\"toolu_016GfxxpQKps16tBZ93Wfurp\",\"tool_name\":\"create_computer\",\"turn_id\":\"check801_cd984f322c5440a68e539bb806155195:turn:d79663af-4340-40a6-af73-ca0bcaae186f\",\"arguments\":{\"autobyteus\":{\"agentPackages\":[]}},\"occurred_at\":\"2026-12-15T17:32:13.921Z\"}"}
+{"at":"2026-12-15T17:32:13.922Z","event":"agent","type":"TOOL_EXECUTION_STARTED","ms":1276,"tool":"create_computer","timeout":false}
+{"at":"2026-12-15T17:32:13.930Z","event":"diagnostic","detail":"{\"invocation_id\":\"toolu_016GfxxpQKps16tBZ93Wfurp\",\"tool_name\":\"create_computer\",\"turn_id\":\"check801_cd984f322c5440a68e539bb806155195:turn:d79663af-4340-40a6-af73-ca0bcaae186f\",\"arguments\":{\"autobyteus\":{\"agentPackages\":[]}},\"error\":\"{\\\"error\\\":{\\\"code\\\":\\\"COMPUTER_ARGUMENT_INVALID\\\",\\\"message\\\":\\\"autobyteus.agentPackages must be a non-empty list of strings.\\\"}}\",\"occurred_at\":\"2026-12-15T17:32:13.930Z\"}"}
+{"at":"2026-12-15T17:32:13.931Z","event":"agent","type":"TOOL_EXECUTION_FAILED","ms":1285,"tool":"create_computer","timeout":false}
+{"at":"2026-12-15T17:32:16.539Z","event":"diagnostic","detail":"{\"invocation_id\":\"toolu_01AbYBTvtUcr4hzTEde8HW7w\",\"tool_name\":\"create_computer\",\"turn_id\":\"check801_cd984f322c5440a68e539bb806155195:turn:d79663af-4340-40a6-af73-ca0bcaae186f\",\"arguments\":{\"sharedFolders\":[]},\"occurred_at\":\"2026-12-15T17:32:16.539Z\"}"}
+{"at":"2026-12-15T17:32:16.541Z","event":"agent","type":"TOOL_EXECUTION_STARTED","ms":3894,"tool":"create_computer","timeout":false}
+{"at":"2026-12-15T17:32:16.666Z","event":"records","states":"cmp_97104874c0:starting","ms":4021}
+{"at":"2026-12-15T17:34:35.288Z","event":"agent","type":"TOOL_EXECUTION_SUCCEEDED","ms":142643,"tool":"create_computer","timeout":false,"computer":"cmp_97104874c0"}
+{"at":"2026-12-15T17:34:35.374Z","event":"records","states":"cmp_97104874c0:ready","ms":142729}
+{"at":"2026-12-15T17:34:36.417Z","event":"diagnostic","detail":"{\"invocation_id\":\"toolu_01MmNrwM9fTUo7NWDyypg68v\",\"tool_name\":\"run_in_computer\",\"turn_id\":\"check801_cd984f322c5440a68e539bb806155195:turn:d79663af-4340-40a6-af73-ca0bcaae186f\",\"arguments\":{\"computerId\":\"cmp_97104874c0\",\"argv\":[\"hostname\"]},\"occurred_at\":\"2026-12-15T17:34:36.417Z\"}"}
+{"at":"2026-12-15T17:34:36.417Z","event":"agent","type":"TOOL_EXECUTION_STARTED","ms":143772,"tool":"run_in_computer","timeout":false,"computer":"cmp_97104874c0"}
+{"at":"2026-12-15T17:34:36.491Z","event":"agent","type":"TOOL_EXECUTION_SUCCEEDED","ms":143846,"tool":"run_in_computer","timeout":true,"computer":"cmp_97104874c0"}
+{"at":"2026-12-15T17:34:37.422Z","event":"agent","type":"TURN_COMPLETED","ms":144777,"timeout":false}
+{"at":"2026-12-15T17:34:37.591Z","event":"turn","done":true,"err":false,"ms":144946,"timeout":false,"records":["cmp_97104874c0:ready"]}
+{"at":"2026-12-15T17:34:37.591Z","event":"reply","text":""}
+{"at":"2026-12-15T17:34:37.635Z","event":"guest","cid":"cmp_97104874c0","actual":"6ea7fe70f68d","modelKnewId":false,"modelKnewHostname":false}
+{"at":"2026-12-15T17:34:37.636Z","event":"viewer ready"}
+{"at":"2026-12-15T17:38:13.937Z","event":"screen","mode":"test RFB","typed":true}
+{"at":"2026-12-15T17:38:13.941Z","event":"records","states":"cmp_97104874c0:ready","ms":2}
+{"at":"2026-12-15T17:38:14.643Z","event":"diagnostic","detail":"{\"invocation_id\":\"toolu_01921FxWkizdPZkF6B1dirBz\",\"tool_name\":\"destroy_computer\",\"turn_id\":\"check801_cd984f322c5440a68e539bb806155195:turn:8cea253a-afcd-44ea-b67d-f3e8287a23cb\",\"arguments\":{\"computerId\":\"cmp_97104874c0\"},\"occurred_at\":\"2026-12-15T17:38:14.643Z\"}"}
+{"at":"2026-12-15T17:38:14.643Z","event":"agent","type":"TOOL_EXECUTION_STARTED","ms":704,"tool":"destroy_computer","timeout":false,"computer":"cmp_97104874c0"}
+{"at":"2026-12-15T17:38:14.745Z","event":"records","states":"cmp_97104874c0:removing","ms":806}
+{"at":"2026-12-15T17:38:14.881Z","event":"agent","type":"TOOL_EXECUTION_SUCCEEDED","ms":942,"tool":"destroy_computer","timeout":false,"computer":"cmp_97104874c0"}
+{"at":"2026-12-15T17:38:14.946Z","event":"records","states":"","ms":1007}
+{"at":"2026-12-15T17:38:15.483Z","event":"agent","type":"TURN_COMPLETED","ms":1544,"timeout":false}
+{"at":"2026-12-15T17:38:15.550Z","event":"turn","done":true,"err":false,"ms":1611,"timeout":false,"records":[]}
+{"at":"2026-12-15T17:38:15.550Z","event":"reply","text":""}
+{"at":"2026-12-15T17:38:15.550Z","event":"after destroy","records":[],"hostDockerCalls":[]}
+{"at":"2026-12-15T17:38:15.897Z","event":"remove","state":"notInstalled","records":[]}
+{"at":"2026-12-15T17:38:16.740Z","event":"stop","signal":"SIGTERM","exitCode":0,"signalCode":null,"tookMs":829}
+{"at":"2026-12-15T17:38:16.790Z","event":"cleanup","processes":0,"hostDockerCalls":[]}

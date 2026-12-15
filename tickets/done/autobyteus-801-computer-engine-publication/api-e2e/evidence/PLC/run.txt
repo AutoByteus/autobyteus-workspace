@@ -1,0 +1,9 @@
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-01 (AC-002, QR-001, QR-003, QR-004): a plain computer is ready in 30 s with a desktop browser and nothing else 5910ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-02 (AC-005): a command is stopped inside the computer at its limit; an earlier nohup job keeps running 2215ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-03 (AC-004, DS-005, DS-006): use keeps a computer; left alone for the idle time, the idle sweep removes it 381ms
+ ✓ tests/e2e/computers/plain-computer-live.e2e.test.ts > plain computers end to end (autobyteus-739) > PLC-04 (AC-004, DS-003; autobyteus-770 DS-006): at a node's start, the computers from before it are removed 4614ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:40:52
+   Duration  14.18s (transform 290ms, setup 166ms, import 215ms, tests 13.19s, environment 0ms)
+Remaining test-labeled containers: 0

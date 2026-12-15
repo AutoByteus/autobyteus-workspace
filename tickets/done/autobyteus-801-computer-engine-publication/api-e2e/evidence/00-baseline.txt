@@ -1,0 +1,6 @@
+== baseline 2026-12-15T17:24:57Z
+18:24  up 2 days, 11:13, 9 users, load averages: 36.20 23.74 23.65
+limactl: none
+15163 
+ls: /Users/normy/.lima: No such file or directory
+ls: /Users/normy/AutoByteus-Shared: No such file or directory

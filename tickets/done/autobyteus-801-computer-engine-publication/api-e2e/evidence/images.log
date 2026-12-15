@@ -1,0 +1,29 @@
+docker.io/autobyteus/chrome-vnc@sha256:665ba198007c7d93d33e2ba61918413f7abf10a611bfcb78aef0a96b7ee66247
+docker.io/autobyteus/autobyteus-server:1.5.17
+workspace packages in the image:
+@autobyteus+agent-presentation-contracts@file+autobyteus-agent-presentation-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+application-sdk-contracts@file+autobyteus-application-sdk-contracts/node_modules/@autobyteus/application-sdk-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+collaboration-stream-contracts@file+autobyteus-collaboration-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/agent-presentation-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/collaboration-stream-contracts
+@autobyteus+team-stream-contracts@file+autobyteus-team-stream-contracts/node_modules/@autobyteus/team-stream-contracts
+autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+copied /private/tmp/a801w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/a801w/autobyteus-application-sdk-contracts/dist
+copied /private/tmp/a801w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/a801w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/a801w/autobyteus-agent-presentation-contracts/dist
+copied /private/tmp/a801w/autobyteus-collaboration-stream-contracts/dist
+copied /private/tmp/a801w/autobyteus-team-stream-contracts/dist
+copied /private/tmp/a801w/autobyteus-ts/dist
+image sha256:854b5234117a33c395c232da1ce3a97ee17da272d20a6bef946b39b8192de506 entrypoint ["/usr/local/bin/entrypoint.sh"]
+node image built Tue Dec 15 18:44:37 CET 2026
+{
+  "version": "1.5.17-skl1"
+}
+{
+  "version": "1.5.17-skl2"
+}
+-rw-------@ 1 normy  wheel  2593616384 Dec 15 18:45 /private/tmp/a801/node-images.tar
+saved Tue Dec 15 18:45:45 CET 2026

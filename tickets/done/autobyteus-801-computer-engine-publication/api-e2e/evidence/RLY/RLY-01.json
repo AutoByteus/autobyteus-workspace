@@ -1,0 +1,15 @@
+{
+  "installed": {
+    "state": "installed",
+    "installedVersion": "1.0.0"
+  },
+  "seam": 1,
+  "loaded": [
+    "Loaded image: ab801/autobyteus-server:1.5.17-skl1",
+    "Loaded image: ab801/autobyteus-server:1.5.17-skl2"
+  ],
+  "image": {
+    "tag": "ab801/autobyteus-server:1.5.17-skl1",
+    "inspected": "sha256:7b2af1ed3e7cc286a5abe88a28d779a48927eded5805dbf48e469d0efd0d56fd arm64"
+  }
+}

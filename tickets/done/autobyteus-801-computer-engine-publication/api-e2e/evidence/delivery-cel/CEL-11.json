@@ -1,0 +1,22 @@
+{
+  "recordsAtOff": [
+    "cmp_4f0c0cd510:starting"
+  ],
+  "progressAtOff": {
+    "what": "desktop",
+    "doneBytes": 1048576,
+    "totalBytes": 100974777
+  },
+  "offMs": 3163,
+  "recordsWhenOffAnswered": [],
+  "createResult": {
+    "ok": false,
+    "code": "COMPUTER_REMOVED_WHILE_STARTING",
+    "message": "The computer was removed while it started: its application was stopped or removed it."
+  },
+  "refusedMs": 3163,
+  "recordsAfterRefusal": [],
+  "cleanupFailures": [],
+  "machineProcesses": [],
+  "hostDockerCalls": []
+}

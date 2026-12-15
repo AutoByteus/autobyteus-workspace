@@ -1,0 +1,11 @@
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-01: Install, an agent's plain computer, and the node images in the machine 194575ms
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-02 (AC-002): a computer With AutoByteus is ready, paired, offered the relay, with its package and folder 41321ms
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-03 (AC-002): a native turn on the computer's node is answered through the host's relay 1362ms
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-04 (AC-002, AC-003): the host's agent delegates to the imported agent and gets its file back 2218ms
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-05 (AC-003): no key or owner credential reached the computer; destroying it leaves no container, peer or record 7433ms
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-06 (AC-011): a kept computer With AutoByteus answers relayed turns across its stop and the node's restart 64110ms
+ ✓ tests/e2e/computers/computer-engine-relay-keyless-live.e2e.test.ts > computers With AutoByteus in the real Computer Engine, relayed to a scripted provider (autobyteus-27 API-13) > RLY-07: Remove deletes the machine and forgets the kept computer; the host's Docker was never called 3254ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  18:53:14
+   Duration  319.46s (transform 190ms, setup 160ms, import 101ms, tests 318.67s, environment 0ms)

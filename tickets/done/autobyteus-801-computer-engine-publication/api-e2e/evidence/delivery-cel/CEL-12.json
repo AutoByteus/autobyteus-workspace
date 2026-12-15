@@ -1,0 +1,21 @@
+{
+  "processesAtUpdate": [
+    "41495 /private/tmp/w801/autobyteus-server-ts/tests/.tmp/cel-977FBt/extensions/computer-engine/data/lima/bin/limactl hostagent --pidfile /private/tmp/w801/autobyteus-server-ts/tests/.tmp/cel-977FBt/vm/c8ce75/c/ha.pid --socket /private/tmp/w801/autobyteus-server-ts/tests/.tmp/cel-977FBt/vm/c8ce75/c/ha.sock --guestagent /private/tmp/w801/autobyteus-server-ts/tests/.tmp/cel-977FBt/extensions/computer-engine/data/lima/share/lima/lima-guestagent.Linux-aarch64.gz c",
+    "43979 /private/tmp/w801/autobyteus-server-ts/tests/.tmp/cel-977FBt/extensions/computer-engine/data/lima/bin/limactl stop c"
+  ],
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.2",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts",
+    "failureMessage": null
+  },
+  "log": [
+    "2026-12-15T17:15:05.788Z update: to 1.0.2 from https://127.0.0.1:63152/computer-engine-1.0.2-ea03916a.tar.gz",
+    "2026-12-15T17:15:05.794Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-15T17:15:05.798Z install: the virtual machine is kept: its programs did not change",
+    "2026-12-15T17:15:05.799Z update: computer-engine 1.0.2 installed"
+  ],
+  "records": [],
+  "hostDockerCalls": []
+}

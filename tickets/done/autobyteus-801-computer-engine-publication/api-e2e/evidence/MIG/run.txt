@@ -1,0 +1,6 @@
+ ✓ tests/e2e/computers/sandboxes-migration-live.e2e.test.ts > the upgrade from sandboxes, live (autobyteus-739 AC-010) > MIG-01: the first start removes the leftovers and keeps the results; a second start changes nothing 11242ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:41:08
+   Duration  11.99s (transform 127ms, setup 131ms, import 50ms, tests 11.28s, environment 0ms)
+Remaining test-labeled containers: 0

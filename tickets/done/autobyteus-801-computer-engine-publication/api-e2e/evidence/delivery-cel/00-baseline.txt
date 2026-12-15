@@ -1,0 +1,15 @@
+== baseline before the suites 2026-12-15T17:09:19Z
+18:09  up 2 days, 10:57, 9 users, load averages: 10.05 18.71 28.31
+node v22.23.1 pnpm 10.28.2
+limactl: 0
+VZ pids: 15163 
+attached disk images:
+image-path      : /System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/c3c3bec8bbcbf1e8dfc677d6c5a0eae524567fdf.asset/AssetData/Restore/043-54727-122.dmg
+~/.lima: ls: /Users/normy/.lima: No such file or directory
+~/AutoByteus-Shared: ls: /Users/normy/AutoByteus-Shared: No such file or directory
+    
+Dec 13 11:07:57 2026 .
+Dec 15 18:08:56 2026 ..
+Dec 8 07:36:12 2026 .token_seed
+worktree: 875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6 (v1.5.17), dist release-identity: {"version":"1.5.17"}
+package sha256: 8e2708aa27016ce9d91f8ebd70d36b21330729352049d1c591c4828b249800d9

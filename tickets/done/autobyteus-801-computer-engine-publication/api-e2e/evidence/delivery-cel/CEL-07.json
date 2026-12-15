@@ -1,0 +1,17 @@
+{
+  "item": {
+    "state": "installed",
+    "installedVersion": "1.0.1",
+    "ready": true,
+    "message": "Stopped: starts when a computer starts"
+  },
+  "log": [
+    "2026-12-15T17:14:49.876Z stop: not stopped in time (timed out after 3000 ms); stopping it by force",
+    "2026-12-15T17:14:49.920Z update: to 1.0.1 from https://127.0.0.1:63152/computer-engine-1.0.1-7d7a65bf.tar.gz",
+    "2026-12-15T17:14:49.943Z package verified: its SHA-256 matches the signed list of extensions",
+    "2026-12-15T17:14:49.951Z install: the virtual machine is kept: its programs did not change",
+    "2026-12-15T17:14:49.956Z update: computer-engine 1.0.1 installed"
+  ],
+  "nextReadyMs": 14670,
+  "hostDockerCalls": []
+}

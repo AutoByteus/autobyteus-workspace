@@ -24,8 +24,16 @@ Not in scope and not done (the founder authorized nothing else): no desktop or a
 - Handoff summary artifact: not applicable to a release request (no ticket branch, no product change). This report and `phase-b-test-report.md` are the hand-off.
 - Handoff summary status: `Updated` (this report)
 - Delivery revision record: `delivery-revision-record.md`
-- Current delivery revision ID: `DR-001`
-- Notes: `follow-ups.md` carries FU-801-01 to FU-801-06 for the Solution Designer to send.
+- Current delivery revision ID: `DR-002`
+- Notes: `follow-ups.md` records FU-801-01 through FU-801-07 sent by the Solution Designer to `/project_task_manager` on 2026-12-15.
+
+## DR-002 — Live Mac verification, 2026-12-15
+
+**The published engine worked on the tested Apple silicon account.** [API/E2E](api-e2e/api-e2e-execution-coverage-report.md) assessed confidence at 95% for this scope. The suites used the verified 1.0.0 files with local test-signed catalogs on a v1.5.17 build; DR-001 remains the public catalog and released app check. This supplements the original Phase B report without changing the release.
+
+- **Real Claude agent:** cold `create_computer` returned after 138.747 s without a 60 s timeout. The agent ran `hostname` (exit 0), reported the matching guest hostname and removed that computer. Both temporary Vitest probes failed, the second on reply extraction. The independent [journal](api-e2e/evidence/agent-answer.txt) and [transcript check](api-e2e/evidence/check-agent.txt) establish the result, not a passing harness.
+- **Suites:** Delivery’s CEL-01…13 + QR-001 passed 14/14 before transfer; API/E2E reused the logs and recorded 20 additional passes across PLC, MIG, RDC, DSK and RLY. Stock SKL was **not green**: SKL-01 omitted `missing: false` from its expected response after 792 (`b760e354e7`), so dependent setup failed. With [only that expectation corrected](api-e2e/evidence/probes/expectation.diff), the diagnostic copy [passed 12/12](api-e2e/evidence/SKLcheck/run.txt). No test or product fix here (FU-801-07).
+- **Limits and cleanup:** guest control via RFB worked; native-window computer-use and a clean-account install remain unproven. [API/E2E cleanup](api-e2e/evidence/cleanup.txt) and [CEL cleanup](api-e2e/evidence/delivery-cel/CEL-cleanup.json) show no test VM process or disk left. Delivery matched all 18 copied CEL files to the originals, then removed `/private/tmp/w801` and `/private/tmp/ab801s`.
 
 ## Initial Delivery Integration Refresh
 
@@ -61,13 +69,13 @@ Not in scope and not done (the founder authorized nothing else): no desktop or a
 | B folder sharing | `13-folder-sharing.txt` | AutoByteus-Shared shared read only: readable, write refused, nothing on the Mac | `Proven` for the shared root; the native "Add folder" picker `Not Proven` (not used) |
 | B stop and restart, Off and On, Remove, reinstall | `14-*` to `23-*`, `25-*` | all as documented; Remove 1.42 s; quit with a computer running left no process | `Proven` |
 | B cleanup | `27-final-cleanup-check.txt` | no `limactl`, no instance, no data root, no `~/.lima`, no `~/AutoByteus-Shared` | `Proven` |
-| B the live E2E suites named in the Task | none run | built-from-source node with a test-signed catalog; cannot test the published package (reasons in the test report) | `Not Proven`: not run; decision for the Solution Designer |
-| B the agent tool `create_computer` path | none run | needs a model run, a test-vault key and an agent definition | `Not Proven`: FU-801-06 |
+| B the live E2E suites named in the Task | `api-e2e/api-e2e-execution-coverage-report.md` | Mac suites and exceptions above | Sufficient for the requested scope; stock SKL failure FU-801-07 |
+| B the agent tool `create_computer` path | `api-e2e/evidence/agent.jsonl`, `agent-answer.txt` | cold create, command and removal on the same ID | `Proven` for this Claude client (FU-801-06) |
 | Clean-account install | none | the existing account is not proof of a clean-account install | `Not Proven`: stated, not tested |
 | Windows and Linux installs of the published package | none | Windows installs it automatically inside WSL on first start (FU-801-01) | `Not Proven` |
 
-- More evidence requested (from whom, what, result): `None`
-- User check needed: `No`. (Whether to run the live suites against the tagged package, and the clean-account install, are choices for the founder through the Solution Designer.)
+- More evidence requested: Solution Designer requested live suites; API/E2E supplied the evidence in DR-002.
+- User check needed: `No`.
 - User check reference, when needed: `None`
 - Re-verification after later re-integration: `Not needed`
 
@@ -170,6 +178,12 @@ Not used.
 - Delivery action required: `None`
 - Result and evidence: apps that support contract v4 (v1.5.16 and later, per the handoff's check; v1.5.17 seen here) now see the Computer Engine card; a node installs nothing unless its user (or, on a new Windows install, the first-start flow, FU-801-01) installs it.
 - Migration completion, validation, recovery, and rollout evidence, only when `Migration Required`: not applicable.
+
+## DR-002 archive checks
+
+- Release request, records only. Fast-forwarded `finalize/autobyteus-801-suite-results` from DR-001 (`a7ebaa88b0`) to `origin/personal` at `ce9c8dbcb1` (121 incoming commits). No local commits to merge, no overlap with this archive or `RELEASE.md` (guide revision `a7ebaa88b0`), no conflicts or shared lists. Nothing changed in the tested release tag or package. No affected cases in either direction; no live rerun or second publication.
+- Passed on Node 22.23.1: `pnpm -C autobyteus-web typecheck` and `pnpm -C autobyteus-server-ts typecheck` (zero production errors, unchanged test baselines), `pnpm -C autobyteus-web codegen:check`, `pnpm check:contract-dist`, web `guard:web-boundary`, `guard:localization-boundary`, `audit:localization-literals`, `python3 scripts/check_licensing.py`, `python3 scripts/check_repository_artifact_hygiene.py` and `pnpm check:test-catalog`.
+- All 103 API/E2E files matched the supplied bytes, including raw log whitespace. Directory scan with repository gitleaks rules and inspection of `agent.jsonl` found no secret. From `api-e2e/evidence/`, `node probes/check-agent.mjs` reproduced `check-agent.txt` offline. The DR-002 receipt records the strict module-cycle comparison, Secret Gate, exact pushed commit and checkout update.
 
 ## Verification Checks
 
