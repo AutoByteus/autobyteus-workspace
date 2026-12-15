@@ -206,11 +206,11 @@ try {
     await trigger.waitFor({ timeout: 60000 });
     await waitFor('router model label', async () => !/choose/i.test(await trigger.innerText()), 30000);
     const launch = (await trigger.innerText()).replace(/\s+/g, ' ').trim();
-    const nativeSelects = await page.locator(`${tid('model-routing-setup')} select`).count();
+    const nativeSelects = await page.locator(`${tid('model-routing-router-row')} select`).count();
     const status = await textOf(tid('model-routing-status')).catch(() => '');
     evidence.observations.setup = { launch, nativeSelects, status, switchChecked: await page.locator(tid('model-routing-switch')).getAttribute('aria-checked').catch(() => null) };
     assert(launch.endsWith('Antigravity CLI') && launch.length > 'Antigravity CLI'.length, `router launch shown in the model menu: ${launch}`);
-    assert(nativeSelects === 0, `no native select on Configuration (${nativeSelects})`);
+    assert(nativeSelects === 0, `no native select in the router launch row (${nativeSelects})`);
     assert(evidence.observations.setup.switchChecked === 'true', `switch: ${evidence.observations.setup.switchChecked}`);
     assert(!(await page.locator(tid('model-routing-decisions-inactive-note')).count()), 'no inactive note');
     // autobyteus-771: Model Routing and Auto-approve; the usage-limit switch is gone from the page and the status.
@@ -222,6 +222,22 @@ try {
       'auto-approve off by default on Alpha');
     assert(switches === 2 && evidence.observations.routingControls.usageLimitRow === 0, `routing controls: ${JSON.stringify(evidence.observations.routingControls)}`);
     assert(!('usageLimitSwitchEnabled' in statusNow), `status without usageLimitSwitchEnabled: ${Object.keys(statusNow).join(', ')}`);
+    const limit = page.locator(tid('model-routing-time-limit'));
+    const minutes = await limit.locator('option').allTextContents();
+    assert(minutes.length === 30 && minutes.every((value, i) => value === String(i + 1)), 'whole minute range 1–30');
+    assert(await limit.inputValue() === '10' && statusNow.timeLimitMinutes === 10, 'default ten-minute limit');
+    const readLimit = async node => (await gql(node, '{modelRoutingStatus}')).modelRoutingStatus.timeLimitMinutes;
+    const peerBefore = await readLimit(beta);
+    await limit.selectOption('20');
+    await waitFor('time limit saved', async () => await readLimit(alpha) === 20, 20000);
+    await openTab('setup');
+    await waitFor('saved limit in the reopened panel', async () => await limit.inputValue() === '20', 20000);
+    const peerAfter = await readLimit(beta);
+    evidence.observations.timeLimit = { default: statusNow.timeLimitMinutes, reopened: await limit.inputValue(), peerBefore, peerAfter };
+    assert(peerAfter === peerBefore, 'local time limit change did not affect the peer');
+    await shot('MRD-01-time-limit');
+    await limit.selectOption('10');
+    await waitFor('default restored', async () => await readLimit(alpha) === 10, 20000);
     await shot('MRD-01-setup');
   });
 

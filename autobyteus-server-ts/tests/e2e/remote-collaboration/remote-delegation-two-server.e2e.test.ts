@@ -4970,7 +4970,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const isPiece = (entry: Captured) => entry.method === "PUT" && /^\/rest\/remote\/received-files\/[0-9a-f]{64}\?/.test(entry.path);
     expect(captured.filter((entry) => !allowed.has(entry.path) && !isPiece(entry)).map((entry) => entry.path)).toEqual([]);
     const keysByKind: Record<string, string[]> = {
-      [PATHS.runs]: ["address", "delegatingRun", "delegator", "fromNodeId", "task", "toNodeId"],
+      [PATHS.runs]: ["address", "answerWithinMs", "delegatingRun", "delegator", "fromNodeId", "task", "toNodeId"],
       // 261: the discovery requests are the envelope only.
       [PATHS.availability]: ["fromNodeId", "toNodeId"],
       [PATHS.availableAgents]: ["fromNodeId", "toNodeId"],
@@ -5065,6 +5065,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
         }
       }
       const expectedKeys = [...keysByKind[kind]!];
+      if (kind === PATHS.runs) expect([40_000, 3_580_000]).toContain(body.answerWithinMs);
       if (kind === PATHS.runs && "launches" in body) expectedKeys.push("launches");
       if (kind === PATHS.runtimes && "runtime" in body) expectedKeys.push("runtime");
       expectedKeys.sort();

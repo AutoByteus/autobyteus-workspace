@@ -53,8 +53,9 @@
  *   UL-30  application-owned AGY quota: proposed Codex effort survives picker, switch and continuation.
  *   UL-24  pre-771 notice without details replays unchanged after a restart (V36).
  *   UL-16  live, gated separately: the Model Router on Claude Agent SDK (test vault) gets a real runtime request and answers
- *          from its "Runtime requests" instructions: `propose_runtime_and_model` within the default budget, a model from the request's usable
- *          list, a reason, and evidence of cold learning before the choice.
+ *          from its "Runtime requests" instructions: `propose_runtime_and_model` within the default budget, a model discovered through the tools,
+ *          a reason and evidence of cold learning before the choice. UL-31 uses the same live gate; run alone
+ *          with -t 'UL-31 ' for the live Team queue and memory-only exhaustion. DEC-033: Sonnet 5.5 only.
  *
  * Gate: RUN_USAGE_LIMIT_SWITCH_E2E=1. Prerequisite: `pnpm -C autobyteus-server-ts build` for this worktree. No
  * credentials. macOS/Linux. About 4 minutes. Run (in autobyteus-server-ts):
@@ -1315,7 +1316,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const runId = created.teamRunId as string;
     const ids = (await node.tree(runId)).rootTeam.members.map((member: Json) => member.agentRunId) as string[];
     expect(ids).toHaveLength(names.length);
-    return { runId, ids };
+    return { runId, ids, leadDefinition: nodes[0]!.ref };
   };
 
   it("UL-22 three Team failures share one busy router but have individual deadlines (V22)", async () => {
@@ -1568,6 +1569,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   const budgetOf = (request: string) => {
     expect(request).toContain("First read your saved routing knowledge as instructed.");
     expect(request).toContain("Then call list_available_agent_runtimes for this node");
+    expect(request).toContain("The full list omits settings.");
+    expect(request).not.toContain("knowledge.md");
     expect(request).not.toMatch(/Usable now|also blocked|Delegated from|no settings:|reasoning_effort/i);
     expect(request).not.toMatch(/Its launches in|Its earlier switches|task kinds used|chosen by the person/i);
     const time = request.split("\n")[0]!.match(/Answer within (?:(\d+) minutes?)? ?(?:(\d+) seconds?)?\.$/);
@@ -1578,19 +1581,33 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   // DEC-032. Use completed tool replies, not the presence of the tool name in the instructions.
   const discovery = (calls: Json[], launch: Json) => calls.flatMap((row, index) => {
     if (!/list_available_agent_runtimes$/.test(row.toolName)) return [];
-    const result = JSON.stringify(row.toolResult ?? "");
+    const result = typeof row.toolResult === "string" && row.toolStatus === "success" ? JSON.parse(row.toolResult) : row.toolResult;
+    const listed = (result?.agentRuntimes ?? []).flatMap((r: Json) =>
+      [...(r.models ?? []), ...(r.providers ?? []).flatMap((p: Json) => p.models ?? [])]);
+    const chosen = listed.find((m: Json) => m.id === launch.llmModelIdentifier);
+    const limited = listed.find((m: Json) => m.id === CODEX_MODEL);
     return [{ index, status: row.toolStatus, runtime: row.toolArgs?.runtime ?? null,
-      modelReturned: result.includes(launch.llmModelIdentifier), limitModelReturned: result.includes(CODEX_MODEL),
-      settingsReturned: result.includes("reasoning_effort") }];
+      modelReturned: Boolean(chosen), limitModelReturned: Boolean(limited),
+      exhausted: limited?.exhausted?.until ?? null, blocked: limited?.blocked?.until ?? null,
+      settingsReturned: (chosen?.settings ?? []).map((s: Json) => s.name) }];
   });
-  const checkDiscovery = (reads: ReturnType<typeof discovery>, launch: Json, proposed: number) => {
+  const checkDiscovery = async (reads: ReturnType<typeof discovery>, launch: Json, proposed: number, after: number) => {
     const succeeded = reads.filter(r => r.status === "success" && r.index < proposed);
     const full = succeeded.find(r => !r.runtime && r.limitModelReturned);
-    const focused = succeeded.find(r => r.runtime === launch.runtimeKind && r.modelReturned);
     expect(full, "read the node report before proposing").toBeDefined();
+    expect(full!.index, "read the file before listing").toBeGreaterThan(after);
+    // Inspect the model catalog independently: an empty choice does not mean the model has no settings.
+    const { providerModelCatalogSnapshots } = await session.gql(
+      "query($r:String!){providerModelCatalogSnapshots(runtimeKind:$r){llmModels{modelIdentifier configSchema}}}", { r: launch.runtimeKind });
+    const model = providerModelCatalogSnapshots.flatMap((s: Json) => s.llmModels)
+      .find((m: Json) => m.modelIdentifier === launch.llmModelIdentifier);
+    expect(model, "selected model in the live catalog").toBeDefined();
+    const settings = Object.keys(model.configSchema?.properties ?? {});
+    if (!settings.length) return;
+    const focused = succeeded.find(r => r.runtime === launch.runtimeKind && r.modelReturned);
     expect(focused, "read the selected runtime's models before proposing").toBeDefined();
     expect(focused!.index).toBeGreaterThan(full!.index);
-    if (launch.llmConfig?.reasoning_effort) expect(focused!.settingsReturned).toBe(true);
+    expect(focused!.settingsReturned).toEqual(expect.arrayContaining(settings));
   };
 
   const knowledge = "model-routing-knowledge.md";
@@ -1628,16 +1645,27 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     return earlier;
   };
 
+  // DEC-033: fail closed if the configured SDK alias does not actually resolve to Sonnet 5.5.
+  const openSonnet = async (seen: Json, freshReader = false): Promise<string> => {
+    const snapshots = (await session.gql('query{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier canonicalName}}}'))
+      .providerModelCatalogSnapshots as Json[];
+    const model = snapshots.flatMap(row => row.llmModels).find(row => row.canonicalName === "claude-sonnet-5-5");
+    expect(model, "DEC-033 requires Claude Sonnet 5.5").toBeDefined();
+    seen.routerModel = model.modelIdentifier;
+    seen.canonicalName = model.canonicalName;
+    // Changing only effort gives the reader a new conversation, keeping the same model and semantic memory.
+    const status = (await session.gql('mutation($m:String!,$c:JSON){setModelRouterLaunch(runtimeKind:"claude_agent_sdk",llmModelIdentifier:$m,llmConfig:$c)}',
+      { m: model.modelIdentifier, c: freshReader ? { reasoning_effort: "medium" } : null })).setModelRouterLaunch;
+    expect(status).toMatchObject({ enabled: true, active: true });
+    return (await session.gql("mutation{openModelRouterAgent}")).openModelRouterAgent as string;
+  };
+
   // V32 runs alone on an empty test-owned node. The journal and every actor are synthetic.
   it.skipIf(!LIVE_ROUTER)("UL-23 live router records and explains a journal lesson, then reads it before proposing (V32)", async () => {
-    const seen: Json = { acceptance: "instruction-based", teacher: "sonnet", reader: "haiku" };
+    const seen: Json = { acceptance: "instruction-based" };
     evidence["UL-23"] = seen;
     const earlier = await seedJournal(await definition("newsletter"), seen);
-    const openRouter = async (model: string) => {
-      await session.gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"claude_agent_sdk",llmModelIdentifier:$m)}', { m: model });
-      return (await session.gql("mutation{openModelRouterAgent}")).openModelRouterAgent as string;
-    };
-    const teacher = await openRouter("sonnet");
+    const teacher = await openSonnet(seen);
     const installed = await fs.readFile(path.join(node.root, "agents", "autobyteus-model-router", "agent.md"), "utf8");
     seen.templateInstalled = installed === await fs.readFile(path.join(SERVER_DIR, "src/built-in-agents/templates/model-router/agent.md"), "utf8");
     expect(seen.templateInstalled).toBe(true);
@@ -1658,7 +1686,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     // DEC-026: one response, no confirmation turn. Inspect the summary in each receipt for the actual lesson.
     expect(reply).toMatch(/sonnet/i);
     // A new conversation cannot get the lesson from the teacher's chat.
-    const reader = await openRouter("haiku");
+    const reader = await openSonnet(seen, true);
     expect(reader).not.toBe(teacher);
     seen.newConversation = true;
     const watch = await openStream(session, "agent", reader);
@@ -1699,23 +1727,17 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       );
       expect(read, "the fresh router read the saved lesson before proposing").toBeGreaterThanOrEqual(0);
       expect(proposed).toBeGreaterThan(read);
-      checkDiscovery(reads, record.to, proposed);
+      await checkDiscovery(reads, record.to, proposed, read);
       expect(record).toMatchObject({ chosenBy: "model_router", routerFailure: null, outcome: "switched" });
     } finally { stream.close(); watch.close(); }
   }, 1_300_000);
 
   it.skipIf(!LIVE_ROUTER)("UL-16 live router (W2): a Model Router on Claude Agent SDK answers a runtime request from its instructions, with propose_runtime_and_model, within the budget", async () => {
-    const claudeModels = ((await session.gql(`query{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier}}}`))
-      .providerModelCatalogSnapshots as Json[]).flatMap((snapshot) => (snapshot.llmModels as Json[]).map((entry) => entry.modelIdentifier as string));
-    const routerModel = claudeModels.find((id) => /haiku/i.test(id)) ?? claudeModels[0];
-    expect(routerModel, claudeModels.join(", ")).toBeTruthy();
-    await session.gql(`mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}`, { r: "claude_agent_sdk", m: routerModel });
-    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: true, active: true });
-    // The router's run exists before the limit, as on a node where it has already routed.
-    const routerRunId = (await session.gql(`mutation{openModelRouterAgent}`)).openModelRouterAgent as string;
-    const writer = await definition("writer");
     const cold: Json = {};
     evidence["UL-16-cold"] = cold;
+    const routerRunId = await openSonnet(cold);
+    const routerModel = cold.routerModel;
+    const writer = await definition("writer");
     const earlier = await seedJournal(writer, cold);
     expect(await readKnowledge()).toBe("");
     await node.setCodex("limit");
@@ -1748,7 +1770,10 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(search, "cold router searched work journals").toBeGreaterThanOrEqual(0);
     expect(write, "merged the lesson into semantic memory before proposing").toBeGreaterThan(search);
     expect(proposed).toBeGreaterThan(write);
-    checkDiscovery(reads, record!.to, proposed);
+    expect(cold.calls[0]).toMatchObject({ file: true, status: "error" });
+    expect(tools.slice(search, write).some(row => JSON.stringify(row.toolResult).includes(earlier)),
+      "the indexed journal was returned before recording").toBe(true);
+    await checkDiscovery(reads, record!.to, proposed, 0);
     expect(cold.saved).toMatch(/sonnet/i);
     expect(await node.metadata(runId)).toMatchObject({ runtimeKind: record!.to.runtimeKind, llmModelIdentifier: record!.to.llmModelIdentifier,
       launchSource: expect.objectContaining({ origin: "model_router" }) });
@@ -1758,4 +1783,58 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     cold.following = (await conversation(routerRunId)).slice(routerRows.length)
       .filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
   }, 1_600_000);
+
+  // V37'' and V52'': no artificial inference delay here. UL-25/26 cover the six-minute and expiry boundaries.
+  it.skipIf(!LIVE_ROUTER)("UL-31 two Team limits share a live Sonnet 5.5 router on an exhausted-only node", async () => {
+    const seen: Json = { turns: [] };
+    evidence["UL-31"] = seen;
+    const { runId, ids, leadDefinition } = await burstTeam(["lead", "editor"]);
+    const earlier = await seedJournal(leadDefinition, seen);
+    const router = await openSonnet(seen);
+    await session.gql("mutation{setModelRoutingAutoApprove(enabled:false)}");
+    expect(await readKnowledge()).toBe("");
+    await fs.writeFile(node.codexState, JSON.stringify({ mode: "limit", reported: false }));
+    const stream = await openStream(session, "agent-team", runId);
+    try {
+      ids.forEach(id => stream.send(id, "CASE:UL-31 Review the newsletter."));
+      const cards = async () => Promise.all(ids.map(id => proposalLines(id)));
+      const opened = await until(async () => {
+        const rows = await cards();
+        return rows.every(lines => lines.length) ? rows.map(lines => lines[0]!) : null;
+      }, "two openings");
+      seen.opened = opened;
+      const readCard = (row: Json) => readProposal({ kind: "agent_team", runId }, row.agentRunId, row.turnId);
+      for (const row of opened) expect((await readCard(row)).status).toBe("ASKING");
+      const ready = await until(async () => {
+        const rows = await cards();
+        return rows.every(lines => lines.at(-1)?.status === "ready") ? rows.map(lines => lines.at(-1)!) : null;
+      }, "two live decisions", 630_000);
+      seen.ready = ready;
+      for (const row of ready) {
+        expect(await readCard(row)).toMatchObject({ status: "READY", proposedBy: "model_router", routerFailure: null });
+        expect(await switchesOf(row.agentRunId)).toEqual([]);
+      }
+      const rows = await conversation(router);
+      const offsets = rows.flatMap((r: Json, i: number) =>
+        r.kind === "system_task_notification" && /^Runtime request rq_/.test(r.content ?? "") ? [i] : []);
+      expect(offsets).toHaveLength(2);
+      for (const [i, offset] of offsets.entries()) {
+        const calls = rows.slice(offset + 1, offsets[i+1]).filter((r: Json) => r.kind === "tool_call");
+        const proposed = calls.findIndex((r: Json) => /propose_runtime_and_model$/.test(r.toolName) && r.toolStatus === "success");
+        const answer = calls[proposed]!.toolArgs.choices[0];
+        const target = { runtimeKind: answer.runtime, llmModelIdentifier: answer.model };
+        const reads = discovery(calls, target);
+        const turn = { remaining: budgetOf(rows[offset]!.content!), reads, target, proposed,
+          calls: calls.map((r: Json) => ({ name: r.toolName, status: r.toolStatus, source: JSON.stringify(r.toolResult).includes(earlier) })) };
+        seen.turns.push(turn);
+        expect(target.llmModelIdentifier).not.toBe(CODEX_MODEL);
+        expect(reads.some(r => !r.runtime && r.exhausted && !r.blocked)).toBe(true);
+        await checkDiscovery(reads, target, proposed, i === 0 ? 0 : -1);
+      }
+      expect(seen.turns[1].remaining).toBeLessThan(seen.turns[0].remaining);
+      expect(seen.turns[0].calls.some((r: Json) => /search_memory$/.test(r.name) && r.status === "success")).toBe(true);
+      seen.saved = await readKnowledge();
+      expect(seen.saved.length).toBeGreaterThan(0);
+    } finally { stream.close(); }
+  }, 720_000);
 });
