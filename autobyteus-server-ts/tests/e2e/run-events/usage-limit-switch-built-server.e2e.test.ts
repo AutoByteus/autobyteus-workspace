@@ -1578,6 +1578,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
 
 
   const budgetOf = (request: string) => {
+    expect(request).toContain("Use your answer-runtime-request skill.");
     expect(request).toContain("First read your saved routing knowledge as instructed.");
     expect(request).toContain("Then call list_available_agent_runtimes for this node");
     expect(request).toContain("The full list omits settings.");
@@ -1672,6 +1673,26 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   };
 
   // V32 runs alone on an empty test-owned node. The journal and every actor are synthetic.
+  const proposedChoice = (row: Json) => {
+    if (!/propose_runtime_and_model$/.test(row.toolName) || row.toolStatus !== "success") return undefined;
+    const { runtime, model, settings, taskKind, reason } = row.toolArgs.choices[0];
+    return { runtime, model, settings, taskKind, reason };
+  };
+
+  // SR-034: Claude can invoke a configured skill or read its SKILL.md.
+  // Keep the observed order without saving file paths or tool responses.
+  const openedSkill = (row: Json) => {
+    if (row.toolStatus !== "success") return null;
+    const args = row.toolArgs;
+    for (const name of ["answer-runtime-request", "learn-routing-knowledge"]) {
+      if (/skill$/i.test(row.toolName) && args?.skill?.split(":").pop() === name) return name;
+      if (!/read|bash/i.test(row.toolName)) continue;
+      const source = args?.file_path ?? args?.path ?? args?.command;
+      if (typeof source === "string" && source.includes(name + "/SKILL.md")) return name;
+    }
+    return null;
+  };
+
   it.skipIf(!LIVE_ROUTER)("UL-23 live router records and explains a journal lesson, then reads it before proposing (V32)", async () => {
     const seen: Json = { acceptance: "instruction-based" };
     evidence["UL-23"] = seen;
@@ -1689,7 +1710,8 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const steps = await turn(teacher, "Please learn from earlier work in this node's work journals about the Marigold newsletter. "
       + "What runtime switch worked? Give me a brief summary. Use only this disposable node's journal and your semantic memory; no web or shell.");
     const reply = steps.filter(row => row.role === "assistant").map(row => row.content).join(" ");
-    seen.steps = steps.filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
+    seen.steps = steps.filter(row => row.kind === "tool_call")
+      .map(row => ({ name: row.toolName, status: row.toolStatus, skill: openedSkill(row) }));
     seen.summary = reply;
     const saved = await readKnowledge();
     seen.saved = { bytes: Buffer.byteLength(saved), topic: /marigold/i.test(saved), sonnet: /sonnet/i.test(saved) };
@@ -1729,6 +1751,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       const calls = rows.filter(row => row.kind === "tool_call");
       const trace = calls.map(row => ({
         name: row.toolName, status: row.toolStatus,
+        skill: openedSkill(row), choice: proposedChoice(row),
         namedFile: JSON.stringify(row.toolArgs).includes(knowledge),
         returnedLesson: /sonnet/i.test(JSON.stringify(row.toolResult)) && /marigold/i.test(JSON.stringify(row.toolResult)),
       }));
@@ -1754,13 +1777,16 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     const result = JSON.stringify(row.toolResult);
     const changed = file && row.toolStatus === "success" && (/write|edit/i.test(row.toolName)
       || /(?:>>?|\btee\b)\s*[^\n]*model-routing-knowledge\.md/.test(row.toolArgs?.command ?? ""));
-    return { name: row.toolName, status: row.toolStatus, file, changed, source: result.includes(earlier),
+    return { name: row.toolName, status: row.toolStatus, skill: openedSkill(row), choice: proposedChoice(row),
+      file, changed, source: result.includes(earlier),
       lesson: /Marigold/i.test(result) && /Sonnet/i.test(result) };
   };
   const checkCold = (calls: ReturnType<typeof coldCall>[], saved: string) => {
-    expect(calls[0]).toMatchObject({ file: true, status: "error" });
+    // SR-034a: the knowledge read need not be tool call zero.
+    const read = calls.findIndex(row => row.file && row.status === "error" && /read|bash/i.test(row.name));
+    expect(read, "attempted the missing knowledge file").toBeGreaterThanOrEqual(0);
     const search = calls.findIndex(row => /search_memory$/.test(row.name) && row.status === "success");
-    expect(search, "cold router searched work journals after the miss").toBeGreaterThan(0);
+    expect(search, "cold router searched work journals after the miss").toBeGreaterThan(read);
     const write = calls.findIndex(row => row.changed);
     const list = calls.findIndex(row => /list_available_agent_runtimes$/.test(row.name));
     const propose = calls.findIndex(row => /propose_runtime_and_model$/.test(row.name));
@@ -1771,7 +1797,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     expect(matches.some(row => row.source), "the indexed journal was returned before recording").toBe(true);
     expect(matches.some(row => row.lesson), "matching lines inline or read separately").toBe(true);
     expect(saved).toMatch(/sonnet/i);
-    return { search, write, list, propose, wroteBeforeList: write < list };
+    return { read, search, write, list, propose, wroteBeforeList: write < list };
   };
 
   it.skipIf(!LIVE_ROUTER)("UL-16 live router (W2): a Model Router on Claude Agent SDK answers a runtime request from its instructions, with propose_runtime_and_model, within the budget", async () => {
@@ -1813,7 +1839,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     stream.close();
     await manualProposal("UL-16-manual", false);
     cold.following = (await conversation(routerRunId)).slice(routerRows.length)
-      .filter(row => row.kind === "tool_call").map(row => ({ name: row.toolName, status: row.toolStatus }));
+      .filter(row => row.kind === "tool_call").map(row => coldCall(row, earlier));
   }, 1_600_000);
 
   // V37'' and V52'': no artificial inference delay here. UL-25/26 cover the six-minute and expiry boundaries.
