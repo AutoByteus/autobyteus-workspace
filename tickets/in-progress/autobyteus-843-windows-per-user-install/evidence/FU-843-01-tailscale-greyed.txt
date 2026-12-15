@@ -1,0 +1,24 @@
+FU-843-01 evidence: Phone Setup's Tailscale way greyed on the founder's Windows PC (2026-12-15, read-only over SSH; nothing changed)
+
+Windows side:
+- %USERPROFILE%\.wslconfig: [wsl2] networkingMode=mirrored
+- WSL distros: AutoByteus Running (v2)
+- tailscale status: this PC desktop-2scelki 100.94.167.5, up; Windows adapter "Tailscale" 100.94.167.5
+- AutoByteus.exe runs from D:\Program Files\AutoByteus
+
+Inside the AutoByteus Linux (wsl -d AutoByteus):
+- ip -4 addr: eth1 192.168.2.137/24; eth2 100.94.167.5/32
+- ip link: eth2 link/ether 00:15:5d:1e:c8:f0 (mirrored adapter has a hardware address; name is eth2, not tailscale*)
+- getent hosts 100.94.167.5 -> desktop-2scelki.tail0347f8.ts.net (reverse name works)
+
+Code (origin/personal 940936fd26):
+- autobyteus-server-ts/src/remote-access/services/network-interface-classifier.ts classifyInterfaces():
+  a 100.64/10 address WITH a hardware address is skipped (`if (hasHardwareAddress(entry)) continue;`, rule 1
+  "carrier-grade NAT") before the .ts.net / tailscale* confirmation; listTailscaleRangeTunnelAddresses() also
+  never reverse-looks-up such an address.
+- So the node reports tailscale: null and the desktop's phoneConnectionWays sets tailscaleDetected=false: the
+  Tailscale tab is greyed.
+
+Cause: under WSL mirrored networking, Windows' Tailscale adapter appears in the Linux as an ordinary ethN with a
+Hyper-V hardware address, which the classifier treats as carrier-grade NAT.
+Not checked: whether a phone can reach 100.94.167.5:<port> through Windows/Hyper-V firewall once detected.
