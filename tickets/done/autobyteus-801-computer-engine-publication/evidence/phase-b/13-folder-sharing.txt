@@ -1,0 +1,47 @@
+== folder sharing 2026-12-15T16:45:20Z
+17:45  up 2 days, 10:33, 9 users, load averages: 33.91 41.46 41.93
+-- cel-three mounts (AutoByteus-Shared ticked, entry access 'Read')
+volume /var/lib/docker/volumes/autobyteus-cmp_5ae016c597-home/_data -> /home/vncuser rw=true
+bind /host/w/private/tmp/ab801i/server-data/computers/cmp_5ae016c597/workspace -> /home/autobyteus/workspace rw=true
+bind /host/w/private/tmp/ab801h/AutoByteus-Shared -> /home/autobyteus/shared/autobyteus-shared rw=false
+
+-- host file in the throwaway shared root
+total 8
+drwxr-xr-x@ 3 normy  wheel  96 Dec 15 17:44:19 2026 .
+drwxr-xr-x@ 3 normy  wheel  96 Dec 15 17:44:19 2026 ..
+-rw-r--r--@ 1 normy  wheel  53 Dec 15 17:44:19 2026 hello.txt
+-- inside cel-three: list and read the host file
+total 8
+drwxr-xr-x 3 root root 4096 Dec 15 16:44 .
+drwxr-xr-x 4 root root 4096 Dec 15 16:44 ..
+drwxr-xr-x 3 root root   96 Dec 15 16:44 autobyteus-shared
+---
+total 0
+drwxr-xr-x 3 root root 96 Dec 15 16:44 .
+drwxr-xr-x 3 root root 96 Dec 15 16:44 inputs-801
+---
+hello from the Mac host, read me inside the computer
+-- inside cel-three: try to write into the read-only share (must fail)
+exit=2
+sh: 1: cannot create /home/autobyteus/shared/autobyteus-shared/inputs-801/written-by-computer.txt: Read-only file system
+touch: cannot touch '/home/autobyteus/shared/autobyteus-shared/should-fail': Read-only file system
+exit=1
+-- host: nothing was written
+/private/tmp/ab801h/AutoByteus-Shared:
+total 0
+drwxr-xr-x@ 3 normy  wheel   96 Dec 15 17:44:19 2026 .
+drwx------@ 8 normy  wheel  256 Dec 15 17:41:14 2026 ..
+drwxr-xr-x@ 3 normy  wheel   96 Dec 15 17:44:19 2026 inputs-801
+
+/private/tmp/ab801h/AutoByteus-Shared/inputs-801:
+total 8
+drwxr-xr-x@ 3 normy  wheel  96 Dec 15 17:44:19 2026 .
+drwxr-xr-x@ 3 normy  wheel  96 Dec 15 17:44:19 2026 ..
+-rw-r--r--@ 1 normy  wheel  53 Dec 15 17:44:19 2026 hello.txt
+-- cel-two (no folders ticked): no shared mount
+volume -> /home/vncuser rw=true
+bind -> /home/autobyteus/workspace rw=true
+
+ls: cannot access '/home/autobyteus/shared': No such file or directory
+-- the real founder folder is still absent
+ls: /Users/normy/AutoByteus-Shared: No such file or directory

@@ -1,0 +1,8 @@
+AC-11 (autobyteus-843 round 2), founder's PC, read-only over SSH, 2026-12-15 after his update (Solution Designer)
+
+- Apps entry: "AutoByteus 1.5.18-beta.3", DisplayVersion 1.5.18-beta.3 (all-users copy, D:\Program Files\AutoByteus). Before (same day, earlier check): 1.5.18-beta.2.
+- AutoByteus.exe running since 12/15/2026 5:09:47 PM (PC time).
+- Node inside the AutoByteus Linux: /home/autobyteus/server-packages/packages/1.5.18-beta.3/dist/app.js --host 0.0.0.0 --port 29695, AUTOBYTEUS_WSL_NETWORKING=mirrored.
+- Installed resources\app.asar SHA-256 835E4CFF31A3A412B788A38149679D6C33E9CB04810E5DC098DCD6B129CD6DFE; contains change 7's rule once
+  (regex `mirroredEmbedded===!0&&(x==="local_network"||x==="tailscale")`, v1.5.18-beta.3 phoneConnectionWays.ts l.183).
+- Screen observation of Nodes > Phone Setup: pending the founder's own look (asked); see the result line added below when he answers.

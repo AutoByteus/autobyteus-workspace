@@ -82,6 +82,161 @@ dictation, 112 tooling and release docs). Follow RELEASE.md at 0c6fd3a63b.
 Collect the [843 action and fix](release-notes.md) and 848 phone/computer
 update and Voice Input instructions. No hosted deployment required.
 
+## Repository finalization and preflight
+
+After the verification above, re-fetched unchanged 0c6fd3a63b, archived,
+checked staged paths and committed 43972760d4. Secret Gate on
+origin/personal..HEAD passed (10 commits); pushed ticket. Fetched again,
+created finalize/autobyteus-843-round2 and merged --no-ff 17f2b474d0.
+Verified parents separately (0c6fd3a63b, 43972760d4), tree identical to
+ticket and all non-ticket inputs identical to 44c3c5f8e5. No second
+behavioral intersection; same typecheck results apply. Repeated licensing,
+hygiene, catalog, Secret Gate (11 commits) and strict pnpm check:module-cycles
+(target and base 0c6fd3a63b, HEAD 17f2b474d0, no new pairs or findings).
+Fetched unchanged target; pushed HEAD:personal. Main checkout fast-forwarded
+to 17f2b474d0; 51 local status entries preserved.
+
+- On 17f2b474d0: release-range Secret Gate v1.5.18-beta.2..HEAD
+  (74 commits) passed. Both embedded public keys match their publisher
+  PEMs; catalog and listing include JSON and signature. Catalog contains
+  voice-input. Admin login ryan-zheng-teki, official repository. Signing
+  preflight node scripts/desktop-package/check-release-trust.mjs used
+  witness 49539955919 attempt 1 (beta.2). Command-scoped URL mapping
+  resolves the same repository's SSH alias to its official HTTPS URL.
+- First-parent merges since beta.2: 112 (tooling only), 848 and 843.
+  Collected the two user-action sections and 848's dictation description.
+- pnpm install --frozen-lockfile --offline, pnpm -C autobyteus-server-ts
+  prebuild and python3 scripts/release_smoke.py passed, no waivers.
+
+```text
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    17f2b474d031de216243ca6156a4d7adf0f233d6
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 108s, antigravity 22s, autobyteus 9s
+result    PASS
+```
+
+- pnpm -C autobyteus-server-ts build (single V8 pool and libuv worker,
+  nice 19) passed including sanitized bootstrap. With both listing
+  overrides unset, node tickets/done/applications-catalog/probes/api-post-release-check.mjs
+  reported verified, Proofline 0.3.1 and Lead Radar 1.3.0.
+- Confirmed free version, clean tree, ran bash scripts/desktop-release.sh
+  beta --branch finalize/autobyteus-843-round2 --no-push. Trust and migration
+  test passed. Only autobyteus-web/package.json changed. Secret Gate on
+  HEAD^..HEAD passed. Confirmed no matching remote tags or CI immediately
+  before both pushes. Fetched and checked parent before pushing personal,
+  then re-fetched and verified the version commit before pushing the tag.
+- v1.5.18-beta.3 annotated object e39e4e934cc46ad9f749d8c8471d67735fbf7039
+  peels to 7570ade7f82e68472ebee64aba25222b4ffe0887 on origin/personal;
+  parent 17f2b474d0, ancestor 44c3c5f8e5 and phoneConnectionWays.ts
+  byte-identical to reviewed 8a56e6876f (skipsIpProbe present).
+  Main checkout fast-forwarded to 7570ade7f8, same 51 status entries.
+
+## Beta.3 rollout
+
+- Platform failure: iOS run 49569396728 attempt 1, Build And Test iOS App
+  job 152632217374 cancelled before steps ran (14:59:33–15:14:36 UTC).
+  No step log; GitHub check annotation: “The job was not acquired by
+  Runner of type hosted even after multiple attempts”. No archive or
+  upload ran. Per RELEASE.md Recovery, gh run rerun 49569396728 --failed
+  at 15:15 UTC on the original SHA. No retag or manual dispatch.
+
+- [Desktop 49569396972](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49569396972),
+  [Android 49569396757](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49569396757)
+  and [Server Docker 49569396868](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49569396868)
+  passed on attempt 1. Verified [GitHub prerelease](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.18-beta.3),
+  not draft; exact 30 nonempty assets (27 plus WSL manifest and two parts).
+  All four latest*.yml match version and follow all six server files
+  (first updater 15:35:51 UTC vs last server 15:09:17).
+- Downloaded Windows installer (144287748 bytes): asInvoker, SHA-512
+  matches latest.yml. Signed Android APK matches checksum sidecar:
+  382e9d775f74faf1f0e4ad3ee63df3d3bcdc4ddcb0e7d9ccd91acbab1f34af0e.
+  Fetched WSL archive using tagged WslArchive: verified 1900000000 and
+  877617023 bytes and both part digests; joined SHA-256
+  460836108f4eb9512614977c8c2e4ca40217c6dca64409015df4207d4291674d.
+- Docker Hub linux/amd64 and linux/arm64: version and beta share
+  sha256:7adacdc50ab3100b6269ff482c4c4f009d77da94a11a850e1bcf72faf4e56281;
+  latest equals 1.5.17 (1463a51a60b1…). GitHub Latest v1.5.17 unchanged.
+- iOS attempt 2 job 152644766242 acquired a runner. Distinct failure
+  (exit 65), likely simulator, not the earlier scheduling failure:
+  DemoUITests.swift:140 at app.launch(), testScanningTheDemoCodeOpensTheDemo,
+  “Failed to terminate org.autobyteus.mobile:26827”. At t=0.79s XCTest
+  tried to stop the previous test's process; teardown at 69.39s before
+  any demo assertion. Prior test passed, subsequent launches worked,
+  1/9 UI tests failed. No upload. Per Recovery retried only failed jobs
+  at 15:56 UTC to resolve that distinct failure on unchanged SHA.
+- iOS attempt 3: job 152677831938 passed on the same SHA including
+  testScanningTheDemoCodeOpensTheDemo (37.071s), 9 UI tests, zero
+  failures, confirming a transient simulator failure. Publish validation
+  passed. Archive And Upload To App Store Connect job 152705103187
+  cancelled with zero steps, no logs and the same hosted-runner acquisition
+  annotation as attempt 1 (different job; no upload attempted). Explicit
+  platform failure: reran only the failed upload job at 16:47 UTC.
+- [iOS 49569396728](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49569396728)
+  attempt 4 succeeded. Job 152718002693 at 16:56:09 UTC: “UPLOAD
+  SUCCEEDED with no errors”. This confirms upload, not App Store approval.
+- All four complete. Only then edited beta.3 notes: one action section
+  for 843 and 848, the Windows fix, dictation description and one copy
+  of the generated changelog link. Read back identical notes and asset
+  metadata (excluding download counters). Beta.2 keeps its historical
+  known issue, not a retroactive claim of a fix. Sent 850 the tag and
+  four IDs for verification. No other release or deployment.
+
+### Notes-only correction (850, 17:00 UTC)
+
+After the initial records push fc466c7073 and main checkout fast-forward
+(51 unchanged entries), added the Solution Designer-approved 848 dictation
+limitation. [Exact read-back](evidence/beta3-published-notes.md) includes
+the unchanged Windows fix and the sample-audio testing limit. No retag,
+rebuild or asset change. App Store Connect processing, tester group and
+availability unavailable: upload only (job 152718002693). Checked workflow
+log and publish artifact, not personal credentials. PM and Solution
+Designer received the disposition.
+
+## Installed release and residuals
+
+The Mac updated automatically at 16:30 UTC (platform notice). The Solution
+Designer [checked the Windows installation read-only](evidence/AC-11-installed-beta3.txt):
+beta.3 all-users copy running with mirrored beta.3 server on 29695.
+Independently extracted the app-64.7z payload of the published EXE and
+streamed resources/app.asar through shasum -a 256. Digest
+835e4cff31a3a412b788a38149679d6c33e9cb04810e5dc098dcd6b129cd6dfe
+matches the installed file containing the readiness rule.
+
+**AC-11: installed fix proven; screen observation pending founder.**
+Not a live UI pass. DEC-9 accepts this narrow unverified risk for delivery:
+AC-10 directly exercised the same rule, PC, mirrored setup and tailnet.
+No remote interaction with his working session. If the released screen
+is grey, reopen the finding. DEC-6 remains separate: crafted hostile /32
+and forged marks can fool recognition. No waiver of release checks.
+
+## Finalization status
+
+Verified and published. No hosted deployment required. During rollout
+personal advanced through 114–116 (unrelated dependency cuts). The release
+remains 7570ade7f8. Fast-forwarded the records branch and main checkout
+to 95ab764bdb; same 51 local entries. Only receipt and evidence edits,
+no change to tested code. After ancestry checks removed the remote ticket
+branch with a lease on 43972760d4, confirmed absent, and removed the merged
+local ticket and first finalize branches. The final records push, checkout
+revision and disposal of the second finalize worktree and branch are
+reported in the terminal receipt to avoid a self-referencing commit.
+
 ---
 
 ## Historical record · DR-001 (beta.2, superseded)

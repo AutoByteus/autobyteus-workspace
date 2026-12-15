@@ -1,0 +1,21 @@
+{
+  "step": "computers",
+  "label": "07-panel-after-node-restart",
+  "at": "2026-12-15T16:39:51.142Z",
+  "target": "file:///private/tmp/autobyteus-801-scratch/app/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/chat",
+  "openedShowSettings": "Show settings",
+  "panelBefore": {
+    "computer-engine-panels": "Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they n",
+    "computers-empty": "A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they need one. Make one here to keep it, with its logins.",
+    "managed-computers": "Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they need one. Make one here to keep it, with its logins.",
+    "newButton": true
+  },
+  "rowsBefore": [],
+  "rowsAfter": [],
+  "panelAfter": {
+    "computer-engine-panels": "Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they n",
+    "computers-empty": "A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they need one. Make one here to keep it, with its logins.",
+    "managed-computers": "Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer A computer is a Linux desktop with a browser, where agents browse and work. Agents make their own when they need one. Make one here to keep it, with its logins.",
+    "newButton": true
+  }
+}

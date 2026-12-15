@@ -1,0 +1,111 @@
+{
+  "step": "computer-action",
+  "label": "14-cel-one-start",
+  "at": "2026-12-15T16:45:35.671Z",
+  "target": "file:///private/tmp/autobyteus-801-scratch/app/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/sett",
+  "panelBefore": {
+    "computer-engine-panels": "Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-three Running Plain · AutoByteus-Shared Open Stop cel-two Running Plain · No folders Open Stop cel-one St",
+    "managed-computers": "Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-three Running Plain · AutoByteus-Shared Open Stop cel-two Running Plain · No folders Open Stop cel-one Stopped Plain · No folders Open Start",
+    "newButton": true
+  },
+  "rowsBefore": [
+    {
+      "computerId": "cmp_5ae016c597",
+      "text": "cel-three Running Plain · AutoByteus-Shared Open Stop",
+      "state": "Running",
+      "download": null,
+      "note": null,
+      "startBtn": false,
+      "stopBtn": true,
+      "openBtn": true
+    },
+    {
+      "computerId": "cmp_226c4f8ee3",
+      "text": "cel-two Running Plain · No folders Open Stop",
+      "state": "Running",
+      "download": null,
+      "note": null,
+      "startBtn": false,
+      "stopBtn": true,
+      "openBtn": true
+    },
+    {
+      "computerId": "cmp_500ebd184e",
+      "text": "cel-one Stopped Plain · No folders Open Start",
+      "state": "Stopped",
+      "download": null,
+      "note": null,
+      "startBtn": true,
+      "stopBtn": false,
+      "openBtn": true
+    }
+  ],
+  "finalRow": {
+    "computerId": "cmp_500ebd184e",
+    "text": "cel-one Running Plain · No folders Open Stop",
+    "state": "Running",
+    "download": null,
+    "note": null,
+    "startBtn": false,
+    "stopBtn": true,
+    "openBtn": true
+  },
+  "actionMs": 3049,
+  "timeline": [
+    {
+      "tMs": 2,
+      "state": "Stopped",
+      "download": null,
+      "note": null
+    },
+    {
+      "tMs": 205,
+      "state": "Starting…",
+      "download": null,
+      "note": null
+    },
+    {
+      "tMs": 3049,
+      "state": "Running",
+      "download": null,
+      "note": null
+    }
+  ],
+  "rowsAfter": [
+    {
+      "computerId": "cmp_500ebd184e",
+      "text": "cel-one Running Plain · No folders Open Stop",
+      "state": "Running",
+      "download": null,
+      "note": null,
+      "startBtn": false,
+      "stopBtn": true,
+      "openBtn": true
+    },
+    {
+      "computerId": "cmp_5ae016c597",
+      "text": "cel-three Running Plain · AutoByteus-Shared Open Stop",
+      "state": "Running",
+      "download": null,
+      "note": null,
+      "startBtn": false,
+      "stopBtn": true,
+      "openBtn": true
+    },
+    {
+      "computerId": "cmp_226c4f8ee3",
+      "text": "cel-two Running Plain · No folders Open Stop",
+      "state": "Running",
+      "download": null,
+      "note": null,
+      "startBtn": false,
+      "stopBtn": true,
+      "openBtn": true
+    }
+  ],
+  "panelAfter": {
+    "computer-engine-panels": "Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-one Running Plain · No folders Open Stop cel-three Running Plain · AutoByteus-Shared Open Stop cel-two Ru",
+    "managed-computers": "Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-one Running Plain · No folders Open Stop cel-three Running Plain · AutoByteus-Shared Open Stop cel-two Running Plain · No folders Open Stop",
+    "newButton": true
+  }
+}

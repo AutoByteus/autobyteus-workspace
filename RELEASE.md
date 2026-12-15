@@ -836,6 +836,14 @@ released without the founder's word.
 - Changing the key (or its built-in copy) makes every installed app refuse the
   other catalog: treat it like the server package key and the desktop signing
   key, a coordinated change, never a fix for a failed run.
+- Verify each extensions release from its public URLs, not only from the
+  workflow's own success: the package's SHA-256 equals its `.sha256` and its
+  packed files equal the tagged source; the catalog's `.sig` verifies with
+  `catalog-public-key.pem` and with the latest app's built-in key; the new
+  catalog's other entries equal the previous catalog's. GitHub's edge keeps
+  serving the previous catalog for up to about two minutes after the upload
+  (`tickets/done/autobyteus-801-computer-engine-publication/evidence/phase-a/public-url-propagation.txt`),
+  so poll a bounded number of times and never judge from the first answer.
 - The extension contract and the node's side are documented in
   `autobyteus-server-ts/docs/modules/extensions.md`.
 

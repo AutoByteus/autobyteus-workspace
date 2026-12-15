@@ -1,0 +1,45 @@
+{
+  "step": "computer-create",
+  "label": "11-second-computer-submit",
+  "at": "2026-12-15T16:44:28.564Z",
+  "target": "file:///private/tmp/autobyteus-801-scratch/app/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/sett",
+  "panelBefore": {
+    "computer-engine-panels": "Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-one Running Plain · No folders Open Stop",
+    "managed-computers": "Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-one Running Plain · No folders Open Stop",
+    "newButton": true
+  },
+  "rowsBefore": [
+    {
+      "computerId": "cmp_500ebd184e",
+      "text": "cel-one Running Plain · No folders Open Stop",
+      "state": "Running",
+      "download": null,
+      "note": null,
+      "startBtn": false,
+      "stopBtn": true,
+      "openBtn": true
+    }
+  ],
+  "formText": "New computer Name Kind Plain A Linux desktop with a browser, for agents to browse and work in. With AutoByteus A separate AutoByteus with its own agents and data. Folders it can use AutoByteus-Shared Read Cancel Create",
+  "submitAt": "2026-12-15T16:44:30.661Z",
+  "note": "submit clicked; the app moves to Chat after a create, so readiness is taken from the engine events (docker events, curl probe exit 0)",
+  "cardAtError": {
+    "text": "Computer Engine 1.0.0 On Runs computers for you and your agents in a small Linux virtual machine on this computer, without Docker Desktop. Downloads about 1 GB on Mac or 0.90 GiB on Linux when installed, then uses about 4 GB of disk; computers' images grow it, to 100 GB at most, and Remove frees it all. Each kind of computer downloads its image the first time (about 1.2 GB, or 2.3 GB with AutoByteus). No administrator password is needed on Mac. On Linux you need QEMU and KVM. Install shows what’s missing and how to add it. Remove leaves QEMU packages installed. You can uninstall them separately with your distribution’s package manager. Running Hide settings View log Remove Shared folders Folders computers can use. Add folder AutoByteus-Shared ~/AutoByteus-Shared · always shared Put files or folders here, then tell your agent: “Use my folder …”. Read Open Computers Linux desktops your agents work in. Temporary ones close when their agent is done. New computer cel-one Running Plain · No folders Open Stop",
+    "version": "1.0.0",
+    "state": "On",
+    "message": "Running",
+    "progress": null,
+    "notAvailable": null,
+    "updateBadge": null,
+    "needsNewerApp": null,
+    "installButton": null,
+    "removeButton": {
+      "text": "Remove",
+      "disabled": false
+    },
+    "switchChecked": "true",
+    "updateButton": false,
+    "logButton": true,
+    "pageToggle": true
+  }
+}

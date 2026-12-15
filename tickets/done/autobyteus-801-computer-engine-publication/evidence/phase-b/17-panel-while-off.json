@@ -1,0 +1,18 @@
+{
+  "step": "computers",
+  "label": "17-panel-while-off",
+  "at": "2026-12-15T16:46:48.492Z",
+  "target": "file:///private/tmp/autobyteus-801-scratch/app/AutoByteus.app/Contents/Resources/app.asar/dist/renderer/index.html#/sett",
+  "panelBefore": {
+    "computer-engine-panels": "Turn the Computer Engine on to use shared folders and computers.",
+    "computer-engine-off": "Turn the Computer Engine on to use shared folders and computers.",
+    "newButton": false
+  },
+  "rowsBefore": [],
+  "rowsAfter": [],
+  "panelAfter": {
+    "computer-engine-panels": "Turn the Computer Engine on to use shared folders and computers.",
+    "computer-engine-off": "Turn the Computer Engine on to use shared folders and computers.",
+    "newButton": false
+  }
+}

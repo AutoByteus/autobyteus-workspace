@@ -1,0 +1,24 @@
+== before Remove 2026-12-15T16:47:59Z
+17:47  up 2 days, 10:36, 9 users, load averages: 32.79 40.56 41.63
+8.3G	/private/tmp/ab801i
+1.1G	/private/tmp/ab801i/server-data/extensions
+7.2G	/private/tmp/ab801i/server-data/vm
+4.0K	/private/tmp/ab801i/server-data/computers
+-- tree (depth 2)
+/private/tmp/ab801i/server-data/computer-lists:
+computers.json
+
+/private/tmp/ab801i/server-data/computers:
+cmp_226c4f8ee3
+cmp_500ebd184e
+cmp_5ae016c597
+
+/private/tmp/ab801i/server-data/extensions:
+computer-engine
+state.json
+
+/private/tmp/ab801i/server-data/vm:
+c8ce75
+-- state.json
+{"computer-engine":{"enabled":true}}
+

@@ -1,0 +1,12 @@
+2026-12-15T16:33:49.092Z install: computer-engine 1.0.0 from https://github.com/AutoByteus/autobyteus-extensions/releases/download/computer-engine-v1.0.0/computer-engine-1.0.0.tar.gz
+2026-12-15T16:33:51.996Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-15T16:33:51.999Z install: downloading Lima 2.3.1 from https://github.com/lima-vm/lima/releases/download/v2.3.1/lima-2.3.1-Darwin-arm64.tar.gz
+2026-12-15T16:33:59.424Z install: downloading Ubuntu 26.04 from https://cloud-images.ubuntu.com/releases/resolute/release-20261129/ubuntu-26.04-server-cloudimg-arm64.img
+2026-12-15T16:35:48.875Z install: downloading Docker Engine 29.10.2 from https://download.docker.com/linux/static/stable/aarch64/docker-29.10.2.tgz
+2026-12-15T16:35:55.236Z install: downloading Docker CLI 29.10.2 from https://download.docker.com/mac/static/stable/aarch64/docker-29.10.2.tgz
+2026-12-15T16:35:57.659Z install: creating the virtual machine
+2026-12-15T16:36:15.667Z install: installing Docker in the virtual machine
+2026-12-15T16:36:18.473Z install: Docker 29.10.2 answers in the virtual machine
+2026-12-15T16:36:22.561Z install: the virtual machine is set up and stopped
+2026-12-15T16:36:22.562Z install: computer-engine 1.0.0 installed and turned on
+2026-12-15T16:40:07.948Z start: starting the virtual machine with 2 shared folder(s)

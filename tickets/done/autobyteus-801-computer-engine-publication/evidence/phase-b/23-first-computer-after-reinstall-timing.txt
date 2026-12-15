@@ -1,0 +1,6 @@
+submit       16:51:19.594
+image pull   16:53:26.901 (+127.3 s)
+container create 16:53:30.489  start 16:53:30.585
+Chromium answered 16:53:32.418 => first computer after reinstall: 132.8 s from submit
+{"level":"info","msg":"Starting VZ (hint: to watch the boot progress, see `/private/tmp/ab801i/server-data/vm/c8ce75/c/serial*.log`)","time":"2026-12-15T17:51:20+01:00"}
+{"level":"info","msg":"Guest agent is running","time":"2026-12-15T17:51:26+01:00"}
