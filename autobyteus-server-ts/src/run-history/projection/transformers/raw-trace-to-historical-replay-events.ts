@@ -260,6 +260,7 @@ export const buildHistoricalReplayEvents = (
           senderId: trace.senderId ?? null,
           content: trace.content,
           messageId: trace.messageId ?? null,
+          ...(trace.details ? { details: trace.details } : {}),
           ...(trace.preface ? { preface: trace.preface } : {}),
           ts: trace.ts ?? null,
         });

@@ -36,6 +36,14 @@ const turnFailureMessages = {
   'turnFailure.picker.routerProposed': '模型路由器的建议。',
   'turnFailure.picker.routerNoAnswer': '模型路由器没有回答。',
 
+  'turnFailure.switchNotice.change': '已从 {{from}} 切换到 {{to}}。',
+  'turnFailure.switchNotice.reset': '{{runtime}} 的用量额度将于 {{time}}（本地时间）重置。',
+  'turnFailure.switchNotice.reached': '{{runtime}} 的用量已达上限。',
+  'turnFailure.switchNotice.routerReason': '由模型路由器选择：{{reason}}',
+  'turnFailure.switchNotice.router': '由模型路由器选择。',
+  'turnFailure.switchNotice.history': '根据此智能体的历史记录选择。',
+  'turnFailure.switchNotice.node': '采用此节点上最常用的启动配置。',
+  'turnFailure.switchNotice.thinking': '思考强度 {{value}}',
   'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',
 } as const satisfies TranslationCatalog;

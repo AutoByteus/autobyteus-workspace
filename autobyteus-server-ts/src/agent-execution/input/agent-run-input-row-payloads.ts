@@ -21,6 +21,9 @@ const attachmentsOf = (fileAttachments: readonly ContextFileReference[], media: 
 /** The shown preface, on a row that has one (autobyteus-83 REQ-011); no key on the rest. */
 export const prefaceOf = (preface: string | null | undefined): { preface?: string } => preface ? { preface } : {};
 
+/** Notice display data is opaque to both live and history. Omit the key on notices that have none. */
+export const detailsOf = (details: Readonly<Record<string, unknown>> | null | undefined) => details ? { details } : {};
+
 /** `USER_MESSAGE`: a person's input, in its turn. */
 export const userMessageRowPayload = (input: Readonly<{
   /** Null only for an old stored row with no turn: it is then its own unit (C-5). */

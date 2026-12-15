@@ -104,6 +104,10 @@ The automatic switch is its own operation, never the person's Settings Save; its
   `agent-execution/domain/continue-notice-text.ts`).
   - It is an ordinary SYSTEM input, so the hand-over preface combines into it on the same turn.
   - It is tagged `present_as_notice` (autobyteus-ts), so memory records it as a notice from `system.usage_limit`, never as a user message.
+  - For an automatic switch only, the listener adds `details` with `kind: "runtime_switch"` to the tag (autobyteus-771 DEC-025).
+    The stream, native and external notice traces, and replay carry that object without interpreting it. The chat row shows the old
+    and new runtime and model, applied settings, local reset time if known, who chose and the router's reason if given. “Show the
+    full message” reveals the original input, including any hand-over. Older or malformed notices still show their original text.
   - The run publishes that notice once it is forwarded, through `presentAsNoticePostOptions`
     (`agent-execution/input/post-as-notice.ts`), the one "show the notice once forwarded" of every input presented as a notice
     (a delegation's work packet uses it too, autobyteus-677), with the input's own `message_id` and the turn it went into.

@@ -81,6 +81,8 @@ export const toMemoryTraceEvent = (trace: RawTraceRecord): MemoryTurnTraceEvent 
   if (peerOwnerNode) event.peerOwnerNode = peerOwnerNode;
   const preface = event.traceType === 'user' || event.traceType === 'system_task_notification' ? asString(trace["preface"]) : null;
   if (preface) event.preface = preface;
+  const details = event.traceType === "system_task_notification" ? asRecord(trace.details) : null;
+  if (details) event.details = details;
   if (event.traceType === TURN_FAILURE_TRACE_TYPE) {
     const errorCode = asString(trace["error_code"]);
     const runtimeKind = asString(trace["runtime_kind"]);

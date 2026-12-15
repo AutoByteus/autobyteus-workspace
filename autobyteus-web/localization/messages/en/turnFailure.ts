@@ -42,6 +42,14 @@ const turnFailureMessages = {
   'turnFailure.picker.routerNoAnswer': 'The Model Router didn’t answer.',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
+  'turnFailure.switchNotice.change': 'Switched from {{from}} to {{to}}.',
+  'turnFailure.switchNotice.reset': '{{runtime}}’s usage limit resets {{time}} (local time).',
+  'turnFailure.switchNotice.reached': '{{runtime}}’s usage limit was reached.',
+  'turnFailure.switchNotice.routerReason': 'Chosen by the Model Router: {{reason}}',
+  'turnFailure.switchNotice.router': 'Chosen by the Model Router.',
+  'turnFailure.switchNotice.history': 'Chosen from this agent’s history.',
+  'turnFailure.switchNotice.node': 'Chosen from the launch most used on this node.',
+  'turnFailure.switchNotice.thinking': 'thinking {{value}}',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
 } as const satisfies TranslationCatalog;

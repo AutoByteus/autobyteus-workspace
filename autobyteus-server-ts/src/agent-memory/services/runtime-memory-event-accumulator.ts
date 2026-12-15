@@ -8,6 +8,7 @@ import { partitionRawTraceAttachments } from "autobyteus-ts/memory/models/raw-tr
 import type { ContextFileType } from "autobyteus-ts/agent/message/context-file-type.js";
 import { ProviderCompactionBoundaryRecorder } from "./provider-compaction-boundary-recorder.js";
 import {
+  asRecord,
   asString,
   extractContentDelta,
   extractTimestamp,
@@ -319,6 +320,7 @@ export class RuntimeMemoryEventAccumulator {
       senderId,
       // The notice's one id (autobyteus-526), so the conversation shows it once beside its live copy.
       messageId: asString(event.payload.message_id) ?? undefined,
+      details: asRecord(event.payload.details),
       preface: asString(event.payload.preface),
       sourceEvent: event.eventType,
       ts: extractTimestamp(event.payload),

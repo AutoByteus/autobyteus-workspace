@@ -8,17 +8,22 @@
  */
 export const PRESENT_AS_NOTICE_METADATA_KEY = 'present_as_notice';
 
-export type PresentAsNotice = Readonly<{ senderId: string }>;
+export type NoticeDetails = Readonly<Record<string, unknown>>;
+export type PresentAsNotice = Readonly<{ senderId: string; details?: NoticeDetails }>;
+
+export const readNoticeDetails = (value: unknown): NoticeDetails | null =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? value as NoticeDetails : null;
 
 /** Metadata entries that tag a message to be presented as a notice from `senderId`. */
 export const presentAsNoticeMetadata = (notice: PresentAsNotice): Record<string, unknown> => ({
-  [PRESENT_AS_NOTICE_METADATA_KEY]: { sender_id: notice.senderId },
+  [PRESENT_AS_NOTICE_METADATA_KEY]: { sender_id: notice.senderId, ...(notice.details ? { details: notice.details } : {}) },
 });
 
 /** The notice presentation a message asks for, or null when it asks for none (or the tag is malformed). */
-export const readPresentAsNotice = (metadata: Readonly<Record<string, unknown>> | null | undefined): PresentAsNotice | null => {
+export const readPresentAsNotice = (metadata: Readonly<Record<string, unknown>> | null | undefined):
+  Readonly<{ senderId: string; details: NoticeDetails | null }> | null => {
   const value = metadata?.[PRESENT_AS_NOTICE_METADATA_KEY];
   if (!value || typeof value !== 'object') return null;
-  const senderId = (value as Record<string, unknown>).sender_id;
-  return typeof senderId === 'string' && senderId.trim() ? Object.freeze({ senderId: senderId.trim() }) : null;
+  const { sender_id: senderId, details } = value as Record<string, unknown>;
+  return typeof senderId === 'string' && senderId.trim() ? Object.freeze({ senderId: senderId.trim(), details: readNoticeDetails(details) }) : null;
 };

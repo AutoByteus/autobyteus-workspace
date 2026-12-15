@@ -163,6 +163,10 @@ export class UsageLimitListener {
       await this.record({ ...base, to: null, chosenBy: null, reason: null, outcome: "no_fallback" });
       return false;
     }
+    const cause: SwitchAction["cause"] = {
+      kind: "usage_limit", resetAt: why.resetAt, chosenBy: choice.chosenBy,
+      reason: choice.chosenBy === "model_router" ? choice.reason : null,
+    };
     const action = (): SwitchAction => {
       // R-10: an ordinary SYSTEM input (the hand-over preface combines into it on the same turn), presented as a notice:
       // memory records it as one, and the run publishes it once forwarded.
@@ -170,12 +174,15 @@ export class UsageLimitListener {
         sender_id: USAGE_LIMIT_NOTICE_SENDER_ID,
         message_id: randomUUID(),
         [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true,
-        ...presentAsNoticeMetadata({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID }),
+        ...presentAsNoticeMetadata({
+          senderId: USAGE_LIMIT_NOTICE_SENDER_ID,
+          details: { ...cause, kind: "runtime_switch", from, to: choice.launch },
+        }),
       });
       return {
         from,
         launch: { ...choice.launch, llmConfig: Object.keys(choice.launch.llmConfig).length ? choice.launch.llmConfig : null },
-        cause: { kind: "usage_limit", resetAt: why.resetAt, chosenBy: choice.chosenBy, reason: choice.chosenBy === "model_router" ? choice.reason : null },
+        cause,
         notice,
         // An input presented as a notice: the run shows its notice in the turn it enters, with the message's id (C-3).
         postOptions: presentAsNoticePostOptions(notice),

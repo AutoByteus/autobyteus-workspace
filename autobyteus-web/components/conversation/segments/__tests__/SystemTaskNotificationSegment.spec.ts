@@ -308,3 +308,63 @@ describe('SystemTaskNotificationSegment: Show the full message (autobyteus-83 RE
     expect(mountWith().find('[data-testid="full-message"]').exists()).toBe(false);
   });
 });
+
+describe('the automatic switch notice (autobyteus-771 DEC-025)', () => {
+  const content = 'Continue the task where it was left off.';
+  const details = {
+    kind: 'runtime_switch',
+    from: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-5.5' },
+    to: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: { reasoning_effort: 'high' } },
+    chosenBy: 'model_router', reason: 'Strong at code review.', resetAt: '2020-01-18T08:00:00Z',
+  };
+  const notice = (data?: Record<string, unknown>, preface?: string, senderId = 'system.usage_limit') =>
+    mount(SystemTaskNotificationSegment, { props: { segment: {
+      type: 'system_task_notification', senderId, content, messageId: 'n1', details: data, preface,
+    } } });
+  const body = '[data-testid="system-task-notification-body"]';
+
+  it('shows the launches, local reset and router reason instead of the hand-over and continue text', () => {
+    const row = notice(details, 'Earlier work.');
+    const text = row.get(body).text();
+    const time = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      .format(new Date(details.resetAt));
+    expect(text).toContain('Switched from Codex App Server · gpt-5.5 to Claude Agent SDK · sonnet · thinking high.');
+    expect(text).toContain(`Codex App Server’s usage limit resets ${time} (local time).`);
+    expect(text).toContain('Chosen by the Model Router: Strong at code review.');
+    expect(text).not.toContain(content);
+    expect(row.get('details').attributes('open')).toBeUndefined();
+    expect(row.get('pre').text()).toBe(`Earlier work.\n\n${content}`);
+  });
+
+  it.each([
+    ['agent_history', 'Chosen from this agent’s history.'],
+    ['node_fallback', 'Chosen from the launch most used on this node.'],
+    ['model_router', 'Chosen by the Model Router.'],
+  ])('shows %s without a reset time, a reason or a preface', (chosenBy, choice) => {
+    const row = notice({ ...details, chosenBy, reason: null, resetAt: null, to: { ...details.to, llmConfig: {} } });
+    expect(row.get(body).text()).toContain(`sonnet. Codex App Server’s usage limit was reached. ${choice}`);
+    expect(row.get('pre').text()).toBe(content);
+  });
+
+  it('localizes the summary and keeps the reason literal', async () => {
+    await localizationRuntime.setPreference('zh-CN');
+    try {
+      const row = notice({ ...details, reason: '<b>review</b>' });
+      expect(row.get(body).text()).toContain('思考强度 high');
+      expect(row.get(body).text()).toContain('（本地时间）重置。');
+      expect(row.get(body).text()).toContain('由模型路由器选择：<b>review</b>');
+      expect(row.find('b').exists()).toBe(false);
+    } finally { await localizationRuntime.setPreference('en'); }
+  });
+
+  it('keeps older, malformed, unrelated and person-initiated notices as written', () => {
+    for (const data of [undefined, { ...details, kind: 'other' }, { ...details, chosenBy: 'other' },
+      { ...details, resetAt: 'never' }, { ...details, from: {} }, { ...details, reason: {} },
+      { ...details, to: { ...details.to, llmConfig: [] } }]) {
+      expect(notice(data).get(body).text()).toBe(content);
+    }
+    const manual = notice(details, undefined, 'system.failed_turn_continue');
+    expect(manual.get('.conv-speaker').text()).toBe('Continued after an error');
+    expect(manual.get(body).text()).toBe(content);
+  });
+});

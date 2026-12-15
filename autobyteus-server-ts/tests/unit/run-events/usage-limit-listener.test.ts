@@ -81,14 +81,15 @@ describe("UsageLimitListener (DS-003)", () => {
     expect(action.notice.senderType).toBe(SenderType.SYSTEM);
     expect(action.notice.metadata).toMatchObject({ sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, message_id: expect.any(String),
       [SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY]: true });
-    expect(readPresentAsNotice(action.notice.metadata)).toEqual({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID });
+    const details = { ...action.cause, kind: "runtime_switch", from: action.from, to: action.launch };
+    expect(readPresentAsNotice(action.notice.metadata)).toEqual({ senderId: USAGE_LIMIT_NOTICE_SENDER_ID, details });
     // An ordinary input, not a platform notice: the hand-over preface can combine into it on the same turn.
     expect(readPlatformInputPreface(action.notice.metadata)).toBeNull();
     expect(f.showNotice).not.toHaveBeenCalled();
     // The post adds nothing: the run shows the notice in the turn it enters, with the input's id (autobyteus-688 C-3).
     expect(action.postOptions).toEqual({});
     expect(inputRowEvents("run-1", { message: action.notice, turnId: "turn-9", preface: null }).map((event) => event.payload)).toEqual([
-      { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: CONTINUE_TEXT, message_id: action.notice.metadata.message_id, turn_id: "turn-9" }]);
+      { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: CONTINUE_TEXT, message_id: action.notice.metadata.message_id, turn_id: "turn-9", details }]);
     expect(f.record).toHaveBeenCalledWith({ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-1", agentDefinitionId: "operator",
       from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: { effort: "high" } },
       chosenBy: "model_router", reason: "Claude worked well.", routerFailure: null, outcome: "switched" });
@@ -155,6 +156,9 @@ describe("UsageLimitListener (DS-003)", () => {
       reason: "most used by this agent in the last 30 days", routerFailure: "Model Routing is off" } });
     await f.listener.handle(EVENT);
     expect(f.switchAgentRuntime.mock.calls[0]![1].cause).toEqual({ kind: "usage_limit", resetAt: "2026-11-27T09:00:00.000Z", chosenBy: "agent_history", reason: null });
+    expect(readPresentAsNotice(f.switchAgentRuntime.mock.calls[0]![1].notice.metadata)?.details).toMatchObject({
+      kind: "runtime_switch", chosenBy: "agent_history", reason: null, to: { llmConfig: {} },
+    });
     expect(f.record).toHaveBeenCalledWith(expect.objectContaining({ chosenBy: "agent_history", reason: "most used by this agent in the last 30 days",
       routerFailure: "Model Routing is off", outcome: "switched" }));
   });

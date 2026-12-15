@@ -24,19 +24,25 @@
         {{ label }}
       </div>
       <div class="system-task-notification-body" data-testid="system-task-notification-body">
+        <p v-if="runtimeSwitch" class="switch-notice text-sm leading-6 text-slate-600 dark:text-slate-300">
+          <strong class="font-medium">{{ runtimeSwitch.change }}</strong>
+          {{ runtimeSwitch.limit }} {{ runtimeSwitch.choice }}
+        </p>
         <MarkdownRenderer
+          v-else
           :content="body"
           :enable-event-monitor-file-actions="enableEventMonitorFileActions"
           @file-path-action="emit('file-path-action', $event)"
         />
       </div>
-      <FullMessageToggle :preface="segment.preface" :text="segment.content" />
+      <FullMessageToggle :preface="segment.preface" :text="segment.content" :summarized="Boolean(runtimeSwitch)" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { runtimeSwitchNotice } from './runtimeSwitchNotice';
 import { Icon } from '@iconify/vue';
 import type { SystemTaskNotificationSegment } from '~/types/segments';
 import MarkdownRenderer from '~/components/conversation/segments/renderer/MarkdownRenderer.vue';
@@ -80,6 +86,10 @@ const emit = defineEmits<{
 }>();
 
 const { t, resolvedLocale } = useLocalization();
+
+const runtimeSwitch = computed(() => props.segment.senderId === USAGE_LIMIT_NOTICE_SENDER_ID
+  ? runtimeSwitchNotice(props.segment.details, t, resolvedLocale.value)
+  : null);
 
 const isSkillUpdate = computed(() =>
   props.segment.senderId === SKILL_UPDATE_NOTICE_SENDER_ID
@@ -137,6 +147,7 @@ const body = computed(() => {
 </script>
 
 <style scoped>
+.switch-notice { overflow-wrap: anywhere; }
 /* The notice's text is muted against the agent's: the markdown body sets its own color, so it is set here. */
 .system-task-notification-body :deep(.markdown-body) { color: rgb(71 85 105); } /* slate-600 */
 @media (prefers-color-scheme: dark) {

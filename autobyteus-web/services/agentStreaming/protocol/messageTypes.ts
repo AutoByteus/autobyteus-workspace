@@ -277,6 +277,8 @@ export interface SystemTaskNotificationPayload extends ServerTimed {
   message_id: string | null;
   /** The turn the notice is a row of; absent for one of no turn (a runtime switch's marker, a restart notice). */
   turn_id?: string | null;
+  /** Opaque display data for this notice, absent on older frames. */
+  details?: Record<string, unknown>;
   /** The platform text the agent read in front of this notice (autobyteus-83 REQ-011); absent for none. */
   preface?: string;
 }

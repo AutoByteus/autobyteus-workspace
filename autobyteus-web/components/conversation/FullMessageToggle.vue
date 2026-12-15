@@ -21,8 +21,10 @@ const props = defineProps<{
   preface?: string | null;
   /** The row's own text, as the agent read it. */
   text: string;
+  /** A notice that shows a summary instead of its input also offers the original without a preface. */
+  summarized?: boolean;
 }>();
 
 const { t } = useLocalization();
-const fullMessage = computed(() => fullMessageOf(props.preface, props.text));
+const fullMessage = computed(() => fullMessageOf(props.preface, props.text) || (props.summarized ? props.text : ''));
 </script>
