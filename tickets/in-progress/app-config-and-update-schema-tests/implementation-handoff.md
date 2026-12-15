@@ -53,7 +53,7 @@ Linux aarch64, Node 22.23.5, pnpm 10.28.2; installed workspace, Prisma client an
 
 ## Checks run
 
-Implementation checks only. Base code at `610e442a6a` equals `243af4955b` outside tickets. Fail means the actual command failed, including expected reproductions. Long logs excerpted from `/tmp/98r15-imp-iwQb` (disposable); see [check methods](evidence/IMP-methods.md). **No base merge** this round.
+Implementation checks only. Evidence through IMP-16 committed in `db2d09df38`; IMP-17 scans that range. Base code at `610e442a6a` equals `243af4955b` outside tickets. Fail means the actual command failed, including expected reproductions. Long logs excerpted from `/tmp/98r15-imp-iwQb` (disposable); see [check methods](evidence/IMP-methods.md). **No base merge** this round.
 
 | Check ID | Command or steps | Commit tested | Env | Code exercised | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,6 +90,7 @@ Implementation checks only. Base code at `610e442a6a` equals `243af4955b` outsid
 | IMP-15e | python3 scripts/check_licensing.py | `6d66a29b1c` | R | Final licenses | AC-004 | Pass | [IMP-15e-licensing-final.log](evidence/IMP-15e-licensing-final.log) | Licensing is consistent |
 | IMP-15f | python3 scripts/check_repository_artifact_hygiene.py | `6d66a29b1c` | R | Final tracked files | AC-004 | Pass | [IMP-15f-hygiene-final.log](evidence/IMP-15f-hygiene-final.log) | hygiene check passed |
 | IMP-16 | Fetch and compare paths, cases, expectations and removed lines | `6d66a29b1c` | L | Diff vs personal | AC-004 | Pass | [IMP-16-scope.log](evidence/IMP-16-scope.log) | RESULT all checks pass |
+| IMP-17 | bash scripts/check_secrets.sh 243af4955b..HEAD | `db2d09df38` | R | Ticket commits | Hygiene | Pass | [IMP-17-secret-gate.log](evidence/IMP-17-secret-gate.log) | PASS (no secrets found) |
 
 **Suite comparison.** 10,900 cases in 1,259 files: 6 failed / 10,879 passed / 15 skipped at baseline; 4 failed / 10,881 passed / 15 skipped after. Only the two target files changed status. Both runs failed `web-generated-graphql-current.test.ts` (offline Corepack attempted pnpm 10.28.1; the comparison did not execute) and three same-size, same-mtime ETag cases in `user-file-routes.test.ts`. F11 org member and F14 message reference (Org root) failed in both; F9 run file failed only before and F3 uploaded media only after. These are the known intermittent cases, not a clean suite; see IMP-12b and prior isolated runs linked in IMP-methods. Outside that family there are two fixes and no new failures. The module-cycle counts stayed at 90/225/259 across depths, no warnings. IMP-16 counts plain it declarations (not parameterized expansions); use Vitest totals for executed cases.
 
