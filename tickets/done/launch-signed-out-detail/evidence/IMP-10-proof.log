@@ -1,0 +1,61 @@
+# IMP-10-proof | 55fd331024 | 2026-12-15T21:46:44Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# Verify base/test-first/HEAD diffs, imports, references, TS movement, JS and declarations (steps in implementation handoff)
+# iso: env -i scratch HOME=/tmp/imp-124-ehVg82/home TMPDIR=/tmp/imp-124-ehVg82/temp private loopback only, Corepack offline
+# diff vs f1128b47c5 excluding tickets/in-progress/launch-signed-out-detail; test-first and final, with source blobs
+74a7dba764991e39da3b3a997c0164c7515115d8
+23	0	autobyteus-server-ts/tests/unit/launch-preferences/launch-usability-check.test.ts
+0e26c77328
+54d809be31
+55fd33102458461d94cbd1b09053b6529ec857e2
+0	10	autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts
+12	3	autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+23	0	autobyteus-server-ts/tests/unit/launch-preferences/launch-usability-check.test.ts
+535848c6c8
+19be37fb97
+# Files referencing the helper or two dropped exports, outside tickets
+f1128b47c5:autobyteus-server-ts/src/agent-execution/domain/runtime-not-signed-in-error.ts
+f1128b47c5:autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+HEAD:autobyteus-server-ts/src/launch-preferences/launch-usability-check.ts
+# Base and candidate: grep -rn agent-execution/ src/launch-preferences
+f1128b47c5:src/launch-preferences/launch-usability-check.ts:16:import { runtimeSignedOutDetail } from "../agent-execution/domain/runtime-not-signed-in-error.js";
+# no match (exit 1)
+# reverse dependency (unchanged)
+HEAD:src/agent-execution/runtime/process-run-supervisor.ts:83:import { LaunchUsabilityCheck } from "../../launch-preferences/launch-usability-check.js";
+# references per remaining export (tracked src/tests files including owner, frozen excluded)
+DefaultLaunchConfig 16
+normalizeDefaultLaunchConfig 2
+normalizeDefaultLaunchConfigInput 5
+RuntimeExhaustionPort 3
+FallbackLaunchPort 3
+configureRuntimeExhaustion 3
+configureFallbackLaunch 3
+PROCESS_RUNTIME_EXHAUSTION 4
+PROCESS_FALLBACK_LAUNCH 3
+LaunchUnusableReason 3
+LaunchUsabilityContext 3
+LaunchVerdict 3
+InheritedLaunchVerdict 2
+LaunchModelCheckError 3
+exhaustedDetail 2
+formatBlockTime 3
+blockedDetail 3
+reportedModel 3
+LaunchUsabilityCheck 12
+RUNTIME_NOT_SIGNED_IN 12
+runtimeNotSignedInText 3
+RuntimeNotSignedInStartError 7
+# nonempty lines
+src/agent-execution/domain/runtime-not-signed-in-error.ts:31
+src/launch-preferences/launch-usability-check.ts:239
+# Verify exact text movement, TS source, JS emit and declarations
+PASS exact TS move including comment, import removal, export drops; no other source changes
+ts.transpileModule 5.9.3 target and module ESNext, comments removed
+src/agent-execution/domain/runtime-not-signed-in-error.ts PASS exact expected JS; string length 1093 -> 847 UTF-8 bytes 1097 -> 849
+declaration excerpts: export declare const RUNTIME_NOT_SIGNED_IN = "RUNTIME_NOT_SIGNED_IN";
+export declare const runtimeNotSignedInText: (runtimeKind: RuntimeKind) => string;
+export declare class RuntimeNotSignedInStartError extends AgentCreationError {
+src/launch-preferences/launch-usability-check.ts PASS exact expected JS; string length 9065 -> 9198 UTF-8 bytes 9065 -> 9200
+declaration excerpts: type LaunchUsabilityResult = Readonly<{
+export declare class LaunchUsabilityCheck {
+    }>): Promise<LaunchUsabilityResult>;
+# exit 0

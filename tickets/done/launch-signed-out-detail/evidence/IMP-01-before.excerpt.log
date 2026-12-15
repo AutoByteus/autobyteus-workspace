@@ -1,0 +1,17 @@
+# IMP-01-before | 74a7dba764 | 2026-12-15T21:44:50Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/launch-preferences/launch-usability-check.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-124-ehVg82/home TMPDIR=/tmp/imp-124-ehVg82/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-124-ehVg82/IMP-01-before.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/launch-signed-out-detail/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 08 tests/unit/launch-preferences/launch-usability-check.test.ts
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > a runtime whose availability says signed out is refused as signed_out with the shared detail, with or without the node's facts 0ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > a runtime-only default on a signed-out runtime is refused the same way 0ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > a runtime the node's facts list as signed out gets the same detail, for any runtime 0ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > reports the exact launch detail for each external runtime the node lists as signed out 1ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > an unavailable runtime that is not signed out keeps runtime_unavailable with its own reason 0ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  21:44:50
+   Duration  7.22s (transform 4.12s, setup 224ms, import 6.22s, tests 6ms, environment 0ms)
+# exit 0

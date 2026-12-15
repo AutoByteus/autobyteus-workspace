@@ -1,0 +1,34 @@
+# IMP-04-units | 55fd331024 | 2026-12-15T21:45:39Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts tests/unit/agent-execution/backends/claude/session/claude-session.test.ts tests/unit/agent-execution/backends/codex/thread/codex-sign-in-failure.test.ts tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts tests/unit/launch-preferences/launch-usability-check.test.ts tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-124-ehVg82/home TMPDIR=/tmp/imp-124-ehVg82/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-124-ehVg82/IMP-04-units.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/launch-signed-out-detail/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 04 tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-defaults-only.test.ts
+# 06 tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-exhaustion.test.ts
+# 07 tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver-model-routing.test.ts
+# 11 tests/unit/agent-collaboration/collaborators/collaborator-launch-resolver.test.ts
+# 07 tests/unit/agent-collaboration/collaborators/runtime-choice.test.ts
+# 10 tests/unit/agent-execution/agent-runs/agent-run-command-coordinator.test.ts
+# 18 tests/unit/agent-execution/backends/acp/acp-agent-run-backend-factory.test.ts
+# 18 tests/unit/agent-execution/backends/acp/acp-missing-session.test.ts
+# 40 tests/unit/agent-execution/backends/antigravity/agy-agent-run-backend-factory.test.ts
+# 22 tests/unit/agent-execution/backends/claude/session/claude-session-output-events.test.ts
+# 59 tests/unit/agent-execution/backends/claude/session/claude-session.test.ts
+# 18 tests/unit/agent-execution/backends/codex/thread/codex-sign-in-failure.test.ts
+# 40 tests/unit/application-orchestration/application-run-binding-continuation-service.test.ts
+# 08 tests/unit/launch-preferences/launch-usability-check.test.ts
+# 16 tests/unit/remote-collaboration/remote-collaboration/remote-delegation-receiver.test.ts
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession streaming lifecycle > reports the real not-logged-in frames of Claude Code 2.1.335 (SD-B2) as one RUNTIME_NOT_SIGNED_IN error and shows no reply text (autobyteus-22 AC-B2) 1ms
+ ✓ tests/unit/agent-execution/backends/claude/session/claude-session.test.ts > ClaudeSession streaming lifecycle > reports the real not-logged-in frames of SDK 0.3.280 as one RUNTIME_NOT_SIGNED_IN error and shows no reply text (autobyteus-22 AC-B2) 1ms
+ ✓ tests/unit/agent-execution/backends/codex/thread/codex-sign-in-failure.test.ts > Codex turn that meets a 401 because Codex is not signed in (autobyteus-22 S-B1) > shows one RUNTIME_NOT_SIGNED_IN error with Codex's text as details, interrupts the turn and drops Codex's own end 6ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > a runtime whose availability says signed out is refused as signed_out with the shared detail, with or without the node's facts 0ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > a runtime-only default on a signed-out runtime is refused the same way 0ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > a runtime the node's facts list as signed out gets the same detail, for any runtime 0ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > reports the exact launch detail for each external runtime the node lists as signed out 1ms
+ ✓ tests/unit/launch-preferences/launch-usability-check.test.ts > LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-010) > an unavailable runtime that is not signed out keeps runtime_unavailable with its own reason 0ms
+ Test Files  15 passed (15)
+      Tests  284 passed (284)
+   Start at  21:45:40
+   Duration  21.14s (transform 5.17s, setup 818ms, import 15.81s, tests 1.84s, environment 1ms)
+# exit 0
