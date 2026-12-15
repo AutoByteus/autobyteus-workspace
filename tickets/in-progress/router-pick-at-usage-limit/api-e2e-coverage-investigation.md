@@ -1,0 +1,47 @@
+# API/E2E coverage investigation — autobyteus-771
+
+Round 1, API-REV-001, Large / High, branch codex/router-pick-at-usage-limit, base 940936fd26. Requirements-doc DEC-001…021, investigation-notes G/H, solution-revision-record through SR-017, design-spec SR-016 V1–25/W1–18, docs/model-routing-contract.md §§1–9. FU-001 folded into scope.
+
+## Independent Group Pick
+
+Before implementation plan comparison, from TEST-CATALOG.md and the source diff:
+
+- llm-providers, settings, runtime-management, run-settings, runtime-switch: modes, proposal, peer catalog and settings, application of the launch.
+- collaboration, remote-collaboration, agent-tools, mcp-and-tool-lists, work-journal, agent-definitions: explicit choices, pending lifecycle, notice, router tool replacement and stored trace readers.
+- agent-runs, teams, orgs, run-history, streaming, conversation-view, phone, web-shell, app-runtime, app-config, app-pages: root coverage, failed turn, tap, display, app ownership.
+- autobyteus-runtime, antigravity-runtime, codex-runtime, claude-runtime, grok-runtime, acp-runtime, deepseek-runtime: shared tools and classification consumers (catalog 2,4,8,10).
+- restart-resume, server-lifecycle, projects, migrations, context-files, user-files, memory: stored roots, pending Task and references, restart, semantic memory and trace changes (catalog 1,6,9).
+- node-access, remote-access: new peer request, phone access. build-release, ios-app, android-app: generated GraphQL and demo/mobile screen consumers. others always.
+- Search across groups for old tool names, requests, knowledge, history query, modes, owner inputs, exact lists and peer refusals. Unaffected: composer/background-tasks/compaction/token-usage (no input or metering changes), skills/memory-sync/agent-packages (no sync or loading changes), terminals/files/workspaces (no workspace management changes), app-catalog/app-sdks/computers/extensions (no installation/SDK changes), desktop-shell/updates/message-gateway (no native or gateway change), ts-* and stream-contracts (no library/stream schema changes).
+
+## Authority and discovery
+
+Architecture review report + revision record ARCH-REV-008 builds on 006. Implementation handoff & revision record IR-002, code review report & revision record CRR-002 Pass (CR-001…005). Review S-01 task members especially important; S-04 unapproved network edge excluded, W7 recovery included. No product supplement. SR-017 clarifies partial explicit refusal, clock and live options. Base is the implementation refresh, no merge here. 88ee610ef6 → 10449ca7ab only ticket files. Other roles' uncommitted docs not staged.
+Union includes all extended handoff picks. Extra groups above screened for indirect callers, not whole suites: native wrappers/SDKs, file IO, migrator, CLI implementations and core auth unchanged; test their affected interfaces via app, phone, tool, trace and peer paths. No stream contract package change. No compatibility branch approved: prior switch fields optional on read, old journal converters read-only, knowledge file untouched, no migration; new pending and proposal files need restart checks.
+
+AGENTS.md, autobyteus-server-ts/AGENTS.md, autobyteus-web/AGENTS.md; sole TESTING.md (catalog, impact, Rules 1–12, mobile production, build inputs). TEST-CATALOG.md rules 1–10. Server vitest.config.ts serial forks, DB setup and owner attachment; package scripts and gate headers below. Execute at worktree root on Node 22, pnpm 10, env -i PATH HOME=resolved-temp TMPDIR USER LANG + explicit test flags only. Never live node or user DB. One heavy run at a time; check load. Test-owned loopback roots, launch credentials, pairNodes, synthesized definitions/history, scripted AGY/Codex/LM Studio. Live opt-in via test-vault status and gated isolated Claude only; never deliberately exhaust an account. Discard temporary roots and processes; keep sanitized evidence.
+
+## Inventory and planned cases
+
+Search: git diff --name-only 940936fd26...HEAD and git grep across tests incl. gates, probes and fixtures for old submissions, request text, knowledge, enabled defaults, fallback query, owner inputs, exact tool lists, runtime_model local refusal and NO_DEFAULT_RUNTIME / MODEL_ROUTER_FAILED. Existing production readers, settings, app ownership, new logs, old journal trace coverage, schema and binding tests still valid as revised in IR-002. Late live-agent LR-3 uses configured router for a local delegation, no old submission; keep. No wholesale deletion. Stale tests excluded from broader runs until rewritten.
+
+|Case|Scope and trigger|Decision and proof|
+|---|---|---|
+|API-00|All UCs; IMP-04…14 as applicable|Reuse unchanged scoped unit, component, schema, gates and rendered fixture results where not superseded, particularly IMP-10/11/12/14. CR-001/005 mocks not proof of actual stored lookup. V15–18,20–21,25 validation/ownership/readers.|
+|API-01|UC-004 MR-01…09/778 V11,15,16,18 W9,18|Update model-routing-delegation and agy-failure-cli to Runtime request, agent/settings and one MCP answer. Check real same-node launch, uncovered members only, no card, failures and tool exposure.|
+|API-02|UC-007/008 W1–8,10–17 DEC-021|Update remote-delegation-two-server stale refusal/explicit cases; add paired launch card, peer report, member suggestions, missing model, action/notice and recovery via GraphQL and captured peer traffic. Include stopped/deleted sender.|
+|API-03|UC-001–003/005 V1–10,12,13,22–24|Update usage-limit-switch-built-server and peer-run modes, fixture answers, live gate and timing. Add manual proposal, switch attribution and next request; silent/queued clocks from failed turn, leave no automatic record while off. Update turn-failure-continue-built-server to actual root and turn query. Cover return hops with restart per Rule 10.|
+|API-04|UC-001/002 REQ-002|Live gated router with settings, real switch and manual choice on replayed Codex terminal limit; record inference separately from injected failure.|
+|API-05|UC-006 V14,19|Built-server application ownership, no auto switch, shared proposal even on auto, use application service boundary; 844 owns panel.|
+|API-06|UC-001/003/005 REQ-006 S-01|Add actual task Team under standalone, Org task agent and task Team member reads, history vs asking/ready, stopped Team.|
+|API-07|UC-001–008 renderer/client|Update model-routing-decisions, switch-settings-model and switch-settings-cases. Real Chrome desktop and production mobile-shell cases: shared polls, edits, first tap, peer settings and stale model; language/width checks.|
+|API-08|Regression/build|Affected integration (including delegation-runtime-schema), others, both typechecks, catalog, codegen, licensing, hygiene, module cycles --ticket on clean commit, demo spec and demo build. Generated/graphql.ts triggers fresh clone frozen desktop macOS unsigned release build + Prisma and terminal verification. Signing and other platforms runner-only.|
+|API-09|Real desktop journey|Isolated worktree app via isolated-app, verify card/action and stop own instance. No shell change; don't substitute browser results for app proof.|
+
+Proceed; durable additions/updates above; no reroute yet. Diagnose failures at actual boundary first. Product failures go to focused review, with incomplete cases explicitly carried. Evidence decisions for missing critical proof go to Solution Designer.
+
+API-02P (within API-02): while the host is above the testing guideline's load threshold, run one small source-level diagnostic through RemoteDelegation, TaskDelegation, PeerClient, RemoteDelegationReceiver, CollaboratorLaunchResolver and the tool serializer. In-memory transport and catalog; no substitute for pairing. Temporary only: RC-771A in the durable paired suite is the regression boundary; RC-771B is its positive card control.
+
+API-02T: extend API-02P to enter with raw arguments through parseDelegateTaskInput / TaskDelegationToolService and validate the offered model with RuntimeChoiceCheck. Contrast a wrong member (ordinary invalid choice) with a valid but incomplete choice. Keep as a reproducible probe, not a second permanent test of RC-771A.
+
+API-02C: lightweight Vitest collection only for the two added paired cases; verify the filter before the built-server run. The temporary source tests already demonstrate a contract failure, so this is not intended to substitute for paired behavior.
