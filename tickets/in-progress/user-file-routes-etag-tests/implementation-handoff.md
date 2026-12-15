@@ -50,7 +50,7 @@ Linux aarch64, Node 22.23.5, pnpm 10.28.2, worktree Prisma and shared packages p
 
 ## Checks run
 
-Log headers include commit and command. V = pnpm -C autobyteus-server-ts exec vitest run, with --no-watch. Repetitions each start a new Vitest process with --reporter=verbose; no retries of failures. Mutation runs use one temporary copy per mutation bound over the target in a private mount namespace for the process only. Exiting unmounts it; git diff verified clean after each run. Logs excerpted from /tmp/etag-111-5hzfkE (disposable).
+Evidence through IMP-12 committed in 4778059934. Log headers include commit and command. V = pnpm -C autobyteus-server-ts exec vitest run, with --no-watch. Repetitions each start a new Vitest process with --reporter=verbose; no retries of failures. Mutation runs use one temporary copy per mutation bound over the target in a private mount namespace for the process only. Exiting unmounts it; git diff verified clean after each run. Logs excerpted from /tmp/etag-111-5hzfkE (disposable).
 
 | ID | Command / steps | Commit | Env | Exercises | Criteria | Result | Evidence | Look for |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -72,6 +72,7 @@ Log headers include commit and command. V = pnpm -C autobyteus-server-ts exec vi
 | IMP-12a | pnpm check:test-catalog | `db7ec490f2` | R | Catalog | AC-004 | Pass | [IMP-12a-catalog.log](evidence/IMP-12a-catalog.log) | 3618 test files |
 | IMP-12b | python3 scripts/check_licensing.py | `db7ec490f2` | R | Licenses | AC-004 | Pass | [IMP-12b-license.log](evidence/IMP-12b-license.log) | Licensing is consistent |
 | IMP-12c | python3 scripts/check_repository_artifact_hygiene.py | `db7ec490f2` | R | Tracked files | AC-004 | Pass | [IMP-12c-hygiene.log](evidence/IMP-12c-hygiene.log) | hygiene check passed |
+| IMP-13 | bash scripts/check_secrets.sh ef1543f079..HEAD | `4778059934` | R | Commit range | Hygiene | Pass | [IMP-13-secret.log](evidence/IMP-13-secret.log) | no secrets found |
 
 The Fail rows show actual command failures, not green suites. The earlier baseline is [Round 15 IMP-12](../../done/app-config-and-update-schema-tests/evidence/IMP-12-unit-suite-after.excerpt.log): 10,900 tests, four failures (three in F and the offline web-generated-graphql-current architecture case), 15 skipped. IMP-10 lists the three non-ticket files that changed between that run and this base: release notes, web package version, and a narrower mock in an unrelated GraphQL schema test (it passed again at 6d66a29b1c). No server code, unit harness, target, or package manager pin changed. IMP-01 independently reproduced the flake on this base.
 
