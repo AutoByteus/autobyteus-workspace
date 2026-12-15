@@ -1,0 +1,19 @@
+# IMP-19-ios-types | autobyteus-848 | macOS arm64 | 2026-12-15 | f8c43aa716
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean autobyteus-ios/scripts/generate-project.sh
+# SDK=$(clean xcrun --sdk iphonesimulator --show-sdk-path)
+# PLAT=$(clean xcrun --sdk iphonesimulator --show-sdk-platform-path)
+# PRODUCTS=/tmp/848-derived/Build/Products/Debug-iphonesimulator
+# DIR=$(mktemp -d /tmp/848-swift.XXXXXX)
+# check(){ clean xcrun swiftc -j 1 -sdk "$SDK" -target arm64-apple-ios17.0-simulator -I "$DIR" -F "$PRODUCTS" -F "$PLAT/Developer/Library/Frameworks" -I "$PLAT/Developer/usr/lib" -module-cache-path /tmp/848-derived/ModuleCache.noindex "$@"; }
+# check -emit-module -enable-testing -module-name AutoByteus -emit-module-path "$DIR/AutoByteus.swiftmodule" autobyteus-ios/AutoByteusMobile/Shell/{ShellVoiceRecorder,VoiceAudioInput,ShellBridgeHandler}.swift && check -typecheck autobyteus-ios/AutoByteusMobileAppHostedTests/Voice{AudioInput,ReplySize}Tests.swift && echo ios-bridge-and-hosted-specs-typecheck-ok
+# check -typecheck -parse-as-library -module-name AutoByteus $(find autobyteus-ios/AutoByteusMobile -name '*.swift') && echo ios-app-typecheck-ok
+# Raw: /tmp/848-ios4-generate.log, /tmp/848-swift4.log, /tmp/848-swift4tests.log, /tmp/848-app4type.log
+
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/normy/autobyteus_org/autobyteus-worktrees/phone-dictation-848/autobyteus-ios/AutoByteusMobile.xcodeproj
+input-recorder-typecheck-ok
+ios-bridge-and-hosted-specs-typecheck-ok
+ios-app-typecheck-ok

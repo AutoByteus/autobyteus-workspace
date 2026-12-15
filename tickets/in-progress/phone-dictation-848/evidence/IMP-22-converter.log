@@ -1,0 +1,25 @@
+# IMP-22-converter | autobyteus-848 | macOS arm64 | 2026-12-15 | 5f48dfda01
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# clean xcrun swift /tmp/848-conversion4.swift and /tmp/848-conversion4-totals.swift before, /tmp/848-conversion4-final.swift after.
+# Narrow macOS AVFAudio diagnostic: take VoiceWav.swift and exact VoiceSamples class from ShellVoiceRecorder.swift; feed nonzero float mono sine 100ms chunks; expected 44+3200*n bytes at mono16k PCM16. No engine/device.
+# Raw: /tmp/848-conversion4.log, /tmp/848-conversion4-totals.log, /tmp/848-conversion4-final.log
+
+Before, f8c43aa716 (size precondition failed):
+main/848-conversion4.swift:92: Precondition failed
+blocks 1 wav bytes 3004 nonzero true limit false
+blocks 2 wav bytes 5976 nonzero true limit false
+blocks 3 wav bytes 8948 nonzero true limit false
+blocks 4 wav bytes 11920 nonzero true limit false
+blocks 5 wav bytes 14892 nonzero true limit false
+blocks 6 wav bytes 17864 nonzero true limit false
+blocks 7 wav bytes 20836 nonzero true limit false
+blocks 8 wav bytes 23808 nonzero true limit false
+After, deliver end of stream on Stop:
+44100 Hz 0 blocks actual 44 expected 44 nonzero false
+44100 Hz 1 blocks actual 3244 expected 3244 nonzero true
+44100 Hz 8 blocks actual 25644 expected 25644 nonzero true
+44100 Hz 40 blocks actual 128044 expected 128044 nonzero true
+48000 Hz 0 blocks actual 44 expected 44 nonzero false
+48000 Hz 1 blocks actual 3244 expected 3244 nonzero true
+48000 Hz 8 blocks actual 25644 expected 25644 nonzero true
+48000 Hz 40 blocks actual 128044 expected 128044 nonzero true

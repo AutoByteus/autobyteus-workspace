@@ -1,0 +1,18 @@
+# IMP-18-android-input | autobyteus-848 | macOS arm64 | 2026-12-15 | f8c43aa716
+# Commands or steps (clean = env -i HOME PATH USER TMPDIR):
+# cd autobyteus-android && clean ANDROID_HOME="$HOME/Library/Android/sdk" ./gradlew --no-daemon --max-workers=1 :app:testDebugUnitTest --tests '*VoiceWavTest' --tests '*VoiceRecorderTest' --tests '*ShellBridgeMessagesTest' :app:assembleDebug :app:assembleDebugAndroidTest
+# Raw: /tmp/848-android4.log
+
+> Task :app:writeDebugAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:packageDebugAndroidTest UP-TO-DATE
+> Task :app:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebugAndroidTest UP-TO-DATE
+
+BUILD SUCCESSFUL in 18s
+69 actionable tasks: 9 executed, 60 up-to-date
+<testsuite name="org.autobyteus.mobile.voice.VoiceRecorderTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="org.autobyteus.mobile.voice.VoiceWavTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="org.autobyteus.mobile.web.ShellBridgeMessagesTest" tests="19" skipped="0" failures="0" errors="0"
+<testcase name="cancellingDuringAReadReleasesInputWithoutAReply" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.005"/>
+<testcase name="stopIncludesTheLastBlockAndReleasesInputBeforeDelivering" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.014"/>
+<testcase name="readErrorInterruptsAndDiscardsAnAlreadyStartedTake" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.003"/>
