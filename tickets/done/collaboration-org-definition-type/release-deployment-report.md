@@ -19,3 +19,9 @@ I checked the Cases and Acceptance-Criteria Proof in api-e2e-execution-coverage-
 ## Release decision
 
 DEC-005 authorizes finalization only. No ticket branch publication under project workflow. No SDK changes, dry run, release notes, bump, tag, publication, rollout, deployment or data transition. Frozen files untouched. No long-lived documentation impact.
+
+## Repository finalization
+
+Archived under tickets/done/collaboration-org-definition-type on codex/collaboration-org-definition-type as 6af7dc5e69. After ticket secret scan and re-fetch, merged with --no-ff on finalize/collaboration-org-definition-type as cd2eb377839ae65b72c3316ccdbf7e276995f4e4. Verified parent two equals the ticket, parent one equals f291892fae and merge tree equals ticket tree before any gates. Repeated pnpm check:module-cycles (strict, same target/base, HEAD cd2eb37783, same removal, zero new pairs and no findings), licensing, artifact hygiene, catalog and Secret Gate successfully. Typecheck and behavioral evidence stands; only records changed after validation.
+
+Fetched again, pushed HEAD:personal, confirmed remote SHA. Main personal checkout fast-forwarded from f291892fae to cd2eb37783. Final records SHA and cleanup result in the terminal receipt. No blocker. Rollback: git revert -m 1 cd2eb37783 restores the previous type dependency and removes the new test; no external rollback.
