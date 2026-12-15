@@ -38,3 +38,15 @@ Round 1; planned cases per investigation, results in api-e2e-execution-coverage-
 |14:27:57|API-07|Checkpoint|-|isolated single-file Kotlin typecheck passed after correction; app restart at 14:27, no background task to restart|
 |14:31:02|API-08|Checkpoint|-|Isolated single-file Swift fixture typecheck passed after restart. Still need app integration.|
 |14:33:37|API-07|Checkpoint|-|Narrow harness review: javap confirms factory seam in MainActivity; test injector now uses it, no synthetic shell callback wiring.|
+|14:35:37|API-07|Checkpoint|-|Rebuild instrumentation after refinement|
+|14:35:58|API-07|Checkpoint|-|19.12: APK and androidTest assembly passed|
+|14:35:58|API-09|Started|-|Isolated node for Android|
+|14:36:17|API-09|Checkpoint|-|Signed catalog notInstalled, test node on loopback; emulator boot 16.18.|
+|14:38:24|API-09|Checkpoint|-|App ready on retry after early AVD networking + harness timeout. Uninstalled node: Fact Checker Send alone.|
+|14:38:55|API-09|Checkpoint|-|Delivery Team no button before install; Delivery Org while installing no button; background via Home, visibility hidden.|
+|14:39:34|API-09|Checkpoint|-|Signed Voice Input installation ongoing; Android hidden with 4 availability requests and no transcription.|
+|14:41:24|API-09|Checkpoint|-|App resumed after ready, button present. Dismiss and explicit deny give permission toast and no POST.|
+|14:42:02|API-07|Completed|Pass|API-07-{agent,team,org}.png; spoken phrase follows prefix; each subsequently edited; 3 × N-2 status 200; API-07-grpc.log setup only.|
+|14:42:54|API-09|Checkpoint|-|Loss, background, node list, native MediaPlayerActivity launch, Team to agent and late Stop: no fourth N-2. Draft values preserved.|
+|14:44:36|API-09|Completed|Pass|API-09-*.png; Settings on both declines, restored availability, interrupt/switch no new N-2; messages and unchanged drafts. Busy mid-removal then 404 after removal.|
+|14:45:10|API-09|Checkpoint|-|All UI checks finished before ActivityScenario.close threw on teardown. Manual evidence, not a green JUnit run. adb emu kill of confirmed AB848api, process exited 0; private avdmanager deletion confirmed.|
