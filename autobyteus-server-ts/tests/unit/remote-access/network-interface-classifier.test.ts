@@ -154,6 +154,8 @@ describe("network interface classifier", () => {
     const entries = mirroredEntries("100.94.167.5/32", null);
     expect(listTailscaleRangeAddresses(entries, "mirrored")).toEqual(["100.94.167.5"]);
     expect(classify(entries, "host.isp.example", "mirrored")).toEqual(NOT_TAILSCALE);
+    // The IPv6 mark is the candidate's own interface's: another interface's Tailscale IPv6 proves nothing for it.
+    expect(classify([...entries, v6("eth5", "fd7a:115c:a1e0::9", "02:00:00:00:50:05")], "host.isp.example", "mirrored")).toEqual(NOT_TAILSCALE);
   });
 
   it("UC-5: a tunnel (no hardware address) with a mark is Tailscale in every mode, as before", () => {
@@ -181,9 +183,9 @@ describe("network interface classifier", () => {
     }
   });
 
-  it("UC-5: a NetBird-like wt0 tunnel in 100.64/10 (no hardware address, no mark) is a local-network address, not Tailscale", () => {
+  it("UC-5: a NetBird-like wt0 tunnel in 100.64/10 (no hardware address, no mark of its own) is a local-network address, not Tailscale, even when another interface has Tailscale's IPv6", () => {
     const result = classifyInterfaces({
-      entries: [v4("wt0", "100.80.1.2"), v6("wt0", "fe80::80:1")],
+      entries: [v4("wt0", "100.80.1.2"), v6("wt0", "fe80::80:1"), v6("utun9", "fd7a:115c:a1e0::9")],
       reverseNames: new Map([["100.80.1.2", "host.netbird.selfhosted"]]),
       wslNetworking: "mirrored",
       defaultRouteInterfaceName: null,
