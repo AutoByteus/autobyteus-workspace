@@ -42,6 +42,8 @@ export type VpnAdmissionSource = () => Promise<Readonly<{ acceptedRanges: readon
 /** The facts this service reads from the computer; replaced in tests. */
 export type NodeNetworkFactsSource = {
   runsInContainer(): boolean;
+  /** The Windows app's WSL networking mode, or `null` outside it: read once here for the network report, admission and the classifier. */
+  wslNetworking(): NodeNetwork["wslNetworking"];
   configuredBaseUrl(): string;
   networkInterfaces(): InterfaceAddress[];
   reverseLookup(address: string): Promise<string | null>;
@@ -60,8 +62,13 @@ const reverseLookupWithShortTimeout = async (address: string): Promise<string | 
   }
 };
 
+/** The start script's `AUTOBYTEUS_WSL_NETWORKING`: `mirrored` or `nat`; any other value (or none) is not a WSL mode. */
+export const parseWslNetworking = (value: string | undefined): NodeNetwork["wslNetworking"] =>
+  value === "mirrored" || value === "nat" ? value : null;
+
 const systemFactsSource: NodeNetworkFactsSource = {
   runsInContainer,
+  wslNetworking: () => parseWslNetworking(process.env.AUTOBYTEUS_WSL_NETWORKING),
   configuredBaseUrl: () => appConfigProvider.config.getBaseUrl(),
   networkInterfaces: () => flattenNetworkInterfaces(os.networkInterfaces()),
   reverseLookup: reverseLookupWithShortTimeout,
@@ -129,7 +136,7 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
     }
 
     // Only the active mode inside our Linux is authoritative. NAT addresses are not reachable from a phone.
-    const mode = process.env.AUTOBYTEUS_WSL_NETWORKING;
+    const mode = this.facts.wslNetworking();
     if (mode === "nat") {
       return {
         computerName, runsInContainer: false, wslNetworking: "nat", configuredBaseUrl: null,
@@ -210,7 +217,8 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
 
   private async readComputerInterfaces(): Promise<ComputerInterfaces> {
     const entries = this.facts.networkInterfaces();
-    const rangeAddresses = listTailscaleRangeAddresses(entries);
+    const wslNetworking = this.facts.wslNetworking() === "mirrored" ? "mirrored" : null;
+    const rangeAddresses = listTailscaleRangeAddresses(entries, wslNetworking);
     const [defaultRoute, reverseNameList] = await Promise.all([
       this.facts.defaultRoute(),
       Promise.all(rangeAddresses.map((address) => this.facts.reverseLookup(address))),
@@ -219,6 +227,7 @@ export class NodeNetworkService implements NetworkAdmissionFactsSource {
     const classified = classifyInterfaces({
       entries,
       reverseNames,
+      wslNetworking,
       defaultRouteInterfaceName: defaultRoute.interfaceName,
     });
     return { entries, classified, localNetworkId: localNetworkIdFor(defaultRoute.gatewayHardwareAddress) };

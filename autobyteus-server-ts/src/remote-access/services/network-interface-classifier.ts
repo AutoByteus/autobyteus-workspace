@@ -55,6 +55,19 @@ const NO_HARDWARE_ADDRESS = "00:00:00:00:00:00";
 const hasHardwareAddress = (entry: InterfaceAddress): boolean =>
   Boolean(entry.mac) && entry.mac !== NO_HARDWARE_ADDRESS;
 
+/** The Windows app's WSL networking mode when it is `mirrored`; `null` everywhere else (`nat`, macOS, Linux, Docker). */
+export type MirroredWsl = "mirrored" | null;
+
+/**
+ * Whether a `100.64/10` address may be Tailscale's at all: one without a hardware address (a tunnel), or, only in the
+ * Windows app's mirrored WSL, a single address (`/32`, as Tailscale assigns) with one: there Windows' Tailscale
+ * adapter, a tunnel on Windows, shows up as an `ethN` with a hardware address. Anywhere else a hardware address means
+ * the network the interface is joined to (carrier-grade NAT, a Wi-Fi) supplies the reverse names and router
+ * advertisements the marks are read from, so no mark is read: the address is excluded. A `cidr` of `null` is not `/32`.
+ */
+const isTailscaleCandidate = (entry: InterfaceAddress, wslNetworking: MirroredWsl): boolean =>
+  !hasHardwareAddress(entry) || (wslNetworking === "mirrored" && entry.cidr?.endsWith("/32") === true);
+
 const isExcludedInterfaceName = (name: string): boolean => {
   const lower = name.toLowerCase();
   return EXCLUDED_INTERFACE_PREFIXES.some((prefix) => lower.startsWith(prefix));
@@ -94,27 +107,29 @@ export const tailscaleRangeAddressesOf = (entries: InterfaceAddress[], interface
     .map((entry) => entry.address);
 
 /**
- * Every considered `100.64/10` address, with or without a hardware address: the ones whose reverse name can confirm
- * Tailscale (Windows' mirrored WSL shows Tailscale's adapter with a hardware address). The caller looks each up once
- * and passes the names to `classifyInterfaces`.
+ * Every considered `100.64/10` address that may be Tailscale's (`isTailscaleCandidate`): the ones whose reverse name can
+ * confirm it. The caller looks each up once and passes the names to `classifyInterfaces`.
  */
-export const listTailscaleRangeAddresses = (entries: InterfaceAddress[]): string[] =>
+export const listTailscaleRangeAddresses = (entries: InterfaceAddress[], wslNetworking: MirroredWsl): string[] =>
   entries
-    .filter((entry) => isConsidered(entry) && isIpv4TailscaleRange(parseIpv4Address(entry.address)!))
+    .filter((entry) => isConsidered(entry) && isIpv4TailscaleRange(parseIpv4Address(entry.address)!) && isTailscaleCandidate(entry, wslNetworking))
     .map((entry) => entry.address);
 
 /**
  * Classifies this computer's IPv4 addresses (IPv6 is never offered):
- * 1. excluded: internal, link-local, public, excluded interface names, an unconfirmed `100.64/10` address with a
- *    hardware address (carrier-grade NAT);
- * 2. Tailscale: `100.64/10`, confirmed by any one mark: a `tailscale*` interface, a Tailscale IPv6 address on the same
- *    interface, or a `.ts.net` reverse name (the first confirmed address wins);
+ * 1. excluded: internal, link-local, public, excluded interface names, a `100.64/10` address with a hardware address
+ *    unless it is a mirrored-WSL `/32` Tailscale candidate that a mark confirms (carrier-grade NAT, a network's own
+ *    lease: no mark is read from it);
+ * 2. Tailscale: a `100.64/10` candidate (`isTailscaleCandidate`), confirmed by any one mark: a `tailscale*` interface,
+ *    a Tailscale IPv6 address on the same interface, or a `.ts.net` reverse name (the first confirmed address wins);
  * 3. VPN: private with no hardware address;
  * 4. local network: private with a hardware address, plus unconfirmed `100.64/10` addresses without one.
  */
 export const classifyInterfaces = (input: {
   entries: InterfaceAddress[];
   reverseNames: ReadonlyMap<string, string | null>;
+  /** The same mode `listTailscaleRangeAddresses` got: the two must agree on which addresses are candidates. */
+  wslNetworking: MirroredWsl;
   defaultRouteInterfaceName: string | null;
 }): ClassifiedInterfaces => {
   let tailscale: ClassifiedInterfaces["tailscale"] = null;
@@ -127,6 +142,9 @@ export const classifyInterfaces = (input: {
     }
     const octets = parseIpv4Address(entry.address)!;
     if (isIpv4TailscaleRange(octets)) {
+      if (!isTailscaleCandidate(entry, input.wslNetworking)) {
+        continue;
+      }
       const reverseName = input.reverseNames.get(entry.address) ?? null;
       const confirmed = isTailscaleDnsName(reverseName)
         || entry.interfaceName.toLowerCase().startsWith("tailscale")
