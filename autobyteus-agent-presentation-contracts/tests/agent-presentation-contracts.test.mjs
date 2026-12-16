@@ -183,12 +183,18 @@ test("a strict system notice optionally carries opaque object details beside its
 
 test("switch suggestions are strict, revisioned and omit the server clock", () => {
   const payload = {
-    turn_id: "turn-1", status: "ready", revision: 2, proposed_by: "agent_history", reason: null,
+    turn_id: "turn-1", status: "ready", ask_ms_left: null, revision: 2, proposed_by: "agent_history", reason: null,
     router_failure: { code: "BUSY", detail: null },
     proposal: { runtimeKind: "autobyteus", llmModelIdentifier: "small", llmConfig: {} },
   };
   const parse = fields => agentPresentationMessageSchema.parse({ type: "SWITCH_PROPOSAL_UPDATED", payload: fields });
   assert.deepEqual(parse(payload).payload, payload);
+  const asking = { ...payload, status: "asking", ask_ms_left: 0, router_failure: null };
+  assert.deepEqual(parse(asking).payload, asking);
+  for (const ask_ms_left of [null, undefined, -1, 0.1]) {
+    assert.throws(() => parse({ ...asking, ask_ms_left }));
+  }
+  assert.throws(() => parse({ ...payload, ask_ms_left: 100 }));
   assert.throws(() => parse({ ...payload, ask_until: 123 }));
   assert.throws(() => parse({ ...payload, revision: 0 }));
   assert.throws(() => parse({ ...payload, router_failure: "busy" }));

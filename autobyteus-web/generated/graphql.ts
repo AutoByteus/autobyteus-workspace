@@ -4125,10 +4125,11 @@ export type StreamableHttpMcpServerConfigInput = {
 
 export type SwitchProposal = {
   __typename?: 'SwitchProposal';
+  askMsLeft?: Maybe<Scalars['Int']['output']>;
   proposal?: Maybe<ProposedLaunch>;
   proposedBy?: Maybe<Scalars['String']['output']>;
   reason?: Maybe<Scalars['String']['output']>;
-  revision: Scalars['Int']['output'];
+  revision: Scalars['Float']['output'];
   routerFailure?: Maybe<SwitchRouterFailure>;
   status: SwitchProposalStatus;
 };
@@ -6596,7 +6597,7 @@ export type SwitchProposalQueryVariables = Exact<{
 }>;
 
 
-export type SwitchProposalQuery = { __typename?: 'Query', switchProposal: { __typename?: 'SwitchProposal', status: SwitchProposalStatus, proposedBy?: string | null, reason?: string | null, revision: number, proposal?: { __typename?: 'ProposedLaunch', runtimeKind: string, llmModelIdentifier: string, llmConfig: any } | null, routerFailure?: { __typename?: 'SwitchRouterFailure', code: string, detail?: string | null } | null } };
+export type SwitchProposalQuery = { __typename?: 'Query', switchProposal: { __typename?: 'SwitchProposal', status: SwitchProposalStatus, askMsLeft?: number | null, proposedBy?: string | null, reason?: string | null, revision: number, proposal?: { __typename?: 'ProposedLaunch', runtimeKind: string, llmModelIdentifier: string, llmConfig: any } | null, routerFailure?: { __typename?: 'SwitchRouterFailure', code: string, detail?: string | null } | null } };
 
 export type GetTokenUsageAnalyticsQueryVariables = Exact<{
   input: TokenUsageAnalyticsInputGraphql;
@@ -15875,6 +15876,7 @@ export const SwitchProposalDocument = gql`
     query SwitchProposal($root: RunRootInput!, $agentRunId: String!, $turnId: String!) {
   switchProposal(root: $root, agentRunId: $agentRunId, turnId: $turnId) {
     status
+    askMsLeft
     proposal {
       runtimeKind
       llmModelIdentifier

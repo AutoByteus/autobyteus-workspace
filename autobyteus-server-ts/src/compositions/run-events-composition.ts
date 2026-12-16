@@ -13,7 +13,7 @@ import { turnFailureStateOf } from "../agent-execution/turn-failures/turn-failur
 import { readModelRoutingMode, readRoutingState, usageLimitAction } from "../model-routing/model-routing-settings.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { findModelRouting } from "../model-routing/services/model-routing-binding.js";
-import { usageLimitWindow, SwitchProposals } from "../model-routing/services/switch-proposals.js";
+import { askMsLeft, usageLimitWindow, SwitchProposals } from "../model-routing/services/switch-proposals.js";
 import { configureSwitchProposals } from "../model-routing/services/switch-proposals-binding.js";
 import type { AgentLaunchHistory } from "../run-history/services/agent-launch-history.js";
 import { UsageLimitDetector } from "../run-events/detectors/usage-limit-detector.js";
@@ -94,7 +94,7 @@ export const composeRunEvents = () => {
       publish: async (runId, state) => {
         await liveFailureRun(runId)?.run.publishEvent({
           runId, eventType: AgentRunEventType.SWITCH_PROPOSAL_UPDATED, statusHint: null,
-          payload: { turn_id: state.turnId, status: state.status, proposal: state.proposal,
+          payload: { turn_id: state.turnId, status: state.status, ask_ms_left: askMsLeft(state), proposal: state.proposal,
             proposed_by: state.proposedBy, reason: state.reason, router_failure: state.routerFailure, revision: state.revision },
         });
       },

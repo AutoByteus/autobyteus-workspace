@@ -8,6 +8,7 @@ export const handleSwitchProposal = (payload: SwitchProposalPayload, context: Ag
   if (!card) return false;
   const launch = payload.proposal;
   return applySwitchProposal(card, {
+    askMsLeft: payload.ask_ms_left,
     status: payload.status, revision: payload.revision, proposedBy: payload.proposed_by,
     proposal: launch ? { ...launch, llmConfig: Object.keys(launch.llmConfig).length ? launch.llmConfig : null } : null,
     reason: payload.reason, routerFailure: payload.router_failure,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { reactive } from 'vue';
 import type { TurnFailureSegment } from '~/types/segments';
@@ -39,7 +39,7 @@ beforeEach(() => {
   active.canContinue = true;
   active.activeAgentContext = { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } };
   suggestion.mockReset();
-  suggestion.mockResolvedValue({ revision: 0, status: 'ready', proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null },
+  suggestion.mockResolvedValue({ revision: 0, status: 'ready', askMsLeft: null, proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null },
     proposedBy: 'agent_history', reason: null, routerFailure: null });
   active.continueFailedTurnOf.mockClear();
   reading.mockReset();
@@ -55,7 +55,7 @@ describe('the one proposal read per open failure (DS-009)', () => {
     active.activeRunRoot = { kind: 'agent_team', runId: 'team-1' };
     await flushPromises();
     expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
-    finish({ status: 'asking', revision: 1, proposal: null, proposedBy: null, reason: null, routerFailure: null });
+    finish({ status: 'asking', revision: 1, askMsLeft: 60_000, proposal: null, proposedBy: null, reason: null, routerFailure: null });
     await flushPromises();
     expect(wrapper.text()).toContain('Router is choosing a model…');
     active.activeRunRoot = { kind: 'agent_team', runId: 'team-1' };
@@ -66,7 +66,7 @@ describe('the one proposal read per open failure (DS-009)', () => {
 
   it('does not read on mount or remount when the stream already populated the card', async () => {
     const card = segment();
-    applySwitchProposal(card, { status: 'asking', revision: 1, proposal: null, proposedBy: null, reason: null, routerFailure: null });
+    applySwitchProposal(card, { status: 'asking', revision: 1, askMsLeft: 60_000, proposal: null, proposedBy: null, reason: null, routerFailure: null });
     mountCard(card).unmount();
     const wrapper = mountCard(card);
     await flushPromises();
@@ -99,6 +99,73 @@ describe('the one proposal read per open failure (DS-009)', () => {
     await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
     expect(active.continueFailedTurnOf).toHaveBeenCalledWith(card, { llmConfig: null, runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
     wrapper.unmount();
+  });
+});
+
+describe('one settling read if the final stream update is missing (AC-030)', () => {
+  const asking = { status: 'asking' as const, askMsLeft: 500, revision: 1, proposal: null,
+    proposedBy: null, reason: null, routerFailure: null };
+  const ready = { ...asking, status: 'ready' as const, askMsLeft: null, revision: 2 };
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('settles an early snapshot with history on a revision tie, without showing a clock', async () => {
+    suggestion.mockResolvedValueOnce({ ...asking, revision: 0 });
+    const card = segment();
+    const wrapper = mountCard(card);
+    await vi.advanceTimersByTimeAsync(3499);
+    expect(suggestion).toHaveBeenCalledTimes(1);
+    expect(wrapper.get('[data-testid="turn-failure-router"]').text()).toBe('Router is choosing a model…');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(suggestion).toHaveBeenCalledTimes(2);
+    expect(card.switchProposal).toMatchObject({ status: 'ready', proposedBy: 'agent_history' });
+    expect(wrapper.find('[data-testid="turn-failure-router"]').exists()).toBe(false);
+    expect(applySwitchProposal(card, { ...asking, revision: 0 })).toBe(false);
+    wrapper.unmount();
+  });
+
+  it('recovers a lost event after a restart through a single read, even across a remount', async () => {
+    const card = segment();
+    const base = 1_765_800_000_000_000;
+    applySwitchProposal(card, { ...asking, revision: base + 1 });
+    suggestion.mockResolvedValueOnce({ ...ready, revision: base + 500_000 });
+    const first = mountCard(card);
+    await vi.advanceTimersByTimeAsync(2500);
+    first.unmount();
+    const wrapper = mountCard(card);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
+    expect(card.switchProposal?.status).toBe('ready');
+    wrapper.unmount();
+  });
+
+  it('cancels the timer on ready, a snapshot replacement, continuation or teardown', async () => {
+    const cards = Array.from({ length: 4 }, () => segment({ switchProposal: asking }));
+    const wrappers = cards.map(card => mountCard(card));
+    applySwitchProposal(cards[0]!, ready);
+    await wrappers[1]!.setProps({ segment: segment({ switchProposal: ready }) });
+    cards[2]!.continued = true;
+    wrappers[3]!.unmount();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(suggestion).not.toHaveBeenCalled();
+    wrappers.slice(0, 3).forEach(wrapper => wrapper.unmount());
+  });
+
+  it('replaces an early timer on a newer asking event and never polls a still-asking answer', async () => {
+    const card = segment({ switchProposal: asking });
+    suggestion.mockResolvedValueOnce({ ...asking, revision: 3, askMsLeft: 0 });
+    const wrapper = mountCard(card);
+    await vi.advanceTimersByTimeAsync(2000);
+    applySwitchProposal(card, { ...asking, revision: 2 });
+    await vi.advanceTimersByTimeAsync(3499);
+    expect(suggestion).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(card.switchProposal?.revision).toBe(3);
+    wrapper.unmount();
+    const again = mountCard(card);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(suggestion).toHaveBeenCalledTimes(1);
+    again.unmount();
   });
 });
 
@@ -277,12 +344,12 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
 it('keeps the highest revision on the open card despite a late snapshot and removes the line on continue', async () => {
   const card = segment();
   const wrapper = mountCard(card);
-  const interim = { status: 'asking' as const, revision: 1, proposal: null, proposedBy: null, reason: null, routerFailure: null };
+  const interim = { status: 'asking' as const, revision: 1, askMsLeft: 60_000, proposal: null, proposedBy: null, reason: null, routerFailure: null };
   applySwitchProposal(card, interim);
   await flushPromises();
   expect(wrapper.text()).toContain('Router is choosing a model…');
   expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
-  applySwitchProposal(card, { ...interim, revision: 2, status: 'ready', proposedBy: 'model_router',
+  applySwitchProposal(card, { ...interim, revision: 2, status: 'ready', askMsLeft: null, proposedBy: 'model_router',
     proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null }, reason: 'Great for writing.' });
   expect(applySwitchProposal(card, interim)).toBe(false);
   await flushPromises();

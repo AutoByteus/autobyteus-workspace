@@ -92,6 +92,7 @@ export const agentPresentationPayloadSchemas = {
     SWITCH_PROPOSAL_UPDATED: z.object({
         turn_id: z.string().min(1),
         status: z.enum(["asking", "ready"]),
+        ask_ms_left: z.number().int().nonnegative().nullable(),
         proposal: z.object({
             runtimeKind: z.string(), llmModelIdentifier: z.string(), llmConfig: z.record(z.string(), z.unknown()),
         }).strict().nullable(),
@@ -99,7 +100,7 @@ export const agentPresentationPayloadSchemas = {
         reason: z.string().nullable(),
         router_failure: z.object({ code: z.string(), detail: z.string().nullable() }).strict().nullable(),
         revision: z.number().int().positive(),
-    }).strict(),
+    }).strict().refine(payload => (payload.status === "ready") === (payload.ask_ms_left === null)),
     /**
      * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
      * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;

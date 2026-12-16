@@ -5,7 +5,7 @@ import {
   MODEL_ROUTER_MODEL_SETTING_KEY, MODEL_ROUTER_RUNTIME_SETTING_KEY, MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY, MODEL_ROUTING_ENABLED_SETTING_KEY,
   MODEL_ROUTING_TIME_LIMIT_KEY, normalizeRoutingTimeLimit, readModelRoutingMode,
 } from "../../../src/model-routing/model-routing-settings.js";
-import { SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
+import { askMsLeft, SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
 
 /** autobyteus-771: the mode (contract § 3) and the failed turn's card preselection (contract § 5, AR-002). */
 const settings = (values: Record<string, string | undefined>) =>
@@ -50,6 +50,7 @@ describe("readModelRoutingMode", () => {
 });
 
 const FAILED_AT_S = 1_765_800_000;
+const BASE = FAILED_AT_S * 1_000_000;
 const failure = (overrides: Partial<TurnFailureRecord> = {}): TurnFailureRecord => ({
   turnId: "turn-1", ts: FAILED_AT_S, code: "USAGE_LIMIT", message: "weekly limit", errorKind: "usage_limit",
   runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5", ...overrides,
@@ -81,18 +82,18 @@ const setup = (start = FAILED_AT_S * 1000) => {
 describe("live switch suggestions", () => {
   it("publishes the interim then the result; reads never re-ask; reclassification has a higher revision", async () => {
     const { card, choose, service, publish, fallbackLaunch } = setup();
-    expect(await card()).toMatchObject({ status: "asking", revision: 0, proposal: HISTORY });
+    expect(await card()).toMatchObject({ status: "asking", revision: BASE, proposal: HISTORY });
     expect(fallbackLaunch).toHaveBeenCalledWith("def-a", true, { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-5.5" });
     await service.propose(event, subject);
-    expect(publish.mock.calls[0]![1]).toMatchObject({ status: "asking", revision: 1, proposal: HISTORY });
+    expect(publish.mock.calls[0]![1]).toMatchObject({ status: "asking", revision: BASE + 1, proposal: HISTORY });
     expect(publish.mock.invocationCallOrder[0]).toBeLessThan(choose.mock.invocationCallOrder[0]!);
-    expect(await card()).toMatchObject({ status: "ready", revision: 2, proposal: ROUTER_PICK, askUntil: null });
+    expect(await card()).toMatchObject({ status: "ready", revision: BASE + 2, proposal: ROUTER_PICK, askUntil: null });
     expect(choose).toHaveBeenCalledOnce();
     await service.propose(event, subject);
     service.dropFor(root.runId, "other");
-    expect(await card()).toMatchObject({ revision: 4 });
+    expect(await card()).toMatchObject({ revision: BASE + 4 });
     service.dropFor(root.runId, "turn-1");
-    expect(await card()).toMatchObject({ revision: 0 });
+    expect(await card()).toMatchObject({ revision: BASE });
   });
 
   it("never republishes a closed turn", async () => {
@@ -103,15 +104,38 @@ describe("live switch suggestions", () => {
     });
     await service.propose(event, subject);
     expect(publish).toHaveBeenCalledOnce();
-    expect(await card()).toMatchObject({ revision: 0, status: "ready" });
+    expect(await card()).toMatchObject({ revision: BASE, status: "ready" });
     await service.propose(event, subject);
     expect(choose).toHaveBeenCalledOnce();
   });
 
   it("a restarted process reads only history, with no pending request or failure", async () => {
-    expect(await setup(FAILED_AT_S * 1000 + 1).card()).toMatchObject({
-      revision: 0, status: "ready", proposal: HISTORY, routerFailure: null,
+    const { service, publish } = setup();
+    await service.propose(event, subject);
+    const asking = publish.mock.calls[0]![1];
+    const afterRestart = await setup(FAILED_AT_S * 1000 + 1).card();
+    expect(afterRestart).toMatchObject({
+      revision: BASE + 1_000, status: "ready", proposal: HISTORY, routerFailure: null,
     });
+    expect(afterRestart.revision).toBeGreaterThan(asking.revision);
+  });
+
+  it("settles an early no-state read after the window without starting the router (AC-030)", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    const { card, choose, publish } = setup();
+    await vi.advanceTimersByTimeAsync(599_500);
+    const early = await card();
+    const end = FAILED_AT_S * 1000 + 600_000;
+    expect(early).toMatchObject({ status: "asking", revision: BASE });
+    expect(askMsLeft(early, end - 500)).toBe(500);
+    expect(askMsLeft(early, end + 1)).toBe(0);
+    await vi.advanceTimersByTimeAsync(3_500);
+    const settled = await card();
+    expect(settled).toMatchObject({ status: "ready", revision: BASE, proposal: HISTORY, routerFailure: null });
+    expect(askMsLeft(settled, end + 3_000)).toBeNull();
+    expect(choose).not.toHaveBeenCalled();
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it("caps the application wait at sixty seconds even before the listener starts", async () => {

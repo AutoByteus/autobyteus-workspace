@@ -77,7 +77,7 @@ import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import TurnFailureRouterLine from '~/components/conversation/TurnFailureRouterLine.vue';
 import { readSwitchProposal } from '~/services/runContinuation/switchProposalReading';
-import { applySwitchProposal } from '~/services/runContinuation/switchProposalState';
+import { applySwitchProposal, scheduleSettlingRead } from '~/services/runContinuation/switchProposalState';
 import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
 import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
 import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';
@@ -155,15 +155,21 @@ const pickerRoot = computed(() => active.activeRunRoot);
 // A usage-limit card needs its suggestion immediately. Other failures need history only in the picker.
 const needsSuggestion = computed(() => open.value && (isUsageLimit.value || pickerOpen.value));
 // A Team refresh can rebuild the root object without changing the conversation.
-watch([
+const target = [
   needsSuggestion, () => pickerRoot.value?.kind, () => pickerRoot.value?.runId,
-  () => props.runId, () => props.segment.turnId,
-], async ([needed, kind, rootId, runId, turnId], _, onCleanup) => {
-  if (!needed || !kind || !rootId || props.segment.switchProposal) return;
+  () => props.runId, () => props.segment.turnId, () => props.segment,
+] as const;
+watch(target, async ([needed, kind, rootId, runId, turnId, card], _, onCleanup) => {
+  if (!needed || !kind || !rootId || card.switchProposal) return;
   let stale = false;
   onCleanup(() => { stale = true; });
   const result = await readSwitchProposal({ kind, runId: rootId }, runId, turnId);
-  if (!stale && result) applySwitchProposal(props.segment, result);
+  if (!stale && result) applySwitchProposal(card, result);
+}, { immediate: true });
+watch([...target, () => props.segment.switchProposal] as const, ([needed, kind, rootId, runId, turnId, card], _, onCleanup) => {
+  if (!needed || !kind || !rootId) return;
+  const cancel = scheduleSettlingRead(card, () => readSwitchProposal({ kind, runId: rootId }, runId, turnId));
+  if (cancel) onCleanup(cancel);
 }, { immediate: true });
 const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
 watch(open, (value) => { if (!value) pickerOpen.value = false; });

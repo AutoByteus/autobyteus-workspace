@@ -1,8 +1,8 @@
 import { GraphQLError } from "graphql";
 import { GraphQLJSON } from "graphql-scalars";
-import { Arg, Field, InputType, Int, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+import { Arg, Field, Float, InputType, Int, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
 import { requireSwitchProposals } from "../../../model-routing/services/switch-proposals-binding.js";
-import type { RunRootRef, SwitchProposalView } from "../../../model-routing/services/switch-proposals.js";
+import { askMsLeft, type RunRootRef, type SwitchProposalView } from "../../../model-routing/services/switch-proposals.js";
 
 export enum SwitchProposalStatus { ASKING = "ASKING", READY = "READY" }
 registerEnumType(SwitchProposalStatus, { name: "SwitchProposalStatus" });
@@ -40,13 +40,15 @@ export class SwitchProposal {
   @Field(() => String, { nullable: true }) proposedBy!: string | null;
   @Field(() => String, { nullable: true }) reason!: string | null;
   @Field(() => SwitchRouterFailure, { nullable: true }) routerFailure!: SwitchRouterFailure | null;
-  @Field(() => Int) revision!: number;
+  @Field(() => Int, { nullable: true }) askMsLeft!: number | null;
+  @Field(() => Float) revision!: number;
 }
 
 const ROOT_KINDS: ReadonlySet<string> = new Set(["agent", "agent_team", "agent_org"]);
 
 const toGraphql = (view: SwitchProposalView): SwitchProposal => ({
   revision: view.revision,
+  askMsLeft: askMsLeft(view),
   status: view.status === "asking" ? SwitchProposalStatus.ASKING : SwitchProposalStatus.READY,
   proposal: view.proposal ? { runtimeKind: view.proposal.runtimeKind, llmModelIdentifier: view.proposal.llmModelIdentifier,
     llmConfig: { ...view.proposal.llmConfig } } : null,

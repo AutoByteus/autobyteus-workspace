@@ -30,6 +30,10 @@ export type SwitchProposalView = Readonly<{
   routerFailure: RouterFailure | null;
 }> & (Readonly<{ status: "ready"; askUntil: null }> | Readonly<{ status: "asking"; askUntil: number }>);
 
+/** Send a duration, not a server timestamp, for the card's one settling read. */
+export const askMsLeft = (state: SwitchProposalView, now = Date.now()): number | null =>
+  state.status === "asking" ? Math.max(0, Math.ceil(state.askUntil - now)) : null;
+
 /** The run's agent, as the listener described it (`describeRun`). */
 export type ProposalSubject = Readonly<{
   agentDefinitionId: string; agentName: string; agentDescription: string | null;
@@ -40,6 +44,8 @@ export type ProposalSubject = Readonly<{
 export class SwitchProposals {
   private readonly now: () => number;
   private readonly startedAt: number;
+  private readonly revisionBase: number;
+  private revision: number;
   private readonly current = new Map<string, SwitchProposalView>();
 
   constructor(private readonly dependencies: Readonly<{
@@ -52,6 +58,9 @@ export class SwitchProposals {
   }>) {
     this.now = dependencies.now ?? Date.now;
     this.startedAt = this.now();
+    // A restart's no-state answer must outrank an asking update from the previous process.
+    this.revisionBase = this.startedAt * 1_000;
+    this.revision = this.revisionBase;
   }
 
   dropFor(runId: string, turnId: string): void {
@@ -85,9 +94,7 @@ export class SwitchProposals {
     const { askUntil, deadlineAt } = usageLimitWindow(failure.ts * 1000, timeLimitMs);
     const pick = await this.interim(agent.agentDefinitionId, failure);
     if ((await open())?.turnId !== turnId) return;
-    const previous = this.current.get(id);
-    const revision = previous?.turnId === turnId ? previous.revision + 1 : 1;
-    const asking = { ...pick, turnId, status: "asking" as const, askUntil, revision };
+    const asking = { ...pick, turnId, status: "asking" as const, askUntil, revision: ++this.revision };
     this.update(id, asking);
     const stillNeeded = async () => (await open())?.turnId === turnId && this.current.get(id) === asking;
     const choice = await this.dependencies.chooser.choose({
@@ -98,7 +105,7 @@ export class SwitchProposals {
     if (this.current.get(id) !== asking) return;
     if (!needed) return this.dropFor(id, turnId);
     this.update(id, {
-      status: "ready", askUntil: null, turnId, revision: revision + 1,
+      status: "ready", askUntil: null, turnId, revision: ++this.revision,
       proposal: choice.kind === "chosen" ? choice.launch : null,
       proposedBy: choice.kind === "chosen" ? choice.chosenBy : null,
       reason: choice.kind === "chosen" ? choice.reason : null,
@@ -108,7 +115,7 @@ export class SwitchProposals {
 
   async proposalFor(root: RunRootRef, agentRunId: string, turnId: string): Promise<SwitchProposalView> {
     const facts = await this.dependencies.facts.of(root, agentRunId);
-    const ready = { turnId, revision: 0, status: "ready" as const, askUntil: null };
+    const ready = { turnId, revision: this.revisionBase, status: "ready" as const, askUntil: null };
     if (!facts) return { ...ready, proposal: null, proposedBy: null, reason: null, routerFailure: null };
     const failure = this.dependencies.failureOf(facts.memoryDir, turnId);
     const state = this.current.get(agentRunId);
@@ -120,7 +127,7 @@ export class SwitchProposals {
       const mode = readModelRoutingMode();
       const { askUntil } = usageLimitWindow(failure.ts * 1000, mode.timeLimitMs);
       if (this.now() < askUntil && usageLimitAction(mode, facts.applicationOwned) === "propose") {
-        return { ...pick, turnId, revision: 0, status: "asking", askUntil };
+        return { ...pick, turnId, revision: this.revisionBase, status: "asking", askUntil };
       }
     }
     return { ...ready, ...pick };

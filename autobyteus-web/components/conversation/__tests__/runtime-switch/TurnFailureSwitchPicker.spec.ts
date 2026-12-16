@@ -39,7 +39,7 @@ const mountPicker = (submitting = false) => mount(TurnFailureSwitchPicker, {
 const reading = (launch: { runtimeKind: string; llmModelIdentifier: string; llmConfig?: Record<string, unknown> | null } | null,
   extra: Partial<{ status: 'asking' | 'ready'; proposedBy: string; reason: string | null; revision: number }> = {}) => ({
   revision: 1, status: 'ready' as const, proposal: launch ? { llmConfig: null, ...launch } : null, proposedBy: launch ? 'agent_history' : null,
-  reason: null, routerFailure: null, ...extra,
+  reason: null, routerFailure: null, askMsLeft: extra.status === 'asking' ? 500 : null, ...extra,
 });
 
 let initial: ReturnType<typeof reading>;

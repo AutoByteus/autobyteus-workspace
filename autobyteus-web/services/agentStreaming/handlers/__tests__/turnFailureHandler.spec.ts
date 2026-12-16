@@ -183,15 +183,17 @@ it('folds a live switch update onto its failed turn without adding a row or regr
   const context = foldHistory(RUN, codexLimit());
   const frame = (turn_id: string, revision: number) => parseServerMessage(JSON.stringify({
     type: 'SWITCH_PROPOSAL_UPDATED', payload: {
-      turn_id, revision, status: 'ready', proposed_by: 'agent_history', proposal: null, reason: null,
+      turn_id, revision, status: revision === 1 ? 'asking' : 'ready', ask_ms_left: revision === 1 ? 825 : null, proposed_by: 'agent_history', proposal: null, reason: null,
       router_failure: { code: 'TIME_LIMIT', detail: 'answering' },
     },
   }));
-  foldAgentFrames(context, [frame('t1', 2), frame('other', 3), frame('t1', 1)]);
+  foldAgentFrames(context, [frame('t1', 1)]);
   const messages = context.state.conversation.messages as AIMessage[];
+  expect(messages[0]!.segments[1]).toMatchObject({ switchProposal: { askMsLeft: 825 } });
+  foldAgentFrames(context, [frame('t1', 2), frame('other', 3), frame('t1', 1)]);
   expect(messages).toHaveLength(1);
   expect(messages[0]!.segments[1]).toMatchObject({
-    type: 'turn_failure', switchProposal: { revision: 2, routerFailure: { code: 'TIME_LIMIT', detail: 'answering' } },
+    type: 'turn_failure', switchProposal: { revision: 2, askMsLeft: null, routerFailure: { code: 'TIME_LIMIT', detail: 'answering' } },
   });
   expect(() => frame('t1', -1)).toThrow();
 });

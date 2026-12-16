@@ -46,6 +46,7 @@ export declare const agentPresentationPayloadSchemas: {
             asking: "asking";
             ready: "ready";
         }>;
+        ask_ms_left: z.ZodNullable<z.ZodNumber>;
         proposal: z.ZodNullable<z.ZodObject<{
             runtimeKind: z.ZodString;
             llmModelIdentifier: z.ZodString;

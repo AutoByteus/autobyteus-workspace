@@ -65,7 +65,7 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
     }
     await vi.advanceTimersByTimeAsync(594_999);
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES", "1");
-    expect(await card()).toMatchObject({ status: "asking", revision: 1, askUntil: started + 600_000 });
+    expect(await card()).toMatchObject({ status: "asking", revision: started * 1_000 + 1, askUntil: started + 600_000 });
     const before = await card();
     await vi.advanceTimersByTimeAsync(1);
     await work;

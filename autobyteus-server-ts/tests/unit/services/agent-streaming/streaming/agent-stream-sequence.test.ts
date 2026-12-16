@@ -259,7 +259,7 @@ describe("AgentStreamSequence snapshot", () => {
 
 it("maps the same transient switch suggestion for standalone and member streams without a row time", () => {
   const payload = {
-    turn_id: "t1", revision: 1, status: "asking", reason: null, proposal: null, proposed_by: null, router_failure: null,
+    turn_id: "t1", revision: 1, status: "asking", ask_ms_left: 2400, reason: null, proposal: null, proposed_by: null, router_failure: null,
   };
   const update = event(AgentRunEventType.SWITCH_PROPOSAL_UPDATED, payload);
   const direct = getAgentRunEventMessageMapper().map(update);
