@@ -11,3 +11,5 @@ Small / Low, direct; independent reviews N/A. API-REV-001 on 5a267c7d37, bootstr
 | RELEASE.md | No change | Standard app release; no packaging or distribution change. |
 
 The old nested-or-catalog condition was removed at RunSettingsCard. No component was retired. The shared menu still owns navigation; its flyout remains available outside settings. Sources: design-spec.md DS-001/002, implementation-handoff.md and API-03. No further edit needed. Pass; proceed with finalization. Follow-ups FU-001–003 remain separate.
+
+DR-003: SR-003 authorizes a higher release base with the documented --base option. No change to product behavior, testing policy or release process. The version-floor check lives with the ticket; permanent prevention is FU-004. The initial direct route stands; CRR-001 was a focused review of the later upload failure, not a source review.
