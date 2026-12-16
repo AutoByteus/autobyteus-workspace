@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Requirements + Design) | Task autobyteus-863 (founder via PTM), 2026-12-16 | N/A | N/A | Requirements Approved; design Ready | UC-001…UC-006; REQ-001…REQ-004; AC-001…AC-005; DEC-001…DEC-003 | Small / Low; routed per handoff rules |
 | SR-002 | Requirements | The user's request in this conversation, 2026-12-16: release this ticket | N/A | Requirements Approved (SR-001); design Ready | Requirements Approved (SR-002; DEC-004 kind open for the user); design Ready (unchanged) | UC-007; REQ-005; AC-006; DEC-004 | Release added; implementation unaffected; package informed |
+| SR-003 | Requirements | CRR-001 F-001 after the beta.5 iOS rejection; the user's answer, 2026-12-16 | F-001 | Requirements Approved (SR-002) | Requirements Approved (SR-003) | REQ-005, AC-006, DEC-004, DEC-005 | Fix forward as `v1.5.19-beta.1`; no software change |
 
 ## Revision Entries
 
@@ -52,14 +53,15 @@
 - Remaining gaps: DEC-004 (kind)
 - Next action: the package continues through API/E2E to delivery; delivery releases per REQ-005 and RELEASE.md
 
-### SR-003 (proposed) — Release recovery after the iOS 1.5.18 rejection
+### SR-003 — Release recovery after the iOS 1.5.18 rejection
 
 - Phase and classification: Requirement Gap (release recovery scope), from the code reviewer's failure-origin review CRR-001 F-001, after API-REV-002 and delivery DR-002
 - Trigger: `v1.5.18-beta.5` (user-chosen Beta, DEC-004) was published for Desktop, Android and Server. The iOS upload was rejected: Apple had approved 1.5.18 and closed that train (90186/90062). The cause is ours and deterministic, so a rerun or a `1.5.18-beta.6` fails again.
 - Prior status: requirements Approved (SR-002)
-- Current status: Ready for Approval. DEC-005 needs the user: (a) accept beta.5 as this ticket's release (recommended) or (b) fix forward with `v1.5.19-beta.1`
+- Current status: Approved. DEC-005 decided **(b)** by the user: fix forward with `v1.5.19-beta.1`, skip a 1.5.18 stable. (a) was recommended and not taken.
 - IDs affected: REQ-005, AC-006, DEC-004 (resolved Beta), DEC-005 (new)
-- Intended behavior changed: pending the user's answer. (a) narrows AC-006: no iOS TestFlight build for this ticket. (b) changes the version line.
+- Intended behavior changed: Yes. REQ-005 and AC-006 now name the fix-forward release `v1.5.19-beta.1`. The beta line moves to 1.5.19, and there will be no `v1.5.18` stable.
+- Approval: the user, 2026-12-16, to the delivery engineer, relayed verbatim: “let's do it like a 19 beta 1 ... let's go 19 beta 1 ... even though we haven't released the stable version for 18, let's do it. Because I think we can skip it for now.”
 - Design impact: none, no software change. Small / Low stands.
 - Follow-ups: FU-004 (release base vs App Store approved version), recorded by the code reviewer
-- Next action: on the user's answer, record the approval and hand to Delivery. (a) records the partial release and finishes the ticket. (b) means a fix forward with `--base 1.5.19` and the checks CRR-001 lists.
+- Next action: Delivery cuts `v1.5.19-beta.1` with `--base 1.5.19`. Before that it refreshes `personal` and the tags and reruns the checks before tagging, and it runs the iOS floor check (API-07) on the proposed checkout. Then it watches all four workflows and reports beta.5 as partial. No software change or merge again.
