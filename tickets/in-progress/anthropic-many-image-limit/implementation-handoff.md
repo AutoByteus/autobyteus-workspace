@@ -17,6 +17,12 @@ CRR-001 / CR-001. `git diff --name-only 6bec9a1ae7 HEAD` at c1f45ab961: reviewer
 - **Rerun:** ts-llm fitter and sanitizer (IMP-04), ts-agent assembler and summary (IMP-05/17) and pinned-media fake SDK (IMP-17). Assert the warning at the assembler and the exact message for each omission type. Check scoped types/unused (IMP-16), core build (IMP-18), project gates (IMP-10/14/15/19), since the exported sanitizer type and worker result change.
 - **Still valid:** IMP-01 red baseline, IMP-02/03 server packaging and IMP-09 success-path timing/closure (no change to imports, dependencies, worker location, successful reduction or rendering); IMP-04 other suites, IMP-06/07/17 remaining regression cases (no changes to request bytes, memory, recovery, catalog or provider handling), IMP-12/13 web guards and install (no UI or dependency delta). IMP-04/08/11 historical failures already superseded.
 
+### IR-003 Local Fix plan (before edits)
+
+CRR-003 / API-REV-001, CR-002 / API-F01. `git diff --name-only 7abdd4e1ff HEAD` at e5cc76c864: only ticket reports, evidence and SR-005 wording. Read the conversation-order harness, API-03/03V, the source/dist transform and the embedding runner's worker start. No changes planned to suites, Vite or other packages.
+- **Rerun:** ts-llm fitter/sanitizer and worker-using summary + pinned replay (IMP-20), scoped types (IMP-21); core and server build, deploy and Node 22/24 worker probe (IMP-02/03/09), importer typechecks and project gates (IMP-22..25). Add **others**: compare Vite's worker transform on source/dist before and after the edit, then run the unchanged conversation-order integration under a clean environment. A Node build alone missed this importer.
+- **Still valid:** IMP-01 red baseline; IMP-04..07/17 remaining non-worker cases, IMP-12/13 guard/install, IMP-20 warning-only assembler checks (no changes to media policy, results, diagnostics, memory, imports, dependencies or UI). IMP-08/11 historical failures already superseded; IMP-10/14..16/18/19 superseded by later gates. No live calls, changes to FU-004/005 or reruns of unrelated failures.
+
 ## Upstream Artifact Package
 
 - Worktree `/home/autobyteus/workspace/autobyteus-127` · local branch `autobyteus-127-anthropic-many-image-limit` · base `origin/personal` at 5063272bc2. No merge or release (DEC-009).

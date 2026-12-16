@@ -129,7 +129,9 @@ export class ImageFitter {
 
   private startWorker(): Worker {
     const ext = path.extname(new URL(import.meta.url).pathname);
-    const worker = new Worker(new URL(`./image-fit-worker${ext}`, import.meta.url));
+    // Vite treats an inline URL as a browser worker and rejects the dynamic .ts/.js extension.
+    const workerUrl = new URL(`./image-fit-worker${ext}`, import.meta.url);
+    const worker = new Worker(workerUrl);
     worker.on('error', (error) => this.fail(worker, error));
     worker.on('exit', (code) => this.fail(worker, new Error(`Image worker exited (${code}).`)));
     worker.on('message', (result: FitResult) => {
