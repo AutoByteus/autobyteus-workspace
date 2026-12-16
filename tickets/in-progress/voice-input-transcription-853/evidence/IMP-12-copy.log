@@ -1,0 +1,46 @@
+IMP-12 | IR-003 | 2026-12-16 | extensions 58bf77b | macOS arm64, Node 22.23.1
+Test-owned temporary home. env -i HOME=<tmp>/home PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR".
+1. In the matching precommit tree: node --test --test-concurrency=1 tests/voice-input.test.mjs tests/pack-and-catalog.test.mjs
+2. git clone --quiet --no-local --depth=1 --single-branch -b codex/voice-input-transcription-853 <X> <tmp>/checkout; git rev-parse HEAD; npm test
+3. node scripts/pack.mjs voice-input --expect-version 2.0.0; cd dist; shasum -a 256 -c voice-input-2.0.0.tar.gz.sha256
+4. Extract to temporary directory. Compare every shipped file with checkout (cmp). Read extension.json descriptions and ui/settings.js. Import actual server module; stub fetch to hold the download until abort. Start with empty dir and darwin-arm64; setProvider(built-in); compare reason and message in returned View and status(ctx); stop. Exact literal comparisons against design-spec.md SR-007 / DEC-014. No request or catalog publication.
+Full logs at run: /tmp/853-ir3-focus.log and /tmp/853-ir3-pack.log. Counts and assertions below.
+
+--- Voice Input and pack checks ---
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8101.2665
+
+--- Fresh clone, npm test and archive ---
+58bf77ba5c3cdd3cd6bd0c8cc0d6e16b2fc0119c
+1..112
+# tests 133
+# suites 0
+# pass 133
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39440.042083
+dist/voice-input-2.0.0.tar.gz f5a72c84946bc9034e48679b32af4372e6ca9c05d1fdf064bd612e5bac5b5fe4
+voice-input-2.0.0.tar.gz: OK
+x server/
+x ui/
+x extension.json
+x server/index.mjs
+x ui/index.html
+x ui/settings.js
+all packed files match
+Dictate instead of typing, with built-in transcription (up to 1.8 GB, downloaded once) or another server.
+用说话代替打字。可使用内置转写（需一次性下载，最多约 1.8 GB）或其他服务器。
+AutoByteus Transcription Server. Downloads up to 1.8 GB once.
+AutoByteus 转写服务器。需一次性下载，最多约 1.8 GB。
+正在下载转写服务器和语音模型，最多约 1.8 GB。仅需一次，需要几分钟。
+Downloading the transcription server and speech model, up to 1.8 GB. This happens once and takes a few minutes.
+SR-007: 6/6 exact strings; preparing matches host and page view
