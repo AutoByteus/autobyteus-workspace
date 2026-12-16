@@ -1,0 +1,19 @@
+API-05 | de53dc798f68 | Wed Dec 16 06:50:11 CET 2026 | Darwin arm64 v22.23.1 pnpm 10.28.2 | env -i PATH=system HOME=/private/tmp/api863.b6REty/home TMPDIR=system GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 nice -n 18 pnpm -C autobyteus-web test:e2e:application-setup-without-default-runtime --output-dir=/tmp/api863.b6REty/app
+
+> autobyteus@1.5.18-beta.4 test:e2e:application-setup-without-default-runtime /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web
+> node tests/e2e/app-config/application-setup-without-default-runtime-probe.mjs --output-dir=/tmp/api863.b6REty/app
+
+Pass: /tmp/api863.b6REty/app/result.json
+exit 0
+cleanup {'frontend': 'terminated:97177', 'backend': 'terminated:97154', 'fakeAppServers': {'started': 136, 'leftRunning': []}, 'tempRoot': 'removed'}
+browserErrors []
+result Pass
+S01 Pass Codex signed out: one name per agent or team, no chooser; the notice names what cannot run; signed in + Check again (AC-018, AC-014, AC-015)
+S02 Pass Walk (a): /writer Thinking, then the team Model M2, Save: writer follows; the next run on M2 (AC-013)
+launched {'writer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m2', 'llmConfig': None}, 'reviewer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m2', 'llmConfig': None}}
+S03 Pass Walk (c): /writer saved with its own Thinking on M1; the app team model becomes M3; Reset (AC-013)
+launchedBefore {'writer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-5.6-luna', 'llmConfig': {'reasoning_effort': 'medium'}}, 'reviewer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m3', 'llmConfig': None}}
+launchedAfter {'writer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m3', 'llmConfig': None}, 'reviewer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m3', 'llmConfig': None}}
+S04 Pass The team becomes writer + editor: writer keeps its model, editor follows, no reviewer, no warning (AC-017)
+launched {'writer': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m2', 'llmConfig': None}, 'editor': {'runtimeKind': 'codex_app_server', 'llmModelIdentifier': 'gpt-774-m3', 'llmConfig': None}}
+S05 Pass The team on Antigravity, then on Grok, signed out: the notice offers the sign-in, the entry gate says not signed in, never "unavailable"; Grok signed in + Check again: Enter on (CR-005)

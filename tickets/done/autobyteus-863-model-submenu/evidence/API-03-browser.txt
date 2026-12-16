@@ -1,0 +1,152 @@
+API-03 | df67b79b51d3 | Wed Dec 16 06:45:08 CET 2026 | Darwin arm64 v22.23.1 pnpm 10.28.2 | npm_config_workspace_concurrency=1 GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 nice -n 18 pnpm -C autobyteus-server-ts build
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+exit 0
+API-03 | df67b79b51d3 | Wed Dec 16 06:45:34 CET 2026 | Darwin arm64 v22.23.1 pnpm 10.28.2 | env -i PATH=system HOME=/private/tmp/api863.b6REty/home TMPDIR=system GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 nice -n 18 pnpm -C autobyteus-web test:e2e:settings-model-drill-in --output-dir /tmp/api863.b6REty/menu
+MENU-863 Fail — GPT-5.1-CODEX (default reasoning: medium) clipped or obscured
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+Initial calibration: suffix ellipsis is not the model name; see investigation and API-03-initial.png.
+API-03 | de53dc798f68 | Wed Dec 16 06:47:09 CET 2026 | Darwin arm64 v22.23.1 pnpm 10.28.2 | env -i PATH=system HOME=/private/tmp/api863.b6REty/home TMPDIR=system GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 nice -n 18 pnpm -C autobyteus-web test:e2e:settings-model-drill-in --output-dir /tmp/api863.b6REty/menu2
+
+> autobyteus@1.5.18-beta.4 test:e2e:settings-model-drill-in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web
+> node tests/e2e/runtime-switch/runtime-switch-members-probe.mjs --cases MENU-863 --output-dir /tmp/api863.b6REty/menu2
+
+MENU-863 Pass
+exit 0
+Removed temp root verified. DOM coordinates [left,top,right,bottom] in CSS px.
+startedAt "2026-12-16T05:47:10.085Z"
+completedAt "2026-12-16T05:47:52.124Z"
+browserErrors []
+cleanup [{"pid": 86774, "stop": "SIGTERM"}, {"pid": 86758, "stop": "SIGTERM"}, {"removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-2DWmPx"}]
+MENU-863 {"title": "Stopped member: choose a model with Runs and Activity open", "result": "Pass", "ms": 10194}
+teamRunId switch_probe_team_6edcaf9a00484adbab684bf053e0e929
+member /worker
+status stopped
+wide
+width 1440
+height 900
+runs [0, 420, 320, 848]
+center [323, 0, 988, 900]
+activity [990, 0, 1440, 900]
+runtimes [460, 218, 764, 415]
+drilled [460, 218, 764, 578]
+scroll viewport [461, 255.5, 763, 577] scrollTop 159
+GPT-4.1 [473, 266.5, 521.28125, 282.5]
+GPT-4.1-MINI [473, 298, 555, 314]
+GPT-5 [473, 329.5, 512.046875, 345.5]
+GPT-5-MINI [473, 361, 545.765625, 377]
+GPT-5.1-CODEX [473, 392.5, 571.984375, 408.5]
+GPT-5.1-MINI [473, 424, 554.671875, 440]
+GPT-5.2-CODEX [473, 455.5, 573.921875, 471.5]
+GPT-5.3-CODEX [473, 487, 574.09375, 503]
+GPT-5.4 [473, 518.5, 523.296875, 534.5]
+GPT-5.4-MINI [473, 550, 557.015625, 566]
+GPT-5.5 [473, 552.5, 522.9375, 568.5]
+GPT-5.6-INSTANT [473, 454, 583.8125, 470]
+GPT-5.6-LUNA [473, 485.5, 563.890625, 501.5]
+GPT-5.6-MINI [473, 517, 556.796875, 533]
+before rsw-native:lmstudio@127.0.0.1:62619 · AutoByteus
+title GPT-5.6-MINI (default reasoning: medium) · Codex App Server
+saveEnabled True
+draftPreserved ['Back/Escape', 'outside', 'Right/Down/Left/Escape']
+compact
+width 1024
+height 768
+runs [0, 420, 320, 716]
+center [323, 0, 622, 768]
+activity [624, 0, 1024, 768]
+runtimes [331, 218, 614, 478]
+drilled [331, 218, 614, 578]
+scroll viewport [332, 255.5, 613, 577] scrollTop 159
+GPT-4.1 [344, 266.5, 392.28125, 282.5]
+GPT-4.1-MINI [344, 298, 426, 314]
+GPT-5 [344, 329.5, 383.046875, 345.5]
+GPT-5-MINI [344, 361, 416.765625, 377]
+GPT-5.1-CODEX [344, 392.5, 442.984375, 408.5]
+GPT-5.1-MINI [344, 424, 425.671875, 440]
+GPT-5.2-CODEX [344, 455.5, 444.921875, 471.5]
+GPT-5.3-CODEX [344, 487, 445.09375, 503]
+GPT-5.4 [344, 518.5, 394.296875, 534.5]
+GPT-5.4-MINI [344, 550, 428.015625, 566]
+GPT-5.5 [344, 552.5, 393.9375, 568.5]
+GPT-5.6-INSTANT [344, 454, 454.8125, 470]
+GPT-5.6-LUNA [344, 485.5, 434.890625, 501.5]
+GPT-5.6-MINI [344, 517, 427.796875, 533]
+before rsw-native:lmstudio@127.0.0.1:62619 · AutoByteus
+title GPT-5.6-MINI (default reasoning: medium) · Codex App Server
+saveEnabled True
+draftPreserved ['Back/Escape', 'outside', 'Right/Down/Left/Escape']
+API-03 | 4dc178e94524 | Wed Dec 16 06:52:07 CET 2026 | Darwin arm64 v22.23.1 pnpm 10.28.2 | env -i PATH=system HOME=/private/tmp/api863.b6REty/home TMPDIR=system GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 nice -n 18 pnpm -C autobyteus-web test:e2e:settings-model-drill-in --output-dir /tmp/api863.b6REty/menu3
+
+> autobyteus@1.5.18-beta.4 test:e2e:settings-model-drill-in /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web
+> node tests/e2e/runtime-switch/runtime-switch-members-probe.mjs --cases MENU-863 --output-dir /tmp/api863.b6REty/menu3
+
+MENU-863 Pass
+exit 0
+Removed temp root verified. DOM coordinates [left,top,right,bottom] in CSS px.
+startedAt "2026-12-16T05:52:08.437Z"
+completedAt "2026-12-16T05:52:54.897Z"
+browserErrors []
+cleanup [{"pid": 8719, "stop": "SIGTERM"}, {"pid": 8159, "stop": "SIGTERM"}, {"removed": "/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-members-probe-dChFod"}]
+MENU-863 {"title": "Stopped member: choose a model with Runs and Activity open", "result": "Pass", "ms": 10394}
+teamRunId switch_probe_team_d441a4b7d2584904b40a8a57d9cf8bcf
+kinds ['autobyteus', 'codex_app_server', 'claude_agent_sdk', 'antigravity_cli', 'grok_build', 'deepseek_harness']
+member /worker
+status stopped
+wide
+width 1440
+height 900
+runs [0, 420, 320, 848]
+center [323, 0, 988, 900]
+activity [990, 0, 1440, 900]
+runtimes [460, 218, 764, 478]
+drilled [460, 218, 764, 578]
+scroll viewport [461, 255.5, 763, 577] scrollTop 159
+GPT-4.1 [473, 266.5, 521.28125, 282.5]
+GPT-4.1-MINI [473, 298, 555, 314]
+GPT-5 [473, 329.5, 512.046875, 345.5]
+GPT-5-MINI [473, 361, 545.765625, 377]
+GPT-5.1-CODEX [473, 392.5, 571.984375, 408.5]
+GPT-5.1-MINI [473, 424, 554.671875, 440]
+GPT-5.2-CODEX [473, 455.5, 573.921875, 471.5]
+GPT-5.3-CODEX [473, 487, 574.09375, 503]
+GPT-5.4 [473, 518.5, 523.296875, 534.5]
+GPT-5.4-MINI [473, 550, 557.015625, 566]
+GPT-5.5 [473, 552.5, 522.9375, 568.5]
+GPT-5.6-INSTANT [473, 454, 583.8125, 470]
+GPT-5.6-LUNA [473, 485.5, 563.890625, 501.5]
+GPT-5.6-MINI [473, 517, 556.796875, 533]
+before rsw-native:lmstudio@127.0.0.1:63352 · AutoByteus
+title GPT-5.6-MINI (default reasoning: medium) · Codex App Server
+chip GPT-5.6-MINI (default reasoning: medium) Codex App Server
+saveEnabled True
+draftPreserved ['Back/Escape', 'outside', 'Right/Down/Left/Escape']
+compact
+width 1024
+height 768
+runs [0, 420, 320, 716]
+center [323, 0, 622, 768]
+activity [624, 0, 1024, 768]
+runtimes [331, 218, 614, 478]
+drilled [331, 218, 614, 578]
+scroll viewport [332, 255.5, 613, 577] scrollTop 159
+GPT-4.1 [344, 266.5, 392.28125, 282.5]
+GPT-4.1-MINI [344, 298, 426, 314]
+GPT-5 [344, 329.5, 383.046875, 345.5]
+GPT-5-MINI [344, 361, 416.765625, 377]
+GPT-5.1-CODEX [344, 392.5, 442.984375, 408.5]
+GPT-5.1-MINI [344, 424, 425.671875, 440]
+GPT-5.2-CODEX [344, 455.5, 444.921875, 471.5]
+GPT-5.3-CODEX [344, 487, 445.09375, 503]
+GPT-5.4 [344, 518.5, 394.296875, 534.5]
+GPT-5.4-MINI [344, 550, 428.015625, 566]
+GPT-5.5 [344, 552.5, 393.9375, 568.5]
+GPT-5.6-INSTANT [344, 454, 454.8125, 470]
+GPT-5.6-LUNA [344, 485.5, 434.890625, 501.5]
+GPT-5.6-MINI [344, 517, 427.796875, 533]
+before rsw-native:lmstudio@127.0.0.1:63352 · AutoByteus
+title GPT-5.6-MINI (default reasoning: medium) · Codex App Server
+chip GPT-5.6-MINI (default reasoning: medium) Codex App Server
+saveEnabled True
+draftPreserved ['Back/Escape', 'outside', 'Right/Down/Left/Escape']
