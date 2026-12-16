@@ -1,11 +1,11 @@
-import { fixturePng } from '../../../helpers/fixture-png.js';
-import { LLMModel } from '../../../../src/llm/models.js';
-import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import axios from 'axios';
+import { fixturePng } from '../../../helpers/fixture-png.js';
+import { LLMModel } from '../../../../src/llm/models.js';
+import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
 import { Message, MessageRole } from '../../../../src/llm/utils/messages.js';
 import {
   INLINE_MEDIA_MAX_BYTES,
@@ -90,7 +90,8 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
   });
 });
 
-const sonnet = new LLMModel(anthropicSupportedModelDefinitions.find((row) => row.value === 'claude-sonnet-5-5')!);
+const sonnetRow = anthropicSupportedModelDefinitions.find((row) => row.value === 'claude-sonnet-5-5')!;
+const sonnet = new LLMModel({ ...sonnetRow, multimodalCapabilities: sonnetRow.staticMetadata.multimodalCapabilities });
 
 it('prepares every oversized image in a many-image Claude history (AC-001)', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'many-images-'));
@@ -112,6 +113,52 @@ it('prepares every oversized image in a many-image Claude history (AC-001)', asy
         expect(source).toBe(`data:image/gif;base64,${GIF_1PX}`);
       }
     });
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+// A synthetic 3 x 2 white JPEG.
+const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAf/AABEIAAIAAwMBEQACEQEDEQH/xABKAAEAAAAAAAAAAAAAAAAAAAAKAQEAAAAAAAAAAAAAAAAAAAAAEAEAAAAAAAAAAAAAAAAAAAAAEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwB/AP/Z', 'base64');
+
+it('labels files, downloads and data URIs by their bytes, leaving other models unchanged (AC-009/012)', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mislabel-'));
+  const png = fixturePng(6, 8);
+  const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: png });
+  try {
+    const files = [path.join(dir, 'a.png'), path.join(dir, 'b.jpg')];
+    await fs.writeFile(files[0]!, jpeg);
+    await fs.writeFile(files[1]!, png);
+    const source = [...files, 'https://example.org/a.jpg', `data:image/jpeg;base64,${png.toString('base64')}`];
+    const message = new Message(MessageRole.USER, { image_urls: source });
+    const result = await sanitizeMediaInputMessages([message], sonnet);
+    const pngUri = `data:image/png;base64,${png.toString('base64')}`;
+    expect(result.outboundMessages[0]!.image_urls).toEqual([
+      `data:image/jpeg;base64,${jpeg.toString('base64')}`, pngUri, pngUri, pngUri,
+    ]);
+    expect(get).toHaveBeenCalledTimes(1);
+    expect((await sanitizeMediaInputMessages([message], ALL)).outboundMessages[0]!.image_urls).toEqual(source);
+  } finally {
+    get.mockRestore();
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+it('omits only unreadable or oversized undecodable images, retaining damaged within-limit data (AC-008/013)', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'invalid-'));
+  try {
+    const html = path.join(dir, 'download.jpg');
+    await fs.writeFile(html, '<html>Not found</html>');
+    const damaged = jpeg.subarray(0, -20).toString('base64');
+    const broken = fixturePng(3100, 10).subarray(0, 33).toString('base64');
+    for (const invalid of [html, broken]) {
+      const message = new Message(MessageRole.USER, { content: 'See.', image_urls: [invalid, damaged] });
+      const result = await sanitizeMediaInputMessages([message], sonnet);
+      expect(result.diagnostics.map(({ reason }) => reason)).toEqual(['invalid']);
+      expect(result.outboundMessages[0]).toMatchObject({
+        content: 'See.', image_urls: [`data:image/jpeg;base64,${damaged}`],
+      });
+    }
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

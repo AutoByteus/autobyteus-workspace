@@ -5,6 +5,7 @@
  * Only the Anthropic SDK client is substituted, so the captured bodies are the real requests.
  * Run: `pnpm -C autobyteus-ts exec vitest run tests/unit/llm/api/anthropic-pinned-media-flow.test.ts`
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,7 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AnthropicLLM } from '../../../../src/llm/api/anthropic-llm.js';
 import { parseAnthropicAssistantTurn } from '../../../../src/llm/api/anthropic-native-assistant-turn.js';
 import { LLMModel } from '../../../../src/llm/models.js';
-import { LLMProvider } from '../../../../src/llm/providers.js';
+import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
+import { WORKING_CONTEXT_MEDIA_FOLDER_NAME } from '../../../../src/memory/store/memory-file-names.js';
+import { fixturePng } from '../../../helpers/fixture-png.js';
 import { LLMConfig } from '../../../../src/llm/utils/llm-config.js';
 import { CompleteResponse } from '../../../../src/llm/utils/response-types.js';
 import { LLMUserMessage } from '../../../../src/llm/user-message.js';
@@ -39,8 +42,9 @@ vi.mock('@anthropic-ai/sdk', () => {
 const AGENT_ID = 'agent_pinned_media';
 const SYSTEM_PROMPT = 'You are a computer-use agent.';
 const TOOLS = [{ name: 'run_bash', description: 'Run a command.', input_schema: { type: 'object', properties: { command: { type: 'string' } } } }];
-const BEFORE = Buffer.from('screenshot before the click');
-const AFTER = Buffer.from('screenshot after the click');
+const BEFORE = fixturePng(8, 8, 1);
+const AFTER = fixturePng(8, 8, 2);
+const sonnet = anthropicSupportedModelDefinitions.find((row) => row.value === 'claude-sonnet-5-5')!;
 
 type Body = Record<string, any>;
 const imageData = (body: Body): string[] => body.messages.flatMap((message: any) =>
@@ -58,7 +62,7 @@ class Agent {
   readonly memory: MemoryManager;
   private readonly snapshots: WorkingContextSnapshotStore;
   private readonly llm = new AnthropicLLM(
-    new LLMModel({ name: 'claude-sonnet-5-5', value: 'claude-sonnet-5-5', canonicalName: 'claude-sonnet-5-5', provider: LLMProvider.ANTHROPIC }),
+    new LLMModel({ ...sonnet, multimodalCapabilities: sonnet.staticMetadata.multimodalCapabilities }),
     new LLMConfig(),
     providerApiKeyResolver('synthetic-anthropic-key'),
   );
@@ -112,6 +116,33 @@ describe('an image file overwritten between two requests of the native path', ()
     fs.rmSync(workDir, { recursive: true, force: true });
   });
 
+  it('reduces only the SDK copy and repeats it after restore + Continue (AC-001/003/004/007)', async () => {
+    const original = fixturePng(120, 4000, 77);
+    fs.writeFileSync(screen, original);
+    const input = new LLMUserMessage({ content: 'Observe.', image_urls: Array(21).fill(screen) });
+    const first = await new Agent(dir).request('turn_1', input);
+    const images = imageData(first);
+    expect(images).toHaveLength(21);
+    expect(new Set(images).size).toBe(1);
+    const png = Buffer.from(images[0]!, 'base64');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([77, 2576]);
+    expect(images[0]!.length).toBeLessThanOrEqual(5 * 1024 * 1024);
+    expect(new Set(mediaTypes(first))).toEqual(new Set(['image/png']));
+
+    const restored = await new Agent(dir, true).request('turn_2', new LLMUserMessage({ content: 'Continue.' }));
+    expect(imageData(restored)).toEqual(images);
+    const snapshot = new WorkingContextSnapshotStore(dir, AGENT_ID).read(AGENT_ID) as {
+      messages: Array<{ image_urls?: string[] }>;
+    };
+    const mediaDir = path.join(dir, 'agents', AGENT_ID, WORKING_CONTEXT_MEDIA_FOLDER_NAME);
+    const name = createHash('sha256').update(original).digest('hex') + '.png';
+    const pinned = path.join(mediaDir, name);
+    expect(snapshot.messages.flatMap((m) => m.image_urls ?? [])).toEqual(Array(21).fill(pinned));
+    expect(fs.readdirSync(mediaDir)).toEqual([name]);
+    expect(fs.readFileSync(pinned)).toEqual(original);
+    expect(fs.readFileSync(screen)).toEqual(original);
+  });
+
   /** The founder's shape: image, tool call with kept thinking, the tool overwrites the file, a new image. */
   const runOverwriteScenario = async (agent: Agent) => {
     fs.writeFileSync(screen, BEFORE);
@@ -131,7 +162,7 @@ describe('an image file overwritten between two requests of the native path', ()
     expect(hasThinking(second)).toBe(true);
   });
 
-  it('keeps the media type the original extension gave', async () => {
+  it('keeps the original PNG media type', async () => {
     const { second } = await runOverwriteScenario(new Agent(dir));
 
     expect(mediaTypes(second)).toEqual(['image/png', 'image/png']);

@@ -15,6 +15,14 @@ describe('current supported model definitions', () => {
     }
   });
 
+  it('declares image send limits for every Claude model and no other provider', () => {
+    for (const row of supportedModelDefinitions) {
+      expect(new LLMModel(row).imageSendLimits).toEqual(row.provider === LLMProvider.ANTHROPIC
+        ? { maxLongEdgePx: 2576, maxBase64Bytes: 5 * 1024 * 1024 }
+        : null);
+    }
+  });
+
   it('keeps one ordered aggregate and one contiguous Anthropic provider sublist', () => {
     expect(supportedModelDefinitions.map(({ name }) => name)).toEqual([
       'gpt-6.1-terra', 'gpt-6-astra', 'gpt-6-sol', 'gpt-6-luna',

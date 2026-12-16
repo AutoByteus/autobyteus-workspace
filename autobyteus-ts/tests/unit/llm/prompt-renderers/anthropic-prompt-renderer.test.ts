@@ -8,6 +8,14 @@ import {
 } from '../../../../src/llm/utils/messages.js';
 
 describe('AnthropicPromptRenderer', () => {
+  it('uses the media type and payload of a prepared data URI', async () => {
+    const data = 'R0lGODlhAQABAIAAAO/v7////yH5BAAHAP8ALAAAAAABAAEAAAICRAEAOw==';
+    const [message] = await new AnthropicPromptRenderer().render([
+      new Message(MessageRole.USER, { image_urls: [`data:image/gif;base64,${data}`] }),
+    ]);
+    expect(message?.content).toEqual([{ type: 'image', source: { type: 'base64', media_type: 'image/gif', data } }]);
+  });
+
   it('renders basic messages', async () => {
     const renderer = new AnthropicPromptRenderer();
     const messages = [

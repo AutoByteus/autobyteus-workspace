@@ -19,6 +19,8 @@ import { COMPACTION_SUMMARY_INSTRUCTION, COMPACTION_SUMMARY_PROMPT } from '../..
 import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
 import { providerApiKeyResolver } from '../../provider-api-key-resolver-test-helpers.js';
+import { fixturePng } from '../../../helpers/fixture-png.js';
+import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
 import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
 import { resolveCompactionPlanningBudget } from '../../../../src/memory/compaction/compaction-planning-budget.js';
 import { UNCALIBRATED_BUDGET } from '../../../helpers/uncalibrated-planning-budget.js';
@@ -106,6 +108,25 @@ describe('LlmPhaseSummaryPort', () => {
     expect(result).toMatchObject({ content: '<compaction_summary>summary</compaction_summary>', hasToolCalls: false,
       metadata: { mode: 'cached', invocationId: 'compaction_op_12_1', modelIdentifier: 'claude-opus-5-5', provider: 'ANTHROPIC' } });
     expect(result.metadata.usage).toMatchObject({ cache_read_input_tokens: 9400 });
+  });
+
+  it('sends a cached summary of a many-image history within Claude limits (AC-006)', async () => {
+    const row = anthropicSupportedModelDefinitions.find((model) => model.value === 'claude-sonnet-5-5')!;
+    const llm = new AnthropicLLM(new LLMModel({ ...row, multimodalCapabilities: row.staticMetadata.multimodalCapabilities }),
+      new LLMConfig(), providerApiKeyResolver('synthetic-anthropic-key'));
+    const port = new LlmPhaseSummaryPort({ agentId: AGENT_ID, llm, tools, requestCapacity: capacity(), notifier: null });
+    mockCreate.mockImplementation(async () => anthropicStream('<compaction_summary>summary</compaction_summary>'));
+    const source = fixturePng(3333, 10).toString('base64');
+    const history = [new Message(MessageRole.USER, { content: 'See.', image_urls: Array(21).fill(source) })];
+    await port.requestCachedSummary(history, COMPACTION_SUMMARY_INSTRUCTION, identity(), new AbortController().signal);
+    const images = mockCreate.mock.calls[0]![0].messages[0].content.filter((block: any) => block.type === 'image');
+    expect(images).toHaveLength(21);
+    for (const { source: image } of images) {
+      expect(image.media_type).toBe('image/png');
+      expect(image.data.length).toBeLessThanOrEqual(5 * 1024 * 1024);
+      expect(Buffer.from(image.data, 'base64').readUInt32BE(16)).toBe(2576);
+    }
+    expect(history[0]!.image_urls).toEqual(Array(21).fill(source));
   });
 
   it('sends the transcript request without tools or cache scope, as one provider call', async () => {
