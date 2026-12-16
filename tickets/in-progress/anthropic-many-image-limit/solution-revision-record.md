@@ -7,9 +7,7 @@ The current requirements, investigation notes, design spec and supplements are a
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial coherent baseline (Task autobyteus-127, screenshots, probes) | N/A | N/A | Approved | UC-001..UC-011, REQ-001..REQ-009, AC-001..AC-011, DEC-001..DEC-009 | Approved within the direction; user informed |
-
 | SR-002 | Requirements (evidence + user decision) | Founder in my conversation, 2026-12-16: Claude Agent SDK comparison; "let's just do the shrink. Do not do automatic compact" | N/A | Approved (SR-001) | Approved | DEC-001 (now the founder's), Non-Goals; FU-003 | Intended behavior unchanged; approval confirmed by the founder |
-
 | SR-003 | Requirements (found in design) + Design | Architecture investigation: `probes/mislabel-probe.ts` (Measured), reducer measurements | N/A | Approved (SR-002) | Approved; design `Ready` | UC-008 (64 MP), UC-012, REQ-010, AC-012, DEC-010, DEC-011 | Approved within the direction; user informed; design spec written |
 | SR-004 | Requirements (gap from review) + Design Impact | ARCH-REV-001 (Fail): AR-001 Requirement Gap, AR-002/AR-003 Design Impact; residual suggestions | AR-001, AR-002, AR-003 | Approved (SR-003); design Ready | Approved; design `Ready` | UC-013, REQ-011, AC-013, DEC-012; design § Dependency Rules, Ownership Map, Change Scope, Guidance, Risks, Walk | Approved within the direction; user informed; design revised for re-review |
 
