@@ -18,7 +18,7 @@
   - REQ-014 and DEC-010 (2026-12-15, this conversation): the founder asked that the user be told, while changing the Team setting, that it propagates to every member; he confirmed the flow "even when the team is running the user can make the changes … during the saving there is a confirmation"; and he asked that the UI be delegated to the Product Team.
   - The Product UI (2026-12-15): REQ-011 made precise (rules (a)–(c)), REQ-015 and REQ-016 (DC-08, DC-09) and AC-023…AC-025 added. Solution Designer within the direction; founder informed in this conversation.
 - Exact approved requirements baseline / solution revision: this document at SR-003 with the Product UI integrated (UC-001…UC-014, REQ-001…REQ-016, AC-001…AC-026, DEC-001…DEC-010)
-- Behavior-defining supplements and their approved versions: the Product Team's `ui-ux-spec.md` and `visual-references/` for team-member-stop-729, design repository `personal` at e068727a (see UI, Interaction, And Experience Requirements)
+- Behavior-defining supplements and their approved versions: the Product Team's `ui-ux-spec.md` and `visual-references/` for team-member-stop-729, design repository `personal` at a2ce51a1 (see UI, Interaction, And Experience Requirements)
 
 ## Problem And Desired Outcome
 
@@ -164,7 +164,7 @@ None.
 | AC-022 | REQ-014 | UC-007, UC-008, UC-012 | Team view of a 5-member Team (desktop and phone); change the Team's model, no Save yet | The note "Changes here apply to every member (5 members)" is visible before and during the edit; every listed member shows the new model at once; a member changed in the same edit keeps its own | Cancel/revert the edit: the members show their saved settings again | Web unit test; probe screenshot |
 | AC-021 | REQ-002, REQ-006, REQ-009 | UC-002…UC-012 | — | The docs for Settings (desktop and phone) describe the member stop, the member Save, the Team stop and the Team change | — | Docs review |
 | AC-023 | REQ-015 | UC-007 | Desktop Settings, Team view; open the model menu, choose a runtime | The runtime's models open in the same menu with a back step (VIS-017, VIS-018); no side flyout | — | Web unit test |
-| AC-024 | REQ-016 | UC-010 | Desktop Settings, a stopped member with its own model; press Reset on the model row | The row shows the Team's choice; the Save bar appears; Save stores the Team's choice for that member (VIS-019, VIS-020) | Cancel: the member keeps its own setting | Web unit test |
+| AC-024 | REQ-016 | UC-010 | Desktop Settings, a stopped member with its own model; press Reset on the model row | The row shows the Team's choice; the Save bar appears; Save stores the Team's choice for that member (saved own setting: VIS-022, VIS-023; an unsaved edit returns to the saved values: VIS-019, VIS-020) | Cancel: the member keeps its own setting | Web unit test |
 | AC-025 | REQ-006 | UC-004 | Team live, b stopped and edited, not saved; a message starts b | The note "b started again (a message arrived). Stop it to save your changes." shows; b's fields lock and keep the edit; Save is off; stopping b again turns Save on (VIS-006) | — | Web unit test |
 | AC-026 | REQ-011 | UC-007, UC-008 | Desktop delegator with two Team copies; change each copy's Team model, one Save; both need a confirmation | Copy 1's confirmation titled "Change all members of <copy 1>? (1 of 2)", confirm → copy 1 saved; then "(2 of 2)" for copy 2 | Cancel on copy 2: copy 1 stays saved, copy 2 keeps its edit; a member of copy 2 started working: only copy 2's confirmation shows again | Web unit test of the one-Save sequence |
 
@@ -175,11 +175,11 @@ None.
 - Applicable: `Yes`
 - Linked UI/UX specification (approved, externally owned by the Product Team; **normative** for every view-level detail of REQ-002, REQ-006, REQ-007, REQ-009…REQ-016): `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`
   - Requested 2026-12-15 at the founder's request ("you can just delegate a task to the product team to work on the UI"); brief: `product-design-request.md`.
-  - Journeys UXJ-001…UXJ-006; surfaces UIS-001…UIS-005; transitions TR-001…TR-013; design changes DC-01…DC-09; the exact English and Simplified Chinese texts (its "Content, Labels, Validation, And Feedback" table).
-- Final visual references (normative unless the spec marks content illustrative): `…/team-member-stop-729/visual-references/`, VIS-001…VIS-020 (desktop 1440×900) and VIS-101…VIS-113 (phone 412×915, scale 2), English and zh-CN.
+  - Journeys UXJ-001…UXJ-006; surfaces UIS-001…UIS-005; transitions TR-001…TR-013; design changes DC-01…DC-13 (DC-10…DC-13 from the Solution Designer's UI review round 2: one setting text, the Idle badge, one source presentation, the Save bar text while Save is off); the exact English and Simplified Chinese texts (its "Content, Labels, Validation, And Feedback" table).
+- Final visual references (normative unless the spec marks content illustrative): `…/team-member-stop-729/visual-references/`, VIS-001…VIS-023 (desktop 1440×900) and VIS-101…VIS-113 (phone 412×915, scale 2), English and zh-CN.
 - Runnable UI reference: design repository `/Users/normy/autobyteus_org/autobyteus-web-design`, branch `personal`. To run it: `corepack pnpm install --ignore-workspace --frozen-lockfile`, then `corepack pnpm exec nuxt dev --port <port>`. Open `/workspace` and `/mobile`; routes and seeds are in `design-review-notes.md`.
 - Product ticket record and folder: `…/tickets/done/team-member-stop-729/product-ticket.md`, `design-review-notes.md`; round 1 evidence `review-round-1/` (not normative).
-- Design repository revision: integrated on `personal` as a fast-forward 315a48e2 → 9328e7a5, with the integration record at 86b4fcaa the requirement-ID correction at 1efc4a42 and the several-Teams wording at **e068727a** (the current approved version). Round 1 was approved at cb0eeb0b. Source pin: autobyteus-web `personal@f16a53a1cc`. Baselines: run-settings-baseline-refresh-820 and phone-run-screen-baseline-refresh-836.
+- Design repository revision: integrated on `personal` as a fast-forward 315a48e2 → 9328e7a5, with the integration record at 86b4fcaa the requirement-ID correction at 1efc4a42 and the several-Teams wording at e068727a; round 2 (the Solution Designer's UI review for the founder, `ui-review-sd-round-2.md`, UIR-01…UIR-05 → DC-10…DC-13) approved at 184c5aab; final **a2ce51a1** (spec Approved, ticket in `tickets/done`; the current approved version). Round 1 was approved at cb0eeb0b. Source pin: autobyteus-web `personal@f16a53a1cc`. Baselines: run-settings-baseline-refresh-820 and phone-run-screen-baseline-refresh-836.
 - UI/UX user-confirmation reference: the founder's proposal of the confirmation (2026-12-14) and his request for the note and preview (2026-12-15), in this conversation. The Solution Designer approved round 1 in the founder's name on 2026-12-15, within his direction, and told him in this conversation:
   - thinking level shown in a setting;
   - the phone's Save returns to the run screen;
@@ -275,7 +275,7 @@ None.
 | REQ-013 | UC-012 | AC-010, AC-020 | Product Team UI |
 | REQ-014 | UC-007, UC-008, UC-012 | AC-022 | Product Team UI |
 | REQ-015 | UC-007, UC-008 | AC-023 | Product DC-08; VIS-017, VIS-018 |
-| REQ-016 | UC-010 | AC-024 | Product DC-09; VIS-019, VIS-020 |
+| REQ-016 | UC-010 | AC-024 | Product DC-09, TR-013; VIS-019, VIS-020, VIS-022, VIS-023 |
 
 ## Architecture Phase Input
 

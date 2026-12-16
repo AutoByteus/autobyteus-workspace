@@ -119,7 +119,8 @@ Not covered by a run: a delegated Team copy under an agent run (its member's com
 | `evidence/repro/team-member-stop-repro.mjs` | Solution Designer | Reproduction of each stop's effect on a 3-member Team | Investigation | REQ-001…003 | Current | Evidence, no approval |
 | `evidence/repro/evidence-*.json`, `backend-*.log` | Solution Designer | Its results | Investigation | same | Current | Evidence |
 | `product-design-request.md` | Solution Designer | The brief to the Product Team | UI | REQ-002, 006, 007, 009…014 | Delivered | — |
-| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/` (`ui-ux-spec.md`, `visual-references/`, `product-ticket.md`, `design-review-notes.md`) | Product UI/UX Designer (externally owned) | The approved UI: journeys, surfaces, texts, references | UI | REQ-002, 006, 007, 009…016; AC-008…025 | Approved (design repo personal 1efc4a42) | Normative; approved in the founder's name by the Solution Designer, 2026-12-15 |
+| `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/` (`ui-ux-spec.md`, `visual-references/`, `product-ticket.md`, `design-review-notes.md`) | Product UI/UX Designer (externally owned) | The approved UI: journeys, surfaces, texts, references | UI | REQ-002, 006, 007, 009…016; AC-008…026 | Approved, final (design repo personal a2ce51a1; round 2 at 184c5aab) | Normative; round 1 approved in the founder's name by the Solution Designer, 2026-12-15; round 2 approved after the Solution Designer's UI review at the founder's request, 2026-12-16 |
+| `ui-review-sd-round-2.md` (this ticket folder; a copy in the Product ticket folder) | Solution Designer | The UI review for consistency and flow: UIR-01…UIR-05, then the round-2 result "Approved" | UI | REQ-007, 011, 012, 016 | Closed | Review record, not normative (the spec's DC-10…DC-13 are) |
 
 ## Assumptions, Unknowns, And Risks
 

@@ -10,6 +10,7 @@
 | SR-004 | Mixed (Product Design Integration + Requirements refinement + Architecture Design) | Product round 1 reviewed and approved in the founder's name (2026-12-15); Product "Design Completed" (package team-member-stop-729, design repo personal 9328e7a5/86b4fcaa); requirement-ID correction 1efc4a42 | Product F-1…F-4 | Requirements Approved (SR-003); design Draft | Requirements Approved (SR-003 + Product UI); design Ready for architecture review | REQ-011 (rev), REQ-015, REQ-016 (new); AC-023…AC-025 (new); design DS-005, DS-007, view rows | UI integrated; Large / High confirmed; routed to architecture review |
 | SR-005 | Mixed (Architecture Design revision + Requirements refinement + Product wording) | Architecture review ARCH-REV-001: Fail, AR-001 (High) … AR-007; Product wording e068727a | AR-001…AR-007 | Requirements Approved; design Ready for architecture review | Requirements Approved (SR-005); design Ready for architecture re-review | REQ-011 (several Teams), AC-026; DS-003 (fences), DS-005 steps 5–7, DS-007; `TeamMemberControl`; removal of `checkStoppedSelections` | All findings addressed; A-39 corrected; FU-729-08 |
 | SR-006 | Architecture Design revision | ARCH-REV-002: Fail, only AR-007 (Medium) open | AR-007 | design Ready for re-review (SR-005) | design Ready for re-review (SR-006) | Team editability contract; `team-run-history-service.ts` row; A-54 | `ownerOfRun` input dropped; the existing live-only wrapper keeps the application lock |
+| SR-007 | UI integration (Product round 2) | The founder asked for a real UI review before architecture review; the reviewer paused at his word | UIR-01…UIR-05 → Product DC-10…DC-13 | requirements and design citing design repo e068727a (VIS-001…020, DC-01…09) | both citing a2ce51a1 (VIS-001…023, DC-01…13); design Ready for architecture re-review (SR-007) | requirements supplements, AC-024, REQ-016 trace; design view rows (`settingSummary`, `RunSubjectHeader`, `RunMembersSection`/`RunMemberRow`, `RunSubjectCard`, `delegatedLaunchRows`, `ExistingRunSettings`, `MobileRunSettings`); inventory | View-level only; no server, contract or behaviour change |
 
 ## Revision Entries
 
@@ -160,4 +161,18 @@
   - a delivery waits on the fence while a named member's user stop runs, and the probes watch it.
 - No change to requirements or approval. Classification is `Large` / `High`.
 - Route: `/architecture_reviewer` (re-review).
+
+### SR-007: Product UI round 2 integrated (2026-12-16)
+
+- Trigger: the founder asked whether the Product UI had been reviewed for consistency and logical flow, and asked that the architecture review pause until it passes. The architecture reviewer paused (its draft files stay uncommitted, marked "DRAFT — NOT ISSUED").
+- Review: `ui-review-sd-round-2.md`, 33 references read. Five findings:
+  - UIR-01: one setting text;
+  - UIR-02: Reset of a saved own setting;
+  - UIR-03: Idle on the desktop;
+  - UIR-04: one source presentation for started Teams and copies;
+  - UIR-05: the Save bar text while Save is off.
+- The Product designer applied them as DC-10…DC-13 with VIS-021…VIS-023 (184c5aab). I approved round 2; final package at a2ce51a1, spec Approved.
+- Requirements: the supplements line, the UI section (DC-01…13, VIS-001…023), AC-024 and the REQ-016 trace now cite the final package. Intended behaviour is unchanged: the new items are view details inside REQ-007, REQ-011, REQ-012 and REQ-016, so no new approval is needed.
+- Design: the view rows take DC-10…DC-13. No server, GraphQL, store contract or data flow change.
+- Classification stays `Large` / `High`. Route: `/architecture_reviewer` (resume the re-review of SR-006 plus this view-only delta).
 
