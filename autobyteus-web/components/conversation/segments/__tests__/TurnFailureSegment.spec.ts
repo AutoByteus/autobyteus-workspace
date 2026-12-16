@@ -22,7 +22,7 @@ vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) 
   ...(await importOriginal<typeof import('~/services/runContinuation/nodeRuntimeReading')>()), readNodeRuntimes: reading,
 }));
 
-import { applySwitchProposal } from '~/services/agentStreaming/handlers/switchProposalHandler';
+import { applySwitchProposal } from '~/services/runContinuation/switchProposalState';
 import TurnFailureSegmentCard from '../TurnFailureSegment.vue';
 
 const segment = (overrides: Partial<TurnFailureSegment> = {}): TurnFailureSegment => reactive({

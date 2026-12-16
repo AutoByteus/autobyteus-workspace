@@ -1,20 +1,9 @@
-import type { RequestReason } from '~/types/modelRouting';
+import type { SwitchProposalReading } from '~/types/modelRouting';
 import { SwitchProposalQuery } from '~/graphql/queries/switchProposalQueries';
 import { getApolloClient } from '~/utils/apolloClient';
 
 /** A conversation's root, as the server's switch proposal reads it (an application's run: `{kind: 'agent', runId}`). */
 export type RunRoot = Readonly<{ kind: 'agent' | 'agent_team' | 'agent_org'; runId: string }>;
-
-export type SwitchProposalReading = Readonly<{
-  revision: number;
-  status: 'asking' | 'ready';
-  /** The launch to preselect; null when nothing is usable now. */
-  proposal: Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }> | null;
-  /** `model_router`, `agent_history` or `node_fallback`. */
-  proposedBy: string | null;
-  reason: string | null;
-  routerFailure: RequestReason | null;
-}>;
 
 /** GraphQL is the initial snapshot only; later changes come from the run stream. */
 export const readSwitchProposal = async (root: RunRoot, agentRunId: string, turnId: string): Promise<SwitchProposalReading | null> => {

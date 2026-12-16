@@ -76,7 +76,7 @@ import { useLocalization } from '~/composables/useLocalization';
 import { nodeReadingCatalog, switchableChatOptions, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 import { readNodeRuntimes } from '~/services/runContinuation/nodeRuntimeReading';
 
-import type { SwitchProposalReading } from '~/services/runContinuation/switchProposalReading';
+import type { SwitchProposalReading } from '~/types/modelRouting';
 
 const props = defineProps<{
   reading: SwitchProposalReading | null;

@@ -77,7 +77,7 @@ import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
 import TurnFailureRouterLine from '~/components/conversation/TurnFailureRouterLine.vue';
 import { readSwitchProposal } from '~/services/runContinuation/switchProposalReading';
-import { applySwitchProposal } from '~/services/agentStreaming/handlers/switchProposalHandler';
+import { applySwitchProposal } from '~/services/runContinuation/switchProposalState';
 import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
 import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
 import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';

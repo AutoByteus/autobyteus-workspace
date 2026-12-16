@@ -1,14 +1,7 @@
 import type { AgentContext } from '~/types/agent/AgentContext';
-import type { TurnFailureSegment } from '~/types/segments';
-import type { SwitchProposalReading } from '~/services/runContinuation/switchProposalReading';
+import { applySwitchProposal } from '~/services/runContinuation/switchProposalState';
 import type { SwitchProposalPayload } from '../protocol/messageTypes';
 import { turnFailureSegmentOf } from './turnFailureHandler';
-
-export const applySwitchProposal = (card: TurnFailureSegment, next: SwitchProposalReading): boolean => {
-  if (card.continued || (card.switchProposal && card.switchProposal.revision >= next.revision)) return false;
-  card.switchProposal = next;
-  return true;
-};
 
 export const handleSwitchProposal = (payload: SwitchProposalPayload, context: AgentContext): boolean => {
   const card = turnFailureSegmentOf(context, payload.turn_id);

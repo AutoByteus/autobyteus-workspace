@@ -25,7 +25,7 @@
 import { computed } from 'vue'
 import { Icon } from '@iconify/vue'
 import { useLocalization } from '~/composables/useLocalization'
-import type { SwitchProposalReading } from '~/services/runContinuation/switchProposalReading'
+import type { SwitchProposalReading } from '~/types/modelRouting'
 import { failureWords, runtimeColor } from '~/components/settings/model-routing/modelRoutingPresentation'
 import { useModelRoutingNames } from '~/components/settings/model-routing/modelRoutingNames'
 

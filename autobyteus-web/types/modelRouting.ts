@@ -24,6 +24,18 @@ export type ModelRoutingStatus = Readonly<{
 }>
 
 export type RequestReason = Readonly<{ code: string; detail: string | null }>
+
+export type SwitchProposalReading = Readonly<{
+  revision: number
+  status: 'asking' | 'ready'
+  /** The launch to preselect; null when nothing is usable now. */
+  proposal: ModelRouterLaunch | null
+  /** `model_router`, `agent_history` or `node_fallback`. */
+  proposedBy: string | null
+  reason: string | null
+  routerFailure: RequestReason | null
+}>
+
 export type RouterRequest = Readonly<{
   requestId: string
   openedAt: string
