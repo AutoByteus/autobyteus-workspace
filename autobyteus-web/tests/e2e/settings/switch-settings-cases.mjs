@@ -326,7 +326,9 @@ export async function runSwitchSettings({
       const track = surface => {
         const reads = [], events = [];
         surface.on('request', req => {
-          if (req.method() === 'POST' && req.postData()?.includes('query SwitchProposal(')) reads.push(Date.now());
+          if (req.method() !== 'POST' || !req.postData()?.includes('query SwitchProposal(')) return;
+          const { root, agentRunId, turnId } = req.postDataJSON().variables;
+          reads.push({ at: Date.now(), root, agentRunId, turnId });
         });
         surface.on('websocket', ws => ws.on('framereceived', frame => {
           if (String(frame.payload).includes('SWITCH_PROPOSAL_UPDATED')) events.push(Date.now());
@@ -404,6 +406,9 @@ export async function runSwitchSettings({
       });
       for (const kind of ['team', 'org']) await runCase('SW-proposal-' + kind, async () => {
         const target = await seed(kind, limited);
+        // Keep the initial open separate from the event, even if the choosing line
+        // is already visible via the member stream when the card mounts.
+        const snapshots = () => traffic.map(t => t.reads.filter(r => r.agentRunId === target.agentId));
         let release;
         provider.hold = new Promise(resolve => { release = resolve; });
         try {
@@ -412,13 +417,21 @@ export async function runSwitchSettings({
           await asking(phone);
           await openDesk(target);
           await asking(page);
+          await waitFor('late desktop snapshot', async () => snapshots()[0].length > 0);
           const before = baseline();
+          const releasedAt = Date.now();
           release();
-          const receipt = await byEvent(before);
+          await Promise.all(both.map(surface => line(surface).filter({ hasText: provider.reason }).waitFor({ timeout: 45_000 })));
+          const beforePicker = baseline();
           await shot('proposal-' + kind);
           await page.getByTestId('turn-failure-switch').last().click();
           const effort = picker(page).locator(test('chat-thinking-trigger'));
           await waitFor('router effort on ' + kind, async () => /low/i.test(await effort.innerText()));
+          const receipt = { before, beforePicker, after: baseline(), releasedAt, snapshots: snapshots(),
+            events: traffic.map((t, i) => t.events.slice(before[i][1])) };
+          assert(receipt.snapshots[0].length === 1 && receipt.snapshots[1].length <= 1 &&
+            receipt.after.every(([reads, events], i) => reads === before[i][0] && events > before[i][1]),
+            'one snapshot on late open, then events without polling', receipt);
           return { kind, id: target.agentId, receipt, selected: tidy(await picker(page).innerText()) };
         } finally { release(); }
       });

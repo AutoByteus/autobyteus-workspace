@@ -223,6 +223,10 @@ try {
   }, frontendUrl);
   page = await context.newPage();
   page.on('pageerror', (e) => evidence.browserErrors.push(e.message));
+  // Iconify reports a missing offline asset as console.error, not a page exception.
+  page.on('console', message => {
+    if (message.type() === 'error' && message.text().startsWith('[icons]')) evidence.browserErrors.push(message.text());
+  });
   const openTab = async (tab) => {
     await page.goto(`${frontendUrl}/settings?section=model-routing&tab=${tab}`, { waitUntil: 'domcontentloaded' });
     await page.locator(tid(`model-routing-tab-${tab}`)).waitFor({ timeout: 120000 });
