@@ -1,0 +1,39 @@
+IMP-08 | 04ad2a2354ec | 2026-12-16T06:34:30+01:00 | Darwin arm64 v22.23.1
+Nuxt dev component preview; from autobyteus-web, isolated temp HOME, env -i, GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 BACKEND_NODE_BASE_URL=http://127.0.0.1:9 NUXT_TELEMETRY_DISABLED=1, PATH and TMPDIR; nice -n 18.
+./node_modules/.bin/nuxt dev --no-fork --host 127.0.0.1 --port 59693 --dotenv /tmp/ab863.mqzMsRNO/empty.env
+node /tmp/ab863.mqzMsRNO/inspect.mjs http://127.0.0.1:59693 /tmp/ab863.mqzMsRNO/render3
+Component fixture: temporary pages/preview-863.vue (ExistingRunSettings, ApplicationAgentLaunchProfileEditor, production shell width policy; fixture chrome, seeded catalogs, draft prop feedback). Coordinates [left, top, right, bottom], CSS pixels.
+Preview setup: first two attempts exposed unstubbed update notifications, workspaces and voice availability in the temporary preview. Supplied their fixture responses, no production changes.
+Chrome 159.0.8154.107
+1440 panels [ 0, 0, 326, 900 ] [ 326, 0, 986, 900 ] [ 986, 0, 1440, 900 ] runtime menu [ 463, 220, 767, 391 ]
+1440 model menu [ 463, 220, 767, 580 ] scroll viewport [ 464, 258, 766, 579 ]
+GPT-5.6 Sol [ 468, 262, 762, 312 ]
+GPT-5.6 Mini [ 468, 312, 762, 362 ]
+GPT-5.6 Instant [ 468, 362, 762, 412 ]
+GPT-5.5 [ 468, 412, 762, 462 ]
+GPT-5.4 [ 468, 462, 762, 512 ]
+GPT-5.4 Mini [ 468, 512, 762, 562 ]
+GPT-5.3 Codex [ 468, 529, 762, 579 ]
+GPT-5.2 Codex [ 468, 529, 762, 579 ]
+GPT-5.1 Codex [ 468, 529, 762, 579 ]
+1440 scrolled 133 selected GPT-5.1 Codex · Codex App Server Save visible
+1440 Back/Escape, outside click, ArrowRight/Left focus return: unchanged
+1024 panels [ 0, 0, 266, 768 ] [ 266, 0, 620, 768 ] [ 620, 0, 1024, 768 ] runtime menu [ 308, 220, 612, 391 ]
+1024 model menu [ 308, 220, 612, 580 ] scroll viewport [ 309, 258, 611, 579 ]
+GPT-5.6 Sol [ 313, 262, 607, 312 ]
+GPT-5.6 Mini [ 313, 312, 607, 362 ]
+GPT-5.6 Instant [ 313, 362, 607, 412 ]
+GPT-5.5 [ 313, 412, 607, 462 ]
+GPT-5.4 [ 313, 462, 607, 512 ]
+GPT-5.4 Mini [ 313, 512, 607, 562 ]
+GPT-5.3 Codex [ 313, 529, 607, 579 ]
+GPT-5.2 Codex [ 313, 529, 607, 579 ]
+GPT-5.1 Codex [ 313, 529, 607, 579 ]
+1024 scrolled 133 selected GPT-5.1 Codex · Codex App Server Save visible
+1024 Back/Escape, outside click, ArrowRight/Left focus return: unchanged
+op GetAllWorkspaces
+application panels [ 0, 0, 326, 900 ] [ 326, 0, 986, 900 ] [ 986, 0, 1440, 900 ] runtime menu [ 463, 152, 767, 323 ]
+application model menu [ 463, 152, 767, 512 ] scroll viewport [ 464, 190, 766, 511 ]
+No browser errors
+Browser closed
+Nuxt exited via Ctrl+C (exit 0); no TCP listener at 59693; temporary page removed.
