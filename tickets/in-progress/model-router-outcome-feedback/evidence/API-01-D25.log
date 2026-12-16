@@ -1,0 +1,11 @@
+2026-12-16T17:29:00.557Z
+claude_agent_sdk  4 limits string blocked []
+deepseek_harness  3 limits string blocked []
+autobyteus Anthropic 7 limits undefined blocked []
+autobyteus DeepSeek 2 limits undefined blocked []
+autobyteus Gemini 2 limits string blocked []
+autobyteus GLM 1 limits string blocked []
+autobyteus Grok 1 limits undefined blocked []
+autobyteus Kimi 1 limits undefined blocked ["kimi-k3"]
+autobyteus OpenAI 10 limits string blocked []
+{ n: 31, b: 1 }

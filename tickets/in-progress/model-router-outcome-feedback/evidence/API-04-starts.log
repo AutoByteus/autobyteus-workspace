@@ -1,0 +1,51 @@
+API-04 2026-12-16 5bed69f981 test changes up to 2c2608a91a. clean() as API-01-live.log. Synthetic AGY and ACP.
+clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" [RC flag] nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --no-watch --maxWorkers=1 -t <pattern>
+mr1 omitted CLI path (no tests); mr3 omitted MR-02 prerequisite (no configured router for MR-03/04/05, no request for MR-07); MR-08 passed independently:
+     ✓ MR-08 the router run's agent tools are its template's, without collaboration tools (AC-011)  1261ms
+
+mr2 | MR-0[129]
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (10 tests | 7 skipped) 29368ms
+     ✓ MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  888ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  5188ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  21101ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 7 skipped (10)
+   Start at  18:30:23
+   Duration  39.25s (transform 6.91s, setup 117ms, import 9.31s, tests 29.37s, environment 0ms)
+
+mr4 | MR-0[2-7]  (MR-07 old assertion)
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  5112ms
+     ✓ MR-03 an unusable answer goes back to the router and its correction is used; a silent router gives the inherited launch with the router-failure note within the bound (AC-004)  58969ms
+     ✓ MR-04 three delegations at once reach the router one per turn in arrival order; a request still waiting at 50 s is never sent and falls back as "busy" (AC-006)  74273ms
+     ✓ MR-05 a default on a model blocked by a used-up limit is skipped with "blocked until …" while routing is on, and used as today while off (AC-003)  3724ms
+     ✓ MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)  8129ms
+     × MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; "Talk to the router" opens its run either way (AC-008) 21ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed | 4 skipped (10)
+   Start at  18:32:34
+   Duration  162.87s (transform 7.15s, setup 113ms, import 9.59s, tests 152.71s, environment 0ms)
+AssertionError: its run opens by ID with the routing requests: expected '{"conversation":[]}' to contain 'Runtime request'
+MR-06 changes the launch twice, so MR-07 now exercises a real request on the intentionally fresh run before opening Talk.
+
+mr5 | MR-0[67] |MR-778
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (10 tests | 7 skipped) 17811ms
+     ✓ MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)  7601ms
+     ✓ MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; "Talk to the router" opens its run either way (AC-008)  3553ms
+     ✓ MR-778 local named choices: discover, refuse the entire invalid start, correct it and start the late member without routing  4728ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 7 skipped (10)
+   Start at  18:36:28
+   Duration  27.79s (transform 7.16s, setup 115ms, import 9.41s, tests 17.81s, environment 0ms)
+RC file tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts ; extra env RUN_CODEX_PEER_BUDGET_E2E=1. rc1 missing Brief Studio (setup); ran missing steps of scripts/integration-test-prerequisites.mjs then check:
+Generated application root at /Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/applications/brief-studio/dist/importable-package/applications/brief-studio
+Integration test prerequisites are present.
+
+rc2 | RC-(03|40|771I)
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 67 skipped) 25834ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API  10242ms
+     ✓ RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result notes, the link); only beta records the two requests  3669ms
+     ✓ RC-771I V52'' V54 V55 a peer reports live limits only  6796ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 67 skipped (70)
+   Start at  18:40:43
+   Duration  26.80s (transform 333ms, setup 114ms, import 394ms, tests 25.83s, environment 0ms)

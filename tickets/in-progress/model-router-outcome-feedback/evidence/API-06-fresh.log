@@ -1,0 +1,54 @@
+API-06 Fresh 2026-12-16 macOS arm64; clean env as API-01-live.log. Commands run in fresh clone after no-local transfer. Single job, nice 18, RAYON_NUM_THREADS=1 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 npm_config_workspace_concurrency=1 npm_config_child_concurrency=1 npm_config_network_concurrency=2, existing pnpm content store, no inherited provider env.
+git -c pack.threads=1 -c index.threads=1 clone --no-local --depth 1 --single-branch --no-tags --branch codex/model-router-outcome-feedback "$PWD" "$F"
+2c2608a91a26f5265eff8fd2e194bedc8fbf765c
+pnpm install --frozen-lockfile
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 7.7s using pnpm v10.28.2
+python3 scripts/check_repository_artifact_hygiene.py; python3 scripts/check_licensing.py; for c in agent-presentation collaboration-stream team-stream; do pnpm -C autobyteus-$c-contracts build; done; git status --short
+Repository artifact hygiene check passed.
+Tracked files scanned: 125622
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Licensing is consistent.
+Tracked files scanned: 10025
+
+> @autobyteus/agent-presentation-contracts@0.1.0 build /private/tmp/314-api.Ix5XJnVh/fresh/autobyteus-agent-presentation-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /private/tmp/314-api.Ix5XJnVh/fresh/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+
+
+> @autobyteus/team-stream-contracts@0.1.0 build /private/tmp/314-api.Ix5XJnVh/fresh/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.0s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 32.4s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 43.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.5s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Scoped diagnostics before fresh run: see API-06-focused.log for command; remaining RC diagnostics match pre-existing typecheck-baseline:
+blocked-router-live.e2e.test.ts 0
+model-routing-delegation.e2e.test.ts 0
+remote-delegation-two-server.e2e.test.ts 3
+usage-limit-switch-built-server.e2e.test.ts 0
+turn-failure-continue-built-server.e2e.test.ts 0
+usage-limit-switch-peer-run.e2e.test.ts 0
+  "tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts": 3,
+
+Post-clone test edits only, c9fb71d829, in ticket worktree:
+node --check (model-routing-decisions-probe.mjs, switch-settings-model.mjs, switch-settings-cases.mjs): exits 0
+TypeScript createProgram on UL suite + tsconfig.tests declaration inputs, syntactic + semantic diagnostics for that file:
+usage-limit-switch-built-server.e2e.test.ts 0
+check:test-catalog: 3656 test files in 65 groups, 718 folder lines; OK
+secret gate: scanning 2 commit(s) in c8ed66cf2b..HEAD
+secret gate: PASS (no secrets found)
