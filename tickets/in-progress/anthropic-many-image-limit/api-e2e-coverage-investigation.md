@@ -46,3 +46,9 @@ API-09 | 9 | Live non-Claude request, compare original with wire
 API-10 | 4,5,11 | Live built base then fix temporary journey: private launch credential, loopback readiness, send synthetic history, preserve thinking if possible, reproduce refusal, copy scratch state and Continue, inspect provider and turn outcomes; supplement thinking separately if necessary
 
 Retain sanitized outputs, shut down children, remove scratch data. No founder run or personal files. Progress log required. No ambiguities or reroutes now; proceed.
+
+API-03 adds isolated Voice Input route tests to diagnose the NAS-80 guard (FU-004). API-04 uses RS-09, MS-05 and SB-01..03; temporary sibling copies of standalone and switch-back tests add restart between save and return where absent per Rule 10, without changing production or existing assertions; tests of unrelated switch configuration excluded.
+
+SR-005 25989f5b98 is documentation-only, unchanged behavior. API-03 revealed an additional affected importer under others: test-support/conversation-order using web Vitest/Nuxt and built core. Retain all three suites. Vite rejects the Worker expression at load, before any scenario. API-03V temporary transform diagnosis on built module (Vite plugin with exact dist versus URI held outside constructor in memory, no source changes). A real rerun of the suite on corrected code remains required. FU-005 concerns a separate removed import.
+
+API-04 refinement: MS-05 requires the MS-01/02/03 shared run (source lines 249,400); replace the invalid isolated selection with runtime-switch-members-built-server.e2e.test.ts in order.

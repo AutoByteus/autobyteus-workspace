@@ -1,0 +1,18 @@
+API-03V 6f1049d9ad Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T19:18:30Z
+env -i (as in report) node /tmp/api127/03v.mjs; script:
+import fs from 'node:fs';
+const {resolveConfig}=await import(process.cwd()+'/autobyteus-web/node_modules/vite/dist/node/index.js');
+const config=await resolveConfig({configFile:false,envFile:false,root:process.cwd()+'/autobyteus-web'}, 'serve');
+const transform=config.plugins.find(p=>p.name==='vite:worker-import-meta-url').transform.handler;
+const id=process.cwd()+'/autobyteus-ts/dist/llm/utils/image-fit/image-fitter.js';
+const source=fs.readFileSync(id,'utf8');
+for(const [label,code] of [['built',source],['isolated URL in memory',source.replace(/const worker = new Worker\((new URL.*)\);/,'const url = $1; const worker = new Worker(url);')]]){
+ console.log(label,code.split('\n').find(l=>l.includes('new Worker(')).trim());
+ try{await transform.call({error(message){throw Error(message)}},code,id);console.log('no worker plugin rejection')}
+ catch(e){console.log(e.message)}
+}
+Observed:
+built const worker = new Worker(new URL(`./image-fit-worker${ext}`, import.meta.url));
+`new URL(url, import.meta.url)` is not supported in dynamic template string.
+isolated URL in memory const url = new URL(`./image-fit-worker${ext}`, import.meta.url); const worker = new Worker(url);
+no worker plugin rejection
