@@ -6,7 +6,7 @@
 - **Approved requirements:** `requirements-doc.md` SR-003, approved by the Solution Designer within the founder's direction (2026-12-15/16), user informed. Reference: this conversation; `solution-revision-record.md`.
 - **Behavior-defining supplements:**
   - `data-contract.md`, validated 29 of 29 (SR-003);
-  - the Product Team's UI result, requested after this design (the founder, 2026-12-16), to be linked here when returned.
+  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. To be linked here when returned.
 - **User approval of the design:** Pending. The Task: "Present the reviewed design to the founder before implementation."
 - **Design status:** Ready for the Product Team's UI work and then architecture review. The page design is the open input (UI section below).
 - **Canonical investigation notes:** `investigation-notes.md` (Source Log; Architecture Investigation Findings).
