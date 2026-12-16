@@ -83,3 +83,34 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
     expect(result.diagnostics.map((d) => d.reason)).toEqual(['unsupported']);
   });
 });
+
+import { fixturePng } from '../../../helpers/fixture-png.js';
+import { LLMModel } from '../../../../src/llm/models.js';
+import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
+
+const sonnet = new LLMModel(anthropicSupportedModelDefinitions.find((row) => row.value === 'claude-sonnet-5-5')!);
+
+it('prepares every oversized image in a many-image Claude history (AC-001)', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'many-images-'));
+  try {
+    const file = path.join(dir, 'wide.png');
+    await fs.writeFile(file, fixturePng(3001, 100));
+    const messages = Array.from({ length: 31 }, (_, i) =>
+      new Message(MessageRole.USER, { content: String(i), image_urls: [i % 6 === 0 ? file : PNG_1PX] }));
+    const result = await sanitizeMediaInputMessages(messages, sonnet);
+    expect(result.diagnostics).toEqual([]);
+    const images = result.outboundMessages.flatMap((message) => message.image_urls);
+    expect(images).toHaveLength(31);
+    images.forEach((source, i) => {
+      if (i % 6 === 0) {
+        expect(source).toMatch(/^data:image\/png;base64,/);
+        const png = Buffer.from(source.split(',')[1]!, 'base64');
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2576, 86]);
+      } else {
+        expect(source).toBe(`data:image/gif;base64,${PNG_1PX}`);
+      }
+    });
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
