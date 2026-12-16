@@ -1,0 +1,26 @@
+API-06 2026-12-16 macOS 5bed69f981 + new tests. See API-01-live.log for clean().
+clean pnpm -s check:test-catalog
+check:test-catalog: 3656 test files in 65 groups, 718 folder lines; OK
+Scoped only (not the whole gate). File $D/diag.cjs:
+const ts=require(require.resolve("typescript",{paths:[process.cwd()]})), path=require("node:path")
+const p=path.resolve("tsconfig.tests.json")
+const c=ts.getParsedCommandLineOfConfigFile(p,{},ts.sys)
+const files=process.argv.slice(2).map(f=>path.resolve(f))
+const program=ts.createProgram([...files,...c.fileNames.filter(f=>f.endsWith(".d.ts"))],c.options)
+for(const f of files){
+ const src=program.getSourceFile(f)
+ const diagnostics=[...program.getSyntacticDiagnostics(src),...program.getSemanticDiagnostics(src)]
+ console.log(path.basename(f),diagnostics.length)
+ if(diagnostics.length){
+ console.log(ts.formatDiagnostics(diagnostics,{getCanonicalFileName:f=>f,getCurrentDirectory:()=>process.cwd(),getNewLine:()=>"\n"}))
+ process.exitCode=1
+ }
+}
+cd autobyteus-server-ts; clean nice -n 15 node "$D/diag.cjs" tests/e2e/model-routing/{stored-router-launch,blocked-router-live}.e2e.test.ts
+stored-router-launch.e2e.test.ts 0
+blocked-router-live.e2e.test.ts 0
+git diff --exit-code d3474a7b99..5bed69f981 -- autobyteus-server-ts/src/run-events/detectors autobyteus-server-ts/src/agent-execution/backends autobyteus-ts/src: exit 0
+rg -n "new LateUsageLimitClassification" autobyteus-server-ts/src/agent-execution
+autobyteus-server-ts/src/agent-execution/backends/acp/backend/acp-agent-run-backend.ts:85:    this.lateClassification = new LateUsageLimitClassification({ runId: input.context.runId, runtimeKind: input.context.config.runtimeKind,
+autobyteus-server-ts/src/agent-execution/backends/antigravity/backend/agy-agent-run-backend.ts:67:    this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,
+autobyteus-server-ts/src/agent-execution/backends/claude/backend/claude-agent-run-backend.ts:43:    this.lateClassification = new LateUsageLimitClassification({ runId: context.runId, runtimeKind: context.config.runtimeKind,

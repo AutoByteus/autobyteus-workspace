@@ -1,0 +1,11 @@
+API-02 AC-018 ASM-001 2026-12-16 macOS 5bed69f981 handoff 9b404e7b5c plus test; built Studio processes, clean() from API-01-live.log. Synthetic AGY and Codex.
+clean RUN_STORED_ROUTER_E2E=1 nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/stored-router-launch.e2e.test.ts --no-watch --maxWorkers=1
+314: save {"enabled":true,"id":"model_router_ee6f51fda3f7433895db056a005b276c","pid":44666,"alive":false,"stored":{"runId":"model_router_ee6f51fda3f7433895db056a005b276c","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{"reasoning_effort":"low"}},"pending":{"switchId":"f9d4238a-4345-42b0-b618-331ede9a2689","from":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null,"platformAgentRunId":"bc9b6381-e0df-4109-9196-bacab481e4a6"}}}
+314: restored {"id":"model_router_ee6f51fda3f7433895db056a005b276c","journalMatched":true,"efforts":["low","high"],"freshId":"model_router_cce80dfc83064201a9248a6406b7ee8e","freshEffort":"medium","requests":0}
+314: save {"enabled":false,"id":"model_router_912308e007d34df7a8ce8d714d5f88c6","pid":45542,"alive":false,"stored":{"runId":"model_router_912308e007d34df7a8ce8d714d5f88c6","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{"reasoning_effort":"low"}},"pending":{"switchId":"9af1d37c-a176-4b5e-be00-d3e03957f9dc","from":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null,"platformAgentRunId":"7a3c7437-7a69-47a1-8592-ad03889152ab"}}}
+314: restored {"id":"model_router_912308e007d34df7a8ce8d714d5f88c6","journalMatched":true,"efforts":["low","high"],"freshId":"model_router_8106478ecf704b2a8594994629a3a85f","freshEffort":"medium","requests":0}
+     ✓ AC-018 save stops the old process and Talk restores the same run (routing=true)  7081ms
+     ✓ AC-018 save stops the old process and Talk restores the same run (routing=false)  5617ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  13.31s (transform 95ms, setup 115ms, import 31ms, tests 12.70s, environment 0ms)
