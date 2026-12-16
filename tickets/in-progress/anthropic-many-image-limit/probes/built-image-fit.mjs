@@ -100,6 +100,6 @@ for (const key of ['ms', 'totalMs']) {
   console.log(key, JSON.stringify({ warm: a, withoutLimits: b, addedMedian: +(median(a) - median(b)).toFixed(1), posts }));
 }
 if (mode === 'photo') {
-  const more = ['photo-4000x3000.webp', 'photo-3500x2000.gif', 'noise-3000x3000.png'].map(library);
+  const more = ['photo-4000x3000.webp', 'photo-3500x2000.gif', 'noise-2000x2000.png'].map(library);
   console.log('WebP, GIF and noise:', JSON.stringify(await time(more, model)));
 }
