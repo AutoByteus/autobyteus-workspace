@@ -1,0 +1,25 @@
+Check: IMP-08
+Steps: git grep -nE "2\.0\.[01]|2\\\.0\\\.[01]" -- tests; git diff 3eddab2..HEAD -- TESTING.md; verify exact rule
+Commit: ebc440f54bf89f2a40d9e17731ac6a4294a8c28c
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:55:57
+
+No literal or regex-escaped Voice Input package version under tests/
+diff --git a/TESTING.md b/TESTING.md
+index 0fa058d..983bdb7 100644
+--- a/TESTING.md
++++ b/TESTING.md
+@@ -14,6 +14,9 @@ not prove a live runtime, a desktop window, or an upgrade by the node. Use
+ Lima checks. Do not substitute a user's machine or Docker daemon for a scripted
+ program.
+
++Tests never write out a package's own version. They read it from the package's `extension.json` or the packed
++description, so raising a version changes no test.
++
+ ## Fresh-start build
+ Changes to a package, tests, scripts, package.json or the release workflow
+ need a clean checkout of the commit. Follow `.github/workflows/release-extension.yml`:
+Setup and layers ends in approved rule
+ebc440f docs(testing): read package versions from the package under test
+ TESTING.md | 3 +++
+ 1 file changed, 3 insertions(+)

@@ -1,0 +1,42 @@
+Check: IMP-01
+Steps: node --test --test-name-pattern="Auto describes" tests/voice-input.test.mjs (original 2.0.0 files + new tests only)
+Commit: 3eddab284765b3e7c23db9af73442f764232e675
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:52:33
+
+tests/voice-input.test.mjs
+TAP version 13
+# Subtest: Auto describes language detection in both locales and the HTML fallback
+not ok 1 - Auto describes language detection in both locales and the HTML fallback
+  ---
+  duration_ms: 9.161416
+  type: 'test'
+  location: '/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-870-auto-label-extensions/tests/voice-input.test.mjs:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'Auto (English or Chinese)'
+    - 'Auto (detects the language)'
+             ^
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Auto (detects the language)'
+  actual: 'Auto (English or Chinese)'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-870-auto-label-extensions/tests/voice-input.test.mjs:109:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.23475

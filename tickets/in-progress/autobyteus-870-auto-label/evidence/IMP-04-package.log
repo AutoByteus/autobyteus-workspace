@@ -1,0 +1,15 @@
+Check: IMP-04
+Steps: node scripts/pack.mjs voice-input --expect-version 2.0.1; cd dist; shasum -a 256 -c *.sha256; tar -tzf *.tar.gz; compare extracted package with source
+Commit: 0a3b2d66bbf5c51baa74f913222a9025029fc1bf
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:53:52
+
+dist/voice-input-2.0.1.tar.gz 77672a1c22e7ee339c25d3f681557e3818701e98b127744fe766c37fc2b910ed
+voice-input-2.0.1.tar.gz: OK
+server/
+ui/
+extension.json
+server/index.mjs
+ui/index.html
+ui/settings.js
+Extracted package matches voice-input/ byte for byte

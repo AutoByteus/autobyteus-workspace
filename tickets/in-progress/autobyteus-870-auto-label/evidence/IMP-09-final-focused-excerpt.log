@@ -1,0 +1,16 @@
+Check: IMP-09
+Steps: node --test --test-concurrency=1 tests/voice-input.test.mjs tests/pack-and-catalog.test.mjs
+Commit: aa98cc62bff1e9c0f09954570a5bbe3225cd1855
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:56:28
+
+ok 1 - packs voice-input with the contract layout, the same bytes each time
+ok 2 - checks catalog entries against their packages
+ok 4 - Auto describes language detection in both locales and the HTML fallback
+ok 8 - multipart 16/48 kHz, model, language, silence and failures
+ok 17 - Update with a saved provider keeps settings and installation byte-for-byte without downloading
+ok 18 - Update keeps language, environment and model even across interrupted overlay
+# tests 21
+# pass 21
+# fail 0
+# skipped 0
