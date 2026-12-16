@@ -215,7 +215,12 @@ try {
   // The window reaches both nodes directly (it switches to beta): the context carries the credential, as the desktop's
   // main process attaches each node's (fixtures/probe-node-access.mjs).
   await attachToBrowserContext(context);
-  await context.addInitScript(() => { if (!localStorage.getItem('autobyteus.localization.preference-mode')) localStorage.setItem('autobyteus.localization.preference-mode', 'en'); });
+  await context.addInitScript(origin => {
+    // The restart case leaves Studio for about:blank, which has no localStorage.
+    if (location.origin !== origin) return;
+    const key = 'autobyteus.localization.preference-mode';
+    if (!localStorage.getItem(key)) localStorage.setItem(key, 'en');
+  }, frontendUrl);
   page = await context.newPage();
   page.on('pageerror', (e) => evidence.browserErrors.push(e.message));
   const openTab = async (tab) => {
