@@ -1,0 +1,109 @@
+API-08 Mac source and PCM prep; ubuntu-latest x64 hosted run 49794450674 (DEC-016) head 4613510c5e8d2b8542ea5f722ba63242bbafd3f0 based on R b017a89; no secrets or release jobs; X 58bf77b 16 Dec 2026
+git clone --branch v1.8.2 --depth 1 https://github.com/ggml-org/whisper.cpp.git whisper
+4979e04f5dcaccb36057e059bbaed8a2f5288315
+ggml-tiny.en.bin from https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin; compare upstream hash and local hash
+| tiny.en             | 75 MiB  | `c78c86eb1a8faa21b369bcd33207cc90d64ae9df` |
+c78c86eb1a8faa21b369bcd33207cc90d64ae9df  tiny.en.bin
+clip.wav: RIFF (little-endian) data, WAVE audio, Microsoft PCM, 16 bit, mono 16000 Hz
+2026-12-16T12:16:36.4010763Z node: v22.23.5
+2026-12-16T12:16:36.4420975Z Linux 7.0.0-1020-azure x86_64
+2026-12-16T12:16:36.4453021Z v22.23.5
+2026-12-16T12:16:37.5506042Z tiny.en.bin: OK
+2026-12-16T12:18:02.6866597Z whisper.cpp live; /v1/models 404
+2026-12-16T12:18:02.6921468Z GET /v1/models 404 []
+2026-12-16T12:18:04.1176885Z POST /v1/audio/transcriptions 200 [ 'file', 'language', 'response_format' ]
+2026-12-16T12:18:04.1194568Z X ready-server; /v1/audio/transcriptions expected words verified, chars 57 files [ 'settings.json' ]
+2026-12-16T12:18:04.1488477Z closed own server 0
+Workflow with original X 58bf77b voice-input/server/index.mjs and 16 kHz synthesized clip in verify/:
+name: Temporary speech interop 853
+on:
+  push:
+    branches: [e2e/853-third]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and model
+        working-directory: verify
+        run: |
+          set -euo pipefail
+          uname -srm; node --version
+          git clone --branch v1.8.2 --depth 1 https://github.com/ggml-org/whisper.cpp.git whisper
+          test "$(git -C whisper rev-parse HEAD)" = 4979e04f5dcaccb36057e059bbaed8a2f5288315
+          curl -fsSL --retry 2 -o tiny.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-tiny.en.bin
+          echo 'c78c86eb1a8faa21b369bcd33207cc90d64ae9df  tiny.en.bin' | sha1sum -c
+      - name: Launch independent server and transcribe
+        working-directory: verify
+        run: |
+          set -euo pipefail
+          cmake -S whisper -B build -DCMAKE_BUILD_TYPE=Release -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF -DBUILD_SHARED_LIBS=OFF
+          cmake --build build --target whisper-server -j2
+          node third.mjs
+verify/third.mjs:
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import net from 'node:net'
+import {setTimeout as delay} from 'node:timers/promises'
+import fs from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import part from './index.mjs'
+const d=import.meta.dirname, bind='127.0.0.1'
+const s=net.createServer()
+s.listen(0,bind)
+await once(s,'listening')
+const port=String(s.address().port)
+s.close()
+await once(s,'close')
+const url='http://'+bind+':'+port
+const c=spawn(d+'/build/bin/whisper-server',['-t','2','--host',bind,'--port',port,'--inference-path','/v1/audio/transcriptions','-m',d+'/tiny.en.bin'],{stdio:'ignore',cwd:d})
+const ctx={dir:d+'/cppclient',platform:'linux-x64',log(msg){throw Error('unexpected log')}}
+try {
+ await fs.mkdir(ctx.dir,{recursive:true})
+ let live=false
+ for(let i=0;i<100 && !live && c.exitCode===null;i++){
+   await delay(100)
+   live=await fetch(url+'/health').then(r=>r.ok,()=>false)
+ }
+ assert.ok(live)
+ console.log('whisper.cpp live; /v1/models', (await fetch(url+'/v1/models')).status)
+ const real=global.fetch, seen=[]
+ global.fetch=async (url,options)=>{
+   const form=options.body
+   if(form){
+     assert.equal(form.get('file').type,'audio/wav')
+     assert.equal(form.get('language'),'en')
+     assert.equal(form.get('response_format'),'json')
+   }
+   const response=await real(url,options)
+   const route=[options.method||'GET',new URL(url).pathname,response.status].join(' ')
+   seen.push(route)
+   console.log(route,form?[...form.keys()]:[])
+   return response
+ }
+ await part.start(ctx)
+ const a=part.actions
+ await a.setProvider(ctx,{json:{kind:'endpoint',url:url+'/v1'}})
+ for(let i=0;i<100 && (await a.getSettings(ctx)).status.state==='gettingReady';i++) await delay(100)
+ assert.equal((await a.getSettings(ctx)).status.reason.code,'ready-server')
+ await a.setLanguage(ctx,{json:{language:'en'}})
+ const reply=await a.transcribe(ctx,{bytes:await fs.readFile(d+'/clip.wav')})
+ assert.equal(reply.noSpeech,false)
+ assert.ok(seen.includes('GET /v1/models 404'))
+ assert.ok(seen.includes('POST /v1/audio/transcriptions 200'))
+ assert.match(reply.text,/review|thursday/i)
+ console.log('X ready-server; /v1/audio/transcriptions expected words verified, chars',reply.text.length,'files',await fs.readdir(ctx.dir))
+}finally{
+ await part.stop()
+ if(c.exitCode===null&&c.signalCode===null){c.kill();await once(c,'exit')}
+ console.log('closed own server',c.exitCode??c.signalCode)
+}
+Cleanup DEC-016: deleted Actions run, then e2e/853-third. gh run list = []; git ls-remote = 0 refs. Removed detached local checkout.

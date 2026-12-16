@@ -1,0 +1,18 @@
+API-03 · 16 Dec 2026 Mac arm64 Node 22.23.1 X d143a2f R b017a89 · run evidence/API-03-reproduce.md with 10s repeated four times then same other lengths. Assert exactly one POST:401 per rotation, and client.send rejects as cannot be reached with sharing off. GET:20 is a diagnostics_channel abort of a discarded GET response body after status; never another upload.
+actual speech: expected words confirmed en
+ready: remote using private interface, missing key 401, public http and no-build refused
+{"seconds":10,"bytes":320044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":10,"bytes":320044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":10,"bytes":320044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":10,"bytes":320044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":60,"bytes":1920044,"priorReady":true,"wire":["POST:401","GET:401","GET:20"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":600,"bytes":19200044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":5,"bytes":160044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":15,"bytes":480044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":30,"bytes":960044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":45,"bytes":1440044,"priorReady":true,"wire":["POST:401","GET:401"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+{"seconds":120,"bytes":3840044,"priorReady":true,"wire":["POST:401","GET:401","GET:20"],"error":"The transcription server refused the key.","state":"key-refused","meta":["refused-key","refused-key"]}
+actual speech: expected words confirmed en
+mode=0600; metadata-only records 37
+true unreachable confirmed
+old port closed after sharing off; local dictation passed

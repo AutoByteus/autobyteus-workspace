@@ -1,0 +1,51 @@
+# API-12 16 Dec 2026 Mac arm64 W 577003baa6; isolated HOME and TMPDIR; pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3654 test files in 65 groups, 718 folder lines; OK
+catalog rc=0
+node --check autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs
+syntax rc=0
+Web typecheck via pnpm --silent isolated-app start --build
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 41.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.0s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.8s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10027
+licensing rc=0
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = cd391c8a22da8a45025cf2e2137698492239060b
+base:      cf9c0e4b0f157a40087d654cfe45afd5297b5ad0
+candidate: 577003baa69537256e13ee72b36b7b5b94509f1d (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+python3 scripts/check_repository_artifact_hygiene.py (new evidence staged)
+Repository artifact hygiene check passed.
+Tracked files scanned: 125304
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+API-12 W DEC-016 16 Dec 2026 ubuntu-latest, run 49794718597 job 153411059502 ceabd3780fd75d688b51a2f6b3197aaef828b0b5 (see API-04-suites.log for exact tested trees and runner setup)
+pnpm -C autobyteus-server-ts typecheck
+2026-12-16T12:20:32.0393235Z Linux 7.0.0-1020-azure x86_64
+2026-12-16T12:20:32.0422653Z v22.23.5
+2026-12-16T12:22:01.1036304Z [typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.8s
+2026-12-16T12:22:55.2102609Z [typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 54.1s
+2026-12-16T12:22:55.2119244Z [typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+2026-12-16T12:22:55.2120023Z [typecheck] PASS
+Temporary action runner warning: checkout/setup actions defaulted to Node 24, project Node version per above.

@@ -1,0 +1,103 @@
+API-06b 16 Dec 2026 Mac arm64 Node 22.23.1 W 577003baa6 X 58bf77b
+Fresh private HOME; node desks.mjs prepare <X> before pnpm --silent isolated-app start --build --data-root <scratch>/desktop. Existing pnpm store, dedicated control endpoint per receipt. No packaged code change.
+a795a7fae2726fc975e9db839603a7b06d15aafb696449803f9e1cc716fe1ad3  autobyteus-web/electron-dist/mac-arm64/AutoByteus.app/Contents/Resources/app.asar
+CDP own Settings, open extension, wait for #provider, check #status-word + host nodes.
+own Not ready panel/test/note/duplicate [ 1, 1, 0, 0 ]
+unconfigured Test disabled
+node desks.mjs: start second temporary W node loopback with own data, issue setup code from synthetic owner, add via Nodes > add-node-code and open, wait for the other renderer via Playwright. #provider rendered. Check host voice-microphone-panel, voice-test-button, extensions-voice-note (after the cards), extension-message-voice-input while open.
+checked own panel separately
+other Not ready panel/test/note/duplicate [ 0, 0, 1, 0 ]
+note Voice Input on Speech Test is used by phones connected to it. In this app, the microphone buttons in every window use the Voice Input of this computer’s own node.
+PASS
+stopped peer
+pnpm --silent isolated-app stop <returned-id> then list: no own instance remaining; custom data root for separate cleanup.
+  "ok": true,
+    "dataRootRemoved": false,
+    "controlPortReleased": true,
+    "serverPortReleased": true,
+Driver (own checks above performed separately, peer driver here):
+import {spawn} from 'node:child_process'
+import {createWriteStream} from 'node:fs'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import {once} from 'node:events'
+import net from 'node:net'
+import {setTimeout as delay} from 'node:timers/promises'
+import assert from 'node:assert/strict'
+import {createRequire} from 'node:module'
+const d=import.meta.dirname, home=d+'/desktop', root=process.cwd(), web=root+'/autobyteus-web', back=root+'/autobyteus-server-ts'
+const {probeNodeEnvironment,ownerHeaders}=await import(web+'/tests/e2e/fixtures/probe-node-access.mjs')
+const {formatAccessCode}=await import(back+'/dist/node-access/domain/access-code.js')
+const {chromium}=createRequire(web+'/package.json')('playwright-core')
+if(process.argv[2]==='prepare'){
+ for(const dir of [d+'/peer',home+'/server-data']){
+   const p=dir+'/extensions/voice-input'
+   await fs.mkdir(p+'/data',{recursive:true})
+   await fs.cp(process.argv[3]+'/voice-input',p+'/package',{recursive:true,errorOnExist:true,force:false})
+   await fs.writeFile(dir+'/extensions/state.json',JSON.stringify({'voice-input':{enabled:true}}))
+ }
+ process.exit()
+}
+const instance=JSON.parse(await fs.readFile(d+'/desktop.json')).result
+const srv=net.createServer()
+srv.listen(0,'127.0.0.1')
+await once(srv,'listening')
+const port=srv.address().port
+srv.close();await once(srv,'close')
+const url='http://127.0.0.1:'+port
+const peer=d+'/peer'
+const log=createWriteStream(d+'/peer.log')
+const c=spawn(process.execPath,[back+'/dist/app.js','--host','127.0.0.1','--port',String(port),'--data-dir',peer],{cwd:back,env:{PATH:process.env.PATH,TMPDIR:d+'/tmp',HOME:d+'/home',APP_ENV:'test',AUTOBYTEUS_SERVER_HOST:url,...probeNodeEnvironment()},stdio:['ignore','pipe','pipe']})
+c.stdout.pipe(log);c.stderr.pipe(log)
+const get=(p,method='GET')=>fetch(url+'/rest/'+p,{method,headers:ownerHeaders()})
+async function ready(f){for(let i=0;i<200;i++){const value=await f();if(value)return value;await delay(400)}throw Error('not ready')}
+let browser,main,active
+async function panel(page,own) {
+ active=page
+ await page.goto(page.url().split('#')[0]+'#/settings?section=extensions')
+ const id=name=>page.getByTestId(name)
+ await id('extension-card-voice-input').waitFor({timeout:80000})
+ await id('extension-toggle-page-voice-input').click()
+ const frame=page.frameLocator('[data-testid="extension-page-voice-input"] iframe')
+ await frame.locator('#provider').waitFor()
+ const status=await frame.locator('#status-word').innerText()
+ await page.waitForTimeout(1000)
+ const counts=await Promise.all(['voice-microphone-panel','voice-test-button','extensions-voice-note','extension-message-voice-input'].map(k=>id(k).count()))
+ console.log(own?'own':'other',status, 'panel/test/note/duplicate',counts)
+ assert.deepEqual(counts,own?[1,1,0,0]:[0,0,1,0])
+ if(own) assert.ok(await id('voice-test-button').isDisabled())
+ else console.log('note',await id('extensions-voice-note').innerText())
+ await id('extension-card-voice-input').screenshot({path:d+'/deskout/'+(own?'own':'remote')+'.png'})
+}
+try{
+ await ready(()=>get('health').then(r=>r.ok,()=>false))
+ const {nodeId}=await (await get('remote-access/status')).json()
+ const res=await get('node-access/setup-codes','POST')
+ assert.equal(res.status,201)
+ const code=formatAccessCode({nodeId,address:'127.0.0.1:'+port,...await res.json()})
+ browser=await chromium.connectOverCDP(instance.controlEndpoint)
+ const ctx=browser.contexts()[0]
+ main=active=await ready(()=>ctx.pages().find(p=>p.url().includes('/renderer/index.html')))
+ console.log('checked own panel separately')
+ await main.goto(main.url().split('#')[0]+'#/nodes')
+ await main.getByTestId('add-node-name').fill('Speech Test')
+ await main.getByTestId('add-node-code').fill(code)
+ await main.getByTestId('add-node-submit').click()
+ const open=main.locator('[data-testid^="node-open-"]').filter({visible:true}).last()
+ await open.waitFor()
+ const opened=ctx.waitForEvent('page')
+ await open.click()
+ const other=active=await opened
+ await other.waitForURL(/renderer\/index.html/)
+ await other.locator('#__nuxt').waitFor()
+ await panel(other,false)
+ console.log('PASS')
+}catch(e){
+ console.log('failure',e.name,e.message.split('\n')[0].replace(/abps_\S+/g,'[omitted]'))
+ if(active) console.log((await active.locator('body').innerText()).replace(/abps_\S+/g,'[omitted]').slice(-480))
+ process.exitCode=1
+}finally{
+ if(browser) await browser.close()
+ if(c.exitCode===null){c.kill();await once(c,'close')}
+ console.log('stopped peer')
+}
