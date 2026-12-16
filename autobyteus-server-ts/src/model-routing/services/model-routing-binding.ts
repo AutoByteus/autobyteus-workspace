@@ -1,18 +1,16 @@
 import type { ModelRouterPort } from "../domain/model-routing-types.js";
 import type { ModelRoutingSettings } from "../model-routing-settings.js";
-import type { RoutingDecisionLog } from "../stores/routing-decision-log.js";
+import type { RouterRequestLog } from "../stores/router-request-log.js";
 import type { ModelRouter } from "./model-router.js";
 import type { ModelRouterAgent } from "./model-router-agent.js";
 import type { ModelRoutingSessions } from "./model-routing-sessions.js";
-import type { RoutingStatistics } from "./routing-statistics.js";
 
 /** The node's Model Routing, as the server composes it: the tool and GraphQL reach these owners through it. */
 export type ModelRouting = Readonly<{
   router: ModelRouter;
   agent: ModelRouterAgent;
   sessions: ModelRoutingSessions;
-  log: RoutingDecisionLog;
-  statistics: RoutingStatistics;
+  requests: Pick<RouterRequestLog, "page">;
   settings: ModelRoutingSettings;
 }>;
 

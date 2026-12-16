@@ -48,7 +48,7 @@ describe("ModelRoutingSettings.setRouterLaunch: checked like any agent launch, t
     const validator = { validate: vi.fn(async () => result) };
     const cancelRequests = vi.fn();
     const settings = new ModelRoutingSettings({
-      cancelRequests,
+      cancelRequests, routerLaunchChanged: vi.fn(),
       writer: { updateSetting: (key, value) => { written.push([key, value]); return [true, value]; } },
       validator, workspaceRootPath: () => "/data/internal-workspaces/autobyteus-model-router",
     });
@@ -61,7 +61,7 @@ describe("ModelRoutingSettings.setRouterLaunch: checked like any agent launch, t
     expect(written).toEqual([["AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES", "12"]]);
     expect(cancelRequests).not.toHaveBeenCalled();
     settings.setEnabled(false);
-    expect(cancelRequests).toHaveBeenCalledWith("Model Routing was turned off");
+    expect(cancelRequests).toHaveBeenCalledWith("TURNED_OFF", "Model Routing was turned off");
   });
 
   it("AC-002: a valid launch is checked in the router's workspace and stored with the checked model settings", async () => {

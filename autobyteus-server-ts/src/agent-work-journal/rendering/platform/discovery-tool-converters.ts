@@ -21,20 +21,19 @@ const publishArtifacts: PlatformToolConverter = (call, result) => {
   return actionLine(`Publish artifacts: ${paths.length ? paths.join(", ") : "(paths not recorded)"}`, result);
 };
 
-/** `Submit launch choices (<n> agents)`, one `<address>: <runtime> / <model>, <task kind>` line per choice. */
+/** `Submit launch choices (<n> agents)`, one `<address>: <runtime> / <model>` line per choice. */
 const submitLaunchChoices: PlatformToolConverter = (call, result) => {
   const choices = Array.isArray(call.args.choices)
     ? call.args.choices.filter((item): item is Record<string, unknown> => !!item && typeof item === "object")
     : [];
   const lines = choices.map((choice) =>
-    `${asText(choice.address) ?? "(address not recorded)"}: ${asText(choice.runtime) ?? "?"} / ${asText(choice.model) ?? "?"}`
-    + (asText(choice.taskKind) ? `, ${asText(choice.taskKind)}` : ""));
+    `${asText(choice.address) ?? "(address not recorded)"}: ${asText(choice.runtime) ?? "?"} / ${asText(choice.model) ?? "?"}`);
   return actionLine(`Submit launch choices (${choices.length} agent${choices.length === 1 ? "" : "s"})`, result,
     messageParts(lines.length ? lines.join("\n") : null));
 };
 
 /**
- * `Propose runtime and model (<n> agents)` (autobyteus-771): one `<agent>: <runtime> / <model>, <task kind>` line per
+ * `Propose runtime and model (<n> agents)` (autobyteus-771): one `<agent>: <runtime> / <model>` line per
  * choice, its settings when not empty, and its reason.
  */
 const proposeRuntimeAndModel: PlatformToolConverter = (call, result) => {
@@ -44,8 +43,7 @@ const proposeRuntimeAndModel: PlatformToolConverter = (call, result) => {
   const lines = choices.map((choice) => {
     const settings = choice.settings && typeof choice.settings === "object" && Object.keys(choice.settings).length
       ? ` ${JSON.stringify(choice.settings)}` : "";
-    return `${asText(choice.agent) ?? "(agent not recorded)"}: ${asText(choice.runtime) ?? "?"} / ${asText(choice.model) ?? "?"}${settings}`
-      + (asText(choice.taskKind) ? `, ${asText(choice.taskKind)}` : "") + (asText(choice.reason) ? ` — ${asText(choice.reason)}` : "");
+    return `${asText(choice.agent) ?? "(agent not recorded)"}: ${asText(choice.runtime) ?? "?"} / ${asText(choice.model) ?? "?"}${settings}` + (asText(choice.reason) ? ` — ${asText(choice.reason)}` : "");
   });
   return actionLine(`Propose runtime and model (${choices.length} agent${choices.length === 1 ? "" : "s"})`, result,
     messageParts(lines.length ? lines.join("\n") : null));

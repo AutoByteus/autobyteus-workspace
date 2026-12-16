@@ -62,15 +62,13 @@ const setup = (initial: ReturnType<typeof agentBinding> | ReturnType<typeof team
   };
   const agentActivity = { agentActivityChanged: vi.fn() };
   const queue = new ApplicationBindingOperationQueue();
-  const switchRecorder = { record: vi.fn(async () => {}) };
   const service = new ApplicationRunBindingContinuationService({
-    switchRecorder,
     queue, bindingStore: bindingStore as never, runObserverService: runObserverService as never,
     terminalTransitionService: terminalTransitionService as never, agentExecution: agentExecution as never,
     teamExecution: teamExecution as never, conversationRuns: conversationRuns as never, agentActivity,
   });
   return {
-    service, switchRecorder, queue, order, prepared, agentExecution, teamExecution, runObserverService, terminalTransitionService,
+    service, queue, order, prepared, agentExecution, teamExecution, runObserverService, terminalTransitionService,
     agentActivity, conversationRuns, setStored: (value: typeof stored) => { stored = value; },
   };
 };
@@ -207,50 +205,32 @@ const APP_SWITCH = {
 
 describe("ApplicationRunBindingContinuationService switch (autobyteus-844 DS-003)", () => {
   it.each(["ATTACHED", "FAILED"] as const)("checks a %s agent binding's switch, ends the quiet run as idle, then commits it", async (status) => {
-    const { service, order, agentExecution, switchRecorder } = setup(agentBinding(status));
+    const { service, order, agentExecution } = setup(agentBinding(status));
     await expect(service.switchModel("app", "b1", change())).resolves.toEqual({ outcome: "SWITCHED", reason: null });
     expect(order).toEqual(["check", "prepare", "detach", "finish", `transition:${IDLE_SHUTDOWN_REASON}`, "switch"]);
     expect(agentExecution.switchRuntimeInPlace).toHaveBeenCalledWith({ agentRunId: "run-1", ...APP_SWITCH });
-    expect(switchRecorder.record).toHaveBeenCalledWith({
-      root: { kind: "agent", runId: "run-1" }, agentRunId: "run-1", turnId: "turn-1", to: { ...PICK, llmConfig: {} },
-    });
   });
 
-  it.each(["switched", "switched_not_posted"])("records the member pick and settings after %s", async (kind) => {
-    const { service, teamExecution, switchRecorder } = setup(teamBinding("ATTACHED"));
+  it.each(["switched", "switched_not_posted"])("returns the committed switch result for a member after %s", async (kind) => {
+    const { service, teamExecution } = setup(teamBinding("ATTACHED"));
     teamExecution.switchMemberRuntime.mockResolvedValueOnce({ kind });
     const to = { ...PICK, llmConfig: { effort: "high" } };
     await expect(service.switchModel("app", "b2", { ...change("member-1"), to })).resolves.toMatchObject({ outcome: "SWITCHED" });
-    expect(switchRecorder.record).toHaveBeenCalledExactlyOnceWith({
-      root: { kind: "agent_team", runId: "team-1" }, agentRunId: "member-1", turnId: "turn-1", to,
-    });
-  });
-
-  it("logs a failed write without undoing a committed switch", async () => {
-    const { service, switchRecorder } = setup(agentBinding("TERMINATED"));
-    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
-    try {
-      switchRecorder.record.mockRejectedValueOnce(new Error("no space"));
-      await expect(service.switchModel("app", "b1", change())).resolves.toMatchObject({ outcome: "SWITCHED" });
-      expect(warning).toHaveBeenCalledWith(expect.stringContaining("no space"));
-    } finally { warning.mockRestore(); }
   });
 
   it("commits an ended agent binding's switch without ending or restoring anything", async () => {
-    const { service, order, switchRecorder } = setup(agentBinding("TERMINATED"));
+    const { service, order } = setup(agentBinding("TERMINATED"));
     await expect(service.switchModel("app", "b1", change(null, null))).resolves.toMatchObject({ outcome: "SWITCHED" });
     expect(order).toEqual(["check", "switch"]);
-    expect(switchRecorder.record).not.toHaveBeenCalled();
   });
 
   it.each([
     [{ kind: "refused", reason: "qwen3 can't run now" }, { outcome: "REFUSED", reason: "qwen3 can't run now" }],
     [{ kind: "already_switched" }, { outcome: "ALREADY_SWITCHED", reason: null }],
   ])("leaves the conversation as it was when the check answers %j", async (refusal, result) => {
-    const { service, order, agentExecution, switchRecorder } = setup(agentBinding("FAILED"));
+    const { service, order, agentExecution } = setup(agentBinding("FAILED"));
     agentExecution.checkRuntimeSwitch.mockResolvedValueOnce(refusal);
     await expect(service.switchModel("app", "b1", change())).resolves.toEqual(result);
-    expect(switchRecorder.record).not.toHaveBeenCalled();
     expect(order).toEqual([]);
   });
 

@@ -10,7 +10,7 @@ import { CollaboratorLaunchResolver } from "./collaborator-launch-resolver.js";
 import type { RunModelSelectionValidator } from "../../llm-management/services/run-model-selection-service.js";
 import type { RuntimeAvailabilityService } from "../../runtime-management/runtime-availability-service.js";
 import { LaunchUsabilityCheck } from "../../launch-preferences/launch-usability-check.js";
-import { PROCESS_FALLBACK_LAUNCH, PROCESS_RUNTIME_EXHAUSTION } from "../../launch-preferences/launch-fallback-ports.js";
+import { PROCESS_FALLBACK_LAUNCH } from "../../launch-preferences/launch-fallback-ports.js";
 import type { ModelRouterPort } from "../../model-routing/domain/model-routing-types.js";
 
 export const createCollaboratorDefinitionCatalog = (services: Readonly<{
@@ -45,7 +45,6 @@ export const createCollaboratorAdmission = (
     launches: new CollaboratorLaunchResolver({
       usability, choiceCheck,
       router: modelRouter,
-      exhaustion: PROCESS_RUNTIME_EXHAUSTION,
       fallback: PROCESS_FALLBACK_LAUNCH,
     }),
   });

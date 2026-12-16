@@ -42,6 +42,7 @@ import { commitRecentEventMonitorEffect } from '~/services/eventMonitor/recentEv
 import { useRunHistoryStore } from '~/stores/runHistoryStore';
 import { useActiveContextStore } from '~/stores/activeContextStore';
 import { toRaw } from 'vue';
+import { handleSwitchProposal } from './handlers/switchProposalHandler';
 import { handleContinueTurnResult, handleTurnFailed } from './handlers/turnFailureHandler';
 
 export type AgentStreamProjectionTarget =
@@ -185,6 +186,8 @@ export const foldAgentFrame = (
       const effect = handleTurnInterrupted(message.payload, context);
       return conversationResult(effect !== 'NONE', effect);
     }
+    case 'SWITCH_PROPOSAL_UPDATED':
+      return conversationResult(handleSwitchProposal(message.payload, context), 'NONE');
     case 'TURN_FAILED': {
       const effect = handleTurnFailed(message.payload, context);
       return conversationResult(effect !== 'NONE', effect);

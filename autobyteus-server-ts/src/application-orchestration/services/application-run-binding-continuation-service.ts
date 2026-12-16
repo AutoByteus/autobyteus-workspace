@@ -19,8 +19,6 @@ import type {
   ApplicationTeamExecution,
   InPlaceRuntimeSwitchInput,
 } from "../../application-platform/execution/application-execution-scope-contracts.js";
-import { conversationSwitchTarget } from "./conversation-switch-target.js";
-import type { PersonSwitchRecorder } from "../../model-routing/services/person-switch-recorder.js";
 import type { ContinueOutcome } from "../../agent-collaboration/execution/services/failed-turn-continuation.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
@@ -80,7 +78,6 @@ export class ApplicationRunBindingContinuationService {
     agentExecution: ApplicationAgentExecution;
     teamExecution: ApplicationTeamExecution;
     conversationRuns: ApplicationExecutionConversationRuns;
-    switchRecorder: Pick<PersonSwitchRecorder, "record">;
     /** Told when a reopened binding is back in the app's Agent activity. */
     agentActivity: Pick<RunningApplicationsFeed, "agentActivityChanged">;
   }>) {}
@@ -213,7 +210,7 @@ export class ApplicationRunBindingContinuationService {
       await this.endAsIdle(applicationId, binding, prepared.kind === "prepared" ? prepared : null);
     }
     const switched = await agentExecution.switchRuntimeInPlace(change);
-    if (switched.kind === "switched") return this.committedSwitch({ agentRunId }, input);
+    if (switched.kind === "switched") return switchResult("SWITCHED");
     return switched.kind === "refused" ? switchResult("REFUSED", switched.reason) : switchResult("ALREADY_SWITCHED");
   }
 
@@ -238,23 +235,8 @@ export class ApplicationRunBindingContinuationService {
       case "not_quiet": return switchResult("WORKING");
       case "failed": return switchResult("REFUSED", outcome.reason);
       // Nothing is posted with a member switch, so it is switched.
-      case "switched": case "switched_not_posted": return this.committedSwitch(run, input);
+      case "switched": case "switched_not_posted": return switchResult("SWITCHED");
     }
-  }
-
-  /** A record failure cannot undo the committed switch. A header switch is not a response to a proposal. */
-  private async committedSwitch(run: ApplicationConversationRun, input: ConversationRunSwitch): Promise<ApplicationAgentSwitchResult> {
-    if (input.turnId !== null) {
-      const target = conversationSwitchTarget(run);
-      try {
-        await this.dependencies.switchRecorder.record({
-          ...target, turnId: input.turnId, to: { ...input.to, llmConfig: input.to.llmConfig ?? {} },
-        });
-      } catch (error) {
-        logger.warn(`The switch record of application agent run '${target.agentRunId}' could not be written: ${String(error)}`);
-      }
-    }
-    return switchResult("SWITCHED");
   }
 
   /** The switch is for a failed turn that can no longer be continued. */

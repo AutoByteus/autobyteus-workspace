@@ -17,11 +17,12 @@ vi.mock('~/composables/chat/useChatModelCatalog', async original => ({
   useChatModelCatalog: () => ({ ensureCatalog: vi.fn(), schemaFor: () => null, modelLabel: (_: string, id: string) => id }),
 }));
 const suggestion = vi.hoisted(() => vi.fn());
-vi.mock('~/services/runContinuation/switchProposalReading', () => ({ readSwitchProposal: suggestion, SWITCH_PROPOSAL_POLL_MS: 3000 }));
+vi.mock('~/services/runContinuation/switchProposalReading', () => ({ readSwitchProposal: suggestion }));
 vi.mock('~/services/runContinuation/nodeRuntimeReading', async (importOriginal) => ({
   ...(await importOriginal<typeof import('~/services/runContinuation/nodeRuntimeReading')>()), readNodeRuntimes: reading,
 }));
 
+import { applySwitchProposal } from '~/services/agentStreaming/handlers/switchProposalHandler';
 import TurnFailureSegmentCard from '../TurnFailureSegment.vue';
 
 const segment = (overrides: Partial<TurnFailureSegment> = {}): TurnFailureSegment => reactive({
@@ -38,7 +39,7 @@ beforeEach(() => {
   active.canContinue = true;
   active.activeAgentContext = { config: { agentDefinitionId: 'agent-def-1' }, state: { conversation: { messages: [{}, {}] } } };
   suggestion.mockReset();
-  suggestion.mockResolvedValue({ status: 'ready', proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null },
+  suggestion.mockResolvedValue({ revision: 0, status: 'ready', proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null },
     proposedBy: 'agent_history', reason: null, routerFailure: null });
   active.continueFailedTurnOf.mockClear();
   reading.mockReset();
@@ -215,4 +216,23 @@ describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
     expect(group.attributes('role')).toBe('group');
     expect(group.attributes('aria-labelledby')).toBe(wrapper.get('[data-testid="turn-failure-title"]').attributes('id'));
   });
+});
+
+it('keeps the highest revision on the open card despite a late snapshot and removes the line on continue', async () => {
+  const card = segment();
+  const wrapper = mountCard(card);
+  const interim = { status: 'asking' as const, revision: 1, proposal: null, proposedBy: null, reason: null, routerFailure: null };
+  applySwitchProposal(card, interim);
+  await flushPromises();
+  expect(wrapper.text()).toContain('Router is choosing a model…');
+  expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
+  applySwitchProposal(card, { ...interim, revision: 2, status: 'ready', proposedBy: 'model_router',
+    proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: null }, reason: 'Great for writing.' });
+  expect(applySwitchProposal(card, interim)).toBe(false);
+  await flushPromises();
+  expect(wrapper.text()).toContain('Great for writing.');
+  card.continued = true;
+  await flushPromises();
+  expect(wrapper.text()).not.toContain('Router suggests');
+  wrapper.unmount();
 });

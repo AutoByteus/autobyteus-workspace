@@ -86,8 +86,8 @@ export type StartDelegatedRunRequest = RemoteEnvelope & Readonly<{
   delegator: Readonly<{ agentRunId: string }>;
   delegatingRun: DelegatingRunRef;
   /**
-   * The work and its Task (autobyteus-32 DS-002): the called node's Model Router is told the text; its decision records
-   * name the Task. `taskId` is null when the caller creates the Task only after the start.
+   * The work and its Task (autobyteus-32 DS-002): the called node's Model Router is told the text; its request record
+   * names the Task. `taskId` is null when the caller creates the Task only after the start.
    */
   task: Readonly<{ text: string; title: string; taskKey: string | null; projectId: string | null; taskId: string | null }>;
   /** Time allowed for routing plus start on this node; absent from an older sender. */

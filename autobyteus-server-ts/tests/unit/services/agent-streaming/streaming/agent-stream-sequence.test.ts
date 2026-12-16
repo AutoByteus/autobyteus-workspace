@@ -1,3 +1,5 @@
+import { AgentRunPresentationAdapter } from "../../../../../src/agent-collaboration/execution/events/collaboration-agent-presentation-adapter.js";
+import { projectAgentPresentationMessage } from "../../../../../src/agent-collaboration/execution/events/agent-presentation-message-projector.js";
 import { describe, expect, it } from "vitest";
 import { AgentRunEventType, type AgentRunEvent } from "../../../../../src/agent-execution/domain/agent-run-event.js";
 import { AgentStreamSequence } from "../../../../../src/services/agent-streaming/agent-stream-sequence.js";
@@ -253,4 +255,16 @@ describe("AgentStreamSequence snapshot", () => {
     run.emit(event(AgentRunEventType.SYSTEM_TASK_NOTIFICATION, { sender_id: "system.skill_update_notifier", content: "skill changed", turn_id: "t2" }));
     expect((result.after as { type: string }[]).filter((frame) => frame.type === "SYSTEM_TASK_NOTIFICATION")).toHaveLength(1);
   });
+});
+
+it("maps the same transient switch suggestion for standalone and member streams without a row time", () => {
+  const payload = {
+    turn_id: "t1", revision: 1, status: "asking", reason: null, proposal: null, proposed_by: null, router_failure: null,
+  };
+  const update = event(AgentRunEventType.SWITCH_PROPOSAL_UPDATED, payload);
+  const direct = getAgentRunEventMessageMapper().map(update);
+  expect(direct.payload).toEqual(payload);
+  const member = new AgentRunPresentationAdapter(() => null).adapt(update);
+  if (member.kind !== "publish") throw new Error("Missing member update");
+  expect(projectAgentPresentationMessage(member.event)).toEqual({ type: direct.type, payload });
 });

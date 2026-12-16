@@ -33,6 +33,7 @@ export type ServerMessageType =
   | 'TURN_STARTED'
   | 'TURN_COMPLETED'
   | 'TURN_INTERRUPTED'
+  | 'SWITCH_PROPOSAL_UPDATED'
   | 'TURN_FAILED'
   | 'CONTINUE_TURN_RESULT'
   | 'SEGMENT_START'
@@ -129,6 +130,8 @@ export interface AgentStatusPayload {
 }
 
 /** A turn ended with an error and without an answer (autobyteus-83): one per failed turn, before the event that ends it. */
+export type SwitchProposalPayload = ReturnType<typeof import('@autobyteus/agent-presentation-contracts').agentPresentationPayloadSchemas.SWITCH_PROPOSAL_UPDATED.parse>;
+
 export interface TurnFailedPayload extends ServerTimed {
   turn_id: string;
   code: string;
@@ -335,6 +338,7 @@ export type ServerMessage =
   | { type: 'SEGMENT_START'; payload: SegmentStartPayload }
   | { type: 'SEGMENT_CONTENT'; payload: SegmentContentPayload }
   | { type: 'SEGMENT_END'; payload: SegmentEndPayload }
+  | { type: 'SWITCH_PROPOSAL_UPDATED'; payload: SwitchProposalPayload }
   | { type: 'TURN_FAILED'; payload: TurnFailedPayload }
   | { type: 'CONTINUE_TURN_RESULT'; payload: ContinueTurnResultPayload }
   | { type: 'AGENT_STATUS'; payload: AgentStatusPayload }

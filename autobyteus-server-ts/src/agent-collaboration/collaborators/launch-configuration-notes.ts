@@ -50,7 +50,7 @@ const skippedText = (fallback: LaunchConfigurationFallback): string => {
 
 /**
  * Human text for every launch the delegating agent should know about (REQ-003, REQ-008, REQ-009): one line per agent
- * the Model Router chose for (runtime, model, task kind, reason), and one per skipped layer (which agent, what was
+ * the Model Router chose for (runtime, model, reason), and one per skipped layer (which agent, what was
  * configured or that the router could not choose, why, and what it runs on instead). Nothing else, no notes.
  */
 export const launchNotesOf = (sources: readonly LaunchConfigurationSourceWithName[]): string[] =>
@@ -63,7 +63,7 @@ export const launchNotesOf = (sources: readonly LaunchConfigurationSourceWithNam
       : `${name}: ${skippedText(fallback)}; ${runsOn} ${target} (${ORIGIN_LABEL[source.origin]}).`);
     if (source.origin !== "model_router") return skipped;
     const reason = source.choiceReason.trim().replace(/([^.!?])$/, "$1.");
-    return [`${name}: runs on ${target}, chosen by the Model Router (${source.taskKind}): ${reason}`, ...skipped];
+    return [`${name}: runs on ${target}, chosen by the Model Router: ${reason}`, ...skipped];
   });
 
 /** The notes of one freshly resolved collaborator or catalog delegated run: the Agent, or the Team and each member. */

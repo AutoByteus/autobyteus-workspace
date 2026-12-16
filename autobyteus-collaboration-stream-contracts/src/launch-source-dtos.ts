@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { nonEmptyStringSchema } from "@autobyteus/agent-presentation-contracts";
 
-/** The task kind an automatic switch's router choice records (a Model Router source names one; the switch has no Task). */
-export const AUTOMATIC_SWITCH_TASK_KIND = "runtime switch";
-
 const nullableText = nonEmptyStringSchema.nullable();
 
 /** The layers skipped before a launch's values were chosen, and why. */
@@ -40,7 +37,6 @@ export const collaborationLaunchConfigurationSourceDtoSchema = z.union([
     origin: z.literal("model_router"),
     fallbacks: collaborationLaunchFallbacksDtoSchema,
     choiceReason: nonEmptyStringSchema,
-    taskKind: nonEmptyStringSchema,
   }).strict(),
 ]);
 export type CollaborationLaunchConfigurationSourceDto = Readonly<z.infer<typeof collaborationLaunchConfigurationSourceDtoSchema>>;

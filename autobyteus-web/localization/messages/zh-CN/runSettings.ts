@@ -79,7 +79,6 @@ const runSettingsMessages = {
   'runSettings.orgLaunch.preparing': '正在复制该运行的设置…',
   'runSettings.delegated.source.delegator': '由 {chooser} 选择',
   'runSettings.delegated.source.model_router': '模型路由器',
-  'runSettings.delegated.viewDecision': '查看决策',
 } satisfies TranslationCatalog;
 
 export default runSettingsMessages;

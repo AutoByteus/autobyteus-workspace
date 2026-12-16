@@ -21,6 +21,8 @@
         <p v-if="!isUsageLimit" class="mt-1 break-words text-sm" data-testid="turn-failure-message">{{ segment.message }}</p>
         <p class="mt-2 text-sm text-red-900 dark:text-red-200" data-testid="turn-failure-guidance">{{ guidance }}</p>
 
+        <TurnFailureRouterLine v-if="open && isUsageLimit" :reading="segment.switchProposal" />
+
         <div v-if="open" class="tf-actions mt-3 flex flex-wrap items-center gap-2" data-testid="turn-failure-actions">
           <TurnFailureButton
             variant="primary"
@@ -53,10 +55,7 @@
 
         <TurnFailureSwitchPicker
           v-if="open && pickerOpen && pickerRoot"
-          :root="pickerRoot"
-          :agent-run-id="runId"
-          :turn-id="segment.turnId"
-          :error-kind="segment.errorKind"
+          :reading="segment.switchProposal ?? null"
           :failed="{ runtimeKind: segment.runtimeKind, llmModelIdentifier: segment.llmModelIdentifier }"
           :submitting="segment.pending === 'switch'"
           @submit="onSwitch"
@@ -76,6 +75,9 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import { agentRuntimeName } from '@autobyteus/agent-presentation-contracts';
+import TurnFailureRouterLine from '~/components/conversation/TurnFailureRouterLine.vue';
+import { readSwitchProposal } from '~/services/runContinuation/switchProposalReading';
+import { applySwitchProposal } from '~/services/agentStreaming/handlers/switchProposalHandler';
 import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
 import TurnFailureSwitchPicker from '~/components/conversation/TurnFailureSwitchPicker.vue';
 import type { TurnFailureRefusalOutcome, TurnFailureSegment } from '~/types/segments';
@@ -150,6 +152,13 @@ const onContinue = () => { void active.continueFailedTurnOf(props.segment, null)
 const pickerOpen = ref(false);
 /** The conversation's root: the card's switch proposal is read for it (autobyteus-771). */
 const pickerRoot = computed(() => active.activeRunRoot);
+watch([open, pickerRoot, () => props.segment.turnId, () => props.runId], async ([visible, root, turnId, runId], _, onCleanup) => {
+  if (!visible || !root) return;
+  let stale = false;
+  onCleanup(() => { stale = true; });
+  const result = await readSwitchProposal(root, runId, turnId);
+  if (!stale && result) applySwitchProposal(props.segment, result);
+}, { immediate: true });
 const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
 watch(open, (value) => { if (!value) pickerOpen.value = false; });
 </script>

@@ -10,7 +10,6 @@ import {
   type RunMemberLaunchSource,
   type RunMemberNode,
   type RunMemberNote,
-  type RunMemberRouting,
   type RunMemberTreeDeps,
 } from '~/utils/runSettings/runMemberTree'
 
@@ -38,10 +37,8 @@ type RecordedSource = Readonly<{
   chooser?: string
   fallbacks: readonly RunMemberLaunchFallback[]
   /** The Model Router's choice (autobyteus-32): its task kind and reason. */
-  routing?: Readonly<{ taskKind: string; reason: string }>
+  routing?: Readonly<{ reason: string }>
 }>
-/** Where a copy agent's decision is recorded on this node: the delegating run, the copy and the agent (D9). */
-type DecisionLocator = NonNullable<RunMemberRouting['decision']>
 /** An unsaved choice of this edit: its model and settings and, when it names one, its agent runtime. */
 type Selection = Readonly<{ runtimeKind?: string; llmModelIdentifier: string; llmConfig: Record<string, unknown> | null }>
 type StopReference = NonNullable<RunMemberDelegatedFacts['stop']>
@@ -87,21 +84,17 @@ const draftLaunch = (input: Readonly<{ started: Launch; choice: Selection | null
 }
 /**
  * A row's source label and the fallbacks it shows itself (`ownNotes` false: a member whose source is its Team's); a
- * Model Router choice also its task kind, reason and decision (autobyteus-32).
+ * Model Router choice also its reason (autobyteus-32).
  */
-const factsOf = (source: RecordedSource | null, ownNotes = true, badge?: RunMemberNode['badge'], decision: DecisionLocator | null = null): RunMemberLaunchFacts => ({
+const factsOf = (source: RecordedSource | null, ownNotes = true, badge?: RunMemberNode['badge']): RunMemberLaunchFacts => ({
   ...(badge ? { badge } : {}),
   ...(source?.chooser ? { chooser: source.chooser } : {}),
   sourceKey: source?.origin ?? 'not_recorded',
   notes: ownNotes ? (source?.fallbacks ?? []).map((fallback): RunMemberNote => ({ kind: 'fallback', ...fallback })) : [],
-  ...(source?.routing ? { routing: { decision, taskKind: source.routing.taskKind, reason: source.routing.reason } } : {}),
+  ...(source?.routing ? { routing: { reason: source.routing.reason } } : {}),
 })
-/** The decision locator of a copy agent: null when the copy's delegator was not recorded. */
-const locatorOf = (delegator: string | null | undefined, copy: string, agent: string): DecisionLocator | null =>
-  delegator ? { runId: delegator, copy, agent } : null
-
 /** Where a row's launch came from, as its record says: its source, whether it is its own, its badge and router decision. */
-type RowOrigin = Readonly<{ source: RecordedSource | null; ownNotes: boolean; badge?: RunMemberNode['badge']; decision: DecisionLocator | null }>
+type RowOrigin = Readonly<{ source: RecordedSource | null; ownNotes: boolean; badge?: RunMemberNode['badge'] }>
 /** One row's control: its target and the choice applied, whether its copy runs, and its locks. */
 type RowInput = Readonly<{
   key: string
@@ -128,7 +121,7 @@ const builders = (deps: RunMemberTreeDeps, control: DelegatedRowControl, nameOf:
   const rowFacts = (input: RowInput) => {
     // Its launch and origin as its run has them now (the tree's `launch`, SR-084: a save records `settings`, V-11).
     const origin = input.origin
-    const facts = factsOf(origin.source, origin.ownNotes, origin.badge, origin.decision)
+    const facts = factsOf(origin.source, origin.ownNotes, origin.badge)
     // Each row shows its own choice only: a Team row's is its Team's default, a member's its own.
     const current = draftLaunch({ started: input.started, choice: control.draftOf(input.target) })
     const stopping = input.stop ? control.isStopping(input.stop) : false
@@ -171,7 +164,7 @@ const sourceOf = (source: CollaborationLaunchConfigurationSourceDto | null | und
   origin: source.origin,
   ...(source.origin === 'delegator' ? { chooser: source.chooser } : {}),
   fallbacks: configuredFallbacks(source.fallbacks).map(({ layer, runtimeKind, llmModelIdentifier, detail }) => ({ layer, runtimeKind, llmModelIdentifier, detail })),
-  ...(source.origin === 'model_router' ? { routing: { taskKind: source.taskKind, reason: source.choiceReason } } : {}),
+  ...(source.origin === 'model_router' ? { routing: { reason: source.choiceReason } } : {}),
 } : null
 const launchOf = (launch: RunTreeLaunchDto | undefined): Launch => launch ? {
   runtimeKind: launch.runtimeKind, llmModelIdentifier: launch.llmModelIdentifier,
@@ -194,8 +187,6 @@ const isDelegatedRow = (row: RunTreeRowDto, top: RunTreeRef): boolean => {
 export const treeDelegatedLaunchNodes = (rows: readonly RunTreeRowDto[], top: RunTreeRef, deps: RunMemberTreeDeps,
   control: DelegatedRowControl = NO_CONTROL): RunMemberNode[] => {
   const build = builders(deps, control, (address) => rows.find((row) => row.address === address)?.name ?? address)
-  const byKey = new Map(rows.map((row) => [row.key, row]))
-  const delegatorOf = (row: RunTreeRowDto) => row.parentKey ? byKey.get(row.parentKey)?.openTarget?.agentRunId ?? null : null
   const live = (ids: readonly string[]) => ids.some((id) => control.isAgentLive(id))
   const result: RunMemberNode[] = []
   for (const row of rows) {
@@ -206,7 +197,7 @@ export const treeDelegatedLaunchNodes = (rows: readonly RunTreeRowDto[], top: Ru
       const agentRunId = target?.agentRunId ?? row.statusIds[0]!
       result.push(build.agent({ key: row.key, address: row.address ?? '', name: row.name, agentRunId, started: launchOf(row.launch), target: `agent:${agentRunId}`,
         stop: remoteNode ? null : { agentRunId }, running: live([agentRunId]), remoteNode,
-        origin: { source: sourceOf(row.launch?.source), ownNotes: true, badge: 'delegated_run', decision: locatorOf(delegatorOf(row), row.address ?? '', row.address ?? '') } }))
+        origin: { source: sourceOf(row.launch?.source), ownNotes: true, badge: 'delegated_run' } }))
       continue
     }
     const teamRunId = target?.runId ?? row.key.slice(row.key.indexOf(':') + 1)
@@ -215,12 +206,11 @@ export const treeDelegatedLaunchNodes = (rows: readonly RunTreeRowDto[], top: Ru
     const members = memberRows.map((member) => {
       const agentRunId = member.openTarget?.agentRunId ?? member.statusIds[0]!
       return build.agent({ key: member.key, address: member.address ?? '', agentRunId, started: launchOf(member.launch), target: `agent:${agentRunId}`,
-        stop: null, running, remoteNode, origin: { source: sourceOf(member.launch?.source), ownNotes: member.launch?.ownSource ?? false,
-          decision: locatorOf(delegatorOf(row), row.address ?? '', member.address ?? '') } }, agentRunId === target?.agentRunId)
+        stop: null, running, remoteNode, origin: { source: sourceOf(member.launch?.source), ownNotes: member.launch?.ownSource ?? false } }, agentRunId === target?.agentRunId)
     })
     result.push(build.team({ key: row.key, address: row.address ?? '', name: row.name, started: launchOf(row.launch ?? memberRows.find((member) => member.openTarget?.agentRunId === target?.agentRunId)?.launch),
       target: `team:${teamRunId}`, stop: remoteNode ? null : { teamRunId }, running, remoteNode,
-      origin: { source: sourceOf(row.launch?.source), ownNotes: true, badge: 'delegated_run', decision: null } }, members))
+      origin: { source: sourceOf(row.launch?.source), ownNotes: true, badge: 'delegated_run' } }, members))
   }
   return result
 }

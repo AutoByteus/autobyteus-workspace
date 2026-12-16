@@ -2,7 +2,6 @@ import { configureFallbackLaunch } from "../../../../src/launch-preferences/laun
 import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { DelegatedRunStarter } from "../../../../src/agent-collaboration/execution/delegation/delegated-run-starter.js";
 import { describe, expect, it, vi } from "vitest";
-import type { PeerStartedRunDecisions } from "../../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import type { ModelRouterPort } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { AgentDefinition } from "../../../../src/agent-definition/domain/models.js";
 import { AgentTeamDefinition, TeamMember } from "../../../../src/agent-team-definition/domain/agent-team-definition.js";
@@ -51,7 +50,7 @@ const routingProposes = (answer: "chosen" | "failed"): ModelRouterPort => ({
     autoApprove: false,
     route: async (request) => answer === "chosen"
       ? { kind: "chosen" as const, choices: request.agents.map((agent) => ({ address: agent.address, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK,
-        llmModelIdentifier: "opus", llmConfig: { thinking: "on" }, taskKind: "review", reason: "Opus reviews well." })) } as never
+        llmModelIdentifier: "opus", llmConfig: { thinking: "on" }, reason: "Opus reviews well." })) } as never
       : { kind: "failed" as const, reason: "The Model Router did not answer in time." },
   }),
 });
@@ -104,16 +103,15 @@ const setup = (options: { codexEnabled?: boolean; codexSignedOut?: boolean; prep
   const teamAnswer = { accepted: true as const, kind: "agent_team" as const, teamRunId: "studio_team_1", coordinatorAddress: "/studio_team/publisher",
     members: [{ address: "/studio_team/publisher", agentRunId: "publisher_t1" }] };
   const startTeam = vi.fn(async () => teamAnswer);
-  const decisions = { hold: vi.fn<PeerStartedRunDecisions["hold"]>() };
   const receiver = new RemoteDelegationReceiver({ admission: () => admission, catalogPort: new NodeCatalogPort(TEMP), starter: new DelegatedRunStarter({ agentRuns: { prepareAgentRun }, teamRuns: {} as never }),
-    teams: { start: startTeam }, decisions,
+    teams: { start: startTeam },
     suggestions: { fallbackLaunch: async () => (options.history ? { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "sol-6.1", chosenBy: "agent_history" as const } : null) } });
   const start = (address: string, launches?: unknown, answerWithinMs?: number) => receiver.start({
     answerWithinMs,
     fromNodeId: "srv_node_a", toNodeId: "srv_node_b", address, ...(launches ? { launches: launches as never } : {}),
     delegator: { agentRunId: "lead_run" }, delegatingRun: { kind: "agent_team", runId: "team_a" }, task: { text: "Publish it.", title: "Publish it.", taskKey: null, projectId: null, taskId: null },
   }, { nodeId: "srv_node_a", name: "desktop", address: "http://a", addedAt: "2026-10-21T00:00:00.000Z", paired: true, machine: null, account: null, provider: null, relation: "own" as const, computer: false });
-  return { start, prepareAgentRun, startTeam, teamAnswer, decisions };
+  return { start, prepareAgentRun, startTeam, teamAnswer };
 };
 
 describe("RemoteDelegationReceiver resolves through the shared catalog admission", () => {
@@ -140,20 +138,14 @@ describe("RemoteDelegationReceiver resolves through the shared catalog admission
     });
   });
 
-  it("autobyteus-32 CR-001: with Model Routing on, B holds the copy's records naming the delegating node only (no run ID or agent name of A)", async () => {
+  it("autobyteus-32 CR-001: with Model Routing on, B starts the copy", async () => {
     const node = setup({ modelRouter: routingOn });
     await expect(node.start("/publisher")).resolves.toMatchObject({ accepted: true, agentRunId: "publisher_7f3a" });
-    expect(node.decisions.hold).toHaveBeenCalledOnce();
-    const [runId, records] = node.decisions.hold.mock.calls[0]!;
-    expect(runId).toBe("publisher_7f3a");
-    expect(records).toEqual([expect.objectContaining({ agentAddress: "/publisher", source: "agent_default", fromNode: "desktop",
-      delegatingRunId: null, delegatingAgentName: null, taskTitle: "Publish it.", taskId: null })]);
   });
 
   it("with Model Routing off, B holds no records", async () => {
     const node = setup();
     await node.start("/publisher");
-    expect(node.decisions.hold).not.toHaveBeenCalled();
   });
 
   it("autobyteus-455 AC-004: prepares a run of the Daily Assistant like any shared Agent", async () => {
@@ -242,7 +234,6 @@ describe("autobyteus-771 UC-007: the agents a refused start needs a launch for, 
       needsLaunch: [{ address: "/reviewer", name: "Reviewer", why: "auto_approve_off", detail: "",
         suggestion: { runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus", llmConfig: { thinking: "on" }, proposedBy: "model_router", reason: "Opus reviews well." } }] });
     expect(node.prepareAgentRun).not.toHaveBeenCalled();
-    expect(node.decisions.hold).not.toHaveBeenCalled();
     // A covered target is not asked: it starts at once.
     await expect(node.start("/publisher")).resolves.toMatchObject({ accepted: true });
   });

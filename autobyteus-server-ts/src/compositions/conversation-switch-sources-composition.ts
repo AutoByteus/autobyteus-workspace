@@ -8,7 +8,7 @@ import { getLlmProviderService } from "../llm-management/llm-providers/services/
 import { createProviderUsageReaders } from "../llm-management/provider-usage/provider-usage-readers.js";
 import { getModelCatalogService } from "../llm-management/services/model-catalog-service.js";
 import type { ConversationSwitchSources } from "../model-routing/services/conversation-switch-options.js";
-import { requirePersonSwitchRecorder, requireSwitchProposals } from "../model-routing/services/switch-proposals-binding.js";
+import { requireSwitchProposals } from "../model-routing/services/switch-proposals-binding.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { AgentRuntimeSignInReader } from "../runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import { createAgentRuntimeStrategies } from "../runtime-management/agent-runtimes/strategies/create-agent-runtime-strategies.js";
@@ -32,7 +32,6 @@ export const studioConversationSwitchSources = (): ConversationSwitchSources => 
       return (await requireSwitchProposals().settledProposalFor(root, agentRunId, turnId)).proposal;
     },
   },
-  switchRecorder: { record: async (input) => requirePersonSwitchRecorder().record(input) },
 });
 
 /**
@@ -53,9 +52,8 @@ export const standaloneConversationSwitchSources = (input: Readonly<{
   });
   const chooser = new FallbackChooser({
     readNodeRuntimes: () => report.readWithSignIn(),
-    exhaustion: { isExhausted: () => null },
     history: nodeLaunchHistory(input.memoryDir),
-    router: { requestRuntimeChoices: async () => ({ kind: "failed", reason: "this host has no Model Router" }) },
+    router: { requestRuntimeChoices: async () => ({ kind: "failed", code: "TURNED_OFF", detail: null, reason: "this host has no Model Router" }) },
   });
   return {
     runtimes: { readWithSettings: () => report.readWithSettings(), readRuntime: (runtimeKind) => report.readRuntime(runtimeKind) },
@@ -65,6 +63,5 @@ export const standaloneConversationSwitchSources = (input: Readonly<{
         return pick ? { ...pick.launch, llmConfig: null } : null;
       },
     },
-    switchRecorder: { record: async () => {} },
   };
 };

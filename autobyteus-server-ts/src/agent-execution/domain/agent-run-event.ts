@@ -49,6 +49,7 @@ export enum AgentRunEventType {
    * run's turn lifecycle, before the event that ends the turn (`turn-failure-payload.ts`); a later classification of the
    * failure (a usage limit found afterwards) is the same event again for the same turn.
    */
+  SWITCH_PROPOSAL_UPDATED = "SWITCH_PROPOSAL_UPDATED",
   TURN_FAILED = "TURN_FAILED",
 }
 

@@ -42,7 +42,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | LLM Management | [llm_management.md](./llm_management.md) |
 | MCP Server Management | [mcp_server_management.md](./mcp_server_management.md) |
 | Memory Search (search past work in every run's Work Journal: index, `search_memory`, Memory page search) | [memory_search.md](./memory_search.md) |
-| Model Routing (the Model Router agent chooses runtimes/models of delegated copies; decision records) | [model_routing.md](./model_routing.md) |
+| Model Routing (the Model Router agent chooses runtimes/models of delegated copies; request outcomes) | [model_routing.md](./model_routing.md) |
 | Multimedia Management | [multimedia_management.md](./multimedia_management.md) |
 | Projects | [projects.md](./projects.md) |
 | Person Profile (the person's own picture on this node, shown beside their messages) | [person_profile.md](./person_profile.md) |
@@ -53,7 +53,7 @@ This directory mirrors the module documentation layout used in `autobyteus-serve
 | Private network (the caller socket, visibility, Found lists, the network relay, local DNS-SD discovery) | [private_network.md](./private_network.md) |
 | Search | [search.md](./search.md) |
 | Secret Management | [secret_management.md](./secret_management.md) |
-| Run Events (the node's stream of run moments; a usage limit reached, exhaustion, the runtime switch) | [run_events.md](./run_events.md) |
+| Run Events (the node's stream of run moments; a usage limit reached, the runtime switch) | [run_events.md](./run_events.md) |
 | Skill Update Notices (tell active runs when a used skill changes) | [skill_update_notices.md](./skill_update_notices.md) |
 | Restart Resume (busy runs are told after a restart; woken after an update) | [restart_resume.md](./restart_resume.md) |
 | Skills | [skills.md](./skills.md) |

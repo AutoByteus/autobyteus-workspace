@@ -9,22 +9,17 @@ import { AgentRunManager } from "../agent-execution/services/agent-run-manager.j
 import { publishRunNotice } from "../agent-execution/services/run-notice-publication.js";
 import { findAvailableAgentRuntimesService } from "../available-agent-runtimes/available-agent-runtimes-service.js";
 import type { NodeRuntimesReading } from "../available-agent-runtimes/available-agent-runtimes-report.js";
-import { turnFailureOf } from "../agent-execution/turn-failures/turn-failure-records.js";
+import { turnFailureStateOf } from "../agent-execution/turn-failures/turn-failure-records.js";
 import { readModelRoutingMode, readRoutingState, usageLimitAction } from "../model-routing/model-routing-settings.js";
 import { FallbackChooser } from "../model-routing/services/fallback-chooser.js";
 import { findModelRouting } from "../model-routing/services/model-routing-binding.js";
-import { PersonSwitchRecorder } from "../model-routing/services/person-switch-recorder.js";
 import { usageLimitWindow, SwitchProposals } from "../model-routing/services/switch-proposals.js";
 import { configureSwitchProposals } from "../model-routing/services/switch-proposals-binding.js";
-import { ProposalLog } from "../model-routing/stores/proposal-log.js";
-import { switchRecordLogDir, type SwitchRecordLog } from "../model-routing/stores/switch-record-log.js";
 import type { AgentLaunchHistory } from "../run-history/services/agent-launch-history.js";
 import { UsageLimitDetector } from "../run-events/detectors/usage-limit-detector.js";
-import { RuntimeExhaustionView } from "../run-events/listeners/runtime-exhaustion-view.js";
 import { UsageLimitListener } from "../run-events/listeners/usage-limit-listener.js";
 import { RunEventHub } from "../run-events/run-event-hub.js";
-import { RunEventLog } from "../run-events/run-event-log.js";
-import { configureFallbackLaunch, configureRuntimeExhaustion } from "../launch-preferences/launch-fallback-ports.js";
+import { configureFallbackLaunch } from "../launch-preferences/launch-fallback-ports.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { CollaborationRootResolver } from "./collaboration-root-resolver.js";
 import { createRunFailureFacts } from "./run-failure-facts.js";
@@ -53,23 +48,9 @@ const nextIdle = (agentRunId: string): Promise<boolean> => new Promise((resolve)
   });
 });
 
-/**
- * The run event hub (autobyteus-646 C-1) for the studio server, in two steps. `composeRunEvents`, before the run
- * supervisor: the hub and its log, the exhaustion view (loaded from the log, then kept current, listening first), and the
- * usage-limit detector for the platform notice fan-out (it publishes only while Model Routing is on). `startSwitching`,
- * once the roots and Model Routing are composed: the switch listener with its chooser, switcher and switch records.
- * Nothing is replayed: an event before a listener subscribes is in the log only.
- */
-export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) => {
-  const eventLog = new RunEventLog({ appDataDir: input.appDataDir });
-  // R-14: sealed files past the retention go at startup (and after each seal).
-  await eventLog.removeExpired().catch((error: unknown) => console.warn(`Run events: old log files could not be removed: ${String(error)}`));
-  const hub = new RunEventHub({ log: eventLog });
-  const exhaustion = new RuntimeExhaustionView({ log: eventLog });
-  await exhaustion.load().catch((error: unknown) => console.warn(`Run events: the usage limits in force could not be read: ${String(error)}`));
-  const unsubscribeExhaustion = hub.subscribe("usage_limit_reached", (event) => exhaustion.record(event));
-  // R-2: delegation's launch check reads exhaustion while Model Routing is on for the delegation (autobyteus-675 W5).
-  const exhaustionBinding = configureRuntimeExhaustion(exhaustion);
+/** Live only. No replay or remembered exhaustion: each decision reads current limits. */
+export const composeRunEvents = () => {
+  const hub = new RunEventHub();
   // R-16: the backends without a usage-limit signal classify by their runtime's limits read after a terminal error.
   const blockedReadingBinding = configureModelBlockedReading({ isModelBlocked: async (runtimeKind, llmModelIdentifier) => {
     const entry = await findAvailableAgentRuntimesService()?.readRuntime(runtimeKind);
@@ -85,35 +66,41 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
   });
   let unsubscribeSwitching: (() => void) | null = null;
 
-  const startSwitching = async (wiring: Readonly<{
-    appDataDir: string; memoryDir: string; rootResolver: CollaborationRootResolver; launchChanged: LaunchChanged;
+  let unsubscribeContinued: (() => void) | null = null;
+  const startSwitching = (wiring: Readonly<{
+    memoryDir: string; rootResolver: CollaborationRootResolver; launchChanged: LaunchChanged;
     /** The one claim per failed turn, shared with the user's Continue (autobyteus-83 DEC-016); its open failure (AR-001). */
-    turnFailures: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release" | "openFailureOf">;
+    turnFailures: Pick<TurnFailureClaims, "claimOpen" | "markContinued" | "release" | "openFailureOf" | "onContinued">;
     agentDefinitions: Pick<AgentDefinitionService, "getAgentDefinitionById">;
-    /** Model Routing's switch records and the agents' launch history (one instance each, composed with Model Routing). */
-    switchRecords: SwitchRecordLog;
     launchHistory: AgentLaunchHistory;
-  }>): Promise<Readonly<{ personSwitches: PersonSwitchRecorder }>> => {
-    const switchRecords = wiring.switchRecords;
-    void switchRecords.removeExpired().catch((error: unknown) => console.warn(`Switch records: old log files could not be removed: ${String(error)}`));
-    const proposalLog = new ProposalLog({ dir: switchRecordLogDir(wiring.appDataDir) });
-    await proposalLog.removeExpired().catch((error: unknown) => console.warn(`Switch proposals: old log files could not be removed: ${String(error)}`));
+  }>): void => {
     const chooser = new FallbackChooser({
-      readNodeRuntimes, exhaustion, history: wiring.launchHistory,
+      readNodeRuntimes, history: wiring.launchHistory,
       // Explicit when Model Routing is not composed: recorded as the router's failure, never silent.
-      router: { requestRuntimeChoices: (request) => findModelRouting()?.router.requestRuntimeChoices(request)
-        ?? Promise.resolve({ kind: "failed" as const, reason: "Model Routing is not available on this server" }) },
+      router: { requestRuntimeChoices: (request, facts) => findModelRouting()?.router.requestRuntimeChoices(request, facts)
+        ?? Promise.resolve({ kind: "failed" as const, code: "REQUEST_ERROR" as const, detail: null, reason: "Model Routing is not available on this server" }) },
     });
     const liveFailureRun = (agentRunId: string) => {
       const run = AgentRunManager.getInstance().getActiveRun(agentRunId);
       return run ? { run, applicationOwned: Boolean(run.config.applicationExecutionContext) } : null;
     };
     const facts = createRunFailureFacts(wiring.memoryDir, id => liveFailureRun(id)?.applicationOwned ?? null);
-    const proposals = new SwitchProposals({ chooser, log: proposalLog, failures: wiring.turnFailures, failureOf: turnFailureOf, facts });
-    await proposals.repairAfterRestart().catch((error: unknown) =>
-      console.warn(`Switch proposals: interrupted requests could not be closed: ${String(error)}`));
-    const personSwitches = new PersonSwitchRecorder({ log: proposalLog, switchRecords, failureOf: turnFailureOf, facts });
-    proposalsBinding = configureSwitchProposals({ proposals, personSwitches });
+    const proposals = new SwitchProposals({
+      chooser, failures: wiring.turnFailures, facts,
+      failureOf: (dir, turnId) => {
+        const state = turnFailureStateOf(dir, turnId);
+        return state.kind === "open" ? state.failure : null;
+      },
+      publish: async (runId, state) => {
+        await liveFailureRun(runId)?.run.publishEvent({
+          runId, eventType: AgentRunEventType.SWITCH_PROPOSAL_UPDATED, statusHint: null,
+          payload: { turn_id: state.turnId, status: state.status, proposal: state.proposal,
+            proposed_by: state.proposedBy, reason: state.reason, router_failure: state.routerFailure, revision: state.revision },
+        });
+      },
+    });
+    unsubscribeContinued = wiring.turnFailures.onContinued((runId, turnId) => proposals.dropFor(runId, turnId));
+    proposalsBinding = configureSwitchProposals({ proposals });
     const switcher = new LiveAgentRoots({
       roots: getActiveCollaborationRootDirectory(),
       liveRoot: (root) => {
@@ -142,24 +129,21 @@ export const composeRunEvents = async (input: Readonly<{ appDataDir: string }>) 
         { ...action, launch: { ...action.launch, runtimeKind: action.launch.runtimeKind as RuntimeKind } }) },
       claims: wiring.turnFailures,
       nextIdle,
-      exhaustion,
       showNotice: (agentRunId, notice) => publishRunNotice(agentRunId, { senderId: USAGE_LIMIT_NOTICE_SENDER_ID, content: notice.text,
         messageId: notice.messageId ?? randomUUID(), turnId: notice.turnId ?? null }),
-      records: switchRecords,
     });
     unsubscribeSwitching = hub.subscribe("usage_limit_reached", (event) => listener.handle(event));
-    // R-2, R-17: delegation's layers after an exhausted skip (this agent's history, then the node fallback). The resolver
-    // asks only after an exhausted skip, which happens only while Model Routing is on for that delegation (autobyteus-675).
+    // R-2, R-17: delegation's layers after an unusable launch (this agent's history, then the node fallback). The resolver
+    // asks only after an unusable launch, which happens only while Model Routing is on for that delegation (autobyteus-675).
     historyBinding = configureFallbackLaunch({ fallbackLaunch: async (agentDefinitionId, withNodeFallback, exclude) => {
       const chosen = await chooser.fallbackLaunch(agentDefinitionId, withNodeFallback, exclude);
       return chosen && chosen.chosenBy !== "model_router"
         ? { runtimeKind: chosen.launch.runtimeKind, llmModelIdentifier: chosen.launch.llmModelIdentifier, chosenBy: chosen.chosenBy } : null;
     } });
-    return Object.freeze({ personSwitches });
   };
 
   return Object.freeze({
-    hub, exhaustion, detector, startSwitching,
-    close: () => { unsubscribeSwitching?.(); unsubscribeExhaustion(); historyBinding?.close(); proposalsBinding?.close(); exhaustionBinding.close(); blockedReadingBinding.close(); },
+    hub, detector, startSwitching,
+    close: () => { unsubscribeSwitching?.(); unsubscribeContinued?.(); historyBinding?.close(); proposalsBinding?.close(); blockedReadingBinding.close(); },
   });
 };

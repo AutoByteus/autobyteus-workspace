@@ -9,8 +9,7 @@ import type { RuntimeChoiceCheck } from "../runtime-choice/runtime-choice-check.
 import { choiceTargetOfPlan, choiceTargetOfSnapshot, matchRuntimeChoice } from "../runtime-choice/runtime-choice-matching.js";
 import { chosenAgent, chosenMember, chosenTeamLevel } from "../runtime-choice/chosen-launch-records.js";
 import type { TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
-import type { DelegationWork, RoutingDecisionDraft } from "../../model-routing/domain/model-routing-types.js";
-import { routingDecisionDraftOf } from "./routing-decision-draft.js";
+import type { DelegationWork } from "../../model-routing/domain/model-routing-types.js";
 import {
   preferredInRunPlacement,
   type AdmissibleCollaboratorDefinition,
@@ -57,8 +56,6 @@ export type CatalogTaskSource = Readonly<{
   name: string;
   source: TaskExecutionSource;
   launchNotes: readonly string[];
-  /** Present only when the delegated run was resolved while Model Routing was on: its decision records once it starts (REQ-012). */
-  routingDecision?: RoutingDecisionDraft;
 }>;
 
 export type SnapshotChoice = Readonly<{ address: string; source: TaskExecutionSource; choice: RuntimeChoice }>;
@@ -200,12 +197,11 @@ export class CollaboratorAdmission {
   }>, base: CollaboratorLaunchBase): Promise<CatalogTaskSource> {
     const definition = await this.admissible(port, input.ref);
     const plan = await this.buildPlan(definition, { address: input.address });
-    const { plans: [resolved], modelRoutingOn, launchNotes } = await this.dependencies.launches.resolve([plan], base, input.work, input.choice);
+    const { plans: [resolved], launchNotes } = await this.dependencies.launches.resolve([plan], base, input.work, input.choice);
     return Object.freeze({
       name: resolved!.name,
       source: toTaskExecutionSource(resolved!),
       launchNotes: Object.freeze([...entryPlanLaunchNotes(resolved!), ...launchNotes]),
-      ...(modelRoutingOn ? { routingDecision: routingDecisionDraftOf(resolved!) } : {}),
     });
   }
 

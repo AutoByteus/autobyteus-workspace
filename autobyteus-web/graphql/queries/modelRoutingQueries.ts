@@ -7,16 +7,9 @@ export const ModelRoutingStatusQuery = gql`
   }
 `
 
-/** This node's decisions as Task groups, newest first; the source filter applies before paging. */
-export const ModelRoutingDecisionsQuery = gql`
-  query ModelRoutingDecisions($limit: Int!, $before: String, $source: String) {
-    modelRoutingDecisions(limit: $limit, before: $before, source: $source)
-  }
-`
-
-/** The Overview for a period (DAYS_7, DAYS_30, ALL). */
-export const ModelRoutingStatisticsQuery = gql`
-  query ModelRoutingStatistics($period: String!) {
-    modelRoutingStatistics(period: $period)
+/** One page of completed requests. The cursor is opaque and filters are applied by the server. */
+export const ModelRoutingRequestsQuery = gql`
+  query ModelRoutingRequests($limit: Int!, $before: String, $kind: String, $outcome: String) {
+    modelRoutingRequests(limit: $limit, before: $before, kind: $kind, outcome: $outcome)
   }
 `

@@ -1,3 +1,4 @@
+import { nodeFacts } from "../../model-routing/model-routing-fixtures.js";
 import { RuntimeChoiceCheck } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
 import { describe, expect, it, vi } from "vitest";
 import { CollaboratorLaunchResolver } from "../../../../src/agent-collaboration/collaborators/collaborator-launch-resolver.js";
@@ -10,8 +11,8 @@ import { NO_MODEL_ROUTING, type ModelRouterPort } from "../../../../src/model-ro
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 
 /**
- * autobyteus-646 R-2 / R-8: exhaustion on every layer's launch and the history layer, while Model Routing is on (here with
- * no router set, so the router does not choose); autobyteus-675 W5: off, nothing is exhausted, as before 646.
+ * autobyteus-646 R-2 / R-8: live usage limits on every layer's launch and the history layer, while Model Routing is on (here with
+ * no router set, so the router does not choose); autobyteus-675 W5: off, nothing is used up, as before 646.
  */
 const WORK = { text: "Do it", task: { taskId: "task-1", taskKey: null, projectId: null, title: "Do it" } };
 const root = { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "gpt-sol", llmConfig: null, autoExecuteTools: true, workspaceRootPath: "/work" } as const;
@@ -28,12 +29,12 @@ const teamPlan = (members: Record<string, DefaultLaunchConfig | null>): Collabor
 });
 
 /**
- * Codex gpt-sol is exhausted until Nov 27, 09:00 UTC; history picks Claude sonnet for `operator` and `worker`; the node
+ * Codex gpt-sol is used up until Nov 27, 09:00 UTC; history picks Claude sonnet for `operator` and `worker`; the node
  * fallback (R-17), when asked, picks `nodePick` on AutoByteus.
  */
 const ROUTER_NOT_SET = "the Model Router is not set";
 /** Model Routing on, no router set: the delegation's routing is open, and the router answers "not active". */
-const ON_ROUTER_NOT_SET: ModelRouterPort = { openDelegation: async () => ({ autoApprove: true, facts: null, notActiveReason: ROUTER_NOT_SET,
+const ON_ROUTER_NOT_SET: ModelRouterPort = { openDelegation: async () => ({ autoApprove: true, facts: nodeFacts({ codexBlocked: true }), notActiveReason: ROUTER_NOT_SET,
   route: async () => ({ kind: "not_active" as const, reason: ROUTER_NOT_SET }) }) };
 const resolverOf = (picks: Record<string, string | null> = { operator: "sonnet", worker: "sonnet" }, nodePick: string | null = null,
   router: ModelRouterPort = ON_ROUTER_NOT_SET) => {
@@ -53,7 +54,6 @@ const resolverOf = (picks: Record<string, string | null> = { operator: "sonnet",
   const resolver = new CollaboratorLaunchResolver({
     usability, choiceCheck,
     router,
-    exhaustion: { isExhausted: (runtimeKind, model) => runtimeKind === "codex_app_server" && model === "gpt-sol" ? { until: "2026-11-27T09:00:00.000Z" } : null },
     fallback: { fallbackLaunch },
   });
   return { resolve: async (plans: CollaboratorDefinitionPlan[], base: Parameters<CollaboratorLaunchResolver["resolve"]>[1] = { kind: "inherited", launch: root }) =>
@@ -61,11 +61,11 @@ const resolverOf = (picks: Record<string, string | null> = { operator: "sonnet",
 };
 
 const EXHAUSTED_FALLBACK = { layer: "agent_default", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", reason: "blocked",
-  detail: "gpt-sol is exhausted until 2026-11-27 09:00 UTC." };
+  detail: "gpt-sol is blocked until 2026-10-30 20:57 UTC (weekly)." };
 const NOT_SET_FALLBACK = { layer: "model_router", runtimeKind: null, llmModelIdentifier: null, reason: "router_not_active", detail: ROUTER_NOT_SET };
 
-describe("delegation launch: exhaustion and the history layer (R-2, R-8)", () => {
-  it("an exhausted default is skipped with Model Routing on; history goes before the inherited launch, as agent_history", async () => {
+describe("delegation launch: live usage limits and the history layer (R-2, R-8)", () => {
+  it("an used up default is skipped with Model Routing on; history goes before the inherited launch, as agent_history", async () => {
     const { resolve } = resolverOf();
     const [plan] = await resolve([agentPlan(codexDefault)]);
     expect(plan).toMatchObject({
@@ -73,12 +73,12 @@ describe("delegation launch: exhaustion and the history layer (R-2, R-8)", () =>
       launchSource: { origin: "agent_history", fallbacks: [EXHAUSTED_FALLBACK, NOT_SET_FALLBACK] },
     });
     expect(launchNotesOf([{ name: "Operator", subject: "agent", launch: plan!.kind === "agent" ? plan!.launchConfiguration : null!, source: plan!.kind === "agent" ? plan!.launchSource : null! }]))
-      .toEqual(["Operator: its agent default Codex App Server / gpt-sol could not be used (gpt-sol is exhausted until 2026-11-27 09:00 UTC); "
+      .toEqual(["Operator: its agent default Codex App Server / gpt-sol could not be used (gpt-sol is blocked until 2026-10-30 20:57 UTC (weekly)); "
         + "it runs on Claude Agent SDK / sonnet (chosen from its history).",
       "Operator: Model Routing is on but the Model Router is not usable (the Model Router is not set); it runs on Claude Agent SDK / sonnet (chosen from its history)."]);
   });
 
-  it("an exhausted inherited launch also brings in history; a skip for another reason keeps today's order", async () => {
+  it("an used up inherited launch also brings in history; a skip for another reason keeps today's order", async () => {
     const { resolve, fallbackLaunch } = resolverOf();
     const [plan] = await resolve([agentPlan(null)]);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "claude_agent_sdk" }, launchSource: { origin: "agent_history", fallbacks: [NOT_SET_FALLBACK] } });
@@ -89,7 +89,7 @@ describe("delegation launch: exhaustion and the history layer (R-2, R-8)", () =>
     expect(fallbackLaunch).not.toHaveBeenCalled();
   });
 
-  it("R-17: nothing in history and the inherited launch exhausted: the node fallback before a refusal; nothing usable: refused, naming the exhaustion", async () => {
+  it("R-17: nothing in history and the inherited launch used up: the node fallback before a refusal; nothing usable: refused, naming the live usage limits", async () => {
     const node = resolverOf({}, "local-model");
     const [plan] = await node.resolve([agentPlan(codexDefault)]);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "autobyteus", llmModelIdentifier: "local-model" },
@@ -98,10 +98,10 @@ describe("delegation launch: exhaustion and the history layer (R-2, R-8)", () =>
     expect(launchNotesOf([{ name: "Operator", subject: "agent", launch: plan!.kind === "agent" ? plan!.launchConfiguration : null!,
       source: plan!.kind === "agent" ? plan!.launchSource : null! }])[0]).toMatch(/\(chosen by the node\)\.$/);
     const { resolve } = resolverOf({});
-    await expect(resolve([agentPlan(codexDefault)])).rejects.toThrow(/gpt-sol is exhausted until 2026-11-27 09:00 UTC/);
+    await expect(resolve([agentPlan(codexDefault)])).rejects.toThrow(/gpt-sol is blocked until 2026-10-30 20:57 UTC/);
   });
 
-  it("an exhausted default with a usable inherited launch and no history: the inherited launch, the exhaustion noted (no node fallback)", async () => {
+  it("an used up default with a usable inherited launch and no history: the inherited launch, the live usage limits noted (no node fallback)", async () => {
     const { resolve, fallbackLaunch } = resolverOf({}, "local-model");
     const usable = { ...root, runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" };
     const [plan] = await resolve([agentPlan(codexDefault)], { kind: "inherited", launch: usable });
@@ -119,7 +119,7 @@ describe("delegation launch: exhaustion and the history layer (R-2, R-8)", () =>
       launchSource: { origin: "agent_history", fallbacks: [EXHAUSTED_FALLBACK, NOT_SET_FALLBACK] } });
   });
 
-  it("autobyteus-675 W5: with Model Routing off an exhausted default starts on it, as before 646; no history is asked", async () => {
+  it("autobyteus-675 W5: with Model Routing off an used up default starts on it, as before 646; no history is asked", async () => {
     const { resolve, fallbackLaunch } = resolverOf(undefined, null, NO_MODEL_ROUTING);
     const [plan] = await resolve([agentPlan(codexDefault)]);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" },

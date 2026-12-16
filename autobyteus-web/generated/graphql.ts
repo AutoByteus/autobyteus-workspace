@@ -3239,8 +3239,7 @@ export type Query = {
   mcpServers: Array<McpServerConfigUnion>;
   memoryIndexStatus: MemoryIndexStatus;
   memorySearch: MemorySearchResult;
-  modelRoutingDecisions: Scalars['JSON']['output'];
-  modelRoutingStatistics: Scalars['JSON']['output'];
+  modelRoutingRequests: Scalars['JSON']['output'];
   modelRoutingStatus: Scalars['JSON']['output'];
   nodeVisibility: NodeVisibilityGql;
   outstandingPairRequests: Array<OutstandingPairRequestGql>;
@@ -3609,15 +3608,11 @@ export type QueryMemorySearchArgs = {
 };
 
 
-export type QueryModelRoutingDecisionsArgs = {
+export type QueryModelRoutingRequestsArgs = {
   before?: InputMaybe<Scalars['String']['input']>;
+  kind?: InputMaybe<Scalars['String']['input']>;
   limit: Scalars['Int']['input'];
-  source?: InputMaybe<Scalars['String']['input']>;
-};
-
-
-export type QueryModelRoutingStatisticsArgs = {
-  period: Scalars['String']['input'];
+  outcome?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -4133,7 +4128,8 @@ export type SwitchProposal = {
   proposal?: Maybe<ProposedLaunch>;
   proposedBy?: Maybe<Scalars['String']['output']>;
   reason?: Maybe<Scalars['String']['output']>;
-  routerFailure?: Maybe<Scalars['String']['output']>;
+  revision: Scalars['Int']['output'];
+  routerFailure?: Maybe<SwitchRouterFailure>;
   status: SwitchProposalStatus;
 };
 
@@ -4141,6 +4137,12 @@ export enum SwitchProposalStatus {
   Asking = 'ASKING',
   Ready = 'READY'
 }
+
+export type SwitchRouterFailure = {
+  __typename?: 'SwitchRouterFailure';
+  code: Scalars['String']['output'];
+  detail?: Maybe<Scalars['String']['output']>;
+};
 
 export type TaskRoot = {
   __typename?: 'TaskRoot';
@@ -6280,21 +6282,15 @@ export type ModelRoutingStatusQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type ModelRoutingStatusQuery = { __typename?: 'Query', modelRoutingStatus: any };
 
-export type ModelRoutingDecisionsQueryVariables = Exact<{
+export type ModelRoutingRequestsQueryVariables = Exact<{
   limit: Scalars['Int']['input'];
   before?: InputMaybe<Scalars['String']['input']>;
-  source?: InputMaybe<Scalars['String']['input']>;
+  kind?: InputMaybe<Scalars['String']['input']>;
+  outcome?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 
-export type ModelRoutingDecisionsQuery = { __typename?: 'Query', modelRoutingDecisions: any };
-
-export type ModelRoutingStatisticsQueryVariables = Exact<{
-  period: Scalars['String']['input'];
-}>;
-
-
-export type ModelRoutingStatisticsQuery = { __typename?: 'Query', modelRoutingStatistics: any };
+export type ModelRoutingRequestsQuery = { __typename?: 'Query', modelRoutingRequests: any };
 
 export type PendingRemoteStartsQueryVariables = Exact<{
   agentRunId: Scalars['String']['input'];
@@ -6600,7 +6596,7 @@ export type SwitchProposalQueryVariables = Exact<{
 }>;
 
 
-export type SwitchProposalQuery = { __typename?: 'Query', switchProposal: { __typename?: 'SwitchProposal', status: SwitchProposalStatus, proposedBy?: string | null, reason?: string | null, routerFailure?: string | null, proposal?: { __typename?: 'ProposedLaunch', runtimeKind: string, llmModelIdentifier: string, llmConfig: any } | null } };
+export type SwitchProposalQuery = { __typename?: 'Query', switchProposal: { __typename?: 'SwitchProposal', status: SwitchProposalStatus, proposedBy?: string | null, reason?: string | null, revision: number, proposal?: { __typename?: 'ProposedLaunch', runtimeKind: string, llmModelIdentifier: string, llmConfig: any } | null, routerFailure?: { __typename?: 'SwitchRouterFailure', code: string, detail?: string | null } | null } };
 
 export type GetTokenUsageAnalyticsQueryVariables = Exact<{
   input: TokenUsageAnalyticsInputGraphql;
@@ -14135,64 +14131,42 @@ export function useModelRoutingStatusLazyQuery(options: VueApolloComposable.UseQ
   return VueApolloComposable.useLazyQuery<ModelRoutingStatusQuery, ModelRoutingStatusQueryVariables>(ModelRoutingStatusDocument, {}, options);
 }
 export type ModelRoutingStatusQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingStatusQuery, ModelRoutingStatusQueryVariables>;
-export const ModelRoutingDecisionsDocument = gql`
-    query ModelRoutingDecisions($limit: Int!, $before: String, $source: String) {
-  modelRoutingDecisions(limit: $limit, before: $before, source: $source)
+export const ModelRoutingRequestsDocument = gql`
+    query ModelRoutingRequests($limit: Int!, $before: String, $kind: String, $outcome: String) {
+  modelRoutingRequests(
+    limit: $limit
+    before: $before
+    kind: $kind
+    outcome: $outcome
+  )
 }
     `;
 
 /**
- * __useModelRoutingDecisionsQuery__
+ * __useModelRoutingRequestsQuery__
  *
- * To run a query within a Vue component, call `useModelRoutingDecisionsQuery` and pass it any options that fit your needs.
- * When your component renders, `useModelRoutingDecisionsQuery` returns an object from Apollo Client that contains result, loading and error properties
+ * To run a query within a Vue component, call `useModelRoutingRequestsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useModelRoutingRequestsQuery` returns an object from Apollo Client that contains result, loading and error properties
  * you can use to render your UI.
  *
  * @param variables that will be passed into the query
  * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
  *
  * @example
- * const { result, loading, error } = useModelRoutingDecisionsQuery({
+ * const { result, loading, error } = useModelRoutingRequestsQuery({
  *   limit: // value for 'limit'
  *   before: // value for 'before'
- *   source: // value for 'source'
+ *   kind: // value for 'kind'
+ *   outcome: // value for 'outcome'
  * });
  */
-export function useModelRoutingDecisionsQuery(variables: ModelRoutingDecisionsQueryVariables | VueCompositionApi.Ref<ModelRoutingDecisionsQueryVariables> | ReactiveFunction<ModelRoutingDecisionsQueryVariables>, options: VueApolloComposable.UseQueryOptions<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>(ModelRoutingDecisionsDocument, variables, options);
+export function useModelRoutingRequestsQuery(variables: ModelRoutingRequestsQueryVariables | VueCompositionApi.Ref<ModelRoutingRequestsQueryVariables> | ReactiveFunction<ModelRoutingRequestsQueryVariables>, options: VueApolloComposable.UseQueryOptions<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>> = {}) {
+  return VueApolloComposable.useQuery<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>(ModelRoutingRequestsDocument, variables, options);
 }
-export function useModelRoutingDecisionsLazyQuery(variables?: ModelRoutingDecisionsQueryVariables | VueCompositionApi.Ref<ModelRoutingDecisionsQueryVariables> | ReactiveFunction<ModelRoutingDecisionsQueryVariables>, options: VueApolloComposable.UseQueryOptions<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>(ModelRoutingDecisionsDocument, variables, options);
+export function useModelRoutingRequestsLazyQuery(variables?: ModelRoutingRequestsQueryVariables | VueCompositionApi.Ref<ModelRoutingRequestsQueryVariables> | ReactiveFunction<ModelRoutingRequestsQueryVariables>, options: VueApolloComposable.UseQueryOptions<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>> = {}) {
+  return VueApolloComposable.useLazyQuery<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>(ModelRoutingRequestsDocument, variables, options);
 }
-export type ModelRoutingDecisionsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingDecisionsQuery, ModelRoutingDecisionsQueryVariables>;
-export const ModelRoutingStatisticsDocument = gql`
-    query ModelRoutingStatistics($period: String!) {
-  modelRoutingStatistics(period: $period)
-}
-    `;
-
-/**
- * __useModelRoutingStatisticsQuery__
- *
- * To run a query within a Vue component, call `useModelRoutingStatisticsQuery` and pass it any options that fit your needs.
- * When your component renders, `useModelRoutingStatisticsQuery` returns an object from Apollo Client that contains result, loading and error properties
- * you can use to render your UI.
- *
- * @param variables that will be passed into the query
- * @param options that will be passed into the query, supported options are listed on: https://v4.apollo.vuejs.org/guide-composable/query.html#options;
- *
- * @example
- * const { result, loading, error } = useModelRoutingStatisticsQuery({
- *   period: // value for 'period'
- * });
- */
-export function useModelRoutingStatisticsQuery(variables: ModelRoutingStatisticsQueryVariables | VueCompositionApi.Ref<ModelRoutingStatisticsQueryVariables> | ReactiveFunction<ModelRoutingStatisticsQueryVariables>, options: VueApolloComposable.UseQueryOptions<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>> = {}) {
-  return VueApolloComposable.useQuery<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>(ModelRoutingStatisticsDocument, variables, options);
-}
-export function useModelRoutingStatisticsLazyQuery(variables?: ModelRoutingStatisticsQueryVariables | VueCompositionApi.Ref<ModelRoutingStatisticsQueryVariables> | ReactiveFunction<ModelRoutingStatisticsQueryVariables>, options: VueApolloComposable.UseQueryOptions<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables> | VueCompositionApi.Ref<VueApolloComposable.UseQueryOptions<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>> | ReactiveFunction<VueApolloComposable.UseQueryOptions<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>> = {}) {
-  return VueApolloComposable.useLazyQuery<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>(ModelRoutingStatisticsDocument, variables, options);
-}
-export type ModelRoutingStatisticsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingStatisticsQuery, ModelRoutingStatisticsQueryVariables>;
+export type ModelRoutingRequestsQueryCompositionFunctionResult = VueApolloComposable.UseQueryReturn<ModelRoutingRequestsQuery, ModelRoutingRequestsQueryVariables>;
 export const PendingRemoteStartsDocument = gql`
     query PendingRemoteStarts($agentRunId: String!) {
   pendingRemoteStarts(agentRunId: $agentRunId) {
@@ -15908,7 +15882,11 @@ export const SwitchProposalDocument = gql`
     }
     proposedBy
     reason
-    routerFailure
+    revision
+    routerFailure {
+      code
+      detail
+    }
   }
 }
     `;

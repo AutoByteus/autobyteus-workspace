@@ -4,7 +4,7 @@ import { nodeFacts, testSessions, startRequest, validChoices } from "./model-rou
 
 const open = () => {
   const sessions = testSessions();
-  return { sessions, session: sessions.openSession(startRequest(), nodeFacts()) };
+  return { sessions, session: sessions.openSession("req_1", startRequest(), nodeFacts()) };
 };
 
 describe("ModelRoutingSessions validates the router's decision against the session's report (DS-004, REQ-006)", () => {
@@ -16,8 +16,8 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
     expect(sessions.isOpen("req_1")).toBe(true);
     expect(await sessions.submit("req_1", validChoices())).toEqual({ accepted: true, message: "Accepted: 2 choices for runtime request req_1." });
     await expect(session.outcome).resolves.toEqual({ kind: "chosen", choices: [
-      { address: "/set/implementation_engineer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", llmConfig: { effort: "high" }, taskKind: "implementation", reason: "Codex is strongest at code here." },
-      { address: "/set/code_reviewer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: {}, taskKind: "Code Review", reason: "Sonnet reviews with a long context." },
+      { address: "/set/implementation_engineer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", llmConfig: { effort: "high" }, reason: "Codex is strongest at code here." },
+      { address: "/set/code_reviewer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: {}, reason: "Sonnet reviews with a long context." },
     ] });
   });
 
@@ -26,12 +26,11 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
     const [ie, cr] = validChoices();
     const result = await sessions.submit("req_1", [
       { ...ie!, runtime: "claude_agent_sdk", model: "sonnet" },
-      { ...cr!, runtime: "antigravity_cli", model: "gemini", taskKind: "x".repeat(41), reason: " " },
+      { ...cr!, runtime: "antigravity_cli", model: "gemini", reason: " " },
     ]);
     expect(result.accepted).toBe(false);
     expect(result.message).toContain("/set/implementation_engineer: it must stay on codex_app_server");
     expect(result.message).toContain("/set/code_reviewer: antigravity_cli is signed out");
-    expect(result.message).toContain("/set/code_reviewer: taskKind must be 1-40 characters.");
     expect(result.message).toContain("/set/code_reviewer: a one-sentence reason is required.");
     expect((await sessions.submit("req_1", [{ ...ie!, model: "gpt-mini" }])).message).toEqual(expect.stringContaining(
       "/set/implementation_engineer: codex_app_server / gpt-mini is blocked until 2026-10-27 04:00 UTC (5-hour)"));
@@ -48,7 +47,7 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
           : { kind: "valid", selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> }, continuation: "hand_over" };
       },
     } });
-    const { requestId } = sessions.openSession(startRequest(), nodeFacts());
+    const { requestId } = sessions.openSession("req_1", startRequest(), nodeFacts());
     const [ie, cr] = validChoices();
     for (const settings of [undefined, null, [], "none"]) {
       expect((await sessions.submit(requestId, [{ ...ie, settings }, cr!])).message).toContain("settings is required");
@@ -61,8 +60,8 @@ describe("ModelRoutingSessions validates the router's decision against the sessi
   it("SR-012: an unknown, answered or failed request changes nothing and says so", async () => {
     const { sessions, session } = open();
     expect(await sessions.submit("req_9", validChoices())).toEqual({ accepted: false, message: expect.stringContaining("Runtime request req_9 is no longer open") });
-    session.fail("no valid answer within 40 seconds");
-    await expect(session.outcome).resolves.toEqual({ kind: "failed", reason: "no valid answer within 40 seconds" });
+    session.fail({ kind: "failed", code: "TIME_LIMIT", detail: "answering", reason: "no valid answer within 40 seconds" });
+    await expect(session.outcome).resolves.toMatchObject({ kind: "failed", reason: "no valid answer within 40 seconds" });
     expect(await sessions.submit("req_1", validChoices())).toEqual({ accepted: false,
       message: "Runtime request req_1 is no longer open (answered or timed out); nothing was changed." });
   });

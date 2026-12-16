@@ -110,6 +110,17 @@ export const agentPresentationPayloadSchemas = {
    * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
    * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
    */
+  SWITCH_PROPOSAL_UPDATED: z.object({
+    turn_id: z.string().min(1),
+    status: z.enum(["asking", "ready"]),
+    proposal: z.object({
+      runtimeKind: z.string(), llmModelIdentifier: z.string(), llmConfig: z.record(z.string(), z.unknown()),
+    }).strict().nullable(),
+    proposed_by: z.string().nullable(),
+    reason: z.string().nullable(),
+    router_failure: z.object({ code: z.string(), detail: z.string().nullable() }).strict().nullable(),
+    revision: z.number().int().positive(),
+  }).strict(),
   TURN_FAILED: z.object({
     turn_id: nonEmptyStringSchema, code: nonEmptyStringSchema, message: z.string(), error_kind: z.literal("usage_limit").nullable(),
     runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, ...occurredAt,

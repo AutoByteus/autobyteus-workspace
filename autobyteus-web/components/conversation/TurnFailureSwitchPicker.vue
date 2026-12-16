@@ -41,19 +41,6 @@
         />
       </fieldset>
 
-      <p
-        v-if="proposalNote"
-        class="mt-2 flex items-start gap-1.5 text-xs text-gray-600 dark:text-gray-300"
-        role="status"
-        aria-live="polite"
-        data-testid="turn-failure-picker-proposal"
-        :data-status="reading?.status ?? 'none'"
-      >
-        <Icon v-if="asking" icon="heroicons:arrow-path" class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-        <Icon v-else icon="heroicons:sparkles-20-solid" class="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-        <span class="min-w-0 break-words">{{ proposalNote }}</span>
-      </p>
-
       <div class="flex items-center justify-end gap-2" :class="mobile ? 'mt-3' : 'mt-2'">
         <TurnFailureButton variant="secondary" :class="{ 'min-h-11 shrink-0 !px-5': mobile }" :disabled="submitting" data-testid="turn-failure-picker-cancel" @click="emit('cancel')">
           {{ t('turnFailure.picker.cancel') }}
@@ -76,7 +63,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { Icon } from '@iconify/vue';
 import RunSettingsCard from '~/components/run-settings/RunSettingsCard.vue';
 import MobileRuntimeModelRows from '~/components/mobile/newRun/MobileRuntimeModelRows.vue';
@@ -86,20 +73,13 @@ import TurnFailureButton from '~/components/conversation/TurnFailureButton.vue';
 import type { ChatModelOption } from '~/composables/chat/useChatModelCatalog';
 import type { RunMemberSettingChange } from '~/types/runSettings/RunSettings';
 import { useLocalization } from '~/composables/useLocalization';
-import {
-  readSwitchProposal, SWITCH_PROPOSAL_POLL_MS, type RunRoot, type SwitchProposalReading,
-} from '~/services/runContinuation/switchProposalReading';
 import { nodeReadingCatalog, switchableChatOptions, type FailedLaunch } from '~/services/runContinuation/nodeReadingCatalog';
 import { readNodeRuntimes } from '~/services/runContinuation/nodeRuntimeReading';
 
+import type { SwitchProposalReading } from '~/services/runContinuation/switchProposalReading';
+
 const props = defineProps<{
-  /** The conversation's root: the switch proposal is read for it (autobyteus-771). */
-  root: RunRoot;
-  /** The run and turn that failed. */
-  agentRunId: string;
-  turnId: string;
-  /** `usage_limit` may arrive after the card (a runtime that classifies late): the proposal is read again then. */
-  errorKind: 'usage_limit' | null;
+  reading: SwitchProposalReading | null;
   /** The launch the turn failed on: never offered. */
   failed: FailedLaunch;
   /** A switch was sent and is waiting for the node's answer. */
@@ -128,62 +108,26 @@ const reveal = async () => {
   rootEl.value?.scrollIntoView?.({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
 };
 
-/**
- * The node's proposal (autobyteus-771 DS-B): the stored one, or while the Model Router is being asked (until the request window ends after
- * the failure) the history pick, read again every 3 s until it is ready. A proposal is preselected only when it is one of
- * the models the reading lists, and never over the person's own choice.
- */
-const reading = ref<SwitchProposalReading | null>(null);
 const chosenByPerson = ref(false);
-const asking = computed(() => reading.value?.status === 'asking');
-let pollTimer: ReturnType<typeof setTimeout> | null = null;
-let disposed = false;
-
 const preselect = (next: SwitchProposalReading | null) => {
-  reading.value = next;
-  if (chosenByPerson.value) return;
   const proposal = next?.proposal ?? null;
   suggestedOption.value = proposal ? options.value.find((option) => same(option, proposal)) ?? null : null;
+  if (chosenByPerson.value) return;
   runtimeKind.value = suggestedOption.value?.runtimeKind ?? '';
   model.value = suggestedOption.value?.llmModelIdentifier ?? '';
   llmConfig.value = suggestedOption.value ? proposal!.llmConfig : null;
 };
 
-const readProposal = async () => {
-  if (pollTimer) clearTimeout(pollTimer);
-  pollTimer = null;
-  const next = await readSwitchProposal(props.root, props.agentRunId, props.turnId);
-  if (disposed) return;
-  preselect(next);
-  if (next?.status === 'asking') pollTimer = setTimeout(() => { void readProposal(); }, SWITCH_PROPOSAL_POLL_MS);
-};
-
-const proposalNote = computed(() => {
-  const current = reading.value;
-  if (!current) return '';
-  if (current.status === 'asking') return t('turnFailure.picker.asking');
-  if (current.proposedBy === 'model_router' && current.proposal) {
-    return current.reason ? t('turnFailure.picker.routerReason', { reason: current.reason }) : t('turnFailure.picker.routerProposed');
-  }
-  return current.routerFailure ? t('turnFailure.picker.routerNoAnswer') : '';
-});
-
-// What can run now is read when the form opens (a reading is cheap and spends no tokens), then the proposal.
 onMounted(async () => {
   void reveal();
   const report = await readNodeRuntimes({ force: true });
   options.value = report ? switchableChatOptions(report, props.failed) : [];
-  await readProposal();
+  preselect(props.reading);
   loading.value = false;
   void reveal();
 });
-watch(() => props.errorKind, (kind, previous) => {
-  if (kind === 'usage_limit' && previous !== 'usage_limit' && !loading.value) void readProposal();
-});
-onBeforeUnmount(() => {
-  disposed = true;
-  if (pollTimer) clearTimeout(pollTimer);
-});
+
+watch(() => props.reading, preselect);
 
 const change = (event: RunMemberSettingChange) => {
   if (event.field === 'thinking') { llmConfig.value = event.llmConfig; chosenByPerson.value = true; }

@@ -3,10 +3,10 @@ import type { TurnFailureRecord } from "../../agent-execution/turn-failures/turn
 import type { RunEvent } from "../../run-events/run-event-types.js";
 import type { ProposedBy, ProposedLaunch } from "../domain/runtime-switch-types.js";
 import { readModelRoutingMode, usageLimitAction } from "../model-routing-settings.js";
-import type { ProposalLog } from "../stores/proposal-log.js";
+import type { RouterFailure } from "../domain/router-request.js";
 import type { FallbackChooser } from "./fallback-chooser.js";
 
-/** Leave five seconds for the history pick and storage, on the same clock as the card. */
+/** Leave five seconds for the history pick and publication, on the same clock as the card. */
 export const usageLimitWindow = (failedAtMs: number, timeLimitMs: number) => {
   const askUntil = failedAtMs + timeLimitMs;
   return { askUntil, deadlineAt: askUntil - 5_000 };
@@ -21,17 +21,14 @@ export type RunFailureFacts = Readonly<{
     applicationOwned: boolean; workspaceRootPath: string | null }> | null>;
 }>;
 
-/**
- * What the failed turn's card preselects (contract § 5): `asking` while the router is being asked (within the window
- * opened at failure), with the history pick meanwhile; `ready` with the stored proposal, or the history pick computed now. A `ready`
- * view with `proposal: null` means nothing is usable now.
- */
 export type SwitchProposalView = Readonly<{
+  turnId: string;
+  revision: number;
   proposal: ProposedLaunch | null;
   proposedBy: ProposedBy | null;
   reason: string | null;
-  routerFailure: string | null;
-}> & (Readonly<{ status: "ready" }> | Readonly<{ status: "asking"; askUntil: number }>);
+  routerFailure: RouterFailure | null;
+}> & (Readonly<{ status: "ready"; askUntil: null }> | Readonly<{ status: "asking"; askUntil: number }>);
 
 /** The run's agent, as the listener described it (`describeRun`). */
 export type ProposalSubject = Readonly<{
@@ -39,66 +36,69 @@ export type ProposalSubject = Readonly<{
   runKind: "root_held" | "application_owned"; workspaceRootPath: string;
 }>;
 
-/**
- * The switch proposals of failed turns (autobyteus-771): the one source of what a usage-limit card preselects, the same on
- * every screen and in an application's panel (UC-006). `propose` stores the chooser's proposal for the run's open failure
- * (the router while effectively on, else history), due before the card stops asking; `proposalFor` answers the card from
- * the stored proposal, or the history pick computed now. Both count from the failure record's `ts` (AR-002): after a late
- * classification that is the re-emitted record, so the window starts there. Nothing is held in memory.
- */
+/** One transient suggestion per run. A read never creates state or starts a request. */
 export class SwitchProposals {
   private readonly now: () => number;
+  private readonly startedAt: number;
+  private readonly current = new Map<string, SwitchProposalView>();
 
   constructor(private readonly dependencies: Readonly<{
     chooser: Pick<FallbackChooser, "choose" | "fallbackLaunch">;
-    log: Pick<ProposalLog, "append" | "latestFor" | "unanswered">;
-    /** The run's open failure, read without claiming it (`TurnFailureClaims.openFailureOf`). */
+    publish(runId: string, view: SwitchProposalView): Promise<void> | void;
     failures: Readonly<{ openFailureOf(runId: string): Promise<TurnFailureRecord | null> }>;
-    /** One turn's latest failure record in a memory folder (`turnFailureOf`). */
     failureOf(memoryDir: string, turnId: string): TurnFailureRecord | null;
     facts: RunFailureFacts;
     now?: () => number;
   }>) {
     this.now = dependencies.now ?? Date.now;
+    this.startedAt = this.now();
   }
 
-  /** Close interrupted requests before the listener starts. Runtimes may not be readable until the card opens. */
-  async repairAfterRestart(): Promise<void> {
-    const { log } = this.dependencies;
-    for (const { agentRunId, turnId, agentDefinitionId, from, need } of await log.unanswered()) {
-      await log.append({
-        agentRunId, turnId, agentDefinitionId, from, need, at: new Date(this.now()).toISOString(), status: "ready",
-        proposedBy: null, reason: null, routerFailure: "the server restarted before the Model Router answered",
-      });
-    }
+  dropFor(runId: string, turnId: string): void {
+    if (this.current.get(runId)?.turnId === turnId) this.current.delete(runId);
   }
 
-  /** Stores the proposal for the run's open failure (V1, V2); none without an open failure (V21: no card exists). */
+  private update(runId: string, state: SwitchProposalView): void {
+    this.current.set(runId, state);
+    // A disconnected stream must not prevent routing or delay it past its deadline.
+    void this.publish(runId, state);
+  }
+
+  private async publish(runId: string, state: SwitchProposalView): Promise<void> {
+    try { await this.dependencies.publish(runId, state); }
+    catch (error) { console.warn("Switch proposal: could not publish update", error); }
+  }
+
+  private async interim(agentDefinitionId: string, failure: TurnFailureRecord | null) {
+    const pick = await this.dependencies.chooser.fallbackLaunch(agentDefinitionId, true,
+      failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : undefined);
+    return { proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null, reason: pick?.reason ?? null, routerFailure: null };
+  }
+
   async propose(event: RunEvent<"usage_limit_reached">, agent: ProposalSubject): Promise<void> {
+    const { agentRunId: id } = event;
     const { timeLimitMs } = readModelRoutingMode();
-    const failure = await this.dependencies.failures.openFailureOf(event.agentRunId);
-    if (!failure) {
-      console.info(`Usage limit: agent run '${event.agentRunId}' has no open failed turn; no proposal is stored.`);
-      return;
-    }
+    const open = () => this.dependencies.failures.openFailureOf(id);
+    const failure = await open();
+    if (!failure) return;
+    const { turnId } = failure;
     const { askUntil, deadlineAt } = usageLimitWindow(failure.ts * 1000, timeLimitMs);
-    const key = {
-      agentRunId: event.agentRunId, turnId: failure.turnId, agentDefinitionId: agent.agentDefinitionId,
-      from: { runtimeKind: event.data.runtimeKind, llmModelIdentifier: event.data.llmModelIdentifier }, need: { kind: "usage_limit" as const },
-    };
-    await this.dependencies.log.append({
-      ...key, at: new Date(this.now()).toISOString(), status: "asking", askUntil,
-      proposal: null, proposedBy: null, reason: null, routerFailure: null,
-    });
-    const stillNeeded = async () => (await this.dependencies.failures.openFailureOf(event.agentRunId))?.turnId === failure.turnId;
+    const pick = await this.interim(agent.agentDefinitionId, failure);
+    if ((await open())?.turnId !== turnId) return;
+    const previous = this.current.get(id);
+    const revision = previous?.turnId === turnId ? previous.revision + 1 : 1;
+    const asking = { ...pick, turnId, status: "asking" as const, askUntil, revision };
+    this.update(id, asking);
+    const stillNeeded = async () => (await open())?.turnId === turnId && this.current.get(id) === asking;
     const choice = await this.dependencies.chooser.choose({
-      stillNeeded,
-      agentDefinitionId: agent.agentDefinitionId, agentName: agent.agentName, agentDescription: agent.agentDescription,
-      why: event.data, workspaceRootPath: agent.workspaceRootPath,
+      stillNeeded, agentDefinitionId: agent.agentDefinitionId, agentName: agent.agentName,
+      agentDescription: agent.agentDescription, why: event.data, workspaceRootPath: agent.workspaceRootPath,
     }, deadlineAt);
-    if (!await stillNeeded()) return;
-    await this.dependencies.log.append({
-      ...key, at: new Date(this.now()).toISOString(), status: "ready",
+    const needed = await stillNeeded();
+    if (this.current.get(id) !== asking) return;
+    if (!needed) return this.dropFor(id, turnId);
+    this.update(id, {
+      status: "ready", askUntil: null, turnId, revision: revision + 1,
       proposal: choice.kind === "chosen" ? choice.launch : null,
       proposedBy: choice.kind === "chosen" ? choice.chosenBy : null,
       reason: choice.kind === "chosen" ? choice.reason : null,
@@ -106,32 +106,24 @@ export class SwitchProposals {
     });
   }
 
-  /** The card's preselection for one failed turn of `agentRunId` in `root` (DS-B). */
   async proposalFor(root: RunRootRef, agentRunId: string, turnId: string): Promise<SwitchProposalView> {
-    const stored = await this.dependencies.log.latestFor(agentRunId, turnId);
-    if (stored && stored.status !== "asking" && stored.proposal !== undefined) {
-      return Object.freeze({ status: "ready", proposal: stored.proposal, proposedBy: stored.proposedBy, reason: stored.reason, routerFailure: stored.routerFailure });
-    }
-    const routerFailure = stored?.routerFailure ?? null;
     const facts = await this.dependencies.facts.of(root, agentRunId);
-    if (!facts) return Object.freeze({ status: "ready", proposal: null, proposedBy: null, reason: null, routerFailure });
+    const ready = { turnId, revision: 0, status: "ready" as const, askUntil: null };
+    if (!facts) return { ...ready, proposal: null, proposedBy: null, reason: null, routerFailure: null };
     const failure = this.dependencies.failureOf(facts.memoryDir, turnId);
-    const failed = failure ? { runtimeKind: failure.runtimeKind, llmModelIdentifier: failure.llmModelIdentifier } : undefined;
-    const pick = await this.dependencies.chooser.fallbackLaunch(facts.agentDefinitionId, true, failed);
-    const choice = { proposal: pick?.launch ?? null, proposedBy: pick?.chosenBy ?? null, reason: pick?.reason ?? null, routerFailure };
-    let askUntil = stored?.askUntil;
-    if (!stored && failure?.errorKind === USAGE_LIMIT_ERROR_KIND) {
-      // The first card read may beat the listener to the log.
+    const state = this.current.get(agentRunId);
+    if (!failure) this.dropFor(agentRunId, turnId);
+    else if (state?.turnId === turnId) return state;
+
+    const pick = await this.interim(facts.agentDefinitionId, failure);
+    if (failure?.errorKind === USAGE_LIMIT_ERROR_KIND && failure.ts * 1000 >= this.startedAt) {
       const mode = readModelRoutingMode();
-      if (usageLimitAction(mode, facts.applicationOwned) === "propose") {
-        askUntil = usageLimitWindow(failure.ts * 1000, mode.timeLimitMs).askUntil;
+      const { askUntil } = usageLimitWindow(failure.ts * 1000, mode.timeLimitMs);
+      if (this.now() < askUntil && usageLimitAction(mode, facts.applicationOwned) === "propose") {
+        return { ...pick, turnId, revision: 0, status: "asking", askUntil };
       }
     }
-    if (askUntil !== undefined) {
-      if (this.now() < askUntil) return Object.freeze({ ...choice, status: "asking", askUntil });
-      return Object.freeze({ ...choice, status: "ready", routerFailure: "the Model Router did not answer in time" });
-    }
-    return Object.freeze({ ...choice, status: "ready" });
+    return { ...ready, ...pick };
   }
 
   /** The app picker cannot refresh. Give it the current pick after at most one minute from the read (DEC-031). */

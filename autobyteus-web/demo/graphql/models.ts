@@ -93,7 +93,7 @@ export const modelHandlers = {
     const proposal = suggestionFor(world, DEMO_USAGE_LIMIT.runtimeKind, DEMO_USAGE_LIMIT.llmModelIdentifier);
     return {
       __typename: 'Query',
-      switchProposal: { __typename: 'SwitchProposal', status: SwitchProposalStatus.Ready, proposal,
+      switchProposal: { __typename: 'SwitchProposal', status: SwitchProposalStatus.Ready, revision: 0, proposal,
         proposedBy: proposal ? 'agent_history' : null, reason: null, routerFailure: null },
     };
   },

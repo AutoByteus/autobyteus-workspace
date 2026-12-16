@@ -6,10 +6,7 @@
 runtime, including the settings of models offered for new runs. A setting
 has a name, type and, when available, values or bounds, default and description.
 Omit the filter for the full list without settings.
-A model can have both `blocked` (the provider's reading) and `exhausted`
-(the reporting node remembers a failed turn, until the indicated reset).
-The router avoids both. Only a provider block counts for error classification
-or rejecting an explicit launch on usage grounds. A reported block can include a reset;
+Only a live provider limit marks a model `blocked`. A reported block can include a reset;
 unknown usage is not a block. An unknown ID returns the known runtime names.
 See [choosing a launch](agent_tools.md#choosing-the-launch-of-a-delegated-run).
 
@@ -357,7 +354,7 @@ dropped):
 
 Remaining percentages are whole numbers rounded down (99.7 → 99); a limit's
 exhaustion is decided on the unrounded value. A limit that maps to no offered
-model covers the whole runtime. A limit names what it covers in its source's
+model covers no model. Only an unscoped limit covers the entire runtime. A limit names what it covers in its source's
 terms (`appliesTo`): the whole runtime, model ids (Codex), or display-name
 families (Claude, Antigravity; a family covers a model when its words appear in
 the display name in order from the first word, and an id is never matched as

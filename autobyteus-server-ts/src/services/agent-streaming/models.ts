@@ -13,6 +13,7 @@ export enum ServerMessageType {
   TURN_COMPLETED = "TURN_COMPLETED",
   TURN_INTERRUPTED = "TURN_INTERRUPTED",
   /** A turn ended with an error and without an answer (autobyteus-83): one per failed turn; the web's failure card. */
+  SWITCH_PROPOSAL_UPDATED = "SWITCH_PROPOSAL_UPDATED",
   TURN_FAILED = "TURN_FAILED",
   SEGMENT_START = "SEGMENT_START",
   SEGMENT_CONTENT = "SEGMENT_CONTENT",

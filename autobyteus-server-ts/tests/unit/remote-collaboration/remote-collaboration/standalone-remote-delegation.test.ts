@@ -8,7 +8,6 @@ import { peerCallerOf } from "../../../helpers/peer-caller.js";
 import { inProcessPeerFiles, peerFilesRequest } from "../../../helpers/in-process-peer-files.js";
 import { RunTreeView } from "../../../../src/agent-collaboration/delegation/run-tree-view.js";
 import { testViewStreams } from "../../../helpers/view-streams.js";
-import { PeerStartedRunDecisions } from "../../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -239,7 +238,7 @@ const buildNode = async (input: Readonly<{
         autoExecuteTools: request.autoExecuteTools, runtimeKind: request.runtimeKind as RuntimeKind, platformAgentRunId: null,
         preparedAt: T0, preparedExpiresAt: T0, startedAt: null, delegatedFrom: request.delegatedFrom });
       return { runId, activationState: "PREPARED" as const, preparedExpiresAt: T0 };
-    }) } }), decisions: new PeerStartedRunDecisions() }),
+    }) } }) }),
     messages: new RemoteMessageReceiver({
       storedLinkCheck: async (root, query) => root.kind === "agent" ? manager.storedRemoteLinkCheck(root.runId, query) : "not_found",
       standalone: (runId) => manager.resolveRoot(runId),
@@ -247,7 +246,7 @@ const buildNode = async (input: Readonly<{
       org: async () => null,
       runAgents: () => manager.runAgents,
       liveRoot: () => null,
-    }, { recordFirstMessage: async (root, content) => { if (!titles.has(root.runId)) titles.set(root.runId, content); } }, new PeerStartedRunDecisions(),
+    }, { recordFirstMessage: async (root, content) => { if (!titles.has(root.runId)) titles.set(root.runId, content); } },
     { rootOf: () => null, teamCoordinatorOf: () => null }, closed, peerFiles.receivedFiles),
     // autobyteus-591 DN-2: the delegating node's state of a run it started here; the Stop as the agent run service's.
     peerRunMembers: {} as never,

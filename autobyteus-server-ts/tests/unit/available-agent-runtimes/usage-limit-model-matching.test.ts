@@ -24,7 +24,7 @@ describe("usage-limit model matching", () => {
     expect(familyMatchStrength("Flash Gemini", "Gemini Flash")).toBe(0);
   });
 
-  it("gives each model to its most specific group and a group without models to the whole runtime (DEC-003)", () => {
+  it("gives each model to its most specific group without expanding unmatched groups", () => {
     const gemini = limit("Gemini Models · weekly", { kind: "modelFamilies", families: ["Gemini Flash", "Gemini Pro", "Gemini", "Gemini Models"] });
     const argon = limit("Gemini 4 Argon · weekly", { kind: "modelFamilies", families: ["Gemini 4 Argon"] });
     const thirdParty = limit("Claude and GPT models · weekly", { kind: "modelFamilies", families: ["Claude Opus", "Claude Sonnet", "GPT-OSS"] });
@@ -33,14 +33,14 @@ describe("usage-limit model matching", () => {
     expect([...coverage.get(gemini)!]).toEqual(["gemini-3.8-flash-high"]);
     expect([...coverage.get(argon)!]).toEqual(["gemini-4-argon-high"]);
     expect([...coverage.get(thirdParty)!]).toEqual(["claude-opus-5-5-low", "claude-sonnet-5-5-medium", "gpt-oss-120b-medium"]);
-    expect(coverage.get(nothing)!.size).toBe(AGY_MODELS.length);
+    expect(coverage.get(nothing)!.size).toBe(0);
   });
 
-  it("covers listed model ids, falling back to every model when none is offered", () => {
+  it("covers listed model ids, without expanding unmatched ids", () => {
     const known = limit("Weekly · spark", { kind: "models", modelIds: ["gpt-oss-120b-medium"] });
     const unknown = limit("Weekly · gone", { kind: "models", modelIds: ["not-offered"] });
     const coverage = resolveLimitCoverage([known, unknown], AGY_MODELS);
     expect([...coverage.get(known)!]).toEqual(["gpt-oss-120b-medium"]);
-    expect(coverage.get(unknown)!.size).toBe(AGY_MODELS.length);
+    expect(coverage.get(unknown)!.size).toBe(0);
   });
 });

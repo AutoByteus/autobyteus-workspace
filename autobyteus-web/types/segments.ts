@@ -121,6 +121,7 @@ export type TurnFailureRefusalOutcome =
  * continue was taken, so its card has no buttons. The latest failed turn's card offers Continue and Switch model.
  */
 export interface TurnFailureSegment {
+  switchProposal?: import('~/services/runContinuation/switchProposalReading').SwitchProposalReading;
   type: 'turn_failure';
   turnId: string;
   code: string;

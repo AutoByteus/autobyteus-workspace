@@ -14,7 +14,6 @@ import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-ma
 import type { RuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 import type { DefaultLaunchConfig } from "./default-launch-config.js";
-import type { RuntimeExhaustionPort } from "./launch-fallback-ports.js";
 
 /**
  * The launch check's detail for a signed-out runtime, before a run exists (SR-004, DEC-010). One sentence ending with
@@ -37,7 +36,7 @@ export type LaunchUsabilityContext = Readonly<{ workspaceRootPath: string | null
 export type LaunchVerdict =
   | Readonly<{ usable: true; launch: AgentLaunchConfiguration }>
   | Readonly<{ usable: "runtime_only"; runtimeKind: string }>
-  | Readonly<{ usable: false; reason: LaunchUnusableReason; detail: string; exhausted?: true }>;
+  | Readonly<{ usable: false; reason: LaunchUnusableReason; detail: string }>;
 
 /**
  * The inherited launch's model check: usable with its canonical launch, or the reason it is not; `modelNoLongerOffered`
@@ -45,7 +44,7 @@ export type LaunchVerdict =
  */
 export type InheritedLaunchVerdict =
   | Readonly<{ usable: true; launch: AgentLaunchConfiguration }>
-  | Readonly<{ usable: false; modelNoLongerOffered: boolean; detail: string; exhausted?: true }>;
+  | Readonly<{ usable: false; modelNoLongerOffered: boolean; detail: string; usedUp?: true }>;
 
 type LaunchUsabilityResult = Readonly<{
   /** One per candidate, in order. */
@@ -87,9 +86,6 @@ const invalidModelMessage = (launch: AgentLaunchConfiguration, result: RunModelS
       : result.kind === "invalid" ? `Its model settings are invalid: ${result.errors.map((error) => error.message).join("; ")}`
         : "";
 
-/** autobyteus-646 R-2's wording: "<model> is exhausted until <time>." (persisted with the reason `blocked`). */
-export const exhaustedDetail = (model: string, until: string): string => `${model} is exhausted until ${formatBlockTime(until)}.`;
-
 /** "2026-10-30 20:57 UTC" for an ISO time; the text itself when it is not one. */
 export const formatBlockTime = (iso: string): string => {
   const time = Date.parse(iso);
@@ -112,18 +108,13 @@ export const reportedModel = (facts: NodeRuntimesReading, runtimeKind: string, l
   return null;
 };
 
-/** Until when the launch's model is exhausted (C-3); null when it is not, or nothing is checked. */
-const exhaustedUntil = (exhaustion: RuntimeExhaustionPort | null, launch: AgentLaunchConfiguration): string | null =>
-  exhaustion?.isExhausted(launch.runtimeKind, launch.llmModelIdentifier)?.until ?? null;
-
 /**
  * The one owner of "is this runtime/model usable on this node now" for delegated launches (supplement § 2): U1
  * complete, U2 available (each distinct runtime checked once, concurrently), U3 signed in, U4 offered and U5 settings
  * valid (one `validateMany` over the inherited launch and every remaining candidate, which shares the catalog
  * evidence, QR-001), U4b not blocked by a used-up limit. U3 comes from the runtime's availability (a runtime that says
  * it is signed out, autobyteus-22 SR-004) and from the node's runtime facts; U4b only from the facts. The facts apply
- * only when they are given (Model Routing on, DEC-022). The inherited launch keeps
- * today's model check only. Every usable launch it returns (a candidate's, the inherited one) carries the validated,
+ * only when they are given (Model Routing on, DEC-022). The inherited layer also checks live blocks. Every usable launch it returns (a candidate's, the inherited one) carries the validated,
  * canonical model selection, so a launched copy never takes a setting its model does not declare.
  */
 export class LaunchUsabilityCheck {
@@ -138,11 +129,6 @@ export class LaunchUsabilityCheck {
     context: LaunchUsabilityContext;
     inherited: AgentLaunchConfiguration | null;
     facts: NodeRuntimesReading | null;
-    /**
-     * autobyteus-646 R-2: exhausted models (C-3), checked for every launch, the inherited one included, whether or not
-     * the node's facts are given. Given only while Model Routing is on (autobyteus-675 W5); null: nothing is exhausted.
-     */
-    exhaustion: RuntimeExhaustionPort | null;
   }>): Promise<LaunchUsabilityResult> {
     const verdicts: (LaunchVerdict | null)[] = input.candidates.map(() => null);
     const launches = new Map<number, AgentLaunchConfiguration>();
@@ -209,18 +195,16 @@ export class LaunchUsabilityCheck {
         return;
       }
       const blocked = input.facts ? reportedModel(input.facts, launch.runtimeKind, launch.llmModelIdentifier)?.blocked : undefined;
-      const exhausted = exhaustedUntil(input.exhaustion, launch);
       verdicts[index] = blocked
         ? Object.freeze({ usable: false, reason: "blocked", detail: blockedDetail(launch.llmModelIdentifier, blocked) })
-        : exhausted
-          ? Object.freeze({ usable: false, reason: "blocked", detail: exhaustedDetail(launch.llmModelIdentifier, exhausted), exhausted: true })
-          : Object.freeze({ usable: true, launch: canonicalLaunch(launch, result.selection) });
+        : Object.freeze({ usable: true, launch: canonicalLaunch(launch, result.selection) });
     });
     const inheritedResult = results[0];
-    const inheritedExhausted = input.inherited ? exhaustedUntil(input.exhaustion, input.inherited) : null;
+    const inheritedBlock = input.inherited && input.facts
+      ? reportedModel(input.facts, input.inherited.runtimeKind, input.inherited.llmModelIdentifier)?.blocked : null;
     const inherited: InheritedLaunchVerdict | null = !input.inherited ? null
-      : inheritedResult?.kind === "valid" && inheritedExhausted
-        ? Object.freeze({ usable: false, modelNoLongerOffered: false, detail: exhaustedDetail(input.inherited.llmModelIdentifier, inheritedExhausted), exhausted: true })
+      : inheritedResult?.kind === "valid" && inheritedBlock
+        ? Object.freeze({ usable: false, modelNoLongerOffered: false, detail: blockedDetail(input.inherited.llmModelIdentifier, inheritedBlock), usedUp: true })
       : inheritedResult?.kind === "valid"
         ? Object.freeze({ usable: true, launch: canonicalLaunch(input.inherited, inheritedResult.selection) })
         : Object.freeze({ usable: false, modelNoLongerOffered: inheritedResult?.kind === "model_unavailable",

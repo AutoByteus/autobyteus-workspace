@@ -50,8 +50,7 @@ export const createApplicationConversationRuns = (input: Readonly<{
   metadata: Pick<AgentRunMetadataService, "readMetadata">;
   memoryLocations: Pick<AgentMemoryLocationService, "getStandaloneLocation" | "resolveTeamMemberLocation">;
 }>): ApplicationConversationRuns => {
-  // This path only posts a notice. The application's binding commits and records switches separately.
-  const continuation = new FailedTurnContinuation({ claims: input.claims, personSwitches: { record: async () => {} } });
+  const continuation = new FailedTurnContinuation({ claims: input.claims });
 
   const factsOf = async (run: ApplicationConversationRun): Promise<ApplicationConversationRunFacts | null> => {
     if ("agentRunId" in run) {

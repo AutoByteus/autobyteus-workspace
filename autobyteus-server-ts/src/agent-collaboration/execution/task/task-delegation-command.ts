@@ -2,7 +2,6 @@ import type { NeedsLaunchEntry } from "../remote/remote-run-channel.js";
 import type { LaunchConfigurationOrigin } from "../../domain/launch-configuration-source.js";
 import type { CollaborationMemberExecutionIdentity, RootSubjectKind } from "../domain/root-execution-identity.js";
 import type { TaskExecutionReference } from "./task-execution-reference.js";
-import type { RoutingDecisionDraft } from "../../../model-routing/domain/model-routing-types.js";
 
 export type TaskDelegationContext = Readonly<{ identity: CollaborationMemberExecutionIdentity }>;
 
@@ -26,8 +25,6 @@ export type AssignToExistingDelegatedRunInput = Readonly<{ delegatedRun: TaskExe
  */
 export type TaskDelegatedRunPlacementLaunchNotes = Readonly<{
   launchNotes?: readonly string[];
-  /** A fresh catalog admission resolved while Model Routing was on: its decision records (REQ-012). */
-  routingDecision?: RoutingDecisionDraft;
 }>;
 
 /** The delegated run a delegation reached, named for what it is: an Agent run, or a Team run and its coordinator. */

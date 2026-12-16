@@ -15,8 +15,7 @@ import { REMOTE_REFUSAL, REMOTE_ROOT_REFUSAL_TEXT } from "../remote/remote-refus
 import type { DelegationIndex } from "../../delegation/delegation-index.js";
 import { DelegatedRunStartError, type DelegatedRunStarter } from "../delegation/delegated-run-starter.js";
 import { sameRootExecutionIdentity, type CollaborationMemberExecutionIdentity, type RootExecutionIdentity } from "../domain/root-execution-identity.js";
-import { findRoutingDecisionRecorder } from "../../../model-routing/domain/routing-decision-recorder-binding.js";
-import { decisionRecordsOf, type DelegationWork } from "../../../model-routing/domain/model-routing-types.js";
+import { type DelegationWork } from "../../../model-routing/domain/model-routing-types.js";
 import { getAgentTeamAddressBasename, type AgentTeamAddress } from "../../domain/agent-team-address.js";
 import { runIdentityOf, runReferenceOf, taskExecutionResourceRejectionCode, type TaskExecutionResourcePort } from "./task-execution-resource-port.js";
 import type { TaskExecutionReference } from "./task-execution-reference.js";
@@ -326,7 +325,6 @@ export class TaskDelegation {
       return { delegated: false, message: reason };
     }
     await tasks.markStarted(execution);
-    if (placement.routingDecision) await this.recordRoutingDecision(placement, input.sender, { ...work.delegation.task, taskId: work.delegation.task.taskId ?? link.taskId });
     const createdTaskId = work.join.role === "assigned" && "adHocTask" in work.join ? link.taskId : null;
     return { delegated: true, delegatedRun, launches: delegatedLaunchList.local(placement), ...(createdTaskId ? { taskId: createdTaskId } : {}),
       ...(placement.launchNotes?.length ? { launchNotes: placement.launchNotes } : {}) };
@@ -471,16 +469,4 @@ export class TaskDelegation {
     return "accepted" in peer ? { delegated: false, message: peer.message } : peer;
   }
 
-  /** The new run's decision records (REQ-012); recording never fails the delegation. */
-  private async recordRoutingDecision(placement: LocalDelegationPlacement, sender: CollaborationMemberExecutionIdentity,
-    task: DelegationWork["task"] & { taskId: string }): Promise<void> {
-    const recorder = findRoutingDecisionRecorder();
-    if (!recorder || !placement.routingDecision) return;
-    try {
-      await recorder.record(decisionRecordsOf(placement.routingDecision, { recordedAt: new Date().toISOString(), task,
-        delegatingRunId: sender.agentRunId, delegatingAgentName: getAgentTeamAddressBasename(sender.memberAddress), fromNode: null }));
-    } catch (error) {
-      console.warn(`Model Routing: the decisions for the run at ${placement.routingDecision.copyAddress} could not be recorded: ${message(error)}`);
-    }
-  }
 }

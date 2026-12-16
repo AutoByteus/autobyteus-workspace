@@ -92,7 +92,6 @@ export declare const runTreeLaunchDtoSchema: z.ZodObject<{
             detail: z.ZodString;
         }, z.core.$strict>>;
         choiceReason: z.ZodString;
-        taskKind: z.ZodString;
     }, z.core.$strict>]>>;
     ownSource: z.ZodBoolean;
 }, z.core.$strict>;
@@ -188,7 +187,6 @@ export declare const runTreeRowDtoSchema: z.ZodObject<{
                 detail: z.ZodString;
             }, z.core.$strict>>;
             choiceReason: z.ZodString;
-            taskKind: z.ZodString;
         }, z.core.$strict>]>>;
         ownSource: z.ZodBoolean;
     }, z.core.$strict>>;
@@ -294,7 +292,6 @@ export declare const runTreeChangeDtoSchema: z.ZodObject<{
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;
@@ -398,7 +395,6 @@ export declare const runTreeChangeDtoSchema: z.ZodObject<{
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;
@@ -505,7 +501,6 @@ export declare const runTreeChangedEventDtoSchema: z.ZodObject<{
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;
@@ -609,7 +604,6 @@ export declare const runTreeChangedEventDtoSchema: z.ZodObject<{
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;
@@ -722,7 +716,6 @@ export declare const runTreeDtoSchema: z.ZodObject<{
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;

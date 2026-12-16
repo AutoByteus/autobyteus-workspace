@@ -7,7 +7,7 @@ import { readSwitchProposal } from '../switchProposalReading';
 
 const ROOT = { kind: 'agent_org' as const, runId: 'org-1' };
 const answer = (overrides: Record<string, unknown> = {}) => ({ data: { switchProposal: {
-  __typename: 'SwitchProposal', status: 'READY', proposedBy: 'model_router', reason: 'Sonnet fits.', routerFailure: null,
+  __typename: 'SwitchProposal', status: 'READY', revision: 2, proposedBy: 'model_router', reason: 'Sonnet fits.', routerFailure: null,
   proposal: { __typename: 'ProposedLaunch', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: { reasoning_effort: 'high' } },
   ...overrides,
 } } });
@@ -18,7 +18,7 @@ describe('readSwitchProposal (autobyteus-771 DS-B)', () => {
   it('asks for the conversation\'s root, the run and the turn, fresh every time, and returns the proposal with who proposed it', async () => {
     query.mockResolvedValue(answer());
     await expect(readSwitchProposal(ROOT, 'run-1', 'turn-1')).resolves.toEqual({
-      status: 'ready', proposedBy: 'model_router', reason: 'Sonnet fits.', routerFailure: null,
+      status: 'ready', revision: 2, proposedBy: 'model_router', reason: 'Sonnet fits.', routerFailure: null,
       proposal: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', llmConfig: { reasoning_effort: 'high' } },
     });
     expect(query).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({

@@ -15,8 +15,7 @@ Origin: autobyteus-32 (`tickets/done/delegated-runtime-model-routing/launch-sele
 - **A launch is needed:** an agent needs a launch it does not have. Each need has a **reason** (§ 2).
 - **Proposal:** the launch a strategy offers for one need, with who proposed it and why.
 - **Usable:** a launch whose runtime is installed and not signed out, whose model the runtime offers, is not blocked by a
-  used-up limit and is not remembered exhausted, and whose settings are valid for the model. The blocked and exhausted
-  checks apply only while Model Routing is on (§ 3).
+  used-up limit in the live report, and whose settings are valid for the model. No model is marked from a previous failure. A scoped limit that matches nothing blocks nothing.
 
 ## 2. When a launch is needed
 
@@ -40,7 +39,7 @@ application launches, restores and the router's own run keep their own rules.
   (Settings → Model Routing → Configuration, the standard launch selector). Not configured = effectively off: the page
   shows the switch off and disabled with "Choose the Model Router's runtime and model first".
 - Effectively off = everything as before autobyteus-646: no usage-limit event, no exhaustion memory, no automatic
-  switch, no blocked or exhausted checks at a start.
+  switch, no routing checks at a start. Explicit choices still have their own live checks.
 
 ## 4. Who proposes (the strategies)
 
@@ -49,11 +48,13 @@ application launches, restores and the router's own run keep their own rules.
 1. the delegator's explicit `runtime_model` (on this node or, with `node`, on another; an agent can see another node's runtimes with `list_available_agent_runtimes({node})`);
 2. the agent's own default; for a Team member, then the Team's default;
 3. **the Model Router** (effectively on);
-4. this node only: the delegating run's launch (inherited); another node: **a launch is needed** (`not_configured`, § 5):
+4. on this node only, if a default or inherited launch was blocked while routing was on: this agent's usable history pick;
+5. the delegating run's launch (inherited) if usable; after a blocked skip, if inheritance is unusable, the node fallback;
+6. on another node: **a launch is needed** (`not_configured`, § 5):
    the delegating node shows a card instead of a refusal.
 
 An explicit `runtime_model` turns Model Routing off for the whole delegation, and it is the delegator's choice: the
-agents it does not name take layers 2 and 4 only. On another node, when an agent it did not name has no usable default
+agents it does not name take defaults and inheritance only. On another node, when an agent it did not name has no usable default
 there, the delegation is **refused to the delegator** (no card), naming the agents that need a launch; the delegator
 completes its choice (`list_available_agent_runtimes({node})`) and delegates again. The card is only for a delegation
 where nobody chose.
@@ -61,10 +62,11 @@ where nobody chose.
 **At a usage limit**, one strategy proposes:
 
 - effectively **on**: **the Model Router**, within its **time limit** (Settings → Model Routing, default 10 minutes, 1–30); when it does not answer in time or fails (its run
-  errors or stops, it is not usable, or its own model is exhausted), the agent's history (its most used usable launch in the last 30 days), then the node's most used, with the
+  errors or stops, it is not usable, or its own model is blocked), the agent's history (its most used usable launch in the last 30 days), then the node's most used, with the
   router's failure noted;
 - effectively **off**: the agent's history, then the node's most used.
 
+Never suggest the failed runtime and model for this switch, even when the provider reports no limit.
 A skipped layer is shown as a note (what was configured, why it could not be used, what is used instead).
 
 ## 5. What happens with a proposal
@@ -75,7 +77,7 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 2. **A strategy proposes when a launch is needed and nobody chose.** History when Model Routing is effectively off; the Model Router when it is on.
 3. **A card appears only when** (a) running work must change runtime (a usage limit) and auto-approve is off or the run belongs to an application, or (b) a start on **another node** has no usable default there and that node's router may not decide (Model Routing effectively off there, its router failed, or auto-approve off there; the founder, 2026-12-15). Otherwise the proposal is applied at once. On this node a start without a usable default is applied at once (the router when on, else the delegating run's launch): it has a safe last layer, and the person can change it afterwards.
 4. **On this node a start always has a launch** (the delegating run's, as the last layer), so a card for a start only occurs for another node.
-5. **Whatever was applied or chosen is visible** (the `delegate_task` result, run Settings rows, the chat notice, Decisions) and recorded (§ 7). After an automatic switch the chat notice "Agent runtime changed" says from what to what (with settings), why (the usage limit and its reset time), who chose (the Model Router, this agent's history, or this node's fallback: its most used usable launch, else its first usable one) and the router's reason, live and in history.
+5. **Whatever was applied or chosen is visible** (the `delegate_task` result, run Settings rows, the chat notice). Decisions shows only the router request and answer (§ 7). After an automatic switch the chat notice "Agent runtime changed" says from what to what (with settings), why (the usage limit and its reset time), who chose (the Model Router, this agent's history, or this node's fallback: its most used usable launch, else its first usable one) and the router's reason, live and in history.
 
 
 | Reason | Run | Model Routing effectively off | On, auto-approve off | On, auto-approve on |
@@ -89,8 +91,7 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 **The card** (Continue, Switch model) uses the same proposal on desktop, phone and application panels.
 On desktop and phone:
 
-- it preselects the stored proposal; while the router is being asked (until the time limit after the failure) it shows "Asking the Model Router…" with the history pick preselected, then the router's proposal with its
-  reason, or "The Model Router didn't answer" / "The Model Router failed: <why>"; the person can act at any moment, also while it is asking;
+- the open card reads once and follows live updates. It shows the router choosing, then its suggestion and reason or why it failed. Switch model offers the history pick meanwhile and follows the newest proposal until the person edits it. After a server restart, only history is available;
 - only the person's tap switches (Switch and continue), or Continue, or another launch the person chooses;
 - every screen shows the same proposal; the first tap acts, a second is told it was already continued.
 
@@ -107,7 +108,7 @@ reopen the picker later for its answer. The person always decides in an applicat
 
 ## 6. The Model Router's interface
 
-- One long-lived run of the built-in, internal Model Router agent per node; it handles **one runtime request at a time**;
+- One long-lived run of the built-in, internal Model Router agent per node. A launch change cancels open requests, stops that run and switches it in place at save time. If the switch cannot be committed, the owner creates a replacement. Normally the same run resumes on the next request; it handles **one runtime request at a time**;
   a request is sent only when the router is idle; **a request has the time limit set in Settings → Model Routing** (default 10 minutes, 1–30; the founder, 2026-12-15:
   "make it longer … and make the time able to be configured"), including its wait; at a usage limit the clock starts at
   the failure's time (the answer is due 5 s before the limit, the card asks until it; a change of the setting applies to
@@ -120,8 +121,8 @@ reopen the picker later for its answer. The person always decides in an applicat
   platform gathers no facts for the router (the founder, 2026-12-15): it reads what this node can run with
   `list_available_agent_runtimes` (models, settings, usage limits, blocked models and their reset) and learns the
   agent's history itself (below). `propose_runtime_and_model` still checks the answer.
-- **Answer:** the tool `propose_runtime_and_model({requestId, choices: [{agent, runtime, model, settings, taskKind, reason}]})`,
-  one launch per listed agent. `settings` is mandatory and may be `{}`; `taskKind` is 1–40 characters; `reason` is one
+- **Answer:** the tool `propose_runtime_and_model({requestId, choices: [{agent, runtime, model, settings, reason}]})`,
+  one launch per listed agent. `settings` is mandatory and may be `{}`; `reason` is one
   sentence. A launch that is not usable, misses an agent, names an unlisted agent, or has settings the model does not
   accept is refused with the reasons; the router corrects and answers again within its time.
 - **Knowledge** is the router's own: one file, `model-routing-knowledge.md`, in its semantic memory folder. Its instruction names the file; the router reads and updates it with its own tools; no code reads it.
@@ -137,11 +138,10 @@ reopen the picker later for its answer. The person always decides in an applicat
 
 | Record | One per | Holds |
 | --- | --- | --- |
-| Decision record | agent of a fresh delegated copy | the Task, the launch, the source (agent default, Team default, Model Router, inherited), task kind and reason, skipped layers |
-| Usage-limit event | failed turn on a used-up limit | the runtime and model, blocked models with their reset |
-| Switch proposal | usage-limit failure with a card | the failed launch, the need, the proposal, who proposed, reason, router failure |
+| Router request | request ending on this node | The agents and need, the router launch, run if reached, times, answer with settings and reasons or failure/cancellation code and detail. Kept for 90 days. No subsequent action is inferred. |
 | Pending remote start | delegation waiting at a delegation card (on the delegating node) | the delegating run, the target node and address, the Task, the agents that need a launch with why and the other node's suggestion, status (waiting, starting, started, cancelled); the other node's runtimes are not stored: the card reads them live from that node |
-| Switch record | switch at a usage limit | from, to (with settings), who chose (the router, history, the node fallback, or the person), who proposed, whether the person took the proposal, outcome |
+
+Usage-limit events and card suggestions are transient. A failed turn remains in its run's traces. Run Settings keeps the source and reason, not a task kind or a link to a decision.
 
 ## 8. Across nodes
 

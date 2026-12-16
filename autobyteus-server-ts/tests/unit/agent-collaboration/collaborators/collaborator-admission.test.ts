@@ -254,7 +254,7 @@ describe("catalog policy and mention resolution", () => {
 
   it("a catalog copy with its own folder resolves and checks its launches for that folder; the tool schema is untouched (autobyteus-97 AC-008)", async () => {
     const run = harness();
-    const source = await run.admission.catalogTaskSource(port(), { address: "/product_team", senderRunId: "pm", workspaceRootPath: "/projects/f" } as never);
+    const source = await run.admission.catalogTaskSource(port(), { choice: null, work: { text: "work", task: { taskId: null, taskKey: null, projectId: null, title: "work" } }, address: "/product_team", senderRunId: "pm", workspaceRootPath: "/projects/f" });
     const copy = source!.source as never as { defaultLaunchConfiguration: { workspaceRootPath: string }; members: Array<{ launchConfiguration: { workspaceRootPath: string } }> };
     expect(copy.defaultLaunchConfiguration.workspaceRootPath).toBe("/projects/f");
     expect(copy.members.map((member) => member.launchConfiguration.workspaceRootPath)).toEqual(["/projects/f", "/projects/f"]);

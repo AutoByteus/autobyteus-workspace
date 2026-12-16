@@ -29,7 +29,7 @@ describe("DelegatedRunStarter (local delegation)", () => {
 
   it("a team run rooted at `/`: the team's launch source on the team, a member's own on the member (SR-038, DS-10 step 4)", async () => {
     const launch = source.launchConfiguration;
-    const routed = { origin: "model_router" as const, fallbacks: [], choiceReason: "Careful review.", taskKind: "review" };
+    const routed = { origin: "model_router" as const, fallbacks: [], choiceReason: "Careful review." };
     const team = { kind: "agent_team" as const, teamDefinitionId: "product-team", coordinatorAddress: "/product_team/lead" as never, handoffs: [],
       defaultLaunchConfiguration: launch, defaultLaunchSource: { origin: "team_default" as const, fallbacks: [] },
       members: [{ address: "/product_team/lead" as never, agentDefinitionId: "lead", launchConfiguration: launch, launchSource: routed },

@@ -11,7 +11,7 @@ import {
   type LaunchUsabilityCheck,
   type LaunchVerdict,
 } from "../../launch-preferences/launch-usability-check.js";
-import type { FallbackLaunchPort, RuntimeExhaustionPort } from "../../launch-preferences/launch-fallback-ports.js";
+import type { FallbackLaunchPort } from "../../launch-preferences/launch-fallback-ports.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import type { RouterChoice } from "../../model-routing/domain/router-choice.js";
 import type {
@@ -64,7 +64,7 @@ type SlotPlan =
   | Readonly<{ kind: "uncovered"; fallbacks: readonly LaunchConfigurationFallback[]; requiredRuntime: string | null }>;
 
 /** What launch resolution answers. */
-export type ResolvedCopies = Readonly<{ plans: CollaboratorEntryPlan[]; modelRoutingOn: boolean; launchNotes: readonly string[] }>;
+export type ResolvedCopies = Readonly<{ plans: CollaboratorEntryPlan[]; launchNotes: readonly string[] }>;
 
 /** The final launch of one agent. */
 type Resolved = Readonly<{ launch: AgentLaunchConfiguration; source: LaunchConfigurationSource }>;
@@ -81,7 +81,7 @@ const source = (origin: "agent_default" | "team_default" | "agent_history" | "no
   Object.freeze({ origin, fallbacks: Object.freeze([...fallbacks]) });
 
 const routedSource = (choice: RouterChoice, fallbacks: readonly LaunchConfigurationFallback[]): LaunchConfigurationSource => Object.freeze({
-  origin: "model_router", fallbacks: Object.freeze([...fallbacks]), choiceReason: choice.reason, taskKind: choice.taskKind,
+  origin: "model_router", fallbacks: Object.freeze([...fallbacks]), choiceReason: choice.reason,
 });
 
 const configuredFallback = (layer: ConfiguredLaunchLayer, value: DefaultLaunchConfig, verdict: Extract<LaunchVerdict, { usable: false }>): LaunchConfigurationFallback =>
@@ -100,7 +100,7 @@ const skippedOf = (verdict: LayerVerdict | null, routerActive: boolean): LaunchC
  * (while Model Routing is on and the router is active), then (this node only) the run root's launch. With the
  * `defaults_only` base (a run started for a peer node) there is no run root's launch: an agent nothing covers refuses
  * the delegated run, with the router's state for the delegating node's wording (§ 6). Usability is `LaunchUsabilityCheck`'s:
- * U3, U4b and exhaustion (autobyteus-646 R-2) only while Model Routing is on (DEC-022, autobyteus-675). Skipped layers
+ * U3 and U4b (autobyteus-646 R-2) only while Model Routing is on (DEC-022, autobyteus-675). Skipped layers
  * are recorded as fallbacks (REQ-003). One routing request covers every agent of the delegation that steps 1–2 did not
  * cover.
  */
@@ -109,26 +109,20 @@ export class CollaboratorLaunchResolver {
     usability: Pick<LaunchUsabilityCheck, "check">;
     router: ModelRouterPort;
     choiceCheck: RuntimeChoiceCheck;
-    /**
-     * autobyteus-646 R-2: exhausted models (C-3), checked only while Model Routing is on for the delegation (autobyteus-675
-     * W5: off is as before 646); without it nothing counts as exhausted.
-     */
-    exhaustion?: RuntimeExhaustionPort;
-    /** autobyteus-646 R-2, R-17: the layers after an exhausted skip (agent history, node fallback); without it there are none. */
+    /** autobyteus-646 R-2, R-17: the layers after an blocked skip (agent history, node fallback); without it there are none. */
     fallback?: FallbackLaunchPort;
   }>) {}
 
-  /** The entry plans, and whether Model Routing was on for this resolution (its decisions are then recorded, REQ-012). */
   async resolve(plans: readonly CollaboratorDefinitionPlan[], base: CollaboratorLaunchBase, work: DelegationWork,
     choice: RuntimeChoice | null): Promise<ResolvedCopies> {
-    if (plans.length === 0) return { plans: [], modelRoutingOn: false, launchNotes: [] };
+    if (plans.length === 0) return { plans: [], launchNotes: [] };
     const routing = choice ? null : await this.dependencies.router.openDelegation(work.answerWithinMs);
     const context = launchContextOf(base);
     const { launches, launchNotes } = choice ? await this.dependencies.choiceCheck.check({
       chooser: choice.chooser,
       requests: plans.flatMap(plan => matchRuntimeChoice(choiceTargetOfPlan(plan), choice)).map(item => ({ ...item, context })),
     }) : { launches: new Map<object, ChosenLaunch>(), launchNotes: [] };
-    return { plans: await this.resolveWith(plans, base, work, routing, launches), modelRoutingOn: routing !== null, launchNotes };
+    return { plans: await this.resolveWith(plans, base, work, routing, launches), launchNotes };
   }
 
   private async resolveWith(
@@ -316,25 +310,25 @@ export class CollaboratorLaunchResolver {
   }
 
   /**
-   * The layers after an exhausted skip (autobyteus-646 R-2, R-17): for each agent nothing covered and the router did not
-   * choose for, when one of its layers was skipped as exhausted (its own or Team default, or the inherited launch), this
+   * The layers after an blocked skip (autobyteus-646 R-2, R-17): for each agent nothing covered and the router did not
+   * choose for, when one of its layers was skipped as blocked (its own or Team default, or the inherited launch), this
    * agent's history pick among what is usable now; when the inherited launch can't run either, then the node fallback,
    * before a refusal. A skip for any other reason keeps the order as before.
    */
   private async fallbackLaunches(
     slots: readonly AgentSlot[],
     plans: ReadonlyMap<object, SlotPlan>,
-    verdicts: Readonly<{ exhausted: ReadonlySet<LaunchConfigurationFallback>; inherited: InheritedLaunchVerdict | null }>,
+    verdicts: Readonly<{ inherited: InheritedLaunchVerdict | null }>,
     inheritedCanRun: boolean,
   ): Promise<ReadonlyMap<object, Readonly<{ runtimeKind: string; llmModelIdentifier: string; chosenBy: "agent_history" | "node_fallback" }>>> {
     const fallback = this.dependencies.fallback;
     const picks = new Map<object, Readonly<{ runtimeKind: string; llmModelIdentifier: string; chosenBy: "agent_history" | "node_fallback" }>>();
     if (!fallback) return picks;
-    const inheritedExhausted = verdicts.inherited?.usable === false && verdicts.inherited.exhausted === true;
+    const inheritedBlocked = verdicts.inherited?.usable === false && verdicts.inherited.usedUp === true;
     for (const slot of slots) {
       const planned = plans.get(slot.key);
       if (planned?.kind !== "uncovered") continue;
-      if (!inheritedExhausted && !planned.fallbacks.some((skipped) => verdicts.exhausted.has(skipped))) continue;
+      if (!inheritedBlocked && !planned.fallbacks.some((skipped) => skipped.reason === "blocked")) continue;
       const pick = await fallback.fallbackLaunch(slot.agentDefinitionId, !inheritedCanRun).catch((error: unknown) => {
         console.warn(`Delegation: the fallback launch of '${slot.agentDefinitionId}' could not be read (${String(error)}).`);
         return null;
@@ -355,7 +349,7 @@ export class CollaboratorLaunchResolver {
     routing: DelegationRouting | null,
     chosen: ReadonlyMap<object, ChosenLaunch>,
   ): Promise<Readonly<{ layers: ReadonlyMap<object, LayerVerdict>; inherited: InheritedLaunchVerdict | null;
-    exhausted: ReadonlySet<LaunchConfigurationFallback> }>> {
+     }>> {
     const candidates: { key: object; layer: ConfiguredLaunchLayer; value: DefaultLaunchConfig }[] = [];
     const consider = (key: object, layer: ConfiguredLaunchLayer, value: DefaultLaunchConfig | null) => {
       if (value && !chosen.has(key)) candidates.push({ key, layer, value });
@@ -366,7 +360,7 @@ export class CollaboratorLaunchResolver {
       plan.members.forEach((member) => consider(member, "agent_default", member.agentDefault));
     }
     if (plans.every(plan => chosen.has(plan))) {
-      return { layers: new Map(), inherited: null, exhausted: new Set() };
+      return { layers: new Map(), inherited: null };
     }
     let result;
     try {
@@ -375,21 +369,16 @@ export class CollaboratorLaunchResolver {
         context: launchContextOf(base),
         inherited,
         facts: routing?.facts ?? null,
-        // autobyteus-675: the delegation's one switch reading is `routing` (null while Model Routing is off).
-        exhaustion: routing ? this.dependencies.exhaustion ?? null : null,
       });
     } catch (error) {
       if (error instanceof LaunchModelCheckError) throw new CollaboratorAddError(plans[0]!.name, error.reason);
       throw error;
     }
     const layers = new Map<object, LayerVerdict>();
-    // The fallbacks of layers skipped as exhausted (in memory only; persisted as `blocked` with their detail).
-    const exhausted = new Set<LaunchConfigurationFallback>();
     candidates.forEach((candidate, index) => {
       const verdict = result.verdicts[index]!;
       if (verdict.usable === false) {
         const fallback = configuredFallback(candidate.layer, candidate.value, verdict);
-        if (verdict.exhausted) exhausted.add(fallback);
         layers.set(candidate.key, Object.freeze({ usable: false, fallback }));
         return;
       }
@@ -397,7 +386,7 @@ export class CollaboratorLaunchResolver {
         : Object.freeze({ usable: "runtime_only", runtimeKind: verdict.runtimeKind, fallback: configuredFallback(candidate.layer, candidate.value,
           { usable: false, reason: "incomplete", detail: "It names no model." }) }));
     });
-    return { layers, inherited: result.inherited, exhausted };
+    return { layers, inherited: result.inherited };
   }
 }
 

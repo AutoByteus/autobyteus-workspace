@@ -1,4 +1,3 @@
-import { AUTOMATIC_SWITCH_TASK_KIND } from "@autobyteus/collaboration-stream-contracts";
 import { isDeepStrictEqual } from "node:util";
 import { SETTINGS_LAUNCH_SOURCE, type LaunchConfigurationSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
@@ -154,8 +153,7 @@ export const commitRuntimeSwitchOnRecord = <T extends Readonly<{
 export const inPlaceSwitchLaunchSource = (cause: RuntimeSwitchCause | null): LaunchConfigurationSource => !cause
   ? SETTINGS_LAUNCH_SOURCE
   : cause.chosenBy === "model_router"
-  ? Object.freeze({ origin: "model_router", fallbacks: Object.freeze([]), choiceReason: cause.reason?.trim() || "Chosen by the Model Router.",
-    taskKind: AUTOMATIC_SWITCH_TASK_KIND })
+  ? Object.freeze({ origin: "model_router", fallbacks: Object.freeze([]), choiceReason: cause.reason?.trim() || "Chosen by the Model Router." })
   : Object.freeze({ origin: cause.chosenBy, fallbacks: Object.freeze([]) });
 
 /**

@@ -7,7 +7,7 @@ const io = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }))
 const nav = vi.hoisted(() => ({ push: vi.fn(async () => undefined), replace: vi.fn(async () => undefined) }))
 const route = vi.hoisted(() => ({ query: {} as Record<string, string> }))
 vi.mock('~/utils/apolloClient', () => ({ getApolloClient: () => io }))
-vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => nav }))
+vi.mock('vue-router', () => ({ RouterLink: { props: ['to'], template: '<a><slot /></a>' }, useRoute: () => route, useRouter: () => nav }))
 vi.mock('~/stores/windowNodeContextStore', () => ({
   useWindowNodeContextStore: () => ({ isEmbeddedWindow: true, entryId: 'embedded-local', bindingRevision: 0, lastReadyError: null, waitForBoundBackendReady: async () => true }),
 }))
@@ -35,7 +35,7 @@ const catalog = vi.hoisted(() => {
 vi.mock('~/composables/chat/useChatModelCatalog', () => ({ useChatModelCatalog: () => catalog }))
 
 import ModelRoutingManager from '../../ModelRoutingManager.vue'
-import type { ModelRoutingStatus, RoutingDecisionPage, RoutingDecisionRecord, RoutingStatistics } from '~/types/modelRouting'
+import type { ModelRoutingStatus, RouterRequest } from '~/types/modelRouting'
 import { explicitChatModelConfig } from '~/utils/runSettings/explicitModelConfig'
 
 /** The app's launch controls, stubbed to their props and events (their own behavior is the chat components' specs). */
@@ -60,42 +60,15 @@ const ChatModelOptionControl = {
  */
 const status = (overrides: Partial<ModelRoutingStatus> = {}): ModelRoutingStatus => ({
   enabled: true, autoApprove: false, timeLimitMinutes: 10, routerLaunch: { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: { reasoning_effort: 'medium' } }, active: true,
-  reasonCode: null, reasonParams: {}, reasonText: null, agentRunId: 'router_run_1', ...overrides,
+  lastFailedRequest: null, reasonCode: null, reasonParams: {}, reasonText: null, agentRunId: 'router_run_1', ...overrides,
 })
-const record = (overrides: Partial<RoutingDecisionRecord>): RoutingDecisionRecord => ({
-  recordedAt: new Date().toISOString(), taskId: 'task_1', taskKey: 'autobyteus-303', projectId: 'project_1', taskTitle: 'Agent runtimes tool',
-  delegatingRunId: 'pm_run', delegatingAgentName: 'project_task_manager', fromNode: null, copyAddress: '/software_engineering_team',
-  copyKind: 'agent_team', agentAddress: '/software_engineering_team/implementation_engineer', runtimeKind: 'codex_app_server',
-  llmModelIdentifier: 'gpt-sol', source: 'model_router', taskKind: 'implementation', choiceReason: 'Codex fits a server change.',
-  routerFailure: null, skipped: [], ...overrides,
-})
-const teamDelegation = (records: RoutingDecisionRecord[]) => ({
-  recordedAt: records[0]!.recordedAt, delegatingRunId: 'pm_run', delegatingAgentName: 'project_task_manager', fromNode: null,
-  copyAddress: '/software_engineering_team', copyKind: 'agent_team' as const, records,
-})
-const decisions = (): RoutingDecisionPage => {
-  const records = [
-    record({ agentAddress: '/software_engineering_team/solution_designer', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet',
-      source: 'agent_default', taskKind: null, choiceReason: null }),
-    record({ skipped: [{ layer: 'agent_default', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'opus', detail: 'opus is blocked until 2026-10-28 09:00 UTC (weekly).' }] }),
-  ]
-  return { totalTasks: 2, groups: [
-    { taskId: 'task_1', taskKey: 'autobyteus-303', projectId: 'project_1', taskTitle: 'Agent runtimes tool', latestAt: records[0]!.recordedAt,
-      delegations: [teamDelegation(records)] },
-    { taskId: 'ad_hoc_task_1', taskKey: null, projectId: null, taskTitle: 'Write the release notes', latestAt: '2026-10-20T09:00:00.000Z',
-      delegations: [{ recordedAt: '2026-10-20T09:00:00.000Z', delegatingRunId: 'pm_run', delegatingAgentName: 'project_task_manager', fromNode: null,
-        copyAddress: '/writer', copyKind: 'agent', records: [record({ recordedAt: '2026-10-20T09:00:00.000Z', copyAddress: '/writer', copyKind: 'agent',
-          agentAddress: '/writer', runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', source: 'inherited', taskKind: null, choiceReason: null,
-          routerFailure: 'no valid answer within 40 seconds' })] }] },
-  ] }
+const request: RouterRequest = {
+  requestId: 'rq_00000001', kind: 'usage_limit', outcome: 'failed',
+  routerRunId: 'router_run_1', agents: [{ agent: 'Writer', agentDefinitionId: 'writer' }],
+  subject: { kind: 'usage_limit', from: { runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'opus' } },
+  endedAt: '2026-12-16T10:01:00Z', openedAt: '2026-12-16T10:00:00Z',
+  outcomeReason: { code: 'TURN_FAILED', detail: 'The model is overloaded. Try again.' }, choices: [],
 }
-const statistics = (): RoutingStatistics => ({
-  totalAgents: 3, sources: { model_router: 1, agent_default: 1, team_default: 0, agent_history: 0, node_fallback: 0, inherited: 1 }, routerFailures: 1,
-  taskKinds: [{ taskKind: 'implementation', count: 1, runtimes: [{ runtimeKind: 'codex_app_server', count: 1 }],
-    models: [{ runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', count: 1 }] }],
-  notRouted: { count: 2, runtimes: [{ runtimeKind: 'claude_agent_sdk', count: 2 }], models: [{ runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet', count: 2 }] },
-})
-
 let current: ModelRoutingStatus
 let wrapper: VueWrapper | null = null
 const mountPage = async () => {
@@ -116,13 +89,10 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     current = status()
     io.query.mockImplementation(async ({ query, variables }) => {
       const name = query.definitions[0].name.value
-      if (name === 'ModelRoutingStatus') return { data: { modelRoutingStatus: current } }
-      if (name === 'ModelRoutingDecisions') {
-        const page = decisions()
-        const groups = variables.source === 'ROUTER' ? page.groups.slice(0, 1) : page.groups
-        return { data: { modelRoutingDecisions: { totalTasks: groups.length, groups: variables.before ? [] : groups } } }
+      if (name === 'ModelRoutingRequests') {
+        return { data: { modelRoutingRequests: { requests: variables.kind === 'start' ? [] : [request], nextBefore: null } } }
       }
-      if (name === 'ModelRoutingStatistics') return { data: { modelRoutingStatistics: statistics() } }
+      if (name === 'ModelRoutingStatus') return { data: { modelRoutingStatus: current } }
       throw new Error(`unexpected query ${name}`)
     })
     io.mutate.mockImplementation(async ({ mutation, variables }) => {
@@ -159,12 +129,10 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(wrapper!.findAll('[role="switch"]').map((item) => item.attributes('data-testid'))).toEqual(['model-routing-switch', 'model-routing-auto-approve'])
     expect(has('model-routing-usage-limit-switch-row')).toBe(false)
     const description = wrapper!.get('[data-testid="settings-model-routing-panel"] header p').text()
-    expect(description).toBe('On: the Model Router chooses the runtime and model for delegated agents that have no usable default, and proposes where a '
-      + 'run continues when its runtime reaches its usage limit. Off: neither; the failed turn\'s card offers the agent\'s last usable model.')
+    expect(description).toBe('The router picks a model when an agent has none, or hits its limit.')
     await localizationRuntime.setPreference('zh-CN')
     await flushPromises()
-    expect(wrapper!.get('[data-testid="settings-model-routing-panel"] header p').text()).toBe('开启：模型路由器为没有可用默认设置的委派智能体选择运行时和模型，'
-      + '并在运行时达到用量上限时建议运行在哪里继续。关闭：两者都不发生；失败轮次的卡片会推荐该智能体上次可用的模型。')
+    expect(wrapper!.text()).toContain('智能体没有可用模型或达到用量上限时，由路由器选择模型。')
     expect(wrapper!.findAll('[role="switch"]')).toHaveLength(2)
   })
 
@@ -172,7 +140,7 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'ROUTER_NOT_SET' })
     await mountPage()
     // autobyteus-771: on but not configured is effectively off; the switch waits, saying why, and the router can be chosen.
-    expect(get('model-routing-not-configured').text()).toContain('Choose the Model Router\'s runtime and model first.')
+    expect(get('model-routing-not-configured').text()).toContain('Choose the router\'s model first.')
     expect(get('model-routing-switch').attributes('disabled')).toBeDefined()
     expect(get('model-routing-switch').attributes('aria-describedby')).toBe('model-routing-not-configured')
     expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
@@ -220,7 +188,7 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
       reasonParams: { runtime: 'codex_app_server', model: 'gpt-sol', until: '2026-10-27T04:00:00.000Z', limit: '5-hour' } })
     route.query.tab = 'setup'
     await mountPage()
-    expect(get('model-routing-status').text()).toMatch(/GPT Sol Codex App Server is blocked until .+ \(5-hour\)\./)
+    expect(get('model-routing-status').text()).toMatch(/Router blocked until .+ · GPT Sol \(5-hour\)/)
   })
 
   it('TR-005: Talk to the router opens the Model Router agent\'s run by its ID', async () => {
@@ -231,53 +199,21 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(nav.push).toHaveBeenCalledWith({ path: '/chat', query: { id: 'router_run_1' } })
   })
 
-  it('VIS-005..008: on and set, Decisions shows Task blocks; a team is folded until opened; the failure and skipped notes show', async () => {
+  it('shows requests, filters before paging and focuses the latest failure across filters', async () => {
+    current = status({ lastFailedRequest: { requestId: request.requestId, at: request.endedAt, ...request.outcomeReason! } })
     await mountPage()
-    expect(get('model-routing-tab-decisions').attributes('aria-selected')).toBe('true')
-    expect(get('model-routing-task-autobyteus-303').text()).toContain('Agent runtimes tool')
-    const team = get('model-routing-delegation-/software_engineering_team')
-    expect(team.attributes('aria-expanded')).toBe('false')
-    expect(team.text()).toContain('2 agents')
-    await team.trigger('click')
-    expect(get('model-routing-decision-reason').text()).toBe('Codex fits a server change.')
-    // AC-004: models are named as the model menu names them, with the runtime's short name.
-    expect(wrapper!.findAll('[data-testid="model-routing-decision-launch"]').map((row) => row.text().replace(/\s+/g, ' '))).toEqual(['Claude Sonnet Claude Agent SDK', 'GPT Sol Codex App Server', 'Claude Sonnet Claude Agent SDK'])
-    expect(get('model-routing-decision-skipped').text()).toContain('Agent default Claude Opus Claude Agent SDK was not used: opus is blocked until 2026-10-28 09:00 UTC (weekly).')
-    expect(get('model-routing-decision-failure').text()).toBe("The Model Router could not choose: no valid answer within 40 seconds. The agents started on the delegating run's runtime and model.")
-    expect(wrapper!.text()).toContain('No Project Task')
-    expect(wrapper!.text()).toContain('Showing 2 of 2 Tasks')
-  })
-
-  it('TR-007: the source filter asks the server again (applied before paging)', async () => {
-    await mountPage()
-    await get('model-routing-filter-router').trigger('click')
+    expect(wrapper!.findAll('[role="tab"]')).toHaveLength(3)
+    expect(wrapper!.text()).toContain('Claude Opus limit')
+    expect(get('model-routing-failure').text()).toContain('Router failed: the model is overloaded')
+    await get('model-routing-tab-control').get('select').setValue('start')
     await flushPromises()
-    expect(io.query).toHaveBeenCalledWith(expect.objectContaining({ variables: expect.objectContaining({ source: 'ROUTER' }) }))
-    expect(wrapper!.text()).toContain('Showing 1 of 1 Tasks')
-  })
-
-  it('TR-013: View decision opens Decisions at that delegation, its team open', async () => {
-    route.query = reactive({ tab: 'decisions', decisionRun: 'pm_run', decisionCopy: '/software_engineering_team', decisionAgent: '/software_engineering_team/implementation_engineer' })
-    await mountPage()
-    expect(get('model-routing-delegation-/software_engineering_team').attributes('aria-expanded')).toBe('true')
-  })
-
-  it('VIS-012 / TR-011: Overview shows the total, the sources, a row per task kind and Not routed; Details lists models', async () => {
-    route.query.tab = 'overview'
-    await mountPage()
-    expect(queryNames()).toContain('ModelRoutingStatistics')
-    expect(get('model-routing-overview-sources').text()).toContain('3 delegated agents in this period')
-    expect(get('model-routing-overview-source-legend').text()).toContain('Model Router 1')
-    expect(get('model-routing-overview-kind-list').text()).toContain('Implementation')
-    expect(get('model-routing-overview-kind-list').text()).toContain('Not routed')
-    await get('model-routing-overview-details-implementation').trigger('click')
-    expect(get('model-routing-overview-models-implementation').text().replace(/\s+/g, ' ')).toContain('GPT Sol Codex App Server')
-    // AC-004: a runtime on its own has the app's full name.
-    expect(get('model-routing-overview-runtime-legend').text()).toContain('Codex App Server')
-    expect(get('model-routing-overview-runtime-legend').text()).toContain('Claude Agent SDK')
-    await get('model-routing-period-7d').trigger('click')
+    expect(wrapper!.text()).toContain('Nothing matches.')
+    await get('model-routing-failure').get('button').trigger('click')
     await flushPromises()
-    expect(io.query).toHaveBeenCalledWith(expect.objectContaining({ variables: { period: 'DAYS_7' } }))
+    expect(io.query).toHaveBeenLastCalledWith(expect.objectContaining({ variables: { limit: 12, before: null, kind: null, outcome: null } }))
+    expect(document.activeElement?.id).toBe('routing-request-' + request.requestId)
+    expect(wrapper!.text()).toContain('Try again.')
+    expect(wrapper!.text()).toContain('Router conversation')
   })
 
   // autobyteus-771 contract § 3: auto-approve, only while Model Routing is effectively on.
@@ -285,7 +221,6 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     await mountPage()
     expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('false')
     expect(get('model-routing-auto-approve').attributes('disabled')).toBeUndefined()
-    expect(get('model-routing-auto-approve-row').text()).toContain('An application\'s run always waits for you.')
     await get('model-routing-auto-approve').trigger('click')
     await flushPromises()
     expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { enabled: true } }))

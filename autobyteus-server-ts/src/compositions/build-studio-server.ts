@@ -234,12 +234,12 @@ export const buildStudioServer = async (input: {
     });
     // autobyteus-448: the pending restart reminders, for the notice slot now and the restart resumer below.
     const restartReminders = new RestartReminderService({ recordPath: restartReminderRecordPath(input.appConfig.getAppDataDir()) });
-    // autobyteus-646: the run event hub, its exhaustion view and the usage-limit detector (a run-lifecycle observer).
+    // autobyteus-646: the run event hub and the usage-limit detector (a run-lifecycle observer).
     // The process's memory recorder records the runs' traces and their failed turns (autobyteus-83 SR-009); the continuation and
     // Model Routing claim through one claims object over it, so a failure is continued at most once.
     const memoryRecorder = new AgentRunMemoryRecorder();
     const turnFailureClaims = new TurnFailureClaims(memoryRecorder);
-    const runEvents = await composeRunEvents({ appDataDir: input.appConfig.getAppDataDir() });
+    const runEvents = composeRunEvents();
     releaseRunEvents = runEvents.close;
     const runtimeHandoverNotices = new RuntimeHandoverNoticeService({
       journals: getWorkJournalService(),
@@ -358,9 +358,9 @@ export const buildStudioServer = async (input: {
       modelSelectionValidator });
     releaseModelRouting = modelRouting.close;
     // autobyteus-646/771: what happens at a usage limit (proposals and the switch), once the roots and Model Routing are composed.
-    const switching = await runEvents.startSwitching({ appDataDir: input.appConfig.getAppDataDir(), memoryDir: input.appConfig.getMemoryDir(), rootResolver,
+    runEvents.startSwitching({ memoryDir: input.appConfig.getMemoryDir(), rootResolver,
       launchChanged: currentCollaboration.rowChanged, turnFailures: turnFailureClaims, agentDefinitions: hostDefinitionServices.agentDefinitionService,
-      switchRecords: modelRouting.switchRecords, launchHistory: modelRouting.launchHistory });
+      launchHistory: modelRouting.launchHistory });
     // After the runtime status: the background pass checks and updates the runtimes through it (AR-006).
     updateNotifications = composeUpdateNotifications({
       runtimes: agentRuntimeStatus.service, checksAgentRuntimes: checksAgentRuntimes(),
@@ -410,7 +410,6 @@ export const buildStudioServer = async (input: {
       );
       // The user's Continue on a failed turn, for the agent, Team and Org streams (autobyteus-83).
       const failedTurns = composeFailedTurnContinuation({ memoryDir: input.appConfig.getMemoryDir(), claims: turnFailureClaims,
-        personSwitches: switching.personSwitches,
         launchChanged: currentCollaboration.rowChanged, standaloneRuns: processRunSupervisor.standaloneRootManager });
       await registerWebsocketRoutes(app, {
         lifecycleReadiness: currentApplicationRuntime.lifecycle, application: currentApplicationRuntime.realtime,

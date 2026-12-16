@@ -40,6 +40,10 @@
       />
     </div>
 
+    <p v-if="pending" class="mt-2 flex items-center gap-2 text-sm text-gray-600" role="status">
+      <span class="size-3.5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600 motion-reduce:animate-none" aria-hidden="true" />
+      {{ switching }}
+    </p>
     <div class="mt-6">
       <button
         type="button"
@@ -61,15 +65,25 @@ import ChatThinkingControl from '~/components/chat/ChatThinkingControl.vue'
 import ChatModelOptionControl from '~/components/chat/ChatModelOptionControl.vue'
 import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { applyModelOption, buildModelOptions } from '~/utils/runSettings/modelOptions'
+import { useModelRoutingNames } from './modelRoutingNames'
 import { useModelRouterLaunchControls } from './modelRouterLaunchControls'
 
-const props = defineProps<{ status: ModelRoutingStatus | null; saving: boolean }>()
+const props = defineProps<{ status: ModelRoutingStatus | null; saving: boolean; pending?: ModelRouterLaunch | null }>()
 const emit = defineEmits<{
   (event: 'choose-launch', launch: ModelRouterLaunch): void
   (event: 'open-agent'): void
 }>()
 const { t } = useLocalization()
 
+const names = useModelRoutingNames(() => props.pending ? [props.pending.runtimeKind] : [])
+const switching = computed(() => {
+  const next = props.pending
+  const last = props.status?.routerLaunch
+  if (!next || next.runtimeKind === last?.runtimeKind && next.llmModelIdentifier === last.llmModelIdentifier) {
+    return t('settings.modelRouting.setup.router.applying')
+  }
+  return t('settings.modelRouting.setup.router.switching', { model: names.modelWithRuntimeText(next.runtimeKind, next.llmModelIdentifier) })
+})
 const enabled = computed(() => props.status?.enabled ?? false)
 /**
  * The router's launch can be chosen unless the switch is off (autobyteus-771: "on but not configured" is effectively off,

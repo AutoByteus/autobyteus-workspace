@@ -9,6 +9,7 @@ import { backgroundTasksRunningOf, buildAgentStatusPayload } from "../../agent-e
 import { serializePayload } from "./payload-serialization.js";
 import { resolveAgentRunErrorEvidence } from "../../agent-execution/domain/agent-run-error-evidence.js";
 import { parseSystemInstructionsSuppliedPayload } from "../../agent-execution/domain/system-instructions-supplied-event.js";
+import { readSwitchProposalPayload } from "../../agent-execution/domain/switch-proposal-payload.js";
 import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 
 const normalizeStatusPayload = (payload: Record<string, unknown>): Record<string, unknown> => {
@@ -118,6 +119,8 @@ export class AgentRunEventMessageMapper {
         return new ServerMessage(ServerMessageType.TURN_COMPLETED, normalizeTurnPayload(payload));
       case AgentRunEventType.TURN_INTERRUPTED:
         return new ServerMessage(ServerMessageType.TURN_INTERRUPTED, normalizeTurnPayload(payload));
+      case AgentRunEventType.SWITCH_PROPOSAL_UPDATED:
+        return new ServerMessage(ServerMessageType.SWITCH_PROPOSAL_UPDATED, readSwitchProposalPayload(event.payload));
       case AgentRunEventType.TURN_FAILED: {
         const failed = readTurnFailedPayload(event);
         if (!failed) throw new Error('Invalid turn failure event payload.');

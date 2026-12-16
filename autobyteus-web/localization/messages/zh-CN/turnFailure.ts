@@ -31,10 +31,6 @@ const turnFailureMessages = {
   'turnFailure.picker.submit': '切换并继续',
   'turnFailure.picker.submitting': '正在切换…',
   'turnFailure.picker.groupAria': '按运行时分组的模型',
-  'turnFailure.picker.asking': '正在询问模型路由器…',
-  'turnFailure.picker.routerReason': '模型路由器的建议：{{reason}}',
-  'turnFailure.picker.routerProposed': '模型路由器的建议。',
-  'turnFailure.picker.routerNoAnswer': '模型路由器没有回答。',
 
   'turnFailure.switchNotice.change': '已从 {{from}} 切换到 {{to}}。',
   'turnFailure.switchNotice.reset': '{{runtime}} 的用量额度将于 {{time}}（本地时间）重置。',
@@ -46,6 +42,9 @@ const turnFailureMessages = {
   'turnFailure.switchNotice.thinking': '思考强度 {{value}}',
   'turnFailure.notice.showFullMessage': '查看完整消息',
   'turnFailure.notice.label': '出错后继续',
+  "turnFailure.router.asking": "路由器正在选择模型…",
+  "turnFailure.router.suggests": "路由器建议",
+  "turnFailure.router.failed": "路由器失败：{{reason}}",
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

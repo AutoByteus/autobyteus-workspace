@@ -25,7 +25,7 @@ const REPORT: AvailableAgentRuntimesReport = {
   checkedAt: "2026-10-25T10:00:00.000Z",
   agentRuntimes: [
     { runtime: "grok_build", name: "Grok", limits: [{ name: "Billing period", remainingPercent: null, resetsAt: "2026-10-29T00:00:00.000Z" }],
-      limitsNote: "Grok does not report how much of the period is used.", models: [{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256_000, exhausted: { until: "2026-10-29T00:00:00.000Z" } }] },
+      limitsNote: "Grok does not report how much of the period is used.", models: [{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256_000 }] },
     { runtime: "autobyteus", name: "AutoByteus", providers: [
       { provider: "OpenAI", limits: "not reported", models: [{ id: "gpt-6", name: "GPT-6" }] },
       { provider: "DeepSeek", balance: "0.00 USD", blocked: "Out of balance", models: [{ id: "deepseek-v5", name: "DeepSeek V5", blocked: { until: null, by: "Out of balance" } }] },
@@ -38,7 +38,7 @@ const TOOL_RESULT = {
   checkedAt: "2026-10-25T10:00:00.000Z",
   agentRuntimes: [
     { runtime: "grok_build", name: "Grok", limits: [{ name: "Billing period", resetsAt: "2026-10-29T00:00:00.000Z" }],
-      limitsNote: "Grok does not report how much of the period is used.", models: [{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256_000, exhausted: { until: "2026-10-29T00:00:00.000Z" } }] },
+      limitsNote: "Grok does not report how much of the period is used.", models: [{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256_000 }] },
     { runtime: "autobyteus", name: "AutoByteus", providers: [
       { provider: "OpenAI", limits: "not reported", models: [{ id: "gpt-6", name: "GPT-6" }] },
       { provider: "DeepSeek", balance: "0.00 USD", blocked: "Out of balance", models: [{ id: "deepseek-v5", name: "DeepSeek V5", blocked: { by: "Out of balance" } }] },
@@ -76,7 +76,6 @@ describe("list_available_agent_runtimes", () => {
     expect(defaultToolRegistry.getToolDefinition(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME)?.description)
       .toBe(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION);
     expect(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION).toContain("blocked: {by, until}");
-    expect(LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_DESCRIPTION).toMatch(/exhausted: \{until\}.*usage limit on this node.*remembered from a failed turn/);
     // No team or member context needed: a standalone agent gets it too.
     const resolved = resolveAutoByteusAgentTools({ peerDiscovery: OFF_DISCOVERY, agentDefinition: { name: "Router", toolNames: [LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME] } as never,
       runtimeToolExposure: buildRuntimeAgentToolExposure([LIST_AVAILABLE_AGENT_RUNTIMES_TOOL_NAME], null), senderRunId: "run-a",

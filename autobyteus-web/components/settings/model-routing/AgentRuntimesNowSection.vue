@@ -45,6 +45,7 @@
         <ul class="divide-y divide-slate-100" :aria-label="t('settings.modelRouting.runtimesNow.listLabel')" data-testid="agent-runtimes-now-list">
           <AvailableAgentRuntimeRow v-for="entry in report.agentRuntimes" :key="entry.runtime" :entry="entry" />
         </ul>
+        <p v-if="needsLegend" class="border-t border-slate-100 pt-3 text-xs text-gray-500">{{ t('settings.modelRouting.runtimesNow.legend') }}</p>
       </div>
     </template>
 
@@ -68,6 +69,11 @@ const node = useWindowNodeContextStore()
 const nodeStore = useNodeStore()
 
 const report = shallowRef<AvailableAgentRuntimesReport | null>(null)
+const needsLegend = computed(() => report.value?.agentRuntimes.some(entry =>
+  'providers' in entry
+    ? entry.providers.some(provider => provider.limits || typeof provider.models === 'string')
+    : typeof entry.limits === 'string' || entry.limits.some(limit => limit.remainingPercent === null) || typeof entry.models === 'string'
+))
 /** `loading`: the first read for this node; `error`: it failed; `ready`: rows shown (a later failed read keeps them). */
 const status = ref<'loading' | 'error' | 'ready'>('loading')
 const reading = ref(false)

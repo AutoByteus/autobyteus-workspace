@@ -112,7 +112,7 @@ export class RuntimeChoiceCheck {
     try {
       return await this.dependencies.usability.check({
         candidates: group.map(({ request }) => ({ runtimeKind: request.runtime, llmModelIdentifier: request.model, llmConfig: request.settings ?? null })),
-        context: group[0]!.context, facts, inherited: null, exhaustion: null,
+        context: group[0]!.context, facts, inherited: null,
       });
     } catch (error) {
       if (!(error instanceof LaunchModelCheckError)) throw error;

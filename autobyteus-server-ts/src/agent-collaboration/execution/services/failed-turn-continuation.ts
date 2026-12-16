@@ -6,11 +6,6 @@ import type { TurnFailureClaims } from "../../../agent-execution/turn-failures/t
 import type { AgentRuntimeSwitchOutcome, AgentRuntimeSwitchRequest, NoticePostOutcome } from "../domain/agent-runtime-switch-request.js";
 import type { RunRootRef } from "../../../model-routing/services/switch-proposals.js";
 
-/** Records a person's committed switch from a failed turn's card (`PersonSwitchRecorder`, autobyteus-771 AR-009). */
-export type PersonSwitchRecording = Readonly<{
-  record(input: Readonly<{ root: RunRootRef; agentRunId: string; turnId: string;
-    to: Readonly<{ runtimeKind: string; llmModelIdentifier: string; llmConfig: Readonly<Record<string, unknown>> }> }>): Promise<void>;
-}>;
 
 /**
  * One agent as a Continue on the same model acts on it: where its traces are (the claims read its failure there) and how
@@ -83,7 +78,6 @@ export class FailedTurnContinuation {
   constructor(private readonly dependencies: Readonly<{
     claims: Pick<TurnFailureClaims, "claim" | "markContinued" | "release">;
     /** After a committed switch: who proposed what the card preselected, and whether the person took it. */
-    personSwitches: PersonSwitchRecording;
   }>) {}
 
   async continueTurn(input: ContinueTurnInput): Promise<ContinueOutcome> {
@@ -120,12 +114,6 @@ export class FailedTurnContinuation {
       notice,
       postOptions,
     });
-    if (switched.kind === "switched" || switched.kind === "switched_not_posted") {
-      // The switch was committed: the person's tap is recorded (AR-009); a record that cannot be written changes nothing.
-      await this.dependencies.personSwitches.record({ root: input.root, agentRunId: target.agentRunId, turnId: input.turnId,
-        to: { runtimeKind: input.switchTo.runtimeKind, llmModelIdentifier: input.switchTo.llmModelIdentifier, llmConfig: input.switchTo.llmConfig ?? {} },
-      }).catch((error: unknown) => console.warn(`Continue: the switch record of agent run '${target.agentRunId}' could not be written: ${String(error)}`));
-    }
     switch (switched.kind) {
       case "switched": return { outcome: "accepted" };
       case "already_switched": return { outcome: "already_switched" };

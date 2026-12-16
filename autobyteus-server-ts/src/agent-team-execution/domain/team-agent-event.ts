@@ -1,3 +1,4 @@
+import type { SwitchProposalPayload } from "../../agent-execution/domain/switch-proposal-payload.js";
 import type { AgentInputStateDto, CompactionRecoveryEventDto, CompactionRecoveryBlockDto } from "@autobyteus/agent-presentation-contracts";
 import type { JsonValue } from "@autobyteus/team-stream-contracts";
 import type { AgentRunStatusHint } from "../../agent-execution/domain/agent-run-event.js";
@@ -94,6 +95,7 @@ export type TeamAgentEvent =
   | Correlated<"TURN_COMPLETED", { turnId: string | null; reason: string | null }>
   | Correlated<"TURN_INTERRUPTED", { turnId: string | null; reason: string | null }>
   /** A failed turn, once per turn (the presentation adapter's `TURN_FAILED`; a usage-limit classification may repeat it). */
+  | Correlated<"SWITCH_PROPOSAL_UPDATED", SwitchProposalPayload>
   | Correlated<"TURN_FAILED", { turnId: string; code: string; message: string; errorKind: "usage_limit" | null; runtimeKind: string; llmModelIdentifier: string }>
   | Correlated<"SEGMENT_START", { segmentId: string; turnId: string; segmentType: AgentSegmentType; metadata: JsonValue | null }>
   | Correlated<"SEGMENT_CONTENT", { segmentId: string; turnId: string; segmentType: AgentSegmentType; delta: string }>

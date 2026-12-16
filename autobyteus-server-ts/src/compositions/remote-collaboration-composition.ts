@@ -1,7 +1,6 @@
 import { getCollaboratorAdmission } from "../agent-collaboration/collaborators/collaborator-definition-catalog.js";
 import { PeerRunMembersReceiver, type PeerRunMembersTaskSide } from "../remote-collaboration/inbound/peer-run-members-receiver.js";
 import type { ReceivedFiles } from "../remote-collaboration/inbound/received-files.js";
-import { PeerStartedRunDecisions } from "../remote-collaboration/inbound/peer-started-run-decisions.js";
 import { LiveAgentOrgContainer } from "../agent-org-execution/container/live-agent-org-container.js";
 import type { AgentRunService } from "../agent-execution/services/agent-run-service.js";
 import type { AgentOrgRunService } from "../agent-org-execution/services/agent-org-run-service.js";
@@ -97,8 +96,6 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
     runAgents: (kind) => kind === "agent" ? getStandaloneAgentRunRootManager().runAgents : input.teamRuns.runAgents,
     liveRoot: (root) => input.rootResolver.resolveActive(root)?.root ?? null,
   };
-  // autobyteus-32: decisions of delegated runs started for a peer, held until the peer's work packet arrives.
-  const peerStartedRunDecisions = new PeerStartedRunDecisions();
   const services = composeRemoteCollaboration({
     config: { getAppDataDir: () => input.appDataDir },
     ownNodeId: () => getNodeIdentityService().getNodeId(),
@@ -110,7 +107,7 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
     privateNetwork: processPairingPrivateNetwork,
     handlers: (services) => ({
       delegatedRuns: ((starter) => new RemoteDelegationReceiver({ admission: getCollaboratorAdmission, catalogPort: services.catalogPort, starter,
-        teams: new RemoteTeamRunStarter({ starter }), decisions: peerStartedRunDecisions,
+        teams: new RemoteTeamRunStarter({ starter }),
         // autobyteus-771 SR-010: this node's history pick for an agent a refused start needs a launch for.
         suggestions: PROCESS_FALLBACK_LAUNCH }))(new DelegatedRunStarter({ agentRuns: input.agentRuns, teamRuns: input.teamRuns })),
       messages: new RemoteMessageReceiver(roots, {
@@ -118,7 +115,7 @@ export const composeStudioRemoteCollaboration = (input: Readonly<{
         recordFirstMessage: (root, content) => root.kind === "agent" ? input.agentRuns.recordRunTitle(root.runId, content)
           : root.kind === "agent_team" ? input.teamRuns.recordRunTitle(root.runId, content)
             : Promise.resolve(),
-      }, peerStartedRunDecisions, input.running.runningAgents, input.closedDelegations, input.receivedFiles),
+      }, input.running.runningAgents, input.closedDelegations, input.receivedFiles),
       // autobyteus-591 DN-2: a delegating node's state of a run it started here (closed: recorded and stopped).
       delegatedRunStates: new DelegatedRunStateHandler({ roots, closed: input.closedDelegations,
         agentRuns: input.agentRuns, teamRuns: input.teamRuns }),

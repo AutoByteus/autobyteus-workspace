@@ -5,9 +5,8 @@
 The node's stream of moments in agent runs that other parts react to or learn
 from (autobyteus-646). It is not a copy of a run's traces. The first kind is
 `usage_limit_reached`: a run's turn failed because its runtime reached a usage
-limit. Two listeners act on it. The exhaustion view remembers which models are
-used up. The usage-limit listener switches the run to the Model Router's proposal
-(auto-approve on) or stores the proposal for the failed turn's card
+limit. The usage-limit listener switches the run to the Model Router's proposal
+(auto-approve on) or publishes the proposal for the failed turn's card
 (autobyteus-771). All of it runs only while Model Routing is effectively on
 (`readModelRoutingMode`: the switch on and the router set); off, a usage limit is
 only the run's error and the card, as before autobyteus-646.
@@ -32,14 +31,9 @@ existing kinds don't change.
 
 ## TS Source
 
-- `src/run-events/run-event-types.ts`: the envelope, each kind's data, and the parser of a stored line.
-- `src/run-events/run-event-log.ts`: `RunEventLog`.
-  - Files: `<appData>/run-events/events_active.jsonl`, sealed at 4 MB (`utils/sealed-jsonl-log.ts`, shared with the routing decision and switch logs).
-  - Retention (R-14): sealed files whose last line is older than 31 days are deleted, at startup and after each seal (`SealedJsonlLog.removeSealedOlderThan`). The active file stays.
-  - `readSince(kind, since)` reads newest file first and stops at a file whose newest line is older.
-  - An unreadable line is skipped with a warning.
+- `src/run-events/run-event-types.ts`: the envelope, each kind's data, live only.
 - `src/run-events/run-event-hub.ts`: `RunEventHub`.
-  - `publish(event)` logs one info line, appends to the log, then calls the kind's listeners one after another.
+  - `publish(event)` calls the kind's listeners one after another.
   - A listener's failure is logged and never stops the others, the run or the publisher; `publish` never throws.
   - `subscribe(kind, listener)` returns its unsubscribe.
   - No replay: a listener hears live events only.
@@ -62,21 +56,15 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
   - What it acts on: a terminal `ERROR` with `error_kind: "usage_limit"`, or an `ERROR_CLASSIFIED` with it.
   - Only while Model Routing is effectively on (`readRoutingState().enabled`, read at each usage limit); off it logs one line and publishes nothing, so nothing is remembered, proposed or switched (autobyteus-675 W1).
   - At most one event per (run, turn); one without a turn ID is keyed by the second.
-  - Scope and reset come from the availability service (one runtime): `blockedModels` is the failed model plus the runtime's models blocked now; `resetAt` is the failed model's `blocked.until`. When that read fails: the failed model only, no reset (1 h).
+  - Scope and reset come from the availability service (one runtime): `blockedModels` is the failed model plus the runtime's models blocked now; `resetAt` is the failed model's `blocked.until`. When that read fails: the failed model only, no reset.
   - The listener inside the run's dispatch queue only records the facts. The read and the publish run detached.
-- `src/run-events/listeners/runtime-exhaustion-view.ts`: `RuntimeExhaustionView` (C-3).
-  - A model is exhausted while an event lists it and its `resetAt` (or `at` + 1 h) has not passed.
-  - `load()` reads the events still in force at startup, from up to 31 days back.
-  - It is subscribed first, so later listeners see the new state.
-  - It is read by delegation's launch check (`launch-preferences/launch-fallback-ports.ts`), only while Model Routing is on for that delegation, and by the fallback candidates.
 - `src/run-events/listeners/usage-limit-listener.ts`: `UsageLimitListener` (DS-003; autobyteus-771 DS-A).
   - It reads the mode at each event (it may have changed since the event).
   - A run a root holds, with auto-approve on: it chooses (`FallbackChooser`), then has the run's root switch it with the proposal's settings (`LiveAgentRoots`, `agent-collaboration/execution/services/live-agent-roots.ts`), with the failed launch as `from`; a run that is no longer live is skipped.
-  - Otherwise (auto-approve off, or an application's run): it stores a proposal for the card (`SwitchProposals.propose`, Model Routing), which the failed turn's card reads (`switchProposal`); only the person's tap switches.
+  - Otherwise (auto-approve off, or an application's run): it publishes a proposal for the card (`SwitchProposals.propose`, Model Routing), which the failed turn's card reads (`switchProposal`); only the person's tap switches.
   - A root that finds the agent still in its turn is asked once more after the run's next idle status.
-  - Every outcome is recorded (C-2), except `already_switched`.
-  - With nothing usable (R-17 makes that the only no-fallback case), the run stays in Error and shows one notice from `system.usage_limit` (R-18): "Usage limits reached: Codex App Server until Nov 27, 09:00 UTC. No other runtime can run now. Choose one in the run's Settings to continue." Every exhausted runtime is named, with "for about an hour" when its reset is unknown.
-- `src/compositions/run-events-composition.ts`: `composeRunEvents` (before the run supervisor: the log's retention, the hub, the exhaustion view, the detector, the model-blocked reading) and `startSwitching` (once the roots and Model Routing exist), released at shutdown.
+  - With no fallback the run stays in Error. The notice lists each currently blocked model and its reset when reported.
+- `src/compositions/run-events-composition.ts`: `composeRunEvents` (before the run supervisor: the live hub, the detector, the model-blocked reading) and `startSwitching` (once the roots and Model Routing exist), released at shutdown.
 
 ### The switch in each root (R-11, R-12, R-15)
 
@@ -162,9 +150,6 @@ after a reload, and the person can continue it.
   picked model it has the target's root switch the agent in place first, as a person's switch (no cause), and posts the notice as one action. The answer is a
   `CONTINUE_TURN_RESULT` to the client that asked, with one of seven outcomes: `accepted`, `already_continued`, `not_continuable`, `already_switched`,
   `switch_refused`, `not_accepted`, `switched_not_continued`. A run of another node (a peer row) and an application's run refuse it.
-- **The person's switch record.** After `switched` or `switched_not_posted` from the card, the continuation has
-  `PersonSwitchRecorder` write the switch record (`chosenBy: person`, who proposed what the card preselected and whether
-  the person took it; Model Routing). `continueTurn` takes the conversation's root for it.
 - **Who learns of a switch.** The person's switch passes the selected model settings;
   a usage-limit switch passes the proposal's settings. Both go through `switchReportingTo`
   in `compositions/live-agent-root-of.ts`. After `switched` or `switched_not_posted`
@@ -178,10 +163,10 @@ after a reload, and the person can continue it.
 
 ## Tests
 
-- `tests/unit/run-events/`: hub and log retention, exhaustion view, detector (gate per run kind), usage-limit listener (switch and propose branches).
+- `tests/unit/run-events/`: live hub, detector (gate per run kind), usage-limit listener (switch and propose branches).
 - `tests/unit/agent-execution/backends/shared/agent-runs/late-usage-limit-classification.test.ts`, `tests/unit/agent-execution/runtime-switch/standalone-in-place-runtime-switch.test.ts`.
 - `tests/unit/agent-collaboration/execution/error-classified-presentation.test.ts`, `tests/unit/services/agent-streaming/streaming/agent-stream-sequence.test.ts` (AR-012).
-- Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (`RUN_USAGE_LIMIT_SWITCH_E2E=1`; a live Claude router also needs `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and `AUTOBYTEUS_TEST_VAULT`) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (`RUN_USAGE_LIMIT_PEER_E2E=1`). Since autobyteus-771 they cover the proposal with auto-approve off (the card's query, the person's switch record), the switch with auto-approve on, a router that does not answer, an application run's proposal, and Model Routing effectively off without a router.
+- Built-server E2E: `tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts` (`RUN_USAGE_LIMIT_SWITCH_E2E=1`; a live Claude router also needs `RUN_USAGE_LIMIT_SWITCH_LIVE_ROUTER=1` and `AUTOBYTEUS_TEST_VAULT`) and the two-server `tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts` (`RUN_USAGE_LIMIT_PEER_E2E=1`). Since autobyteus-771 they cover the proposal with auto-approve off (the card's query, live updates), the switch with auto-approve on, a router that does not answer, an application run's proposal, and Model Routing effectively off without a router.
 - `tests/unit/agent-execution/backends/codex/events/codex-thread-event-converter.test.ts` (`error_kind`).
 - `tests/unit/agent-execution/runtime-switch/runtime-switch-cause.test.ts`.
 - The roots' switch: `tests/unit/standalone-agent-run-root/runtime-switch/standalone-root-runtime-switch.test.ts`, `tests/unit/agent-team-execution/runtime-switch/team-member-runtime-switch.test.ts`.

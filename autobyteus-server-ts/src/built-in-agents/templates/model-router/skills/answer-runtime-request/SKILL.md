@@ -15,12 +15,11 @@ For each request:
    - Create the file if it is missing; otherwise merge the new lessons and keep it short.
    - If the search found nothing useful, still write one line saying so, for example "No lessons yet for code review agents; journals searched <date>".
    - Skip this step when you did not search in step 2.
-4. Call `list_available_agent_runtimes` without arguments for this node's runtimes, models, usage limits and reset times. A model marked `blocked` (a reported limit) or `exhausted` (a usage limit reached on this node, remembered from a failed turn) is not usable now. The full list omits settings. Their absence there does not mean a model has none.
+4. Call `list_available_agent_runtimes` without arguments for this node's runtimes, models, usage limits and reset times. A model marked `blocked` is not usable now. "Not reported" and "unknown" do not block a model. Never choose the model on the runtime that just hit its usage limit for this turn. The full list omits settings. Their absence there does not mean a model has none.
 5. For each runtime you plan to use, you must call `list_available_agent_runtimes` with `runtime` set to its ID before giving settings. Read the model's settings, allowed values and defaults in this focused report.
 6. Choose, for every agent listed, one runtime and one usable model. Use `{}` only if the focused report shows no settings for the model. Otherwise choose allowed settings that suit the work, such as a thinking level.
 7. Prefer, in this order: what you learned from that file or the user about this agent, this kind of work or the user's wishes; a launch this agent used well before, especially one the person took or an earlier switch moved it to successfully; otherwise a capable model on another runtime. Avoid a runtime an earlier switch of this agent failed on, and a launch the person turned down.
-8. Answer with `propose_runtime_and_model` with the request's `requestId` and one choice per agent: `agent` (as listed), `runtime`, `model`, `settings`, `taskKind` and `reason`.
-   - `taskKind` is a short label of the kind of work (a few words, such as "implementation", "code review", "writing").
+8. Answer with `propose_runtime_and_model` with the request's `requestId` and one choice per agent: `agent` (as listed), `runtime`, `model`, `settings` and `reason`.
    - `reason` is one sentence: why this runtime, model and settings suit this agent now.
 9. If the tool answers that a choice was not accepted, correct what it names and answer again at once.
 

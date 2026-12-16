@@ -156,7 +156,6 @@ export declare const agentRunCollaborationEventDtoSchema: z.ZodDiscriminatedUnio
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;
@@ -260,7 +259,6 @@ export declare const agentRunCollaborationEventDtoSchema: z.ZodDiscriminatedUnio
                     detail: z.ZodString;
                 }, z.core.$strict>>;
                 choiceReason: z.ZodString;
-                taskKind: z.ZodString;
             }, z.core.$strict>]>>;
             ownSource: z.ZodBoolean;
         }, z.core.$strict>>;

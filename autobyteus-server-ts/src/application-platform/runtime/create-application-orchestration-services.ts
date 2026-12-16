@@ -249,7 +249,6 @@ export const createApplicationOrchestrationServices = (
     switchOptions,
     queue: bindingOperationQueue,
     continuation: new ApplicationRunBindingContinuationService({
-      switchRecorder: input.conversationSwitching.switchRecorder,
       queue: bindingOperationQueue,
       bindingStore: input.bindingStore,
       runObserverService,

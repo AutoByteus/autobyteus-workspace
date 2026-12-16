@@ -1,6 +1,6 @@
 import { GraphQLError } from "graphql";
 import { GraphQLJSON } from "graphql-scalars";
-import { Arg, Field, InputType, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
+import { Arg, Field, InputType, Int, ObjectType, Query, Resolver, registerEnumType } from "type-graphql";
 import { requireSwitchProposals } from "../../../model-routing/services/switch-proposals-binding.js";
 import type { RunRootRef, SwitchProposalView } from "../../../model-routing/services/switch-proposals.js";
 
@@ -22,6 +22,12 @@ export class ProposedLaunch {
   @Field(() => GraphQLJSON) llmConfig!: Record<string, unknown>;
 }
 
+@ObjectType()
+export class SwitchRouterFailure {
+  @Field(() => String) code!: string;
+  @Field(() => String, { nullable: true }) detail!: string | null;
+}
+
 /**
  * What a failed turn's card preselects (autobyteus-771, contract § 5): `ASKING` within the failed turn’s request window
  * while awaiting the router with the history pick meanwhile, else `READY`; `proposal: null` means nothing is usable now.
@@ -33,12 +39,14 @@ export class SwitchProposal {
   /** `model_router`, `agent_history` or `node_fallback`. */
   @Field(() => String, { nullable: true }) proposedBy!: string | null;
   @Field(() => String, { nullable: true }) reason!: string | null;
-  @Field(() => String, { nullable: true }) routerFailure!: string | null;
+  @Field(() => SwitchRouterFailure, { nullable: true }) routerFailure!: SwitchRouterFailure | null;
+  @Field(() => Int) revision!: number;
 }
 
 const ROOT_KINDS: ReadonlySet<string> = new Set(["agent", "agent_team", "agent_org"]);
 
 const toGraphql = (view: SwitchProposalView): SwitchProposal => ({
+  revision: view.revision,
   status: view.status === "asking" ? SwitchProposalStatus.ASKING : SwitchProposalStatus.READY,
   proposal: view.proposal ? { runtimeKind: view.proposal.runtimeKind, llmModelIdentifier: view.proposal.llmModelIdentifier,
     llmConfig: { ...view.proposal.llmConfig } } : null,

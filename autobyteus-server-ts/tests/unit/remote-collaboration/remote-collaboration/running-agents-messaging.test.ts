@@ -18,7 +18,6 @@ import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enu
 import { PeerClient } from "../../../../src/remote-collaboration/channel/peer-client.js";
 import { PeerGateway } from "../../../../src/remote-collaboration/channel/peer-gateway.js";
 import { RemoteMessageReceiver } from "../../../../src/remote-collaboration/inbound/remote-message-receiver.js";
-import { PeerStartedRunDecisions } from "../../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import { PeerNodeDiscovery } from "../../../../src/remote-collaboration/discovery/peer-node-discovery.js";
 import type { PeerNode } from "../../../../src/remote-collaboration/domain/peer-node.js";
 import { createCollaboratorAdmission } from "../../../../src/agent-collaboration/collaborators/collaborator-definition-catalog.js";
@@ -165,7 +164,7 @@ const buildNode = async (input: Readonly<{ nodeId: string; peers: PeerNode[]; ne
       storedLinkCheck: async (root, query) => root.kind === "agent" ? manager.storedRemoteLinkCheck(root.runId, query) : "not_found",
       standalone: (runId) => manager.resolveRoot(runId), team: async () => null, org: async () => null, runAgents: () => manager.runAgents,
       liveRoot: (run) => activeRoot(run),
-    }, { recordFirstMessage: async () => undefined }, new PeerStartedRunDecisions(), runningAgents, { openedBy: async () => undefined }, peerFiles.receivedFiles),
+    }, { recordFirstMessage: async () => undefined }, runningAgents, { openedBy: async () => undefined }, peerFiles.receivedFiles),
     runningAgents: { list: async () => ({ accepted: true as const, agents: await listing.list({ caller: null }) }) },
   }));
   const discovery = new PeerNodeDiscovery({ peers: { list: async () => input.peers }, client });
