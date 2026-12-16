@@ -367,7 +367,9 @@ export async function runSwitchSettings({
           await asking(page);
           await Promise.all(both.map(async surface => {
             await surface.getByTestId('turn-failure-switch').last().click();
-            await picker(surface).locator(test(surface === page ? 'chat-thinking-trigger' : 'mobile-run-model-setting-reasoning_effort-toggle')).waitFor();
+            const effort = surface === page ? picker(page).locator(test('chat-thinking-trigger'))
+              : picker(phone).getByTestId('mobile-run-model-setting-reasoning_effort-toggle');
+            await effort.waitFor();
           }));
           const initial = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
           assert(initial.every(text => codex.test(text) && /medium/i.test(text)), 'Codex history on both', initial);
@@ -419,6 +421,36 @@ export async function runSwitchSettings({
           await waitFor('router effort on ' + kind, async () => /low/i.test(await effort.innerText()));
           return { kind, id: target.agentId, receipt, selected: tidy(await picker(page).innerText()) };
         } finally { release(); }
+      });
+      await runCase('SW-failed-router', async () => {
+        const author = await define('proofreaderFailed');
+        const prior = await start(author, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' });
+        await openPhone({ key: 'agent:' + prior, children: [] });
+        await send('Earlier review.');
+        await phone.getByText(/CODEX_OK/).first().waitFor();
+        const id = await start(author, limited);
+        let release;
+        provider.hold = new Promise(resolve => { release = resolve; });
+        provider.refuseRouter = true;
+        try {
+          await openPhone({ key: 'agent:' + id, children: [] });
+          await openDesk({ route: '/chat?id=' + id });
+          await send('Report runtime case: quota');
+          await Promise.all(both.map(asking));
+          const before = baseline();
+          release();
+          await Promise.all(both.map(surface => line(surface).filter({ hasText: /Router failed:/ }).waitFor({ timeout: 45_000 })));
+          const after = baseline();
+          after.forEach(([reads, events], i) => assert(reads === before[i][0] && events > before[i][1], 'failure by event', { before, after }));
+          await page.getByTestId('turn-failure-switch').last().click();
+          const effort = picker(page).locator(test('chat-thinking-trigger'));
+          await waitFor('history effort', async () => /medium/i.test(await effort.innerText()));
+          assert(codex.test(await picker(page).innerText()), 'failure keeps Codex');
+          const latest = (await gql('{modelRoutingRequests(limit:10)}')).modelRoutingRequests.requests[0];
+          assert(latest.outcomeReason.code === 'TURN_FAILED', 'last request failure', latest);
+          await shot('proposal-failure');
+          return { id, before, after, code: latest.outcomeReason.code };
+        } finally { provider.refuseRouter = false; release(); }
       });
       return;
     }

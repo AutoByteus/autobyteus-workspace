@@ -103,7 +103,7 @@ const createNode = async (ownedRoot, name) => {
   const url = `http://127.0.0.1:${port}`;
   const planFile = path.join(dataRoot, 'router-plan.json');
   const env = { ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), BROWSER: '', AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '',
-    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url,
+    APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url, LMSTUDIO_HOSTS: 'http://127.0.0.1:9', OLLAMA_HOSTS: 'http://127.0.0.1:9',
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
     ANTIGRAVITY_CLI_COMMAND: agyCli, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: ALT, AGY_FAKE_ROUTER_PLAN: planFile, AGY_FAKE_ROUTER_LOG: path.join(dataRoot, 'router-log.jsonl'),
     CODEX_APP_SERVER_COMMAND: path.join(ownedRoot, 'missing', 'codex'), GROK_BUILD_COMMAND: path.join(ownedRoot, 'missing', 'grok'), ...probeNodeEnvironment() };
@@ -226,6 +226,11 @@ try {
   };
   // A cold Nuxt dev server re-optimizes dependencies and reloads once: warm it up before asserting (TESTING.md).
   await openTab('setup'); await sleep(6000);
+  // Preload the conversation chunks too. Vite optimizes their editor/terminal imports on first navigation,
+  // reloading the previous route while the deferred navigation is still in progress.
+  await page.goto(`${frontendUrl}/chat?id=${ids.managerRun}`, { waitUntil: 'domcontentloaded' });
+  await page.getByTestId('agent-workspace-surface').waitFor({ timeout: 120000 });
+  await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => undefined);
 
   await kase('MRD-01', 'Setup: the router row and the status of an active router', async () => {
     await openTab('setup');
@@ -241,7 +246,7 @@ try {
     assert(launch.endsWith('Antigravity CLI') && launch.length > 'Antigravity CLI'.length, `router launch shown in the model menu: ${launch}`);
     assert(nativeSelects === 0, `no native select in the router launch row (${nativeSelects})`);
     assert(evidence.observations.setup.switchChecked === 'true', `switch: ${evidence.observations.setup.switchChecked}`);
-    assert(!(await page.locator(tid('model-routing-decisions-inactive-note')).count()), 'no inactive note');
+    assert(await page.getByTestId('model-routing-failure').isVisible() && /router failed/i.test(status), 'active, with latest failed request');
     // autobyteus-771: Model Routing and Auto-approve; the usage-limit switch is gone from the page and the status.
     const switches = await page.locator(`${tid('settings-model-routing-panel')} [role="switch"]`).count();
     const statusNow = (await gql(alpha, '{modelRoutingStatus}')).modelRoutingStatus;
@@ -305,10 +310,10 @@ try {
     await page.locator('[data-request-id="' + failed.requestId + '"] a').click();
     await page.waitForURL(url => url.href.includes(failed.routerRunId));
   });
-  await kase('MRD-03', 'Configuration, Talk, live block precedence, failed save and unavailable model', async () => {
+  await kase('MRD-03', 'Configuration, Talk, live block precedence and failed save', async () => {
     await openTab('runtimes');
     await page.getByTestId('agent-runtimes-now').waitFor();
-    assert(await page.getByRole('tab').count() >= 3 && !await page.getByTestId('model-routing-tab-overview').count(), 'no overview');
+    assert(await page.getByTestId('settings-model-routing-panel').getByRole('tab').count() === 3 && !await page.getByTestId('model-routing-tab-overview').count(), 'no overview');
     await openTab('setup');
     await page.getByTestId('model-routing-open-conversation').click();
     await page.waitForURL(url => url.href.includes(failed.routerRunId));
@@ -447,10 +452,17 @@ try {
   });
 
   await kase('MRD-09', 'Unavailable router model', async () => {
-    await gql(alpha, 'mutation{setModelRouterLaunch(runtimeKind:"antigravity_cli",llmModelIdentifier:"gone-314")}');
+    // Set an offered model, then make it disappear on the next boot. Saving an absent model is refused.
+    const launch = (await gql(alpha, 'mutation($m:String!){setModelRouterLaunch(runtimeKind:"antigravity_cli",llmModelIdentifier:$m)}',
+      { m: ALT })).setModelRouterLaunch;
+    assert(launch.active && !launch.lastFailedRequest, 'launch change clears last failure');
+    await page.goto('about:blank');
+    await stop(alpha.process);
+    alpha.env.AGY_FAKE_EXTRA_MODELS = '';
+    await startNode(alpha);
     await openTab('setup');
     await page.locator('[data-status="MODEL_NOT_OFFERED"]').waitFor();
-    assert((await textOf(tid('model-routing-status'))).includes('gone-314'), 'missing model named');
+    assert((await textOf(tid('model-routing-status'))).includes(ALT), 'missing model named');
     await shot('MRD-09-unavailable');
   });
   await kase('MRD-07', 'No browser errors', async () => { assert(evidence.browserErrors.length === 0, `browser errors: ${evidence.browserErrors.join(' | ')}`); });

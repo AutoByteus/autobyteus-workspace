@@ -22,6 +22,11 @@ export const startSwitchModel = async () => {
       if (requestId) {
         const agent = /^- (.+?) — /m.exec(input)?.[1];
         if (state.hold) await state.hold;
+        if (state.refuseRouter) {
+          res.writeHead(400, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: { message: 'Router fixture refused this request' } }));
+          return;
+        }
         const choice = state.choice ?? { runtime: 'autobyteus', model: state.model, settings: {} };
         call = ['propose_runtime_and_model', { requestId, choices: [
           { agent, ...choice, reason: state.reason },

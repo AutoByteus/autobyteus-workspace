@@ -172,6 +172,7 @@ class ScriptedModel {
       : hasTools && tag ? this.scripts.get(tag)?.shift() : undefined;
     const reply: Reply = step ? step(request) : { text: "OK." };
     if (reply.refused) {
+      await wait(1_500); // Keep the worker card in choosing before the router turn fails.
       res.writeHead(400, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: { message: "Scripted router model refusal" } }));
       return;
@@ -1151,13 +1152,26 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       model.router = () => ({ refused: true });
       stream.send(runId, "CASE:UL-33 Check the report.");
       const ready = await until(() => proposalEvents(stream, runId).find(e => e.status === "ready"), "failed router event");
-      const row = await oneUsage("TURN_FAILED");
+      const records = await usageRequests();
+      expect(records).toHaveLength(1);
+      const row = records[0]!;
+      const routerId = row.routerRunId;
+      const routerHistory = await session.gql("query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id: routerId });
+      const outcomes = routerHistory.agentRunHistoryPage.frames.filter((f: Frame) =>
+        ["TURN_FAILED", "TURN_COMPLETED", "ERROR", "ASSISTANT_COMPLETE"].includes(f.type)).map((f: Frame) =>
+          [f.type, f.payload.turn_id, f.payload.code, f.payload.is_error, f.payload.message?.slice(0, 100)]);
+      const read = await readProposal({ kind: "agent", runId }, runId, ready.turnId);
+      const status = (await session.gql("{modelRoutingStatus}")).modelRoutingStatus;
+      const trace = { outcomes, ready, row, read, lastFailedRequest: status.lastFailedRequest };
+      evidence["UL-33"] = trace;
+      expect(outcomes.some(([type, , code]: string[]) => type === "TURN_FAILED" && code === "LLM_PROVIDER_ERROR")).toBe(true);
+      expect(row, JSON.stringify(trace)).toMatchObject({ outcome: "failed", outcomeReason: {
+        code: "TURN_FAILED", detail: expect.stringContaining("Scripted router model refusal") }, choices: [] });
       expect(ready).toMatchObject({ revision: 2, proposedBy: "agent_history", routerFailure: row.outcomeReason,
         proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel } });
-      const read = await readProposal({ kind: "agent", runId }, runId, ready.turnId);
       expect(read).toMatchObject({ revision: ready.revision, status: "READY", proposal: ready.proposal, routerFailure: row.outcomeReason });
-      expect((await session.gql("{modelRoutingStatus}")).modelRoutingStatus).toMatchObject({ active: true,
-        lastFailedRequest: { requestId: row.requestId, code: "TURN_FAILED" } });
+      expect(status).toMatchObject({ active: true,
+        lastFailedRequest: { requestId: row.requestId, ...row.outcomeReason } });
     } finally {
       model.router = null;
       stream.close();
