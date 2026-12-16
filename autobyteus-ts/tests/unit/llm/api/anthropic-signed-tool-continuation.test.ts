@@ -64,7 +64,7 @@ describe('Anthropic signed tool continuation', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anthropic-signed-turn-'));
     const identity = (turnId: string, requestId: string) => ({ turnId, requestId });
     const render = async (request: RequestPackage) => await new AnthropicPromptRenderer().render(request.outboundMessages) as any[];
-    const nativeTurns = (request: RequestPackage) => request.canonicalMessages.flatMap((message) => {
+    const nativeTurns = (request: RequestPackage) => request.outboundMessages.flatMap((message) => {
       const native = message.metadata?.[PROVIDER_NATIVE_ASSISTANT_TURN_KEY];
       return native === undefined ? [] : [parseAnthropicAssistantTurn(native)];
     });
@@ -90,7 +90,7 @@ describe('Anthropic signed tool continuation', () => {
       const laterRendered = await render(later);
       expect(laterRendered.slice(0, continuationRendered.length)).toEqual(continuationRendered);
       expect(nativeTurns(later)[0]!.blocks).toEqual(signedTurn.blocks);
-      expect(later.canonicalMessages[1]!.reasoning_content).toBe('private synthetic reasoning');
+      expect(memory.getWorkingContextMessages()[1]!.reasoning_content).toBe('private synthetic reasoning');
       memory.restoreLlmRequestRecoverySnapshot(later.recoverySnapshot, { reason: 'retry' } as any);
       expect(parseAnthropicAssistantTurn(memory.getWorkingContextMessages()[1]!.metadata?.[PROVIDER_NATIVE_ASSISTANT_TURN_KEY]).blocks)
         .toEqual(signedTurn.blocks);

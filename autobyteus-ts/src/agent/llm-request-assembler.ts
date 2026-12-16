@@ -24,7 +24,6 @@ export type AcceptedRequestInput = Readonly<{
 }>;
 
 export type RequestPackage = {
-  canonicalMessages: Message[];
   outboundMessages: Message[];
   /** The exact tool schemas to send; they are part of the prefix the request is bound to. */
   tools: ReadonlyArray<Record<string, unknown>>;
@@ -124,7 +123,6 @@ export class LLMRequestAssembler {
       console.warn(`[media-input] ${diagnostic.message}`);
     }
     return {
-      canonicalMessages,
       outboundMessages: sanitized.outboundMessages,
       tools,
       recoverySnapshot,

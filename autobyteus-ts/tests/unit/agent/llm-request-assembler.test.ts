@@ -132,9 +132,8 @@ describe('LLMRequestAssembler', () => {
 
     expect(request.tools).toEqual([]);
     expect(request).not.toHaveProperty('renderedPayload');
-    expect(request.canonicalMessages.map((message) => message.role)).toEqual([MessageRole.SYSTEM, MessageRole.USER]);
-    expect(request.outboundMessages).toEqual(request.canonicalMessages);
-    expect(memoryManager.workingContext.buildMessages()).toEqual(request.canonicalMessages);
+    expect(memoryManager.getWorkingContextMessages().map((message) => message.role)).toEqual([MessageRole.SYSTEM, MessageRole.USER]);
+    expect(request.outboundMessages).toEqual(memoryManager.getWorkingContextMessages());
     expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm).toHaveBeenCalledTimes(2);
     expect(request.recoverySnapshot).toMatchObject({
       turnId: 'turn_0001',
@@ -153,13 +152,14 @@ describe('LLMRequestAssembler', () => {
     const request = await assembler.assembleRequest(
       [{ message: new LLMUserMessage({ content: 'new input' }), rawTraceIds: null }], { turnId: 'turn_0002', requestId: 'turn_0002:llm:1' }, []);
 
-    expect(request.canonicalMessages.map((message) => message.role)).toEqual([
+    const canonical = memoryManager.getWorkingContextMessages();
+    expect(canonical.map((message) => message.role)).toEqual([
       MessageRole.SYSTEM,
       MessageRole.USER,
       MessageRole.USER,
     ]);
-    expect(request.canonicalMessages[1]?.content).toContain('Durable summary');
-    expect(request.canonicalMessages[2]?.content).toBe('new input');
+    expect(canonical[1]?.content).toContain('Durable summary');
+    expect(canonical[2]?.content).toBe('new input');
     expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm).toHaveBeenCalledTimes(2);
     expect(request.recoverySnapshot.workingContext.buildMessages().map(({ content }) => content)).toEqual([
       'System prompt',
@@ -187,8 +187,8 @@ describe('LLMRequestAssembler', () => {
     memoryManager.replaceWorkingContext(compactedHistory);
     const request = await assembler.assembleRequest([], { turnId: 'turn_tool', requestId: 'turn_tool:llm:2' }, []);
 
-    expect(request.canonicalMessages).toEqual(compactedHistory.buildMessages());
-    expect(request.canonicalMessages.map(({ role }) => role)).toEqual([
+    expect(memoryManager.getWorkingContextMessages()).toEqual(compactedHistory.buildMessages());
+    expect(memoryManager.getWorkingContextMessages().map(({ role }) => role)).toEqual([
       MessageRole.SYSTEM,
       MessageRole.ASSISTANT,
       MessageRole.TOOL,
@@ -258,7 +258,7 @@ describe('LLMRequestAssembler', () => {
       expect(rendered[assistantIndex + 2].content).toContain('The user\'s current message is:');
       expect(rendered[assistantIndex + 2].content).toContain('please continue there was a shutdown');
       expect(rendered.at(-1)).toEqual(rendered[assistantIndex + 2]);
-      expect(request.canonicalMessages[assistantIndex + 1]?.tool_payload).toBeInstanceOf(ToolResultPayload);
+      expect(memoryManager.getWorkingContextMessages()[assistantIndex + 1]?.tool_payload).toBeInstanceOf(ToolResultPayload);
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }

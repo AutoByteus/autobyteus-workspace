@@ -118,7 +118,7 @@ describe('read_file media continuation flow (integration)', () => {
       ({ traceType }) => traceType === 'tool_continuation',
     )).toBe(false);
 
-    const currentMessage = request.canonicalMessages.at(-1);
+    const currentMessage = memoryManager.getWorkingContextMessages().at(-1);
     expect(currentMessage?.role).toBe(MessageRole.USER);
     expect(currentMessage?.audio_urls).toEqual([audioPath]);
     expect(currentMessage?.video_urls).toEqual([videoPath]);
