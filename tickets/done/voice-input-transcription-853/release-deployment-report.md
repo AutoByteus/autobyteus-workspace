@@ -45,3 +45,34 @@ Sufficient to finalize when authorized. Checked API-REV-002 proof and underlying
 No operator migration or service deployment. An owner Update carries forward settings and model on the node, defaults to Built-in without sharing. Never move a pushed tag; halt later publications on failure. Fix forward; restoring a prior catalog does not downgrade installed nodes. Keep policy accurate for every reachable version.
 
 **Not eligible for terminal return.** DEC-017 pending founder confirmation via Solution Designer. Repository finalization, release, AC-017/021, checkout refresh and cleanup not complete. Preserve all three worktrees and local branches for resumption. No user checkout changed; R user checkout on unrelated main. Before resuming refetch all targets, integrate any drift and repeat checks by impact. Update release evidence, move the ticket to done before final commit and apply archived action notes only after all app workflows succeed.
+
+## DR-002 — Authorization and ordered publication
+
+Supersedes DR-001's hold. Solution Designer, 2026-12-16, DEC-017 (7589ed187b):
+
+> The founder's word, 2026-12-16, when asked to confirm the steps: "Come on you're the solution designer why are you asking me you make the decisions". He delegated the decision to me, and I authorize all four steps of REQ-021 in this order, per RELEASE.md:
+> 1. Runtime `v0.4.0`, from release/0.4 at b017a890e5. Its build-only run 49797937148 is green.
+> 2. `voice-input-v2.0.0`.
+> 3. The AutoByteus beta, with the merge into `personal` carrying the policy text exactly as in privacy-policy-update.md.
+>    - The version is expected to be `v1.5.19-beta.2`. Recheck the tags, the latest base and the Apple runs right before tagging (DEC-015), and record the chosen version and those checks in the release evidence.
+>    - Verify the policy's blob and raw URLs after the merge.
+> 4. The catalog, last.
+>
+> A failed step stops the later ones (AC-021). This is a beta only, not a stable release.
+
+All three refs re-fetched unchanged after DR-001. No code change since verification. Archived at tickets/done/voice-input-transcription-853 for the workspace merge. No user behavior check required.
+
+### 1. Runtime — published and verified
+
+[Annotated v0.4.0](https://github.com/AutoByteus/autobyteus-voice-runtime/releases/tag/v0.4.0) 659873a2d2e722caa9a504d0772b8458de9c8294 → exact green build-only commit b017a890e5c945b712f79fca2d44b2116e1deebe, [49803677875](https://github.com/AutoByteus/autobyteus-voice-runtime/actions/runs/49803677875) success. All five public assets downloaded anonymously; runtimeVersion 0.4.0, four canonical URLs and all bundle hashes match manifest:
+
+```
+voice-input-runtime-darwin-arm64.tar.gz 10545189c1d8db3a47d2fc1e9bf5d25457c87de7430b86dfc1a5ae25dc6c3f16
+voice-input-runtime-darwin-x64.tar.gz e7a5c608c532dbc921e69e214dbcb2dfd92b53397d5ebd451e6fe947f9b5add7
+voice-input-runtime-linux-x64.tar.gz 10545189c1d8db3a47d2fc1e9bf5d25457c87de7430b86dfc1a5ae25dc6c3f16
+voice-input-runtime-win32-x64.tar.gz 9eb60bbb11f26904f6d2cff11dbc52858ddfea81b81c85e7b07b2f9575cccf34
+```
+
+### 2. Extension — published and verified
+
+X ticket 4c58c8b pushed. Refetched main 0b81a63, merged --no-ff 9de3b3e853862c3e65f23461585dc424a1254deb; parent 2 and exact tree checked separately, secret gate clean, base unchanged before push. Confirmed main. [Annotated voice-input-v2.0.0](https://github.com/AutoByteus/autobyteus-extensions/releases/tag/voice-input-v2.0.0) 81ea70c47eab96c101253358fc1435033b34a648 → that merge, [49804008487](https://github.com/AutoByteus/autobyteus-extensions/actions/runs/49804008487) success. Two assets. Anonymous download SHA-256 6589eb6442f3ba209865ede2f9a7a78804d264145dbead6ba2907b86393dbfd3 matches .sha256; exact four packed files match tag byte-for-byte, no extras. Catalog unchanged (1.0.0).
