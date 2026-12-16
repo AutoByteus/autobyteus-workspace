@@ -1,6 +1,64 @@
 # Code Review Report — autobyteus-853 (Voice Input providers)
 
-## Latest Round: API/E2E Failure-Origin Review (CRR-002)
+## Latest Round: Implementation Re-Review of IR-002 (CRR-003)
+
+- Review Entry Point: `Implementation Review`
+- Current Code Review Revision ID: `CRR-003`
+- Current Review Round: 3
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: IR-002 changes only R `runtime/transcription_server.py` and `tests/test_transcription_server.py` (`4c984bb..b017a89`, one commit, +128/−17). W and X product code are unchanged (handoff commit `e235a0e0d2`). Both prior findings are in that file, and nothing outside it changed.
+- Trigger: `/implementation_engineer` IR-002 handoff
+- Prior Review Round Reviewed: CRR-002 (failure-origin, Fail: CR-853-01, CR-853-02)
+- Implementation evidence:
+  - `evidence/IMP-09-upload-before.log`: the reset reproduced before the fix;
+  - `IMP-10-runtime-after.log`: 25 tests on each of Python 3.9, 3.11 and 3.14;
+  - `IMP-11-runtime-bundle.log`: the real bundle with MLX; the same 10 s WAV gave 200 with the valid key, then 20/20 HTTP 401 with a wrong key and no socket errors, then 200; EOF exit 0.
+- Task size / risk: Large / High (unchanged)
+
+### Prior findings rechecked
+
+| Finding | Status | Verification in the current code |
+| --- | --- | --- |
+| CR-853-01 (Windows: the stdin watcher blocks the library load) | Resolved (source); the Windows run is API/E2E's | `watch_parent` (`transcription_server.py:146-160`): on `nt`, it polls `kernel32.PeekNamedPipe` on fd 0's handle every 100 ms, so no read is ever pending. The poll fails, and `stopped` is set, when the parent's end closes (broken pipe). POSIX keeps `os.read`. The watcher runs for the process's life, so the invariant holds at the first load and at the idle reload. `serve` now returns 0 without binding if stdin ended during load (`:176-177`), besides the existing check before `listening`. Only the standard library is used (`ctypes`, `msvcrt`), so the guard and launchers are unchanged. The regression test `test_import_can_inspect_stdin_on_first_load_and_idle_reload` peeks the pipe from inside `load()` at the first load and after `idle.fire()`; it proves the fix only on win32 (on POSIX the probe is a no-op), so API/E2E's Windows run is the proof. `test_pipe_eof_during_and_after_warm_up` covers EOF during warm-up: no `listening` line, exit 0. |
+| CR-853-02 (a 401 sent before the body is read becomes a reset) | Resolved | `fail(..., unread=)` (`:66-74`) discards an announced in-limit body in ≤ 64 KiB chunks under the existing 30 s socket timeout, then answers. It is used for 401, 404, and the 400 for a missing length or `Transfer-Encoding`. The key is still compared before anything is parsed (`:83`): `recording()` is never called for a refused request, which the test asserts with `parse.assert_not_called()`. An announced body over 25 MB is not drained (413, or 401 first when the key is wrong), as C-3 and F-2 allow; X checks 25 MB before sending. `test_refused_upload_gets_http_error_not_connection_reset` sends a 10 s body in pieces after the headers for 401, 404 and 400 and reads each status. IMP-11 shows 20/20 401s on the real bundle with the same 10 s WAV that reset before. |
+
+### Delta checks
+
+- **Behavior kept:**
+  - An invalid or missing `Content-Length` still ends in 400 (it parses to 0 → `unsupported_audio`).
+  - A negative length drains nothing.
+  - The GET readiness check has no body, so nothing to drain.
+  - The outcomes logged in the request metadata are unchanged.
+- **Windows stdin:** the stdin pipe that C-2 specifies is what X spawns. The PeekNamedPipe watcher would end at once if stdin were not a pipe, which C-2 does not support.
+- **Draining a refused body:** a refused client can make the server read up to 25 MB of input it then throws away, bounded by the same limit and timeout as an authorized upload. This is proportionate, and sharing is off by default.
+- **Structure:**
+  - The drain lives in the one error helper; `unsupported_audio` is a small named helper.
+  - No new module edges. The Python `ast` graph is unchanged from CRR-001 (only standard-library imports were added).
+  - `transcription_server.py` stays under 200 lines.
+  - Not patch-on-patch: the early-error path is reshaped once.
+- **Checks run by this review:** `env -i … python3 -B -m unittest discover -s tests -p 'test_*.py'` at `b017a89`: 25 tests OK on macOS. The code changed since my last run, so a rerun was due.
+
+### Scorecard (CRR-003)
+
+| # | Category | Score | Note |
+| --- | --- | --- | --- |
+| 1 | Runtime Correctness And Behavioral Fidelity | 10 | CR-853-01 and CR-853-02 resolved in the code |
+| 2–10 | (all) | 10 | carried from CRR-001; the delta adds no data, spine, ownership, dependency, interface, file, naming, compatibility or cleanup change |
+| 11 | Tests And API/E2E Readiness | 10 | regression tests added for both findings; Windows proof routed to API/E2E |
+
+Overall 10.0/10. **Decision: Pass.**
+
+### Routing (CRR-003)
+
+- `/api_e2e_engineer`:
+  - DEC-013 API-11 on Windows with the actual launcher, including an idle reload and the lifeline (stdin end during load and after listening), and the `test_transcription_server.py` run on Windows;
+  - API-03 real key rotation, repeated at 10 s;
+  - then the remaining gates.
+- Informational notice to `/implementation_engineer`.
+
+---
+
+## Earlier Round: API/E2E Failure-Origin Review (CRR-002)
 
 - Review Entry Point: `API/E2E Failure-Origin Review`
 - Current Code Review Revision ID: `CRR-002`
@@ -310,15 +368,15 @@ A first W run under `env -i` picked Homebrew Node 25 and failed on `localStorage
 
 ## Latest Authoritative Result
 
-- Review Decision: **Fail** (CRR-002, failure-origin)
-- Review Entry Point: API/E2E Failure-Origin Review
-- Supported Product Scenario Gate: Pass (API-11 and API-03 are supported normal scenarios)
+- Review Decision: **Pass** (CRR-003, IR-002 re-review)
+- Review Entry Point: Implementation Review (Targeted Delta Review)
+- Supported Product Scenario Gate: Pass
 - Material-Premise Gate: Pass
-- Score: not rescored in a failure-origin round. CR-853-01 and CR-853-02 are each High in category 1, so CRR-001's category 1 score of 10 no longer stands.
-- Failure Origin: implementation defects in R `transcription_server.py`:
-  - CR-853-01: on Windows, the stdin watcher blocks the speech library load (not reasonably detectable in review);
-  - CR-853-02: the 401 sent before the body is read reaches the client as a reset (an earlier review gap).
-- Recommended Recipient: `/implementation_engineer`
-- Notes: Local Fix ×2. Then source review, then API/E2E reruns API-11 (Windows, with an idle reload) and API-03 (rotation at 10 s). No releases authorized.
-
-CRR-001's result (Pass, 10.0/10) is superseded by CRR-002 for category 1.
+- Score: 10.0/10; every category 10 (category 1 rescored after CR-853-01/02 were resolved; the others carried from CRR-001)
+- Failure Origin: N/A
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes:
+  - CR-853-01 is resolved in the source; its proof is API/E2E's Windows API-11, including an idle reload and the lifeline.
+  - CR-853-02 is resolved, with real-bundle evidence (IMP-11).
+  - CRR-002's Fail is superseded.
+  - No releases authorized.

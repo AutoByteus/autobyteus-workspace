@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Pass (10.0/10) | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-11, API-03) | Pass | Fail: implementation Local Fix ×2 | CR-853-01, CR-853-02 |
+| CRR-003 | `code-review-report.md` | Implementation Review (Targeted Delta) / IR-002 handoff | Fail (CRR-002) | Pass (10.0/10) | CR-853-01, CR-853-02 resolved |
 
 ## Revision Entries
 
@@ -69,3 +70,31 @@ None. CRR-001 had no findings.
 - Material score or classification changes: CRR-001's category 1 score of 10 is superseded (two Highs). Classification: Local Fix ×2, owned by implementation.
 - Recommended recipient: `/implementation_engineer`
 - Remaining risks or uncertainty: whether the idle reload on Windows loads new native libraries (the fix must hold either way); ASM-003 sizes stay with API/E2E.
+
+### CRR-003 — IR-002 re-review: both runtime fixes resolved, Pass
+
+- Canonical review report updated: `code-review-report.md` (the "Latest Round" section and Latest Authoritative Result)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Targeted Delta Review` (R `4c984bb..b017a89`: `transcription_server.py` and its test only; W and X unchanged)
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (IMP-09–11), CR-853-01, CR-853-02
+- Relevant solution revision IDs: N/A
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-002)
+- Current authoritative result: Pass
+- What changed in the review result and why: the Windows watcher polls `PeekNamedPipe` with no pending read, for the process's whole life, and a stop during load prevents binding. Refused in-limit uploads are drained before the answer, and the key is still checked before any parse. Regression tests were added; the runtime suite passes (25 tests).
+- Supported product scenario / material-premise basis changes: None.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-853-01 | Open (High, category 1) | Resolved in the source; Windows proof pending at API/E2E | IR-002, R `b017a89` | `transcription_server.py:146-160, 176-177`; `test_import_can_inspect_stdin_on_first_load_and_idle_reload` (effective on win32), `test_pipe_eof_during_and_after_warm_up` |
+| CR-853-02 | Open (High, category 1) | Resolved | IR-002, R `b017a89` | `transcription_server.py:66-74, 83`; `test_refused_upload_gets_http_error_not_connection_reset`; IMP-11: 20/20 HTTP 401 on the real bundle |
+
+- New or remaining finding IDs: None
+- Material score or classification changes: category 1 back to 10; overall 10.0
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: the Windows behavior is proven only by API/E2E's DEC-013 run (launcher, idle reload, lifeline).
