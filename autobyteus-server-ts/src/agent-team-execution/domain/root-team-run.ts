@@ -126,7 +126,6 @@ export class RootTeamRun {
     changeNotices: Pick<TeamChangeNoticeSource, "recordChange">;
     /** The host's channel to peer nodes (autobyteus-500 FU-011). */
     remoteChannel: RemoteRunChannelAccess;
-    /** The host's file transfer between nodes (autobyteus-587). */
     /** The node's received files, placed into a member's folder (autobyteus-587). */
     receivedFiles: ReceivedFilesPlacement;
     /** autobyteus-646: a member's automatic runtime switch is validated like a save of that member. */
@@ -349,10 +348,7 @@ export class RootTeamRun {
     return this.delivery.acceptRemoteWorkPacket(input, this.getCoordinatorAgentRunId(), (message, agentRunId, postOptions) => this.executeAgentCommand(agentRunId, { kind: "post_message", message, postOptions }));
   }
 
-  async executeAgentCommand(
-    agentRunId: string,
-    command: TeamMemberExecutionCommand,
-  ): Promise<AgentOperationResult> {
+  async executeAgentCommand(agentRunId: string, command: TeamMemberExecutionCommand): Promise<AgentOperationResult> {
     return this.materializationGate.run(async () => {
       // A member that left takes no new message, only its own approvals and interrupt while it finishes its turn.
       const execution = command.kind === "post_message" ? this.index.getAgent(agentRunId) : this.index.getAgentForOwnCommand(agentRunId);
@@ -360,8 +356,10 @@ export class RootTeamRun {
         return { accepted: false, code: "RUN_NOT_FOUND", message: `AgentRun '${agentRunId}' is not in root '${this.teamRunId}'.` };
       }
       // DS-15: a delegated team run whose Task is closed takes no input (a message or an approval), as base fenced a delegated run.
-      const refusal = command.kind === "interrupt" ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
+      const refusal = command.kind === "interrupt" || command.kind === "stop" ? null : this.options.closedTasks.refusal(createTeamRootExecutionIdentity(this.teamRunId), Boolean(this.tree.delegatedFrom));
       if (refusal) return refusal;
+      // autobyteus-729: a member stop where nothing of that member runs is accepted as it is (explicit, not a refusal).
+      if (command.kind === "stop" && !this.members.isLiveAgent(agentRunId)) return { accepted: true };
       if (command.kind !== "post_message" && !this.members.isLiveAgent(agentRunId)) {
         return { accepted: false, code: RUN_NOT_ACTIVE, message: `AgentRun '${agentRunId}' is shut down in root '${this.teamRunId}'.` };
       }
@@ -493,13 +491,8 @@ export class RootTeamRun {
     }
   }
 
-  private isAdmitting(): boolean {
-    return this.lifecycle === "active" && this.options.rootRun.isActive();
-  }
-
-  private assertAdmitting(): void {
-    if (!this.isAdmitting()) throw new Error(`RootTeamRun '${this.teamRunId}' is not accepting operations.`);
-  }
+  private isAdmitting(): boolean { return this.lifecycle === "active" && this.options.rootRun.isActive(); }
+  private assertAdmitting(): void { if (!this.isAdmitting()) throw new Error(`RootTeamRun '${this.teamRunId}' is not accepting operations.`); }
 
   /** Where a current member keeps its memory, and so its failed turns (autobyteus-83). */
   memberMemoryDirOf(agentRunId: string): string | null { return memberMemoryDirOf(this.index, this.options.memoryLocator, agentRunId); }

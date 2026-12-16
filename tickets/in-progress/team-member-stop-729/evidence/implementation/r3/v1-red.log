@@ -1,0 +1,174 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+ RUN  v4.1.12 <worktree>/autobyteus-server-ts
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": SQLite database "test.db" at "file:<worktree>/autobyteus-server-ts/tests/.tmp/server-data/db/test.db"
+
+Applying migration `20260203074245_init`
+Applying migration `20260208094000_add_external_channel_tables`
+Applying migration `20260209174500_add_channel_message_receipt_turn_id`
+Applying migration `20260209213000_remove_agent_conversation_tables`
+Applying migration `20260210101500_add_agent_avatar`
+Applying migration `20260210192000_add_agent_team_avatar`
+Applying migration `20260211214500_add_sync_columns_and_tombstones`
+Applying migration `20260212070000_remove_workflow_definition`
+Applying migration `20260309103000_add_channel_binding_launch_preset`
+Applying migration `20260310153000_add_channel_binding_team_definition_id`
+Applying migration `20260331102000_remove_channel_bindings_table`
+Applying migration `20260331130000_receipt_lifecycle_and_remove_channel_idempotency`
+Applying migration `20260517090000_add_app_data_migration_records`
+Applying migration `20260624090000_add_token_usage_ledger_events`
+Applying migration `20260625193000_token_usage_component_pricing_explainability`
+Applying migration `20260629120000_add_token_usage_display_fields`
+Applying migration `20260702093000_token_usage_execution_address`
+Applying migration `20260726090000_add_secret_vault`
+Applying migration `20260730090000_add_token_usage_provider_name`
+Applying migration `20260801090000_token_usage_member_display_name`
+Applying migration `20260814090000_team_run_execution_tree_v1`
+Applying migration `20260819090000_add_token_usage_run_records`
+Applying migration `20260820090000_redesign_app_data_migration_summary`
+Applying migration `20260822090000_add_token_usage_analytics`
+Applying migration `20260923130000_add_claude_sdk_usage_state`
+Applying migration `20260924120000_remove_external_channel_tables`
+Applying migration `20261009120000_token_meter_context_readings`
+
+Database reset successful
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260203074245_init/
+    └─ migration.sql
+  └─ 20260208094000_add_external_channel_tables/
+    └─ migration.sql
+  └─ 20260209174500_add_channel_message_receipt_turn_id/
+    └─ migration.sql
+  └─ 20260209213000_remove_agent_conversation_tables/
+    └─ migration.sql
+  └─ 20260210101500_add_agent_avatar/
+    └─ migration.sql
+  └─ 20260210192000_add_agent_team_avatar/
+    └─ migration.sql
+  └─ 20260211214500_add_sync_columns_and_tombstones/
+    └─ migration.sql
+  └─ 20260212070000_remove_workflow_definition/
+    └─ migration.sql
+  └─ 20260309103000_add_channel_binding_launch_preset/
+    └─ migration.sql
+  └─ 20260310153000_add_channel_binding_team_definition_id/
+    └─ migration.sql
+  └─ 20260331102000_remove_channel_bindings_table/
+    └─ migration.sql
+  └─ 20260331130000_receipt_lifecycle_and_remove_channel_idempotency/
+    └─ migration.sql
+  └─ 20260517090000_add_app_data_migration_records/
+    └─ migration.sql
+  └─ 20260624090000_add_token_usage_ledger_events/
+    └─ migration.sql
+  └─ 20260625193000_token_usage_component_pricing_explainability/
+    └─ migration.sql
+  └─ 20260629120000_add_token_usage_display_fields/
+    └─ migration.sql
+  └─ 20260702093000_token_usage_execution_address/
+    └─ migration.sql
+  └─ 20260726090000_add_secret_vault/
+    └─ migration.sql
+  └─ 20260730090000_add_token_usage_provider_name/
+    └─ migration.sql
+  └─ 20260801090000_token_usage_member_display_name/
+    └─ migration.sql
+  └─ 20260814090000_team_run_execution_tree_v1/
+    └─ migration.sql
+  └─ 20260819090000_add_token_usage_run_records/
+    └─ migration.sql
+  └─ 20260820090000_redesign_app_data_migration_summary/
+    └─ migration.sql
+  └─ 20260822090000_add_token_usage_analytics/
+    └─ migration.sql
+  └─ 20260923130000_add_claude_sdk_usage_state/
+    └─ migration.sql
+  └─ 20260924120000_remove_external_channel_tables/
+    └─ migration.sql
+  └─ 20261009120000_token_meter_context_readings/
+    └─ migration.sql
+
+stdout | tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts
+AgentFactory (Singleton) initialized.
+
+(node:36740) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts (45 tests | 1 failed | 42 skipped) 18ms
+     ↓ prepares and publishes one root-neutral configured Agent under agent_team
+     ↓ prepares and publishes one root-neutral configured Agent under agent_org
+     ↓ rejects identity, physical scope, and sender-bound context mismatches
+     ↓ an accepted packet is never a member input row on the shared autobyteus handle: its notice shows instead
+     ↓ an accepted packet is never a member input row on the shared claude_agent_sdk handle: its notice shows instead
+     ↓ an accepted packet is never a member input row on the shared codex_app_server handle: its notice shows instead
+     ↓ an accepted packet is never a member input row on the shared antigravity_cli handle: its notice shows instead
+     ↓ an accepted packet is never a member input row on the shared grok_build handle: its notice shows instead
+     ↓ an accepted packet is never a member input row on the shared deepseek_harness handle: its notice shows instead
+     ↓ N-12: a restored member starts on the notice and reserves nothing before it; the options pass through
+     ↓ publishes no member_input for a platform notice: the run's own system notice shows it
+     ↓ N-14: a normal member input that gains a platform preface inside the run still shows as member_input
+     ↓ postMessage: a start failure returns AGENT_RUN_ACTIVATION_FAILED naming the cause, shows error and emits exactly one conversation card
+     ↓ reserveInput: a start failure returns AGENT_RUN_ACTIVATION_FAILED naming the cause, shows error and emits exactly one conversation card
+     ↓ postMessage: input closed during the start is not accepting input, with no error status and no card
+     ↓ reserveInput: input closed during the start is not accepting input, with no error status and no card
+     ↓ postMessage: a closed-input outcome never withdraws an existing error status
+     ↓ reserveInput: a closed-input outcome never withdraws an existing error status
+     ↓ postMessage: a failure while the run is live is rethrown
+     ↓ reserveInput: a failure while the run is live is rethrown
+     ↓ names the underlying cause when a start fails after its binding was committed durably
+     ↓ G-5 (a, f): a member whose saved model its runtime no longer offers is refused with the readiness card; no runtime starts
+     ↓ G-5 R2 (SR-015): a member whose agent no longer exists skips the model check; its start reaches the existing not-found answer
+     ↓ G-5 (c, d): a member whose stored model is offered starts as before
+     ↓ G-5 (c, d): a member whose stored model is list_unreadable starts as before
+     ↓ presents readiness_failure as the member's runtime ERROR card through an explicit adapter branch
+     ↓ plans later readiness from the committed binding, not the constructor's null binding
+     ↓ marks publication failure after durability indeterminate and never repeats candidate preparation
+     ↓ CR-461-061: a kept failed start whose cleanup was confirmed is quiet, so the member's team can idle-shut-down; a quarantined cleanup is not
+     ↓ retains cleanup quarantine as nonretryable even on a definite root rejection
+     ↓ terminates a published run through the AgentRunManager as before
+     ↓ completes termination of a run the manager no longer publishes and disposes the handle
+     ↓ completes quiescent termination of a stale run
+     ↓ accepts the root-shutdown fence for a stale run and never re-activates it afterwards
+     ↓ fences a published run through the run as before
+     ↓ surfaces a stale-discovery cleanup failure once, then completes on retry
+     ↓ resumes the persisted external conversation in a fresh-created Org instead of rejecting it
+     ↓ switches to restore after a fresh publication
+     ↓ retries the previous runtime's release on the next work after it throws once (AC-006)
+     ↓ retries the previous runtime's release on the next work after it is not accepted once (AC-006)
+     ↓ keeps the constructor mode when the first activation fails
+     ✓ interrupts and releases with input open; the next activation restores on the replaced selection 4ms
+     × publishes the member's offline status once its runtime is released (autobyteus-729 V-1); a stopped member publishes nothing 5ms
+     ✓ holds an activation behind the fence and runs it afterwards on the new model 7ms
+     ↓ runs the fenced operation after awaiting a failed, retained activation once (no spin)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts > ConfiguredAgentExecutionHandle user Stop and selection (DS-001, DS-002, AR-001) > publishes the member's offline status once its runtime is released (autobyteus-729 V-1); a stopped member publishes nothing
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/agent-collaboration/collaboration/configured-agent-execution-handle.test.ts:548:22
+    546|     await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.…
+    547|     const statuses = fixture.publishAgentEvent.mock.calls.filter(([, e…
+    548|     expect(statuses).toHaveLength(1);
+       |                      ^
+    549|     expect(statuses[0]![1]).toMatchObject({ kind: "status_overlay", sn…
+    550|     fixture.publishAgentEvent.mockClear();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 42 skipped (45)
+   Start at  10:20:27
+   Duration  3.77s (transform 2.43s, setup 110ms, import 3.25s, tests 18ms, environment 0ms)
+

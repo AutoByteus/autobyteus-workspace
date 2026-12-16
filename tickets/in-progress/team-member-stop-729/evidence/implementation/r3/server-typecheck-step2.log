@@ -1,0 +1,62 @@
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-server-ts@0.1.1 pretypecheck <worktree>/autobyteus-server-ts
+> pnpm prepare:source
+
+
+> autobyteus-server-ts@0.1.1 prepare:source <worktree>/autobyteus-server-ts
+> pnpm prepare:shared && pnpm exec prisma generate --schema ./prisma/schema.prisma
+
+
+> autobyteus-server-ts@0.1.1 prepare:shared <worktree>/autobyteus-server-ts
+> pnpm -C .. --filter autobyteus-ts --filter @autobyteus/application-sdk-contracts --filter @autobyteus/application-backend-sdk build
+
+Scope: 3 of 14 workspace projects
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-application-sdk-contracts build$ tsc -p tsconfig.build.json
+autobyteus-application-sdk-contracts build: Done
+autobyteus-ts build: [verify:runtime-deps] OK
+autobyteus-ts build: Done
+autobyteus-application-backend-sdk build$ tsc -p tsconfig.build.json
+autobyteus-application-backend-sdk build: Done
+Prisma schema loaded from prisma/schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to ./../node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/@prisma/client in 136ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Curious about the SQL queries Prisma ORM generates? Optimize helps you enhance your visibility: https://pris.ly/tip-2-optimize
+
+
+> autobyteus-server-ts@0.1.1 typecheck <worktree>/autobyteus-server-ts
+> node ./scripts/typecheck.mjs
+
+[typecheck] server src (tsconfig.build.json): 3 errors, exit 2, 9.5s
+[typecheck] server tests (tsconfig.tests.json): 852 errors, exit 2, 31.2s
+
+Production files must have no type errors:
+src/agent-org-execution/container/live-agent-org-container.ts(169,48): error TS2339: Property 'invocationId' does not exist on type 'Readonly<{ kind: "approve_tool"; invocationId: string; approved: boolean; reason: string | null; }> | Readonly<{ kind: "stop"; }>'.
+  Property 'invocationId' does not exist on type 'Readonly<{ kind: "stop"; }>'.
+src/agent-org-execution/container/live-agent-org-container.ts(169,70): error TS2339: Property 'approved' does not exist on type 'Readonly<{ kind: "approve_tool"; invocationId: string; approved: boolean; reason: string | null; }> | Readonly<{ kind: "stop"; }>'.
+  Property 'approved' does not exist on type 'Readonly<{ kind: "stop"; }>'.
+src/agent-org-execution/container/live-agent-org-container.ts(169,88): error TS2339: Property 'reason' does not exist on type 'Readonly<{ kind: "approve_tool"; invocationId: string; approved: boolean; reason: string | null; }> | Readonly<{ kind: "stop"; }>'.
+  Property 'reason' does not exist on type 'Readonly<{ kind: "stop"; }>'.
+src/agent-org-execution/container/live-agent-org-container.ts(169,48): error TS2339: Property 'invocationId' does not exist on type 'Readonly<{ kind: "approve_tool"; invocationId: string; approved: boolean; reason: string | null; }> | Readonly<{ kind: "stop"; }>'.
+  Property 'invocationId' does not exist on type 'Readonly<{ kind: "stop"; }>'.
+src/agent-org-execution/container/live-agent-org-container.ts(169,70): error TS2339: Property 'approved' does not exist on type 'Readonly<{ kind: "approve_tool"; invocationId: string; approved: boolean; reason: string | null; }> | Readonly<{ kind: "stop"; }>'.
+  Property 'approved' does not exist on type 'Readonly<{ kind: "stop"; }>'.
+src/agent-org-execution/container/live-agent-org-container.ts(169,88): error TS2339: Property 'reason' does not exist on type 'Readonly<{ kind: "approve_tool"; invocationId: string; approved: boolean; reason: string | null; }> | Readonly<{ kind: "stop"; }>'.
+  Property 'reason' does not exist on type 'Readonly<{ kind: "stop"; }>'.
+
+Test files above their baseline count:
+tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts(60,177): error TS2322: Type '() => AgentOperationResult | null' is not assignable to type '(run: RootExecutionIdentity, delegated?: boolean) => Readonly<{ accepted: false; code: "TASK_AGENT_RESOURCE_CLOSED" | "TASK_AGENT_RESOURCES_UNAVAILABLE"; message: string; }> | null'.
+  Type 'AgentOperationResult | null' is not assignable to type 'Readonly<{ accepted: false; code: "TASK_AGENT_RESOURCE_CLOSED" | "TASK_AGENT_RESOURCES_UNAVAILABLE"; message: string; }> | null'.
+    Type 'AgentOperationResult' is not assignable to type 'Readonly<{ accepted: false; code: "TASK_AGENT_RESOURCE_CLOSED" | "TASK_AGENT_RESOURCES_UNAVAILABLE"; message: string; }>'.
+      Types of property 'accepted' are incompatible.
+        Type 'boolean' is not assignable to type 'false'.
+tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts(67,5): error TS2322: Type 'Mock<Procedure | Constructable> | undefined' is not assignable to type '((ending: TeamRunEnding) => void) | undefined'.
+  Type 'MockInstance<Procedure | Constructable> & (new (...args: any[]) => any) & {}' is not assignable to type '((ending: TeamRunEnding) => void) | undefined'.
+[typecheck] more errors than the baseline: tests/unit/agent-team-execution/teams/root-team-run-termination.test.ts (2, baseline 1)
+[typecheck] production errors: 6; test-file errors: 849 in 275 files (baseline 848 in 275 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.

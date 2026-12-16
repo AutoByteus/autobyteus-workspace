@@ -1,5 +1,6 @@
 import { applicationErrorText } from "autobyteus-ts/secrets/key-problem.js";
 import type { RunIdleShutdownPreparation } from "../../agent-execution/domain/run-idle-shutdown-preparation.js";
+import { RUN_NOT_ACTIVE, type AgentOperationResult } from "../../agent-execution/domain/agent-operation-result.js";
 import type { PeerRunOf } from "../../agent-collaboration/execution/remote/peer-runs.js";
 import type { TeamRunCopiedFrom } from "../domain/team-run-execution-tree.js";
 import type { ContainedIn } from "../../agent-collaboration/domain/contained-in.js";
@@ -335,6 +336,18 @@ export class TeamRunService {
       if (result.accepted) await this.catalog.recordTeamRunTerminated({ teamRunId: normalized });
       return result.accepted;
     } };
+  }
+  /**
+   * autobyteus-729 (REQ-002, DS-001): the user's stop of one member of a Team run (a Team he started or a Team copy) live on
+   * this node, in its root's gate; the Team and its other members keep running. An application's Team is refused (its host
+   * owns its runs, as `terminateTeamRun`); a Team run not live here: `RUN_NOT_ACTIVE`, never a restore.
+   */
+  async stopTeamRunMember(teamRunId: string, memberRunId: string): Promise<AgentOperationResult> {
+    const normalized = required(teamRunId, "teamRunId");
+    if (await this.applicationRunOf(normalized)) throw new RunOwnedByApplicationError(normalized, "it belongs to an application's team");
+    const root = this.getActiveTeamRun(normalized);
+    if (!root) return { accepted: false, code: RUN_NOT_ACTIVE, message: "its team is not running" };
+    return root.executeAgentCommand(required(memberRunId, "memberRunId"), { kind: "stop" });
   }
   /** DS-5 (contract T-1, `model.py` `stop`; CR-461-001): as `AgentRunService.stopForTaskClosure`, for a team run. */
   async stopForTaskClosure(teamRunId: string, stillClosed: () => boolean): Promise<"stopped" | "kept_open" | "not_stopped"> {

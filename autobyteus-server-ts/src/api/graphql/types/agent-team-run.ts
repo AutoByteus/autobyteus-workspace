@@ -51,6 +51,20 @@ export class TerminateAgentTeamRunResult {
   code?: string | null;
 }
 
+/** autobyteus-729: the stop of one member of a live Team run; `message` is the node's reason when it did not stop. */
+@ObjectType()
+export class StopTeamRunMemberResult {
+  @Field(() => Boolean)
+  success!: boolean;
+
+  @Field(() => String)
+  message!: string;
+
+  /** `RUN_NOT_FOUND`, `RUN_NOT_ACTIVE`, `RUN_OWNED_BY_APPLICATION`, or the member's release code. */
+  @Field(() => String, { nullable: true })
+  code?: string | null;
+}
+
 @InputType()
 export class TeamMemberConfigInput {
   @Field(() => String)
@@ -208,6 +222,24 @@ export class AgentTeamRunResolver {
       if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
       logger.error(`Error terminating agent team run with ID ${teamRunId}: ${String(error)}`);
       return { success: false, message: String(error) };
+    }
+  }
+
+  /** autobyteus-729 (REQ-002): stops one member of a live Team run; the Team and its other members keep running. */
+  @Mutation(() => StopTeamRunMemberResult)
+  async stopTeamRunMember(
+    @Arg("teamRunId", () => String) teamRunId: string,
+    @Arg("memberRunId", () => String) memberRunId: string,
+  ): Promise<StopTeamRunMemberResult> {
+    try {
+      const result = await this.teamRunService.stopTeamRunMember(teamRunId, memberRunId);
+      return result.accepted
+        ? { success: true, message: "Stopped.", code: null }
+        : { success: false, message: result.message ?? "the node did not stop it", code: result.code ?? null };
+    } catch (error) {
+      if (error instanceof RunOwnedByApplicationError) return { success: false, message: error.message, code: error.code };
+      logger.error(`Error stopping member ${memberRunId} of team run ${teamRunId}: ${String(error)}`);
+      return { success: false, message: error instanceof Error ? error.message : String(error), code: null };
     }
   }
 

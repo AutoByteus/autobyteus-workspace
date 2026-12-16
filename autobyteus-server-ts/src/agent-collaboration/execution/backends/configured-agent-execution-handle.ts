@@ -233,10 +233,16 @@ export class ConfiguredAgentExecutionHandle implements RetainedAgentExecutionCon
   }
 
 
-  /** User Stop (DS-002): interrupt, then release the exact runtime with input left open (restorable). */
+  /**
+   * User Stop (DS-002): interrupt, then release the exact runtime with input left open (restorable). A member that had a
+   * runtime then reads `offline` and says so on its stream (autobyteus-729 V-1: the release itself publishes nothing).
+   */
   async releaseRuntimeForUserStop(): Promise<AgentOperationResult> {
+    const hadRuntime = Boolean(this.agentRun || this.activationOperation);
     if (this.agentRun?.isActive()) await this.agentRun.interrupt().catch(() => undefined);
-    return this.releaseRuntime(false);
+    const result = await this.releaseRuntime(false);
+    if (result.accepted && hadRuntime) this.options.callbacks.publishAgentEvent(this.identity, { kind: "status_overlay", snapshot: this.getStatusSnapshot() });
+    return result;
   }
 
   replaceSelection(selection: ConfiguredAgentSelection): void {

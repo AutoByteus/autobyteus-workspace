@@ -18,7 +18,7 @@ import { ConfiguredAgentExecutionRegistry } from "./registries/configured-agent-
 import { FlatTeamAgentExecutionHandle } from "./flat-team-agent-execution-handle.js";
 import { FlatTeamMemberConfigResolver } from "./registries/flat-team-member-config-resolver.js";
 import type { FrozenTeamRunTerminationScope } from "../domain/frozen-team-run-termination-scope.js";
-import type { TeamMemberSwitchControl } from "../backends/team-run-backend.js";
+import type { TeamMemberControl } from "../backends/team-run-backend.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import { turnFailedOf } from "../../agent-execution/turn-failures/turn-failure-records.js";
 import { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
@@ -133,6 +133,8 @@ export class FlatTeamExecutionManager {
       case "post_message": return handle.postMessage(command.message, command.postOptions);
       case "approve_tool": return handle.approveToolInvocation(command.invocationId, command.approved, command.reason);
       case "interrupt": return handle.interrupt();
+      // autobyteus-729: a member already stopped is accepted as it is; otherwise the user's stop of that one member.
+      case "stop": return handle.isStopped() ? { accepted: true } : handle.releaseRuntimeForUserStop();
     }
   }
 
@@ -144,8 +146,8 @@ export class FlatTeamExecutionManager {
     return handle.getOrCreateAgentRun();
   }
 
-  /** A direct member's handle as its switch control (autobyteus-646 R-1); null when it is not a direct member. */
-  directAgentControl(agentRunId: string): TeamMemberSwitchControl | null {
+  /** A direct member's handle as its control (the switch, autobyteus-646 R-1; the live Save, 729); null when it is not a direct member. */
+  directAgentControl(agentRunId: string): TeamMemberControl | null {
     this.assertActive();
     return this.getDirectAgent(agentRunId);
   }

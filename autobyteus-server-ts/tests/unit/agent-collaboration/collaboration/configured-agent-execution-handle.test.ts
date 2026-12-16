@@ -552,6 +552,19 @@ describe("ConfiguredAgentExecutionHandle user Stop and selection (DS-001, DS-002
     expect(restored).not.toContain("\"model\"");
   });
 
+  it("publishes the member's offline status once its runtime is released (autobyteus-729 V-1); a stopped member publishes nothing", async () => {
+    const fixture = build("agent_team", RuntimeKind.AUTOBYTEUS);
+    await fixture.handle.getOrCreateAgentRun();
+    fixture.publishAgentEvent.mockClear();
+    await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.toMatchObject({ accepted: true });
+    const statuses = fixture.publishAgentEvent.mock.calls.filter(([, event]) => event.kind === "status_overlay");
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]![1]).toMatchObject({ kind: "status_overlay", snapshot: { details: { status: "offline" } } });
+    fixture.publishAgentEvent.mockClear();
+    await expect(fixture.handle.releaseRuntimeForUserStop()).resolves.toMatchObject({ accepted: true });
+    expect(fixture.publishAgentEvent).not.toHaveBeenCalled();
+  });
+
   it("holds an activation behind the fence and runs it afterwards on the new model", async () => {
     const fixture = build("agent_team", RuntimeKind.AUTOBYTEUS);
     let release!: () => void;
