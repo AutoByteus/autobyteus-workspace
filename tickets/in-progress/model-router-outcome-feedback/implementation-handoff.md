@@ -1,5 +1,5 @@
 # Implementation Handoff — autobyteus-314
-Worktree model-router-outcome-feedback, codex/model-router-outcome-feedback from d3474a7b99. IR-001. Large / High.
+Worktree model-router-outcome-feedback, codex/model-router-outcome-feedback from d3474a7b99. IR-002. Large / High. Current result and checks: IR-002 at the end; IR-001 retained as the baseline.
 
 ## Upstream artifact package and classification
 Initial implementation IR-001 (implementation-revision-record.md), SR-013, ARCH-REV-002 Pass. Prior CRR / API-REV / DR: N/A. No rework trigger. Architecture lows AR-008 and AR-009 handled below.
@@ -7,7 +7,7 @@ Initial implementation IR-001 (implementation-revision-record.md), SR-013, ARCH-
 - Design-spec “Task Size And Architectural Risk”: Large / High confirmed. Scope includes a startup deletion, live launch checks, owner Stop/switch, durable request telemetry and both stream contracts and UI. Code Review route; direct-route self-review N/A. No requirement or design escalation.
 - Source: d3474a7b99..5bed69f981. 4d4207fb50 implementation, 4293d02a5f isolates shared web state after cycle check, f8a062e324 refreshes dependent Team stream declarations, 5bed69f981 adds AC-010/018 regressions. No base merge, release or delivery. Unrelated draft docs remain with their author.
 
-## Current implementation summary and reviewed behavior trace
+## IR-001 implementation summary and reviewed behavior trace
 | UC / acceptance | Production path and outcome |
 |---|---|
 | UC-001, 012 / AC-010, 013, 021 | UsageLimitListener → SwitchProposals or automatic switch → FallbackChooser. Exclude the failed runtime/model even without a reported limit, from router validation, agent history and node fallback. The person's picker still has a safe suggestion on other failures. Live provider confirmation downstream. |
@@ -71,3 +71,26 @@ Used the Product UI spec and adjacent existing Model Routing setup, runtime list
 - Web tests/e2e: llm-providers/model-routing-decisions-probe.mjs, fixtures/switch-settings-model.mjs, settings/switch-settings-cases.mjs, phone/mobile-delegation-card-cases.mjs. Exercise three tabs, filters and page cursors across >40 days, live inactivity precedence, See, Router conversation, unavailable model and failed save, EN/zh-CN; no View decision or special automatic marker.
 - Verify ASM-001 with a real stored router run: change launch with and without routing on, active process stopped, pending handover, restoration through Talk/next request, rapid second change starts fresh. Verify nonpolling card and picker on agent, Team/Org member, second screen and reload, continuation during routing, restart, and SDK wait cap. If the listener fails before creating a state an early card may remain choosing until reload (reviewed residual). A quick second change may replace the run by design.
 - AC-021: API/E2E reads live limits first with test vault only; if none blocked, mark Not Tested per requirement and retain simulated cases. Otherwise use the decided Sonnet 5.5 router, blocked source and Grok target. All server starts env -i allowlist, synthetic data only. Do not exercise against the user's app data. No release without founder direction.
+
+## IR-002 test impact plan (before implementation)
+SR-015 / ARCH-REV-003, CRR-003 Design Impact on API-REV-002 F-314-02, UL-33. Same Large / High. Observed the native diagnostic-error mismatch in evidence/API-03-router-failure.log. AC-014, 017, 026: llm-providers + agent execution, streaming and runtime-switch. Search for new ModelRouter, postUserMessage, subscribeToEvents, TURN_FAILED, turn_associated and SWITCH_PROPOSAL_UPDATED in server tests, contract tests and mirrors. Update the two fake runs in model-router and runtime-switch-request; keep the lifecycle and real-agent cases and deadline/queue tests. Add a red/green regression for a carrying turn failure followed by completed, unrelated events, cleanup and delayed terminal queue release. CR-001 doc corrections: shared/Team contracts, mirrors and collaboration comments; regenerate presentation dist, recheck contract tests. No change to the shared lifecycle or E2E probes. API/E2E owns UL-33.
+
+### IR-002 current result and behavior trace (supersedes IR-001 where noted)
+- Rework for CRR-003 Design Impact on API-REV-002 F-314-02 (UL-33), following SR-015 and ARCH-REV-003 Pass. Also addressed CRR-001 CR-001 Low. See handoff-architecture-review-sr015.md, design-spec.md §§ codes/ownership/validation, investigation-notes.md I-23, architecture-review-revision-record.md round 3, code-review-report.md and api-e2e-execution-coverage-report.md. SR-014, D-25/D-26 unchanged; DR N/A.
+- Large / High confirmed for the whole ticket (shared delivery boundaries and persisted outcomes), targeted Code Review requested. No new design gap. Source delta 6413b2f3e4..deeecc976c; no base merge. Endpoint ownership and selected scenarios unchanged except the failure fact's source. No data migration, format change or compatibility path in this revision. No added dependency on event processors, no lifecycle edits (FU-005), no size pressure.
+- UC-001, 002, 004, 006, 016 / AC-014, 017, 026: ModelRouter.send subscribes before posting. The input's forwarded or turn_associated identifies the turn. readTurnFailedPayload itself checks AgentRunEventType.TURN_FAILED; no second event discriminator. The matching canonical event synchronously settles the session with the same code and bounded provider detail as lifecycle failed. Outcome settlement removes the subscription, including timeout/cancel. Only the input terminal fact releases the carrying turn to the queue. An unrelated turn, repeated failure or later completed cannot change the first outcome. A silent completed input still means NO_ANSWER; interrupted/cancelled still STOPPED. Existing request log, status, chooser and live card use that result.
+- CR-001: restored TURN_FAILED documentation, documented the revisioned suggestion in the run event, presentation schema and mirrors, rebuilt tracked output and corrected both article typos. No changed web rendering, interaction, wire fields or control flow in these comments. Frontend delta check: no independent visual change; reuse IMP-09 failure state and IMP-05/06 component checks. Connected proof of the specific provider message belongs to UL-33.
+- Remaining assumption: the turn is associated before its failure event, as in the serialized native batches verified by ARCH-REV-003. Without an association, do not claim a different turn's error; the lifecycle fallback stands.
+
+### IR-002 checks run
+Same OS and prepared workspace as IR-001, disposable allowlisted test environment, one worker. Exact selectors, commits and results in evidence/.
+| ID | Command / area | Commit | Result and proof |
+|---|---|---|---|
+| IMP-16 | vitest -t UL-33 or forwarded-turn regression | 6413b2f3e4 + new unit fixtures only | Expected red 2/2; NO_ANSWER with null detail, session still open at failure (IMP-16-r2red.log) |
+| IMP-17 | router, collaborators, standalone/member mapping (includes both regressions) | deeecc976c | Pass 228 tests / 28 files; synchronous match, unrelated failures, cleanup on settlement and timeout, queue and status, existing MR-09 and NO_ANSWER (IMP-17-r2green.log) |
+| IMP-18 | server type gate, prepared tree | deeecc976c | Pass 0 production / 848 baseline test diagnostics (IMP-18-r2typeServer.log) |
+| IMP-19 | web type gate, prepared tree | deeecc976c | Pass 0 production / 85 baseline test diagnostics (IMP-19-r2typeWeb.log) |
+| IMP-20 | serial check:contract-dist, DTO tests, catalog, licensing, hygiene | deeecc976c | Pass 3 matched builds, 12 + 31 + 40 tests, 3656 files catalogued (IMP-20-r2dist.log) |
+| IMP-21 | check:module-cycles --ticket | deeecc976c | Pass 0 new pairs, target origin/personal 5063272bc2, base d3474a7b99; three unchanged review dispositions as IMP-14 (IMP-21-r2cycles.log) |
+
+Next: targeted delta review, then API/E2E rebuilds and reruns UL-33 first (controlled native 400; one request, card, event and lastFailedRequest agree), plus failure vs silence, cancellation and AGY regression and outstanding connected cases per API-REV-002. No own E2E verdict. API-02 owner evidence already passed. AC-021 is Not Tested under D-25 when only a native model is blocked (FU-004). Fresh packaging remains a pre-merge requirement per D-26. No release.
