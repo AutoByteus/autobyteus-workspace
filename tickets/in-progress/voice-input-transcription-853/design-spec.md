@@ -983,6 +983,10 @@ The brief as sent (kept for the record):
 - **Keys:** for tests against a real service, only through the test vault (`AUTOBYTEUS_TEST_VAULT`), never `.env` or the environment.
 - **Developing Voice Input against an unreleased runtime:** `AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL`.
 - **Load:** follow the founder's load rule on this Mac: one heavy run at a time.
+- **SR-007 copy change (DEC-014), overriding the UI spec's size wording:** every shown size says "up to 1.8 GB" instead of "about 1.8 GB":
+  - catalog and `extension.json` description: "Dictate instead of typing, with built-in transcription (up to 1.8 GB, downloaded once) or another server." / "用说话代替打字。可使用内置转写（需一次性下载，最多约 1.8 GB）或其他服务器。";
+  - Built-in's line: "AutoByteus Transcription Server. Downloads up to 1.8 GB once." / "AutoByteus 转写服务器。需一次性下载，最多约 1.8 GB。";
+  - C-4 `preparing`: "Downloading the transcription server and speech model, up to 1.8 GB. This happens once and takes a few minutes." / page Chinese "正在下载转写服务器和语音模型，最多约 1.8 GB。仅需一次，需要几分钟。".
 - **From ARCH-REV-004 (residual risks for implementation):**
   - `msvcrt.locking` gives up after about 10 s, so on win32 the guard waits in its own loop (retry until it gets the lock, or until stdin closes).
   - The launcher runs the environment bootstrap (`pip`) only inside the guard for `prepare`, never before it; `serve` and `serve-http` keep today's order.

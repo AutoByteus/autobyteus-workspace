@@ -132,3 +132,10 @@
 - **UI revision 3 finalized (2026-12-16):** `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md`, 43 visual references; design commit `e5445b76`, approval `52545f69`, `personal` head `e96a787f`. Unchanged from what was found consistent. The UI is final; one complete architecture review request follows.
 - **ARCH-REV-004 (2026-12-16): Pass, 10/10.** AR-004 resolved; SR-006's rename and UI revision 3 verified against the contract. The reviewer held the implementation handoff until the founder approves the design. Residual notes are in the design's Guidance For Implementation; REQ-002 and UC-003 now use the word "Built-in" (wording only).
 - **Design approved (2026-12-16):** the founder, 2026-12-16: "you understand the whole like flow, right? … if you think it's consistent and logical and then if you review past then it's a past for me as well. If you have feedback … you should ask … [the] designer to continue to update and until you feel like, okay, it's complete, it's reviewed." I found no remaining feedback: the page already shows "Downloads about 1.8 GB once." under the dropdown before Download is pressed, so the button keeps its label. Handed to `/implementation_engineer`. Releases are not authorized.
+
+### SR-007: the download size wording (ASM-003 measured)
+
+- **Trigger:** API/E2E's ASM-003 measurement (2026-12-16): linux-x64 934,275,090 bytes on disk (about 1.25 GB received), win32-x64 800,855,929 bytes; darwin-arm64 about 1.8 GB. Windows is more than half below "about 1.8 GB", the threshold ASM-003 set.
+- **Change (DEC-014):** "about 1.8 GB" becomes "up to 1.8 GB" in the catalog description, Built-in's line and the `preparing` message, in both languages. No field, behavior or requirement changes; a copy change over the approved UI spec, decided under the founder's standing word on design (the Product Team is told for its record).
+- **Also (DEC-013):** the Mac Docker path is accepted by equivalence while the founder's answer on throwaway containers is open.
+

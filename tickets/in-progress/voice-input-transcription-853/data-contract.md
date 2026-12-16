@@ -209,7 +209,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
   | --- | --- | --- | --- | --- |
   | none chosen | `notReady` | false | `{code:"none-chosen"}` | "Choose a transcription provider." |
   | none chosen, and this computer has no build (SR-005, F3) | `notReady` | false | `{code:"enter-server"}` | "Enter the address of a transcription server." |
-  | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes." |
+  | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Downloading the transcription server and speech model, up to 1.8 GB. This happens once and takes a few minutes." |
   | this computer, preparation failed | `notReady` | false | `{code:"prepare-failed"}` | "The download did not finish: <the reason>." |
   | this computer, starting (also after a sharing change or a new key) | `gettingReady` | true | `{code:"loading"}` | "Getting ready: the speech model is loading." (1.0.0's rule: the first dictation waits for `listening`) |
   | this computer, listening | `ready` | true | `{code:"ready-here"}` | "Recordings are transcribed on this node." |
@@ -291,7 +291,7 @@ The page never receives a key except from `revealApiKey`. Saving an endpoint wit
   "contractVersion": 1,
   "offeredOn": "every-node",
   "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64"],
-  "description": "Dictate instead of typing, with built-in transcription (about 1.8 GB, downloaded once) or another server."
+  "description": "Dictate instead of typing, with built-in transcription (up to 1.8 GB, downloaded once) or another server."
 }
 ```
 
