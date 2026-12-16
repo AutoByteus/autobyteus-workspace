@@ -1,0 +1,69 @@
+API-11 • 16 Dec 2026 Windows latest x64, X d143a2f + R 4c984bb (runner commit 8c9af6c). Job 153360368267 in DEC-013 run 49779968836. UTC excerpts.
+python verify/test_prepare_guard.py (Windows adaptation of Unix-only tests); bash scripts/build-runtime.sh win32 x64; node verify/run.mjs. Test-only loopback manifest, real Built-in; cancel while preparing then restart. No release.
+Stopped job after 10m of real launch step in order to retrieve diagnostics; no ready-here before cancellation.
+2026-12-16T10:55:24.1205941Z second acquired after 11s contention then EOF/taskkill
+2026-12-16T10:55:24.4354003Z second acquired after killed guard
+2026-12-16T10:55:45.7061663Z v22.24.0
+2026-12-16T10:55:45.7300989Z Python 3.11.9
+2026-12-16T10:55:46.2650324Z Runtime version: 0.4.0
+2026-12-16T10:55:46.2650653Z Entrypoint: bin/voice-input-worker.cmd
+2026-12-16T10:55:47.7683449Z part.stop during guard ms 69
+2026-12-16T10:55:47.7691776Z state preparing
+2026-12-16T10:56:32.1686056Z state loading
+2026-12-16T11:06:03.8300028Z ##[error]The operation was canceled.
+2026-12-16T11:06:06.2692071Z Cleaning up orphan processes
+2026-12-16T11:06:06.2863799Z Terminate orphan process: pid (8476) (conhost)
+2026-12-16T11:06:06.2944479Z Terminate orphan process: pid (7124) (python)
+2026-12-16T11:06:06.3228310Z Terminate orphan process: pid (8272) (python)
+
+Diagnostic Windows run 49782103645 job 153367684922 R 2a78208. Same commands as above; no repeated guard suite. PYTHONPATH isolated sitecustomize.py enables faulthandler timer only on serve-http; no modifications to product or imports. Two identical stacks filtered for application and native load frames.
+2026-12-16T11:06:59.1332167Z v22.24.0
+2026-12-16T11:06:59.2893964Z Python 3.11.9
+2026-12-16T11:07:02.0028901Z part.stop during guard ms 81
+2026-12-16T11:07:02.0037976Z state preparing
+2026-12-16T11:07:27.7338667Z state loading
+2026-12-16T11:08:16.0924960Z waiting for MLX or faster-whisper listener >48s
+2026-12-16T11:08:16.0934252Z serve-http entered
+2026-12-16T11:08:16.0934881Z Timeout (0:00:18)!
+2026-12-16T11:08:16.0935311Z Thread 0x00001048 (most recent call first):
+2026-12-16T11:08:16.0936059Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_server.py", line 134 in watch_parent
+2026-12-16T11:08:16.0938927Z Thread 0x00001058 (most recent call first):
+2026-12-16T11:08:16.0940063Z   File "<frozen importlib._bootstrap_external>", line 1233 in create_module
+2026-12-16T11:08:16.0943814Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\.venv\Lib\site-packages\numpy\_core\multiarray.py", line 11 in <module>
+2026-12-16T11:08:16.0964094Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\.venv\Lib\site-packages\faster_whisper\audio.py", line 16 in <module>
+2026-12-16T11:08:16.0969743Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\speech_backends.py", line 160 in load
+2026-12-16T11:08:16.0970324Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_service.py", line 25 in _load
+2026-12-16T11:08:16.0971753Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_service.py", line 20 in __init__
+2026-12-16T11:08:16.0972319Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_server.py", line 151 in serve
+2026-12-16T11:08:16.0972884Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\voice_input_worker.py", line 65 in main
+2026-12-16T11:08:16.0974192Z Timeout (0:00:18)!
+2026-12-16T11:08:16.0974456Z Thread 0x00001048 (most recent call first):
+2026-12-16T11:08:16.0974921Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_server.py", line 134 in watch_parent
+2026-12-16T11:08:16.0977022Z Thread 0x00001058 (most recent call first):
+2026-12-16T11:08:16.0977884Z   File "<frozen importlib._bootstrap_external>", line 1233 in create_module
+2026-12-16T11:08:16.0981424Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\.venv\Lib\site-packages\numpy\_core\multiarray.py", line 11 in <module>
+2026-12-16T11:08:16.0995454Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\.venv\Lib\site-packages\faster_whisper\audio.py", line 16 in <module>
+2026-12-16T11:08:16.1001430Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\speech_backends.py", line 160 in load
+2026-12-16T11:08:16.1002019Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_service.py", line 25 in _load
+2026-12-16T11:08:16.1002605Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_service.py", line 20 in __init__
+2026-12-16T11:08:16.1003224Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\transcription_server.py", line 151 in serve
+2026-12-16T11:08:16.1003790Z   File "C:\Users\RUNNER~1\AppData\Local\Temp\trial-m2fAbC\runtime\voice_input_worker.py", line 65 in main
+2026-12-16T11:08:19.3524697Z final stop ms 3258
+2026-12-16T11:08:20.5650717Z Error: loading stalled
+2026-12-16T11:08:20.5980895Z ##[error]Process completed with exit code 1.
+
+Windows A/B • 49782527584 job 153369156898 • 5d00ca6 temporary import-order diagnostic only, never acceptance. Same extracted bundle. Windows: load faster_whisper in test sitecustomize before the stdin watcher. Then independent import numpy in the same venv with and without a reading thread; milliseconds from spawn.
+2026-12-16T11:09:20.7056669Z state preparing
+2026-12-16T11:09:54.6189185Z state loading
+2026-12-16T11:09:58.1605069Z state ready-here
+2026-12-16T11:09:58.5097511Z venv bytes 314640082 model bytes 486215847
+2026-12-16T11:10:02.5907320Z unshared local expected words confirmed en
+2026-12-16T11:10:02.5907796Z Test-only pre-import before watcher succeeded
+2026-12-16T11:10:02.6622877Z idle 68 numpy version 2.4.6
+2026-12-16T11:10:02.6623225Z start importing
+2026-12-16T11:10:02.7262562Z idle 132 imported
+2026-12-16T11:10:02.8206313Z reading 68 numpy version 2.4.6
+2026-12-16T11:10:03.0215625Z reading 269 start importing
+2026-12-16T11:10:09.7559558Z end stdin reading 7004
+2026-12-16T11:10:09.8144174Z reading 7062 imported
+2026-12-16T11:10:09.9484027Z final stop ms 119

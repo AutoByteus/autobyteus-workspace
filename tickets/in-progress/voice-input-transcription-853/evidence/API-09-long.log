@@ -1,0 +1,20 @@
+API-09 · 16 Dec 2026 Mac arm64 Node 22.23.1 X d143a2f R 4c984bb · same real MLX and client setup as API-03-reproduce.md; HF_HUB_OFFLINE=1, isolated empty TMPDIR. No concurrent requests.
+After setKey, sequential actions.transcribe with synthetic 16k speech at start and zero padding, 48k equivalent by sample repetition; auto. Then setLanguage zh and zh16.wav. Assert review or Thursday; for zh 星期, 下午 or 安排; no transcript logged. Observe language only at FormData.append (pass-through) and Undici request contentLength; outcome and duration only below after validating metadata keys.
+totalMs = action elapsed. outsideWaitMs = total less interval from undici:request:bodySent to undici:request:headers. Includes normalization, upload and parsing; approximation of client overhead, not a second-machine network benchmark. No overhead subtraction for the upload. First diagnostic used a chunk event unavailable on this Node; repeated with append observation.
+{"seconds":10,"rate":16000,"source":320044,"multipart":320318,"hasLanguage":false,"zh":false,"words":true,"totalMs":196,"outsideWaitMs":7}
+{"seconds":60,"rate":16000,"source":1920044,"multipart":1920318,"hasLanguage":false,"zh":false,"words":true,"totalMs":297,"outsideWaitMs":6}
+{"seconds":600,"rate":16000,"source":19200044,"multipart":19200318,"hasLanguage":false,"zh":false,"words":true,"totalMs":1984,"outsideWaitMs":23}
+{"seconds":600,"rate":48000,"source":57600044,"multipart":19200318,"hasLanguage":false,"zh":false,"words":true,"totalMs":2207,"outsideWaitMs":195}
+{"seconds":"zh-clip","rate":16000,"source":117520,"multipart":113833,"hasLanguage":true,"zh":true,"words":true,"totalMs":168,"outsideWaitMs":3}
+metadata (outcome, seconds) [
+  [ 'ok', 0 ],
+  [ 'refused-key', 0 ],
+  [ 'ok', 10 ],
+  [ 'ok', 60 ],
+  [ 'ok', 600 ],
+  [ 'ok', 600 ],
+  [ 'ok', 3.5445 ]
+]
+dir [ 'installation.json', 'models', 'runtime', 'settings.json' ]
+dir [ 'settings.json' ]
+Scratch TMPDIR remaining files:        0

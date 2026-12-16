@@ -1,0 +1,10 @@
+API-10/11 · DEC-013 cleanup · R throwaway e2e/853-platforms, Wed Dec 16 12:08:10 CET 2026
+Delete only retained-test runs (gh api -X DELETE repos/AutoByteus/autobyteus-voice-runtime/actions/runs/<id>) and branch after logs copied.
+49779968836 deleted
+49782103645 deleted
+49782527584 deleted
+git push --force-with-lease=refs/heads/e2e/853-platforms:5d00ca6aa4fb0fcf95be1717eb84023ca393a552 origin :refs/heads/e2e/853-platforms succeeded
+gh run list -R AutoByteus/autobyteus-voice-runtime --branch e2e/853-platforms --json databaseId
+[]
+git ls-remote --heads origin e2e/853-platforms (lines)
+       0
