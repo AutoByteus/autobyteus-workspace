@@ -262,6 +262,12 @@ ones that cannot be reduced are omitted with an `invalid` diagnostic. The
 assembler logs diagnostics; renderers receive only the outbound copy. Canonical
 memory and pinned files are never rewritten to fit a model.
 
+The worker processes one reduction at a time. Concurrent requests for the
+same image and limits share the work. After a restart or cache eviction,
+the next send pays the reduction cost again; Stop can wait for that work.
+Reduced copies apply EXIF orientation and use only the first frame of an
+animated GIF. The original remains available to other models.
+
 `LlmPhase` opens a named `MemoryManager` recovery boundary before request
 preparation. Successful provider completion commits it. Assembly or provider
 stream failure restores working context and compaction state, persists the

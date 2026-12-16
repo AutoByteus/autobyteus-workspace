@@ -154,6 +154,17 @@ Working context remains canonical and provider-neutral. Before rendering, the
 - provider adapters receive `outboundMessages`, not an unsanitized canonical
   request.
 
+Fitting happens on every send, not when images enter memory. A run that
+previously failed because its history contained oversized images can use
+Continue without replacing those files. These are per-image limits, not a
+limit on the entire request. A readable header is enough for an image already
+within limits; only reductions require decoding the pixels.
+
+The first send with a changed image may miss the prompt cache. If Claude
+rejects retained thinking bound to the old prefix, the existing reasoning
+recovery removes that thinking and resends once. Fitting itself adds no
+retry or compaction trigger.
+
 `LlmPhase` opens a named `MemoryManager` LLM request-recovery boundary before
 system-prompt insertion, compaction, or request append. A successful response
 commits the boundary. Assembly or provider-stream failure restores the working
