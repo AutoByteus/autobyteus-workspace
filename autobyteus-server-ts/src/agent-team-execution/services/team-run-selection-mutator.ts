@@ -84,7 +84,8 @@ const patchMembers = (
 });
 
 /**
- * Applies the saves of a stopped Team's scopes. A configured Agent goes through the shared switch rule (switch, undo or
+ * Applies the saves of a Team's scopes, to the stored tree of a stopped Team or the live tree of a running one
+ * (autobyteus-729, through its root's commit). A configured Agent goes through the shared switch rule (switch, undo or
  * model-only edit; `newSwitchId` names a new switch); the Team's default scope changes the default launch only.
  */
 export const applyTeamRunSelectionPatches = (
@@ -97,8 +98,9 @@ export const applyTeamRunSelectionPatches = (
   const { defaultLaunchSource, ...root } = tree.rootTeam;
   const defaultLaunch = rootPatch ? replaceLaunchConfig(root.defaultLaunchConfiguration, rootPatch) : root.defaultLaunchConfiguration;
   const defaultChanged = !isDeepStrictEqual(defaultLaunch, root.defaultLaunchConfiguration);
-  // The Team's choice is its default only (CR-461-089): a member with no source of its own showed the Team's, so it keeps
-  // that one as its own when the Team's changes; its launch and where it came from are unchanged.
+  // Where an unpatched member's launch came from (CR-461-089): a member with no source of its own showed the Team's, so it
+  // keeps that one as its own when the Team's changes. Who follows a Team change is the web's Team draft, which patches
+  // every following member (autobyteus-729 REQ-010); a member this Save does not patch keeps its launch.
   const members = defaultChanged && defaultLaunchSource
     ? root.members.map((member) => member.launchSource ? member : { ...member, launchSource: defaultLaunchSource })
     : root.members;

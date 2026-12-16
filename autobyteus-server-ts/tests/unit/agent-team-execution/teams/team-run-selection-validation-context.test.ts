@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { planStoppedTeamLaunchSave } from "../../../../src/agent-team-execution/services/team-run-delegated-launch-plan.js";
+import { planTeamLaunchSave } from "../../../../src/agent-team-execution/services/team-launch-save-plan.js";
 import { RuntimeKind } from "../../../../src/runtime-management/runtime-kind-enum.js";
 
 /**
@@ -20,7 +20,7 @@ const plan = async (current: never, runtimeKind: RuntimeKind) => {
   // `continuation` here is arbitrary: this suite asserts the context built for validation, not the committed tree
   // (autobyteus-53 REQ-003 owns that decision; `hand_over` never throws regardless of the chosen runtimes).
   const validateMany = vi.fn(async (inputs: unknown[]) => inputs.map((input: any) => ({ kind: "valid" as const, selection: { llmModelIdentifier: input.selection.llmModelIdentifier, llmConfig: null }, continuation: "hand_over" as const })));
-  const result = await planStoppedTeamLaunchSave({
+  const result = await planTeamLaunchSave({
     tree: current, validator: { validate: vi.fn(), validateMany } as never,
     configuredPatches: [{ scopeKind: "CONFIGURED_AGENT", scopeAddress: "/agent", runtimeKind, llmModelIdentifier: "target", llmConfig: null }],
   });
@@ -37,6 +37,9 @@ describe("validation context of a Team member's save", () => {
     const { context, result } = await plan(tree(), RuntimeKind.CLAUDE_AGENT_SDK);
     expect(context).toEqual({ runtimeKind: "claude_agent_sdk", currentModelIdentifier: null, workspaceRootPath: "/workspace", handOver: "available" });
     expect(result.kind).toBe("planned");
+    // autobyteus-729: the plan gives the normalized targets; the caller applies them to the tree it commits.
+    expect(result.kind === "planned" ? result.targets.map(({ patch, continuation }) => ({ address: patch.scopeAddress, model: patch.llmModelIdentifier, continuation })) : null)
+      .toEqual([{ address: "/agent", model: "target", continuation: "hand_over" }]);
   });
 
   it("while a switch is pending even the pending runtime has no current model (the pending model never ran)", async () => {

@@ -4,24 +4,26 @@ import { isUnavailableModelSelection, runModelSelectionRefusal } from "../../llm
 import type { RunModelConfigFieldError, RunModelConfigUpdateOutcome } from "../../run-history/domain/run-model-config.js";
 import type { TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
 import {
-  applyTeamRunSelectionPatches,
   resolveTeamRunSelectionTargets,
   type TeamRunSelectionPatch,
+  type TeamRunSelectionTarget,
 } from "./team-run-selection-mutator.js";
 
-export type StoppedTeamLaunchSavePlan =
+export type TeamLaunchSavePlan =
   | { kind: "refused"; outcome: RunModelConfigUpdateOutcome; message: string; fieldErrors?: readonly RunModelConfigFieldError[] }
-  | { kind: "planned"; nextTree: TeamRunExecutionTreeSnapshot };
+  | { kind: "planned"; targets: readonly TeamRunSelectionTarget[] };
 
 /**
- * AR-004: the stopped Team run's Save plan — its own model settings, validated in one catalog read — as the tree to
- * write, or the refusal. The caller owns the gates and the tree write. A run it delegated to saves its own (SR-039).
+ * AR-004: a Team run's Save plan — its own model settings, validated in one catalog read — as the normalized targets,
+ * or the refusal. One validation for a stopped and a live Save (autobyteus-729): the caller applies the targets
+ * (`applyTeamRunSelectionPatches`) to the tree it commits, and owns the gates and the write. A run it delegated to
+ * saves its own (SR-039).
  */
-export const planStoppedTeamLaunchSave = async (input: {
+export const planTeamLaunchSave = async (input: {
   tree: TeamRunExecutionTreeSnapshot;
   configuredPatches: readonly TeamRunSelectionPatch[];
   validator: RunModelSelectionValidator;
-}): Promise<StoppedTeamLaunchSavePlan> => {
+}): Promise<TeamLaunchSavePlan> => {
   const { tree } = input;
   let targets;
   try {
@@ -50,7 +52,7 @@ export const planStoppedTeamLaunchSave = async (input: {
         ? result.errors.map((error) => ({ path: `selectionPatches[${target.patch.scopeAddress}].${error.path}`, message: error.message }))
         : []) };
   }
-  const normalizedTargets = targets.map((target, index) => {
+  return { kind: "planned", targets: targets.map((target, index) => {
     const result = validations[index]!.result;
     return {
       ...target,
@@ -58,6 +60,5 @@ export const planStoppedTeamLaunchSave = async (input: {
       // The continuation decided for this scope (REQ-003); a Team's own default scope never reaches the switch rule.
       continuation: result.kind === "valid" ? result.continuation : "same_session" as const,
     };
-  });
-  return { kind: "planned", nextTree: applyTeamRunSelectionPatches(tree, normalizedTargets) };
+  }) };
 };

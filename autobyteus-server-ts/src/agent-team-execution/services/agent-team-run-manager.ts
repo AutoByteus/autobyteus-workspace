@@ -23,7 +23,7 @@ import { teamModelConfigUpdateResult } from "./team-model-config-update-result.j
 import type { TeamMembershipPlanner } from "../membership/team-membership-planner.js";
 import { followLiveTeamRun } from "../membership/team-definition-change-listener.js";
 import type { TeamChangeNoticeSource } from "../membership/team-change-notice-source.js";
-import type { TeamRunSelectionPatch } from "./team-run-selection-mutator.js";
+import { applyTeamRunSelectionPatches, type TeamRunSelectionPatch } from "./team-run-selection-mutator.js";
 import type { TeamRunCopiedFrom, TeamRunExecutionTreeSnapshot } from "../domain/team-run-execution-tree.js";
 import { createTeamRootExecutionIdentity } from "../../agent-collaboration/execution/domain/root-execution-identity.js";
 import {
@@ -33,7 +33,7 @@ import {
 import { materializeTeamRoot } from "./team-root-materializer.js";
 import { AgentRunMemoryLocator } from "../../agent-collaboration/execution/services/agent-run-memory-locator.js";
 import type { RunTaskRecords } from "../../agent-collaboration/execution/task/task-execution-resource-port.js";
-import { planStoppedTeamLaunchSave } from "./team-run-delegated-launch-plan.js";
+import { planTeamLaunchSave } from "./team-launch-save-plan.js";
 import { storedRemoteLinkCheck, type RemoteInboundQuery, type StoredRemoteLinkCheck } from "../../agent-collaboration/execution/remote/remote-run-links.js";
 import { teamRunRemoteLinks } from "../domain/team-run-remote-links.js";
 import type { DelegatedFrom } from "../../run-history/store/agent-run-metadata-types.js";
@@ -347,9 +347,9 @@ export class AgentTeamRunManager {
         "This team became active through another connected workflow. Stop it, reopen Settings, and try again.", tree, true));
     }
     if (tree.archivedAt) return refused(teamModelConfigUpdateResult("RUN_ARCHIVED", "Archived Team runs cannot be edited.", tree, false, true));
-    const plan = await planStoppedTeamLaunchSave({ tree, configuredPatches: selectionPatches, validator: this.modelSelectionValidator });
+    const plan = await planTeamLaunchSave({ tree, configuredPatches: selectionPatches, validator: this.modelSelectionValidator });
     if (plan.kind === "refused") return refused(teamModelConfigUpdateResult(plan.outcome, plan.message, tree, false, false, plan.fieldErrors));
-    return { kind: "planned", tree, nextTree: plan.nextTree };
+    return { kind: "planned", tree, nextTree: applyTeamRunSelectionPatches(tree, plan.targets) };
   }
 
   getLifecycleSnapshot(rootTeamRunId: string): TeamRunLifecycleSnapshot {

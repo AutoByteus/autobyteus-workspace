@@ -7,7 +7,7 @@ import {
 } from '../../../../src/agent-team-execution/services/team-run-selection-mutator.js';
 
 /**
- * These tests apply the rule directly, below `planStoppedTeamLaunchSave`'s real continuation decision (autobyteus-53
+ * These tests apply the rule directly, below `planTeamLaunchSave`'s real continuation decision (autobyteus-53
  * REQ-003); each CONFIGURED_AGENT target states the continuation the decision table would give that case.
  */
 const withContinuation = (targets: readonly TeamRunSelectionTarget[], continuation: "same_session" | "hand_over") =>
