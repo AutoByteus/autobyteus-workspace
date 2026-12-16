@@ -59,6 +59,7 @@
     "test:e2e:memory-search": "node tests/e2e/memory/memory-search-probe.mjs",
     "test:e2e:semantic-memory-view": "node tests/e2e/memory/semantic-memory-view-probe.mjs",
     "test:e2e:team-status-live": "node tests/e2e/teams/team-status-live-probe.mjs",
+    "test:e2e:settings-model-drill-in": "node tests/e2e/runtime-switch/runtime-switch-members-probe.mjs --cases MENU-863",
     "test:e2e:existing-run-model-config": "node tests/e2e/run-settings/existing-run-model-config-probe.mjs",
     "test:e2e:team-task-conversation": "node tests/e2e/team-task-conversation-probe.mjs",
     "test:e2e:token-statistics-ui": "node tests/e2e/token-usage/token-statistics-ui-probe.mjs",

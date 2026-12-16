@@ -292,20 +292,8 @@ try {
     await scope.locator(sel('chat-model-trigger')).first().click();
     await page.locator(sel('chat-model-menu')).first().waitFor({ timeout: timeoutMs });
     const list = page.locator(sel(`chat-model-list-${CODEX}`));
-    await waitFor('the Codex model list', async () => {
-      if (await list.isVisible().catch(() => false)) return true;
-      await page.locator(sel(`chat-runtime-${CODEX}`)).hover(); await sleep(300);
-      if (!(await list.isVisible().catch(() => false))) await page.locator(sel(`chat-runtime-${CODEX}`)).click();
-      await sleep(700);
-      return list.isVisible().catch(() => false);
-    }, 60000);
-    const row = list.locator(`${MODEL_ROW}${sel(`chat-model-option-${model}`)}`).first();
-    await row.waitFor({ timeout: timeoutMs });
-    const runtimeRow = await page.locator(sel(`chat-runtime-${CODEX}`)).boundingBox().catch(() => null);
-    const flyout = await list.boundingBox().catch(() => null);
-    if (runtimeRow && flyout && flyout.x > runtimeRow.x) await page.mouse.move(flyout.x + 12, Math.min(Math.max(runtimeRow.y + runtimeRow.height / 2, flyout.y + 6), flyout.y + flyout.height - 6), { steps: 5 });
-    await row.click();
-    await sleep(500);
+    await page.locator(sel(`chat-runtime-${CODEX}`)).click({ timeout: timeoutMs });
+    await list.locator(`${MODEL_ROW}${sel(`chat-model-option-${model}`)}`).click({ timeout: timeoutMs });
   };
   /** Sets Thinking from the scope's Thinking control; returns the options the menu offered. */
   const chooseThinking = async (scope, value) => {
