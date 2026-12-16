@@ -37,7 +37,7 @@ None.
 ### ARCH-REV-002: SR-005 re-review; the in-flight rule against C-5's same-choice rule
 
 - Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853/tickets/in-progress/voice-input-transcription-853/design-review-report.md`
-- Review round and trigger: round 2, the Solution Designer's re-review request for SR-005 (head `83149eed88`; `9a7d48004d` findings, `83149eed88` UI revision 2).
+- Review round and trigger: round 2, the Solution Designer's re-review request for SR-005 (`9a7d48004d` findings, `83149eed88` UI revision 2; head `754f07fc44` updates only the links). UI spec revision 2, finalized at `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (design `4a890602`, `personal` `d4cbe723`, which only moves the file, verified).
 - Triggering role, report path, and finding IDs: Solution Designer; ARCH-REV-001 AR-001, AR-002, L-001.
 - Relevant solution revision IDs: SR-005.
 - Prior authoritative decision: Fail (ARCH-REV-001).

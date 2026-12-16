@@ -246,7 +246,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 - It checks C-1's invariants and the URL rule. A refusal is an `Error` with the reason: "Plain http is only for private network addresses: use https.", or "This node has no build of the transcription server." (loopback counts as private here)
 - It trims the URL and removes a trailing `/` and `/v1`.
 - It saves first, then returns. The preparation, the server start or the readiness check follows in the background, and the page polls `getSettings` (REQ-018: a saved choice is never switched by Voice Input).
-- Choosing `this-computer` while it is already the provider keeps `sharing` (port and key). It is the page's Try again: it resumes a failed preparation, restarts a server that failed to start, and changes nothing while the server is starting or listening.
+- Choosing `this-computer` while it is already the provider keeps `sharing` (port and key). It is the page's Try again: it resumes a failed preparation, restarts a server that failed to start or stopped (`server-stopped`), and changes nothing while this computer is preparing, starting or listening (design spec, Provider's in-flight rule).
 - Saving an endpoint always starts a readiness check at once, also when nothing changed. It is the page's Check again (the page sends the saved values with `apiKey` absent).
 - With `apiKey` absent, the saved key is kept only when the new URL has the saved URL's origin (scheme, host, port). For another origin the key is cleared, so a key is never sent to an address it was not saved for (REQ-011). The page also sends `apiKey: null` in that case.
 

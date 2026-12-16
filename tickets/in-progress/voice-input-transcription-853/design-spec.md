@@ -315,9 +315,9 @@ No project glossary was found in the three repositories. The domain words this d
   - **Idle:** `timer (30 minutes after the last request ended) → TranscriptionService.release (under the lock) → backend.unload`
   - **Why it matters:** serial use of one model; the busy rule; the idle memory rule (UC-015).
 - **DS-008, attached at DS-003 and DS-004 "start the server" and DS-002 "this computer's server". Owner: Voice Input's server process section.**
-  - **Start:** `start(installation, sharing) → spawn serve-http (stdin pipe; key in env) → stdout "listening" → resolve (port) | exit before it → reject with the last stderr line`
-  - **Stop:** `stop → SIGTERM → wait ≤ 4 s → SIGKILL; stdin closed`. A start in flight is stopped the same way: `start` takes an `AbortSignal`, and abort kills the starting child and rejects the start with `aborted`.
-  - **Unexpected end:** `exit while listening, not asked to stop → Server process reports {ended, lastLine} → Provider (only if the life token is current, AR-001): restart once automatically when the last automatic restart was more than 10 minutes ago (status `loading` meanwhile); otherwise status Not ready, C-4 code server-stopped, message "The transcription server stopped: <last line>."` Recovery the page offers: Try again (`setProvider(this-computer)` while in use restarts it, keeping sharing), or turning Voice Input off and on. A `transcribe` while it is stopped fails with that status message; it does not start the server (the microphone is hidden anyway, since `ready` is false).
+  - **Start:** `start(installation, sharing, {signal}) → spawn serve-http (stdin pipe; key in env) → stdout "listening" → resolve the handle {port, ended} | exit before it → reject with the last stderr line`
+  - **Stop:** `stop(handle) → SIGTERM → wait ≤ 4 s → SIGKILL; stdin closed; ended settles with requested: true`. A start in flight is stopped the same way: `start` takes the work token's `AbortSignal`, and abort before `listening` kills the starting child and rejects the start with `aborted`. After `listening` the signal no longer applies: a listening server ends only by Provider's `stop(handle)` (AR-003).
+  - **Unexpected end:** `exit while listening, not asked to stop → Server process reports {ended, lastLine} → Provider (only if this server's handle is still the current server life, AR-003): restart once automatically when the last automatic restart was more than 10 minutes ago (status `loading` meanwhile); otherwise status Not ready, C-4 code server-stopped, message "The transcription server stopped: <last line>."` Recovery the page offers: Try again (`setProvider(this-computer)` while in use restarts it, keeping sharing), or turning Voice Input off and on. A `transcribe` while it is stopped fails with that status message; it does not start the server (the microphone is hidden anyway, since `ready` is false).
   - **Log lines:** each stderr metadata line goes to `ctx.log`, which holds no text or audio.
   - **Why it matters:** stop within 5 s; no orphan; restart on a settings change.
 - **DS-010, attached at DS-003 "prepare". Owner: Voice Input's server files section.**
@@ -395,24 +395,40 @@ Provider (planned; the governing owner)
   - the last endpoint check {at, ready, message} and the one check in flight;
   - the bring-up in flight and its progress message;
   - the last preparation or start failure;
-  - the work token (AR-001) and the one AbortController of the current work.
-- The in-flight rule (AR-001):
-  - **One token.** Provider holds a counter. It advances at `start`, at `stop`, and at every `setProvider`,
-    `setSharing` and `newApiKey`. Each piece of work it starts (a bring-up, a server start, a readiness check) captures
-    the token and gets the AbortSignal of that moment's controller. Advancing the token aborts that controller and
-    creates a new one.
-  - **A step or a result applies only while its token is current:** writing the progress or failure, starting the
+  - the work token and the one AbortController of the current work (AR-001);
+  - the server handle and its life token (AR-003).
+- The in-flight rule (AR-001, AR-003). Two tokens, each with one job:
+  - **The work token** belongs to work in flight: a bring-up (preparation), a server start until `listening`, a
+    readiness check. It advances at `start`, at `stop`, at `setSharing`, at `newApiKey`, at every endpoint save, at a
+    switch to `this-computer` from another provider, and at `setProvider(this-computer)` while it is in use only when
+    that call begins new work: resuming a failed preparation, or restarting a server that failed to start or stopped.
+    While this computer is preparing, starting or listening, that call changes nothing and returns the View (C-5).
+    Each piece of work captures the token and gets the AbortSignal of that moment's controller; advancing the token
+    aborts that controller and creates a new one.
+  - **A step or a result applies only while its work token is current:** writing the progress or failure, starting the
     server after preparation, saving `sharing.port`, keeping a check result, turning status Not ready after a failed
-    transcription. A stale one is dropped silently. Provider starts the server only for the current token.
-  - **status joins only the current token's check;** a stale check never satisfies it.
-  - **stop()** advances the token, then concurrently: aborts the controller (the archive fetch and a readiness check end
-    at once), awaits Server files' cancelled `prepare` (≤ 2 s plus the kill) and awaits Server process' stop (≤ 4 s).
-    It resolves within 4.5 s, inside the node's 5 s bound (SERVER_PART_STOP_TIMEOUT_MS). After it resolves no Voice
-    Input work writes `ctx.dir` or runs a child, so the node's Remove (`fs.rm`) and Update (the new instance) are safe.
-  - **A change of choice** (`setProvider` to the other kind) does the same cancel, without the node stopping the part;
-    the new choice's work starts after the cancel settles. Saving an endpoint again voids and aborts the earlier check.
-  - Server files and Server process each expose the cancel for what they started (an AbortSignal parameter);
-    Provider calls them. No callback reaches back into Provider; they report only through their return values.
+    transcription. A stale one is dropped silently. `status` joins only the current token's check.
+  - **The server life token** belongs to a running server. Server process' `start(…, {signal})` uses the signal only
+    until `listening`; it then resolves with a handle `{port, ended}`, where `ended` is a promise of `{lastLine,
+    requested}`. Provider keeps that handle as the current server life. It stays current until Provider itself stops
+    that server: `stop`, a switch to an endpoint, the restart for `setSharing` or `newApiKey`, or Try again's restart.
+    So advancing the work token never ends a listening server; only those stops do.
+  - **An end report** (`ended` settling with `requested: false`) is acted on only if its handle is still the current
+    server life: the automatic restart or `server-stopped` (DS-008). An end Provider asked for, or of a replaced
+    server, is ignored.
+  - **stop()** advances the work token and clears the server life, then concurrently: aborts the controller (the
+    archive fetch and a readiness check end at once), awaits Server files' cancelled `prepare` (≤ 2 s plus the kill)
+    and awaits Server process' stop of the current handle (≤ 4 s). It resolves within 4.5 s, inside the node's 5 s
+    bound (SERVER_PART_STOP_TIMEOUT_MS). After it resolves no Voice Input work writes `ctx.dir` or runs a child, so the
+    node's Remove (`fs.rm`) and Update (the new instance) are safe.
+  - **A switch to an endpoint** does the same cancel and stop, without the node stopping the part; the endpoint's check
+    starts after they settle. Saving an endpoint again voids and aborts the earlier check.
+  - Server files and Server process each take an AbortSignal for what they start and report only through return values
+    (a result, a thrown error, the handle's `ended` promise). No callback reaches back into Provider.
+  - **A preparation left by a killed node** (residual risk in ARCH-REV-002): Server files writes `ctx.dir/prepare.lock`
+    with the child's process-group id before `prepare` and deletes it when the child exits. Before a new `prepare`, a
+    lock whose group is still alive is ended first (the same tree kill); a lock whose group is gone is deleted. So
+    two `prepare` runs never write `.venv` or `models/` together.
 - Creates: nothing durable.
 - Starts: the preparation (DS-010) and the server process (DS-008); the readiness check (an async call).
 - Publishes to: the node (status); the page (View).
@@ -784,7 +800,7 @@ The file stays one module (Deliberate Deviations).
 | `autobyteus-extensions/voice-input/server/index.mjs` | File | Modify (rewrite by sections) | Voice Input | sections above | the node's code; the key in logs | 1.0.0's install, worker and actions |
 | `…/voice-input/ui/index.html` | File | Modify | the page | the Product Team's design over C-5 | network calls (sandbox) | 1.0.0's page |
 | `…/voice-input/extension.json` | File | Modify | | C-6 | | |
-| `…/tests/voice-input.test.mjs` | File | Modify | | scripted runtime with `serve-http`; a scripted endpoint; carry-over cases; the URL rule; status bounds; stop within 5 s; the in-flight rule (Off, Remove, Update and a switch during a scripted slow `prepare`; a second save during a slow check; an unexpected end, the automatic restart and `server-stopped`) | | 1.0.0's tests |
+| `…/tests/voice-input.test.mjs` | File | Modify | | scripted runtime with `serve-http`; a scripted endpoint; carry-over cases; the URL rule; status bounds; stop within 5 s; the in-flight rule (Off, Remove, Update and a switch during a scripted slow `prepare`; a second save during a slow check; Try again while starting and while listening changes nothing; a listening server's crash after a work-token change still restarts once, then `server-stopped`; a stale `prepare.lock`) | | 1.0.0's tests |
 | `…/README.md` | File | Modify | | the Voice Input row and section; the release order | | |
 | `…/DESIGN.md` | File | Add (done) | | conventions | | |
 | `…/catalog.json` | File | Modify at release | | the 2.0.0 entry | | |
@@ -940,6 +956,8 @@ The brief as sent (kept for the record):
 | Switch to an endpoint while downloading (MP-002) | Fixed (SR-005) | The old bring-up started this computer's server. Now `setProvider` cancels it first; the endpoint check starts after the cancel settles; the files stay for a later switch back. |
 | Save the endpoint again while it is checking (MP-003) | Fixed (SR-005) | An earlier check's result could overwrite the later save's status. Now the second save advances the token and aborts the first check; only the current token's result is kept. |
 | Update while preparing (MP-004) | Fixed (SR-005) | The old instance kept writing the new instance's folder. Now the node's `unload` calls `stop`, which settles all work before the new `install` runs; C-7's steps tolerate the half-finished preparation (DS-010). |
+| Try again or choosing this computer again while it is starting or listening (ARCH-REV-002 MP-006) | Fixed (SR-005) | The work token advanced on every `setProvider`, which would kill a starting server, and the end report was checked against an undefined "life token". Now that call changes nothing while preparing, starting or listening (C-5); the work token advances only for new work; a listening server has its own server-life token, so a later crash is still restarted or shown as `server-stopped`. |
+| A node killed while preparing, then started again (ARCH-REV-002 residual) | Fixed (SR-005) | The detached `prepare` tree could outlive the node and run beside a new one. Now `prepare.lock` names its process group; the next preparation ends it first. |
 | The server ends after `listening` (MP-005) | Fixed (SR-005) | No status row existed. Now one automatic restart per 10 minutes, else C-4 `server-stopped` with Try again; a stop Voice Input asked for is not reported as an end. |
 | Overlap check | Pass | settled in two passes |
 | Dependencies | Fixed | the runtime cycle (server ↔ worker); backends moved out |

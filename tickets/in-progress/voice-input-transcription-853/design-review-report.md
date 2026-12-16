@@ -7,11 +7,11 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 - Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853/tickets/in-progress/voice-input-transcription-853/requirements-doc.md` (SR-004; UC-001 to UC-015, REQ-001 to REQ-020, AC-001 to AC-019)
 - Upstream Investigation Notes: `…/voice-input-transcription-853/investigation-notes.md`
 - Upstream Solution Revision Record: `…/voice-input-transcription-853/solution-revision-record.md` (SR-001 to SR-005)
-- Reviewed Design Spec: `…/voice-input-transcription-853/design-spec.md` (SR-005, head `83149eed88`: `9a7d48004d` for the findings, `83149eed88` for UI revision 2)
+- Reviewed Design Spec: `…/voice-input-transcription-853/design-spec.md` (SR-005: `9a7d48004d` for the findings, `83149eed88` for UI revision 2; head `754f07fc44` updates only the links)
 - Supplemental Task Artifacts Reviewed:
   - `data-contract.md` (C-1 to C-7, SR-005 rows);
   - `follow-ups.md`;
-  - UI spec revision 2: `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853/tickets/in-progress/voice-input-providers-853/ui-ux-spec.md` (branch `design/voice-input-providers-853`; Product commit `4a890602`, approval commit `32036928`).
+  - UI spec revision 2, finalized: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md`, with images in `…/tickets/done/voice-input-providers-853/visual-references/`. Design commit `4a890602`; `personal` head `d4cbe723`. Reviewed at `32036928` in the Product worktree; `d4cbe723` only moves the file, with no content change (verified by `git diff --stat`).
 - Relevant Solution Revision IDs: SR-005 (SR-004 basis unchanged)
 - Architecture Review Revision Record: `…/voice-input-transcription-853/architecture-review-revision-record.md`
 - Current Architecture Review Revision ID: `ARCH-REV-002`
@@ -49,7 +49,7 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 | Artifact | Clear | Linked | Complete | Consistent | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | data-contract.md | Pass | Pass | Pass (`server-stopped`, `enter-server`, the recovery and in-flight notes) | Fail: C-5's "changes nothing while the server is starting or listening" (data-contract.md, `setProvider` steps) against design-spec.md:400 "advances at every `setProvider`" (AR-003) | Pass | AR-003 |
-| ui-ux-spec.md revision 2 | Pass | Pass | Pass | Pass. TR-015 matches DS-008 and C-4. The page's "Not ready yet" while `ready` is false maps C-4's `gettingReady` + `ready:false` without a contract change. `nodeName` matches C-5's bridge note. | Pass (approved at `32036928`; it moves to `tickets/done/` on `personal`) | none |
+| ui-ux-spec.md revision 2 (`autobyteus-web-design/tickets/done/voice-input-providers-853/`) | Pass | Pass | Pass | Pass. TR-015 matches DS-008 and C-4. The page's "Not ready yet" while `ready` is false maps C-4's `gettingReady` + `ready:false` without a contract change. `nodeName` matches C-5's bridge note. | Pass (approved; finalized on `personal` at `d4cbe723`) | none |
 
 ## Task Design Health Assessment Verdict
 
