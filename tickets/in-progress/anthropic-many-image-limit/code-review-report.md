@@ -2,7 +2,7 @@
 
 ## Review Round Meta
 
-- Review Entry Point: `API/E2E Failure-Origin Review` (round 3); rounds 1–2 were `Implementation Review`
+- Review Entry Point: `Implementation Review` (round 4, after the round-3 failure-origin review)
 - Requirements Doc Reviewed As Context: `tickets/in-progress/anthropic-many-image-limit/requirements-doc.md` (Approved, SR-004)
 - Investigation Notes Reviewed As Context: `investigation-notes.md` (AF-001..AF-019, via the design spec's evidence table)
 - Solution Revision Record Reviewed As Context: `solution-revision-record.md` (SR-004)
@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001, IR-002
+- Relevant Implementation Revision IDs: IR-001, IR-002, IR-003
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-003`
-- Current Review Round: 3
-- Review Scope: `N/A` (failure-origin round 3); round 2 was `Targeted Delta Review`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review` (round 4). Evidence: `git diff e5cc76c864..096a265a9f` outside `tickets/` changes only `autobyteus-ts/src/llm/utils/image-fit/image-fitter.ts` (+3/−1, `startWorker` builds `workerUrl` before `new Worker(workerUrl)`); 096a265a9f is evidence/handoff only. Round 3 was failure-origin (`N/A`); round 2 was `Targeted Delta Review`
 - Review Scope Evidence (round 2): `git diff c1f45ab961..0e43ee51ba -- autobyteus-ts` touches only CR-001's files: `image-fit-worker.ts`, `image-fitter.ts` (refusal becomes `{ ok: false }`), `media-input-sanitizer.ts` (diagnostics become the logged strings), `llm-request-assembler.ts` (logs the string), and their three tests. No spine, ownership, dependency or behavior change; 7abdd4e1ff is docs only.
-- Trigger: API/E2E engineer, API-REV-001 Fail, API-F01 (round 3); round 2 trigger was IR-002 Local Fix of CR-001
-- Prior Review Round Reviewed: round 2 (CRR-002, Pass)
-- Latest Authoritative Round: 3
+- Trigger: implementation engineer, IR-003 Local Fix of CR-002 (round 4); API/E2E engineer, API-REV-001 Fail, API-F01 (round 3); round 2 trigger was IR-002 Local Fix of CR-001
+- Prior Review Round Reviewed: round 3 (CRR-003, Fail, CR-002)
+- Latest Authoritative Round: 4
 - Coverage Investigation Reviewed (failure-origin entry point): `api-e2e-coverage-investigation.md`
 - Execution Coverage Report Reviewed (failure-origin entry point): `api-e2e-execution-coverage-report.md` (API-F01)
 - API/E2E Revision Record Reviewed (failure-origin entry point): `api-e2e-revision-record.md`
@@ -204,7 +204,20 @@ Overall: 10 / 10 (round 2). Categories 1–9 and 11 carried from CRR-001 (no cod
 
 ## Findings
 
-### CR-002 — High — category 1 (Runtime Correctness And Behavioral Fidelity) — Open (round 3)
+### CR-002 — Resolved in round 4 (IR-003, e2c3b93e87)
+
+Verification: `image-fitter.ts:130-134` now builds `const workerUrl = new URL(`./image-fit-worker${ext}`, import.meta.url)` and calls `new Worker(workerUrl)`, the shape of `embedding-model-runner.ts:26,96`. The `.ts`/`.js` selection is unchanged; nothing else changed in source, tests, build or server. Reviewer rerun of `/tmp/cr127/ab.mjs` (Vite `vite:worker-import-meta-url` transform, `env -i`, HEAD 096a265a9f): `image-fitter.ts` OK, rebuilt `dist/.../image-fitter.js` OK, embedding runner OK. Implementation evidence:
+- IMP-26: red before the fix.
+- IMP-28: green on source and dist.
+- IMP-29: `env -i … pnpm test:conversation-order`, 3 files, 85 tests passed, assertions unchanged.
+- IMP-30: fitter, sanitizer, summary and pinned replay, 27 passed.
+- IMP-33: fresh production deploy on Node 22 and 24. Same digests as IMP-09 (photo `9d064d08…`, 31-image history `3fc07233…`), 31 reductions, 0 `.node` files.
+
+The stage-gap TESTING.md check stays open for API/E2E, which owns TESTING.md, in this ticket.
+
+Round-3 record:
+
+#### CR-002 — High — category 1 (Runtime Correctness And Behavioral Fidelity) — opened round 3
 
 - Protects: AC-009 (the existing suites TESTING.md names pass unchanged) and AC-010 (worker packaging/import path); TESTING.md's conversation-order suite.
 - Problem: `image-fitter.ts:132` builds the worker URL as a template inside the `Worker` constructor. Vite's worker plugin rejects that shape when it loads the module, so every Vite-collected suite that imports `autobyteus-ts` (here `pnpm test:conversation-order`, all 3 files) stops before collection. Reproduced on both source and dist (see Failure-Origin Review).
@@ -243,11 +256,11 @@ Round-1 record:
 
 ## Classification
 
-- `Local Fix` (CR-002), implementation-owned (round 3). Round 1's `Local Fix` (CR-001) was resolved in round 2.
+- None (round 4 passes). Round 3's `Local Fix` (CR-002) and round 1's (CR-001) are resolved.
 
 ## Recommended Recipient
 
-- Implementation engineer (failure-origin confirms an implementation defect). After the fix: code review (Targeted Delta Review), then API/E2E reruns API-03 and the pending API-05..10.
+- API/E2E engineer (primary pass rule): rerun API-03, run API-05..10, and add the TESTING.md stage-gap check in this ticket. The implementation engineer gets the informational pass note.
 
 ## Residual Risks
 
@@ -256,11 +269,11 @@ Round-1 record:
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail` (failure-origin, round 3)
-- Review Entry Point: `API/E2E Failure-Origin Review`
+- Review Decision: `Pass` (round 4)
+- Review Entry Point: `Implementation Review` (Targeted Delta Review)
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: scorecard not repeated in a failure-origin round. Score rationale affected: category 1 falls to 7 while CR-002 (High) is open; the other categories are carried from CRR-002.
-- Failure Origin: implementation defect introduced by this change (`image-fitter.ts:132`), and a review gap in CRR-001/CRR-002 (the precedent was not compared line by line, and the Vite-collected importer was not selected).
-- Recommended Recipient: implementation engineer
+- Score: overall 10/10. Category 1 back to 10 (CR-002 resolved); the other categories carried from CRR-002. No Low findings.
+- Failure Origin (round 3, resolved): implementation defect introduced by this change (`image-fitter.ts:132`), and a review gap in CRR-001/CRR-002 (the precedent was not compared line by line, and the Vite-collected importer was not selected).
+- Recommended Recipient: API/E2E engineer
 - Notes: API-03's NAS-80 and native-input-history failures are pre-existing (FU-004, FU-005) and outside this ticket. Stage-gap check for TESTING.md recorded above, to be added in this ticket by its owner (API/E2E).

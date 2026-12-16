@@ -9,6 +9,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Fail — Local Fix, 9.8/10 (category 10 = 8) | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta Review (IR-002) | Fail (CRR-001) | Pass, 10/10 | CR-001 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01) | Pass (CRR-002) | Fail — Local Fix (implementation), review gap recorded | CR-002 (new, High) |
+| CRR-004 | `code-review-report.md` | Implementation Review, round 4, Targeted Delta Review (IR-003) | Fail (CRR-003) | Pass, 10/10 | CR-002 (resolved) |
 
 ## Revision Entries
 
@@ -90,3 +91,31 @@ None.
 - Material score or classification changes: category 1 falls to 7 while CR-002 is open (score rationale only; no scorecard in a failure-origin round). Classification stays Medium / High.
 - Recommended recipient: implementation engineer. Stage-gap check for TESTING.md (API/E2E-owned), to be added in this ticket.
 - Remaining risks or uncertainty: API-03's NAS-80 and native-input-history failures are pre-existing (FU-004, FU-005), already forwarded; outside this ticket.
+
+### CRR-004 — CR-002 resolved: worker URL built before the Worker constructor
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` — the only change outside `tickets/` since e5cc76c864 is `image-fitter.ts` +3/−1 (e2c3b93e87)
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-003, HEAD 096a265a9f), CR-002 / API-F01
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-003)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: CR-002 verified resolved. The reviewer's Vite transform rerun passes on source and rebuilt dist. Conversation-order passes 85/85 (IMP-29); worker suites (IMP-30) and fresh packaged deploy digests (IMP-33) are unchanged from IMP-09.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-002 | Open (High, category 1) | Resolved | IR-003, e2c3b93e87 | `/tmp/cr127/ab.mjs` OK on source and dist; IMP-26 red → IMP-28 green; IMP-29 85 passed; IMP-30 27 passed; IMP-33 same digests, 0 `.node` files |
+| CR-001 | Resolved | Resolved (unchanged) | IR-002 | No change in its files |
+
+- New or remaining finding IDs: none.
+- Material score or classification changes: category 1 back to 10; overall 10. Classification unchanged (Medium / High).
+- Recommended recipient: API/E2E engineer (rerun API-03, run API-05..10, add the TESTING.md stage-gap rule in this ticket); informational note to implementation engineer.
+- Remaining risks or uncertainty: R-001..R-006 as before; FU-004/FU-005 are pre-existing and outside this ticket.
