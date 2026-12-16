@@ -120,9 +120,9 @@ Validated by the prototypes: AF-009/AF-010 (reduce, deterministic, byte cap) and
 
 | Spine ID | Scope | Use Case(s) | Attached At | Start | End | Governing Owner | Why It Matters |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DS-001 | Primary End-to-End | UC-001..003, 005..007, 009, 012 | - | `LlmPhase` request boundary | Anthropic API accepts the request | `LLMRequestAssembler` | The agent's requests |
+| DS-001 | Primary End-to-End | UC-001..003, 005..007, 009, 012, 013 | - | `LlmPhase` request boundary | Anthropic API accepts the request | `LLMRequestAssembler` | The agent's requests |
 | DS-002 | Primary End-to-End | UC-004 | - | Compaction's cached summary attempt | Anthropic API accepts the summary request | `LlmPhaseSummaryPort` | Compaction must not fail on the same images |
-| DS-003 | Bounded Local | UC-001, 002, 004, 008, 012 | DS-001 and DS-002 at "outbound copy built" (`sanitizeMediaInputMessages`) | One kept image | Prepared data URI, or omission | `ImageFitter` | Preparation, cache and worker |
+| DS-003 | Bounded Local | UC-001, 002, 004, 008, 012, 013 | DS-001 and DS-002 at "outbound copy built" (`sanitizeMediaInputMessages`) | One kept image | Prepared data URI, or omission | `ImageFitter` | Preparation, cache and worker |
 
 **Area:** `llm/models.ts`, `llm/anthropic-supported-model-definitions.ts`, `llm/utils/image-fit/image-send-limits.ts` (new), `llm/utils/media-input-sanitizer.ts`, `llm/utils/image-fit/*` (new), `llm/utils/media-payload-formatter.ts`, `llm/prompt-renderers/anthropic-prompt-renderer.ts`, `llm/api/anthropic-llm.ts`, `agent/llm-request-assembler.ts`, `agent/loop/llm-phase.ts`, `agent/loop/llm-phase-summary-port.ts`, `memory/compaction/compaction-summarizer.ts` (read only).
 
@@ -138,7 +138,7 @@ N/A: no new event. Diagnostics stay as today (`console.warn('[media-input] …')
 ## Bounded Local / Internal Spines (If Applicable)
 
 - DS-003, attached at DS-001/DS-002 "outbound copy built" (`sanitizeMediaInputMessages`):
-  `kept image source` → base64 (existing `mediaSourceToBase64`) → `ImageFitter.prepare(source, base64, limits)` → header read (`image-size` on a decoded prefix, then on the whole bytes if needed) → [type unknown or not JPEG/PNG/GIF/WebP → `invalid` (UC-013)] → [within limits → `data:<type>;base64,<same payload>`] → [over limits: pixels over 64 MP → `invalid`; else cache lookup (a cached refusal is returned as `invalid` without a new job) → hit: cached reduced copy; miss: in-flight lookup → worker job (queue of one at a time) → decode (EXIF orientation applied) → resize to fit `maxLongEdgePx` → encode (PNG stays PNG; otherwise, or PNG over the byte cap, JPEG q85, alpha flattened on white) → while over `maxBase64Bytes`: scale by `√(cap/size) × 0.95` from the decoded original and encode again → result] → cache store (LRU by bytes; a decode refusal is stored too, a worker crash is not) → data URI.
+  `kept image source` → `stat` (local file: `fileIdentity`) → base64 (existing `mediaSourceToBase64`) → `ImageFitter.prepare({ base64, fileIdentity, limits })` → header read (`image-size` on a decoded prefix, then on the whole bytes if needed) → [type unknown or not JPEG/PNG/GIF/WebP → `invalid` (UC-013)] → [within limits → `data:<type>;base64,<same payload>`] → [over limits: pixels over 64 MP → `invalid`; else cache lookup (a cached refusal is returned as `invalid` without a new job) → hit: cached reduced copy; miss: in-flight lookup → worker job (queue of one at a time) → decode (EXIF orientation applied) → resize to fit `maxLongEdgePx` → encode (PNG stays PNG; otherwise, or PNG over the byte cap, JPEG q85, alpha flattened on white) → while over `maxBase64Bytes`: scale by `√(cap/size) × 0.95` from the decoded original and encode again → result] → cache store (LRU by bytes; a decode refusal is stored too, a worker crash is not) → data URI.
 - Why it matters: it is the whole fix; determinism (REQ-004) and the once-per-process bound (QR-001) live here.
 
 ## Spine Narratives (Mandatory)

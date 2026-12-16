@@ -24,6 +24,7 @@ The current requirements, investigation notes, design spec and supplements are a
 - Prior / current status: requirements `Approved` (SR-003) / `Approved` (SR-004); design `Ready` (revised).
 - Intended behavior changed: `Yes` (UC-013), within the Task's direction; approval: Solution Designer, user informed in my conversation, 2026-12-16.
 - Next action: architecture re-review.
+- Re-review: ARCH-REV-002 Pass (2026-12-16), informational; the reviewer handed off to `/implementation_engineer`. Its writing-only Low AR-004 (UC-013 missing from the spine inventory rows; the old `prepare` signature in the DS-003 chain) corrected in `design-spec.md` by the Solution Designer; no design change.
 
 
 ### SR-003 — Mislabelled images join the fix; the design
