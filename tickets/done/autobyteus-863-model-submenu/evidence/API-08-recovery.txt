@@ -1,0 +1,51 @@
+API-08 | Wed Dec 16 07:33:23 UTC 2026 | Darwin arm64 | Python 3.9.6 | b54f904a43bb017318430f69e488335b3f3d9c2a
+python3 autobyteus-ios/scripts/ios-release-contract-check.py
+iOS release contract checks passed.
+python3 -B -m unittest scripts.tests.test_release_versions.{NextBetaTest,IsNewestTest,AndroidVersionCodeTest,NextBetaAndroidLimitTest}
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 0.021s
+
+OK
+git tag -l v* (relevant tail); default next-beta on inventory excluding only v1.5.18-beta.5
+voice-runtime-v0.1.1
+voice-runtime-v0.1.0
+v2026.02.26-personal-desktop-e2e.3
+v2026.02.26-personal-desktop-e2e.2
+v2026.02.26-personal-desktop-e2e.1
+v1.5.18-beta.5
+v1.5.18-beta.4
+v1.5.18-beta.3
+v1.5.18-beta.2
+v1.5.18-beta.1
+Reconstructed prior=1.5.18-beta.5
+next-beta=1.5.18-beta.6
+next-beta --base 1.5.19=1.5.19-beta.1
+python3 API-07-ios-floor.py v1.5.18-beta.6 1.5.18 407 (synthetic run)
+release_tag=v1.5.18-beta.6
+release_ref=b54f904a43bb017318430f69e488335b3f3d9c2a
+semantic_version_core=1.5.18
+prerelease_label=beta.6
+ios_marketing_version=1.5.18
+artifact_version=1.5.18-beta.6
+build_number=407
+publish_requested=true
+prerelease=true
+FAIL: marketing 1.5.18 must exceed approved 1.5.18
+default eligibility exit=1
+python3 API-07-ios-floor.py v1.5.19-beta.1 1.5.18 407 (synthetic run)
+release_tag=v1.5.19-beta.1
+release_ref=b54f904a43bb017318430f69e488335b3f3d9c2a
+semantic_version_core=1.5.19
+prerelease_label=beta.1
+ios_marketing_version=1.5.19
+artifact_version=1.5.19-beta.1
+build_number=407
+publish_requested=true
+prerelease=true
+PASS: marketing 1.5.19 exceeds approved 1.5.18 (floor only)
+forward eligibility exit=0
+android-version-code 1.5.18-beta.5: 10051805
+android-version-code 1.5.19-beta.1: 10051901
+is-newest v1.5.19-beta.1=true
+## HEAD (no branch)

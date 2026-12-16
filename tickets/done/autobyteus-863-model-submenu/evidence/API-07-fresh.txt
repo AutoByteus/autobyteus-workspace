@@ -1,0 +1,45 @@
+API-07 fresh replay | Wed Dec 16 07:31:41 UTC 2026 | Darwin arm64 | Python 3.9.6 | v1.5.18-beta.5 b54f904a43bb017318430f69e488335b3f3d9c2a
+git clone --no-local -b v1.5.18-beta.5 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu /tmp/api863-release.tphZlU/fresh
+Cloning into '/tmp/api863-release.tphZlU/fresh'...
+warning: refs/tags/v1.5.18-beta.5 417266137b3159c39a5e98d7d8c1eb5ab3dc090c is not a commit!
+Note: switching to 'b54f904a43bb017318430f69e488335b3f3d9c2a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+## HEAD (no branch)
+b54f904a43bb017318430f69e488335b3f3d9c2a
+No node_modules; clean
+193:            MARKETING_VERSION="$MARKETING_VERSION" \
+194:            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+207:            MARKETING_VERSION="$MARKETING_VERSION" \
+208:            CURRENT_PROJECT_VERSION="$CURRENT_PROJECT_VERSION" \
+525:            MARKETING_VERSION="${{ needs.prepare-release.outputs.ios_marketing_version }}" \
+526:            CURRENT_PROJECT_VERSION="${{ needs.prepare-release.outputs.build_number }}" \
+python3 API-07-ios-floor.py v1.5.18-beta.5 1.5.18 406
+release_tag=v1.5.18-beta.5
+release_ref=b54f904a43bb017318430f69e488335b3f3d9c2a
+semantic_version_core=1.5.18
+prerelease_label=beta.5
+ios_marketing_version=1.5.18
+artifact_version=1.5.18-beta.5
+build_number=406
+publish_requested=true
+prerelease=true
+FAIL: marketing 1.5.18 must exceed approved 1.5.18
+Eligibility exit=1
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10030

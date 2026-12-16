@@ -27,3 +27,10 @@ See api-e2e-execution-coverage-report.md and api-e2e-coverage-investigation.md.
 |06:53:23|API-03|Completed|Pass|Wait for inventory, confirm rendered chip and title, same result|
 |06:53:51|API-06|Started||final gate checks after measurement refinement|
 |06:54:14|API-06|Completed|Pass|syntax, global gates and ticket cycles green|
+|08:31:41|API-07|Started||DR-002 fresh tag clone and eligibility replay|
+|08:32:39|API-07|Checkpoint||Clone detached at release SHA; checkout underway|
+|08:33:19|API-07|Completed|Fail|Candidate resolved to 1.5.18 build 406, equal to approved floor|
+|08:33:23|API-08|Started||Recovery candidates and contract checks|
+|08:33:49|API-08|Completed|Pass|Same-core negative control rejected; 1.5.19-beta.1 clears observed floor only; iOS contract and 23 checks pass|
+|08:33:49|API-09|Started||Correlate archived push run and signed upload rejection with resolver output|
+|08:33:49|API-09|Completed|Fail|Actual TestFlight upload rejected, matches tag, SHA, build and floor|
