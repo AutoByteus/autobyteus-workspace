@@ -47,7 +47,7 @@ const voiceAvailabilityOf = (list: ExtensionList | null): string => {
 /**
  * Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), through its owner-only GraphQL
  * (extension-contract.md §6). Install and Update return at once; the list is read again every second while an item is
- * installing, updating or starting. A change to `voice-input` on the desktop's own node tells this computer's voice
+ * installing, updating or starting, otherwise every four seconds while the page is open. A change to `voice-input` on the desktop's own node tells this computer's voice
  * store to read its availability again.
  */
 export const useExtensionsStore = defineStore('extensions', {
@@ -144,7 +144,10 @@ export const useExtensionsStore = defineStore('extensions', {
     schedulePoll(): void {
       if (pollTimer) clearTimeout(pollTimer);
       pollTimer = null;
-      if (this.pageOpen && this.isBusy) pollTimer = setTimeout(() => { void this.refresh(); }, EXTENSIONS_POLL_INTERVAL_MS);
+      if (this.pageOpen) {
+        const delay = this.isBusy ? EXTENSIONS_POLL_INTERVAL_MS : 4000;
+        pollTimer = setTimeout(() => { void this.refresh(); }, delay);
+      }
     },
 
     async install(id: string): Promise<void> {

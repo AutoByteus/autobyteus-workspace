@@ -24,6 +24,19 @@ const text = (wrapper: ReturnType<typeof render>, id: string) => wrapper.get(`[d
 describe('ExtensionCard', () => {
   beforeEach(() => setActivePinia(createPinia()))
 
+  it('statusInPage leaves one status line only when enabled and closed', async () => {
+    const message = 'Checking the server'
+    const wrapper = render(installed({ message }))
+    await wrapper.setProps({ statusInPage: true })
+    expect(wrapper.text()).toContain(message)
+    await wrapper.get('[data-testid="extension-toggle-page-voice-input"]').trigger('click')
+    expect(wrapper.text()).not.toContain(message)
+    await wrapper.get('[data-testid="extension-toggle-page-voice-input"]').trigger('click')
+    expect(wrapper.text()).toContain(message)
+    await wrapper.setProps({ item: installed({ message, enabled: false }) })
+    expect(wrapper.text()).not.toContain(message)
+  })
+
   it('Not installed: name, catalog version, pill and Install, disabled without a verified catalog (V2-01, V13)', async () => {
     const store = useExtensionsStore()
     const install = vi.spyOn(store, 'install').mockResolvedValue()

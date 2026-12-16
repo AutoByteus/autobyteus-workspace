@@ -39,7 +39,7 @@
           {{ t('extensions.page.loading') }}
         </p>
 
-        <ExtensionCard v-for="item in otherItems" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
+        <ExtensionCard v-for="item in otherItems" :status-in-page="item.id === 'voice-input'" :key="item.id" :item="item" :platform="store.list?.platform ?? ''" :can-install="store.canInstall">
           <template v-if="item === windowsEngineCardFallback" #unavailable>
             {{ t('extensions.computerEngine.notAvailableYet') }}
           </template>
@@ -57,7 +57,11 @@
             />
           </template>
           <template #after-page>
-            <VoiceMicrophonePanel v-if="item.id === 'voice-input'" :usable="item.state === 'installed' && item.enabled === true && item.ready === true" />
+            <VoiceMicrophonePanel
+              v-if="item.id === 'voice-input' && voice.dictatesOn(windowNode.entryId)"
+              :enabled="item.state === 'installed' && item.enabled === true"
+              :ready="item.ready === true"
+            />
           </template>
         </ExtensionCard>
 
@@ -73,7 +77,7 @@
 
         <p v-if="!windowNode.isEmbeddedWindow" class="flex items-start gap-2 text-sm leading-6 text-gray-500" data-testid="extensions-voice-note">
           <svg class="mt-1 h-4 w-4 flex-shrink-0 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v4.5M10 6.5v.01" stroke-linecap="round" /></svg>
-          {{ t('extensions.page.voiceElsewhere') }}
+          {{ store.itemOf('voice-input') ? t('extensions.page.voiceOnThisNode', { node: nodeName }) : t('extensions.page.voiceElsewhere') }}
         </p>
       </template>
     </template>
@@ -96,6 +100,7 @@ import PrivateNetworkBlockedNotice from '~/components/settings/extensions/Privat
 import { useFirstStartEngineInstall } from '~/composables/useFirstStartEngineInstall';
 import ComputerEnginePanels from '~/components/settings/sharedFolders/ComputerEnginePanels.vue';
 import { useLocalization } from '~/composables/useLocalization';
+import { useVoiceInputStore } from '~/stores/voiceInputStore';
 import { useExtensionsStore } from '~/stores/extensionsStore';
 import { PRIVATE_NETWORK_ROLE, type ExtensionItem } from '~/types/extensions';
 import { useNodeAccessStore } from '~/stores/nodeAccessStore';
@@ -105,6 +110,7 @@ import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore';
 /** Settings → Extensions: the extensions of this window's node (REQ-001, REQ-011), managed with its owner credential (REQ-005). */
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
+const voice = useVoiceInputStore();
 const nodeStore = useNodeStore();
 const windowNode = useWindowNodeContextStore();
 const installFirstEngine = useFirstStartEngineInstall();

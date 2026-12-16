@@ -21,7 +21,7 @@ import ExtensionsManager from '../../ExtensionsManager.vue'
 import { useWindowsSetupStore } from '~/stores/windowsSetupStore'
 import { useExtensionsStore } from '~/stores/extensionsStore'
 
-const render = () => mount(ExtensionsManager, { global: { stubs: { ExtensionCard: { props: ['item'], template: '<div class="card">{{ item.id }}</div>' }, ExtensionDialogs: { template: '<div />' }, NuxtLink: { template: '<a><slot /></a>' } } } })
+const render = () => mount(ExtensionsManager, { global: { stubs: { VoiceMicrophonePanel: true, ExtensionCard: { props: ['item','statusInPage'], template: '<div class="card" :data-status="statusInPage">{{ item.id }}<slot name="after-page" /></div>' }, ExtensionDialogs: { template: '<div />' }, NuxtLink: { template: '<a><slot /></a>' } } } })
 const list = (catalog: string, ids: string[]) => ({ catalog, platform: 'darwin-arm64', extensions: ids.map((id) => ({ id })) })
 
 describe('ExtensionsManager', () => {
@@ -135,6 +135,22 @@ describe('ExtensionsManager', () => {
         Element.prototype.scrollIntoView = originalScroll
       }
     })
+  })
+
+  it('only mounts the microphone panel on the dictation node, not on the node a phone uses', async () => {
+    const store = useExtensionsStore()
+    store.list = list('verified', ['voice-input']) as any
+    const own = render()
+    await flushPromises()
+    expect(own.get('.card').attributes('data-status')).toBe('true')
+    expect(own.find('voice-microphone-panel-stub').exists()).toBe(true)
+    own.unmount()
+    Object.assign(windowNode, { isEmbeddedWindow: false, entryId: 'docker-1' })
+    entry.name = 'docker-node'
+    const remote = render()
+    await flushPromises()
+    expect(remote.find('voice-microphone-panel-stub').exists()).toBe(false)
+    expect(remote.get('[data-testid="extensions-voice-note"]').text()).toContain('Voice Input on docker-node is used by phones')
   })
 
   it('a Docker node\'s window: its address, its own list, and the note that Voice Input belongs to this computer (V1-02)', async () => {

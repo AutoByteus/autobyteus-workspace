@@ -248,13 +248,25 @@ is a contract change (an optional field, or a new `contractVersion`).
 
 ## Voice Input
 
-Offered on the desktop's own node and used by every window: a window of any node records with this computer's
-microphone and sends the WAV to the embedded node's dictation route (N-2). The microphone button shows only when that
-node answers `available` (N-1). A phone app connected to a node dictates the same way: the app records, and the phone
-page sends the WAV to that node's N-2 (autobyteus-848). Its server part installs voice runtime 0.3.2 and its speech model into
-`ctx.dir`, starts the worker in `start` (the model loads before it reports ready; "Getting ready…" meanwhile), stops it
-after 30 minutes without dictation, and has the actions `transcribe`, `getSettings` and `setLanguage`. The microphone
-choice and the Test are AutoByteus's own (the renderer's storage, shared by every window of the desktop app).
+Voice Input 2.0.0 is offered on every node, including Linux ARM64. Installing it downloads no model.
+A desktop window records with this computer's microphone and sends the WAV to its own embedded node's
+dictation route (N-2), even in another node's window. Only the embedded node's card shows the microphone
+choice and Test. A phone app records and sends the WAV to its connected node. Both use N-1 for availability.
+The node's routes and permissions are unchanged: only the owner can manage the extension or reveal a key.
+
+The owner chooses one transcription provider per node. Built-in on macOS, Linux x64 and Windows x64
+prepares runtime 0.4.0 and the model once. The server listens on loopback; sharing opens a network port
+and requires a key on every request. It releases the model after 30 minutes idle, keeping the listener.
+Other server sends recordings to the configured endpoint instead. Plain HTTP is only for loopback or
+private networks. Use HTTPS or an encrypted network to protect the key and recording in transit.
+
+Both use multipart POST to `/v1/audio/transcriptions` with 16 kHz mono PCM16 WAV. Voice Input checks
+Other server via `GET /v1/models` (3 s limit, refreshed on demand after 30 s). The provider never changes
+automatically. Its settings page uses `getSettings`, `setLanguage`, `setProvider`, `setSharing`, `newApiKey`
+and `revealApiKey`; only the last returns a key. The Extensions page follows status every four seconds
+(one while busy). The owner’s Update from 1.0.0 keeps the language, enabled state, environment and model,
+overlays the small runtime files and selects Built-in with sharing off. Remove deletes provider settings
+and downloaded files but not the desktop microphone choice.
 
 The desktop deletes the old desktop-only install (`<base data folder>/extensions`) once, in the background, at its first
 start after the update; Voice Input is then installed again from its card.
