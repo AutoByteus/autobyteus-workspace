@@ -59,3 +59,31 @@
 | 17:51:26 | API-05 | Completed | Partial | 7/9 mrd1; MRD-02 dev reload and MRD-09 invalid setup. Adjusted, rerun pending. |
 | 17:53:03 | API-06 | Completed | Pass | UL-33 0 diagnostics, 3 browser syntax checks, catalog and tests-only secret range clean. Packaging Pending D-26. |
 | 17:53:03 | API-REV-002 | Completed | Fail | F-314-02 focused failure-origin request; next round see Cases. |
+| 18:07:46 | API-03 | Started | - | IR-002 01b24e3bd9 rebuild Studio dist only |
+| 18:08:09 | API-03 | Completed | Pass | rebuilt with native error fix |
+| 18:08:09 | ul7 | Started | - | autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts RUN_USAGE_LIMIT_SWITCH_E2E=1 -t UL-33  |
+| 18:08:20 | ul7 | Completed | Pass |       Tests  1 passed / 37 skipped (38) |
+| 18:08:20 | API-05 | Started | - | mrd2 autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs |
+| 18:10:13 | API-05 | Completed | Inspect | mrd2 |
+| 18:10:18 | API-05 | Started | - | production phone build /mobile, single workspace |
+| 18:10:33 | API-05 | Investigated | Fixture | mrd2 MRD-01…06/08/09 pass; MRD-07 localStorage access on about:blank from own init script. Restrict script to Studio origin; preserve pageerror check. |
+| 18:10:48 | API-05 | Completed | Pass | production phone build |
+| 18:10:48 | API-05 | Started | - | sw1 autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=proposal |
+| 18:11:37 | API-05 | Completed | Inspect | sw1 |
+| 18:11:42 | ul8 | Started | - | autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_ROUTING_WINDOW_E2E=1 -t UL-(14/33/19/22)  |
+| 18:12:23 | API-05 | Investigated | - | sw1: ready suggestion console missing icon both clients; Team one extra read each. Inspect source and receipt. |
+| 18:14:32 | ul8 | Completed | Inspect |       Tests  1 failed / 3 passed / 34 skipped (38) |
+| 18:14:37 | API-06 | Started | - | buildIconBundle current-source test |
+| 18:14:41 | API-06 | Completed | Fail | Committed icon bundle |
+| 18:14:41 | API-05 | Started | - | sw2 autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=proposal |
+| 18:15:24 | API-05 | Completed | Inspect | sw2 |
+| 18:15:24 | API-05 | Started | - | mrd3 autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs |
+| 18:16:55 | API-05 | Completed | Fail | F-314-03 missing icons and F-314-04 Team duplicate reads before opening picker confirmed sw2; Org single snapshot per client. |
+| 18:17:27 | API-05 | Completed | Inspect | mrd3 |
+| 18:17:31 | ul9 | Started | - | autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts RUN_USAGE_LIMIT_SWITCH_E2E=1 -t UL-(33/19)  |
+| 18:17:42 | API-05 | Completed | Fail | mrd3 no about:blank error; MRD-07 caught missing minus-circle-solid. API-05-decisions.log |
+| 18:18:11 | ul9 | Completed | Inspect |       Tests  1 failed / 1 passed / 36 skipped (38) |
+| 18:18:20 | API-03 | Investigated | Fixture | ul9: combined consecutive runtime requests after refused turn; scripted model selected previous closed ID. Parse latest in test fixture. No change to production or acceptance. |
+| 18:18:21 | ul10 | Started | - | autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts RUN_USAGE_LIMIT_SWITCH_E2E=1 RUN_ROUTING_WINDOW_E2E=1 -t UL-(33/19)  |
+| 18:40:58 | ul10 | Interrupted | Unverified | Mac restarted; scratch receipts removed, no test process survived. No pass claimed. UL-33 independently passed three times. AC-029 rerun needed. |
+| 18:41:49 | API-REV-003 | Completed | Fail | F-314-03/04; scoped catalog + browser syntax pass, packaging Pending D-26 |

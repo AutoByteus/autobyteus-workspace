@@ -114,3 +114,59 @@ Broader validation **Required, partial**. Built hosts and connected Chrome expos
 |Durable regressions|90%|90%|Repro red, actual history retained; remaining fixture reruns needed.|
 
 **Fail 81.4% → 82.1%** (570 → 575 over 7). Confidence is evidence coverage, not a pass rate or release approval.
+
+## API-REV-003 — IR-002, SR-015
+
+Large / High. CRR-003 adjudicated F-314-02 Design Impact, superseding the previous preliminary classification. ARCH-REV-003, deeecc976c, CRR-004 handoff 01b24e3bd9. Reuse API-REV-002 outside the failure path and new connected checks, and IMP-16…21 (including before-fix red and 228 green, prepared type gates and regenerated presentation contract). E3: same Mac and private allowlist as API-REV-002. Single scoped worker per run. Studio rebuilt; actual Chrome desktop and production /mobile in an independent touch viewport, loopback pairing; no external phone. Scripted AGY/Codex/LM Studio, no account costs. Synthetic data only.
+
+### Cases (API-REV-003)
+
+|Case|Outcome|Evidence under evidence/|
+|---|---|---|
+|API-03 / ul7|**Pass F-314-02 resolved**|API-03-recheck.log: rebuild, then UL-33 first unchanged. Same provider 400 no longer called silence.|
+|API-03 / ul8|3 pass, UL-19 investigate|API-03-recheck.log: UL-33 repeated with stored trace; request, status, event and read preserve TURN_FAILED and “400 Scripted router model refusal”. UL-14 deadline and UL-22 three concurrent failures pass. UL-19 got fallback instead of proposal after prior refusal; diagnostic below.|
+|API-05 / sw1, sw2|**Fail**|API-05-cards.log: production phone build, exact probe command, selectors and cleanup. Standalone after reload, untouched vs edited pickers, single phone continuation, failed router and Org pass functional assertions. Team receives the answer but violates one-read rule. Console also reports missing suggestion icon on both clients. sw2 adds per-turn receipts, desktop first.|
+|API-06 / icons|**Fail**|API-06-icons.log: independent bundle check and existing focused buildIconBundle.spec.ts fail.|
+| API-05 / mrd2, mrd3 | **Fail** | API-05-decisions.log: 8 functional passes each including 47 IDs ordered, 8 filtered, conversation navigation, launch clearing and absent ALT after reboot. mrd2 MRD-07 caught permission failure on about:blank from probe initialization; 1c1928b67b limits initialization to the frontend. mrd3 MRD-07 now observes the missing cancelled icon (added icon console check f62fbeabab). |
+| API-03 / ul9, ul10 | Fixture; rerun Not Proven | API-03-recheck.log: temporary trace shows two consecutive requests in one user message after refusal. The scripted answer used the first, already closed ID. 3b759c0392 takes the latest ID and agent together. The Mac restarted before I collected ul10; the temporary receipt is gone. No pass claimed. |
+| API-06 / light gates | Pass scoped | node --check for both altered browser probes and check:test-catalog (3656 files, 65 groups) passed. IMP-18/19 cover IR-002, not the later UL fixture. |
+
+### F-314-03 — missing local icons
+
+**Fail**, preliminary Local Fix (implementation engineer), AC-016/REQ-013 (ui-brief.md:51, cancelled request), AC-026/REQ-022 (ready suggestion), project browser error gate. The Decisions list should render the cancelled symbol, and the card's ready suggestion should render without icon errors. API-05-decisions.log mrd3 captures `heroicons:minus-circle-solid` on desktop; API-05-cards.log sw1 and sw2 capture `heroicons:sparkles-solid` on **both** clients. These are not Vite cold-load messages. Their new uses are in ModelRoutingRequestRow.vue:62 and TurnFailureRouterLine.vue:4. The plugin registers only tracked local assets (01.localIcons.client.ts) without network fallback. The committed bundle did not change from d3474a7b99. API-06-icons.log: `pnpm -C autobyteus-web icons:check` exits 1. The repository buildIconBundle.spec.ts names exactly these two missing keys. Recommend bringing the tracked bundle up to date using the project's generator. No production files modified here.
+
+### F-314-04 — same Team card reads again
+
+**Fail**, preliminary Local Fix (implementation engineer), AC-026/027, REQ-022, DS-009. The answer does arrive and the picker selects the right model. This is **not proof of a periodic poll**. It violates the separate one-read rule on the late screen.
+
+- Repro with fresh built Studio and `pnpm -C autobyteus-web build:mobile-web` then `node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=proposal --output-dir=<new-path>` in the clean environment described above. A real paired phone viewport triggers the scripted AGY quota on an active Team member. Hold the provider. Open a second desktop screen while it says choosing. The desktop has read its initial snapshot. Release the answer, wait for the displayed reason, then open the picker.
+- Expected: one snapshot when opening late, then the proposal event suffices. API-05-cards.log sw1 and sw2 both show an extra read on each screen after release. sw2 correlates by identical root, member ID and turn: desktop first at −367 ms, another at +85 ms; phone at −2237, −1571 and +83 ms. WS frames observed at +86/+84 ms. The duplicate already happened **before** the picker opened (`beforePicker` vs `before`). Observer timestamps describe proximity only, not precise JS scheduling. Org comparator: one read per client; both get proposal by event.
+- Investigate TurnFailureSegment.vue:154–161 watching the computed root object, activeContextStore.ts:235–245 producing objects, and Team view updates/remounts. The trace proves the requests, not which internal invalidation triggers them. Preserve the genuine reads on changed root, member, turn or reload, and revision protection.
+
+### Acceptance-Criteria Proof (API-REV-003, latest)
+
+|AC|Verdict|Case and supporting evidence|
+|---|---|---|
+|008–013,015,018–020,022,024,025,028|Pass at prior stated boundaries|Carry API-REV-002 Acceptance-Criteria Proof and its named evidence. No changed rule on these paths. IR-002 router success/settlement unit regressions IMP-17-r2green.log.|
+|014,017|Pass at reproduced boundary|API-03-recheck.log UL-33 x3; exact code, detail, record and status in ul8; UL-14 54.7 s to recorded timeout, UL-22 three deadlines at 55 s. IMP-17 plus prior MR-09; real AGY/disable/replacement regression reruns still planned.|
+|016|**Fail presentation**, data pass|API-05-decisions.log MRD-02/06/07/09, API-06-icons.log F-314-03.|
+|021|Not Tested D-25|API-01-D25.log no blocked classified runtime.|
+|023|Pass|API-05-decisions.log MRD-03 three tabs, no Overview; reused IMP-05.|
+|026,027|**Fail**|API-05-cards.log F-314-03/04. Standalone after reload, untouched vs edited pickers (low vs high), single phone continuation and Org pass. Failed router case shows the short words with history, event, no new read and TURN_FAILED; native error detail established independently in API-03-recheck.log.|
+|029|Not Proven in full|Earlier UL-30 SDK pass; UL-19 cap and full sequence unverified after the fixture change.|
+
+**Next Round** after reviewed correction: recheck F-314-03/04 first (icons:check, buildIconBundle, freshly built mobile, paired proposal probe, Decisions probe). Finish UL-33 → UL-19 with RUN_ROUTING_WINDOW_E2E=1 and focused diagnostics on 3b759c0392, cancellation/replace and AGY MR-02/03/09; optional UL-25/26 long windows; RC-03/40/41/771B, crew and MSP-771-1; isolated iOS demo --build and final gates. Packaging Pending D-26 on corrected source; load 266.63 at 18:40 UTC following restart, no safe packaging run. Must use fresh no-local clone, frozen install and ARM64 build plus bundled Prisma and terminal verification before merge; delivery runs this if still unsafe at successful handoff. No waiver. Signing, notarization and other OS Not Tested.
+
+Broader **Required, partial**. Both findings came from connected Chrome: repository types did not prove the local assets or read count. Cleanup receipts in API-05-cards.log and API-05-decisions.log. Moved generated mobile output out and restored the pre-existing desktop dist. Mac reboot removed scratch including prior clean clone and ul10 receipt; process check after restart found no remaining probe. No merge or release.
+
+|Category|Repository|Broader|Basis|
+|---|---:|---:|---|
+|Requirements|75%|75%|Error fix proved; icons and Team read fail.|
+|Changed boundary|75%|75%|Current launch and trigger proved, Team update unresolved.|
+|Cross-boundary integration|90%|90%|Real paired provider, status, UI and two-screen traces; SDK cap remains.|
+|Environment and identity|90%|95%|Actual paired clients and isolated nodes, not a physical phone; packaging outstanding.|
+|Recovery|90%|90%|HTTP 400, queue and expiry, restart; additional regressions planned.|
+|User surfaces|75%|75%|Real rendering errors; both clients receive the proposal.|
+|Durable regressions|90%|90%|Tracking same-turn reads and console errors, UL fixture rerun outstanding.|
+
+**Fail 83.6% → 84.3%** (585 → 590 over 7). Focused failure-origin review requested, not passing-test review.
