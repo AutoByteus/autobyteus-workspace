@@ -76,3 +76,84 @@ voice-input-runtime-win32-x64.tar.gz 9eb60bbb11f26904f6d2cff11dbc52858ddfea81b81
 ### 2. Extension — published and verified
 
 X ticket 4c58c8b pushed. Refetched main 0b81a63, merged --no-ff 9de3b3e853862c3e65f23461585dc424a1254deb; parent 2 and exact tree checked separately, secret gate clean, base unchanged before push. Confirmed main. [Annotated voice-input-v2.0.0](https://github.com/AutoByteus/autobyteus-extensions/releases/tag/voice-input-v2.0.0) 81ea70c47eab96c101253358fc1435033b34a648 → that merge, [49804008487](https://github.com/AutoByteus/autobyteus-extensions/actions/runs/49804008487) success. Two assets. Anonymous download SHA-256 6589eb6442f3ba209865ede2f9a7a78804d264145dbead6ba2907b86393dbfd3 matches .sha256; exact four packed files match tag byte-for-byte, no extras. Catalog unchanged (1.0.0).
+
+### 3. Workspace beta and mobile policy
+
+- W codex/voice-input-transcription-853 b01fad2f80ba0c549adab03d556d387136ab61a6 pushed after hygiene and Secret Gate (41 commits); refreshed cd391c8a22, merged --no-ff 66554261b08001db3ac8083a443ed95d6965ed79 on finalize/voice-input-transcription-853. Separate parent 2 and tree equality checks; 42-commit Secret Gate passed. Re-fetched identical personal base before push. Prior evidence stands; only policy, records and docs followed integrated verification.
+- **AC-017 proven**: anonymous [blob](https://github.com/AutoByteus/autobyteus-workspace/blob/personal/docs/privacy/ios-mobile-privacy-policy.md) and [raw](https://raw.githubusercontent.com/AutoByteus/autobyteus-workspace/personal/docs/privacy/ios-mobile-privacy-policy.md) both HTTP 200 after merge, before catalog. Blob contained exact approved bullet and December 16 date. Raw equals merged policy (SHA-256 93702e8aee32dd5b1f50564bac448e6043e74524c978276b64037c0fc13f9b77). Covers Built-in, owner's Other server, no developer receipt and 2.0 memory vs legacy temporary file. Only date and specified bullet differ from previous policy.
+- On the merged tree: licensing (10030 files) and artifact hygiene (125733 paths, longest 200) passed, Secret Gate v1.5.19-beta.1..HEAD passed (43 commits). Both fixed lists reverified as in DR-001 (same hashes, both keys matched; public Voice Input 1.0.0). Clean environment pnpm install --frozen-lockfile --offline, server prebuild and build passed; built-in agents bootstrap passed. Built node probe tickets/done/applications-catalog/probes/api-post-release-check.mjs verified the public listing with no overrides: proofline 0.3.1, lead-radar 1.3.0. python3 scripts/release_smoke.py exited 0 (13/13, no waiver):
+
+```
+Release smoke check
+runtime     scenario                                 result  reason
+claude      new run + restore, linked workspace      PASS
+claude      brand-new team member                    PASS
+claude      different same-named skill               PASS
+codex       new run + restore, linked workspace      PASS
+codex       brand-new team member                    PASS
+codex       different same-named skill               PASS
+grok        new run + restore, linked workspace      PASS
+grok        brand-new team member                    PASS
+grok        different same-named skill               PASS
+antigravity brand-new run, linked workspace          PASS
+antigravity brand-new team member, linked workspace  PASS
+autobyteus  brand-new run, linked workspace          PASS
+autobyteus  brand-new team member, linked workspace  PASS
+
+commit    66554261b08001db3ac8083a443ed95d6965ed79
+models    {"claude": "haiku", "codex": "gpt-5.6-luna", "grok": "grok-4.7"}
+duration  live 102s, antigravity 18s, autobyteus 8s
+result    PASS
+```
+
+- **DEC-015** (2026-12-16 13:13 UTC): re-fetched tags and personal (66554261b0) immediately before helper. Newest v1.5.19-beta.1. Apple US public lookup 6777895941 returned 1.5.18. PM: 1.5.18 line closed, no AutoByteus stable 1.5.18; iOS [1.5.18-beta.5](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49736469753) failed, [1.5.19-beta.1](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49747891356) succeeded. No direct App Store Connect access. Chose **1.5.19-beta.2** explicitly on open marketing line 1.5.19 (Android code 10051902). No default version inference.
+- Moved aside only untracked SDK dist outputs. Clean tree; `bash scripts/desktop-release.sh beta --base 1.5.19 --branch finalize/voice-input-transcription-853 --no-push` passed (official URL via process-only normalization, admin ryan-zheng-teki, witness Desktop 49747891311 attempt 1, signing code 2be8978256). Migration recorder ran, no order change. Only web version bumped. Additional Secret Gate passed for version and previous tag range (44 commits). Confirmed unchanged remote base again before personal push. Pushed [annotated v1.5.19-beta.2](https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.19-beta.2) separately, tag object 202b2c348f7c97acc867f1bb9e303cc6d5fe84cb → release commit 50e32d8ec1ce734bdf6d56a541580477337217db, verified remote.
+- [Android 49805151748](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49805151748) succeeded. Downloaded APK checked with apksigner and aapt: org.autobyteus.mobile 1.5.19-beta.2 (10051902), signer SHA-256 82300c43e2b74ae48fa648a1ec09ea760c775e24cbe5d6b2ed5d5b28458f2104 identical to downloaded beta.1.
+- [Server 49805151636](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49805151636) succeeded. Docker Hub autobyteus/autobyteus-server 1.5.19-beta.2 and beta both sha256:922e0b05ac92bc8b148450b59c91fbe4e9a87aa5e309bd166175583622be86f6 (linux/amd64, linux/arm64); latest unchanged sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314.
+- [Desktop 49805151656](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49805151656) succeeded on attempt 3, including macOS ARM64 and Intel, Linux ARM64 and x64, Windows and rejoined WSL archive check. The beta was a GitHub non-draft prerelease; GitHub Latest remained v1.5.17.
+- All **30** expected files uploaded with nonzero sizes and digests. Four updater feeds name 1.5.19-beta.2. Referenced files present; checked sizes where supplied. Windows metadata omits size, so downloaded the EXE and checked GitHub size and SHA-256 and both updater SHA-512 fields. WSL descriptor names, sizes and checksums agree with GitHub part metadata (not a local redownload of both parts). Signed Linux desktop records verified with the production public key using verifyRecord and signed server descriptions with the shipped Ed25519 public key. Both architectures matched GitHub archive digest and size. APK also matched GitHub and sidecar checksum.
+
+```
+complete 30 WSL descriptor vs GitHub 2787789248 bytes 2 parts
+server last 2026-12-16T13:24:55Z feeds first 2026-12-16T14:30:35Z
+latest-linux-arm64.yml 1.5.19-beta.2 1
+latest-linux.yml 1.5.19-beta.2 1
+latest-mac.yml 1.5.19-beta.2 4
+latest.yml 1.5.19-beta.2 1
+apk sha256:f2991677eb9b9a45eab39f46e221555c6e6d8a1f77dbd0b5c0f42a63a34db8eb
+AutoByteus_personal_linux-x64-1.5.19-beta.2.AppImage signed and matched 361614269 sha256:b65928bcd803b0619c0c67a62e9fdd290ba6c84eeaff8df3c47e20ef023e203d
+autobyteus-server-1.5.19-beta.2-linux-x64.tar.gz signed and matched 151149336 sha256:8c07ba30a4cf361924b9f107105fb8d4844ecb45232ec01e2e0ffc94483d949d
+AutoByteus_personal_linux-arm64-1.5.19-beta.2.AppImage signed and matched 352301876 sha256:1ec361ff328ee32fce514e8a2a55bf1092924f942822aa2d9f201d329a554385
+autobyteus-server-1.5.19-beta.2-linux-arm64.tar.gz signed and matched 150343227 sha256:c98cfcc8781343ab836928857e55cdb97d2ef478c9a7d36083ce9e33791e3fd2
+```
+
+### 4. Signed catalog — published and verified
+
+- Founder instructed delivery to continue while the iOS upload was pending. See DEC-017 revision and SR-008 addendum, wording supplied by Solution Designer. No iOS product code changed; privacy page live. **Sequence exception**: issued the beta action notes and catalog after all 30 assets and the three non-iOS workflows passed, without waiting for TestFlight. The upload is still required. No test or signing checks waived.
+- Only 853 appeared in first-parent merges since beta.1. Used its archived release-notes.md action section above the generated comparison link, preserved one copy of the triplicated link; readback confirmed unchanged asset IDs, hashes, tag and prerelease flags.
+- Updated only Voice Input in X catalog.json from the released manifest, canonical package URL and checked SHA. `node scripts/check-catalog.mjs catalog.json` verified all four packages. Ticket 74bb14e6512d62a5ccad35c3708196e871b77659 pushed, merged --no-ff on unchanged 9de3b3e; second parent and tree checked separately. Both redacted scans clean. Pushed main 3eddab284765b3e7c23db9af73442f764232e675, fetched and confirmed. Reverified public policy bytes and signed old catalog baseline before dispatch.
+- [Catalog workflow 49822062252](https://github.com/AutoByteus/autobyteus-extensions/actions/runs/49822062252) on 3eddab2 passed test, package checks, sign and publish. [Public catalog](https://github.com/AutoByteus/autobyteus-extensions/releases/download/catalog/extensions-catalog.json) SHA-256 317b5f82e2d3d1a72b2667a2117afc91724f6eb071a7a90230c18e64ce4ead6a matched main byte-for-byte; .sig verified against upstream and beta embedded keys. Other three entries identical to previous catalog. **Voice Input 2.0.0, every-node**, darwin arm64/x64, linux x64/arm64 and win32 x64.
+- AC-021 install: narrow live standalone node check with an empty HOME, temp and data directory on macOS ARM64. No key, manifest or catalog overrides. Used the built server from the pre-tag checks; git diff verified its code identical to the tag and ran the repository release-identity writer on the tagged tree. Production composeNodeExtensions fetched and verified the signed list; real package installed, enabled and correctly waiting for a provider. Stopped the manager and removed disposable data. No model selection required for this installation check. Prepublication API evidence covers speech.
+
+```
+AutoByteus standalone node 1.5.19-beta.2 darwin arm64 verified voice-input 2.0.0 notInstalled
+after installed 2.0.0 enabled true ready false starting false
+PASS production catalog and package, no provider chosen
+```
+
+### Recovery — monitored together, no tag moved
+
+| Failed job | Classification and evidence | Action and result |
+| --- | --- | --- |
+| Desktop 153448221168, Intel, attempt 1 | Platform. Zero steps, no logs, annotation “The job was not acquired by Runner of type hosted even after multiple attempts”. | Reran just this job with dependents. Intel 153466357667 passed. |
+| Desktop 153487616473, publish, attempt 2 | Platform. GitHub upload returned “##[error]<!DOCTYPE html>” and “Unicorn! … GitHub”; 25 assets, missing .001 and all feeds. | Reran publish only on identical SHA. Attempt 3 passed; all assets verified. |
+| iOS Archive And Upload 153477483016 and 153489021993 | Platform. Each had zero steps, no runner, no logs and the same hosted-runner acquisition annotation as Intel. | Reran only each cancelled archive job. No Apple upload attempted by those jobs. |
+| iOS Archive And Upload 153501019946, attempt 3 | Platform. Same hosted runner acquisition error after 15 min, zero steps/no logs. | Reran only that job on the identical commit. Attempt 4 acquired a runner and succeeded. |
+
+**iOS upload verified:** [49805151796 attempt 4, job 153513172326](https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49805151796/job/153513172326). Build/test, signed archive and export passed. xcodebuild MARKETING_VERSION=1.5.19, CURRENT_PROJECT_VERSION=408. At 14:55:11 UTC on 16 December, altool reported “UPLOAD SUCCEEDED with no errors”. This proves upload to App Store Connect, not processing, tester group access or public availability. Read-only monitoring resumed after the application restart and transient API timeouts; no duplicate dispatch or upload. All four tag workflows now successful, 30 identical asset IDs/digests and action notes reconfirmed after iOS.
+
+### DR-002 disposition and final receipt
+
+- **AC-017 and AC-021 proven** under revised DEC-017. Verification and ordered beta publication complete; no stable workspace release, no SDK release, no separate hosted deployment or user-node modification. No new data migration. Preserve tags and fix forward on regression. Earlier DEC-013 Windows ACL exception remains. FU-001–004 to Solution Designer.
+- Removed merged remote codex/voice-input-transcription-853 by checked lease in X (74bb14e6512d62a5ccad35c3708196e871b77659) and W (b01fad2f80ba0c549adab03d556d387136ab61a6). No remaining ticket branches on those remotes. X user checkout /Users/normy/autobyteus_org/autobyteus-extensions fast-forwarded main to 3eddab284765b3e7c23db9af73442f764232e675, removed worktree and both local temporary branches. R release/0.4 remains at b017a89 as a release line, not a ticket branch; removed runtime worktree, no remote ticket branch. R user checkout /Users/normy/autobyteus_org/autobyteus-voice-runtime is on main, not the target: left untouched.
+- Final W records push, checkout SHA, worktree and local temporary branch removal and terminal eligibility are recorded after this commit in the local receipt /Users/normy/autobyteus_org/autobyteus-delivery-records/voice-input-transcription-853-20261216/receipt.md. No broad worktree pruning needed; explicit removal clears each registration.
