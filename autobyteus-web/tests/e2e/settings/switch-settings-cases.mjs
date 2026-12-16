@@ -13,7 +13,7 @@ const codex = /gpt[- ]e2e/i;
 
 export async function runSwitchSettings({
   settings, provider, runCase, gql, baseUrl, frontendUrl, workspaceDir, chromium, executablePath,
-  page, shot, assert, waitFor, setCodex, turnsOf, note, restart,
+  page, shot, assert, waitFor, setCodex, turnsOf, note, listenerHeld, restart,
 }) {
   const request = async (method, endpoint, data) => {
     const response = await fetch(baseUrl + '/rest/remote-access/' + endpoint, {
@@ -317,6 +317,71 @@ export async function runSwitchSettings({
     await phone.goto(pairing.mobileUrl, { waitUntil: 'domcontentloaded' });
     await device('mobile-pair-button').click();
     await device('mobile-pair-button').waitFor({ state: 'hidden' });
+    // AC-030: on two real screens a missing event costs exactly one read after the window.
+    if (settings === 'settle') {
+      await runCase('SW-settle', async () => {
+        const author = await define('proofreaderSettle');
+        const prior = await start(author, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' });
+        await openPhone({ key: 'agent:' + prior, children: [] });
+        await send('Earlier review.');
+        await phone.getByText(/CODEX_OK/).first().waitFor();
+        await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: provider.model });
+        await gql('mutation{setModelRoutingAutoApprove(enabled:false)}');
+        const status = (await gql('mutation{setModelRoutingTimeLimit(minutes:1)}')).setModelRoutingTimeLimit;
+        assert(status.active && !status.autoApprove && status.timeLimitMinutes === 1, 'one minute manual window', status);
+        const id = await start(author, { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'agy-limited' });
+        const screens = [page, phone];
+        const traces = screens.map(surface => {
+          const reads = [], events = [];
+          surface.on('request', req => {
+            if (req.method() !== 'POST' || !req.postData()?.includes('query SwitchProposal(')) return;
+            const { agentRunId, turnId } = req.postDataJSON().variables;
+            if (agentRunId !== id) return;
+            const row = { at: performance.now(), turnId };
+            reads.push(row);
+            req.response().then(res => res.json()).then(({ data }) => {
+              row.received = performance.now();
+              row.view = data.switchProposal;
+            }).catch(error => { row.error = error.message; });
+          });
+          surface.on('websocket', ws => ws.on('framereceived', frame => {
+            if (String(frame.payload).includes('SWITCH_PROPOSAL_UPDATED')) events.push(performance.now());
+          }));
+          return { reads, events };
+        });
+        await openPhone({ key: 'agent:' + id, children: [] });
+        await openDesk({ route: '/chat?id=' + id });
+        await send('Report runtime case: quota');
+        await waitFor('listener held', () => listenerHeld(id));
+        const lines = screens.map(surface => surface.getByTestId('turn-failure-router').last());
+        for (const line of lines) {
+          await line.filter({ hasText: /choosing/i }).waitFor();
+          assert(!/\d/.test(await line.innerText()), 'no countdown');
+        }
+        await shot('settle-asking');
+        await Promise.all(lines.map(line => line.waitFor({ state: 'hidden', timeout: 85_000 })));
+        await page.getByTestId('turn-failure-switch').last().click();
+        await waitFor('history after settling', async () => codex.test(await picker(page).innerText()));
+        await shot('settle-ready');
+        // Observe beyond the old three-second poll interval, including opening the picker.
+        await new Promise(resolve => setTimeout(resolve, 4_000));
+        for (const { reads, events } of traces) {
+          assert(events.length === 0 && reads.length === 2, 'two snapshots, no proposal events', traces);
+          const [first, last] = reads;
+          assert(first.turnId === last.turnId && first.view?.status === 'ASKING' &&
+            first.view.askMsLeft > 0 && first.view.askMsLeft <= 60_000, 'early read', traces);
+          const delay = last.at - first.received - first.view.askMsLeft;
+          assert(delay >= 2_500 && delay < 10_000, 'one settling read after the 3s margin', traces);
+          assert(last.view?.status === 'READY' && last.view.revision === first.view.revision &&
+            last.view.askMsLeft === null && last.view.routerFailure === null &&
+            last.view.proposedBy === 'agent_history' && last.view.proposal.llmModelIdentifier === 'gpt-e2e',
+          'ready wins on equal no-state revision, with history', traces);
+        }
+        assert(!(await gql('{modelRoutingRequests(limit:10)}')).modelRoutingRequests.requests.length, 'reads never start a request');
+        return { id, traces };
+      });
+      return;
+    }
     if (settings === 'proposal') {
       const both = [page, phone];
       const line = surface => surface.getByTestId('turn-failure-router').last();

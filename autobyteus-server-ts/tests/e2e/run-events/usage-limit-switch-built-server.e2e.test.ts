@@ -416,9 +416,22 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   // Observe the active agent subscriptions. Never infer a state change from a request record.
   const proposalEvents = (stream: Awaited<ReturnType<typeof openStream>>, agentRunId: string): Json[] =>
     stream.frames.filter(f => f.type === "SWITCH_PROPOSAL_UPDATED").map(({ payload, receivedAt }) => ({
-      agentRunId, turnId: payload.turn_id, revision: payload.revision, status: payload.status, at: receivedAt,
+      agentRunId, turnId: payload.turn_id, revision: payload.revision, askMsLeft: payload.ask_ms_left, status: payload.status, at: receivedAt,
       proposedBy: payload.proposed_by, proposal: payload.proposal, routerFailure: payload.router_failure,
     }));
+  // Revisions are process-wide; another member can advance the counter between these events.
+  const proposalCycle = (rows: Json[]) => {
+    expect(rows.map(r => r.status)).toEqual(["asking", "ready"]);
+    const [opening, final] = rows as [Json, Json];
+    expect(opening.askMsLeft).toBeGreaterThan(0);
+    expect(opening.askMsLeft).toBeLessThanOrEqual(30 * 60_000);
+    expect(Number.isSafeInteger(opening.revision)).toBe(true);
+    expect(opening.revision).toBeGreaterThan(2 ** 31);
+    expect(final.turnId).toBe(opening.turnId);
+    expect(final.askMsLeft).toBeNull();
+    expect(final.revision).toBeGreaterThan(opening.revision);
+    return final;
+  };
   const watchers: Array<Awaited<ReturnType<typeof openStream>>> = [];
   afterEach(() => { for (const watcher of watchers.splice(0)) watcher.close(); });
   const watchTeam = async (teamRunId: string, ids: string[]) => {
@@ -1081,7 +1094,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   }, 180_000);
 
   const readProposal = async (root: { kind: string; runId: string }, id: string, turn: string) => (await session.gql(`query($root:RunRootInput!,$id:String!,$turn:String!){
-        switchProposal(root:$root,agentRunId:$id,turnId:$turn){revision status proposedBy reason routerFailure{code detail} proposal{runtimeKind llmModelIdentifier llmConfig}}
+        switchProposal(root:$root,agentRunId:$id,turnId:$turn){revision askMsLeft status proposedBy reason routerFailure{code detail} proposal{runtimeKind llmModelIdentifier llmConfig}}
       }`, { root, id, turn })).switchProposal as Json;
 
   const scriptedProposal: NonNullable<ScriptedModel["router"]> = (request, requestId) => request.toolResults.length ? { text: "Answered." }
@@ -1108,14 +1121,18 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       try {
         const readyOn = async (screen: typeof stream) => until(() => screen.frames.find(f => f.type === "SWITCH_PROPOSAL_UPDATED"
           && f.payload.turn_id === failed.turn_id && f.payload.status === "ready")?.payload, "ready by event", scripted ? 50_000 : 630_000);
-        if (scripted) expect(await read()).toMatchObject({ status: "ASKING", revision: 1 });
+        if (scripted) {
+          const asking = await read();
+          expect(asking.status).toBe("ASKING");
+          expect(asking.askMsLeft).toBeGreaterThan(0);
+          expect(asking.askMsLeft).toBeLessThanOrEqual(first.askMsLeft);
+        }
         const update = await readyOn(stream);
         if (scripted) expect(await readyOn(second)).toEqual(update);
-        expect(update).toMatchObject({ revision: 2, proposed_by: "model_router", router_failure: null });
-        expect(stream.frames.filter(f => f.type === "SWITCH_PROPOSAL_UPDATED").map(f => f.payload.revision)).toEqual([1, 2]);
+        expect(update).toMatchObject({ ask_ms_left: null, proposed_by: "model_router", router_failure: null });
       } finally { second.close(); }
       const ready = await read();
-      expect(ready.revision).toBe(2);
+      expect(ready.revision).toBe(proposalCycle(proposalEvents(stream, runId)).revision);
       evidence[label] = { runId, turn: failed.turn_id, first, ready };
       expect(ready, JSON.stringify(ready)).toMatchObject({ status: "READY", proposedBy: "model_router", routerFailure: null });
       expect(await read()).toEqual(ready);
@@ -1171,9 +1188,10 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       expect(outcomes.some(([type, , code]: string[]) => type === "TURN_FAILED" && code === "LLM_PROVIDER_ERROR")).toBe(true);
       expect(row, JSON.stringify(trace)).toMatchObject({ outcome: "failed", outcomeReason: {
         code: "TURN_FAILED", detail: expect.stringContaining("Scripted router model refusal") }, choices: [] });
-      expect(ready).toMatchObject({ revision: 2, proposedBy: "agent_history", routerFailure: row.outcomeReason,
+      expect(ready.revision).toBe(proposalCycle(proposalEvents(stream, runId)).revision);
+      expect(ready).toMatchObject({ askMsLeft: null, proposedBy: "agent_history", routerFailure: row.outcomeReason,
         proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel } });
-      expect(read).toMatchObject({ revision: ready.revision, status: "READY", proposal: ready.proposal, routerFailure: row.outcomeReason });
+      expect(read).toMatchObject({ revision: ready.revision, askMsLeft: null, status: "READY", proposal: ready.proposal, routerFailure: row.outcomeReason });
       expect(status).toMatchObject({ active: true,
         lastFailedRequest: { requestId: row.requestId, ...row.outcomeReason } });
     } finally {
@@ -1260,7 +1278,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
             proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel } });
           if (mode === "limit") {
             const event = await until(() => proposalEvents(own!, id).find(e => e.status === "ready"), "task copy event", 50_000);
-            expect(event).toMatchObject({ turnId: failed.turn_id, proposedBy: "model_router", revision: 2 });
+            expect(event).toMatchObject({ turnId: failed.turn_id, proposedBy: "model_router", revision: proposalCycle(proposalEvents(own!, id)).revision });
           }
           const ready = await read();
           evidence[tag] = { enclosing, root, id, failed, first, ready };
@@ -1312,14 +1330,17 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         if (kind === "agent") expect(await node.metadata(agentRunId)).toMatchObject({ runtimeKind: CODEX });
         if (enabled) {
           observation.failedAt = Date.now();
-          const opened = await until(async () => { const r = await read(); return r.revision === 1 ? r : null; }, "asking view");
+          if (!team) await until(() => answerAt > 0, "router turn started");
+          const opened = await read();
           expect(opened.status).toBe("ASKING");
+          expect(opened.askMsLeft).toBeGreaterThan(0);
           if (cap) await wait(Math.max(0, observation.failedAt + 20_000 - Date.now()));
           else if (!team) {
             await setMinutes(20);
             observation.afterEdit = await read();
             expect(observation.afterEdit.status).toBe("ASKING");
-            expect(observation.afterEdit).toEqual(opened);
+            expect(observation.afterEdit).toEqual({ ...opened, askMsLeft: expect.any(Number) });
+            expect(observation.afterEdit.askMsLeft).toBeLessThanOrEqual(opened.askMsLeft);
             await wait(Math.max(0, observation.failedAt + 10_000 - Date.now()));
           }
         }
@@ -1355,7 +1376,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
           expect(observation.settledMs).toBeLessThan(60_000);
         }
         expect(ready.status).toBe("READY");
-        expect(ready.revision).toBe(enabled ? 2 : 0);
+        expect(ready.askMsLeft).toBeNull();
+        if (enabled) expect(ready.revision).toBeGreaterThan(first.revision);
+        else expect(ready).toEqual(first);
         if (enabled) expect(ready).toMatchObject({ proposedBy: "model_router",
           proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: {} } });
         else expect(ready.proposedBy).toBe("agent_history");
@@ -1447,7 +1470,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         expect(elapsedMs).toBeLessThan(60_000);
         expect(reading).toMatchObject({ status: "READY", proposedBy: "agent_history", routerFailure: row.routerFailure,
           proposal: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel } });
-        expect(row.revision).toBe(2);
+        expect(row.revision).toBe(proposalCycle(events(row.agentRunId)).revision);
       }
     } finally {
       stream.close();
@@ -1501,7 +1524,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
         if (minutes === 3) await wait(12_000); // A late answer must not cause another post or a second decision.
         for (const row of settled) {
           expect(await card(row)).toMatchObject({ status: "READY", proposedBy: minutes === 10 ? "model_router" : "agent_history" });
-          expect(events(row.agentRunId).map(line => line.status)).toEqual(["asking", "ready"]);
+          expect(proposalCycle(events(row.agentRunId)).revision).toBe(row.revision);
           expect(await usageRequests()).toHaveLength(2);
         }
         if (minutes === 10) {
@@ -1631,16 +1654,21 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       session = await node.start();
       const during = await read();
       const elapsedMs = Date.now() - Date.parse(failed.occurred_at);
-      expect(during).toMatchObject({ revision: 0, status: "READY", proposedBy: "agent_history", routerFailure: null, proposal: first.proposal });
+      expect(first.revision).toBe(opening[0]!.revision);
+      expect(first.askMsLeft).toBeGreaterThan(0);
+      expect(during.revision).toBeGreaterThan(first.revision);
+      expect(during).toMatchObject({ askMsLeft: null, status: "READY", proposedBy: "agent_history", routerFailure: null, proposal: first.proposal });
       await node.stop(session);
       session = await node.start();
-      expect(await read()).toEqual(during);
+      const restarted = await read();
+      expect(restarted.revision).toBeGreaterThan(during.revision);
+      expect(restarted).toEqual({ ...during, revision: restarted.revision });
       restored = await openStream(session, "agent", runId);
       const snapshot = await until(() => restored!.frames.find(row => row.type === "AGENT_STREAM_SNAPSHOT")?.payload, "restored snapshot");
       const reloaded = (snapshot.frames as Frame[]).find(row => row.type === "TURN_FAILED")?.payload;
       expect(reloaded?.turn_id).toBe(failed.turn_id);
       const ready = await read();
-      expect(ready).toEqual(during);
+      expect(ready).toEqual(restarted);
       const readyMs = Date.now() - Date.parse(failed.occurred_at);
       restored.socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failed.turn_id, switch_to: {
         runtime_kind: ready.proposal.runtimeKind, llm_model_identifier: ready.proposal.llmModelIdentifier, llm_config: ready.proposal.llmConfig } } }));
@@ -1951,7 +1979,7 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       seen.ready = ready;
       for (const row of ready) {
         expect(await readCard(row)).toMatchObject({ status: "READY", proposedBy: "model_router", routerFailure: null });
-        expect(row.revision).toBe(2);
+        expect(row.revision).toBe(proposalCycle(events(row.agentRunId)).revision);
       }
       const rows = await conversation(router);
       const offsets = rows.flatMap((r: Json, i: number) =>
