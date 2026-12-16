@@ -8,6 +8,7 @@ The latest `design-review-report.md` remains authoritative.
 | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-REV-001 | 1 / the Solution Designer's review request | SR-004 | N/A | Fail (Design Impact) | 9.6; 8 (Data Contract, Design Walk) | AR-001, AR-002, L-001 |
 | ARCH-REV-002 | 2 / re-review of SR-005 | SR-005 | Fail | Fail (Design Impact) | 9.8; 8 (Design Walk) | AR-001, AR-002, L-001 resolved; AR-003 new |
+| ARCH-REV-003 | 3 / re-review of SR-005 at 7df22694b2 | SR-005 | Fail | Fail (Design Impact) | 9.8; 8 (Design Walk) | AR-003 resolved; AR-004 new |
 
 ## Revision Entries
 
@@ -61,3 +62,25 @@ None.
   - `nodeName` is sent by `postMessage('*')`, as the locale is;
   - the Chinese `ready-here` sample says "this computer";
   - plus round 1's residual risks.
+
+### ARCH-REV-003: AR-003 resolved; the `prepare.lock` identity rule
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853/tickets/in-progress/voice-input-transcription-853/design-review-report.md`
+- Review round and trigger: round 3, the Solution Designer's re-review request for SR-005 at `7df22694b2`.
+- Triggering role, report path, and finding IDs: Solution Designer; ARCH-REV-002 AR-003.
+- Relevant solution revision IDs: SR-005.
+- Prior authoritative decision: Fail (ARCH-REV-002).
+- Current authoritative decision: Fail, Design Impact.
+- What changed: AR-003 is resolved by two named tokens (the work token, and the server handle as the current server life). SR-005 also added `prepare.lock` for the killed-node residual from ARCH-REV-002. Its kill rule trusts a recorded process id (AR-004).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-003 | Open (Medium) | Resolved | SR-005, `7df22694b2` | design-spec.md:318-320, 398-418; data-contract.md:249; design walk MP-006 row; test row :803 |
+
+- New or remaining finding IDs: AR-004 (Medium, Design Walk). A stale `prepare.lock` (left by a killed node) holds an id that the OS can reuse: quickly on win32, or after a restart. "Alive" then names another program, and the tree kill (`kill(-pgid)` / `taskkill /T /F`) ends it (MP-007). New, so not recurring.
+- Material classification changes: ARCH-REV-002's residual said no supported path reaches a killed node during preparation. Corrected: the design's "A killed node" row makes it supported (MP-007).
+- Score change: stays 9.8. Design Walk stays 8 (AR-003 resolved, AR-004 new); all other categories 10.
+- Recommended recipient: Solution Designer.
+- Remaining risks or uncertainty: `postMessage('*')` for `nodeName`; the Chinese `ready-here` sample; and round 1's residual risks.

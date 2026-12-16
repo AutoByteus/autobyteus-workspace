@@ -425,10 +425,21 @@ Provider (planned; the governing owner)
     starts after they settle. Saving an endpoint again voids and aborts the earlier check.
   - Server files and Server process each take an AbortSignal for what they start and report only through return values
     (a result, a thrown error, the handle's `ended` promise). No callback reaches back into Provider.
-  - **A preparation left by a killed node** (residual risk in ARCH-REV-002): Server files writes `ctx.dir/prepare.lock`
-    with the child's process-group id before `prepare` and deletes it when the child exits. Before a new `prepare`, a
-    lock whose group is still alive is ended first (the same tree kill); a lock whose group is gone is deleted. So
-    two `prepare` runs never write `.venv` or `models/` together.
+  - **A preparation left by a killed node** (AR-004, MP-007). Voice Input never kills a process by a recorded id; it
+    kills only a child it spawned and still holds. Two rules in the runtime's `prepare` (runtime 0.4.0, add-only)
+    cover a node that was killed rather than stopped:
+    - **An OS lock for the whole run.** The launcher runs `prepare` under a small guard, `prepare_guard.py` (standard
+      library only, on the system Python the launcher already finds). The guard takes an exclusive OS file lock on
+      `--lock-file <ctx.dir>/prepare.lock` (`fcntl.flock` on POSIX, `msvcrt.locking` on win32) before anything writes,
+      then runs the environment bootstrap (`pip`) and the model step as its own children, and exits with their result.
+      The OS releases the lock however the guard ends. A guard that finds the lock held writes one stderr line
+      `{"type":"waiting-for-lock"}` and waits for it; Voice Input keeps status `preparing` meanwhile.
+    - **A lifeline.** Voice Input spawns the guard with a stdin pipe, as for `serve-http` (F-6). On stdin's end the
+      guard terminates its children and exits. So a killed node's preparation ends by itself within seconds, and the
+      lock covers only that gap.
+    - **A second bring-up while an earlier `prepare` really still runs:** its guard waits for the lock, then runs every
+      step, each safe to repeat (DS-010). Nothing is killed. Voice Input's own cancel (abort, `stop`) ends only its own
+      guard tree, through the child handle it holds.
 - Creates: nothing durable.
 - Starts: the preparation (DS-010) and the server process (DS-008); the readiness check (an async call).
 - Publishes to: the node (status); the page (View).
@@ -791,16 +802,19 @@ The file stays one module (Deliberate Deviations).
 | `…/runtime/transcription_service.py` | File | Add | TranscriptionService | DS-007 | HTTP | |
 | `…/runtime/transcription_server.py` | File | Add | TranscriptionServer | C-2 lines, C-3, stdin, SIGTERM | numpy, speech libraries | |
 | `…/runtime/voice_input_worker.py` | File | Modify | CLI, `serve` | adds `serve-http`; `serve` warm-up through `transcribe_file` (unchanged behavior) | backends | |
-| `…/runtime/voice-input-worker.sh`, `.cmd`, `requirements-*.txt`, `run_pip_ipv4.py` | Files | Keep | | requirements unchanged (C-7) | | |
+| `…/runtime/voice-input-worker.sh`, `.cmd` | Files | Modify (AR-004) | launchers | `prepare` runs under `prepare_guard.py` with `--lock-file`; `serve` and `serve-http` unchanged; the bootstrap step callable by the guard | | |
+| `…/runtime/prepare_guard.py` | File | Add (AR-004) | the guard | the OS lock on `--lock-file`; runs the bootstrap and the model step as children; the stdin lifeline; standard library only | speech libraries; network | |
+| `…/runtime/requirements-*.txt`, `run_pip_ipv4.py` | Files | Keep | | requirements unchanged (C-7) | | |
 | `…/scripts/build-runtime.sh` | File | Modify | bundle | copies the three new modules | | |
 | `…/tests/test_voice_input_worker.py` | File | Modify | | imports from `speech_backends`; `serve` unchanged | | |
 | `…/tests/test_transcription_server.py` | File | Add | | C-3 with a stand-in backend; key; limits; busy; WAV check; stdin; lines | | |
 | `…/tests/test_transcription_service.py` | File | Add | | serial use, busy, idle release with an injected clock (AC-019) | | |
+| `…/tests/test_prepare_guard.py` | File | Add (AR-004) | | a second guard waits while the first holds the lock and runs after it; the lock is released when the first is killed; stdin's end stops the children (stand-in steps, no network) | | |
 | `…/DESIGN.md`, `README.md`, `TESTING.md` | Files | Modify | | the `serve-http` protocol (C-2, C-3) beside `serve`; the module list; the PCM entry | | |
 | `autobyteus-extensions/voice-input/server/index.mjs` | File | Modify (rewrite by sections) | Voice Input | sections above | the node's code; the key in logs | 1.0.0's install, worker and actions |
 | `…/voice-input/ui/index.html` | File | Modify | the page | the Product Team's design over C-5 | network calls (sandbox) | 1.0.0's page |
 | `…/voice-input/extension.json` | File | Modify | | C-6 | | |
-| `…/tests/voice-input.test.mjs` | File | Modify | | scripted runtime with `serve-http`; a scripted endpoint; carry-over cases; the URL rule; status bounds; stop within 5 s; the in-flight rule (Off, Remove, Update and a switch during a scripted slow `prepare`; a second save during a slow check; Try again while starting and while listening changes nothing; a listening server's crash after a work-token change still restarts once, then `server-stopped`; a stale `prepare.lock`) | | 1.0.0's tests |
+| `…/tests/voice-input.test.mjs` | File | Modify | | scripted runtime with `serve-http`; a scripted endpoint; carry-over cases; the URL rule; status bounds; stop within 5 s; the in-flight rule (Off, Remove, Update and a switch during a scripted slow `prepare`; a second save during a slow check; Try again while starting and while listening changes nothing; a listening server's crash after a work-token change still restarts once, then `server-stopped`; a second preparation waiting for the guard's lock) | | 1.0.0's tests |
 | `…/README.md` | File | Modify | | the Voice Input row and section; the release order | | |
 | `…/DESIGN.md` | File | Add (done) | | conventions | | |
 | `…/catalog.json` | File | Modify at release | | the 2.0.0 entry | | |
@@ -957,7 +971,7 @@ The brief as sent (kept for the record):
 | Save the endpoint again while it is checking (MP-003) | Fixed (SR-005) | An earlier check's result could overwrite the later save's status. Now the second save advances the token and aborts the first check; only the current token's result is kept. |
 | Update while preparing (MP-004) | Fixed (SR-005) | The old instance kept writing the new instance's folder. Now the node's `unload` calls `stop`, which settles all work before the new `install` runs; C-7's steps tolerate the half-finished preparation (DS-010). |
 | Try again or choosing this computer again while it is starting or listening (ARCH-REV-002 MP-006) | Fixed (SR-005) | The work token advanced on every `setProvider`, which would kill a starting server, and the end report was checked against an undefined "life token". Now that call changes nothing while preparing, starting or listening (C-5); the work token advances only for new work; a listening server has its own server-life token, so a later crash is still restarted or shown as `server-stopped`. |
-| A node killed while preparing, then started again (ARCH-REV-002 residual) | Fixed (SR-005) | The detached `prepare` tree could outlive the node and run beside a new one. Now `prepare.lock` names its process group; the next preparation ends it first. |
+| A node killed while preparing, then started again (ARCH-REV-002 residual; ARCH-REV-003 MP-007) | Fixed (SR-005) | First fix (a lock file naming a process group to kill) could kill an unrelated program once the id was reused (AR-004). Now the guard holds an OS file lock for the whole `prepare` and ends itself when its stdin closes; a second bring-up waits for the lock with status `preparing`, then repeats the steps. Nothing is killed by a recorded id. |
 | The server ends after `listening` (MP-005) | Fixed (SR-005) | No status row existed. Now one automatic restart per 10 minutes, else C-4 `server-stopped` with Try again; a stop Voice Input asked for is not reported as an end. |
 | Overlap check | Pass | settled in two passes |
 | Dependencies | Fixed | the runtime cycle (server ↔ worker); backends moved out |

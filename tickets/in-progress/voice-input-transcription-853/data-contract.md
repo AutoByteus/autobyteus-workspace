@@ -135,6 +135,13 @@ stdin: a pipe Voice Input keeps open
 - **Memory:** after 30 minutes without a request, the server releases the model's memory and keeps listening. The next request loads the model first, which takes seconds. This keeps 1.0.0's idle rule, which stopped the worker after 30 minutes, while other computers can still reach the server.
 - **The runtime's add-only protocol rule:** `serve` and `prepare` keep their 0.3 behavior unchanged; `serve-http` is added beside them.
 
+### C-2b. The preparation (`prepare`, runtime 0.4.0, add-only; SR-005, AR-004)
+
+- Voice Input runs `runtime/<entrypoint> prepare --backend <kind> --model-path <ctx.dir>/models/<id> --lock-file <ctx.dir>/prepare.lock` with stdin a pipe.
+- The launcher runs it under `prepare_guard.py`, which holds an exclusive OS file lock on the lock file for the whole run. A guard that finds the lock held writes one stderr line `{"type":"waiting-for-lock"}` and waits.
+- When stdin closes, the guard ends its children and exits. Exit 0 means prepared; any other exit writes the reason as the last stderr line.
+- 0.3.2's `prepare` (without `--lock-file`) is unchanged for an un-updated 1.0.0.
+
 ## C-3. The transcription HTTP contract (the standard API's common subset)
 
 **Request:** `POST <url>/v1/audio/transcriptions`, `multipart/form-data`:
