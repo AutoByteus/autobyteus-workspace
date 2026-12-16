@@ -1,0 +1,13 @@
+IMP-08 | 2026-12-16 | 4d4207fb50 | macOS arm64 Node 22.23.1 pnpm 10.28.2 | synthesized data
+node --test autobyteus-agent-presentation-contracts/tests/*.test.mjs && node --test autobyteus-collaboration-stream-contracts/tests/*.test.mjs && pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+Excerpt; local full output: /tmp/314impgates2
+
+# pass 31
+# fail 0
+# pass 40
+# fail 0
+check:test-catalog: 3654 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10022
+Repository artifact hygiene check passed.
+Tracked files scanned: 125585

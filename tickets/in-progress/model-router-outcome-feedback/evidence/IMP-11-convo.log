@@ -1,0 +1,10 @@
+IMP-11 | 2026-12-16 | f8a062e324 | macOS arm64 Node 22.23.1 pnpm 10.28.2 | synthesized data
+env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" USER="$USER" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 CI=true nice -n 16 pnpm test:conversation-order --maxWorkers=1
+Excerpt; local full output: /tmp/314impconvo
+
+✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 221ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 170428ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 3251ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Duration  189.98s (transform 6.68s, setup 8.79s, collect 6.07s, tests 173.90s, environment 446ms, prepare 293ms)
