@@ -1,0 +1,48 @@
+# API/E2E coverage investigation — autobyteus-127
+
+## Independent Group Pick
+
+TEST-CATALOG.md: ts-llm, ts-agent (fitting, catalog, sanitizer, prompts, summary and loop), ts-memory (original pins, reasoning, rollback), ts-tools (read_file), autobyteus-runtime, llm-providers, compaction, agent-runs, context-files, restart-resume, runtime-switch (native callers, replay and model isolation), build-release (dependency closure), others mandatory. Rule 3 hits for deleted sanitizer/diagnostic/assembly names and their owners stay within core. No required server option, changed status/events, tool exposure, storage, GraphQL, client, available runtime or prompt; all other groups outside these paths.
+
+## Investigation meta and basis
+Round 1, CRR-002 Pass, Medium/High reviewed; no prior API or delivery. Relative to this ticket: requirements-doc.md, investigation-notes.md, solution-revision-record.md, design-spec.md, handoff-solution-design.md (SR-004); design-review-report.md, architecture-review-revision-record.md (ARCH-REV-002); implementation-handoff.md and implementation-revision-record.md (IR-002), code-review-report.md and code-review-revision-record.md (CRR-002). Synthetic probes and red JSON; follow-ups.md FU-001..003 excluded. CR-001 resolved: warning text, not structured reasons, matters. Union adds ts-other manifest. No deleted-name assertions left. No new use case; SDK runtimes as image senders excluded.
+
+## Supported scenarios, changed behavior and inventory
+DS-001 agent → assembler → sanitizer → renderer, DS-002 cached summary also calls sanitizer, DS-003 one worker and bounded cache. Below, test stems in autobyteus-ts/tests are Still Valid (keep); use existing regression additions including IMP-01 red. Supplemental live checks are temporary because they spend credits, need a prior build or synthetic long history and duplicate the durable SDK assertions.
+
+UC | Status | REQ / AC | Trigger and evidence needed
+---|---|---|---
+001 | Changed | 1,4 / 1,3,11 | Long input from turns, tools and attachments; anthropic-pinned-media-flow, read-file-media-continuation-flow, live 31 and built agent
+002 | Changed | 1 / 2 | Single pixel/byte overflow; image-fitter, provider E/G
+003 | Changed | 5 / 4 | Older failed history; working-context-snapshot-restore-flow, copied synthetic S2 and built restart
+004 | Changed | 1 / 6 | llm-phase-summary-port 21 images (not a summary quality change)
+005 | Passing through | 2 / 3 | Unchanged payload, pinned flow and live cache beyond image
+006 | Passing through | 5 / 5 | Changed prefix, reasoning-refusal-recovery and live adaptive thinking
+007 | Passing through | 3,7 / 9 | Provider isolation, supported-model-definitions, prompt-renderers, real original >3000
+008 | Changed | 6 / 8 | Bad oversized payload/64 MP: image-fitter, media-input-sanitizer and assembler warning
+009 | Passing through | 8 / 9 | llm-phase-* recovery/compaction, memory/pinned-media-history, built switch returns
+010 | Passing through | 3,8 / 7 | Pinned path and hashes untouched, pinned flow through restore; no display code delta
+011 | Passing through | 8 / 9 | Capability and 25 MiB gate precede fitting: media-input-sanitizer
+012 | Changed | 10 / 12 | Wrong extension/URI: anthropic-prompt-renderer, sanitizer, real Claude
+013 | Changed | 11 / 13 | HTML omitted, damaged readable JPEG retained, real Claude
+Packaging | Changed | 9 / 10 | QR1..3 package/worker, cache cap, timing and no new native dependencies
+
+Backend logic, provider API, worker lifecycle and package affected; mocked SDK cannot prove external acceptance, cache or built recovery. No client state, browser, shell API, auth, distributed coordination or storage transition (design and IR Not Affected); verify ordinary reader, no compatibility or legacy handling. Continue via API per AC-004; no UI journey needed. No add/update/removal planned. Unrelated gated DeepSeek/Gemini audio, remote clients and full suites out of scope.
+
+## Project execution discovery and planned cases
+/home/autobyteus/workspace/autobyteus-127, branch autobyteus-127-anthropic-many-image-limit 6f1049d9ad vs 5063272bc2. Root AGENTS.md, TESTING.md (only applicable), TEST-CATALOG.md, README.md, server README and server/web AGENTS.md, package.json scripts, core vitest.config.ts: Node 22, pnpm 10; clean env -i temporary HOME and TMPDIR for probes/E2E, read-only AUTOBYTEUS_TEST_VAULT via pnpm test-vault status before live, no user data. Check load, serialize. Lock and core package trigger fresh proof via .github/workflows/release-{desktop,server-docker}.yml. No release. No conflict.
+
+ID | Scope per above | Kind and steps
+---|---|---
+API-01 | core, QR, guards | Reused IMP-01 red, 06/07/17 unaffected regression subsets (memory, compaction, other renderers, others, recovery; success bytes unchanged), 09 performance/deps (no success path change), 12,20..24 final gates & focus; git diff 0e43ee51ba..HEAD docs only
+API-02 | 1..13 | Existing tests, affected callers since IR-001, catalog and gates incl ticket cycles on clean commit
+API-03 | 9..11 | Server build and integration prepare; remaining others units, integration, scripts and harnesses; native-video-node is a phone fixture server not an assertion suite
+API-04 | 9 | Existing built switch suites on throwaway roots incl restart and returns, scripted providers
+API-05 | 10 | Fresh clone Linux arm64 frozen install, desktop build-only commands including packaged startup; other OS, signing and clean Docker image require runners, not claimed. AC-010 expressly accepts built host + no native addition.
+API-06 | 1,3 | Live temporary S1 stuck-run-probe.ts, record counts, fitted payloads and cache
+API-07 | 4 | Live S2 AB_ONLY_CONTINUE on copy of /tmp/ab127/stuck-pristine, pins read only
+API-08 | 2,8,12,13 | Live temporary assembler + SDK E/G, mixed wrong names, damaged, HTML
+API-09 | 9 | Live non-Claude request, compare original with wire
+API-10 | 4,5,11 | Live built base then fix temporary journey: private launch credential, loopback readiness, send synthetic history, preserve thinking if possible, reproduce refusal, copy scratch state and Continue, inspect provider and turn outcomes; supplement thinking separately if necessary
+
+Retain sanitized outputs, shut down children, remove scratch data. No founder run or personal files. Progress log required. No ambiguities or reroutes now; proceed.
