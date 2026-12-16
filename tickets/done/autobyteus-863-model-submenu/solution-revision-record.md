@@ -51,3 +51,15 @@
 - Applied handoff outcome: `handoff-sr-002.md`
 - Remaining gaps: DEC-004 (kind)
 - Next action: the package continues through API/E2E to delivery; delivery releases per REQ-005 and RELEASE.md
+
+### SR-003 (proposed) — Release recovery after the iOS 1.5.18 rejection
+
+- Phase and classification: Requirement Gap (release recovery scope), from the code reviewer's failure-origin review CRR-001 F-001, after API-REV-002 and delivery DR-002
+- Trigger: `v1.5.18-beta.5` (user-chosen Beta, DEC-004) was published for Desktop, Android and Server. The iOS upload was rejected: Apple had approved 1.5.18 and closed that train (90186/90062). The cause is ours and deterministic, so a rerun or a `1.5.18-beta.6` fails again.
+- Prior status: requirements Approved (SR-002)
+- Current status: Ready for Approval. DEC-005 needs the user: (a) accept beta.5 as this ticket's release (recommended) or (b) fix forward with `v1.5.19-beta.1`
+- IDs affected: REQ-005, AC-006, DEC-004 (resolved Beta), DEC-005 (new)
+- Intended behavior changed: pending the user's answer. (a) narrows AC-006: no iOS TestFlight build for this ticket. (b) changes the version line.
+- Design impact: none, no software change. Small / Low stands.
+- Follow-ups: FU-004 (release base vs App Store approved version), recorded by the code reviewer
+- Next action: on the user's answer, record the approval and hand to Delivery. (a) records the partial release and finishes the ticket. (b) means a fix forward with `--base 1.5.19` and the checks CRR-001 lists.
