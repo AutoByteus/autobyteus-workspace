@@ -7,6 +7,7 @@
 | SR-001 | Mixed | Task autobyteus-870 (867 FU-001) | N/A | N/A | Requirements Approved; design complete | REQ-001..004, AC-001..007 | Small/Low → implementation |
 | SR-002 | Evidence | implementation engineer's question, 2026-12-16 | N/A | design complete | design complete (Change Scope clarified) | AC-004, AC-005 | package tests derive the version; test-only request listener |
 | SR-003 | Requirements + Design | the founder, 2026-12-16 | FU-001 | Approved SR-001 | Approved SR-003 (the founder) | REQ-005, AC-008 | TESTING.md rule; no hard-coded package version in tests |
+| SR-004 | Design | implementation engineer, IMP-07 | N/A | design complete | design complete | AC-001 | remove the extra select padding-right |
 
 ## Revision Entries
 
@@ -33,3 +34,10 @@
 - Change: REQ-005, AC-008; Change Scope adds the TESTING.md rule (own commit, exact wording in the design spec); SR-002's test change now traces to REQ-005.
 - Approval: the founder, as quoted. Classification unchanged (Small / Low).
 - Follow-up: FU-001 (the Tailscale tests write out their pinned program version).
+
+### SR-004 — The select's extra right padding
+
+- Classification: Design Impact (evidence: IMP-07-en.png, IMP-07-reference.png, IMP-07-fit.log).
+- Trigger: the English Auto text loses ~1 px of its ")" in Chromium at 240 px. The implementation engineer proposed `padding-right:12px` on the language select only.
+- Decision: remove `select{padding-right:32px}` (`index.html:26`) for both selects instead of overriding one: the native select reserves its arrow outside the padding, so the 32 px is empty space left from 516 with no recorded reason; one rule keeps both selects alike. Verify Chromium and WebKit, both selects, both locales.
+- Intended behavior changed: No (AC-001 is the requirement). Classification unchanged (Small / Low).

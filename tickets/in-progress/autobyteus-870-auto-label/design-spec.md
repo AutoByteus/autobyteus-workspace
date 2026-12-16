@@ -29,6 +29,7 @@ Replace the Auto text in `TEXT.en`, `TEXT['zh-CN']` and the HTML fallback; raise
 - Modifies (`autobyteus-extensions`, branch `codex/autobyteus-870-auto-label` off `origin/main` 3eddab2):
   - `voice-input/ui/settings.js`: `TEXT.en.auto` → `'Auto (detects the language)'`; `TEXT['zh-CN'].auto` → `'自动（识别语言）'`.
   - `voice-input/ui/index.html:187`: option content → `Auto (detects the language)`.
+  - `voice-input/ui/index.html:26` (SR-004, AC-001): remove the rule `select{padding-right:32px}`, so both selects use the shared `padding:7px 12px` of line 23. Reason: the native select (default appearance) already reserves its arrow outside that padding, so the extra 32 px is empty space; it came in with 516 (4d00904) with no recorded reason, in the form a custom-arrow select (`appearance:none`) needs. With it the English Auto text lost ~1 px of its ")" in Chromium at 240 px (evidence IMP-07-en.png vs IMP-07-reference.png). One rule for both selects, not an override for the language select only. Widths (240 px), fonts and all wording unchanged.
   - `voice-input/extension.json`: `"version": "2.0.1"`. Nothing else in it (the description does not mention languages).
   - `tests/voice-input.test.mjs`: two tests (below).
   - `TESTING.md` (SR-003, REQ-005), **its own commit**, at the end of "Setup and layers", exactly:
@@ -101,7 +102,7 @@ Tests (in `tests/voice-input.test.mjs`, Node's runner, no dependencies):
 
 ## Risks
 
-- Width: the en text must fit the 240 px select (`index.html:80`); about 27 characters at 14 px fits by estimate. API/E2E confirms with a rendered screenshot in both locales (AC-001/002).
+- Width: measured in Chromium, the en text was clipped by ~1 px with the old 32 px right padding; SR-004 removes that padding. Verify both selects (provider and language), both locales, in Chromium (the desktop app's engine) and WebKit (Safari, for the web app in a browser): no clipping, and no text under the arrow. If WebKit draws text under its arrow, return a Design Impact instead of adding a per-engine rule.
 - Publication: DEC-004; the founder's word per step.
 
 ## Design Walk (Mandatory)
