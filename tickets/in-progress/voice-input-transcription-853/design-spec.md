@@ -926,6 +926,7 @@ The brief as sent (kept for the record):
    1. runtime `v0.4.0`;
    2. Voice Input package `voice-input-v2.0.0`;
    3. the AutoByteus **beta** carrying the web rule and texts, together with the updated iOS privacy policy (REQ-017; 852 has merged into `personal`, so the policy text changes on this branch);
+      The version is chosen from the current tags and Apple's version state, not the default next-beta suggestion: the 1.5.18 line is closed on iOS and `v1.5.19-beta.1` is published, so expect `v1.5.19-beta.2` or later (DEC-015; the helper fix is 865). The chosen version goes into the release evidence.
    4. last, the catalog entry, which is what makes providers available to every node.
 
    The catalog is last because it is what changes where recordings can go.
