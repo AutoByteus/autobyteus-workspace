@@ -1,0 +1,5 @@
+# Follow-ups — autobyteus-870
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, SR-003 | The Tailscale extension's tests write out its pinned program version instead of reading it: `tests/private-network-tailscale.test.mjs:109` asserts `module.PROGRAM_VERSION` equals `'0.2.0'`, and lines 30, 46, 144, 355 repeat `0.2.0`; every program update breaks them although they test something else | `git grep` over `tests/` at `origin/main` 3eddab2 | A different extension and test file than 870 touches; 870 works without it. Same lesson as REQ-005 (a pinned program version rather than the package's own) | No | In `tests/private-network-tailscale.test.mjs`, take the program version from `PROGRAM_VERSION` (already exported by the server part) instead of the literal `0.2.0`, and drop the assertion that only repeats the pin; keep the historical `0.1.0` fixture (old installs). | |

@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-003`
 - Package identifier: `autobyteus-870-auto-label`
 - Request / ticket: autobyteus-870 "Voice Input: correct the Auto language label in English and Chinese" (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`); origin 867 FU-001
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`)
 - Requirements owner: Solution Designer
 - Date: 2026-12-16
 - Approved by and reference: `Solution Designer within the direction (user informed)`. The founder approved the fix and its wording in the 867 conversation on 2026-12-16 ("I like your recommendation let's go"; the recommendation named "Auto (detects the language)"). The Task fixes the rest.
-- Exact approved requirements baseline: SR-001
+- Exact approved requirements baseline: SR-003 (REQ-005 and AC-008 approved by the founder, 2026-12-16: "Yeah, the test should be updated right in the requirement. Thanks", answering whether to add the TESTING.md rule in 870)
 - Behavior-defining supplements: none
 
 ## Problem And Desired Outcome
@@ -40,7 +40,7 @@
 
 ### In Scope
 
-UC-001, UC-002: the Auto text in `voice-input/ui/settings.js` (en, zh-CN) and the fallback text in `voice-input/ui/index.html`; Voice Input's package version; a test that guards the texts.
+UC-001, UC-002: the Auto text in `voice-input/ui/settings.js` (en, zh-CN) and the fallback text in `voice-input/ui/index.html`; Voice Input's package version; a test that guards the texts. REQ-005: the package tests stop writing out Voice Input's version, and `TESTING.md` gets the rule.
 
 ### Out Of Scope
 
@@ -72,6 +72,7 @@ As the template states.
 | REQ-002 | Language values, stored settings, requests and every other text stay unchanged | UC-003 | Must | text-only fix | N/A | the Task |
 | REQ-003 | The change ships as a new Voice Input package version; an update from 2.0.0 downloads nothing and keeps the settings | UC-004, UC-005 | Must | nodes see the fix only through a package update | `install` early return (code) | DESIGN.md, RELEASE.md |
 | REQ-004 | The package and the catalog are released only on the founder's explicit word, package first | — | Must | RELEASE.md, the Task | N/A | RELEASE.md |
+| REQ-005 | Tests never write out a package's own version; they read it from the package (`extension.json` or the packed description), so raising a version changes no test. `TESTING.md` states this rule | UC-004 | Must | the version was hard-coded in 516 (1.0.0) and only renumbered in 853 (2.0.0, commit 13a43e8); every bump broke tests unrelated to the version | `tests/pack-and-catalog.test.mjs:24,33,35` at 3eddab2 | the founder, 2026-12-16 |
 
 ## Acceptance Criteria
 
@@ -84,6 +85,7 @@ As the template states.
 | AC-005 | REQ-003 | UC-004 | a 2.0.0 install's folder updated with the new package's `install` | no download; settings, provider and language unchanged | — | a test calling `install` on a 2.0.0-shaped folder with no network |
 | AC-006 | REQ-003 | UC-004 | fresh-start build | `node scripts/pack.mjs voice-input --expect-version <new>` packs the four files | — | TESTING.md fresh-start build |
 | AC-007 | REQ-004 | — | release | no tag, package or catalog change before the founder's word | — | delivery record |
+| AC-008 | REQ-005 | UC-004 | the extensions repository after the change | no test file contains Voice Input's own version (`2.0.0`, `2.0.1`) as text; the package tests pass at 2.0.1 unchanged in their checks; `TESTING.md` holds the rule | — | `git grep` over `tests/`; test run; TESTING.md diff |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -121,6 +123,7 @@ N/A.
 | REQ-002 | UC-003 | AC-004 |
 | REQ-003 | UC-004, UC-005 | AC-005, AC-006 |
 | REQ-004 | — | AC-007 |
+| REQ-005 | UC-004 | AC-008 |
 
 ## Readiness Check
 

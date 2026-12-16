@@ -31,7 +31,10 @@ Replace the Auto text in `TEXT.en`, `TEXT['zh-CN']` and the HTML fallback; raise
   - `voice-input/ui/index.html:187`: option content → `Auto (detects the language)`.
   - `voice-input/extension.json`: `"version": "2.0.1"`. Nothing else in it (the description does not mention languages).
   - `tests/voice-input.test.mjs`: two tests (below).
-  - `tests/pack-and-catalog.test.mjs` (SR-002): lines 24, 33 and 35 hard-code Voice Input's version 2.0.0 (the pack-mismatch message, the test catalog's `packageUrl`, the checked result). The bump to 2.0.1 makes them stale. They take the version from the packed `description.version` instead, so the next bump does not break them; every assertion is kept. Nothing else in the file changes.
+  - `TESTING.md` (SR-003, REQ-005), **its own commit**, at the end of "Setup and layers", exactly:
+    > Tests never write out a package's own version. They read it from the package's `extension.json` or the packed
+    > description, so raising a version changes no test.
+  - `tests/pack-and-catalog.test.mjs` (SR-002, REQ-005): lines 24, 33 and 35 hard-code Voice Input's version 2.0.0 (the pack-mismatch message, the test catalog's `packageUrl`, the checked result). The bump to 2.0.1 makes them stale. They take the version from the packed `description.version` instead, so the next bump does not break them; every assertion is kept. Nothing else in the file changes.
 - Leaves alone: `server/index.mjs`, every other text, other extensions, `catalog.json` (changed only at release, by delivery, after the founder's word), the runtime, the app.
 - Docs: `README.md` §Releasing names Voice Input's order for 2.0.0; delivery's docs sync records 2.0.1's order (package → catalog; no runtime or app release).
 - Follow-ups found during design: none.

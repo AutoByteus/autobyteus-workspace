@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed | Task autobyteus-870 (867 FU-001) | N/A | N/A | Requirements Approved; design complete | REQ-001..004, AC-001..007 | Small/Low → implementation |
 | SR-002 | Evidence | implementation engineer's question, 2026-12-16 | N/A | design complete | design complete (Change Scope clarified) | AC-004, AC-005 | package tests derive the version; test-only request listener |
+| SR-003 | Requirements + Design | the founder, 2026-12-16 | FU-001 | Approved SR-001 | Approved SR-003 (the founder) | REQ-005, AC-008 | TESTING.md rule; no hard-coded package version in tests |
 
 ## Revision Entries
 
@@ -24,3 +25,11 @@
 - Trigger: implementation engineer (run implementation_engineer_f69586f817424e25a1f72a61418c4719): `tests/pack-and-catalog.test.mjs:24,33,35` hard-code 2.0.0; the suite's `calls` log misses manifest/archive requests. Confirmed by reading the file at 3eddab2.
 - Change: Change Scope adds those three test expectations, taking the version from the packed description; AC-005's no-download test uses a test-only request listener on the existing loopback server.
 - Intended behavior changed: No. Approval impact: none. Classification unchanged (Small / Low).
+
+### SR-003 — No hard-coded package version in tests (the founder)
+
+- Classification: Requirement change by the user.
+- Trigger: the founder asked why the test hard-codes the version ("It's so strange"). Evidence: written as 1.0.0 in 516 (4d00904), renumbered to 2.0.0 in 853 (13a43e8), never made version-free. Asked whether to add a TESTING.md rule in 870, he answered: "Yeah, the test should be updated right in the requirement. Thanks" (2026-12-16).
+- Change: REQ-005, AC-008; Change Scope adds the TESTING.md rule (own commit, exact wording in the design spec); SR-002's test change now traces to REQ-005.
+- Approval: the founder, as quoted. Classification unchanged (Small / Low).
+- Follow-up: FU-001 (the Tailscale tests write out their pinned program version).
