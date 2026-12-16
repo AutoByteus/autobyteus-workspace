@@ -142,8 +142,15 @@ Working context remains canonical and provider-neutral. Before rendering, the
   selected model's capability states;
 - image sources are validated through the shared media formatter so empty files,
   empty data URIs, empty raw base64, and empty downloads cannot reach a provider;
-- the canonical `Message[]` is not mutated, and bounded media diagnostics are
-  returned with the request package; and
+- when the model declares `imageSendLimits`, the sanitizer prepares each image
+  as a data URI labelled by its bytes. Claude models use a 2576 px long edge
+  and a 5 MiB base64 payload limit, independent of the number of images.
+  Within-limit images keep their bytes. The image fitter reduces larger images
+  in a worker and caches the result in memory; unrecognised images and those
+  that cannot be reduced (including images over 64 megapixels) are omitted
+  with an `invalid` diagnostic. Cached compaction summaries use the same path;
+- the assembler logs the sanitizer's diagnostics. Canonical messages, pinned
+  media and workspace files keep the originals; and
 - provider adapters receive `outboundMessages`, not an unsanitized canonical
   request.
 

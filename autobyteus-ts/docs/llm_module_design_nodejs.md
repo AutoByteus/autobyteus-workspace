@@ -254,9 +254,13 @@ which remains dynamic runtime state. There is no second
 provider-facing `outboundMessages` copy through
 `src/llm/utils/media-input-sanitizer.ts`. The sanitizer removes media that is
 known unsupported for the selected model and rejects empty or invalid image
-sources through the shared media formatter. It returns bounded diagnostics and
-does not rewrite canonical memory; provider renderers receive only the outbound
-copy.
+sources through the shared media formatter. For a model with `imageSendLimits`
+(currently Claude), both the assembler and cached summary port get a copy
+with prepared image data URIs labelled from the bytes. A worker reduces only
+oversized images, with a process-wide 128 MiB cache; unrecognised images and
+ones that cannot be reduced are omitted with an `invalid` diagnostic. The
+assembler logs diagnostics; renderers receive only the outbound copy. Canonical
+memory and pinned files are never rewritten to fit a model.
 
 `LlmPhase` opens a named `MemoryManager` recovery boundary before request
 preparation. Successful provider completion commits it. Assembly or provider

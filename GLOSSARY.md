@@ -1004,6 +1004,14 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 - **Chooser:** the delegating agent's name (the basename of its member address). The launch source
   **`delegator`** means the agent named by `chooser` chose those launch values.
 
+## Native runtime model requests
+
+- **Send limits** (`ImageSendLimits`): the maximum long edge in pixels and base64 payload in bytes
+  for one image in a model request. Only models that declare these limits use image fitting.
+- **Prepared image:** the outbound data URI of an image for a model with send limits.
+  Its media type comes from the bytes, not the file name.
+- **Reduced copy:** a prepared image re-encoded to fit the send limits. The run keeps the original.
+
 ## Model Routing
 
 The behaviour is the [Model Routing contract](docs/model-routing-contract.md); these are its words.

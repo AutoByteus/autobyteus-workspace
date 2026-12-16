@@ -31,7 +31,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const modelId = process.env.AB_MODEL ?? 'claude-sonnet-5-5';
 const row = anthropicSupportedModelDefinitions.find((d: any) => d.value === modelId)!;
 const llm = new AnthropicLLM(
-  new LLMModel({ name: modelId, value: modelId, canonicalName: modelId, provider: row.provider, maxOutputTokens: 512 }),
+  new LLMModel({ ...row, multimodalCapabilities: row.staticMetadata.multimodalCapabilities, maxOutputTokens: 512 }),
   new LLMConfig({ extraParams: { thinking_enabled: false } }),
 );
 const SYSTEM = 'You are a marketing content agent in a probe. Keep every answer to one short sentence.';
@@ -45,7 +45,7 @@ const openMemory = () => new MemoryManager({
   workingContextSnapshotStore: new WorkingContextSnapshotStore(memoryDir, 'agent_probe'),
 });
 let memory = openMemory();
-let assembler = new LLMRequestAssembler(memory, llm.model.multimodalCapabilities);
+let assembler = new LLMRequestAssembler(memory, llm.model);
 const log: any[] = [];
 const say = (entry: any) => { log.push(entry); console.log(JSON.stringify(entry)); };
 
@@ -98,7 +98,7 @@ if (process.env.AB_ONLY_CONTINUE !== '1') {
   // Recovery on a COPY of a stuck history: restore it from disk as a restart does, then Continue.
   memory = openMemory();
   new WorkingContextSnapshotBootstrapper().bootstrap(memory, SYSTEM, new WorkingContextSnapshotBootstrapOptions());
-  assembler = new LLMRequestAssembler(memory, llm.model.multimodalCapabilities);
+  assembler = new LLMRequestAssembler(memory, llm.model);
   say({ event: 'restored from the stored snapshot', messages: memory.getWorkingContextMessages().length });
   await turn('Continue the task where it was left off.', [], true);
 }
