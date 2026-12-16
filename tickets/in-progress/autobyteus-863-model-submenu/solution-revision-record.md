@@ -5,6 +5,7 @@
 | Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Mixed (Requirements + Design) | Task autobyteus-863 (founder via PTM), 2026-12-16 | N/A | N/A | Requirements Approved; design Ready | UC-001…UC-006; REQ-001…REQ-004; AC-001…AC-005; DEC-001…DEC-003 | Small / Low; routed per handoff rules |
+| SR-002 | Requirements | The user's request in this conversation, 2026-12-16: release this ticket | N/A | Requirements Approved (SR-001); design Ready | Requirements Approved (SR-002; DEC-004 kind open for the user); design Ready (unchanged) | UC-007; REQ-005; AC-006; DEC-004 | Release added; implementation unaffected; package informed |
 
 ## Revision Entries
 
@@ -30,3 +31,23 @@
 - Applied handoff outcome: see `handoff-sr-001.md`
 - Remaining gaps: R-1 (729 duplicate edit, depends on the PTM note); ASM-001 (validated by probe)
 - Next action: route per handoff rules
+
+### SR-002 — Release added at the user's request
+
+- Phase and classification: Requirement Gap (user change to intended scope)
+- Trigger: the user, in the Solution Designer's conversation, 2026-12-16: "please write the release for this ticket. We need to do release write the release in the requirement"
+- Triggering finding IDs: N/A
+- Prior status: requirements Approved (SR-001); design Ready; implementation done (`04ad2a2354`, `37f290b702`); API/E2E in progress
+- Current status: requirements Approved (SR-002) by the user; DEC-004 (beta or stable) is `Needs user`, recommended Beta. Design Ready, unchanged.
+- IDs affected: UC-007, REQ-005, AC-006, DEC-004 (new). The Out Of Scope line "Any release" is replaced. Stakeholder constraint updated.
+- Scenario-basis changes: UC-007 is a Supported Normal Scenario (the user's request; RELEASE.md Release Decision)
+- Why recorded: the user replaced the Task's "No release"
+- Canonical sections changed: requirements Document Status, Stakeholders, Use Cases, Scope Guardrail, Requirements, Acceptance Criteria, Decisions, Traceability. Investigation notes Clarifications. Design spec approval basis and Change Scope (no design change).
+- Supplements: none
+- Intended behavior changed: Yes (a release is now required)
+- Approval impact: SR-002 approved by the user (reference above). The kind is still open: delivery asks at verification if it is not answered before then.
+- Affected design/review basis: none. Implementation and API/E2E results stay valid (no code change).
+- Classification: unchanged, `Small` / `Low`
+- Applied handoff outcome: `handoff-sr-002.md`
+- Remaining gaps: DEC-004 (kind)
+- Next action: the package continues through API/E2E to delivery; delivery releases per REQ-005 and RELEASE.md

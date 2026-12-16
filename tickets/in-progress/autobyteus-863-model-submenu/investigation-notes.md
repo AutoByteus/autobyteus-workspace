@@ -18,7 +18,7 @@
 ## Initial Request And Clarifications
 
 - Original request: Task autobyteus-863 (see requirements-doc Problem). Founder's screenshot attached to the Task.
-- Clarifications received: none needed.
+- Clarifications received: 2026-12-16, the user in the Solution Designer's conversation: "please write the release for this ticket. We need to do release write the release in the requirement". This replaces the Task's "No release" (SR-002, REQ-005). Release facts read that day: RELEASE.md "Release Decision" (no release is the default; the user chooses beta or stable). The last tags are `v1.5.17`, then `v1.5.18-beta.1…4`. `python3 scripts/release_versions.py next-beta` gives `1.5.18-beta.5`.
 - User-supplied facts and constraints: coordinate with autobyteus-729 first; one fix only; follow project rules; no release; no pausing other teams.
 - Initial ambiguity: whether 729's fix covers this surface (it does, see C-3) and whether it is delivered (it is not, C-4).
 

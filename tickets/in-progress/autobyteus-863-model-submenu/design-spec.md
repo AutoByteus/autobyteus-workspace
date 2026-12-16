@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-001`
-- Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` SR-001, approved by the Solution Designer within the direction, user informed (the Solution Designer's autobyteus-863 result message, 2026-12-16)
+- Current solution revision ID: `SR-002`
+- Approved requirements baseline / revision, who approved, and approval reference: `requirements-doc.md` SR-001, approved by the Solution Designer within the direction, user informed (the Solution Designer's autobyteus-863 result message, 2026-12-16). SR-002 adds REQ-005 (release), approved by the user on 2026-12-16; the design is unchanged by it (see Change Scope).
 - Behavior-defining supplements and their approval references: autobyteus-729 Product UI/UX spec DC-08, VIS-017, VIS-018 (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, e068727a; approved 2026-12-15 in the founder's name)
 - User approval of the design, when the direction requires it: `Not required`
 - Design status: `Ready`
@@ -37,6 +37,7 @@ See investigation notes, Source Log rows C-1…C-4 and "Architecture Investigati
 - Derived consumers: N/A (no shared structure changes).
 - Deliberately left alone: `ChatModelMenu`'s side flyout and its placement (still used by the New chat composer and Model Routing setup, UC-006, FU-001); `useAnchoredPopover`; `useMenuInBoundary`; every other part of autobyteus-729 (REQ-016 Reset and the rest).
 - Follow-ups: FU-001.
+- Release (SR-002, REQ-005/AC-006): no code or design change. The delivery engineer cuts it after finalization with RELEASE.md's own procedure, as the kind the user chooses (DEC-004). This adds nothing to implementation or the design's file mapping.
 
 ## Terminology
 

@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: `SR-001`
+- Current solution revision ID: `SR-002`
 - Package identifier: `autobyteus-863-model-submenu`
 - Request / ticket: autobyteus-863 "Fix Agent Configuration: Runs sidebar hides the model submenu" (Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`)
 - Requested by: `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`), on the founder's request
 - Requirements owner: Solution Designer (software engineering team)
 - Date: 2026-12-16
-- Approved by and reference: Solution Designer within the direction (user informed). Reference: the Solution Designer's result message for autobyteus-863 (2026-12-16), which states the decisions below.
-- Exact approved requirements baseline / solution revision: SR-001 (this document)
+- Approved by and reference: SR-001: Solution Designer within the direction (user informed), reference: the Solution Designer's autobyteus-863 result message (2026-12-16). SR-002 (release, REQ-005): the user, in the Solution Designer's conversation, 2026-12-16: "please write the release for this ticket. We need to do release write the release in the requirement". This replaces the Task's "No release". The release kind (DEC-004) is still open for the user.
+- Exact approved requirements baseline / solution revision: SR-002 (this document)
 - Behavior-defining supplements and their approved versions: Product UI/UX spec of autobyteus-729, DC-08 with VIS-017 and VIS-018 (`/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, design commit e068727a). Approved 2026-12-15 by the 729 Solution Designer in the founder's name, under the founder's rule that the Solution Designer approves UI design.
 
 ## Problem And Desired Outcome
@@ -24,7 +24,7 @@
 
 | Actor / Stakeholder | Goal Or Responsibility | Required Outcome | Important Constraint |
 | --- | --- | --- | --- |
-| Founder / desktop user | Change a stopped member's (or agent's) model from Agent/Team Configuration | Sees and picks any model without collapsing panels | Immediate fix; no release |
+| Founder / desktop user | Change a stopped member's (or agent's) model from Agent/Team Configuration | Sees and picks any model without collapsing panels, and gets the fix in a release | Immediate fix; released after finalization (REQ-005; was "no release" until SR-002) |
 | autobyteus-729 team | Owns REQ-015 / AC-023 (the same fix, designed, not implemented) | One fix only; 729 does not duplicate the edit | 729 is in architecture re-review |
 
 ## Use Cases
@@ -37,6 +37,7 @@
 | UC-004 | User | Model menu in a window narrower than 640px | Bottom sheet with drill-in | — | Passing through | `useAnchoredPopover` narrow → sheet + drill-in (ChatModelMenu.spec AC-005) | Same as current | Supported Normal Scenario |
 | UC-005 | User | A running member's or a saved run's locked-runtime model menu (runtime fixed) | Search + that runtime's models in one list | — | Passing through | No runtime list, no flyout | Same as current | Supported Normal Scenario |
 | UC-006 | User | New chat composer's and Model Routing setup's model menus | Side flyout as designed for those surfaces | — | Passing through | Unchanged by this ticket (see FU-001) | Same as current | Supported Normal Scenario |
+| UC-007 | Operational | The user asks for this ticket to be released (2026-12-16); delivery engineer after finalization into `personal` | Finalize → checks before tagging (RELEASE.md) → cut the release of the kind the user chose (DEC-004) → watch the rollout → desktop installs offered the update contain the fix | A check before tagging or a release pipeline fails: no tag, or follow RELEASE.md Recovery; report it. No user answer on the kind: delivery asks at verification (RELEASE.md "Release Decision") | New | No current supported behavior for this ticket (Task said "No release") | Released per RELEASE.md | Supported Normal Scenario: the user's request; RELEASE.md Release Decision |
 
 ### Rejected Or Unclear Scenarios
 
@@ -50,11 +51,13 @@
 
 UC-001, UC-002, UC-003: the run settings card's model menu opens a runtime's models in place on every surface that uses the card. This is exactly autobyteus-729 REQ-015 / AC-023, delivered here instead of in 729 (DEC-002).
 
+UC-007: a release that carries this fix, cut after finalization per RELEASE.md (SR-002, the user's request).
+
 ### Out Of Scope
 
 - The New chat composer's and Model Routing setup's model menus (side flyout kept; FU-001 records that the flyout's flip-left placement has no room check).
 - Every other autobyteus-729 requirement, including REQ-016 (member Reset, DC-09).
-- Any release (Task: "No release").
+- Releasing or deploying anything beyond what REQ-005 asks: no deployment to Docker nodes, no change to the release process. The release carries everything already merged on `personal` at tagging; holding back other teams' merged work is not in scope.
 
 ### Non-Goals
 
@@ -83,6 +86,7 @@ None.
 | REQ-002 | The opened menu, runtime list and model list stay inside the visible center panel at every window width where the panels are open, and every model can be scrolled to and chosen. | UC-001, UC-003 | Must | "readable and selectable … including at narrower widths" | N/A | Task autobyteus-863 |
 | REQ-003 | The back step returns to the runtime list. Escape and a click outside close the menu without a change. Choosing a model closes the menu and applies it as today. | UC-002 | Must | "selection and dismissal" | N/A | Task autobyteus-863 |
 | REQ-004 | The behaviors in the Preserved Behavior Boundary are unchanged. | UC-004, UC-005, UC-006 | Must | One narrow fix | N/A | DEC-001 |
+| REQ-005 | After finalization into `personal`, the fix is released per RELEASE.md, as the kind the user chooses (DEC-004): a beta (`vX.Y.Z-beta.N`, generated notes) or a stable (`vX.Y.Z`, curated `release-notes.md` from this ticket). All checks before tagging pass, and the rollout is watched to its published artifacts. | UC-007 | Must | The user's request, 2026-12-16 | N/A | The user, SR-002; DEC-004 |
 
 ## Acceptance Criteria
 
@@ -93,6 +97,7 @@ None.
 | AC-003 | REQ-003 | UC-001, UC-002 | As AC-002; choose a model | The menu closes; the card shows the chosen model with Codex App Server; Save appears | — | Browser probe + unit test |
 | AC-004 | REQ-003 | UC-002 | As AC-002; open a runtime, choose "‹ <runtime>"; then press Escape; then reopen and click outside | Back returns to the runtime list; Escape and outside click close the menu; the card's model is unchanged | — | Browser probe + unit test |
 | AC-005 | REQ-004 | UC-004, UC-005, UC-006 | Existing tests for the narrow sheet, locked runtime menu, composer flyout | Pass unchanged | — | Existing web unit tests (ChatModelMenu specs, run-settings specs) |
+| AC-006 | REQ-005 | UC-007 | The ticket is finalized into `personal` and the user has chosen the kind | A tag of that kind exists on a commit that contains the fix. The GitHub release and its desktop and server artifacts are published per RELEASE.md "Watching The Rollout". A stable release has this ticket's line in its curated notes. | A failed check before tagging: nothing is tagged, and the failure is reported. A failed pipeline: RELEASE.md Recovery, reported truthfully | Delivery's release/deployment report: version, tag, commit, checks before tagging, published assets |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -148,6 +153,7 @@ None.
 | DEC-001 | Which fix? | Task: "use one fix only" | (a) the run settings card always opens models in place (729 REQ-015, Product DC-08). (b) Keep the flyout and add a room check, portal or flip-to-drill-in in `ChatModelMenu` | (a) is already designed and approved by Product for Settings. It reuses the drill-in that member rows and phones already use. It removes the clipping for every surface of the card and is a one-condition change. (b) would be a second, competing fix for the same surface. Recommend (a) | Solution Designer | Decided |
 | DEC-002 | Who delivers it, 863 or 729? | No duplicate edits | 729 is Large/High in architecture re-review (SR-005), docs only; its designer run is not running, so it could not be asked directly | The founder wants it now and 729 is far from delivery. 863 delivers exactly REQ-015's change; 729 drops that edit after rebasing and only re-checks AC-023. PTM informed on 2026-12-16 and asked to comment on autobyteus-729 | Solution Designer (PTM informed) | Decided |
 | DEC-003 | Does the composer's and Model Routing's flyout get the same treatment? | Same flyout code | It is outside the report and Product kept the flyout there | Out of scope; FU-001 | Solution Designer | Decided |
+| DEC-004 | Which kind of release: beta or stable? | A release is hard to undo. A stable becomes "Latest" for every install; a beta reaches only installs with "Receive beta updates" on | The last tags are `v1.5.17` (stable) and `v1.5.18-beta.1`…`beta.4`. The next beta would be `v1.5.18-beta.5` (`scripts/release_versions.py next-beta`, 2026-12-16; delivery recomputes it at tagging) | This is a one-line UI fix in a running beta series, and the founder wants it fast. A beta ships it at once with generated notes. A stable would also ship everything else merged into 1.5.18 to every user, which is a bigger decision than this fix. Recommend **Beta**, unless the user wants it in a stable release now | User | Needs user (asked 2026-12-16; if unanswered, delivery asks at verification, RELEASE.md "Release Decision") |
 
 ## Traceability
 
@@ -157,6 +163,7 @@ None.
 | REQ-002 | UC-001, UC-003 | AC-002 | screenshot |
 | REQ-003 | UC-002 | AC-003, AC-004 | — |
 | REQ-004 | UC-004, UC-005, UC-006 | AC-005 | — |
+| REQ-005 | UC-007 | AC-006 | RELEASE.md; DEC-004 |
 
 ## Architecture Phase Input
 
