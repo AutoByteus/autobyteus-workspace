@@ -1,6 +1,7 @@
 # Data Contract: Voice Input providers and the AutoByteus Transcription Server (autobyteus-853)
 
 - **Status:** Validated, 29 of 29 scenarios (2026-12-16). The results and findings are in [§8](#8-validation).
+  - SR-006 (2026-12-16, the founder's direction; UI revision 3): provider kind `built-in` (was `this-computer`), View `builtIn`; `none-chosen` says "Choose a transcription provider."; the catalog description names the two providers; the page bridge's `nodeName` from SR-005 is dropped.
   - SR-005 (2026-12-16, ARCH-REV-001 and the UI review) adds C-4's `server-stopped` and `enter-server` rows, the recovery note and the in-flight note. Voice Input logic only; implementation tests verify them.
   - SR-004 (2026-12-16, the Product Team's consistency review) adds `status.state` and `status.reason` to the page's View, fixes the messages' wording ("transcription server"), and adds three `setProvider` rules (choosing the provider in use again, a saved key and another origin). These are Voice Input's own logic, with no new crossing; implementation tests verify them.
 - **Basis:** requirements SR-004, approved (SR-005 changes no requirement).
@@ -35,7 +36,7 @@ Nothing new crosses the 848 boundary. The node's routes, error codes and permiss
 ```ts
 type VoiceInputSettings = {
   language: "auto" | "en" | "zh";   // REQ-008. Sent with each recording by transcribe; shown by getSettings
-  provider: Provider | null;        // null: not chosen yet (a fresh install). status → Not ready "Choose where recordings are transcribed."
+  provider: Provider | null;        // null: not chosen yet (a fresh install). status → Not ready "Choose a transcription provider."
 };
 
 type Provider =
@@ -206,7 +207,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 
   | Provider and moment | `state` | `ready` | `reason` | `message` |
   | --- | --- | --- | --- | --- |
-  | none chosen | `notReady` | false | `{code:"none-chosen"}` | "Choose where recordings are transcribed." |
+  | none chosen | `notReady` | false | `{code:"none-chosen"}` | "Choose a transcription provider." |
   | none chosen, and this computer has no build (SR-005, F3) | `notReady` | false | `{code:"enter-server"}` | "Enter the address of a transcription server." |
   | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes." |
   | this computer, preparation failed | `notReady` | false | `{code:"prepare-failed"}` | "The download did not finish: <the reason>." |
@@ -222,7 +223,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
   | endpoint, any other answer | `notReady` | false | `{code:"server-answered", httpStatus}` | "The transcription server answered HTTP <n>." |
 
   - `<host>` is the URL's host and port as the owner typed them.
-  - No message says "this computer": the node cannot know which window reads it. The page words `ready-here` itself (this computer, or the node's name) and drops the "Getting ready: " of `loading`, which its status word already says (UI spec revision 2).
+  - No message says "this computer": the node cannot know which window reads it. The page shows `ready-here` as sent ("Recordings are transcribed on this node.") and drops the "Getting ready: " of `loading`, which its status word already says (UI spec revision 3). The page bridge's load message stays `{ locale }` (revision 3 needs no node name).
   - Recovery for `prepare-failed`, `start-failed`, `port-in-use` and `server-stopped`: the page's Try again (`setProvider` built-in while in use), or turning Voice Input off and on. An unexpected end is first restarted once automatically (status `loading`); only a second end within 10 minutes shows `server-stopped`. A `transcribe` while the server is stopped fails with the status message and does not start it.
   - Work in flight (a preparation, a start, a readiness check) belongs to the choice and the part life that started it; a stale result never changes status (design spec, Provider's in-flight rule, SR-005).
   - The page translates by `reason.code` with its fields; a code it does not know is shown as `message`. Codes are add-only.
@@ -277,7 +278,6 @@ type ProviderView =
   | { kind: "endpoint"; url: string; hasApiKey: boolean; model: string | null };
 ```
 
-**The page bridge's load message (SR-005, UI F1):** AutoByteus sends `{ locale, nodeName? }` once when the page loads (extension contract §5, which today sends `{ locale }`). `nodeName` is optional and present only in a window that does not show the desktop's own node: that node's name in Nodes, or the app's "this node" text when it has none. An optional field for every extension page; the contract version is unchanged. Voice Input's page says it wherever it would say "this computer".
 
 The page never receives a key except from `revealApiKey`. Saving an endpoint with `apiKey: null` clears the key; to keep the saved key, the page sends `apiKey` absent (`undefined`).
 
@@ -291,7 +291,7 @@ The page never receives a key except from `revealApiKey`. Saving an endpoint wit
   "contractVersion": 1,
   "offeredOn": "every-node",
   "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64"],
-  "description": "Dictate instead of typing. Speech becomes text on the node itself, or on a transcription server you choose. Transcribing on the node downloads about 1.8 GB once."
+  "description": "Dictate instead of typing, with built-in transcription (about 1.8 GB, downloaded once) or another server."
 }
 ```
 

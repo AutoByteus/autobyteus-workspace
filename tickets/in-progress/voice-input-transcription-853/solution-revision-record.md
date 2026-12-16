@@ -128,3 +128,4 @@
 - **Google:** FU-003, a later provider kind (REQ-015).
 - **Intended behavior changed:** No. Names and the page's structure only. Approved by the founder's own words.
 - **Next:** the Product Team's revision 3; then architecture re-review together with AR-004's fix; then the founder's design review.
+- **UI revision 3 (2026-12-16):** found consistent (design branch `design/voice-input-providers-853`, commit `e5445b76`; finalization pending). Contract: `none-chosen` "Choose a transcription provider."; the catalog description "Dictate instead of typing, with built-in transcription (about 1.8 GB, downloaded once) or another server."; `ready-here` shown as sent; SR-005's `nodeName` dropped (the page names no computer), so `extensionPageBridge.ts`, `ExtensionPageFrame.vue` and `extensions.md` §5 leave the Change Scope.
