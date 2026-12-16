@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-16T17:12:27.813Z",
+  "modelId": "claude-sonnet-5-5",
+  "log": [
+    {
+      "event": "restored from the stored snapshot",
+      "messages": 62
+    },
+    {
+      "input": "Continue the task where it was left off.",
+      "ok": false,
+      "imageCount": 30,
+      "messages": 62,
+      "error": "Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.10.content.0.image.source.base64.data: At least one of the image dimensions exceed max allowed size for many-image requests: 3000 pixels\",\"details\":{\"error_code\":\"image_dimensions_too_large\",\"paths\":[\"messages.10.content.0\",\"messages.16.content.0\",\"messages.22.content.0\",\"messages.48.content.0\"],\"max_side_length_pixels\":3000}},\"request_id\":\"req_…\"}"
+    }
+  ]
+}

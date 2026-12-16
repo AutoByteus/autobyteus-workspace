@@ -1,0 +1,78 @@
+{
+  "at": "2026-12-16T17:11:17.075Z",
+  "modelId": "claude-sonnet-5-5",
+  "results": [
+    {
+      "case": "A_21_with_3001",
+      "why": "21 images, one 3001 px wide: many-image limit expected",
+      "images": 21,
+      "largest": 3001,
+      "largestFileBytes": 94935,
+      "ok": false,
+      "error": "Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.40.content.0.image.source.base64.data: At least one of the image dimensions exceed max allowed size for many-image requests: 3000 pixels\",\"details\":{\"error_code\":\"image_dimensions_too_large\",\"paths\":[\"messages.40.content.0\"],\"max_side_length_pixels\":3000}},\"request_id\":\"req_…\"}"
+    },
+    {
+      "case": "B_20_with_3001",
+      "why": "20 images, one 3001 px wide: under the many-image threshold",
+      "images": 20,
+      "largest": 3001,
+      "largestFileBytes": 94934,
+      "ok": true,
+      "reply": "OK"
+    },
+    {
+      "case": "C_21_with_3000",
+      "why": "21 images, one exactly 3000 px wide: boundary",
+      "images": 21,
+      "largest": 3000,
+      "largestFileBytes": 94981,
+      "ok": true,
+      "reply": "OK"
+    },
+    {
+      "case": "D_21_with_2576",
+      "why": "21 images, one 2576 px wide: the model native long edge",
+      "images": 21,
+      "largest": 2576,
+      "largestFileBytes": 87199,
+      "ok": true,
+      "reply": "OK"
+    },
+    {
+      "case": "E_1_with_8001",
+      "why": "1 image 8001 px wide: the general 8000 px limit",
+      "images": 1,
+      "largest": 8001,
+      "largestFileBytes": 96336,
+      "ok": false,
+      "error": "Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.0.content.0.image.source.base64.data: At least one of the image dimensions exceed max allowed size: 8000 pixels\",\"details\":{\"error_code\":\"image_dimensions_too_large\",\"paths\":[\"messages.0.content.0\"],\"max_side_length_pixels\":8000}},\"request_id\":\"req_…\"}"
+    },
+    {
+      "case": "F_1_with_7000",
+      "why": "1 image 7000 px wide: accepted alone (downscaled by the provider)",
+      "images": 1,
+      "largest": 7000,
+      "largestFileBytes": 102717,
+      "ok": true,
+      "reply": "OK"
+    },
+    {
+      "case": "G_1_noise_8MB",
+      "why": "1 noise image of about 8.7 MB (11.6 MB base64): the per-image byte limit",
+      "images": 1,
+      "largest": 1700,
+      "largestFileBytes": 8674413,
+      "ok": false,
+      "error": "Error in Anthropic streaming: Error: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages.0.content.0.image.source.base64: image exceeds 10 MB maximum: 11565884 bytes > 10485760 bytes\"},\"request_id\":\"req_…\"}"
+    },
+    {
+      "case": "H_1_noise_7MB",
+      "why": "1 noise image of about 7.2 MB (9.6 MB base64): just under 10 MB base64",
+      "images": 1,
+      "largest": 1550,
+      "largestFileBytes": 7211318,
+      "ok": true,
+      "reply": "OK"
+    }
+  ]
+}

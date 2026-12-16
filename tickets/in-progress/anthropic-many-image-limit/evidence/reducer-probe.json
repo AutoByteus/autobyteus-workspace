@@ -1,0 +1,185 @@
+{
+ "library": "@jimp/core, js-jpeg, js-png, js-gif, plugin-resize, wasm-webp 2.3.1; image-size 2.4.0",
+ "host": "linux arm64 (this container), node 22.23.5",
+ "date": "2026-12-16",
+ "note": "JPEG q90 in this run; the design uses q85 (byte-cap-ladder: 4032x3024 photo -> 2576x1932, 911,718 bytes, 1,252 ms; noise 3000x3000 PNG -> 2428x2428 JPEG 3,496,910 bytes after 2 steps, 1,750 ms)",
+ "run1": [
+  {
+   "name": "photo-4032x3024.jpg",
+   "inDim": "4032x3024 jpg",
+   "inBytes": 10530072,
+   "outDim": "2576x1932",
+   "outMime": "image/jpeg",
+   "outBytes": 2151299,
+   "sha": "cccecaaaafaa6b5a",
+   "ms": {
+    "decode": 622,
+    "resize": 358,
+    "encode": 434
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 848,
+    "resize": 333,
+    "encode": 374
+   },
+   "rssMB": 226
+  },
+  {
+   "name": "photo-3024x4032.jpg",
+   "inDim": "3024x4032 jpg",
+   "inBytes": 10530214,
+   "outDim": "1932x2576",
+   "outMime": "image/jpeg",
+   "outBytes": 2153139,
+   "sha": "36172fa9c79d5142",
+   "ms": {
+    "decode": 557,
+    "resize": 346,
+    "encode": 649
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 535,
+    "resize": 318,
+    "encode": 379
+   },
+   "rssMB": 398
+  },
+  {
+   "name": "screen-1440x3200.png",
+   "inDim": "1440x3200 png",
+   "inBytes": 57282,
+   "outDim": "1159x2576",
+   "outMime": "image/png",
+   "outBytes": 87401,
+   "sha": "37ed84401f765a31",
+   "ms": {
+    "decode": 22,
+    "resize": 119,
+    "encode": 80
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 38,
+    "resize": 111,
+    "encode": 87
+   },
+   "rssMB": 160
+  },
+  {
+   "name": "noise-3000x3000.png",
+   "inDim": "3000x3000 png",
+   "inBytes": 27011308,
+   "outDim": "2576x2576",
+   "outMime": "image/jpeg",
+   "outBytes": 9243251,
+   "sha": "a20849b8dc35aead",
+   "ms": {
+    "decode": 108,
+    "resize": 343,
+    "encode": 1185
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 129,
+    "resize": 337,
+    "encode": 1140
+   },
+   "rssMB": 342
+  },
+  {
+   "name": "noise-2000x2000.png",
+   "inDim": "2000x2000 png",
+   "inBytes": 12005728,
+   "outDim": "2000x2000",
+   "outMime": "image/jpeg",
+   "outBytes": 6565222,
+   "sha": "ca4e262b61c5da96",
+   "ms": {
+    "decode": 57,
+    "resize": 0,
+    "encode": 661
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 56,
+    "resize": 0,
+    "encode": 656
+   },
+   "rssMB": 237
+  },
+  {
+   "name": "photo-4000x3000.webp",
+   "inDim": "4000x3000 webp",
+   "inBytes": 5400356,
+   "outDim": "2576x1932",
+   "outMime": "image/jpeg",
+   "outBytes": 1679924,
+   "sha": "f069d14d7844f9ee",
+   "ms": {
+    "decode": 460,
+    "resize": 389,
+    "encode": 421
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 420,
+    "resize": 382,
+    "encode": 400
+   },
+   "rssMB": 531
+  },
+  {
+   "name": "photo-3500x2000.gif",
+   "inDim": "3500x2000 gif",
+   "inBytes": 98116,
+   "outDim": "2576x1472",
+   "outMime": "image/jpeg",
+   "outBytes": 309334,
+   "sha": "dccaeb2ae604a716",
+   "ms": {
+    "decode": 43,
+    "resize": 174,
+    "encode": 227
+   },
+   "sameInProcess": true,
+   "ms2": {
+    "decode": 40,
+    "resize": 185,
+    "encode": 225
+   },
+   "rssMB": 545
+  }
+ ],
+ "crossProcessSameBytes": [
+  {
+   "name": "photo-4032x3024.jpg",
+   "same": true
+  },
+  {
+   "name": "photo-3024x4032.jpg",
+   "same": true
+  },
+  {
+   "name": "screen-1440x3200.png",
+   "same": true
+  },
+  {
+   "name": "noise-3000x3000.png",
+   "same": true
+  },
+  {
+   "name": "noise-2000x2000.png",
+   "same": true
+  },
+  {
+   "name": "photo-4000x3000.webp",
+   "same": true
+  },
+  {
+   "name": "photo-3500x2000.gif",
+   "same": true
+  }
+ ]
+}

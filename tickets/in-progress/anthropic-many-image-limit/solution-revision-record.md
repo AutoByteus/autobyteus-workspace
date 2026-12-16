@@ -1,0 +1,60 @@
+# Solution Revision Record
+
+The current requirements, investigation notes, design spec and supplements are authoritative; this record indexes their changes and approval impact.
+
+## Revision Index
+
+| Revision ID | Phase | Trigger / Report / Round | Finding IDs | Prior Status | Current Status | Affected Behavior / Requirement IDs | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SR-001 | Requirements | Initial coherent baseline (Task autobyteus-127, screenshots, probes) | N/A | N/A | Approved | UC-001..UC-011, REQ-001..REQ-009, AC-001..AC-011, DEC-001..DEC-009 | Approved within the direction; user informed |
+
+| SR-002 | Requirements (evidence + user decision) | Founder in my conversation, 2026-12-16: Claude Agent SDK comparison; "let's just do the shrink. Do not do automatic compact" | N/A | Approved (SR-001) | Approved | DEC-001 (now the founder's), Non-Goals; FU-003 | Intended behavior unchanged; approval confirmed by the founder |
+
+| SR-003 | Requirements (found in design) + Design | Architecture investigation: `probes/mislabel-probe.ts` (Measured), reducer measurements | N/A | Approved (SR-002) | Approved; design `Ready` | UC-008 (64 MP), UC-012, REQ-010, AC-012, DEC-010, DEC-011 | Approved within the direction; user informed; design spec written |
+
+## Revision Entries
+
+### SR-003 — Mislabelled images join the fix; the design
+
+- Phase and classification: Requirements gap found in design (within the direction) and the first design.
+- Triggering evidence: AF-003/AF-004 (Claude refuses an image whose `media_type` differs from its bytes; the renderer labels by extension, or JPEG for every non-path source); AF-009..AF-011 (reducer speed, determinism, synchronous CPU).
+- Prior / current status: requirements `Approved` (SR-002) / `Approved` (SR-003); design `Ready`.
+- IDs affected: UC-008 (adds "over 64 megapixels"), UC-012, REQ-010, AC-012, DEC-010, DEC-011; Scope Guardrail In Scope adds UC-012.
+- Intended behavior changed: `Yes`, within the Task's direction ("fix for the whole class: a long run must never end in a state where every request fails because of an image the provider refuses"); no `Needs user` decision.
+- Approval: Solution Designer within the direction; user informed in my conversation, 2026-12-16.
+- Design: `design-spec.md` (this round).
+- Next action: classification and handoff.
+
+### SR-002 — The founder confirms shrinking only; automatic compaction is a later ticket
+
+- Phase and classification: Requirements, `Evidence-only clarification` plus a user decision that confirms the approved behavior.
+- Triggering evidence: the founder asked why the Claude Agent SDK never shows this error. Read in the shipped `@anthropic-ai/claude-agent-sdk-linux-arm64@0.3.280` binary: it bounds images to 2000 × 2000 px and 5 MB base64 at intake (Read tool, pasted images), per-model `image_limits` override, and on the many-image refusal only suggests `/compact` (investigation notes, External Contracts). I proposed shrinking plus automatic compaction on a refusal; the founder decided: "let's just do the shrink. Do not do automatic compact … if we still experience problem in the future … our next ticket will do automatic compact".
+- Prior / current authoritative status: requirements `Approved` / `Approved`.
+- IDs affected: DEC-001 (owner now the founder), Scope Guardrail Non-Goals (no automatic compaction), FU-003 added.
+- Intended behavior changed: `No` (SR-001 already chose prevention only).
+- Approval: the founder, 2026-12-16, in my conversation.
+- Design/review basis: design not yet written; it covers shrinking only.
+- Next action: architecture design.
+
+### SR-001 — Claude requests never carry an image over the send limits; stuck runs recover
+
+- Phase and classification: Requirements, `Initial Baseline`.
+- Triggering evidence: the Task and its four screenshots; code reading; the provider's vision docs; probes `provider-rule-probe.ts` (cases A–H, Measured) and `stuck-run-probe.ts` (S1, S2, Reproduced) on the base `5063272bc2`.
+- Triggering finding IDs: N/A.
+- Prior authoritative status: N/A.
+- Current authoritative status: requirements `Approved`; design not yet written.
+- IDs affected: UC-001..UC-011, REQ-001..REQ-009, AC-001..AC-011, QR-001..QR-003, DEC-001..DEC-009; follow-ups FU-001, FU-002.
+- Scenario basis: the founder's error (from the screenshots only) and its synthetic reproduction; rejected and unclear scenarios recorded (total request size, a future lower limit, other runtimes, unreadable headers).
+- Why recorded: first coherent baseline.
+- Canonical sections: all of `requirements-doc.md`; `investigation-notes.md` (all sections except Architecture Investigation Findings).
+- Supplements: `probes/synthetic-png.ts`, `probes/provider-rule-probe.ts`, `probes/stuck-run-probe.ts`, `evidence/provider-rule-probe-base.json`, `evidence/stuck-run-probe-base-red.json`, `evidence/stuck-run-restore-continue-base-red.json`.
+- Product design evidence: N/A.
+- Intended behavior changed: `Yes` (new baseline).
+- Approval: Solution Designer within the direction (the Task: "Decide the design yourselves"; no `Needs user` decision; no release, DEC-009); the user informed in my conversation on 2026-12-16.
+- Behavior-defining supplement versions: none.
+- Design/review basis: N/A (no design yet).
+- Classification: N/A before design.
+- Handoff: none yet.
+- Downstream impact: architecture design next.
+- Remaining gaps: R-001 and R-002 go to the design.
+- Next action: architecture design.
