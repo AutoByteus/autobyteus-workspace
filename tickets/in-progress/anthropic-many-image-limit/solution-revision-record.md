@@ -12,8 +12,15 @@ The current requirements, investigation notes, design spec and supplements are a
 | SR-004 | Requirements (gap from review) + Design Impact | ARCH-REV-001 (Fail): AR-001 Requirement Gap, AR-002/AR-003 Design Impact; residual suggestions | AR-001, AR-002, AR-003 | Approved (SR-003); design Ready | Approved; design `Ready` | UC-013, REQ-011, AC-013, DEC-012; design § Dependency Rules, Ownership Map, Change Scope, Guidance, Risks, Walk | Approved within the direction; user informed; design revised for re-review |
 | SR-005 | Design (evidence-only wording) | Implementation IR-002 design deviation note; API/E2E message | N/A | Design `Ready` | Design `Ready` | design § Data Contract (fit result), Interface Boundary Mapping, Ownership Map | Refusal is `{ ok: false }` with no reason text (nothing read it); no behavior or requirement change |
 | SR-006 | Evidence Decision | API/E2E request for AC-009 (`evidence/API-09.log`: only the Anthropic key in the test vault) | N/A | Approved | Approved | AC-009, REQ-007, DEC-013 | Loopback OpenAI-compatible endpoint with the real SDK proves unchanged bytes; real external acceptance accepted as untested (low, unchanged by this ticket) |
+| SR-007 | Evidence | The founder's live OpenAI test: key imported into the container's test vault by him; probe PASS (`evidence/API-09A.log`) | N/A | Approved | Approved | AC-009, DEC-013 | DEC-013's untested scope closed by live evidence; the Mac path cancelled |
 
 ## Revision Entries
+
+### SR-007 — AC-009 live evidence; DEC-013 closed
+
+- Trigger: the founder asked for a live OpenAI test, first understood as on his Mac, then clarified: the container's own test vault. He imported the key himself ("Okay, now I put it there …"); the Mac launch and Mac probe were cancelled through `/project_task_manager` before anything ran.
+- Evidence: `evidence/API-09A.log`: `probes/openai-image-probe.mjs --live` at a6870f526d on Linux arm64, Node 22.23.5: PASS, 1 request, HTTP 200, original and wire sha256 equal.
+- Effect: DEC-013's accepted untested scope (real non-Anthropic acceptance) is now verified; no requirement or design change.
 
 ### SR-006 — Evidence decision DEC-013 (AC-009)
 
