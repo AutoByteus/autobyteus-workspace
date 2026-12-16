@@ -1,0 +1,14 @@
+IMP-15-catalog 2026-12-16T18:15:34Z 1dba2d6655 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/autobyteus-127
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3658 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10035
+Repository artifact hygiene check passed.
+Tracked files scanned: 125829
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Exit 0

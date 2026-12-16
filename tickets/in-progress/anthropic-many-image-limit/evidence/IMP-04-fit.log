@@ -1,0 +1,35 @@
+IMP-04-fit 2026-12-16T18:07:04Z 2270303e97 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-ts exec vitest run tests/unit/llm/{utils/image-fit,utils/media-input-sanitizer.test.ts,prompt-renderers/anthropic-prompt-renderer.test.ts,api/anthropic-pinned-media-flow.test.ts,supported-model-definitions.test.ts} tests/unit/agent/loop/llm-phase-summary-port.test.ts --no-watch --maxWorkers=2
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+ ❯ tests/unit/agent/loop/llm-phase-summary-port.test.ts (8 tests | 1 failed) 415ms
+     × sends a cached summary of a many-image history within Claude limits (AC-006) 399ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agent/loop/llm-phase-summary-port.test.ts > LlmPhaseSummaryPort > sends a cached summary of a many-image history within Claude limits (AC-006)
+CompactionInvocationError: Anthropic model 'claude-sonnet-5-5' has no known maximum output tokens; configure max_tokens for it.
+ ❯ LlmPhaseSummaryPort.send src/agent/loop/llm-phase-summary-port.ts:153:13
+    151|       return { content, hasToolCalls, metadata };
+    152|     } catch (error) {
+    153|       throw new CompactionInvocationError(signal.aborted ? 'cancelled'…
+       |             ^
+    154|         error instanceof Error ? error.message : String(error), metada…
+    155|     }
+ ❯ tests/unit/agent/loop/llm-phase-summary-port.test.ts:121:5
+
+Caused by: Error: Anthropic model 'claude-sonnet-5-5' has no known maximum output tokens; configure max_tokens for it.
+ ❯ AnthropicLLM._streamMessagesToLLM src/llm/api/anthropic-llm.ts:364:13
+ ❯ AnthropicLLM.streamMessages src/llm/base.ts:130:22
+ ❯ LlmPhaseSummaryPort.send src/agent/loop/llm-phase-summary-port.ts:139:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 54 passed (55)
+   Start at  18:07:05
+   Duration  6.55s (transform 1.06s, setup 283ms, import 4.29s, tests 4.48s, environment 0ms)
+
+Exit 1

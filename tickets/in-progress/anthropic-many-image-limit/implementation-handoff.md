@@ -6,5 +6,98 @@ Base 5063272bc2; plan at 2b08eca3a0. TESTING.md / TEST-CATALOG.md; inspected S1/
 - **ts-llm**: add many-image sanitizer regression first (AC-001), then image-fit cases for dimensions, bytes, cache/worker/determinism (AC-002/003/008, QR-001/002). Extend sanitizer and Anthropic renderer tests with actual bytes and incorrect labels (AC-012/013), keep inline/capability behavior (AC-009; delete dead removedImageCount assertion). Extend anthropic-pinned-media-flow fake SDK through restore, check originals and request bytes (AC-001/003/004/007); keep signed-tool/prefix/5.5 and other renderer suites. Update assembler arguments, including DeepSeek gated test.
 - **ts-agent**: update assembler users incl platform-input-preface, present-as-notice, integration memory/tool/read-file and gated Gemini media tests to use model facts. Keep assembler/phase recovery tests; extend llm-phase-summary-port with oversized history (AC-006/009).
 - **ts-memory**: adjust assembler construction in pinned-media-history and memory-tool-continuation-reasoning; keep restore, recovery, compaction tests (AC-004/005/007/009). No storage change.
-- **others**: keep project checks, run core others locally. **ts-other**: runtime dependency audit/build (AC-010); unchanged public shape except internal model facts. Check server build, packaged dependency contents and worker; pnpm-lock.yaml triggers fresh-start verification downstream.
+- **others**: keep project checks, run core others locally. **ts-other**: runtime dependency audit/build (AC-010); unchanged CLI/TUI; internal model and sanitizer shapes change. Check server build, packaged dependency contents and worker; pnpm-lock.yaml triggers fresh-start verification downstream.
 - **autobyteus-runtime, compaction, restart-resume, runtime-switch, llm-providers**: unchanged interfaces; API/E2E to check real built provider, restored Continue, kept thinking, caching, non-Anthropic and switch journeys (AC-001..005/009/011..013; gated, incl real-e2e-compaction-quality as applicable), broader others and release-build verification. Probe needs current model row and assembler argument, not hardcoded model subset. No live calls by implementation. All other groups unaffected: no server API, tool intake, SDK runtimes, UI, turn lifecycle, packaging scripts or stored data changed.
+
+- Follow-up search before the final clean-up found one more test-only return field, `RequestPackage.canonicalMessages`. No production reader (four test files, no root entrypoint; `LlmPhase` reads outboundMessages/tools/recoverySnapshot). Apply DESIGN.md rule 11 within the touched assembler: remove the unused return field and observe memory and outbound messages in those tests. Recheck assembly/SDK/loop paths including DS-005; no change to the worker or fitter.
+
+## Upstream Artifact Package
+
+- Worktree `/home/autobyteus/workspace/autobyteus-127` · local branch `autobyteus-127-anthropic-many-image-limit` · base `origin/personal` at 5063272bc2. No merge or release (DEC-009).
+- Ticket directory `/home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/`; all document/evidence references below relative to it.
+- Approved `requirements-doc.md`, `investigation-notes.md`, `solution-revision-record.md`, `design-spec.md`, `handoff-solution-design.md` (SR-004); no UI supplement. Architecture review required (High), Pass ARCH-REV-002 (`design-review-report.md`, `architecture-review-revision-record.md`). Solution Designer corrected writing-only AR-004 in 2b08eca3a0 before implementation.
+- Reproduction `probes/stuck-run-probe.ts` (S1/S2 red evidence `evidence/stuck-run-probe-base-red.json`, `evidence/stuck-run-restore-continue-base-red.json`); provider and mislabel probes, library measurements in `probes/`, `evidence/`.
+
+## Current Implementation Summary
+
+Initial baseline **IR-001**, `implementation-revision-record.md`; SR-004 / ARCH-REV-002; CRR, API-REV, DR, triggering rework/finding IDs: N/A. A real failure first (5227478e6e), production change (d693ea0bd6), expanded tests (2270303e97, b6c218fd19), offline package probe (b857c23cea, 353aeddb5a), docs and S1/S2 call-site update (1dba2d6655), test-only canonicalMessages removal (f5819f7748). Claude image fitting occurs **only on the outbound copy** for agent and cached summary requests. No new automatic compaction, refusal classification or retry.
+
+## Routing Classification
+
+- `task_size: Medium`, `architectural_risk: High` — confirmed, design § Task Size And Architectural Risk. One existing library and request boundary; new runtime codecs, a lazy worker and changed request bytes in a cached prefix. No server/packaging-script changes or escalation trigger observed. Code Review; direct-route self-review not applicable.
+
+## Reviewed Behavior Implementation Trace
+
+All source paths relative to `autobyteus-ts/src/`.
+
+| UC ID | Outcome | Implemented path | Evidence / limits |
+| --- | --- | --- | --- |
+| 001, 002 | Every kept Claude image fits, independent of count | DS-001: `agent/loop/llm-phase` → `agent/llm-request-assembler` → `llm/utils/media-input-sanitizer` → DS-003 → `llm/prompt-renderers/anthropic-prompt-renderer` | 31 synthetic images; 8001 px, oversized noisy PNG, GIF, WebP, JPEG. SDK body and package checks, not provider acceptance. |
+| 003 | Next request from old history prepared without repair | Same DS-001 on restore / Continue; no history version branch | Mock SDK restore and cold replay of base S1 image set; live old-node copy remains. |
+| 004 | Cached summary uses same preparation | DS-002: `agent/loop/llm-phase-summary-port.requestCachedSummary` passes the model, not just capabilities | Mock SDK, 21 images. |
+| 005 | Within limits: identical payload | DS-003 header check returns original base64; renderer takes data URI type | Tests at both exact ceilings and pinned PNG. |
+| 006 | Kept-thinking recovery unchanged | Request uses identical bytes on subsequent sends; existing recovery untouched | Reasoning and replay checks; first post-upgrade binding with Claude remains live. |
+| 007 | Other providers keep original sources | `llm/models` defaults to null; only `llm/anthropic-supported-model-definitions` supplies limits | Every catalog row checked. Other renderers, read_file, non-limited sanitizer retained. |
+| 008, 013 | Unrecognised header, >64 MP, reduction failure omitted with existing invalid diagnostic | Fitter refusal → sanitizer removes just that image; assembler logs diagnostic. Recognisable damaged data within limits keeps bytes. | HTML, oversized damaged PNG, damaged small JPEG, pixel bound. |
+| 009 | Pinning, rollback, restore, DS-005, reasoning recovery, switch unchanged | Original messages; no new state on memory, recovery or switch paths | Local assembly, memory, recovery, compaction. Server runtime switch downstream. |
+| 010 | Original media and display unchanged | Data URIs on copied messages alone | Snapshot pinned paths, exact pinned file set and bytes, SHA-256 names, workspace originals after restore checked. |
+| 011 | Capability and 25 MiB checks still first | Sanitizer uses stat before reading | Unchanged diagnostics; over-limit local image never read. |
+| 012 | Label by bytes, not name | Fitter → prepared data URI → renderer `getMimeType` | Wrong suffix in both directions, HTTP download and wrongly labelled data URI. |
+
+Scope Guardrail: **Yes**. No live run or user data touched.
+
+## Key Files Or Areas / Design Health
+
+- DS-003: `llm/utils/image-fit/image-send-limits.ts` declares two numbers; vocabulary in GLOSSARY.md. `image-fitter.ts` prepares one image, manages one in-flight job per key and a process-wide 128 MiB LRU, including 4096-byte nominal charges for refusals. Local key uses resolved path, size and mtime from the sanitizer's pre-read stat; non-local uses SHA-256 of payload. Both include limits.
+- `image-fit-worker.ts` owns the job/result types and pixel work. One pending head per worker, so a response identifies the job without a separate ID. Ref while busy, idle unref and termination after 60s; error/exit rejects current and queued work without caching transient failures. PNG first on PNG input; otherwise JPEG q85 over white; if needed, scale from the original, up to six attempts.
+- Bug fix; missing invariant, no refactor needed beyond deleting replaced code. Reviewed ownership and design health confirmed. Structural model facts required; no import back to models from sanitizer or from the image-fit leaf. Sanitizer also uses built-in `node:path` to resolve the required absolute path; no extra project edge. No deviation from design principles or design impact.
+- Legacy/compatibility: none retained/added. Removed dead sanitizer class, removedImageCount, RequestPackage.mediaDiagnostics and constructor default per AF-002; no remaining consumers. Updated test call sites; test-only model facts where no LLM exists. Also removed the test-only canonicalMessages output (see plan). No other dead code found. Tight shared shapes; changed source max 467 non-empty lines (llm-phase), max delta 160 (image-fitter). Applied DESIGN.md and shared principles.
+- Persisted data: **Not Affected** (design § Persisted Data); no migration, alternate reader or writes of prepared images. UI: **Not Applicable**, no frontend/display change. Corrected the three identified LLM/catalog paragraphs and one additional stale capabilities/diagnostics sentence found in `agent_runtime_loop_and_interrupt.md`; searched core and server docs.
+
+## Important Assumptions / Known Risks
+
+- Requests stay stable at any image count. One cache restart and possible existing reasoning recovery on first send after upgrade (R-001) or later codec/zlib change (R-003). No live inference in this round.
+- R-002: portable pure JS + WebAssembly, verified Linux arm64; no claim to have run every platform. EXIF orientation applied on reduction and oversized GIF becomes first frame (R-004/005).
+- R-006: serialized cold work delays the first call and Stop until preparation finishes. QR-001 once per image is per cache residency; eviction or restart permits re-reduction. The LRU bounds stored results, not peak memory during decode. No total request budget or other-provider fitting; FU-001..003 unchanged.
+
+## Environment / dependencies
+
+Linux aarch64, Node 22.23.5, Corepack pnpm 10.28.2; performance also Node 24.24.0 (desktop Node major, not Electron itself). Package pins `image-size@2.4.0` and `@jimp/{core,js-jpeg,js-png,js-gif,plugin-resize,wasm-webp}@2.3.1` as production deps. No gate change. No provider keys used. Ordinary worktree build, isolated synthetic files. All test/recheck commands below relative to repo root unless noted; each matching log starts with the exact command, code commit, date and environment.
+
+## Checks Run
+
+| ID | Command / steps | Commit | Code / criteria | Result | Evidence under `evidence/` / look for |
+| --- | --- | --- | --- | --- | --- |
+| IMP-01 | `pnpm -C autobyteus-ts exec vitest run tests/unit/llm/utils/media-input-sanitizer.test.ts --no-watch` | 2b08eca3a0 + test committed 5227478e6e | AC-001 red | Fail as intended | IMP-01-red.log: path ending wide.png instead of prepared PNG |
+| IMP-02 | `pnpm --filter autobyteus-server-ts build` | d693ea0bd6 | core TS, runtime deps, server build and smoke, AC-010 | Pass | IMP-02-build.log: `[verify:runtime-deps] OK`, `Sanitized built-module/bootstrap smoke passed without DATABASE_URL.` |
+| IMP-03 | `pnpm --filter autobyteus-server-ts deploy /tmp/ab127/impl/server --legacy --prod`, prune dependency test dirs as in prepare-server.sh | d693ea0bd6 | production deployment for AC-010 | Pass | IMP-03-deploy.log: Exit 0; unrelated peer/script warnings. Not a signed installation |
+| IMP-04 | Core vitest selected fitter, sanitizer, renderer, catalog, pinned Anthropic SDK and summary-port tests | 2270303e97 | AC-001..009/012/013, QR-001/002 | 5 files passed, 1 failed | IMP-04-fit.log: 54 passed, one new summary fixture lacked maxOutputTokens; corrected from static metadata and rechecked IMP-05. Original sanitizer failure now green |
+| IMP-05 | Core vitest `tests/unit/agent/loop/llm-phase-summary-port.test.ts` | b6c218fd19 | AC-006 | Pass | IMP-05-summary.log: all 8 including 21-image summary body |
+| IMP-06 | Core vitest assembly/preface/notice, others, recovery, restore, native continuation, DeepSeek | b6c218fd19 | AC-004/005/009 | Pass; gated skips | IMP-06-regression.log: 10 files, 53 passed, 5 skipped. Wildcards from root not expanded; covered separately in IMP-07 |
+| IMP-07 | From autobyteus-ts, vitest phase, bootstrap, Anthropic, renderer, media, reasoning, memory/compaction, read-file globs | b6c218fd19 | AC-004/005/007/009 | Pass | IMP-07-regression.log: 48 files, 469 passed |
+| IMP-08 | `node probes/built-image-fit.mjs <deploy> /tmp/ab127 photo` | b857c23cea on IMP-03 | AC-010, QR-001 | Fail in extra fixture | IMP-08-deployed.log: worker loaded, but 27,011,308-byte noise file correctly hit 25 MiB `too_large` before fitting. Replaced with 12,005,728-byte noise for IMP-09 |
+| IMP-09 | `probes/built-image-fit.mjs`, photo and history each in fresh processes on both Node majors | 353aeddb5a on IMP-03 | AC-001/002/003/010, QR-001..003 | Pass | IMP-09-packaged.log: `Image fitting dependency closure: 31 packages, 0 .node files`; timings below. The server already ships unrelated Prisma and node-pty binaries |
+| IMP-10 | `pnpm -C autobyteus-server-ts typecheck` | 353aeddb5a | shared importer | Pass | IMP-10-server.log: 0 production errors; 848 test-file errors match baseline |
+| IMP-11 | `pnpm -C autobyteus-web typecheck` | 1dba2d6655 | web/shared importer | Fail (worktree install) | IMP-11-web.log: TS2345 at modules/electron/index.ts:64,79 in two projects. A filtered pnpm add linked hidden Vite 7.3.7 with @types/node 25.3 + jiti 2.7 for Nuxt, unlike the explicit web Vite with Node 22.19 + jiti 1.21; no Vite lock entry changed. See IMP-13/14 |
+| IMP-12 | `pnpm -C autobyteus-web` guard:web-boundary, guard:localization-boundary, audit:localization-literals | 1dba2d6655 | web guards | Pass | IMP-12-guards.log: all three passed, zero unresolved findings |
+| IMP-13 | `pnpm install --frozen-lockfile`, inspect hoisted symlinks | 1dba2d6655 | resolve IMP-11; production deps | Pass | IMP-13-frozen.log: all 14 projects, hoisted link now Node 22.19 + jiti 1.21 matches direct web Vite. Devkit bin warnings unrelated (devkit not built). No source workaround |
+| IMP-14 | `pnpm -C autobyteus-web typecheck` after IMP-13 | 1dba2d6655 | web/shared importer | Pass | IMP-14-web.log: production 0, tests 85 match baseline (same code as IMP-11) |
+| IMP-15 | `pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py` | 1dba2d6655 | repo gates | Pass | IMP-15-catalog.log: 3658 test files in 65 groups, licensing consistent, hygiene passed |
+| IMP-16 | TypeScript compiler API, package tsconfig with unused checks (script in log) | f5819f7748 | whole touched source files and changed test lines | Pass | IMP-16-scoped-types.log: 31 files, 0 errors |
+| IMP-17 | Core Vitest assembly, pinned media, loop, summary, request, restore, continuation and manifest checks after test-only field cleanup | f5819f7748 | AC-001/003..009, DS-005 | Pass; gated skips | IMP-17-assembly.log: 24 files, 202 passed, 5 skipped; overlaps earlier focused sets |
+| IMP-18 | `pnpm -C autobyteus-ts build` then catalog/licensing/hygiene as IMP-15 | f5819f7748 | final library, production deps and repo | Pass | IMP-18-final-build.log: runtime deps OK; 3658 test files; licensing consistent, hygiene passed |
+
+**QR-001 and AC-010 (IMP-09).** Cold sanitizer time on a synthetic 4032×3024 JPEG including worker start, Node 22/24: 1454.2 / 1450.4 ms. Output 2576×1932 JPEG. The S1 first-request image set from the red snapshot plus image 31, all 31 over 2576 px: cold 9349.7 / 9860.7 ms, all within limits. Five warm repeats added a median 9.9 / 2.5 ms to sanitization vs no limits (photo alone +0.3 / +0.3); including rendering, median totals decreased (no second file read). Exactly 31 reductions total over cold + five warm history requests, with SHA-256 digest `3fc072333bc6…` stable across fresh processes. GIF, WASM WebP and 2000² noise PNG also produced valid bounded images. Times exclude network and model; scoped package check uses deployed dist modules, not an HTTP endpoint.
+
+- Base merged this round: No. No TESTING.md or DESIGN.md conflict. Reused web and server importer checks after f5819f7748: the sole remaining production change removes a field never referenced outside the core assembler; IMP-16..18 recheck the affected path. The production deploy and package timing exercise the unmodified model→sanitizer→renderer subpath, not the eliminated test-only assembler output field. API/E2E should rebuild server from the final commit for live checks.
+- No GraphQL/generated or contract-package edits. Worktree server build/deploy and importer checks are **not** release or clean-clone proof.
+
+## Frontend Rendered-Result Check
+
+Not Applicable: backend request bytes only. No UI interaction or visual changes.
+
+## Downstream Coverage Still Required
+
+- Live S1 and S2 (copied history only) using the test vault; use `probes/stuck-run-probe.ts` at current HEAD on the fix, version at 2b08eca3a0 for the base. The synthetic snapshot under `/tmp/ab127/stuck-pristine` still names absolute pinned files under `/tmp/ab127/stuck`; do not move or edit originals. Check image counts to rule out accidental omission.
+- Provider-rule E/G, mislabel and unreadable cases via product preparation (the original measurement probes bypass it); live cache read and kept-thinking recovery, live non-Anthropic with original image, runtime-switch coverage and built scratch server history/Continue (AC-001..005/009/011..013).
+- Independent group selection, remaining repository-wide `others` checks and TESTING.md fresh-start proof for the production dependency/lockfile change. No broader environment or release work run here. Keep the founder's data untouched; no release.

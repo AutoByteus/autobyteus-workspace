@@ -1,0 +1,32 @@
+IMP-16-scoped-types 2026-12-16T18:17:36Z f5819f7748 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+cd autobyteus-ts && node --input-type=module - <<'JS'
+import ts from 'typescript';
+import { execFileSync } from 'node:child_process';
+const diff = execFileSync('git',['diff','--relative','--unified=0','5063272bc2..HEAD','--','src','tests'],{encoding:'utf8'});
+const files = new Map();
+let ranges;
+for (const line of diff.split('\n')) {
+  if (line.startsWith('+++ b/')) files.set(line.slice(6), ranges = []);
+  const hunk = line.match(/^@@ .*?\+(\d+)(?:,(\d+))? @@/);
+  if (hunk) ranges.push([Number(hunk[1]), Number(hunk[2] ?? 1)]);
+}
+const config = ts.readConfigFile('tsconfig.json', ts.sys.readFile);
+const { options } = ts.parseJsonConfigFileContent(config.config,ts.sys,process.cwd());
+const program = ts.createProgram([...files.keys()], {...options, noEmit:true, noUnusedLocals:true, noUnusedParameters:true});
+const errors = [];
+for (const [name, lines] of files) {
+  const file = program.getSourceFile(name);
+  if (!file) throw Error(name);
+  for(const d of [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]){
+    const row = file.getLineAndCharacterOfPosition(d.start).line + 1;
+    if(name.startsWith('src/') || lines.some(([first,count])=>row>=first && row<first+count)) errors.push(d);
+  }
+}
+console.log(files.size,'touched files, checking entire touched src & changed test lines, incl unused:',errors.length,'errors');
+if (errors.length) {
+  console.error(ts.formatDiagnostics(errors, {getCanonicalFileName:f=>f, getCurrentDirectory:()=>process.cwd(), getNewLine:()=>'\n'}));
+  process.exitCode = 1;
+}
+JS
+31 touched files, checking entire touched src & changed test lines, incl unused: 0 errors
+Exit 0

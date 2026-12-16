@@ -1,0 +1,12 @@
+IMP-05-summary 2026-12-16T18:07:25Z b6c218fd19 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-ts exec vitest run tests/unit/agent/loop/llm-phase-summary-port.test.ts --no-watch
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  18:07:26
+   Duration  1.52s (transform 591ms, setup 91ms, import 877ms, tests 327ms, environment 0ms)
+
+Exit 0

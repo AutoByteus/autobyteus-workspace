@@ -1,0 +1,37 @@
+IMP-01-red 2026-12-16T18:01:01Z 2b08eca3a0 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-ts exec vitest run tests/unit/llm/utils/media-input-sanitizer.test.ts --no-watch
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+ ❯ tests/unit/llm/utils/media-input-sanitizer.test.ts (7 tests | 1 failed) 64ms
+   × prepares every oversized image in a many-image Claude history (AC-001) 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/llm/utils/media-input-sanitizer.test.ts > prepares every oversized image in a many-image Claude history (AC-001)
+AssertionError: expected '/tmp/many-images-bDBqLg/wide.png' to match /^data:image\/png;base64,/png;base64,
+
+- Expected:
+/^data:image\/png;base64,/
+
++ Received:
+"/tmp/many-images-bDBqLg/wide.png"
+
+ ❯ tests/unit/llm/utils/media-input-sanitizer.test.ts:106:24
+    104|     images.forEach((source, i) => {
+    105|       if (i % 6 === 0) {
+    106|         expect(source).toMatch(/^data:image\/png;base64,/);
+       |                        ^
+    107|         const png = Buffer.from(source.split(',')[1]!, 'base64');
+    108|         expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([…
+ ❯ tests/unit/llm/utils/media-input-sanitizer.test.ts:104:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  18:01:02
+   Duration  1.05s (transform 266ms, setup 90ms, import 746ms, tests 64ms, environment 0ms)
+
+Exit 1

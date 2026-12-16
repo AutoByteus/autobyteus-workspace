@@ -1,0 +1,72 @@
+IMP-08-deployed 2026-12-16T18:08:47Z b857c23cea Linux aarch64 Node v22.23.5 pnpm 10.28.2
+node tickets/in-progress/anthropic-many-image-limit/probes/built-image-fit.mjs /tmp/ab127/impl/server /tmp/ab127 photo
+v22.23.5 photo deployed runtime: /tmp/ab127/impl/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+image-size 2.4.0
+@jimp/core 2.3.1
+@jimp/file-ops 2.3.1
+@jimp/types 2.3.1
+zod 4.6.7
+@jimp/utils 2.3.1
+buffer 6.0.3
+base64-js 1.5.1
+ieee754 1.2.1
+tinycolor2 1.6.0
+exif-parser 0.1.12
+file-type 22.3.0
+@tokenizer/inflate 0.6.1
+debug 4.4.3
+ms 2.1.3
+strtok3 10.10.0
+@tokenizer/token 0.3.0
+token-types 6.2.0
+@borewit/text-codec 0.2.3
+uint8array-extras 1.6.0
+mime 3.0.0
+pako 1.0.11
+@jimp/js-jpeg 2.3.1
+@jimp/jpeg-js 2.3.1
+@jimp/js-png 2.3.1
+@jimp/pngjs 2.3.1
+@jimp/js-gif 2.3.1
+@jimp/wasm-webp 2.3.1
+@jsquash/webp 1.5.0
+wasm-feature-detect 1.10.1
+@jimp/plugin-resize 2.3.1
+Image fitting dependency closure: 31 packages, 0 .node files
+Cold sanitizer, +renderer (ms): {"ms":1446.5,"totalMs":1454.1,"count":1,"shapes":["2576x1932 jpg"],"digest":"9d064d084b6fc0e56f9ef6afac3ed7803ab8816b6afeaaf57be24345e4af6ac1","posts":1}
+ms {"warm":[16.3,12,12.1,15.3,11.9],"withoutLimits":[12.4,12.2,11.6,11.6,9.2],"addedMedian":0.5,"posts":1}
+totalMs {"warm":[23.8,19,19.4,22.7,18.9],"withoutLimits":[26,25.3,23.4,23.2,20.2],"addedMedian":-4,"posts":1}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   {
++     mediaType: 'image',
++     message: 'The image file is larger than 25 MB and was not sent inline; the agent can open it from its path.',
++     reason: 'too_large'
++   }
++ ]
+- []
+
+    at time (file:///home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/probes/built-image-fit.mjs:57:10)
+    at async file:///home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/probes/built-image-fit.mjs:104:54 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      mediaType: 'image',
+      reason: 'too_large',
+      message: 'The image file is larger than 25 MB and was not sent inline; the agent can open it from its path.'
+    }
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
+Exit 1

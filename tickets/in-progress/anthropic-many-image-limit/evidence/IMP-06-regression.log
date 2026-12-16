@@ -1,0 +1,12 @@
+IMP-06-regression 2026-12-16T18:07:53Z b6c218fd19 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-ts exec vitest run --no-watch --maxWorkers=2 tests/unit/{agent/{llm-request-assembler,platform-input-preface-memory,present-as-notice-memory,loop/llm-phase-*,bootstrap-steps/working-context-snapshot*},llm/{api/{anthropic*,compaction-single*,provider-native*},prompt-renderers/*,utils/media-payload*,errors/prefix-bound*},memory/{*compaction*,*recovery*,*pinned*,*snapshot*,memory-tool-continuation*}}.test.ts tests/unit/others tests/integration/agent/{read-file-media-*,reasoning-refusal-recovery,output-limit-recovery-flow,working-context-snapshot-restore-flow,provider-native-tool-continuation-flow}.test.ts tests/integration/llm/api/deepseek-llm.test.ts --exclude '**/anthropic-pinned-media-flow.test.ts' --exclude '**/anthropic-prompt-renderer.test.ts' --exclude '**/llm-phase-summary-port.test.ts'
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+
+ Test Files  10 passed (10)
+      Tests  53 passed | 5 skipped (58)
+   Start at  18:07:54
+   Duration  5.30s (transform 1.99s, setup 419ms, import 5.92s, tests 1.64s, environment 1ms)
+
+Exit 0

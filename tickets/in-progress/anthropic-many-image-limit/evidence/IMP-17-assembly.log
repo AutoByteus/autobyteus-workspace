@@ -1,0 +1,12 @@
+IMP-17-assembly 2026-12-16T18:17:54Z f5819f7748 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+cd autobyteus-ts && pnpm exec vitest run --no-watch --maxWorkers=2 tests/unit/{agent/{llm-request-assembler,platform-input-preface-memory,present-as-notice-memory,loop/llm-phase-*},llm/api/{anthropic*signed*,anthropic*flow*,anthropic-llm-claude-5-5},memory/{*pinned*,memory-tool-continuation*}}.test.ts tests/integration/agent/{agent-loop-event-sequence,read-file-media-*,reasoning-refusal-recovery,output-limit-recovery-flow,working-context-snapshot-restore-flow,provider-native-tool-continuation-flow}.test.ts tests/integration/llm/api/deepseek-llm.test.ts tests/unit/package/package-manifest.test.ts
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+
+ Test Files  24 passed (24)
+      Tests  202 passed | 5 skipped (207)
+   Start at  18:17:55
+   Duration  15.70s (transform 2.84s, setup 654ms, import 11.73s, tests 14.57s, environment 1ms)
+
+Exit 0

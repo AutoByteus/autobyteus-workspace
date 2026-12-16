@@ -1,0 +1,9 @@
+IMP-11-web 2026-12-16T18:11:45Z 1dba2d6655 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-web typecheck
+Excerpt; full log IMP-11-web.log.
+modules/electron/index.ts(64,31): error TS2345: Argument of type 'import("/home/autobyteus/workspace/autobyteus-127/node_modules/.pnpm/vite@7.3.7_@types+node@25.3.0_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/index").ResolvedConfig' is not assignable to parameter of type 'import("/home/autobyteus/workspace/autobyteus-127/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/index").ResolvedConfig'.
+modules/electron/index.ts(79,25): error TS2345: Argument of type 'import("/home/autobyteus/workspace/autobyteus-127/node_modules/.pnpm/vite@7.3.7_@types+node@25.3.0_jiti@2.7.0_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/index").ViteDevServer' is not assignable to parameter of type 'import("/home/autobyteus/workspace/autobyteus-127/node_modules/.pnpm/vite@7.3.7_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite/dist/node/index").ViteDevServer'.
+[typecheck] production errors: 4; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] FAIL
+ ELIFECYCLE  Command failed with exit code 1.
+Exit 1
