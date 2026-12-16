@@ -1,0 +1,488 @@
+{
+  "verifiedAt": "2026-12-15T18:51:35+00:00",
+  "latestStable": "v1.5.17",
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49608361229,
+      "event": "push",
+      "headBranch": "v1.5.18-beta.4",
+      "headSha": "0a9fc54e7455b7e7db763ef2dae3f5ee625415c6",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49608361229",
+      "workflowName": "Android APK Release",
+      "jobs": [
+        {
+          "name": "Resolve Android Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:55:06Z",
+          "completedAt": "2026-12-15T17:57:32Z",
+          "databaseId": 152770503002
+        },
+        {
+          "name": "Build Android APK",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:57:35Z",
+          "completedAt": "2026-12-15T18:01:22Z",
+          "databaseId": 152772341328
+        },
+        {
+          "name": "Publish Android APK To GitHub Release",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:01:24Z",
+          "completedAt": "2026-12-15T18:02:53Z",
+          "databaseId": 152775211677
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49608361211,
+      "event": "push",
+      "headBranch": "v1.5.18-beta.4",
+      "headSha": "0a9fc54e7455b7e7db763ef2dae3f5ee625415c6",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49608361211",
+      "workflowName": "Server Docker Release",
+      "jobs": [
+        {
+          "name": "Resolve Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:55:07Z",
+          "completedAt": "2026-12-15T17:55:13Z",
+          "databaseId": 152770503486
+        },
+        {
+          "name": "Build Server Image (linux/arm64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:55:18Z",
+          "completedAt": "2026-12-15T18:04:13Z",
+          "databaseId": 152770603963
+        },
+        {
+          "name": "Build Server Image (linux/amd64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:55:15Z",
+          "completedAt": "2026-12-15T18:03:50Z",
+          "databaseId": 152770603999
+        },
+        {
+          "name": "Publish Server Image",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:04:15Z",
+          "completedAt": "2026-12-15T18:04:41Z",
+          "databaseId": 152777333867
+        },
+        {
+          "name": "Publish Server Package (linux/arm64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:04:43Z",
+          "completedAt": "2026-12-15T18:06:32Z",
+          "databaseId": 152777678835
+        },
+        {
+          "name": "Publish Server Package (linux/amd64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:04:43Z",
+          "completedAt": "2026-12-15T18:06:18Z",
+          "databaseId": 152777678912
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49608361339,
+      "event": "push",
+      "headBranch": "v1.5.18-beta.4",
+      "headSha": "0a9fc54e7455b7e7db763ef2dae3f5ee625415c6",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49608361339",
+      "workflowName": "Desktop Release",
+      "jobs": [
+        {
+          "name": "Resolve Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:55:07Z",
+          "completedAt": "2026-12-15T17:56:33Z",
+          "databaseId": 152770506428
+        },
+        {
+          "name": "Build macOS Intel x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:01:36Z",
+          "completedAt": "2026-12-15T18:29:15Z",
+          "databaseId": 152771602450
+        },
+        {
+          "name": "Build Linux x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:56:37Z",
+          "completedAt": "2026-12-15T18:06:16Z",
+          "databaseId": 152771602507
+        },
+        {
+          "name": "Build macOS ARM64",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:56:35Z",
+          "completedAt": "2026-12-15T18:20:17Z",
+          "databaseId": 152771602516
+        },
+        {
+          "name": "Build Windows x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:56:35Z",
+          "completedAt": "2026-12-15T18:07:21Z",
+          "databaseId": 152771602560
+        },
+        {
+          "name": "Build Linux ARM64",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:56:37Z",
+          "completedAt": "2026-12-15T18:05:25Z",
+          "databaseId": 152771602599
+        },
+        {
+          "name": "Build and verify Windows Linux archive",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:56:35Z",
+          "completedAt": "2026-12-15T18:08:11Z",
+          "databaseId": 152771602601
+        },
+        {
+          "name": "Sign authenticated Linux desktop releases",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:06:19Z",
+          "completedAt": "2026-12-15T18:08:58Z",
+          "databaseId": 152778869842
+        },
+        {
+          "name": "Publish GitHub Release",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:29:17Z",
+          "completedAt": "2026-12-15T18:32:40Z",
+          "databaseId": 152795986707
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49608361294,
+      "event": "push",
+      "headBranch": "v1.5.18-beta.4",
+      "headSha": "0a9fc54e7455b7e7db763ef2dae3f5ee625415c6",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49608361294",
+      "workflowName": "iOS App Store Connect Release",
+      "jobs": [
+        {
+          "name": "Resolve iOS Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:55:06Z",
+          "completedAt": "2026-12-15T17:56:42Z",
+          "databaseId": 152770504970
+        },
+        {
+          "name": "Build And Test iOS App",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T17:56:46Z",
+          "completedAt": "2026-12-15T18:33:40Z",
+          "databaseId": 152771727257
+        },
+        {
+          "name": "Validate iOS Publish Secrets",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:33:42Z",
+          "completedAt": "2026-12-15T18:35:32Z",
+          "databaseId": 152799280958
+        },
+        {
+          "name": "Archive And Upload To App Store Connect",
+          "conclusion": "success",
+          "startedAt": "2026-12-15T18:45:51Z",
+          "completedAt": "2026-12-15T18:51:12Z",
+          "databaseId": 152800679749
+        }
+      ]
+    }
+  ],
+  "release": {
+    "assets": [
+      {
+        "name": "AutoByteus_personal_android-1.5.18-beta.4-release.apk",
+        "size": 4678648,
+        "createdAt": "2026-12-15T18:02:51Z",
+        "digest": "sha256:146735f54fa66584614a313ccdd998568d8f605d593c3dee91b3f8f012606a22",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_android-1.5.18-beta.4-release.apk.sha256",
+        "size": 120,
+        "createdAt": "2026-12-15T18:02:51Z",
+        "digest": "sha256:2bd9ea893b370b1417ef4b6145dec7990527a87389984049cebeafdf149aacf1",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.18-beta.4-linux-x64.tar.gz",
+        "size": 151153705,
+        "createdAt": "2026-12-15T18:06:04Z",
+        "digest": "sha256:dc5c257e555020b87c27b303eacd32e595cef016116265bc4d0c060d3b16b365",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.18-beta.4-linux-x64.json",
+        "size": 4064,
+        "createdAt": "2026-12-15T18:06:12Z",
+        "digest": "sha256:d24cdf793624a8bf9ff8adf00814cb4fe814840c1de01067908f9cb8584ff7f4",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.18-beta.4-linux-x64.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-15T18:06:13Z",
+        "digest": "sha256:82449bffa54f59ec1503b9d67da003d2d64ad515f24177e36b2dd03eb640da2c",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.18-beta.4-linux-arm64.tar.gz",
+        "size": 150341318,
+        "createdAt": "2026-12-15T18:06:20Z",
+        "digest": "sha256:61f4ffedd6512a35e68bc28119938fa6492043fa1da2e889e54abfc5ce526b6c",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.18-beta.4-linux-arm64.json",
+        "size": 4068,
+        "createdAt": "2026-12-15T18:06:26Z",
+        "digest": "sha256:1014e8524282edf20bf863ffc18f1d00b0a2b035de0ece765128e91ed121dfb2",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.18-beta.4-linux-arm64.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-15T18:06:28Z",
+        "digest": "sha256:8334d6b64fbaf1ed237fdd1e4258498b71e96f757fe9c58feb6c11c44386725c",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.18-beta.4-x64.json",
+        "size": 573,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:bb041ef73f07e3f06f47476958446cf53549ab2d178bdfc7f2c8c8de3900e891",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.18-beta.4-x64.tar.gz.001",
+        "size": 1900000000,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:1f93427dca65adafe9a3aa1ff286cccdbd1e15e0f552c5f230a57bd27ac6572d",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.18-beta.4-x64.tar.gz.002",
+        "size": 877766519,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:a38a7e99b01f85b0659556b1c702684a070fe2988aa8d7fb89519261739d5550",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.18-beta.4.AppImage",
+        "size": 352302517,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:ffe9dc57d8b9ec569a1688c33a336eb9bb6df3eeccbc32be61680cff5193da4d",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.18-beta.4.AppImage.release.json",
+        "size": 253,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:5dba90c4e9632e60ea67f3b85de5704b5a18d52618aafe7db1be7c6f98a8d149",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.18-beta.4.AppImage.release.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:4896480583d6341274015654059669e42b03861cd46af56e981a2ba5a85d787f",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.18-beta.4.AppImage",
+        "size": 361618042,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:8b89725d3c307faf14f4fd72e52dfae6ad338111479294ec4bcafe9503359dfb",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.18-beta.4.AppImage.release.json",
+        "size": 251,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:a9df21c88cd10cd742f5366feccc6345c22c37a41b6c32bdfbe916a21dd8881e",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.18-beta.4.AppImage.release.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:c31c2d330e00d36e7a9b1edfdf4be23b8596f90e1216a1ae7dbd7975eb9d0263",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.18-beta.4.dmg",
+        "size": 403065102,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:9e08066a8cdeea7a2b4511046eb34c28f094175f256bf87b49a1761040fb4f2f",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.18-beta.4.dmg.blockmap",
+        "size": 418476,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:9a3db909b2200d58678ca2a74defd6dd009cddf78baa75c5c326409ff2318eb2",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.18-beta.4.zip",
+        "size": 399908434,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:88a44715a13ed5df7936791dd531070f81c1c7349d949d548e8b6da028dad125",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.18-beta.4.zip.blockmap",
+        "size": 408395,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:a1e4b52314956fe896fe8d4127de39ed11174e297b3f76396167097b4cf6724c",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.18-beta.4.dmg",
+        "size": 427338561,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:752735313415715b5a613ab8cf3fb2c960feb824157f648e11c914f08afe23cd",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.18-beta.4.dmg.blockmap",
+        "size": 446108,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:10ee661cc47c3c89761e2ff7a237f1fcde481471e055deb4ea7cae8dd74fc4a3",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.18-beta.4.zip",
+        "size": 423674411,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:671946abf40dc8f421cdc9f65540a6999847af3b20ce161e368634f675a2d564",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.18-beta.4.zip.blockmap",
+        "size": 431570,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:5c3e37f190800414a11eb4937b9df15f48866a451a85d5fe72325ea32086fd30",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_windows-1.5.18-beta.4.exe",
+        "size": 144294247,
+        "createdAt": "2026-12-15T18:31:18Z",
+        "digest": "sha256:e4f7a20db1e6d307f90810f5d4ad6f7ab10ffe8209026e97ae9a6b7f4aaa0b29",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 438,
+        "createdAt": "2026-12-15T18:32:38Z",
+        "digest": "sha256:16f52bfc551f8830c231f6b9f384c7c00867c03f66c73e221ca27fc0f01c28d3",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-linux.yml",
+        "size": 434,
+        "createdAt": "2026-12-15T18:32:38Z",
+        "digest": "sha256:2ba94a0b190f06a9b3d964e19f19a39d6e5d45eb611a59d268c5c15cf1059487",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-mac.yml",
+        "size": 939,
+        "createdAt": "2026-12-15T18:32:38Z",
+        "digest": "sha256:5493e2577c134a9c9baa5db386f43beb0e5391d18d30c00f1c41055cba29a41e",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest.yml",
+        "size": 375,
+        "createdAt": "2026-12-15T18:32:38Z",
+        "digest": "sha256:73623f1f3df309d0544ef54ed1e2af580979216e817d334eb0beaa01a1e70be5",
+        "state": "uploaded"
+      }
+    ],
+    "body": "**Full Changelog**: https://github.com/AutoByteus/autobyteus-workspace/compare/v1.5.18-beta.3...v1.5.18-beta.4\n",
+    "isDraft": false,
+    "isPrerelease": true,
+    "tagName": "v1.5.18-beta.4",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.18-beta.4"
+  },
+  "apkSha256Verified": "146735f54fa66584614a313ccdd998568d8f605d593c3dee91b3f8f012606a22",
+  "dockerHub": {
+    "repository": "autobyteus/autobyteus-server",
+    "before": {
+      "latest": {
+        "digest": "sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "beta": {
+        "digest": "sha256:7adacdc50ab3100b6269ff482c4c4f009d77da94a11a850e1bcf72faf4e56281",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.18-beta.3": {
+        "digest": "sha256:7adacdc50ab3100b6269ff482c4c4f009d77da94a11a850e1bcf72faf4e56281",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      }
+    },
+    "after": {
+      "latest": {
+        "digest": "sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "beta": {
+        "digest": "sha256:d66571ed3ea030a5b62aacde5c10289a24c24897798a725d4da6b16f31694b50",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.18-beta.4": {
+        "digest": "sha256:d66571ed3ea030a5b62aacde5c10289a24c24897798a725d4da6b16f31694b50",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.18-beta.3": {
+        "digest": "sha256:7adacdc50ab3100b6269ff482c4c4f009d77da94a11a850e1bcf72faf4e56281",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      }
+    }
+  }
+}

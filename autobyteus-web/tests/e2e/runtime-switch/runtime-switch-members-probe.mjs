@@ -21,6 +21,7 @@
 // RSM-07  Org undo: an Org member that ran on Antigravity (original session set) is switched to native and saved, then switched back and
 //         saved: the original binding and session return, no pending field, no marker or segment after the next message.
 //
+// MENU-863 (opt-in): focused stopped Team member with both docks, scripted Codex list. See settings-model-drill-in-cases.mjs.
 // Prerequisites: pnpm -C autobyteus-server-ts build; Google Chrome (--browser-executable or PLAYWRIGHT_CHROME_EXECUTABLE_PATH);
 //   ANTIGRAVITY_CLI_COMMAND = the absolute path of the scripted CLI (default: the repository's fixture).
 // Run: pnpm -C autobyteus-web test:e2e:runtime-switch-members   [--cases RSM-01,RSM-02] [--output-dir <dir>] [--keep] [--hold]
@@ -35,6 +36,8 @@ import process from 'node:process'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { attachToBrowserContext, attachToProbeProcess, ownerSocketUrl, withNodeCredential } from '../fixtures/probe-node-access.mjs'
+import { prepareOutputDir, probeOutputDir } from '../fixtures/probe-output-dir.mjs'
+import { settingsMenuEnvironment, checkSettingsMenu } from '../run-settings/settings-model-drill-in-cases.mjs'
 import { openRunStatus } from '../fixtures/run-status-client.mjs'
 // Every node needs a credential (autobyteus-437): the probe's nodes start with its launch credential, and the probe's
 // own calls and its desktop browser contexts carry it (fixtures/probe-node-access.mjs).
@@ -49,7 +52,11 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`)
   return i !== -1 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : fallback
 }
-const outDir = path.resolve(webDir, arg('output-dir', 'test-results/runtime-switch-members'))
+const onlyCases = arg('cases', '').split(',').filter(Boolean)
+const menuCase = onlyCases.includes('MENU-863')
+const outDir = menuCase
+  ? prepareOutputDir(probeOutputDir(webDir, 'settings-model-drill-in', arg('output-dir')))
+  : path.resolve(webDir, arg('output-dir', 'test-results/runtime-switch-members'))
 const keep = process.argv.includes('--keep')
 const chrome = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH
   ?? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync))
@@ -59,7 +66,6 @@ const AGY_MODEL = 'gemini-3.8-flash-low'
 const NATIVE = 'autobyteus'
 const hold = process.argv.includes('--hold')
 const attach = arg('attach', '') // development aid: reuse a stack held by `--hold --keep` (its hold.json)
-const onlyCases = arg('cases', '').split(',').filter(Boolean)
 
 const evidence = { startedAt: new Date().toISOString(), steps: [], processes: [], cleanup: [], browserErrors: [] }
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -364,17 +370,28 @@ const saveAndWait = async (page, view) => {
   }, 60000, 500).then((x) => x.note)
 }
 
-defineCase('RSM-01', 'Team: switch one member in the stopped Team\'s Settings, message it, reopen the chat', async (page, ctx) => {
-  const r = {}
+const stoppedTeam = async (ctx) => {
   const launch = nativeLaunch(ctx.nativeModel, ctx.workspace)
   const created = (await gql('mutation($input:CreateAgentTeamRunInput!){createAgentTeamRun(input:$input){success message teamRunId}}', { input: {
     teamDefinitionId: definitions.team.id, teamConfigs: [{ teamAddress: '/', ...launch }],
     memberConfigs: ['lead', 'worker'].map((name) => ({ memberAddress: `/${name}`, agentDefinitionId: definitions.agent.id, ...launch })) } })).createAgentTeamRun
   assert(created.success, created.message)
-  const teamRunId = created.teamRunId; r.teamRunId = teamRunId
+  const teamRunId = created.teamRunId
   const worker = (await memberNode('team', teamRunId, '/worker')).agentRunId
   await talkTeam(teamRunId, worker, 'NATIVE-TEAM-ONE please answer')
   await gql('mutation($id:String!){terminateAgentTeamRun(teamRunId:$id){success}}', { id: teamRunId })
+  return teamRunId
+}
+
+if (menuCase) defineCase('MENU-863', 'Stopped member: choose a model with Runs and Activity open', async (page, ctx) => {
+  const teamRunId = await stoppedTeam(ctx)
+  await openTeamRun(page, teamRunId)
+  return checkSettingsMenu(page, teamRunId, shot, gql)
+})
+
+defineCase('RSM-01', 'Team: switch one member in the stopped Team\'s Settings, message it, reopen the chat', async (page, ctx) => {
+  const r = {}
+  const teamRunId = await stoppedTeam(ctx); r.teamRunId = teamRunId
   await openTeamRun(page, teamRunId)
   await shot(page, 'RSM-01-team-open')
   const view = await openSettings(page)
@@ -777,6 +794,7 @@ try {
     fake = await startFakeLmStudio()
     const env = { ...baseEnv(), HOME: path.join(ownedRoot, 'home'), APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: backendUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontUrl, DISABLE_HTTP_REQUEST_LOGS: 'true',
       AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', LMSTUDIO_HOSTS: fake.origin, ANTIGRAVITY_CLI_COMMAND: fakeAgy, AGY_FAKE_CASE: 'linked_skills', AGY_FAKE_EXTRA_MODELS: 'rsw-alt-model' }
+    if (menuCase) Object.assign(env, await settingsMenuEnvironment(ownedRoot, serverDir))
     backend = spawnOwned('backend', process.execPath, [path.join(serverDir, 'dist/app.js'), '--host', '127.0.0.1', '--port', String(backendPort), '--data-dir', dataRoot], serverDir, withNodeCredential(env))
     await waitFor('backend health', async () => { assert(backend.exitCode === null, 'backend exited'); return (await fetch(`${backendUrl}/rest/health`, { signal: AbortSignal.timeout(2000) })).ok }, 120000, 1000)
     frontend = spawnOwned('frontend', 'pnpm', ['dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir, { ...baseEnv(), NODE_ENV: 'development', BACKEND_NODE_BASE_URL: backendUrl })
@@ -807,6 +825,7 @@ try {
     }
     console.log(`${entry.id} ${evidence[entry.id].result}${evidence[entry.id].error ? ` — ${evidence[entry.id].error}` : ''}`)
   }
+  if (menuCase && evidence.browserErrors.length) exitCode = 1
   if (evidence.browserErrors.length) console.log(`  browser page errors: ${evidence.browserErrors.length} (see the evidence file)`)
 } catch (error) {
   exitCode = 1

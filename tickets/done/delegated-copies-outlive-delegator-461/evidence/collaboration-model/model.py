@@ -4,7 +4,7 @@ Every operation applies the contract's rules (target-collaboration-contract.md Â
 from a node-qualified path ("A:memory/agents/<id>/run_metadata.json") to its JSON. Run lists and message logs are
 lists. The DelegationIndex is derived from the disk, never stored. Nothing here reads the user's data.
 """
-import copy, json
+import copy
 
 ELL = "â€¦"
 
@@ -59,7 +59,6 @@ class World:
     # ---------- paths
     @staticmethod
     def p(node, path): return f"{node}:{path}"
-    def agent_dir(self, node, run_id): return f"memory/agents/{run_id}"
     def run_file(self, node, kind, run_id):
         return self.p(node, {"agent": f"memory/agents/{run_id}/run_metadata.json",
                              "agent_team": f"memory/agent_teams/{run_id}/team_run_execution_tree.json",
@@ -111,7 +110,6 @@ class World:
             for y in m.get("members", []): out[y["address"]] = y["agentRunId"]
             if "members" in m: out[m["address"]] = next(y["agentRunId"] for y in m["members"] if y["address"] == m["coordinatorAddress"])
         return out
-    def agents_of(self, run): return sorted(set(self.standing(run).values()))
     def agents_with_addresses(self, run):
         """The tree's per-run agents: each agent by run ID with its own address in the run's space, read once from the run's own file."""
         node, kind, run_id = run; f = self.file_of(run)
@@ -153,7 +151,6 @@ class World:
     def assigners(self, node, task_id):
         return {(e["delegatedFrom"]["delegatingRun"]["kind"], e["delegatedFrom"]["delegatingRun"]["runId"])
                 for t, e in self.entries(node) if t == task_id and e["role"] == "assigned"}
-    def run_by_key(self, node, kind, run_id): return (node, kind, run_id)
 
     # ---------- the DelegationIndex (derived)
     def tree(self, node):
@@ -422,9 +419,6 @@ class World:
             raise Refused("TARGET_AGENT_RUN_NOT_ACTIVE", NOT_RUNNING(receiver))  # e.g. a deleted run (R-11)
         self._node_rule(sender, receiver, node)
         self._send(sender, receiver, content, message_type, message_id, at, None)
-    def handoff_rules(self, agent_id):
-        node, kind, run_id = self.run_of(agent_id); own = self.agent_info(agent_id)[0]; f = self.file_of((node, kind, run_id))
-        return {"handoffs": [{"when": h["rules"][0], "recipient_address": h["to"]} for h in f.get("handoffs", []) if h["from"] == own]}
 
     # ---------- delegation
     def delegate(self, sender, address, at, new_run, task_key=None, description=None, node=None, peer_run_node=None):
@@ -530,6 +524,7 @@ class World:
         if kind == "agent": res["target_agent_run_id"] = run_id
         else: res.update({"target_team_run_id": run_id, "target_team_coordinator_agent_run_id": agent_run["coordinatorAgentRunId"]})
         if role == "assigned" and not task_key: res["task_id"] = task["taskId"]
+        res["launches"] = ELL  # what each started run launched with (ad23a1cde5); its values are the launch's, not the contract's
         self.result = res; self.receiver_sees = None
         return role
     def delegate_existing(self, sender, target_run, task_key, message_id, at):

@@ -13,9 +13,18 @@ import type { RunModelSelection } from "../llm-management/domain/run-model-selec
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-management/services/run-model-selection-refusal.js";
 import type { RuntimeAvailabilityService } from "../runtime-management/runtime-availability-service.js";
 import type { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
-import { runtimeSignedOutDetail } from "../agent-execution/domain/runtime-not-signed-in-error.js";
 import type { DefaultLaunchConfig } from "./default-launch-config.js";
 import type { RuntimeExhaustionPort } from "./launch-fallback-ports.js";
+
+/**
+ * The launch check's detail for a signed-out runtime, before a run exists (SR-004, DEC-010). One sentence ending with
+ * its period: the frames that embed it (delegation refusals, collaborator add, launch fallback notes) strip the period
+ * and may append text, so the hint sits in parentheses.
+ */
+const runtimeSignedOutDetail = (runtimeKind: RuntimeKind): string => {
+  const name = agentRuntimeName(runtimeKind);
+  return `${name} isn't signed in on the node the agent would run on (sign in to ${name} in Settings → Agent Runtimes for that node).`;
+};
 
 /** Where a candidate takes its workspace and auto-approve from. */
 export type LaunchUsabilityContext = Readonly<{ workspaceRootPath: string | null; autoExecuteTools: boolean }>;
@@ -38,7 +47,7 @@ export type InheritedLaunchVerdict =
   | Readonly<{ usable: true; launch: AgentLaunchConfiguration }>
   | Readonly<{ usable: false; modelNoLongerOffered: boolean; detail: string; exhausted?: true }>;
 
-export type LaunchUsabilityResult = Readonly<{
+type LaunchUsabilityResult = Readonly<{
   /** One per candidate, in order. */
   verdicts: readonly LaunchVerdict[];
   /** The inherited launch's verdict; null when there is no inherited launch. */
@@ -67,7 +76,7 @@ const canonicalLaunch = (launch: AgentLaunchConfiguration, selection: RunModelSe
   Object.freeze({ ...launch, llmModelIdentifier: selection.llmModelIdentifier, llmConfig: selection.llmConfig });
 
 /** The runnability wording for a model check that did not pass (the same for the inherited layer); unavailable kinds use the one refusal wording. */
-export const invalidModelMessage = (launch: AgentLaunchConfiguration, result: RunModelSelectionValidationResult | undefined): string =>
+const invalidModelMessage = (launch: AgentLaunchConfiguration, result: RunModelSelectionValidationResult | undefined): string =>
   !result ? "Its model could not be checked."
     // FU-030 (DLP-003 ... DLP-005): a configured model its runtime dropped is said as it is; the note or the refusal adds
     // what runs instead and what to do.

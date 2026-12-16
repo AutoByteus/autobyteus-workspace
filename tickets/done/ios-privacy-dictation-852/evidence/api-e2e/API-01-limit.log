@@ -1,0 +1,48 @@
+# API-01 SR-002, 516ac0893e, macOS git show at v1.5.18-beta.3, 2026-12-15T17:57:23Z
+git diff --name-only 5dbe8306b1 516ac0893e
+docs/privacy/ios-mobile-privacy-policy.md
+tickets/in-progress/ios-privacy-dictation-852/design-spec.md
+tickets/in-progress/ios-privacy-dictation-852/evidence/implementation/IMP-06-07-sr002-text.log
+tickets/in-progress/ios-privacy-dictation-852/evidence/implementation/IMP-06-github-render.html
+tickets/in-progress/ios-privacy-dictation-852/implementation-handoff.md
+tickets/in-progress/ios-privacy-dictation-852/implementation-revision-record.md
+tickets/in-progress/ios-privacy-dictation-852/requirements-doc.md
+tickets/in-progress/ios-privacy-dictation-852/solution-revision-record.md
+git diff --exit-code 5dbe8306b1 516ac0893e outside policy and ticket
+exit 0
+diff target with policy
+exit 0
+- **When it records.** Only from your tap until you tap stop, for at most 10 minutes. At 10 minutes the app stops by itself and turns what you said into text, as if you had tapped stop. If you leave the app, take a call, or the microphone is disconnected, the recording ends and is discarded.
+- **On your phone.** The recording is kept only in the app's memory while you dictate. It is not saved on your phone.
+- **Where it goes.** When you tap stop, or the app stops at 10 minutes, the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.
+autobyteus-ios/AutoByteusMobileCore/Media/VoiceWav.swift
+6:    private let capacity = VoiceWav.rate * 600 * 2
+8:    public var full: Bool { pcm.count == capacity }
+14:        pcm.append(contentsOf: UnsafeRawBufferPointer(samples).prefix(capacity - pcm.count))
+autobyteus-ios/AutoByteusMobile/Shell/ShellVoiceRecorder.swift
+25:            return wav.full
+55:            while !wav.full {
+71:        case finished(String, Bool)
+115:                    if try samples.consume(buffer) {
+116:                        DispatchQueue.main.async { [weak self] in self?.finish() }
+129:    func finish() {
+137:            let encoded = wav.data().base64EncodedString()
+138:            DispatchQueue.main.async { [weak self] in self?.notify?(.finished(encoded, wav.full)) }
+autobyteus-web/stores/voiceInputStore.ts
+5:import { ExtensionActionError, readVoiceInputAvailable, transcribeWithVoiceInput } from '~/services/extensions/extensionActionClient';
+161:      const nodeBaseUrl = this.home.nodeBaseUrl();
+221:      await this.finishDictation(this.capture.finish());
+241:        if (audio.limitReached) inform('recordingLimitReached');
+242:        const nodeBaseUrl = this.home.nodeBaseUrl();
+244:        const result = await transcribeWithVoiceInput(nodeBaseUrl, audio.wav);
+autobyteus-web/stores/voiceInput/phoneDictationHome.ts
+21:      return base && new URL(base).origin === window.location.origin ? base : null;
+v1.5.18-beta.3:autobyteus-ios/AutoByteusMobile/Shell/ShellBridgeHandler.swift:209:                self.send(["type": "recordingFinished", "id": id, "wavBase64": base64, "limitReached": limit])
+v1.5.18-beta.3:autobyteus-web/stores/voiceInput/shellVoiceCapture.ts:35:  const resultOf = (message: Extract<ShellRecordingMessage, { type: 'recordingFinished' }>): VoiceCaptureResult => (
+v1.5.18-beta.3:autobyteus-web/stores/voiceInput/shellVoiceCapture.ts:36:    { wav: decodeBase64(message.wavBase64), diagnostics: null, limitReached: message.limitReached }
+v1.5.18-beta.3:autobyteus-web/stores/voiceInput/shellVoiceCapture.ts:51:      case 'recordingFinished': {
+v1.5.18-beta.3:autobyteus-web/stores/voiceInputStore.ts:202:          onSelfFinish: (result) => { if (owns() && this.isRecording) void this.finishDictation(Promise.resolve(result)); },
+v1.5.18-beta.3:autobyteus-web/stores/voiceInputStore.ts:221:      await this.finishDictation(this.capture.finish());
+v1.5.18-beta.3:autobyteus-web/stores/voiceInputStore.ts:225:    async finishDictation(recording: Promise<VoiceCaptureResult>): Promise<void> {
+v1.5.18-beta.3:autobyteus-web/stores/voiceInputStore.ts:241:        if (audio.limitReached) inform('recordingLimitReached');
+v1.5.18-beta.3:autobyteus-web/stores/voiceInput/shellVoiceCapture.ts:55:        else events?.onSelfFinish(result);

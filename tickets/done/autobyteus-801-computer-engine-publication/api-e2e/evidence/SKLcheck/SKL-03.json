@@ -1,0 +1,378 @@
+{
+  "firstReadyMs": 134712,
+  "secondReadyMs": 2418,
+  "results": [
+    [
+      {
+        "name": "alpha",
+        "pathInComputer": "/home/autobyteus/shared/alpha",
+        "access": "read"
+      },
+      {
+        "name": "inputs",
+        "pathInComputer": "/home/autobyteus/shared/inputs",
+        "access": "read, write"
+      }
+    ],
+    [
+      {
+        "name": "outside",
+        "pathInComputer": "/home/autobyteus/shared/outside",
+        "access": "read"
+      },
+      {
+        "name": "autobyteus-shared",
+        "pathInComputer": "/home/autobyteus/shared/autobyteus-shared",
+        "access": "read"
+      }
+    ]
+  ],
+  "progress": [
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 0,
+      "totalBytes": 0,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 4194304,
+      "totalBytes": 100974777,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 9437184,
+      "totalBytes": 129939156,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 15728640,
+      "totalBytes": 129939156,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 23068672,
+      "totalBytes": 129939156,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 27262976,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 33554432,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 39845888,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 46137344,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 53477376,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 59373083,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 65664539,
+      "totalBytes": 240012917,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 71955995,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 76150299,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 82441755,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 88733211,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 95024667,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 100267547,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 107607579,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 113899035,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 117044763,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 121239067,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 126481947,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 131724827,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 139064859,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 144307739,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 148502043,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 154793499,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 160036379,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 165279259,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 171570715,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 177862171,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 184153627,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 191493659,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 196736539,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 203027995,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 209319451,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 214562331,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 220853787,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    },
+    {
+      "what": "desktop",
+      "version": null,
+      "doneBytes": 227145243,
+      "totalBytes": 1164720421,
+      "state": "starting"
+    }
+  ],
+  "sharedRootMadeAgain": true,
+  "vmMounts": [
+    {
+      "target": "/host/r<home>/Projects/alpha",
+      "readOnly": true
+    },
+    {
+      "target": "/host/r<outside>/outside",
+      "readOnly": true
+    },
+    {
+      "target": "/host/w<home>/AutoByteus-Shared",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w<data>/computers",
+      "readOnly": false
+    },
+    {
+      "target": "/host/w<disk>/inputs",
+      "readOnly": false
+    }
+  ],
+  "rootWrite": "touch=1\nremount=0\ntouch-after=1",
+  "rootFileOnMac": false,
+  "visible": "/Users: ls: cannot access '/Users': No such file or directory \n/Volumes: ls: cannot access '/Volumes': No such file or directory \n/private: ls: cannot access '/private': No such file or directory \n/host/r<home>: Projects \n/host/r/private/tmp/a801/testtmp/skl-home-1t5FaD/Projects: alpha \n/host/w<data>: computers \n/host/w/private/tmp/a801/testtmp: skl-home-1t5FaD",
+  "homeFileSeenInVm": "0",
+  "firstBinds": [
+    {
+      "source": "/host/r<home>/Projects/alpha",
+      "destination": "/home/autobyteus/shared/alpha",
+      "readOnly": true
+    },
+    {
+      "source": "/host/w<disk>/inputs",
+      "destination": "/home/autobyteus/shared/inputs",
+      "readOnly": false
+    },
+    {
+      "source": "/host/w<data>/computers/cmp_e8267006bf/workspace",
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "secondBinds": [
+    {
+      "source": "/host/w<home>/AutoByteus-Shared",
+      "destination": "/home/autobyteus/shared/autobyteus-shared",
+      "readOnly": true
+    },
+    {
+      "source": "/host/r<outside>/outside",
+      "destination": "/home/autobyteus/shared/outside",
+      "readOnly": true
+    },
+    {
+      "source": "/host/w<data>/computers/cmp_ca49ca61b7/workspace",
+      "destination": "/home/autobyteus/workspace",
+      "readOnly": false
+    }
+  ],
+  "written": "alpha input\ntouch=1\nwrite=0\nalpha\ninputs\n",
+  "ownedByNodeUser": true,
+  "secondSees": "outside input\nautobyteus-shared\noutside\ntouch=1\n",
+  "liveMs": 58,
+  "hostDockerCalls": []
+}

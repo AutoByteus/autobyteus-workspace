@@ -56,7 +56,7 @@
               :locked-models-state="lockedModelsState"
               :catalog="catalog"
               :suggested="suggested"
-              :drill-in="nested || !!catalog"
+              drill-in
               @select="emit('change', { field: 'model', choice: $event })"
             />
             <span

@@ -1,0 +1,119 @@
+# DR-001 c3d410cccb against 61b7307c06. Commands and output excerpts, Linux arm64, offline Corepack. Commands below were run serially.
+#!/bin/bash
+d=$(dirname "$0")
+exec env -i PATH=/tmp/pnpmbin:/root/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin HOME=$d/home TMPDIR=$d/tmp COREPACK_HOME=$d/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+++ dirname /tmp/tmp.VMkXDlGJvb/plan
++ d=/tmp/tmp.VMkXDlGJvb
++ pnpm check:contract-dist
++ pnpm -C autobyteus-server-ts build
++ pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-collaboration/delegation/task-delegation.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+++ ls -A /tmp/tmp.VMkXDlGJvb/evidence
++ test -z ''
++ test -z ''
++ env RUN_AGY_FAILURE_E2E=1 CONTRACT_STORIES_EVIDENCE_DIR=/tmp/tmp.VMkXDlGJvb/evidence ANTIGRAVITY_CLI_COMMAND=/home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts --no-watch --maxWorkers=1
+CONTRACT_STORIES_CONTINUE unset, evidence directory initially empty, plan exit 0
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+ Test Files  1 passed (1)
+   Duration  9.13s (transform 5.08s, setup 628ms, import 7.19s, tests 52ms, environment 0ms)
+ ✓ tests/e2e/projects/collaboration/collaboration-contract-stories.e2e.test.ts (3 tests) 1261395ms
+     ✓ §5.1 S0 … S27: a standalone agent delegates on its node and to a peer node  875488ms
+     ✓ §5.2 U0 … U11: a team the user starts delegates  374665ms
+     ✓ §5.3 O0 … O9: an org the user starts delegates  11208ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:58:58
+   Duration  1279.79s (transform 11.54s, setup 209ms, import 17.15s, tests 1261.39s, environment 0ms)
+
+python3 -I verify.py (same script as API-02-receipts.log)
+5.1 states: 28 first/last: S0 S27 unexpected: 0 known: 674 failed drivers: 0
+  order: S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14 S15 S23 S24 S16 S17 S18 S19 S20 S21 S22 S25 S26 S27
+  ordered; case labels match; expected launches: S1 S5 S6 S13 S15 S17 S20 S25 compared
+5.2 states: 12 first/last: U0 U11 unexpected: 0 known: 109 failed drivers: 0
+  order: U0 U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11
+  ordered; case labels match; expected launches: U3 U5 U8 compared
+5.3 states: 10 first/last: O0 O9 unexpected: 0 known: 0 failed drivers: 0
+  order: O0 O1 O2 O3 O4 O5 O6 O7 O8 O9
+  ordered; case labels match; expected launches: O5 O8 driven only (direct assertions); no model comparison
+PASS: 50 ordered reports; zero unexpected differences; no result[0].launches in known differences.
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
++ pnpm check:module-cycles
+
+> autobyteus-workspace@ check:module-cycles /home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 61b7307c06f54cc1b9acb7c3db3d2500732d47e3
+base:      61b7307c06f54cc1b9acb7c3db3d2500732d47e3
+candidate: c3d410cccbe750edb777cb31f7e7eb2a868153cc (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2402; depth 1 83/674/72; depth 2 306/1973/112; depth 3 397/2521/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1661; depth 1 21/72/11; depth 2 170/982/70; depth 3 213/1232/79
+  total pairs: depth 1 86; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
++ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10027
++ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 125417
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3654 test files in 65 groups, 718 folder lines; OK
++ scripts/check_secrets.sh origin/personal..HEAD
+secret gate: scanning 15 commit(s) in origin/personal..HEAD
+secret gate: PASS (no secrets found)
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+++ dirname /tmp/tmp.VMkXDlGJvb/checks
++ d=/tmp/tmp.VMkXDlGJvb
++ pnpm -C autobyteus-web codegen:check
++ pnpm -C autobyteus-server-ts typecheck
++ pnpm -C autobyteus-web typecheck
+autobyteus-web/generated/graphql.ts is current.
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 19.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 61.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 87.8s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 4.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 49.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+# Integrated delegation unit totals (same run as above)
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Duration  9.13s (transform 5.08s, setup 628ms, import 7.19s, tests 52ms, environment 0ms)

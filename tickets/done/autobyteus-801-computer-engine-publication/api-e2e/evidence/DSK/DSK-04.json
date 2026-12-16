@@ -1,0 +1,23 @@
+{
+  "phoneList": {
+    "status": 403,
+    "code": "NODE_ROUTE_NOT_PERMITTED"
+  },
+  "phoneStream": {
+    "opened": false,
+    "status": null,
+    "closeCode": 4403
+  },
+  "fifthViewer": {
+    "code": 4429,
+    "reason": "RFB: closed 4429 COMPUTER_DESKTOP_TOO_MANY_VIEWERS"
+  },
+  "unknownComputer": {
+    "code": 4404,
+    "reason": "RFB: closed 4404 COMPUTER_DESKTOP_UNAVAILABLE"
+  },
+  "removedComputer": {
+    "code": 4404,
+    "reason": "RFB: closed 4404 COMPUTER_DESKTOP_UNAVAILABLE"
+  }
+}

@@ -1,0 +1,6 @@
+# IMP-09b-license | 43747887be | 2026-12-15T20:06:30Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 scripts/check_licensing.py
+# iso: env -i scratch HOME=/tmp/imp-121-qk1AhU/home TMPDIR=/tmp/imp-121-qk1AhU/temp private loopback only, Corepack offline
+Licensing is consistent.
+Tracked files scanned: 10028
+# exit 0

@@ -1,0 +1,41 @@
+# API-02 Tue Dec 15 20:12:45 UTC 2026 Linux arm64 Node 22.23.5 7e97338e45 IMP-04 dist. From S: iso node --input-type=module < probe. Wrapper then probe:
+#!/bin/bash
+set -eu
+D=$(dirname "$0")
+exec env -i HOME=$D/home TMPDIR=$D/tmp PATH=$D/bin:/usr/bin:/bin:/usr/sbin COREPACK_HOME=$D/cache COREPACK_ENABLE_NETWORK=0 unshare --user --map-root-user --net bash -ec 'ip link set lo up; ip -br link show lo; exec "$@"' bash "$@"
+import assert from 'node:assert/strict';
+import {AgentOrgDefinition} from './dist/agent-org-definition/domain/agent-org-definition.js';
+import {AgentOrgDefinitionResolver} from './dist/agent-org-definition/services/agent-org-definition-resolver.js';
+import {DefinitionEndpointCatalog} from './dist/agent-collaboration/definition/definition-endpoint-catalog.js';
+import {CollaborationHandoffCompiler} from './dist/agent-collaboration/definition/collaboration-handoff-compiler.js';
+const agents = new Map([['a',{id:'a'}],['b',{id:'b'}]]);
+const lookup = { getAgentById:id=>agents.get(id), getTeamById:()=>assert.fail() };
+for (const rules of [['Review complete.'],[]]) {
+  const members = ['reviewer','owner'].map((memberName,i)=>({memberName,ref:i?'b':'a',refScope:'shared',refType:'agent'}));
+  const handoffs = [{from:'/reviewer',to:'/owner',rules}];
+  const definition = new AgentOrgDefinition({name:'Studio',id:'studio',description:'',instructions:'',members,handoffs});
+  const original = definition.handoffs;
+  const org = await new AgentOrgDefinitionResolver().resolve({definition,lookup});
+  assert.strictEqual(org.definition,definition);
+  assert.strictEqual(org.definition.handoffs,original);
+  assert.equal(org.definitionId,'studio');
+  const catalog = new DefinitionEndpointCatalog().projectOrg(org);
+  for (const list of [catalog.from,catalog.to]) assert.deepEqual(list.map(m=>[m.address,m.definitionId]),[['/reviewer','a'],['/owner','b']]);
+  console.log('PASS: original definition and handoffs array; endpoints /reviewer=a /owner=b');
+  const compile = ()=>new CollaborationHandoffCompiler().compileOrg(org);
+  if (rules.length) {
+    const actual = compile();
+    assert.deepEqual(actual,handoffs); console.log('PASS:',JSON.stringify(actual));
+  } else {
+    const diagnostic = {code:'COLLABORATION_HANDOFF_RULE_INVALID',message:"AgentOrg 'Studio' handoffs[0].rules must be non-empty."};
+    assert.throws(compile,diagnostic); console.log('PASS:',JSON.stringify(diagnostic));
+  }
+  assert.deepEqual(definition.handoffs,handoffs);
+}
+# output
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+PASS: original definition and handoffs array; endpoints /reviewer=a /owner=b
+PASS: [{"from":"/reviewer","to":"/owner","rules":["Review complete."]}]
+PASS: original definition and handoffs array; endpoints /reviewer=a /owner=b
+PASS: {"code":"COLLABORATION_HANDOFF_RULE_INVALID","message":"AgentOrg 'Studio' handoffs[0].rules must be non-empty."}
+exit 0

@@ -1,0 +1,25 @@
+# IMP-08 (IR-003, SR-003) policy text = design-spec.md § "The Policy Text (target)" at c391e00908; tree c391e00908 + the uncommitted policy; 2026-12-15T18:23:44Z
+IDENTICAL to the design's target text
+
+# IMP-09 word diff against the merged policy at base ce9c8dbcb1: only the two SR-003 additions
+{+If AutoByteus or that computer stops while a recording is being transcribed (for example a crash or power loss), the temporary file can be left behind on that computer, in the Voice Input folder of AutoByteus's data (`extensions/voice-input/data/temp`). It stays there until you delete it or remove Voice Input.+}
+{+On your own computer, you can delete a temporary dictation file left by an interrupted transcription from the folder named above, or remove Voice Input, which deletes its folder.+}
+# changed lines: 2	2	docs/privacy/ios-mobile-privacy-policy.md
+# files changed outside the ticket folder:
+ M docs/privacy/ios-mobile-privacy-policy.md
+
+# GitHub GFM render (gh api markdown)
+render exit 0
+AutoByteus Mobile Privacy Policy
+Data collected by the iOS app developer
+Camera and QR scanning
+Microphone and dictation
+Connecting to an AutoByteus node
+Your choices
+Contact
+lists: 3
+items: 15
+<em>Last updated: December 15, 2026</em>
+the temporary file can be left behind on that computer, in the Voice Input folder of AutoByteus's data (<code class="notranslate">extensions/voice-input/data/temp</code>).
+It stays there until you delete it or remove Voice Input.
+remove Voice Input, which deletes its folder.

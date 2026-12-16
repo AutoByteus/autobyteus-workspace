@@ -1,0 +1,8 @@
+ ✓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts > the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011) > RDC-01: the first start removes this node's computer containers and leaves every other container 4385ms
+ ✓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts > the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011) > RDC-02: a second start calls no docker and changes nothing 1769ms
+ ✓ tests/e2e/computers/remove-docker-desktop-computers-live.e2e.test.ts > the upgrade from computers in Docker Desktop, live (autobyteus-770 AC-011) > RDC-03: Docker does not answer: the start goes on, the migration names the containers, records and peer are gone 22304ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:41:22
+   Duration  29.78s (transform 143ms, setup 142ms, import 58ms, tests 29.06s, environment 0ms)
+Remaining test-labeled containers: 0

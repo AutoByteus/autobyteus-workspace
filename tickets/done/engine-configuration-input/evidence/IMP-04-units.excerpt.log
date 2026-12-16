@@ -1,0 +1,45 @@
+# IMP-04-units | 37faf47ab8 | 2026-12-15T22:44:05Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/application-engine tests/unit/application-platform tests/unit/application-orchestration/application-run-control-service.test.ts tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-126-kg0Tov/home TMPDIR=/tmp/imp-126-kg0Tov/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-126-kg0Tov/IMP-04-units.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/engine-configuration-input/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 02 tests/unit/application-agent-tools/application-agent-tool-worker-invoker.test.ts
+# 01 tests/unit/application-engine/application-agent-stream-observer-activation-barrier.test.ts
+# 08 tests/unit/application-engine/application-backend-definition-loader.test.ts
+# 08 tests/unit/application-engine/application-engine-client.test.ts
+# 08 tests/unit/application-engine/application-engine-context-capability-handler.test.ts
+# 04 tests/unit/application-engine/application-engine-control-request.test.ts
+# 05 tests/unit/application-engine/application-engine-controller.test.ts
+# 07 tests/unit/application-engine/application-handler-context-factory.test.ts
+# 04 tests/unit/application-engine/application-websocket-session-registry.test.ts
+# 09 tests/unit/application-engine/application-worker-host-bridge-client.test.ts
+# 10 tests/unit/application-engine/application-worker-output-redactor.test.ts
+# 03 tests/unit/application-engine/application-worker-secret.test.ts
+# 12 tests/unit/application-orchestration/application-run-control-service.test.ts
+# 01 tests/unit/application-platform/application-current-model-selection-guard.test.ts
+# 13 tests/unit/application-platform/application-current-model-selection-policy.test.ts
+# 09 tests/unit/application-platform/application-definition-runtime-readiness.test.ts
+# 15 tests/unit/application-platform/application-execution-scope.test.ts
+# 03 tests/unit/application-platform/application-execution-shutdown-coordinator.test.ts
+# 11 tests/unit/application-platform/application-launch-configuration-service.test.ts
+# 25 tests/unit/application-platform/application-launch-host-capability-validator.test.ts
+# 02 tests/unit/application-platform/application-launch-team-scope-projection.test.ts
+# 07 tests/unit/application-platform/application-platform-lifecycle.test.ts
+# 02 tests/unit/application-platform/application-platform-runtime-isolation.test.ts
+# 19 tests/unit/application-platform/application-portable-launch-config-policy.test.ts
+# 25 tests/unit/application-platform/application-provider-credential-readiness-adapter.test.ts
+# 02 tests/unit/application-platform/application-scope-session-renewal.test.ts
+ ✓ tests/unit/application-engine/application-handler-context-factory.test.ts > ApplicationHandlerContextFactory configuration > reads the snapshot through the configuration capability with no input 1ms
+ ✓ tests/unit/application-engine/application-handler-context-factory.test.ts > ApplicationHandlerContextFactory configuration > sends only the key to resolve, remembers the value before returning, and wraps it 1ms
+ ✓ tests/unit/application-engine/application-handler-context-factory.test.ts > ApplicationHandlerContextFactory configuration > remembers nothing and rethrows the typed error when the host refuses 0ms
+ ✓ tests/unit/application-engine/application-handler-context-factory.test.ts > ApplicationHandlerContextFactory configuration > switches a conversation's model and continues its failed turn through the agent execution capability (autobyteus-844) 0ms
+ ✓ tests/unit/application-engine/application-handler-context-factory.test.ts > ApplicationHandlerContextFactory configuration > lists and removes the application's computers through the computers capability (autobyteus-752) 0ms
+ ✓ tests/unit/application-engine/application-engine-context-capability-handler.test.ts > ApplicationEngineContextCapabilityHandler configuration capability > reads with the host's own application ID 3ms
+ ✓ tests/unit/application-engine/application-engine-context-capability-handler.test.ts > ApplicationEngineContextCapabilityHandler configuration capability > resolves a secret for the host's application ID and the worker's key only; an application ID in the input is ignored 0ms
+ ✓ tests/unit/application-engine/application-engine-context-capability-handler.test.ts > ApplicationEngineContextCapabilityHandler configuration capability > lets the service's typed refusal through 1ms
+ Test Files  26 passed (26)
+      Tests  215 passed (215)
+   Start at  22:44:06
+   Duration  24.76s (transform 7.24s, setup 1.52s, import 17.14s, tests 1.28s, environment 2ms)
+# exit 0

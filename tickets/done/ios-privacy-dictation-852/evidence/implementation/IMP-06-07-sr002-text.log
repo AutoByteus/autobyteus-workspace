@@ -1,0 +1,21 @@
+# IMP-06 (IR-002, SR-002) policy text = design-spec.md § "The Policy Text (target)" at a1fd1e1978; tree a1fd1e1978 + the uncommitted policy; 2026-12-15T17:55:59Z
+IDENTICAL to the design's target text
+
+# IMP-07 word diff against the IR-001 policy (10a0fe0428): only the two SR-002 bullets
+- **When it records.** Only from your tap until you tap stop, for at most 10 minutes. {+At 10 minutes the app stops by itself and turns what you said into text, as if you had tapped stop.+} If you leave the app, take a call, or the microphone is disconnected, the recording ends and is discarded.
+- **Where it goes.** When you tap stop, {+or the app stops at 10 minutes,+} the recording is sent to the node you are connected to, and nowhere else. On an AutoByteus node with Voice Input, a speech model on that computer turns it into text. The recording is not sent to the app developer or to an online speech service. The computer keeps the recording in a temporary file while it transcribes it, then deletes it. AutoByteus does not write the recording or its text to its logs. The app does not use Apple's speech recognition.
+# changed lines: 2	2	docs/privacy/ios-mobile-privacy-policy.md
+
+# GitHub GFM render (gh api markdown): headings and the two bullets
+render exit 0
+AutoByteus Mobile Privacy Policy
+Data collected by the iOS app developer
+Camera and QR scanning
+Microphone and dictation
+Connecting to an AutoByteus node
+Your choices
+Contact
+lists: 3
+items: 15
+At 10 minutes the app stops by itself and turns what you said into text, as if you had tapped stop. If you leave the app, take a call, or the microphone is disconnected, the recording ends and is discarded.
+or the app stops at 10 minutes, the recording is sent

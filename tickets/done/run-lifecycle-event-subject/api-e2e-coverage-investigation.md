@@ -1,0 +1,22 @@
+# Coverage investigation · autobyteus-122 / Task 98 Round 23
+2026-12-15 · Small / Low. Base bc38f3d7e6, review 42ecbd99f0. Requirements SR-001, design SR-002, wording SR-003 after AR-001, investigation E1–14, solution handoff/history. S = autobyteus-server-ts.
+
+## Independent Group Pick
+Recorded before opening the implementation handoff. Compared base and branch, scanned repository imports, ObservedRunLifecycleEvent/Phase, runtimeSubject, both producer subscriptions, observeBoundRun, gateway and observer service including gated tests. Read root AGENTS.md, TESTING.md, S/AGENTS.md and TEST-CATALOG.md (unchanged from Round 22), used pnpm test-catalog:files runtime-management agent-runs teams app-runtime app-sdks computers streaming run-history orgs collaboration phone conversation-view others. Unit and integration files below are still valid.
+- runtime-management: erased event type only. Check import removal, local phase, declaration, equal fields including negative control, JS and graph. No runtime readiness/registration or provider capability change.
+- agent-runs and teams: keep strengthened agent-run-lifecycle-observation and team-run-service on both sides. Check agent-run-termination-service as another real producer path. Verify subject, phase and run ID together from actual services through the binding gateway including failure, termination and disposal.
+- app-runtime, app-sdks and computers: keep application-orchestration-host-service, application-run-single-stop, application-run-binding-deletion, run-binding-deletion-computers, brief-studio-imported-package (requires a built bundle). Inspect application-execution-scope, application-agent-stream-observer-activation-barrier and status cases for direct observer coverage. No SDK code changes; binding descriptors in context/WS tests alone are not emitted lifecycle events.
+- others: application-framework-boundaries (names observer); tracked imports, cheap gates, graph and web guards.
+- Catalog cross-check for status changes: streaming, run-history, orgs, collaboration, phone, conversation-view have no subscriber to the changed internal type, and no status, stop, session, stream or display semantics change. No other group has a consumer of the retired export. No new required owner input, stored record, UI, runtime, application contract, workflow, config or provider change.
+
+## Combined plan after IR-001 / ARCH-REV-001 / CRR-001
+Same core selection as implementation. Agent termination is in IMP-06. Application-execution-scope uses observer stubs, activation-barrier constructs SDK notifications and application-run-status reads stream snapshots. These do not assert the producer → gateway transition. Keep unchanged, do not count as executed. No stale or legacy tests. Only implementation's two updated assertions (DEC-003) needed durably. Extra probe below tests that transition without committing fake run plumbing or new dependencies. FU-001 nonurgent: equality today does not permanently centralize vocabulary.
+
+## Execution discovery and cases
+Root and S manifests, S/vitest.config.ts, TESTING.md in-repository applications row, clean environment, selection, cheap and fresh-start gates. No nearer guides. S build from IMP-04a, devkit build, offline bin relink and Brief Studio pack IMP-04b–d. No workflow, script, tsconfig, contract package, generated operation or cross-package input changed. No fresh-clone trigger. One heavy job at a time; scratch HOME/TMPDIR, env -i, offline Corepack, private loopback. No live CLI/provider or user accounts. Remove temporary files after excerpting. No merge: IR-001 inputs unchanged since 0d8dcabe35, per git diff outside ticket. Reuse prior results rather than rerunning.
+
+| ID | Trace | Method |
+|---|---|---|
+| API-01 | UC-001–003 REQ-001–005 AC-001–004 | Reused IMP-02 and IMP-04a–12: test-first 25 on f98de4c797, built bundle, eight files plus extra observer and imports, baseline, equality/control and emit. Confirm only three changed paths. |
+| API-02 | UC-002/003 REQ-002/003 AC-002/003 | Scratch-only Node probe, built AgentRunService and TeamRunService → real ApplicationBoundRunLifecycleGateway → real ApplicationRunObserverService. Emulate run managers, active runs, store and terminal/ingress sinks. Check each event, working count, terminal results and cleanup. |
+| API-03 | UC-001 REQ-001/004/005 AC-001/004 | Ticket graph at review commit and web boundary/localization guards. |

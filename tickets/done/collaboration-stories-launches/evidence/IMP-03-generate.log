@@ -1,0 +1,14 @@
+# IMP-03-generate | 1f33dfb9a4 | 2026-12-15T18:23:21Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# Model line applied (worktree); expect --check to reject the stale JSON, regenerate and require --check exit 0
+# iso: env -i scratch HOME=/tmp/imp-119-UUt01D/home TMPDIR=/tmp/imp-119-UUt01D/temp private loopback only, Corepack offline
+# python3 -I autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json --check (before regeneration)
+MISMATCH: autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json differs from the model
+stale fixture exit 1 (expected 1)
+# python3 -I autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json
+written autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json
+# python3 -I autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json --check
+autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json matches the model
+53c02c9127ac68e9b9e71689c4ecc56de200377a76b70043b9d9203563587a06  tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model/model.py
+59aaa9e6d02a2cdc002947b39e3600077acf62419f1b8d9803fa551ef188658d  autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json
+# Generated files committed without further changes at 04f3ea3660
+# exit 0

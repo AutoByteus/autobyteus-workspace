@@ -19,16 +19,6 @@ export const runtimeNotSignedInText = (runtimeKind: RuntimeKind): string => {
 };
 
 /**
- * The launch check's detail for a signed-out runtime, before a run exists (SR-004, DEC-010). One sentence ending with
- * its period: the frames that embed it (delegation refusals, collaborator add, launch fallback notes) strip the period
- * and may append text, so the hint sits in parentheses.
- */
-export const runtimeSignedOutDetail = (runtimeKind: RuntimeKind): string => {
-  const name = agentRuntimeName(runtimeKind);
-  return `${name} isn't signed in on the node the agent would run on (sign in to ${name} in Settings → Agent Runtimes for that node).`;
-};
-
-/**
  * A run start refused because the runtime is not signed in (Grok Build, Antigravity CLI). A start failure reaches the
  * user as a message only, so the runtime's own text closes the message (DEC-008). It deliberately has no `code`: the
  * activation paths then show the message unchanged, with no code in front of it.

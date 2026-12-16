@@ -1,0 +1,19 @@
+{
+  "completed": true,
+  "errors": [],
+  "replied": true,
+  "upstream": [
+    {
+      "path": "POST /v1/messages",
+      "credential": "synthetic",
+      "model": "claude-haiku-5-5",
+      "stream": true,
+      "script": "turn",
+      "matchesRequest": true,
+      "autobyteusHeaders": []
+    }
+  ],
+  "relay": [
+    "anthropic/apiKey POST /v1/messages -> 200 from the computer"
+  ]
+}

@@ -1,0 +1,11 @@
+# API-09 e309ac1839 macOS v22.23.1 2026-12-15T18:28:02Z
+python3 -u probe.py; unmodified git show voice-input-v1.0.0:voice-input/server/index.mjs
+b1c3c3e4354c3a3fd25faa1ed2f8e777678370e0e51e3abd5fcf37c2e4a66192  index.mjs
+Python supervises disposable Node hosts; synthetic 100 ms silent PCM; fixture worker verifies on-disk bytes before responding or blocking. SIGKILL only the probe host after verified read; wait for worker EOF; start fresh host on same folder.
+ok: worker read synthetic WAV at extensions/voice-input/data/temp; zero files after action
+error: worker read synthetic WAV at extensions/voice-input/data/temp; zero files after action
+interrupt: one intact synthetic WAV, bytes 3244
+restart: ready; old WAV still present
+restart: one intact synthetic WAV, bytes 3244
+manual delete: zero files in temp; installation preserved: True
+PASS: isolated data removed

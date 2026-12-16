@@ -1,0 +1,16 @@
+# IMP-06-extra | 0d8dcabe35 | 2026-12-15T20:43:49Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso pnpm -C autobyteus-server-ts exec vitest run tests/unit/agent-execution/agent-runs/agent-run-termination-service.test.ts tests/architecture/others/tracked-imports.test.ts --no-watch --maxWorkers=1 --reporter=verbose
+# iso: env -i scratch HOME=/tmp/imp-122-NNaxic/home TMPDIR=/tmp/imp-122-NNaxic/temp private loopback only, Corepack offline
+# Excerpt; full local log: /tmp/imp-122-NNaxic/IMP-06-extra.log
+ RUN  v4.1.12 /home/autobyteus/workspace/.codex/worktrees/run-lifecycle-event-subject/autobyteus-server-ts
+# Passed cases by file (counted from verbose Vitest results)
+# 02 tests/architecture/others/tracked-imports.test.ts
+# 07 tests/unit/agent-execution/agent-runs/agent-run-termination-service.test.ts
+ ✓ tests/unit/agent-execution/agent-runs/agent-run-termination-service.test.ts > AgentRunService termination > ignores a neutral reasoning end and retains the following terminal error message 3ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > finds no tracked code importing an untracked file in this repository 2463ms
+ ✓ tests/architecture/others/tracked-imports.test.ts > tracked imports > fails on tracked code importing an untracked or ignored file, and passes once it is tracked 77ms
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  20:43:50
+   Duration  9.97s (transform 4.72s, setup 255ms, import 6.35s, tests 2.55s, environment 0ms)
+# exit 0

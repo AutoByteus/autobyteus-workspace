@@ -1,0 +1,118 @@
+# SD-01 (re-measure on current base) Round 22 autobyteus-121, 2026-12-15T19:40:00Z
+base origin/personal f291892fae79fe714cacad40e9f50859913a7338; throwaway commit 29f8b69fbbbf384c8a20ff2398b3ea0d8df63b4a on exp/r22b (removed after)
+commit 29f8b69fbbbf384c8a20ff2398b3ea0d8df63b4a
+Author: x <x@x>
+Date:   Tue Dec 15 19:39:21 2026 +0000
+
+    exp r22b
+
+diff --git a/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts b/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
+index 1152a478ed..7a5b779f8a 100644
+--- a/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
++++ b/autobyteus-server-ts/src/agent-collaboration/definition/resolved-collaboration-topology.ts
+@@ -1,17 +1,17 @@
+-import type { AgentOrgDefinition } from "../../agent-org-definition/domain/agent-org-definition.js";
++import type { CollaborationHandoff } from "../domain/collaboration-handoff.js";
+ import type {
+   ResolvedTeamDefinitionAgent,
+   ResolvedFlatTeamDefinition,
+ } from "../../agent-team-definition/services/flat-team-definition-resolver.js";
+
+-export type ResolvedAgentOrgDefinitionAgent = Readonly<{
++type ResolvedAgentOrgDefinitionAgent = Readonly<{
+   kind: "agent";
+   memberName: string;
+   agentDefinitionId: string;
+   absolutePath: readonly string[];
+ }>;
+
+-export type ResolvedAgentOrgDefinitionTeam = Readonly<{
++type ResolvedAgentOrgDefinitionTeam = Readonly<{
+   kind: "agent_team";
+   memberName: string;
+   teamDefinitionId: string;
+@@ -24,7 +24,8 @@ export type ResolvedAgentOrgDefinitionMember =
+   | ResolvedAgentOrgDefinitionTeam;
+
+ export type ResolvedAgentOrgDefinition = Readonly<{
+-  definition: AgentOrgDefinition;
++  /** What collaboration reads of the Org definition: its name and its handoffs (the Org definition resolver supplies the definition). */
++  definition: Readonly<{ name: string; handoffs: readonly CollaborationHandoff[] }>;
+   definitionId: string;
+   members: readonly ResolvedAgentOrgDefinitionMember[];
+ }>;
+
+## check.mjs --ticket
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = f291892fae79fe714cacad40e9f50859913a7338
+base:      f291892fae79fe714cacad40e9f50859913a7338
+candidate: 29f8b69fbbbf384c8a20ff2398b3ea0d8df63b4a (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4841 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-server-ts/src: files 2402; depth 1 83/674/72 -> 83/673/71; depth 2 306/1973/112 -> 306/1972/112; depth 3 397/2521/132 -> 397/2520/132
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1661; depth 1 21/72/11; depth 2 170/982/70; depth 3 213/1232/79
+  total pairs: depth 1 86 -> 85; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 1
+  gone autobyteus-server-ts/src depth 1: agent-collaboration <-> agent-org-definition
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+## typecheck
+prepare exit 0
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 17.9s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 58.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+## probe direct compileOrg test (SD-02 prototype of AC test), base file
+      Tests  2 passed (2)
+## same probe, candidate file
+      Tests  2 passed (2)
+import { describe, expect, it } from "vitest";
+import { CollaborationHandoffCompiler } from "../../../../src/agent-collaboration/definition/collaboration-handoff-compiler.js";
+import { AgentOrgDefinition } from "../../../../src/agent-org-definition/domain/agent-org-definition.js";
+import type { ResolvedAgentOrgDefinition } from "../../../../src/agent-collaboration/definition/resolved-collaboration-topology.js";
+
+const orgWith = (rules: string[]): ResolvedAgentOrgDefinition => ({
+  definition: new AgentOrgDefinition({ id: "delivery", name: "Delivery", description: "", instructions: "", members: [],
+    handoffs: [{ from: "/designer", to: "/engineer", rules }] }),
+  definitionId: "delivery",
+  members: [
+    { kind: "agent", memberName: "designer", agentDefinitionId: "designer-def", absolutePath: ["designer"] },
+    { kind: "agent", memberName: "engineer", agentDefinitionId: "engineer-def", absolutePath: ["engineer"] },
+  ],
+});
+
+describe("probe compileOrg", () => {
+  it("compiles an Org-level handoff", () => {
+    expect(new CollaborationHandoffCompiler().compileOrg(orgWith(["When the design is done."])))
+      .toEqual([{ from: "/designer", to: "/engineer", rules: ["When the design is done."] }]);
+  });
+  it("names the Org in a rule error", () => {
+    expect(() => new CollaborationHandoffCompiler().compileOrg(orgWith([]))).toThrow("AgentOrg 'Delivery' handoffs[0].rules must be non-empty.");
+  });
+});
+
+## vitest affected suites (8 files)
+tests/unit/agent-collaboration/collaboration/collaboration-launch-configuration-resolver.test.ts
+tests/integration/collaboration-definition-admission/org-owned-team-local-agent.test.ts
+tests/unit/agent-org-execution/membership/org-follows-definition.test.ts
+tests/unit/agent-org-execution/container/agent-org-container-lifecycle.test.ts
+tests/unit/collaboration-definition-admission/definition-admission-service.test.ts
+tests/unit/collaboration-definition-admission/org-local-roundtrip.test.ts
+tests/unit/agent-org-execution/container/org-container-messaging.test.ts
+tests/unit/agent-org-execution/container/org-delegated-run-messaging.test.ts
+ Test Files  8 passed (8)
+      Tests  69 passed (69)
+
+## emitted JS (transpileModule, removeComments)
+identical: true 11 11

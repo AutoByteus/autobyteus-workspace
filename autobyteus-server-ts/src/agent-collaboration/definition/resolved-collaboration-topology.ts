@@ -1,17 +1,17 @@
-import type { AgentOrgDefinition } from "../../agent-org-definition/domain/agent-org-definition.js";
+import type { CollaborationHandoff } from "../domain/collaboration-handoff.js";
 import type {
   ResolvedTeamDefinitionAgent,
   ResolvedFlatTeamDefinition,
 } from "../../agent-team-definition/services/flat-team-definition-resolver.js";
 
-export type ResolvedAgentOrgDefinitionAgent = Readonly<{
+type ResolvedAgentOrgDefinitionAgent = Readonly<{
   kind: "agent";
   memberName: string;
   agentDefinitionId: string;
   absolutePath: readonly string[];
 }>;
 
-export type ResolvedAgentOrgDefinitionTeam = Readonly<{
+type ResolvedAgentOrgDefinitionTeam = Readonly<{
   kind: "agent_team";
   memberName: string;
   teamDefinitionId: string;
@@ -24,7 +24,8 @@ export type ResolvedAgentOrgDefinitionMember =
   | ResolvedAgentOrgDefinitionTeam;
 
 export type ResolvedAgentOrgDefinition = Readonly<{
-  definition: AgentOrgDefinition;
+  /** What collaboration reads of the Org definition: its name and its handoffs (the Org definition resolver supplies the definition). */
+  definition: Readonly<{ name: string; handoffs: readonly CollaborationHandoff[] }>;
   definitionId: string;
   members: readonly ResolvedAgentOrgDefinitionMember[];
 }>;

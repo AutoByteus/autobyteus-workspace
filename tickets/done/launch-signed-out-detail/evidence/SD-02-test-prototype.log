@@ -1,0 +1,8 @@
+
+## SD-02 prototype of the REQ-003 case (literal table, five external runtimes, node's facts path), base files
+      Tests  1 passed | 7 skipped (8)
+## negative control: one character changed in the Grok Build sentence
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 7 skipped (8)
+
+(Prototype added temporarily to tests/unit/launch-preferences/launch-usability-check.test.ts before the 'unavailable runtime' case, then the file was restored; the table used checkWith(() => ({ enabled: true, reason: null })) and facts([runtimeKind]) as the existing Codex case does.)

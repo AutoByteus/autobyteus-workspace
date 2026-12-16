@@ -1,0 +1,42 @@
+# API-02 Tue Dec 15 18:55:27 UTC 2026 e733043a8f Linux arm64 Python 3.13.18 python3 -I verify.py from worktree root on API-02 receipts; script and summary
+import json
+from pathlib import Path
+root = Path(__file__).parent
+fixture = json.loads(Path('autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json').read_text())
+expect = [('S',28,'S1 S5 S6 S13 S15 S17 S20 S25'),('U',12,'U3 U5 U8'),('O',10,'O5 O8')]
+assert len(fixture['stories']) == len(expect)
+for i,(prefix,count,changed) in enumerate(expect,1):
+    story = fixture['stories'][i-1]
+    section = '5.'+str(i)
+    assert story['section']==section
+    data = json.loads((root/'evidence'/f'contract-stories-{section}.json').read_text())
+    rows = data['report']
+    names = [r['state'] for r in rows]
+    print(section, 'states:',len(rows), 'first/last:', names[0], names[-1],
+          'unexpected:',sum(len(r['diffs']) for r in rows),
+          'known:',sum(len(r['known']) for r in rows),
+          'failed drivers:',len(data['failureLogs']))
+    assert names == [s['id'] for s in story['states']]
+    assert len(names)==count and set(names)=={prefix+str(k) for k in range(count)}
+    print('  order:', ' '.join(names))
+    assert not data['failureLogs'] and all(r['diffs']==[] for r in rows)
+    assert all(r['cases']==s['cases'] for r,s in zip(rows, story['states']))
+    launches = [s['id'] for s in story['states'] if any('launches' in v for v in s['results'])]
+    assert launches == changed.split()
+    assert all(s['results'][0]['launches']=='…' for s in story['states'] if s['id'] in launches)
+    assert not any('result[0].launches' in d for r in rows for d in r['known'])
+    print('  ordered; case labels match; expected launches:',changed,
+          'compared' if i < 3 else 'driven only (direct assertions); no model comparison')
+print('PASS: 50 ordered reports; zero unexpected differences; no result[0].launches in known differences.')
+# output
+5.1 states: 28 first/last: S0 S27 unexpected: 0 known: 674 failed drivers: 0
+  order: S0 S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14 S15 S23 S24 S16 S17 S18 S19 S20 S21 S22 S25 S26 S27
+  ordered; case labels match; expected launches: S1 S5 S6 S13 S15 S17 S20 S25 compared
+5.2 states: 12 first/last: U0 U11 unexpected: 0 known: 109 failed drivers: 0
+  order: U0 U1 U2 U3 U4 U5 U6 U7 U8 U9 U10 U11
+  ordered; case labels match; expected launches: U3 U5 U8 compared
+5.3 states: 10 first/last: O0 O9 unexpected: 0 known: 0 failed drivers: 0
+  order: O0 O1 O2 O3 O4 O5 O6 O7 O8 O9
+  ordered; case labels match; expected launches: O5 O8 driven only (direct assertions); no model comparison
+PASS: 50 ordered reports; zero unexpected differences; no result[0].launches in known differences.
+exit 0

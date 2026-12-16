@@ -1,0 +1,16 @@
+Tue Dec 15 17:27:58 UTC 2026
+18:27  up 2 days, 11:16, 9 users, load averages: 17.92 20.58 22.32
+875e43a7959e6d81e5fff61ecfafe4e8e91e5fc6
+v22.23.1
+10.28.2
+18:28  up 2 days, 11:16, 9 users, load averages: 15.04 19.77 21.99
+18:28  up 2 days, 11:16, 9 users, load averages: 15.04 19.77 21.99
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+TEST_VAULT /Users/normy/.autobyteus-test/vault
+STATE READY
+CONFIGURED provider.anthropic.api-key
+SELECTED AUTOBYTEUS_TEST_VAULT is set
+{
+  "version": "1.5.17"
+}

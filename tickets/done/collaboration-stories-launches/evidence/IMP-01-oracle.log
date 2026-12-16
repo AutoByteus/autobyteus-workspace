@@ -1,0 +1,24 @@
+# IMP-01-oracle | e04a1fad8e | 2026-12-15T18:17:59Z | Linux aarch64, Node v22.23.5, Python 3.13.18, pnpm 10.28.2
+# iso python3 -I /tmp/imp-119-UUt01D/inventory.py tickets/done/delegated-copies-outlive-delegator-461/evidence/collaboration-model autobyteus-server-ts/tests/fixtures/collaboration-contract/contract-states.json autobyteus-server-ts/tests/fixtures/collaboration-contract/export_contract_states.py 7fa69d388f /home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches/tickets/in-progress/collaboration-stories-launches/evidence/SD-01-base-all-differences.log /home/autobyteus/workspace/.codex/worktrees/collaboration-stories-launches/tickets/in-progress/collaboration-stories-launches/evidence/SD-02-model-prototype.log /tmp/imp-119-UUt01D
+# iso: env -i scratch HOME=/tmp/imp-119-UUt01D/home TMPDIR=/tmp/imp-119-UUt01D/temp private loopback only, Corepack offline
+Input model, fixture, exporter, stories and walkthrough identical to base 7fa69d388f
+RED: result[0].launches absent from base oracle on all 11 compared steps in SD-01: S1 S5 S6 S13 S15 S17 S20 S25 U3 U5 U8
+Baseline: the product supplied the key on those steps and the comparison flagged it. SD-01 exit 1, two stories fail.
+Whole-file check: Python AST, candidate methods with zero attribute references.
+model.py:62-62 World.agent_dir
+model.py:114-114 World.agents_of
+model.py:156-156 World.run_by_key
+model.py:425-427 World.handoff_rules
+model.py:7 unused import json
+stories.py:3 unused import Refused
+stories.py:3 unused import addr_of_def
+No dynamic lookup in these four sources. get_handoff_rules() in stories.py is prose, not a call to World.handoff_rules.
+Scratch comparison: export_contract_states.py and walkthrough.render_index()/render(), no --write.
+base fixture 3a9bd9e11b9ee2e3f1d3dded0d1f313e87703fde98995aa1e4a4566c8dbeaa6d in-memory index + walkthrough b66b2627037e10e5d1376d2b69eeea057bc1bf79b4c8ab2948df2d61b8e9fb62
+minus-unreferenced fixture 3a9bd9e11b9ee2e3f1d3dded0d1f313e87703fde98995aa1e4a4566c8dbeaa6d in-memory index + walkthrough b66b2627037e10e5d1376d2b69eeea057bc1bf79b4c8ab2948df2d61b8e9fb62
+PASS: removing four methods and the unused model.py json import preserves both base outputs byte for byte.
+SD-02 fixture 59aaa9e6d02a2cdc002947b39e3600077acf62419f1b8d9803fa551ef188658d in-memory index + walkthrough 8e7cb51ab5e803eacdcfdd3906dca843cb0a31003d549147fb667d58511b9697
+SD-02-minus-unreferenced fixture 59aaa9e6d02a2cdc002947b39e3600077acf62419f1b8d9803fa551ef188658d in-memory index + walkthrough 8e7cb51ab5e803eacdcfdd3906dca843cb0a31003d549147fb667d58511b9697
+PASS: same result after the approved launch edit. No edited model in the worktree.
+Scratch proof only: compared with base only the following states add results[0].launches: S1 S5 S6 S13 S15 S17 S20 S25 U3 U5 U8 O5 O8
+# exit 0
