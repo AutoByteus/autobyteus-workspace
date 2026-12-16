@@ -20,6 +20,7 @@ export type ComputerMicrophoneState = {
 };
 
 export type ComputerDictationHome = DictationHome & {
+  readonly entryId: string;
   readonly microphone: Readonly<ComputerMicrophoneState>;
   selectedUnavailable(): boolean;
   setMicrophone(deviceId: string | null): void;
@@ -45,6 +46,7 @@ const queryMicrophonePermission = async (): Promise<VoiceInputPermissionState> =
  * permission, and reads availability again when the window regains focus.
  */
 export const createComputerDictationHome = (): ComputerDictationHome => {
+  const entryId = EMBEDDED_ENTRY_ID;
   const microphone = reactive<ComputerMicrophoneState>({ deviceId: readMicrophoneChoice(), devices: [], permissionState: 'unknown' });
   let followsDeviceChanges = false;
 
@@ -78,9 +80,10 @@ export const createComputerDictationHome = (): ComputerDictationHome => {
   };
 
   return {
+    entryId,
     microphone,
     selectedUnavailable: access.selectedUnavailable,
-    nodeBaseUrl: () => useNodeStore().getEntryById(EMBEDDED_ENTRY_ID)?.baseUrl || null,
+    nodeBaseUrl: () => useNodeStore().getEntryById(entryId)?.baseUrl || null,
     canRecord: async () => true,
     createCapture: () => createWebAudioCapture(access),
     subscribeRecheck: (listener) => {

@@ -1,0 +1,31 @@
+IMP-04 | autobyteus-853 | 2026-12-16 | extensions 13a43e8 + runtime 4c984bb
+macOS arm64; Node 22.23.1. clean = env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR"
+env -i HOME=<temporary> PATH=/usr/bin:/bin HF_HUB_OFFLINE=1 AUTOBYTEUS_VOICE_INPUT_PYTHON=<python3.11 path> <node> --input-type=module
+APFS copy prepared runtime 0.3.2 (including venv) and test models. Supply synthetic C-7 installation.json and settings.json (language zh, no provider). Temporary loopback manifest points to fresh IMP-02 darwin-arm64 archive.
+Run the real extension's install, start, getSettings, transcribe(zh16.wav), setLanguage(en), transcribe(en48.wav), status and stop.
+Assert built-in, zh preserved, both detected languages, nonempty texts, stamp mtime and inode unchanged, only manifest and archive requested. Log transcript lengths only. Not a real node Update.
+No sharing or endpoint key on this path. d143a2f changes only the key-present reply check (IMP-03).
+
+{
+  message: 'Updating the transcription server and keeping the speech model.',
+  percent: null
+}
+after Update {
+  language: 'zh',
+  provider: { kind: 'built-in', sharing: null },
+  status: {
+    ready: true,
+    state: 'gettingReady',
+    reason: { code: 'loading' },
+    message: 'Getting ready: the speech model is loading.'
+  },
+  builtIn: {
+    available: true,
+    prepared: { runtimeVersion: '0.4.0', modelId: 'whisper-small-mlx' }
+  }
+}
+16k Chinese chars 15
+48k English chars 57
+stamp kept; manifest requests [ '/manifest', '/bundle' ]
+{ ready: true, message: 'Recordings are transcribed on this node.' }
+stop ms 107

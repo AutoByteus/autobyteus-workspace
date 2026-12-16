@@ -1,0 +1,18 @@
+API-03b · 16 Dec 2026 Mac arm64 W 835a3afe3a X d143a2f R 4c984bb Node 22 pnpm -C autobyteus-server-ts exec vitest run tests/real-release/rotation-853.test.ts --maxWorkers=1 isolated HOME, gate and preinstalled test packages, real share over private interface, phone verifier fixture. Two passing runs.
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/extensions/voice-input/actions/setLanguage from 127.0.0.1
+phone cannot change language 403
+N-1 true, N-2 200 phone speech verified
+after rotation N-2 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+      Tests  1 passed (1)
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/extensions/voice-input/actions/setLanguage from 127.0.0.1
+phone cannot change language 403
+N-1 true, N-2 200 phone speech verified
+after rotation N-2 10 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+after rotation N-2 12 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+after rotation N-2 8 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401', 'GET:20' ] settings key-refused N-1 false
+after rotation N-2 11 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+after rotation N-2 9 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401', 'GET:20' ] settings key-refused N-1 false
+after rotation N-2 14 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+after rotation N-2 7 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+after rotation N-2 18 s 500 ACTION_FAILED The transcription server refused the key. wire [ 'POST:401', 'GET:401' ] settings key-refused N-1 false
+      Tests  1 passed (1)

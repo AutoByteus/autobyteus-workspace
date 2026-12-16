@@ -1,0 +1,18 @@
+API-12 · Wed Dec 16 12:07:16 CET 2026 W 835a3afe3a docs through ab531d6c53 · Mac Node 22 · private HOME
+pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3654 test files in 65 groups, 718 folder lines; OK
+exit=0
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10027
+exit=0
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 125262
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0

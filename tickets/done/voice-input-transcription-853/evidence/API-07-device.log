@@ -1,0 +1,30 @@
+API-07, 16 Dec 2026 arm64 Mac, W 1d5f300b54 app/server, X 58bf77b and R b017a89; Android 15/API 35 arm64-v8a Google APIs, private Pixel 6. Reuse 848 interactive test technique: copy temporary DictationTest.kt into app/src/androidTest/java/org/autobyteus/mobile/web and remove after build. Real MainActivity, ActivityScenario, actual WebView & mobile bridge permission granted by pm grant. Supply PCM (848 synthetic Samantha meeting-notes fixture, 16kHz little-endian PCM16) only via test-target VoiceAudioInput factory on the coordinator, 640 bytes /20ms with silence thereafter; never use a real microphone. Test file IPC and evaluateJavascript for tapping elements and reading DOM, performance responseStatus and native message type/size, not recording data. No app modifications.
+./gradlew --no-daemon --offline --max-workers=1 :app:assembleDebug :app:assembleDebugAndroidTest
+BUILD SUCCESSFUL in 22s
+64 actionable tasks: 64 executed
+Production /mobile from own Docker image (index SHA256 691c06afd8424c7467a6cb92880872ad706a3642adaee78e5d0d12efe01084f4), test node on loopback via emulator 10.0.2.2, synthetic agy-failure-cli as 848. Copied real X into enabled state with endpoint pointed at isolated Mac shared MLX server over private address. Pair via allowed single-use mobile URL from node.
+emulator -avd AB853 -port 5788 -no-window -no-snapshot -no-boot-anim -cores 2 -no-audio -gpu swiftshader_indirect
+adb -s emulator-5788 shell am instrument -w -e class org.autobyteus.mobile.web.DictationTest org.autobyteus.mobile.test/androidx.test.runner.AndroidJUnitRunner
+13:00:41 voice  draft None dialogue False error  actions [] bridge []
+13:00:44 voice Start voice input draft Before dialogue False error  actions [['/rest/voice-input', 200]] bridge []
+13:00:55 voice Start voice input draft Before + expected speech verified dialogue False error  actions [['/rest/voice-input', 200], ['/rest/voice-input/transcribe', 200]] bridge [['recordingStarted', ''], ['recordingFinished', 113552]]
+13:01:03 voice Stop recording draft StillHere dialogue False error  actions [['/rest/voice-input', 200], ['/rest/voice-input/transcribe', 200]] bridge [['recordingStarted', ''], ['recordingFinished', 113552], ['recordingStarted', '']]
+13:01:15 voice Start voice input draft StillHere dialogue False error Voice transcription failed actions [['/rest/voice-input', 200], ['/rest/voice-input/transcribe', 200], ['/rest/voice-input/transcribe', 500]] bridge [['recordingStarted', ''], ['recordingFinished', 113552], ['recordingStarted', ''], ['recordingFinished', 425020], ['toast', 'Voice transcription failed']]
+org.autobyteus.mobile.web.DictationTest:.
+
+Time: 67.56
+
+OK (1 test)
+pair created
+rotate rotated
+posts { posts: 2 }
+check {
+  metadata: [ 'ok', 'ok', 'ok', 'refused-key', 'refused-key' ],
+  logCount: 5,
+  files: [ 'settings.json' ],
+  logs: 'no key, transcript or base64 WAV'
+}
+GET /rest/voice-input 200 3.6 ms
+POST /rest/voice-input/transcribe 200 326.7 ms
+POST /rest/voice-input/transcribe 500 83.7 ms
+Node quit: data gone, port released, shared worker stopped. Terminated the remaining test FIFO reader. Only AB853 emulator killed, qemu exited 0.

@@ -1,0 +1,153 @@
+API-04b W 577003baa6 16 Dec 2026 Node 22 Mac arm64 temporary HOME; file excerpts
+pnpm -C autobyteus-server-ts exec vitest run --maxWorkers=1 tests/unit/api/rest/extensions tests/unit/extensions tests/unit/node-access
+ ✓ tests/unit/api/rest/extensions/extensions-routes.test.ts (5 tests) 171ms
+ ✓ tests/unit/extensions/extension-manager.test.ts (36 tests) 1215ms
+ ✓ tests/unit/extensions/extension-parts.test.ts (21 tests) 203ms
+ ✓ tests/unit/node-access/owner-credential-service.test.ts (7 tests) 179ms
+ ✓ tests/unit/api/rest/extensions/voice-input-routes.test.ts (7 tests) 95ms
+ ✓ tests/unit/node-access/access-code.test.ts (6 tests) 60ms
+ ✓ tests/unit/extensions/extension-stopping-listeners.test.ts (2 tests) 25ms
+ ✓ tests/unit/node-access/local-control-socket.test.ts (4 tests) 13ms
+ ✓ tests/unit/node-access/network-admission.test.ts (11 tests) 11ms
+ ✓ tests/unit/node-access/node-key-peer-verifier.test.ts (9 tests) 9ms
+ ✓ tests/unit/node-access/node-credential-resolver.test.ts (7 tests) 6ms
+ ✓ tests/unit/node-access/node-route-permissions.test.ts (13 tests) 5ms
+ ✓ tests/unit/node-access/launch-credential-intake.test.ts (1 test) 4ms
+ ✓ tests/unit/extensions/extension-availability.test.ts (7 tests) 3ms
+ ✓ tests/unit/extensions/voice-input-availability.test.ts (2 tests) 2ms
+ Test Files  15 passed (15)
+      Tests  138 passed (138)
+   Duration  11.74s (transform 4.78s, setup 532ms, import 7.64s, tests 2.00s, environment 1ms)
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 tests/integration/extensions/voice-input-extension.integration.test.ts
+ ✓ tests/integration/extensions/voice-input-extension.integration.test.ts (2 tests) 329ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  3.79s (transform 1.76s, setup 99ms, collect 3.16s, tests 329ms, environment 0ms, prepare 47ms)
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/voiceInput/__tests__ composables/voiceInput/__tests__
+ ✓ composables/voiceInput/__tests__/useComposerVoiceTarget.spec.ts (7 tests) 12ms
+ ✓ components/voiceInput/__tests__/VoiceTargetStatus.spec.ts (7 tests) 14ms
+ Test Files  2 passed (2)
+      Tests  14 passed (14)
+   Duration  8.33s (transform 3.96s, setup 7.47s, collect 96ms, tests 26ms, environment 295ms, prepare 175ms)
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/memory/__tests__/MemorySearchPanel.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.spec.ts
+ ✓ components/agentInput/__tests__/AgentUserInputTextArea.spec.ts (20 tests) 227ms
+ ✓ components/memory/__tests__/MemorySearchPanel.spec.ts (4 tests) 29ms
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Duration  8.03s (transform 3.79s, setup 6.88s, collect 215ms, tests 256ms, environment 236ms, prepare 171ms)
+pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 components/projects/__tests__/ProjectEditor.spec.ts components/projects/__tests__/ProjectTaskDraftEditor.spec.ts components/projects/__tests__/TaskDescriptionComposer.spec.ts composables/projects/__tests__/useProjectTaskDraft.spec.ts
+ ✓ composables/projects/__tests__/useProjectTaskDraft.spec.ts (13 tests) 35ms
+ ✓ components/projects/__tests__/ProjectEditor.spec.ts (14 tests) 99ms
+ ✓ components/projects/__tests__/ProjectTaskDraftEditor.spec.ts (11 tests) 104ms
+ ✓ components/projects/__tests__/TaskDescriptionComposer.spec.ts (2 tests) 18ms
+ Test Files  4 passed (4)
+      Tests  40 passed (40)
+   Duration  11.00s (transform 3.94s, setup 9.10s, collect 349ms, tests 256ms, environment 477ms, prepare 327ms)
+API-04b W DEC-016 16 Dec 2026 ubuntu-latest, run 49794718597 job 153411059502 success.
+Temporary commit ceabd3780fd75d688b51a2f6b3197aaef828b0b5: cf9c0e4b0f + all 17 changed code/doc files outside tickets + the workflow below; git diff --exit-code 577003baa6 HEAD -- autobyteus-server-ts autobyteus-web returned 0.
+name: Temporary caller checks 853
+on:
+  push:
+    branches: [e2e/853-callers]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      NUXT_TELEMETRY_DISABLED: '1'
+      PLAYWRIGHT_CHROME_EXECUTABLE_PATH: /usr/bin/google-chrome
+      VITEST_MAX_WORKERS: '1'
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare
+        id: prepare
+        run: |
+          set -euo pipefail
+          uname -srm; node --version; google-chrome --version
+          pnpm install --frozen-lockfile
+          pnpm -C autobyteus-server-ts build
+          pnpm -C autobyteus-web exec nuxt prepare
+      - name: Server typecheck
+        run: pnpm -C autobyteus-server-ts typecheck
+      - name: Focused
+        if: always() && steps.prepare.outcome == 'success'
+        run: pnpm -C autobyteus-web test:nuxt --run --maxWorkers=1 services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts components/agentInput/__tests__/AgentUserInputTextArea.{runMentions.spec,stopping.e2e.spec,focusedInterrupt.e2e.spec}.ts
+      - name: Lifetime
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          set -euo pipefail
+          pnpm -C autobyteus-web test:e2e:composer-voice-lifetime --output-dir "${RUNNER_TEMP}/life"
+      - name: Projects
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          set -euo pipefail
+          pnpm -C autobyteus-web test:e2e:projects --voice-input --skip-server-build --output-dir="${RUNNER_TEMP}/projects"
+      - name: Case results
+        if: always() && steps.prepare.outcome == 'success'
+        run: |
+          cd "$RUNNER_TEMP"
+          node - <<'JS'
+          for(const path of ['./life/evidence.json','./projects/result.json']){
+            const out=require(path)
+            for(const [id,v] of Object.entries(out.cases))console.log('RESULT',id,v.result,v.title||v.description)
+            console.log('CLEANUP',JSON.stringify(out.cleanup))
+            console.log('OUTCOME',path,out.result)
+          }
+          JS
+Excerpts, test summaries and cleanup:
+2026-12-16T12:20:32.0393235Z Linux 7.0.0-1020-azure x86_64
+2026-12-16T12:20:32.0422653Z v22.23.5
+2026-12-16T12:20:32.2642987Z Google Chrome 158.0.8127.88
+2026-12-16T12:23:10.6652164Z  ✓ services/agentOrgExecution/__tests__/agentOrgComposerSubmission.spec.ts (24 tests) 2808ms
+2026-12-16T12:23:13.5747011Z  ✓ services/agentOrgExecution/__tests__/agentOrgContextFiles.spec.ts (9 tests) 510ms
+2026-12-16T12:23:16.0719265Z  ✓ components/agentInput/__tests__/AgentUserInputTextArea.runMentions.spec.ts (11 tests) 172ms
+2026-12-16T12:23:18.5287895Z  ✓ components/agentInput/__tests__/AgentUserInputTextArea.stopping.e2e.spec.ts (6 tests) 124ms
+2026-12-16T12:23:20.9452923Z  ✓ components/agentInput/__tests__/AgentUserInputTextArea.focusedInterrupt.e2e.spec.ts (1 test) 53ms
+2026-12-16T12:23:20.9715418Z  Test Files  5 passed (5)
+2026-12-16T12:23:20.9716301Z       Tests  51 passed (51)
+2026-12-16T12:26:42.7931286Z RESULT B-001 Pass Run caller survives repeated publications and Stop appends once/no Send
+2026-12-16T12:26:42.7933680Z RESULT B-002 Pass Chat 390px viewport keyboard Start/Stop retains draft and no Send
+2026-12-16T12:26:42.7934767Z RESULT B-003 Pass Publication during deferred native microphone acquisition preserves startup
+2026-12-16T12:26:42.7935869Z RESULT B-004 Pass Genuine member change during startup disposes late acquired native stream
+2026-12-16T12:26:42.7936896Z RESULT B-005 Pass Publication during pending transcription preserves once-only append
+2026-12-16T12:26:42.7937838Z RESULT B-006 Pass Genuine member switch rejects late pending transcription
+2026-12-16T12:26:42.7938956Z RESULT B-007 Pass Composer teardown cancels and disposes actual native capture
+2026-12-16T12:26:42.7941577Z CLEANUP {"renderer":{"kind":"run","visible":false,"focused":"lead","starting":false,"recording":false,"transcribing":false,"captureStats":false,"level":0,"pendingMedia":false,"pendingTranscribe":false,"publications":0,"wrappersChanged":0,"sends":0,"stops":0,"cancellations":1,"transcribe":0,"tracks":["ended"],"audioContexts":["closed"],"wavs":[],"diagnostics":null,"outcome":"recording","error":null,"leadDraft":"existing draft","reviewerDraft":""},"browser":{"result":"closed","pid":3712},"dev":{"result":"terminated","pid":3648,"exitCode":null,"signal":"SIGTERM","groupExited":true,"portClosed":true},"page":"removed"}
+2026-12-16T12:26:42.7943516Z OUTCOME ./life/evidence.json Pass
+2026-12-16T12:26:42.7946382Z RESULT PT-E2E-001 Pass Fresh node: Projects always available after Agent Orgs, /projects opens; separate-node API isolation (projects-always-on AC-001)
+2026-12-16T12:26:42.7947575Z RESULT PT-E2E-002 Pass Ordinary New Project validation/focus/Cancel and zero-link save to Tasks
+2026-12-16T12:26:42.7948716Z RESULT PT-E2E-003 Pass Picker/manual share one path; exact entries, no registration/mkdir, unavailable link editing
+2026-12-16T12:26:42.7949901Z RESULT PT-E2E-004 Pass Invalid paths/canonical duplicates and failed transport preserve Project, registry and folders
+2026-12-16T12:26:42.7951115Z RESULT PT-E2E-005 Pass Task ordinary composer validation, search-preserving Cancel, typed/file save clears search
+2026-12-16T12:26:42.7952434Z RESULT PT-E2E-006 Pass Concise detail, HTTP download, edit Cancel then save preserves ID/status/context; inline deletion focus/Escape
+2026-12-16T12:26:42.7953844Z RESULT PT-E2E-007 Pass External native tool commit -> physical non-deduplicated Refresh preserves search/route and moves status
+2026-12-16T12:26:42.7954741Z RESULT PT-E2E-008 Pass Failed Refresh retains prior success and persistent actionable error, then retry; no-match and empty are distinct
+2026-12-16T12:26:42.7955657Z RESULT PT-E2E-009 Pass Continuous divided rows and desktop/narrow container breakpoint, ordinary page wrapping
+2026-12-16T12:26:42.7956714Z RESULT PT-E2E-010 Pass Real backend process restart preserves Tasks, context HTTP bytes and links
+2026-12-16T12:26:42.7957686Z RESULT PT-E2E-011 Pass All-Task Project deletion includes Done; Cancel preserves originals, explicit cascade affects only Project
+2026-12-16T12:26:42.7958898Z RESULT PT-E2E-012 Pass Ordinary route read/Refresh ordering: late old Project response cannot populate another Project
+2026-12-16T12:26:42.7959878Z RESULT PT-E2E-013 Pass 120 current Tasks: complete search/counts/no-match across statuses, no truncation or mutation
+2026-12-16T12:26:42.7960684Z RESULT PT-E2E-014 Pass Task keyboard create/edit/inline-confirmed delete plus unknown Project/Task recovery
+2026-12-16T12:26:42.7962240Z RESULT PT-E2E-015 Pass Upgraded node with the retired flag stored as false: Projects still shown and opens, no Basics switch, the key is an ordinary deletable Advanced setting (projects-always-on AC-002/003)
+2026-12-16T12:26:42.7963638Z RESULT PT-E2E-016 Pass zh-CN ordinary Project/Task forms/board/detail contain localized controls and no raw Project keys
+2026-12-16T12:26:42.7966264Z RESULT PT-E2E-017 Pass Task keys and depends on: key lines, Blocked by / Dependency cancelled badges, key chip copy, Dependencies card links, picker (newest first, loop greyed, keyboard), new Task with a dependency, live clear, delete drops dependents, key URLs (task-keys AC-011–015, 017, 018, 026)
+2026-12-16T12:26:42.7968228Z RESULT B-001 Pass Project create: native dictation into latest typed draft; review and explicit real save
+2026-12-16T12:26:42.7970921Z RESULT B-002 Pass Project edit at 390px: native append/manual save, blank optional update and current reader
+2026-12-16T12:26:42.7972024Z RESULT B-003 Pass Task create/edit: native dictation, no success node, attachments retained and explicit save
+2026-12-16T12:26:42.7973163Z RESULT B-004 Pass Project no-speech/error feedback retained then successful retry clears without saving
+2026-12-16T12:26:42.7974245Z RESULT B-005 Pass Recording Cancel releases native tracks without insertion or persistence
+2026-12-16T12:26:42.7975323Z RESULT B-006 Pass Cancel navigation during pending transcription rejects late text in next editor
+2026-12-16T12:26:42.7976856Z CLEANUP {"browser":"closed","frontend":"terminated:4080","nodeA":"terminated:4364","nodeB":"terminated:4011","frontendPortReleased":true,"nodeAPortReleased":true,"nodeBPortReleased":true,"tempRootRemoved":true}
+2026-12-16T12:26:42.7977782Z OUTCOME ./projects/result.json Pass
+After excerpts: DELETE run, delete e2e/853-callers, gh run list = [], ls-remote = 0 refs. Removed detached local checkout.

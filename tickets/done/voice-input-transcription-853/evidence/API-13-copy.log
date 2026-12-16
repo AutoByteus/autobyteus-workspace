@@ -1,0 +1,7 @@
+2026-12-16 W cd8e375464 vs git -C X show 58bf77b:voice-input/{extension.json,ui/settings.js,server/index.mjs}. Python exact matches design 987-989 and contract 212/294.
+extension.json exact: Dictate instead of typing, with built-in transcription (up to 1.8 GB, downloaded once) or another server.
+extension.json exact: 用说话代替打字。可使用内置转写（需一次性下载，最多约 1.8 GB）或其他服务器。
+ui/settings.js exact: AutoByteus Transcription Server. Downloads up to 1.8 GB once.
+ui/settings.js exact: AutoByteus 转写服务器。需一次性下载，最多约 1.8 GB。
+server/index.mjs exact: Downloading the transcription server and speech model, up to 1.8 GB. This happens once and takes a few minutes.
+ui/settings.js exact: 正在下载转写服务器和语音模型，最多约 1.8 GB。仅需一次，需要几分钟。

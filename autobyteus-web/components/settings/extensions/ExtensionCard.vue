@@ -175,7 +175,7 @@ import { PRIVATE_NETWORK_ROLE, extensionTextOf, type ExtensionItem } from '~/typ
  * The common card AutoByteus draws for every extension (DEC-014): name, version, state, the action of the state,
  * View log, Remove, and the extension's own page in place below its footer.
  */
-const props = defineProps<{ item: ExtensionItem; platform: string; canInstall: boolean }>();
+const props = defineProps<{ item: ExtensionItem; platform: string; canInstall: boolean; statusInPage?: boolean }>();
 const { t, resolvedLocale } = useLocalization();
 const store = useExtensionsStore();
 const ownVpn = useOwnVpnStore();
@@ -210,6 +210,7 @@ const progress = computed(() => (removing.value
   ? { message: t('extensions.state.removing'), percent: null }
   : props.item.state === 'installing' || props.item.state === 'updating' ? props.item.progress : null));
 const shownMessage = computed(() => {
+  if (props.statusInPage && (open.value || !props.item.enabled)) return '';
   const message = props.item.message && props.item.message !== SERVER_READY_STATUS ? props.item.message : '';
   return store.justInstalled[props.item.id] && props.item.starting ? `${t('extensions.card.installedAndOn')} ${message}`.trim() : message;
 });

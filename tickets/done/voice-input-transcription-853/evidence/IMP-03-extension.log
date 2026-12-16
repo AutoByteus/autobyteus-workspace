@@ -1,0 +1,129 @@
+IMP-03 | autobyteus-853 | 2026-12-16 | extensions d143a2f (matching precommit tree)
+macOS arm64; Node 22.23.1. clean = env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR"
+cd $X; clean node --test --test-concurrency=1 tests/voice-input.test.mjs tests/pack-and-catalog.test.mjs
+Uses scripted loopback endpoints, child launcher and temporary catalog fixture. No published catalog edited.
+
+TAP version 13
+# Subtest: packs voice-input with the contract layout, the same bytes each time
+ok 1 - packs voice-input with the contract layout, the same bytes each time
+  ---
+  duration_ms: 19.707667
+  type: 'test'
+  ...
+# Subtest: checks catalog entries against their packages
+ok 2 - checks catalog entries against their packages
+  ---
+  duration_ms: 16.131375
+  type: 'test'
+  ...
+# Subtest: signs the exact catalog bytes with the key from the environment, checked against the public key
+ok 3 - signs the exact catalog bytes with the key from the environment, checked against the public key
+  ---
+  duration_ms: 76.205292
+  type: 'test'
+  ...
+# Subtest: fresh install is empty; no-build node can use another server
+ok 4 - fresh install is empty; no-build node can use another server
+  ---
+  duration_ms: 32.951375
+  type: 'test'
+  ...
+# Subtest: URL and secret boundary, owner readback and save across origins
+ok 5 - URL and secret boundary, owner readback and save across origins
+  ---
+  duration_ms: 34.42225
+  type: 'test'
+  ...
+# Subtest: same endpoint check, 404, refusal and stale checks
+ok 6 - same endpoint check, 404, refusal and stale checks
+  ---
+  duration_ms: 3098.158125
+  type: 'test'
+  ...
+# Subtest: multipart 16/48 kHz, model, language, silence and failures
+ok 7 - multipart 16/48 kHz, model, language, silence and failures
+  ---
+  duration_ms: 66.031125
+  type: 'test'
+  ...
+# Subtest: built-in: download only on choice; Try again is inert during preparation, start and listening
+ok 8 - built-in: download only on choice; Try again is inert during preparation, start and listening
+  ---
+  duration_ms: 676.530917
+  type: 'test'
+  ...
+# Subtest: checksum and startup failures can be retried
+ok 9 - checksum and startup failures can be retried
+  ---
+  duration_ms: 464.179458
+  type: 'test'
+  ...
+# Subtest: sharing saves actual port, new key keeps port, switching off forgets both
+ok 10 - sharing saves actual port, new key keeps port, switching off forgets both
+  ---
+  duration_ms: 857.641583
+  type: 'test'
+  ...
+# Subtest: unexpected end after Try again restarts just once; retry revives a stopped server
+ok 11 - unexpected end after Try again restarts just once; retry revives a stopped server
+  ---
+  duration_ms: 950.482625
+  type: 'test'
+  ...
+# Subtest: Off during waiting-for-lock drains preparation before reuse
+ok 12 - Off during waiting-for-lock drains preparation before reuse
+  ---
+  duration_ms: 261.631709
+  type: 'test'
+  ...
+# Subtest: Remove during waiting-for-lock drains preparation before reuse
+ok 13 - Remove during waiting-for-lock drains preparation before reuse
+  ---
+  duration_ms: 176.024625
+  type: 'test'
+  ...
+# Subtest: Update during waiting-for-lock drains preparation before reuse
+ok 14 - Update during waiting-for-lock drains preparation before reuse
+  ---
+  duration_ms: 191.459
+  type: 'test'
+  ...
+# Subtest: endpoint during waiting-for-lock drains preparation before reuse
+ok 15 - endpoint during waiting-for-lock drains preparation before reuse
+  ---
+  duration_ms: 190.778291
+  type: 'test'
+  ...
+# Subtest: Update keeps language, environment and model even across interrupted overlay
+ok 16 - Update keeps language, environment and model even across interrupted overlay
+  ---
+  duration_ms: 300.730292
+  type: 'test'
+  ...
+# Subtest: one stale status refresh, no secrets from a reflected key
+ok 17 - one stale status refresh, no secrets from a reflected key
+  ---
+  duration_ms: 29.747833
+  type: 'test'
+  ...
+# Subtest: port taken: the saved address can be turned off and a new one used
+ok 18 - port taken: the saved address can be turned off and a new one used
+  ---
+  duration_ms: 944.001125
+  type: 'test'
+  ...
+# Subtest: stop aborts start before listening; no stale late start after a provider change
+ok 19 - stop aborts start before listening; no stale late start after a provider change
+  ---
+  duration_ms: 306.138917
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8802.056709
