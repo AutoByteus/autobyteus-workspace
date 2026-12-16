@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-11, API-03) | Pass | Fail: implementation Local Fix ×2 | CR-853-01, CR-853-02 |
 | CRR-003 | `code-review-report.md` | Implementation Review (Targeted Delta) / IR-002 handoff | Fail (CRR-002) | Pass (10.0/10) | CR-853-01, CR-853-02 resolved |
 | CRR-004 | `code-review-report.md` | Implementation Review (Targeted Delta) / IR-003 (SR-007, DEC-014 copy) | Pass (CRR-003) | Pass (10.0/10) | None |
+| CRR-005 | `api-e2e-test-review-report.md` | Test-code review / API-REV-002 Pass (W `577003baa6`) | N/A (first test review) | Pass | None |
 
 ## Revision Entries
 
@@ -124,3 +125,28 @@ None open.
 - Material score or classification changes: None
 - Recommended recipient: `/api_e2e_engineer` (six strings only); informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: none added. The Windows and API-03 proofs from CRR-003 are still API/E2E's.
+
+### CRR-005 — Proportional test-code review of API-REV-002: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md` (new)
+- Review entry point and round: Successful API/E2E test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-002, 96.7%)
+- Relevant solution revision IDs: SR-007, SR-008
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-001–IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A for test review (source review Pass, CRR-004)
+- Current authoritative result: Pass
+- What changed in the review result and why: the two updated durable tests (the real-release test and the extensions page probe) assert the approved 2.0.0 outcomes. These are an unconfigured install, preparation only after selection, the in-flight refusal with the cause's message and one upload, N-1 tracking within the 5 s bound, the draft kept, and the Update kept or the old version kept after a failed Update. Their recorded runs pass, and the test-catalog check is OK.
+- Supported product scenario / material-premise basis changes: None.
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: N/A
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty: the Windows file ACL (accepted, DEC-013). SR-008 delivery items (AC-017 policy, REQ-021/AC-021 beta order, DEC-015 version).
