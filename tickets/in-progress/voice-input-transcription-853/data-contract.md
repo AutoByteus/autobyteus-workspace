@@ -200,21 +200,22 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
   | Provider and moment | `state` | `ready` | `reason` | `message` |
   | --- | --- | --- | --- | --- |
   | none chosen | `notReady` | false | `{code:"none-chosen"}` | "Choose where recordings are transcribed." |
-  | none chosen, and this computer has no build (SR-005, F3) | `notReady` | false | `{code:"enter-server"}` | "Enter a transcription server." (the Product Team's SR-005 revision may reword it) |
-  | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Getting ready: downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes." |
+  | none chosen, and this computer has no build (SR-005, F3) | `notReady` | false | `{code:"enter-server"}` | "Enter the address of a transcription server." |
+  | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes." |
   | this computer, preparation failed | `notReady` | false | `{code:"prepare-failed"}` | "The download did not finish: <the reason>." |
   | this computer, starting (also after a sharing change or a new key) | `gettingReady` | true | `{code:"loading"}` | "Getting ready: the speech model is loading." (1.0.0's rule: the first dictation waits for `listening`) |
-  | this computer, listening | `ready` | true | `{code:"ready-here"}` | "Recordings are transcribed on this computer." |
+  | this computer, listening | `ready` | true | `{code:"ready-here"}` | "Recordings are transcribed on this node." |
   | this computer, the sharing port is taken | `notReady` | false | `{code:"port-in-use", port}` | "The transcription server could not start: port <n> is in use by another program." |
   | this computer, any other start failure | `notReady` | false | `{code:"start-failed"}` | "The transcription server could not start: <its stderr line>." |
   | this computer, the server ended after `listening` and was restarted automatically less than 10 minutes ago (SR-005) | `notReady` | false | `{code:"server-stopped"}` | "The transcription server stopped: <its last stderr line>." |
-  | endpoint, no check finished since it was saved | `gettingReady` | false | `{code:"checking", host}` | "Getting ready: checking <host>…" |
+  | endpoint, no check finished since it was saved | `gettingReady` | false | `{code:"checking", host}` | "Checking <host>…" |
   | endpoint, the last check passed | `ready` | true | `{code:"ready-server", host}` | "Recordings go to <host>." |
   | endpoint, unreachable | `notReady` | false | `{code:"unreachable", host}` | "The transcription server at <host> cannot be reached." |
   | endpoint, key refused | `notReady` | false | `{code:"key-refused"}` | "The transcription server refused the key." |
   | endpoint, any other answer | `notReady` | false | `{code:"server-answered", httpStatus}` | "The transcription server answered HTTP <n>." |
 
   - `<host>` is the URL's host and port as the owner typed them.
+  - No message says "this computer": the node cannot know which window reads it. The page words `ready-here` itself (this computer, or the node's name) and drops the "Getting ready: " of `loading`, which its status word already says (UI spec revision 2).
   - Recovery for `prepare-failed`, `start-failed`, `port-in-use` and `server-stopped`: the page's Try again (`setProvider` this-computer while in use), or turning Voice Input off and on. An unexpected end is first restarted once automatically (status `loading`); only a second end within 10 minutes shows `server-stopped`. A `transcribe` while the server is stopped fails with the status message and does not start it.
   - Work in flight (a preparation, a start, a readiness check) belongs to the choice and the part life that started it; a stale result never changes status (design spec, Provider's in-flight rule, SR-005).
   - The page translates by `reason.code` with its fields; a code it does not know is shown as `message`. Codes are add-only.
@@ -242,7 +243,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 | `transcribe` | WAV bytes | C-4 | unchanged |
 
 **`setProvider` steps:**
-- It checks C-1's invariants and the URL rule. A refusal is an `Error` with the reason: "Plain http is only for this computer and private networks: use https.", or "This computer has no build of the transcription server."
+- It checks C-1's invariants and the URL rule. A refusal is an `Error` with the reason: "Plain http is only for private network addresses: use https.", or "This node has no build of the transcription server." (loopback counts as private here)
 - It trims the URL and removes a trailing `/` and `/v1`.
 - It saves first, then returns. The preparation, the server start or the readiness check follows in the background, and the page polls `getSettings` (REQ-018: a saved choice is never switched by Voice Input).
 - Choosing `this-computer` while it is already the provider keeps `sharing` (port and key). It is the page's Try again: it resumes a failed preparation, restarts a server that failed to start, and changes nothing while the server is starting or listening.
@@ -269,6 +270,8 @@ type ProviderView =
   | { kind: "endpoint"; url: string; hasApiKey: boolean; model: string | null };
 ```
 
+**The page bridge's load message (SR-005, UI F1):** AutoByteus sends `{ locale, nodeName? }` once when the page loads (extension contract §5, which today sends `{ locale }`). `nodeName` is optional and present only in a window that does not show the desktop's own node: that node's name in Nodes, or the app's "this node" text when it has none. An optional field for every extension page; the contract version is unchanged. Voice Input's page says it wherever it would say "this computer".
+
 The page never receives a key except from `revealApiKey`. Saving an endpoint with `apiKey: null` clears the key; to keep the saved key, the page sends `apiKey` absent (`undefined`).
 
 ## C-6. The catalog entry and package description: `voice-input` 2.0.0
@@ -281,7 +284,7 @@ The page never receives a key except from `revealApiKey`. Saving an endpoint wit
   "contractVersion": 1,
   "offeredOn": "every-node",
   "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64"],
-  "description": "Dictate instead of typing. Speech becomes text on this computer, or on a transcription server you choose. Transcribing on this computer downloads about 1.8 GB once."
+  "description": "Dictate instead of typing. Speech becomes text on the node itself, or on a transcription server you choose. Transcribing on the node downloads about 1.8 GB once."
 }
 ```
 

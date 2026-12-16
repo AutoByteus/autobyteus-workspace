@@ -6,9 +6,9 @@
 - **Approved requirements:** `requirements-doc.md` SR-004, approved by the Solution Designer within the founder's direction (2026-12-15/16), user informed. Reference: this conversation; `solution-revision-record.md`.
 - **Behavior-defining supplements:**
   - `data-contract.md`, validated 29 of 29 (SR-003); SR-004 adds `status.state`/`status.reason`, the messages' wording and three `setProvider` rules, all Voice Input logic verified by its tests;
-  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. Its result, found consistent at SR-004 and finalized 2026-12-16: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`). Normative for the page, the texts and the card rules (TR-014 included).
+  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. Its result, found consistent at SR-004 and finalized 2026-12-16: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`). Normative for the page, the texts and the card rules (TR-014 included). Revision 2 (SR-005, found consistent 2026-12-16): `/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853/tickets/in-progress/voice-input-providers-853/ui-ux-spec.md`, branch `design/voice-input-providers-853` commit `4a890602`, review captures VIS-001 to VIS-033; it moves to `tickets/done/` on `personal` when the Product Team finalizes it.
 - **User approval of the design:** Pending. The Task: "Present the reviewed design to the founder before implementation."
-- **Design status:** Architecture Design Complete (SR-005), revised for ARCH-REV-001. The Product Team's UI revision for F1 to F5 and `server-stopped` is pending; its words do not change the design's owners.
+- **Design status:** Architecture Design Complete (SR-005), revised for ARCH-REV-001, with the Product Team's UI revision 2 (F1 to F5, `server-stopped`, `enter-server`) found consistent and integrated. Ready for architecture re-review.
 - **Canonical investigation notes:** `investigation-notes.md` (Source Log; Architecture Investigation Findings).
 - **Authorities read (design reading gate, 2026-12-16):**
   - `references/design-principles.md` (full);
@@ -103,6 +103,7 @@
     - the Extensions list is read again every 4 s while the Extensions page is open (1 s while an install, update or start runs), so the card follows the page within one read (the UI spec's TR-014: pill, status line and microphone buttons);
     - another node's Extensions page shows `extensions.page.voiceOnThisNode` when that node offers Voice Input (`voiceElsewhere` stays for a node that does not);
     - the microphone panel says when this computer's Voice Input is on but not ready (`extensions.voice.notReadyToTest`);
+    - the page bridge's load message carries an optional `nodeName` in a window that does not show the desktop's own node (`extensionPageBridge.pageLoaded(locale, nodeName?)`, called by `ExtensionPageFrame.vue` with `windowNodeContextStore.isEmbeddedWindow` and the node's name; UI F1, SR-005); `extensions.md` §5 documents it;
     - the texts that said the speech model "is starting" (`extensions.voice.firstNote`, `voiceInput.status.slow`) and the two outcome descriptions that name "the worker";
   - `autobyteus-server-ts/docs/modules/extensions.md`, §Voice Input;
   - `docs/privacy/ios-mobile-privacy-policy.md`, once 852 has merged; otherwise in 852's branch, coordinated by delivery.
@@ -793,9 +794,11 @@ The file stays one module (Deliberate Deviations).
 | `autobyteus-web/components/settings/__tests__/extensions/ExtensionsManager.spec.ts` | File | Modify | | AC-018 | | |
 | `autobyteus-web/components/settings/extensions/ExtensionCard.vue` | File | Modify | | `statusInPage` (SR-004) | `item.id` checks | |
 | `autobyteus-web/stores/extensionsStore.ts` | File | Modify | | the watch poll (SR-004) | | |
+| `autobyteus-web/services/extensions/extensionPageBridge.ts` | File | Modify | the page bridge | `pageLoaded(locale, nodeName?)` sends `{locale, nodeName?}` (SR-005) | extension ids | |
+| `autobyteus-web/components/settings/extensions/ExtensionPageFrame.vue` | File | Modify | | passes the node's name when `!isEmbeddedWindow` (SR-005) | | |
 | `autobyteus-web/components/settings/extensions/VoiceMicrophonePanel.vue` | File | Modify | | the not-ready line (SR-004) | | |
 | `autobyteus-web/localization/messages/{en,zh-CN}/extensions.ts`, `voiceInput.ts` | Files | Modify | | the Remove text, `voiceOnThisNode`, `notReadyToTest`, `firstNote`, `voiceInput.status.slow`, the two outcome descriptions (Product copy, `ui-ux-spec.md` §AutoByteus texts) | | |
-| `autobyteus-server-ts/docs/modules/extensions.md` | File | Modify | | §Voice Input; the §1 example stays an example | | |
+| `autobyteus-server-ts/docs/modules/extensions.md` | File | Modify | | §Voice Input; §5's load message gains the optional `nodeName`; the §1 example stays an example | | |
 | `docs/privacy/ios-mobile-privacy-policy.md` | File | Modify (after 852) | | REQ-017 text | | |
 | `autobyteus-server-ts/src/**` | | Keep | | unchanged | | |
 

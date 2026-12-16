@@ -116,3 +116,5 @@
   - **F3:** C-4 gains `enter-server` for a node with no build; the Product Team may reword it.
 - **Intended behavior changed:** No requirement changed. The automatic restart keeps 1.0.0's behavior (its worker restarted on the next use).
 - **Remaining:** the Product Team's UI revision (F1 to F5, `server-stopped`), then architecture re-review of SR-005, then the founder's design review.
+- **UI revision 2 (2026-12-16):** the Product Team's revision 2 (branch `design/voice-input-providers-853`, commit `4a890602`) resolves F1 to F5 and adds `server-stopped` and `enter-server`; found consistent. Contract changes it brings: messages never say "this computer" (`ready-here` "on this node"; `preparing` and `checking` drop "Getting ready: "; the refusals and the catalog description say "node"); `enter-server` worded "Enter the address of a transcription server."; the page bridge's load message gains the optional `nodeName`. Design: `extensionPageBridge.ts` and `ExtensionPageFrame.vue` join the Change Scope.
+
