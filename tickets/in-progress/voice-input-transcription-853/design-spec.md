@@ -6,9 +6,9 @@
 - **Approved requirements:** `requirements-doc.md` SR-004, approved by the Solution Designer within the founder's direction (2026-12-15/16), user informed. Reference: this conversation; `solution-revision-record.md`.
 - **Behavior-defining supplements:**
   - `data-contract.md`, validated 29 of 29 (SR-003); SR-004 adds `status.state`/`status.reason`, the messages' wording and three `setProvider` rules, all Voice Input logic verified by its tests;
-  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. Its spec `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853/tickets/in-progress/voice-input-providers-853/`) was found consistent at SR-004 (2026-12-16); the final path is linked here when the Product Team finalizes it.
+  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. Its result, found consistent at SR-004 and finalized 2026-12-16: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`). Normative for the page, the texts and the card rules (TR-014 included).
 - **User approval of the design:** Pending. The Task: "Present the reviewed design to the founder before implementation."
-- **Design status:** Ready for the Product Team's UI work and then architecture review. The page design is the open input (UI section below).
+- **Design status:** Architecture Design Complete (SR-004), with the Product Team's approved UI integrated. Ready for architecture review.
 - **Canonical investigation notes:** `investigation-notes.md` (Source Log; Architecture Investigation Findings).
 - **Authorities read (design reading gate, 2026-12-16):**
   - `references/design-principles.md` (full);
@@ -100,7 +100,7 @@
 - `autobyteus-workspace` (this branch):
   - `autobyteus-web`: the microphone panel's rule, the voice store getter and the Voice Input texts; and, from the Product Team's spec (SR-004):
     - Voice Input's card hides its status line while its settings are open (its page shows the status) or while it is off;
-    - the Extensions list keeps itself current while an extension's settings are open or an extension that is on is not ready, so the card follows the page (pill and microphone buttons);
+    - the Extensions list is read again every 4 s while the Extensions page is open (1 s while an install, update or start runs), so the card follows the page within one read (the UI spec's TR-014: pill, status line and microphone buttons);
     - another node's Extensions page shows `extensions.page.voiceOnThisNode` when that node offers Voice Input (`voiceElsewhere` stays for a node that does not);
     - the microphone panel says when this computer's Voice Input is on but not ready (`extensions.voice.notReadyToTest`);
     - the texts that said the speech model "is starting" (`extensions.voice.firstNote`, `voiceInput.status.slow`) and the two outcome descriptions that name "the worker";
@@ -175,7 +175,7 @@ No project glossary was found in the three repositories. The domain words this d
 | `data-contract.md` | every stored and exchanged shape | REQ-002 to REQ-013, REQ-015 | the design follows it; sections cite C-1 to C-7 | validated (SR-003) |
 | `contract-validation/` | the executable validation | as above | evidence; `serve_http.py` and `voice-input-provider-client.mjs` are throwaway prototypes, not code to copy | evidence |
 | `follow-ups.md` | FU-001, FU-002 | | outside this ticket | open |
-| The Product Team's UI result | the page and texts | REQ-012, REQ-019, UC-001, UC-003, UC-004, UC-009, UC-013 | integrated before review | requested |
+| The Product Team's UI result | the page and texts | REQ-012, REQ-019, UC-001, UC-003, UC-004, UC-009, UC-013 | integrated (SR-004) | approved, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` |
 
 ## Task Design Health Assessment (Mandatory)
 
@@ -548,7 +548,10 @@ Web: ExtensionCard.vue (existing, modified)
 ```text
 Web: extensionsStore (existing, modified)
 - Decides: when the list is re-read. Now: while an install, update or start runs (isBusy).
-  After: also while an extension's page is open or an extension that is on is not ready (every 4 s; isBusy keeps 1 s).
+  After: every 4 s whenever the Extensions page is open; isBusy keeps 1 s. (SR-004 first said "while a page is open or
+  an on extension is not ready"; the Product Team found it misses TR-014, because loading counts as ready and the node's
+  list cannot tell loading from listening. One rule while the page is open is simpler than tracking which pages were opened.)
+  Cost: one list read per 4 s while the owner looks at the page; every status answers from known state within 5 s (C-4).
   Why here: the card follows the page without a page-to-host message; the bridge stays unchanged.
 - Does not own: what any extension's page shows.
 ```
@@ -831,7 +834,7 @@ N/A. The spines and ownership already say it.
 
 ## UI For The Product Team (consistent at SR-004)
 
-**Result:** `ui-ux-spec.md` of `voice-input-providers-853` was found consistent at SR-004. Its "Design needs" 1 to 7 are settled in the contract (C-4's table, C-5's View and `setProvider` rules), the requirements (UC-001, REQ-011, REQ-019) and the web owners above. The page translates `status.reason.code`; a code it does not know shows `message`.
+**Result:** `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`), found consistent at SR-004. Its "Design needs" 1 to 7 are settled in the contract (C-4's table, C-5's View and `setProvider` rules), the requirements (UC-001, REQ-011, REQ-019) and the web owners above. The page translates `status.reason.code`; a code it does not know shows `message`.
 
 The brief as sent (kept for the record):
 - **Voice Input's own page** (`voice-input/ui/index.html`). It talks only to C-5 through the page bridge; it cannot reach the network (contract §5). It must show:

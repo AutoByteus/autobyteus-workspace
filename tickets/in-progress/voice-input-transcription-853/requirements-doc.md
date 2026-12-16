@@ -23,7 +23,7 @@
     - adds to REQ-011: a saved key is never sent to an address of another origin;
     - widens REQ-019 with the card's status line, the note on another node's Extensions page and the microphone panel's not-ready line.
 - **Exact approved requirements baseline:** SR-004 (this document).
-- **Behavior-defining supplements:** `data-contract.md` (validated 29 of 29; SR-004 additions are Voice Input logic, verified by implementation tests). The Product Team's UI/UX spec (`ui-ux-spec.md`, found consistent at SR-004) will be linked when finalized.
+- **Behavior-defining supplements:** `data-contract.md` (validated 29 of 29; SR-004 additions are Voice Input logic, verified by implementation tests). The Product Team's UI/UX spec: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`).
 
 ## Problem And Desired Outcome
 
@@ -175,7 +175,7 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 ## UI, Interaction, And Experience Requirements
 
 - **Applicable:** Yes. The Voice Input settings page (the extension's own page, `voice-input/ui/index.html`, in the owner's desktop window), plus three AutoByteus texts and one rule that name Voice Input: the card description (catalog copy), the Remove text (`extensions.remove.text.voice-input`, which today says "about 2 GB") and where the microphone panel shows (REQ-019). No phone or composer UI change.
-- **Product Design:** requested by the founder (2026-12-16) after the design. The Product Team's spec `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853/tickets/in-progress/voice-input-providers-853/`) was found consistent at SR-004; its final path will be linked here.
+- **Product Design:** requested by the founder (2026-12-16) after the design. The Product Team's spec, found consistent at SR-004: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`).
 - **Wording:** the UI and every message call the thing "a transcription server" (the code keeps `provider`).
 - **Required states:**
   - Voice Input: Off; On with Getting ready, Ready, or Not ready (with the reason).
