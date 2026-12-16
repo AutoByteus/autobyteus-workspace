@@ -45,6 +45,9 @@ describe('phone dictation', () => {
     target.isCurrent.mockReturnValue(true)
     voice = useVoiceInputStore()
   })
+  it('does not offer this computer’s microphone panel on the phone', () => {
+    expect(voice.dictatesOn('embedded-local')).toBe(false)
+  })
   afterEach(async () => {
     await voice.cleanup()
     expect(listeners.size).toBe(0)

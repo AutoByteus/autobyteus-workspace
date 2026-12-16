@@ -1,0 +1,13 @@
+IMP-07 | autobyteus-853 | 2026-12-16 | workspace 835a3afe3a (matching precommit tree) + extensions 13a43e8 (UI unchanged at d143a2f)
+macOS arm64; Node 22.23.1. clean = env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR"
+cd autobyteus-web; clean node /tmp/853-preview.cjs <extensions> <evidence>
+Temporary Playwright headless Chrome preview; all requests intercepted; synthetic stores/device/actions. Vue SFC compiler + TypeScript + Tailwind, real ExtensionsManager, ExtensionCard, VoiceMicrophonePanel, ExtensionPageFrame, page bridge, locales, extension.json, index.html and settings.js under sandbox with local script CSP.
+1280x1000 offer, progress and remote; 390x1080 sharing and Chinese endpoint. [scrollWidth, clientWidth] of #main.
+See IMP-07-ui-*.png for captured cards. No real device, clipboard, owner data or desktop process.
+
+offer [ 640, 640 ] Not ready
+progress [ 640, 640 ] Not ready yet
+sharing [ 296, 296 ] Ready
+endpoint-zh [ 296, 296 ] 就绪
+remote [ 640, 640 ] Not ready
+passed: keyboard, confirmation, reset, invalid address, API key origin, poll preserves edits, remote note, status visibility, no horizontal overflow or page errors

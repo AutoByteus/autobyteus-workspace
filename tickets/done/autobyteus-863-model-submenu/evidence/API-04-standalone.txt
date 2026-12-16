@@ -1,0 +1,29 @@
+API-04 | de53dc798f68 | Wed Dec 16 06:48:35 CET 2026 | Darwin arm64 v22.23.1 pnpm 10.28.2 | env -i PATH=system HOME=/private/tmp/api863.b6REty/home TMPDIR=system GOMAXPROCS=1 UV_THREADPOOL_SIZE=1 nice -n 18 pnpm -C autobyteus-web test:e2e:runtime-switch --output-dir /tmp/api863.b6REty/standalone
+
+> autobyteus@1.5.18-beta.4 test:e2e:runtime-switch /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web
+> node tests/e2e/runtime-switch/runtime-switch-probe.mjs --output-dir /tmp/api863.b6REty/standalone
+
+  · the native agent answered in the chat
+  · the runtime menu of the stopped run offers the other agent runtimes
+  · saved: the server holds the pending switch
+  · the chat shows the marker after the first message
+  · after the reload the chat shows everything and the settings show the new runtime
+RSW-01 Pass
+  · RSW-02: the Antigravity agent answered in the chat
+  · RSW-02: saved, the switch to AutoByteus is pending
+  · RSW-02: one "Agent runtime changed" row live and after the reload, no preface row
+RSW-02 Pass
+exit 0
+Removed temp root verified
+browserErrors []
+cleanup [{'pid': 91536, 'stop': 'SIGTERM'}, {'pid': 91493, 'stop': 'SIGTERM'}, {'removed': '/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/runtime-switch-probe-70oKR4'}]
+RSW01 Pass
+runtimeRows ['autobyteus', 'codex_app_server', 'claude_agent_sdk', 'antigravity_cli', 'grok_build', 'deepseek_harness']
+lockedRuntimeBanner 0
+pending {'runtimeKind': 'antigravity_cli', 'model': 'gemini-3.8-flash-low', 'platformAgentRunId': None, 'pendingFrom': 'autobyteus'}
+liveMarkerCount 1
+markerCount 1
+RSW02 Pass
+pending {'runtimeKind': 'autobyteus', 'model': 'rsw-native:lmstudio@127.0.0.1:62751', 'pendingFrom': 'antigravity_cli'}
+liveMarkerCount 1
+markerCount 1

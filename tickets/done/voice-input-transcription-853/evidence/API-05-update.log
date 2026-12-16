@@ -1,0 +1,58 @@
+API-05 · 16 Dec 2026 Mac arm64 Node 22.23.1 · W 835a3afe3a. X 0b81a63 -> d143a2f; released 0.3.2 APFS test clone -> R 4c984bb. Vitest real ExtensionManager, ed25519 test-signed list on ephemeral loopback. env -i HOME=private HF_HUB_OFFLINE=1 PIP_NO_INDEX=1 MIGRATION_HOME=private pnpm -C autobyteus-server-ts exec vitest run tests/real-release/update-853.test.ts --maxWorkers=1. See API-05-steps.md. Network logs below are the fixture HTTP requests. Empty diagnostic child arrays are inconclusive; lifecycle lines, stamp and weights are independent.
+git diff --name-only v1.5.18-beta.3 HEAD -- autobyteus-server-ts/src/{distribution,extensions,api/rest/extensions.ts,compositions/extensions-composition.ts}
+on 1.0.0 with 2.0.0 offered zh words verified, chars 15
+on failed carry-over: still 1.0.0 zh words verified, chars 15
+on verified 2.0.0; stamp, weights inode/mtime/size unchanged; requests [ '/list', '/list.sig', '/2.0.0', '/manifest', '/bundle' ] child commands []
+on 2.0.0 built-in unshared zh words verified, chars 15
+off verified 2.0.0; stamp, weights inode/mtime/size unchanged; requests [ '/list', '/list.sig', '/2.0.0', '/manifest', '/bundle' ] child commands []
+off 2.0.0 built-in unshared zh words verified, chars 15
+arm context fresh install: enter-server, no runtime, requests [ '/list', '/list.sig', '/list', '/list.sig', '/2.0.0' ]
+      Tests  1 passed (1)
+on host log
+2026-12-16T11:01:50.039Z install: voice-input 1.0.0 from http://127.0.0.1:56876/1.0.0
+2026-12-16T11:01:50.048Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-16T11:01:50.056Z install: runtime 0.3.2 and model whisper-small-mlx already here; kept
+2026-12-16T11:01:50.057Z install: voice-input 1.0.0 installed and turned on
+2026-12-16T11:01:50.065Z start: starting
+2026-12-16T11:01:50.067Z worker starting (mlx, runtime 0.3.2)
+2026-12-16T11:02:13.794Z worker ready (mlx)
+2026-12-16T11:02:13.794Z start: started
+2026-12-16T11:02:13.858Z settings: language zh
+2026-12-16T11:02:14.087Z worker stopped
+2026-12-16T11:02:14.108Z update: to 2.0.0 from http://127.0.0.1:56876/2.0.0
+2026-12-16T11:02:14.115Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-16T11:02:14.137Z update to 2.0.0 failed: The runtime download does not match its checksum.
+2026-12-16T11:02:14.145Z start: starting
+2026-12-16T11:02:14.146Z worker starting (mlx, runtime 0.3.2)
+2026-12-16T11:02:15.494Z worker ready (mlx)
+2026-12-16T11:02:15.494Z start: started
+2026-12-16T11:02:15.740Z worker stopped
+2026-12-16T11:02:15.757Z update: to 2.0.0 from http://127.0.0.1:56876/2.0.0
+2026-12-16T11:02:15.762Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-16T11:02:15.786Z update: voice-input 2.0.0 installed
+2026-12-16T11:02:15.798Z start: starting
+2026-12-16T11:02:15.800Z start: started
+off host log
+2026-12-16T11:02:17.726Z install: voice-input 1.0.0 from http://127.0.0.1:56876/1.0.0
+2026-12-16T11:02:17.730Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-16T11:02:17.737Z install: runtime 0.3.2 and model whisper-small-mlx already here; kept
+2026-12-16T11:02:17.738Z install: voice-input 1.0.0 installed and turned on
+2026-12-16T11:02:17.744Z start: starting
+2026-12-16T11:02:17.745Z worker starting (mlx, runtime 0.3.2)
+2026-12-16T11:02:40.254Z worker ready (mlx)
+2026-12-16T11:02:40.254Z start: started
+2026-12-16T11:02:40.329Z settings: language zh
+2026-12-16T11:02:40.334Z turned off
+2026-12-16T11:02:40.334Z worker stopped
+2026-12-16T11:02:40.360Z update: to 2.0.0 from http://127.0.0.1:56876/2.0.0
+2026-12-16T11:02:40.366Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-16T11:02:40.388Z update: voice-input 2.0.0 installed
+2026-12-16T11:02:40.478Z turned on
+2026-12-16T11:02:40.478Z start: starting
+2026-12-16T11:02:40.480Z start: started
+arm host log
+2026-12-16T11:02:42.300Z install: voice-input 2.0.0 from http://127.0.0.1:56876/2.0.0
+2026-12-16T11:02:42.304Z package verified: its SHA-256 matches the signed list of extensions
+2026-12-16T11:02:42.315Z install: voice-input 2.0.0 installed and turned on
+2026-12-16T11:02:42.325Z start: starting
+2026-12-16T11:02:42.326Z start: started

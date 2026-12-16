@@ -1,0 +1,9 @@
+2026-12-16T07:24:34.2156210Z UPLOAD FAILED with 2 errors
+2026-12-16T07:24:34.2185430Z       code : 90186
+2026-12-16T07:24:34.2187010Z       description : Invalid Pre-Release Train. The train version '1.5.18' is closed for new build submissions
+2026-12-16T07:24:34.2188560Z    iris-code : 90186
+2026-12-16T07:24:34.2218800Z       code : 90062
+2026-12-16T07:24:34.2221210Z       description : This bundle is invalid. The value for key CFBundleShortVersionString [1.5.18] in the Info.plist file must contain a higher version than that of the previously approved version [1.5.18]. Please find more information about CFBundleShortVersionString at https://developer.apple.com/documentation/bundleresources/information_property_list/cfbundleshortversionstring
+2026-12-16T07:24:34.2223370Z    iris-code : 90062
+2026-12-16T07:24:34.2461410Z ##[error]Process completed with exit code 1.
+2026-12-16T07:24:34.2759470Z   echo "iOS marketing/build: \`1.5.18 (406)\`"

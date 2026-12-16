@@ -1,0 +1,62 @@
+IMP-01-red | 125c5f97950c + uncommitted spec only | 2026-12-16T06:27:19+01:00 | Darwin arm64 v22.23.1
+pnpm -C autobyteus-web test:nuxt components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts --run --maxWorkers=1
+
+> autobyteus@1.5.18-beta.4 test:nuxt /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web
+> cross-env NUXT_TEST=true vitest components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts --run --maxWorkers=1
+
+isElectronBuild false
+[Electron Module] Skipping electron module setup: BUILD_TARGET is not electron
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+
+ RUN  v3.2.7 /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web
+
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/applicationsPageStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/agentTeamContextsStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "getters", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/agentSelectionStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/serverStore.ts" is used
+Duplicated imports "actions", the one from "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/agentRunStore.ts" has been ignored and "/Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-863-model-submenu/autobyteus-web/stores/semanticMemoryFolderStore.ts" is used
+stderr | components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stdout | components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts
+serverStore: Initializing server config
+serverStore: Not in Electron environment. Skipping server initialization.
+
+ ❯ components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts (2 tests | 2 failed) 38ms
+   × desktop settings model menu > opens models in place and applies only a choice (focused Team member) 29ms
+     → expected true to be false // Object.is equality
+   × desktop settings model menu > opens models in place and applies only a choice (root Agent) 9ms
+     → expected true to be false // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts > desktop settings model menu > opens models in place and applies only a choice (focused Team member)
+ FAIL  components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts > desktop settings model menu > opens models in place and applies only a choice (root Agent)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts:55:68
+     53|     card.get(runtime).element.parentElement!.dispatchEvent(new MouseEv…
+     54|     await nextTick()
+     55|     expect(card.find('[data-test="chat-model-submenu"]').exists()).toB…
+       |                                                                    ^
+     56|     await card.get(runtime).trigger('click')
+     57|     const back = card.get(menu).get('[data-test="chat-model-drill-back…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  06:27:23
+   Duration  9.44s (transform 4.50s, setup 8.70s, collect 187ms, tests 38ms, environment 209ms, prepare 140ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1

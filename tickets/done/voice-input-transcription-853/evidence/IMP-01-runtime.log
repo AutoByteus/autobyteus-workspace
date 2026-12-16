@@ -1,0 +1,136 @@
+IMP-01 | autobyteus-853 | 2026-12-16 | runtime 4c984bb
+macOS arm64; Node 22.23.1. clean = env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR"
+git diff --exit-code v0.3.2 -- runtime/requirements-*.txt
+For /usr/bin/python3, python3.11, /opt/homebrew/bin/python3: clean <python> -B -m unittest discover -s tests -v
+clean node --test tests/*.test.mjs
+Build darwin arm64 with scripts/build-runtime.sh into temporary dist; extract; APFS copy the supplied test venv.
+Live: env -i HOME=<temporary> PATH=/usr/bin:/bin HF_HUB_OFFLINE=1 AUTOBYTEUS_VOICE_INPUT_PYTHON=<python3.11 path>.
+runtime/bin/voice-input-worker serve-http --backend mlx --model-path <test model> --host 127.0.0.1 --port 0
+Keep stdin piped. Read listening, GET /v1/models, POST multipart en16.wav then zh16.wav with language to /v1/audio/transcriptions; close stdin. Columns: case, response code, transcript length, language.
+Separately: same offline venv, instantiate TranscriptionService with a real MLX backend + injected timer. Fire idle, assert ModelHolder.model is None, submit en16 PCM, assert model and nonempty result. No transcript retained.
+
+4c984bb fix(853): unwind the HTTP listener normally on parent EOF
+requirements unchanged
+Python 3.9.6
+test_os_releases_lock_on_kill (test_prepare_guard.GuardTests) ... ok
+test_second_waits_then_stdin_eof_reaps_child (test_prepare_guard.GuardTests) ... ok
+test_listening_after_warm_up_then_exit_on_pipe_eof (test_transcription_server.LaunchTests) ... ok
+test_key_on_loopback_and_metadata_only_on_remote (test_transcription_server.ServerTests) ... ok
+test_limits_before_recognition (test_transcription_server.ServerTests) ... ok
+test_idle_only_after_last_request_and_reload (test_transcription_service.ServiceTests) ... ok
+test_one_active_four_wait_fifo_and_release_on_error (test_transcription_service.ServiceTests) ... ok
+test_faster_whisper_load_builds_the_model_and_decodes_the_clip_without_voice_detection (test_voice_input_worker.BackendLoadTests) ... ok
+test_mlx_load_transcribes_the_clip_through_the_public_call_and_requests_reuse_it (test_voice_input_worker.BackendLoadTests) ... ok
+test_empty_payload_is_zero_and_a_partial_trailing_sample_is_ignored (test_voice_input_worker.LoudnessTests) ... ok
+test_equals_the_audioop_values_of_rt010 (test_voice_input_worker.LoudnessTests) ... ok
+test_three_byte_samples (test_voice_input_worker.LoudnessTests) ... ok
+test_missing_model_folder_gives_no_stdout_one_stderr_line_and_exit_1 (test_voice_input_worker.StartFailureProcessTests) ... ok
+test_is_probable_no_speech_accepts_non_silent_audio (test_voice_input_worker.VoiceInputWorkerTests) ... ok
+test_is_probable_no_speech_detects_silence (test_voice_input_worker.VoiceInputWorkerTests) ... ok
+test_normalize_language_mode (test_voice_input_worker.VoiceInputWorkerTests) ... ok
+test_prepare_model_install_downloads_into_model_directory (test_voice_input_worker.VoiceInputWorkerTests) ... ok
+test_failed_load_writes_no_ready_one_stderr_line_and_exits_1 (test_voice_input_worker.WorkerStartTests) ... ok
+test_known_urllib3_openssl_warning_stays_off_stderr (test_voice_input_worker.WorkerStartTests) ... ok
+test_missing_model_folder_is_a_start_failure_with_its_own_reason (test_voice_input_worker.WorkerStartTests) ... ok
+test_serves_requests_after_ready_with_unchanged_replies (test_voice_input_worker.WorkerStartTests) ... ok
+test_warm_up_clip_is_a_one_second_non_silent_wav_removed_after_the_start (test_voice_input_worker.WorkerStartTests) ... ok
+test_writes_ready_only_after_load_returned (test_voice_input_worker.WorkerStartTests) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.329s
+
+OK
+Python 3.11.15
+test_os_releases_lock_on_kill (test_prepare_guard.GuardTests.test_os_releases_lock_on_kill) ... ok
+test_second_waits_then_stdin_eof_reaps_child (test_prepare_guard.GuardTests.test_second_waits_then_stdin_eof_reaps_child) ... ok
+test_listening_after_warm_up_then_exit_on_pipe_eof (test_transcription_server.LaunchTests.test_listening_after_warm_up_then_exit_on_pipe_eof) ... ok
+test_key_on_loopback_and_metadata_only_on_remote (test_transcription_server.ServerTests.test_key_on_loopback_and_metadata_only_on_remote) ... ok
+test_limits_before_recognition (test_transcription_server.ServerTests.test_limits_before_recognition) ... ok
+test_idle_only_after_last_request_and_reload (test_transcription_service.ServiceTests.test_idle_only_after_last_request_and_reload) ... ok
+test_one_active_four_wait_fifo_and_release_on_error (test_transcription_service.ServiceTests.test_one_active_four_wait_fifo_and_release_on_error) ... ok
+test_faster_whisper_load_builds_the_model_and_decodes_the_clip_without_voice_detection (test_voice_input_worker.BackendLoadTests.test_faster_whisper_load_builds_the_model_and_decodes_the_clip_without_voice_detection) ... ok
+test_mlx_load_transcribes_the_clip_through_the_public_call_and_requests_reuse_it (test_voice_input_worker.BackendLoadTests.test_mlx_load_transcribes_the_clip_through_the_public_call_and_requests_reuse_it) ... ok
+test_empty_payload_is_zero_and_a_partial_trailing_sample_is_ignored (test_voice_input_worker.LoudnessTests.test_empty_payload_is_zero_and_a_partial_trailing_sample_is_ignored) ... ok
+test_equals_the_audioop_values_of_rt010 (test_voice_input_worker.LoudnessTests.test_equals_the_audioop_values_of_rt010) ... ok
+test_three_byte_samples (test_voice_input_worker.LoudnessTests.test_three_byte_samples) ... ok
+test_missing_model_folder_gives_no_stdout_one_stderr_line_and_exit_1 (test_voice_input_worker.StartFailureProcessTests.test_missing_model_folder_gives_no_stdout_one_stderr_line_and_exit_1) ... ok
+test_is_probable_no_speech_accepts_non_silent_audio (test_voice_input_worker.VoiceInputWorkerTests.test_is_probable_no_speech_accepts_non_silent_audio) ... ok
+test_is_probable_no_speech_detects_silence (test_voice_input_worker.VoiceInputWorkerTests.test_is_probable_no_speech_detects_silence) ... ok
+test_normalize_language_mode (test_voice_input_worker.VoiceInputWorkerTests.test_normalize_language_mode) ... ok
+test_prepare_model_install_downloads_into_model_directory (test_voice_input_worker.VoiceInputWorkerTests.test_prepare_model_install_downloads_into_model_directory) ... ok
+test_failed_load_writes_no_ready_one_stderr_line_and_exits_1 (test_voice_input_worker.WorkerStartTests.test_failed_load_writes_no_ready_one_stderr_line_and_exits_1) ... ok
+test_known_urllib3_openssl_warning_stays_off_stderr (test_voice_input_worker.WorkerStartTests.test_known_urllib3_openssl_warning_stays_off_stderr) ... ok
+test_missing_model_folder_is_a_start_failure_with_its_own_reason (test_voice_input_worker.WorkerStartTests.test_missing_model_folder_is_a_start_failure_with_its_own_reason) ... ok
+test_serves_requests_after_ready_with_unchanged_replies (test_voice_input_worker.WorkerStartTests.test_serves_requests_after_ready_with_unchanged_replies) ... ok
+test_warm_up_clip_is_a_one_second_non_silent_wav_removed_after_the_start (test_voice_input_worker.WorkerStartTests.test_warm_up_clip_is_a_one_second_non_silent_wav_removed_after_the_start) ... ok
+test_writes_ready_only_after_load_returned (test_voice_input_worker.WorkerStartTests.test_writes_ready_only_after_load_returned) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.235s
+
+OK
+Python 3.14.2
+test_os_releases_lock_on_kill (test_prepare_guard.GuardTests.test_os_releases_lock_on_kill) ... ok
+test_second_waits_then_stdin_eof_reaps_child (test_prepare_guard.GuardTests.test_second_waits_then_stdin_eof_reaps_child) ... ok
+test_listening_after_warm_up_then_exit_on_pipe_eof (test_transcription_server.LaunchTests.test_listening_after_warm_up_then_exit_on_pipe_eof) ... ok
+test_key_on_loopback_and_metadata_only_on_remote (test_transcription_server.ServerTests.test_key_on_loopback_and_metadata_only_on_remote) ... ok
+test_limits_before_recognition (test_transcription_server.ServerTests.test_limits_before_recognition) ... ok
+test_idle_only_after_last_request_and_reload (test_transcription_service.ServiceTests.test_idle_only_after_last_request_and_reload) ... ok
+test_one_active_four_wait_fifo_and_release_on_error (test_transcription_service.ServiceTests.test_one_active_four_wait_fifo_and_release_on_error) ... ok
+test_faster_whisper_load_builds_the_model_and_decodes_the_clip_without_voice_detection (test_voice_input_worker.BackendLoadTests.test_faster_whisper_load_builds_the_model_and_decodes_the_clip_without_voice_detection) ... ok
+test_mlx_load_transcribes_the_clip_through_the_public_call_and_requests_reuse_it (test_voice_input_worker.BackendLoadTests.test_mlx_load_transcribes_the_clip_through_the_public_call_and_requests_reuse_it) ... ok
+test_empty_payload_is_zero_and_a_partial_trailing_sample_is_ignored (test_voice_input_worker.LoudnessTests.test_empty_payload_is_zero_and_a_partial_trailing_sample_is_ignored) ... ok
+test_equals_the_audioop_values_of_rt010 (test_voice_input_worker.LoudnessTests.test_equals_the_audioop_values_of_rt010) ... ok
+test_three_byte_samples (test_voice_input_worker.LoudnessTests.test_three_byte_samples) ... ok
+test_missing_model_folder_gives_no_stdout_one_stderr_line_and_exit_1 (test_voice_input_worker.StartFailureProcessTests.test_missing_model_folder_gives_no_stdout_one_stderr_line_and_exit_1) ... ok
+test_is_probable_no_speech_accepts_non_silent_audio (test_voice_input_worker.VoiceInputWorkerTests.test_is_probable_no_speech_accepts_non_silent_audio) ... ok
+test_is_probable_no_speech_detects_silence (test_voice_input_worker.VoiceInputWorkerTests.test_is_probable_no_speech_detects_silence) ... ok
+test_normalize_language_mode (test_voice_input_worker.VoiceInputWorkerTests.test_normalize_language_mode) ... ok
+test_prepare_model_install_downloads_into_model_directory (test_voice_input_worker.VoiceInputWorkerTests.test_prepare_model_install_downloads_into_model_directory) ... ok
+test_failed_load_writes_no_ready_one_stderr_line_and_exits_1 (test_voice_input_worker.WorkerStartTests.test_failed_load_writes_no_ready_one_stderr_line_and_exits_1) ... ok
+test_known_urllib3_openssl_warning_stays_off_stderr (test_voice_input_worker.WorkerStartTests.test_known_urllib3_openssl_warning_stays_off_stderr) ... ok
+test_missing_model_folder_is_a_start_failure_with_its_own_reason (test_voice_input_worker.WorkerStartTests.test_missing_model_folder_is_a_start_failure_with_its_own_reason) ... ok
+test_serves_requests_after_ready_with_unchanged_replies (test_voice_input_worker.WorkerStartTests.test_serves_requests_after_ready_with_unchanged_replies) ... ok
+test_warm_up_clip_is_a_one_second_non_silent_wav_removed_after_the_start (test_voice_input_worker.WorkerStartTests.test_warm_up_clip_is_a_one_second_non_silent_wav_removed_after_the_start) ... ok
+test_writes_ready_only_after_load_returned (test_voice_input_worker.WorkerStartTests.test_writes_ready_only_after_load_returned) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.356s
+
+OK
+TAP version 13
+# Subtest: build-runtime packages the runtime launcher bundle for darwin arm64
+ok 1 - build-runtime packages the runtime launcher bundle for darwin arm64
+  ---
+  duration_ms: 154.369167
+  type: 'test'
+  ...
+# Subtest: generate-manifest emits lightweight release bundle metadata
+ok 2 - generate-manifest emits lightweight release bundle metadata
+  ---
+  duration_ms: 39.719334
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199.798625
+Packaging voice runtime
+Platform: darwin
+Arch: arm64
+Runtime version: 0.4.0
+Entrypoint: bin/voice-input-worker
+Runtime bundle written to:
+  /tmp/853-local.2eaL51/voice-input-runtime-darwin-arm64.tar.gz
+{'type': 'listening', 'port': 65116}
+models 200 0 None
+en 200 57 en
+zh 200 15 zh
+exit on EOF: 0
+MLX bytes active before/after injected idle: 483971822 67150
+reload OK, characters: 57

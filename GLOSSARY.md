@@ -558,8 +558,8 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 ## Extensions
 
 - **Extension:** an optional capability of a node, packaged and signed by AutoByteus: its description
-  (`extension.json`), its server part, its page, and the programs it downloads (Voice Input: the voice runtime
-  and its speech model). Every node has one Extension Manager; a node works fully with none installed. Not an
+  (`extension.json`), its server part, its page, and the programs it downloads (Voice Input: the runtime
+  and speech model for Built-in). Every node has one Extension Manager; a node works fully with none installed. Not an
   **integration**: an integration lets agents use an outside service and is imported content (a skill plus
   authentication, never app code, from any repository); an extension adds a capability to the node itself, runs
   code on it, and comes only from AutoByteus's signed catalog. See
@@ -568,7 +568,7 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
   (`extensions-catalog.json` and its `.sig`, the fixed release `catalog` of `AutoByteus/autobyteus-extensions`).
   Each entry is an `extension.json` plus `packageUrl` and `sha256`. A node installs only what this list holds.
 - **Offered on:** where an extension is listed: `desktop-node` (only the desktop app's own node, used by every
-  window: Voice Input) or `every-node`.
+  window) or `every-node` (Voice Input 2.0).
 - **Server part:** an extension's `server/index.mjs`, which the node loads and calls (install, start, status,
   stop, actions). It opens no port; the node routes every call.
 - **Action:** one named operation of a server part, called by AutoByteus (Voice Input's `transcribe`) or by the

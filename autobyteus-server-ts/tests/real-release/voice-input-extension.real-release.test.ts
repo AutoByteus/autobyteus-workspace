@@ -1,24 +1,27 @@
 /**
- * AC-002 real-release check (opt-in): Voice Input installed through a signed catalog by the real Extension Manager, with
- * the real package, the real voice runtime 0.3.2 download and its speech model, then dictation through the node's
+ * Provider real-release check (opt-in): Voice Input installed through a signed catalog by the real Extension Manager, with
+ * the real package, the real voice runtime 0.4.0 download and its speech model after explicit selection, then dictation through the node's
  * dictation route behind the real node access gate: English, Chinese and silence at the desktop's 48 kHz with an owner
  * credential, and (autobyteus-848 Step 1 gate) English at the phone apps' 16 kHz with a phone credential, after the
  * phone reads `available`. Also the page route: the packaged page is served with the sandbox CSP.
  *
  *   AUTOBYTEUS_VOICE_INPUT_REAL_E2E=1 pnpm -C autobyteus-server-ts test:voice-input-real-release
  *
- * The catalog is AutoByteus's published one, or (before the first release) a development catalog set by
- * AUTOBYTEUS_EXTENSIONS_CATALOG_URL / AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY. macOS only (the clips come from `say`
+ * The catalog is AutoByteus's published one, or a development catalog set by
+ * AUTOBYTEUS_EXTENSIONS_CATALOG_URL / AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY.
+ * For a candidate runtime use AUTOBYTEUS_TEST_VOICE_INPUT_MANIFEST_URL. macOS only (the clips come from `say`
  * and `ffmpeg`); downloads about 2 GB into a temporary folder, which is removed afterwards. Nothing under ~/.autobyteus
  * is used: the extensions folder and the speech model cache are temporary.
  */
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
+import { createServer } from "node:http";
+import { setTimeout as delay } from "node:timers/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import fastify from "fastify";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { registerExtensionRoutes } from "../../src/api/rest/extensions.js";
 import { readExtensionCatalogSource } from "../../src/extensions/catalog/extension-catalog-source.js";
 import { thisPlatform } from "../../src/extensions/domain/extension-description.js";
@@ -65,36 +68,70 @@ const silence = async (dir: string): Promise<Buffer> => {
   return fs.readFile(wav);
 };
 
-describe.skipIf(!enabled)("Voice Input real release (AC-002)", () => {
+describe.skipIf(!enabled)("Voice Input real release", () => {
   let root: string;
   let manager: ExtensionManager;
+  let app: Awaited<ReturnType<typeof gatedRoutesApp>>;
 
   afterAll(async () => {
+    await app?.close();
     await manager?.stopAll();
+    vi.unstubAllEnvs();
     if (root) await fs.rm(root, { recursive: true, force: true });
   });
 
-  it("installs from the signed catalog, ends On and ready, and dictates through the dictation route", async () => {
+  it("installs unconfigured, dictates after built-in selection, and tracks endpoint health for phones", async () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "voice-input-real-release-"));
-    process.env.HF_HOME = path.join(root, "huggingface");
+    vi.stubEnv("HF_HOME", path.join(root, "huggingface"));
+    const manifest = process.env.AUTOBYTEUS_TEST_VOICE_INPUT_MANIFEST_URL;
+    if (manifest) vi.stubEnv("AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL", manifest);
     manager = composeExtensions({
       dataDir: path.join(root, "server-data"), platform: thisPlatform(), isDesktopNode: true,
       catalogSource: readExtensionCatalogSource(), fetch: globalThis.fetch,
     });
-    const app = await gatedRoutesApp(manager);
+    app = await gatedRoutesApp(manager);
     const item = async () => (await manager.list({ refreshCatalog: false })).extensions.find((entry) => entry.id === "voice-input");
 
     const listed = await manager.list({ refreshCatalog: true });
     expect(listed.catalog).toBe("verified");
     expect(listed.extensions.find((entry) => entry.id === "voice-input")).toMatchObject({ state: "notInstalled" });
 
-    const started = Date.now();
+    const action = (name: string, payload = {}, headers = owner) =>
+      app.inject({ method: "POST", url: "/rest/extensions/voice-input/actions/" + name, headers, payload });
+    const settings = async () => {
+      const result = await action("getSettings");
+      expect(result.statusCode).toBe(200);
+      return result.json().output;
+    };
+    const availability = async (available: boolean) => {
+      const result = await app.inject({ method: "GET", url: "/rest/voice-input", headers: phone });
+      expect([result.statusCode, result.json()]).toEqual([200, { available }]);
+    };
+    const waitForProvider = async (timeout: number) => {
+      const deadline = Date.now() + timeout;
+      let view = await settings();
+      while (view.status.state === "gettingReady" && Date.now() < deadline) {
+        await delay(500);
+        view = await settings();
+      }
+      return view;
+    };
+
     await manager.install("voice-input");
-    while ((await item())?.state === "installing") await new Promise((resolve) => setTimeout(resolve, 1000));
-    expect(await item()).toMatchObject({ state: "installed", enabled: true });
-    while ((await item())?.starting) await new Promise((resolve) => setTimeout(resolve, 500));
-    console.info(`[voice-input real release] installed and ready in ${Math.round((Date.now() - started) / 1000)} s`);
-    expect(await item()).toMatchObject({ state: "installed", enabled: true, ready: true, message: "Ready." });
+    await vi.waitFor(async () => {
+      const installed = await item();
+      expect(installed).toMatchObject({ state: "installed", enabled: true });
+      expect(installed?.starting).toBeFalsy();
+    }, { timeout: 60_000, interval: 500 });
+    expect(await settings()).toMatchObject({
+      provider: null, builtIn: { prepared: null }, status: { reason: { code: "none-chosen" } },
+    });
+    await availability(false);
+    expect((await action("setProvider", { kind: "built-in" }, phone)).statusCode).toBe(403);
+    expect((await action("setProvider", { kind: "built-in" })).statusCode).toBe(200);
+    expect(await waitForProvider(25 * 60_000)).toMatchObject({
+      status: { state: "ready" }, builtIn: { prepared: { runtimeVersion: "0.4.0" } },
+    });
 
     const page = await app.inject({ method: "GET", url: "/rest/extensions/voice-input/ui/index.html", headers: { ...owner, host: "127.0.0.1:29695" } });
     expect(page.statusCode).toBe(200);
@@ -103,20 +140,20 @@ describe.skipIf(!enabled)("Voice Input real release (AC-002)", () => {
     const clips = await fs.mkdtemp(path.join(root, "clips-"));
     const transcribe = async (bytes: Buffer, credential: Record<string, string> = owner) => {
       const answer = await app.inject({ method: "POST", url: "/rest/voice-input/transcribe", headers: { ...credential, "content-type": "audio/wav" }, payload: bytes });
-      expect(answer.statusCode, answer.body).toBe(200);
+      expect(answer.statusCode).toBe(200);
       return answer.json().output as { text: string; noSpeech: boolean; detectedLanguage: string | null };
     };
-    const setLanguage = (language: string) => app.inject({ method: "POST", url: "/rest/extensions/voice-input/actions/setLanguage", headers: owner, payload: { language } });
+    const setLanguage = async (language: string) => {
+      expect((await action("setLanguage", { language })).statusCode).toBe(200);
+    };
 
     await setLanguage("en");
     const english = await transcribe(await speech(clips, "Please summarize the meeting notes.", "en_"));
     expect(english.text.toLowerCase()).toContain("meeting");
     // autobyteus-848 Step 1 gate: the phone reads N-1, then dictates a 16 kHz recording through N-2.
-    const available = await app.inject({ method: "GET", url: "/rest/voice-input", headers: phone });
-    expect([available.statusCode, available.json()]).toEqual([200, { available: true }]);
+    await availability(true);
     const phoneClip = await speech(clips, "Please summarize the meeting notes.", "en_", 16_000);
     const phoneEnglish = await transcribe(phoneClip, phone);
-    console.info(`[voice-input real release] 16 kHz phone clip (${phoneClip.length} bytes): ${JSON.stringify(phoneEnglish)}`);
     expect(phoneEnglish.text.toLowerCase()).toContain("meeting");
     expect(phoneEnglish.noSpeech).toBe(false);
     await setLanguage("zh");
@@ -125,8 +162,50 @@ describe.skipIf(!enabled)("Voice Input real release (AC-002)", () => {
     await setLanguage("auto");
     expect(await transcribe(await silence(clips))).toMatchObject({ noSpeech: true, text: "" });
 
+    // Fail an in-flight phone upload after a healthy N-1; no fallback to the prepared model.
+    let mode: "ready" | "refuse" | "hang" = "ready";
+    let posts = 0;
+    const endpoint = createServer((req, res) => {
+      req.resume();
+      if (req.url === "/v1/audio/transcriptions") posts++;
+      req.on("end", () => {
+        if (mode !== "hang") res.writeHead(mode === "ready" ? 200 : 401).end("{}");
+      });
+    });
+    await new Promise<void>((resolve, reject) => endpoint.once("error", reject).listen(0, "127.0.0.1", resolve));
+    try {
+      const address = endpoint.address();
+      if (!address || typeof address === "string") throw new Error("Missing test endpoint");
+      const provider = { kind: "endpoint", url: "http://127.0.0.1:" + address.port };
+      expect((await action("setProvider", provider)).statusCode).toBe(200);
+      expect((await waitForProvider(10_000)).status.state).toBe("ready");
+      await availability(true);
+      mode = "refuse";
+      const refusal = await app.inject({
+        method: "POST", url: "/rest/voice-input/transcribe", headers: { ...phone, "content-type": "audio/wav" }, payload: phoneClip,
+      });
+      expect(refusal.statusCode).toBe(500);
+      expect(refusal.json()).toMatchObject({ code: "ACTION_FAILED", message: expect.stringMatching(/refused the key/i) });
+      expect(posts).toBe(1);
+      await availability(false);
+      expect(await settings()).toMatchObject({ provider, status: { reason: { code: "key-refused" } } });
+
+      // Exercise the real 30 s freshness interval and probe timeout, not a second setProvider.
+      mode = "hang";
+      await delay(31_000);
+      const start = Date.now();
+      await availability(false);
+      expect(Date.now() - start).toBeLessThan(5000);
+      expect(await settings()).toMatchObject({ provider, status: { reason: { code: "unreachable" } } });
+      mode = "ready";
+      await delay(31_000);
+      await availability(true);
+    } finally {
+      endpoint.close();
+      endpoint.closeAllConnections();
+    }
     await manager.remove("voice-input");
     expect(await item()).toMatchObject({ state: "notInstalled" });
-    await app.close();
+    await availability(false);
   }, 30 * 60_000);
 });

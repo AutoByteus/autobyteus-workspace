@@ -1,0 +1,7 @@
+AgentFactory (Singleton) initialized.
+darwin arm64 fresh catalog 2.0.1 state notInstalled update null
+installed 2.0.1 enabled true ready false update none
+language auto
+Verified English fallback and both installed labels
+PASS fresh
+manager stopped

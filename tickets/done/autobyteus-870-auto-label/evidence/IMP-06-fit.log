@@ -1,0 +1,25 @@
+Check: IMP-06
+Steps: Compare the English closing parenthesis at native 240px and a 260px diagnostic override; fresh frame per locale, 3x scale, actual packaged UI.
+Commit: 0a3b2d66bbf5c51baa74f913222a9025029fc1bf
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:54:30
+
+Chrome 159.0.8154.107
+Before locale message: Auto (detects the language)
+644px preview {"locale":"en","focused":true,"width":211,"content":165,"text":180.359375,"label":"Auto (detects the language)"}
+Closed preview
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(metrics.focused && metrics.width===240 && metrics.content>metrics.text)
+
+    at preview (/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-870-impl.bVh0gGBw/fit.cjs:63:14)
+    at runNextTicks (node:internal/process/task_queues:64:5)
+    at process.processImmediate (node:internal/timers:452:9)
+    at process.callbackTrampoline (node:internal/async_hooks:130:17) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

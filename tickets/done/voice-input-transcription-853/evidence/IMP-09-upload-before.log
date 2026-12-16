@@ -1,0 +1,35 @@
+IMP-09 | autobyteus-853 IR-002 | 2026-12-16 | macOS arm64; Node 22.23.1
+clean = env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR"
+R 4c984bb before production edits. New regression test only (401 and 404; 400 added later). Expected red.
+clean python3.11 -B -m unittest discover -s tests -p test_transcription_server.py -k refused_upload -v
+Real loopback socket. Send headers and 1 KiB of a ten-second synthetic form, allow time for header processing, send the rest in 8 KiB chunks. Old handler returned without consuming it.
+
+4c984bb
+test_refused_upload_gets_http_error_not_connection_reset (test_transcription_server.ServerTests.test_refused_upload_gets_http_error_not_connection_reset) ...
+  test_refused_upload_gets_http_error_not_connection_reset (test_transcription_server.ServerTests.test_refused_upload_gets_http_error_not_connection_reset) (status=401) ... ERROR
+  test_refused_upload_gets_http_error_not_connection_reset (test_transcription_server.ServerTests.test_refused_upload_gets_http_error_not_connection_reset) (status=404) ... ERROR
+
+======================================================================
+ERROR: test_refused_upload_gets_http_error_not_connection_reset (test_transcription_server.ServerTests.test_refused_upload_gets_http_error_not_connection_reset) (status=401)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853-runtime/tests/test_transcription_server.py", line 86, in test_refused_upload_gets_http_error_not_connection_reset
+    client.send(body[offset:offset + 8192])
+  File "/Users/normy/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/http/client.py", line 1039, in send
+    self.sock.sendall(data)
+BrokenPipeError: [Errno 32] Broken pipe
+
+======================================================================
+ERROR: test_refused_upload_gets_http_error_not_connection_reset (test_transcription_server.ServerTests.test_refused_upload_gets_http_error_not_connection_reset) (status=404)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853-runtime/tests/test_transcription_server.py", line 86, in test_refused_upload_gets_http_error_not_connection_reset
+    client.send(body[offset:offset + 8192])
+  File "/Users/normy/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/http/client.py", line 1039, in send
+    self.sock.sendall(data)
+ConnectionResetError: [Errno 54] Connection reset by peer
+
+----------------------------------------------------------------------
+Ran 1 test in 0.048s
+
+FAILED (errors=2)

@@ -1,0 +1,262 @@
+# API-14 / AC-020 Docker Desktop arm64, W 1d5f300b54, X 58bf77b R b017a89. 2026-12-16. Private test state only. docker buildx build --builder default --platform linux/arm64 --load --pull=false --progress=plain --label org.autobyteus.test=ab-e2e853-ejo9rs -t local/autobyteus-e2e853:ejo9rs -f autobyteus-server-ts/docker/Dockerfile.monorepo . (git archive of ticket Docker inputs, isolated client config)
+#0 building with "default" instance using docker driver
+#38 29.96 Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+#40 42.07 The /mobile build holds no demo code.
+#40 42.07 Mobile web assets written to /app/autobyteus-web/dist-mobile/public
+#47 [runtime  8/17] COPY --from=server-package / /opt/autobyteus/server-package
+#57 exporting manifest list sha256:4a0c0baac7163ae6cbb55b36e7110944621235701008c91f42ff3c476a81a986 done
+#57 unpacking to docker.io/local/autobyteus-e2e853:ejo9rs 17.0s done
+#57 DONE 56.9s
+test-signed catalog voice-input 2.0.0 f5a72c84946bc9034e48679b32af4372e6ca9c05d1fdf064bd612e5bac5b5fe4
+own instance: /ab-e2e853-ejo9rs running sha256:4a0c0baac7163ae6cbb55b36e7110944621235701008c91f42ff3c476a81a986
+linux-arm64 v22.23.5
+mobile-web/index.html SHA256: 691c06afd8424c7467a6cb92880872ad706a3642adaee78e5d0d12efe01084f4
+Docker signed catalog verified linux-arm64 2.0.0 notInstalled
+Docker notReady enter-server
+after Install, data empty, no built-in runtime or model; requests /list /list.sig /list /list /list.sig /list /list.sig /pkg
+owner setup and phone pairing exchanges both 201; synthesized PCM16 16000 Hz
+Mac ready ready-here
+Mac ready ready-here
+phone revealApiKey and setProvider refused 403
+Docker ready ready-server
+Other server advertised private address matched status host
+phone N-1 available true 7ms
+N-2 expected speech verified, chars 57 language en
+Docker notReady key-refused
+phone N-1 available false 4ms
+wrong key: refused the key; N-2 ACTION_FAILED
+Docker ready ready-server
+phone N-1 available true 4ms
+Mac node stopped
+phone N-1 available false 21ms
+Docker notReady unreachable
+Mac server stopped: cannot be reached; URL retained; N-2 ACTION_FAILED
+both hosts: no key, phone credential, WAV prefix or text in server / extension logs; client only settings.json 600
+Mac request metadata: [ 'ok', 'ok', 'refused-key', 'refused-key', 'refused-key', 'ok' ]
+PASS
+Flag --time has been deprecated, use --timeout instead
+f5e0ad65b722c382efcb13918a7b26af301d424e15597d6c31d8688b723c559f
+f5e0ad65b722c382efcb13918a7b26af301d424e15597d6c31d8688b723c559f
+ab-e2e853-ejo9rs
+ab-e2e853-ejo9rs
+Untagged: local/autobyteus-e2e853:ejo9rs
+Deleted: sha256:4a0c0baac7163ae6cbb55b36e7110944621235701008c91f42ff3c476a81a986
+      46 tickets/in-progress/voice-input-transcription-853/evidence/API-14-after.log
+All four inventories identical.
+Inventory receipts: API-14-before.log and API-14-after.log identical (cmp rc=0). Raw command lines, environment and founder object names are not retained. ps -a compares ID, image and name, not dynamic uptime. No other objects removed. Earlier build commands canceled at metadata lookup as recorded in execution report.
+Recipe: same W production build as API-04, Mac data/ contains prepared R runtime and model with 0.4.0 installation.json and Built-in unshared settings; package/ = X voice-input; state.json enabled. Test-owned setup codes and keys created in memory only, Voice Input settings persisted only under disposable test roots. Run fixture publisher, launch, node mac-check.mjs, finish under set -euo pipefail. D is scratch; "docker-env" sets isolated local client and name=ab-e2e853-ejo9rs tag=local/autobyteus-e2e853:ejo9rs. Source excerpts:
+import {generateKeyPairSync,sign} from 'node:crypto'
+import fs from 'node:fs/promises'
+const keys=generateKeyPairSync('ed25519')
+const d=import.meta.dirname+'/pub/'
+const {file,sha256,description}=await(await import(process.argv[2]+'/scripts/pack.mjs')).packExtension('voice-input',{outDir:d})
+const list=Buffer.from(JSON.stringify({extensions:[{...description,sha256,packageUrl:'http://127.0.0.1:24983/pkg'}]}))
+await fs.rename(file,d+'pkg')
+await fs.writeFile(d+'list',list)
+await fs.writeFile(d+'list.sig',sign(null,list,keys.privateKey).toString('base64'))
+await fs.writeFile(d+'public.pem',keys.publicKey.export({type:'spki',format:'pem'}))
+console.log('test-signed catalog',description.id,description.version,sha256)
+import http from 'node:http'
+import fs from 'node:fs'
+http.createServer((req,res)=>{
+ if(!['/list','/list.sig','/pkg'].includes(req.url)){res.writeHead(404).end();return}
+ fs.appendFileSync('/tmp/fixture-requests',req.url+'\n')
+ res.end(fs.readFileSync(import.meta.dirname+req.url))
+}).listen(24983,'127.0.0.1')
+set -euo pipefail
+source "$D/docker-env"
+test "$(docker image inspect --format '{{index .Config.Labels "org.autobyteus.test"}}' "$tag")" = "$name"
+test "$(docker image inspect --format '{{.Architecture}}' "$tag")" = arm64
+docker image inspect --format '{{.Id}}' "$tag" > "$D/tagid"
+test -z "$(docker ps -aq --filter name=^/$name$)"
+test -z "$(docker network ls -q --filter name=^$name$)"
+test -z "$(docker volume ls -q --filter name=^$name$)"
+docker network create --label "org.autobyteus.test=$name" "$name" >"$D/netid"
+docker volume create --label "org.autobyteus.test=$name" "$name" >"$D/volid"
+export AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY="$(cat "$D/pub/public.pem")"
+docker run -d --platform linux/arm64 --name "$name" --label "org.autobyteus.test=$name" --cpus=2 --memory=4g --network "$name" --mount "type=volume,source=$name,target=/home/autobyteus/data" --mount "type=bind,source=$D/pub,target=/fixture,readonly" -p 127.0.0.1::8000 -e AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY -e AUTOBYTEUS_EXTENSIONS_CATALOG_URL=http://127.0.0.1:24983/list "$tag" > "$D/cid"
+cid="$(cat "$D/cid")"
+test "$(docker inspect --format '{{index .Config.Labels "org.autobyteus.test"}}' "$cid")" = "$name"
+docker port "$cid" 8000/tcp > "$D/port"
+docker exec -d "$cid" node /fixture/pub.mjs
+docker inspect --format '{{.State.Status}} {{.Name}} {{.Image}}' "$cid"
+import http from 'node:http'
+import {spawn,execFileSync} from 'node:child_process'
+import {once} from 'node:events'
+import {setTimeout as delay} from 'node:timers/promises'
+import fs from 'node:fs/promises'
+import {createWriteStream} from 'node:fs'
+import {randomBytes} from 'node:crypto'
+import assert from 'node:assert/strict'
+const d=import.meta.dirname, root=process.cwd(), back=root+'/autobyteus-server-ts'
+const {probeNodeEnvironment,ownerHeaders}=await import(root+'/autobyteus-web/tests/e2e/fixtures/probe-node-access.mjs')
+const cid=(await fs.readFile(d+'/cid','utf8')).trim()
+const target='http://'+(await fs.readFile(d+'/port','utf8')).trim()
+assert.match(target,/^http:\/\/127\.0\.0\.1:\d+$/)
+const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:15000,stdio:['ignore','pipe','pipe']})
+assert.equal(docker('inspect','--format','{{index .Config.Labels "org.autobyteus.test"}}',cid).trim(),'ab-e2e853-ejo9rs')
+const inside=(...args)=>docker('exec',cid,...args)
+const data='/home/autobyteus/data/extensions/voice-input'
+const until=async(fn,label,max=90000)=>{
+ for(const end=Date.now()+max;Date.now()<end;){
+  const res=await fn()
+  if(res)return res
+  await delay(350)
+ }
+ throw Error('timeout '+label)
+}
+const api=async(base,route,headers={},body,expected=200,method=body?'POST':'GET')=>{
+ const r=await fetch(base+route,{method,headers:body?{...headers,'content-type':Buffer.isBuffer(body)?'audio/wav':'application/json'}:headers,body:Buffer.isBuffer(body)?body:JSON.stringify(body),signal:AbortSignal.timeout(60000)})
+ const result=await r.json().catch(()=>({}))
+ if(r.status!==expected)throw Error(route+' '+r.status+' '+(result.code??''))
+ return result
+}
+let macChild,mac,auth={}
+const own=(path,body,status,method)=>api(target,path,auth,body,status,method)
+const nodeOp=(host,name,input={})=>api(host,'/rest/extensions/voice-input/actions/'+name,host===target?auth:ownerHeaders(),input).then(result=>result.output)
+const gql=async query=>{
+ const ans=await own('/graphql',{query})
+ if(ans.errors)throw Error('extension query failed '+(ans.errors[0].extensions?.code??''))
+ return ans.data
+}
+const item=async(refresh=false)=>{
+ const {extensions}=await gql('{extensions(refreshCatalog:'+refresh+'){catalog platform extensions{id state ready starting enabled catalogVersion installedVersion}}}')
+ if(refresh){
+   assert.equal(extensions.catalog,'verified')
+   assert.equal(extensions.platform,'linux-arm64')
+ }
+ return extensions.extensions.find(e=>e.id==='voice-input')
+}
+const status=async(host,reason)=>{
+ const view=await until(async()=>{
+  const v=await nodeOp(host,'getSettings')
+  if(v.status.state==='gettingReady')return false
+  if(v.status.reason.code!==reason)throw Error('wanted '+reason+', observed '+v.status.reason.code)
+  return v
+ },reason)
+ console.log(host===target?'Docker':'Mac',view.status.state,reason)
+ return view
+}
+const listen=async()=>{
+ const pick=http.createServer()
+ pick.listen(0,'127.0.0.1');await once(pick,'listening')
+ const port=String(pick.address().port)
+ pick.close();await once(pick,'close')
+ mac='http://127.0.0.1:'+port
+ const log=createWriteStream(d+'/mac.log')
+ macChild=spawn(process.execPath,['dist/app.js','--host','127.0.0.1','--port',port,'--data-dir',d+'/mac'],{cwd:back,env:{...process.env,...probeNodeEnvironment(),APP_ENV:'test',AUTOBYTEUS_SERVER_HOST:mac,AUTOBYTEUS_DESKTOP_EMBEDDED_NODE:'1',HF_HUB_OFFLINE:'1',PIP_NO_INDEX:'1'},stdio:['ignore','pipe','pipe']})
+ macChild.stdout.pipe(log);macChild.stderr.pipe(log)
+ await until(()=>fetch(mac+'/rest/health').then(r=>r.ok,()=>false),'Mac host')
+ await status(mac,'ready-here')
+ await nodeOp(mac,'setSharing',{on:true})
+ const {provider}=await status(mac,'ready-here')
+ const addr=provider.sharing.addresses.find(a=>/^http:\/\/(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a))
+ assert.ok(addr,'Mac test server advertises private IPv4')
+ return {kind:'endpoint',url:addr,apiKey:(await nodeOp(mac,'revealApiKey')).apiKey}
+}
+const stop=async()=>{
+ if(macChild&&macChild.exitCode===null&&macChild.signalCode===null){
+  macChild.kill();await once(macChild,'close')
+  console.log('Mac node stopped')
+ }
+}
+try {
+ await until(()=>fetch(target+'/rest/health').then(r=>r.ok,()=>false),'Docker health')
+ const {setupCode}=JSON.parse(inside('node','--input-type=module','-e',"import {requestAccessCodeParts} from '/opt/autobyteus/server-package/dist/node-access/services/local-control-socket.js';console.log(JSON.stringify(await requestAccessCodeParts('/home/autobyteus/data')))"))
+ auth={authorization:'Bearer '+(await own('/rest/node-access/setup-exchanges',{setupCode,desktopName:'853 isolated test'},201)).credential}
+ const offer=await item(true)
+ assert.equal(offer.catalogVersion,'2.0.0')
+ console.log('Docker signed catalog verified linux-arm64 2.0.0',offer.state)
+ if(offer.state==='notInstalled'){
+  await gql('mutation{ installExtension(id:"voice-input"){state}}')
+  await until(async()=>{const v=await item();return v.state==='installed'&&v.enabled&&!v.starting},'install')
+  const view=await status(target,'enter-server')
+  assert.equal(view.builtIn.available,false);assert.equal(view.builtIn.prepared,null)
+  assert.equal(view.provider,null)
+  const files=inside('ls','-A',data+'/data').trim()
+  assert.equal(files,'')
+  console.log('after Install, data empty, no built-in runtime or model; requests',inside('cat','/tmp/fixture-requests').trim().split('\n').join(' '))
+ }
+ await own('/rest/remote-access/settings',{phoneAccessEnabled:true},200,'PUT')
+ const session=await own('/rest/remote-access/pairing-sessions',{connectionWay:'local_network',trustedPrivateHttpAcknowledged:true,serverName:'ARM Node',serverBaseUrl:target.replace('127.0.0.1','10.0.2.2')},201)
+ const {credential}=await own('/rest/remote-access/pairing-exchanges',{pairingCode:session.payload.pairingCode,serverBaseUrl:session.mobileUrl.split('?')[0],deviceName:'853 synthesized phone'},201)
+ assert.ok(credential?.startsWith('mra_'))
+ const phone={authorization:'Bearer '+credential}, audio=await fs.readFile(d+'/clip.wav')
+ console.log('owner setup and phone pairing exchanges both 201; synthesized PCM16',audio.readUInt32LE(24),'Hz')
+ const provider=await listen()
+ const wrong={...provider,apiKey:randomBytes(32).toString('hex')}
+ const mobile=async(path,body,code=200)=>{
+   const response=await api(target,'/rest/'+path,phone,body,code)
+   for(const secret of [provider.apiKey,wrong.apiKey])assert.ok(!JSON.stringify(response).includes(secret),'no key in phone answer')
+   return response
+ }
+ const available=async available=>{
+   const start=Date.now()
+   assert.deepEqual(await mobile('voice-input'),{available})
+   const ms=Date.now()-start
+   assert.ok(ms<5000);console.log('phone N-1 available',available,ms+'ms')
+ }
+ await mobile('extensions/voice-input/actions/revealApiKey',{},403)
+ await mobile('extensions/voice-input/actions/setProvider',{kind:'built-in'},403)
+ console.log('phone revealApiKey and setProvider refused 403')
+ await nodeOp(target,'setProvider',provider)
+ const view=await status(target,'ready-server')
+ assert.ok(view.status.message.includes(new URL(provider.url).host))
+ assert.equal(view.provider.hasApiKey,true)
+ console.log('Other server advertised private address matched status host')
+ await available(true)
+ const {output}=await mobile('voice-input/transcribe',audio)
+ assert.match(output.text,/thursday|review/i)
+ assert.equal(output.noSpeech,false)
+ assert.ok(Object.hasOwn(output,'detectedLanguage'))
+ console.log('N-2 expected speech verified, chars',output.text.length,'language',output.detectedLanguage)
+ await nodeOp(target,'setProvider',wrong)
+ const refused=await status(target,'key-refused')
+ assert.match(refused.status.message,/refused the key/i)
+ await available(false)
+ const failure=await mobile('voice-input/transcribe',audio,500)
+ assert.equal(failure.code,'ACTION_FAILED');assert.match(failure.message,/refused the key/i)
+ console.log('wrong key: refused the key; N-2 ACTION_FAILED')
+ await nodeOp(target,'setProvider',provider)
+ await status(target,'ready-server')
+ await available(true)
+ await stop()
+ await delay(31000)
+ await available(false)
+ const down=await status(target,'unreachable')
+ assert.match(down.status.message,/cannot be reached/i)
+ assert.equal(down.provider.url,provider.url)
+ const failed=await mobile('voice-input/transcribe',audio,500)
+ assert.equal(failed.code,'ACTION_FAILED');assert.match(failed.message,/cannot be reached/i)
+ console.log('Mac server stopped: cannot be reached; URL retained; N-2 ACTION_FAILED')
+ const disk=inside('ls','-A',data+'/data').trim()
+ assert.equal(disk,'settings.json')
+ assert.equal(inside('stat','-c','%a',data+'/data/settings.json').trim(),'600')
+ const log=await fs.readFile(d+'/mac/extensions/voice-input/extension.log','utf8')
+ const all=[log,await fs.readFile(d+'/mac.log','utf8'),inside('cat',data+'/extension.log'),inside('cat','/var/log/supervisor/autobyteus_server.log','/var/log/supervisor/autobyteus_server.err.log')].join('\n')
+ for(const val of [provider.apiKey,wrong.apiKey,output.text,audio.toString('base64').slice(0,100),credential])assert.ok(!all.includes(val),'no payloads or credentials logged')
+ console.log('both hosts: no key, phone credential, WAV prefix or text in server / extension logs; client only settings.json 600')
+ console.log('Mac request metadata:',log.split('\n').filter(l=>l.includes('"outcome"')).map(l=>l.match(/"outcome":\s*"([^"]*)"/)?.[1]))
+ console.log('PASS')
+} catch(error) {
+ console.log('check failed',error.code||error.name,error.name==='Error'?error.message.slice(0,112):'',error.stack?.split('\n').filter(s=>s.includes('mac-check.mjs:')).slice(-2))
+ process.exitCode=1
+} finally { await stop() }
+set -euo pipefail
+source "$D/docker-env"
+cid=$(cat "$D/cid")
+test "$(docker inspect --format '{{index .Config.Labels "org.autobyteus.test"}}' "$cid")" = "$name"
+test "$(docker inspect --format '{{.Name}}' "$cid")" = "/$name"
+test "$(docker inspect --format '{{.Image}}' "$cid")" = "$(cat "$D/tagid")"
+docker stop --time 32 "$cid"
+docker rm -v "$cid"
+test "$(docker volume inspect --format '{{index .Labels "org.autobyteus.test"}}' "$name")" = "$name"
+docker volume rm "$name"
+test "$(docker network inspect --format '{{index .Labels "org.autobyteus.test"}}' "$name")" = "$name"
+test "$(docker network inspect --format '{{.Id}}' "$name")" = "$(cat "$D/netid")"
+docker network rm "$name"
+test "$(docker image inspect --format '{{index .Config.Labels "org.autobyteus.test"}}' "$tag")" = "$name"
+test "$(docker image inspect --format '{{.Id}}' "$tag")" = "$(cat "$D/tagid")"
+docker image rm "$tag"
+snap after
+diff "$E/API-14-before.log" "$E/API-14-after.log" && echo 'All four inventories identical.'

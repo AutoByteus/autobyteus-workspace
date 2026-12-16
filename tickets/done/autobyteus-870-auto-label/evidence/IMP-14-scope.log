@@ -1,0 +1,24 @@
+Check: IMP-14
+Steps: Review diff from 3eddab2, release constraints, test and package strings, source counts; verify archive copy.
+Commit: aa98cc62bff1e9c0f09954570a5bbe3225cd1855
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:58:48
+
+aa98cc6 fix(voice-input): let native selects reserve their own arrow space
+ebc440f docs(testing): read package versions from the package under test
+91f0f53 test(voice-input): name the update case by saved state, not release number
+0a3b2d6 fix(voice-input): describe Auto language detection in both locales (2.0.1)
+## codex/autobyteus-870-auto-label...origin/main [ahead 4]
+3	0	TESTING.md
+7	3	tests/pack-and-catalog.test.mjs
+28	0	tests/voice-input.test.mjs
+1	1	voice-input/extension.json
+1	2	voice-input/ui/index.html
+2	2	voice-input/ui/settings.js
+No tag at HEAD, no catalog or server diff
+No stale copy in package
+No literal or regex-escaped Voice Input package version under tests/
+voice-input/ui/index.html: 188 nonempty lines
+voice-input/ui/settings.js: 433 nonempty lines
+voice-input/extension.json: 21 nonempty lines
+voice-input-2.0.1.tar.gz: OK

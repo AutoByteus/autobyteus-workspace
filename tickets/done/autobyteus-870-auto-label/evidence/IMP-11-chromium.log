@@ -1,0 +1,29 @@
+Check: IMP-11
+Steps: chromium via playwright-core; local packed UI in a sandboxed iframe with a scripted Ready parent. Inspect both native selects at 644 / 320 CSS px, pre-locale, en and zh-CN. Compare a 260 px reference. Select en, zh, auto, Other server and Built-in.
+Commit: aa98cc62bff1e9c0f09954570a5bbe3225cd1855
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:57:25
+
+chromium 159.0.8154.107
+Before locale message: Auto (detects the language)
+en Tab from switch reached language: true
+Viewport and metrics: {"innerWidth":322,"devicePixelRatio":2,"id":"provider","width":240,"padding":"7px 12px","content":214,"longest":80.9580078125,"label":"Built-in"}
+Viewport and metrics: {"innerWidth":322,"devicePixelRatio":2,"id":"lang","width":240,"padding":"7px 12px","content":214,"longest":180.359375,"label":"Auto (detects the language)"}
+en setLanguage inputs: [ 'en', 'zh', 'auto' ] disabled while saving; confirmed: Saved
+Other server → Built-in; language remained auto
+Before locale message: Auto (detects the language)
+zh-CN Tab from switch reached language: true
+Viewport and metrics: {"innerWidth":160,"devicePixelRatio":2,"id":"provider","width":156,"padding":"7px 12px","content":130,"longest":69.45518493652344,"label":"内置"}
+Closed preview
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(metrics.width===240 && metrics.content>metrics.longest)
+
+    at preview (/private/var/folders/7w/9r4_s1_s42z3f7c136bpjf0r0000gn/T/autobyteus-870-impl.bVh0gGBw/inspect.cjs:70:16) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

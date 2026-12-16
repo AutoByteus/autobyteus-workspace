@@ -1,0 +1,15 @@
+API-02 · Mac arm64 · Wed Dec 16 11:53:17 CET 2026 · X d143a2f · isolated home · git clone --no-local -b codex/voice-input-transcription-853; npm test; node scripts/pack.mjs voice-input --expect-version 2.0.0
+d143a2f698d4119fe5ce747ee02d64707bb86567
+v22.23.1
+
+ok 2 - the package packs with the contract layout; every pin is an https URL with a SHA-256
+ok 70 - the package packs with the contract layout and downloads nothing
+ok 92 - the package packs with the contract layout; it provides the private-network role on every node
+ok 103 - sharing saves actual port, new key keeps port, switching off forgets both
+ok 108 - endpoint during waiting-for-lock drains preparation before reuse
+ok 110 - one stale status refresh, no secrets from a reflected key
+# tests 133
+# pass 133
+# fail 0
+# skipped 0
+dist/voice-input-2.0.0.tar.gz b9f146474d94941a88a1627671473e78aac1f9a83f14b77092fb276921790b85

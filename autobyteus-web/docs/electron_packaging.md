@@ -1243,7 +1243,7 @@ scripts/migrate-legacy-db.sh --from /path/to/production.db --to ~/.autobyteus/se
 | `~/.autobyteus/`                      | Canonical AutoByteus desktop data root                |
 | `~/.autobyteus/server-data/`          | Server runtime data                                   |
 | `~/.autobyteus/server-data/extensions/` | The node's extensions: `state.json`, and per extension its package, data and log |
-| `~/.autobyteus/server-data/extensions/voice-input/data/` | Voice Input runtime, speech model, temp, and download assets |
+| `~/.autobyteus/server-data/extensions/voice-input/data/` | Voice Input settings (may include a key); optional Built-in runtime and speech model |
 | `~/.autobyteus/server-data/db/`       | SQLite databases                                      |
 | `~/.autobyteus/server-data/logs/`     | Server logs                                           |
 | `~/.autobyteus/server-data/download/` | Downloaded assets                                     |
@@ -1454,29 +1454,27 @@ platform validation responsibility rather than an inferred pass.
 
 ### Voice Input Extension
 
-- Voice Input is an extension of the desktop's own node, not part of the base desktop installer. The Electron shell
-  holds no extension code: the node's Extension Manager installs it from AutoByteus's signed catalog and runs its
-  server part (see the server's [Extensions](../../autobyteus-server-ts/docs/modules/extensions.md)). Settings →
-  Extensions shows the card; every window, whichever node it is bound to, dictates with this computer's Voice Input.
-- Release provenance is pinned to the dedicated runtime repository:
-  - `AutoByteus/autobyteus-voice-runtime` (the extension's server part pins one runtime version and checks its manifest's SHA-256)
-- The extension lifecycle is:
-  - `Install` downloads the extension package, then the platform runtime bundle into
-    `~/.autobyteus/server-data/extensions/voice-input/data`, then performs local backend/model bootstrap for that machine; it ends On
-  - `Turn on` / `Turn off` start and stop the worker for dictation without re-downloading
-  - `Update` is offered when the signed catalog lists a newer version; it keeps the settings and the installed runtime, and a failed update keeps the old version running
-  - `Remove` deletes the extension's folder and its on/off entry
-- The microphone choice and the Test are the renderer's own (`localStorage`), not part of the extension.
+- Voice Input 2.0 is a node extension, not part of the desktop installer. The node's Extension Manager
+  installs it from the signed catalog and runs its server part (see [Extensions](../../autobyteus-server-ts/docs/modules/extensions.md#voice-input)).
+- Every desktop window dictates through this computer's own node, even when viewing another node. Only the
+  own node's card shows the renderer's microphone choice and Test. Another node's card configures dictation
+  for phones connected to that node, not this desktop's microphone.
+- In Settings → Extensions, Install downloads the package without a model. The owner chooses:
+  - **Built-in**: prepare the local transcription server and model (up to 1.8 GB once). The extension pins
+    runtime 0.4.0 from `AutoByteus/autobyteus-voice-runtime` and checks the bundle against the manifest.
+    The listener is local unless the owner enables sharing. Sharing requires a key, even locally.
+  - **Other server**: send recordings to the configured endpoint instead. This also works on Linux ARM64,
+    which has no Built-in option. A failure never switches the destination.
+- Turning Voice Input off stops its server without deleting the download. Update from 1.0.0 keeps the enabled
+  state, language and installed model, choosing Built-in with sharing off. Remove deletes the extension's
+  settings and downloads, not the microphone selection in the renderer's `localStorage`.
 - The old desktop-only install in `~/.autobyteus/extensions` is deleted once, in the background, at the first start
   after the update (the sealed client-data step `remove-desktop-voice-input-install`); Voice Input then shows Not installed
   and is installed again from its card.
 - The published runtime release stays lightweight:
   - release assets include platform runtime bundles plus `voice-input-runtime-manifest.json`
   - bilingual model archives are not published as release assets
-- The installed runtime owns backend-specific local bootstrap:
-  - macOS arm64 downloads the MLX model locally during install
-  - macOS x64, Linux x64, and Windows x64 download the `faster-whisper` model locally during install
-- Backend policy:
+- Built-in backend policy (model downloaded when preparing Built-in):
   - macOS arm64 uses the MLX worker bundle
   - macOS x64, Linux x64, and Windows x64 use the `faster-whisper` worker bundle
   - a Windows desktop's own node runs in WSL, so it installs the Linux x64 build

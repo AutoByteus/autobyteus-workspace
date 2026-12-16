@@ -1,0 +1,36 @@
+API-10 · 16 Dec 2026 · DEC-013 throwaway e2e/853-platforms 8c9af6c on R 4c984bb · run 49779968836 job 153360367433 success; Ubuntu x64. Excerpt, UTC.
+bash scripts/build-runtime.sh linux x64; node verify/run.mjs; docker run --rm -i --add-host=host.docker.internal:host-gateway -v <verify>:/verify:ro node:22-bookworm-slim node /verify/client.mjs <base> <mode>; server image venv below. X d143a2f copied verbatim.
+2026-12-16T10:54:54.3730626Z v22.23.5
+2026-12-16T10:54:54.3815780Z Python 3.11.18
+2026-12-16T10:54:54.5194401Z state preparing
+2026-12-16T10:55:07.5351282Z state loading
+2026-12-16T10:55:09.5375502Z state ready-here
+2026-12-16T10:55:09.5380356Z approximate received bytes 1249054877
+2026-12-16T10:55:09.6907784Z venv bytes 448059243 model bytes 486215847
+2026-12-16T10:55:11.5959572Z unshared local expected words confirmed en
+2026-12-16T10:55:11.5982601Z state loading
+2026-12-16T10:55:13.6005245Z state ready-here
+2026-12-16T10:55:30.0721432Z gateway ready-server
+2026-12-16T10:55:30.0722728Z gateway 16 kHz expected words confirmed en
+2026-12-16T10:55:30.0723436Z gateway 16000 600s returned expected words
+2026-12-16T10:55:30.0724336Z gateway 48000 600s returned expected words
+2026-12-16T10:55:30.0741912Z state loading
+2026-12-16T10:55:32.0782752Z state ready-here
+2026-12-16T10:55:32.3825362Z old key-refused
+2026-12-16T10:55:34.5505814Z interface ready-server
+2026-12-16T10:55:34.5506249Z interface 16 kHz expected words confirmed en
+2026-12-16T10:55:34.5512169Z state loading
+2026-12-16T10:55:36.5537044Z state ready-here
+2026-12-16T10:55:36.8506432Z off unreachable
+2026-12-16T10:55:36.8510525Z metadata (outcome, seconds) [
+2026-12-16T10:55:37.1597826Z   [ 'ok', 0 ],
+2026-12-16T10:55:37.1598127Z   [ 'ok', 2.8773125 ],
+2026-12-16T10:55:37.1598331Z   [ 'ok', 600 ],
+2026-12-16T10:55:37.1598512Z   [ 'ok', 600 ],
+2026-12-16T10:55:37.1598726Z   [ 'refused-key', 0 ],
+2026-12-16T10:55:37.1598936Z   [ 'ok', 0 ],
+2026-12-16T10:55:37.1599114Z   [ 'ok', 2.8773125 ]
+2026-12-16T10:55:37.1635537Z image=autobyteus/autobyteus-server:1.5.18-beta.3
+2026-12-16T10:55:37.1636225Z docker run --rm --entrypoint /bin/sh "$image" -ec 'python3 -V; python3 -c "import sys; assert sys.version_info >= (3,9)"; python3 -m venv /tmp/check; /tmp/check/bin/python -m pip --version'
+2026-12-16T10:56:33.8018301Z Python 3.13.18
+2026-12-16T10:56:35.2283140Z pip 26.2.2 from /tmp/check/lib/python3.13/site-packages/pip (python 3.13)

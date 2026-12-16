@@ -1136,10 +1136,11 @@ The saved-run view uses the start surfaces' visual language:
   success `existingRunConfigStore.reloadCanonical()` refreshes editability, the
   badge turns Stopped and model/thinking become editable.
 - **Settings card:** fixed values carry a lock icon. Model, thinking and other
-  model settings (such as Codex Fast mode) are editable only when stopped. The
-  model menu matches the chat model menu: a search box, the run's runtime as a
-  locked label ("The runtime is fixed for this run") and only that runtime's
-  models.
+  model settings (such as Codex Fast mode) are editable only when stopped.
+  When the runtime is editable, choosing one in the model menu shows its models
+  in place, with a back button to return to the runtime list. When the runtime
+  is fixed, the menu shows a search box, a locked runtime label ("The runtime
+  is fixed for this run") and only that runtime's models.
   - For an AutoByteus run, every offered model is listed (autobyteus-53). A model
     with a smaller or unknown context window than the one the run last ran on is
     marked by the help text ("A model with a smaller or unknown context window starts

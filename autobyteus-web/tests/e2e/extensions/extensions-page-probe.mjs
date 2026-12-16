@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 // Settings → Extensions on a real node (autobyteus-516; VIS-V*, AC-001, AC-002, AC-003, AC-005, AC-007): a probe-owned node
 // started as the desktop's own node, a development catalog signed with a throwaway key and served on loopback, the
-// real Voice Input package packed from the extensions repository, the real voice runtime 0.3.2 and its speech model
+// real Voice Input package packed from the extensions repository, the real voice runtime 0.4.0 and its speech model
 // (about 2 GB, downloaded into the probe's temporary folder), a Nuxt dev server and headless Chrome. Chrome's fake
 // microphone plays a spoken clip, so the Test records and transcribes for real. The update cases (U1, U2) publish later
-// catalog releases on the same catalog: Voice Input 1.0.1 (the repository's package with the version changed), then a
-// broken 1.0.2 whose server part pins a voice runtime release that does not exist, so its install(ctx) fails.
+// catalog releases on the same catalog: Voice Input 2.0.1 (the repository's package with the version changed), then a
+// broken 2.0.2 whose install hook throws. Use AUTOBYTEUS_TEST_VOICE_INPUT_MANIFEST_URL for a candidate runtime.
 //
 //   node tests/e2e/extensions/extensions-page-probe.mjs --extensions-repo=<AutoByteus/autobyteus-extensions checkout> [--skip-server-build]
 //     [--output-dir=<new folder>] [--browser-executable=<chrome>]
 //
 // The window is a browser window with a stand-in for the desktop shell (`window.electronAPI`: its own node's window,
-// reached through the dev proxy); the desktop's credential attacher is stood in for by the probe's browser context (TESTING.md § Browser
+// bound to its node URL); the desktop's credential attacher is stood in for by the probe's browser context (TESTING.md § Browser
 // probes). macOS only (the clip comes from `say` and `ffmpeg`). Nothing under ~/.autobyteus is used.
 import { createWriteStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
@@ -94,21 +94,21 @@ const scrubbedEnv = () => Object.fromEntries(Object.entries(process.env).filter(
 
 /**
  * A later Voice Input package for the update cases (AC-003): the repository's voice-input folder with another version,
- * packed with the repository's own packing code. `runtimeVersion` pins another voice runtime release in the server
- * part: a release that does not exist makes the package's install(ctx) fail, as a broken package release would.
+ * packed with the repository's own packing code. The broken variant fails after the host stops the old version.
  */
-const packVoiceVariant = async (folder, version, { runtimeVersion } = {}) => {
+const packVoiceVariant = async (folder, version, { failInstall = false } = {}) => {
   const variant = path.join(folder, `voice-input-${version}`);
   await fs.cp(path.join(extensionsRepo, 'voice-input'), variant, { recursive: true });
   const descriptionFile = path.join(variant, 'extension.json');
   const description = { ...JSON.parse(await fs.readFile(descriptionFile, 'utf8')), version };
   await fs.writeFile(descriptionFile, `${JSON.stringify(description, null, 2)}\n`);
-  if (runtimeVersion) {
+  if (failInstall) {
     const serverFile = path.join(variant, 'server', 'index.mjs');
+    // Server parts must be self-contained. Override only this candidate's install hook.
     const source = await fs.readFile(serverFile, 'utf8');
-    const pinned = source.replace(/const RUNTIME_VERSION = '[^']+'/, `const RUNTIME_VERSION = '${runtimeVersion}'`);
-    assert(pinned !== source, 'the voice server part pins its runtime as const RUNTIME_VERSION');
-    await fs.writeFile(serverFile, pinned);
+    const original = source.replace('export default {', 'const original = {');
+    assert(original !== source, 'expected a default server part');
+    await fs.writeFile(serverFile, original + "\nexport default { ...original, async install() { throw new Error('Simulated install failure.') } };\n");
   }
   const { packageFiles } = await import(pathToFileURL(path.join(extensionsRepo, 'scripts', 'lib', 'extension-package.mjs')).href);
   const { packTarGz } = await import(pathToFileURL(path.join(extensionsRepo, 'scripts', 'lib', 'tar-gz.mjs')).href);
@@ -147,7 +147,7 @@ const startCatalog = async (folder) => {
 /** The voice worker processes this probe's node runs (their model path is under the probe's own folder). */
 const voiceWorkers = async (ownedFolder) => {
   const { stdout } = await execFileAsync('ps', ['-axo', 'pid=,command=']);
-  return stdout.split('\n').filter(line => line.includes(' serve --backend ') && line.includes(ownedFolder)).map(line => line.trim().split(/\s+/)[0]);
+  return stdout.split('\n').filter(line => line.includes(' serve-http --backend ') && line.includes(ownedFolder)).map(line => line.trim().split(/\s+/)[0]);
 };
 
 const createNode = async (ownedRoot, catalog) => {
@@ -159,7 +159,7 @@ const createNode = async (ownedRoot, catalog) => {
     ...scrubbedEnv(), HOME: path.join(dataRoot, 'home'), AUTOBYTEUS_AGENT_PACKAGE_ROOTS: '', AUTOBYTEUS_APPLICATION_PACKAGE_ROOTS: '', AUTOBYTEUS_SKILLS_PATHS: '',
     APP_ENV: 'development', AUTOBYTEUS_SERVER_HOST: url,
     AUTOBYTEUS_TEMP_WORKSPACE_DIR: path.join(dataRoot, 'temp_workspace'),
-    // The desktop's own node, so Voice Input (offered on desktop-node) is listed; the probe's development catalog.
+    AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL: process.env.AUTOBYTEUS_TEST_VOICE_INPUT_MANIFEST_URL,
     AUTOBYTEUS_DESKTOP_EMBEDDED_NODE: '1',
     AUTOBYTEUS_EXTENSIONS_CATALOG_URL: catalog.url, AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY: catalog.publicKeyPem,
   };
@@ -227,7 +227,7 @@ try {
       if (window !== window.top) return; // the extension's sandboxed page has its own world
       localStorage.setItem('autobyteus.localization.preference-mode', mode);
       // The Extensions page is the desktop app's. This stands in for the desktop shell: the window is its own node's
-      // window (the node reached through the dev proxy), the node is up, and every other shell call does nothing.
+      // window (the node bound to its node URL), the node is up, and every other shell call does nothing.
       const now = new Date().toISOString();
       const known = {
         getNodeRegistrySnapshot: async () => ({ version: 1, nodes: [{ id: 'embedded-local', name: 'Embedded Node', baseUrl: nodeUrl, nodeType: 'embedded', createdAt: now, updatedAt: now }] }),
@@ -240,7 +240,7 @@ try {
       window.electronAPI = new Proxy(known, {
         get: (target, key) => (key in target ? target[key] : (key.startsWith('on') ? () => () => undefined : async () => undefined)),
       });
-    }, { mode: locale, nodeUrl: frontendUrl });
+    }, { mode: locale, nodeUrl: node.url });
     const opened = await context.newPage();
     opened.on('pageerror', e => evidence.browserErrors.push(e.message));
     opened.on('response', response => {
@@ -263,37 +263,35 @@ try {
     await shot('R1-not-installed');
   });
 
-  await kase('R2', 'Install: phases without a percent, then Installed and on, Getting ready, then On and Ready (V2-02…V2-05, AC-002, REQ-012)', async () => {
+  const nodeSettings = async () => (await (await fetch(`${node.url}/rest/extensions/voice-input/actions/getSettings`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: 'null',
+  })).json()).output;
+  await kase('R2', 'Install leaves Voice Input unconfigured, with no prepared model', async () => {
     const started = Date.now();
     await page.locator('[data-testid="extension-install-voice-input"]').click();
-    await waitFor('installing', async () => await card('voice-input') === 'Installing', 30000);
-    evidence.installPhases = [];
-    await shot('R2-installing');
-    await waitFor('the speech model phase', async () => {
-      const progress = await page.locator('[data-testid="extension-progress-voice-input"]').innerText().catch(() => '');
-      if (progress && !evidence.installPhases.includes(progress.trim())) evidence.installPhases.push(progress.trim());
-      return progress.includes('Preparing the speech model');
-    }, 120000);
-    await shot('R2-preparing-speech-model');
-    await waitFor('installed and starting', async () => (await page.locator('[data-testid="extension-starting-voice-input"]').count()) > 0 || await card('voice-input') === 'On', 1800000);
+    await waitFor('installed without provider', async () => await card('voice-input') === 'Not ready');
+    const settings = await nodeSettings();
+    assert(settings.provider === null && settings.builtIn.prepared === null, 'no preselected provider or runtime');
     evidence.timings.installSeconds = Math.round((Date.now() - started) / 1000);
-    if (await page.locator('[data-testid="extension-starting-voice-input"]').count()) {
-      evidence.startingMessage = await text('extension-message-voice-input');
-      await shot('R2-installed-and-on-getting-ready');
-    }
-    await waitFor('ready', async () => (await page.locator('[data-testid="extension-starting-voice-input"]').count()) === 0, 300000);
-    evidence.timings.readySeconds = Math.round((Date.now() - started) / 1000);
-    assert(await card('voice-input') === 'On', `state ${await card('voice-input')}`);
-    await shot('R2-on-ready');
+    await shot('R2-choose-provider');
   });
 
-  await kase('R3', 'The packaged page through the real node: loads, shows the installed runtime and folder, saves the language; nothing refused (AC-002 page check, V7-01)', async () => {
+  await kase('R3', 'Packaged settings: download built-in, wait for Ready, save language', async () => {
     await page.locator('[data-testid="extension-toggle-page-voice-input"]').click();
     const frame = page.frameLocator('[data-testid="extension-page-voice-input"] iframe');
-    await frame.locator('#facts').getByText('0.3.2').waitFor({ timeout: 30000 });
-    evidence.pageFacts = await frame.locator('#facts').innerText();
+    await frame.locator('#provider').selectOption('built-in');
+    assert((await nodeSettings()).provider === null, 'selection alone does not download');
+    const started = Date.now();
+    await frame.locator('#use-built-in').click();
+    await frame.locator('#status-word').filter({ hasText: /^Ready$/ }).or(frame.locator('#retry')).first().waitFor({ timeout: 1800000 });
+    assert(await frame.locator('#status-word').innerText() === 'Ready', await frame.locator('#status-message').innerText());
+    await waitFor('ready pill', async () => await card('voice-input') === 'On');
+    evidence.timings.readySeconds = Math.round((Date.now() - started) / 1000);
+    evidence.pageFacts = await frame.locator('#about').innerText();
+    assert(evidence.pageFacts.includes('0.4.0'), 'prepared runtime');
+    assert(!(await page.locator('[data-testid="extension-message-voice-input"]').count()), 'no duplicate status');
     await frame.locator('#lang').selectOption('en');
-    await frame.getByText('Saved').waitFor({ timeout: 15000 });
+    await frame.locator('#saved').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
     const frameHeight = await page.locator('[data-testid="extension-page-voice-input"] iframe').evaluate(element => element.getBoundingClientRect().height);
     evidence.frameHeight = frameHeight;
     assert(frameHeight > 120, `frame resized to its page (${frameHeight})`);
@@ -325,8 +323,7 @@ try {
   await kase('R4', 'Microphone panel and Test: records the fake microphone and transcribes with this computer\'s Voice Input (V8-01…V8-04, AC-007)', async () => {
     const { transcript, ms } = await recordTest('R4');
     evidence.timings.testTranscriptionMs = ms;
-    evidence.testResult = transcript;
-    assert(/meeting|summari/i.test(evidence.testResult), `transcript: ${evidence.testResult}`);
+    assert(/meeting|summari/i.test(transcript), 'expected words from fake microphone');
     await shot('R4-test-result');
   });
 
@@ -345,7 +342,8 @@ try {
     assert(evidence.logExcerpt.includes('install'), 'log has the install');
     await shot('R6-log');
     await page.keyboard.press('Escape');
-    await page.locator('[data-testid="extension-log-overlay"]').click({ position: { x: 5, y: 5 } }).catch(() => undefined);
+    const overlay = page.locator('[data-testid="extension-log-overlay"]');
+    if (await overlay.isVisible()) await overlay.click({ position: { x: 5, y: 5 }, timeout: 1500 }).catch(() => undefined);
     await page.locator('[data-testid="extension-switch-voice-input"]').click();
     await waitFor('off', async () => await card('voice-input') === 'Off', 30000);
     await shot('R6-off');
@@ -372,14 +370,14 @@ try {
     await openExtensions();
     assert((await page.locator('#extension-title-voice-input').innerText()).trim() === '语音输入', 'translated name');
     await page.locator('[data-testid="extension-toggle-page-voice-input"]').click();
-    await page.frameLocator('[data-testid="extension-page-voice-input"] iframe').getByText('语音运行时').waitFor({ timeout: 30000 });
+    await page.frameLocator('[data-testid="extension-page-voice-input"] iframe').getByText('转写提供商', { exact: true }).waitFor({ timeout: 30000 });
     await shot('R7-zh-page');
     await page.close();
     page = await openContext('en', { width: 390, height: 844 });
     await openExtensions();
     await shot('R7-phone-width');
     await page.locator('[data-testid="extension-toggle-page-voice-input"]').click();
-    await page.frameLocator('[data-testid="extension-page-voice-input"] iframe').locator('#facts').getByText('0.3.2').waitFor({ timeout: 30000 });
+    await page.frameLocator('[data-testid="extension-page-voice-input"] iframe').locator('#about').filter({ hasText: '0.4.0' }).waitFor({ timeout: 30000 });
     await shot('R7-phone-width-page');
     await page.close();
     page = previous;
@@ -387,54 +385,94 @@ try {
 
   const readyAgain = () => waitFor('on and ready', async () => await card('voice-input') === 'On'
     && (await page.locator('[data-testid="extension-starting-voice-input"]').count()) === 0, 300000);
-  const nodeSettings = async () => (await (await fetch(`${node.url}/rest/extensions/voice-input/actions/getSettings`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: 'null',
-  })).json()).output;
   const extensionState = async () => JSON.parse(await fs.readFile(path.join(node.dataRoot, 'extensions', 'state.json'), 'utf8'));
 
-  await kase('U1', 'Update 1.0.0 → 1.0.1 from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)', async () => {
-    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), '1.0.1'));
+  await kase('U1', 'Update 2.0.0 → 2.0.1 from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)', async () => {
+    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), '2.0.1'));
     await openExtensions();
     await waitFor('update offered', async () => (await page.locator('[data-testid="extension-update-badge-voice-input"]').count()) > 0, 30000);
-    assert((await text('extension-update-badge-voice-input')).includes('1.0.1'), `badge ${await text('extension-update-badge-voice-input')}`);
+    assert((await text('extension-update-badge-voice-input')).includes('2.0.1'), `badge ${await text('extension-update-badge-voice-input')}`);
     await shot('U1-update-offered');
     await page.locator('[data-testid="extension-update-voice-input"]').click();
-    await waitFor('updating', async () => await card('voice-input') === 'Updating', 30000);
-    evidence.updateProgress = await page.locator('[data-testid="extension-progress-voice-input"]').innerText().catch(() => null);
-    await shot('U1-updating');
+    await waitFor('updated version', async () => await text('extension-version-voice-input') === '2.0.1');
     await readyAgain();
-    assert(await text('extension-version-voice-input') === '1.0.1', `version ${await text('extension-version-voice-input')}`);
+    assert(await text('extension-version-voice-input') === '2.0.1', `version ${await text('extension-version-voice-input')}`);
     assert(await page.locator('[data-testid="extension-update-voice-input"]').count() === 0, 'no Update offered after the update');
     const settings = await nodeSettings();
-    assert(settings.language === 'en' && settings.runtimeVersion === '0.3.2', `settings kept: ${JSON.stringify(settings)}`);
+    assert(settings.language === 'en' && settings.provider.kind === 'built-in' && settings.builtIn.prepared.runtimeVersion === '0.4.0', `settings kept: ${JSON.stringify(settings)}`);
     const state = await extensionState();
     assert(state['voice-input']?.enabled === true, `state.json kept On: ${JSON.stringify(state)}`);
     const { transcript, ms } = await recordTest();
-    evidence.u1 = { settings, state, transcript, ms, workers: await voiceWorkers(ownedRoot) };
-    assert(/meeting|summari/i.test(transcript), `transcript after the update: ${transcript}`);
+    evidence.u1 = { settings, state, ms, workers: await voiceWorkers(ownedRoot) };
+    assert(/meeting|summari/i.test(transcript), 'expected words after update');
     assert(evidence.u1.workers.length === 1, `one voice worker after the update: ${evidence.u1.workers.join(', ')}`);
     await shot('U1-updated');
   });
 
-  await kase('U2', 'A broken 1.0.2 release: "Update to 1.0.2 failed: …", Update still offered, 1.0.1 still On and dictating (AC-003 failure outcome)', async () => {
-    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), '1.0.2', { runtimeVersion: '0.3.99' }));
+  await kase('U2', 'A broken 2.0.2 release: "Update to 2.0.2 failed: …", Update still offered, 2.0.1 still On and dictating (AC-003 failure outcome)', async () => {
+    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), '2.0.2', { failInstall: true }));
     await openExtensions();
     await waitFor('update offered', async () => (await page.locator('[data-testid="extension-update-badge-voice-input"]').count()) > 0, 30000);
     await page.locator('[data-testid="extension-update-voice-input"]').click();
-    await waitFor('the update failure on the card', async () => (await text('extension-message-voice-input').catch(() => '')).includes('Update to 1.0.2 failed'), 120000);
+    await waitFor('the update failure on the card', async () => (await text('extension-message-voice-input').catch(() => '')).includes('Update to 2.0.2 failed'), 120000);
     await readyAgain();
     const message = await text('extension-message-voice-input');
-    assert(/Update to 1\.0\.2 failed: .+/.test(message), `message ${message}`);
-    assert(await text('extension-version-voice-input') === '1.0.1', `version ${await text('extension-version-voice-input')}`);
+    assert(/Update to 2\.0\.2 failed: .*Simulated install failure/.test(message), `message ${message}`);
+    assert(await text('extension-version-voice-input') === '2.0.1', `version ${await text('extension-version-voice-input')}`);
     assert((await page.locator('[data-testid="extension-update-voice-input"]').count()) === 1, 'Update still offered');
     const log = await fs.readFile(path.join(node.dataRoot, 'extensions', 'voice-input', 'extension.log'), 'utf8');
     const { transcript, ms } = await recordTest();
-    evidence.u2 = { message, settings: await nodeSettings(), state: await extensionState(), transcript, ms, workers: await voiceWorkers(ownedRoot),
-      logLines: log.split('\n').filter(line => /1\.0\.2|update/i.test(line)).slice(-8) };
+    evidence.u2 = { message, settings: await nodeSettings(), state: await extensionState(), ms, workers: await voiceWorkers(ownedRoot),
+      logLines: log.split('\n').filter(line => /2\.0\.2|update/i.test(line)).slice(-8) };
     assert(evidence.u2.settings.language === 'en', `language kept: ${JSON.stringify(evidence.u2.settings)}`);
-    assert(/meeting|summari/i.test(transcript), `transcript after the failed update: ${transcript}`);
+    assert(/meeting|summari/i.test(transcript), 'expected words after failed update');
     assert(evidence.u2.workers.length === 1, `one voice worker: ${evidence.u2.workers.join(', ')}`);
     await shot('U2-update-failed');
+  });
+
+  await kase('E1', 'A key refused mid-dictation is explained in the desktop toast and saved provider settings', async () => {
+    let refused = false;
+    let uploads = 0;
+    const endpoint = http.createServer((request, response) => {
+      if (request.url === '/v1/audio/transcriptions') uploads++;
+      request.resume();
+      request.on('end', () => response.writeHead(refused ? 401 : 200).end('{}'));
+    });
+    await new Promise((resolve, reject) => endpoint.once('error', reject).listen(0, '127.0.0.1', resolve));
+    try {
+      const url = 'http://127.0.0.1:' + endpoint.address().port;
+      await openExtensions();
+      const toggle = page.locator('[data-testid="extension-toggle-page-voice-input"]');
+      const frame = page.frameLocator('[data-testid="extension-page-voice-input"] iframe');
+      await toggle.click();
+      await frame.locator('#provider').selectOption('endpoint');
+      await frame.locator('#url').fill(url);
+      const saved = page.waitForResponse(r => r.url().endsWith('/voice-input/actions/setProvider') && r.request().method() === 'POST');
+      await frame.locator('#server-save').press('Enter');
+      assert((await saved).ok(), 'server saved');
+      await frame.locator('#status-message').filter({ hasText: new URL(url).host }).waitFor();
+      await frame.locator('#status-word').filter({ hasText: /^Ready$/ }).waitFor();
+      await page.goto(frontendUrl + '/projects/new', { waitUntil: 'domcontentloaded' });
+      const draft = page.getByTestId('project-description-input');
+      await draft.fill('Keep this draft');
+      await page.getByTestId('project-voice-button').click();
+      const stopButton = page.getByTestId('project-voice-button').and(page.getByRole('button', { name: 'Stop recording' }));
+      await stopButton.waitFor();
+      refused = true;
+      await sleep(2000);
+      await stopButton.press('Enter');
+      await page.getByText(/refused the key/i).first().waitFor();
+      assert(uploads === 1 && await draft.inputValue() === 'Keep this draft', 'one upload; unchanged draft');
+      await shot('E1-toast');
+      await openExtensions();
+      await toggle.click();
+      await frame.locator('#status-message').filter({ hasText: /refused the key/i }).waitFor();
+      assert(await frame.locator('#url').inputValue() === url, 'configuration kept');
+      await shot('E1-settings');
+    } finally {
+      endpoint.close();
+      endpoint.closeAllConnections();
+    }
   });
 
   await kase('R8', 'Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)', async () => {

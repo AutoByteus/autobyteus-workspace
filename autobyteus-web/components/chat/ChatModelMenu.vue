@@ -120,7 +120,7 @@
 
       <!-- Browsing runtimes must not clip the side submenu (so the menu root has no overflow); lists scroll. -->
       <div class="min-h-0 p-1" :class="query.trim() || drilledRuntime ? 'max-h-[22rem] overflow-y-auto' : ''">
-        <!-- Narrow drill-in: one runtime's models -->
+        <!-- Drill-in: one runtime's models -->
         <ChatModelList
           v-if="drilledRuntime"
           :runtime-kind="drilledRuntime"
@@ -286,7 +286,7 @@ const props = withDefaults(defineProps<{
   /** With `runtimeLocked`: the models this run may switch to (otherwise the runtime's catalog). */
   lockedModels?: readonly ChatModelOption[] | null
   lockedModelsState?: ChatCatalogState
-  /** Open a runtime's models in place instead of a side flyout (narrow side panels). */
+  /** Open a runtime's models in place instead of a side flyout (used by the run settings card). */
   drillIn?: boolean
   /** autobyteus-83: another source of runtimes and models in place of the chat's own (the failed-turn picker lists what can run now). */
   catalog?: ChatModelCatalog | null
@@ -324,7 +324,7 @@ const query = ref('')
 const submenuRuntime = ref<string | null>(null)
 const flyoutSide = ref<'left' | 'right'>('right')
 const flyoutListMaxHeight = ref(FLYOUT_LIST_MAX_PX)
-// Inside a narrow side panel the runtime list drills in place.
+// Drill in below 640px or when the caller requests it.
 const drillIn = computed(() => popover.narrow.value || props.drillIn)
 const drilledRuntime = computed(() => (drillIn.value ? submenuRuntime.value : null))
 

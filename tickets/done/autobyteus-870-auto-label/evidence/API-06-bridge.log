@@ -1,0 +1,21 @@
+API-06 | 2026-12-16 16:05:23.394102+00:00 | macOS arm64 Node 22.23.1 clean HOME TMPDIR
+E aa98cc62bff1e9c0f09954570a5bbe3225cd1855 bridge W 50a0b7b06d
+node probe.mjs <extensionPageBridge.ts> <evidence> — configured endpoint, update, localized select → save → multipart, restart
+package SHA-256 10d2c06487811449bf1c0fd0d248ee0caf61b537f2296a89f8a7f2d9f5836dfd
+(node:52211) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2.0.0 endpoint + zh → packed install: 0 requests, settings identical; restart ready-server, zh retained
+Chromium 159.0.8154.107 single page, sandbox, real connectExtensionPage, direct part dispatch
+en opened with zh both 240px; [ 'Auto (detects the language)', 'English', 'Chinese' ]
+en setLanguage=en file and getSettings match; provider unchanged; POST /v1/audio/transcriptions language=en
+en setLanguage=zh file and getSettings match; provider unchanged; POST /v1/audio/transcriptions language=zh
+en setLanguage=auto file and getSettings match; provider unchanged; POST /v1/audio/transcriptions language=<absent>
+en restart ready, Auto persisted
+zh-CN opened with auto both 240px; [ '自动（识别语言）', '英文', '中文' ]
+zh-CN setLanguage=en file and getSettings match; provider unchanged; POST /v1/audio/transcriptions language=en
+zh-CN setLanguage=zh file and getSettings match; provider unchanged; POST /v1/audio/transcriptions language=zh
+zh-CN setLanguage=auto file and getSettings match; provider unchanged; POST /v1/audio/transcriptions language=<absent>
+zh-CN restart ready, Auto persisted
+Invalid language refused with exact message; no write. 6/6 saves and multipart requests verified, no browser or server errors.
+Browser closed; parts stopped; listener closed.
+Temp tree removed: True

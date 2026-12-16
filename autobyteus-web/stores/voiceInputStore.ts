@@ -113,6 +113,8 @@ export const useVoiceInputStore = defineStore('voiceInput', {
   }),
 
   getters: {
+    dictatesOn: (state) => (entryId: string): boolean => state.computer?.entryId === entryId,
+
     /** The microphone button shows only when the dictation node answers available (REQ-002; desktop REQ-006, REQ-008). */
     isAvailable: (state): boolean => state.available,
 

@@ -1,0 +1,75 @@
+2026-12-16 Windows x64 hosted GitHub Actions temporary DEC-013 run 49785355124 job 153378853371 success, head 1c5e2c1875092ba4628d4cd872c77dcfca7a0422; b017a89, X d143a2f; python -B -m unittest discover -s tests -p test_transcription_server.py -v; verify/run.mjs with real built archive and English synthetic WAV, then verify/lifetime.py (recipe below)
+2026-12-16T11:25:17.6624156Z test_import_can_inspect_stdin_on_first_load_and_idle_reload (test_transcription_server.LaunchTests.test_import_can_inspect_stdin_on_first_load_and_idle_reload) ... ok
+2026-12-16T11:25:18.8399764Z test_pipe_eof_during_and_after_warm_up (test_transcription_server.LaunchTests.test_pipe_eof_during_and_after_warm_up) ... ok
+2026-12-16T11:25:18.9371639Z test_key_on_loopback_and_metadata_only_on_remote (test_transcription_server.ServerTests.test_key_on_loopback_and_metadata_only_on_remote) ... ok
+2026-12-16T11:25:18.9998891Z test_limits_before_recognition (test_transcription_server.ServerTests.test_limits_before_recognition) ... ok
+2026-12-16T11:25:19.3640268Z test_refused_upload_gets_http_error_not_connection_reset (test_transcription_server.ServerTests.test_refused_upload_gets_http_error_not_connection_reset) ... ok
+2026-12-16T11:25:19.3641876Z Ran 5 tests in 2.145s
+2026-12-16T11:25:19.7795196Z Python 3.11.9
+2026-12-16T11:25:20.3748309Z Runtime version: 0.4.0
+2026-12-16T11:25:21.9030406Z part.stop during guard ms 97
+2026-12-16T11:25:21.9036593Z state preparing
+2026-12-16T11:25:51.7129101Z state loading
+2026-12-16T11:25:55.7499822Z state ready-here
+2026-12-16T11:25:56.2502596Z venv bytes 314640082 model bytes 486215847
+2026-12-16T11:26:01.1029546Z unshared local expected words confirmed en
+2026-12-16T11:26:35.1231519Z EOF during startup: no listening, exit 0
+2026-12-16T11:26:35.1232326Z expected words verified
+2026-12-16T11:26:35.1232943Z EOF after listening: exit 0
+2026-12-16T11:26:35.1233526Z expected words verified
+2026-12-16T11:26:35.1234004Z idle callback ran (1800s shortened to 3s), models 200, same listener
+2026-12-16T11:26:35.1234505Z expected words verified
+2026-12-16T11:26:35.1234869Z after idle reload: exit 0
+from pathlib import Path
+import subprocess as sp,sys,time,json,urllib.request as req,os
+d=Path(sys.argv[1])
+command=[str(d/'runtime/bin/voice-input-worker.cmd'),'serve-http','--backend','faster-whisper','--model-path',str(d/'models/faster-whisper-small'),'--host','127.0.0.1','--port','0']
+def launch(env=None):
+    return sp.Popen(command,stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.PIPE,env=env)
+def transcribe(url):
+    clip=Path('verify/clip.wav').read_bytes()
+    data=b'--clip853\r\nContent-Disposition: form-data; name="file"; filename="clip.wav"\r\nContent-Type: audio/wav\r\n\r\n'+clip+b'\r\n--clip853--\r\n'
+    response=req.urlopen(req.Request(url+'/v1/audio/transcriptions',data,{'Content-Type':'multipart/form-data; boundary=clip853'}),timeout=30)
+    text=json.load(response)['text'].lower()
+    assert 'review' in text or 'thursday' in text
+    print('expected words verified')
+def ready(p):
+    info=json.loads(p.stdout.readline())
+    assert info['type']=='listening'
+    return 'http://127.0.0.1:'+str(info['port'])
+with launch() as p:
+    time.sleep(.45)
+    p.stdin.close()
+    assert p.wait(40)==0 and not p.stdout.read()
+    print('EOF during startup: no listening, exit 0')
+with launch() as p:
+    url=ready(p)
+    transcribe(url)
+    p.stdin.close()
+    assert p.wait(10)==0
+    print('EOF after listening: exit 0')
+marker=d/'timer.txt'
+with launch(dict(os.environ,PYTHONPATH=str(Path('verify/clock').resolve()),RELEASE_MARKER=str(marker))) as p:
+    url=ready(p)
+    transcribe(url)
+    end=time.monotonic()+15
+    while not marker.exists() and time.monotonic()<end: time.sleep(.1)
+    assert marker.exists()
+    assert req.urlopen(url+'/v1/models',timeout=5).status==200
+    print('idle callback ran (1800s shortened to 3s), models 200, same listener')
+    transcribe(url)
+    p.stdin.close()
+    assert p.wait(10)==0
+    print('after idle reload: exit 0')
+# verify/clock/sitecustomize.py
+# Only for the idle check, compress the idle interval. Keep the real callback.
+import threading,os
+timer=threading.Timer
+def adjusted(interval, function, *args, **kwargs):
+    if interval == 1800 and function.__name__=='release':
+        def signal():
+            function()
+            with open(os.environ['RELEASE_MARKER'],'a') as f: f.write('released\n')
+        return timer(3, signal,*args,**kwargs)
+    return timer(interval,function,*args,**kwargs)
+threading.Timer=adjusted

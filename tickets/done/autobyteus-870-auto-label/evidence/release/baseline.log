@@ -1,0 +1,3 @@
+Ed25519 valid with extensions key and app v1.5.19-beta.2 built-in key
+317b5f82e2d3d1a72b2667a2117afc91724f6eb071a7a90230c18e64ce4ead6a  extensions-catalog.json
+4a2971300edbff07412e40557e16a30ac3b50282bb8dc4864a2cecaa23dd6339  extensions-catalog.json.sig

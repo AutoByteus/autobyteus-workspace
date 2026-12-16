@@ -1,0 +1,16 @@
+Check: IMP-10
+Steps: npm test (clean local clone)
+Commit: aa98cc62bff1e9c0f09954570a5bbe3225cd1855
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:56:37
+
+ok 66 - packs voice-input with the contract layout, the same bytes each time
+ok 67 - checks catalog entries against their packages
+ok 97 - Auto describes language detection in both locales and the HTML fallback
+ok 101 - multipart 16/48 kHz, model, language, silence and failures
+ok 110 - Update with a saved provider keeps settings and installation byte-for-byte without downloading
+ok 111 - Update keeps language, environment and model even across interrupted overlay
+# tests 135
+# pass 135
+# fail 0
+# skipped 0

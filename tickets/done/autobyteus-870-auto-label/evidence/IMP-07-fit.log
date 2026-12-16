@@ -1,0 +1,14 @@
+Check: IMP-07
+Steps: Compare the English closing parenthesis at native 240px and a 260px diagnostic override; fresh frame per locale, 3x scale, actual packaged UI.
+Commit: 0a3b2d66bbf5c51baa74f913222a9025029fc1bf
+Environment: macOS 26.5.2 arm64, Node v22.23.1, npm 10.9.8, temporary HOME and TMPDIR
+UTC: 2026-12-16 15:54:52
+
+Chrome 159.0.8154.107
+Before locale message: Auto (detects the language)
+1280px preview {"innerWidth":427,"devicePixelRatio":3,"locale":"en","focused":true,"width":240,"content":194,"text":180.359375,"label":"Auto (detects the language)"}
+en setLanguage inputs: [ 'en', 'zh', 'auto' ] disabled while saving; confirmed: Saved
+1280px preview {"innerWidth":427,"devicePixelRatio":3,"locale":"zh-CN","focused":true,"width":240,"content":194,"text":111.1282958984375,"label":"自动（识别语言）"}
+zh-CN setLanguage inputs: [ 'en', 'zh', 'auto' ] disabled while saving; confirmed: 已保存
+No script errors
+Closed preview

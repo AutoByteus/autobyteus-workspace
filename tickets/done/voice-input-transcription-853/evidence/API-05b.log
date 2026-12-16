@@ -1,0 +1,115 @@
+# API-05b Apple silicon Node 22.23.1. git archive v1.5.18-beta.3 (e39e4e934c) server, installed W dependencies, tsc -p tsconfig.build.json, copy-build-assets and write-release-identity; same isolated data → current W server build. X 0b81a63 → 58bf77b, R b017a89. env -i HOME/TMP, PIP_NO_INDEX/HF_HUB_OFFLINE, observe Python argv module and operation through sitecustomize. Command: node switch.mjs X R; see recipe below (no secret values).
+{
+  "version": "1.5.18-beta.3"
+}
+v1.5.18-beta.3 + signed 2.0.0 offered 1.0.0 zh OK 15
+current W before Update 1.0.0 zh OK 15
+current W after Update 2.0.0 zh OK 15
+unchanged bootstrap stamp and weights. requests: /list,/list.sig,/list,/list.sig,/list,/list.sig,/list,/list.sig,/list,/list.sig,/list,/list.sig,/new,/manifest,/bundle
+voice_input_worker.py serve
+-c other
+voice_input_worker.py serve
+-c other
+voice_input_worker.py serve-http
+-c other
+
+Initial state: API-05 APFS clone of prepared 0.3.2 plus X 0b81a63 package, enabled state in extensions/state.json, APP_ENV=test. Inputs named under temporary script folder.
+import os,sys
+if os.getenv("OBSERVER"):
+    with open(os.environ["OBSERVER"],"a") as out:
+        print(os.path.basename(sys.argv[0]),sys.argv[1] if len(sys.argv)>1 and sys.argv[1] in ["serve","serve-http","prepare","bootstrap","install"] else "other",file=out)
+import http from 'node:http'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import {setTimeout as delay} from 'node:timers/promises'
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import {createWriteStream} from 'node:fs'
+import {generateKeyPairSync,sign,createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+const d=import.meta.dirname,w=process.cwd(),x=process.argv[2],y=process.argv[3],root=d+'/switch', ext=root+'/extensions/voice-input/data'
+const {probeNodeEnvironment,ownerHeaders}=await import(w+'/autobyteus-web/tests/e2e/fixtures/probe-node-access.mjs')
+const keys=generateKeyPairSync('ed25519'),file=new Map(),seen=[]
+const pub=http.createServer((req,res)=>{seen.push(req.url);res.writeHead(file.has(req.url)?200:404).end(file.get(req.url))})
+pub.listen(0,'127.0.0.1')
+await once(pub,'listening')
+const host='http://127.0.0.1:'+pub.address().port
+const pack=async(where,key)=>{
+ const p=await (await import(where+'/scripts/pack.mjs')).packExtension('voice-input',{outDir:d})
+ file.set(key,await fs.readFile(p.file))
+ let list=Buffer.from(JSON.stringify({extensions:[{...p.description,packageUrl:host+key,sha256:p.sha256}]}))
+ file.set('/list',list);file.set('/list.sig',sign(null,list,keys.privateKey).toString('base64'))
+}
+const asset=JSON.parse(await fs.readFile(y+'/metadata/runtime-assets.json')).assets.find(a=>a.arch==='arm64'&&a.platform==='darwin')
+const zip=await fs.readFile(d+'/dist/'+asset.fileName)
+file.set('/bundle',zip)
+file.set('/manifest',JSON.stringify({runtimeVersion:'0.4.0',assets:[{...asset,url:host+'/bundle',sha:0,sha256:createHash('sha256').update(zip).digest('hex')}]}))
+let child,base
+const rest=async(route,body)=>{
+ const response=await fetch(base+route,{method:body?'POST':'GET',headers:ownerHeaders(body?{'content-type':Buffer.isBuffer(body)?'audio/wav':'application/json'}:{}),body:Buffer.isBuffer(body)?body:JSON.stringify(body)})
+ if(response.status!==200)throw Error(route+' '+response.status)
+ return response.json()
+}
+const gql=async query=>{
+ const val=await rest('/graphql',{query})
+ if(val.errors)throw Error(val.errors[0].message)
+ return val.data
+}
+const item=async(refresh=false)=>{
+ const {extensions}=await gql('{extensions(refreshCatalog:'+refresh+'){catalog extensions{id state catalogVersion ready starting enabled installedVersion update updateFailure{message}}}}')
+ if(refresh)assert.equal(extensions.catalog,'verified')
+ return extensions.extensions.find(e=>e.id==='voice-input')
+}
+const until=async(fn,label)=>{
+ for(let i=0;i<320;i++){
+  if(child.exitCode!==null)throw Error('node quit '+child.exitCode)
+  if(await fn())return
+  await delay(250)
+ }
+ throw Error('timeout '+label)
+}
+const start=async folder=>{
+ const portPicker=http.createServer()
+ portPicker.listen(0,'127.0.0.1');await once(portPicker,'listening')
+ const port=String(portPicker.address().port);portPicker.close();await once(portPicker,'close')
+ base='http://127.0.0.1:'+port
+ const cwd=folder+'/autobyteus-server-ts'
+ const log=createWriteStream(d+'/host.log',{flags:'a'})
+ child=spawn(process.execPath,['dist/app.js','--host','127.0.0.1','--port',port,'--data-dir',root],{cwd,env:{...process.env,...probeNodeEnvironment(),APP_ENV:'test',AUTOBYTEUS_SERVER_HOST:base,AUTOBYTEUS_DESKTOP_EMBEDDED_NODE:'1',PIP_NO_INDEX:'1',HF_HUB_OFFLINE:'1',PYTHONPATH:d+'/trace',OBSERVER:d+'/observe',AUTOBYTEUS_EXTENSIONS_CATALOG_URL:host+'/list',AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY:keys.publicKey.export({type:'spki',format:'pem'}).toString(),AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL:host+'/manifest'},stdio:['ignore','pipe','pipe']})
+ child.stdout.pipe(log);child.stderr.pipe(log)
+ await until(()=>fetch(base+'/rest/health').then(r=>r.ok,()=>false),'health')
+}
+const stop=async()=>{if(child&&child.exitCode===null&&child.signalCode===null){child.kill(); await once(child,'close')}}
+const verify=async(label,version)=>{
+ await until(async()=>{const v=await item();return v.installedVersion===version&&v.enabled&&v.ready},'installed')
+ const {output}=await rest('/rest/voice-input/transcribe',await fs.readFile(w+'-probe/audio/zh16.wav'))
+ assert.match(output.text,/星期|下午|安排/)
+ console.log(label,version,'zh OK',output.text.length)
+}
+const stamp=async()=>Promise.all(['/runtime/.venv/.bootstrap-complete','/models/whisper-small-mlx/weights.npz'].map(async path=>{
+ const {ino,size,mtimeMs}=await fs.stat(ext+path);return {ino,size,mtimeMs}
+}))
+try {
+ await pack(d+'/old','/old')
+ await start(d+'/beta')
+ assert.equal((await item(true)).installedVersion,'1.0.0')
+ await until(async()=> (await item()).ready,'ready')
+ await rest('/rest/extensions/voice-input/actions/setLanguage',{language:'zh'})
+ await pack(x,'/new')
+ assert.deepEqual(((v)=>[v.update,v.catalogVersion])(await item(true)),['available','2.0.0'])
+ await verify('v1.5.18-beta.3 + signed 2.0.0 offered','1.0.0')
+ await stop()
+ await start(w)
+ assert.deepEqual(((v)=>[v.update,v.catalogVersion])(await item(true)),['available','2.0.0'])
+ await verify('current W before Update','1.0.0')
+ const initial=await stamp()
+ await gql('mutation{updateExtension(id:"voice-input"){state}}')
+ await verify('current W after Update','2.0.0')
+ const {output}=await rest('/rest/extensions/voice-input/actions/getSettings',{})
+ assert.equal(output.provider.kind,'built-in');assert.equal(output.language,'zh')
+ assert.deepEqual(await stamp(),initial)
+ console.log('unchanged bootstrap stamp and weights. requests:',seen.join(','))
+ const obs=await fs.readFile(d+'/observe','utf8')
+ console.log(obs)
+ assert.match(obs,/serve-http/);assert.doesNotMatch(obs,/bootstrap|prepare|pip|install/)
+}finally{await stop();pub.close()}

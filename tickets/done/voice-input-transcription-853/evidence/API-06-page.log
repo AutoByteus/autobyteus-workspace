@@ -1,0 +1,83 @@
+# 16 Dec 2026 Mac arm64 W cd8e375464+working probe, X 58bf77b R b017a89. env as API-04-signed.log with candidate runtime manifest. pnpm -C autobyteus-server-ts build; pnpm --filter @autobyteus/application-frontend-sdk build; node autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs --extensions-repo=<X> --output-dir=<new> --skip-server-build
+{
+  "startedAt": "2026-12-16T11:44:39.998Z",
+  "finishedAt": "2026-12-16T11:47:21.017Z",
+  "platform": "darwin-arm64",
+  "node": "v22.23.1",
+  "browserVersion": "159.0.8154.107",
+  "timings": {
+    "installSeconds": 0,
+    "readySeconds": 87,
+    "testTranscriptionMs": 318
+  },
+  "result": "Pass",
+  "cases": {
+    "R1": {
+      "title": "This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)",
+      "result": "Pass",
+      "ms": 3492
+    },
+    "R2": {
+      "title": "Install leaves Voice Input unconfigured, with no prepared model",
+      "result": "Pass",
+      "ms": 870
+    },
+    "R3": {
+      "title": "Packaged settings: download built-in, wait for Ready, save language",
+      "result": "Pass",
+      "ms": 87627
+    },
+    "R4": {
+      "title": "Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)",
+      "result": "Pass",
+      "ms": 7485
+    },
+    "R5": {
+      "title": "A voice surface shows the microphone button: Memory search (V5-01)",
+      "result": "Pass",
+      "ms": 2334
+    },
+    "R6": {
+      "title": "View log, then Off hides the microphone in another page, and On again (V11-01, V4, AR-001)",
+      "result": "Pass",
+      "ms": 8128
+    },
+    "R7": {
+      "title": "Chinese app: translated card and page texts (VIS-L-01, VIS-L-02); phone width layout (VIS-N-01, N-02)",
+      "result": "Pass",
+      "ms": 4208
+    },
+    "U1": {
+      "title": "Update 2.0.0 → 2.0.1 from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)",
+      "result": "Pass",
+      "ms": 8892
+    },
+    "U2": {
+      "title": "A broken 2.0.2 release: \"Update to 2.0.2 failed: …\", Update still offered, 2.0.1 still On and dictating (AC-003 failure outcome)",
+      "result": "Pass",
+      "ms": 8115
+    },
+    "E1": {
+      "title": "A key refused mid-dictation is explained in the desktop toast and saved provider settings",
+      "result": "Pass",
+      "ms": 6721
+    },
+    "R8": {
+      "title": "Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)",
+      "result": "Pass",
+      "ms": 3632
+    }
+  },
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:45732",
+    "backend": "terminated:45716",
+    "catalog": "closed",
+    "tempRoot": "removed"
+  },
+  "browserErrors": [],
+  "refusedRequests": [],
+  "pageFacts": "Downloaded: AutoByteus Transcription Server 0.4.0, whisper-small model."
+}
+backend: no speech marker or WAV base64 in probe log.
+frontend: no speech marker or WAV base64 in probe log.

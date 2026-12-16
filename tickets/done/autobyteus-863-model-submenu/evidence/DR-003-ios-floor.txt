@@ -1,0 +1,10 @@
+release_tag=v1.5.19-beta.1
+release_ref=a1348556e49b3d15bbe2e147864d12f3d014f8f5
+semantic_version_core=1.5.19
+prerelease_label=beta.1
+ios_marketing_version=1.5.19
+artifact_version=1.5.19-beta.1
+build_number=407
+publish_requested=true
+prerelease=true
+PASS: marketing 1.5.19 exceeds approved 1.5.18 (floor only)
