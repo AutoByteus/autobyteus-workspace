@@ -302,6 +302,11 @@ Use file paths, test names or probe case IDs to select the affected tests:
 - Web: `pnpm -C autobyteus-web test:nuxt <path> --run --maxWorkers=2`; for the phone,
   rebuild the production bundle and use `pnpm -C autobyteus-web test:e2e:mobile-shell --cases=<ids> --output-dir=<fresh>`.
   Include the conversation-order check for ordering, streaming or hydration changes.
+- For changes to `autobyteus-ts` or server runtime modules imported by
+  `test-support/conversation-order/` (including transitive imports), rebuild with
+  `pnpm -C autobyteus-server-ts build`, then run `pnpm test:conversation-order`
+  under `env -i` as described below. Node tests and typechecks alone do not
+  exercise Vite’s transformation of those imports.
 - Shared code: cover affected importers as well as the owner. For example, trace
   contract changes through presentation → collaboration-stream → team-stream to the
   clients that send or read the changed message.
