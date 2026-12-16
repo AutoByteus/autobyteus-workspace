@@ -1,0 +1,94 @@
+API-10K 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:12:59Z
+diff against API-10-probe.txt journey.mjs plus fixture-only first-turn.mjs. See API-06-probe.txt for observe.mjs.
+--- /tmp/api127/journey.mjs	2026-12-16 19:53:06.588332006 +0000
++++ /tmp/api127/kept.mjs	2026-12-16 20:11:59.685173003 +0000
+@@ -6,7 +6,7 @@
+ const A='/tmp/api127', root=process.cwd(),mode=process.argv[2],slot=process.argv[3]||mode;
+ const { startBuiltTestServer,testRuntimeRoot,executeGraphql }=await import(root+'/test-support/live-e2e/test-runtime-bootstrap.mjs');
+ const ws=createRequire(root+'/autobyteus-server-ts/package.json')('ws');
+-const runtime=testRuntimeRoot+'/api127-'+slot, wsRoot=A+'/workspace', idfile=A+'/agentid';
++const runtime=testRuntimeRoot+'/api127-'+slot, wsRoot=A+'/workspace', idfile=A+'/agentidk';
+ const mediaRoot=()=>runtime+'/memory/agents/'+id+'/working_context_media';
+ const snap=()=>JSON.parse(fs.readFileSync(runtime+'/memory/agents/'+id+'/working_context_snapshot.json','utf8'));
+ const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+@@ -18,33 +18,8 @@
+  return {files,urls};
+ }
+ let id=mode==='first'?null:fs.readFileSync(idfile,'utf8');
+-if(mode==='seed'){
+- const source=root+'/autobyteus-ts/dist/';
+- const {MemoryManager}=await import(source+'memory/memory-manager.js');
+- const {FileMemoryStore}=await import(source+'memory/store/file-store.js');
+- const {WorkingContextSnapshotStore}=await import(source+'memory/store/working-context-snapshot-store.js');
+- const {WorkingContextSnapshotSerializer}=await import(source+'memory/working-context-snapshot-serializer.js');
+- const {CompleteResponse}=await import(source+'llm/utils/response-types.js');
+- const {LLMUserMessage}=await import(source+'llm/user-message.js');
+- const {writeSyntheticPng}=await import(process.env.AB_ROOT+'/tickets/in-progress/anthropic-many-image-limit/probes/synthetic-png.ts');
+- const dir=runtime+'/memory';
+- const before=audit(); assert.equal(before.urls.length,3);
+- const workingContext=WorkingContextSnapshotSerializer.deserialize(snap()).workingContext;
+- const memory=new MemoryManager({store:new FileMemoryStore(dir,id),workingContextSnapshotStore:new WorkingContextSnapshotStore(dir,id),workingContext});
+- for(let i=4;i<=21;i++){
+-  const image=writeSyntheticPng(wsRoot+'/'+i+'.png',160,96,'gradient',i).file;
+-  const message=new LLMUserMessage({content:'Here is campaign photo '+i+'.',image_urls:[image]});
+-  const turnId=memory.startTurn();
+-  const traceId=memory.ingestUserMessage(message,turnId,'LLMUserMessageReadyEvent',[]);
+-  memory.appendWorkingContextUserMessage(message,{turnId,rawTraceIds:[traceId]});
+-  memory.ingestAssistantResponse(new CompleteResponse({content:'Noted.',usage:null}),turnId,'LlmPhase');
+- }
+- assert.equal(audit().urls.length,21);
+- console.log('SEEDED 18 additional synthetic historical turns with base MemoryManager');
+- process.exit(0);
+-}
+ const trace=A+'/transport-'+slot+'.jsonl';
+-const server=await startBuiltTestServer({runtimeRoot:runtime,testVaultSetting:process.env.AUTOBYTEUS_TEST_VAULT,environment:{AB_ROOT:process.env.AB_ROOT,AB_TRACE:trace,NODE_OPTIONS:'--import='+A+'/observe.mjs'}});
++const server=await startBuiltTestServer({runtimeRoot:runtime,testVaultSetting:process.env.AUTOBYTEUS_TEST_VAULT,environment:{AB_ROOT:process.env.AB_ROOT,AB_TRACE:trace,NODE_OPTIONS:'--import='+A+'/observe.mjs --import='+A+'/first-turn.mjs'}});
+ const gql=(q,v)=>executeGraphql(server.serverUrl,q,v);
+ console.log('READY',mode,server.serverUrl);
+ async function until(label,fn){
+@@ -92,8 +67,26 @@
+  if(before)assert.deepEqual(before,after);
+  if(mode==='base'){assert(result.sizeRefusal);}
+  else {assert(result.ended.includes('TURN_COMPLETED'));assert(result.marker);}
+- const history=JSON.stringify((await gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}',{id})).agentRunHistoryPage.frames);
+- console.log('HISTORY',{baseAnswer:history.includes('SAPPHIRE'),recoveredAnswer:history.includes('CAMPAIGN-OK'),continued:history.includes('Continue the task where it was left off.'),priorFailure:history.includes('TURN_FAILED')});
++
++ assert.equal(after.urls.length,3);
++ assert(JSON.stringify(snap()).includes('"type":"thinking"'));
++ fs.writeFileSync(A+'/upgrade','use real model limits');
++ const batch=Array.from({length:18},(_,i)=>wsRoot+'/'+(4+i)+'.png');
++ const next=await send('These complete the campaign. Do not call tools. Reply only CAMPAIGN-OK.',batch);
++ const end=audit();assert.equal(end.urls.length,21);
++ assert(next.accepted && next.marker && next.ended.includes('TURN_COMPLETED') && !next.ended.includes('TURN_FAILED'));
++ const entries=fs.readFileSync(trace,'utf8').trim().split('\n').map(l=>JSON.parse(l));
++ const beforeUpgrade=entries.filter(e=>e.count===3), changed=entries.filter(e=>e.count===21);
++ assert(beforeUpgrade.length>=2&&beforeUpgrade.every(e=>e.large===3&&e.status===200));
++ assert.equal(entries.length,beforeUpgrade.length+changed.length);
++ assert(changed.length===1||changed.length===2);
++ assert(changed[0].kept>0 && changed.every(e=>e.mode==='adaptive' && e.maxSide<=2576 && e.maxBytes<=5242880));
++ assert.equal(changed.at(-1).status,200);
++ if(changed.length===2){
++   assert.equal(changed[0].status,400);assert.equal(changed[1].kept,0);
++   assert.equal(changed[1].digest,changed[0].digest);
++ }
++ console.log('PASS upgraded turn, attempts',changed.length);
+ }finally {
+  await server.stop();console.log('STOPPED',mode);
+  if(fs.existsSync(trace))for(const line of fs.readFileSync(trace,'utf8').trim().split('\n')){const {images,...entry}=JSON.parse(line);console.log('WIRE',JSON.stringify(entry));}
+--- first-turn.mjs
+// Only the fixture-producing turn gets the pre-upgrade model facts. Remove shim before the measured turn.
+import fs from 'node:fs';
+import { isMainThread } from 'node:worker_threads';
+if (isMainThread) {
+ const { LLMRequestAssembler }=await import(process.env.AB_ROOT+'/autobyteus-ts/dist/agent/llm-request-assembler.js');
+ const cls=LLMRequestAssembler.prototype;
+ const original=cls.assembleRequest;
+ cls.assembleRequest=async function(...args){
+  if(fs.existsSync('/tmp/api127/upgrade')){
+    cls.assembleRequest=original;
+    return original.apply(this,args);
+  }
+  const fixture=new LLMRequestAssembler(this.memoryManager,{multimodalCapabilities:this.model.multimodalCapabilities,imageSendLimits:null});
+  return original.apply(fixture,args);
+ };
+}

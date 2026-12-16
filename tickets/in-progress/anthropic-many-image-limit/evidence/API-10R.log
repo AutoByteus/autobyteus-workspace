@@ -1,0 +1,70 @@
+API-10R 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:14:55Z
+bash $A/10R.sh: independent copy at original absolute path; journey.mjs from API-10-probe.txt
+source /tmp/api127/env
+set -eu
+D=autobyteus-server-ts/tests/.tmp
+before=$A/base/$D/api127-base
+copy=$PWD/$D/api127-replay
+agent=memory/agents/$(cat $A/agentid)
+snap=$agent/working_context_snapshot.json
+test ! -e "$copy"
+cp -a "$D/api127-fix" "$copy"
+cmp "$D/api127-fix/$snap" "$copy/$snap"
+mv "$before" "$A/offline"
+ln -s "$copy" "$before"
+trap 'unlink "$before"' EXIT
+test "$before/$snap" -ef "$copy/$snap"
+echo "Original server offline; absolute memoryDir now maps to copied snapshot on fixed server"
+node - "$copy/$snap" <<'JS'
+const a=require(process.argv[2]).messages;
+const assert=require('node:assert/strict');
+assert(!JSON.stringify(a).includes('Continue the task where it was left off.'));
+assert.equal(a.at(-1).role,'user');
+assert(a.at(-1).content.includes('CAMPAIGN-OK'));
+console.log('Verified prior failed user input with no Continue or trailing assistant');
+JS
+live AB_ROOT=$PWD node "$A/journey.mjs" fix replay
+node - "$copy/$snap" <<'JS'
+const a=require(process.argv[2]).messages;
+const assert=require('node:assert/strict');
+assert.equal(a.at(-1).role,'assistant');
+assert.equal(a.at(-1).content.trim(),'CAMPAIGN-OK');
+assert.equal(a.at(-2).role,'user');
+assert(a.at(-2).content.includes('Continue the task where it was left off.'));
+console.log('PASS on the independent copy: stored Continue followed by assistant CAMPAIGN-OK');
+JS
+--- result
+Original server offline; absolute memoryDir now maps to copied snapshot on fixed server
+Verified prior failed user input with no Continue or trailing assistant
+READY fix http://127.0.0.1:36289
+run campaign_a75c5f_8df1c3b0b0f0476ea6577f52e9e200e3
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 0
+}
+WS {
+  accepted: true,
+  ended: [ 'TURN_COMPLETED' ],
+  sizeRefusal: false,
+  answerChars: 11,
+  marker: true
+}
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 0
+}
+HISTORY {
+  baseAnswer: true,
+  recoveredAnswer: true,
+  continued: true,
+  priorFailure: true
+}
+STOPPED fix
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":21,"large":0,"maxSide":2576,"maxBytes":43768,"digest":"626d580d804bf04c1b2909a7d0e1e44de2523ec9b472f3b403c432dadad48503","status":200,"cache_creation_input_tokens":10659,"cache_read_input_tokens":0}
+PASS on the independent copy: stored Continue followed by assistant CAMPAIGN-OK

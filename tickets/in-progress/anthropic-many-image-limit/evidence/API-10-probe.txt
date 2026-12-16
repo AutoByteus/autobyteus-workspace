@@ -1,0 +1,126 @@
+API-10 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:12:59Z
+Temporary steps for built node copy and Continue. See API-06-probe.txt for observe.mjs.
+--- startbase
+source /tmp/api127/env
+set -ex
+git -C "$A/clone" worktree add --no-checkout --detach "$A/base" 2b08eca3a0
+cd "$A/base"
+git sparse-checkout init --no-cone
+git sparse-checkout set --no-cone "/*" "!/tickets/"
+git checkout --detach 2b08eca3a0
+env -i HOME=$A/buildhome COREPACK_HOME=/root/.cache/node/corepack PATH="$PATH" TMPDIR=/tmp pnpm install --frozen-lockfile
+env -i HOME=$A/buildhome COREPACK_HOME=/root/.cache/node/corepack PATH="$PATH" TMPDIR=/tmp pnpm -C autobyteus-server-ts build
+--- 10.sh
+source /tmp/api127/env
+set -eu
+ROOT=$PWD
+D=autobyteus-server-ts/tests/.tmp
+before=$A/base/$D/api127-base
+run(){ live AB_ROOT=$ROOT node "$A/journey.mjs" "$@"; }
+case "$1" in
+ first) (cd "$A/base"; run first base);;
+ seed) (cd "$A/base"; cl AB_ROOT=$ROOT node "$A/journey.mjs" seed base);;
+ base) (cd "$A/base"; run base base);;
+ fix) cp -a "$before" "$D/api127-fix"; cmp "$before/memory/agents/$(cat $A/agentid)/working_context_snapshot.json" "$D/api127-fix/memory/agents/$(cat $A/agentid)/working_context_snapshot.json"; echo 'COPIED identical stuck snapshot'; run fix;;
+esac
+--- journey.mjs
+import fs from 'node:fs';
+import {createHash,randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {setTimeout as wait} from 'node:timers/promises';
+import assert from 'node:assert/strict';
+const A='/tmp/api127', root=process.cwd(),mode=process.argv[2],slot=process.argv[3]||mode;
+const { startBuiltTestServer,testRuntimeRoot,executeGraphql }=await import(root+'/test-support/live-e2e/test-runtime-bootstrap.mjs');
+const ws=createRequire(root+'/autobyteus-server-ts/package.json')('ws');
+const runtime=testRuntimeRoot+'/api127-'+slot, wsRoot=A+'/workspace', idfile=A+'/agentid';
+const mediaRoot=()=>runtime+'/memory/agents/'+id+'/working_context_media';
+const snap=()=>JSON.parse(fs.readFileSync(runtime+'/memory/agents/'+id+'/working_context_snapshot.json','utf8'));
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+function audit(){
+ const files=fs.readdirSync(mediaRoot()).sort();
+ const list=files.map(name=>{const sha=hash(fs.readFileSync(mediaRoot()+'/'+name)); assert(name.startsWith(sha)); return sha});
+ const urls=snap().messages.flatMap(m=>m.image_urls||[]);
+ console.log('snapshot',{images:urls.length,pins:files.length,pinDigest:hash(list.join(',')),urlsDigest:hash(urls.join(',')),thinking:(JSON.stringify(snap()).match(/"type":"thinking"/g)||[]).length});
+ return {files,urls};
+}
+let id=mode==='first'?null:fs.readFileSync(idfile,'utf8');
+if(mode==='seed'){
+ const source=root+'/autobyteus-ts/dist/';
+ const {MemoryManager}=await import(source+'memory/memory-manager.js');
+ const {FileMemoryStore}=await import(source+'memory/store/file-store.js');
+ const {WorkingContextSnapshotStore}=await import(source+'memory/store/working-context-snapshot-store.js');
+ const {WorkingContextSnapshotSerializer}=await import(source+'memory/working-context-snapshot-serializer.js');
+ const {CompleteResponse}=await import(source+'llm/utils/response-types.js');
+ const {LLMUserMessage}=await import(source+'llm/user-message.js');
+ const {writeSyntheticPng}=await import(process.env.AB_ROOT+'/tickets/in-progress/anthropic-many-image-limit/probes/synthetic-png.ts');
+ const dir=runtime+'/memory';
+ const before=audit(); assert.equal(before.urls.length,3);
+ const workingContext=WorkingContextSnapshotSerializer.deserialize(snap()).workingContext;
+ const memory=new MemoryManager({store:new FileMemoryStore(dir,id),workingContextSnapshotStore:new WorkingContextSnapshotStore(dir,id),workingContext});
+ for(let i=4;i<=21;i++){
+  const image=writeSyntheticPng(wsRoot+'/'+i+'.png',160,96,'gradient',i).file;
+  const message=new LLMUserMessage({content:'Here is campaign photo '+i+'.',image_urls:[image]});
+  const turnId=memory.startTurn();
+  const traceId=memory.ingestUserMessage(message,turnId,'LLMUserMessageReadyEvent',[]);
+  memory.appendWorkingContextUserMessage(message,{turnId,rawTraceIds:[traceId]});
+  memory.ingestAssistantResponse(new CompleteResponse({content:'Noted.',usage:null}),turnId,'LlmPhase');
+ }
+ assert.equal(audit().urls.length,21);
+ console.log('SEEDED 18 additional synthetic historical turns with base MemoryManager');
+ process.exit(0);
+}
+const trace=A+'/transport-'+slot+'.jsonl';
+const server=await startBuiltTestServer({runtimeRoot:runtime,testVaultSetting:process.env.AUTOBYTEUS_TEST_VAULT,environment:{AB_ROOT:process.env.AB_ROOT,AB_TRACE:trace,NODE_OPTIONS:'--import='+A+'/observe.mjs'}});
+const gql=(q,v)=>executeGraphql(server.serverUrl,q,v);
+console.log('READY',mode,server.serverUrl);
+async function until(label,fn){
+ const stop=Date.now()+100000;
+ while(Date.now()<stop){if(fn())return;await wait(100);}
+ throw Error('timeout '+label);
+}
+async function send(content,images=[]){
+ const frames=[];
+ const socket=new ws(server.serverUrl.replace('http:','ws:')+'/ws/agent/'+id);
+ socket.on('message',raw=>frames.push(JSON.parse(raw.toString())));
+ socket.on('error',e=>console.log('socket error',e.code));
+ try{
+  await until('connected',()=>frames.some(f=>['CONNECTED','ERROR'].includes(f.type)));
+  assert(frames.some(f=>f.type==='CONNECTED'));
+  const mid='e2e-'+randomUUID();
+  const start=frames.length;
+  socket.send(JSON.stringify({type:'SEND_MESSAGE',payload:{agent_run_id:id,message_id:mid,dedupe_key:'agent_run_input:e2e:'+mid,content,context_file_paths:[],image_urls:images}}));
+  await until('turn ended',()=>frames.slice(start).some(f=>['TURN_COMPLETED','TURN_FAILED','ERROR','TURN_INTERRUPTED'].includes(f.type)));
+  await wait(600);
+  const recent=frames.slice(start);
+  const deltas=recent.flatMap(f=>f.type==='SEGMENT_CONTENT_BATCH'?f.payload.items:f.type==='SEGMENT_CONTENT'?[f.payload]:[]);
+  const answer=deltas.map(x=>x.delta).join('');
+  const text=JSON.stringify(recent);
+  const result={accepted:recent.some(f=>f.type==='AGENT_COMMAND_ACK'&&f.payload.accepted),ended:recent.map(x=>x.type).filter(t=>/TURN_COMPLETED|TURN_FAILED|ERROR|INTERRUPTED/.test(t)),sizeRefusal:/image_dimensions_too_large|many-image requests/.test(text),answerChars:answer.length,marker:/SAPPHIRE|CAMPAIGN-OK/i.test(answer)};
+  console.log('WS',result);
+  return result;
+ } finally {socket.close()}
+}
+try{
+ let images=[];
+ if(mode==='first'){
+  fs.mkdirSync(wsRoot,{recursive:true});
+  for(let i=1;i<=5;i++)fs.writeFileSync(wsRoot+'/note'+i+'.txt','Your assigned code is SAPPHIRE.');
+  const {writeSyntheticPng}=await import(process.env.AB_ROOT+'/tickets/in-progress/anthropic-many-image-limit/probes/synthetic-png.ts');
+  images=[0,1,2].map(n=>writeSyntheticPng(wsRoot+'/photo'+n+'.png',3100+n*40,450+n*80,'gradient',n+1).file);
+  const agentDefinitionId=(await gql('mutation($input: CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}',{input:{name:'Campaign '+randomUUID().slice(0,6),role:'assistant',description:'Synthetic campaign exercise',instructions:'Follow user instructions exactly, keep answers brief. Only use read_file if asked.',category:'runtime-e2e',toolNames:['read_file']}})).createAgentDefinition.id;
+  const created=(await gql('mutation($input: CreateAgentRunInput!){createAgentRun(input:$input){success message runId}}',{input:{agentDefinitionId,workspaceRootPath:wsRoot,llmModelIdentifier:'claude-sonnet-5-5',runtimeKind:'autobyteus',llmConfig:{thinking_enabled:true,reasoning_effort:'high'},autoExecuteTools:true}})).createAgentRun;
+  assert(created.success,created.message); id=created.runId; fs.writeFileSync(idfile,id);
+ }
+ console.log('run',id);
+ const before=mode==='first'?null:audit();
+ const result=await send(mode==='first'?'These are three campaign images. Work out mentally which note to read: find the last digit of 7 to the power 2026, subtract 5. Use read_file exactly once to read /tmp/api127/workspace/noteN.txt in the workspace with N replaced by the result. Reply only the assigned code.':mode==='base'?'Finish the campaign review now. Say only CAMPAIGN-OK. Do not use tools.':'Continue the task where it was left off.',images);
+ const after=audit();
+ if(before)assert.deepEqual(before,after);
+ if(mode==='base'){assert(result.sizeRefusal);}
+ else {assert(result.ended.includes('TURN_COMPLETED'));assert(result.marker);}
+ const history=JSON.stringify((await gql('query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}',{id})).agentRunHistoryPage.frames);
+ console.log('HISTORY',{baseAnswer:history.includes('SAPPHIRE'),recoveredAnswer:history.includes('CAMPAIGN-OK'),continued:history.includes('Continue the task where it was left off.'),priorFailure:history.includes('TURN_FAILED')});
+}finally {
+ await server.stop();console.log('STOPPED',mode);
+ if(fs.existsSync(trace))for(const line of fs.readFileSync(trace,'utf8').trim().split('\n')){const {images,...entry}=JSON.parse(line);console.log('WIRE',JSON.stringify(entry));}
+}

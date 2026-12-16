@@ -1,0 +1,116 @@
+API-10 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:11:22Z
+Base ENV-0 2b08eca3a0 / fix ENV-2 code e2c3b93e87; bash $A/startbase; bash $A/10.sh first, seed, base, fix in order. Excerpts; see API-10-probe.txt
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Scope: 3 of 14 workspace projects
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+--- first
+READY first http://127.0.0.1:36951
+run campaign_a75c5f_8df1c3b0b0f0476ea6577f52e9e200e3
+WS {
+  accepted: true,
+  ended: [ 'TURN_COMPLETED' ],
+  sizeRefusal: false,
+  answerChars: 51,
+  marker: true
+}
+snapshot {
+  images: 3,
+  pins: 3,
+  pinDigest: '645d29e0073a70318f2183fac7cda958e217329fffd6150aff5cfd04c955660e',
+  urlsDigest: 'cc6d81b4b0dea96e40eab4afc91a4986d101a87d6976863193ab855246cd47d9',
+  thinking: 1
+}
+HISTORY {
+  baseAnswer: true,
+  recoveredAnswer: false,
+  continued: false,
+  priorFailure: false
+}
+STOPPED first
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":3,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"a7eee5980c54e6a968f83cc38d89bd9d9cac34526fe4dbfa23ba02d14fda68db","status":200,"cache_creation_input_tokens":9655,"cache_read_input_tokens":0}
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":1,"count":3,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"a7eee5980c54e6a968f83cc38d89bd9d9cac34526fe4dbfa23ba02d14fda68db","status":200,"cache_creation_input_tokens":146,"cache_read_input_tokens":9655}
+--- seed
+snapshot {
+  images: 3,
+  pins: 3,
+  pinDigest: '645d29e0073a70318f2183fac7cda958e217329fffd6150aff5cfd04c955660e',
+  urlsDigest: 'cc6d81b4b0dea96e40eab4afc91a4986d101a87d6976863193ab855246cd47d9',
+  thinking: 1
+}
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 1
+}
+SEEDED 18 additional synthetic historical turns with base MemoryManager
+--- repro
+READY base http://127.0.0.1:39767
+run campaign_a75c5f_8df1c3b0b0f0476ea6577f52e9e200e3
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 1
+}
+WS {
+  accepted: true,
+  ended: [ 'ERROR', 'TURN_FAILED', 'TURN_COMPLETED' ],
+  sizeRefusal: true,
+  answerChars: 0,
+  marker: false
+}
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 0
+}
+HISTORY {
+  baseAnswer: true,
+  recoveredAnswer: true,
+  continued: false,
+  priorFailure: true
+}
+STOPPED base
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":3,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"a7eee5980c54e6a968f83cc38d89bd9d9cac34526fe4dbfa23ba02d14fda68db","status":200,"cache_creation_input_tokens":9655,"cache_read_input_tokens":0}
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":1,"count":3,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"a7eee5980c54e6a968f83cc38d89bd9d9cac34526fe4dbfa23ba02d14fda68db","status":200,"cache_creation_input_tokens":146,"cache_read_input_tokens":9655}
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":21,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"5198ba66d152fc7a88b935b4c628dfd6d9978e9f6622f3cf1c91288cdb85b59d","status":400,"error":["invalid_request_error","image_dimensions_too_large"]}
+--- fix
+COPIED identical stuck snapshot
+READY fix http://127.0.0.1:38815
+run campaign_a75c5f_8df1c3b0b0f0476ea6577f52e9e200e3
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 0
+}
+WS {
+  accepted: true,
+  ended: [ 'TURN_COMPLETED' ],
+  sizeRefusal: false,
+  answerChars: 11,
+  marker: true
+}
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: 'a2d070a00a4bb09055d9dbc848eb457a7266453c3963ade50fc4aeb47991eff1',
+  thinking: 0
+}
+HISTORY {
+  baseAnswer: true,
+  recoveredAnswer: true,
+  continued: true,
+  priorFailure: true
+}
+STOPPED fix
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":21,"large":0,"maxSide":2576,"maxBytes":43768,"digest":"626d580d804bf04c1b2909a7d0e1e44de2523ec9b472f3b403c432dadad48503","status":200,"cache_creation_input_tokens":10659,"cache_read_input_tokens":0}

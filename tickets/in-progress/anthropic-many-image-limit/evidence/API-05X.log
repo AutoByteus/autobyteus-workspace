@@ -1,0 +1,5 @@
+API-05X 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:14:55Z
+uname -sm; command -v docker; test -S /var/run/docker.sock
+Linux aarch64
+Docker command absent
+Docker socket absent

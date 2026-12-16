@@ -1,0 +1,80 @@
+API-06 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:12:59Z
+Temporary fixture scripts used in API-06/07/08/10/10K. Body observer for test-owned traffic only.
+--- observe.mjs
+// Passive fixture-only observer: inspects SDK request bodies, never headers or prompts.
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { isMainThread } from 'node:worker_threads';
+const require = createRequire(process.env.AB_ROOT+'/autobyteus-ts/package.json');
+const { imageSize } = require('image-size');
+const hash = b=>createHash('sha256').update(b).digest('hex');
+const original = globalThis.fetch;
+if(isMainThread) globalThis.fetch = async (...args)=>{
+ const url = String(args[0]?.url ?? args[0]);
+ if(!/^https:\/\/api\.(openai|anthropic)\.com\/v1\/(messages|responses|chat)/.test(url)) return original(...args);
+ const body=JSON.parse(args[1]?.body ?? await args[0].clone().text());
+ const images=[]; let kept=0;
+ JSON.stringify(body,(_,v)=>{
+   if(v?.type==='thinking'||v?.type==='redacted_thinking') kept++;
+   if(v?.type==='image'||v?.type==='input_image'||v?.type==='image_url'){
+     let b64=v.source?.data, mime=v.source?.media_type;
+     if(!b64){const uri=v.image_url?.url??v.image_url; if(!uri?.startsWith('data:'))return v; [mime,b64]=uri.slice(5).split(';base64,')}
+     const bytes=Buffer.from(b64,'base64'), {width,height,type}=imageSize(bytes);
+     images.push({mime,width,height,type,base64:b64.length,sha:hash(bytes)});
+   }
+   return v;
+ });
+ const res=await original(...args);
+ const entry={model:body.model,mode:body.thinking?.type,kept,count:images.length,large:images.filter(x=>Math.max(x.width,x.height)>3000).length,maxSide:Math.max(0,...images.flatMap(x=>[x.width,x.height])),maxBytes:Math.max(0,...images.map(x=>x.base64)),digest:hash(JSON.stringify(images)),status:res.status};
+ if(!res.ok){const txt=await res.clone().text();entry.error=txt.match(/image_dimensions_too_large|thinking[^"\n]{0,40}|media_processing_failed|rate_limit_error|authentication_error|credit balance|invalid_request_error/gi)?.slice(0,4)}
+ if(body.model.startsWith('claude')&&res.ok&&body.stream){
+   const data=await res.clone().text();
+   for(const name of ['cache_creation_input_tokens','cache_read_input_tokens'])entry[name]=Number(data.match(new RegExp('"'+name+'"\\s*:\\s*(\\d+)'))?.[1]??-1);
+ }
+ fs.appendFileSync(process.env.AB_TRACE,JSON.stringify({...entry,images})+'\n');
+ return res;
+};
+--- stuck.sh
+source /tmp/api127/env
+set -e
+which=$1
+ROOT=$PWD
+VITE=$(realpath node_modules/.pnpm/vite-node@3.2.4*/node_modules/vite-node/vite-node.mjs)
+hdr "$which"
+echo "autobyteus-ts: live AB_ROOT=$ROOT AB_TRACE=$A/trace$which AB_ONLY_CONTINUE=$2 node --import=$A/observe.mjs $VITE $T/probes/stuck-run-probe.ts $A/case$which"
+if [ "$2" = 1 ]; then cp -a /tmp/ab127/stuck-pristine "$A/case$which"; fi
+(cd autobyteus-ts; live AB_ROOT="$ROOT" AB_TRACE=$A/trace$which AB_ONLY_CONTINUE=$2 node --import=$A/observe.mjs "$VITE" "$T/probes/stuck-run-probe.ts" "$A/case$which") >"$A/s$which" 2>&1
+node $A/s1s2.mjs $which
+--- s1s2.mjs
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const A='/tmp/api127';
+const which=process.argv[2];
+const read=label=>fs.readFileSync(A+'/trace'+label,'utf8').trim().split('\n').map(l=>JSON.parse(l));
+const entries=read(which);
+const answers=JSON.parse(fs.readFileSync(A+'/case'+which+'/stuck-run-probe.json','utf8')).log;
+console.log('PROBE',answers.map(({error,...r})=>r));
+const count=which==='06'?31:30;
+assert.equal(entries.length,which==='06'?2:1);
+assert(answers.slice(1).every(a=>a.ok&&a.reply&&a.imageCount===count));
+for(const {images,...e} of entries){
+ console.log('WIRE',JSON.stringify(e));
+ assert.equal(e.status,200);assert.equal(e.count,count);
+ assert(e.maxBytes<=5242880&&e.maxSide<=2576);
+ for(let i=0;i<images.length;i++){
+  const bytes=fs.readFileSync(A+'/case'+which+'/workspace-images/image-'+(i+1)+'.png');
+  const w=bytes.readUInt32BE(16),h=bytes.readUInt32BE(20),scale=2576/Math.max(w,h);
+  const x=images[i];assert(Math.abs(w*scale-x.width)<=1 && Math.abs(h*scale-x.height)<=1);assert.equal(x.mime,'image/png');
+ }
+ console.log('PASS geometry +/-1 px and wire MIME; all retained');
+}
+if(which==='06'){
+ assert.equal(entries[0].digest,entries[1].digest);
+ assert(entries[1].cache_read_input_tokens>10000);
+ console.log('PASS stable wire digest and cached prefix beyond images');
+}else{
+ assert.deepEqual(entries[0].images,read('06')[0].images.slice(0,30));
+ console.log('PASS first 30 identical across process and snapshot restore');
+}
