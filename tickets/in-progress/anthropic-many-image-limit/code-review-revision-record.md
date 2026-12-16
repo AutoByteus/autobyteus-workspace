@@ -10,6 +10,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta Review (IR-002) | Fail (CRR-001) | Pass, 10/10 | CR-001 (resolved) |
 | CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01) | Pass (CRR-002) | Fail — Local Fix (implementation), review gap recorded | CR-002 (new, High) |
 | CRR-004 | `code-review-report.md` | Implementation Review, round 4, Targeted Delta Review (IR-003) | Fail (CRR-003) | Pass, 10/10 | CR-002 (resolved) |
+| CRR-005 | `api-e2e-test-review-report.md` | Proportional test-code review after API-REV-002 Pass | Pass (CRR-004) | Not Applicable (no durable test changed) | None |
 
 ## Revision Entries
 
@@ -119,3 +120,28 @@ None.
 - Material score or classification changes: category 1 back to 10; overall 10. Classification unchanged (Medium / High).
 - Recommended recipient: API/E2E engineer (rerun API-03, run API-05..10, add the TESTING.md stage-gap rule in this ticket); informational note to implementation engineer.
 - Remaining risks or uncertainty: R-001..R-006 as before; FU-004/FU-005 are pre-existing and outside this ticket.
+
+### CRR-005 — Test-code review after API-REV-002: no durable test changed
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/api-e2e-test-review-report.md`
+- Review entry point and round: proportional test-code review, round 1
+- Review scope: `N/A` (test review)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md` (API-REV-002 Pass, evidence commit b664e03906)
+- Relevant solution revision IDs: SR-007
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-004, source review)
+- Current authoritative result: Not Applicable. No durable test file was added, updated or removed (`git diff --stat 5ae20e14f3..b664e03906` outside `tickets/` lists only `TESTING.md`). The TESTING.md stage-gap rule (6c8ca14ac4) was checked and is correct.
+- What changed in the review result and why: first test review.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+None (no prior test-review finding; CR-001 and CR-002 stay resolved, and the source has not changed since e2c3b93e87).
+
+- New or remaining finding IDs: none.
+- Material score or classification changes: none.
+- Recommended recipient: delivery engineer.
+- Remaining risks or uncertainty: as reported by API/E2E. One cache restart and one thinking retry on first send; latency of the first reduction and of Stop; EXIF orientation; an oversized GIF becomes its first frame; validated on the Linux arm64 host only. FU-004 and FU-005 are pre-existing.
