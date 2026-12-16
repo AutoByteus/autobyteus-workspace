@@ -112,7 +112,8 @@ describe('LlmPhaseSummaryPort', () => {
 
   it('sends a cached summary of a many-image history within Claude limits (AC-006)', async () => {
     const row = anthropicSupportedModelDefinitions.find((model) => model.value === 'claude-sonnet-5-5')!;
-    const llm = new AnthropicLLM(new LLMModel({ ...row, multimodalCapabilities: row.staticMetadata.multimodalCapabilities }),
+    const llm = new AnthropicLLM(new LLMModel({ ...row, multimodalCapabilities: row.staticMetadata.multimodalCapabilities,
+      maxOutputTokens: row.staticMetadata.maxOutputTokens }),
       new LLMConfig(), providerApiKeyResolver('synthetic-anthropic-key'));
     const port = new LlmPhaseSummaryPort({ agentId: AGENT_ID, llm, tools, requestCapacity: capacity(), notifier: null });
     mockCreate.mockImplementation(async () => anthropicStream('<compaction_summary>summary</compaction_summary>'));
