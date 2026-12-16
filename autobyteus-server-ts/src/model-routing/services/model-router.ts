@@ -7,6 +7,7 @@ import { SYSTEM_TASK_NOTIFICATION_SUPPRESSION_METADATA_KEY } from "autobyteus-ts
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../agent-execution/domain/system-task-notification-senders.js";
+import { readTurnFailedPayload } from "../../agent-execution/domain/turn-failure-payload.js";
 import type { AgentRunInputLifecycle } from "../../agent-execution/input/agent-run-input-contract.js";
 import type { NodeRuntimesReading } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
 import { agentRuntimeName } from "@autobyteus/agent-presentation-contracts";
@@ -89,12 +90,15 @@ const startRequest = (request: RoutingRequest, usable: RuntimeRequest["usable"],
   deadlineAt,
 });
 
+const turnFailed = (message: string): RequestFailure =>
+  failedRequest("TURN_FAILED", `the Model Router's turn failed (${message})`, message);
+
 /** The reason a carrying turn that ended without a decision gives. */
 const turnEndedReason = (fact: AgentRunInputLifecycle): RequestFailure | null => {
   switch (fact.kind) {
     case "completed": return failedRequest("NO_ANSWER", "the Model Router's turn ended without a decision");
     case "interrupted": return failedRequest("STOPPED", "the Model Router's turn was interrupted");
-    case "failed": return failedRequest("TURN_FAILED", `the Model Router's turn failed (${fact.message})`, fact.message);
+    case "failed": return turnFailed(fact.message);
     case "cancelled": return failedRequest("STOPPED", "the Model Router agent stopped");
     default: return null;
   }
@@ -322,6 +326,14 @@ export class ModelRouter implements ModelRouterPort {
     const turnEnded = new Promise<void>((resolve) => { ended = resolve; });
     // The request's one notice id: on its message, its stored trace and its published notice (autobyteus-526).
     const noticeId = randomUUID();
+    // A native failed turn still completes its input. Settle from the run's earlier TURN_FAILED
+    // synchronously, but leave queue release to the input's terminal fact.
+    let carryingTurnId: string | null = null;
+    const unsubscribe = run.subscribeToEvents(event => {
+      const failure = readTurnFailedPayload(event);
+      if (failure && failure.turn_id === carryingTurnId) session.fail(turnFailed(failure.message));
+    });
+    void session.outcome.then(unsubscribe);
     session.markPosted();
     const result = await run.postUserMessage(new AgentInputUserMessage(text, SenderType.SYSTEM, null, {
       sender_id: MODEL_ROUTER_REQUEST_SENDER_ID,
@@ -329,8 +341,10 @@ export class ModelRouter implements ModelRouterPort {
       ...platformInputPrefaceMetadata({ content: text, senderId: MODEL_ROUTER_REQUEST_SENDER_ID, originalContent: null, noticeId }),
     }), {
       lifecycleObserver: (fact) => {
-        // The run shows the request's notice in the turn it enters (its row step, autobyteus-688 C-3).
-        if (fact.kind === "forwarded") return;
+        if (fact.kind === "forwarded" || fact.kind === "turn_associated") {
+          carryingTurnId = fact.turnId;
+          return;
+        }
         const reason = turnEndedReason(fact);
         if (!reason) return;
         // After offline this turn belongs to the old activation: never cancel requests on its successor.

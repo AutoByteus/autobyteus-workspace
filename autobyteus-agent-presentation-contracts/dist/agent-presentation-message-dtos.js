@@ -88,11 +88,7 @@ export const agentPresentationPayloadSchemas = {
     TURN_STARTED: z.object({ turn_id: turnId }).strict(),
     TURN_COMPLETED: z.object({ turn_id: turnId, reason: nullableNonEmptyStringSchema }).strict(),
     TURN_INTERRUPTED: z.object({ turn_id: turnId, reason: nullableNonEmptyStringSchema }).strict(),
-    /**
-     * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
-     * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
-     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
-     */
+    /** The failed turn's current switch suggestion. The newest revision wins. */
     SWITCH_PROPOSAL_UPDATED: z.object({
         turn_id: z.string().min(1),
         status: z.enum(["asking", "ready"]),
@@ -104,6 +100,11 @@ export const agentPresentationPayloadSchemas = {
         router_failure: z.object({ code: z.string(), detail: z.string().nullable() }).strict().nullable(),
         revision: z.number().int().positive(),
     }).strict(),
+    /**
+     * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
+     * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
+     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+     */
     TURN_FAILED: z.object({
         turn_id: nonEmptyStringSchema, code: nonEmptyStringSchema, message: z.string(), error_kind: z.literal("usage_limit").nullable(),
         runtime_kind: nonEmptyStringSchema, llm_model_identifier: nonEmptyStringSchema, ...occurredAt,

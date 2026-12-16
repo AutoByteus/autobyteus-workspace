@@ -7,7 +7,7 @@ import { ModelRouter } from "../../../src/model-routing/services/model-router.js
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import type { ModelRouting } from "../../../src/model-routing/services/model-routing-binding.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { nodeFacts, expectRequestProcedure, requestFacts, testSessions } from "./model-routing-fixtures.js";
+import { nodeFacts, expectRequestProcedure, routerEvents, requestFacts, testSessions } from "./model-routing-fixtures.js";
 
 /** A switch request for an agent whose Codex limit was reached; Claude and AutoByteus are usable. */
 const switchRequest = (): RuntimeRequest => ({
@@ -54,6 +54,7 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour) => {
   const posted: { text: string; senderId: unknown }[] = [];
   const run = {
     runId: "router_run_1",
+    ...routerEvents(),
     publishEvent: vi.fn(async () => undefined),
     postUserMessage: vi.fn(async (message: { content: string; metadata: Record<string, unknown> }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
       const requestId = /^Runtime request (\S+)\./.exec(message.content)![1]!;
@@ -164,6 +165,28 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     }));
     expect(posted).toHaveLength(0);
     await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({ kind: "chosen" });
+  });
+
+  it("UL-33: native TURN_FAILED wins synchronously over completed after a deferred turn association", async () => {
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "autobyteus");
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "deepseek-chat");
+    const { router, run, requests } = routerOf();
+    const message = "Provider returned HTTP 400: invalid request";
+    run.postUserMessage.mockImplementationOnce(async (_, { lifecycleObserver: notify }) => {
+      notify!({ kind: "forwarded", acceptedAt: new Date().toISOString(), dispatchKind: "start_turn", turnId: null });
+      run.failTurn("prior", "late classification");
+      notify!({ kind: "turn_associated", turnId: "native" });
+      run.failTurn("talk", "unrelated user conversation");
+      run.failTurn("native", message);
+      notify!({ kind: "completed", turnId: "native" });
+      return { accepted: true, turnId: null };
+    });
+    const outcomeReason = { code: "TURN_FAILED", detail: message };
+    await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({
+      kind: "failed", ...outcomeReason,
+    });
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ outcome: "failed", outcomeReason }));
+    expect(run.subscribers()).toBe(0);
   });
 
   it("a turn that ends without an answer fails the request", async () => {

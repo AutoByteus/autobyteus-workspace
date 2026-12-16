@@ -39,11 +39,7 @@ export declare const agentPresentationPayloadSchemas: {
         turn_id: z.ZodNullable<z.ZodString>;
         reason: z.ZodNullable<z.ZodString>;
     }, z.core.$strict>;
-    /**
-     * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
-     * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
-     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
-     */
+    /** The failed turn's current switch suggestion. The newest revision wins. */
     readonly SWITCH_PROPOSAL_UPDATED: z.ZodObject<{
         turn_id: z.ZodString;
         status: z.ZodEnum<{
@@ -63,6 +59,11 @@ export declare const agentPresentationPayloadSchemas: {
         }, z.core.$strict>>;
         revision: z.ZodNumber;
     }, z.core.$strict>;
+    /**
+     * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
+     * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;
+     * `runtime_kind` and `llm_model_identifier` name the launch the turn failed on.
+     */
     readonly TURN_FAILED: z.ZodObject<{
         occurred_at: z.ZodISODateTime;
         turn_id: z.ZodString;

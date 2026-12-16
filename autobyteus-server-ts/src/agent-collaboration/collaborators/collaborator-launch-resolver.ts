@@ -109,7 +109,7 @@ export class CollaboratorLaunchResolver {
     usability: Pick<LaunchUsabilityCheck, "check">;
     router: ModelRouterPort;
     choiceCheck: RuntimeChoiceCheck;
-    /** autobyteus-646 R-2, R-17: the layers after an blocked skip (agent history, node fallback); without it there are none. */
+    /** autobyteus-646 R-2, R-17: the layers after a blocked skip (agent history, node fallback); without it there are none. */
     fallback?: FallbackLaunchPort;
   }>) {}
 
@@ -310,7 +310,7 @@ export class CollaboratorLaunchResolver {
   }
 
   /**
-   * The layers after an blocked skip (autobyteus-646 R-2, R-17): for each agent nothing covered and the router did not
+   * The layers after a blocked skip (autobyteus-646 R-2, R-17): for each agent nothing covered and the router did not
    * choose for, when one of its layers was skipped as blocked (its own or Team default, or the inherited launch), this
    * agent's history pick among what is usable now; when the inherited launch can't run either, then the node fallback,
    * before a refusal. A skip for any other reason keeps the order as before.

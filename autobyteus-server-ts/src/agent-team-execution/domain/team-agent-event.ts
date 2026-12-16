@@ -94,8 +94,9 @@ export type TeamAgentEvent =
   | Correlated<"TURN_STARTED", { turnId: string | null }>
   | Correlated<"TURN_COMPLETED", { turnId: string | null; reason: string | null }>
   | Correlated<"TURN_INTERRUPTED", { turnId: string | null; reason: string | null }>
-  /** A failed turn, once per turn (the presentation adapter's `TURN_FAILED`; a usage-limit classification may repeat it). */
+  /** The failed turn's current switch suggestion. The newest revision wins. */
   | Correlated<"SWITCH_PROPOSAL_UPDATED", SwitchProposalPayload>
+  /** A failed turn, once per turn (the presentation adapter's `TURN_FAILED`; a usage-limit classification may repeat it). */
   | Correlated<"TURN_FAILED", { turnId: string; code: string; message: string; errorKind: "usage_limit" | null; runtimeKind: string; llmModelIdentifier: string }>
   | Correlated<"SEGMENT_START", { segmentId: string; turnId: string; segmentType: AgentSegmentType; metadata: JsonValue | null }>
   | Correlated<"SEGMENT_CONTENT", { segmentId: string; turnId: string; segmentType: AgentSegmentType; delta: string }>

@@ -1,3 +1,5 @@
+import type { AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { turnFailedEvent } from "../../../src/agent-execution/domain/turn-failure-payload.js";
 import { expect } from "vitest";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
 import type { RuntimeRequest } from "../../../src/model-routing/domain/runtime-request.js";
@@ -83,3 +85,22 @@ export const requestFacts = {
   },
   requests: { append: async () => {}, latestCounting: async () => null },
 } satisfies Pick<ModelRouterDependencies, "requests" | "newRequestId">;
+
+/** Events from the synthetic router run, independent of the posted input's lifecycle. */
+export const routerEvents = () => {
+  const listeners = new Set<(event: AgentRunEvent) => void>();
+  return {
+    subscribeToEvents(listener: (event: AgentRunEvent) => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    failTurn(turnId: string, message: string) {
+      const event = turnFailedEvent("router_run_1", {
+        turn_id: turnId, code: "PROVIDER_ERROR", message, error_kind: null,
+        runtime_kind: "autobyteus", llm_model_identifier: "deepseek-chat",
+      });
+      listeners.forEach(listener => listener(event));
+    },
+    subscribers: () => listeners.size,
+  };
+};

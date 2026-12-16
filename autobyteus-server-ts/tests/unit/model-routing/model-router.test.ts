@@ -8,7 +8,7 @@ import type { RouterRequestRecord } from "../../../src/model-routing/domain/rout
 import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { expectRequestProcedure, requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
+import { expectRequestProcedure, routerEvents, requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
 
 type Behaviour = "answer" | "silent" | "fail_turn";
 
@@ -23,6 +23,7 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answe
   const posted: { requestId: string; text: string; senderId: unknown; metadata: Record<string, unknown> }[] = [];
   const run = {
     runId: "router_run_1",
+    ...routerEvents(),
     publishEvent: vi.fn(async () => undefined),
     postUserMessage: vi.fn(async (message: { content: string; metadata: Record<string, unknown> }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
       const requestId = /^Runtime request (\S+)\./.exec(message.content)![1]!;
@@ -198,10 +199,11 @@ describe("ModelRouter (DS-003)", () => {
   it("QR-001: no valid answer within 40 s is a router failure", async () => {
     vi.useFakeTimers();
     turnOn();
-    const { router } = setup("silent");
+    const { router, run } = setup("silent");
     const routing = await router.openDelegation();
     const outcome = routing!.route(routingRequest());
     await vi.advanceTimersByTimeAsync(40_000);
+    expect(run.subscribers()).toBe(0);
     await expect(outcome).resolves.toEqual({ kind: "failed", reason: "no valid answer by the delegation deadline" });
   });
 
@@ -225,6 +227,36 @@ describe("ModelRouter (DS-003)", () => {
     expect(outcomes.map((outcome) => outcome.kind)).toEqual(["chosen", "chosen", "chosen"]);
     expect(posted.map((entry) => entry.requestId)).toEqual(["req_1", "req_2", "req_3"]);
     expect(run.postUserMessage).toHaveBeenCalledTimes(3);
+  });
+
+  it("settles only the forwarded turn and keeps the queue held until the input ends", async () => {
+    vi.useFakeTimers();
+    turnOn("autobyteus", "deepseek-chat");
+    const { router, run, requests, sessions } = setup();
+    // Even when the run reports idle, the posted message still holds the queue.
+    run.postUserMessage.mockImplementationOnce(async (_, { lifecycleObserver: notify }) => {
+      notify!({ kind: "forwarded", acceptedAt: new Date().toISOString(), dispatchKind: "start_turn", turnId: "carrying" });
+      return { accepted: true, turnId: null };
+    });
+    const first = (await router.openDelegation())!.route(routingRequest());
+    const next = (await router.openDelegation())!.route(routingRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    run.failTurn("other", "late failure");
+    expect(sessions.isOpen("req_1")).toBe(true);
+    run.failTurn("carrying", "provider failed");
+    expect(sessions.isOpen("req_1")).toBe(false);
+    await expect(first).resolves.toMatchObject({ kind: "failed", reason: expect.stringContaining("provider failed") });
+    expect(run.subscribers()).toBe(0);
+    await expect(router.status()).resolves.toMatchObject({
+      lastFailedRequest: { requestId: "req_1", code: "TURN_FAILED", detail: "provider failed" },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run.postUserMessage).toHaveBeenCalledOnce();
+    run.postUserMessage.mock.calls[0]![1].lifecycleObserver!({ kind: "completed", turnId: "carrying" });
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(next).resolves.toMatchObject({ kind: "chosen" });
+    expect(requests.append).toHaveBeenCalledTimes(2);
+    expect(run.subscribers()).toBe(0);
   });
 
   it("stopping the carrying turn fails both the posted and waiting sessions immediately", async () => {

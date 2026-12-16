@@ -129,9 +129,10 @@ export interface AgentStatusPayload {
   error_details?: string | null;
 }
 
-/** A turn ended with an error and without an answer (autobyteus-83): one per failed turn, before the event that ends it. */
+/** The failed turn's current switch suggestion. The newest revision wins. */
 export type SwitchProposalPayload = ReturnType<typeof import('@autobyteus/agent-presentation-contracts').agentPresentationPayloadSchemas.SWITCH_PROPOSAL_UPDATED.parse>;
 
+/** A turn ended with an error and without an answer (autobyteus-83): one per failed turn, before the event that ends it. */
 export interface TurnFailedPayload extends ServerTimed {
   turn_id: string;
   code: string;
