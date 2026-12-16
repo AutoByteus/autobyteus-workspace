@@ -40,7 +40,7 @@ type VoiceInputSettings = {
 
 type Provider =
   | {
-      kind: "this-computer";        // the AutoByteus Transcription Server, prepared and started by Voice Input (REQ-003)
+      kind: "built-in";        // the AutoByteus Transcription Server, prepared and started by Voice Input (REQ-003)
       sharing: Sharing | null;      // REQ-004. null: only this computer (127.0.0.1, a free port at each start, no key)
     }
   | {
@@ -57,7 +57,7 @@ type Sharing = {                    // other computers may use this computer's s
 ```
 
 **Invariants:**
-- `this-computer` is accepted only on a platform with a server build: `darwin-arm64`, `darwin-x64`, `linux-x64`, `win32-x64`.
+- `built-in` is accepted only on a platform with a server build: `darwin-arm64`, `darwin-x64`, `linux-x64`, `win32-x64`.
 - With `sharing`, the server listens on every address and requires the key, from loopback too (S6f). Without it, the server listens on 127.0.0.1 only and has no key.
 - The port and the key exist exactly while sharing is on: one record, so neither can be set without the other.
 - Turning sharing off forgets both. Turning it on again creates a new port and key, so the old address stops working.
@@ -78,8 +78,8 @@ type Sharing = {                    // other computers may use this computer's s
 
 ```json
 { "language": "auto", "provider": null }
-{ "language": "zh", "provider": { "kind": "this-computer", "sharing": null } }
-{ "language": "auto", "provider": { "kind": "this-computer", "sharing": { "port": 50817, "apiKey": "q3J…w8" } } }
+{ "language": "zh", "provider": { "kind": "built-in", "sharing": null } }
+{ "language": "auto", "provider": { "kind": "built-in", "sharing": { "port": 50817, "apiKey": "q3J…w8" } } }
 { "language": "en", "provider": { "kind": "endpoint", "url": "http://100.88.12.7:50817", "apiKey": "q3J…w8", "model": null } }
 { "language": "auto", "provider": { "kind": "endpoint", "url": "https://api.openai.com", "apiKey": "sk-…", "model": "gpt-4o-mini-transcribe" } }
 { "language": "auto", "provider": { "kind": "endpoint", "url": "http://192.168.1.20:8000", "apiKey": null, "model": "Systran/faster-whisper-small" } }
@@ -103,13 +103,13 @@ type Installation = {
 - **The prepared environment** is `runtime/.venv`, made by the runtime's launcher on its first run and reused while `.venv/.bootstrap-complete` exists. Preparation unpacks new runtime files over `runtime/` and never deletes `.venv`.
 - **Sizes on darwin-arm64:** the runtime files ~4.5 KB, `.venv` ~1.3 GB, the model 459 MB (investigation notes).
 - **Lifecycle:**
-  - created when the owner first chooses `this-computer`;
+  - created when the owner first chooses `built-in`;
   - kept when the owner chooses an endpoint (choosing this computer again needs no download);
   - deleted by Remove.
 
 ## C-2. Starting this computer's server
 
-Voice Input starts the server when the provider is `this-computer` and Voice Input is on. It stops the server on:
+Voice Input starts the server when the provider is `built-in` and Voice Input is on. It stops the server on:
 - Off;
 - Update;
 - Remove;
@@ -223,7 +223,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 
   - `<host>` is the URL's host and port as the owner typed them.
   - No message says "this computer": the node cannot know which window reads it. The page words `ready-here` itself (this computer, or the node's name) and drops the "Getting ready: " of `loading`, which its status word already says (UI spec revision 2).
-  - Recovery for `prepare-failed`, `start-failed`, `port-in-use` and `server-stopped`: the page's Try again (`setProvider` this-computer while in use), or turning Voice Input off and on. An unexpected end is first restarted once automatically (status `loading`); only a second end within 10 minutes shows `server-stopped`. A `transcribe` while the server is stopped fails with the status message and does not start it.
+  - Recovery for `prepare-failed`, `start-failed`, `port-in-use` and `server-stopped`: the page's Try again (`setProvider` built-in while in use), or turning Voice Input off and on. An unexpected end is first restarted once automatically (status `loading`); only a second end within 10 minutes shows `server-stopped`. A `transcribe` while the server is stopped fails with the status message and does not start it.
   - Work in flight (a preparation, a start, a readiness check) belongs to the choice and the part life that started it; a stale result never changes status (design spec, Provider's in-flight rule, SR-005).
   - The page translates by `reason.code` with its fields; a code it does not know is shown as `message`. Codes are add-only.
   - A model the endpoint does not know is not detected here: `GET /v1/models` passes, and the first dictation fails with the endpoint's own message (S11d; REQ UC-001 at SR-004). A model list is not a reliable test: servers that load models on demand do not list them.
@@ -243,8 +243,8 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 | --- | --- | --- | --- |
 | `getSettings` | none | `View` | |
 | `setLanguage` | `{language}` | `View` | as today, with the new output |
-| `setProvider` | `{kind:"this-computer"}` or `{kind:"endpoint", url, apiKey, model}` | `View` | See the steps below this table. |
-| `setSharing` | `{on: boolean}` | `View` | only for `this-computer`. On: creates `sharing` (a new key, then the port from the restarted server's `listening` line). Off: deletes it. Restarts the server |
+| `setProvider` | `{kind:"built-in"}` or `{kind:"endpoint", url, apiKey, model}` | `View` | See the steps below this table. |
+| `setSharing` | `{on: boolean}` | `View` | only for `built-in`. On: creates `sharing` (a new key, then the port from the restarted server's `listening` line). Off: deletes it. Restarts the server |
 | `newApiKey` | none | `View` | only while sharing; restarts the server |
 | `revealApiKey` | none | `{apiKey}` | the key of the provider in use: the sharing key, or the endpoint's saved key. The owner asks to see or copy it; the only output that carries a key |
 | `transcribe` | WAV bytes | C-4 | unchanged |
@@ -253,7 +253,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 - It checks C-1's invariants and the URL rule. A refusal is an `Error` with the reason: "Plain http is only for private network addresses: use https.", or "This node has no build of the transcription server." (loopback counts as private here)
 - It trims the URL and removes a trailing `/` and `/v1`.
 - It saves first, then returns. The preparation, the server start or the readiness check follows in the background, and the page polls `getSettings` (REQ-018: a saved choice is never switched by Voice Input).
-- Choosing `this-computer` while it is already the provider keeps `sharing` (port and key). It is the page's Try again: it resumes a failed preparation, restarts a server that failed to start or stopped (`server-stopped`), and changes nothing while this computer is preparing, starting or listening (design spec, Provider's in-flight rule).
+- Choosing `built-in` while it is already the provider keeps `sharing` (port and key). It is the page's Try again: it resumes a failed preparation, restarts a server that failed to start or stopped (`server-stopped`), and changes nothing while this computer is preparing, starting or listening (design spec, Provider's in-flight rule).
 - Saving an endpoint always starts a readiness check at once, also when nothing changed. It is the page's Check again (the page sends the saved values with `apiKey` absent).
 - With `apiKey` absent, the saved key is kept only when the new URL has the saved URL's origin (scheme, host, port). For another origin the key is cleared, so a key is never sent to an address it was not saved for (REQ-011). The page also sends `apiKey: null` in that case.
 
@@ -261,7 +261,7 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 type View = {
   language: "auto" | "en" | "zh";
   provider: ProviderView | null;
-  thisComputer: {
+  builtIn: {
     available: boolean;             // this platform has a server build
     prepared: { runtimeVersion: string; modelId: string } | null;   // C-1b, present once the server was prepared
   };
@@ -273,7 +273,7 @@ type View = {
   };
 };
 type ProviderView =
-  | { kind: "this-computer"; sharing: { port: number; addresses: string[] } | null }   // addresses: http://<ip>:<port> per non-loopback IPv4 address
+  | { kind: "built-in"; sharing: { port: number; addresses: string[] } | null }   // addresses: http://<ip>:<port> per non-loopback IPv4 address
   | { kind: "endpoint"; url: string; hasApiKey: boolean; model: string | null };
 ```
 
@@ -313,7 +313,7 @@ The page never receives a key except from `revealApiKey`. Saving an endpoint wit
   1. Download the runtime 0.4.0 bundle for this platform (a few KB), check its SHA-256, and unpack it over `runtime/`. Files are replaced; `.venv` and its stamp stay, so nothing is pip-installed again. The 0.4.0 requirements files must equal 0.3.2's, a constraint on the runtime change.
   2. Write `installation.json` with `runtimeVersion: "0.4.0"` (whole-file write and rename).
   3. Delete `temp/` and `downloads/`, which 2.0.0 does not use.
-  4. Write `settings.json` as `{language: <kept, or "auto">, provider: {kind: "this-computer", sharing: null}}`, last, as a whole-file write and rename.
+  4. Write `settings.json` as `{language: <kept, or "auto">, provider: {kind: "built-in", sharing: null}}`, last, as a whole-file write and rename.
 - **Interruption:**
   - The node's Update stops 1.0.0 before `install` and keeps the 1.0.0 package when `install` fails (`extension-manager.ts:444-464`).
   - After step 1 or 2, 1.0.0 still dictates. Its `readInstallation` needs only the entrypoint and the model, and the 0.4.0 worker's `serve` is unchanged.

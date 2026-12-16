@@ -3,7 +3,7 @@
 ## Document Status
 
 - **Status:** Approved
-- **Current solution revision ID:** SR-004
+- **Current solution revision ID:** SR-006
 - **Package identifier:** `voice-input-transcription-853`
 - **Request / ticket:** autobyteus-853 (widened in place 2026-12-15; 855 merged into it)
 - **Requested by:** `/project_task_manager` for the founder (the founder also directs this conversation)
@@ -22,7 +22,8 @@
     - corrects UC-001: an unknown model shows at dictation, with the server's own message, not as Not ready (the readiness check cannot tell; a model list is not a reliable test);
     - adds to REQ-011: a saved key is never sent to an address of another origin;
     - widens REQ-019 with the card's status line, the note on another node's Extensions page and the microphone panel's not-ready line.
-- **Exact approved requirements baseline:** SR-004 (this document).
+  - SR-006 (2026-12-16) records the founder's direction for the settings page, which he approved himself: "it's a very simple UI … the voice input extension basically allows user to provide like different transcription servers. One is built-in … Others allow us to give the URL … Maybe we integrate Google in the future as well." Voice Input's settings offer the transcription provider as options: **Built-in** (download our server once, run it; its own settings include allowing other computers) and **Other server** (address, key, model). Google is a later provider (FU-003). No behavior changes; the names and the page's structure do.
+- **Exact approved requirements baseline:** SR-006 (this document).
 - **Behavior-defining supplements:** `data-contract.md` (validated 29 of 29; SR-004 additions are Voice Input logic, verified by implementation tests). The Product Team's UI/UX spec: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`).
 
 ## Problem And Desired Outcome
@@ -177,6 +178,7 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 - **Applicable:** Yes. The Voice Input settings page (the extension's own page, `voice-input/ui/index.html`, in the owner's desktop window), plus three AutoByteus texts and one rule that name Voice Input: the card description (catalog copy), the Remove text (`extensions.remove.text.voice-input`, which today says "about 2 GB") and where the microphone panel shows (REQ-019). No phone or composer UI change.
 - **Product Design:** requested by the founder (2026-12-16) after the design. The Product Team's spec, found consistent at SR-004: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`).
 - **Wording:** the UI and every message call the thing "a transcription server" (the code keeps `provider`).
+- **Structure (SR-006, the founder):** one setting, the transcription provider, with the options **Built-in** and **Other server**; choosing one shows only its settings. No question phrased as "where". Later providers (Google, FU-003) join as more options.
 - **Required states:**
   - Voice Input: Off; On with Getting ready, Ready, or Not ready (with the reason).
   - Provider: this computer (with the "Allow other computers" switch, the addresses, the key and New key), or endpoint (address, key, model).
@@ -295,5 +297,5 @@ All items Yes; no content blocker.
 ### Approved Basis Ready For Design
 
 - Approval recorded: Yes (the Solution Designer within the founder's direction, 2026-12-16; SR-003 and SR-004 the same day)
-- Exact basis: SR-004
+- Exact basis: SR-006
 - Ready for design: Yes

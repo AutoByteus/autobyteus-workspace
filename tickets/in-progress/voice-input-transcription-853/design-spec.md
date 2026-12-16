@@ -140,7 +140,7 @@ No project glossary was found in the three repositories. The domain words this d
 | Word | Meaning |
 | --- | --- |
 | **Voice Input** | the extension `voice-input`: a node's dictation |
-| **transcription provider (provider)** | where one node's Voice Input sends recordings: `this-computer` or `endpoint` (C-1). In code and stored data, `provider`, not "server", "backend" or "engine" |
+| **transcription provider (provider)** | where one node's Voice Input sends recordings: `built-in` or `endpoint` (C-1). In code and stored data, `provider`, not "server", "backend" or "engine" |
 | **AutoByteus Transcription Server (the server)** | the voice runtime's `serve-http` program. It is a product name for one command of the voice runtime; the repository keeps its name, `autobyteus-voice-runtime`, because renaming it would move the release URLs 1.0.0 pins |
 | **transcription endpoint (endpoint)** | a base URL speaking C-3: another computer's server, the user's own, or a service |
 | **sharing** | other computers may use this computer's server, with its port and key. The page's words are the Product Team's ("Allow other computers") |
@@ -155,7 +155,7 @@ No project glossary was found in the three repositories. The domain words this d
 | --- | --- | --- | --- | --- |
 | UC-001 | New | not offered (`extension-manager.ts:106-108`) | Install (small) → page → `setProvider(endpoint)` → readiness check → status | DS-001, DS-005 |
 | UC-002 | Changed | N-2 → `transcribe` → worker over stdin (`index.mjs:261-285`) | N-2 → `transcribe` → provider → HTTP C-3 → map → N-2 answer | DS-002 |
-| UC-003 | Changed | Install downloads runtime and model (`index.mjs:198-234`) | `setProvider(this-computer)` → preparation → start `serve-http` → `listening` → status | DS-003, DS-007 |
+| UC-003 | Changed | Install downloads runtime and model (`index.mjs:198-234`) | `setProvider(built-in)` → preparation → start `serve-http` → `listening` → status | DS-003, DS-007 |
 | UC-004 | New | none | `setSharing(on)` → new key → restart on 0.0.0.0 → port saved → addresses shown | DS-004 |
 | UC-005 | Changed | N/A (local only) | `status` → stale check → readiness → Not ready → N-1 false; a failed `transcribe` turns status Not ready | DS-005, DS-002 |
 | UC-006 | Changed | none | node Update → 2.0.0 `install` → carry-over → start | DS-006 |
@@ -267,7 +267,7 @@ No project glossary was found in the three repositories. The domain words this d
 | 1 unpack 0.4.0 over `runtime/` | runtime 0.3.2 files | 0.4.0 files; `.venv` kept | carry-over (uses the preparation's download and unpack) | SHA-256 of the bundle | throw; 1.0.0 still runs (`serve` unchanged) |
 | 2 `installation.json` | `runtimeVersion` 0.3.x | 0.4.0 | carry-over | whole-file write and rename | as above |
 | 3 delete `temp/`, `downloads/` | present | absent | carry-over | `rm -rf` (force) | harmless if repeated |
-| 4 `settings.json` | `{language}` | `{language, provider: {kind:"this-computer", sharing:null}}` | carry-over, through the settings section's writer | written last | completion marker |
+| 4 `settings.json` | `{language}` | `{language, provider: {kind:"built-in", sharing:null}}` | carry-over, through the settings section's writer | written last | completion marker |
 
 ## Data-Flow Spine Inventory
 
@@ -278,7 +278,7 @@ No project glossary was found in the three repositories. The domain words this d
 | DS-003 | Primary End-to-End | UC-003, UC-009 | - | owner's page | the server listening; status Ready | Voice Input's provider section | choosing this computer |
 | DS-004 | Primary End-to-End | UC-004, UC-013 | - | owner's page | the server restarted with key and address; addresses shown | Voice Input's provider section | sharing and New key |
 | DS-005 | Return-Event | UC-001, UC-005 | DS-002 at the node's availability read (N-1); DS-001 at status | `status(ctx)` | N-1 `{available}` | Voice Input's provider section | the microphone follows the provider |
-| DS-006 | Primary End-to-End | UC-006, UC-011 | - | node Update | 2.0.0 started with provider this-computer | Voice Input's carry-over section, inside the node's Update | the 1.0.0 carry-over |
+| DS-006 | Primary End-to-End | UC-006, UC-011 | - | node Update | 2.0.0 started with provider built-in | Voice Input's carry-over section, inside the node's Update | the 1.0.0 carry-over |
 | DS-007 | Bounded Local | UC-002, UC-003, UC-010, UC-015 | DS-002 at "endpoint answers" (our server); DS-003 at the server start | an HTTP request, or the idle timer | an answer, or the model released | the runtime's `TranscriptionService` (+ the HTTP boundary) | the server's request loop and idle release |
 | DS-008 | Bounded Local | UC-003, UC-004, UC-005 | DS-003 and DS-004 at "start the server"; DS-002 at "this computer's server" | `start` / a settings change / stop | the process listening, or ended | Voice Input's server process section | the process lifecycle (start, listening, restart, stop within 5 s, stdin) |
 | DS-009 | Primary End-to-End | UC-014 | - | the Extensions page renders a Voice Input card | microphone panel shown or not | the web voice store (computer home) | only the desktop's own node's card has the panel |
@@ -295,7 +295,7 @@ No project glossary was found in the three repositories. The domain words this d
 - **DS-002 (dictation):**
   `Phone/desktop recording → node N-2 → ExtensionManager.callAction → Voice Input transcribe → Provider (read C-1; choose the target: endpoint URL+key, or this computer's server after "listening" with sharing's key) → Transcription client (resample to 16 kHz, 25 MB check, POST C-3) → endpoint (our server: DS-007) → Transcription client (map C-3) → Provider (record success, or cause → Not ready) → node answer → client inserts text / toast`
 - **DS-003 (this computer):**
-  `Owner's page → setProvider(this-computer) → Settings (platform check; write C-1) → Provider (bring-up) → Server files: prepare (DS-010) → Server process: start serve-http (DS-008) → "listening" → Provider (Ready) → status`
+  `Owner's page → setProvider(built-in) → Settings (platform check; write C-1) → Provider (bring-up) → Server files: prepare (DS-010) → Server process: start serve-http (DS-008) → "listening" → Provider (Ready) → status`
 - **DS-004 (sharing):**
   `Owner's page → setSharing(on) / newApiKey → Settings (new key; sharing with port 0) → Provider (restart) → Server process (stop; start on 0.0.0.0 with the key env) → "listening" port → Settings (save sharing.port) → getSettings (addresses)`
 - **DS-006 (carry-over):**
@@ -306,7 +306,7 @@ No project glossary was found in the three repositories. The domain words this d
 ## Return Or Event Spine(s)
 
 - **DS-005, attached at DS-002's N-1 read and DS-001's status:**
-  `Voice Input status (Provider: this-computer prepared and running, or the endpoint's last check, refreshed when older than 30 s, bounded at 3 s) → ExtensionManager item.ready → isVoiceInputAvailable → N-1 {available} → client shows or hides the microphone`
+  `Voice Input status (Provider: built-in prepared and running, or the endpoint's last check, refreshed when older than 30 s, bounded at 3 s) → ExtensionManager item.ready → isVoiceInputAvailable → N-1 {available} → client shows or hides the microphone`
 
 ## Bounded Local / Internal Spines
 
@@ -317,7 +317,7 @@ No project glossary was found in the three repositories. The domain words this d
 - **DS-008, attached at DS-003 and DS-004 "start the server" and DS-002 "this computer's server". Owner: Voice Input's server process section.**
   - **Start:** `start(installation, sharing, {signal}) → spawn serve-http (stdin pipe; key in env) → stdout "listening" → resolve the handle {port, ended} | exit before it → reject with the last stderr line`
   - **Stop:** `stop(handle) → SIGTERM → wait ≤ 4 s → SIGKILL; stdin closed; ended settles with requested: true`. A start in flight is stopped the same way: `start` takes the work token's `AbortSignal`, and abort before `listening` kills the starting child and rejects the start with `aborted`. After `listening` the signal no longer applies: a listening server ends only by Provider's `stop(handle)` (AR-003).
-  - **Unexpected end:** `exit while listening, not asked to stop → Server process reports {ended, lastLine} → Provider (only if this server's handle is still the current server life, AR-003): restart once automatically when the last automatic restart was more than 10 minutes ago (status `loading` meanwhile); otherwise status Not ready, C-4 code server-stopped, message "The transcription server stopped: <last line>."` Recovery the page offers: Try again (`setProvider(this-computer)` while in use restarts it, keeping sharing), or turning Voice Input off and on. A `transcribe` while it is stopped fails with that status message; it does not start the server (the microphone is hidden anyway, since `ready` is false).
+  - **Unexpected end:** `exit while listening, not asked to stop → Server process reports {ended, lastLine} → Provider (only if this server's handle is still the current server life, AR-003): restart once automatically when the last automatic restart was more than 10 minutes ago (status `loading` meanwhile); otherwise status Not ready, C-4 code server-stopped, message "The transcription server stopped: <last line>."` Recovery the page offers: Try again (`setProvider(built-in)` while in use restarts it, keeping sharing), or turning Voice Input off and on. A `transcribe` while it is stopped fails with that status message; it does not start the server (the microphone is hidden anyway, since `ready` is false).
   - **Log lines:** each stderr metadata line goes to `ctx.log`, which holds no text or audio.
   - **Why it matters:** stop within 5 s; no orphan; restart on a settings change.
 - **DS-010, attached at DS-003 "prepare". Owner: Voice Input's server files section.**
@@ -400,7 +400,7 @@ Provider (planned; the governing owner)
 - The in-flight rule (AR-001, AR-003). Two tokens, each with one job:
   - **The work token** belongs to work in flight: a bring-up (preparation), a server start until `listening`, a
     readiness check. It advances at `start`, at `stop`, at `setSharing`, at `newApiKey`, at every endpoint save, at a
-    switch to `this-computer` from another provider, and at `setProvider(this-computer)` while it is in use only when
+    switch to `built-in` from another provider, and at `setProvider(built-in)` while it is in use only when
     that call begins new work: resuming a failed preparation, or restarting a server that failed to start or stopped.
     While this computer is preparing, starting or listening, that call changes nothing and returns the View (C-5).
     Each piece of work captures the token and gets the AbortSignal of that moment's controller; advancing the token
@@ -643,7 +643,7 @@ Web: extensionsStore (existing, modified)
 
 | Node / Subject | Name | Natural? | Same Meaning Everywhere? | Drift Risk | Action |
 | --- | --- | --- | --- | --- | --- |
-| provider | `provider`, `kind: this-computer \| endpoint` | Yes | Yes | "server" used for both | Terminology fixes it |
+| provider | `provider`, `kind: built-in \| endpoint` | Yes | Yes | "server" used for both | Terminology fixes it |
 | sharing | `sharing`, `setSharing` | Yes | Yes | page says "Allow other computers" | the page words are the Product Team's; code keeps `sharing` |
 | key | `apiKey`, `newApiKey`, `revealApiKey` | Yes | Yes (the standard API's word) | "token" | none |
 | the server | `serve-http`, `TranscriptionServer` | Yes | Yes | "worker" | `serve` stays the worker |
@@ -735,8 +735,8 @@ The runtime (Python modules) and the web (TypeScript files) are checkable by imp
 
 | Interface | Subject Owned | Responsibility | Accepted Identity Shape | Notes |
 | --- | --- | --- | --- | --- |
-| `setProvider` | the node's provider | save one provider | `{kind:"this-computer"}` or `{kind:"endpoint", url, apiKey?, model}` | `kind` selects the shape explicitly |
-| `setSharing` | this computer's sharing | on and off | `{on}` | only for `this-computer`; refuses otherwise |
+| `setProvider` | the node's provider | save one provider | `{kind:"built-in"}` or `{kind:"endpoint", url, apiKey?, model}` | `kind` selects the shape explicitly |
+| `setSharing` | this computer's sharing | on and off | `{on}` | only for `built-in`; refuses otherwise |
 | `newApiKey` | sharing's key | replace | none | only while sharing |
 | `revealApiKey` | the current key (endpoint or sharing) | show | none | the only key output |
 | `getSettings` | the node's Voice Input | the View | none | no keys |
@@ -873,7 +873,7 @@ N/A. The spines and ownership already say it.
 
 | Candidate | Why Considered | Decision | Clean-Cut Replacement |
 | --- | --- | --- | --- |
-| Read a missing `provider` as this-computer | 1.0.0 settings lack it | Rejected | Carry-over writes it (C-7) |
+| Read a missing `provider` as built-in | 1.0.0 settings lack it | Rejected | Carry-over writes it (C-7) |
 | Keep the stdin worker as a second transport in Voice Input | 1.0.0's path | Rejected | one transport: HTTP |
 | A node change passing part error codes through | better phone toasts | Rejected | messages (F-5); the phone's generic text is approved (REQ-007) |
 | Make `serve` decode WAV itself to drop `ffmpeg` | FU-001 | Rejected here | `serve-http` decodes; `serve` unchanged (add-only) |
@@ -883,7 +883,7 @@ N/A. The spines and ownership already say it.
 | Topic | Good | Bad / Avoided | Why |
 | --- | --- | --- | --- |
 | Status for an endpoint | `status` returns the kept check, and starts a new one when it is older than 30 s (awaited, ≤ 3 s) | a check per `status` call, or none | N-1 is read often; the node's bound is 5 s |
-| Sharing | `{kind:"this-computer", sharing:{port, apiKey}}` | `allowOtherComputers: true, apiKey: null` | an impossible state cannot be stored |
+| Sharing | `{kind:"built-in", sharing:{port, apiKey}}` | `allowOtherComputers: true, apiKey: null` | an impossible state cannot be stored |
 | Errors | `throw new Error("The transcription server refused the key.")` and status Not ready | `throw Object.assign(new Error(…), {code:"NODE_UNREACHABLE"})` | the node ignores codes; the phone would blame its own connection |
 | Backends | `transcribe_pcm16(pcm, language)` fed by the server's `wave` decode | monkeypatching `mlx_whisper.audio.load_audio` (the prototype did this) | the prototype is throwaway; the backend owns its library |
 
@@ -893,7 +893,7 @@ N/A. The spines and ownership already say it.
 
 The brief as sent (kept for the record):
 - **Voice Input's own page** (`voice-input/ui/index.html`). It talks only to C-5 through the page bridge; it cannot reach the network (contract §5). It must show:
-  - where recordings go: the provider choice, with "this computer" unavailable (with the reason) where `thisComputer.available` is false;
+  - where recordings go: the provider choice, with "this computer" unavailable (with the reason) where `builtIn.available` is false;
   - the endpoint's address, key (write-only, with Show, which uses `revealApiKey`) and model, with the note that services usually need a model name (F-3);
   - the status with its reason: Ready, Getting ready with progress, Not ready with the cause;
   - for this computer: what was downloaded and kept (`prepared`); sharing ("Allow other computers", off by default) with the addresses, the key with Show/Copy, and New key with its consequence (other computers must enter the new key);
