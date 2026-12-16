@@ -1,0 +1,159 @@
+9a2d842847 integrated vs origin/personal 5063272bc2; Node 22.23.1 macOS arm64; sequential; commands below.
+set -eu
+A=$(dirname "$0")
+name=$1;shift
+{ uptime; printf '$ '; printf '%q ' "$@";echo; } > "$A/$name.log"
+set +e
+env -i HOME="$A/home" PATH="$PATH" TMPDIR="$A/tmp" LANG=en_US.UTF-8 USER=normy CI=1 NUXT_TELEMETRY_DISABLED=1 GOMAXPROCS=2 RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=3 "$@" >> "$A/$name.log" 2>&1
+rc=$?; echo exit=$rc >> "$A/$name.log";tail -10 "$A/$name.log"|cut -c1-300; exit $rc
+
+
+20:45  up  1:08, 9 users, load averages: 7.27 7.96 9.78
+$ pnpm check:module-cycles
+! Corepack is about to download https://registry.npmjs.org/pnpm/-/pnpm-10.28.2.tgz
+
+> autobyteus-workspace@ check:module-cycles <worktree>
+> node scripts/module-cycles/check.mjs
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     integrated (strict)
+target:    origin/personal = 5063272bc252c8cc1b67982cf7577a779c18d017
+base:      5063272bc252c8cc1b67982cf7577a779c18d017
+candidate: 9a2d8428474437682b9b49c2110d4ccb46c7db6d (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4841 source files in 17 scopes (base), 4837 in 17 (candidate); the working tree and the index are not read
+
+counts (modules/edges/pairs per depth; base -> candidate):
+  applications/brief-studio: files 31; depth 1 2/1/0; depth 2 9/13/0; depth 3 9/13/0
+  applications/computer-desk/src: files 3; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  applications/socratic-math-teacher: files 25; depth 1 2/1/0; depth 2 8/11/0; depth 3 8/11/0
+  autobyteus-agent-presentation-contracts/src: files 12; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-backend-sdk/src: files 4; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-application-devkit/src: files 50; depth 1 12/27/0; depth 2 12/27/0; depth 3 12/27/0
+  autobyteus-application-devkit/templates/basic/src: files 2; depth 1 2/1/0; depth 2 2/1/0; depth 3 2/1/0
+  autobyteus-application-frontend-sdk/src: files 33; depth 1 3/3/1; depth 2 3/3/1; depth 3 3/3/1
+  autobyteus-application-sdk-contracts/src: files 18; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-collaboration-stream-contracts/src: files 9; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-message-gateway/src: files 90; depth 1 8/17/0; depth 2 16/36/0; depth 3 23/58/0
+  autobyteus-message-gateway/tools/wechaty-sidecar/src: files 1; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/docker/starter: files 20; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-server-ts/src: files 2402 -> 2396; depth 1 83/670/68 -> 83/669/68; depth 2 306/1969/112 -> 306/1966/112; depth 3 397/2517/132 -> 398/2516/132
+  autobyteus-team-stream-contracts/src: files 10; depth 1 1/0/0; depth 2 1/0/0; depth 3 1/0/0
+  autobyteus-ts/src: files 470; depth 1 11/29/2; depth 2 64/300/41; depth 3 78/349/46
+  autobyteus-web: files 1661 -> 1663; depth 1 21/72/11; depth 2 170/982/70 -> 170/981/70; depth 3 213/1232/79 -> 213/1233/79
+  total pairs: depth 1 82; depth 2 224; depth 3 258
+  package directions: 23
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (3)
+  folders at depth 2 of autobyteus-server-ts/src: unchanged, 242 members; prior groups [242]; members that were in no cyclic group: none
+    new edge inside the group: api/graphql -> model-routing/domain  T/V/D 1/0/0  autobyteus-server-ts/src/api/graphql/types/model-routing.ts:7 -> autobyteus-server-ts/src/model-routing/domain/router-request.ts (T)
+  folders at depth 3 of autobyteus-server-ts/src: unchanged, 275 members; prior groups [275]; members that were in no cyclic group: none
+    new edge inside the group: api/graphql/types -> model-routing/domain  T/V/D 1/0/0  autobyteus-server-ts/src/api/graphql/types/model-routing.ts:7 -> autobyteus-server-ts/src/model-routing/domain/router-request.ts (T)
+  folders at depth 3 of autobyteus-web: unchanged, 109 members; prior groups [110]; members that were in no cyclic group: none
+    new edge inside the group: components/conversation -> components/settings/model-routing  T/V/D 0/2/0  autobyteus-web/components/conversation/TurnFailureRouterLine.vue:29 -> autobyteus-web/components/settings/model-routing/modelRoutingPresentation.ts (V)
+    new edge inside the group: services/agentStreaming/handlers -> services/runContinuation  T/V/D 0/1/0  autobyteus-web/services/agentStreaming/handlers/switchProposalHandler.ts:2 -> autobyteus-web/services/runContinuation/switchProposalState.ts (V)
+
+result: no new reciprocal folder pair (exit 0)
+review: 3 finding(s) above need a recorded disposition; they do not change the exit status
+exit=0
+
+
+20:45  up  1:08, 9 users, load averages: 6.15 7.68 9.65
+$ pnpm -C autobyteus-web codegen:check
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+autobyteus-web/generated/graphql.ts is current.
+exit=0
+
+20:46  up  1:09, 9 users, load averages: 16.40 10.05 10.41
+$ pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.5s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 39.1s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+exit=0
+
+20:46  up  1:09, 9 users, load averages: 24.91 13.00 11.48
+$ python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 125915
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit=0
+
+20:46  up  1:10, 9 users, load averages: 28.52 13.95 11.82
+$ python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10028
+exit=0
+
+20:47  up  1:10, 9 users, load averages: 28.52 13.95 11.82
+$ pnpm check:test-catalog
+check:test-catalog: 3658 test files in 65 groups, 718 folder lines; OK
+exit=0
+
+20:47  up  1:10, 9 users, load averages: 28.12 14.99 12.25
+$ pnpm check:contract-dist
+[check:contract-dist] building autobyteus-agent-presentation-contracts, autobyteus-collaboration-stream-contracts, autobyteus-team-stream-contracts
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+exit=0
+
+20:47  up  1:10, 9 users, load averages: 23.30 14.56 12.15
+$ nice -n 15 pnpm -C autobyteus-web test:nuxt components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts --run --maxWorkers=1
+ ✓ components/conversation/__tests__/runtime-switch/TurnFailureSwitchPicker.spec.ts (14 tests) 106ms
+ ✓ components/run-settings/__tests__/RunSettingsCard.modelMenu.spec.ts (2 tests) 53ms
+ ✓ components/run-settings/__tests__/RunMemberRowModelRouting.spec.ts (4 tests) 21ms
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+exit=0
+
+20:48  up  1:11, 9 users, load averages: 19.69 14.34 12.13
+$ nice -n 15 pnpm -C autobyteus-web typecheck
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 51.7s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.7s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.7s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 31.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+exit=0
+
+20:49  up  1:12, 9 users, load averages: 14.40 14.58 12.51
+$ nice -n 15 pnpm -C autobyteus-web test:e2e:settings-model-drill-in --output-dir $A/menu
+MENU-863 Pass
+exit=0
+
+20:50  up  1:13, 9 users, load averages: 12.42 14.05 12.46
+$ nice -n 15 pnpm -C autobyteus-web test:e2e:runtime-switch --output-dir $A/rsw
+  · the native agent answered in the chat
+  · the runtime menu of the stopped run offers the other agent runtimes
+  · saved: the server holds the pending switch
+  · the chat shows the marker after the first message
+  · after the reload the chat shows everything and the settings show the new runtime
+RSW-01 Pass
+  · RSW-02: the Antigravity agent answered in the chat
+  · RSW-02: saved, the switch to AutoByteus is pending
+  · RSW-02: one "Agent runtime changed" row live and after the reload, no preface row
+RSW-02 Pass
+exit=0
+
+20:52  up  1:15, 9 users, load averages: 9.79 12.83 12.15
+$ nice -n 15 node autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs --output-dir=$A/mrd --browser-executable=/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome
+Pass MRD-01 Setup: the router row and the status of an active router
+Pass MRD-02 Requests, filtering and cursor paging through a 45-day history
+Pass MRD-03 Configuration, Talk, live block precedence and failed save
+Pass MRD-04 The Manager run's copies, each in its own Settings: runtime, model, source and reason (local member and remote copy; autobyteus-366)
+Pass MRD-05 beta's window: its own Decisions list the copy alpha delegated, without "Open run"
+Pass MRD-08 New chat `@`: with internal agents shown, the Model Router is listed among the agents but never offered as a mention (DEL-F1); the Daily Assistant is offered (autobyteus-455 AC-005)
+Pass MRD-06 Simplified Chinese: request list and latest failure
+Pass MRD-09 Unavailable router model
+Pass MRD-07 No browser errors
+exit=0
+
+20:54  up  1:17, 9 users, load averages: 8.91 11.41 11.68
+$ nice -n 15 pnpm -C autobyteus-web test:e2e:runtime-switch-members --cases RSM-01 --output-dir $A/rsm
+  · Team: saved, the server holds the pending switch on the worker only
+  · Team: the first message switched the worker (one segment, committed); the lead never started
+  · Team: after the reload the chat shows the earlier turns and one marker; the settings show the worker on Antigravity
+RSM-01 Pass
+exit=0

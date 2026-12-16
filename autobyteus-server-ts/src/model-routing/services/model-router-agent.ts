@@ -1,3 +1,4 @@
+import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
@@ -20,7 +21,7 @@ export type ModelRouterRunIdleState = Readonly<{
 }>;
 
 export type ModelRouterAgentDependencies = Readonly<{
-  agentRuns: Pick<AgentRunService, "createAgentRun" | "getAgentRun" | "resolveCommandReadyAgentRun">;
+  agentRuns: Pick<AgentRunService, "createAgentRun" | "getAgentRun" | "resolveCommandReadyAgentRun" | "terminateAgentRunAsOwner" | "switchRuntimeInPlaceAsOwner">;
   internalWorkspaces?: Pick<InternalWorkspaces, "pathFor">;
   /** `<appData>/model-routing/`. */
   stateDir: string;
@@ -35,13 +36,14 @@ const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException |
  * (`systemRunOwner`, never a collaboration member). It is the only creator of that run, which starts with the stored
  * launch configuration, model settings included (autobyteus-313). A run is reused while its recorded runtime, model
  * and model settings equal the settings and it restores through the platform's command-ready path (which also
- * restores a run whose runtime stopped, e.g. after a failed turn: CR-005); otherwise a new run starts with the current
- * settings (the old one stays in history). Its knowledge is its own (its semantic memory; autobyteus-771 DEC-011): no code
+ * restores a run whose runtime stopped, e.g. after a failed turn: CR-005); a changed launch first switches in place.
+ * Only a refused switch or missing run needs a replacement. Its knowledge is its own (its semantic memory; autobyteus-771 DEC-011): no code
  * reads it. It also tells the routing queue when
  * the run is free for the next request (SR-016).
  */
 export class ModelRouterAgent implements ModelRouterRunIdleState {
-  private ensuring: Promise<AgentRun> | null = null;
+  private serial: Promise<void> = Promise.resolve();
+  private ensuring: { launch: ModelRouterLaunch; run: Promise<AgentRun> } | null = null;
   private watched: Readonly<{ run: AgentRun; launch: ModelRouterLaunch; unsubscribe: () => void }> | null = null;
   private status: string = "offline";
   private pendingInputs = 0;
@@ -59,10 +61,43 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
 
   /** The agent's run for `launch`, ready to take input: live, restored, or created (single-flight). */
   ensureRun(launch: ModelRouterLaunch): Promise<AgentRun> {
-    if (!this.ensuring) {
-      this.ensuring = this.ensureOnce(launch).finally(() => { this.ensuring = null; });
-    }
-    return this.ensuring;
+    if (this.ensuring && sameRouterLaunch(this.ensuring.launch, launch)) return this.ensuring.run;
+    const run = this.serialize(() => this.ensureOnce(launch)).finally(() => {
+      if (this.ensuring?.run === run) this.ensuring = null;
+    });
+    this.ensuring = { launch, run };
+    return run;
+  }
+
+  private serialize<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.serial.then(work);
+    this.serial = next.then(() => undefined, () => undefined);
+    return next;
+  }
+
+  /** Settings owns the save; switch without activating the run until the next request. */
+  switchStoredRun(launch: ModelRouterLaunch): Promise<void> {
+    this.ensuring = null;
+    return this.serialize(async () => {
+      const stored = await this.readState();
+      if (stored && !sameRouterLaunch(stored, launch)) await this.changeLaunch(stored, launch);
+    });
+  }
+
+  private async changeLaunch(stored: StoredAgentRun, launch: ModelRouterLaunch): Promise<AgentRun | null> {
+    // The owner's Stop must not cancel requests that opened after the launch changed.
+    this.unwatch();
+    const { runId } = stored;
+    const runs = this.dependencies.agentRuns;
+    const stop = await runs.terminateAgentRunAsOwner(runId);
+    if (!stop.success && runs.getAgentRun(runId)?.isActive()) throw new Error(stop.message);
+    const result = await runs.switchRuntimeInPlaceAsOwner({
+      agentRunId: runId, from: { runtimeKind: stored.runtimeKind, llmModelIdentifier: stored.llmModelIdentifier },
+      launch: { ...launch, runtimeKind: launch.runtimeKind as RuntimeKind }, cause: null,
+    });
+    if (result.kind !== "switched") return this.create(launch);
+    await this.writeState({ runId, ...launch });
+    return null;
   }
 
   /** The stored run's ID when one was recorded (the page opens it); null before the first use. */
@@ -88,13 +123,21 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     // Restore can publish a final offline on the previous activation, even for the same run ID.
     if (this.watched && (!this.watched.run.isActive() || !sameRouterLaunch(this.watched.launch, launch))) this.unwatch();
     const stored = await this.readState();
-    if (stored && sameRouterLaunch(stored, launch)) {
+    if (stored) {
+      if (!sameRouterLaunch(stored, launch)) {
+        const created = await this.changeLaunch(stored, launch);
+        if (created) return created;
+      }
       const restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId).catch((error: unknown) => {
         console.warn(`Model Routing: the Model Router agent's run ${stored.runId} could not be restored; a new run starts (${error instanceof Error ? error.message : String(error)}).`);
         return null;
       });
       if (restored) return this.watch(restored, launch);
     }
+    return this.create(launch);
+  }
+
+  private async create(launch: ModelRouterLaunch): Promise<AgentRun> {
     this.unwatch();
     const workspace = this.workspacePath();
     await fs.mkdir(workspace, { recursive: true });

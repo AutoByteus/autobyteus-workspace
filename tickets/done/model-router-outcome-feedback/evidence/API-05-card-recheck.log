@@ -1,0 +1,57 @@
+API-REV-004 2026-12-16 on 7a0edd0f75 (IR-003), before SR-016/017 recheck. env -i private roots as API-01-live.log; capped as API-06-fresh.log. Reuse unchanged IR-002 Studio dist.
+pnpm -C autobyteus-web icons:check
+[icons] the bundle is current.
+NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/buildIconBundle.spec.ts --maxWorkers=1 --no-watch
+
+icons4 | buildIconBundle.spec.ts
+ ✓ scripts/__tests__/build-release/buildIconBundle.spec.ts (3 tests) 219ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  19:51:19
+   Duration  584ms (transform 51ms, setup 124ms, collect 30ms, tests 219ms, environment 0ms, prepare 52ms)
+pnpm -C autobyteus-web build:mobile-web
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-web/dist-mobile/public
+sw3: node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=proposal --output-dir=<private>/sw3
+Desktop then phone. Count pairs [queries, proposal events]. Vite cold-load warning isolated to dev bootstrap:
+ℹ ✨ optimized dependencies changed. reloading
+{
+  "result": "Pass",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:51332/_nuxt/pages/workspace.vue",
+    "console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:51332/_nuxt/pages/workspace.vue"
+  ]
+}
+SW-proposal {"result":"Pass","id":"proofreader_09febf5378934050a5178baff124de75","initial":["Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue","Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue"],"ready":["Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue","Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue"],"applied":"high","receipt":{"before":[[2,1],[1,1]],"after":[[2,2],[1,2]]}}
+SW-proposal-team {"result":"Pass","kind":"team","id":"editorteam_f0255095adf14eeb85aad6b5e166e2aa","receipt":{"before":[[3,2],[2,3]],"beforePicker":[[3,3],[2,4]],"after":[[3,3],[2,4]],"releasedAt":1797447139547,"snapshots":[[{"at":1797447139144,"root":{"kind":"agent_team","runId":"reviewteam_2d4f463e20a3465d88a948c063605b66"},"agentRunId":"editorteam_f0255095adf14eeb85aad6b5e166e2aa","turnId":"c42323de-731f-4a26-a721-c8b77de0fccc"}],[{"at":1797447137508,"root":{"kind":"agent_team","runId":"reviewteam_2d4f463e20a3465d88a948c063605b66"},"agentRunId":"editorteam_f0255095adf14eeb85aad6b5e166e2aa","turnId":"c42323de-731f-4a26-a721-c8b77de0fccc"}]],"events":[[1797447139624],[1797447139624]]},"selected":"Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue"}
+SW-proposal-org {"result":"Pass","kind":"org","id":"editororg_016296489a924d18a671b6b96fe35dd1","receipt":{"before":[[4,3],[3,5]],"beforePicker":[[4,4],[3,6]],"after":[[4,4],[3,6]],"releasedAt":1797447143330,"snapshots":[[{"at":1797447143315,"root":{"kind":"agent_org","runId":"editorial_42aba7492f514f3299b16ce2ed613f4b"},"agentRunId":"editororg_016296489a924d18a671b6b96fe35dd1","turnId":"d7d871d9-393e-45e8-b372-26e3080bbffb"}],[{"at":1797447141450,"root":{"kind":"agent_org","runId":"editorial_42aba7492f514f3299b16ce2ed613f4b"},"agentRunId":"editororg_016296489a924d18a671b6b96fe35dd1","turnId":"d7d871d9-393e-45e8-b372-26e3080bbffb"}]],"events":[[1797447143435],[1797447143434]]},"selected":"Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue"}
+SW-failed-router {"result":"Pass","id":"proofreaderfailed_a170107768a140f28f930f7bede10816","before":[[5,5],[4,7]],"after":[[5,6],[4,8]],"code":"TURN_FAILED"}
+mrd4: node autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs --output-dir=<private>/mrd4
+Pass MRD-01 Setup: the router row and the status of an active router
+Pass MRD-02 Requests, filtering and cursor paging through a 45-day history
+Pass MRD-03 Configuration, Talk, live block precedence and failed save
+Pass MRD-04 The Manager run's copies, each in its own Settings: runtime, model, source and reason (local member and remote copy; autobyteus-366)
+Pass MRD-05 beta's window: its own Decisions list the copy alpha delegated, without "Open run"
+Pass MRD-08 New chat `@`: with internal agents shown, the Model Router is listed among the agents but never offered as a mention (DEL-F1); the Daily Assistant is offered (autobyteus-455 AC-005)
+Pass MRD-06 Simplified Chinese: request list and latest failure
+Pass MRD-09 Unavailable router model
+Pass MRD-07 No browser errors
+{
+  "result": "Pass",
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:76217",
+    "alpha": "terminated:83711",
+    "beta": "terminated:74058",
+    "tempRoot": "removed"
+  },
+  "errors": []
+}
+{"orderedCount":47,"filteredCount":8,"cases":[["MRD-01","Pass"],["MRD-02","Pass"],["MRD-03","Pass"],["MRD-04","Pass"],["MRD-05","Pass"],["MRD-08","Pass"],["MRD-06","Pass"],["MRD-09","Pass"],["MRD-07","Pass"]]}
+The IR-004 presentation contract was being edited during mrd4; the Decisions probe does not consume switch proposals. Do not claim SR-016/017 coverage here.

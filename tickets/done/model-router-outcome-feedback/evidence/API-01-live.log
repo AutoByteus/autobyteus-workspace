@@ -1,0 +1,61 @@
+API-01 AC-021 2026-12-16 E1 macOS, 5bed69f981 handoff 9b404e7b5c plus isolated opt-in test.
+D private mktemp folder with empty home and tmp. Every server a fresh test-owned root, child allowlist via startBuiltTestServer.
+clean(){ env -i PATH="$PATH" HOME="$D/home" USER="$USER" TMPDIR="$D/tmp" LANG=en_US.UTF-8 "$@"; }
+live(){ clean AUTOBYTEUS_TEST_VAULT="$HOME/.autobyteus-test/vault" "$@"; }
+live pnpm test-vault status # includes server build and smoke
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+CONFIGURED provider.anthropic.api-key
+CONFIGURED provider.grok.api-key
+CONFIGURED provider.kimi.api-key
+Read-only preflight: live RUN_314_LIMIT_READ=1 nice -n 15 node "$D/status.mjs"
+import path from 'node:path'
+import fs from 'node:fs/promises'
+import {randomUUID} from 'node:crypto'
+import {pathToFileURL} from 'node:url'
+const {testRuntimeRoot,startBuiltTestServer,removeOwnedTestRuntime,executeGraphql}=await import(pathToFileURL(path.resolve('test-support/live-e2e/test-runtime-bootstrap.mjs')))
+if(process.env.RUN_314_LIMIT_READ!=='1'||!process.env.AUTOBYTEUS_TEST_VAULT)throw Error('gate')
+const runtimeRoot=path.join(testRuntimeRoot,'usage-314-'+randomUUID())
+const HOME=path.join(runtimeRoot,'home')
+await fs.mkdir(HOME,{recursive:true})
+let node
+try{
+ node=await startBuiltTestServer({runtimeRoot,testVaultSetting:process.env.AUTOBYTEUS_TEST_VAULT,environment:{HOME,CLAUDE_CONFIG_DIR:path.join(HOME,'.claude'),CLAUDE_AGENT_SDK_AUTH_MODE:'api-key',OLLAMA_HOSTS:'http://127.0.0.1:9',LMSTUDIO_HOSTS:'http://127.0.0.1:9'}})
+ const {availableAgentRuntimes:r}=await executeGraphql(node.serverUrl,'{availableAgentRuntimes}')
+ let n=0, b=0
+ console.log(r.checkedAt)
+ for (const a of r.agentRuntimes)for(const p of a.providers??[a]){
+ const models=Array.isArray(p.models)?p.models:[], blocked=models.filter(m=>m.blocked).map(m=>m.id)
+ n+=models.length;b+=blocked.length
+ console.log(a.runtime,p.provider??'',models.length,'limits',Array.isArray(p.limits)?p.limits.length:typeof p.limits,'blocked',JSON.stringify(blocked))
+ }
+ if(!n)throw Error("No models")
+ console.log({n,b})
+}finally{try{await node?.stop()}finally{await removeOwnedTestRuntime(runtimeRoot)}}
+2026-12-16T17:18:47.384Z
+claude_agent_sdk  4 limits string blocked []
+deepseek_harness  3 limits string blocked []
+autobyteus Anthropic 7 limits undefined blocked []
+autobyteus DeepSeek 2 limits undefined blocked []
+autobyteus Gemini 2 limits string blocked []
+autobyteus GLM 1 limits string blocked []
+autobyteus Grok 1 limits undefined blocked []
+autobyteus Kimi 1 limits undefined blocked ["kimi-k3"]
+autobyteus OpenAI 10 limits string blocked []
+{ n: 31, b: 1 }
+bl=autobyteus-server-ts/tests/e2e/model-routing/blocked-router-live.e2e.test.ts
+live RUN_BLOCKED_ROUTER_LIVE=1 nice -n 15 pnpm -C autobyteus-server-ts exec vitest run "${bl#*/}" --no-watch --maxWorkers=1
+314: live read 2026-12-16T17:20:36.060Z kimi-k3 no balance left grok-4.7
+314: router claude-sonnet-5-5 true
+314: live read 2026-12-16T17:20:48.773Z kimi-k3 no balance left grok-4.7
+314: failed autobyteus kimi-k3 LLM_PROVIDER_ERROR null balance/quota/limit message true
+314: terminal classifications [ null ] proposal events 0 requests 0
+     × AC-021 Kimi usage limit: Grok on the manual card, then an automatic switch 67682ms
+ FAIL  tests/e2e/model-routing/blocked-router-live.e2e.test.ts > Live blocked working agent → Model Router > AC-021 Kimi usage limit: Grok on the manual card, then an automatic sw
+Error: Did not observe usage-limit classification
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Duration  68.30s (transform 97ms, setup 115ms, import 34ms, tests 67.68s, environment 0ms)
+Observed turn_failure on this disposable node before teardown (whitelisted trace fields; only matched code and balance phrase from content).
+{"id":"rt_1797441654972_14a3da97-c9b7-423f-bbac-4542f26fa42f","ts":1797441654.971,"turn_id":"turn_0001","error_code":"LLM_PROVIDER_ERROR","error_kind":null,"runtime_kind":"autobyteus","llm_model_identifier":"kimi-k3","code":"429","message":"insufficient balance, please recharge your account"}
+No second switch attempt: initial failure never triggered the router. No user DB or account HOME. Test runtime removed on exit.

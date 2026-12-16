@@ -1,6 +1,4 @@
 import { z } from "zod";
-/** The task kind an automatic switch's router choice records (a Model Router source names one; the switch has no Task). */
-export declare const AUTOMATIC_SWITCH_TASK_KIND = "runtime switch";
 /**
  * Where an agent's (or a Team's) launch values came from and the layers skipped before it; `configured` marks a copy
  * started from a configured placement of the coordinating run; `model_router` a choice of the node's Model Router,
@@ -66,7 +64,6 @@ export declare const collaborationLaunchConfigurationSourceDtoSchema: z.ZodUnion
         detail: z.ZodString;
     }, z.core.$strict>>;
     choiceReason: z.ZodString;
-    taskKind: z.ZodString;
 }, z.core.$strict>]>;
 export type CollaborationLaunchConfigurationSourceDto = Readonly<z.infer<typeof collaborationLaunchConfigurationSourceDtoSchema>>;
 //# sourceMappingURL=launch-source-dtos.d.ts.map

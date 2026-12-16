@@ -1,0 +1,54 @@
+API-03 2026-12-16 controlled Studio on macOS, 5bed69f981. No live provider. clean as in API-01-live.log.
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t "UL-33 "
+ul4 2c2608a91a, includes corrected UL-28/29 plus initial UL-33, instant HTTP 400.
+
+ul4 | UL-(28|29|33)
+     × UL-33 failed router turn: event, card and newest request agree, history remains selected 2737ms
+     ✓ UL-28 posted and queued usage-limit requests: disable  23695ms
+     ✓ UL-29 posted and queued usage-limit requests: replace  23473ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed | 35 skipped (38)
+   Start at  18:45:53
+   Duration  55.24s (transform 240ms, setup 126ms, import 255ms, tests 54.35s, environment 0ms)
+AssertionError: expected [ { requestId: 'rq_da99475d', …(10) } ] to match object [ { outcome: 'failed', …(2) } ]
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  [
+    {
+      "choices": [],
+      "outcome": "failed",
+      "outcomeReason": {
+-       "code": "TURN_FAILED",
++       "code": "NO_ANSWER",
+      },
+    },
+  ]
+ul5 UL-33 alone, temporary router run history diagnostic, instant HTTP 400.
+314: router terminal {"outcomes":[["TURN_FAILED","turn_0001","LLM_PROVIDER_ERROR",null,"400 Scripted router model refusal"],["TURN_COMPLETED","turn_0001",null,null,null]],"ready":{"agentRunId":"reviewer_86cc32_fc753543714a4ebb8fe45ae6e31fe83d","turnId":"fake-thread-49026-1-turn-49026-1","revision":2,"status":"ready","at":"2026-12-16T17:49:14.063Z","proposedBy":"agent_history","proposal":{"runtimeKind":"autobyteus","llmModelIdentifier":"usage-limit-fixture:lmstudio@127.0.0.1:62337","llmConfig":{}},"routerFailure":{"code":"NO_ANSWER","detail":null}},"ended":{"requestId":"rq_d6be2937","openedAt":"2026-12-16T17:49:13.960Z","endedAt":"2026-12-16T17:49:14.055Z","kind":"usage_limit","routerRunId":"model_router_e11d0b93d2f84b4a933fd417d0213036","routerLaunch":{"runtimeKind":"autobyteus","llmModelIdentifier":"usage-limit-fixture:lmstudio@127.0.0.1:62337"},"agents":[{"agent":"reviewer-86cc32","agentDefinitionId":"reviewer-86cc32"}],"subject":{"kind":"usage_limit","from":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e"}},"outcome":"failed","outcomeReason":{"code":"NO_ANSWER","detail":null},"choices":[]}}
+ul6 c9fb71d829, delayed HTTP 400; full independent read and active launch failure trace in assertion.
+
+ul6 | UL-33
+     × UL-33 failed router turn: event, card and newest request agree, history remains selected 4304ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 37 skipped (38)
+   Start at  18:49:51
+   Duration  9.10s (transform 214ms, setup 116ms, import 228ms, tests 8.27s, environment 0ms)
+AssertionError: {"outcomes":[["TURN_FAILED","turn_0001","LLM_PROVIDER_ERROR",null,"400 Scripted router model refusal"],["TURN_COMPLETED","turn_0001",null,null,null]],"ready":{"agentRunId":"reviewer_556285_638dab0a13b34affa1ddffc6f166c2c2","turnId":"fake-thread-51297-1-turn-51297-1","revision":2,"status":"ready","at":"2026-12-16T17:49:59.811Z","proposedBy":"agent_history","proposal":{"runtimeKind":"autobyteus","llmModelIdentifier":"usage-limit-fixture:lmstudio@127.0.0.1:62386","llmConfig":{}},"routerFailure":{"code":"NO_ANSWER","detail":null}},"row":{"requestId":"rq_338cbe96","openedAt":"2026-12-16T17:49:58.188Z","endedAt":"2026-12-16T17:49:59.802Z","kind":"usage_limit","routerRunId":"model_router_9f1ec41732a24bdb94d762e892470638","routerLaunch":{"runtimeKind":"autobyteus","llmModelIdentifier":"usage-limit-fixture:lmstudio@127.0.0.1:62386"},"agents":[{"agent":"reviewer-556285","agentDefinitionId":"reviewer-556285"}],"subject":{"kind":"usage_limit","from":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e"}},"outcome":"failed","outcomeReason":{"code":"NO_ANSWER","detail":null},"choices":[]},"read":{"revision":2,"status":"READY","proposedBy":"agent_history","reason":"most used by this agent in the last 30 days","routerFailure":{"code":"NO_ANSWER","detail":null},"proposal":{"runtimeKind":"autobyteus","llmModelIdentifier":"usage-limit-fixture:lmstudio@127.0.0.1:62386","llmConfig":{}}},"lastFailedRequest":{"requestId":"rq_338cbe96","at":"2026-12-16T17:49:59.802Z","code":"NO_ANSWER","detail":null}}: expected { requestId: 'rq_338cbe96', …(10) } to match object { outcome: 'failed', …(2) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "choices": [],
+    "outcome": "failed",
+    "outcomeReason": {
+-     "code": "TURN_FAILED",
+-     "detail": StringContaining "Scripted router model refusal",
++     "code": "NO_ANSWER",
++     "detail": null,
+    },
+  }

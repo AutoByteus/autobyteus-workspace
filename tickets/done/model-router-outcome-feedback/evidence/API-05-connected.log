@@ -1,0 +1,21 @@
+API-05 macOS, 5bed69f981 with tests 2c2608a91a. clean as in API-01-live.log + API-06-fresh.log concurrency limits. Real paired test nodes with scripted AGY. Chrome desktop.
+clean node autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs --output-dir="$D/mrd1"
+Pass MRD-01 Setup: the router row and the status of an active router
+Fail MRD-02 Requests, filtering and cursor paging through a 45-day history: page.waitForURL: Timeout 30000ms exceeded.
+=========================== logs ===========================
+waiting for navigation until "load"
+  navigated to "http://127.0.0.1:61906/settings?section=model-routing&tab=decisions"
+  navigated to "http://127.0.0.1:61906/settings?section=model-routing&tab=decisions"
+  navigated to "http://127.0.0.1:61906/settings?section=model-routing&tab=decisions"
+  navigated to "http://127.0.0.1:61906/settings?section=model-routing&tab=decisions"
+============================================================
+Pass MRD-03 Configuration, Talk, live block precedence, failed save and unavailable model
+Pass MRD-04 The Manager run's copies, each in its own Settings: runtime, model, source and reason (local member and remote copy; autobyteus-366)
+Pass MRD-05 beta's window: its own Decisions list the copy alpha delegated, without "Open run"
+Pass MRD-08 New chat `@`: with internal agents shown, the Model Router is listed among the agents but never offered as a mention (DEL-F1); the Daily Assistant is offered (autobyteus-455 AC-005)
+Pass MRD-06 Simplified Chinese: request list and latest failure
+Fail MRD-09 Unavailable router model: GraphQL failed: [{"message":"'gone-314' is not offered by Antigravity CLI now. Refresh the model list and choose again. Saved settings were not changed.","locations":[{"line":1,"column":10}],"path":["setModelRouterLaunch"],"extensions":{"code":"BAD_USER_INPUT"}}
+Pass MRD-07 No browser errors
+Model Routing decisions probe: Fail → <private>/mrd1
+mrd1/frontend.log, Vite:
+ℹ ✨ optimized dependencies changed. reloading

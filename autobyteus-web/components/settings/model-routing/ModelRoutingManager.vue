@@ -47,12 +47,10 @@
       <div v-if="status?.routerLaunch" class="mt-3 flex items-center justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3">
         <div>
           <label for="model-routing-time-limit" class="block text-sm font-semibold text-gray-900">{{ t('settings.modelRouting.timeLimit.label') }}</label>
-          <p id="model-routing-time-hint" class="mt-0.5 text-sm text-gray-500">{{ t('settings.modelRouting.timeLimit.hint') }}</p>
         </div>
         <select
           id="model-routing-time-limit"
           data-testid="model-routing-time-limit"
-          aria-describedby="model-routing-time-hint"
           class="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
           :value="status.timeLimitMinutes"
           :disabled="saving"
@@ -61,7 +59,7 @@
           <option v-for="minute in 30" :key="minute" :value="minute">{{ minute }}</option>
         </select>
       </div>
-      <ModelRoutingStatusStrip :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" />
+      <ModelRoutingStatusStrip @see="see" :status="status" :node-name="nodeName" :own-node="ownNode" :setup-link="activeTab !== 'setup'" @show-setup="select('setup')" />
       <p v-if="error" class="mt-2 text-sm text-red-600" role="alert" data-testid="model-routing-error">{{ error }}</p>
     </header>
 
@@ -86,17 +84,20 @@
           {{ t(`settings.modelRouting.tabs.${tab}`) }}
         </button>
       </div>
-      <!-- The one control of a tab sits in the tab row, at the right. -->
-      <div class="ml-auto pb-1.5" data-testid="model-routing-tab-control">
-        <ModelRoutingSegmented v-if="activeTab === 'decisions' && hasDecisions" v-model="sourceFilter" :options="sourceOptions" :label="t('settings.modelRouting.decisions.filterSource')" testid="model-routing-filter" />
-        <ModelRoutingSegmented v-else-if="activeTab === 'overview'" v-model="period" :options="periodOptions" :label="t('settings.modelRouting.overview.period')" testid="model-routing-period" />
+      <div v-if="activeTab === 'decisions' && hasDecisions" class="grid w-full grid-cols-2 gap-2 pb-1.5 sm:w-auto" data-testid="model-routing-tab-control">
+        <select v-model="kind" class="min-w-0 rounded-md border border-gray-300 bg-white p-2 text-sm" :aria-label="t('settings.modelRouting.decisions.filterKind')">
+          <option v-for="k in ['', 'start', 'usage_limit']" :key="k" :value="k">{{ t(`settings.modelRouting.decisions.kindFilter.${k || 'all'}`) }}</option>
+        </select>
+        <select v-model="outcome" class="min-w-0 rounded-md border border-gray-300 bg-white p-2 text-sm" :aria-label="t('settings.modelRouting.decisions.filterOutcome')">
+          <option value="">{{ t('settings.modelRouting.decisions.outcomeFilter.all') }}</option>
+          <option v-for="o in ['answered', 'failed', 'cancelled']" :key="o" :value="o">{{ t(`settings.modelRouting.decisions.outcome.${o}`) }}</option>
+        </select>
       </div>
     </div>
 
     <div :id="`model-routing-panel-${activeTab}`" role="tabpanel" :aria-labelledby="`model-routing-tab-${activeTab}`" class="flex flex-col gap-5">
-      <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" @choose-launch="setLaunch" @open-agent="openAgent" />
-      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" v-model:source="sourceFilter" :status="status" :focus="focus" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
-      <ModelRoutingOverview v-else-if="activeTab === 'overview'" :period="period" :status="status" @show-setup="select('setup')" />
+      <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" :pending="pendingLaunch" @choose-launch="setLaunch" @open-agent="openAgent" />
+      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" :kind="kind" :outcome="outcome" @clear="clearFilters" :status="status" :focus="focus" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
       <AgentRuntimesNowSection v-else />
     </div>
   </div>
@@ -111,16 +112,14 @@ import { useNodeStore } from '~/stores/nodeStore'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingStatusQuery } from '~/graphql/queries/modelRoutingQueries'
 import { OpenModelRouterAgent, SetModelRouterLaunch, SetModelRoutingAutoApprove, SetModelRoutingEnabled, SetModelRoutingTimeLimit } from '~/graphql/mutations/modelRoutingMutations'
-import type { DecisionLocator, ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
+import type { ModelRouterLaunch, ModelRoutingStatus } from '~/types/modelRouting'
 import { buildAgentRunChatRoute } from '~/services/workspace/workspaceNavigationService'
 import AgentRuntimesNowSection from './AgentRuntimesNowSection.vue'
 import ModelRoutingStatusStrip from './ModelRoutingStatusStrip.vue'
-import ModelRoutingSegmented from './ModelRoutingSegmented.vue'
 import ModelRoutingSetup from './ModelRoutingSetup.vue'
 import ModelRoutingDecisions from './ModelRoutingDecisions.vue'
-import ModelRoutingOverview from './ModelRoutingOverview.vue'
 
-const TABS = ['setup', 'decisions', 'overview', 'runtimes'] as const
+const TABS = ['setup', 'decisions', 'runtimes'] as const
 type Tab = typeof TABS[number]
 
 const { t } = useLocalization()
@@ -171,8 +170,13 @@ const setTimeLimit = async (event: Event): Promise<void> => {
     (await getApolloClient().mutate({ mutation: SetModelRoutingTimeLimit, variables: { minutes } })).data.setModelRoutingTimeLimit)
   select.value = String(status.value?.timeLimitMinutes)
 }
-const setLaunch = (launch: ModelRouterLaunch): Promise<void> => mutate(async () =>
-  (await getApolloClient().mutate({ mutation: SetModelRouterLaunch, variables: { ...launch } })).data.setModelRouterLaunch)
+const pendingLaunch = shallowRef<ModelRouterLaunch | null>(null)
+const setLaunch = async (launch: ModelRouterLaunch): Promise<void> => {
+  pendingLaunch.value = launch
+  await mutate(async () =>
+    (await getApolloClient().mutate({ mutation: SetModelRouterLaunch, variables: { ...launch } })).data.setModelRouterLaunch)
+  pendingLaunch.value = null
+}
 
 /** "Talk to the router" opens the router's run by its ID, whether internal agents are shown or not. */
 const openAgent = async (): Promise<void> => {
@@ -192,27 +196,21 @@ const load = (): void => { status.value = null; void readStatus() }
 onMounted(load)
 watch(() => node.bindingRevision, load)
 
-// The controls of Decisions and Overview live in the tab row.
 const hasDecisions = ref(false)
-const sourceFilter = ref('')
-const period = ref('30d')
-const sourceOptions = computed(() => [
-  { value: '', label: t('settings.modelRouting.decisions.allSources') },
-  { value: 'router', label: t('settings.modelRouting.source.router') },
-  { value: 'not_router', label: t('settings.modelRouting.decisions.filterNotRouted') },
-])
-const periodOptions = computed(() => (['7d', '30d', 'all'] as const).map((value) => ({ value, label: t(`settings.modelRouting.overview.period.${value}`) })))
+const kind = ref('')
+const outcome = ref('')
+const focus = shallowRef<{ id: string } | null>(null)
+const clearFilters = () => { kind.value = ''; outcome.value = '' }
+const see = (id: string) => {
+  clearFilters()
+  focus.value = { id }
+  select('decisions')
+}
 
 const queryTab = (): Tab | null => {
   const value = String(route.query.tab ?? '')
   return (TABS as readonly string[]).includes(value) ? value as Tab : null
 }
-/** "View decision" from a run's Settings: the delegating run, the copy and the agent. */
-const focus = computed<DecisionLocator | null>(() => {
-  const { decisionRun, decisionCopy, decisionAgent } = route.query
-  return typeof decisionRun === 'string' && typeof decisionCopy === 'string' && typeof decisionAgent === 'string'
-    ? { runId: decisionRun, copy: decisionCopy, agent: decisionAgent } : null
-})
 const activeTab = ref<Tab>(queryTab() ?? 'setup')
 // Once the status is known: Decisions while Model Routing is on and set, else Configuration (unless the URL names a tab).
 watch(status, (value, previous) => {
@@ -222,7 +220,7 @@ watch(() => route.query.tab, () => { const next = queryTab(); if (next) activeTa
 
 const select = (tab: Tab): void => {
   activeTab.value = tab
-  void router.replace({ query: { ...route.query, section: 'model-routing', tab, decisionRun: undefined, decisionCopy: undefined, decisionAgent: undefined } })
+  void router.replace({ query: { ...route.query, section: 'model-routing', tab } })
 }
 const move = (delta: number): void => {
   const next = TABS[(TABS.indexOf(activeTab.value) + delta + TABS.length) % TABS.length]

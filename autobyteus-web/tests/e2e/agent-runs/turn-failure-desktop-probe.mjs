@@ -52,7 +52,8 @@ const arg = (name, fallback) => {
 // --settings=all (or comma-separated case names) runs the paired switch matrix instead of TF-D.
 const settings = arg('settings', '');
 // --settings=proposal has its own AGY catalog. Do not mix it into the two-model settings matrix.
-const lateLimit = settings === 'proposal';
+// --settings=settle exercises the same catalog with only the listener held (AC-030).
+const lateLimit = settings === 'proposal' || settings === 'settle';
 let provider;
 const outputDir = path.resolve(webDir, arg('output-dir', 'test-results/turn-failure-desktop'));
 const executablePath = arg('browser-executable', process.env.PLAYWRIGHT_CHROME_EXECUTABLE_PATH)
@@ -99,7 +100,9 @@ const startServer = async () => {
   const log = createWriteStream(path.join(outputDir, 'server.log'), { flags: 'a' });
   const home = path.join(root, 'home');
   await fs.mkdir(home, { recursive: true });
-  const child = spawn(process.execPath, [appEntry, '--host', '127.0.0.1', '--port', String(serverPort), '--data-dir', dataDir], {
+  const preload = settings === 'settle'
+    ? ['--import', path.join(webDir, 'tests/e2e/fixtures/hold-usage-limit-listener.mjs')] : [];
+  const child = spawn(process.execPath, [...preload, appEntry, '--host', '127.0.0.1', '--port', String(serverPort), '--data-dir', dataDir], {
     cwd: serverDir, stdio: ['ignore', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: home, TMPDIR: process.env.TMPDIR ?? os.tmpdir(), APP_ENV: 'test', LOG_LEVEL: 'WARN', HTTP_ACCESS_LOG_MODE: 'off',
       AUTOBYTEUS_SERVER_HOST: baseUrl, AUTOBYTEUS_ALLOWED_ORIGINS: frontendUrl, CODEX_APP_SERVER_COMMAND: codexFake, CODEX_FAKE_STATE: stateFile,
@@ -251,6 +254,7 @@ try {
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
     const { runSwitchSettings } = await import('../settings/switch-settings-cases.mjs');
     await runSwitchSettings({ settings, provider, runCase, gql, baseUrl, frontendUrl, workspaceDir, chromium, executablePath,
+      listenerHeld: async id => (await fs.readFile(path.join(outputDir, 'server.log'), 'utf8')).includes('AC-030 held listener for ' + id),
       page, shot, assert, waitFor, setCodex, turnsOf, note, restart: async () => {
         evidence.outage = { from: new Date().toISOString() };
         await stopServer();

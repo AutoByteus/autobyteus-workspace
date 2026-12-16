@@ -1,4 +1,3 @@
-import { AUTOMATIC_SWITCH_TASK_KIND } from '@autobyteus/collaboration-stream-contracts'
 import type { TeamRunExecutionTreeDto } from '@autobyteus/team-stream-contracts'
 import type { AgentOrgDefinition } from '~/stores/agentOrgDefinitionStore'
 import type { AgentTeamDefinition } from '~/stores/agentTeamDefinitionStore'
@@ -52,7 +51,7 @@ export interface RunMemberNode {
   /** A delegated copy: where its launch came from (absent once the user chose its model). */
   sourceKey?: RunMemberLaunchSource
   chooser?: string
-  /** autobyteus-32: the Model Router's choice for this copy agent (its reason, task kind and where its decision is). */
+  /** autobyteus-32: the Model Router's choice for this copy agent (its reason). */
   routing?: RunMemberRouting
   /** autobyteus-32: the other node that runs this copy (a remote copy's read-only row). */
   remoteNode?: string
@@ -81,19 +80,10 @@ export type RunMemberDelegatedFacts = Readonly<{
 /** `settings`: the user's own Settings edit (autobyteus-461 V-11), shown with no origin text. */
 export type RunMemberLaunchSource = 'agent_default' | 'team_default' | 'model_router' | 'agent_history' | 'node_fallback' | 'inherited' | 'configured' | 'settings' | 'delegator' | 'not_recorded'
 
-/**
- * A copy agent the Model Router chose for (autobyteus-32 REQ-009): why, for which kind of Task, and where its decision
- * is recorded on this node (the delegating run, the copy and the agent; null for a copy another node decided).
- */
 export type RunMemberRouting = Readonly<{
-  decision: Readonly<{ runId: string; copy: string; agent: string }> | null
-  taskKind: string | null
   reason: string | null
 }>
 
-// A runtime switch records the router's reason, but no delegation decision.
-export const hasRoutingDecision = (node: RunMemberNode): boolean => Boolean(node.routing?.decision)
-  && !(node.sourceKey === 'model_router' && node.routing?.taskKind === AUTOMATIC_SWITCH_TASK_KIND)
 
 /** A recorded configured layer a copy skipped, with the server's reason. */
 export type RunMemberLaunchFallback = Readonly<{

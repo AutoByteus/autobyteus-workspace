@@ -6,7 +6,7 @@ export const PROPOSE_RUNTIME_AND_MODEL_TOOL_NAME = "propose_runtime_and_model";
 
 /** The same wording on every runtime (local tool and Agent Tools MCP). */
 export const PROPOSE_RUNTIME_AND_MODEL_TOOL_DESCRIPTION =
-  "Answer a runtime request: for every agent the request lists, the runtime, the model and the model's settings it should run on, a short task kind (a few words, such as \"implementation\") and a one-sentence reason. Choose a model without blocked or exhausted from list_available_agent_runtimes. The full list omits settings. First call list_available_agent_runtimes with runtime set to each chosen runtime ID. Use {} only if the focused report shows no settings for the model, otherwise choose allowed values. A choice that is not accepted is answered with what to correct; answer again for the same requestId.";
+  "Answer a runtime request: for every agent the request lists, the runtime, the model and the model's settings it should run on and a one-sentence reason. Choose a model not marked blocked by list_available_agent_runtimes. The full list omits settings. First call list_available_agent_runtimes with runtime set to each chosen runtime ID. Use {} only if the focused report shows no settings for the model, otherwise choose allowed values. A choice that is not accepted is answered with what to correct; answer again for the same requestId.";
 
 export const PROPOSE_RUNTIME_AND_MODEL_UNAVAILABLE = `${PROPOSE_RUNTIME_AND_MODEL_TOOL_NAME} is not available on this server.`;
 export const PROPOSE_RUNTIME_AND_MODEL_NOT_ROUTER = "Only this node's Model Router agent can answer a runtime request; nothing was changed.";
@@ -21,7 +21,6 @@ export const buildProposeRuntimeAndModelParameterSchema = (): ParameterSchema =>
       new ParameterDefinition({ name: "runtime", type: ParameterType.STRING, required: true, description: "The runtime ID (for example codex_app_server)." }),
       new ParameterDefinition({ name: "model", type: ParameterType.STRING, required: true, description: "The model ID on that runtime." }),
       new ParameterDefinition({ name: "settings", type: ParameterType.OBJECT, required: true, description: "The model's settings, such as {\"reasoning_effort\": \"high\"}; {} only if the focused runtime report shows none." }),
-      new ParameterDefinition({ name: "taskKind", type: ParameterType.STRING, required: true, description: "A short label of the kind of work (1-40 characters)." }),
       new ParameterDefinition({ name: "reason", type: ParameterType.STRING, required: true, description: "One sentence: why this runtime, model and settings." }),
     ]),
   }),

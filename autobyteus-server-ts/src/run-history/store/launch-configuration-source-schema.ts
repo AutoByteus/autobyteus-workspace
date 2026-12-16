@@ -16,7 +16,7 @@ const oneOf = <T extends string>(value: unknown, allowed: readonly T[], label: s
 
 /**
  * A recorded launch source. Records written before autobyteus-32 use a subset of the origins, layers and reasons, so
- * they read as they always did; a `model_router` origin requires the router's `choiceReason` and `taskKind`.
+ * they read as they always did; a `model_router` origin requires the router's `choiceReason`.
  */
 export const parseLaunchConfigurationSource = (value: unknown, label: string): LaunchConfigurationSource => {
   const source = objectRecord(value, label);
@@ -39,12 +39,11 @@ export const parseLaunchConfigurationSource = (value: unknown, label: string): L
     return { origin, chooser: requiredString(source.chooser, `${label}.chooser`), fallbacks: [] };
   }
   if (origin !== "model_router") return { origin, fallbacks };
-  requireKeys(source, ["choiceReason", "taskKind"], label);
+  requireKeys(source, ["choiceReason"], label);
   return {
     origin,
     fallbacks,
     choiceReason: requiredString(source.choiceReason, `${label}.choiceReason`),
-    taskKind: requiredString(source.taskKind, `${label}.taskKind`),
   };
 };
 

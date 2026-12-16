@@ -26,9 +26,7 @@ const strengthFor = (limit: RuntimeUsageLimit, model: LimitCoveredModel): number
     : 0;
 
 /**
- * The model ids each limit covers. A model in several families' groups belongs to the most specific one. A limit
- * that covers none of the models covers all of them (DEC-003: it may hide a usable model, never shows a blocked one as
- * usable).
+ * The model ids each limit covers. A model in several families' groups belongs to the most specific one. Unmatched scoped limits cover no model.
  */
 export const resolveLimitCoverage = (
   limits: readonly RuntimeUsageLimit[],
@@ -47,7 +45,7 @@ export const resolveLimitCoverage = (
           const strength = strengthFor(limit, model);
           return strength > 0 && strength === strongest.get(model.id);
         }).map((model) => model.id));
-    coverage.set(limit, covered.size ? covered : allIds);
+    coverage.set(limit, covered);
   }
   return coverage;
 };

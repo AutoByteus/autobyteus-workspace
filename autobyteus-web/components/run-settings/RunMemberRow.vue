@@ -46,18 +46,8 @@
               <span class="truncate text-gray-600">{{ summary }}</span>
             </template>
           </span>
-          <!-- autobyteus-32: why the Model Router chose this launch, and where the decision is recorded. -->
           <span v-if="node.routing?.reason" class="mt-0.5 block text-xs text-gray-500" data-test="run-member-routing-reason">
             {{ node.routing.reason }}
-            <span
-              v-if="hasRoutingDecision(node)"
-              role="link"
-              tabindex="0"
-              class="ml-1 cursor-pointer whitespace-nowrap font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:underline"
-              data-test="run-member-view-decision"
-              @click.stop="openDecision"
-              @keydown.enter.stop.prevent="openDecision"
-            >{{ $t('runSettings.delegated.viewDecision') }}</span>
           </span>
           <template v-if="!notesInDetail">
             <span
@@ -195,7 +185,6 @@ import {
   countCustomizedMembers,
   countRunMemberNotes,
   isRunMemberCustomized,
-  hasRoutingDecision,
   type RunMemberNode,
   type RunMemberDelegatedFacts,
 } from '~/utils/runSettings/runMemberTree'
@@ -233,7 +222,7 @@ const { t } = useLocalization()
 const BADGE_KEY: Readonly<Record<NonNullable<RunMemberNode['badge']>, string>> = {
   delegated_run: 'runSettings.delegated.delegatedRun',
 }
-const { noteTexts, sourceLabel, openDecision } = useRunMemberFacts(() => props.node)
+const { noteTexts, sourceLabel } = useRunMemberFacts(() => props.node)
 /** A copy Team: collapsed, it counts the notes below it; expanded, it shows its own notes once. */
 const notesInDetail = computed(() => props.node.kind === 'team' && Boolean(props.node.badge))
 const noteCount = computed(() => countRunMemberNotes(props.node))
@@ -257,7 +246,6 @@ const summary = computed(() => {
   // autobyteus-774: a member without a Tool approval row (an application's member) leaves it out of its summary.
   if (props.node.fields.includes('approval')) parts.push(presentation.approvalLabel(values))
   if (sourceLabel.value) parts.push(sourceLabel.value)
-  if (props.node.routing?.taskKind) parts.push(props.node.routing.taskKind)
   return parts.filter(Boolean).join(' · ')
 })
 </script>

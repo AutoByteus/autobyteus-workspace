@@ -1,0 +1,26 @@
+IMP-23 | 2026-12-16 | 7c8f83a6be + unit regressions only | macOS arm64 Node 22.23.1 pnpm 10.28.1 | synthetic data
+env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" USER="$USER" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 CI=true NUXT_TEST=true nice -n 16 pnpm -C autobyteus-web exec vitest run --maxWorkers=1 --no-watch components/conversation/segments/__tests__/TurnFailureSegment.spec.ts -t 'the one proposal read'
+Excerpt; local full output: /tmp/314impcardred
+
+× the one proposal read per open failure (DS-009) > keeps the in-flight Team read through equivalent target refreshes, then uses the stored state 33ms
+Number of calls: 2
+   × the one proposal read per open failure (DS-009) > does not read on mount or remount when the stream already populated the card 8ms
+Number of calls: 2
+   × the one proposal read per open failure (DS-009) > reads when an open error is classified as a usage limit, not before 1ms
+Number of calls: 1
+   × the one proposal read per open failure (DS-009) > keeps the history pick for other errors, fetching it only on opening Switch model (UC-012) 3ms
+Number of calls: 1
+ FAIL  components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > the one proposal read per open failure (DS-009) > keeps the in-flight Team read through equivalent target refreshes, then uses the stored state
+AssertionError: expected "spy" to be called once with arguments: [ { kind: 'agent_team', …(1) }, …(2) ]
+Number of calls: 2
+ FAIL  components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > the one proposal read per open failure (DS-009) > does not read on mount or remount when the stream already populated the card
+AssertionError: expected "spy" to not be called at all, but actually been called 2 times
+Number of calls: 2
+ FAIL  components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > the one proposal read per open failure (DS-009) > reads when an open error is classified as a usage limit, not before
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times
+Number of calls: 1
+ FAIL  components/conversation/segments/__tests__/TurnFailureSegment.spec.ts > the one proposal read per open failure (DS-009) > keeps the history pick for other errors, fetching it only on opening Switch model (UC-012)
+AssertionError: expected "spy" to not be called at all, but actually been called 1 times
+Number of calls: 1
+ Test Files  1 failed (1)
+      Tests  4 failed | 20 skipped (24)

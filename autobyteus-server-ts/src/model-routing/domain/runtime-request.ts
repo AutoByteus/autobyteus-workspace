@@ -1,3 +1,4 @@
+import type { RouterRequestEndCode, RouterSubject } from "./router-request.js";
 import type { UsageLimitReachedData } from "../../run-events/run-event-types.js";
 import type { DelegationWork, RoutingSkippedLayer } from "./model-routing-types.js";
 import type { RouterChoice } from "./router-choice.js";
@@ -42,6 +43,7 @@ export type RuntimeRequestLaunchContext =
  * models usable now, the context, and the moment the router's answer is due (`deadlineAt`, epoch ms).
  */
 export type RuntimeRequest = Readonly<{
+  subject: RouterSubject;
   agents: readonly RuntimeRequestAgent[];
   covered: readonly RuntimeRequestCoveredMember[];
   /** The delegation's Task and target; null for a switch. */
@@ -57,4 +59,8 @@ export type RuntimeRequest = Readonly<{
 /** A runtime request's result: a checked launch for every agent, or why there is none. */
 export type RuntimeRequestOutcome =
   | Readonly<{ kind: "chosen"; choices: readonly RouterChoice[] }>
-  | Readonly<{ kind: "failed"; reason: string }>;
+  | RequestFailure;
+
+export type RequestFailure = Readonly<{ kind: "failed"; code: RouterRequestEndCode; detail: string | null; reason: string }>;
+export const failedRequest = (code: RouterRequestEndCode, reason: string, detail: string | null = null): RequestFailure =>
+  ({ kind: "failed", code, reason, detail: detail?.trim().slice(0, 300) || null });

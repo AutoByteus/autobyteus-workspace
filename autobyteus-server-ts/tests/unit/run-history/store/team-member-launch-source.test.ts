@@ -1,3 +1,4 @@
+import { parseLaunchConfigurationSource } from "../../../../src/run-history/store/launch-configuration-source-schema.js";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -23,7 +24,7 @@ describe("a team member's launch source", () => {
     const memory = await fs.mkdtemp(path.join(os.tmpdir(), "member-launch-source-"));
     roots.push(memory);
    
-    const routed = { origin: "model_router" as const, fallbacks: [], choiceReason: "Careful review.", taskKind: "review" };
+    const routed = { origin: "model_router" as const, fallbacks: [], choiceReason: "Careful review." };
     const lead = { ...testAgentNode("/lead", { agentRunId: "lead_1" }), launchSource: routed };
     const teamDefault = { origin: "team_default" as const, fallbacks: [] };
     const plain = testTeamRunConfig({ rootTeamRunId: "team_b", coordinatorAddress: "/lead", children: [lead, testAgentNode("/writer", { agentRunId: "writer_1" })] });
@@ -41,4 +42,9 @@ describe("a team member's launch source", () => {
     await new TeamRunExecutionTreeStore().write(dir, buildInitialTeamRunExecutionTree({ config: plain, teamDefinitionName: "Product Team" }));
     expect((await new TeamRunExecutionTreeStore().read(dir, "team_b"))!.rootTeam).not.toHaveProperty("defaultLaunchSource");
   });
+});
+
+it("reads legacy model_router sources without carrying taskKind into the next write", () => {
+  const routed = { origin: "model_router", fallbacks: [], choiceReason: "Good fit" };
+  expect(parseLaunchConfigurationSource({ ...routed, taskKind: "review" }, "launchSource")).toEqual(routed);
 });

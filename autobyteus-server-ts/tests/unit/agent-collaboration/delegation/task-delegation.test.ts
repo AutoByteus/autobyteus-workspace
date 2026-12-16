@@ -334,7 +334,7 @@ describe("TaskDelegation.toNewRun", () => {
       const channel = channelWith({ accepted: true, kind: "agent_team", teamRunId: "research_team_77aa", coordinatorAddress: "/research_team/lead",
         members: [{ address: "/research_team/lead", agentRunId: "lead_0c11" }, { address: "/research_team/analyst", agentRunId: "analyst_5d20" }],
         launches: ["lead", "analyst"].map(name => ({ address: "/research_team/" + name, runtimeKind: "autobyteus", llmModelIdentifier: "sonnet",
-          source: { origin: "model_router" as const, choiceReason: "Good fit", taskKind: "review", fallbacks: [] } })) });
+          source: { origin: "model_router" as const, choiceReason: "Good fit", fallbacks: [] } })) });
       const h = peerHarness(channel);
       const { outcome } = await h.delegate();
       expect(outcome).toEqual({ delegated: true, delegatedRun: { kind: "team", teamRunId: "research_team_77aa", teamCoordinatorAgentRunId: "lead_0c11" },

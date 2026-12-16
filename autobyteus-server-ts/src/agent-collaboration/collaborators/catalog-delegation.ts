@@ -10,7 +10,7 @@ import type { RuntimeChoice } from "../runtime-choice/runtime-choice.js";
 import type { CatalogTaskSource, SnapshotChoice, SnapshotLaunches } from "./collaborator-admission.js";
 import { CollaboratorAddError, ownTeamDelegationRefusedMessage, selfDelegationRefusedMessage } from "./collaborator-errors.js";
 import type { PeerNodeRef } from "../execution/remote/remote-run-channel.js";
-import type { DelegationWork, RoutingDecisionDraft } from "../../model-routing/domain/model-routing-types.js";
+import type { DelegationWork } from "../../model-routing/domain/model-routing-types.js";
 import type { TeamRunCopiedFrom } from "../../agent-team-execution/domain/team-run-execution-tree.js";
 
 /** The index facts a root supplies for the self and own-Team delegation rules (CM-1, DEC-008; autobyteus-435 REQ-013). */
@@ -29,7 +29,6 @@ export interface DelegationSourceIndexPort {
 export type DelegationPlacement =
   | Readonly<{
       kind: "agent"; address: AgentTeamAddress; source: TaskAgentExecutionSource; launchNotes?: readonly string[];
-      routingDecision?: RoutingDecisionDraft;
     }>
   | Readonly<{
       kind: "agent_team";
@@ -39,7 +38,6 @@ export type DelegationPlacement =
       /** What the delegated run starts from: a Team definition (it follows that definition) or a configured placement. */
       copiedFrom: TeamRunCopiedFrom;
       launchNotes?: readonly string[];
-      routingDecision?: RoutingDecisionDraft;
     }>
   | RemoteAgentPlacement;
 
@@ -54,22 +52,20 @@ export type RemoteAgentPlacement = Readonly<{
   /** The work and its Task, sent with the start request: the peer's Model Router is told it (DS-002). */
   work: DelegationWork;
   launchNotes?: never;
-  routingDecision?: never;
 }>;
 
 /**
  * The placement of a delegated run at `address` that starts from `source` (a catalog definition's or a configured placement's,
- * `copiedFrom`); a fresh catalog admission's notes and (Model Routing on) decision draft go with it.
+ * `copiedFrom`); a fresh catalog admission's notes go with it.
  */
 export const sourcedPlacement = (
   address: AgentTeamAddress,
   source: TaskExecutionSource,
   copiedFrom: TeamRunCopiedFrom,
-  admission: Readonly<{ launchNotes?: readonly string[]; routingDecision?: RoutingDecisionDraft }> = {},
+  admission: Readonly<{ launchNotes?: readonly string[] }> = {},
 ): DelegationPlacement => {
   const extras = {
     ...(admission.launchNotes?.length ? { launchNotes: admission.launchNotes } : {}),
-    ...(admission.routingDecision ? { routingDecision: admission.routingDecision } : {}),
   };
   return source.kind === "agent"
     ? Object.freeze({ kind: "agent", address, source, ...extras })

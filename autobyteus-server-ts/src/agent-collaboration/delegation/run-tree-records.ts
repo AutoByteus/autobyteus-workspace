@@ -52,7 +52,7 @@ export const launchSourceDtoOf = (value: LaunchConfigurationSource): Collaborati
   const fallbacks = value.fallbacks.map(({ layer, runtimeKind, llmModelIdentifier, reason, detail }) =>
     ({ layer, runtimeKind, llmModelIdentifier, reason, detail }));
   return (value.origin === "model_router"
-    ? { origin: value.origin, fallbacks, choiceReason: value.choiceReason, taskKind: value.taskKind }
+    ? { origin: value.origin, fallbacks, choiceReason: value.choiceReason }
     : { origin: value.origin, fallbacks }) as CollaborationLaunchConfigurationSourceDto;
 };
 

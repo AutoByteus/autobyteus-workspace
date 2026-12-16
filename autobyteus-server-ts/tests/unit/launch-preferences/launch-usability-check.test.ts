@@ -35,7 +35,7 @@ describe("LaunchUsabilityCheck canonical launches", () => {
       ],
       context,
       inherited: inheritedLaunch({ reasoning_effort: "high", thinking_display: "summarized" }),
-      facts: null, exhaustion: null,
+      facts: null,
     });
     expect(result.verdicts).toEqual([
       { usable: true, launch: { runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "opus",
@@ -51,7 +51,7 @@ describe("LaunchUsabilityCheck canonical launches", () => {
       candidates: [{ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "opus", llmConfig: { reasoning_effort: "ultra", thinking_display: "omitted" } }],
       context,
       inherited: inheritedLaunch({ reasoning_effort: "ultra" }),
-      facts: null, exhaustion: null,
+      facts: null,
     });
     expect(result.verdicts).toEqual([{ usable: false, reason: "model_settings_invalid",
       detail: "Its model settings are invalid: Value is not one of the supported options." }]);
@@ -60,7 +60,7 @@ describe("LaunchUsabilityCheck canonical launches", () => {
   });
 
   it("reports no inherited verdict when there is no inherited launch", async () => {
-    const result = await setup().check({ candidates: [], context, inherited: null, facts: null, exhaustion: null });
+    const result = await setup().check({ candidates: [], context, inherited: null, facts: null });
     expect(result).toEqual({ verdicts: [], inherited: null });
   });
 });
@@ -82,7 +82,7 @@ describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-01
     for (const nodeFacts of [null, facts([])]) {
       const result = await checkWith(signedOutAgy).check({
         candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "plain", llmConfig: null }],
-        context, inherited: null, facts: nodeFacts, exhaustion: null,
+        context, inherited: null, facts: nodeFacts,
       });
       expect(result.verdicts).toEqual([{ usable: false, reason: "signed_out", detail: AGY_DETAIL }]);
     }
@@ -91,7 +91,7 @@ describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-01
   it("a runtime-only default on a signed-out runtime is refused the same way", async () => {
     const result = await checkWith(signedOutAgy).check({
       candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: null, llmConfig: null }],
-      context, inherited: null, facts: facts([]), exhaustion: null,
+      context, inherited: null, facts: facts([]),
     });
     expect(result.verdicts).toEqual([{ usable: false, reason: "signed_out", detail: AGY_DETAIL }]);
   });
@@ -99,7 +99,7 @@ describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-01
   it("a runtime the node's facts list as signed out gets the same detail, for any runtime", async () => {
     const result = await checkWith(() => ({ enabled: true, reason: null })).check({
       candidates: [{ runtimeKind: RuntimeKind.CODEX_APP_SERVER, llmModelIdentifier: "plain", llmConfig: null }],
-      context, inherited: null, facts: facts([RuntimeKind.CODEX_APP_SERVER]), exhaustion: null,
+      context, inherited: null, facts: facts([RuntimeKind.CODEX_APP_SERVER]),
     });
     expect(result.verdicts).toEqual([{ usable: false, reason: "signed_out",
       detail: "Codex App Server isn't signed in on the node the agent would run on (sign in to Codex App Server in Settings → Agent Runtimes for that node)." }]);
@@ -122,7 +122,7 @@ describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-01
     for (const [runtimeKind, detail] of cases) {
       const result = await usability.check({
         candidates: [{ runtimeKind, llmModelIdentifier: "plain", llmConfig: null }],
-        context, inherited: null, facts: facts([runtimeKind]), exhaustion: null,
+        context, inherited: null, facts: facts([runtimeKind]),
       });
       expect(result.verdicts, runtimeKind).toEqual([{ usable: false, reason: "signed_out", detail }]);
     }
@@ -131,7 +131,7 @@ describe("LaunchUsabilityCheck signed-out runtimes (autobyteus-22 SR-004, DEC-01
   it("an unavailable runtime that is not signed out keeps runtime_unavailable with its own reason", async () => {
     const result = await checkWith((runtimeKind) => ({ enabled: false, reason: `'${runtimeKind}' command is not available.` })).check({
       candidates: [{ runtimeKind: RuntimeKind.ANTIGRAVITY_CLI, llmModelIdentifier: "plain", llmConfig: null }],
-      context, inherited: null, facts: null, exhaustion: null,
+      context, inherited: null, facts: null,
     });
     expect(result.verdicts).toEqual([{ usable: false, reason: "runtime_unavailable", detail: "'antigravity_cli' command is not available." }]);
   });

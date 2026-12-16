@@ -13,7 +13,7 @@ const control = (overrides: Partial<DelegatedRowControl> = {}): DelegatedRowCont
 const launch = (llmModelIdentifier: string, source: unknown, ownSource = true) => ({ runtimeKind: 'claude_agent_sdk', llmModelIdentifier,
   llmConfig: null, autoExecuteTools: false, workspaceRootPath: '/w', source, ownSource }) as RunTreeRowDto['launch']
 const routed = { origin: 'model_router', fallbacks: [{ layer: 'agent_default', runtimeKind: 'codex_app_server', llmModelIdentifier: 'sol', reason: 'runtime_unavailable', detail: 'no codex' }],
-  choiceReason: 'Writes prose.', taskKind: 'writing' }
+  choiceReason: 'Writes prose.' }
 const row = (key: string, parentKey: string, kind: RunTreeRowDto['kind'], target: RunTreeRowDto['openTarget'], rowLaunch?: RunTreeRowDto['launch'], extra: Partial<RunTreeRowDto> = {}): RunTreeRowDto =>
   ({ key, parentKey, depth: 1, kind, name: key.split(':').at(-1)!, address: `/${key.split(':').at(-1)}`, openTarget: target, statusIds: [target?.agentRunId ?? key],
     ...(rowLaunch ? { launch: rowLaunch } : {}), ...extra })
@@ -49,8 +49,8 @@ describe('treeDelegatedLaunchNodes (SR-084)', () => {
     const rows = delegatedRowsByKey(treeDelegatedLaunchNodes(tree, top, deps, control()))
     expect(rows.get('team_member:squad:dev')).toMatchObject({ values: { llmModelIdentifier: 'haiku' }, sourceKey: 'settings' })
     expect(rows.get('team_member:squad:lead')).toMatchObject({ values: { llmModelIdentifier: 'sonnet' }, sourceKey: 'configured' })
-    // The Model Router's choice: its task kind and reason, and where its decision is; its skipped default stays a note.
-    expect(rows.get('agent:writer')).toMatchObject({ sourceKey: 'model_router', routing: { taskKind: 'writing', reason: 'Writes prose.', decision: { runId: 'manager', copy: '/writer', agent: '/writer' } } })
+    // The Model Router's choice: its reason; its skipped default stays a note.
+    expect(rows.get('agent:writer')).toMatchObject({ sourceKey: 'model_router', routing: { reason: 'Writes prose.' } })
     expect(rows.get('agent:writer')!.launchNotes).toEqual([expect.objectContaining({ kind: 'fallback', layer: 'agent_default' })])
   })
 

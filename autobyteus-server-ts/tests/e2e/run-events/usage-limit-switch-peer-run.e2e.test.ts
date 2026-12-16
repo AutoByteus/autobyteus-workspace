@@ -4,10 +4,10 @@
  * pair in one click (a grant from beta; autobyteus-661: no collaboration switch, node keys). Alpha's agent (the scripted AGY CLI, `linked_skills`) calls the
  * real `delegate_task` to beta's shared worker, whose default is Codex. Beta's Codex is the scripted app-server
  * (`tests/fixtures/codex-usage-limit-app-server.mjs`), its limit used up; the worker's history on beta is AutoByteus (an
- * LM Studio-compatible scripted model). The copy fails on Codex on beta, switches on beta to AutoByteus (C-2 `switched`,
+ * LM Studio-compatible scripted model). The copy fails on Codex on beta, switches on beta to AutoByteus (check
  * its metadata), and alpha's tree, which reads the peer run's launch fresh while a view holds the run (its run-status
  * feed), shows beta's new launch.
- * ULP-02 (R-17, the delegation's node fallback): after ULP-01 beta remembers its Codex model as exhausted. Alpha delegates
+ * ULP-02 (R-17, the delegation's node fallback): after ULP-01 the live report now blocks Codex. Alpha delegates
  * to another shared worker on beta whose default is that model and which has no history there; a run another node starts
  * has no inherited launch, so the copy starts on beta's node fallback (its most-used usable launch, AutoByteus), recorded
  * as `node_fallback`, with no Codex turn, and alpha's result names the choice.
@@ -201,13 +201,15 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
     // Beta: the copy failed on Codex and switched there, from its history.
     const turns = await until(async () => { const all = await jsonLines(path.join(betaRoot, "codex-turns.jsonl")); return all.length ? all : null; }, "the copy's Codex turn on beta", 90_000);
     expect(turns[0]).toMatchObject({ mode: "limit" });
-    const records = await until(async () => {
-      const all = (await jsonLines(path.join(betaRoot, "model-routing", "switches_active.jsonl"))).filter((record) => record.agentRunId === peerRunId);
-      return all.length ? all : null;
-    }, "beta's switch record of the copy", 90_000);
-    expect(records).toEqual([expect.objectContaining({ agentDefinitionId: worker, from: { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL },
-      to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, llmConfig: {} }, chosenBy: "agent_history", outcome: "switched" })]);
-    const metadata = JSON.parse(await fs.readFile(path.join(betaRoot, "memory", "agents", peerRunId, "run_metadata.json"), "utf8")) as Json;
+    const metadata = await until(async () => {
+      const row = JSON.parse(await fs.readFile(path.join(betaRoot, "memory", "agents", peerRunId, "run_metadata.json"), "utf8")) as Json;
+      return row.runtimeKind === "autobyteus" ? row : null;
+    }, "beta switched the copy", 90_000);
+    const records = (await beta.gql("{modelRoutingRequests(limit:10)}")).modelRoutingRequests.requests;
+    expect(records).toMatchObject([{ kind: "usage_limit", agents: [{ agentDefinitionId: worker }],
+      subject: { from: { runtimeKind: "codex_app_server", llmModelIdentifier: CODEX_MODEL } },
+      outcome: "failed", outcomeReason: { code: "NOT_ACTIVE" } }]);
+    expect((await alpha.gql("{modelRoutingRequests(limit:10)}")).modelRoutingRequests.requests).toEqual([]);
     expect(metadata).toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel,
       launchSource: { origin: "agent_history", fallbacks: [] } });
     expect(metadata.delegatedFrom?.nodeId, "a run another node started").toBeTruthy();
@@ -235,14 +237,15 @@ describe.skipIf(!ENABLED)("A peer-started run switches runtime on its own node",
     if (process.env.USAGE_LIMIT_PEER_E2E_EVIDENCE_DIR) {
       await fs.mkdir(process.env.USAGE_LIMIT_PEER_E2E_EVIDENCE_DIR, { recursive: true });
       await fs.writeFile(path.join(process.env.USAGE_LIMIT_PEER_E2E_EVIDENCE_DIR, "ULP-01.json"), `${JSON.stringify({ delegatorRunId, peerRunId, resetAt,
-        codexTurns: turns, switchRecords: records, betaMetadata: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier,
+        codexTurns: turns, routerRequests: records, betaMetadata: { runtimeKind: metadata.runtimeKind, llmModelIdentifier: metadata.llmModelIdentifier,
           delegatedFrom: metadata.delegatedFrom }, alphaTreeRow: row }, null, 2)}\n`);
     }
   }, 400_000);
 
-  it("ULP-02: a worker whose default is beta's exhausted Codex model and which has no history there starts on beta's node fallback (no inherited launch on a peer)", async () => {
+  it("ULP-02: a worker whose default is beta's live-blocked Codex model and which has no history there starts on beta's node fallback (no inherited launch on a peer)", async () => {
     expect(alpha && beta && shared.socket, "ULP-01 set up both nodes").toBeTruthy();
     const betaRoot = path.join(shared.root, "beta");
+    await fs.writeFile(path.join(betaRoot, "codex-state.json"), JSON.stringify({ mode: "limit", reported: true }));
     const workerName = `Fresh worker ${randomUUID().slice(0, 6)}`;
     const worker = (await beta!.gql("mutation($input:CreateAgentDefinitionInput!){createAgentDefinition(input:$input){id}}", { input: { name: workerName,
       role: "engineer", description: "A shared worker without history", instructions: "Follow the request.", toolNames: [], skillNames: [],

@@ -3,7 +3,6 @@ import type { ApplicationAgentModelChoice, ApplicationAgentModelRef, Application
 import type {
   AvailableAgentRuntimesReport, AvailableModel, ExternalAgentRuntimeEntry,
 } from "../../available-agent-runtimes/available-agent-runtimes-report.js";
-import type { PersonSwitchRecorder } from "./person-switch-recorder.js";
 import { SwitchingNotComposed } from "./switch-proposals-binding.js";
 import type { RunRootRef } from "./switch-proposals.js";
 
@@ -25,7 +24,6 @@ export type ConversationSwitchSources = Readonly<{
   }>;
   /** The product's pick of where a failed turn's agent could continue; `null` when nothing fits. */
   proposals: Readonly<{ proposalFor(turn: FailedConversationTurn): Promise<ApplicationAgentModelChoice | null> }>;
-  switchRecorder: Pick<PersonSwitchRecorder, "record">;
 }>;
 
 const modelsOfEntry = (entry: AvailableAgentRuntimesReport["agentRuntimes"][number]): readonly AvailableModel[] =>

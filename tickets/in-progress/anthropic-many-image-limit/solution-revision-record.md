@@ -13,8 +13,15 @@ The current requirements, investigation notes, design spec and supplements are a
 | SR-005 | Design (evidence-only wording) | Implementation IR-002 design deviation note; API/E2E message | N/A | Design `Ready` | Design `Ready` | design § Data Contract (fit result), Interface Boundary Mapping, Ownership Map | Refusal is `{ ok: false }` with no reason text (nothing read it); no behavior or requirement change |
 | SR-006 | Evidence Decision | API/E2E request for AC-009 (`evidence/API-09.log`: only the Anthropic key in the test vault) | N/A | Approved | Approved | AC-009, REQ-007, DEC-013 | Loopback OpenAI-compatible endpoint with the real SDK proves unchanged bytes; real external acceptance accepted as untested (low, unchanged by this ticket) |
 | SR-007 | Evidence | The founder's live OpenAI test: key imported into the container's test vault by him; probe PASS (`evidence/API-09A.log`) | N/A | Approved | Approved | AC-009, DEC-013 | DEC-013's untested scope closed by live evidence; the Mac path cancelled |
+| SR-008 | Evidence (record) | Delivery DR-001: base refresh to origin/personal d14d61cc60 conflicted in `docs/design-cases.md` (autobyteus-314 added Cases 57–59) | N/A | Approved | Approved | none | Our AR-002 case renumbered to Case 60 with its old number named; design spec reference updated; no requirement or design change |
 
 ## Revision Entries
+
+### SR-008 — Design case renumbered at the base refresh
+
+- Trigger: the delivery engineer's DR-001: `git merge origin/personal` (5063272bc2 → d14d61cc60) conflicted in `docs/design-cases.md`; autobyteus-314 merged its own Cases 57–59.
+- Change: incoming Cases 57–59 kept unchanged; this ticket's AR-002 case appended as Case 60, its heading naming the old number ("Cited as Case 57 …"), as the file's own numbering rule says. `design-spec.md` Change Scope cites Case 60. Earlier records (SR-004 entry, `handoff-solution-design.md`, the architecture review records) keep "case 57" as history; the case's note links them.
+- No requirement, design or source change.
 
 ### SR-007 — AC-009 live evidence; DEC-013 closed
 

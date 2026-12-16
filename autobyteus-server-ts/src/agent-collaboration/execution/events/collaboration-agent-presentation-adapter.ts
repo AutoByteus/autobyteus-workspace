@@ -22,6 +22,7 @@ import type {
 import type { TokenUsageRunSummaryPayload } from "../../../agent-execution/domain/agent-run-token-usage.js";
 import type { ModelCallThroughput } from "../../../agent-execution/domain/model-call-throughput.js";
 import { parseBackgroundTaskUpdatedPayload } from "../../../agent-execution/domain/agent-background-task.js";
+import { readSwitchProposalPayload } from "../../../agent-execution/domain/switch-proposal-payload.js";
 import { readTurnFailedPayload } from "../../../agent-execution/domain/turn-failure-payload.js";
 
 export type AgentRunPresentationAdaptationResult =
@@ -306,6 +307,8 @@ export class AgentRunPresentationAdapter {
         return correlated({ eventType: "TURN_COMPLETED", details: { turnId: text(raw(p, "turn_id", "turnId")), reason: text(p.reason) }, statusHint: hint });
       case AgentRunEventType.TURN_INTERRUPTED:
         return correlated({ eventType: "TURN_INTERRUPTED", details: { turnId: text(raw(p, "turn_id", "turnId")), reason: text(p.reason) }, statusHint: hint });
+      case AgentRunEventType.SWITCH_PROPOSAL_UPDATED:
+        return correlated({ eventType: "SWITCH_PROPOSAL_UPDATED", details: readSwitchProposalPayload(event.payload), statusHint: null });
       case AgentRunEventType.TURN_FAILED: {
         const failed = readTurnFailedPayload(event);
         if (!failed) throw new Error("TURN_FAILED payload is invalid");

@@ -39,6 +39,27 @@ export declare const agentPresentationPayloadSchemas: {
         turn_id: z.ZodNullable<z.ZodString>;
         reason: z.ZodNullable<z.ZodString>;
     }, z.core.$strict>;
+    /** The failed turn's current switch suggestion. The newest revision wins. */
+    readonly SWITCH_PROPOSAL_UPDATED: z.ZodObject<{
+        turn_id: z.ZodString;
+        status: z.ZodEnum<{
+            asking: "asking";
+            ready: "ready";
+        }>;
+        ask_ms_left: z.ZodNullable<z.ZodNumber>;
+        proposal: z.ZodNullable<z.ZodObject<{
+            runtimeKind: z.ZodString;
+            llmModelIdentifier: z.ZodString;
+            llmConfig: z.ZodRecord<z.ZodString, z.ZodUnknown>;
+        }, z.core.$strict>>;
+        proposed_by: z.ZodNullable<z.ZodString>;
+        reason: z.ZodNullable<z.ZodString>;
+        router_failure: z.ZodNullable<z.ZodObject<{
+            code: z.ZodString;
+            detail: z.ZodNullable<z.ZodString>;
+        }, z.core.$strict>>;
+        revision: z.ZodNumber;
+    }, z.core.$strict>;
     /**
      * A turn ended with an error and without an answer (autobyteus-83): one per failed turn. `message` is the error's
      * message as the wire carries it (it may be empty); `error_kind` is `usage_limit` when the failure is a usage limit;

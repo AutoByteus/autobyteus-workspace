@@ -24,7 +24,6 @@ a stored name needs a data migration (DESIGN rule 10), and each is a follow-up:
 - The Task record: stored `agentRunResources` / `agentRun` (file `agent_run_resources.json`), named
   `executionResources` / `execution` / `TaskExecution…` in code behind one mapping; it also holds team runs under
   `agentRun` (FU-500-01).
-- The routing-decision log's `copyAddress` / `copyKind` for a delegated run's decision (FU-500-04).
 - Token usage records' `root_team_run_id` for a team member (FU-500-05).
 
 One visible text also still differs, kept because the run-settings UI/UX spec makes it normative: the Settings copy
@@ -1039,25 +1038,21 @@ The behaviour is the [Model Routing contract](docs/model-routing-contract.md); t
   how much time remains. The router reads its own knowledge and discovers runtimes and settings with its tools.
   It answers with `propose_runtime_and_model`. Requests run one at a time. The configured limit (1–30 minutes,
   default 10) includes queue time; delegations must also fit the caller's tool deadline.
-- **Router choice** (`RouterChoice`): the Model Router's checked answer for one agent: a launch, a task kind and a
+- **Router choice** (`RouterChoice`): the Model Router's checked answer for one agent: a launch and a
   one-sentence reason (`choiceReason` in a launch source, because `reason` already names a skipped layer's reason).
   Not the delegating agent's Runtime choice.
 - **Switch proposal:** the launch a failed turn's card preselects at a usage limit, with who proposed it (`model_router`,
-  `agent_history`, `node_fallback`), the reason and the router's failure; stored per failed turn
-  (`proposals_*.jsonl`). While the router is still asked (within the window opened at failure) the card says "Asking the
-  Model Router…" with the history pick.
+  `agent_history`, `node_fallback`), the reason and any router failure. The server keeps it in memory while the failure
+  is open. The card starts with a history or node fallback and follows live updates. After a server restart it
+  offers a fallback without asking the router again.
 - **Delegation card:** the card in a delegating agent's conversation for a delegation to another node that cannot get
   a launch there (that node has no usable default and its router may not decide); its `delegate_task` answers
   `delegated: false` with a `pending_start_id` at once. The person chooses a launch per agent from that node's runtimes
   and starts it, or cancels; the delegating agent is told (sender `system.delegation`). Held as a **pending remote
   start** on the delegating node.
-- **Task kind:** the Model Router's short free-text label for a choice (1–40 characters, grouped ignoring letter case),
-  such as "implementation"; nothing for the user to manage.
-- **Decision record:** one line of a node's decision log per agent of a new delegated run resolved on that node
-  while Model Routing was effectively on: the Task it serves, the delegation, the launch, its source, task kind,
-  reason, router failure and skipped defaults.
-- **Switch record:** one line per handled usage limit: from, to (with settings), who chose (`model_router`,
-  `agent_history`, `node_fallback`, or `person`), and for the person who proposed and whether the person took it.
+- **Router request record:** one entry in the handling node's **Decisions** list for a finished runtime request,
+  including its choices or its failure or cancellation. Kept for 90 days. It does not say whether a proposal was
+  accepted. The run's launch source and the conversation show what actually happened.
 
 ### Managed Linux desktop installation
 A per-login-UID personal AppImage at a protected fixed path, with administrator-owned

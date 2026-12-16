@@ -1,0 +1,23 @@
+IMP-09 | 2026-12-16 | 4d4207fb50 | macOS arm64 Node 22.23.1 pnpm 10.28.2 | synthesized data
+cd autobyteus-web/.preview314.mYKjy2 && env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" USER="$USER" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 CI=true nice -n 16 node preview.mjs (local fixture: Manager, Decisions, setup, runtime list, failure segment. See, keyboard toggle, switch busy, Runtimes, card states. scrollWidth, innerWidth)
+Excerpt; local full output: /tmp/314imppreview2
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 271 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.30 kB │ gzip:   0.23 kB
+dist/assets/index-Bd016avf.css     30.46 kB │ gzip:   6.72 kB
+dist/assets/index-D486eZ7r.js   1,232.32 kB │ gzip: 258.34 kB
+✓ built in 1.15s
+requests-1032 [ 1032, 1032 ]
+switching-1032 [ 1032, 1032 ]
+runtimes-1032 [ 1032, 1032 ]
+card-1032 [ 1032, 1032 ]
+failure-1032 [ 1032, 1032 ]
+requests-390 [ 390, 390 ]
+switching-390 [ 390, 390 ]
+runtimes-390 [ 390, 390 ]
+card-390 [ 390, 390 ]
+failure-390 [ 390, 390 ]

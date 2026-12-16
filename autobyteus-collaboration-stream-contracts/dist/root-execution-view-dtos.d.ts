@@ -777,7 +777,6 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                     choiceReason: z.ZodString;
-                    taskKind: z.ZodString;
                 }, z.core.$strict>]>>;
                 ownSource: z.ZodBoolean;
             }, z.core.$strict>>;
@@ -881,7 +880,6 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                     choiceReason: z.ZodString;
-                    taskKind: z.ZodString;
                 }, z.core.$strict>]>>;
                 ownSource: z.ZodBoolean;
             }, z.core.$strict>>;
@@ -1014,7 +1012,6 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                     choiceReason: z.ZodString;
-                    taskKind: z.ZodString;
                 }, z.core.$strict>]>>;
                 ownSource: z.ZodBoolean;
             }, z.core.$strict>>;
@@ -1118,7 +1115,6 @@ export declare const RootExecutionEventDtoSchema: z.ZodDiscriminatedUnion<[z.Zod
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                     choiceReason: z.ZodString;
-                    taskKind: z.ZodString;
                 }, z.core.$strict>]>>;
                 ownSource: z.ZodBoolean;
             }, z.core.$strict>>;
@@ -1714,7 +1710,6 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             detail: z.ZodString;
                         }, z.core.$strict>>;
                         choiceReason: z.ZodString;
-                        taskKind: z.ZodString;
                     }, z.core.$strict>]>>;
                     ownSource: z.ZodBoolean;
                 }, z.core.$strict>>;
@@ -1818,7 +1813,6 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             detail: z.ZodString;
                         }, z.core.$strict>>;
                         choiceReason: z.ZodString;
-                        taskKind: z.ZodString;
                     }, z.core.$strict>]>>;
                     ownSource: z.ZodBoolean;
                 }, z.core.$strict>>;
@@ -1951,7 +1945,6 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             detail: z.ZodString;
                         }, z.core.$strict>>;
                         choiceReason: z.ZodString;
-                        taskKind: z.ZodString;
                     }, z.core.$strict>]>>;
                     ownSource: z.ZodBoolean;
                 }, z.core.$strict>>;
@@ -2055,7 +2048,6 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                             detail: z.ZodString;
                         }, z.core.$strict>>;
                         choiceReason: z.ZodString;
-                        taskKind: z.ZodString;
                     }, z.core.$strict>]>>;
                     ownSource: z.ZodBoolean;
                 }, z.core.$strict>>;
@@ -2170,7 +2162,6 @@ export declare const CollaborationStreamServerMessageSchema: z.ZodDiscriminatedU
                         detail: z.ZodString;
                     }, z.core.$strict>>;
                     choiceReason: z.ZodString;
-                    taskKind: z.ZodString;
                 }, z.core.$strict>]>>;
                 ownSource: z.ZodBoolean;
             }, z.core.$strict>>;

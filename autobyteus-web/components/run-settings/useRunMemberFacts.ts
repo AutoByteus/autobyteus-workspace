@@ -1,5 +1,4 @@
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
 import { useLocalization } from '~/composables/useLocalization'
 import type { MemberLaunchNote } from '~/utils/runSettings/memberLaunchDefaults'
 import type { RunMemberLaunchFallback, RunMemberLaunchSource, RunMemberNode, RunMemberNote } from '~/utils/runSettings/runMemberTree'
@@ -32,7 +31,6 @@ const LAYER_LABEL_KEY: Readonly<Record<RunMemberLaunchFallback['layer'], string>
 export function useRunMemberFacts(node: () => RunMemberNode) {
   const presentation = useRunSettingsPresentation()
   const { t } = useLocalization()
-  const router = useRouter()
   const modelOf = (runtimeKind: string | null, llmModelIdentifier: string | null): string =>
     [runtimeKind ? presentation.runtimeLabel(runtimeKind) : null, llmModelIdentifier].filter(Boolean).join(' · ') || '—'
   /** An own default a fresh start could not use (it follows its parent), or a recorded fallback of a copy. */
@@ -45,12 +43,5 @@ export function useRunMemberFacts(node: () => RunMemberNode) {
     const key = sourceKey ? SOURCE_LABEL_KEY[sourceKey] : null
     return key ? t(key, chooser ? { chooser } : {}) : null
   })
-  /** Opens Model Routing → Decisions at this copy's decision, with its team open (D9). */
-  const openDecision = (): void => {
-    const decision = node().routing?.decision
-    if (!decision) return
-    void router.push({ path: '/settings', query: { section: 'model-routing', tab: 'decisions',
-      decisionRun: decision.runId, decisionCopy: decision.copy, decisionAgent: decision.agent } })
-  }
-  return { noteTexts, sourceLabel, openDecision }
+  return { noteTexts, sourceLabel }
 }
