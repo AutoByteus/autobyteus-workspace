@@ -9,6 +9,7 @@ The latest `design-review-report.md` remains authoritative.
 | ARCH-REV-001 | 1 / the Solution Designer's review request | SR-004 | N/A | Fail (Design Impact) | 9.6; 8 (Data Contract, Design Walk) | AR-001, AR-002, L-001 |
 | ARCH-REV-002 | 2 / re-review of SR-005 | SR-005 | Fail | Fail (Design Impact) | 9.8; 8 (Design Walk) | AR-001, AR-002, L-001 resolved; AR-003 new |
 | ARCH-REV-003 | 3 / re-review of SR-005 at 7df22694b2 | SR-005 | Fail | Fail (Design Impact) | 9.8; 8 (Design Walk) | AR-003 resolved; AR-004 new |
+| ARCH-REV-004 | 4 / the single complete request (SR-006, UI revision 3) at 2c4fbd6f4b | SR-005, SR-006 | Fail | Pass | 10; 10 | AR-004 resolved |
 
 ## Revision Entries
 
@@ -84,3 +85,32 @@ None.
 - Score change: stays 9.8. Design Walk stays 8 (AR-003 resolved, AR-004 new); all other categories 10.
 - Recommended recipient: Solution Designer.
 - Remaining risks or uncertainty: `postMessage('*')` for `nodeName`; the Chinese `ready-here` sample; and round 1's residual risks.
+
+### ARCH-REV-004: AR-004 resolved; SR-006 and the final UI checked; Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853/tickets/in-progress/voice-input-transcription-853/design-review-report.md`
+- Review round and trigger: round 4, the single complete request after the UI was finalized (head `2c4fbd6f4b`). An earlier request at `181f3e1c17` was paused on the founder's instruction ("only send out the review request until the UI is completely finalized") and got no verdict.
+- Triggering role, report path, and finding IDs: Solution Designer; ARCH-REV-003 AR-004.
+- Relevant solution revision IDs: SR-005, SR-006.
+- Prior authoritative decision: Fail (ARCH-REV-003).
+- Current authoritative decision: Pass.
+- What changed:
+  - AR-004 is fixed with option (a): `prepare_guard.py` holds an OS file lock over the whole `prepare`, `pip` included, and has a stdin lifeline. A second guard waits for the lock, and nothing is killed by a recorded id.
+  - SR-006's rename (`built-in`, `builtIn`) is mechanical.
+  - UI revision 3 (the "Transcription provider" dropdown; `e5445b76`, `personal` `e96a787f`) matches C-1, C-4 and C-5.
+  - SR-005's `nodeName` is fully withdrawn.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-004 | Open (Medium) | Resolved | SR-005, `98cdac2cca` | design-spec.md:427-441, :804-811, :973; data-contract.md:139-144 (C-2b) |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none.
+- Score change: 9.8 → 10 (Design Walk 8 → 10).
+- Recommended recipient: the Solution Designer. The founder's approval of the design is pending, and implementation waits for it.
+- Remaining risks or uncertainty:
+  - implementation notes: the `msvcrt.locking` waiting loop, and the bootstrap running only inside the guard;
+  - the requirements prose still says "on this computer";
+  - round 1's residual risks.

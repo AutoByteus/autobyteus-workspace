@@ -4,155 +4,155 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853/tickets/in-progress/voice-input-transcription-853/requirements-doc.md` (SR-004; UC-001 to UC-015, REQ-001 to REQ-020, AC-001 to AC-019)
+- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/voice-input-transcription-853/tickets/in-progress/voice-input-transcription-853/requirements-doc.md` (SR-006; UC-001 to UC-015, REQ-001 to REQ-020, AC-001 to AC-019)
 - Upstream Investigation Notes: `…/voice-input-transcription-853/investigation-notes.md`
-- Upstream Solution Revision Record: `…/voice-input-transcription-853/solution-revision-record.md` (SR-001 to SR-005)
-- Reviewed Design Spec: `…/voice-input-transcription-853/design-spec.md` (SR-005, head `7df22694b2`, which fixes AR-003; earlier commits: `9a7d48004d` ARCH-REV-001 fixes, `83149eed88` UI revision 2, `754f07fc44` links)
+- Upstream Solution Revision Record: `…/voice-input-transcription-853/solution-revision-record.md` (SR-001 to SR-006)
+- Reviewed Design Spec: `…/voice-input-transcription-853/design-spec.md` at head `2c4fbd6f4b`. Since ARCH-REV-003:
+  - `98cdac2cca`: AR-004's fix;
+  - `181f3e1c17`: SR-006, the founder's direction, with the rename `this-computer` → `built-in` and `thisComputer` → `builtIn`;
+  - `4da751be02`: UI revision 3 integrated;
+  - `2c4fbd6f4b`: links.
 - Supplemental Task Artifacts Reviewed:
-  - `data-contract.md` (C-1 to C-7, SR-005 rows);
-  - `follow-ups.md`;
-  - UI spec revision 2, finalized: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md`, with images in `…/tickets/done/voice-input-providers-853/visual-references/`. Design commit `4a890602`; `personal` head `d4cbe723`. Reviewed at `32036928` in the Product worktree; `d4cbe723` only moves the file, with no content change (verified by `git diff --stat`).
-- Relevant Solution Revision IDs: SR-005 (SR-004 basis unchanged)
+  - `data-contract.md`: C-1 to C-7; C-2b is new; the SR-005 and SR-006 changes;
+  - `follow-ups.md`: FU-001 to FU-003;
+  - the final UI, revision 3, Approved: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (399 lines), with 43 images in `…/visual-references/`. Design commit `e5445b76`; `personal` head `e96a787f`.
+- Relevant Solution Revision IDs: SR-005, SR-006
 - Architecture Review Revision Record: `…/voice-input-transcription-853/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: the Solution Designer's re-review request for SR-005 at `7df22694b2` after ARCH-REV-002 (Fail, AR-003)
-- Prior Review Round Reviewed: 2 (ARCH-REV-002)
-- Latest Authoritative Round: 3
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: the Solution Designer's single complete request after the UI was finalized, as the founder asked. An earlier partial request at `181f3e1c17` was paused on the founder's instruction and got no verdict.
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail on AR-004)
+- Latest Authoritative Round: 4
 - Current-State Evidence Basis:
-  - round 1's evidence, carried (the base is unchanged): Voice Input 1.0.0 `index.mjs`, the node's `extension-manager.ts` and `server-part-host.ts`, and the runtime `v0.3.2`;
-  - this round:
-    - runtime `v0.3.2` `voice_input_worker.py:20-29, 88-106` (L-001);
-    - `autobyteus-web/services/extensions/extensionPageBridge.ts:5, 27, 78`;
-    - `components/settings/extensions/ExtensionPageFrame.vue:22-54`.
+  - carried from earlier rounds, because the code base is unchanged: Voice Input 1.0.0 `index.mjs`; the node's `extension-manager.ts` and `server-part-host.ts`; the runtime `v0.3.2` (`voice_input_worker.py`, `voice-input-worker.sh`); the web stores and components named in ARCH-REV-001;
+  - checked again this round: every line the design cites at `2c4fbd6f4b`.
 
 ## Routing Classification Review
 
-- Large / High. The rationale holds (carried from ARCH-REV-001).
-- The user's approval of the design is Pending by intent: the founder reviews the reviewed design before implementation. Not a routing inconsistency.
+- Large / High. The rationale holds (carried).
+- The user's approval of the design is Pending (design-spec.md:10). That is the intended order: the founder reviews the reviewed design before implementation, and the Solution Designer asked for the result. Not a routing inconsistency.
 
 ## Use Cases And Behavior Basis
 
-- Overall Basis Status: Confirmed. SR-005 changes no requirement. UI revision 2 changes words, adds C-4 rows (`enter-server`, `server-stopped`) and adds an optional `nodeName` to the page's load message.
-- Every prospective blocking finding traces to an approved ID: Yes.
+- Overall Basis Status: Confirmed.
+  - SR-006 is the founder's own direction (requirements-doc.md, "Structure"): one setting, "Transcription provider", with the options Built-in and Other server. Choosing an option shows only its settings.
+  - The contract renames the kind and the View field. No behavior, owner or token rule changes.
+  - No `this-computer` or `thisComputer` is left in `design-spec.md` or `data-contract.md`. `endpoint` is unchanged.
+  - Google (FU-003) will be a later provider kind, which C-1's `kind` union already allows.
+- Every prospective blocking finding traces to an approved ID: Yes. None are open.
 
-| UC ID | Design Alignment | Evidence | Spines Coherent | Review Status | Required Action |
-| --- | --- | --- | --- | --- | --- |
-| UC-001 endpoint | Pass | Pass | Pass (a second save voids the earlier check; MP-003 walked) | Confirmed | |
-| UC-003 this computer | Pass | Pass | Pass for AR-003: two tokens, and C-5 agrees. Fail on the new `prepare.lock` recovery: a stale lock's process id can name another program (AR-004). | Needs Correction | AR-004 |
-| UC-005 status | Pass | Pass | Pass (`server-stopped`, TR-015) | Confirmed | |
-| UC-006 Update | Pass | Pass | Pass (stop settles every child before the new install; MP-004 walked) | Confirmed | |
-| others | Pass | Pass | Pass | Confirmed (carried) | |
+| UC ID | Design Alignment | Evidence | Spines Coherent | Review Status |
+| --- | --- | --- | --- | --- |
+| UC-001 Other server | Pass | Pass | Pass. A second save voids the earlier check (MP-003). | Confirmed |
+| UC-003 Built-in | Pass | Pass | Pass. Two tokens (AR-003). `prepare` runs under the guard's OS lock and stdin lifeline, and nothing is killed by a recorded id (AR-004). | Confirmed |
+| UC-004 sharing | Pass | Pass | Pass. UXJ-005: choosing Other server while Built-in is shared drops `sharing`, as C-1 shapes it (sharing lives inside the `built-in` record). | Confirmed |
+| UC-005 status | Pass | Pass | Pass (`none-chosen` reworded; `enter-server`, `server-stopped`) | Confirmed |
+| UC-006 Update | Pass | Pass | Pass. Stop settles every child before the new install (MP-004). | Confirmed |
+| others | Pass | Pass | Pass | Confirmed (carried) |
 
 ## Supplemental Artifact Coherence Verdict
 
 | Artifact | Clear | Linked | Complete | Consistent | Status | Required Action |
 | --- | --- | --- | --- | --- | --- | --- |
-| data-contract.md | Pass | Pass | Pass (`server-stopped`, `enter-server`, the recovery and in-flight notes) | Pass. C-5 (data-contract.md:249) now matches Provider's in-flight rule (design-spec.md:401-408); AR-003 resolved. | Pass | none |
-| ui-ux-spec.md revision 2 (`autobyteus-web-design/tickets/done/voice-input-providers-853/`) | Pass | Pass | Pass | Pass. TR-015 matches DS-008 and C-4. The page's "Not ready yet" while `ready` is false maps C-4's `gettingReady` + `ready:false` without a contract change. `nodeName` matches C-5's bridge note. | Pass (approved; finalized on `personal` at `d4cbe723`) | none |
+| data-contract.md | Pass | Pass | Pass (C-2b added) | Pass. C-5's same-choice step (:257) matches the in-flight rule (design-spec.md:400-417). The C-4 messages match UI revision 3's table (ui-ux-spec.md:198-210). | Pass | none |
+| ui-ux-spec.md revision 3 | Pass | Pass | Pass | Pass, details below | Pass (Approved, `e96a787f`) | none |
+| follow-ups.md | Pass | Pass | Pass (FU-003) | Pass | Pass | none |
+
+UI revision 3 against the contract:
+- **"Choosing saves nothing"** (:31): `setProvider` is sent only by the provider's button (TR-002, TR-008), so REQ-018 holds.
+- **"Downloaded: … {version}, {model} model"** (UIS-002) reads `View.builtIn.prepared {runtimeVersion, modelId}`.
+- **"Built-in (not available)"** (UIS-009) reads `builtIn.available`. The reason it gives ("macOS, Linux x86-64 or Windows x64") matches C-1's build list (data-contract.md:61: darwin-arm64, darwin-x64, linux-x64, win32-x64).
+- **`none-chosen`, `enter-server`, `ready-here` and `server-stopped`** are worded the same as C-4.
+- **`ready-here` is shown as sent.** The load message stays `{ locale }`, so SR-005's `nodeName` is dropped: no trace is left in the design's Change Scope or file mapping, or in the contract beyond the SR-006 note.
 
 ## Task Design Health Assessment Verdict
 
-Pass (carried from ARCH-REV-001).
+Pass (carried).
 
 ## Data Contract Verdict
 
 | Record / Message | Field Meaning | Lifecycle | Flows Walked | Real Data | Layers Follow | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| C-1, C-1b, C-2, C-3, C-6 | Pass | Pass | Pass | Pass | Pass | Pass (C-6 rewording only) |
-| C-4 / C-5 `status` | Pass | Pass | Pass (`server-stopped` after one automatic restart per 10 minutes; `enter-server` for a node with no build) | Pass | Pass | Pass. AR-002 resolved. |
-| C-5 page load message `{locale, nodeName?}` | Pass (optional, present only in a window not showing the desktop's own node) | Pass | Pass | Pass (`extensionPageBridge.ts:78` sends `{ locale }` today; the frame already reads `windowNodeContextStore`, `ExtensionPageFrame.vue:26`) | Pass | Pass |
-| C-5 `setProvider` steps | Pass | Pass. Same choice while preparing, starting or listening: no change. Failed or stopped: new work (data-contract.md:249). | Pass | Pass | Pass | Pass. AR-003 resolved. |
+| C-1 (`kind: built-in \| endpoint`), C-1b, C-2, C-3 | Pass | Pass | Pass | Pass | Pass | Pass |
+| C-2b `prepare --lock-file` (data-contract.md:139-144) | Pass | Pass. A guard that finds the lock held writes `waiting-for-lock` and waits. Exit 0 means prepared; any other exit leaves the reason as the last stderr line. 0.3.2's `prepare` stays unchanged for an un-updated 1.0.0. | Pass | Pass (an add-only argument) | Pass | Pass |
+| C-4 / C-5 `status`, View `builtIn` | Pass | Pass | Pass | Pass | Pass | Pass |
+| C-5 `setProvider` steps | Pass | Pass (:257) | Pass | Pass | Pass | Pass |
+| C-6 catalog entry | Pass (the description names both providers) | Pass | Pass | Pass | Pass | Pass |
 
 ## Persisted-Data Transition Verdict
 
-Pass (carried). SR-005 adds the C-7 interruption case. `installation.json` is written last and every step is safe to repeat (DS-010, "What an interrupted preparation leaves"). Consistent with round 1's check of `readInstallation` (index.mjs:51-58).
+Pass. C-7 step 4 writes `{kind:"built-in", sharing:null}`, which is the rename only. An interrupted preparation is safe to repeat (DS-010), and the guard's lock makes two `prepare` runs take turns. Consistent with round 1's check of `readInstallation` (index.mjs:51-58).
 
 ## Spine Inventory Verdict
 
-Pass. DS-008 gains the start's abort and the unexpected-end path. DS-010 gains Cancel. Each step is attached where its governing owner already stood.
+Pass (DS-001 to DS-010; DS-008 and DS-010 as of SR-005).
 
 ## Boundary Encapsulation Verdict
 
-Pass. Server files and Server process each take an `AbortSignal` and report only through return values. No callback reaches back into Provider (design-spec.md:414-415).
+Pass.
+- Server files and Server process each take an `AbortSignal` and report only through return values (design-spec.md:426).
+- The runtime's guard is reached only through the launcher's `prepare` command (C-2b).
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-Pass. The page bridge gains one optional field in the existing load message (`extensionPageBridge.ts`), so no new channel is added.
+Pass. The guard reuses the system Python that the launcher already finds and the lifeline pattern of `serve-http` (F-6). The page bridge is unchanged.
 
 ## Ownership Overlap Verdict
 
 | Item | Owners | Holds Against Code | Problem |
 | --- | --- | --- | --- |
-| in-flight work (bring-up, start, checks) and its cancel | Provider (the token and the controller); Server files and Server process cancel only what they started | Pass | |
-| the server's life (started → ended), whose end report Provider judges | Provider, through the server handle `{port, ended}` as the current server life (design-spec.md:412-418; DS-008 :318-320) | Pass. It is separate from the work token, and the names agree in DS-008 and Provider. | |
-| whether a `prepare` from an earlier node life is still running | Server files, through `prepare.lock` (:428-431) | Fail. A stored process id is not proof of identity once its process has exited (AR-004). | AR-004 |
-| the node name shown in a page | `ExtensionPageFrame.vue` sends it; the page words its sentences | Pass | |
+| in-flight work and its cancel | Provider (the work token and the controller); Server files and Server process cancel only what they started | Pass | |
+| a listening server's life | Provider, through the server handle `{port, ended}` (design-spec.md:410-417; DS-008 :317-319) | Pass | |
+| whether an earlier `prepare` still runs | the runtime's `prepare_guard.py`, through an OS file lock the OS releases when the process ends (design-spec.md:427-441; C-2b) | Pass. Voice Input's cancel ends only the guard child it spawned and still holds. | |
 
 ## Dependency Graph Verdict
 
-Carried from ARCH-REV-001; the base is unchanged.
-- SR-005's new edges: `ExtensionPageFrame.vue → windowNodeContextStore` already exists (:26), and `→ extensionPageBridge` exists (:24). No new web edge.
-- In the extension: Provider → Server files and Provider → Server process, each with a signal. Those edges already existed, and nothing points back.
-
 Pass.
+- The runtime import graph is unchanged and acyclic (carried). `prepare_guard.py` uses only the standard library and is reached by a process launch, not an import. The launchers start it, and it starts the bootstrap step and the model step as processes.
+- No web edge is added: SR-006 removed `extensionPageBridge.ts` and `ExtensionPageFrame.vue` from the scope.
 
 ## Interface Boundary Verdict
 
-Pass. `prepare(ctx, {signal})`, `start(installation, sharing, {signal})` → handle `{port, ended}` (`ended` settles to `{lastLine, requested}`), `stop(handle)` and `pageLoaded(locale, nodeName?)` each have one subject and an explicit identity.
+Pass. Each of these has one subject and an explicit identity:
+- `prepare(ctx, {signal})`;
+- `start(installation, sharing, {signal})`, which returns the handle `{port, ended}`;
+- `stop(handle)`;
+- `setProvider({kind:"built-in"} | {kind:"endpoint", …})`;
+- the runtime's `prepare … --lock-file`.
 
 ## Subsystem Allocation, Reusable Structures, Shared Structure Tightness, File Responsibility, Placement
 
-Pass. L-001 is resolved: the move is from `voice_input_worker.py:20-217` at v0.3.2, stated the same at :516 and :774. Lines 20-26 (`_ORIGINAL_GETADDRINFO`, `_ipv4_only_getaddrinfo`) go with `prepare_model_install` (:92-106), which sets and restores the patch; I verified this at the tag. `extensionPageBridge.ts` and `ExtensionPageFrame.vue` are in the file mapping.
+Pass.
+- `prepare_guard.py` is one file with one job: the lock, the children and the lifeline (design-spec.md:805). Its test is `test_prepare_guard.py` (:811).
+- The launchers are modified so that `prepare` runs under the guard (:804).
+- L-001's range stays correct (:542, :800).
 
 ## Removal / Decommission and Legacy Verdicts
 
-Pass (carried).
+Pass. SR-005's `nodeName` addition is fully withdrawn. 0.3.2's `prepare` and `serve` are kept unchanged for an un-updated 1.0.0 (add-only).
 
 ## Change / Refactor Safety, Example Adequacy
 
-Pass. The test row in the file mapping names each in-flight case, now including MP-006 and a stale `prepare.lock` (design-spec.md:803).
+Pass. The release order is unchanged. The test rows (:811, :816) name the guard cases and the in-flight cases.
 
 ## Design Walk Verdict
 
-Fail. My walks of the SR-005 rows:
+Pass. My walks, with the code and the cited lines:
 
 | Case | Walk | Result |
 | --- | --- | --- |
-| Off while preparing (MP-001) | `setEnabled(false)` → `part.stop()` → the token advances; the controller aborts the fetch; the `prepare` tree is killed (2 s, then a kill); there is no server; stop settles ≤ 4.5 s | Pass |
-| Remove while preparing (MP-001) | `unload` → stop settles after every child exits → `fs.rm` (extension-manager.ts:153-160) | Pass |
-| Switch to an endpoint while downloading (MP-002) | `setProvider(endpoint)` → token advance and cancel → the check starts after the cancel settles | Pass |
-| Second save while checking (MP-003) | the token advances, check A aborts, A's late result is dropped, status joins only B's check | Pass |
-| Update while preparing (MP-004) | `runUpdate` → `unload` → the old instance's stop settles → the new instance installs | Pass |
-| The server ends after `listening` (MP-005) | not asked to stop → one automatic restart (`loading`) → a second end within 10 minutes → `server-stopped` → Try again | Pass |
-| Choosing this computer again while it is starting or listening (MP-006) | `setProvider(this-computer)` while preparing, starting or listening → no work-token advance → returns the View (:405-407; C-5 :249). A later crash of the listening server → `ended` with `requested:false` → its handle is still current → one automatic restart, then `server-stopped`. | Pass (AR-003 resolved) |
-| `setSharing` while listening | work token advances → Provider stops the handle (`requested:true`, ignored) → a new start with a new handle | Pass |
-| A node killed while preparing, then started again (MP-007) | The killed node never deletes `prepare.lock`. Its `prepare` tree keeps running, finishes or dies. After the minutes of the download, or after a machine restart, the recorded id can belong to an unrelated process. On the next bring-up, Server files sees "a group still alive" and runs the tree kill on it: `kill(-pgid)`, or on win32 `taskkill /PID <pid> /T /F` (:428-431, :325). Win32 reuses process ids quickly. | Fail (AR-004) |
+| Off or Remove while preparing (MP-001) | `part.stop()` → the work token advances → the controller aborts the fetch → Voice Input ends its own guard tree → stop settles ≤ 4.5 s → the node's `fs.rm` (extension-manager.ts:153-160) | Pass |
+| Switch to Other server while downloading (MP-002) | the same cancel → the check starts after it settles | Pass |
+| A second save while checking (MP-003) | the token advances, the earlier check is aborted, and its result is dropped | Pass |
+| Update while preparing (MP-004) | `unload` → stop settles → the new instance installs | Pass |
+| The server ends after `listening` (MP-005) | its handle is current → one automatic restart → if it ends again within 10 minutes, `server-stopped` → Try again | Pass |
+| Choosing Built-in again while it is starting or listening (MP-006) | no work-token advance → returns the View (C-5 :257) | Pass |
+| A node killed while preparing, then started again (MP-007) | the guard's stdin reaches its end → the guard ends its children and exits → the OS releases the lock → the next guard takes the lock, or waits with status `preparing`, then repeats each step. Nothing is killed by a recorded id. (design-spec.md:427-441, :973) | Pass |
+| A node with no Built-in build (UXJ-003) | `builtIn.available:false` → the dropdown shows Other server and the reason → `enter-server` → `setProvider(endpoint)` | Pass |
 
 ## Material Premise Validation
 
-MP-001 to MP-005: Reachable (carried from ARCH-REV-001). Each is now walked by the design (design-spec.md, design walk table).
-
-### MP-006: `setProvider(this-computer)` while this computer is already the provider and its server is starting or listening
-- Related requirement or contract: C-5's `setProvider` step "Choosing `this-computer` while it is already the provider … changes nothing while the server is starting or listening"; UC-003, REQ-018, AC-005.
-- Initiating basis kind: Contract. C-5 governs this exact call. The design wrote that step because the call can arrive in this state, for example from a second window on the same node whose page has not re-read yet (pages re-read every 1 s or 4 s, TR-013), or from a Try again sent just before the status changed.
-- Forward path: the page → `/rest/extensions/voice-input/actions/setProvider` → Provider → the in-flight rule (design-spec.md:400-403).
-- Consequence: the two rules prescribe different outcomes, and DS-008 leaves the listening case unstated. Depending on which rule the implementation follows:
-  - the starting server is killed, against C-5; or
-  - a later crash of the listening server is ignored, so no restart and no `server-stopped`.
-- Reachability: Reachable (governing contract). Now walked and resolved (AR-003).
-
-### MP-007: the node is killed (not stopped) while `prepare` runs, and Voice Input brings up again later
-- Related requirement or contract: UC-003; the design's own "A killed node" row (design-spec.md, design walk, F-6/S15), which treats a killed node as supported; the new `prepare.lock` rule (:428-431).
-- Initiating basis kind: System / Operational. AutoByteus crashes, is force-quit, or the computer shuts down or restarts during the first-run preparation. The preparation downloads about 1.8 GB and "takes a few minutes" (C-4 `preparing`), so this window is wide. The design handles the killed node for the server already.
-- Forward path:
-  1. Server files writes `prepare.lock` with the child's group id (:428).
-  2. The node dies, so no one deletes the lock "when the child exits".
-  3. The orphaned `prepare` ends on its own, or is ended by the machine restart.
-  4. The OS reuses its id: quickly on win32, and after a reboot on any platform.
-  5. The next start → Provider bring-up (`prepared` is still false, because `installation.json` is written by the node, last) → Server files reads the lock → finds the id alive → runs the tree kill.
-- Consequence: Voice Input kills an unrelated program and its child processes on the owner's computer, without asking.
-- Reachability: Reachable. A killed node during preparation is a supported event in the design. Process-id reuse is ordinary OS behavior, frequent on win32.
+MP-001 to MP-007: Reachable. The full records are in ARCH-REV-001 to ARCH-REV-003, and the design now walks each one. No new premise.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -160,119 +160,63 @@ None.
 
 ## Review Decision
 
-`Fail`. Design Impact.
+`Pass`.
 
 ## Findings
 
-### AR-001: Provider's in-flight work has no end and no staleness rule
-Resolved. Verified at design-spec.md:316-327 and 396-415, and in the design walk rows for MP-001 to MP-004:
-- one token, and one controller per token;
-- `stop` runs concurrently and settles ≤ 4.5 s, after every child has exited;
-- cancel through `AbortSignal`, with no callback into Provider.
-
-### AR-002: C-4 has no row for this computer's server ending after `listening`
-Resolved. Verified at:
-- the data-contract.md C-4 `server-stopped` row and its recovery note;
-- design-spec.md:320;
-- ui-ux-spec.md revision 2: TR-015, the Server stopped state, and the `server-stopped` row in both languages.
-
-### L-001: the moved range for `speech_backends.py`
-Resolved (design-spec.md:516, :774; verified against `v0.3.2:runtime/voice_input_worker.py:20-29, 92-106`).
-
-### AR-003: the work token advances on a `setProvider` that C-5 says changes nothing, and one token stands for both the work and the server's life
-Resolved in ARCH-REV-003. Verified at:
-- design-spec.md:398-418: two named tokens. The work token advances only for new work. The server handle is the current server life, ended only by Provider's `stop(handle)`.
-- DS-008 :318-320: the signal applies only until `listening`; the end report is judged by the handle.
-- data-contract.md:249: same choice while preparing, starting or listening changes nothing.
-- The design walk's MP-006 row and the test row (:803).
-
-The round-2 text is kept below for the record.
-- Type: Design Impact.
-- Severity: Medium. It lowers category 11 (Design Walk: a rule a use case needs is left for implementation, because two authoritative rules conflict).
-- Protects: UC-003, UC-005, REQ-018, AC-005; C-5's `setProvider` steps.
-- Scope status: Within Approved Scope; no approved behavior changes.
-- Problem:
-  - Provider's in-flight rule advances the token "at every `setProvider`", and advancing aborts the controller (design-spec.md:400-403). C-5 says choosing this computer while it is already the provider "changes nothing while the server is starting or listening" (data-contract.md, `setProvider` steps). Taken literally, the in-flight rule kills a starting server, because `start` took that signal (DS-008 :319).
-  - For a listening server, DS-008 does not say whether the abort ends it. If it does not, the server's later end report is judged against a token that has moved on ("the life token", :320, a name used nowhere else; Provider holds "the work token", :398). The report is dropped, so a crashed server is neither restarted nor reported as `server-stopped`.
-  - Either way, implementation must choose between two documents.
-- Evidence:
-  - design-spec.md:319-320, 398-415;
-  - data-contract.md, C-5 `setProvider` steps, the "Choosing `this-computer` while it is already the provider" bullet;
-  - ui-ux-spec.md revision 2, TR-012 and TR-015.
-- Required update: Provider, which drives the sequence, states one rule. For example:
-  - the server's life has its own token. It is set when Provider starts a server and is current until Provider stops that server (`stop`, a choice of another kind, `setSharing`, `newApiKey`). The end report is judged by that token, so a crash of the current server is always handled;
-  - `setProvider(this-computer)` while it is in use advances the work token only when it starts new work (resuming a failed preparation, or restarting a server that failed or stopped). While the server is starting or listening it returns the View and changes nothing, as C-5 says;
-  - name the token(s) the same way in DS-008 and in Provider, and add MP-006 to the design walk.
-- Why proportionate: a clarification of one rule in one owner. It adds no new state beyond naming the second fact Provider already holds (the running server).
-- Recommended recipient: Solution Designer.
-
-### AR-004: `prepare.lock` treats a recorded process id as proof that the process is ours, so it can kill an unrelated program
-- Type: Design Impact.
-- Severity: Medium. It lowers category 11 (Design Walk: the recovery's identity rule is missing, and the walk of MP-007 ends in a wrong kill).
-- Protects:
-  - UC-003 (prepare this computer's server once, safely);
-  - the design's killed-node case (F-6/S15);
-  - the scope guardrail: Voice Input controls only its own processes.
-- Scope status: Within Approved Scope. The machinery is new in SR-005; I named it as a suggestion in ARCH-REV-002's residual risks, and this finding corrects that suggestion's missing identity rule.
-- Problem:
-  - Server files writes `ctx.dir/prepare.lock` with the child's process-group id. Before a new `prepare`, "a lock whose group is still alive is ended first (the same tree kill)" (design-spec.md:428-431).
-  - The lock is stale exactly when the node was killed, because then no one deletes it. By the next bring-up, the recorded `prepare` may have ended and its id been reused: on win32 within minutes, and on any platform after a restart.
-  - "Alive" then names another program. `kill(-pgid)` or `taskkill /PID <pid> /T /F` ends that program and its children.
-- Evidence:
-  - design-spec.md:428-431 (the lock rule);
-  - :325 (the tree kill: POSIX `kill(-pid)`, win32 `taskkill /PID <pid> /T /F`);
-  - :960 (the design walk row);
-  - :953 (a killed node is a supported case).
-- Required update: Server files must not kill by a recorded id alone. Either:
-  - (a) **The OS holds the lock for the process's life.** The runtime's `prepare` takes an exclusive OS file lock on `ctx.dir/prepare.lock` while it runs (`fcntl.flock` on POSIX, `msvcrt.locking` on win32). The OS releases it when the process ends, however it ends. A second `prepare` that cannot take it waits, or fails with a "preparation already running" error that Provider shows as `preparing`. Nothing is killed. This is an add-only change to the runtime's `prepare` in 0.4.0, and the launcher needs no change; or
-  - (b) **The lock proves identity before any kill.** It records the id with the process's start time. Server files kills only when the live process with that id has the same start time; otherwise the lock is stale and is deleted.
-
-  State what a second bring-up does while an earlier `prepare` really is still running (wait, or report `preparing`), and walk MP-007 in the design walk.
-- Why proportionate: one rule in the owner that already holds the lock. Option (a) removes the kill path entirely.
-- Recommended recipient: Solution Designer.
+None open. Resolved across the rounds (see the revision record):
+- AR-001: the end and staleness rule for in-flight work;
+- AR-002: `server-stopped`;
+- L-001: the moved line range;
+- AR-003: separate tokens for work in flight and for a running server;
+- AR-004: the OS lock and lifeline for `prepare`, verified this round at design-spec.md:427-441, data-contract.md:139-144, the file mapping (:804-811) and the walk row (:973).
 
 ## Review Scorecard
 
 | # | Category | Score | Open finding IDs |
 | --- | --- | --- | --- |
 | 1 | Use Cases And Behavior Basis | 10 | |
-| 2 | Data Contract And Persisted Data | 10 | (AR-002 resolved) |
+| 2 | Data Contract And Persisted Data | 10 | |
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
 | 5 | Ownership Overlap And Reuse | 10 | |
-| 6 | Dependency Graph | 10 (carried from ARCH-REV-001) | |
+| 6 | Dependency Graph | 10 | |
 | 7 | Interface Boundaries | 10 | |
 | 8 | Shared Structures | 10 | |
-| 9 | Owner-To-File Mapping | 10 | (L-001 resolved) |
-| 10 | Removal And Legacy | 10 (carried from ARCH-REV-001) | |
-| 11 | Design Walk | 8 | AR-004 (AR-003 resolved) |
+| 9 | Owner-To-File Mapping | 10 | |
+| 10 | Removal And Legacy | 10 | |
+| 11 | Design Walk | 10 | (AR-004 resolved) |
 
-Overall: 9.8/10 (summary only). One category is below the 9.5 bar, so the review fails. Categories 1-10 are re-checked for the AR-003 changes; the rest are carried from ARCH-REV-002.
+Overall: 10/10. Every category is at least 9.5, and there are no Low findings.
 
 ## Classification
 
-`Design Impact`.
+N/A (Pass).
 
 ## Recommended Recipient
 
 Solution Designer (`/solution_designer`).
+- The design's user approval is Pending (design-spec.md:10). The founder reviews the reviewed design before any implementation, and the Solution Designer asked for the result.
+- So this pass goes to the Solution Designer, not to implementation. The Solution Designer hands the package to `/implementation_engineer` once the founder approves.
 
 ## Residual Risks
 
-- Carried from ARCH-REV-001:
+- Carried:
   - the URL rule resolves names only at save time;
   - mode 0600 has no effect on win32;
   - the 4 s poll's cost;
   - old nodes show old texts.
-- **A `prepare` tree outlives a killed node.** ARCH-REV-002 listed this as a residual risk. SR-005 added `prepare.lock` for it, and that lock's identity rule is AR-004. I wrote at the time that no supported path reaches it. That was wrong: the design's own "A killed node" row makes the killed node a supported case (MP-007).
-- **`nodeName` goes to the extension page by `postMessage(…, '*')`,** as the locale does today. The name is not secret, and the frame is the node's own sandboxed page.
-- **The Chinese `ready-here` sample in ui-ux-spec.md:221 reads "on this computer".** The page words it itself ("or on {node}"), so no message is affected.
+- **The guard runs on the system Python the launcher already uses to build the environment,** so it adds no new dependency. Two notes for implementation:
+  - `msvcrt.locking` gives up after about 10 s even in its waiting mode, so the guard needs its own waiting loop;
+  - the launcher must run the environment bootstrap only inside the guard, never before it, or `pip` would run outside the lock.
+- **The requirements doc still names the option in prose** ("AutoByteus Transcription Server on this computer", REQ-002, UC-003). SR-006's "Structure" line sets the page's words. That prose is the Solution Designer's to align, and it changes no design.
 
 ## Latest Authoritative Result
 
-- Review Decision: Fail.
-- Material-Premise Gate: Pass (MP-001 to MP-007 Reachable).
-- Score: overall 9.8/10. Below 10: Design Walk 8 (AR-004).
+- Review Decision: Pass.
+- Material-Premise Gate: Pass (MP-001 to MP-007 Reachable, each walked by the design).
+- Score: overall 10/10. No category is below 10, and there are no Low findings.
 - Notes:
-  - AR-001, AR-002, L-001 and AR-003 are resolved and verified. The two-token rule is sound.
-  - The one open item is the identity rule of the new `prepare.lock` (AR-004). It is new, so it is not recurring.
+  - AR-001 to AR-004 and L-001 are resolved and verified.
+  - SR-006's rename is mechanical, and UI revision 3 matches the contract.
+  - Implementation waits for the founder's approval of the design.
