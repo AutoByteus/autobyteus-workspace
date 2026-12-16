@@ -14,7 +14,7 @@ import { PROVIDER_NATIVE_ASSISTANT_TURN_KEY } from '../../../../src/llm/provider
 import type { RequestPackage } from '../../../../src/agent/llm-request-assembler.js';
 import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
-import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
+import { assembleTestRequest, UNKNOWN_MEDIA_FACTS } from '../../../helpers/assemble-test-request.js';
 
 const signedTurn = parseAnthropicAssistantTurn({ provider: 'anthropic', blocks: [
   { type: 'thinking', thinking: 'private synthetic reasoning', signature: 'synthetic-signature' },
@@ -70,7 +70,7 @@ describe('Anthropic signed tool continuation', () => {
     });
     try {
       const memory = new MemoryManager({ store: new FileMemoryStore(dir, 'agent_signed') });
-      const assembler = new LLMRequestAssembler(memory);
+      const assembler = new LLMRequestAssembler(memory, UNKNOWN_MEDIA_FACTS);
       const turnId = memory.startTurn();
       // A real run: thinking only exists after a first request has bound the request prefix.
       await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Start' }), identity(turnId, 'first-request'), undefined, []);

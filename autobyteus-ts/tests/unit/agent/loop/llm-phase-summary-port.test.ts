@@ -79,7 +79,7 @@ describe('LlmPhaseSummaryPort', () => {
     mockCreate.mockImplementation(async () => anthropicStream('Working on it.'));
 
     // The agent's normal conversation request, exactly as LlmPhase sends it.
-    const request = await assembleTestRequest(new LLMRequestAssembler(memory), new LLMUserMessage({ content: 'Inspect /repo.' }),
+    const request = await assembleTestRequest(new LLMRequestAssembler(memory, llm.model), new LLMUserMessage({ content: 'Inspect /repo.' }),
       { turnId: 'turn_0007', requestId: 'turn_0007:llm:1' }, 'You are a careful agent.', tools);
     for await (const _ of llm.streamMessages(request.outboundMessages, conversationRequestKwargs(request.tools),
       conversationRequestOptions({ signal, turnId: 'turn_0007' }))) { /* drain */ }

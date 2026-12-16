@@ -74,7 +74,7 @@ class Agent {
 
   /** One conversation request the way `LlmPhase` sends it; returns the body the SDK received. */
   async request(turnId: string, input: LLMUserMessage | null): Promise<Body> {
-    const request = await assembleTestRequest(new LLMRequestAssembler(this.memory), input,
+    const request = await assembleTestRequest(new LLMRequestAssembler(this.memory, this.llm.model), input,
       { turnId, requestId: `${turnId}:llm:${++this.requestCount}` }, SYSTEM_PROMPT, TOOLS);
     await this.llm.sendMessages(request.outboundMessages, { tools: request.tools }, { promptCacheScope: 'conversation' });
     return structuredClone(mockCreate.mock.calls.at(-1)![0]);

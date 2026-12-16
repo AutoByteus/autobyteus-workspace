@@ -1,3 +1,4 @@
+import type { ImageSendLimits } from './utils/image-fit/image-send-limits.js';
 import type { SupportedModelDefinition } from './supported-model-definition.js';
 import { createStaticModelMetadata } from './supported-model-static-metadata.js';
 import { LLMConfig } from './utils/llm-config.js';
@@ -42,7 +43,15 @@ const OPUS_5_THINKING_SWITCH_DESCRIPTION = 'Request Anthropic adaptive thinking.
 const claudeEffortOnlySchema = (effortDefault: AnthropicEffortLevel): ParameterSchema =>
   new ParameterSchema([claudeEffortParameter(effortDefault)]);
 
-export const anthropicSupportedModelDefinitions: SupportedModelDefinition[] = [
+// Anthropic vision docs and API probes (2026-12-16): native long edge, below the
+// 3000 px many-image refusal; the smaller base64 ceiling also fits Bedrock.
+// Keep the same limits at every image count so earlier prompt bytes stay stable.
+const CLAUDE_IMAGE_SEND_LIMITS: ImageSendLimits = Object.freeze({
+  maxLongEdgePx: 2576,
+  maxBase64Bytes: 5 * 1024 * 1024,
+});
+
+const claudeModels: SupportedModelDefinition[] = [
   {
     name: 'claude-fable-5-1', value: 'claude-fable-5-1', provider: LLMProvider.ANTHROPIC, llmClass: AnthropicLLM,
     compactionSummaryMode: 'cached_conversation',
@@ -161,3 +170,8 @@ export const anthropicSupportedModelDefinitions: SupportedModelDefinition[] = [
     configSchema: claudeThinkingSwitchSchema(ADAPTIVE_THINKING_SWITCH_DESCRIPTION, 'medium'),
   },
 ];
+
+export const anthropicSupportedModelDefinitions: SupportedModelDefinition[] = claudeModels.map((model) => ({
+  ...model,
+  imageSendLimits: CLAUDE_IMAGE_SEND_LIMITS,
+}));

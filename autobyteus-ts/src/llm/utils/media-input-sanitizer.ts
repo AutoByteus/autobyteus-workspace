@@ -1,3 +1,5 @@
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
 import {
   Message,
   type MessageMetadata,
@@ -5,7 +7,8 @@ import {
   ToolResultPayload,
 } from './messages.js';
 import type { MultimodalCapabilities } from '../multimodal-capabilities.js';
-import { promises as fs } from 'node:fs';
+import { imageFitter, type ImageFileIdentity } from './image-fit/image-fitter.js';
+import type { ImageSendLimits } from './image-fit/image-send-limits.js';
 import { isValidMediaPath, mediaSourceToBase64 } from './media-payload-formatter.js';
 
 export type MediaInputType = 'image' | 'audio' | 'video';
@@ -26,7 +29,11 @@ export type MediaInputDiagnostic = {
 export type SanitizedMediaInput = {
   outboundMessages: Message[];
   diagnostics: MediaInputDiagnostic[];
-  removedImageCount: number;
+};
+
+export type ModelMediaFacts = {
+  multimodalCapabilities: MultimodalCapabilities;
+  imageSendLimits: ImageSendLimits | null;
 };
 
 const cloneMetadata = (metadata: MessageMetadata | null): MessageMetadata | null =>
@@ -66,41 +73,49 @@ const diagnostic = (
       : `The ${mediaType} input was invalid or empty and was omitted from this request.`,
 });
 
-/** A local media file (the sources the renderers read whole from disk) larger than the inline cap. */
-const isLocalFileOverInlineLimit = async (source: string): Promise<boolean> => {
-  if (!isValidMediaPath(source)) return false;
+// Capture the identity with the inline-size check, before reading the file's bytes.
+const localFileIdentity = async (source: string): Promise<ImageFileIdentity | null> => {
+  if (!isValidMediaPath(source)) return null;
   try {
-    return (await fs.stat(source)).size > INLINE_MEDIA_MAX_BYTES;
+    const { size, mtimeMs } = await fs.stat(source);
+    return { absolutePath: path.resolve(source), size, mtimeMs };
   } catch {
-    return false;
+    return null;
   }
 };
 
 const sanitizeSources = async (
   sources: string[],
   mediaType: MediaInputType,
-  capability: MultimodalCapabilities[MediaInputType],
+  model: ModelMediaFacts,
   diagnostics: MediaInputDiagnostic[],
 ): Promise<string[]> => {
-  if (capability === 'unsupported') {
+  if (model.multimodalCapabilities[mediaType] === 'unsupported') {
     for (const _source of sources) diagnostics.push(diagnostic(mediaType, 'unsupported'));
     return [];
   }
 
-  // Before the image base64 check below, so an oversized image is never read whole.
-  const tooLarge = await Promise.all(sources.map(isLocalFileOverInlineLimit));
-  const inlineable = sources.filter((_source, index) => {
-    if (tooLarge[index]) diagnostics.push(diagnostic(mediaType, 'too_large'));
-    return !tooLarge[index];
+  const identities = await Promise.all(sources.map(localFileIdentity));
+  const inlineable = sources.flatMap((source, index) => {
+    const fileIdentity = identities[index];
+    if (fileIdentity && fileIdentity.size > INLINE_MEDIA_MAX_BYTES) {
+      diagnostics.push(diagnostic(mediaType, 'too_large'));
+      return [];
+    }
+    return [{ source, fileIdentity }];
   });
 
-  if (mediaType !== 'image') return inlineable;
+  if (mediaType !== 'image') return inlineable.map(({ source }) => source);
 
-  const settled = await Promise.allSettled(inlineable.map((source) => mediaSourceToBase64(source)));
-  return settled.flatMap((result, index) => {
-    if (result.status === 'fulfilled' && result.value.length > 0) {
-      return [inlineable[index]!];
-    }
+  const limits = model.imageSendLimits;
+  const settled = await Promise.allSettled(inlineable.map(async ({ source, fileIdentity }) => {
+    const base64 = await mediaSourceToBase64(source);
+    if (!limits) return base64.length ? source : null;
+    const result = await imageFitter.prepare({ base64, fileIdentity, limits });
+    return result.ok ? result.dataUri : null;
+  }));
+  return settled.flatMap((result) => {
+    if (result.status === 'fulfilled' && result.value) return [result.value];
     diagnostics.push(diagnostic(mediaType, 'invalid'));
     return [];
   });
@@ -112,30 +127,15 @@ const sanitizeSources = async (
  */
 export const sanitizeMediaInputMessages = async (
   messages: Message[],
-  capabilities: MultimodalCapabilities,
+  model: ModelMediaFacts,
 ): Promise<SanitizedMediaInput> => {
   const diagnostics: MediaInputDiagnostic[] = [];
   const outboundMessages: Message[] = [];
 
   for (const message of messages) {
-    const imageUrls = await sanitizeSources(
-      message.image_urls,
-      'image',
-      capabilities.image,
-      diagnostics,
-    );
-    const audioUrls = await sanitizeSources(
-      message.audio_urls,
-      'audio',
-      capabilities.audio,
-      diagnostics,
-    );
-    const videoUrls = await sanitizeSources(
-      message.video_urls,
-      'video',
-      capabilities.video,
-      diagnostics,
-    );
+    const imageUrls = await sanitizeSources(message.image_urls, 'image', model, diagnostics);
+    const audioUrls = await sanitizeSources(message.audio_urls, 'audio', model, diagnostics);
+    const videoUrls = await sanitizeSources(message.video_urls, 'video', model, diagnostics);
 
     outboundMessages.push(new Message(message.role, {
       content: message.content,
@@ -148,19 +148,5 @@ export const sanitizeMediaInputMessages = async (
     }));
   }
 
-  return {
-    outboundMessages,
-    diagnostics,
-    removedImageCount: messages.reduce((count, message, index) => {
-      const original = message.image_urls.length;
-      const kept = outboundMessages[index]?.image_urls.length ?? 0;
-      return count + original - kept;
-    }, 0),
-  };
+  return { outboundMessages, diagnostics };
 };
-
-export class MediaInputSanitizer {
-  sanitize(messages: Message[], capabilities: MultimodalCapabilities): Promise<SanitizedMediaInput> {
-    return sanitizeMediaInputMessages(messages, capabilities);
-  }
-}

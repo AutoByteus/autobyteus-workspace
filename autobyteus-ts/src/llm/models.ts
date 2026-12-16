@@ -1,3 +1,4 @@
+import type { ImageSendLimits } from './utils/image-fit/image-send-limits.js';
 import { LLMProvider } from './providers.js';
 import { LLMRuntime } from './runtimes.js';
 import { LLMConfig } from './utils/llm-config.js';
@@ -36,6 +37,7 @@ export interface LLMModelOptions {
   maxInputTokens?: number | null;
   maxOutputTokens?: number | null;
   multimodalCapabilities?: MultimodalCapabilities;
+  imageSendLimits?: ImageSendLimits;
   resolvedModelMetadata?: ResolvedModelMetadata;
   defaultCompactionRatio?: number | null;
   defaultSafetyMarginTokens?: number | null;
@@ -131,6 +133,7 @@ export class LLMModel {
   public activeContextTokens: number | null;
   public maxInputTokens: number | null;
   public maxOutputTokens: number | null;
+  public readonly imageSendLimits: ImageSendLimits | null;
   public readonly multimodalCapabilities: MultimodalCapabilities;
   public readonly resolvedModelMetadata: ResolvedModelMetadata | null;
   public defaultCompactionRatio: number | null;
@@ -156,6 +159,7 @@ export class LLMModel {
     this.activeContextTokens = options.activeContextTokens ?? null;
     this.maxInputTokens = options.maxInputTokens ?? null;
     this.maxOutputTokens = options.maxOutputTokens ?? null;
+    this.imageSendLimits = options.imageSendLimits ?? null;
     this.multimodalCapabilities = cloneMultimodalCapabilities(
       options.multimodalCapabilities ?? UNKNOWN_MULTIMODAL_CAPABILITIES,
     );

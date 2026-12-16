@@ -70,7 +70,7 @@ class Agent {
   }
 
   async prepare(turnId: string, input: string | null, tools: typeof toolsV1): Promise<RequestPackage> {
-    return assembleTestRequest(new LLMRequestAssembler(this.memory),
+    return assembleTestRequest(new LLMRequestAssembler(this.memory, this.llm.model),
       input === null ? null : new LLMUserMessage({ content: input }),
       { turnId, requestId: `${turnId}:llm:${++this.requestCount}` },
       SYSTEM_PROMPT,

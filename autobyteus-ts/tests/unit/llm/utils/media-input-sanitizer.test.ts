@@ -1,3 +1,7 @@
+import { fixturePng } from '../../../helpers/fixture-png.js';
+import { LLMModel } from '../../../../src/llm/models.js';
+import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -8,9 +12,12 @@ import {
   sanitizeMediaInputMessages,
 } from '../../../../src/llm/utils/media-input-sanitizer.js';
 
-const ALL = { image: 'supported', audio: 'supported', video: 'supported' } as never;
+const ALL = {
+  multimodalCapabilities: { image: 'supported', audio: 'supported', video: 'supported' },
+  imageSendLimits: null,
+} as const;
 const MiB = 1024 * 1024;
-const PNG_1PX = 'R0lGODlhAQABAIAAAO/v7////yH5BAAHAP8ALAAAAAABAAEAAAICRAEAOw==';
+const GIF_1PX = 'R0lGODlhAQABAIAAAO/v7////yH5BAAHAP8ALAAAAAABAAEAAAICRAEAOw==';
 
 describe('media input sanitizer: inline size cap (AC-011)', () => {
   let dir: string;
@@ -50,23 +57,22 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
     expect(result.outboundMessages[0]!.audio_urls).toEqual([]);
     expect(result.outboundMessages[0]!.image_urls).toEqual([]);
     expect(result.diagnostics.map((d) => `${d.mediaType}:${d.reason}`).sort()).toEqual(['audio:too_large', 'image:too_large']);
-    expect(result.removedImageCount).toBe(1);
     expect(readFile).not.toHaveBeenCalled();
   });
 
   it('leaves non-local sources untouched: URLs, data URIs and raw base64 are not sized or read here', async () => {
     const url = 'https://example.com/clip.mp4';
     const dataUri = `data:video/mp4;base64,${Buffer.alloc(30 * MiB, 1).toString('base64').slice(0, 64)}`;
-    const result = await sanitize(new Message(MessageRole.USER, { content: '', video_urls: [url, dataUri], image_urls: [PNG_1PX] }));
+    const result = await sanitize(new Message(MessageRole.USER, { content: '', video_urls: [url, dataUri], image_urls: [GIF_1PX] }));
     expect(result.outboundMessages[0]!.video_urls).toEqual([url, dataUri]);
-    expect(result.outboundMessages[0]!.image_urls).toEqual([PNG_1PX]);
+    expect(result.outboundMessages[0]!.image_urls).toEqual([GIF_1PX]);
     expect(result.diagnostics).toEqual([]);
   });
 
   it('keeps media at or below the cap exactly as before, and a missing path falls through to the existing handling', async () => {
     const small = await sparse('small.mp4', 1 * MiB);
     const png = path.join(dir, 'ok.png');
-    await fs.writeFile(png, Buffer.from(PNG_1PX, 'base64'));
+    await fs.writeFile(png, Buffer.from(GIF_1PX, 'base64'));
     const missing = path.join(dir, 'missing.png');
     const result = await sanitize(new Message(MessageRole.USER, { content: '', video_urls: [small], image_urls: [png, missing] }));
     expect(result.outboundMessages[0]!.video_urls).toEqual([small]);
@@ -78,15 +84,11 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
     const over = await sparse('over.mp4', 26 * MiB);
     const result = await sanitizeMediaInputMessages(
       [new Message(MessageRole.USER, { content: '', video_urls: [over] })],
-      { image: 'supported', audio: 'supported', video: 'unsupported' } as never,
+      { ...ALL, multimodalCapabilities: { ...ALL.multimodalCapabilities, video: 'unsupported' } },
     );
     expect(result.diagnostics.map((d) => d.reason)).toEqual(['unsupported']);
   });
 });
-
-import { fixturePng } from '../../../helpers/fixture-png.js';
-import { LLMModel } from '../../../../src/llm/models.js';
-import { anthropicSupportedModelDefinitions } from '../../../../src/llm/anthropic-supported-model-definitions.js';
 
 const sonnet = new LLMModel(anthropicSupportedModelDefinitions.find((row) => row.value === 'claude-sonnet-5-5')!);
 
@@ -96,7 +98,7 @@ it('prepares every oversized image in a many-image Claude history (AC-001)', asy
     const file = path.join(dir, 'wide.png');
     await fs.writeFile(file, fixturePng(3001, 100));
     const messages = Array.from({ length: 31 }, (_, i) =>
-      new Message(MessageRole.USER, { content: String(i), image_urls: [i % 6 === 0 ? file : PNG_1PX] }));
+      new Message(MessageRole.USER, { content: String(i), image_urls: [i % 6 === 0 ? file : GIF_1PX] }));
     const result = await sanitizeMediaInputMessages(messages, sonnet);
     expect(result.diagnostics).toEqual([]);
     const images = result.outboundMessages.flatMap((message) => message.image_urls);
@@ -107,7 +109,7 @@ it('prepares every oversized image in a many-image Claude history (AC-001)', asy
         const png = Buffer.from(source.split(',')[1]!, 'base64');
         expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2576, 86]);
       } else {
-        expect(source).toBe(`data:image/gif;base64,${PNG_1PX}`);
+        expect(source).toBe(`data:image/gif;base64,${GIF_1PX}`);
       }
     });
   } finally {

@@ -240,7 +240,7 @@ describe('AnthropicLLM Claude 5.5 tool-use continuation (AC-009)', () => {
       try {
         const llm = buildLlm(id, { ...schemaDefaults(id), thinking_enabled: true });
         const memory = new MemoryManager({ store: new FileMemoryStore(dir, `agent_${id}`) });
-        const assembler = new LLMRequestAssembler(memory);
+        const assembler = new LLMRequestAssembler(memory, llm.model);
         const turnId = memory.startTurn();
         const first = await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Where am I?' }), identity(turnId, 'first'), undefined, []);
 

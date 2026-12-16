@@ -101,7 +101,8 @@ describe('read_file media continuation flow (integration)', () => {
 
     const request = await assembleTestRequest(new LLMRequestAssembler(
       memoryManager,
-      geminiDefinition!.staticMetadata.multimodalCapabilities,
+      { multimodalCapabilities: geminiDefinition!.staticMetadata.multimodalCapabilities,
+        imageSendLimits: geminiDefinition!.imageSendLimits ?? null },
     ), 
       pipelineResult.llmUserMessage,
       { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1` } as any,

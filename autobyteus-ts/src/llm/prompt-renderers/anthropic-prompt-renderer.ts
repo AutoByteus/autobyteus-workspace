@@ -144,13 +144,13 @@ export class AnthropicPromptRenderer extends BasePromptRenderer {
         }
 
         let mimeType: ValidImageMime = 'image/jpeg';
-        if (source && isValidMediaPath(source)) {
+        if (source && (source.startsWith('data:') || isValidMediaPath(source))) {
           const detected = getMimeType(source);
           if (VALID_IMAGE_MIMES.has(detected as ValidImageMime)) {
             mimeType = detected as ValidImageMime;
           } else {
             console.warn(
-              `Unsupported image MIME type '${detected}' for ${source}. Defaulting to image/jpeg.`
+              `Unsupported image MIME type '${detected}' for image. Defaulting to image/jpeg.`
             );
           }
         }
