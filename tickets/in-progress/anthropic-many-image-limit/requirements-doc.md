@@ -3,7 +3,7 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-004
+- Current solution revision ID: SR-006
 - Package identifier: `anthropic-many-image-limit`
 - Request / ticket: Project Task autobyteus-127 (project_f34a9537-07d7-449a-b78f-16368f1aa619)
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), for the founder
@@ -180,6 +180,7 @@ None.
 | DEC-010 | An image whose name or source states another format than its bytes (found in design) | Measured: Claude refuses it on every request, the same stuck state; the Task asks to fix "the whole class" | (a) label from the bytes for Claude requests; (b) leave it (a separate Task) | (a): the reduction reads every image's header anyway, the fix is the media type on the request copy, and nothing else changes; within the Task's direction | Solution Designer | Decided (SR-003) |
 | DEC-011 | How large an oversized image may be decoded for reduction (found in design) | A decoded image takes 4 bytes per pixel in memory | Every image over 64 megapixels has a side over 8000 px, so Claude refuses it today whatever the image count (case E) | Decode up to 64 MP (≈ 256 MB of pixels); above that the image is left out with the "invalid" diagnostic (UC-008), so the run is never stuck and memory stays bounded | Solution Designer | Decided (SR-003) |
 | DEC-012 | An image whose bytes cannot be identified (ARCH-REV-001 AR-001: SR-003 said both "sent as today" and "left out") | Reachable, and Claude refuses it on every request (measured) | (a) omit with "invalid"; (b) send as today (stuck) | (a), consistent with UC-008 and the Task's class; a within-limit image with a readable header but damaged data is sent unchanged, because Claude accepts it (measured) and checking it would decode every image every request | Solution Designer | Decided (SR-004) |
+| DEC-013 | Evidence for AC-009's live non-Anthropic request (API/E2E evidence request, `evidence/API-09.log`) | The test vault holds only the Anthropic key; no other key source is allowed | (a) obtain an OpenAI/Gemini key (credentials: needs the user); (b) a loopback OpenAI-compatible endpoint through `LLMFactory`'s endpoint option with the real OpenAI SDK and renderer, asserting the request's image payload equals the original (> 3000 px) bytes, sha256; (c) accept with no proof | (b). REQ-007's guarantee is that requests to other providers are unchanged; (b) proves exactly that on the real client path. Untested scope: a real provider's acceptance of that request, which this change does not alter (same bytes as on the base), so the risk is low and bounded; existing renderer, catalog and runtime-switch suites cover the rest. Option (a) not taken (needs a credential) | Solution Designer | Decided (SR-006) |
 | DEC-009 | Release | The Task: "NO release in this Task unless the founder asks" | — | No release; the delivery engineer reports the commit and the first beta that will carry it | Founder (via the Task) | Decided |
 
 ## Traceability
