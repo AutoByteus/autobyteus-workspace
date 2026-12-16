@@ -170,3 +170,7 @@ Broader **Required, partial**. Both findings came from connected Chrome: reposit
 |Durable regressions|90%|90%|Tracking same-turn reads and console errors, UL fixture rerun outstanding.|
 
 **Fail 83.6% → 84.3%** (585 → 590 over 7). Focused failure-origin review requested, not passing-test review.
+
+### Project document update for delivery — CRR-005
+
+F-314-03 and F-314-04 are implementation-owned Local Fixes. To catch missing icons at the implementation stage, standalone commit a4d8cdb826 adds the **Web icons** gate beside Web guards in TESTING.md. When Iconify names are added, renamed or removed, run `pnpm -C autobyteus-web icons:check`; regenerate a stale local bundle with `pnpm -C autobyteus-web icons:build`, recheck and commit it. The failure before correction is in API-06-icons.log. This documentation change does not change the round result; the next reviewed fix still needs the checks.
