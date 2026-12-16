@@ -7,7 +7,8 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 
 const models = ['gpt-5.6-luna', 'gpt-5.6-mini', 'gpt-5.6-instant', 'gpt-5.5', 'gpt-5.4',
-  'gpt-5.4-mini', 'gpt-5.3-codex', 'gpt-5.2-codex', 'gpt-5.1-codex']
+  'gpt-5.4-mini', 'gpt-5.3-codex', 'gpt-5.2-codex', 'gpt-5.1-codex', 'gpt-5.1-mini',
+  'gpt-5', 'gpt-5-mini', 'gpt-4.1', 'gpt-4.1-mini']
 
 export async function settingsMenuEnvironment(root, serverDir) {
   const codex = path.join(root, 'codex')
@@ -40,16 +41,27 @@ async function checkList(list, menuBox) {
   for (const row of await rows.all()) {
     await row.scrollIntoViewIfNeeded()
     const label = row.locator(sel('chat-model-option-label'))
-    const name = await label.innerText()
-    const rect = await box(label)
+    const id = (await row.getAttribute('data-test')).slice('chat-model-option-'.length)
+    const name = id.toUpperCase() // scripted Codex displayName
+    const text = await label.innerText()
+    assert(text.startsWith(name))
+    assert((await row.getAttribute('title')).includes(text))
+    // The node appends default reasoning metadata, which may ellipsize. Measure the actual
+    // display name, not the width of the containing span or the optional metadata.
+    const { rect, visible } = await label.evaluate((el, length) => {
+      const range = document.createRange()
+      range.setStart(el.firstChild, 0)
+      range.setEnd(el.firstChild, length)
+      const r = range.getBoundingClientRect()
+      const reserve = el.scrollWidth > el.clientWidth ? parseFloat(getComputedStyle(el).fontSize) : 0
+      const hit = x => el.contains(document.elementFromPoint(x, r.y + r.height / 2))
+      return { rect: [r.left, r.top, r.right, r.bottom],
+        visible: r.right + reserve <= el.getBoundingClientRect().right + 0.5 && hit(r.left + 1) && hit(r.right - 1) }
+    }, name.length)
     inside(await box(row), bounds, name)
     inside(rect, bounds, name)
-    assert(await label.evaluate(el => {
-      const r = el.getBoundingClientRect()
-      const visible = x => el.contains(document.elementFromPoint(x, r.y + r.height / 2))
-      return el.scrollWidth <= el.clientWidth && visible(r.left + 1) && visible(r.right - 1)
-    }), `${name} clipped or obscured`)
-    names.push({ name, rect })
+    assert(visible, `${name} clipped or obscured`)
+    names.push({ name, text, rect })
   }
   assert.deepEqual(names.map(item => item.name.toLowerCase()).sort(), [...models].sort())
   const scrollTop = await viewport.evaluate(el => el.scrollTop)
@@ -104,7 +116,7 @@ async function checkWidth(page, member, shot, width, height) {
   assert(await save.isEnabled())
   const title = await trigger.getAttribute('title')
   assert.notEqual(title, before)
-  assert.equal(title, options.names.at(-1).name + ' · Codex App Server')
+  assert.equal(title, options.names.at(-1).text + ' · Codex App Server')
   await capture('choice')
 
   const unchanged = async () => {
