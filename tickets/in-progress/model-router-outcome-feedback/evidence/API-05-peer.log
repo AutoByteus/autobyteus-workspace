@@ -1,0 +1,80 @@
+API-05 on 68e3808e98. Same clean profile and rebuild as API-05-SR017.log; synthetic catalog. Case receipts with cleanup.
+node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=crew --output-dir=<private>/crew1
+node autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs --cases=MSP-771-1 --output-dir=<private>/ms1
+{
+  "k": "MSP-771-1",
+  "result": "Pass",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "errors": [],
+  "data": {
+    "result": "Pass",
+    "seconds": 27.6,
+    "views": {
+      "desktop": {
+        "shown": "Choose a runtime for proofreader on node proofreader-node Proofreader Auto-approve is off on proofreader-node. Review the suggestion before starting. Proposed by proofreader-node’s Model Router: Use the peer editor for this draft. Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Start",
+        "effort": "Low",
+        "overflow": 0
+      },
+      "phone": {
+        "shown": "Choose a runtime for proofreader on node proofreader-node Proofreader Auto-approve is off on proofreader-node. Review the suggestion before starting. Proposed by proofreader-node’s Model Router: Use the peer editor for this draft. Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort low Cancel Start",
+        "effort": "Reasoning Effort\nlow",
+        "overflow": 0
+      }
+    },
+    "launches": [
+      {
+        "model": "gpt-peer-771",
+        "effort": "high"
+      }
+    ],
+    "started": {
+      "id": "ps_f0f6155a29",
+      "status": "STARTED",
+      "startedRunId": "proofreader_40ea937ced954699a63c279076c2eecb"
+    }
+  }
+}
+{
+  "k": "SW-crew",
+  "result": "Pass",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "errors": [],
+  "data": {
+    "result": "Pass",
+    "id": "editorcrew_73cafe48fcfe49f09d17bcb644522373",
+    "form": {
+      "initial": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue",
+      "chosen": "Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue",
+      "effort": "high"
+    },
+    "stored": {
+      "model": "gpt-e2e",
+      "settings": {
+        "reasoning_effort": "high"
+      },
+      "source": {
+        "origin": "settings",
+        "fallbacks": []
+      }
+    },
+    "desktop": "E editorcrew Running In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+    "phone": "Settings editorcrew Idle · in reviewcrew Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save",
+    "reloaded": "E editorcrew Running In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve Stop this copy to change its model; its next message resumes it on the new model.",
+    "restarted": "E editorcrew Stopped In reviewcrew Coordinator This agent Team settings Model GPT E2E (default reasoning: medium) Codex App Server Thinking High Tool approval Auto-approve",
+    "restartedPhone": "Settings editorcrew Stopped · in reviewcrew Runtime Codex App Server Model GPT E2E (default reasoning: medium) Thinking Use the model settings below to control thinking. Reasoning Effort high Save",
+    "automatic": "E editorcrew Running In reviewcrew Coordinator This agent Team settings The editor has capacity. Model editor-820:lmstudio@127.0.0.1:58673 AutoByteus Thinking Not available for this model Tool approval Auto-approve Model Router Stop this copy to change its model; its next message resumes it on the new model.",
+    "notice": {
+      "summary": "Switched from Codex App Server · gpt-e2e to AutoByteus · editor-820:lmstudio@127.0.0.1:58673. Codex App Server’s usage limit resets 10:29 PM (local time). Chosen by the Model Router: The editor has capacity.",
+      "inputLength": 1319,
+      "replayedBoth": true
+    }
+  }
+}

@@ -1,0 +1,16 @@
+API-05 AC-030 SR-016/017 wall clock. 68e3808e98 (4f5cc32e95 + tests) after ordered rebuild API-05-SR017.log; same clean environment.
+node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=settle --output-dir=<private>/settle2
+settle1: initial observer relied on suppressed info-level sentinel. No verdict. settle2 records the held run from stderr in the probe child.
+AC-030 held listener for proofreadersettle_b82de9f64fb6473ea0874710066daec2
+{
+  "result": "Pass",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "errors": []
+}
+SW-settle {"result":"Pass","id":"proofreadersettle_b82de9f64fb6473ea0874710066daec2","traces":[{"reads":[{"at":19986.942,"turnId":"3254df31-d302-471e-baeb-399b90b4d149","received":20218.196333,"view":{"status":"ASKING","askMsLeft":59766,"proposal":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{},"__typename":"ProposedLaunch"},"proposedBy":"agent_history","reason":"most used by this agent in the last 30 days","revision":1797448333864000,"routerFailure":null,"__typename":"SwitchProposal"}},{"at":82987.917625,"turnId":"3254df31-d302-471e-baeb-399b90b4d149","received":83335.79525,"view":{"status":"READY","askMsLeft":null,"proposal":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{},"__typename":"ProposedLaunch"},"proposedBy":"agent_history","reason":"most used by this agent in the last 30 days","revision":1797448333864000,"routerFailure":null,"__typename":"SwitchProposal"}}],"events":[]},{"reads":[{"at":19987.529625,"turnId":"3254df31-d302-471e-baeb-399b90b4d149","received":20218.402458,"view":{"status":"ASKING","askMsLeft":59766,"proposal":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{},"__typename":"ProposedLaunch"},"proposedBy":"agent_history","reason":"most used by this agent in the last 30 days","revision":1797448333864000,"routerFailure":null,"__typename":"SwitchProposal"}},{"at":82987.544125,"turnId":"3254df31-d302-471e-baeb-399b90b4d149","received":83335.692917,"view":{"status":"READY","askMsLeft":null,"proposal":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{},"__typename":"ProposedLaunch"},"proposedBy":"agent_history","reason":"most used by this agent in the last 30 days","revision":1797448333864000,"routerFailure":null,"__typename":"SwitchProposal"}}],"events":[]}]}
+desktop durationMs 59766 secondQueryMsAfterFirstResponse 62770 marginMs 3004 proposalEvents 0 revision 1797448333864000 1797448333864000
+phone durationMs 59766 secondQueryMsAfterFirstResponse 62769 marginMs 3003 proposalEvents 0 revision 1797448333864000 1797448333864000

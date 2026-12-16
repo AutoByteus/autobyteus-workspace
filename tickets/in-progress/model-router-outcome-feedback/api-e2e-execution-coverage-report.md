@@ -174,3 +174,104 @@ Broader **Required, partial**. Both findings came from connected Chrome: reposit
 ### Project document update for delivery — CRR-005
 
 F-314-03 and F-314-04 are implementation-owned Local Fixes. To catch missing icons at the implementation stage, standalone commit a4d8cdb826 adds the **Web icons** gate beside Web guards in TESTING.md. When Iconify names are added, renamed or removed, run `pnpm -C autobyteus-web icons:check`; regenerate a stale local bundle with `pnpm -C autobyteus-web icons:build`, recheck and commit it. The failure before correction is in API-06-icons.log. This documentation change does not change the round result; the next reviewed fix still needs the checks.
+
+## Interim recheck — API-REV-004 (IR-003; not final)
+
+CRR-006, da9131d8f2, handoff 7a0edd0f75. API-05-card-recheck.log: icons:check and buildIconBundle (3 tests) pass. Rebuilt production mobile. The connected proposal probe sw3 passed all four cases including Team and Org without a duplicate read, and TURN_FAILED on provider refusal. No missing icon error. Vite's known cold optimization reload occurred on desktop bootstrap. mrd4 passed 9/9 with no page or icon errors; 47 rows, 8 filtered. Cleanup receipts in log. These results address F-314-03/04 on IR-003, not the new timer. The new presentation package changed during mrd4; do not infer IR-004 switch-proposal coverage. The generated production phone output was moved out of the worktree and the earlier desktop dist restored.
+
+Founder pause via implementation engineer during UL-19: stopped the queue before cancellation/AGY and remote cases. No acceptance on mixed artifacts. Resume through IR-004 review with D-27/AC-030, revision ordering and rebuilt connected probes. D-25/D-26 unchanged.
+
+## API-REV-004 — reviewed IR-004, SR-016/017, D-27
+
+**Large / High**, ARCH-REV-005, CRR-007. Source d3474a7b99..28a6f9bb97; developer evidence 4f5cc32e95. Revision-order test delta and held-listener probe 68e3808e98. Unrelated production fixes not made here. Supersedes earlier rounds where noted; preserve their independent evidence. F-314-01 resolved by D-25, F-314-02 by IR-002, F-314-03/04 by IR-003. The latter two rechecked both before the SR-016/017 pause and again on the reviewed new contracts.
+
+### Environment and scope
+
+E4, 2026-12-16 macOS ARM64, Node 22.23.1. Same explicit env -i allowlist, private HOME/TMPDIR, sequential single-worker jobs, no personal app, account or device as earlier. Commands in the case logs. No new embedded-shell behavior: these are web-equivalent clients and actual server/stream interactions; use desktop Nuxt with headless Chrome and the local production /mobile site via a separate paired 412×915 touch browser, not a simulator or physical phone. App-owned turns exercise the backend binding and switch options. D-26 separately verifies the unsigned desktop package. No signing, release or deployment. Test vault only for API-01.
+
+Built programs: presentation, collaboration and Team contracts, Studio dist and mobile in that order. Warm desktop dev server, seed isolated local roots, use their normal session credentials. Synthetic AGY and Codex processes, scripted local LM Studio responses and test usage reports allow repeatable quotas, timing, rejection and restoration without spending on a provider. Pair actual local nodes; no external relay claim. AC-030 uses `--import` in just the probe's child to hold UsageLimitListener.handle **before** it creates state. The quota detector, failed turn, history, GraphQL, client, sockets and clock are real. No card state fabricated and no simulated clock for this check.
+
+### Cases — current
+
+|ID|Verdict|Evidence under evidence/ and interpretation|
+|---|---|---|
+|API-00|Pass scoped reuse|implementation-handoff.md Checks run, especially IMP-03/04/05, IMP-11 conversation order, IMP-17 and IMP-32–42. Scope matches unchanged code or the SR-017 delta. No double-counting.|
+|API-01|Not Tested per D-25|API-01-D25.log read-only preflight: 31 models, only native Kimi blocked. No model blocked on a classified source, so no attempt to cause a limit. API-01-live.log is historical FU-004, **not** a successful live switch.|
+|API-02|Pass, reused|API-02-owner.log ASM-001: a real stored router and CLI PID with routing on/off; stop, pending switch, journal on Talk, settings preservation and rapid second change. No owner changes since that probe.|
+|API-03 / ul11|Invalidated|Crossed a shared contract rebuild while using the previous Studio dist. UL-33 timed out waiting for the event. Not accepted as evidence either way; rebuilt in the prescribed order, reran both cases below.|
+|API-03 / ul13|Pass 4|API-03-SR017.log: UL-17 two sockets, manual continuation; UL-33 native 400 retains provider detail; UL-19 application agent/Team, in-flight setting edit, cap, reopening and routing off; UL-21 actual child loss during asking, restart twice and continue. The fixture uses the current ID after two adjacent combined notices.|
+|API-03 / ul14|Pass 9|Same log: UL-18A/B/C ordinary vs usage-limit turns under delegated agent/Team/Org roots. UL-22 three concurrent failures with independent deadlines and exactly one router post; UL-28/29 posted and queued disable/replace.|
+|API-04 / mr6, rc3|Pass 3 + 4|API-04-SR017.log: MR-02/03/09 two choices, rejected answer and correction, silence/timeout, crash/failure and next success. RC-03/40/41/771B real paired nodes: handling-node-only recording, slow success, time bound and two proposed members plus one default.|
+|API-05 / sw5, mrd5|Pass 4 + 9|API-05-SR017.log: icons and fresh mobile; held AGY limit then release, desktop reload, picker follows or preserves a phone edit, one continuation; Team/Org screen counts and native refusal; Decisions models, filters, Talk, navigation, absent launch and zh-CN. Desktop Vite cold optimization errors on sw5 bootstrap are recorded separately by the existing harness and match the frontend reload log. No missing icon or steady-state errors.|
+|API-05 / settle2|Pass|API-05-settle.log: exact listener sentinel and both HTTP response pairs. settle1 looked for a suppressed info message, so changed only the probe marker to stderr and repeated. Two ASKING→READY sequences, zero WS proposal frames, same base revision, no requests started, history kept.|
+|API-05 / crew1, ms1|Pass 1 + 1|API-05-peer.log: delegated member settings, notices on live and reopened screens and after restart, peer-only proposal edited on phone, one target launch. No console errors.|
+|API-06 / build and gates|Pass|API-06-arm64.log: D-26 full gate on fresh no-local 68e3808e98 at load 7.01, no other test/build. Frozen install, both metadata guards, web typecheck, unsigned build, both Prisma files, staged and packaged terminal checks and actual Electron Node spawn probe. Non-blocking devkit bin link warnings before devkit build. API-06-SR017.log: authoritative iOS demo build, 282 compiled operations and byte-identical DemoWeb, server typecheck and catalog. Baselines unchanged 848 server, 85 web; zero production errors.|
+| API-03 / ul15 | Pass 2 | API-03-SR017.log: UL-25/26, two real Team limits per window with synthetic thinking delay. At 10 minutes both answered; second post 360101 ms after the first with 234 s left. At 3 minutes only one post; TIME_LIMIT and BUSY at ~175 s; late reply caused no second decision. |
+
+### Acceptance-Criteria Proof — API-REV-004 (authoritative)
+
+Cases above plus scoped reuse below. Paths relative to evidence/. The IR-004 rebuild supersedes old evidence for Contract F. Earlier proofs are used only where their assertion and its implementation were unaffected.
+
+|AC|Verdict|Cases, evidence and what to inspect|
+|---|---|---|
+|008, 024|Pass|API-03-studio.log and API-03-SR017.log: built startup seed (active/sealed events, legacy decisions/switches/proposals and keep.txt), sentinel survives, retired logs absent after use. IMP-03-server4.log: migration registration, preservation of request files, failure and retry. No migration of personal data.|
+|009, 010|Pass|IMP-03-server4.log and IMP-04-server5.log: no exhaustion memory, exclude the exact failed launch even if limits are not reported, not its provider's other model. API-04-starts.log RC-771I: peer reports live limits only.|
+|011, 012, 022|Pass|API-03-studio.log UL-06/07/11/13, ULP-01/02; API-04-starts.log MR-01/05. Default and inheritance skip blocked choices for history or node, including on the peer; off preserves ordinary launch and does not request routing. IMP-03-server4.log for no facts off and refusal branches.|
+|013, 015|Pass|API-03-studio.log UL-03 automatic, API-03-SR017.log UL-17 manual with a real continuation: one answered request, not a second outcome log. API-04-SR017.log MR-02: two choices in one request. RC-40 and API-05-peer.log: only the handling node owns the choice.|
+|014|Pass|IMP-17-r2green.log: finish codes, message bound, record error handling, once-only settlement. API-03-SR017.log UL-22/28/29/33 (timeout vs busy; both requests cancelled on disable or replace; provider failure). API-03-studio.log UL-27/32 continue and stop, API-04-SR017.log MR-03/09 invalid then corrected, silence, failed turn and recovery.|
+|016, 023|Pass|IMP-05-web3.log, IMP-03-server4.log and schema/codegen checks IMP-33-cg4.log. API-05-SR017.log MRD-01…06: Configuration, Decisions and Runtimes, no Overview; 47 ordered requests over 45 days, 8 filtered, cursor paging, source/target links and node-local lists.|
+|017|Pass|API-03-SR017.log UL-33: the 400 detail and TURN_FAILED agree in request, active status, read and event. API-05-SR017.log MRD-03/06/09: configuration, languages en/zh-CN, blocked and unavailable precedence. IMP-17-r2green.log for clearing and later success.|
+|018|Pass|API-02-owner.log ASM-001: old PID dead at save, same stored ID and pending launch, journal matched on Talk with routing both on and off, settings-only edit and two changes before restore. API-03-SR017.log UL-29 cancellation on replacement. Scripted CLIs, actual process and journal.|
+|019, 020|Pass|IMP-03-server4.log and IMP-04-server5.log: matching vs unmatched Claude Fable scope at 100%, individual blocks/reset notices; API-03-studio.log UL-05 nothing usable, no switch.|
+|021|**Not Tested (D-25)**|API-01-D25.log: only native kimi-k3 blocked, no eligible classified source. Earlier 429 trace API-01-live.log retained for FU-004. Did not spend to induce a block. Controlled switches stand per AC-021; no live end-to-end Grok claim.|
+|025|Pass|IMP-05-web3.log and IMP-03-server4.log legacy launch projection, ignored obsolete field. API-04-SR017.log MR-02 and API-05-SR017.log MRD-04/05, API-05-peer.log crew: tool accepts current choices, source and reason retained, no task-kind tag or decision link.|
+|026, 027|Pass|API-05-SR017.log SW-proposal, Team, Org and failed-router: desktop reload and paired mobile, history then reason and low effort while a phone edit to high survives and is applied. For each member, each screen has exactly one initial snapshot, one update on release and no additional read when opening the picker. Failure keeps history. API-03-SR017.log UL-17/18A–C/33 verify both sockets and delegated roots. IMP-35-web4.log ordering and cancellation of obsolete reads.|
+|028|Pass|API-03-SR017.log UL-21: killed during ASKING at revision 1797448073009011; restart bases 1797448226530000 then 1797448229654000, READY history and no failure both times, continuation accepted. Client order rule separately in IMP-35-web4.log.|
+|029|Pass|API-03-SR017.log UL-19 agent and Team binding, in-time choices, no auto switch, settings change and routing off. At ~20 s after failure, read waited 60021 ms for history with card still asking; reopened picker returned the late AGY choice. API-03-studio.log UL-30 settings and continuation, IMP-34-srv4.log read before state exists.|
+|030|Pass|API-05-settle.log: sentinel for held listener, no router requests or proposal frames. Initial ASKING with 59766 ms left; exactly one further read on desktop at +62770 ms and phone at +62769 ms. READY at the same base 1797448333864000, GPT E2E history, no router line or countdown. IMP-35-web4.log: remount, no repeat, newer state cancels timer. Normal release in SW-proposal remains event-driven.|
+
+### Durable regression changes for proportional review
+
+Use the test-only diff d3474a7b99..68e3808e98 (commits 9ed50d9f91, 2c2608a91a, c9fb71d829, 1c1928b67b, f62fbeabab, 3b759c0392, 68e3808e98). The following A/M list is exhaustive for these changes. No deleted suites. API-01/02 own gated live and stored-launch tests, API-03/04 the server and CLI fixtures, API-05 connected probes and the child-only hold. TESTING.md in a4d8cdb826 adds the relevant icon check (F-314-03), not a runtime change.
+
+```text
+A	autobyteus-server-ts/tests/e2e/model-routing/blocked-router-live.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/model-routing/model-routing-delegation.e2e.test.ts
+A	autobyteus-server-ts/tests/e2e/model-routing/stored-router-launch.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts
+M	autobyteus-server-ts/tests/e2e/run-events/usage-limit-switch-peer-run.e2e.test.ts
+M	autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs
+M	autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs
+A	autobyteus-web/tests/e2e/fixtures/hold-usage-limit-listener.mjs
+M	autobyteus-web/tests/e2e/fixtures/switch-settings-model.mjs
+M	autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs
+M	autobyteus-web/tests/e2e/phone/mobile-delegation-card-cases.mjs
+M	autobyteus-web/tests/e2e/settings/switch-settings-cases.mjs
+```
+
+### Confidence and remaining scope
+
+Broader validation **Required**: repository tests by themselves could not prove connected reloads, peer identity, stale responses, monotonic settling or package completeness. Ran the E4 built nodes, connected browser pair and isolated fresh ARM64 build above rather than relying on component previews. The figures below are judgments of validation confidence, not percentages of passing tests.
+
+|Category|Repository|After broader validation|Evidence and remaining limit|
+|---|---:|---:|---|
+|Requirements and acceptance criteria|95%|97%|All applicable outcomes covered; real-account chain conditional and not observed (D-25).|
+|Changed boundary|95%|98%|Actual request records, GraphQL and strict socket payloads, SDK and renderer agree; listener explicitly withheld in one case.|
+|Cross-boundary integration|95%|98%|Paired nodes, member identities, real processes, two screens. Local links and synthetic provider timing, not an external relay.|
+|Environment and identity|95%|97%|Private homes, normal session pairing and frozen fresh build, one host and controlled catalogs.|
+|Failure, lifecycle and recovery|95%|98%|Provider failure vs silence, restart bases, PID and handover, deadlines, cancellation, stale reads and missing listener exercised. No backward system-clock experiment.|
+|User surfaces|90%|97%|Real desktop browser and production mobile layout covered the duplicate-read and icon fixes, as well as EN/zh-CN. Not physical hardware or an interactive native shell UX check.|
+|Durable regressions|98%|98%|14 files keep assertions at process, protocol and rendering boundaries. Some probes require opt-in fixtures or a long wall-clock window.|
+|Arithmetic mean|94.7%|97.6%|663/7 and 683/7. No category below 90%.|
+
+The most useful further evidence would be a naturally blocked eligible account, not more scripted variants. No user-only check is needed for this decision. By design, a failed settling read or one still returning ASKING does not start polling; the client needs an event or reopening. Clock reversal across restart is unsupported. FU-005 tracks the separate lifecycle issue; simultaneous started/failed delivery in a single source batch is not established on supported runtimes. D-26 completed here, superseding Pending. Signing, notarization and other platforms Not Tested (no release credentials or other approved host needed for this local gate).
+
+### Compatibility and cleanup
+
+No legacy runtime reader, dual write or compatibility branch needed. The retired stores are discarded at startup (AC-008/024); old launch-source data remains directly usable (AC-025). Disposable roots only. Browser/server cleanup recorded in the probes; the last Vitest workers exited. Restored prior desktop output, took only validation-generated mobile and application build outputs out of the worktree. Private clone, build products, raw scripted receipts and temporary homes are disposable after the evidence commit. No shared clean/reset or change to the user's app.
+
+### Latest authoritative result
+
+**Pass — API-REV-004, 97.6%; broader Required and completed.** Large / High, reviewed route. No outstanding in-scope defect or pending packaging gate. AC-021 conditional Not Tested; no accepted unverified risk substituted for a failed check. Request proportional test-code review of the 14 paths above. No merge, release or deployment.

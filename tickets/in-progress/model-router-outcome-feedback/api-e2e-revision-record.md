@@ -11,3 +11,9 @@ Large / High IR-001 unchanged, tests 2c2608a91a and c9fb71d829. Prior API-REV-00
 ## API-REV-003 — SR-015, IR-002 CRR-004
 
 Large / High. Prior API-REV-002 Fail 82.1%. CRR-003 Design Impact F-314-02 → deeecc976c, handoff 01b24e3bd9. Rebuilt and rechecked UL-33 first, resolved; repeated native failure trace API-03-recheck.log. New test commits 1c1928b67b, f62fbeabab, 3b759c0392. **Fail 84.3%**, broader Required partial. F-314-03 missing icons (AC-016/026, API-06-icons.log, API-05-decisions.log, API-05-cards.log); F-314-04 same Team card duplicate reads (AC-026/027, API-05-cards.log sw2). Preliminary Local Fix (implementation engineer) for both; focused failure-origin review requested. Recheck both before remaining cases in execution report. UL-19 post-correction unverified after Mac reboot, D-25/26 unchanged.
+
+## API-REV-004 — IR-003/004, SR-016/017, D-27
+
+Large / High. Prior API-REV-003 Fail 84.3%. CRR-005 Local Fix → IR-003 da9131d8f2 CRR-006. F-314-03/04 rechecked first and resolved (API-05-card-recheck.log). Paused during implementation; invalidated mixed artifacts. Resumed after CRR-007 on 28a6f9bb97 / 4f5cc32e95 with new tests 68e3808e98. Repeated the connected checks on the rebuilt contracts, Studio and mobile. Passed held listener AC-030, restart bases, UL-19, queue windows, peers, demo and D-26 unsigned fresh ARM64 package including Prisma and terminal. F-314-02 still resolved. AC-021 Not Tested per D-25, FU-004. TESTING.md icon gate a4d8cdb826.
+
+**Pass 97.6%** from repository 94.7%; broader Required, completed. See execution report API-REV-004 Cases and Acceptance-Criteria Proof for receipts and limitations. Proportional review requested of the cumulative 14 durable test/fixture changes. No merge or release.

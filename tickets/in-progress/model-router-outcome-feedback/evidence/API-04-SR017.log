@@ -1,0 +1,23 @@
+API-04 studio 4f5cc32e95 with probes at 68e3808e98. Same clean profile as API-01-live.log. Synthesized CLIs, two actual linked hosts for RC.
+clean RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND="$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs" nice -n 15 pnpm -C autobyteus-server-ts exec vitest run <path> --no-watch --maxWorkers=1 -t <filter>
+
+mr6 | MR-0[239]
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (10 tests | 7 skipped) 91103ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  5693ms
+     ✓ MR-03 an unusable answer goes back to the router and its correction is used; a silent router gives the inherited launch with the router-failure note within the bound (AC-004)  59534ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  23612ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 7 skipped (10)
+   Start at  20:24:54
+   Duration  102.05s (transform 7.64s, setup 121ms, import 10.33s, tests 91.10s, environment 0ms)
+
+rc3 | RC-(03|40|41|771B)
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 66 skipped) 100507ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API  10181ms
+     ✓ RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result notes, the link); only beta records the two requests  3881ms
+     ✓ RC-41 autobyteus-32 QR-001/AC-005: a slow router answer within the bound starts the copy (past the former 20 s request bound); a router that does not answer is refused MODEL_ROUTER_FAILED within the 50 s start bound, nothing started  79104ms
+     ✓ RC-771B W13: one peer proposal for two uncovered members, Start applies both and retains the third member's default  2308ms
+ Test Files  1 passed (1)
+      Tests  4 passed | 66 skipped (70)
+   Start at  20:26:36
+   Duration  101.54s (transform 372ms, setup 129ms, import 416ms, tests 100.51s, environment 0ms)
