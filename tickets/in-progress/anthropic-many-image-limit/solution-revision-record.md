@@ -15,8 +15,15 @@ The current requirements, investigation notes, design spec and supplements are a
 | SR-007 | Evidence | The founder's live OpenAI test: key imported into the container's test vault by him; probe PASS (`evidence/API-09A.log`) | N/A | Approved | Approved | AC-009, DEC-013 | DEC-013's untested scope closed by live evidence; the Mac path cancelled |
 | SR-008 | Evidence (record) | Delivery DR-001: base refresh to origin/personal d14d61cc60 conflicted in `docs/design-cases.md` (autobyteus-314 added Cases 57–59) | N/A | Approved | Approved | none | Our AR-002 case renumbered to Case 60 with its old number named; design spec reference updated; no requirement or design change |
 | SR-009 | Requirements (user decision) | The founder in my conversation, 2026-12-16: "This ticket needs to do a beta release, okay? Add this in the requirement." | N/A | Approved | Approved | DEC-009, REQ-012, AC-014, Non-Goals | A beta release is now in scope (next unused beta per RELEASE.md); no design change |
+| SR-010 | Requirements (user decision) | The founder in my conversation, 2026-12-16: "there's no need to release just finalize the tickets … another agent team … will do the release after you finalize" | N/A | Approved (SR-009) | Approved | DEC-009; REQ-012 and AC-014 removed; Non-Goals | No release; finalize only |
 
 ## Revision Entries
+
+### SR-010 — The founder withdraws the beta release
+
+- Trigger: the founder, 2026-12-16, in my conversation: "wait a moment there's no need to release just finalize the tickets yeah finalize the reason is that there's another agent team which is will do the release after you finalize".
+- Change: DEC-009 back to no release (finalize only); REQ-012 and AC-014 (SR-009) removed; Non-Goals: a release.
+- Approval: the founder. No design or source change.
 
 ### SR-009 — The founder asks for a beta release
 
