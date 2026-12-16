@@ -69,7 +69,7 @@ async function checkList(list, menuBox) {
   return { bounds, names, scrollTop }
 }
 
-async function checkWidth(page, member, shot, width, height) {
+async function checkWidth(page, member, shot, kinds, width, height) {
   await page.setViewportSize({ width, height })
   const item = id => page.locator(sel(id))
   const right = item('workspace-right-panel')
@@ -81,6 +81,8 @@ async function checkWidth(page, member, shot, width, height) {
   assert(runs[2] <= center[0] && center[2] <= activity[0], 'both docks flank the center')
   for (const panel of [runs, center, activity]) inside(panel, [0, 0, width, height], 'panel')
   assert.equal(await member.getAttribute('aria-selected'), 'true')
+  await item('workspace-center-pane').getByRole('heading', { name: /^(Team|Agent) Configuration$/ }).waitFor()
+  assert.equal(await item('run-subject-name').innerText(), 'worker')
   assert.equal(await item('run-subject-status').getAttribute('data-status'), 'stopped')
   assert.equal(await item('run-settings-switch-agent').getAttribute('aria-pressed'), 'true')
   const trigger = item('existing-run-subject-card').locator(sel('chat-model-trigger'))
@@ -93,6 +95,8 @@ async function checkWidth(page, member, shot, width, height) {
   assert.equal(await save.count(), 0)
   const before = await trigger.getAttribute('title')
   await trigger.click()
+  // Runtime checks finish independently. Measure once every row the node offers is present.
+  for (const kind of kinds) await menu.locator(sel(`chat-runtime-${kind}`)).waitFor()
   await runtime.hover()
   assert.equal(await item('chat-model-submenu').count(), 0)
   const runtimes = await box(menu)
@@ -117,6 +121,8 @@ async function checkWidth(page, member, shot, width, height) {
   const title = await trigger.getAttribute('title')
   assert.notEqual(title, before)
   assert.equal(title, options.names.at(-1).text + ' · Codex App Server')
+  const chip = (await trigger.innerText()).replace(/\s+/g, ' ')
+  assert(chip.includes(options.names.at(-1).text) && chip.includes('Codex App Server'))
   await capture('choice')
 
   const unchanged = async () => {
@@ -147,16 +153,21 @@ async function checkWidth(page, member, shot, width, height) {
   await page.keyboard.press('Escape')
   await unchanged()
   assert(await trigger.evaluate(el => el === document.activeElement))
-  return { width, height, runs, center, activity, runtimes, drilled, options, before, title,
+  return { width, height, runs, center, activity, runtimes, drilled, options, before, title, chip,
     saveEnabled: true, draftPreserved: ['Back/Escape', 'outside', 'Right/Down/Left/Escape'] }
 }
 
-export async function checkSettingsMenu(page, teamRunId, shot) {
+export async function checkSettingsMenu(page, teamRunId, shot, gql) {
+  const { runtimeAvailabilityKinds: kinds } = await gql('query { runtimeAvailabilityKinds }')
+  const team = page.locator(sel(`workspace-team-row-${teamRunId}`))
+  if (await team.getAttribute('aria-expanded') === 'false') {
+    await team.locator('..').locator(sel('workspace-team-run-disclosure')).click()
+  }
   const member = page.locator(sel(`workspace-team-member-${teamRunId}-/worker`))
   await member.click()
   await page.locator(sel('workspace-header-edit-config')).click()
   await page.locator(sel('existing-run-subject-card')).waitFor()
-  const wide = await checkWidth(page, member, shot, 1440, 900)
+  const wide = await checkWidth(page, member, shot, kinds, 1440, 900)
   await page.locator(sel('existing-run-cancel')).click()
   await page.locator(sel('existing-run-save-bar')).waitFor({ state: 'detached' })
   // Drag the divider as a user would: automatic sizing can yield the right dock at 1024.
@@ -165,6 +176,6 @@ export async function checkSettingsMenu(page, teamRunId, shot) {
   await page.mouse.down()
   await page.mouse.move(x + 82, y + 100, { steps: 8 })
   await page.mouse.up()
-  const compact = await checkWidth(page, member, shot, 1024, 768)
-  return { teamRunId, member: '/worker', status: 'stopped', wide, compact }
+  const compact = await checkWidth(page, member, shot, kinds, 1024, 768)
+  return { teamRunId, kinds, member: '/worker', status: 'stopped', wide, compact }
 }

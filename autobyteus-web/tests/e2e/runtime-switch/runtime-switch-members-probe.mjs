@@ -52,7 +52,8 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`)
   return i !== -1 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : fallback
 }
-const menuCase = arg('cases', '') === 'MENU-863'
+const onlyCases = arg('cases', '').split(',').filter(Boolean)
+const menuCase = onlyCases.includes('MENU-863')
 const outDir = menuCase
   ? prepareOutputDir(probeOutputDir(webDir, 'settings-model-drill-in', arg('output-dir')))
   : path.resolve(webDir, arg('output-dir', 'test-results/runtime-switch-members'))
@@ -65,7 +66,6 @@ const AGY_MODEL = 'gemini-3.8-flash-low'
 const NATIVE = 'autobyteus'
 const hold = process.argv.includes('--hold')
 const attach = arg('attach', '') // development aid: reuse a stack held by `--hold --keep` (its hold.json)
-const onlyCases = arg('cases', '').split(',').filter(Boolean)
 
 const evidence = { startedAt: new Date().toISOString(), steps: [], processes: [], cleanup: [], browserErrors: [] }
 const delay = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -386,7 +386,7 @@ const stoppedTeam = async (ctx) => {
 if (menuCase) defineCase('MENU-863', 'Stopped member: choose a model with Runs and Activity open', async (page, ctx) => {
   const teamRunId = await stoppedTeam(ctx)
   await openTeamRun(page, teamRunId)
-  return checkSettingsMenu(page, teamRunId, shot)
+  return checkSettingsMenu(page, teamRunId, shot, gql)
 })
 
 defineCase('RSM-01', 'Team: switch one member in the stopped Team\'s Settings, message it, reopen the chat', async (page, ctx) => {
