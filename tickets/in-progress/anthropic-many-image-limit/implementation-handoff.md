@@ -62,7 +62,7 @@ Scope Guardrail: **Yes**. No live run or user data touched.
 
 ## Environment / dependencies
 
-Linux aarch64, Node 22.23.5, Corepack pnpm 10.28.2; performance also Node 24.24.0 (desktop Node major, not Electron itself). Package pins `image-size@2.4.0` and `@jimp/{core,js-jpeg,js-png,js-gif,plugin-resize,wasm-webp}@2.3.1` as production deps. No gate change. No provider keys used. Ordinary worktree build, isolated synthetic files. All test/recheck commands below relative to repo root unless noted; each matching log starts with the exact command, code commit, date and environment.
+Linux aarch64, Node 22.23.5, Corepack pnpm 10.28.2; performance also Node 24.24.0 (desktop Node major, not Electron itself). Package pins `image-size@2.4.0` and `@jimp/{core,js-jpeg,js-png,js-gif,plugin-resize,wasm-webp}@2.3.1` as production deps. No gate change. No provider keys used. Ordinary worktree build, isolated synthetic files. Evidence and documents IMP-01..18 committed in 6f3a942ae5; IMP-19 added with the final handoff. All test/recheck commands below relative to repo root unless noted; each matching log starts with the exact command, code commit, date and environment.
 
 ## Checks Run
 
@@ -86,6 +86,7 @@ Linux aarch64, Node 22.23.5, Corepack pnpm 10.28.2; performance also Node 24.24.
 | IMP-16 | TypeScript compiler API, package tsconfig with unused checks (script in log) | f5819f7748 | whole touched source files and changed test lines | Pass | IMP-16-scoped-types.log: 31 files, 0 errors |
 | IMP-17 | Core Vitest assembly, pinned media, loop, summary, request, restore, continuation and manifest checks after test-only field cleanup | f5819f7748 | AC-001/003..009, DS-005 | Pass; gated skips | IMP-17-assembly.log: 24 files, 202 passed, 5 skipped; overlaps earlier focused sets |
 | IMP-18 | `pnpm -C autobyteus-ts build` then catalog/licensing/hygiene as IMP-15 | f5819f7748 | final library, production deps and repo | Pass | IMP-18-final-build.log: runtime deps OK; 3658 test files; licensing consistent, hygiene passed |
+| IMP-19 | `pnpm check:module-cycles --ticket` | 6f3a942ae5 vs target/merge-base origin/personal 5063272bc2 | SR-004 leaf boundary | Pass | IMP-19-cycles.log: depth 3 pairs in core unchanged at 46; `review: no finding`; no warnings. No project imports outside image-fit from the leaf |
 
 **QR-001 and AC-010 (IMP-09).** Cold sanitizer time on a synthetic 4032×3024 JPEG including worker start, Node 22/24: 1454.2 / 1450.4 ms. Output 2576×1932 JPEG. The S1 first-request image set from the red snapshot plus image 31, all 31 over 2576 px: cold 9349.7 / 9860.7 ms, all within limits. Five warm repeats added a median 9.9 / 2.5 ms to sanitization vs no limits (photo alone +0.3 / +0.3); including rendering, median totals decreased (no second file read). Exactly 31 reductions total over cold + five warm history requests, with SHA-256 digest `3fc072333bc6…` stable across fresh processes. GIF, WASM WebP and 2000² noise PNG also produced valid bounded images. Times exclude network and model; scoped package check uses deployed dist modules, not an HTTP endpoint.
 
