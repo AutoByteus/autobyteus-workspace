@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-003`
-- Approved requirements baseline: `requirements-doc.md` at SR-003. SR-001 and SR-003 approved by the Solution Designer within the Task's direction (user informed in my conversation, 2026-12-16); SR-002: the founder's own decision "let's just do the shrink. Do not do automatic compact" (2026-12-16).
+- Current solution revision ID: `SR-004` (revision after ARCH-REV-001: AR-001..AR-003 resolved, residual suggestions adopted)
+- Approved requirements baseline: `requirements-doc.md` at SR-004. SR-001, SR-003 and SR-004 approved by the Solution Designer within the Task's direction (user informed in my conversation, 2026-12-16); SR-002: the founder's own decision "let's just do the shrink. Do not do automatic compact" (2026-12-16).
 - Behavior-defining supplements: none.
 - User approval of the design, when the direction requires it: `Not required` (the Task: "Decide the design yourselves").
 - Design status: `Ready`
@@ -41,6 +41,8 @@ The structure is healthy: the sanitizer is the one owner of "the provider-facing
 | AF-013, AF-014 | packaging scripts | Regular dependencies ship to every platform; WebAssembly already ships; no prune touches the candidates | No packaging change | Proven on the built server by AC-010 |
 | AF-015 | timing | Content hash 12 ms per 14 MB | Cache key: file identity for local files, content hash otherwise | — |
 | AF-016 | `media-file-kind.ts` | Local images are the four formats Claude accepts | The reducer decodes exactly these four | — |
+| AF-018 | `evidence/unreadable-image-probe-base.json` | Bytes that are not an image (HTML under `.jpg`): 400 "Could not process image"; readable header with damaged or truncated data: accepted | Unidentifiable bytes → omitted (UC-013); within-limit images are not fully decoded | — |
+| AF-019 | ARCH-REV-001 AR-002 (module-cycles checker on simulated imports) | The limits type in `llm/` makes `image-fit` join the existing depth-3 cyclic group; declared in `llm/utils/image-fit/` it reports no finding | The type lives with the fitter that applies it | Re-run the checker on the real imports |
 
 ## Intended Change
 
@@ -48,7 +50,7 @@ A Claude model declares its image send limits (2576 px longer side, 5 MB base64)
 
 ## Change Scope (Mandatory)
 
-- In scope: UC-001, UC-002, UC-003, UC-004, UC-008, UC-012, keeping UC-005..UC-007, UC-009..UC-011 unchanged. Areas: `autobyteus-ts/src/llm` (model field, Claude rows, sanitizer, new `utils/image-fit/` folder, Anthropic renderer), `autobyteus-ts/src/agent` (the two sanitizer callers), `autobyteus-ts/package.json` dependencies, `autobyteus-ts` tests; docs that describe the sanitizer: `autobyteus-ts/docs/llm_module_design.md` § 4.1.1 (its sentence "bounded media diagnostics are returned with the request package" becomes wrong when `mediaDiagnostics` is removed; add the preparation of images within a model's send limits) and `autobyteus-ts/docs/llm_module_design_nodejs.md` § 6.1 (same addition); `autobyteus-ts/docs/provider_model_catalogs.md:13` (add `image-send-limits.ts` and `image-fit/` to the media row).
+- In scope: UC-001, UC-002, UC-003, UC-004, UC-008, UC-012, UC-013, keeping UC-005..UC-007, UC-009..UC-011 unchanged. Areas: `autobyteus-ts/src/llm` (model field, Claude rows and their limits value, sanitizer, new `utils/image-fit/` folder holding the limits type, Anthropic renderer), `autobyteus-ts/src/agent` (the two sanitizer callers), `autobyteus-ts/package.json` dependencies, `autobyteus-ts` tests; docs that describe the sanitizer: `autobyteus-ts/docs/llm_module_design.md` § 4.1.1 (its sentence "bounded media diagnostics are returned with the request package" becomes wrong when `mediaDiagnostics` is removed; add the preparation of images within a model's send limits) and `autobyteus-ts/docs/llm_module_design_nodejs.md` § 6.1 (same addition); `autobyteus-ts/docs/provider_model_catalogs.md:13` (add `image-fit/` to the media row); `GLOSSARY.md` (AR-003): add **Send limits**, **Prepared image** and **Reduced copy** as defined under Terminology, in a short section for the native runtime's model requests. `docs/design-cases.md`: Case 57 (AR-002), written by the Solution Designer in SR-004.
 - Derived consumers: the outbound copy is read by the provider stream and the token estimate (AF-007); the estimate counts images, so no decision is needed. No stored or shared structure changes.
 - Deliberately left alone: stored history, pinned media and `working_context_media` (REQ-003); intake (`read_file`, attachments, 102's pinning); other renderers and providers (REQ-007); compaction's planning and its transcript path; 102's binding recovery and 90's size-refusal compaction (reused as they are); `autobyteus-server-ts` and the packaging scripts (no change needed, AF-013); the double read of images per request outside Claude (existing cost, not this ticket).
 - Follow-ups: FU-001 (total request size), FU-002 (other providers' limits), FU-003 (automatic compaction on an image-size refusal, the founder's conditional next ticket).
@@ -69,9 +71,10 @@ A Claude model declares its image send limits (2576 px longer side, 5 MB base64)
 | UC-005 | Passing through | Sent with the original bytes | Sent with the original bytes as a data URI with the same type; the rendered block is identical | DS-001 |
 | UC-006 | Passing through | 102 REQ-003 | Unchanged; the first prepared request may trigger 102's one-time recovery | DS-001 |
 | UC-007 | Passing through | No preparation | Models without `imageSendLimits` (every non-Claude row): the sanitizer keeps the source as today | DS-001 |
-| UC-008 | Changed | Sent and refused | Prepare fails (header over 64 MP, undecodable, unknown type) → omitted with "invalid" | DS-003 |
+| UC-008 | Changed | Sent and refused | Prepare fails for an oversized image (header over 64 MP, undecodable) → omitted with "invalid" | DS-003 |
 | UC-009..UC-011 | Passing through | 102, 90; 25 MB and capability checks | Unchanged; the 25 MB and capability checks run before preparation | DS-001 |
 | UC-012 | Changed | Labelled by name or JPEG → 400 (AF-004) | Labelled from the bytes | DS-001, DS-003 |
+| UC-013 | Changed | Sent as `image/jpeg` → 400 "Could not process image" (AF-018) | Header not JPEG/PNG/GIF/WebP → omitted with "invalid" | DS-003 |
 
 ## Relevant Supplemental Task Artifacts
 
@@ -121,7 +124,7 @@ Validated by the prototypes: AF-009/AF-010 (reduce, deterministic, byte cap) and
 | DS-002 | Primary End-to-End | UC-004 | - | Compaction's cached summary attempt | Anthropic API accepts the summary request | `LlmPhaseSummaryPort` | Compaction must not fail on the same images |
 | DS-003 | Bounded Local | UC-001, 002, 004, 008, 012 | DS-001 and DS-002 at "outbound copy built" (`sanitizeMediaInputMessages`) | One kept image | Prepared data URI, or omission | `ImageFitter` | Preparation, cache and worker |
 
-**Area:** `llm/models.ts`, `llm/anthropic-supported-model-definitions.ts`, `llm/image-send-limits.ts` (new), `llm/utils/media-input-sanitizer.ts`, `llm/utils/image-fit/*` (new), `llm/utils/media-payload-formatter.ts`, `llm/prompt-renderers/anthropic-prompt-renderer.ts`, `llm/api/anthropic-llm.ts`, `agent/llm-request-assembler.ts`, `agent/loop/llm-phase.ts`, `agent/loop/llm-phase-summary-port.ts`, `memory/compaction/compaction-summarizer.ts` (read only).
+**Area:** `llm/models.ts`, `llm/anthropic-supported-model-definitions.ts`, `llm/utils/image-fit/image-send-limits.ts` (new), `llm/utils/media-input-sanitizer.ts`, `llm/utils/image-fit/*` (new), `llm/utils/media-payload-formatter.ts`, `llm/prompt-renderers/anthropic-prompt-renderer.ts`, `llm/api/anthropic-llm.ts`, `agent/llm-request-assembler.ts`, `agent/loop/llm-phase.ts`, `agent/loop/llm-phase-summary-port.ts`, `memory/compaction/compaction-summarizer.ts` (read only).
 
 ## Primary Execution Spine(s)
 
@@ -135,7 +138,7 @@ N/A: no new event. Diagnostics stay as today (`console.warn('[media-input] …')
 ## Bounded Local / Internal Spines (If Applicable)
 
 - DS-003, attached at DS-001/DS-002 "outbound copy built" (`sanitizeMediaInputMessages`):
-  `kept image source` → base64 (existing `mediaSourceToBase64`) → `ImageFitter.prepare(source, base64, limits)` → header read (`image-size` on a decoded prefix, then on the whole bytes if needed) → [type unknown or not JPEG/PNG/GIF/WebP → `invalid`] → [within limits → `data:<type>;base64,<same payload>`] → [over limits: pixels over 64 MP → `invalid`; else cache lookup → hit: cached reduced copy; miss: in-flight lookup → worker job (queue of one at a time) → decode (EXIF orientation applied) → resize to fit `maxLongEdgePx` → encode (PNG stays PNG; otherwise, or PNG over the byte cap, JPEG q85, alpha flattened on white) → while over `maxBase64Bytes`: scale by `√(cap/size) × 0.95` from the decoded original and encode again → result] → cache store (LRU by bytes) → data URI.
+  `kept image source` → base64 (existing `mediaSourceToBase64`) → `ImageFitter.prepare(source, base64, limits)` → header read (`image-size` on a decoded prefix, then on the whole bytes if needed) → [type unknown or not JPEG/PNG/GIF/WebP → `invalid` (UC-013)] → [within limits → `data:<type>;base64,<same payload>`] → [over limits: pixels over 64 MP → `invalid`; else cache lookup (a cached refusal is returned as `invalid` without a new job) → hit: cached reduced copy; miss: in-flight lookup → worker job (queue of one at a time) → decode (EXIF orientation applied) → resize to fit `maxLongEdgePx` → encode (PNG stays PNG; otherwise, or PNG over the byte cap, JPEG q85, alpha flattened on white) → while over `maxBase64Bytes`: scale by `√(cap/size) × 0.95` from the decoded original and encode again → result] → cache store (LRU by bytes; a decode refusal is stored too, a worker crash is not) → data URI.
 - Why it matters: it is the whole fix; determinism (REQ-004) and the once-per-process bound (QR-001) live here.
 
 ## Spine Narratives (Mandatory)
@@ -153,20 +156,20 @@ N/A: no new event. Diagnostics stay as today (`console.warn('[media-input] …')
 ## Ownership Map
 
 ```text
-llm/image-send-limits.ts (planned)
-- Decides: nothing; the type ImageSendLimits { maxLongEdgePx, maxBase64Bytes } and the Claude value
-  CLAUDE_IMAGE_SEND_LIMITS = { 2576, 5 * 1024 * 1024 } with its sources (vision docs, probes A-H)
+llm/utils/image-fit/image-send-limits.ts (planned; AR-002: with the fitter that applies it)
+- Decides: nothing; the type ImageSendLimits { maxLongEdgePx, maxBase64Bytes }
 - Holds or writes: none
-- Used by: Claude rows (declare), sanitizer and fitter (read)
-- Does not own: applying the limits (ImageFitter)
+- Used by: models.ts (field type), Claude rows (declare), sanitizer and fitter (read)
+- Does not own: applying the limits (ImageFitter); the Claude value (Claude rows)
 
 llm/models.ts LLMModel (existing, modified)
 - Now:   holds multimodalCapabilities and other model facts (models.ts:120-160)
 - After: also holds readonly imageSendLimits: ImageSendLimits | null (from LLMModelOptions.imageSendLimits, default null)
 
 llm/anthropic-supported-model-definitions.ts (existing, modified)
-- After: every Claude row declares imageSendLimits: CLAUDE_IMAGE_SEND_LIMITS (one place: the exported array maps
-  its rows through one helper, so a new row cannot forget it)
+- After: holds CLAUDE_IMAGE_SEND_LIMITS = { maxLongEdgePx: 2576, maxBase64Bytes: 5 * 1024 * 1024 } with its sources
+  (vision docs 2026-12-16, probes A-H; 2576 = native resolution; 5 MB = valid on every Claude platform), and every
+  Claude row declares it (one place: the exported array maps its rows through one helper, so a new row cannot forget it)
 
 llm/utils/media-input-sanitizer.ts (existing, modified)
 - Now:   Decides: which media of a request copy are kept (capability, 25 MB, non-empty image) (l.85-110)
@@ -178,8 +181,8 @@ llm/utils/media-input-sanitizer.ts (existing, modified)
 
 llm/utils/image-fit/image-fitter.ts (planned)
 - Decides: within limits or not (header), the cache key, whether to reduce, refusal reasons
-- Holds: LRU cache of reduced copies (≤ 128 MB of base64), in-flight jobs by key
-- Creates/Starts: one worker thread, lazily; unref'd; stopped after 60 s idle
+- Holds: LRU cache of reduced copies and of decode refusals (≤ 128 MB of base64), in-flight jobs by key
+- Creates/Starts: one worker thread, lazily; ref'd while a job is in flight, unref'd when idle; stopped after 60 s idle
 - Used by: DS-003
 - Does not own: decode/resize/encode (worker); which images are kept (sanitizer); the limits' values (model)
 
@@ -223,7 +226,7 @@ None added. `sanitizeMediaInputMessages` stays the one entry for outbound media.
 
 | Node / Subject | Name | Natural? | Same Meaning Everywhere? | Drift Risk | Action |
 | --- | --- | --- | --- | --- | --- |
-| Model limit | `imageSendLimits` / `ImageSendLimits` | Yes | Yes (requirements say "send limits") | Low | — |
+| Model limit | `imageSendLimits` / `ImageSendLimits` | Yes | Yes (requirements say "send limits"; added to `GLOSSARY.md`, AR-003) | Low | — |
 | Fitting owner | `ImageFitter`, `prepare()` | Yes | Yes | Low | — |
 | Claude value | `CLAUDE_IMAGE_SEND_LIMITS` | Yes | Yes | Low | — |
 
@@ -253,17 +256,28 @@ Pass 2: nothing new.
 
 ## Dependency Rules
 
-| From | To | Used By | Rule |
-| --- | --- | --- | --- |
-| `agent/llm-request-assembler.ts` | `llm/utils/media-input-sanitizer.ts` | DS-001 | Allowed (kept) |
-| `agent/loop/llm-phase-summary-port.ts` | `llm/utils/media-input-sanitizer.ts` | DS-002 | Allowed (kept) |
-| `llm/utils/media-input-sanitizer.ts` | `llm/utils/image-fit/image-fitter.ts` | DS-003 | Allowed (new) |
-| `llm/utils/image-fit/image-fitter.ts` | `image-size`, `node:worker_threads`, `node:crypto` | DS-003 | Allowed (new) |
-| `llm/utils/image-fit/image-fit-worker.ts` | `@jimp/core`, `@jimp/js-jpeg`, `@jimp/js-png`, `@jimp/js-gif`, `@jimp/plugin-resize`, `@jimp/wasm-webp`, `node:worker_threads` | DS-003 | Allowed (new); type-only imports of siblings only (Node type stripping, AF-012/AF-017) |
-| `llm/models.ts`, `llm/anthropic-supported-model-definitions.ts` | `llm/image-send-limits.ts` | declare | Allowed (new) |
-| any file other than `image-fitter.ts` | `image-fit-worker.ts` | — | Forbidden |
-| any file outside `llm/utils/image-fit/` | `@jimp/*` | — | Forbidden |
-| renderers, `AnthropicLLM` | `image-fit/*` | — | Forbidden |
+Every planned import of the area (AR-002), existing ones marked "kept". Type-only imports are listed, because the module-cycles checker counts them.
+
+| From | To | Kind | Used By | Rule |
+| --- | --- | --- | --- | --- |
+| `agent/llm-request-assembler.ts` | `llm/utils/media-input-sanitizer.ts` (`sanitizeMediaInputMessages`, type `ModelMediaFacts`) | runtime + type | DS-001 | Allowed (kept edge; new type) |
+| `agent/loop/llm-phase-summary-port.ts` | `llm/utils/media-input-sanitizer.ts` | runtime | DS-002 | Allowed (kept) |
+| `agent/loop/llm-phase.ts` | — (passes `llm.model`, no new import) | — | DS-001 | — |
+| `llm/utils/media-input-sanitizer.ts` | `./messages.js`, `../multimodal-capabilities.js`, `./media-payload-formatter.js`, `node:fs` | runtime/type | DS-001, DS-002 | Allowed (kept) |
+| `llm/utils/media-input-sanitizer.ts` | `./image-fit/image-fitter.js` | runtime | DS-003 | Allowed (new) |
+| `llm/utils/media-input-sanitizer.ts` | `./image-fit/image-send-limits.js` | type | DS-001 input | Allowed (new) |
+| `llm/utils/image-fit/image-fitter.ts` | `./image-send-limits.js` (type), `./image-fit-worker.js` (type-only: job/result messages), `image-size`, `node:worker_threads`, `node:crypto`, `node:path`, `node:url` | runtime/type | DS-003 | Allowed (new) |
+| `llm/utils/image-fit/image-fit-worker.ts` | `./image-send-limits.js` (type-only), `@jimp/core`, `@jimp/js-jpeg`, `@jimp/js-png`, `@jimp/js-gif`, `@jimp/plugin-resize`, `@jimp/wasm-webp`, `node:worker_threads` | runtime/type | DS-003 worker | Allowed (new); no runtime sibling import (Node type stripping, AF-012/AF-017) |
+| `llm/models.ts` | `./utils/image-fit/image-send-limits.js` | type | declare | Allowed (new) |
+| `llm/anthropic-supported-model-definitions.ts` | `./utils/image-fit/image-send-limits.js` | type | declare | Allowed (new) |
+| `llm/prompt-renderers/anthropic-prompt-renderer.ts` | `../utils/media-payload-formatter.js` (`getMimeType`) | runtime | DS-001 render | Allowed (kept) |
+| `llm/utils/media-input-sanitizer.ts` | `llm/models.ts` | — | — | Forbidden: `ModelMediaFacts` is declared structurally in the sanitizer (`{ multimodalCapabilities, imageSendLimits }`), which `LLMModel` satisfies, so no edge to `models.ts` (AR-002) |
+| `llm/utils/image-fit/*` | any `llm/` or `agent/` module outside `image-fit/` | — | — | Forbidden (keeps the folder out of the depth-3 cyclic group, AF-019) |
+| any file other than `image-fitter.ts` | `image-fit-worker.ts` | — | — | Forbidden |
+| any file outside `llm/utils/image-fit/` | `@jimp/*`, `image-size` | — | — | Forbidden |
+| renderers, `AnthropicLLM` | `image-fit/*` | — | — | Forbidden |
+
+Verification: `pnpm check:module-cycles` (root script, `scripts/module-cycles/check.mjs`) on the implementation; `image-fit` must not join a cyclic group.
 
 | Contract | Owner: Path | Files That Import It | Spine And Step |
 | --- | --- | --- | --- |
@@ -275,8 +289,8 @@ Collaborators: the sanitizer receives the model's media facts as a required argu
 
 | Interface | Subject | Responsibility | Identity Shape | Notes |
 | --- | --- | --- | --- | --- |
-| `sanitizeMediaInputMessages(messages, model: ModelMediaFacts)` where `ModelMediaFacts = Pick<LLMModel, 'multimodalCapabilities' \| 'imageSendLimits'>` | outbound copy | as today, plus preparation | the model's facts | Callers pass `llm.model` |
-| `ImageFitter.prepare(source, base64, limits)` → `{ ok: true, dataUri } \| { ok: false, reason }` | one image | prepared data URI or refusal | `source` (for the file key), `base64` | Adds the cache, the worker and the header rule; not a forwarder |
+| `sanitizeMediaInputMessages(messages, model: ModelMediaFacts)` where `ModelMediaFacts = { multimodalCapabilities: MultimodalCapabilities; imageSendLimits: ImageSendLimits \| null }` (structural; `LLMModel` satisfies it) | outbound copy | as today, plus preparation | the model's facts | Callers pass `llm.model` |
+| `ImageFitter.prepare({ base64, fileIdentity, limits })` → `{ ok: true, dataUri } \| { ok: false, reason }` | one image | prepared data URI or refusal | `fileIdentity` = `{ absolutePath, size, mtimeMs }` from the sanitizer's own `stat` made before the read, or `null` for non-file sources; `base64` | Adds the cache, the worker and the header rule; not a forwarder |
 | worker `postMessage(job)` / `message(result)` | one image's pixels | reduce | job id | Internal |
 
 ## Interface Boundary Check
@@ -303,7 +317,7 @@ See Final File Responsibility Mapping; the draft did not change after the overla
 
 | Repeated Structure | Shared File | Owner | Why Shared | Redundant Removed? | Overlap Removed? | Must Not Become |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ImageSendLimits` | `llm/image-send-limits.ts` | `llm` | Declared by rows, read by sanitizer and fitter | Yes | Yes | A place for other providers' rules without a measured need |
+| `ImageSendLimits` | `llm/utils/image-fit/image-send-limits.ts` | `llm/utils/image-fit` | Declared by rows, read by sanitizer and fitter | Yes | Yes | A place for other providers' rules without a measured need |
 
 ## Shared Structure Tightness Check
 
@@ -315,7 +329,7 @@ See Final File Responsibility Mapping; the draft did not change after the overla
 
 | File | Area | Owner / Boundary | Concern | Why One File | Reuses Shared Structure? |
 | --- | --- | --- | --- | --- | --- |
-| `llm/image-send-limits.ts` | model facts | type + Claude value | limits | One small fact | — |
+| `llm/utils/image-fit/image-send-limits.ts` | image-fit | type | limits | One small type | — |
 | `llm/utils/image-fit/image-fitter.ts` | image-fit | `ImageFitter` + module instance | header rule, cache, in-flight, worker lifecycle | One owner of one image's preparation | `ImageSendLimits` |
 | `llm/utils/image-fit/image-fit-worker.ts` | image-fit | worker entry | decode/resize/encode, ladder | Must be its own file (worker entry, self-contained) | message types |
 
@@ -328,9 +342,9 @@ See Final File Responsibility Mapping; the draft did not change after the overla
 
 | Path | Kind | Change | Owner / Boundary | Responsibility | Why Here | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `autobyteus-ts/src/llm/image-send-limits.ts` | File | Add | model facts | `ImageSendLimits`, `CLAUDE_IMAGE_SEND_LIMITS` (doc comment: vision docs 2026-12-16, probes A–H, 2576 = native resolution, 5 MB = valid on every Claude platform) | Beside `multimodal-capabilities.ts` | Logic | — |
+| `autobyteus-ts/src/llm/utils/image-fit/image-send-limits.ts` | File | Add | image-fit | `ImageSendLimits` type | With its applier (AR-002) | Values, logic | — |
 | `autobyteus-ts/src/llm/models.ts` | File | Modify | `LLMModel` | `imageSendLimits` option and readonly field (default `null`) | Model facts live here | — | — |
-| `autobyteus-ts/src/llm/anthropic-supported-model-definitions.ts` | File | Modify | Claude rows | every row declares `CLAUDE_IMAGE_SEND_LIMITS`, in one place | Claude facts | — | — |
+| `autobyteus-ts/src/llm/anthropic-supported-model-definitions.ts` | File | Modify | Claude rows | `CLAUDE_IMAGE_SEND_LIMITS` with its sources; every row declares it, in one place | Claude facts | — | — |
 | `autobyteus-ts/src/llm/utils/media-input-sanitizer.ts` | File | Modify | outbound copy | takes `ModelMediaFacts`; prepares images when the model has limits | Existing owner | Pixel code | `MediaInputSanitizer` class and `removedImageCount` removed |
 | `autobyteus-ts/src/llm/utils/image-fit/image-fitter.ts` | File | Add | `ImageFitter` | see Ownership Map | Off-spine capability folder | Decoding on the main thread | — |
 | `autobyteus-ts/src/llm/utils/image-fit/image-fit-worker.ts` | File | Add | worker | see Ownership Map | Same folder | Sibling runtime imports | — |
@@ -388,7 +402,7 @@ N/A.
 
 ## Change / Refactor Sequence
 
-1. Add `image-send-limits.ts`, the `LLMModel` field and the Claude rows.
+1. Add `image-fit/image-send-limits.ts`, the `LLMModel` field, the Claude value and rows.
 2. Add the dependencies (exact versions) and `image-fit/` (worker first, then the fitter); unit tests for the fitter.
 3. Change the sanitizer's input and add preparation; update the two callers and `llm-phase.ts`; remove the dead code; update tests.
 4. Renderer: data-URI type; test.
@@ -407,7 +421,8 @@ N/A.
 
 - R-001 (requirements): the first request after the upgrade on a run whose oversized image was sent full size before changes an earlier message once: one prompt-cache restart, and kept thinking after it may be refused once; 102's recovery strips and resends (AC-005).
 - R-002: platforms. Pure JS + WebAssembly; no native binary; proven on the built server (AC-010); Termux is the same Node code but slower (seconds per photo, once).
-- R-003: a jimp upgrade can change reduced bytes: one cache restart per run after that upgrade. Pin exact versions.
+- R-003: a jimp upgrade, or a different Node zlib (PNG output: a Node upgrade, or a run moved to another node or CPU), can change reduced bytes: one prompt-cache restart and at most one 102 recovery per affected run. Pin exact library versions.
+- R-006: latency. One worker serves the process: after a restart, a run with N oversized images waits about N × 0.2–1.4 s on this host (longer on Termux) before its first request, and other runs' first reductions queue behind it. Stop takes effect after preparation finishes (the sanitizer does not observe the turn's abort signal today); accepted for this ticket, because it happens once per image per process and the provider request itself does observe Stop.
 - R-004: EXIF orientation is applied when reducing, so a reduced photo is upright with no EXIF; the original keeps its EXIF. The model sees the photo as the user does.
 - R-005: an animated GIF over the limits is reduced to a still image of its first frame (the decoder reads one frame). How Claude treats GIF animation was not checked; a GIF within the limits is sent as today.
 
@@ -428,19 +443,20 @@ N/A.
 | UC-011 (25 MB, unsupported kind) | Pass | Those checks run before preparation |
 | UC-012 (mislabelled) | Pass | Header type → data URI type; renderer reads it |
 | Overlap check settled | Pass | Pass 2 found nothing |
-| Every dependency used by a spine step | Pass | Sanitizer→fitter (DS-003), fitter→worker, fitter→image-size, rows→limits |
+| Every dependency used by a spine step | Fixed (AR-002) | The first list left out `image-fitter → limits type` and `sanitizer → models.ts`; the type now lives in `image-fit/`, `ModelMediaFacts` is structural, and every planned import is listed |
+| UC-013 (HTML page under `.jpg`) | Fixed (AR-001) | Requirements said both "sent as today" and "left out"; settled by a probe (AF-018): left out with "invalid"; a readable within-limit header with damaged data is sent unchanged |
 | Change inventory covers the area | Pass | Removals have replacements |
 
 ## Guidance For Implementation
 
 - Reproduction to start from: `probes/stuck-run-probe.ts` (S1; then `AB_ONLY_CONTINUE=1` on a copy of S1's memory folder) — red evidence `evidence/stuck-run-probe-base-red.json`, `evidence/stuck-run-restore-continue-base-red.json`; command in each probe's header (run from `autobyteus-ts`, `AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault`). Also `probes/mislabel-probe.ts` and `probes/provider-rule-probe.ts` cases E, G through the product path.
 - A failing unit test first: the sanitizer with a Claude model and > 20 images, some 3001 px (red on the base: the outbound source is the original path).
-- Header read: decode a base64 prefix (256 KB) and call `image-size`; when it cannot tell, decode the whole payload once. Types accepted: `jpg`, `png`, `gif`, `webp`; others → `invalid`.
+- Header read: decode a base64 prefix (256 KB) and call `image-size`; when it cannot tell, decode the whole payload once. Types accepted: `jpg`, `png`, `gif`, `webp`; anything else, or no readable header → `invalid` (UC-013). A within-limit image is never decoded beyond its header (damaged data is sent unchanged, AF-018).
 - Within limits: `max(w, h) ≤ maxLongEdgePx` and `base64.length ≤ maxBase64Bytes`.
 - Reduction target: `f = maxLongEdgePx / max(w, h)` (only if < 1); `w' = max(1, round(w·f))`, `h' = max(1, round(h·f))`; resize with the default `resize` (fixed mode, never chosen at run time). Encoding: PNG source → PNG; else JPEG quality 85, alpha flattened on white; PNG result over the byte limit → JPEG; while over: `f ← f·√(cap/size)·0.95` from the decoded original, at most 6 steps, then `invalid`. No timestamps, no random input, EXIF not written.
 - Decode bound: header pixels > 64,000,000 → `invalid` without decoding.
-- Worker: sibling file with the module's own extension (`.ts` in tests, `.js` in `dist`), as `embedding-model-runner.ts:26`; it imports only packages and type-only siblings. One job at a time; `unref`; stop after 60 s idle; on `error`/`exit` reject the current and queued jobs and clear the worker so the next job starts a new one.
-- Cache: LRU by base64 length, cap 128 MB; in-flight map so two requests for the same image share one job; failures are not cached.
-- QR-001 evidence: the first reduction time of a 12 MP photo and the added time of a request whose oversized images are cached, in the implementation handoff.
+- Worker: sibling file with the module's own extension (`.ts` in tests, `.js` in `dist`), as `embedding-model-runner.ts:26`; it imports only packages and type-only siblings. One job at a time; `ref` while a job is in flight and `unref` when idle (so a plain Node process such as `stuck-run-probe.ts` does not exit mid-reduction); stop after 60 s idle; on `error`/`exit` reject the current and queued jobs and clear the worker so the next job starts a new one.
+- Cache: LRU by base64 length, cap 128 MB; in-flight map so two requests for the same image share one job. Key: local file → `fileIdentity` from the sanitizer's `stat` made before it reads the bytes (`media-input-sanitizer.ts:70-77`; never a later `stat`) plus the limits; other sources → `sha256(base64)` plus the limits. Deterministic refusals (decode failure, over 64 MP, ladder exhausted) are cached as refusals; a worker crash or exit is not cached.
+- QR-001 evidence: the first reduction time of a 12 MP photo, the added time of a request whose oversized images are cached, and the S1 first request after a restart (R-006), in the implementation handoff.
 - AC-010: show the built server (`pnpm --filter autobyteus-server-ts build` output and the desktop/Docker package contents, or the Docker image) loads the worker and reduces one image; list the new packages and confirm no `.node` file.
 - Docs: update the three paragraphs named in Change Scope; search the rest of `autobyteus-ts/docs` and the server docs for statements about images being sent as stored or labelled by extension, and correct any this change makes wrong (founder, 2026-12-07).

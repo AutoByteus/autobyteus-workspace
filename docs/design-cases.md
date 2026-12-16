@@ -758,3 +758,12 @@ Principle 19 (walk the design against its use cases), Principle 1.
 - **What it missed:** that check is the desktop probing its own node from Windows, and in mirrored WSL Windows cannot reach its own Linux on any address but loopback. The same file already exempted Same Wi-Fi from this self-probe ("a self-probe that can never work"). The way stayed grey on the founder's PC; a tailnet device reached the node fine.
 - **The fix (SR-006):** one shared exception for ways the PC cannot self-probe on its own mirrored node: Tailscale readiness follows the node's own recognition, like Same Wi-Fi's follows its admission. Round 2's tests run the real app on the PC and pair a tailnet device.
 - **Notice it by:** in a walk, every "then X checks/uses Y as for any …" is a step to trace to its code, not a summary. When a nearby case of the same mechanism already has an exception, ask whether the new case meets the same condition. Prove the outcome the user sees (here the screen), not only the layer that changed.
+
+### Case 57: A Type Declared With The Facts Instead Of With The Owner That Applies It (autobyteus-127, ARCH-REV-001 AR-002)
+
+Principle 11 (dependency direction; list every planned edge).
+
+- **The design said (SR-003):** Claude models declare image send limits; the type `ImageSendLimits` and the Claude value live in `llm/image-send-limits.ts`, beside the model facts. The new `llm/utils/image-fit/` folder applies them. The dependency table listed the main edges but left out `image-fitter → llm/image-send-limits` and the sanitizer's type edge to `llm/models.ts`.
+- **What it missed:** the left-out edge made the new folder reach back up into `llm/`, which already sits in a depth-3 cyclic group of `autobyteus-ts`; the architecture reviewer ran the module-cycles checker on a simulation of the planned imports and the group grew from 9 to 10 members. Moving the type down to the folder that applies it: no finding.
+- **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
+- **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.

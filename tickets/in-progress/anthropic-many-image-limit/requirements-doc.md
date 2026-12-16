@@ -3,14 +3,14 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-003
+- Current solution revision ID: SR-004
 - Package identifier: `anthropic-many-image-limit`
 - Request / ticket: Project Task autobyteus-127 (project_f34a9537-07d7-449a-b78f-16368f1aa619)
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), for the founder
 - Requirements owner: Solution Designer (software engineering team run `software_engineering_team_551d8257f3a343f384d36b593db7c8b8`)
 - Date: 2026-12-16
 - Approved by and reference: Solution Designer within the direction (user informed). The Task says "Decide the design yourselves"; no decision below needs the user (DEC-001..DEC-009 are decided; there is no release, DEC-009). Reference: my conversation message of 2026-12-16 announcing the SR-001 approval.
-- Exact approved requirements baseline / solution revision: this document at SR-003 (SR-002: the founder confirmed shrink only; SR-003: UC-012/REQ-010/AC-012 and the 64 MP bound, approved by the Solution Designer within the direction, user informed in my conversation 2026-12-16)
+- Exact approved requirements baseline / solution revision: this document at SR-004 (SR-004: UC-013/REQ-011/AC-013/DEC-012 after ARCH-REV-001 AR-001, approved by the Solution Designer within the direction, user informed; SR-002: the founder confirmed shrink only; SR-003: UC-012/REQ-010/AC-012 and the 64 MP bound, approved by the Solution Designer within the direction, user informed in my conversation 2026-12-16)
 - Behavior-defining supplements and their approved versions: none
 
 ## Problem And Desired Outcome
@@ -44,7 +44,8 @@
 | UC-009 | System | autobyteus-102's intake copy, restore after a restart, the rollback that drops a failed request's input media, the size-refusal compaction (DS-005), the kept-reasoning binding recovery, a runtime switch | Same as current | — | Passing through | 102, 90 behavior | Same as current | Supported |
 | UC-010 | User | The user opens the conversation or the file of an image the agent took in | Sees the original image | — | Passing through | Original | Same as current | Supported |
 | UC-011 | System | Images over 25 MB, or of a kind the model does not accept | Today's diagnostics and omission | — | Passing through | `media-input-sanitizer.ts` | Same as current | Supported |
-| UC-012 | System | A Claude request whose history holds an image whose name or source states another format than its bytes (a JPEG saved as `.png`, a PNG named `.jpg`; any image not from a local path is labelled JPEG today) | The image is labelled with the format its bytes have; the request is accepted | Bytes in a format Claude does not accept: left out with the "invalid" diagnostic (UC-008) | Changed (found in design, SR-003) | 400 "The image was specified using the image/png media type, but the image appears to be a image/jpeg image" on every request (Measured: `probes/mislabel-probe.ts`, both directions) | Labelled from the bytes | Supported Normal Scenario: agents save downloaded images under whatever name the URL had; the Task's class "every request fails because of an image the provider refuses" |
+| UC-012 | System | A Claude request whose history holds an image whose name or source states another format than its bytes (a JPEG saved as `.png`, a PNG named `.jpg`; any image not from a local path is labelled JPEG today) | The image is labelled with the format its bytes have; the request is accepted | Bytes that are not JPEG, PNG, GIF or WebP: left out with the "invalid" diagnostic (UC-013) | Changed (found in design, SR-003) | 400 "The image was specified using the image/png media type, but the image appears to be a image/jpeg image" on every request (Measured: `probes/mislabel-probe.ts`, both directions) | Labelled from the bytes | Supported Normal Scenario: agents save downloaded images under whatever name the URL had; the Task's class "every request fails because of an image the provider refuses" |
+| UC-013 | System | A Claude request whose history holds an "image" whose bytes are not a JPEG, PNG, GIF or WebP at all (an HTML error page an agent saved under a `.jpg` name and took in with `read_file`; any bytes whose header cannot be read) | Left out of the request with the "invalid" diagnostic; the rest is sent and accepted | — | Changed (found in architecture review, SR-004) | 400 "Could not process image" (`media_processing_failed`) on every request (Measured: `evidence/unreadable-image-probe-base.json`) | Left out, as UC-008 | Supported Explicit Edge Scenario: failed downloads saved under image names; `read_file` checks only the extension and that the file is not empty |
 
 ### Rejected Or Unclear Scenarios
 
@@ -53,13 +54,13 @@
 | A request refused for its total size (Anthropic 128 MB) because the history holds very many large images | Unclear | Not observed; a request-level budget needs its own policy (which images to shrink or leave out). The reduction here makes images smaller, which lowers the total | FU-001 with magnitudes |
 | Anthropic lowers its many-image limit below 2576 px in future | Unclear | Not documented; 2576 is the models' own native resolution, so a lower limit would make the models see less than they can. The provider's error would show it at once | A new Task if it happens |
 | Images on the Claude Agent SDK or Codex runtimes | Technically Possible but Unsupported (here) | Their histories are sent by the provider's own client, not by our renderer | — |
-| An image whose header cannot be read at all (dimensions unknown) | Unclear | Today it is sent; we cannot tell whether the provider accepts it | Unchanged: sent as today |
+| A Claude image whose header is readable and within the limits but whose data is damaged or truncated | Out of scope (evidence) | Claude accepts it (Measured: `evidence/unreadable-image-probe-base.json`, a truncated 4032 × 3024 JPEG and a damaged 400 × 300 JPEG both accepted); proving every image fully decodable would decode every image on every request | Sent unchanged, as today |
 
 ## Scope Guardrail (Mandatory)
 
 ### In Scope
 
-UC-001, UC-002, UC-003, UC-004, UC-008, UC-012; keeping UC-005, UC-006, UC-007, UC-009, UC-010, UC-011 unchanged. Correcting project rule-file or doc sentences this change makes wrong (founder, 2026-12-07).
+UC-001, UC-002, UC-003, UC-004, UC-008, UC-012, UC-013; keeping UC-005, UC-006, UC-007, UC-009, UC-010, UC-011 unchanged. Correcting project rule-file or doc sentences this change makes wrong (founder, 2026-12-07).
 
 ### Out Of Scope
 
@@ -104,6 +105,7 @@ None.
 | REQ-007 | Requests to other providers are unchanged. | UC-007 | Must | Their limits differ; no refusal of this kind is documented for them | Web (investigation notes) | DEC-007 |
 | REQ-008 | UC-009, UC-010 and UC-011 behave as today. | UC-009..UC-011 | Must | autobyteus-68 lesson | N/A | Task step 4 |
 | REQ-009 | The reduction works on every platform the server ships on (Desktop macOS and Linux, Docker x64 and arm64, Android Termux). | UC-001..UC-004 | Must | A server that cannot load the fix on one platform would fail there | Design to show | DEC-008 |
+| REQ-011 | An image in a request to a Claude model whose bytes are not recognisable as JPEG, PNG, GIF or WebP is left out of that request with the existing "invalid" diagnostic; the rest of the request is sent. A within-limit image whose header is recognisable is sent unchanged even if its data is damaged (Claude accepts it). | UC-013 | Must | Claude refuses it on every request (measured) | `evidence/unreadable-image-probe-base.json` | DEC-012 |
 | REQ-010 | Every image in a request to a Claude model carries the media type its bytes have (JPEG, PNG, GIF or WebP), whatever its file name or source says; the bytes of a within-limit image stay unchanged (REQ-002). | UC-012 | Must | Same class as REQ-001: the provider refuses the request on every retry | Measured: `probes/mislabel-probe.ts` | DEC-010 |
 
 ## Acceptance Criteria
@@ -120,6 +122,7 @@ None.
 | AC-008 | REQ-006 | UC-008 | An oversized image whose data cannot be decoded (a valid header with damaged data) | Left out of the request; one "invalid" diagnostic; the request is sent | — | Unit test |
 | AC-009 | REQ-007, REQ-008 | UC-007, UC-009, UC-011 | Existing suites: media sanitizer, request assembler, compaction, request recovery, restore, runtime switch, other providers' renderers; one live non-Anthropic image request with an image > 3000 px | Pass unchanged; the non-Anthropic request carries the original bytes | — | The suites TESTING.md names; one live OpenAI (or Gemini) request |
 | AC-010 | REQ-009 | UC-001 | The built server package | The reduction runs in the built server on this host; the dependency adds no platform-specific native binary, or each shipped platform's build is shown to load it | — | Built server check; package contents |
+| AC-013 | REQ-011 | UC-013 | A Claude request whose history holds an HTML page named `.jpg`, and a within-limit JPEG with damaged data | The HTML "image" is left out with one "invalid" diagnostic and the request is accepted; the damaged JPEG is sent with its bytes unchanged | — | Unit test; `probes/mislabel-probe.ts` through the fixed product path |
 | AC-012 | REQ-010 | UC-012 | A JPEG named `.png`, a PNG named `.jpg`, a PNG given as an http(s) URL or a data URI | Each is sent with its bytes' media type; a real Claude request with the first two is accepted | Bytes Claude does not accept: omitted with one "invalid" diagnostic | Unit tests; `probes/mislabel-probe.ts` through the fixed product path |
 | AC-011 | REQ-001, REQ-005 | UC-001, UC-003 | A built server on a scratch node, native agent on `claude-sonnet-5-5`, a long history with more than 20 images, several larger than 3000 px | A real Claude request is accepted; the agent answers | — | API/E2E with the test vault (Task "Done when") |
 
@@ -176,6 +179,7 @@ None.
 | DEC-008 | Platforms | A server package that cannot load the reducer fails on that platform | Native image modules need per-platform binaries and signing (RELEASE.md); Termux is a target | The design chooses a reducer that runs everywhere the server runs, with evidence (AC-010) | Solution Designer | Decided |
 | DEC-010 | An image whose name or source states another format than its bytes (found in design) | Measured: Claude refuses it on every request, the same stuck state; the Task asks to fix "the whole class" | (a) label from the bytes for Claude requests; (b) leave it (a separate Task) | (a): the reduction reads every image's header anyway, the fix is the media type on the request copy, and nothing else changes; within the Task's direction | Solution Designer | Decided (SR-003) |
 | DEC-011 | How large an oversized image may be decoded for reduction (found in design) | A decoded image takes 4 bytes per pixel in memory | Every image over 64 megapixels has a side over 8000 px, so Claude refuses it today whatever the image count (case E) | Decode up to 64 MP (≈ 256 MB of pixels); above that the image is left out with the "invalid" diagnostic (UC-008), so the run is never stuck and memory stays bounded | Solution Designer | Decided (SR-003) |
+| DEC-012 | An image whose bytes cannot be identified (ARCH-REV-001 AR-001: SR-003 said both "sent as today" and "left out") | Reachable, and Claude refuses it on every request (measured) | (a) omit with "invalid"; (b) send as today (stuck) | (a), consistent with UC-008 and the Task's class; a within-limit image with a readable header but damaged data is sent unchanged, because Claude accepts it (measured) and checking it would decode every image every request | Solution Designer | Decided (SR-004) |
 | DEC-009 | Release | The Task: "NO release in this Task unless the founder asks" | — | No release; the delivery engineer reports the commit and the first beta that will carry it | Founder (via the Task) | Decided |
 
 ## Traceability
@@ -192,6 +196,7 @@ None.
 | REQ-008 | UC-009..UC-011 | AC-009 | — |
 | REQ-009 | UC-001..UC-004 | AC-010 | — |
 | REQ-010 | UC-012 | AC-012 | `probes/mislabel-probe.ts` |
+| REQ-011 | UC-013 | AC-013 | `evidence/unreadable-image-probe-base.json` |
 
 ## Architecture Phase Input
 

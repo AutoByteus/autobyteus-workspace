@@ -1,7 +1,7 @@
 # Handoff — Solution Design (autobyteus-127, `anthropic-many-image-limit`)
 
 - Result: `Architecture Design Complete`
-- Solution revision: SR-003
+- Solution revision: SR-004 (revision after ARCH-REV-001 Fail; earlier handoff: SR-003)
 - Task: Project Task autobyteus-127 in Project `project_f34a9537-07d7-449a-b78f-16368f1aa619`, requested by `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`) for the founder.
 - Workspace: worktree `/home/autobyteus/workspace/autobyteus-127`, branch `autobyteus-127-anthropic-many-image-limit` (local, not pushed), base `origin/personal` `5063272bc2`; finalization target `origin/personal`. No release (DEC-009) unless the founder asks in my conversation.
 - Classification: `task_size: Medium`, `architectural_risk: High` (new runtime dependencies shipped on every platform and a new worker thread; changes the bytes of Claude requests that hold oversized or mislabelled images). Evidence and escalation trigger: `design-spec.md` § Task Size And Architectural Risk.
@@ -46,3 +46,11 @@ Recorded after `get_handoff_rules`: see the end of this file.
 ## Route (recorded)
 
 `get_handoff_rules` 2026-12-16: the rule "Architecture Design Complete with task_size=Large or architectural_risk=High" matches (Medium / High) → `/architecture_reviewer`. No other rule matches.
+
+## SR-004 revision (after ARCH-REV-001)
+
+- AR-001 settled in the requirements: UC-013 / REQ-011 / AC-013 / DEC-012 (probe `evidence/unreadable-image-probe-base.json`): non-image bytes are left out with "invalid"; a readable within-limit header with damaged data is sent unchanged (Claude accepts it).
+- AR-002: `ImageSendLimits` in `llm/utils/image-fit/image-send-limits.ts`; Claude value with the Claude rows; `ModelMediaFacts` structural; every planned import listed (design § Dependency Rules); `pnpm check:module-cycles` named. Design case 57 in `docs/design-cases.md`.
+- AR-003: `GLOSSARY.md` in the Change Scope.
+- Residual suggestions adopted (worker ref'd while busy, stat-before-read key, cached deterministic refusals, R-003 zlib, R-006 latency/Stop).
+- Route: same rule (Medium / High) → `/architecture_reviewer` for re-review.

@@ -11,8 +11,22 @@ The current requirements, investigation notes, design spec and supplements are a
 | SR-002 | Requirements (evidence + user decision) | Founder in my conversation, 2026-12-16: Claude Agent SDK comparison; "let's just do the shrink. Do not do automatic compact" | N/A | Approved (SR-001) | Approved | DEC-001 (now the founder's), Non-Goals; FU-003 | Intended behavior unchanged; approval confirmed by the founder |
 
 | SR-003 | Requirements (found in design) + Design | Architecture investigation: `probes/mislabel-probe.ts` (Measured), reducer measurements | N/A | Approved (SR-002) | Approved; design `Ready` | UC-008 (64 MP), UC-012, REQ-010, AC-012, DEC-010, DEC-011 | Approved within the direction; user informed; design spec written |
+| SR-004 | Requirements (gap from review) + Design Impact | ARCH-REV-001 (Fail): AR-001 Requirement Gap, AR-002/AR-003 Design Impact; residual suggestions | AR-001, AR-002, AR-003 | Approved (SR-003); design Ready | Approved; design `Ready` | UC-013, REQ-011, AC-013, DEC-012; design § Dependency Rules, Ownership Map, Change Scope, Guidance, Risks, Walk | Approved within the direction; user informed; design revised for re-review |
 
 ## Revision Entries
+
+### SR-004 — Architecture review ARCH-REV-001 resolved
+
+- Phase and classification: `Requirement Gap` (AR-001) resolved within the direction; `Design Impact` (AR-002, AR-003).
+- Triggering evidence: `design-review-report.md` (ARCH-REV-001, Fail, commit 4d3e196bc1); probe `evidence/unreadable-image-probe-base.json` (an HTML page under `.jpg`: 400 "Could not process image"; a truncated and a damaged JPEG with readable headers: accepted).
+- AR-001: the requirements said both "sent as today" and "left out" for an image whose bytes cannot be identified. Settled: UC-013, REQ-011, AC-013, DEC-012: left out with the "invalid" diagnostic; a within-limit image with a readable header but damaged data is sent unchanged (out of scope, measured accepted).
+- AR-002: `ImageSendLimits` moved to `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; `ModelMediaFacts` is structural (no edge to `models.ts`); every planned import listed; `pnpm check:module-cycles` named. Design case 57 added to `docs/design-cases.md`.
+- AR-003: `GLOSSARY.md` added to the Change Scope (send limits, prepared image, reduced copy).
+- Residual suggestions adopted: worker ref'd while a job runs; the file-identity cache key from the sanitizer's `stat` before the read; deterministic refusals cached; zlib note in R-003; latency and Stop accepted as R-006, with the S1 first request after a restart in QR-001 evidence.
+- Prior / current status: requirements `Approved` (SR-003) / `Approved` (SR-004); design `Ready` (revised).
+- Intended behavior changed: `Yes` (UC-013), within the Task's direction; approval: Solution Designer, user informed in my conversation, 2026-12-16.
+- Next action: architecture re-review.
+
 
 ### SR-003 — Mislabelled images join the fix; the design
 

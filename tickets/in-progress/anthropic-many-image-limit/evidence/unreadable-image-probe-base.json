@@ -1,0 +1,12 @@
+{
+  "probe": "probes/mislabel-probe.ts (same script, other files)",
+  "base": "5063272bc2",
+  "model": "claude-sonnet-5-5",
+  "date": "2026-12-16",
+  "why": "ARCH-REV-001 AR-001: what Claude does with an image source whose bytes are not an image, and with damaged image data",
+  "results": [
+    { "file": "html-page.jpg (an HTML 404 page saved under a .jpg name, sent as image/jpeg)", "ok": false, "error": "400 invalid_request_error: Could not process image (error_code media_processing_failed, paths messages.0.content.0)" },
+    { "file": "truncated-photo.jpg (first 20,000 bytes of a 4032x3024 JPEG; header intact)", "ok": true },
+    { "file": "damaged-small.jpg (400x300 JPEG, header intact, second half of the data zeroed)", "ok": true }
+  ]
+}

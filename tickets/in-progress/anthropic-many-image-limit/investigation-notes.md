@@ -159,6 +159,7 @@ N/A — no Product Design request.
 | `evidence/provider-rule-probe-base.json`, `evidence/stuck-run-probe-base-red.json`, `evidence/stuck-run-restore-continue-base-red.json` | Solution Designer | Red evidence on the base | UC-001..003 | AC-001, AC-002, AC-004 | Complete | Evidence only |
 | `probes/mislabel-probe.ts`, `evidence/mislabel-probe-base.json` | Solution Designer | Claude refuses a media type that differs from the bytes (AF-004) | UC-012 | AC-012 | Complete | Evidence only |
 | `probes/library/reducer-probe.mjs`, `probes/library/byte-cap-ladder.mjs`, `evidence/reducer-probe.json` | Solution Designer | Reducer library speed, determinism, byte-cap convergence (AF-009, AF-010); run from a scratch folder whose `node_modules` holds the candidate packages | UC-001, UC-002 | AC-003, AC-010, QR-001 | Complete | Evidence only |
+| `evidence/unreadable-image-probe-base.json` | Solution Designer | Claude's answer to non-image bytes and damaged data (AF-018) | UC-013 | AC-013 | Complete | Evidence only |
 
 ## Assumptions, Unknowns, And Risks
 
@@ -191,6 +192,8 @@ Authorities read for design (2026-12-16): `design-principles.md` (full), `DESIGN
 | AF-015 | Hash timing | sha256 of a 14 MB base64 string ≈ 12 ms; decoding a 256 KB base64 prefix ≈ 0.4 ms | Measured |
 | AF-016 | `media-file-kind.ts:6-10` | Local image files are `.jpg/.jpeg/.png/.gif/.webp` only; the four formats Claude accepts | Read |
 | AF-017 | Node 22.23.5 | Type stripping is on by default (≥ 22.18), so a `.ts` worker loads from source in tests, as the embedding worker does | Read (Node docs), precedent AF-012 |
+| AF-018 | `probes/mislabel-probe.ts` with `/tmp/ab127/unreadable/*`, `evidence/unreadable-image-probe-base.json` (ARCH-REV-001 AR-001) | An HTML page under `.jpg` sent as `image/jpeg`: 400 "Could not process image" (`media_processing_failed`); a truncated 4032 × 3024 JPEG and a 400 × 300 JPEG with zeroed data, headers intact: accepted | Measured (live) |
+| AF-019 | ARCH-REV-001 AR-002 | With `ImageSendLimits` in `llm/`, the fitter's import pulls `llm/utils/image-fit` into the existing depth-3 cyclic group (9 → 10); declared inside `image-fit/`: no finding | Reviewer's module-cycles simulation |
 
 ## Requirement Implications
 
