@@ -1,7 +1,7 @@
 /**
  * AC-021: live, opt-in. A new node with only the test vault, no signed-in HOME.
- * Inspect availableAgentRuntimes before any prompts. This variant needs a blocked
- * native Kimi model, a usable Grok model and Claude Sonnet 5.5 as the router.
+ * Inspect availableAgentRuntimes before any prompts. D-25 requires a live block on
+ * Codex, Claude, Antigravity or an ACP runtime, a usable Grok model and Claude Sonnet 5.5 as the router.
  * env -i PATH="$PATH" HOME=<private-temp> TMPDIR="$TMPDIR" AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault \
  *   RUN_BLOCKED_ROUTER_LIVE=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/blocked-router-live.e2e.test.ts --no-watch
  */
@@ -27,7 +27,7 @@ const waitFor = async <T>(read: () => T | undefined, what: string, ms = 90_000):
 };
 
 describe.skipIf(!gated)("Live blocked working agent → Model Router", () => {
-  it("AC-021 Kimi usage limit: Grok on the manual card, then an automatic switch", async (ctx) => {
+  it("AC-021 classified usage limit: Grok on the manual card, then an automatic switch", async (ctx) => {
     if (!vault) throw Error("This opt-in requires the read-only test vault.");
     const runtimeRoot = path.join(testRuntimeRoot, "blocked-router-" + randomUUID());
     const home = path.join(runtimeRoot, "home");
@@ -50,13 +50,19 @@ describe.skipIf(!gated)("Live blocked working agent → Model Router", () => {
           const values = providers.find((p: Json) => p.provider === name)?.models;
           return Array.isArray(values) ? values : [];
         };
-        const source = models("Kimi").find(m => m.blocked);
+        // Native provider failures are not classified as usage limits (FU-004).
+        const classified = ["codex_app_server", "claude_agent_sdk", "antigravity_cli", "deepseek_harness", "grok_build"];
+        const candidates = report.agentRuntimes.flatMap((entry: Json) =>
+          classified.includes(entry.runtime) && Array.isArray(entry.models)
+            ? entry.models.filter((m: Json) => m.blocked).map((m: Json) => ({ ...m, runtime: entry.runtime }))
+            : []);
+        const source = candidates[0];
         const target = models("Grok").find(m => !m.blocked);
-        console.log("314: live read", report.checkedAt, source?.id, source?.blocked?.by, target?.id);
+        console.log("314: live read", report.checkedAt, source?.runtime, source?.id, source?.blocked?.by, target?.id);
         return { source, target };
       };
       const { source, target } = await available();
-      if (!source) return ctx.skip("Not Tested: no blocked native Kimi model");
+      if (!source) return ctx.skip("Not Tested: no blocked model on a classified runtime");
       if (!target) throw Error("No usable Grok target");
       const { providerModelCatalogSnapshots: snapshots } = await gql(
         '{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier canonicalName}}}');
@@ -77,11 +83,12 @@ describe.skipIf(!gated)("Live blocked working agent → Model Router", () => {
       };
       const router = (await gql("mutation{openModelRouterAgent}")).openModelRouterAgent;
       const teaching = await send(router, "For this disposable test node, always choose AutoByteus " + target.id
-        + " for a Kimi usage limit if available. Save that preference and briefly confirm.");
+        + " for a usage limit if available. Save that preference and briefly confirm.");
       const end = await waitFor(() => teaching.find(row => ["TURN_FAILED","TURN_COMPLETED"].includes(row.type)), "preference");
       expect(end.type).toBe("TURN_COMPLETED");
       for (const auto of [false, true]) {
         const current = await available();
+        expect(current.source?.runtime).toBe(source.runtime);
         expect(current.source?.id).toBe(source.id);
         expect(current.target?.id).toBe(target.id);
         await gql("mutation($e:Boolean!){setModelRoutingAutoApprove(enabled:$e)}", { e: auto });
@@ -89,7 +96,7 @@ describe.skipIf(!gated)("Live blocked working agent → Model Router", () => {
           i: { name: auto ? "Automatic" : "Manual", role: "writer", description: "Test", instructions: "Answer in one word.", toolNames: [] },
         })).createAgentDefinition.id;
         const run = (await gql("mutation($i:CreateAgentRunInput!){createAgentRun(input:$i){success runId}}", {
-          i: { agentDefinitionId: definition, runtimeKind: native, llmModelIdentifier: source.id,
+          i: { agentDefinitionId: definition, runtimeKind: source.runtime, llmModelIdentifier: source.id,
             workspaceRootPath: space, autoExecuteTools: true },
         })).createAgentRun;
         expect(run.success).toBe(true);

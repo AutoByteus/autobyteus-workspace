@@ -24,7 +24,7 @@ export const startSwitchModel = async () => {
         if (state.hold) await state.hold;
         const choice = state.choice ?? { runtime: 'autobyteus', model: state.model, settings: {} };
         call = ['propose_runtime_and_model', { requestId, choices: [
-          { agent, ...choice, taskKind: 'writing', reason: state.reason },
+          { agent, ...choice, reason: state.reason },
         ] }];
       } else if (state.delegate && input.includes('Assign this review')) {
         call = ['delegate_task', { recipient_address: state.delegate, description: 'Check the draft.' }];

@@ -741,7 +741,7 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
     return run;
   };
 
-  it("TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the switch is recorded", async () => {
+  it("TFC-16 Model Routing on, a live Org's direct agent unit reaches its usage limit: the node switches it (autobyteus-646 DEC-003, which SR-015 turns on for Org agent units); the unit continues on AutoByteus, the Org's tree holds the new launch, the inactive router request is recorded", async () => {
     const made = await org();
     const { orgRunId, worker, surface } = made;
     // Configured but signed out in the test-owned home: the node decides, with explicit auto-approve.
@@ -754,16 +754,17 @@ describe.skipIf(!ENABLED)("A failed turn and the user's Continue (built server, 
       const view = await open(surface.rootPath);
       surface.send(view, worker, "CASE:TFC-16 Worker, book the flight.");
       const request = await until(() => model.requests.find((entry) => entry.lastUser.includes(CONTINUE) && entry.all.includes(worker)),
-        `the continue turn reached AutoByteus: Model Routing switched the Org's direct unit :: switches: ${JSON.stringify(await jsonLines(path.join(node.root, "model-routing", "switches_active.jsonl")))} :: the node's log: ${serverLogAbout("witch")}`, 120_000);
+        `the continue turn reached AutoByteus: Model Routing switched the Org's direct unit :: the node's log: ${serverLogAbout("witch")}`, 120_000);
       expect(request.lastUser, "the hand-over and the continue sentence arrive in one message").toMatch(/^\[System: runtime hand-over\][\s\S]*\n\nContinue the task where it was left off\.$/);
-      const switches = await until(async () => { const all = (await jsonLines(path.join(node.root, "model-routing", "switches_active.jsonl"))).filter((record) => record.agentRunId === worker); return all.length ? all : null; }, "the switch record");
-      expect(switches, "one switch, recorded as made").toMatchObject([{ agentRunId: worker, from: { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL }, to: { runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel }, outcome: "switched" }]);
+      const { requests } = (await session.gql("{modelRoutingRequests(limit:10)}")).modelRoutingRequests;
+      expect(requests[0]).toMatchObject({ kind: "usage_limit", outcome: "failed", outcomeReason: { code: "NOT_ACTIVE" },
+        subject: { from: { runtimeKind: CODEX, llmModelIdentifier: CODEX_MODEL } } });
       const storedTree = await readOrgRunTree(session.gql, node.memory, orgRunId);
       const unit = (storedTree.rootOrg.members as Json[]).flatMap((member) => "agentRunId" in member ? [member] : member.members as Json[]).find((agent) => agent.agentRunId === worker)!;
       expect(unit.launchConfiguration ?? unit, "the Org's tree holds the unit's new launch").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel });
       expect(await node.metadata(worker), "the unit's own record is still the Org's unit").toMatchObject({ runtimeKind: "autobyteus", llmModelIdentifier: autobyteusModel, containedIn: { orgRunId } });
       expect((await jsonLines(node.codexLog)).filter((turn) => turn.text.includes("CASE:TFC-16")), "Codex ran the failed turn once and no other").toHaveLength(1);
-      evidence["TFC-16"] = { orgRunId, worker, continueRequest: request.lastUser.slice(0, 160), switches, launch: unit.launchConfiguration ?? unit };
+      evidence["TFC-16"] = { orgRunId, worker, continueRequest: request.lastUser.slice(0, 160), request: requests[0], launch: unit.launchConfiguration ?? unit };
     } finally {
       await session.gql(`mutation{setModelRoutingEnabled(enabled:false)}`);
     }

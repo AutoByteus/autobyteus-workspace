@@ -15,7 +15,7 @@ export const runDelegationCardCases = async ({
     const plan = path.join(root, 'routing-771.json');
     const reason = 'Use the peer editor for this draft.';
     await fs.writeFile(plan, JSON.stringify({ mode: 'valid', runtime: 'codex_app_server', model,
-      settings: { reasoning_effort: 'low' }, taskKind: 'writing', reason }));
+      settings: { reasoning_effort: 'low' }, reason }));
     const peer = await serverAt('proofreader', await freePort(), {
       AGY_FAKE_ROUTER_PLAN: plan, CODEX_FAKE_MODEL: model, CODEX_FAKE_LOG: log,
       CODEX_APP_SERVER_COMMAND: path.join(serverDir, 'tests/fixtures/codex-usage-limit-app-server.mjs'),

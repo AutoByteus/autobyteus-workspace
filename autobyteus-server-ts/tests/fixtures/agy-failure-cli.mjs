@@ -211,7 +211,7 @@ if (arg === "--version") {
   // linked_skills + AGY_FAKE_ROUTER_PLAN (autobyteus-32): this run acts as the node's Model Router agent. A message with
   // "Runtime request <id>." is answered by the plan file (read per request):
   //   { "mode": "valid" | "invalid_then_valid" | "silent", "delayMs": n, "runtime": "...", "model": "...",
-  //     "invalidModel": "...", "taskKind": "...", "reason": "...", "readRuntimes": true }
+  //     "invalidModel": "...", "reason": "...", "readRuntimes": true }
   // "silent" ends the turn without answering. Each request is logged to AGY_FAKE_ROUTER_LOG
   // (`{requestId, addresses, receivedAt, answeredAt, results}`) so a test can see the order and timing of requests.
   const routerTurn = async (requestId, content) => {
@@ -232,7 +232,7 @@ if (arg === "--version") {
     if (plan.readRuntimes) results.push({ tool: "list_available_agent_runtimes", ok: !(await callAgentTool("list_available_agent_runtimes", {})).isError });
     if (plan.delayMs) await new Promise((resolve) => setTimeout(resolve, plan.delayMs));
     const choices = (model) => addresses.map((agent) => ({ agent, runtime: plan.runtime, model, settings: plan.settings ?? {},
-      taskKind: plan.taskKind ?? "implementation", reason: plan.reason ?? "Scripted router choice." }));
+      reason: plan.reason ?? "Scripted router choice." }));
     if (plan.mode === "invalid_then_valid") {
       const invalid = await callAgentTool("propose_runtime_and_model", { requestId, choices: choices(plan.invalidModel ?? "no-such-model") });
       results.push({ tool: "propose_runtime_and_model", isError: invalid.isError === true, text: invalid.content?.[0]?.text ?? null });
@@ -403,7 +403,7 @@ if (arg === "--version") {
       if (process.env.AGY_FAKE_INPUT_LOG) appendFileSync(process.env.AGY_FAKE_INPUT_LOG,
         JSON.stringify({ conversation_id, turns, content }) + "\n");
       // A message that asks for a tool call is served as an ordinary turn, so an agent on this case can still act (for
-      // example delegate: autobyteus-646 UL-11, a delegator whose own launch is remembered as exhausted).
+      // example delegate: autobyteus-646 UL-11, a delegator whose own launch is blocked by live limits).
       if (content.includes("CALL_TOOL:")) {
         linkedSkillsTurn(line).catch((error) => emit({ event: "result", result: { conversation_id, status: "ERROR",
           error: String(error?.message ?? error), response: "" } }));

@@ -66,7 +66,8 @@ export async function runSwitchSettings({
       await chat.locator('textarea').last().fill(text);
       await chat.locator('button[aria-label="Send message"]').last().click();
     };
-    const seed = async kind => {
+    const seed = async (kind, override = {}) => {
+      const config = { ...launch, autoExecuteTools: true, workspaceRootPath: workspaceDir, ...override };
       const delegated = ['crew', 'copy', 'draft'].includes(kind);
       const team = ['team', 'crew', 'draft'].includes(kind);
       const name = 'editor' + kind;
@@ -278,7 +279,7 @@ export async function runSwitchSettings({
         const automatic = await target.launchOf();
         result.automatic = tidy(await panel.innerText());
         assert(automatic.source?.origin === 'model_router' && automatic.llmConfig === null && automatic.llmModelIdentifier === provider.model
-          && /Model Router.*runtime switch/i.test(result.automatic) && !result.automatic.includes('View decision'), 'automatic source and defaults', { automatic, shown: result.automatic });
+          && /Model Router/i.test(result.automatic) && !/View decision|runtime switch/i.test(result.automatic), 'router source without special switch marker', { automatic, shown: result.automatic });
         await shot('switch-crew-router');
         // 771 V33/V35: compare the conversation notice itself, not the held settings panel.
         const inspectNotice = async (surface, stage) => {
@@ -317,7 +318,32 @@ export async function runSwitchSettings({
     await device('mobile-pair-button').click();
     await device('mobile-pair-button').waitFor({ state: 'hidden' });
     if (settings === 'proposal') {
-      // Both real clients see history while asking. A local edit survives the eventual answer.
+      const both = [page, phone];
+      const line = surface => surface.getByTestId('turn-failure-router').last();
+      const asking = async surface => {
+        await line(surface).filter({ hasText: /choosing/i }).waitFor({ timeout: 45_000 });
+      };
+      const track = surface => {
+        const reads = [], events = [];
+        surface.on('request', req => {
+          if (req.method() === 'POST' && req.postData()?.includes('query SwitchProposal(')) reads.push(Date.now());
+        });
+        surface.on('websocket', ws => ws.on('framereceived', frame => {
+          if (String(frame.payload).includes('SWITCH_PROPOSAL_UPDATED')) events.push(Date.now());
+        }));
+        return { reads, events };
+      };
+      const traffic = both.map(track);
+      const baseline = () => traffic.map(t => [t.reads.length, t.events.length]);
+      const byEvent = async before => {
+        await Promise.all(both.map(surface => line(surface).filter({ hasText: provider.reason }).waitFor({ timeout: 45_000 })));
+        const after = baseline();
+        after.forEach(([reads, events], i) => {
+          assert(reads === before[i][0] && events > before[i][1], 'event without polling ' + i, { before, after });
+        });
+        return { before, after };
+      };
+      const limited = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'agy-limited' };
       await runCase('SW-proposal', async () => {
         const codexLaunch = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' };
         const target = await define('proofreader');
@@ -336,11 +362,12 @@ export async function runSwitchSettings({
           await openPhone({ key: 'agent:' + id, children: [] });
           await openDesk({ route: '/chat?id=' + id });
           await send('Report runtime case: quota');
-          const both = [page, phone];
-          const line = surface => picker(surface).getByTestId('turn-failure-picker-proposal');
+          await Promise.all(both.map(asking));
+          await page.reload({ waitUntil: 'domcontentloaded' });
+          await asking(page);
           await Promise.all(both.map(async surface => {
             await surface.getByTestId('turn-failure-switch').last().click();
-            await waitFor('asking', async () => await line(surface).getAttribute('data-status') === 'asking', 25_000);
+            await picker(surface).locator(test(surface === page ? 'chat-thinking-trigger' : 'mobile-run-model-setting-reasoning_effort-toggle')).waitFor();
           }));
           const initial = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
           assert(initial.every(text => codex.test(text) && /medium/i.test(text)), 'Codex history on both', initial);
@@ -349,8 +376,9 @@ export async function runSwitchSettings({
           await effort.click();
           await device('mobile-run-model-setting-reasoning_effort-option').filter({ hasText: /^high$/i }).click();
           await waitFor('edit while asking', async () => /high/i.test(await effort.innerText()));
+          const beforeReply = baseline();
           answer();
-          await Promise.all(both.map(surface => waitFor('same reason', async () => (await line(surface).innerText()).includes(provider.reason))));
+          const receipt = await byEvent(beforeReply);
           const ready = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
           assert(/low/i.test(await picker(page).locator(test('chat-thinking-trigger')).innerText()) &&
             /high/i.test(await effort.innerText()), 'untouched picker follows, edited picker preserves', ready);
@@ -363,11 +391,34 @@ export async function runSwitchSettings({
           const turn = await waitFor('Codex turn', async () => (await turnsOf())[before]);
           assert(turn.effort === 'high' && turn.model === 'gpt-e2e' && (await turnsOf()).length === before + 1,
             'phone wins, one continuation', turn.effort);
-          return { id, initial, ready, applied: turn.effort };
+          const requests = (await gql('{modelRoutingRequests(limit:10)}')).modelRoutingRequests.requests;
+          assert(requests.length === 1 && requests[0].choices[0].llmConfig.reasoning_effort === 'low',
+            'the recorded suggestion did not become the edited launch', requests);
+          return { id, initial, ready, applied: turn.effort, receipt };
         } catch (error) {
           await shot('proposal-fail-phone', phone);
           throw error;
         } finally { answer(); }
+      });
+      for (const kind of ['team', 'org']) await runCase('SW-proposal-' + kind, async () => {
+        const target = await seed(kind, limited);
+        let release;
+        provider.hold = new Promise(resolve => { release = resolve; });
+        try {
+          await openPhone(target);
+          await send('Report runtime case: quota');
+          await asking(phone);
+          await openDesk(target);
+          await asking(page);
+          const before = baseline();
+          release();
+          const receipt = await byEvent(before);
+          await shot('proposal-' + kind);
+          await page.getByTestId('turn-failure-switch').last().click();
+          const effort = picker(page).locator(test('chat-thinking-trigger'));
+          await waitFor('router effort on ' + kind, async () => /low/i.test(await effort.innerText()));
+          return { kind, id: target.agentId, receipt, selected: tidy(await picker(page).innerText()) };
+        } finally { release(); }
       });
       return;
     }

@@ -10,13 +10,12 @@
 // Cases:
 //   MRD-01 Setup: the router row (the app's model menu with the saved launch, autobyteus-313; no native select) and the
 //          status line of a node whose router is active (AC-009);
-//   MRD-02 Decisions: the Task blocks; the Team row folds and opens to Lead (agent default) and Writer (Model Router, model,
-//          reason); the remote copy is not on alpha's page (each node shows only its own); the source filter (AC-009);
-//   MRD-03 Overview: the period and the sources and task kinds of these records (AC-009);
+//   MRD-02 Requests: real handling node, plus 45 days of synthetic records, two filters and Show more.
+//   MRD-03 See, Talk, live inactivity precedence, rejected launch save and unavailable launch.
 //   MRD-04 the Manager run's copies, each focused in the left tree: its own Settings show runtime, model, source and reason
-//          for the routed member (with "View decision") and for the remote copy, read-only with its node chip (AC-012; autobyteus-366);
+//          for a routed member and the remote copy, neither with a decision link.
 //   MRD-05 beta's window: its own Decisions list the copy alpha delegated, with no "Open run" (UXJ-008, VIS-011);
-//   MRD-06 Simplified Chinese: Decisions and Overview are translated (AC-009);
+//   MRD-06 Simplified Chinese, including the latest failed request.
 //   MRD-08 New chat `@`: with internal agents shown, the Model Router is never offered as a mention (DEL-F1); for the Manager
 //          target the Daily Assistant is offered (autobyteus-455 AC-005);
 //   MRD-07 no browser errors.
@@ -75,8 +74,27 @@ const stop = async (child) => {
   for (const signal of ['SIGTERM', 'SIGKILL']) { if (exited(child)) break; try { process.kill(-child.pid, signal); } catch {} await Promise.race([new Promise((r) => child.once('close', r)), sleep(8000)]); }
   return exited(child) ? `terminated:${child.pid}` : `still running:${child.pid}`;
 };
-const scrubbedEnv = () => Object.fromEntries(Object.entries(process.env).filter(([key]) =>
-  !key.startsWith('ENABLE_') && !key.startsWith('AUTOBYTEUS_') && !/^(CODEX_|CLAUDE_|GROK_|ANTIGRAVITY_|AGY_|FAKE_)/.test(key) && !/_API_KEY$/.test(key)));
+const scrubbedEnv = () => Object.fromEntries(['PATH', 'HOME', 'USER', 'LANG', 'TMPDIR', 'SHELL', 'COREPACK_HOME',
+  'RAYON_NUM_THREADS', 'GOMAXPROCS', 'UV_THREADPOOL_SIZE'].flatMap(key => process.env[key] ? [[key, process.env[key]]] : []));
+const seedRequests = async node => {
+  const dir = path.join(node.dataRoot, 'model-routing');
+  await fs.mkdir(dir, { recursive: true });
+  const fixtures = [];
+  const launch = { runtimeKind: AGY, llmModelIdentifier: MODEL };
+  for (let day = 45; day > 0; day--) {
+    const endedAt = new Date(Date.now() - day * 86400000).toISOString();
+    const kind = day % 2 ? 'usage_limit' : 'start';
+    const cancelled = day % 3 === 0;
+    const agent = '/writer' + day;
+    fixtures.push({ requestId: 'old_' + day, openedAt: endedAt, endedAt, kind, routerRunId: null, routerLaunch: launch,
+      agents: [{ agent, agentDefinitionId: 'writer' + day }], subject: kind === 'usage_limit' ? { kind, from: launch }
+        : { kind, taskKey: null, taskTitle: 'Draft ' + day, target: agent },
+      outcome: cancelled ? 'cancelled' : 'answered', outcomeReason: cancelled ? { code: 'TURNED_OFF', detail: null } : null,
+      choices: cancelled ? [] : [{ ...launch, agent, llmConfig: {}, reason: 'Can finish the draft.' }] });
+  }
+  await fs.writeFile(path.join(dir, 'router-requests_active.jsonl'), fixtures.map(row => JSON.stringify(row)).join('\n') + '\n');
+  return fixtures.reverse();
+};
 
 const createNode = async (ownedRoot, name) => {
   const dataRoot = path.join(ownedRoot, name);
@@ -150,8 +168,10 @@ try {
   alpha.env.AUTOBYTEUS_ALLOWED_ORIGINS = frontendUrl; // the node accepts its frontend's origin (autobyteus-416)
   beta = await createNode(ownedRoot, 'beta');
   beta.env.AUTOBYTEUS_ALLOWED_ORIGINS = frontendUrl; // the node accepts its frontend's origin (autobyteus-416)
-  await fs.writeFile(alpha.planFile, JSON.stringify({ mode: 'valid', runtime: AGY, model: ALT, taskKind: 'writing', reason: REASON.alpha, readRuntimes: true }));
-  await fs.writeFile(beta.planFile, JSON.stringify({ mode: 'valid', runtime: AGY, model: ALT, taskKind: 'writing', reason: REASON.beta, readRuntimes: true }));
+  const fixtures = await seedRequests(alpha);
+  alpha.env.AGY_FAKE_USAGE_FILE = path.join(alpha.dataRoot, 'usage.json');
+  await fs.writeFile(alpha.planFile, JSON.stringify({ mode: 'valid', runtime: AGY, model: ALT, reason: REASON.alpha, readRuntimes: true }));
+  await fs.writeFile(beta.planFile, JSON.stringify({ mode: 'valid', runtime: AGY, model: ALT, reason: REASON.beta, readRuntimes: true }));
   await Promise.all([startNode(alpha), startNode(beta)]);
   for (const node of [alpha, beta]) {
     await gql(node, 'mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}', { r: AGY, m: MODEL });
@@ -176,7 +196,16 @@ try {
   evidence.observations.remoteDelegation = await calls(alpha, ids.managerRun, 'delegate_task', { node: LABEL.beta, recipient_address: '/blank_slate', description: 'Write the release note. Reply OK.' });
   assert(evidence.observations.localDelegation.includes('chosen by the Model Router'), `local delegation routed: ${evidence.observations.localDelegation}`);
   assert(evidence.observations.remoteDelegation.includes('chosen by the Model Router'), `remote delegation routed: ${evidence.observations.remoteDelegation}`);
-  evidence.ids = ids;
+  const list = async (node, filter = {}) => (await gql(node,
+    'query($b:String,$k:String,$o:String){modelRoutingRequests(limit:12,before:$b,kind:$k,outcome:$o)}', filter)).modelRoutingRequests;
+  const local = (await list(alpha)).requests[0];
+  const remote = (await list(beta)).requests[0];
+  assert(local.choices[0].reason === REASON.alpha && remote.choices[0].reason === REASON.beta, 'independent records');
+  await fs.writeFile(alpha.planFile, JSON.stringify({ mode: 'throw' }));
+  await calls(alpha, ids.managerRun, 'delegate_task', { recipient_address: '/writer', description: 'Handle a router failure.' });
+  const failed = (await list(alpha)).requests[0];
+  assert(failed.outcomeReason?.code === 'TURN_FAILED', 'last request failed: ' + JSON.stringify(failed));
+  evidence.ids = { ...ids, failed: failed.requestId, router: failed.routerRunId };
 
   evidence.isolation = { tempRoot: ownedRoot, alpha: alpha.url, beta: beta.url, frontend: frontendUrl };
   frontend = start('corepack', ['pnpm', 'dev', '--host', '127.0.0.1', '--port', String(frontendPort)], webDir, { ...scrubbedEnv(), NODE_ENV: 'development', BACKEND_NODE_BASE_URL: alpha.url }, path.join(outputDir, 'frontend.log'));
@@ -241,44 +270,74 @@ try {
     await shot('MRD-01-setup');
   });
 
-  await kase('MRD-02', 'Decisions: Task blocks, the Team row folds and opens to its agents with source and reason; the remote copy is not on this node; the filter', async () => {
+  await kase('MRD-02', 'Requests, filtering and cursor paging through a 45-day history', async () => {
     await openTab('decisions');
-    await page.locator(tid('model-routing-decisions-list')).waitFor({ timeout: 60000 });
-    const team = page.locator(tid('model-routing-delegation-/studio')).first();
-    await team.waitFor({ timeout: 30000 });
-    const folded = (await team.innerText()).replace(/\s+/g, ' ').trim();
-    assert(await team.getAttribute('aria-expanded') === 'false', 'the Team row starts folded');
-    await team.click(); await sleep(500);
-    const rows = await page.locator(`${tid('model-routing-decision-/studio')} ${tid('model-routing-decision-row')}`).allInnerTexts();
-    const clean = rows.map((r) => r.replace(/\s+/g, ' ').trim());
-    evidence.observations.decisions = { tasks: await page.locator('[data-testid^="model-routing-task-"]').count(), folded, rows: clean, page: await textOf(tid('model-routing-decisions')) };
-    const writer = clean.find((r) => /writer/i.test(r)); const lead = clean.find((r) => /lead/i.test(r));
-    assert(writer && writer.includes(`${LABEL_OF[ALT]} Antigravity`) && writer.includes(REASON.alpha), `Writer row: ${writer}`);
-    assert(lead && lead.includes(`${LABEL_OF[MODEL]} Antigravity`) && !lead.includes(REASON.alpha), `Lead row: ${lead}`);
-    assert(!(await page.locator(tid('model-routing-decision-/blank_slate')).count()), 'the copy on beta is not on alpha\'s Decisions');
-    assert(await page.locator(tid('model-routing-decision-open-run')).count() > 0, 'Open run on a local delegation');
-    await shot('MRD-02-decisions');
-    // The source filter.
-    const options = page.locator('[role="radio"][data-testid^="model-routing-filter-"]');
-    evidence.observations.filterOptions = await options.evaluateAll((els) => els.map((el) => `${el.getAttribute('data-testid')}=${el.textContent.trim()}`));
-    await options.filter({ hasText: /Model Router/ }).first().click(); await sleep(1000);
-    const filteredTeam = page.locator(tid('model-routing-delegation-/studio')).first();
-    const filteredFolded = (await filteredTeam.innerText()).replace(/\s+/g, ' ').trim();
-    if (await filteredTeam.getAttribute('aria-expanded') === 'false') { await filteredTeam.click(); await sleep(500); }
-    const filteredRows = (await page.locator(`${tid('model-routing-decision-/studio')} ${tid('model-routing-decision-row')}`).allInnerTexts()).map((r) => r.replace(/\s+/g, ' ').trim());
-    evidence.observations.filteredRouter = { folded: filteredFolded, rows: filteredRows, page: await textOf(tid('model-routing-decisions')) };
-    assert(filteredRows.length === 1 && filteredRows[0].includes(REASON.alpha), `only the routed record under the Router filter: ${JSON.stringify(filteredRows)}`);
-    await shot('MRD-02-decisions-filter-router');
+    const idsIn = async () => page.locator('[data-request-id]').evaluateAll(rows => rows.map(row => row.dataset.requestId));
+    const match = rows => waitFor('exact rows ' + rows.length,
+      async () => JSON.stringify(await idsIn()) === JSON.stringify(rows.map(r => r.requestId)), 15000);
+    const all = [failed, local, ...fixtures];
+    const seen = [];
+    let b = null;
+    do {
+      const current = await list(alpha, { b });
+      seen.push(...current.requests);
+      await match(all.slice(0, seen.length));
+      b = current.nextBefore;
+      if (b) await page.getByTestId('model-routing-decisions-more').click();
+    } while (b && seen.length <= all.length);
+    assert(JSON.stringify(seen.map(r => r.requestId)) === JSON.stringify(all.map(r => r.requestId)), 'newest first; no duplicates or losses');
+    assert(!(await page.getByTestId('model-routing-decisions-more').count()), 'final page');
+    await page.locator('#routing-request-' + local.requestId).click();
+    const expanded = await textOf('[data-request-id="' + local.requestId + '"]');
+    assert(expanded.includes(REASON.alpha) && !expanded.includes(REASON.beta), 'real router choice');
+    const controls = page.getByTestId('model-routing-tab-control').locator('select');
+    await controls.nth(0).selectOption('usage_limit');
+    await match(fixtures.filter(r => r.kind === 'usage_limit').slice(0, 12));
+    await controls.nth(1).selectOption('cancelled');
+    const filtered = fixtures.filter(r => r.kind === 'usage_limit' && r.outcome === 'cancelled');
+    await match(filtered);
+    evidence.observations.decisions = { ordered: seen.map(r => r.requestId), filtered: await idsIn(), expanded };
+    await shot('MRD-02-filtered');
+    await page.getByTestId('model-routing-failure').locator('button').click();
+    await match(all.slice(0, 12));
+    await page.locator('#routing-request-' + failed.requestId + '[aria-expanded="true"]').waitFor();
+    await shot('MRD-02-see');
+    await page.locator('[data-request-id="' + failed.requestId + '"] a').click();
+    await page.waitForURL(url => url.href.includes(failed.routerRunId));
   });
-
-  await kase('MRD-03', 'Overview: period, sources and task kinds of these records', async () => {
-    await openTab('overview');
-    await page.locator(tid('model-routing-overview')).waitFor({ timeout: 60000 });
-    await page.locator(tid('model-routing-overview-sources')).waitFor({ timeout: 30000 });
-    evidence.observations.overview = { sources: await textOf(tid('model-routing-overview-sources')), kinds: await textOf(tid('model-routing-overview-kinds')), page: await textOf(tid('model-routing-overview')) };
-    assert(/writing/i.test(evidence.observations.overview.kinds), `task kinds: ${evidence.observations.overview.kinds}`);
-    assert(/Model Router/.test(evidence.observations.overview.sources), `sources: ${evidence.observations.overview.sources}`);
-    await shot('MRD-03-overview');
+  await kase('MRD-03', 'Configuration, Talk, live block precedence, failed save and unavailable model', async () => {
+    await openTab('runtimes');
+    await page.getByTestId('agent-runtimes-now').waitFor();
+    assert(await page.getByRole('tab').count() >= 3 && !await page.getByTestId('model-routing-tab-overview').count(), 'no overview');
+    await openTab('setup');
+    await page.getByTestId('model-routing-open-conversation').click();
+    await page.waitForURL(url => url.href.includes(failed.routerRunId));
+    const usage = alpha.env.AGY_FAKE_USAGE_FILE;
+    await fs.writeFile(usage, JSON.stringify({ status: 'SUCCESS', response: '', usage: { total_tokens: 0 },
+      command: { name: 'usage', data: { groups: [{ name: 'Editing', description: 'Models within this group: Gemini test',
+        buckets: [{ id: 'weekly', name: 'Weekly', window: 'weekly', remaining_fraction: 0,
+          reset_time: new Date(Date.now() + 3600000).toISOString() }] }] } } }));
+    try {
+      await openTab('setup');
+      await page.locator('[data-status="MODEL_BLOCKED"]').waitFor();
+      assert(!await page.getByTestId('model-routing-failure').count(), 'live block supersedes turn failure');
+      await shot('MRD-03-blocked');
+    } finally { await fs.rm(usage); }
+    await openTab('setup');
+    await page.getByTestId('model-routing-failure').waitFor();
+    // Only the save is refused by the fixture, not the read or the model list.
+    const refuse = route => route.request().postData()?.includes('mutation SetModelRouterLaunch')
+      ? route.fulfill({ json: { errors: [{ message: 'Fixture refused launch' }] } }) : route.continue();
+    await page.route('**/graphql', refuse);
+    try {
+      await page.locator(dt('chat-model-trigger')).first().click();
+      await page.locator(dt('chat-model-search')).first().fill('Retiring');
+      await page.locator(dt('chat-model-search-option-' + ALT)).first().click();
+      await page.getByTestId('model-routing-error').waitFor();
+      assert((await textOf(tid('model-routing-error'))).includes('Fixture refused launch'), 'failed save visible');
+      assert((await gql(alpha, '{modelRoutingStatus}')).modelRoutingStatus.routerLaunch.llmModelIdentifier === MODEL, 'launch unchanged');
+      await shot('MRD-03-refused');
+    } finally { await page.unroute('**/graphql', refuse); }
   });
 
   await kase('MRD-04', 'The Manager run\'s copies, each in its own Settings: runtime, model, source and reason (local member and remote copy; autobyteus-366)', async () => {
@@ -319,10 +378,10 @@ try {
     const remote = pickAgent(/blank_slate/) && await read(pickAgent(/blank_slate/));
     evidence.observations.settingsCards = { hub, agents, writer, lead, remote };
     // Cards name the model by its display name (the scripted CLI calls alt-model "Retiring test model").
-    assert(writer && writer.source === 'model_router' && /Model Router · writing/.test(writer.summary) && (writer.reason ?? '').includes(REASON.alpha) && writer.viewDecision, `writer card: ${JSON.stringify(writer)}`);
+    assert(writer && writer.source === 'model_router' && /Model Router/.test(writer.summary) && (writer.reason ?? '').includes(REASON.alpha) && !writer.viewDecision && !/· writing/i.test(writer.summary), `writer card: ${JSON.stringify(writer)}`);
     assert(lead?.source === 'agent_default', `lead card: ${JSON.stringify(lead)}`);
-    assert(remote && remote.source === 'model_router' && remote.header.includes(LABEL.beta) && /Model Router · writing/.test(remote.summary) && (remote.reason ?? '').includes(REASON.beta)
-      && remote.controls === 0, `remote card (read-only, with its node chip): ${JSON.stringify(remote)}`);
+    assert(remote && remote.source === 'model_router' && remote.header.includes(LABEL.beta) && /Model Router/.test(remote.summary) && (remote.reason ?? '').includes(REASON.beta)
+      && !remote.viewDecision && remote.controls === 0, `remote card (read-only, with its node chip): ${JSON.stringify(remote)}`);
     await shot('MRD-04-run-settings');
   });
 
@@ -331,9 +390,9 @@ try {
     await bindWindow('mr-probe-beta', beta.url); await sleep(2500);
     await openTab('decisions').catch(() => undefined);
     await bindWindow('mr-probe-beta', beta.url); await sleep(2500);
-    await page.locator(tid('model-routing-decisions-list')).waitFor({ timeout: 60000 });
+    await page.locator('#routing-request-' + remote.requestId).click();
     evidence.observations.betaDecisions = { page: await textOf(tid('model-routing-decisions')), node: await textOf(tid('model-routing-node')).catch(() => null) };
-    assert(/blank slate/i.test(evidence.observations.betaDecisions.page) && evidence.observations.betaDecisions.page.includes(REASON.beta), `beta decisions: ${evidence.observations.betaDecisions.page}`);
+    assert(/blank[ _]slate/i.test(evidence.observations.betaDecisions.page) && evidence.observations.betaDecisions.page.includes(REASON.beta), `beta decisions: ${evidence.observations.betaDecisions.page}`);
     assert(!(await page.locator(tid('model-routing-decision-open-run')).count()), 'no Open run for a peer-started copy');
     assert(!evidence.observations.betaDecisions.page.includes(REASON.alpha), 'alpha\'s records are not on beta');
     await shot('MRD-05-beta-decisions');
@@ -371,25 +430,29 @@ try {
     }
   });
 
-  await kase('MRD-06', 'Simplified Chinese: Decisions and Overview are translated', async () => {
+  await kase('MRD-06', 'Simplified Chinese: request list and latest failure', async () => {
     await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'zh-CN'));
     try {
       await openTab('decisions');
-      await page.locator(tid('model-routing-decisions-list')).waitFor({ timeout: 60000 });
+      await page.locator('#routing-request-' + failed.requestId).waitFor();
       const decisions = await textOf(tid('model-routing-decisions'));
       await shot('MRD-06-decisions-zh-CN');
-      await openTab('overview');
-      await page.locator(tid('model-routing-overview-sources')).waitFor({ timeout: 30000 });
-      const overview = await textOf(tid('model-routing-overview'));
-      await shot('MRD-06-overview-zh-CN');
-      evidence.observations.zh = { decisions, overview };
-      for (const [name, text] of Object.entries({ decisions, overview })) {
+      const failure = await textOf(tid('model-routing-failure'));
+      evidence.observations.zh = { decisions, failure };
+      for (const [name, text] of Object.entries({ decisions, failure })) {
         assert(/[一-鿿]/.test(text), `${name} has Chinese text`);
         assert(!/settings\.modelRouting\./.test(text), `${name} has no raw message keys`);
       }
     } finally { await page.evaluate(() => localStorage.setItem('autobyteus.localization.preference-mode', 'en')); }
   });
 
+  await kase('MRD-09', 'Unavailable router model', async () => {
+    await gql(alpha, 'mutation{setModelRouterLaunch(runtimeKind:"antigravity_cli",llmModelIdentifier:"gone-314")}');
+    await openTab('setup');
+    await page.locator('[data-status="MODEL_NOT_OFFERED"]').waitFor();
+    assert((await textOf(tid('model-routing-status'))).includes('gone-314'), 'missing model named');
+    await shot('MRD-09-unavailable');
+  });
   await kase('MRD-07', 'No browser errors', async () => { assert(evidence.browserErrors.length === 0, `browser errors: ${evidence.browserErrors.join(' | ')}`); });
   evidence.result = Object.values(evidence.cases).every((c) => c.result === 'Pass') ? 'Pass' : 'Fail';
 } catch (error) {

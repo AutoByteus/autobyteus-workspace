@@ -918,7 +918,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     router: async (runtimeKind: string, model: string) => (await beta.gql(`mutation($r:String!,$m:String!){setModelRouterLaunch(runtimeKind:$r, llmModelIdentifier:$m)}`,
       { r: runtimeKind, m: model })).setModelRouterLaunch as Rec,
     status: async () => (await beta.gql(`{modelRoutingStatus}`)).modelRoutingStatus as Rec,
-    records: async () => objectsIn((await beta.gql(`{modelRoutingDecisions(limit:50)}`)).modelRoutingDecisions).filter((record) => typeof record.agentAddress === "string"),
+    records: async (): Promise<Rec[]> => (await beta.gql("{modelRoutingRequests(limit:50)}")).modelRoutingRequests.requests,
   };
 
   const betaTeamDefinition = async (name: string, nodes: Array<[string, string]>, defaultLaunchConfig: Rec | null) => (await beta.gql(
@@ -3754,20 +3754,23 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     record("RC-39", { offAgent: textOf(offAgent), offTeam: textOf(offTeam), answers, notUsable, notUsableAgent: textOf(notUsableAgent) });
   }, 300_000);
 
-  it("RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result notes, the link); beta records the copies from alpha's node", async () => {
+  it("RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result notes, the link); only beta records the two requests", async () => {
     const delegatorRun = await createStandalone(alpha, defs.delegator, "alpha delegator (32 on)");
     const node = LABEL.beta;
     await betaRouting.router("antigravity_cli", MODEL);
-    await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Gemini has limit left on beta.", readRuntimes: true });
+    await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", reason: "Gemini has limit left on beta.", readRuntimes: true });
     await betaRouting.enable(true);
     const on = await betaRouting.approve(true);
     expect(on, JSON.stringify(on)).toMatchObject({ enabled: true, active: true });
     const routedBefore = (await routerLog()).length;
+    const alphaRecords = async () => (await alpha.gql("{modelRoutingRequests(limit:50)}")).modelRoutingRequests.requests;
+    const priorAlpha = await alphaRecords();
+    const priorBeta = await betaRouting.records();
 
     const agent = await calls(delegatorRun, "delegate_task", { node, recipient_address: "/blank_slate", description: "Write the release note. Marker ROUTED-PEER." });
     expect(agent, JSON.stringify(agent)).toMatchObject({ delegated: true, target_kind: "agent", node });
     const notes = (agent.launch_notes ?? []) as string[];
-    expect(notes.join("\n"), JSON.stringify(agent)).toContain("Antigravity CLI / alt-model, chosen by the Model Router (writing): Gemini has limit left on beta.");
+    expect(notes.join("\n"), JSON.stringify(agent)).toContain("Antigravity CLI / alt-model, chosen by the Model Router: Gemini has limit left on beta.");
     const runId = agent.target_agent_run_id as string;
     expect(await betaMetadata(runId)).toMatchObject({ runtimeKind: "antigravity_cli", llmModelIdentifier: "alt-model" });
     await receives(composeOnBeta(runId), "ROUTED-PEER");
@@ -3779,7 +3782,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
 
     const team = await calls(delegatorRun, "delegate_task", { node, recipient_address: "/hollow_team", description: "Draft the team plan. Marker ROUTED-TEAM." });
     expect(team, JSON.stringify(team)).toMatchObject({ delegated: true, target_kind: "team", node });
-    expect(((team.launch_notes ?? []) as string[]).join("\n"), JSON.stringify(team)).toContain("chosen by the Model Router (writing)");
+    expect(((team.launch_notes ?? []) as string[]).join("\n"), JSON.stringify(team)).toContain("chosen by the Model Router");
     // A peer run's launches are its own facts on its node (contract §3.1: not in alpha's Task entry): read them on beta.
     const teamLink = (await linksOf("agent", delegatorRun.runId)).find((entry) => entry.teamRunId === team.target_team_run_id);
     expect(teamLink, "alpha's Task entry records the peer Team").toBeTruthy();
@@ -3791,17 +3794,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const asked = (await routerLog()).slice(routedBefore);
     expect(asked.map((entry) => entry.addresses.length), JSON.stringify(asked)).toEqual([1, 1]);
     expect(asked.every((entry) => entry.results[0]?.tool === "list_available_agent_runtimes" && entry.results[0]?.ok), JSON.stringify(asked)).toBe(true);
-    // Beta's decision records: from alpha's node, with no delegating run or name on beta (REQ-012).
-    let records: Rec[] = [];
-    await until(async () => (records = (await betaRouting.records()).filter((record) => record.source === "model_router")).length >= 2, "beta's decision records", 30_000);
-    expect(records.map((record) => ({ copyKind: record.copyKind, fromNode: record.fromNode, delegatingRunId: record.delegatingRunId,
-      delegatingAgentName: record.delegatingAgentName, runtimeKind: record.runtimeKind, llmModelIdentifier: record.llmModelIdentifier })).sort((a, b) => a.copyKind.localeCompare(b.copyKind)))
-      .toEqual([
-        { copyKind: "agent", fromNode: LABEL.alpha, delegatingRunId: null, delegatingAgentName: null, runtimeKind: "antigravity_cli", llmModelIdentifier: "alt-model" },
-        { copyKind: "agent_team", fromNode: LABEL.alpha, delegatingRunId: null, delegatingAgentName: null, runtimeKind: "antigravity_cli", llmModelIdentifier: "alt-model" }]);
-    expect(records.map((record) => record.taskTitle).sort().join(" | ")).toContain("Write the release note.");
-    // Alpha records no decision of its own for a copy on beta.
-    expect(objectsIn((await alpha.gql(`{modelRoutingDecisions(limit:50)}`)).modelRoutingDecisions).filter((record) => typeof record.agentAddress === "string"), "none on alpha").toEqual([]);
+    // One request per delegation on the handling node; never create a second record on alpha.
+    const records = (await betaRouting.records()).filter(r => !priorBeta.some(p => p.requestId === r.requestId));
+    expect(records.map(r => r.requestId).sort()).toEqual(asked.map(a => a.requestId).sort());
+    for (const row of records) {
+      expect(row).toMatchObject({ kind: "start", outcome: "answered", choices: [
+        { runtimeKind: "antigravity_cli", llmModelIdentifier: "alt-model", reason: "Gemini has limit left on beta." },
+      ] });
+    }
+    expect(records.map(r => r.subject.taskTitle).join(" ")).toContain("Write the release note.");
+    expect(await alphaRecords()).toEqual(priorAlpha);
     ids.routedOnBeta = runId;
     record("RC-40", { agent: { notes, runId, link }, team: { notes: team.launch_notes, link: teamLink }, asked, records });
   }, 300_000);
@@ -3810,7 +3812,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const delegatorRun = await createStandalone(alpha, defs.delegator, "alpha delegator (32 slow)");
     const node = LABEL.beta;
     expect(await betaRouting.status()).toMatchObject({ enabled: true, active: true });
-    await setRouterPlan({ mode: "valid", delayMs: 22_000, runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Slow but valid." });
+    await setRouterPlan({ mode: "valid", delayMs: 22_000, runtime: "antigravity_cli", model: "alt-model", reason: "Slow but valid." });
     const slow = await calls(delegatorRun, "delegate_task", { node, recipient_address: "/blank_slate", description: "Slow routing. Marker SLOW-PEER." }, 120_000);
     expect(slow, JSON.stringify(slow)).toMatchObject({ delegated: true, target_kind: "agent", node });
     expect(slow.elapsedMs, "past the former 20 s bound, under the 50 s one").toBeGreaterThan(20_000);
@@ -3868,7 +3870,7 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     try {
       await betaRouting.enable(true);
       await betaRouting.approve(false);
-      await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", taskKind: "writing", reason: "Peer writing model." });
+      await setRouterPlan({ mode: "valid", runtime: "antigravity_cli", model: "alt-model", reason: "Peer writing model." });
       const before = (await routerLog()).length;
       const result = await calls(actor, "delegate_task", { node: LABEL.beta, recipient_address: "/writing_crew", description: "Draft release notes." });
       expect(result, JSON.stringify(result)).toMatchObject({ delegated: false, pending_start_id: expect.any(String) });
@@ -4830,12 +4832,12 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
   }, 240_000);
 
   // RC-03 pairs these nodes. Only alpha has a scripted Codex, with a healthy usage report even on a failed turn.
-  it.skipIf(!codexBudget)("RC-771I V52'' V54 V55 peer exhaustion is not a reported block", async () => {
+  it.skipIf(!codexBudget)("RC-771I V52'' V54 V55 a peer reports live limits only", async () => {
     const runtime = "codex_app_server", model = "gpt-e2e";
     const state = alpha.extraEnv.CODEX_FAKE_STATE!;
     const setState = (mode: string) => fsp.writeFile(state, JSON.stringify({ mode, reported: false }));
-    const events = async () => (await fsp.readFile(path.join(alpha.dataDir, "run-events", "events_active.jsonl"), "utf8")
-      .catch(() => "")).trim().split("\n").filter(Boolean).map(line => JSON.parse(line) as Rec);
+    const requests = async (): Promise<Rec[]> => (await alpha.gql("{modelRoutingRequests(limit:50)}")).modelRoutingRequests.requests;
+    const prior = await requests();
     const scout = await createStandalone(beta, await agentDefinition(beta, "Peer Scout", ["list_available_agent_runtimes"]), "beta scout");
     const report = async () => {
       const reading = await calls(scout, "list_available_agent_runtimes", { node: LABEL.alpha, runtime });
@@ -4858,13 +4860,11 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       socket.send(JSON.stringify({ type: "SEND_MESSAGE", payload: { ...buildE2eClientCommandIds(), agent_run_id: id,
         context_file_paths: [], image_urls: [], content: "Remember the limit." } }));
       const failures = () => frames.filter(f => f.type === "TURN_FAILED").map(f => f.payload);
-      const limits = async () => (await events()).filter(r => r.kind === "usage_limit_reached" && r.agentRunId === id);
-      await until(async () => failures().length === 1 && (await limits()).length === 1, "one remembered limit", 45_000);
+      await until(() => failures().some(f => f.error_kind === "usage_limit") &&
+        frames.some(f => f.type === "SWITCH_PROPOSAL_UPDATED" && f.payload.status === "ready"), "classified and settled", 45_000);
       const after = await report();
-      const limit = (await limits())[0]!;
-      expect(limit.data.resetAt).toBeNull();
-      const untilTime = new Date(Date.parse(limit.at) + 3_600_000).toISOString(); // no reported reset: one-hour cooldown
-      expect(after).toMatchObject({ id: model, exhausted: { until: untilTime } });
+      expect(after).toMatchObject({ id: model });
+      expect(after).not.toHaveProperty("exhausted");
       expect(after).not.toHaveProperty("blocked");
       await setState("error");
       socket.send(JSON.stringify({ type: "CONTINUE_TURN", payload: { turn_id: failures()[0]!.turn_id } }));
@@ -4876,11 +4876,11 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
       const trace = path.join(alpha.memory, "agents", copy, "raw_traces_active.jsonl");
       await until(async () => (await fsp.readFile(trace, "utf8").catch(() => "")).includes("Model service unavailable."), "copy failed normally", 45_000);
       await new Promise(resolve => setTimeout(resolve, 3_000)); // allow the asynchronous usage reader to classify the errors
-      const persisted = (await events()).filter(r => r.kind === "usage_limit_reached" && [id, copy].includes(r.agentRunId));
-      record("RC-771I", { before, after, chosen, failures: failures(), persisted });
-      expect(persisted).toHaveLength(1);
+      const recorded = (await requests()).filter(r => !prior.some(p => p.requestId === r.requestId));
+      record("RC-771I", { before, after, chosen, failures: failures(), recorded });
+      expect(recorded).toMatchObject([{ kind: "usage_limit", subject: { from: { runtimeKind: runtime, llmModelIdentifier: model } } }]);
       expect(failures()[1]!.error_kind).toBeNull();
-      expect((await report()).exhausted).toEqual({ until: untilTime });
+      expect(await report()).not.toHaveProperty("exhausted");
     } finally {
       await setState("ok");
       await alpha.gql("mutation{setModelRoutingEnabled(enabled:false)}");
