@@ -1,5 +1,7 @@
 # Delivery / release / deployment — autobyteus-870
 
+**Current: [DR-002 — package and signed catalog published](#dr-002--publication).** The DR-001 hold below is historical.
+
 2026-12-16 · DR-001 · task_size Small / architectural_risk Low · direct route, independent architecture/source/test reviews N/A. [Handoff](handoff-summary.md) updated; [revision record](delivery-revision-record.md).
 
 ## Integration and scope
@@ -39,3 +41,24 @@ On future approval verify the merged revision, unused tag and released runtime, 
 ## Final status and receipt
 
 Verification complete, no accepted evidence exceptions, publication not required. Terminal eligibility depends on successful workspace finalization and cleanup. The local completion receipt is the final section of this report for operations that cannot attest to their own commit: /Users/normy/autobyteus_org/autobyteus-delivery-records/autobyteus-870-auto-label-20261216/receipt.md
+
+## DR-002 — Publication
+
+**2026-12-16 · Released.** Solution Designer verified DR-001 and brought the founder's explicit request to release this ticket. Under the standing delegation the designer decided DEC-004: authorize the package and, conditional on its successful verification, the signed catalog. This supersedes the earlier hold; no authorization to alter user nodes. Authority: /Users/normy/autobyteus_org/solution-designer-receipts/autobyteus-870-auto-label/release-requested.md. Same Small / Low direct route. Release only: extensions RELEASE.md at 2fc9300 and workspace RELEASE.md at c8e39292b9, no deviations or proposed changes. Both bases freshly fetched, identical to DR-001 tips. No new application code or revalidation of the original suites required.
+
+### Package
+
+- Checked unused local and remote tag, merged manifest, unchanged validated package tree, published dependency v0.4.0 with runtime manifest and archives. Annotated [voice-input-v2.0.1](https://github.com/AutoByteus/autobyteus-extensions/releases/tag/voice-input-v2.0.1) object 45cb8966fda4022c2c6879d6d67ecec9a95bd059 → 2fc9300e1dbff9b71083d7897e608cb285e0807a. [Run 49843246877](https://github.com/AutoByteus/autobyteus-extensions/actions/runs/49843246877) test, pack and publish passed, generated notes, not Latest.
+- Downloaded both assets anonymously. SHA-256 of archive **70fbbbe60e4c901a16da93b7fa94fc1b03970f9d133f5ad1bd1e85445aebc9eb**, checksum file 84123db97a4d4979688686b8fcee0a73ebc29c8b349188930536d80cc1accc32. Checked checksum, GitHub digests and every extracted file against the tag ([four matches](evidence/release/package-verify.log)). Compared to DR-001 local pack: only gzip byte 10 (OS) differs. Catalog uses the published hash.
+
+### Catalog
+
+- Only after package verification: compared [signed baseline](evidence/release/baseline.log) to main. Updated only version, package URL and SHA of Voice Input. Reviewed diff, manifest and all three untouched entries. [node scripts/check-catalog.mjs catalog.json](evidence/release/catalog-check.log) passed. Portable path, diff and both redacted gitleaks scans passed.
+- Pushed codex/autobyteus-870-auto-label-catalog 12e6377cefcc8f7a5b37a0b0d38e4cf927974d3e. Merged --no-ff on dedicated finalize branch from unchanged main; verified second parent and tree, refreshed before pushing main 2fef20ff746b457ecd270916087015faed451abb. Rechecked published baseline including signature, other entries and exact remote SHA before dispatch.
+- gh workflow run release-catalog.yml --ref main: [run 49843768659](https://github.com/AutoByteus/autobyteus-extensions/actions/runs/49843768659) on that commit passed tests, package checks, sign and publish. No failed jobs. [Anonymous public downloads](https://github.com/AutoByteus/autobyteus-extensions/releases/tag/catalog) initially returned cached 2.0.0. Bounded polling obtained exact main bytes and [verified Ed25519](evidence/release/verified.log) with catalog-public-key.pem and the app v1.5.19-beta.2 embedded key. Catalog SHA-256 53f45895e079706a7dcbe184fe2556d8ddba65ff3a36da82e0a9224b32fb31b9; .sig file 1f27da94cf3f64d00b0cc00e179d48a857aa0d3b6bf0bfb9f2d0ad773cc31b56.
+
+### Isolated node rollout and cleanup
+
+- macOS arm64 Node 22.23.1. Initial local server import lacked bonjour-service. Used clean temporary server sources from v1.5.19-beta.2 (50e32d8), TypeScript emit with existing dependencies, isolated HOME, TMPDIR and data; production composeNodeExtensions without catalog or key overrides. Before catalog publication [installed 2.0.0 and set zh](evidence/release/node-before.log); afterwards [Update available → installed 2.0.1](evidence/release/node-update.log), zh retained. [Fresh install](evidence/release/node-fresh.log) 2.0.1 defaults to auto. Both enabled, no update left, HTML and both installed translations checked. Ready false expected with no provider selected. Managers stopped, scratch data removed. No inference, app or runtime publication, hosted deployment or user-node changes. Owners open Extensions and choose Update.
+- Extensions user checkout fast-forwarded to 2fef20f. Removed exact merged remote ticket ref by lease, confirmed absence, removed catalog worktree and both local temporary branches. Preserve published tags; fix forward for package issues. Catalog restoration requires separate approval; it cannot downgrade installed copies.
+- Release evidence and updated completion receipt for the subsequent workspace record push, checkout and final cleanup: /Users/normy/autobyteus_org/autobyteus-delivery-records/autobyteus-870-auto-label-20261216/release/receipt.md.

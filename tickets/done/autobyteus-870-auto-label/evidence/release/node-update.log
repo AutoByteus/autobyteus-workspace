@@ -1,0 +1,7 @@
+AgentFactory (Singleton) initialized.
+darwin arm64 update catalog 2.0.1 state installed update available
+installed 2.0.1 enabled true ready false update none
+language zh
+Verified English fallback and both installed labels
+PASS update
+manager stopped
