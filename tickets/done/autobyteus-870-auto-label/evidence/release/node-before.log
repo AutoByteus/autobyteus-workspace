@@ -1,0 +1,6 @@
+AgentFactory (Singleton) initialized.
+darwin arm64 before catalog 2.0.0 state notInstalled update null
+installed 2.0.0 enabled true ready false update none
+language zh
+PASS before
+manager stopped
