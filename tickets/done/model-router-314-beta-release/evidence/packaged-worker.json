@@ -1,0 +1,150 @@
+{
+  "source": "Desktop Release 49899535900 attempt 1 (same tag, passed Mac legs unchanged on retry)",
+  "signatureCheck": "codesign --verify --deep --strict passed on both extracted apps",
+  "checks": [
+    {
+      "artifact": {
+        "artifact": 17047709726,
+        "bytes": 802910457,
+        "digest": "sha256:e5c09d2afba06dd5e020dc4b8a0b0d4e110b18b015f98302787e0070695071ce",
+        "file": "AutoByteus_personal_macos-arm64-1.5.19-beta.3.zip",
+        "sha256": "sha256:6156b10d1ff426f9c5e2489c64fd84ce054a7da99f625ac5159ad22271e96b2c"
+      },
+      "releaseZipDigestVerified": "sha256:6156b10d1ff426f9c5e2489c64fd84ce054a7da99f625ac5159ad22271e96b2c",
+      "offline": {
+        "os": "darwin",
+        "arch": "arm64",
+        "translated": false,
+        "node": "v24.19.0",
+        "electron": "42.11.16",
+        "model": "claude-sonnet-5-5",
+        "synthetic": [
+          "3840x2160 PNG",
+          "3840x2160 WebP"
+        ],
+        "cold": {
+          "ms": 747.2,
+          "totalMs": 748.3,
+          "count": 2,
+          "shapes": [
+            "2576x1449 png",
+            "2576x1449 jpg"
+          ],
+          "digest": "16fb6b294964967b3bd09611900ed04a29f89a6be0bfbb8a3c72a2aa9db89620",
+          "posts": 2
+        },
+        "warm": {
+          "ms": 0.5,
+          "totalMs": 1,
+          "count": 2,
+          "shapes": [
+            "2576x1449 png",
+            "2576x1449 jpg"
+          ],
+          "digest": "16fb6b294964967b3bd09611900ed04a29f89a6be0bfbb8a3c72a2aa9db89620",
+          "posts": 2
+        },
+        "originalsUnchanged": true,
+        "providerCalls": 0
+      }
+    },
+    {
+      "artifact": {
+        "artifact": 17050106452,
+        "bytes": 850763565,
+        "digest": "sha256:719a3db2ff9ee01fc57fb493724b9a888be4ccbef8f7ceac60a0a0463876d2a1",
+        "file": "AutoByteus_personal_macos-x64-1.5.19-beta.3.zip",
+        "sha256": "sha256:352d029ded37a4bbbfee191e0ebbcf22caa4ad0240c2691817c293e20b58eb23"
+      },
+      "releaseZipDigestVerified": "sha256:352d029ded37a4bbbfee191e0ebbcf22caa4ad0240c2691817c293e20b58eb23",
+      "offline": {
+        "os": "darwin",
+        "arch": "x64",
+        "translated": true,
+        "node": "v24.19.0",
+        "electron": "42.11.16",
+        "model": "claude-sonnet-5-5",
+        "synthetic": [
+          "3840x2160 PNG",
+          "3840x2160 WebP"
+        ],
+        "cold": {
+          "ms": 12920.4,
+          "totalMs": 12977.2,
+          "count": 2,
+          "shapes": [
+            "2576x1449 png",
+            "2576x1449 jpg"
+          ],
+          "digest": "16fb6b294964967b3bd09611900ed04a29f89a6be0bfbb8a3c72a2aa9db89620",
+          "posts": 2
+        },
+        "warm": {
+          "ms": 43.3,
+          "totalMs": 46.7,
+          "count": 2,
+          "shapes": [
+            "2576x1449 png",
+            "2576x1449 jpg"
+          ],
+          "digest": "16fb6b294964967b3bd09611900ed04a29f89a6be0bfbb8a3c72a2aa9db89620",
+          "posts": 2
+        },
+        "originalsUnchanged": true,
+        "providerCalls": 0
+      }
+    }
+  ],
+  "fixtures": {
+    "dashboard.png": "5f0bcc5bd70991013e12a71e4086240e1a2966c6ae5cf2c01f01f63d03c41d94",
+    "dashboard.webp": "93c19551812872a4ab2c324d19fa072b04e08e5284f270b09dda79afba563652"
+  },
+  "windowsPayloadOnly": {
+    "components": [
+      "opt/autobyteus/server-package/node_modules/.pnpm/@jimp+js-png@2.3.1/node_modules/@jimp/js-png/package.json",
+      "opt/autobyteus/server-package/node_modules/.pnpm/@jimp+wasm-webp@2.3.1/node_modules/@jimp/wasm-webp/package.json",
+      "opt/autobyteus/server-package/node_modules/.pnpm/@jsquash+webp@1.5.0/node_modules/@jsquash/webp/codec/dec/webp_dec.wasm",
+      "opt/autobyteus/server-package/node_modules/.pnpm/@jsquash+webp@1.5.0/node_modules/@jsquash/webp/codec/enc/webp_enc.wasm",
+      "opt/autobyteus/server-package/node_modules/.pnpm/@jsquash+webp@1.5.0/node_modules/@jsquash/webp/codec/enc/webp_enc_simd.wasm",
+      "opt/autobyteus/server-package/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts/dist/llm/utils/image-fit/image-fit-worker.js",
+      "opt/autobyteus/server-package/node_modules/.pnpm/image-size@2.4.0/node_modules/image-size/package.json"
+    ],
+    "host": "macOS x64 Electron via Rosetta, not a Windows or WSL startup test",
+    "offline": {
+      "os": "darwin",
+      "arch": "x64",
+      "translated": true,
+      "node": "v24.19.0",
+      "electron": "42.11.16",
+      "model": "claude-sonnet-5-5",
+      "synthetic": [
+        "3840x2160 PNG",
+        "3840x2160 WebP"
+      ],
+      "cold": {
+        "ms": 14604,
+        "totalMs": 14639.8,
+        "count": 2,
+        "shapes": [
+          "2576x1449 png",
+          "2576x1449 jpg"
+        ],
+        "digest": "16fb6b294964967b3bd09611900ed04a29f89a6be0bfbb8a3c72a2aa9db89620",
+        "posts": 2
+      },
+      "warm": {
+        "ms": 28.4,
+        "totalMs": 31.9,
+        "count": 2,
+        "shapes": [
+          "2576x1449 png",
+          "2576x1449 jpg"
+        ],
+        "digest": "16fb6b294964967b3bd09611900ed04a29f89a6be0bfbb8a3c72a2aa9db89620",
+        "posts": 2
+      },
+      "originalsUnchanged": true,
+      "providerCalls": 0
+    }
+  }
+}

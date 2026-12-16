@@ -1,0 +1,133 @@
+{
+  "49899536092/1": [
+    {
+      "name": "Build And Test iOS App",
+      "id": 153783406166,
+      "end": "2026-12-16T20:56:08Z",
+      "step": [],
+      "error": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts"
+      ]
+    }
+  ],
+  "49899535929/1": [
+    {
+      "name": "Build Server Image (linux/arm64)",
+      "id": 153782389483,
+      "end": "2026-12-16T20:43:36Z",
+      "step": [
+        "Set up Docker Buildx"
+      ],
+      "error": [
+        "ERROR: Error response from daemon: Head \"https://registry-1.docker.io/v2/moby/buildkit/manifests/buildx-stable-1\": unauthorized: incorrect username or password"
+      ]
+    },
+    {
+      "name": "Build Server Image (linux/amd64)",
+      "id": 153782389574,
+      "end": "2026-12-16T20:41:59Z",
+      "step": [
+        "Set up Docker Buildx"
+      ],
+      "error": [
+        "ERROR: Error response from daemon: authentication required - incorrect username or password"
+      ]
+    }
+  ],
+  "49899535929/2": [
+    {
+      "name": "Build Server Image (linux/arm64)",
+      "id": 153785720660,
+      "end": "2026-12-16T20:46:38Z",
+      "step": [
+        "Set up Docker Buildx"
+      ],
+      "error": [
+        "ERROR: Error response from daemon: Head \"https://registry-1.docker.io/v2/moby/buildkit/manifests/buildx-stable-1\": unauthorized: incorrect username or password"
+      ]
+    },
+    {
+      "name": "Build Server Image (linux/amd64)",
+      "id": 153785721181,
+      "end": "2026-12-16T20:46:27Z",
+      "step": [
+        "Set up Docker Buildx"
+      ],
+      "error": [
+        "ERROR: Error response from daemon: error from registry: failed to resolve reference \"docker.io/moby/buildkit:buildx-stable-1\": failed to authorize: failed to fetch oauth token: unexpected status from POST request to https://auth.docker.io/token: 429 Too Many Requests"
+      ]
+    }
+  ],
+  "49899535929/3": [
+    {
+      "name": "Build Server Image (linux/amd64)",
+      "id": 153798076632,
+      "end": "2026-12-16T21:05:01Z",
+      "step": [
+        "Set up Docker Buildx"
+      ],
+      "error": [
+        "ERROR: Error response from daemon: error from registry: failed to resolve reference \"docker.io/moby/buildkit:buildx-stable-1\": failed to authorize: failed to fetch oauth token: unexpected status from POST request to https://auth.docker.io/token: 429 Too Many Requests"
+      ]
+    },
+    {
+      "name": "Build Server Image (linux/arm64)",
+      "id": 153798077599,
+      "end": "2026-12-16T21:03:42Z",
+      "step": [
+        "Set up Docker Buildx"
+      ],
+      "error": [
+        "ERROR: Error response from daemon: Head \"https://registry-1.docker.io/v2/moby/buildkit/manifests/buildx-stable-1\": toomanyrequests: too many failed login attempts for username or IP address"
+      ]
+    }
+  ],
+  "49899535900/1": [
+    {
+      "name": "Build Linux x64",
+      "id": 153783979776,
+      "end": "2026-12-16T20:48:00Z",
+      "step": [
+        "Verify Linux x64 AppImage runs in a clean Ubuntu image"
+      ],
+      "error": [
+        "2026-12-16T20:47:57.4358019Z docker: Error response from daemon: Head \"https://registry-1.docker.io/v2/library/ubuntu/manifests/24.04\": unauthorized: incorrect username or password"
+      ]
+    },
+    {
+      "name": "Build Linux ARM64",
+      "id": 153783979809,
+      "end": "2026-12-16T20:48:20Z",
+      "step": [
+        "Verify Linux ARM64 AppImage runs in a clean Ubuntu image"
+      ],
+      "error": [
+        "2026-12-16T20:48:16.7732157Z docker: Error response from daemon: Head \"https://registry-1.docker.io/v2/library/ubuntu/manifests/24.04\": unauthorized: incorrect username or password"
+      ]
+    },
+    {
+      "name": "Build and verify Windows Linux archive",
+      "id": 153783979858,
+      "end": "2026-12-16T20:44:26Z",
+      "step": [
+        "Build the release image, export it for WSL and check the rejoined archive"
+      ],
+      "error": [
+        "2026-12-16T20:44:24.2550548Z ERROR: failed to build: failed to solve: failed to fetch oauth token: unexpected status from POST request to https://auth.docker.io/token: 429 Too Many Requests: too many failed login attempts for username or IP address"
+      ]
+    }
+  ],
+  "49899536092/2": [
+    {
+      "name": "Build And Test iOS App",
+      "id": 153795615262,
+      "end": "2026-12-16T21:13:01Z",
+      "step": [],
+      "error": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts"
+      ]
+    }
+  ],
+  "49899535929/4": [],
+  "49899536092/3": []
+}

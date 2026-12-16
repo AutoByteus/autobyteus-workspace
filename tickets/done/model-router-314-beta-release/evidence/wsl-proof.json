@@ -1,0 +1,19 @@
+{
+  "version": "1.5.19-beta.3",
+  "format": "tar.gz",
+  "bytes": 2793061864,
+  "sha256": "816b0ef864e36a6cfb483fe5cce6c418cb76c454e68e723b09e88cdeb21812f1",
+  "unpackedBytes": 7002976256,
+  "parts": [
+    {
+      "file": "autobyteus-wsl-1.5.19-beta.3-x64.tar.gz.001",
+      "bytes": 1900000000,
+      "sha256": "f813e378b678c0f7110eefb1de60f4ed75a3b1f2fe5d9af0595cd4a78ba8b659"
+    },
+    {
+      "file": "autobyteus-wsl-1.5.19-beta.3-x64.tar.gz.002",
+      "bytes": 893061864,
+      "sha256": "f86988f1a8f1a96d53a5d2fc7daadef48890d0e03a51035a9ea1389e3c2bcf81"
+    }
+  ]
+}
