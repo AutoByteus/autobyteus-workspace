@@ -10,7 +10,7 @@ import {
 import type { RunModelSelectionValidationResult } from "../../../src/llm-management/services/run-model-selection-service.js";
 
 /** autobyteus-313 REQ-002, REQ-005: the router's launch configuration is runtime, model and model settings. */
-afterEach(() => { vi.restoreAllMocks(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
 
 describe("readModelRouterLaunch", () => {
   it("REQ-005: settings written before the model-settings key (beta.11: runtime and model only) read as no settings", () => {
@@ -47,13 +47,31 @@ describe("ModelRoutingSettings.setRouterLaunch: checked like any agent launch, t
     const written: [string, string][] = [];
     const validator = { validate: vi.fn(async () => result) };
     const cancelRequests = vi.fn();
+    const routerLaunchChanged = vi.fn(async () => {});
     const settings = new ModelRoutingSettings({
-      cancelRequests, routerLaunchChanged: vi.fn(),
-      writer: { updateSetting: (key, value) => { written.push([key, value]); return [true, value]; } },
+      cancelRequests, routerLaunchChanged,
+      writer: { updateSetting: (key, value) => { written.push([key, value]); vi.stubEnv(key, value); return [true, value]; } },
       validator, workspaceRootPath: () => "/data/internal-workspaces/autobyteus-model-router",
     });
-    return { settings, validator, written, cancelRequests };
+    return { settings, validator, written, cancelRequests, routerLaunchChanged };
   };
+
+  it.each(["false", "true"])("AC-018: cancel before the owner switch on a settings-only save, enabled=%s", async enabled => {
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", enabled);
+    vi.stubEnv(MODEL_ROUTER_RUNTIME_SETTING_KEY, "claude_agent_sdk");
+    vi.stubEnv(MODEL_ROUTER_MODEL_SETTING_KEY, "sonnet");
+    vi.stubEnv(MODEL_ROUTER_LLM_CONFIG_SETTING_KEY, '{"thinking_level":"low"}');
+    const selection = { llmModelIdentifier: "sonnet", llmConfig: { thinking_level: "high" } };
+    const { settings, routerLaunchChanged, cancelRequests } = setup({ kind: "valid", selection, continuation: "same_session" });
+    const launch = { runtimeKind: "claude_agent_sdk", ...selection };
+    await settings.setRouterLaunch(launch);
+    expect(cancelRequests).toHaveBeenCalledWith("ROUTER_CHANGED", expect.any(String));
+    expect(cancelRequests).toHaveBeenCalledBefore(routerLaunchChanged);
+    expect(routerLaunchChanged).toHaveBeenCalledWith(launch);
+    await settings.setRouterLaunch(launch);
+    expect(routerLaunchChanged).toHaveBeenCalledOnce();
+    expect(cancelRequests).toHaveBeenCalledOnce();
+  });
 
   it("changing the limit leaves open requests alone; disabling ends them", () => {
     const { settings, cancelRequests, written } = setup({} as never);
