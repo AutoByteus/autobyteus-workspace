@@ -46,6 +46,62 @@ beforeEach(() => {
   reading.mockResolvedValue(REPORT);
 });
 
+describe('the one proposal read per open failure (DS-009)', () => {
+  it('keeps the in-flight Team read through equivalent target refreshes, then uses the stored state', async () => {
+    const card = segment();
+    let finish!: (value: TurnFailureSegment['switchProposal']) => void;
+    suggestion.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    const wrapper = mountCard(card);
+    active.activeRunRoot = { kind: 'agent_team', runId: 'team-1' };
+    await flushPromises();
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
+    finish({ status: 'asking', revision: 1, proposal: null, proposedBy: null, reason: null, routerFailure: null });
+    await flushPromises();
+    expect(wrapper.text()).toContain('Router is choosing a model…');
+    active.activeRunRoot = { kind: 'agent_team', runId: 'team-1' };
+    await flushPromises();
+    expect(suggestion).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it('does not read on mount or remount when the stream already populated the card', async () => {
+    const card = segment();
+    applySwitchProposal(card, { status: 'asking', revision: 1, proposal: null, proposedBy: null, reason: null, routerFailure: null });
+    mountCard(card).unmount();
+    const wrapper = mountCard(card);
+    await flushPromises();
+    expect(wrapper.text()).toContain('Router is choosing a model…');
+    expect(suggestion).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it('reads when an open error is classified as a usage limit, not before', async () => {
+    const card = segment({ errorKind: null });
+    const wrapper = mountCard(card);
+    await flushPromises();
+    expect(suggestion).not.toHaveBeenCalled();
+    card.errorKind = 'usage_limit';
+    await flushPromises();
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
+    wrapper.unmount();
+  });
+
+  it('keeps the history pick for other errors, fetching it only on opening Switch model (UC-012)', async () => {
+    const card = segment({ errorKind: null });
+    const wrapper = mountCard(card);
+    await flushPromises();
+    expect(suggestion).not.toHaveBeenCalled();
+    await wrapper.get('[data-testid="turn-failure-switch"]').trigger('click');
+    await flushPromises();
+    expect(suggestion).toHaveBeenCalledExactlyOnceWith(active.activeRunRoot, 'run-1', 't1');
+    expect(card.switchProposal?.proposedBy).toBe('agent_history');
+    expect(wrapper.find('[data-testid="turn-failure-router"]').exists()).toBe(false);
+    await wrapper.get('[data-testid="turn-failure-picker-submit"]').trigger('click');
+    expect(active.continueFailedTurnOf).toHaveBeenCalledWith(card, { llmConfig: null, runtimeKind: 'claude_agent_sdk', llmModelIdentifier: 'sonnet' });
+    wrapper.unmount();
+  });
+});
+
 describe('TurnFailureSegment (autobyteus-83 UI spec)', () => {
   it('a usage limit: the runtime\'s name in the title, the reset time when the node\'s reading knows it, the guidance, the runtime\'s message behind a disclosure', async () => {
     const wrapper = mountCard(segment());

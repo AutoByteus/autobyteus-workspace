@@ -152,11 +152,17 @@ const onContinue = () => { void active.continueFailedTurnOf(props.segment, null)
 const pickerOpen = ref(false);
 /** The conversation's root: the card's switch proposal is read for it (autobyteus-771). */
 const pickerRoot = computed(() => active.activeRunRoot);
-watch([open, pickerRoot, () => props.segment.turnId, () => props.runId], async ([visible, root, turnId, runId], _, onCleanup) => {
-  if (!visible || !root) return;
+// A usage-limit card needs its suggestion immediately. Other failures need history only in the picker.
+const needsSuggestion = computed(() => open.value && (isUsageLimit.value || pickerOpen.value));
+// A Team refresh can rebuild the root object without changing the conversation.
+watch([
+  needsSuggestion, () => pickerRoot.value?.kind, () => pickerRoot.value?.runId,
+  () => props.runId, () => props.segment.turnId,
+], async ([needed, kind, rootId, runId, turnId], _, onCleanup) => {
+  if (!needed || !kind || !rootId || props.segment.switchProposal) return;
   let stale = false;
   onCleanup(() => { stale = true; });
-  const result = await readSwitchProposal(root, runId, turnId);
+  const result = await readSwitchProposal({ kind, runId: rootId }, runId, turnId);
   if (!stale && result) applySwitchProposal(props.segment, result);
 }, { immediate: true });
 const onSwitch = (launch: ContinueTurnSwitchTo) => { void active.continueFailedTurnOf(props.segment, launch); };
