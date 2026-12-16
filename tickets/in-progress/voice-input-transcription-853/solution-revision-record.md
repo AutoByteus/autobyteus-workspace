@@ -8,6 +8,7 @@
 | SR-002 | Requirements | the founder's architecture direction (2026-12-15/16): a separate transcription server project; Voice Input configures a provider (address + key); the standard transcription API; users' own endpoints | N/A | Ready for Approval | Approved | UC-001 to UC-013; REQ-001 to REQ-018; AC-001 to AC-017; DEC-001 to DEC-012 | approved within the direction; design starts with the data contract |
 | SR-003 | Requirements and Design | the contract validation and the design's investigation (2026-12-16): F-1 to F-6; UC-006's trigger; the sizes; the microphone panel on other nodes; the idle memory rule | F-1 to F-6 (`data-contract.md` §8) | Approved (SR-002) | Approved; design spec written | UC-006, UC-014 (new), UC-015 (new); REQ-007, REQ-013, REQ-019 (new), REQ-020 (new); AC-005, AC-012, AC-018 (new), AC-019 (new); DEC-012 | approved within the direction, user informed; the design follows the validated contract |
 | SR-004 | Requirements and Design | the Product Team's consistency review of `ui-ux-spec.md` (2026-12-16), its "Design needs" 1 to 7 | the readiness check cannot detect an unknown model; `ready` alone cannot tell progress from failure | Approved (SR-003) | Approved; design spec updated | UC-001; REQ-011, REQ-019; AC-018; C-4, C-5, C-6 | approved within the direction, user informed; the UI spec found consistent |
+| SR-005 | Design | ARCH-REV-001 (Fail, Design Impact: AR-001, AR-002, L-001) and the founder-requested UI consistency and flow review (F1 to F5) | in-flight work had no end and no staleness rule; the server's unexpected end had no status row | Approved (SR-004; unchanged) | Revised | C-4 rows `server-stopped`, `enter-server`; Provider's in-flight rule; DS-008, DS-010; L-001 | no requirement changed; the UI revision is with the Product Team |
 
 ## Revision Entries
 
@@ -103,3 +104,15 @@
 - **Remaining:** ASM-001, ASM-002, ASM-003, for API/E2E.
 - **Next action:** the Product Team finalizes; then architecture review (Large/High), then the reviewed design goes to the founder before implementation.
 - **Finalized (2026-12-16):** the Product Team approved and closed its ticket: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`). It found that SR-004's card poll could miss its TR-014 (model loading counts as ready). The design now reads the list every 4 s whenever the Extensions page is open (design spec, extensionsStore). No requirement changed.
+
+### SR-005: architecture review ARCH-REV-001 and the UI flow review
+
+- **Phase and classification:** Design revision (Design Impact from architecture review), within the approved requirements.
+- **Trigger:** `design-review-report.md` ARCH-REV-001 (2026-12-16): Fail, 9.6; AR-001 and AR-002 (Medium), L-001 (Low). Also my consistency and flow review of the Product Team's UI for the founder (F1 to F5, sent 2026-12-16).
+- **Changes:**
+  - **AR-001:** Provider owns one in-flight rule: a work token that advances at start, stop and every choice, sharing or key change; a step or result applies only while its token is current; `stop` aborts the fetch and checks, kills the `prepare` tree and stops the server, settling within 4.5 s, so Remove and Update are safe. Server files and Server process take an AbortSignal. The design walk covers Off, Remove, Update and a switch while preparing, and a second save while checking; DS-010 states what an interrupted preparation leaves.
+  - **AR-002:** C-4 gains `server-stopped`, after one automatic restart per 10 minutes; the recovery is Try again or Off/On; DS-008 agrees. The Product Team adds its text with F1 to F5.
+  - **L-001:** the moved range is 20-217 at v0.3.2, with the getaddrinfo helper beside the download code.
+  - **F3:** C-4 gains `enter-server` for a node with no build; the Product Team may reword it.
+- **Intended behavior changed:** No requirement changed. The automatic restart keeps 1.0.0's behavior (its worker restarted on the next use).
+- **Remaining:** the Product Team's UI revision (F1 to F5, `server-stopped`), then architecture re-review of SR-005, then the founder's design review.

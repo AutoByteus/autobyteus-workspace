@@ -1,8 +1,9 @@
 # Data Contract: Voice Input providers and the AutoByteus Transcription Server (autobyteus-853)
 
 - **Status:** Validated, 29 of 29 scenarios (2026-12-16). The results and findings are in [§8](#8-validation).
+  - SR-005 (2026-12-16, ARCH-REV-001 and the UI review) adds C-4's `server-stopped` and `enter-server` rows, the recovery note and the in-flight note. Voice Input logic only; implementation tests verify them.
   - SR-004 (2026-12-16, the Product Team's consistency review) adds `status.state` and `status.reason` to the page's View, fixes the messages' wording ("transcription server"), and adds three `setProvider` rules (choosing the provider in use again, a saved key and another origin). These are Voice Input's own logic, with no new crossing; implementation tests verify them.
-- **Basis:** requirements SR-004, approved.
+- **Basis:** requirements SR-004, approved (SR-005 changes no requirement).
 - **Owners:**
   - **Voice Input**, the extension `voice-input` 2.0.0 in `AutoByteus/autobyteus-extensions`. It owns:
     - its settings (C-1) and its server record (C-1b);
@@ -199,12 +200,14 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
   | Provider and moment | `state` | `ready` | `reason` | `message` |
   | --- | --- | --- | --- | --- |
   | none chosen | `notReady` | false | `{code:"none-chosen"}` | "Choose where recordings are transcribed." |
+  | none chosen, and this computer has no build (SR-005, F3) | `notReady` | false | `{code:"enter-server"}` | "Enter a transcription server." (the Product Team's SR-005 revision may reword it) |
   | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Getting ready: downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes." |
   | this computer, preparation failed | `notReady` | false | `{code:"prepare-failed"}` | "The download did not finish: <the reason>." |
   | this computer, starting (also after a sharing change or a new key) | `gettingReady` | true | `{code:"loading"}` | "Getting ready: the speech model is loading." (1.0.0's rule: the first dictation waits for `listening`) |
   | this computer, listening | `ready` | true | `{code:"ready-here"}` | "Recordings are transcribed on this computer." |
   | this computer, the sharing port is taken | `notReady` | false | `{code:"port-in-use", port}` | "The transcription server could not start: port <n> is in use by another program." |
   | this computer, any other start failure | `notReady` | false | `{code:"start-failed"}` | "The transcription server could not start: <its stderr line>." |
+  | this computer, the server ended after `listening` and was restarted automatically less than 10 minutes ago (SR-005) | `notReady` | false | `{code:"server-stopped"}` | "The transcription server stopped: <its last stderr line>." |
   | endpoint, no check finished since it was saved | `gettingReady` | false | `{code:"checking", host}` | "Getting ready: checking <host>…" |
   | endpoint, the last check passed | `ready` | true | `{code:"ready-server", host}` | "Recordings go to <host>." |
   | endpoint, unreachable | `notReady` | false | `{code:"unreachable", host}` | "The transcription server at <host> cannot be reached." |
@@ -212,6 +215,8 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
   | endpoint, any other answer | `notReady` | false | `{code:"server-answered", httpStatus}` | "The transcription server answered HTTP <n>." |
 
   - `<host>` is the URL's host and port as the owner typed them.
+  - Recovery for `prepare-failed`, `start-failed`, `port-in-use` and `server-stopped`: the page's Try again (`setProvider` this-computer while in use), or turning Voice Input off and on. An unexpected end is first restarted once automatically (status `loading`); only a second end within 10 minutes shows `server-stopped`. A `transcribe` while the server is stopped fails with the status message and does not start it.
+  - Work in flight (a preparation, a start, a readiness check) belongs to the choice and the part life that started it; a stale result never changes status (design spec, Provider's in-flight rule, SR-005).
   - The page translates by `reason.code` with its fields; a code it does not know is shown as `message`. Codes are add-only.
   - A model the endpoint does not know is not detected here: `GET /v1/models` passes, and the first dictation fails with the endpoint's own message (S11d; REQ UC-001 at SR-004). A model list is not a reliable test: servers that load models on demand do not list them.
 

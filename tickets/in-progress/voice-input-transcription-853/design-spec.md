@@ -2,13 +2,13 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-004 (the Product Team's consistency questions answered; see `solution-revision-record.md`).
+- **Current solution revision ID:** SR-005 (architecture review ARCH-REV-001: AR-001, AR-002, L-001; and the UI consistency findings F1 to F5; see `solution-revision-record.md`).
 - **Approved requirements:** `requirements-doc.md` SR-004, approved by the Solution Designer within the founder's direction (2026-12-15/16), user informed. Reference: this conversation; `solution-revision-record.md`.
 - **Behavior-defining supplements:**
   - `data-contract.md`, validated 29 of 29 (SR-003); SR-004 adds `status.state`/`status.reason`, the messages' wording and three `setProvider` rules, all Voice Input logic verified by its tests;
   - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. Its result, found consistent at SR-004 and finalized 2026-12-16: `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/voice-input-providers-853/ui-ux-spec.md` (Approved; visual references `…/visual-references/` VIS-001 to VIS-030; design repository branch `personal`, design commit `eaeb08f82f`, ticket closed at `02336c304b`). Normative for the page, the texts and the card rules (TR-014 included).
 - **User approval of the design:** Pending. The Task: "Present the reviewed design to the founder before implementation."
-- **Design status:** Architecture Design Complete (SR-004), with the Product Team's approved UI integrated. Ready for architecture review.
+- **Design status:** Architecture Design Complete (SR-005), revised for ARCH-REV-001. The Product Team's UI revision for F1 to F5 and `server-stopped` is pending; its words do not change the design's owners.
 - **Canonical investigation notes:** `investigation-notes.md` (Source Log; Architecture Investigation Findings).
 - **Authorities read (design reading gate, 2026-12-16):**
   - `references/design-principles.md` (full);
@@ -315,12 +315,14 @@ No project glossary was found in the three repositories. The domain words this d
   - **Why it matters:** serial use of one model; the busy rule; the idle memory rule (UC-015).
 - **DS-008, attached at DS-003 and DS-004 "start the server" and DS-002 "this computer's server". Owner: Voice Input's server process section.**
   - **Start:** `start(installation, sharing) → spawn serve-http (stdin pipe; key in env) → stdout "listening" → resolve (port) | exit before it → reject with the last stderr line`
-  - **Stop:** `stop → SIGTERM → wait ≤ 4 s → SIGKILL; stdin closed`
-  - **Unexpected end:** `exit while listening → Provider told: Not ready "The transcription server stopped: <last line>"`. The next `transcribe` or `start` starts it again.
+  - **Stop:** `stop → SIGTERM → wait ≤ 4 s → SIGKILL; stdin closed`. A start in flight is stopped the same way: `start` takes an `AbortSignal`, and abort kills the starting child and rejects the start with `aborted`.
+  - **Unexpected end:** `exit while listening, not asked to stop → Server process reports {ended, lastLine} → Provider (only if the life token is current, AR-001): restart once automatically when the last automatic restart was more than 10 minutes ago (status `loading` meanwhile); otherwise status Not ready, C-4 code server-stopped, message "The transcription server stopped: <last line>."` Recovery the page offers: Try again (`setProvider(this-computer)` while in use restarts it, keeping sharing), or turning Voice Input off and on. A `transcribe` while it is stopped fails with that status message; it does not start the server (the microphone is hidden anyway, since `ready` is false).
   - **Log lines:** each stderr metadata line goes to `ctx.log`, which holds no text or audio.
   - **Why it matters:** stop within 5 s; no orphan; restart on a settings change.
 - **DS-010, attached at DS-003 "prepare". Owner: Voice Input's server files section.**
   `manifest (pinned 0.4.0 URL, or the developer override) → asset for ctx.platform → download → SHA-256 → unpack over runtime/ (never delete runtime/) → run "prepare" (model; builds .venv on first run) → write installation.json → done | throw the last stderr line`
+  - **Cancel (AR-001):** `prepare(ctx, {signal})`. The signal aborts the archive fetch; it is checked between steps (after the download, after the check, after the unpack, before writing `installation.json`); abort during `prepare` kills the child's whole process tree (POSIX: spawned `detached`, then `kill(-pid, SIGTERM)`, 2 s, `SIGKILL`; win32: `taskkill /PID <pid> /T /F`), because the launcher runs `pip` and Python under it. The promise settles only after the child has exited, so nothing writes `ctx.dir` once it settles.
+  - **What an interrupted preparation leaves:** `installation.json` is written last, so `prepared` stays false (or keeps 1.0.0's record during C-7) and the next bring-up runs every step again. Each step is safe to repeat: the archive is small and held in memory; the unpack overwrites; the launcher writes `.venv/.bootstrap-complete` only after `pip` finishes, so an interrupted environment is completed by `pip` again; `snapshot_download` resumes the model into `models/<id>/`. Nothing is half-trusted.
 
 ## Spine Narratives (Mandatory)
 
@@ -391,7 +393,25 @@ Provider (planned; the governing owner)
 - Holds or writes (memory only):
   - the last endpoint check {at, ready, message} and the one check in flight;
   - the bring-up in flight and its progress message;
-  - the last preparation or start failure.
+  - the last preparation or start failure;
+  - the work token (AR-001) and the one AbortController of the current work.
+- The in-flight rule (AR-001):
+  - **One token.** Provider holds a counter. It advances at `start`, at `stop`, and at every `setProvider`,
+    `setSharing` and `newApiKey`. Each piece of work it starts (a bring-up, a server start, a readiness check) captures
+    the token and gets the AbortSignal of that moment's controller. Advancing the token aborts that controller and
+    creates a new one.
+  - **A step or a result applies only while its token is current:** writing the progress or failure, starting the
+    server after preparation, saving `sharing.port`, keeping a check result, turning status Not ready after a failed
+    transcription. A stale one is dropped silently. Provider starts the server only for the current token.
+  - **status joins only the current token's check;** a stale check never satisfies it.
+  - **stop()** advances the token, then concurrently: aborts the controller (the archive fetch and a readiness check end
+    at once), awaits Server files' cancelled `prepare` (≤ 2 s plus the kill) and awaits Server process' stop (≤ 4 s).
+    It resolves within 4.5 s, inside the node's 5 s bound (SERVER_PART_STOP_TIMEOUT_MS). After it resolves no Voice
+    Input work writes `ctx.dir` or runs a child, so the node's Remove (`fs.rm`) and Update (the new instance) are safe.
+  - **A change of choice** (`setProvider` to the other kind) does the same cancel, without the node stopping the part;
+    the new choice's work starts after the cancel settles. Saving an endpoint again voids and aborts the earlier check.
+  - Server files and Server process each expose the cancel for what they started (an AbortSignal parameter);
+    Provider calls them. No callback reaches back into Provider; they report only through their return values.
 - Creates: nothing durable.
 - Starts: the preparation (DS-010) and the server process (DS-008); the readiness check (an async call).
 - Publishes to: the node (status); the page (View).
@@ -424,7 +444,7 @@ Server files (planned; from 1.0.0's install, index.mjs:65-114, 198-234)
   override).
 - Holds or writes: runtime/, models/<id>/, installation.json (C-1b).
 - Creates: nothing else.
-- Starts: the runtime's `prepare` (a child process that ends).
+- Starts: the runtime's `prepare` (a child process that ends), cancellable by the AbortSignal Provider passes (DS-010 Cancel).
 - Publishes to: Provider (progress, errors).
 - Used by: DS-003 (DS-010), DS-006.
 - Does not own: starting the server (Server process); deleting the environment (never).
@@ -437,7 +457,7 @@ Server process (planned; replaces the worker section, index.mjs:116-193)
 - Holds or writes: the child process, its port, its last stderr line (memory).
 - Creates: nothing durable.
 - Starts: the serve-http process.
-- Publishes to: Provider (started with its port; ended with its reason); ctx.log (metadata lines and
+- Publishes to: Provider (started with its port; ended with its reason and whether it was asked to stop); ctx.log (metadata lines and
   diagnostics, never text).
 - Used by: DS-003, DS-004, DS-002 (this computer), DS-008.
 - Does not own: when to start or restart (Provider); the key (Settings).
@@ -492,7 +512,9 @@ Runtime: TranscriptionService (runtime/transcription_service.py; planned)
 ```
 
 ```text
-Runtime: backends (runtime/speech_backends.py; moved from voice_input_worker.py:78-217, modified)
+Runtime: backends (runtime/speech_backends.py; moved from voice_input_worker.py:20-217 at v0.3.2, modified: lines 20-26,
+  the scoped IPv4 getaddrinfo helper and _ORIGINAL_GETADDRINFO, move with the download code that sets and restores it
+  (prepare_model_install, lines 92-106); line 29 onward normalize_language_mode and the backends)
 - Decides: library calls; language normalization (normalize_language_mode, unchanged); the no-speech rule (now on PCM,
   with the file form reading the WAV then using it).
 - Holds or writes: the loaded model.
@@ -748,7 +770,7 @@ The file stays one module (Deliberate Deviations).
 
 | Path | Kind | Change | Owner | Responsibility | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- |
-| `autobyteus-voice-runtime/runtime/speech_backends.py` | File | Add (moved) | backends | from `voice_input_worker.py:23-217`, plus `load`, `unload`, `transcribe_pcm16`, and no-speech on PCM | transports | |
+| `autobyteus-voice-runtime/runtime/speech_backends.py` | File | Add (moved) | backends | from `voice_input_worker.py:20-217` at v0.3.2 (including `_ORIGINAL_GETADDRINFO` and `_ipv4_only_getaddrinfo`, lines 20-26, with `prepare_model_install`), plus `load`, `unload`, `transcribe_pcm16`, and no-speech on PCM | transports | |
 | `…/runtime/transcription_service.py` | File | Add | TranscriptionService | DS-007 | HTTP | |
 | `…/runtime/transcription_server.py` | File | Add | TranscriptionServer | C-2 lines, C-3, stdin, SIGTERM | numpy, speech libraries | |
 | `…/runtime/voice_input_worker.py` | File | Modify | CLI, `serve` | adds `serve-http`; `serve` warm-up through `transcribe_file` (unchanged behavior) | backends | |
@@ -761,7 +783,7 @@ The file stays one module (Deliberate Deviations).
 | `autobyteus-extensions/voice-input/server/index.mjs` | File | Modify (rewrite by sections) | Voice Input | sections above | the node's code; the key in logs | 1.0.0's install, worker and actions |
 | `…/voice-input/ui/index.html` | File | Modify | the page | the Product Team's design over C-5 | network calls (sandbox) | 1.0.0's page |
 | `…/voice-input/extension.json` | File | Modify | | C-6 | | |
-| `…/tests/voice-input.test.mjs` | File | Modify | | scripted runtime with `serve-http`; a scripted endpoint; carry-over cases; the URL rule; status bounds; stop within 5 s | | 1.0.0's tests |
+| `…/tests/voice-input.test.mjs` | File | Modify | | scripted runtime with `serve-http`; a scripted endpoint; carry-over cases; the URL rule; status bounds; stop within 5 s; the in-flight rule (Off, Remove, Update and a switch during a scripted slow `prepare`; a second save during a slow check; an unexpected end, the automatic restart and `server-stopped`) | | 1.0.0's tests |
 | `…/README.md` | File | Modify | | the Voice Input row and section; the release order | | |
 | `…/DESIGN.md` | File | Add (done) | | conventions | | |
 | `…/catalog.json` | File | Modify at release | | the 2.0.0 entry | | |
@@ -910,6 +932,12 @@ The brief as sent (kept for the record):
 | UC-014: Docker node's Extensions page in a desktop window → no microphone panel | Fixed | A new use case found in design (REQ-019). |
 | UC-015: 30 minutes idle → memory released; next dictation works | Fixed | 1.0.0 stopped its worker; with sharing, the server must keep listening. Moved into TranscriptionService. |
 | A killed node | Fixed | The server would orphan (F-6). It now exits when stdin closes (S15). |
+| Off while this computer is preparing (ARCH-REV-001 MP-001) | Fixed (SR-005) | The bring-up continued and started a server after Off. Now: `stop` advances the token, kills the `prepare` tree and resolves within 4.5 s; no server starts; status after On restarts the bring-up from the last finished step. |
+| Remove while preparing (MP-001) | Fixed (SR-005) | The node's `fs.rm` could race a writing child. Now `stop` settles only after every child exited, before the node's `fs.rm`. |
+| Switch to an endpoint while downloading (MP-002) | Fixed (SR-005) | The old bring-up started this computer's server. Now `setProvider` cancels it first; the endpoint check starts after the cancel settles; the files stay for a later switch back. |
+| Save the endpoint again while it is checking (MP-003) | Fixed (SR-005) | An earlier check's result could overwrite the later save's status. Now the second save advances the token and aborts the first check; only the current token's result is kept. |
+| Update while preparing (MP-004) | Fixed (SR-005) | The old instance kept writing the new instance's folder. Now the node's `unload` calls `stop`, which settles all work before the new `install` runs; C-7's steps tolerate the half-finished preparation (DS-010). |
+| The server ends after `listening` (MP-005) | Fixed (SR-005) | No status row existed. Now one automatic restart per 10 minutes, else C-4 `server-stopped` with Try again; a stop Voice Input asked for is not reported as an end. |
 | Overlap check | Pass | settled in two passes |
 | Dependencies | Fixed | the runtime cycle (server ↔ worker); backends moved out |
 | Change inventory | Pass | every file in the area listed |
