@@ -1,0 +1,16 @@
+IMP-32 | 2026-12-16 | 28a6f9bb97 | macOS arm64 Node 22.23.1 pnpm 10.28.2 | synthetic data
+env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" USER="$USER" LANG=en_US.UTF-8 NUXT_TELEMETRY_DISABLED=1 CI=true nice -n 16 bash -c 'pnpm -C autobyteus-collaboration-stream-contracts build && pnpm -C autobyteus-team-stream-contracts build && node --test autobyteus-team-stream-contracts/tests/*.test.mjs && node --test autobyteus-collaboration-stream-contracts/tests/*.test.mjs'
+Excerpt; local full output: /tmp/314impdep4
+
+> @autobyteus/collaboration-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-collaboration-stream-contracts
+> tsc -p tsconfig.build.json
+> @autobyteus/team-stream-contracts@0.1.0 build /Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-team-stream-contracts
+> tsc -p tsconfig.build.json
+# tests 12
+# pass 12
+# fail 0
+# duration_ms 133.549
+# tests 40
+# pass 40
+# fail 0
+# duration_ms 235.27625

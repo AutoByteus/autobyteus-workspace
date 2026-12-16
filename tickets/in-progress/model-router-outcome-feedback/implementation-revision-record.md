@@ -5,6 +5,7 @@
 | IR-001 | Architecture Reviewer, design-review-report.md round 2 | AR-008, AR-009 in passing | Initial Baseline, Large / High | SR-013, ARCH-REV-002; CRR/API-REV/DR N/A | Ready for Code Review |
 | IR-002 | Architecture Reviewer, revised design round 3 | F-314-02, CR-001 | Design Impact resolved upstream; Large / High | SR-015, ARCH-REV-003, CRR-003, API-REV-002, DR N/A | Ready for targeted Code Review |
 | IR-003 | Code Reviewer, failure-origin round 5 | F-314-03, F-314-04 | Local Fix, Large / High | SR-015, ARCH-REV-003, CRR-005, API-REV-003, DR N/A | Ready for targeted Code Review |
+| IR-004 | Architecture Reviewer, revised design rounds 4–5 | D-27 and process restart ordering; no open CR | Design revision, Large / High | SR-016/017, ARCH-REV-004/005; CRR-006 prior pass, API-REV/DR N/A for delta | Ready for targeted Code Review |
 
 ### IR-001 — live eligibility, request outcomes and switch suggestions
 Prior result: N/A. Baseline for UC-001–017, REQ-008–023 / AC-008–029 on codex/model-router-outcome-feedback. Approved package and design health confirmed. AR-008 detach before Stop; AR-009 keep run identity on committed settings-only changes.
@@ -25,3 +26,9 @@ Prior result: N/A. Baseline for UC-001–017, REQ-008–023 / AC-008–029 on co
 - Prior: IR-002 passed CRR-004 and UL-33 green ×3, but API-REV-003 failed (missing icons and repeated Team reads). Current: ready for targeted Code Review. Delta e483416c1f..da9131d8f2.
 - UC-004/016, AC-016/026/027: phone-icon-bundle.json regenerated and TurnFailureSegment.vue reads only when needed, tracking stable root/member/turn values. Non-usage history stays available on picker open (UC-012). Added four component regressions.
 - IMP-22/23 reproduced failures; IMP-24–30 passed. Rendered with the local plugin, 1 read after equal-root refreshes at both widths. Connected count and asset proof still required by API/E2E after review; no independent E2E verdict.
+- Review receipt: CRR-006 Pass (10.0/10), targeted round 6, F-314-03/04 resolved. Reviewer routed to API/E2E.
+
+### IR-004 — one settling read and restart-safe ordering
+- Trigger: Architecture Reviewer, design-review-report.md rounds 4–5 (SR-016/017, ARCH-REV-004/005; no findings). D-27 improves the CRR-001 residual. SR-017 resolves the no-state revision conflict found during implementation. Large / High. Prior IR-003 passed CRR-006. No new failure-origin/API-REV/DR for this delta.
+- 7a0edd0f75..28a6f9bb97: REQ-022 / UC-016 / AC-026,027,030. SwitchProposals revision base + duration shared by event and GraphQL; strict DTO and generated outputs. Card reads once more on missed update; switchProposalState merges by highest revision, ready wins ties. Tests cover no-state, restart, late event/read, cancellation and no repeat.
+- Current: ready for targeted Code Review. IMP-31 red; IMP-32–36 passed including desktop and phone-width rendered transitions. IMP-37 exposed a missing picker fixture field, fixed; IMP-38–42 passed. Built-server listener-held validation and fixture updates still with API/E2E after review; no terminal claim.
