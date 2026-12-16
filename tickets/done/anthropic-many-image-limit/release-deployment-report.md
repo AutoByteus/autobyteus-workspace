@@ -45,3 +45,11 @@ I accept 96.4% (requirements/directness/recovery 100; realism/surface/regression
 ## Operational limits
 
 First use may delay Stop (IMP-33: about 1.4 seconds for a 12 MP photo, about 9–10 seconds for 31 reductions on this host). Reduction applies orientation and keeps the first GIF frame. A changed image can cause one cache restart and a signed-thinking refusal/retry. These are per-image limits, not a total request-size guarantee.
+
+## Repository finalization — completed
+
+- After verification, fetched d14d61cc60 again. No advance; no second integration required. Moved 95 files into tickets/done/anthropic-many-image-limit (none left in progress). Cached diff and repository artifact hygiene passed, including Windows paths (126,022 tracked files). All build outputs excluded.
+- Committed ticket 635cb37043909f1dff2e2b4ed5367320ea3f8d95, passed scripts/check_secrets.sh origin/personal..HEAD (38 commits) and pushed origin/autobyteus-127-anthropic-many-image-limit. Fetched personal, created finalize/anthropic-many-image-limit from origin/personal in /home/autobyteus/workspace/autobyteus-127.
+- Merged --no-ff at **454568c8c2afd19c37b394e65443ca3b35ba06f6**. Verified first parent d14d61cc60, second 635cb37043 and identical tree to ticket. Merged Secret Gate passed (39 commits); strict pnpm check:module-cycles target/base d14d61cc60 HEAD 454568c8c2, zero new reciprocal pairs, no findings. Re-fetched, confirmed unchanged base and pushed HEAD:personal without tags. Verified both remote heads by ls-remote.
+- User checkout /home/autobyteus/workspace/autobyteus-workspace on personal: no local-only commits. Fetched and fast-forwarded d3474a7b99 → 454568c8c2 with git merge --ff-only origin/personal. No tracked changes. No stash, reset or checkout of user files.
+- Verification complete; release/deployment not required. The post-push receipt at /home/autobyteus/workspace/.codex/delivery-packages/autobyteus-127/receipt.md records the report commit, final checkout refresh and safe cleanup. Remote ticket branch retained. Terminal return requires that receipt.

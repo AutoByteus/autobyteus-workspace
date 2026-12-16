@@ -9,3 +9,5 @@ Bootstrap origin/personal 5063272bc2 → d14d61cc60 integrated by merge d66de3a8
 First reduction can delay Stop. Reduced copies apply EXIF orientation and use only the first GIF frame. A changed image prefix can restart the prompt cache and require one existing signed-thinking retry. Linux arm64 host validation, not a cross-platform release test. [Follow-ups](follow-ups.md) cover whole-request limits and separate baseline defects; no founder data touched.
 
 **Finalize only** per DEC-009 / SR-010. No tag, version bump, publication or deployment. Another team owns any later release.
+
+Ticket 635cb37043 merged and pushed to origin/personal as **454568c8c2afd19c37b394e65443ca3b35ba06f6**. Post-push checkout and cleanup evidence accompanies this archive.
