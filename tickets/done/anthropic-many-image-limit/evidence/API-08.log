@@ -1,0 +1,14 @@
+API-08 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:01:33Z
+live AB_ROOT=$PWD AB_TRACE=$A/trace08 node --import=$A/observe.mjs $A/extra.mjs
+CASE E inputBase64 [ 128448 ] invalid []
+OBSERVED E {"model":"claude-sonnet-5-5","mode":"between_tools","kept":0,"count":1,"large":0,"maxSide":2576,"maxBytes":1520,"digest":"d51d8059447139ce5031b46f9dbd3a3be609606db5a36342781529c89f757330","status":200,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"images":[{"mime":"image/png","width":2576,"height":64,"type":"png","base64":1520,"sha":"be14881276313958506eb6e0406414294e62a9fba71ca15f84241ea8076ff69d"}]} answerChars 13
+PASS E
+CASE G inputBase64 [ 11565884 ] invalid []
+OBSERVED G {"model":"claude-sonnet-5-5","mode":"between_tools","kept":0,"count":1,"large":0,"maxSide":1700,"maxBytes":2763228,"digest":"0efbc42bc8d73a55a6af788d167123ef0e4e0e145f5e8d30f8b0a366e9399e11","status":200,"cache_creation_input_tokens":3755,"cache_read_input_tokens":0,"images":[{"mime":"image/jpeg","width":1700,"height":1700,"type":"jpg","base64":2763228,"sha":"fd2dcf9cd27ef2535da8b60c290f28b6d0e107223be5b51677c95ff8cb1c672f"}]} answerChars 13
+PASS G
+CASE mixed inputBase64 [ 2260, 164, 2260, 136, 76 ] invalid ["[media-input] The image input was invalid or empty and was omitted from this request.","[media-input] The image input was invalid or empty and was omitted from this request."]
+OBSERVED mixed {"model":"claude-sonnet-5-5","mode":"between_tools","kept":0,"count":3,"large":0,"maxSide":400,"maxBytes":2260,"digest":"9b0ded3263321566d26e53ad8108d74ce15024d1ab01992a5f3b045b891a6832","status":200,"cache_creation_input_tokens":535,"cache_read_input_tokens":0,"images":[{"mime":"image/jpeg","width":400,"height":300,"type":"jpg","base64":2260,"sha":"58e93c767bf46629e10cc80084fc57f651070d030ee6c2985289ef4bab3dca4c"},{"mime":"image/png","width":400,"height":300,"type":"png","base64":164,"sha":"e2dcc12c8d89551d007c1565a01433fffc30192ff27c1f84fa301212ae835949"},{"mime":"image/jpeg","width":400,"height":300,"type":"jpg","base64":2260,"sha":"5a3c2d0dbe65b0aa1e4971cbcb542c282ae8b57ee8b5175e2eb71715e7ea1f9f"}]} answerChars 13
+PASS original SHA-256 matches 3
+PASS mixed
+Synthetic input PNG IHDR width x height E_1_with_8001-0.png 8001 200 bytes 96336
+Synthetic input PNG IHDR width x height G_1_noise_8MB-0.png 1700 1700 bytes 8674413

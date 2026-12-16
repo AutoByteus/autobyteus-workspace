@@ -28,7 +28,7 @@ import { CompleteResponse, ChunkResponse } from '../../../src/llm/utils/response
 import { MemoryManager } from '../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../src/memory/store/file-store.js';
 import { MEMORY_MESSAGE_PROVENANCE_METADATA_KEY } from '../../../src/memory/working-context-provenance.js';
-import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
+import { assembleTestRequest, UNKNOWN_MEDIA_FACTS } from '../../helpers/assemble-test-request.js';
 
 class DummyLLM extends BaseLLM {
   protected async _sendMessagesToLLM(_messages: Message[]): Promise<CompleteResponse> {
@@ -61,7 +61,7 @@ const ingestAndAssemble = async (message: AgentInputUserMessage) => {
   const { memoryManager, context, turn } = setup();
   const event = { agentInputUserMessage: message } as any;
   await new MemoryIngestInputProcessor().process(message, context, event);
-  await assembleTestRequest(new LLMRequestAssembler(memoryManager), 
+  await assembleTestRequest(new LLMRequestAssembler(memoryManager, UNKNOWN_MEDIA_FACTS),
     buildLLMUserMessage(message),
     { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1`, inputRawTraceIds: turn.inputRawTraceIdsOf(event) },
     'System prompt',

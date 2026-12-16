@@ -27,7 +27,7 @@ runIntegration('Memory assembler with LM Studio', () => {
       const userMessage = new LLMUserMessage({ content: "Please respond with the word 'pong'." });
       memoryManager.ingestUserMessage(userMessage, turnId, 'LLMUserMessageReadyEvent', []);
 
-      const assembler = new LLMRequestAssembler(memoryManager);
+      const assembler = new LLMRequestAssembler(memoryManager, llm.model);
       const request = await assembleTestRequest(assembler, 
         userMessage,
         { turnId, requestId: `${turnId}:llm:1` } as any,

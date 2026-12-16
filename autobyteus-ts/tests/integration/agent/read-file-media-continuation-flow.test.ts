@@ -101,7 +101,8 @@ describe('read_file media continuation flow (integration)', () => {
 
     const request = await assembleTestRequest(new LLMRequestAssembler(
       memoryManager,
-      geminiDefinition!.staticMetadata.multimodalCapabilities,
+      { multimodalCapabilities: geminiDefinition!.staticMetadata.multimodalCapabilities,
+        imageSendLimits: geminiDefinition!.imageSendLimits ?? null },
     ), 
       pipelineResult.llmUserMessage,
       { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1` } as any,
@@ -117,7 +118,7 @@ describe('read_file media continuation flow (integration)', () => {
       ({ traceType }) => traceType === 'tool_continuation',
     )).toBe(false);
 
-    const currentMessage = request.canonicalMessages.at(-1);
+    const currentMessage = memoryManager.getWorkingContextMessages().at(-1);
     expect(currentMessage?.role).toBe(MessageRole.USER);
     expect(currentMessage?.audio_urls).toEqual([audioPath]);
     expect(currentMessage?.video_urls).toEqual([videoPath]);

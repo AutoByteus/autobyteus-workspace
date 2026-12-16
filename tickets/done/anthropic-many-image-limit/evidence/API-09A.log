@@ -1,0 +1,17 @@
+API-09A 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:12:25Z
+a6870f526d probe. User-authorized container test-vault setup --source via compiled CLI. Owner-only source removed once status confirmed. live pnpm test-vault status (excerpt):
+STATE READY
+CONFIGURED provider.anthropic.api-key
+CONFIGURED provider.openai.api-key
+cd autobyteus-ts; live node --experimental-strip-types ../tickets/in-progress/anthropic-many-image-limit/probes/openai-image-probe.mjs --live
+PASS {
+  mode: '--live',
+  model: 'gpt-5.4-mini',
+  requests: 1,
+  status: 200,
+  replyChars: 2,
+  png: '1440x3200',
+  original: 'ac9599f615c0deba4228f38c5e0cd4ead5030bfa5de87f5838bccd07cde1fd6e',
+  wire: 'ac9599f615c0deba4228f38c5e0cd4ead5030bfa5de87f5838bccd07cde1fd6e',
+  loopback: undefined
+}

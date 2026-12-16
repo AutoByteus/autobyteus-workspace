@@ -1,0 +1,12 @@
+IMP-30-worker 2026-12-16T19:38:01Z e2c3b93e87 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-ts exec vitest run tests/unit/llm/utils/image-fit/image-fitter.test.ts tests/unit/llm/utils/media-input-sanitizer.test.ts tests/unit/agent/loop/llm-phase-summary-port.test.ts tests/unit/llm/api/anthropic-pinned-media-flow.test.ts --no-watch --maxWorkers=2
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+
+ Test Files  4 passed (4)
+      Tests  27 passed (27)
+   Start at  19:38:02
+   Duration  4.34s (transform 929ms, setup 228ms, import 1.90s, tests 4.99s, environment 0ms)
+
+Exit 0

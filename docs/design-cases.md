@@ -785,3 +785,14 @@ Principle 10 (one owner per fact), Principle 1 (trace the real path through ever
 - **What it missed:** "the turn failed" is owned by `AgentTurnFailures`, which knows every runtime's failure shape. The input lifecycle only knows the failures that come as a terminal `ERROR`. The native runtime fails a turn with a diagnostic error, an error answer and a normal completion, so its router failures were recorded as "no answer". A live run found it, not the design walk or the reviews.
 - **The fix (SR-015):** the router reads the run's `TURN_FAILED` event, the owner's fact, for its carrying turn. The input lifecycle's own gap is a follow-up (FU-005).
 - **Notice it by:** for each fact an outcome is mapped from, name the owner of that fact, not the nearest object that carries something like it. Check the mapping against every runtime's event shape.
+
+### Case 60: A Type Declared With The Facts Instead Of With The Owner That Applies It (autobyteus-127, ARCH-REV-001 AR-002)
+
+Cited as Case 57 in autobyteus-127's records written before its merge (SR-004..SR-007, its architecture review records).
+
+Principle 11 (dependency direction; list every planned edge).
+
+- **The design said (SR-003):** Claude models declare image send limits; the type `ImageSendLimits` and the Claude value live in `llm/image-send-limits.ts`, beside the model facts. The new `llm/utils/image-fit/` folder applies them. The dependency table listed the main edges but left out `image-fitter → llm/image-send-limits` and the sanitizer's type edge to `llm/models.ts`.
+- **What it missed:** the left-out edge made the new folder reach back up into `llm/`, which already sits in a depth-3 cyclic group of `autobyteus-ts`; the architecture reviewer ran the module-cycles checker on a simulation of the planned imports and the group grew from 9 to 10 members. Moving the type down to the folder that applies it: no finding.
+- **The fix (SR-004):** the type lives in `llm/utils/image-fit/image-send-limits.ts`; the Claude value stays with the Claude rows; the sanitizer's model input is a structural type, so it needs no edge to `models.ts`; the design lists every planned import, type-only ones included, and names `pnpm check:module-cycles` as the check.
+- **Notice it by:** when a new low-level folder needs a type, put the type in that folder and let the higher modules import it, not the other way round. List type-only imports in the dependency table: the cycle checker counts them.

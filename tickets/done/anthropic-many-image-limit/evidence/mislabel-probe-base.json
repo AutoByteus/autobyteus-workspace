@@ -1,0 +1,10 @@
+{
+  "probe": "probes/mislabel-probe.ts",
+  "base": "5063272bc2",
+  "model": "claude-sonnet-5-5",
+  "date": "2026-12-16",
+  "results": [
+    { "file": "jpeg-bytes.png (400x300 JPEG bytes, .png name)", "ok": false, "error": "400 invalid_request_error: messages.0.content.0.image.source.base64: The image was specified using the image/png media type, but the image appears to be a image/jpeg image" },
+    { "file": "png-bytes.jpg (400x300 PNG bytes, .jpg name)", "ok": false, "error": "400 invalid_request_error: messages.0.content.0.image.source.base64: The image was specified using the image/jpeg media type, but the image appears to be a image/png image" }
+  ]
+}

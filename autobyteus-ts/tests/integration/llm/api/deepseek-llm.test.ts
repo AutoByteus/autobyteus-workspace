@@ -187,7 +187,7 @@ describe('DeepSeekLLM reasoning continuation payloads', () => {
         turnId
       );
 
-      const assembler = new LLMRequestAssembler(manager);
+      const assembler = new LLMRequestAssembler(manager, llm.model);
       const request = await assembleTestRequest(assembler, null, {
         turnId,
         requestId: 'request_deepseek_reasoning_continuation'

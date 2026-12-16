@@ -14,7 +14,7 @@ import { PROVIDER_NATIVE_ASSISTANT_TURN_KEY } from '../../../../src/llm/provider
 import type { RequestPackage } from '../../../../src/agent/llm-request-assembler.js';
 import { MemoryManager } from '../../../../src/memory/memory-manager.js';
 import { FileMemoryStore } from '../../../../src/memory/store/file-store.js';
-import { assembleTestRequest } from '../../../helpers/assemble-test-request.js';
+import { assembleTestRequest, UNKNOWN_MEDIA_FACTS } from '../../../helpers/assemble-test-request.js';
 
 const signedTurn = parseAnthropicAssistantTurn({ provider: 'anthropic', blocks: [
   { type: 'thinking', thinking: 'private synthetic reasoning', signature: 'synthetic-signature' },
@@ -64,13 +64,13 @@ describe('Anthropic signed tool continuation', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'anthropic-signed-turn-'));
     const identity = (turnId: string, requestId: string) => ({ turnId, requestId });
     const render = async (request: RequestPackage) => await new AnthropicPromptRenderer().render(request.outboundMessages) as any[];
-    const nativeTurns = (request: RequestPackage) => request.canonicalMessages.flatMap((message) => {
+    const nativeTurns = (request: RequestPackage) => request.outboundMessages.flatMap((message) => {
       const native = message.metadata?.[PROVIDER_NATIVE_ASSISTANT_TURN_KEY];
       return native === undefined ? [] : [parseAnthropicAssistantTurn(native)];
     });
     try {
       const memory = new MemoryManager({ store: new FileMemoryStore(dir, 'agent_signed') });
-      const assembler = new LLMRequestAssembler(memory);
+      const assembler = new LLMRequestAssembler(memory, UNKNOWN_MEDIA_FACTS);
       const turnId = memory.startTurn();
       // A real run: thinking only exists after a first request has bound the request prefix.
       await assembleTestRequest(assembler, new LLMUserMessage({ content: 'Start' }), identity(turnId, 'first-request'), undefined, []);
@@ -90,7 +90,7 @@ describe('Anthropic signed tool continuation', () => {
       const laterRendered = await render(later);
       expect(laterRendered.slice(0, continuationRendered.length)).toEqual(continuationRendered);
       expect(nativeTurns(later)[0]!.blocks).toEqual(signedTurn.blocks);
-      expect(later.canonicalMessages[1]!.reasoning_content).toBe('private synthetic reasoning');
+      expect(memory.getWorkingContextMessages()[1]!.reasoning_content).toBe('private synthetic reasoning');
       memory.restoreLlmRequestRecoverySnapshot(later.recoverySnapshot, { reason: 'retry' } as any);
       expect(parseAnthropicAssistantTurn(memory.getWorkingContextMessages()[1]!.metadata?.[PROVIDER_NATIVE_ASSISTANT_TURN_KEY]).blocks)
         .toEqual(signedTurn.blocks);

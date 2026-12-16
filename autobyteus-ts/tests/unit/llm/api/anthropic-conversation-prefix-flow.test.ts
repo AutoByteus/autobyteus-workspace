@@ -70,7 +70,7 @@ class Agent {
   }
 
   async prepare(turnId: string, input: string | null, tools: typeof toolsV1): Promise<RequestPackage> {
-    return assembleTestRequest(new LLMRequestAssembler(this.memory),
+    return assembleTestRequest(new LLMRequestAssembler(this.memory, this.llm.model),
       input === null ? null : new LLMUserMessage({ content: input }),
       { turnId, requestId: `${turnId}:llm:${++this.requestCount}` },
       SYSTEM_PROMPT,
@@ -171,7 +171,7 @@ describe('Anthropic conversation requests through the native agent path', () => 
 
     // Settings change the tool schema while the agent waits between tool_use and its continuation.
     const changed = await agent.prepare('turn_1', null, toolsV2);
-    expect(nativeTurnBlocks(changed.canonicalMessages)).toEqual([[{ type: 'tool_use', id: 'toolu_1', name: 'run_bash', input: { command: 'pwd' } }]]);
+    expect(nativeTurnBlocks(agent.memory.getWorkingContextMessages())).toEqual([[{ type: 'tool_use', id: 'toolu_1', name: 'run_bash', input: { command: 'pwd' } }]]);
     expect(changed.tools).toBe(toolsV2);
     expect(agent.persistedSnapshotHasThinking()).toBe(false);
     expect(nativeTurnBlocks(changed.recoverySnapshot.workingContext.buildMessages())[0]).toHaveLength(1);

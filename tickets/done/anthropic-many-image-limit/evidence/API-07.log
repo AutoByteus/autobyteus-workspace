@@ -1,0 +1,15 @@
+API-07 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:00:31Z
+autobyteus-ts: live AB_ROOT=/home/autobyteus/workspace/autobyteus-127 AB_TRACE=/tmp/api127/trace07 AB_ONLY_CONTINUE=1 node --import=/tmp/api127/observe.mjs /home/autobyteus/workspace/autobyteus-127/node_modules/.pnpm/vite-node@3.2.4_@types+node@22.19.11_jiti@1.21.7_terser@5.51.2_yaml@2.8.2/node_modules/vite-node/vite-node.mjs /home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/probes/stuck-run-probe.ts /tmp/api127/case07
+PROBE [
+  { event: 'restored from the stored snapshot', messages: 62 },
+  {
+    input: 'Continue the task where it was left off.',
+    ok: true,
+    imageCount: 30,
+    messages: 62,
+    reply: 'The campaign style is bold, vibrant abstract gradients — neon pink, electric blu'
+  }
+]
+WIRE {"model":"claude-sonnet-5-5","mode":"between_tools","kept":0,"count":30,"large":0,"maxSide":2576,"maxBytes":39476,"digest":"d63859050acb8c990b0b591a8440961fa3d0bc24fa3f02b9ab0760cba4781bc6","status":200,"cache_creation_input_tokens":119451,"cache_read_input_tokens":0}
+PASS geometry +/-1 px and wire MIME; all retained
+PASS first 30 identical across process and snapshot restore

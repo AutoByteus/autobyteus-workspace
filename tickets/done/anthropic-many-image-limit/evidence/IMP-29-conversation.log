@@ -1,0 +1,27 @@
+IMP-29-conversation 2026-12-16T19:36:37Z e2c3b93e87 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+env -i PATH="$PATH" HOME=/tmp/ab127/impl/ir3/conversation-home TMPDIR=/tmp COREPACK_HOME=/root/.cache/node/corepack pnpm test:conversation-order --maxWorkers=2
+
+> autobyteus-workspace@ test:conversation-order /home/autobyteus/workspace/autobyteus-127
+> pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web test:nuxt --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+
+
+> autobyteus@1.5.19-beta.2 guard:web-boundary /home/autobyteus/workspace/autobyteus-127/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.19-beta.2 test:nuxt /home/autobyteus/workspace/autobyteus-127/autobyteus-web
+> cross-env NUXT_TEST=true vitest --config ../test-support/conversation-order/vitest.config.mts --run --maxWorkers=2
+
+isElectronBuild false
+Excerpt; full log (2213394 bytes) at /tmp/ab127/impl/ir3/IMP-29-full.log on the test host. Repeated Vue and temporary memory warnings omitted.
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4865ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 399ms
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 48143ms
+
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+   Start at  19:36:45
+   Duration  71.29s (transform 16.81s, setup 35.95s, collect 21.84s, tests 53.41s, environment 2.58s, prepare 2.18s)
+
+Exit 0

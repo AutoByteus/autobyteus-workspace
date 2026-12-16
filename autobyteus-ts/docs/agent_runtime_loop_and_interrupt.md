@@ -218,10 +218,9 @@ The runner uses these collaborators:
     preparation, commits it after successful response/tool ingestion, and
     restores working context plus compaction state on assembly or provider
     failure;
-  - passes the selected model's provider-neutral multimodal capabilities to
+  - passes the selected model's media capabilities and image send limits to
     `LLMRequestAssembler`, which gives providers a sanitized outbound message
-    copy and bounded invalid/unsupported-media diagnostics without mutating
-    canonical memory;
+    copy and logs media diagnostics without mutating canonical memory;
   - builds the configured tool schemas and hands them to
     `LLMRequestAssembler.prepareRequest(...)`, which binds retained provider
     reasoning to the request prefix and returns the exact `tools` to send; it

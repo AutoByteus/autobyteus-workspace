@@ -11,7 +11,7 @@ import { LLMUserMessage } from '../../../src/llm/user-message.js';
 import { CompleteResponse } from '../../../src/llm/utils/response-types.js';
 import { ToolInvocation } from '../../../src/agent/tool-invocation.js';
 import { ToolResultEvent } from '../../../src/agent/events/agent-events.js';
-import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
+import { assembleTestRequest, UNKNOWN_MEDIA_FACTS } from '../../helpers/assemble-test-request.js';
 import { WorkingContextFinalizer, createNaturalUserMessageProvenance } from '../../../src/memory/working-context-finalizer.js';
 import { getWorkingContextMessageProvenance } from '../../../src/memory/working-context-provenance.js';
 
@@ -62,6 +62,27 @@ class FakeMemoryManager {
 }
 
 describe('LLMRequestAssembler', () => {
+  it('logs one warning when an unrecognisable image is omitted from the outbound copy', async () => {
+    const assembler = new LLMRequestAssembler(new FakeMemoryManager() as any, {
+      ...UNKNOWN_MEDIA_FACTS,
+      imageSendLimits: { maxLongEdgePx: 2576, maxBase64Bytes: 5 * 1024 * 1024 },
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const request = await assembleTestRequest(
+        assembler,
+        new LLMUserMessage({ content: 'Look.', image_urls: ['data:image/jpeg;base64,PGh0bWw+'] }),
+        { turnId: 'turn_image', requestId: 'turn_image:llm:1' }, 'System prompt', [],
+      );
+      expect(request.outboundMessages.at(-1)).toMatchObject({ content: 'Look.', image_urls: [] });
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        '[media-input] The image input was invalid or empty and was omitted from this request.',
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('binds retained reasoning to the request prefix before compaction and again before the recovery checkpoint', async () => {
     const memoryManager = new FakeMemoryManager();
     const compaction = vi.fn(() => memoryManager.replaceWorkingContext(new WorkingContext([
@@ -70,7 +91,7 @@ describe('LLMRequestAssembler', () => {
       new Message(MessageRole.USER, { content: 'Earlier progress' }),
     ])));
     const tools = [{ name: 'read_file', description: 'Read a file', input_schema: { type: 'object' } }];
-    const assembler = new LLMRequestAssembler(memoryManager as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any, UNKNOWN_MEDIA_FACTS);
 
     assembler.prepareForRequest(tools, 'System prompt');
     compaction(); // LlmPhase runs the boundary's compaction step between the two.
@@ -102,7 +123,7 @@ describe('LLMRequestAssembler', () => {
       const toolsV1 = [{ name: 'run_bash', description: 'Run a command.' }];
       const toolsV2 = [{ name: 'run_bash', description: 'Run a shell command (schema reloaded).' }];
       const identity = (turnId: string) => ({ turnId, requestId: `${turnId}:llm` });
-      await assembleTestRequest(new LLMRequestAssembler(memoryManager), new LLMUserMessage({ content: 'Start' }), identity('turn_1'), 'System prompt', toolsV1);
+      await assembleTestRequest(new LLMRequestAssembler(memoryManager, UNKNOWN_MEDIA_FACTS), new LLMUserMessage({ content: 'Start' }), identity('turn_1'), 'System prompt', toolsV1);
       memoryManager.ingestAssistantToolResponse(new CompleteResponse({ content: '', providerNativeAssistantTurn: { provider: 'anthropic', blocks: [
         { type: 'thinking', thinking: 'bound to toolsV1', signature: 'sig' },
         { type: 'tool_use', id: 'toolu_1', name: 'run_bash', input: { command: 'pwd' } },
@@ -111,7 +132,7 @@ describe('LLMRequestAssembler', () => {
       memoryManager.ingestAssistantResponse(new CompleteResponse({ content: 'Done.' }), 'turn_1', 'test');
 
       expect(JSON.stringify(memoryManager.getWorkingContextMessages())).toContain('"type":"thinking"');
-      new LLMRequestAssembler(memoryManager).prepareForRequest(toolsV2, 'System prompt');
+      new LLMRequestAssembler(memoryManager, UNKNOWN_MEDIA_FACTS).prepareForRequest(toolsV2, 'System prompt');
       // What the boundary's compaction step would capture as its baseline.
       expect(JSON.stringify(memoryManager.getWorkingContextMessages())).not.toContain('"type":"thinking"');
     } finally {
@@ -121,7 +142,7 @@ describe('LLMRequestAssembler', () => {
 
   it('appends the system prompt and user message without compaction', async () => {
     const memoryManager = new FakeMemoryManager();
-    const assembler = new LLMRequestAssembler(memoryManager as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any, UNKNOWN_MEDIA_FACTS);
 
     const request = await assembleTestRequest(assembler,
       new LLMUserMessage({ content: 'hello' }),
@@ -132,9 +153,8 @@ describe('LLMRequestAssembler', () => {
 
     expect(request.tools).toEqual([]);
     expect(request).not.toHaveProperty('renderedPayload');
-    expect(request.canonicalMessages.map((message) => message.role)).toEqual([MessageRole.SYSTEM, MessageRole.USER]);
-    expect(request.outboundMessages).toEqual(request.canonicalMessages);
-    expect(memoryManager.workingContext.buildMessages()).toEqual(request.canonicalMessages);
+    expect(memoryManager.getWorkingContextMessages().map((message) => message.role)).toEqual([MessageRole.SYSTEM, MessageRole.USER]);
+    expect(request.outboundMessages).toEqual(memoryManager.getWorkingContextMessages());
     expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm).toHaveBeenCalledTimes(2);
     expect(request.recoverySnapshot).toMatchObject({
       turnId: 'turn_0001',
@@ -144,7 +164,7 @@ describe('LLMRequestAssembler', () => {
 
   it('appends the current user message after the boundary compaction, before the recovery snapshot (REQ-013)', async () => {
     const memoryManager = new FakeMemoryManager();
-    const assembler = new LLMRequestAssembler(memoryManager as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any, UNKNOWN_MEDIA_FACTS);
     assembler.prepareForRequest([], 'System prompt');
     memoryManager.replaceWorkingContext(new WorkingContext([
       new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
@@ -153,13 +173,14 @@ describe('LLMRequestAssembler', () => {
     const request = await assembler.assembleRequest(
       [{ message: new LLMUserMessage({ content: 'new input' }), rawTraceIds: null }], { turnId: 'turn_0002', requestId: 'turn_0002:llm:1' }, []);
 
-    expect(request.canonicalMessages.map((message) => message.role)).toEqual([
+    const canonical = memoryManager.getWorkingContextMessages();
+    expect(canonical.map((message) => message.role)).toEqual([
       MessageRole.SYSTEM,
       MessageRole.USER,
       MessageRole.USER,
     ]);
-    expect(request.canonicalMessages[1]?.content).toContain('Durable summary');
-    expect(request.canonicalMessages[2]?.content).toBe('new input');
+    expect(canonical[1]?.content).toContain('Durable summary');
+    expect(canonical[2]?.content).toBe('new input');
     expect(memoryManager.ensureWorkingContextToolProtocolSafeForNextLlm).toHaveBeenCalledTimes(2);
     expect(request.recoverySnapshot.workingContext.buildMessages().map(({ content }) => content)).toEqual([
       'System prompt',
@@ -182,13 +203,13 @@ describe('LLMRequestAssembler', () => {
         tool_payload: new ToolResultPayload('call_read', 'read_file', 'retained evidence'),
       }),
     ]);
-    const assembler = new LLMRequestAssembler(memoryManager as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any, UNKNOWN_MEDIA_FACTS);
     assembler.prepareForRequest([], 'System prompt');
     memoryManager.replaceWorkingContext(compactedHistory);
     const request = await assembler.assembleRequest([], { turnId: 'turn_tool', requestId: 'turn_tool:llm:2' }, []);
 
-    expect(request.canonicalMessages).toEqual(compactedHistory.buildMessages());
-    expect(request.canonicalMessages.map(({ role }) => role)).toEqual([
+    expect(memoryManager.getWorkingContextMessages()).toEqual(compactedHistory.buildMessages());
+    expect(memoryManager.getWorkingContextMessages().map(({ role }) => role)).toEqual([
       MessageRole.SYSTEM,
       MessageRole.ASSISTANT,
       MessageRole.TOOL,
@@ -236,7 +257,7 @@ describe('LLMRequestAssembler', () => {
         new Message(MessageRole.USER, { content: 'already failed continue attempt' }),
       ]));
 
-      const request = await assembleTestRequest(new LLMRequestAssembler(memoryManager),
+      const request = await assembleTestRequest(new LLMRequestAssembler(memoryManager, UNKNOWN_MEDIA_FACTS),
         new LLMUserMessage({ content: 'please continue there was a shutdown' }),
         { turnId: 'turn_new', requestId: 'turn_new:llm:1' },
         'System prompt',
@@ -258,7 +279,7 @@ describe('LLMRequestAssembler', () => {
       expect(rendered[assistantIndex + 2].content).toContain('The user\'s current message is:');
       expect(rendered[assistantIndex + 2].content).toContain('please continue there was a shutdown');
       expect(rendered.at(-1)).toEqual(rendered[assistantIndex + 2]);
-      expect(request.canonicalMessages[assistantIndex + 1]?.tool_payload).toBeInstanceOf(ToolResultPayload);
+      expect(memoryManager.getWorkingContextMessages()[assistantIndex + 1]?.tool_payload).toBeInstanceOf(ToolResultPayload);
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });
     }
@@ -273,7 +294,7 @@ describe('LLMRequestAssembler', () => {
     vi.spyOn(memoryManager, 'appendWorkingContextUserMessage').mockImplementationOnce(() => {
       throw new Error('append failed');
     });
-    const assembler = new LLMRequestAssembler(memoryManager as any);
+    const assembler = new LLMRequestAssembler(memoryManager as any, UNKNOWN_MEDIA_FACTS);
     assembler.prepareForRequest([], 'System prompt');
     memoryManager.replaceWorkingContext(new WorkingContext([
       new Message(MessageRole.SYSTEM, { content: 'System prompt' }),
@@ -302,7 +323,7 @@ describe('LLMRequestAssembler', () => {
       }
     };
     const assembleThenFail = async (memoryManager: MemoryManager, input: LLMUserMessage, media?: 'keep') => {
-      const assembler = new LLMRequestAssembler(memoryManager);
+      const assembler = new LLMRequestAssembler(memoryManager, UNKNOWN_MEDIA_FACTS);
       assembler.prepareForRequest([], 'System prompt');
       const request = await assembler.assembleRequest([{ message: input, rawTraceIds: null }], { turnId: 'turn_b', requestId: 'turn_b:llm:1' }, []);
       memoryManager.restoreLlmRequestRecoverySnapshot(request.recoverySnapshot, {
@@ -348,7 +369,7 @@ describe('LLMRequestAssembler', () => {
     }));
 
     it('an assembly failure after the snapshot keeps the input without its media', async () => withMemory(async (memoryManager) => {
-      const assembler = new LLMRequestAssembler(memoryManager);
+      const assembler = new LLMRequestAssembler(memoryManager, UNKNOWN_MEDIA_FACTS);
       assembler.prepareForRequest([], 'System prompt');
       vi.spyOn(memoryManager, 'ensureWorkingContextToolProtocolSafeForNextLlm').mockImplementationOnce(() => {
         throw new Error('render failed');

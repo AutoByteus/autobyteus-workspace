@@ -130,7 +130,8 @@ runLiveM4aIntegration('Gemini read_file .m4a live integration (env gated)', () =
     expect(pipelineResult.llmUserMessage).not.toBeNull();
     expect(pipelineResult.llmUserMessage?.audio_urls).toEqual([workspaceAudioPath]);
 
-    const request = await assembleTestRequest(new LLMRequestAssembler(memoryManager), 
+    const model = buildGeminiModel();
+    const request = await assembleTestRequest(new LLMRequestAssembler(memoryManager, model),
       pipelineResult.llmUserMessage,
       { turnId: turn.turnId, requestId: `${turn.turnId}:llm:1` } as any,
       'You are validating direct Gemini audio input. Follow the user transcription instruction.',
@@ -147,7 +148,7 @@ runLiveM4aIntegration('Gemini read_file .m4a live integration (env gated)', () =
       }
     });
 
-    const llm = new GeminiLLM(buildGeminiModel(), new LLMConfig({
+    const llm = new GeminiLLM(model, new LLMConfig({
       systemMessage: 'You are validating direct Gemini audio input. Follow the user transcription instruction.',
       temperature: 0,
       maxTokens: 512

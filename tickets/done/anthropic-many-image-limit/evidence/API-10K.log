@@ -1,0 +1,38 @@
+API-10K 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:12:59Z
+live AB_ROOT=$PWD node $A/kept.mjs first kept; built server and SDK observation. First-turn-only model fixture in API-10K-probe.txt; unhooked on measured send.
+READY first http://127.0.0.1:33525
+run campaign_039fe8_84c78f7b93dc4ce9ab4cde620a126e52
+WS {
+  accepted: true,
+  ended: [ 'TURN_COMPLETED' ],
+  sizeRefusal: false,
+  answerChars: 51,
+  marker: true
+}
+snapshot {
+  images: 3,
+  pins: 3,
+  pinDigest: '645d29e0073a70318f2183fac7cda958e217329fffd6150aff5cfd04c955660e',
+  urlsDigest: '51094db6e7d29ae3342a4f483d941c7b17e01fad43694b075b45f2c349477eac',
+  thinking: 1
+}
+WS {
+  accepted: true,
+  ended: [ 'TURN_COMPLETED' ],
+  sizeRefusal: false,
+  answerChars: 11,
+  marker: true
+}
+snapshot {
+  images: 21,
+  pins: 21,
+  pinDigest: 'a814c4e1618a27efcb4965c001a4b6f4821440190754fc47af5c9167af03451b',
+  urlsDigest: '7c6280c03f57bf4227a854a8e5eaca6068765469969363f9405b810c3b812284',
+  thinking: 0
+}
+PASS upgraded turn, attempts 2
+STOPPED first
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":3,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"a7eee5980c54e6a968f83cc38d89bd9d9cac34526fe4dbfa23ba02d14fda68db","status":200,"cache_creation_input_tokens":9678,"cache_read_input_tokens":0}
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":1,"count":3,"large":3,"maxSide":3180,"maxBytes":193480,"digest":"a7eee5980c54e6a968f83cc38d89bd9d9cac34526fe4dbfa23ba02d14fda68db","status":200,"cache_creation_input_tokens":144,"cache_read_input_tokens":9678}
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":1,"count":21,"large":0,"maxSide":2576,"maxBytes":43768,"digest":"626d580d804bf04c1b2909a7d0e1e44de2523ec9b472f3b403c432dadad48503","status":400,"error":["invalid_request_error","thinking` block. The block is bound to a differe","thinking.block_binding.prefix_mismatch_behavior`","thinking-binding-controls-2026-08-01` value in t"]}
+WIRE {"model":"claude-sonnet-5-5","mode":"adaptive","kept":0,"count":21,"large":0,"maxSide":2576,"maxBytes":43768,"digest":"626d580d804bf04c1b2909a7d0e1e44de2523ec9b472f3b403c432dadad48503","status":200,"cache_creation_input_tokens":5583,"cache_read_input_tokens":5024}

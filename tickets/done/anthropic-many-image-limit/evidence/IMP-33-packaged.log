@@ -1,0 +1,85 @@
+IMP-33-packaged 2026-12-16T19:38:55Z e2c3b93e87 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+set -e; for runtime in node /tmp/ab127/impl/node24/node_modules/.bin/node; do for scenario in photo history; do env -i PATH="$PATH" HOME=/tmp/ab127/impl/ir3/home TMPDIR=/tmp "$runtime" tickets/in-progress/anthropic-many-image-limit/probes/built-image-fit.mjs /tmp/ab127/impl/ir3/server /tmp/ab127 "$scenario"; done; done
+v22.23.5 photo deployed runtime: /tmp/ab127/impl/ir3/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+image-size 2.4.0
+@jimp/core 2.3.1
+@jimp/file-ops 2.3.1
+@jimp/types 2.3.1
+zod 4.6.7
+@jimp/utils 2.3.1
+buffer 6.0.3
+base64-js 1.5.1
+ieee754 1.2.1
+tinycolor2 1.6.0
+exif-parser 0.1.12
+file-type 22.3.0
+@tokenizer/inflate 0.6.1
+debug 4.4.3
+ms 2.1.3
+strtok3 10.10.0
+@tokenizer/token 0.3.0
+token-types 6.2.0
+@borewit/text-codec 0.2.3
+uint8array-extras 1.6.0
+mime 3.0.0
+pako 1.0.11
+@jimp/js-jpeg 2.3.1
+@jimp/jpeg-js 2.3.1
+@jimp/js-png 2.3.1
+@jimp/pngjs 2.3.1
+@jimp/js-gif 2.3.1
+@jimp/wasm-webp 2.3.1
+@jsquash/webp 1.5.0
+wasm-feature-detect 1.10.1
+@jimp/plugin-resize 2.3.1
+Image fitting dependency closure: 31 packages, 0 .node files
+Cold sanitizer, +renderer (ms): {"ms":1440.4,"totalMs":1449,"count":1,"shapes":["2576x1932 jpg"],"digest":"9d064d084b6fc0e56f9ef6afac3ed7803ab8816b6afeaaf57be24345e4af6ac1","posts":1}
+ms {"warm":[17,12.2,12.2,11.8,13.3],"withoutLimits":[14.2,12.8,11.4,11.5,10.6],"addedMedian":0.7,"posts":1}
+totalMs {"warm":[24.6,19.1,19.8,19,21],"withoutLimits":[28.3,25.8,23.1,22,20.2],"addedMedian":-3.3,"posts":1}
+WebP, GIF and noise: {"ms":2450.7,"totalMs":2482,"count":3,"shapes":["2576x1932 jpg","2576x1472 jpg","2000x2000 jpg"],"digest":"18c6c64274e40ec415fcd1f7a5f1e18a508cd7d2309ea5f73a83ae52107d8430","posts":4}
+v22.23.5 history deployed runtime: /tmp/ab127/impl/ir3/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+Cold sanitizer, +renderer (ms): {"ms":9137,"totalMs":9140,"count":31,"shapes":["1158x2576 png","1932x2576 png","2576x1932 png","1159x2576 png"],"digest":"3fc072333bc6a56e00d2ff559af0bbb2865cd6e07247e640c356f78383449bfc","posts":31}
+ms {"warm":[45.4,36.1,35.4,33.7,29.6],"withoutLimits":[50.8,20.4,26.3,18,20.6],"addedMedian":14.8,"posts":31}
+totalMs {"warm":[48.2,38.3,37.5,35.9,32.1],"withoutLimits":[76.6,37.2,42.6,31.8,35.2],"addedMedian":0.3,"posts":31}
+v24.24.0 photo deployed runtime: /tmp/ab127/impl/ir3/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+image-size 2.4.0
+@jimp/core 2.3.1
+@jimp/file-ops 2.3.1
+@jimp/types 2.3.1
+zod 4.6.7
+@jimp/utils 2.3.1
+buffer 6.0.3
+base64-js 1.5.1
+ieee754 1.2.1
+tinycolor2 1.6.0
+exif-parser 0.1.12
+file-type 22.3.0
+@tokenizer/inflate 0.6.1
+debug 4.4.3
+ms 2.1.3
+strtok3 10.10.0
+@tokenizer/token 0.3.0
+token-types 6.2.0
+@borewit/text-codec 0.2.3
+uint8array-extras 1.6.0
+mime 3.0.0
+pako 1.0.11
+@jimp/js-jpeg 2.3.1
+@jimp/jpeg-js 2.3.1
+@jimp/js-png 2.3.1
+@jimp/pngjs 2.3.1
+@jimp/js-gif 2.3.1
+@jimp/wasm-webp 2.3.1
+@jsquash/webp 1.5.0
+wasm-feature-detect 1.10.1
+@jimp/plugin-resize 2.3.1
+Image fitting dependency closure: 31 packages, 0 .node files
+Cold sanitizer, +renderer (ms): {"ms":1419.5,"totalMs":1426.4,"count":1,"shapes":["2576x1932 jpg"],"digest":"9d064d084b6fc0e56f9ef6afac3ed7803ab8816b6afeaaf57be24345e4af6ac1","posts":1}
+ms {"warm":[13.9,12.7,11.1,12.6,11.3],"withoutLimits":[12.8,13.7,13.3,9.8,11.3],"addedMedian":-0.2,"posts":1}
+totalMs {"warm":[20.9,19.2,17.3,18.8,17.4],"withoutLimits":[24.8,25.5,26.7,24.2,24],"addedMedian":-6,"posts":1}
+WebP, GIF and noise: {"ms":2184.4,"totalMs":2211.8,"count":3,"shapes":["2576x1932 jpg","2576x1472 jpg","2000x2000 jpg"],"digest":"18c6c64274e40ec415fcd1f7a5f1e18a508cd7d2309ea5f73a83ae52107d8430","posts":4}
+v24.24.0 history deployed runtime: /tmp/ab127/impl/ir3/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+Cold sanitizer, +renderer (ms): {"ms":9672.2,"totalMs":9674.8,"count":31,"shapes":["1158x2576 png","1932x2576 png","2576x1932 png","1159x2576 png"],"digest":"3fc072333bc6a56e00d2ff559af0bbb2865cd6e07247e640c356f78383449bfc","posts":31}
+ms {"warm":[21.4,24.4,25,23.9,23.3],"withoutLimits":[15.9,19.2,18.9,15.8,18],"addedMedian":5.9,"posts":31}
+totalMs {"warm":[23,26,27.1,25.9,24.9],"withoutLimits":[32.9,33.6,33.9,32.6,33.9],"addedMedian":-7.7,"posts":31}
+Exit 0

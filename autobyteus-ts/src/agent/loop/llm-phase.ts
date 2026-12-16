@@ -173,7 +173,7 @@ export class LlmPhase {
           notifier,
         })
       : null;
-    const assembler = new LLMRequestAssembler(memoryManager, llm.model.multimodalCapabilities);
+    const assembler = new LLMRequestAssembler(memoryManager, llm.model);
     const callSequence = turn.nextLlmCallSequence();
     return {
       agentId,

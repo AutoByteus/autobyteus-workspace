@@ -43,7 +43,7 @@ runIntegration('Memory tool call flow (LM Studio)', () => {
       });
       memoryManager.ingestUserMessage(userMessage, turnId, 'LLMUserMessageReadyEvent', []);
 
-      const assembler = new LLMRequestAssembler(memoryManager);
+      const assembler = new LLMRequestAssembler(memoryManager, llm.model);
       const request = await assembleTestRequest(assembler, 
         userMessage,
         { turnId, requestId: `${turnId}:llm:1` } as any,

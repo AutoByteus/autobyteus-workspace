@@ -1,0 +1,12 @@
+IMP-07-regression 2026-12-16T18:08:08Z b6c218fd19 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+cd autobyteus-ts && pnpm exec vitest run --no-watch --maxWorkers=2 tests/unit/{agent/{loop/llm-phase-*,bootstrap-steps/working-context-snapshot*},llm/{api/{anthropic*,compaction-single*,provider-native*},prompt-renderers/*,utils/media-payload*,errors/prefix-bound*},memory/{*compaction*,*recovery*,*pinned*,*snapshot*,memory-tool-continuation*}}.test.ts tests/integration/agent/read-file-media-*.test.ts --exclude '**/anthropic-pinned-media-flow.test.ts' --exclude '**/anthropic-prompt-renderer.test.ts' --exclude '**/llm-phase-summary-port.test.ts'
+
+ RUN  v4.1.12 /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+
+
+ Test Files  48 passed (48)
+      Tests  469 passed (469)
+   Start at  18:08:09
+   Duration  16.87s (transform 2.17s, setup 1.31s, import 18.86s, tests 2.72s, environment 3ms)
+
+Exit 0

@@ -3,12 +3,8 @@ import { Message, MessageRole, leadingSystemMessages } from '../llm/utils/messag
 import { computeLlmRequestPrefixDigest } from './llm-request-prefix-digest.js';
 import { MemoryManager } from '../memory/memory-manager.js';
 import {
-  UNKNOWN_MULTIMODAL_CAPABILITIES,
-  type MultimodalCapabilities,
-} from '../llm/multimodal-capabilities.js';
-import {
   sanitizeMediaInputMessages,
-  type MediaInputDiagnostic,
+  type ModelMediaFacts,
 } from '../llm/utils/media-input-sanitizer.js';
 import type { LlmRequestRecoverySnapshot } from '../memory/llm-request-recovery.js';
 import { acceptedInputsStart, type AcceptedInputsStart } from '../memory/accepted-input-media.js';
@@ -28,11 +24,9 @@ export type AcceptedRequestInput = Readonly<{
 }>;
 
 export type RequestPackage = {
-  canonicalMessages: Message[];
   outboundMessages: Message[];
   /** The exact tool schemas to send; they are part of the prefix the request is bound to. */
   tools: ReadonlyArray<Record<string, unknown>>;
-  mediaDiagnostics: MediaInputDiagnostic[];
   recoverySnapshot: LlmRequestRecoverySnapshot;
 };
 
@@ -53,7 +47,7 @@ export const toWorkingContextUserMessage = (userMessage: LLMUserMessage): Messag
 export class LLMRequestAssembler {
   constructor(
     private readonly memoryManager: MemoryManager,
-    private readonly multimodalCapabilities: MultimodalCapabilities = UNKNOWN_MULTIMODAL_CAPABILITIES,
+    private readonly model: ModelMediaFacts,
   ) {}
 
   /**
@@ -124,15 +118,13 @@ export class LLMRequestAssembler {
     tools: ReadonlyArray<Record<string, unknown>>,
     recoverySnapshot: LlmRequestRecoverySnapshot,
   ): Promise<RequestPackage> {
-    const sanitized = await sanitizeMediaInputMessages(canonicalMessages, this.multimodalCapabilities);
-    for (const diagnostic of sanitized.diagnostics) {
-      console.warn(`[media-input] ${diagnostic.message}`);
+    const sanitized = await sanitizeMediaInputMessages(canonicalMessages, this.model);
+    for (const message of sanitized.diagnostics) {
+      console.warn(`[media-input] ${message}`);
     }
     return {
-      canonicalMessages,
       outboundMessages: sanitized.outboundMessages,
       tools,
-      mediaDiagnostics: sanitized.diagnostics,
       recoverySnapshot,
     };
   }

@@ -24,7 +24,7 @@ import {
   WorkingContextSnapshotBootstrapper,
 } from '../../../src/memory/restore/working-context-snapshot-bootstrapper.js';
 import { WorkingContextSnapshotSerializer } from '../../../src/memory/working-context-snapshot-serializer.js';
-import { assembleTestRequest } from '../../helpers/assemble-test-request.js';
+import { assembleTestRequest, UNKNOWN_MEDIA_FACTS } from '../../helpers/assemble-test-request.js';
 import { makeHarness } from './direct-compaction-harness.js';
 
 const AGENT_ID = 'agent_history';
@@ -57,7 +57,7 @@ describe('history pins the media it takes in', () => {
   };
   /** The request boundary's steps: the inputs are accepted (and pinned), then a recovery snapshot is taken. */
   const acceptInput = async (input: LLMUserMessage, requestId = 'turn_1:llm:1') => {
-    const request = await assembleTestRequest(new LLMRequestAssembler(manager), input, { turnId: 'turn_1', requestId }, SYSTEM_PROMPT, []);
+    const request = await assembleTestRequest(new LLMRequestAssembler(manager, UNKNOWN_MEDIA_FACTS), input, { turnId: 'turn_1', requestId }, SYSTEM_PROMPT, []);
     return request.recoverySnapshot;
   };
 

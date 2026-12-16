@@ -1,0 +1,109 @@
+API-05 fresh-start build 6c8ca14ac4 (source e2c3b93e87) Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16 UTC
+env -i HOME=/tmp/api127/buildhome TMPDIR=/tmp PATH="$PATH" bash /tmp/api127/05.sh (setup fixed by resuming at unprivileged units with absolute /usr/sbin/runuser, no prior steps repeated; copied cached Node and Electron headers).
+set -eu
+A=/tmp/api127
+export PATH=/root/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.27.4.linux-arm64/bin:/tmp/pnpmbin:/usr/local/bin:/usr/bin:/bin
+export GOTOOLCHAIN=local GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace CI=true
+export HOME=$A/buildhome COREPACK_HOME=/root/.cache/node/corepack
+mkdir -p $HOME/.local/share $HOME/.cache
+for path in .local/share/pnpm .cache/electron .cache/electron-builder .cache/prisma .cache/pnpm; do ln -sfn /root/$path $HOME/$path; done
+set -x
+git clone --no-local --single-branch --depth=25 "$PWD" "$A/clone"
+cd "$A/clone"
+git checkout -q 6c8ca14ac4
+python3 scripts/check_repository_artifact_hygiene.py
+python3 scripts/check_licensing.py
+pnpm install --frozen-lockfile
+node scripts/desktop-package/prepare-build-trust.mjs build-only "$A/trust"
+export AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE=$A/trust/desktop-public.pem AUTOBYTEUS_DESKTOP_TEST_KEY_FILE=$A/trust/desktop-test-private.pem
+mkdir $A/nobody
+chown nobody $A/nobody
+chmod 711 $A
+/usr/sbin/runuser -u nobody -- env -i HOME=$A/nobody PATH=/usr/local/bin:/usr/bin:/bin node --test scripts/desktop-package/*.test.mjs
+chmod 700 $A
+(cd autobyteus-web/linux-install; go test ./...)
+uptime
+ps -eo comm,%cpu --sort=-%cpu|head
+(cd autobyteus-web; AUTOBYTEUS_BUILD_FLAVOR=personal pnpm build:electron:linux:arm64)
+VERSION="$(node -p "require('./autobyteus-web/package.json').version")"
+IMAGE="autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-$VERSION.AppImage"
+
+node scripts/desktop-package/sign-release.mjs "$IMAGE" "$VERSION" arm64 "$AUTOBYTEUS_DESKTOP_TEST_KEY_FILE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+node scripts/desktop-package/verify-release.mjs "$IMAGE" "$VERSION" arm64 "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+APPIMAGE="$(find autobyteus-web/electron-dist -maxdepth 1 -type f -name '*linux-arm64*.AppImage' -print -quit)"
+echo "APPIMAGE=$APPIMAGE"
+node scripts/desktop-package/verify-layout.mjs "$APPIMAGE" "$AUTOBYTEUS_DESKTOP_PUBLIC_KEY_FILE"
+sh -c "file '$APPIMAGE'; file '$APPIMAGE' | grep -Eq 'ARM aarch64|aarch64|ARM64'"
+sh -c "test -f autobyteus-web/electron-dist/latest-linux-arm64.yml && python3 scripts/validate_linux_updater_metadata.py --metadata autobyteus-web/electron-dist/latest-linux-arm64.yml --arch-token linux-arm64 --image '$APPIMAGE'"
+sh -ec '
+ENGINES_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 6 -type d -path "*/@prisma/engines" | head -n1)"
+test -n "$ENGINES_DIR" && echo "Prisma engines dir: $ENGINES_DIR"
+test -f "$ENGINES_DIR/schema-engine-linux-arm64-openssl-3.0.x"
+test -f "$ENGINES_DIR/libquery_engine-linux-arm64-openssl-3.0.x.so.node"
+CLIENT_DIR="$(find autobyteus-web/resources/server/node_modules -maxdepth 10 -type d -path "*/node_modules/.prisma/client" | head -n1)"
+test -n "$CLIENT_DIR" && echo "Prisma client dir: $CLIENT_DIR"
+test -f "$CLIENT_DIR/libquery_engine-linux-arm64-openssl-3.0.x.so.node"'
+sh -ec '
+APP_UNPACKED_DIR="autobyteus-web/electron-dist/linux-arm64-unpacked"
+APP_SERVER_ROOT="$(find "$APP_UNPACKED_DIR" -path "*/resources/server" -type d -print -quit)"
+test -n "$APP_SERVER_ROOT"
+APP_EXECUTABLE=$(find "$APP_UNPACKED_DIR" -maxdepth 1 -iname autobyteus -type f -print -quit)
+test -x "$APP_EXECUTABLE" && echo "Using Linux ARM64 runtime executable: $APP_EXECUTABLE"
+node autobyteus-web/scripts/verify-packaged-server-startup.mjs --server-root "$APP_SERVER_ROOT" --runtime-executable "$APP_EXECUTABLE"'
+echo "=== ALL STEPS DONE"
+--- Output excerpts ---
++ git clone --no-local --single-branch --depth=25 /home/autobyteus/workspace/autobyteus-127 /tmp/api127/clone
++ git checkout -q 6c8ca14ac4
++ python3 scripts/check_repository_artifact_hygiene.py
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
++ python3 scripts/check_licensing.py
+Licensing is consistent.
++ pnpm install --frozen-lockfile
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+Done in 3.5s using pnpm v10.28.2
++ node scripts/desktop-package/prepare-build-trust.mjs build-only /tmp/api127/trust
+# Subtest: current generation with both verified architectures; unrelated failed run not authoritative
+ok 1 - current generation with both verified architectures; unrelated failed run not authoritative
+# Subtest: empty settings do not allow first provisioning: one prior signed sidecar on an older release
+ok 50 - empty settings do not allow first provisioning: one prior signed sidecar on an older release
+# Subtest: complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+ok 64 - complete paginated history with unsigned legacy workflow and originally skipped managed signer permits first setup
+# pass 84
+# fail 0
+ok  	autobyteus.local/desktop/linux-install/cmd/provision	0.005s
+ok  	autobyteus.local/desktop/linux-install/cmd/writer	0.003s
+ok  	autobyteus.local/desktop/linux-install/internal/acquire	0.005s
+ok  	autobyteus.local/desktop/linux-install/internal/launch	0.197s
+ok  	autobyteus.local/desktop/linux-install/internal/release	0.005s
+ok  	autobyteus.local/desktop/linux-install/internal/sealed	0.005s
+ok  	autobyteus.local/desktop/linux-install/internal/store	0.016s
+> autobyteus@1.5.19-beta.2 build:electron:linux:arm64 /tmp/api127/clone/autobyteus-web
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-ts build: [verify:runtime-deps] OK
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 89.3s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 3.6s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.1s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 47.1s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+autobyteus-ts build$ node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+autobyteus-ts build: [verify:runtime-deps] OK
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+[0;32m✓[0m Prisma Linux arm64 engine targets verified in /tmp/api127/clone/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+[0;32m✓[0m Prisma client Linux arm64 runtime engines verified in /tmp/api127/clone/autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+  • building        target=AppImage arch=arm64 file=electron-dist/AutoByteus_personal_linux-arm64-1.5.19-beta.2.AppImage
+  '/tmp/api127/clone/autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.19-beta.2.AppImage'
+Verified signed desktop release 1.5.19-beta.2 arm64
+APPIMAGE=autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.19-beta.2.AppImage
+autobyteus-web/electron-dist/AutoByteus_personal_linux-arm64-1.5.19-beta.2.AppImage: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), static-pie linked, BuildID[sha1]=2cb1b8138bf851234c2ae571903cf7f089fe5ee5, stripped
+Validated autobyteus-web/electron-dist/latest-linux-arm64.yml: linux-arm64 AppImage metadata includes embedded blockMapSize
+Prisma engines dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+engines@5.22.0/node_modules/@prisma/engines
+Prisma client dir: autobyteus-web/resources/server/node_modules/.pnpm/@prisma+client@5.22.0_prisma@5.22.0/node_modules/.prisma/client
+Using Linux ARM64 runtime executable: autobyteus-web/electron-dist/linux-arm64-unpacked/autobyteus
+Scheduling Studio-only non-critical startup tasks...
+Packaged server startup validation passed for /tmp/api127/clone/autobyteus-web/electron-dist/linux-arm64-unpacked/resources/server
+=== ALL STEPS DONE

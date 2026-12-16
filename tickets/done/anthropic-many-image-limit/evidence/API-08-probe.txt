@@ -1,0 +1,49 @@
+API-08 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T20:12:59Z
+Temporary synthetic-asset probe, Claude branch only, with API-06-probe.txt observer
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const src = process.env.AB_ROOT+'/autobyteus-ts/dist/';
+const { LLMFactory } = await import(src+'llm/llm-factory.js');
+const { LLMRequestAssembler } = await import(src+'agent/llm-request-assembler.js');
+const { LLMUserMessage } = await import(src+'llm/user-message.js');
+const { MemoryManager } = await import(src+'memory/memory-manager.js');
+const { FileMemoryStore } = await import(src+'memory/store/file-store.js');
+const { WorkingContextSnapshotStore } = await import(src+'memory/store/working-context-snapshot-store.js');
+const hash = file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const a='/tmp/api127', r='/tmp/ab127', E=r+'/rule/img/E_1_with_8001-0.png';
+const broken=a+'/broken.png';
+fs.writeFileSync(broken,fs.readFileSync(E).subarray(0,55));
+const cases=process.argv[2]==='openai'?[['other',[r+'/libimgs/screen-1440x3200.png'],1,0]]:
+ [['E',[E],1,0],['G',[r+'/rule/img/G_1_noise_8MB-0.png'],1,0],
+ ['mixed',[r+'/mislabel/jpeg-bytes.png',r+'/mislabel/png-bytes.jpg',r+'/unreadable/damaged-small.jpg',r+'/unreadable/html-page.jpg',broken],3,2]];
+for (const [label,paths,expected,invalid] of cases){
+ const llm=await LLMFactory.createLLM(label==='other'?'gpt-5.4-mini':'claude-sonnet-5-5',label==='other'?undefined:{thinking_enabled:false});
+ const dir=fs.mkdtempSync(a+'/mem-');
+ const memory=new MemoryManager({store:new FileMemoryStore(dir,'probe'),workingContextSnapshotStore:new WorkingContextSnapshotStore(dir,'probe')});
+ const assembler=new LLMRequestAssembler(memory,llm.model);
+ const turnId=memory.startTurn();
+ const message=new LLMUserMessage({content:'Acknowledge this batch in one word.',image_urls:paths});
+ const trace=memory.ingestUserMessage(message,turnId,'LLMUserMessageReadyEvent',[]);
+ assembler.prepareForRequest([],'Reply in one word. Do not call tools.');
+ const warnings=[];const warn=console.warn;console.warn=(...v)=>{if(String(v[0]).startsWith('[media-input]'))warnings.push(v[0]);};
+ const request=await assembler.assembleRequest([{message,rawTraceIds:[trace]}],{turnId,requestId:turnId+':llm:1'},[]);
+ console.warn=warn;
+ console.log('CASE',label,'inputBase64',paths.map(f=>fs.readFileSync(f).toString('base64').length),'invalid',JSON.stringify(warnings));
+ assert.equal(warnings.length,invalid); assert(warnings.every(w=>w.includes('invalid or empty')));
+ let reply='';
+ for await(const chunk of llm.streamMessages(request.outboundMessages,{}, {promptCacheScope:'conversation'}))reply+=chunk.content??'';
+ const entry=JSON.parse(fs.readFileSync(process.env.AB_TRACE,'utf8').trim().split('\n').at(-1));
+ console.log('OBSERVED',label,JSON.stringify(entry),'answerChars',reply.length);
+ assert(reply.trim());assert.equal(entry.status,200);assert.equal(entry.count,expected);
+ if(label==='other'||label==='mixed') {
+   assert.deepEqual(entry.images.map(i=>i.sha),paths.slice(0,expected).map(hash));
+   console.log('PASS original SHA-256 matches',expected);
+ }else assert.notEqual(entry.images[0].sha,hash(paths[0]));
+ if(label==='other')assert.equal(entry.large,1);
+ else {
+   assert(entry.maxSide<=2576 && entry.maxBytes<=5242880);
+   assert(entry.images.every(i=>i.mime==='image/'+(i.type==='jpg'?'jpeg':i.type)));
+ }
+ console.log('PASS',label);
+}

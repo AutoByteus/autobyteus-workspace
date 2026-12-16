@@ -1,0 +1,19 @@
+IMP-18-final-build 2026-12-16T18:18:15Z f5819f7748 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-ts build && pnpm check:test-catalog && python3 scripts/check_licensing.py && python3 scripts/check_repository_artifact_hygiene.py
+
+> autobyteus-ts@1.0.0 build /home/autobyteus/workspace/autobyteus-127/autobyteus-ts
+> node ./scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node ./scripts/verify-runtime-dependencies.mjs
+
+[verify:runtime-deps] OK
+
+> autobyteus-workspace@ check:test-catalog /home/autobyteus/workspace/autobyteus-127
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3658 test files in 65 groups, 718 folder lines; OK
+Licensing is consistent.
+Tracked files scanned: 10035
+Repository artifact hygiene check passed.
+Tracked files scanned: 125829
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+Exit 0

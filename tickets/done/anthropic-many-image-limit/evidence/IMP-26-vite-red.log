@@ -1,0 +1,17 @@
+IMP-26-vite-red 2026-12-16T19:35:37Z e5cc76c864 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+env -i PATH="$PATH" HOME=/tmp/ab127/impl/ir3/home TMPDIR=/tmp COREPACK_HOME=/root/.cache/node/corepack node --input-type=module - "$PWD" <<'JS'
+import fs from 'node:fs';
+const root=process.argv[2];
+const {resolveConfig}=await import(root+'/autobyteus-web/node_modules/vite/dist/node/index.js');
+const config=await resolveConfig({configFile:false,envFile:false,root:root+'/autobyteus-web'}, 'serve');
+const t=config.plugins.find(p=>p.name==='vite:worker-import-meta-url').transform.handler;
+for (const id of [root+'/autobyteus-ts/src/llm/utils/image-fit/image-fitter.ts', root+'/autobyteus-ts/dist/llm/utils/image-fit/image-fitter.js', root+'/autobyteus-server-ts/src/embeddings/runtime/embedding-model-runner.ts']) {
+  if (!fs.existsSync(id)) { process.exitCode=1; console.log('missing', id); continue; }
+  try { await t.call({error(m){throw Error(m)}}, fs.readFileSync(id,'utf8'), id); console.log('OK  ', id.replace(root,'')); }
+  catch(e){ process.exitCode=1; console.log('FAIL', id.replace(root,''), '-', e.message); }
+}
+JS
+FAIL /autobyteus-ts/src/llm/utils/image-fit/image-fitter.ts - `new URL(url, import.meta.url)` is not supported in dynamic template string.
+FAIL /autobyteus-ts/dist/llm/utils/image-fit/image-fitter.js - `new URL(url, import.meta.url)` is not supported in dynamic template string.
+OK   /autobyteus-server-ts/src/embeddings/runtime/embedding-model-runner.ts
+Exit 1

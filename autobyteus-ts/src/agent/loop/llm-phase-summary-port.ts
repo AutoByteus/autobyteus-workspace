@@ -101,7 +101,7 @@ export class LlmPhaseSummaryPort implements ConversationSummaryPort {
 
   async requestCachedSummary(messages: readonly Message[], instruction: string,
     identity: SummaryRequestIdentity, signal: AbortSignal): Promise<SummaryAttemptResult> {
-    const sanitized = await sanitizeMediaInputMessages([...messages], this.input.llm.model.multimodalCapabilities);
+    const sanitized = await sanitizeMediaInputMessages([...messages], this.input.llm.model);
     return this.send('cached', [...sanitized.outboundMessages, new Message(MessageRole.USER, { content: instruction })],
       conversationRequestKwargs(this.input.tools),
       this.withOutputLimit(conversationRequestOptions({ signal, turnId: identity.executionTurnId, retryMode: 'single_attempt' }),

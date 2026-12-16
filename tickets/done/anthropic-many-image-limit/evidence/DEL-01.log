@@ -1,0 +1,103 @@
+DR-002 2026-12-16 Linux arm64 Node 22.23.5 pnpm 10.28.2
+d66de3a87d (server typecheck started at 57cb6dd50b, remainder fd8355eb7e; only SR-009/010 records differ).
+Root cwd, PATH includes /tmp/pnpmbin; private scratch D. Each run uses:
+cl() { env -i PATH="$PATH" HOME=$D/home COREPACK_HOME=/root/.cache/node/corepack TMPDIR=/tmp USER=root "$@"; }
+run() { name=$1; shift; cl "$@" >$D/$name 2>&1; }
+run server pnpm -C autobyteus-server-ts typecheck
+run license python3 scripts/check_licensing.py
+run catalog pnpm check:test-catalog
+run cycles pnpm check:module-cycles
+run hygiene python3 scripts/check_repository_artifact_hygiene.py
+run build pnpm -C autobyteus-server-ts build
+# order and continue on CPUs 0,1
+run order pnpm test:conversation-order
+run continue RUN_TURN_FAILURE_CONTINUE_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/turn-failure-continue-built-server.e2e.test.ts --no-watch -t TFC-09
+set -e
+A=tests/e2e/runtime/runtime-switch
+B=autobyteus-server-ts/$A
+trap 'if test -e "$B/del127-members.e2e.test.ts"; then mv "$B"/del127-{standalone,members}.e2e.test.ts "$D"/; fi' EXIT
+sed '/const hop = await attempt(runId, runtimeKind === AGY/i\      if (index >= 1) { console.log("restart after save", index); await restartServer(); }' "$B/runtime-switch-native-built-server.e2e.test.ts" >"$B/del127-standalone.e2e.test.ts"
+sed '/await host.call.*host wakes the copy/i\      if (runtimeKind === AGY) { console.log("restart after copy save"); await stop(); await launch(); }' "$B/agy-switch-back-built-server.e2e.test.ts" >"$B/del127-members.e2e.test.ts"
+run switches RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run $A/del127-standalone.e2e.test.ts $A/del127-members.e2e.test.ts $A/runtime-switch-members-built-server.e2e.test.ts --no-watch -t 'RS-09|SB-0[123]|MS-0[1-5]'
+mv "$B"/del127-{standalone,members}.e2e.test.ts "$D"/
+run routing RUN_USAGE_LIMIT_SWITCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch -t 'UL-02 |UL-03 '
+run contract pnpm check:contract-dist
+run codegen pnpm -C autobyteus-web codegen:check
+run web pnpm -C autobyteus-web typecheck
+--- Results (excerpts; filtered cases are not passes) ---
+
+server: 0 (exit)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 20.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 74.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+
+license: 0 (exit)
+Licensing is consistent.
+
+catalog: 0 (exit)
+check:test-catalog: 3659 test files in 65 groups, 718 folder lines; OK
+
+cycles: 0 (exit)
+target:    origin/personal = d14d61cc606f5b6e2f661a3cea33075814e8d3bc
+base:      d14d61cc606f5b6e2f661a3cea33075814e8d3bc
+candidate: fd8355eb7e83f244dfd06b86de98b11d0c701c95 (HEAD)
+new reciprocal folder pairs: 0
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+
+build: 0 (exit)
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+
+order: 0 (exit)
+ ✓ ../test-support/conversation-order/compaction-card.integration.test.ts (24 tests) 41631ms
+ ✓ ../test-support/conversation-order/conversation-order.integration.test.ts (50 tests) 4731ms
+ ✓ ../test-support/conversation-order/history-frames-writers.integration.test.ts (11 tests) 325ms
+ Test Files  3 passed (3)
+      Tests  85 passed (85)
+
+continue: 0 (exit)
+     ✓ TFC-09 a native AutoByteus run: the provider fails (HTTP 500) on the first call, and after a tool call; one card each, also after a reload and a restart; Continue's request holds the failed input once, the earlier tool call and its result, and the continue sentence (AC-006, AC-007, AC-011)  11042ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 28 skipped (29)
+
+switches: 0 (exit)
+restart after save 1
+restart after save 2
+restart after save 3
+     ✓ RS-09 (autobyteus-440): Antigravity -> native -> Antigravity -> native -> Antigravity on one run: every hop completes, each archived segment holds only the previous agent's records, one marker per switch, and the earlier Antigravity capsule is replaced  17861ms
+     ✓ MS-01: a Team member native -> Antigravity: the save marks that member only, the first message archives exactly the native agent's records and starts the new file with one marker, the reopened chat shows both  2698ms
+     ✓ MS-02: a Team member Antigravity -> native with a failed start leaves the previous agent's file as it was, and the retry completes with one marker and one segment  1412ms
+     ✓ MS-03: after a server restart the member keeps its agent runtime with no pending field, restores and answers, and the earlier segments are unchanged  5278ms
+     ✓ MS-05: a Team member native -> Antigravity -> native -> Antigravity: the fourth hop back to Antigravity completes on a fresh capsule, with one segment and one marker per switch (autobyteus-440)  820ms
+     ✓ MS-04: Org members, a direct Agent and an Agent of a mounted Team, switched in one save: each switches by its own first message with its own segment and marker  3050ms
+restart after copy save
+     ✓ SB-01: an Org member Antigravity -> native -> Antigravity: restart before the third era, a start that fails after the capsule was made, then the retry  12248ms
+     ✓ SB-02: a delegated copy Antigravity -> native -> Antigravity  10284ms
+     ✓ SB-03: a Team member Antigravity -> native -> Antigravity with a restart between the save and the message of the third era  7865ms
+ Test Files  3 passed (3)
+      Tests  9 passed | 9 skipped (18)
+
+routing: 0 (exit)
+     ✓ UL-02 mid-work switch: an answered Codex turn, then the limit; the new runtime receives the earlier work  1724ms
+     ✓ UL-03 the router answers (W2): the Model Router agent gets the runtime request and answers with propose_runtime_and_model; the switch is the router's  3565ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 36 skipped (38)
+
+contract: 0 (exit)
+[check:contract-dist] PASS: the tracked dist/ of 3 contract packages matches their source.
+
+hygiene: 0 (exit)
+Repository artifact hygiene check passed.
+
+codegen: 0 (exit)
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+autobyteus-web/generated/graphql.ts is current.
+
+web: 0 (exit)
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 80.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 7.3s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 1.2s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 44.3s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

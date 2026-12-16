@@ -1,0 +1,9 @@
+API-09 5ae20e14f3 Linux arm64 Node 22.23.5 pnpm 10.28.2 2026-12-16T19:50:41Z
+env -i (as in report), AUTOBYTEUS_TEST_VAULT=~/.autobyteus-test/vault pnpm test-vault status (excerpt)
+STATE READY
+CONFIGURED provider.anthropic.api-key
+MISSING provider.google.ai-studio.api-key
+MISSING provider.google.vertex-express.api-key
+MISSING provider.mistral.api-key
+MISSING provider.openai.api-key
+SELECTED AUTOBYTEUS_TEST_VAULT is set

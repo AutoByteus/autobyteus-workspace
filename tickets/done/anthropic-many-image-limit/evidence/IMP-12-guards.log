@@ -1,0 +1,22 @@
+IMP-12-guards 2026-12-16T18:13:09Z 1dba2d6655 Linux aarch64 Node v22.23.5 pnpm 10.28.2
+pnpm -C autobyteus-web guard:web-boundary && pnpm -C autobyteus-web guard:localization-boundary && pnpm -C autobyteus-web audit:localization-literals
+
+> autobyteus@1.5.19-beta.2 guard:web-boundary /home/autobyteus/workspace/autobyteus-127/autobyteus-web
+> node ./scripts/guard-web-boundary.mjs
+
+[guard:web-boundary] Passed.
+
+> autobyteus@1.5.19-beta.2 guard:localization-boundary /home/autobyteus/workspace/autobyteus-127/autobyteus-web
+> node ./scripts/guard-localization-boundary.mjs
+
+[guard:localization-boundary] Passed.
+
+> autobyteus@1.5.19-beta.2 audit:localization-literals /home/autobyteus/workspace/autobyteus-127/autobyteus-web
+> node ./scripts/audit-localization-literals.mjs
+
+[audit:localization-literals] Passed with zero unresolved findings.
+(node:84240) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/autobyteus/workspace/autobyteus-127/autobyteus-web/localization/audit/migrationScopes.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/autobyteus/workspace/autobyteus-127/autobyteus-web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Exit 0

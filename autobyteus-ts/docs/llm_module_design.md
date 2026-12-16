@@ -142,10 +142,28 @@ Working context remains canonical and provider-neutral. Before rendering, the
   selected model's capability states;
 - image sources are validated through the shared media formatter so empty files,
   empty data URIs, empty raw base64, and empty downloads cannot reach a provider;
-- the canonical `Message[]` is not mutated, and bounded media diagnostics are
-  returned with the request package; and
+- when the model declares `imageSendLimits`, the sanitizer prepares each image
+  as a data URI labelled by its bytes. Claude models use a 2576 px long edge
+  and a 5 MiB base64 payload limit, independent of the number of images.
+  Within-limit images keep their bytes. The image fitter reduces larger images
+  in a worker and caches the result in memory; unrecognised images and those
+  that cannot be reduced (including images over 64 megapixels) are omitted
+  with an `invalid` diagnostic. Cached compaction summaries use the same path;
+- the assembler logs the sanitizer's diagnostics. Canonical messages, pinned
+  media and workspace files keep the originals; and
 - provider adapters receive `outboundMessages`, not an unsanitized canonical
   request.
+
+Fitting happens on every send, not when images enter memory. A run that
+previously failed because its history contained oversized images can use
+Continue without replacing those files. These are per-image limits, not a
+limit on the entire request. A readable header is enough for an image already
+within limits; only reductions require decoding the pixels.
+
+The first send with a changed image may miss the prompt cache. If Claude
+rejects retained thinking bound to the old prefix, the existing reasoning
+recovery removes that thinking and resends once. Fitting itself adds no
+retry or compaction trigger.
 
 `LlmPhase` opens a named `MemoryManager` LLM request-recovery boundary before
 system-prompt insertion, compaction, or request append. A successful response

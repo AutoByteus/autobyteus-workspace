@@ -1,0 +1,85 @@
+IMP-09-packaged 2026-12-16T18:09:10Z 353aeddb5a Linux aarch64 Node v22.23.5 pnpm 10.28.2
+set -e; for runtime in node /tmp/ab127/impl/node24/node_modules/.bin/node; do for scenario in photo history; do $runtime tickets/in-progress/anthropic-many-image-limit/probes/built-image-fit.mjs /tmp/ab127/impl/server /tmp/ab127 $scenario; done; done
+v22.23.5 photo deployed runtime: /tmp/ab127/impl/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+image-size 2.4.0
+@jimp/core 2.3.1
+@jimp/file-ops 2.3.1
+@jimp/types 2.3.1
+zod 4.6.7
+@jimp/utils 2.3.1
+buffer 6.0.3
+base64-js 1.5.1
+ieee754 1.2.1
+tinycolor2 1.6.0
+exif-parser 0.1.12
+file-type 22.3.0
+@tokenizer/inflate 0.6.1
+debug 4.4.3
+ms 2.1.3
+strtok3 10.10.0
+@tokenizer/token 0.3.0
+token-types 6.2.0
+@borewit/text-codec 0.2.3
+uint8array-extras 1.6.0
+mime 3.0.0
+pako 1.0.11
+@jimp/js-jpeg 2.3.1
+@jimp/jpeg-js 2.3.1
+@jimp/js-png 2.3.1
+@jimp/pngjs 2.3.1
+@jimp/js-gif 2.3.1
+@jimp/wasm-webp 2.3.1
+@jsquash/webp 1.5.0
+wasm-feature-detect 1.10.1
+@jimp/plugin-resize 2.3.1
+Image fitting dependency closure: 31 packages, 0 .node files
+Cold sanitizer, +renderer (ms): {"ms":1454.2,"totalMs":1462.2,"count":1,"shapes":["2576x1932 jpg"],"digest":"9d064d084b6fc0e56f9ef6afac3ed7803ab8816b6afeaaf57be24345e4af6ac1","posts":1}
+ms {"warm":[22.1,20.2,18.5,12.9,17.1],"withoutLimits":[24.1,18.2,18.3,14.4,15.4],"addedMedian":0.3,"posts":1}
+totalMs {"warm":[30.1,28.2,26.1,20.1,25.8],"withoutLimits":[47.4,33.9,37,25.6,27.1],"addedMedian":-7.8,"posts":1}
+WebP, GIF and noise: {"ms":2398.4,"totalMs":2429.4,"count":3,"shapes":["2576x1932 jpg","2576x1472 jpg","2000x2000 jpg"],"digest":"18c6c64274e40ec415fcd1f7a5f1e18a508cd7d2309ea5f73a83ae52107d8430","posts":4}
+v22.23.5 history deployed runtime: /tmp/ab127/impl/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+Cold sanitizer, +renderer (ms): {"ms":9349.7,"totalMs":9352.7,"count":31,"shapes":["1158x2576 png","1932x2576 png","2576x1932 png","1159x2576 png"],"digest":"3fc072333bc6a56e00d2ff559af0bbb2865cd6e07247e640c356f78383449bfc","posts":31}
+ms {"warm":[31,26.8,31,29.3,29],"withoutLimits":[19.4,18.2,19.7,17.2,19.4],"addedMedian":9.9,"posts":31}
+totalMs {"warm":[33.1,29,33.2,31.4,31.2],"withoutLimits":[36.1,32.9,33.1,30.3,33],"addedMedian":-1.6,"posts":31}
+v24.24.0 photo deployed runtime: /tmp/ab127/impl/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+image-size 2.4.0
+@jimp/core 2.3.1
+@jimp/file-ops 2.3.1
+@jimp/types 2.3.1
+zod 4.6.7
+@jimp/utils 2.3.1
+buffer 6.0.3
+base64-js 1.5.1
+ieee754 1.2.1
+tinycolor2 1.6.0
+exif-parser 0.1.12
+file-type 22.3.0
+@tokenizer/inflate 0.6.1
+debug 4.4.3
+ms 2.1.3
+strtok3 10.10.0
+@tokenizer/token 0.3.0
+token-types 6.2.0
+@borewit/text-codec 0.2.3
+uint8array-extras 1.6.0
+mime 3.0.0
+pako 1.0.11
+@jimp/js-jpeg 2.3.1
+@jimp/jpeg-js 2.3.1
+@jimp/js-png 2.3.1
+@jimp/pngjs 2.3.1
+@jimp/js-gif 2.3.1
+@jimp/wasm-webp 2.3.1
+@jsquash/webp 1.5.0
+wasm-feature-detect 1.10.1
+@jimp/plugin-resize 2.3.1
+Image fitting dependency closure: 31 packages, 0 .node files
+Cold sanitizer, +renderer (ms): {"ms":1450.4,"totalMs":1461.5,"count":1,"shapes":["2576x1932 jpg"],"digest":"9d064d084b6fc0e56f9ef6afac3ed7803ab8816b6afeaaf57be24345e4af6ac1","posts":1}
+ms {"warm":[22.5,17.4,22.4,31.8,10.4],"withoutLimits":[23,22.1,18.6,23.2,13],"addedMedian":0.3,"posts":1}
+totalMs {"warm":[31.8,27.4,31,40.2,16.9],"withoutLimits":[39.1,44,37.7,38.5,24],"addedMedian":-7.5,"posts":1}
+WebP, GIF and noise: {"ms":2161,"totalMs":2189,"count":3,"shapes":["2576x1932 jpg","2576x1472 jpg","2000x2000 jpg"],"digest":"18c6c64274e40ec415fcd1f7a5f1e18a508cd7d2309ea5f73a83ae52107d8430","posts":4}
+v24.24.0 history deployed runtime: /tmp/ab127/impl/server/node_modules/.pnpm/autobyteus-ts@file+autobyteus-ts_@modelcontextprotocol+sdk@1.32.1_zod@4.3.6__ws@8.22.0/node_modules/autobyteus-ts
+Cold sanitizer, +renderer (ms): {"ms":9860.7,"totalMs":9865.4,"count":31,"shapes":["1158x2576 png","1932x2576 png","2576x1932 png","1159x2576 png"],"digest":"3fc072333bc6a56e00d2ff559af0bbb2865cd6e07247e640c356f78383449bfc","posts":31}
+ms {"warm":[59.9,64.3,45.6,32.2,32.3],"withoutLimits":[45.8,44.5,43.1,15.5,20.9],"addedMedian":2.5,"posts":31}
+totalMs {"warm":[62,66,47.3,34,34],"withoutLimits":[94.6,101.3,84.8,43.5,39.8],"addedMedian":-37.5,"posts":31}
+Exit 0
