@@ -14,3 +14,4 @@
 - Open risks: select width (AC-001), confirmed by a rendered screenshot in both locales at API/E2E.
 - Base evidence: 19/19 tests pass at 3eddab2.
 - Route: `/implementation_engineer` (handoff rule for Small/Low).
+- Route applied 2026-12-16: sent to `/implementation_engineer` (run implementation_engineer_f69586f817424e25a1f72a61418c4719), delivered.
