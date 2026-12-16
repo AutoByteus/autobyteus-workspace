@@ -11,24 +11,15 @@ import { imageFitter, type ImageFileIdentity } from './image-fit/image-fitter.js
 import type { ImageSendLimits } from './image-fit/image-send-limits.js';
 import { isValidMediaPath, mediaSourceToBase64 } from './media-payload-formatter.js';
 
-export type MediaInputType = 'image' | 'audio' | 'video';
-export type MediaInputDiagnosticReason = 'unsupported' | 'invalid' | 'too_large';
-
 /**
  * The largest local media file (image, audio or video) the runtime reads and sends inline in a model request.
  * Larger files stay on disk: the agent opens them from their path.
  */
 export const INLINE_MEDIA_MAX_BYTES = 25 * 1024 * 1024;
 
-export type MediaInputDiagnostic = {
-  mediaType: MediaInputType;
-  reason: MediaInputDiagnosticReason;
-  message: string;
-};
-
 export type SanitizedMediaInput = {
   outboundMessages: Message[];
-  diagnostics: MediaInputDiagnostic[];
+  diagnostics: string[];
 };
 
 export type ModelMediaFacts = {
@@ -60,19 +51,6 @@ const cloneToolPayload = (payload: Message['tool_payload']): Message['tool_paylo
   return null;
 };
 
-const diagnostic = (
-  mediaType: MediaInputType,
-  reason: MediaInputDiagnosticReason,
-): MediaInputDiagnostic => ({
-  mediaType,
-  reason,
-  message: reason === 'unsupported'
-    ? `The selected model does not support ${mediaType} input; the ${mediaType} was omitted from this request.`
-    : reason === 'too_large'
-      ? `The ${mediaType} file is larger than 25 MB and was not sent inline; the agent can open it from its path.`
-      : `The ${mediaType} input was invalid or empty and was omitted from this request.`,
-});
-
 // Capture the identity with the inline-size check, before reading the file's bytes.
 const localFileIdentity = async (source: string): Promise<ImageFileIdentity | null> => {
   if (!isValidMediaPath(source)) return null;
@@ -86,12 +64,13 @@ const localFileIdentity = async (source: string): Promise<ImageFileIdentity | nu
 
 const sanitizeSources = async (
   sources: string[],
-  mediaType: MediaInputType,
+  mediaType: keyof MultimodalCapabilities,
   model: ModelMediaFacts,
-  diagnostics: MediaInputDiagnostic[],
+  diagnostics: string[],
 ): Promise<string[]> => {
   if (model.multimodalCapabilities[mediaType] === 'unsupported') {
-    for (const _source of sources) diagnostics.push(diagnostic(mediaType, 'unsupported'));
+    const message = `The selected model does not support ${mediaType} input; the ${mediaType} was omitted from this request.`;
+    for (const _source of sources) diagnostics.push(message);
     return [];
   }
 
@@ -99,7 +78,9 @@ const sanitizeSources = async (
   const inlineable = sources.flatMap((source, index) => {
     const fileIdentity = identities[index];
     if (fileIdentity && fileIdentity.size > INLINE_MEDIA_MAX_BYTES) {
-      diagnostics.push(diagnostic(mediaType, 'too_large'));
+      diagnostics.push(
+        `The ${mediaType} file is larger than 25 MB and was not sent inline; the agent can open it from its path.`,
+      );
       return [];
     }
     return [{ source, fileIdentity }];
@@ -116,7 +97,7 @@ const sanitizeSources = async (
   }));
   return settled.flatMap((result) => {
     if (result.status === 'fulfilled' && result.value) return [result.value];
-    diagnostics.push(diagnostic(mediaType, 'invalid'));
+    diagnostics.push('The image input was invalid or empty and was omitted from this request.');
     return [];
   });
 };
@@ -129,7 +110,7 @@ export const sanitizeMediaInputMessages = async (
   messages: Message[],
   model: ModelMediaFacts,
 ): Promise<SanitizedMediaInput> => {
-  const diagnostics: MediaInputDiagnostic[] = [];
+  const diagnostics: string[] = [];
   const outboundMessages: Message[] = [];
 
   for (const message of messages) {

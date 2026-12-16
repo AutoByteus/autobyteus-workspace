@@ -11,6 +11,12 @@ Base 5063272bc2; plan at 2b08eca3a0. TESTING.md / TEST-CATALOG.md; inspected S1/
 
 - Follow-up search before the final clean-up found one more test-only return field, `RequestPackage.canonicalMessages`. No production reader (four test files, no root entrypoint; `LlmPhase` reads outboundMessages/tools/recoverySnapshot). Apply DESIGN.md rule 11 within the touched assembler: remove the unused return field and observe memory and outbound messages in those tests. Recheck assembly/SDK/loop paths including DS-005; no change to the worker or fitter.
 
+### IR-002 Local Fix plan (before edits)
+
+CRR-001 / CR-001. `git diff --name-only 6bec9a1ae7 HEAD` at c1f45ab961: reviewer report and revision record only. Searched the repository for the diagnostic types, sanitizer and consumers: only the assembler reads the strings; the cached summary uses outbound messages alone.
+- **Rerun:** ts-llm fitter and sanitizer (IMP-04), ts-agent assembler and summary (IMP-05/17) and pinned-media fake SDK (IMP-17). Assert the warning at the assembler and the exact message for each omission type. Check scoped types/unused (IMP-16), core build (IMP-18), project gates (IMP-10/14/15/19), since the exported sanitizer type and worker result change.
+- **Still valid:** IMP-01 red baseline, IMP-02/03 server packaging and IMP-09 success-path timing/closure (no change to imports, dependencies, worker location, successful reduction or rendering); IMP-04 other suites, IMP-06/07/17 remaining regression cases (no changes to request bytes, memory, recovery, catalog or provider handling), IMP-12/13 web guards and install (no UI or dependency delta). IMP-04/08/11 historical failures already superseded.
+
 ## Upstream Artifact Package
 
 - Worktree `/home/autobyteus/workspace/autobyteus-127` · local branch `autobyteus-127-anthropic-many-image-limit` · base `origin/personal` at 5063272bc2. No merge or release (DEC-009).

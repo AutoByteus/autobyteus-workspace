@@ -1,5 +1,5 @@
 import { Worker } from 'node:worker_threads';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it, vi } from 'vitest';
 import { imageSize } from 'image-size';
 import { ImageFitter } from '../../../../../src/llm/utils/image-fit/image-fitter.js';
 import { fixturePng } from '../../../../helpers/fixture-png.js';
@@ -10,7 +10,7 @@ const wide = input(fixturePng(8001, 200));
 
 async function fitted(fitter: ImageFitter, source: ReturnType<typeof input>) {
   const result = await fitter.prepare(source);
-  if (!result.ok) throw new Error(result.reason);
+  assert(result.ok, 'Expected a prepared image');
   const payload = result.dataUri.split(',')[1]!;
   expect(payload.length).toBeLessThanOrEqual(source.limits.maxBase64Bytes);
   return { payload, ...imageSize(Buffer.from(payload, 'base64')) };
@@ -83,7 +83,7 @@ describe('image fitting for the outbound copy', () => {
     await fitter.prepare(file(0)); // refresh entry 0; 1 is now oldest
     expect(post).toHaveBeenCalledTimes(32);
     post.mockImplementationOnce(function (this: Worker) {
-      queueMicrotask(() => this.emit('message', { ok: false, reason: 'decode failed' }));
+      queueMicrotask(() => this.emit('message', { ok: false }));
     });
     await fitter.prepare(file(32));
     await fitter.prepare(file(0));

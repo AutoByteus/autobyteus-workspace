@@ -7,7 +7,7 @@ import type { ImageSendLimits } from './image-send-limits.js';
 
 export type ImageFileIdentity = { absolutePath: string; size: number; mtimeMs: number };
 type PrepareImage = { base64: string; fileIdentity: ImageFileIdentity | null; limits: ImageSendLimits };
-type PreparedImage = { ok: true; dataUri: string } | { ok: false; reason: string };
+type PreparedImage = { ok: true; dataUri: string } | { ok: false };
 type Pending = { job: FitJob; resolve: (result: FitResult) => void; reject: (error: unknown) => void };
 
 const HEADER_BASE64_LENGTH = 256 * 1024;
@@ -59,7 +59,7 @@ export class ImageFitter {
     const header = readHeader(base64);
     const mimeType = header?.type && mimeTypes.get(header.type);
     if (!mimeType || !header.width || !header.height) {
-      return { ok: false, reason: 'Unrecognised image header.' };
+      return { ok: false };
     }
     if (Math.max(header.width, header.height) <= limits.maxLongEdgePx && base64.length <= limits.maxBase64Bytes) {
       return prepared(mimeType, base64);
@@ -84,14 +84,14 @@ export class ImageFitter {
   private async reduce(key: string, { base64, limits }: PrepareImage, pixels: number): Promise<FitResult> {
     let result: FitResult;
     if (pixels > MAX_PIXELS) {
-      result = { ok: false, reason: 'Image exceeds the decode limit.' };
+      result = { ok: false };
     } else {
       try {
         result = await this.enqueue({ bytes: Buffer.from(base64, 'base64'), ...limits });
       } catch (error) {
         // Unlike a decoder refusal this is transient. Retry the image on the next request.
         console.warn('[media-input] Image worker failed:', error);
-        return { ok: false, reason: 'Image worker failed.' };
+        return { ok: false };
       }
     }
 

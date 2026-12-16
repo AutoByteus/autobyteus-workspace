@@ -62,6 +62,27 @@ class FakeMemoryManager {
 }
 
 describe('LLMRequestAssembler', () => {
+  it('logs one warning when an unrecognisable image is omitted from the outbound copy', async () => {
+    const assembler = new LLMRequestAssembler(new FakeMemoryManager() as any, {
+      ...UNKNOWN_MEDIA_FACTS,
+      imageSendLimits: { maxLongEdgePx: 2576, maxBase64Bytes: 5 * 1024 * 1024 },
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const request = await assembleTestRequest(
+        assembler,
+        new LLMUserMessage({ content: 'Look.', image_urls: ['data:image/jpeg;base64,PGh0bWw+'] }),
+        { turnId: 'turn_image', requestId: 'turn_image:llm:1' }, 'System prompt', [],
+      );
+      expect(request.outboundMessages.at(-1)).toMatchObject({ content: 'Look.', image_urls: [] });
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        '[media-input] The image input was invalid or empty and was omitted from this request.',
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('binds retained reasoning to the request prefix before compaction and again before the recovery checkpoint', async () => {
     const memoryManager = new FakeMemoryManager();
     const compaction = vi.fn(() => memoryManager.replaceWorkingContext(new WorkingContext([

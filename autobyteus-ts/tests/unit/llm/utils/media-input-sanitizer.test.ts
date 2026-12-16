@@ -16,6 +16,7 @@ const ALL = {
   multimodalCapabilities: { image: 'supported', audio: 'supported', video: 'supported' },
   imageSendLimits: null,
 } as const;
+const INVALID_IMAGE = 'The image input was invalid or empty and was omitted from this request.';
 const MiB = 1024 * 1024;
 const GIF_1PX = 'R0lGODlhAQABAIAAAO/v7////yH5BAAHAP8ALAAAAAABAAEAAAICRAEAOw==';
 
@@ -36,16 +37,14 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
     expect(INLINE_MEDIA_MAX_BYTES).toBe(25 * MiB);
   });
 
-  it('keeps a local video at exactly 25 MiB and omits one byte more with a too_large diagnostic', async () => {
+  it('keeps a local video at exactly 25 MiB and omits one byte more with a size warning', async () => {
     const atLimit = await sparse('exact.mp4', 25 * MiB);
     const over = await sparse('over.mp4', 25 * MiB + 1);
     const result = await sanitize(new Message(MessageRole.USER, { content: 'see', video_urls: [atLimit, over] }));
     expect(result.outboundMessages[0]!.video_urls).toEqual([atLimit]);
-    expect(result.diagnostics).toEqual([{
-      mediaType: 'video',
-      reason: 'too_large',
-      message: expect.stringContaining('larger than 25 MB and was not sent inline'),
-    }]);
+    expect(result.diagnostics).toEqual([
+      'The video file is larger than 25 MB and was not sent inline; the agent can open it from its path.',
+    ]);
     expect(result.outboundMessages[0]!.content).toBe('see');
   });
 
@@ -56,7 +55,10 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
     const result = await sanitize(new Message(MessageRole.USER, { content: '', audio_urls: [audio], image_urls: [image] }));
     expect(result.outboundMessages[0]!.audio_urls).toEqual([]);
     expect(result.outboundMessages[0]!.image_urls).toEqual([]);
-    expect(result.diagnostics.map((d) => `${d.mediaType}:${d.reason}`).sort()).toEqual(['audio:too_large', 'image:too_large']);
+    expect(result.diagnostics).toEqual([
+      'The image file is larger than 25 MB and was not sent inline; the agent can open it from its path.',
+      'The audio file is larger than 25 MB and was not sent inline; the agent can open it from its path.',
+    ]);
     expect(readFile).not.toHaveBeenCalled();
   });
 
@@ -77,7 +79,7 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
     const result = await sanitize(new Message(MessageRole.USER, { content: '', video_urls: [small], image_urls: [png, missing] }));
     expect(result.outboundMessages[0]!.video_urls).toEqual([small]);
     expect(result.outboundMessages[0]!.image_urls).toEqual([png]);
-    expect(result.diagnostics.map((d) => d.reason)).toEqual(['invalid']);
+    expect(result.diagnostics).toEqual([INVALID_IMAGE]);
   });
 
   it('does not size media a model cannot take (the unsupported diagnostic is the only one)', async () => {
@@ -86,7 +88,9 @@ describe('media input sanitizer: inline size cap (AC-011)', () => {
       [new Message(MessageRole.USER, { content: '', video_urls: [over] })],
       { ...ALL, multimodalCapabilities: { ...ALL.multimodalCapabilities, video: 'unsupported' } },
     );
-    expect(result.diagnostics.map((d) => d.reason)).toEqual(['unsupported']);
+    expect(result.diagnostics).toEqual([
+      'The selected model does not support video input; the video was omitted from this request.',
+    ]);
   });
 });
 
@@ -154,7 +158,7 @@ it('omits only unreadable or oversized undecodable images, retaining damaged wit
     for (const invalid of [html, broken]) {
       const message = new Message(MessageRole.USER, { content: 'See.', image_urls: [invalid, damaged] });
       const result = await sanitizeMediaInputMessages([message], sonnet);
-      expect(result.diagnostics.map(({ reason }) => reason)).toEqual(['invalid']);
+      expect(result.diagnostics).toEqual([INVALID_IMAGE]);
       expect(result.outboundMessages[0]).toMatchObject({
         content: 'See.', image_urls: [`data:image/jpeg;base64,${damaged}`],
       });

@@ -10,7 +10,7 @@ import type { ImageSendLimits } from './image-send-limits.js';
 export type FitJob = ImageSendLimits & { bytes: Uint8Array };
 export type FitResult =
   | { ok: true; mimeType: 'image/png' | 'image/jpeg'; base64: string }
-  | { ok: false; reason: string };
+  | { ok: false };
 
 const Jimp = createJimp({ formats: [jpeg, png, gif, webp], plugins: [resize] });
 
@@ -41,7 +41,7 @@ async function reduce({ bytes, maxLongEdgePx, maxBase64Bytes }: FitJob): Promise
     }
     scale *= Math.sqrt(byteCap / encoded.length) * 0.95;
   }
-  return { ok: false, reason: 'Image exceeds the byte limit after reduction.' };
+  return { ok: false };
 }
 
 const port = parentPort!;
@@ -50,7 +50,7 @@ port.on('message', async (job: FitJob) => {
   try {
     result = await reduce(job);
   } catch {
-    result = { ok: false, reason: 'Could not decode or reduce the image.' };
+    result = { ok: false };
   }
   port.postMessage(result);
 });

@@ -119,8 +119,8 @@ export class LLMRequestAssembler {
     recoverySnapshot: LlmRequestRecoverySnapshot,
   ): Promise<RequestPackage> {
     const sanitized = await sanitizeMediaInputMessages(canonicalMessages, this.model);
-    for (const diagnostic of sanitized.diagnostics) {
-      console.warn(`[media-input] ${diagnostic.message}`);
+    for (const message of sanitized.diagnostics) {
+      console.warn(`[media-input] ${message}`);
     }
     return {
       outboundMessages: sanitized.outboundMessages,
