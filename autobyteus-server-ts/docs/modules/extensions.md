@@ -37,12 +37,23 @@ version 4. In a description below version 4, it reads that field as no role.
 {
   "id": "voice-input",
   "name": "Voice Input",
-  "description": "Dictate instead of typing. … downloads about 2 GB on install.",
-  "version": "1.0.0",
+  "description": "Dictate instead of typing, with built-in transcription (up to 1.8 GB, downloaded once) or another server.",
+  "version": "2.0.0",
   "contractVersion": 1,
-  "offeredOn": "desktop-node",
-  "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "win32-x64"],
-  "translations": { "zh-CN": { "name": "语音输入", "description": "…" } }
+  "offeredOn": "every-node",
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-x64",
+    "linux-arm64",
+    "win32-x64"
+  ],
+  "translations": {
+    "zh-CN": {
+      "name": "语音输入",
+      "description": "用说话代替打字。可使用内置转写（需一次性下载，最多约 1.8 GB）或其他服务器。"
+    }
+  }
 }
 ```
 
