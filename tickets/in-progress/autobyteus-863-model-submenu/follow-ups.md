@@ -1,0 +1,5 @@
+# Follow-ups — autobyteus-863
+
+| ID | Found by (role, document) | What is wrong, where | Evidence | Why it is outside this ticket | Urgent (`Yes`/`No`) | Suggested Task description | Sent (to, date) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FU-001 | Solution Designer, investigation-notes C-2 | `ChatModelMenu.vue` `openSubmenu` flips the side flyout to the left when the right lacks room, without checking the left. On a surface that keeps the flyout (New chat composer, Model Routing setup), a narrow center panel can still clip it the same way. | Code read at `d3474a7b99` (`flyoutSide = rect.right + 290 > boundaryRight ? 'left' : 'right'`); not reproduced on those surfaces | The reported surface (run settings) no longer uses the flyout after this ticket; the composer and Model Routing were not reported, and Product kept the flyout there | No | "Model menu side flyout: when neither side of the menu has room inside its scrolling panel (composer, Model Routing setup), open the runtime's models in place instead of a clipped flyout. Reproduce first at a narrow center panel." | |
