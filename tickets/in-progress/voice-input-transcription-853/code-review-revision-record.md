@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Pass (10.0/10) | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-11, API-03) | Pass | Fail: implementation Local Fix ×2 | CR-853-01, CR-853-02 |
 | CRR-003 | `code-review-report.md` | Implementation Review (Targeted Delta) / IR-002 handoff | Fail (CRR-002) | Pass (10.0/10) | CR-853-01, CR-853-02 resolved |
+| CRR-004 | `code-review-report.md` | Implementation Review (Targeted Delta) / IR-003 (SR-007, DEC-014 copy) | Pass (CRR-003) | Pass (10.0/10) | None |
 
 ## Revision Entries
 
@@ -98,3 +99,28 @@ None. CRR-001 had no findings.
 - Material score or classification changes: category 1 back to 10; overall 10.0
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
 - Remaining risks or uncertainty: the Windows behavior is proven only by API/E2E's DEC-013 run (launcher, idle reload, lifeline).
+
+### CRR-004 — IR-003 re-review: the size wording "up to 1.8 GB", Pass
+
+- Canonical review report updated: `code-review-report.md`
+- Review entry point and round: Implementation Review, round 4
+- Review scope: `Targeted Delta Review` (X `2af1da8..58bf77b`, six strings)
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (IMP-12, IMP-13)
+- Relevant solution revision IDs: SR-007 (DEC-014)
+- Relevant architecture-review revision IDs: N/A
+- Relevant implementation revision IDs: IR-003
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Pass
+- What changed in the review result and why: the six strings match the design and contract text exactly; no old wording remains, and no behavior changed. `npm test` passes 133/133 at `58bf77b`.
+- Supported product scenario / material-premise basis changes: None.
+
+#### Prior Finding Resolution
+
+None open.
+
+- New or remaining finding IDs: None
+- Material score or classification changes: None
+- Recommended recipient: `/api_e2e_engineer` (six strings only); informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty: none added. The Windows and API-03 proofs from CRR-003 are still API/E2E's.

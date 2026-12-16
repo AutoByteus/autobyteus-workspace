@@ -1,6 +1,34 @@
 # Code Review Report — autobyteus-853 (Voice Input providers)
 
-## Latest Round: Implementation Re-Review of IR-002 (CRR-003)
+## Latest Round: Implementation Re-Review of IR-003 (CRR-004)
+
+- Review Entry Point: `Implementation Review`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence: X `2af1da8..58bf77b`, one commit: six string literals in `voice-input/extension.json` (2), `ui/settings.js` (3) and `server/index.mjs` (1). No other line changed. W and R product code are unchanged.
+- Trigger: `/implementation_engineer` IR-003, from SR-007 / DEC-014 (ASM-003 measurements; wording only)
+- Prior Review Round Reviewed: CRR-003 (Pass)
+- Task size / risk: Large / High (unchanged)
+
+**Checks:**
+- Each of the six new strings is character-for-character the text in `design-spec.md:986-989` and `data-contract.md:212, 294` (C-4 `preparing`, C-6 description), in English and Chinese.
+- No "about 1.8 GB" or "约 1.8 GB" remains in X or in W's Voice Input texts.
+- Outside this change, by design:
+  - `catalog.json` still carries the published 1.0.0 entry, which is correct for 1.0.0; the 2.0.0 entry is written at release, last.
+  - The "about 2 GB" in `autobyteus-server-ts/docs/modules/extensions.md:40` is the §1 example that the design keeps as an example.
+- No field, key, status code or behavior changed. The C-4 message stays one literal, owned by Provider.
+- No test asserted the old wording; the implementer's IMP-12 asserts the six exact strings in the packed files.
+- IMP-13 shows the page at English 1280 and Chinese 390 with no overflow.
+- My rerun at `58bf77b`: `npm test` (Node 22, `env -i`), 133/133 pass.
+
+**Scorecard:** every category 10. Category 8 (texts) and category 11 were rechecked; the others are carried from CRR-003. Overall 10.0/10. **Decision: Pass.** No findings.
+
+**Routing:** `/api_e2e_engineer`, for the six strings only. The behavioral checks from the earlier rounds still apply. Then an informational notice to `/implementation_engineer`. No releases authorized.
+
+---
+
+## Earlier Round: Implementation Re-Review of IR-002 (CRR-003)
 
 - Review Entry Point: `Implementation Review`
 - Current Code Review Revision ID: `CRR-003`
@@ -368,7 +396,7 @@ A first W run under `env -i` picked Homebrew Node 25 and failed on `localStorage
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-003, IR-002 re-review)
+- Review Decision: **Pass** (CRR-004, IR-003 copy re-review; CRR-003 for IR-002)
 - Review Entry Point: Implementation Review (Targeted Delta Review)
 - Supported Product Scenario Gate: Pass
 - Material-Premise Gate: Pass
