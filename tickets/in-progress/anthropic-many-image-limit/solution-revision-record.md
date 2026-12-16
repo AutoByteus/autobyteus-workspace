@@ -10,8 +10,14 @@ The current requirements, investigation notes, design spec and supplements are a
 | SR-002 | Requirements (evidence + user decision) | Founder in my conversation, 2026-12-16: Claude Agent SDK comparison; "let's just do the shrink. Do not do automatic compact" | N/A | Approved (SR-001) | Approved | DEC-001 (now the founder's), Non-Goals; FU-003 | Intended behavior unchanged; approval confirmed by the founder |
 | SR-003 | Requirements (found in design) + Design | Architecture investigation: `probes/mislabel-probe.ts` (Measured), reducer measurements | N/A | Approved (SR-002) | Approved; design `Ready` | UC-008 (64 MP), UC-012, REQ-010, AC-012, DEC-010, DEC-011 | Approved within the direction; user informed; design spec written |
 | SR-004 | Requirements (gap from review) + Design Impact | ARCH-REV-001 (Fail): AR-001 Requirement Gap, AR-002/AR-003 Design Impact; residual suggestions | AR-001, AR-002, AR-003 | Approved (SR-003); design Ready | Approved; design `Ready` | UC-013, REQ-011, AC-013, DEC-012; design § Dependency Rules, Ownership Map, Change Scope, Guidance, Risks, Walk | Approved within the direction; user informed; design revised for re-review |
+| SR-005 | Design (evidence-only wording) | Implementation IR-002 design deviation note; API/E2E message | N/A | Design `Ready` | Design `Ready` | design § Data Contract (fit result), Interface Boundary Mapping, Ownership Map | Refusal is `{ ok: false }` with no reason text (nothing read it); no behavior or requirement change |
 
 ## Revision Entries
+
+### SR-005 — Design wording synced to IR-002
+
+- Trigger: `implementation-handoff.md` § CR-001 cleanup and design sync (IR-002); the API/E2E engineer's note.
+- Change: the fit result and `ImageFitter.prepare` refusal are `{ ok: false }` (the reason text had no production reader and was removed under Principles 3 and 17, DESIGN.md rule 11); the fitter decides whether to refuse. `SanitizedMediaInput.diagnostics` became one message string per omission (same messages). No requirement, behavior or structure change; approval unaffected.
 
 ### SR-004 — Architecture review ARCH-REV-001 resolved
 

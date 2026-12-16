@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-004` (revision after ARCH-REV-001: AR-001..AR-003 resolved, residual suggestions adopted)
+- Current solution revision ID: `SR-005` (SR-004: ARCH-REV-001 resolved; SR-005: wording synced to implementation IR-002, no design change)
 - Approved requirements baseline: `requirements-doc.md` at SR-004. SR-001, SR-003 and SR-004 approved by the Solution Designer within the Task's direction (user informed in my conversation, 2026-12-16); SR-002: the founder's own decision "let's just do the shrink. Do not do automatic compact" (2026-12-16).
 - Behavior-defining supplements: none.
 - User approval of the design, when the direction requires it: `Not required` (the Task: "Decide the design yourselves").
@@ -106,7 +106,7 @@ A Claude model declares its image send limits (2576 px longer side, 5 MB base64)
 | `ImageSendLimits` | `LLMModel.imageSendLimits` (in memory) | `maxLongEdgePx` | Largest allowed longer side, px | Claude rows | sanitizer → fitter |
 | | | `maxBase64Bytes` | Largest allowed base64 length, bytes | Claude rows | sanitizer → fitter |
 | Fit job (worker message) | main thread → worker | `bytes`, `maxLongEdgePx`, `maxBase64Bytes` | One image to reduce | `ImageFitter` | worker |
-| Fit result | worker → main thread | `ok: true, mimeType, base64` / `ok: false, reason` | The reduced copy or why not | worker | `ImageFitter` |
+| Fit result | worker → main thread | `ok: true, mimeType, base64` / `ok: false` | The reduced copy, or a refusal (no reason text: no production reader; IR-002) | worker | `ImageFitter` |
 
 ### Data Contract Validation
 
@@ -180,7 +180,7 @@ llm/utils/media-input-sanitizer.ts (existing, modified)
 - Does not own: how an image is read, sized or re-encoded (ImageFitter); rendering (renderers)
 
 llm/utils/image-fit/image-fitter.ts (planned)
-- Decides: within limits or not (header), the cache key, whether to reduce, refusal reasons
+- Decides: within limits or not (header), the cache key, whether to reduce, whether to refuse
 - Holds: LRU cache of reduced copies and of decode refusals (≤ 128 MB of base64), in-flight jobs by key
 - Creates/Starts: one worker thread, lazily; ref'd while a job is in flight, unref'd when idle; stopped after 60 s idle
 - Used by: DS-003
@@ -290,7 +290,7 @@ Collaborators: the sanitizer receives the model's media facts as a required argu
 | Interface | Subject | Responsibility | Identity Shape | Notes |
 | --- | --- | --- | --- | --- |
 | `sanitizeMediaInputMessages(messages, model: ModelMediaFacts)` where `ModelMediaFacts = { multimodalCapabilities: MultimodalCapabilities; imageSendLimits: ImageSendLimits \| null }` (structural; `LLMModel` satisfies it) | outbound copy | as today, plus preparation | the model's facts | Callers pass `llm.model` |
-| `ImageFitter.prepare({ base64, fileIdentity, limits })` → `{ ok: true, dataUri } \| { ok: false, reason }` | one image | prepared data URI or refusal | `fileIdentity` = `{ absolutePath, size, mtimeMs }` from the sanitizer's own `stat` made before the read, or `null` for non-file sources; `base64` | Adds the cache, the worker and the header rule; not a forwarder |
+| `ImageFitter.prepare({ base64, fileIdentity, limits })` → `{ ok: true, dataUri } \| { ok: false }` | one image | prepared data URI or refusal | `fileIdentity` = `{ absolutePath, size, mtimeMs }` from the sanitizer's own `stat` made before the read, or `null` for non-file sources; `base64` | Adds the cache, the worker and the header rule; not a forwarder |
 | worker `postMessage(job)` / `message(result)` | one image's pixels | reduce | job id | Internal |
 
 ## Interface Boundary Check
