@@ -159,9 +159,13 @@ class ScriptedModel {
     const body = JSON.parse(raw) as Json;
     const messages = (Array.isArray(body.messages) ? body.messages : []) as Json[];
     const lastAssistant = messages.map((message) => message.role).lastIndexOf("assistant");
+    const user = textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? "");
+    // A provider refusal can leave two adjacent router inputs combined into one user message.
+    // Answer the latest request, using the ID and agent from that same request.
+    const lastRequest = user.startsWith("Runtime request ") ? user.lastIndexOf("Runtime request rq_") : -1;
     const request: ModelRequest = {
       at: Date.now(), all: messages.map((message) => textOf(message.content)).join("\n"),
-      lastUser: textOf([...messages].reverse().find((message) => message.role === "user")?.content ?? ""),
+      lastUser: lastRequest < 0 ? user : user.slice(lastRequest),
       toolResults: messages.slice(lastAssistant + 1).filter((message) => message.role === "tool").map((message) => textOf(message.content)),
     };
     const hasTools = Array.isArray(body.tools) && body.tools.length > 0;
