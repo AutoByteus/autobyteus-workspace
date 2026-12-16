@@ -1,5 +1,85 @@
 # Code Review Report — autobyteus-853 (Voice Input providers)
 
+## Latest Round: API/E2E Failure-Origin Review (CRR-002)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `N/A` (failure-origin round; the implementation-review body below is CRR-001's and stays as context, and the scorecard is not repeated)
+- Trigger: `/api_e2e_engineer` API-REV-001 Fail (68.6%), requesting focused failure-origin review
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md`
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md` (API-REV-001)
+- Failing Case IDs:
+  - API-11 (AC-011, REQ-003): Windows x64, built-in;
+  - API-03 (AC-005, REQ-007, UC-013): stale key after rotation.
+- Exact Failing Commands / Execution Mode:
+  - API-11: the DEC-013 runner `bash scripts/build-runtime.sh win32 x64; node verify/run.mjs`, real bundle, R `4c984bb` with X `d143a2f` (`evidence/API-11-runner.md`);
+  - API-03: `evidence/API-03-reproduce.md` on the Mac, real X against the shared R/MLX listener.
+- Failure Evidence Paths:
+  - `evidence/API-11-windows.log`, `API-11-runner.md`, `API-11-cleanup.log`;
+  - `evidence/API-03-rotation.log`, `API-03-reproduce.md`, `API-03b-node.log`.
+- Task size / risk: Large / High (unchanged)
+
+### Failing scenarios still represent approved behavior
+
+| Case | Scenario basis | Validity |
+| --- | --- | --- |
+| API-11 | UC-003, REQ-003, AC-011: choose this computer on a supported platform → prepare → listening → transcribe. Windows x64 is a shipped target (four bundles, IMP-02) | Supported Normal Scenario |
+| API-03 | UC-013 (New key → old key refused), AC-005 (key replaced → `transcribe` fails with the cause's message; the desktop shows it). Another node dictating with the key it had before the owner made a new one | Supported Normal Scenario |
+
+### F-853-02 → CR-853-01: on Windows, the stdin watcher blocks the backend's library load
+
+- **Severity / category:** High, category 1. AC-011 fails on win32: the server never reaches `listening`.
+- **Evidence:**
+  - `API-11-windows.log:25-50`: faulthandler stacks 18 s apart. Thread A is in `transcription_server.py:134` `os.read(0, 1)` (`watch_parent`). Thread B is in `numpy/_core/multiarray.py` `create_module`, under `faster_whisper/audio.py:16` ← `speech_backends.py:160 load` ← `transcription_service.py:25 _load` ← `transcription_server.py:151`. The status stayed `loading` for 571 s.
+  - The A/B run in the same venv (`:55-69`): `import numpy` takes 132 ms when idle, but with a thread pending in `os.read(0,1)` it completes only after stdin ends (7004 ms EOF, 7062 ms imported). With faster_whisper pre-imported before the watcher (a test-only control), the server reached `ready-here` and transcribed real speech.
+- **Cause:** `serve()` starts `watch_parent` (`:140-141`), a synchronous read pending on the stdin pipe, before `build_backend`/`TranscriptionService` load the speech libraries (`:150-151`). On Windows, synchronous I/O on a file object is serialized, so loading numpy's extension module (which queries the standard handles) waits behind the pending read until stdin closes.
+  - 1.0.0's `serve` read stdin only on the main thread after loading, so it never hit this.
+  - The guard is not affected: its children get `stdin=DEVNULL` (`prepare_guard.py:42`), and the Windows guard and cancel checks passed (`API-11-windows.log:4, 10, 22`).
+  - macOS and Linux pass.
+- **Required invariant (owner: implementation, R `transcription_server.py`):**
+  - No synchronous read may be pending on stdin while the backend loads libraries: at the first load, and at the idle reload after 30 minutes (UC-015, AC-019), which builds the backend again.
+  - Keep the lifeline: stdin's end still stops the server, during and after load (C-2, S15, F-6).
+  - Starting the watcher after the first load meets the invariant only if the idle reload loads no new native library on Windows, which nobody has shown. A watcher with no pending read on Windows covers both loads, for example one that polls the pipe for EOF without blocking. The mechanism is the implementer's choice.
+  - Add a regression check that would have caught it (a stand-in backend that imports a module while the watcher is running, on win32) and rerun the Windows API-11 including an idle reload.
+- **Classification:** `Local Fix`, implementation-owned. The design's lifeline (stdin, S15) stands; only the watcher's mechanism and order change.
+- **Review gap:** Not reasonably detectable in source review. The block is Windows' serialization of synchronous pipe I/O between threads; the code and its tests are correct on the platforms they ran on. I record this rather than claiming a miss.
+
+### F-853-01 → CR-853-02: a key refused before the body is read reaches the client as "cannot be reached"
+
+- **Severity / category:** High, category 1. AC-005 / UC-013: the remote node's `transcribe` fails with "The transcription server at <host> cannot be reached." instead of "The transcription server refused the key." The desktop shows that message.
+  - The status is right (`key-refused`, from the follow-up check), and nothing leaks: this is not an auth bypass.
+- **Evidence:**
+  - `API-03-rotation.log:32`: a 10 s recording (320 KB) gave wire `POST:EPIPE, GET:401`, while the server logged `refused-key` twice.
+  - `:5`: the same in the first run.
+  - `:33-39`: 5, 15, 30, 45, 60, 120 and 600 s recordings got `POST:401`. The failure is timing-dependent.
+  - `API-03b-node.log`: a Fastify gate returned `POST:401` in 9 of 9 trials.
+- **Cause:** R `transcription_server.py:70-73` answers 401 before reading the announced body. The handler then returns and the connection closes with unread request data. The TCP stack resets the connection, and the client gets `EPIPE` while still writing, before it reads the 401.
+  - X `index.mjs:283-287` maps any fetch rejection to `unreachable`. That mapping is right for a real network failure.
+  - The data contract already records this effect for 413 (F-2, `data-contract.md:162, :365`) and solves it there with the client's own 25 MB check. No such client-side check is possible for a key.
+- **Required invariant (owner: implementation, R):** a request whose announced body is within the 25 MB limit gets its 401 (or any other early answer) delivered to the client. For example, read and discard the announced body (≤ 25 MB, under the existing 30 s socket timeout) before answering, or answer and then close gracefully after draining. The key is still checked before the body is parsed or used.
+  - X needs no change.
+  - C-3's rows are unchanged ("With a key, a request without the right key gets 401").
+  - Add a regression test in `test_transcription_server.py`: a wrong-key POST with a body of several hundred KB must read a 401, not a reset.
+- **Classification:** `Local Fix`, implementation-owned.
+- **Review gap:** Yes. CRR-001 read `dispatch` rejecting before the body read and accepted it, without connecting it to the contract's own F-2 note that an early refusal closes the connection and the client sees "cannot be reached". That note was in the data contract I reviewed, so this was detectable. In CRR-001's terms, category 1 should not have been 10: this is a High on UC-013/AC-005.
+
+### Not attributed to implementation
+
+- Windows 801 MB vs Linux 934 MB (control): ASM-003 is API/E2E's to settle. No source defect is evidenced.
+- API/E2E's X `TESTING.md` `2af1da8` is test documentation; reviewing it is not part of this round.
+
+### Routing
+
+- Classification: `Local Fix` ×2, implementation-owned (R `transcription_server.py` only).
+- After the fix: source review (CR-853-01/02), then API/E2E reruns API-11 (Windows, with an idle reload) and API-03 (rotation at 10 s, repeated), plus its remaining gates.
+- Recommended recipient: `/implementation_engineer`.
+
+---
+
+## Implementation Review (CRR-001, context for the round above)
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -230,11 +310,15 @@ A first W run under `env -i` picked Homebrew Node 25 and failed on `localStorage
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass**
-- Review Entry Point: Implementation Review
-- Supported Product Scenario Gate: Pass
+- Review Decision: **Fail** (CRR-002, failure-origin)
+- Review Entry Point: API/E2E Failure-Origin Review
+- Supported Product Scenario Gate: Pass (API-11 and API-03 are supported normal scenarios)
 - Material-Premise Gate: Pass
-- Score: 10.0/10; every category 10
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: the lifetimes, the stop bound, secret and origin handling, the C-7 order, the C-4 single status source and the UI/desk ownership all match the approved design. No releases authorized.
+- Score: not rescored in a failure-origin round. CR-853-01 and CR-853-02 are each High in category 1, so CRR-001's category 1 score of 10 no longer stands.
+- Failure Origin: implementation defects in R `transcription_server.py`:
+  - CR-853-01: on Windows, the stdin watcher blocks the speech library load (not reasonably detectable in review);
+  - CR-853-02: the 401 sent before the body is read reaches the client as a reset (an earlier review gap).
+- Recommended Recipient: `/implementation_engineer`
+- Notes: Local Fix ×2. Then source review, then API/E2E reruns API-11 (Windows, with an idle reload) and API-03 (rotation at 10 s). No releases authorized.
+
+CRR-001's result (Pass, 10.0/10) is superseded by CRR-002 for category 1.
