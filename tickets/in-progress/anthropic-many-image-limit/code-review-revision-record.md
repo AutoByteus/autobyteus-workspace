@@ -7,6 +7,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Fail — Local Fix, 9.8/10 (category 10 = 8) | CR-001 |
+| CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta Review (IR-002) | Fail (CRR-001) | Pass, 10/10 | CR-001 (resolved) |
 
 ## Revision Entries
 
@@ -34,3 +35,30 @@ None.
 - Material score or classification changes: N/A (baseline). Categories 1–9 and 11 = 10; category 10 = 8.
 - Recommended recipient: implementation engineer; then Targeted Delta Review, then API/E2E.
 - Remaining risks or uncertainty: R-001..R-006 as accepted by the design; live, platform and built-server checks remain API/E2E scope.
+
+### CRR-002 — CR-001 resolved: omission results carry only what production reads
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/code-review-report.md`
+- Review entry point and round: Implementation Review, round 2
+- Review scope: `Targeted Delta Review` — `git diff c1f45ab961..0e43ee51ba -- autobyteus-ts` stays within CR-001's files (worker, fitter, sanitizer, assembler log line, their tests); 7abdd4e1ff is docs only.
+- Triggering role, report path, and finding or case IDs: implementation engineer, `implementation-handoff.md` (IR-002, HEAD 7abdd4e1ff), CR-001
+- Relevant solution revision IDs: SR-004
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-002
+- Relevant API/E2E revision IDs: N/A
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail (CRR-001)
+- Current authoritative result: Pass, 10/10
+- What changed in the review result and why: CR-001 verified resolved in the code; category 10 back to 10; other categories carried from CRR-001.
+- Supported product scenario / material-premise basis changes: none.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Open (Medium, category 10) | Resolved | IR-002, 0e43ee51ba | Refusals `{ ok: false }` at every site; diagnostics `string[]`; removed types have no references (grep src, server); messages byte-identical; worker-failure warning kept; exact-string tests plus one assembler warning test; IMP-20 39 passed, IMP-21 0 errors, IMP-25 no new pair |
+
+- New or remaining finding IDs: none.
+- Material score or classification changes: category 10 from 8 to 10; overall 9.8 to 10. No classification change (Medium / High).
+- Recommended recipient: API/E2E engineer; informational note to implementation engineer.
+- Remaining risks or uncertainty: unchanged from CRR-001 (R-001..R-006; live, platform and built-server checks are API/E2E scope). Design-spec fit-result rows need a Solution Designer sync (flagged in the handoff).

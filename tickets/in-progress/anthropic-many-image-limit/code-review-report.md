@@ -14,19 +14,19 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-002
 - Implementation Handoff Reviewed As Context: `implementation-handoff.md`
 - Implementation Revision Record Reviewed As Context: `implementation-revision-record.md`
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: `code-review-revision-record.md`
-- Current Code Review Revision ID: `CRR-001`
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation engineer, IR-001 initial implementation ready for review
-- Prior Review Round Reviewed: N/A
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `git diff c1f45ab961..0e43ee51ba -- autobyteus-ts` touches only CR-001's files: `image-fit-worker.ts`, `image-fitter.ts` (refusal becomes `{ ok: false }`), `media-input-sanitizer.ts` (diagnostics become the logged strings), `llm-request-assembler.ts` (logs the string), and their three tests. No spine, ownership, dependency or behavior change; 7abdd4e1ff is docs only.
+- Trigger: implementation engineer, IR-002 Local Fix of CR-001
+- Prior Review Round Reviewed: round 1 (CRR-001, Fail, CR-001)
+- Latest Authoritative Round: 2
 - Coverage Investigation / Execution Coverage / API/E2E Revision Record / Delivery Revision Record: N/A — not applicable (implementation review before API/E2E)
 - Failing Case IDs / Exact Failing Commands / Failure Evidence Paths: N/A
 
-Code reviewed: worktree `/home/autobyteus/workspace/autobyteus-127`, branch `autobyteus-127-anthropic-many-image-limit`, HEAD `6bec9a1ae7`, base `origin/personal` `5063272bc2`. `git status` lists `autobyteus-web/docker-compose.yml` and one `tickets/done/...` log as modified, but `git diff` shows no content change (stat only; files touched 17:05, not by this ticket).
+Code reviewed: worktree `/home/autobyteus/workspace/autobyteus-127`, branch `autobyteus-127-anthropic-many-image-limit`, round 1 at HEAD `6bec9a1ae7`, round 2 at HEAD `7abdd4e1ff` (source `0e43ee51ba`), base `origin/personal` `5063272bc2`. `git status` lists `autobyteus-web/docker-compose.yml` and one `tickets/done/...` log as modified, but `git diff` shows no content change (stat only; files touched 17:05, not by this ticket).
 
 ## Routing Classification Review
 
@@ -144,14 +144,14 @@ Counts are effective non-empty lines (`grep -cv '^\s*$'`), base `5063272bc2`.
 | --- | --- | --- |
 | No backward-compatibility mechanisms in changed scope | Pass | Old `capabilities` parameter replaced, no optional second parameter; no history version branch. |
 | No legacy old-behavior retention in changed scope | Pass | — |
-| Dead code removed in the touched files and modules | Fail | CR-001: omission reasons only tests read. IMP-16 (`--noUnusedLocals/Parameters` over touched files) found no unused imports or locals. |
+| Dead code removed in the touched files and modules | Pass | CR-001 resolved in IR-002 (round 2). IMP-21 (`--noUnusedLocals/Parameters` over the 31 touched files): 0 errors. |
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
 | Item / Path | Type | Evidence | Why It Must Be Removed | Required Action |
 | --- | --- | --- | --- | --- |
-| `reason` of `FitResult` and `PreparedImage` (`image-fit-worker.ts:11-13,44,53`; `image-fitter.ts:10,62,87,94`) | DeadCode | Sanitizer reads only `result.ok` (`media-input-sanitizer.ts:115`); the only reader is the fitter test's error message | DESIGN.md rule 11; Principle 3 (a field with no reader stays out) | CR-001 |
-| `MediaInputDiagnostic.mediaType`, `.reason` (`media-input-sanitizer.ts:23-27,63-73`) | DeadCode | Production reads `.message` only (`llm-request-assembler.ts:123`); tests assert `reason`/`mediaType` | Same rule; the sibling field `removedImageCount` of the same result was removed for the same reason | CR-001 |
+| (resolved, round 2) `reason` of `FitResult` and `PreparedImage` (`image-fit-worker.ts:11-13,44,53`; `image-fitter.ts:10,62,87,94`) | DeadCode | Sanitizer reads only `result.ok` (`media-input-sanitizer.ts:115`); the only reader is the fitter test's error message | DESIGN.md rule 11; Principle 3 (a field with no reader stays out) | CR-001 |
+| (resolved, round 2) `MediaInputDiagnostic.mediaType`, `.reason` (`media-input-sanitizer.ts:23-27,63-73`) | DeadCode | Production reads `.message` only (`llm-request-assembler.ts:123`); tests assert `reason`/`mediaType` | Same rule; the sibling field `removedImageCount` of the same result was removed for the same reason | CR-001 |
 
 ## Docs-Impact Verdict
 
@@ -176,12 +176,20 @@ None. Architecture premises carried as confirmed.
 | 7 | Separation Of Concerns And File Placement | 10 | — |
 | 8 | Naming Quality And Local Readability | 10 | — |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | — |
-| 10 | Cleanup Completeness | 8 | CR-001 (Medium) |
+| 10 | Cleanup Completeness | 10 | — (CR-001 resolved, CRR-002) |
 | 11 | Tests And API/E2E Readiness | 10 | — |
 
-Overall: 9.8 / 10. Below the pass bar in category 10.
+Overall: 10 / 10 (round 2). Categories 1–9 and 11 carried from CRR-001 (no code in their scope changed); category 10 re-scored.
 
 ## Findings
+
+None open.
+
+### CR-001 — Resolved in round 2 (IR-002, 0e43ee51ba)
+
+Verification: `FitResult` and `PreparedImage` refuse with `{ ok: false }` (`image-fit-worker.ts:13`, `image-fitter.ts:10`); every refusal site returns it; the worker-failure `console.warn` with the error stays (`image-fitter.ts:93`); refusal caching and the 4096-byte charge are unchanged. `SanitizedMediaInput.diagnostics` is `string[]`; `MediaInputType`, `MediaInputDiagnosticReason`, `MediaInputDiagnostic` and `diagnostic()` are removed with no remaining reference in `autobyteus-ts` or `autobyteus-server-ts` (grep). The three message texts are byte-identical to the old `diagnostic()` output; the `invalid` text is written with `image` because that branch runs only for images (after `if (mediaType !== 'image') return`). Diagnostic order is unchanged (image, audio, video per message). Tests now assert the exact strings, and a new assembler test checks the one logged `[media-input]` warning for an unrecognisable image. Evidence: IMP-20 (39 passed in the four suites plus pinned-media flow), IMP-21 (0 errors), IMP-25 (module-cycles: no new pair). Design-spec rows (fit result, `prepare` refusal, fitter ownership wording) are flagged in the handoff for the Solution Designer to sync; the deviation removes a field with no reader (Principle 3), so its reason holds.
+
+Round-1 record:
 
 ### CR-001 — Medium — category 10 (Cleanup Completeness)
 
@@ -202,11 +210,11 @@ Overall: 9.8 / 10. Below the pass bar in category 10.
 
 ## Classification
 
-- `Local Fix` (CR-001), implementation-owned. No design or requirement change needed.
+- None (round 2 passes). Round 1 was `Local Fix` (CR-001), resolved.
 
 ## Recommended Recipient
 
-- Implementation engineer (the recipient `get_handoff_rules` returns for an implementation-owned Local Fix). After the fix: source review again (Targeted Delta Review), then API/E2E.
+- API/E2E engineer (primary pass rule); implementation engineer gets the informational pass note.
 
 ## Residual Risks
 
@@ -215,11 +223,11 @@ Overall: 9.8 / 10. Below the pass bar in category 10.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10; category 10 = 8 (CR-001); all others 10.
+- Score: overall 10/10; every category 10. No Low findings.
 - Failure Origin: N/A
-- Recommended Recipient: implementation engineer
-- Notes: runtime correctness, ownership and dependencies pass with code evidence; the only open item is CR-001.
+- Recommended Recipient: API/E2E engineer
+- Notes: CR-001 resolved and verified (round 2, Targeted Delta Review). Design-spec sync of the fit-result rows is a Solution Designer documentation item flagged in the implementation handoff.
