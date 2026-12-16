@@ -8,6 +8,7 @@ The latest `code-review-report.md` (or `api-e2e-test-review-report.md`) is autho
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 (IR-001) | N/A | Fail — Local Fix, 9.8/10 (category 10 = 8) | CR-001 |
 | CRR-002 | `code-review-report.md` | Implementation Review, round 2, Targeted Delta Review (IR-002) | Fail (CRR-001) | Pass, 10/10 | CR-001 (resolved) |
+| CRR-003 | `code-review-report.md` | API/E2E Failure-Origin Review, round 3 (API-REV-001, API-F01) | Pass (CRR-002) | Fail — Local Fix (implementation), review gap recorded | CR-002 (new, High) |
 
 ## Revision Entries
 
@@ -62,3 +63,30 @@ None.
 - Material score or classification changes: category 10 from 8 to 10; overall 9.8 to 10. No classification change (Medium / High).
 - Recommended recipient: API/E2E engineer; informational note to implementation engineer.
 - Remaining risks or uncertainty: unchanged from CRR-001 (R-001..R-006; live, platform and built-server checks are API/E2E scope). Design-spec fit-result rows need a Solution Designer sync (flagged in the handoff).
+
+### CRR-003 — API-F01: Vite rejects the image worker URL
+
+- Canonical review report updated: `/home/autobyteus/workspace/autobyteus-127/tickets/in-progress/anthropic-many-image-limit/code-review-report.md`
+- Review entry point and round: API/E2E Failure-Origin Review, round 3
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: API/E2E engineer, `api-e2e-execution-coverage-report.md`, API-03 / API-F01 (AC-009, AC-010); evidence `evidence/API-03.log`, `evidence/API-03V.log`
+- Relevant solution revision IDs: SR-004, SR-005 (wording only)
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-002 (source 0e43ee51ba)
+- Relevant API/E2E revision IDs: API-REV-001
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-002)
+- Current authoritative result: Fail — Local Fix, implementation engineer
+- What changed in the review result and why: `pnpm test:conversation-order` (a suite TESTING.md requires) cannot collect, because Vite's `vite:worker-import-meta-url` rejects `new Worker(new URL(`./image-fit-worker${ext}`, import.meta.url))` at `image-fitter.ts:132`. The reviewer reproduced it with the plugin directly: source and dist FAIL, the `embedding-model-runner.ts` precedent (URL built in `workerUrl()`) OK. Origin: implementation defect introduced by this change, plus a review gap: CRR-001 called the precedent "the same pattern" without comparing the lines, and nobody selected the Vite-collected importer.
+- Supported product scenario / material-premise basis changes: none. The basis is the governing contract (AC-009 plus the TESTING.md suite).
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| CR-001 | Resolved (CRR-002) | Resolved (unchanged) | IR-002 | Source unchanged since 0e43ee51ba |
+
+- New or remaining finding IDs: CR-002 (High, category 1).
+- Material score or classification changes: category 1 falls to 7 while CR-002 is open (score rationale only; no scorecard in a failure-origin round). Classification stays Medium / High.
+- Recommended recipient: implementation engineer. Stage-gap check for TESTING.md (API/E2E-owned), to be added in this ticket.
+- Remaining risks or uncertainty: API-03's NAS-80 and native-input-history failures are pre-existing (FU-004, FU-005), already forwarded; outside this ticket.
