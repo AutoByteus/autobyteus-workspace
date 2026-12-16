@@ -31,6 +31,7 @@ Replace the Auto text in `TEXT.en`, `TEXT['zh-CN']` and the HTML fallback; raise
   - `voice-input/ui/index.html:187`: option content → `Auto (detects the language)`.
   - `voice-input/extension.json`: `"version": "2.0.1"`. Nothing else in it (the description does not mention languages).
   - `tests/voice-input.test.mjs`: two tests (below).
+  - `tests/pack-and-catalog.test.mjs` (SR-002): lines 24, 33 and 35 hard-code Voice Input's version 2.0.0 (the pack-mismatch message, the test catalog's `packageUrl`, the checked result). The bump to 2.0.1 makes them stale. They take the version from the packed `description.version` instead, so the next bump does not break them; every assertion is kept. Nothing else in the file changes.
 - Leaves alone: `server/index.mjs`, every other text, other extensions, `catalog.json` (changed only at release, by delivery, after the founder's word), the runtime, the app.
 - Docs: `README.md` §Releasing names Voice Input's order for 2.0.0; delivery's docs sync records 2.0.1's order (package → catalog; no runtime or app release).
 - Follow-ups found during design: none.
@@ -89,7 +90,7 @@ language: '语言', auto: '自动（识别语言）', english: '英文', chinese
 
 Tests (in `tests/voice-input.test.mjs`, Node's runner, no dependencies):
 1. **Texts:** read `voice-input/ui/settings.js` and `ui/index.html`; assert the en and zh-CN Auto strings are exactly as above, the HTML option text equals the en string, and neither file contains "English or Chinese" or "英文或中文" (AC-001..003).
-2. **2.0.0 update is a no-op:** with a 2.0.0-shaped folder (`installation.json` `{runtimeVersion:'0.4.0', …}`, `settings.json` `{language:'zh', provider:{kind:'built-in',sharing:null}}`) call `part.install(ctx)`; assert no request reached the scripted manifest/download server and both files are byte-identical afterwards (AC-005). Reuse the suite's existing fixtures (`put`, `json`, the request log used by the Update test at line 270).
+2. **2.0.0 update is a no-op:** with a 2.0.0-shaped folder (`installation.json` `{runtimeVersion:'0.4.0', …}`, `settings.json` `{language:'zh', provider:{kind:'built-in',sharing:null}}`) call `part.install(ctx)`; assert no request reached the scripted manifest/download server and both files are byte-identical afterwards (AC-005). Reuse the suite's existing fixtures (`put`, `json`). The suite's `calls` log does not see manifest or archive requests, so the test counts requests with a listener added for the test only on the suite's existing loopback server, and removes it afterwards (SR-002).
 
 ## Change / Refactor Sequence
 
