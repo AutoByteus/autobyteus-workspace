@@ -1,0 +1,131 @@
+IMP-11 | autobyteus-853 IR-002 | 2026-12-16 | macOS arm64; Node 22.23.1
+clean = env -i HOME="$HOME" PATH="$PATH" USER="$USER" TMPDIR="$TMPDIR"
+R b017a89. Local build for all targets, executed only on darwin arm64.
+set -e
+tmp=$(mktemp -d /tmp/853-ir2-clone.XXXXXX)
+echo "$tmp" >/tmp/853-ir2-clone-root
+clean git clone --quiet --no-local --depth=1 --single-branch -b release/0.4 "$R" "$tmp/rt"
+cd "$tmp/rt"
+git rev-parse HEAD; git status --short
+clean node --test tests/*.test.mjs
+clean python3.11 -B -m unittest discover -s tests
+for target in 'darwin arm64' 'darwin x64' 'linux x64' 'win32 x64'; do
+  clean AUTOBYTEUS_VOICE_RUNTIME_VERSION=0.4.0 bash scripts/build-runtime.sh $target
+done
+clean AUTOBYTEUS_VOICE_RUNTIME_VERSION=0.4.0 node scripts/generate-manifest.mjs
+for f in dist/*.tar.gz; do echo "$f"; tar tzf "$f" |sort; done
+Extract darwin-arm64 under a fresh folder and APFS clone the supplied test venv. Start Node under env -i HOME=<temporary> PATH=/usr/bin:/bin HF_HUB_OFFLINE=1 AUTOBYTEUS_VOICE_INPUT_PYTHON=<python3.11>. Spawn bin/voice-input-worker serve-http --backend mlx --model-path <test model> --host 127.0.0.1 --port 0 with stdin pipe and a generated ephemeral key.
+Use Node fetch/FormData directly. GET models, send the same ten-second valid silent WAV with a valid key then 20 times with a wrong one (assert HTTP 401 and the refusal message), send synthetic English speech with a valid key, end stdin and check exit. This is loopback only, not X or the API-03 LAN run.
+The initial probe copied an FLLR tag into the 44-byte header. Its early refusal did not prove a valid WAV; the final run sets the data tag and demonstrates the same WAV is accepted before the wrong-key trials. Only final live run below.
+
+b017a890e5c945b712f79fca2d44b2116e1deebe
+TAP version 13
+# Subtest: build-runtime packages the runtime launcher bundle for darwin arm64
+ok 1 - build-runtime packages the runtime launcher bundle for darwin arm64
+  ---
+  duration_ms: 149.547042
+  type: 'test'
+  ...
+# Subtest: generate-manifest emits lightweight release bundle metadata
+ok 2 - generate-manifest emits lightweight release bundle metadata
+  ---
+  duration_ms: 40.160125
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 193.063416
+.........................
+----------------------------------------------------------------------
+Ran 25 tests in 2.474s
+
+OK
+Packaging voice runtime
+Platform: darwin
+Arch: arm64
+Runtime version: 0.4.0
+Entrypoint: bin/voice-input-worker
+Runtime bundle written to:
+  /private/tmp/853-ir2-clone.jlkEHd/rt/dist/voice-input-runtime-darwin-arm64.tar.gz
+Packaging voice runtime
+Platform: darwin
+Arch: x64
+Runtime version: 0.4.0
+Entrypoint: bin/voice-input-worker
+Runtime bundle written to:
+  /private/tmp/853-ir2-clone.jlkEHd/rt/dist/voice-input-runtime-darwin-x64.tar.gz
+Packaging voice runtime
+Platform: linux
+Arch: x64
+Runtime version: 0.4.0
+Entrypoint: bin/voice-input-worker
+Runtime bundle written to:
+  /private/tmp/853-ir2-clone.jlkEHd/rt/dist/voice-input-runtime-linux-x64.tar.gz
+Packaging voice runtime
+Platform: win32
+Arch: x64
+Runtime version: 0.4.0
+Entrypoint: bin/voice-input-worker.cmd
+Runtime bundle written to:
+  /private/tmp/853-ir2-clone.jlkEHd/rt/dist/voice-input-runtime-win32-x64.tar.gz
+dist/voice-input-runtime-darwin-arm64.tar.gz
+./
+./bin/
+./bin/voice-input-worker
+./prepare_guard.py
+./requirements-faster-whisper.txt
+./requirements-mlx.txt
+./run_pip_ipv4.py
+./speech_backends.py
+./transcription_server.py
+./transcription_service.py
+./voice_input_worker.py
+dist/voice-input-runtime-darwin-x64.tar.gz
+./
+./bin/
+./bin/voice-input-worker
+./prepare_guard.py
+./requirements-faster-whisper.txt
+./requirements-mlx.txt
+./run_pip_ipv4.py
+./speech_backends.py
+./transcription_server.py
+./transcription_service.py
+./voice_input_worker.py
+dist/voice-input-runtime-linux-x64.tar.gz
+./
+./bin/
+./bin/voice-input-worker
+./prepare_guard.py
+./requirements-faster-whisper.txt
+./requirements-mlx.txt
+./run_pip_ipv4.py
+./speech_backends.py
+./transcription_server.py
+./transcription_service.py
+./voice_input_worker.py
+dist/voice-input-runtime-win32-x64.tar.gz
+./
+./bin/
+./bin/voice-input-worker.cmd
+./prepare_guard.py
+./requirements-faster-whisper.txt
+./requirements-mlx.txt
+./run_pip_ipv4.py
+./speech_backends.py
+./transcription_server.py
+./transcription_service.py
+./voice_input_worker.py
+
+--- Real extracted bundle, controlled 10 s WAV ---
+listening; authorized models 200
+same 10 s WAV with valid key: 200, empty text
+Node multipart wrong key, WAV bytes 320044 20/20 HTTP 401 with refusal; no socket errors
+authorized synthetic audio after refusals: 200 en chars 57
+exit on EOF: 0 signal null stderr bytes 0
