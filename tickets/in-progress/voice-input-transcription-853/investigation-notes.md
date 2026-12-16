@@ -11,9 +11,10 @@
 - Finalization target: `origin/personal`. This Task covers requirements and design only; no finalization is authorized.
 - Bootstrap result: OK.
 - Bootstrap blocker: none.
-- Current solution revision ID: SR-001.
+- Current solution revision ID: SR-003.
 - Authorities read (requirements reading gate, 2026-12-15): the skill's `SKILL.md`, `references/requirements-engineering.md`, `references/ticket-scope.md`, `templates/requirements-doc-template.md`, `templates/investigation-notes-template.md`, `templates/solution-revision-record-template.md`.
-- Investigation status: requirements investigation complete for SR-001. Architecture investigation follows approval.
+- Investigation status: requirements investigation complete (SR-001 to SR-003); architecture investigation complete for the design (2026-12-16), below.
+- Design reading gate (2026-12-16): `references/design-principles.md` (full), `templates/design-spec-template.md`; project design files: this repository's `DESIGN.md`, `autobyteus-voice-runtime` `DESIGN.md` at `v0.3.2`; `autobyteus-extensions` has none (created by this ticket's design).
 
 ## Initial Request And Clarifications
 
@@ -180,14 +181,38 @@ See the Source Log. Key implications:
 
 | ID | Type | Description | Why | Resolution | Status |
 | --- | --- | --- | --- | --- | --- |
-| ASM-001 | Assumption | a Docker node and the Mac's embedded node can be paired as peers and reach each other (container loopback hint, Tailscale) | the founder's main scenario depends on it | verify by experiment in architecture investigation | open |
-| RSK-001 | Risk | long recordings exceed today's peer body limits | dictation of up to 10 minutes must work remotely | architecture: transfer design | open |
-| RSK-002 | Risk | the serving computer's CPU is shared with its own dictation; concurrent requests queue | user-perceived latency | architecture: queueing and busy answers | open |
+| ASM-001 | Assumption | a Docker container on the Mac reaches the Mac's server: `host.docker.internal` (Docker Desktop's private address) or the Mac's Tailscale address, both allowed for plain http by the URL rule | the founder's main scenario depends on it | S6 proved the same request from the Mac's LAN address; not run from a container, so as not to touch the founder's Docker VM; API/E2E runs it with its own container | open, for API/E2E |
+| ASM-002 | Assumption | the server's linux-x64 build runs in a linux-x64 container node that has Python 3.9+ | REQ-003 offers this computer wherever a build exists | the launcher fails with "could not find a usable Python interpreter" otherwise (`voice-input-worker.sh`), which Voice Input shows as the Not ready reason; API/E2E checks the AutoByteus server image | open, for API/E2E |
+| RSK-001 | Risk | long recordings exceed peer body limits | dictation of up to 10 minutes must work remotely | resolved by design: no peer relay; Voice Input sends the 16 kHz WAV directly, ≤ 25 MB (S10: 7.5 min of 48 kHz → 13.7 MB) | closed |
+| RSK-002 | Risk | the serving computer's CPU is shared with its own dictation; concurrent requests queue | user-perceived latency | resolved by contract: one at a time, queue of 4, then 503 → "busy: try again" (S8) | closed |
 | UNK-001 | Unknown | the founder's current pairing between 8001 and the Mac | the setup steps he will follow | not needed for requirements; never read from his data | n/a |
 
 ## Architecture Investigation Findings
 
-To be extended after requirements approval.
+Gathered 2026-12-15/16 for SR-002 and SR-003. The data contract (`data-contract.md`) and its validation (`contract-validation/`) record the executable checks; this log records the sources.
+
+| Date | Type | Exact Source / Command | Why | Finding | Design Consequence |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-15 | Doc | OpenAI API reference, Create transcription (`POST /v1/audio/transcriptions`: multipart `file`, `model`, optional `language` ISO-639-1, `response_format`; `json` → `{text}`; `verbose_json` adds `language`); `GET /v1/models`; Groq (`https://api.groq.com/openai/v1/audio/transcriptions`), Speaches (faster-whisper-server), LocalAI and whisper.cpp's server document the same request; Open WebUI consumes it | the founder: "the industry-standard transcription API" | the common subset is the request above; 25 MB is the services' file limit; `/v1/models` is the common readiness probe, but some servers lack it | C-3; 404 on `/v1/models` counts as answered |
+| 2026-12-15 | Code | `autobyteus-voice-runtime` tags: `v0.3.2` (`6ceebcd`) on `release/0.3` (head `da82b0a`); `main` is a different v1.0 redesign | which base the server builds on | the 0.3 line is the Python worker the extension uses; its `DESIGN.md` says the v1.0 work on `main` has another architecture | the server is 0.4.0 on a `release/0.4` line from `release/0.3` |
+| 2026-12-16 | Doc | `autobyteus-voice-runtime` `DESIGN.md` at `v0.3.2` §The Worker Protocol | what may change | "Callers depend on it; change it only by adding, never by renaming or removing"; stdout carries protocol messages only; speech libraries are imported inside their backend; tests run with stand-in modules on Linux | `serve-http` is a new command beside `serve` and `prepare`; `serve` stays (an un-updated 1.0.0 may run it from 0.4.0 files, C-7) |
+| 2026-12-16 | Code | `runtime/voice-input-worker.sh` at `v0.3.2` (`bootstrap_venv`) | can 2.0.0 reuse 1.0.0's environment | `.venv` beside the bundle; pip runs only when `.venv/.bootstrap-complete` is missing | unpacking new runtime files over `runtime/` keeps `.venv` (C-7); FU-002 for the stamp |
+| 2026-12-16 | Probe | runtime 0.3.2 darwin-arm64 downloaded (SHA-256 `079f54b4…` checked) and prepared in a scratch folder (`…/voice-input-transcription-853-probe/`), Python 3.11.14 | sizes and behavior | archive ~4.5 KB; `.venv` ~1.3 GB; whisper-small-mlx 459 MB | requirements SR-003 sizes; DEC-012 |
+| 2026-12-16 | Probe | the first contract run under `env -i` PATH `/usr/bin:/bin` | the server's dependencies | MLX needs the `ffmpeg` command (`mlx_whisper/audio.py:41-46`); autobyteus-655 recorded the same (`follow-ups.md` FU-001, never sent) | contract F-1: the server decodes the WAV itself; FU-001 |
+| 2026-12-16 | Code | `autobyteus-extensions/voice-input/server/index.mjs` (305 lines, `main` `0b81a63`) | 1.0.0's layout and lifecycle | `runtime/`, `models/<id>/`, `installation.json`, `settings.json {language}`, `temp/`, `downloads/`; install deletes `runtime/` before unpacking (line 218); the worker is stopped after 30 minutes idle (lines 23-24, 124-131); `status` is ready while the worker starts (line 252) | C-1b keeps the layout; 2.0.0 never deletes `runtime/`; UC-015; C-4 keeps "ready while starting" |
+| 2026-12-16 | Code | `autobyteus-extensions/scripts/lib/extension-package.mjs:39-42`; `autobyteus-server-ts/docs/modules/extensions.md` §2, §4 | the package format | a package holds exactly `extension.json`, `server/index.mjs` and `ui/**`; the server part is one self-contained ES module with Node built-ins only; it "registers no routes and opens no ports" itself and gives long work to the programs it starts | Voice Input's owners are sections of one module (as Computer Engine's 833-line part); the listening program is the runtime's, not the part |
+| 2026-12-16 | Code | `autobyteus-server-ts/src/extensions/services/extension-manager.ts:444-464` (`runUpdate`), `:467-481` (`prepareAndPublish`), `:524-532` (`unload`) | the carry-over's safety | Update stops the old part first, runs the new `install(ctx)` from `package.new/` on the same `ctx.dir`, swaps in, then starts; a failed install keeps the old package | C-7 steps leave a working 1.0.0 after each step |
+| 2026-12-16 | Code | `extension-manager.ts:202-223` (`callAction`); `src/api/rest/extensions.ts:59-68` | can a part choose the client's error code | every error a part throws becomes `ACTION_FAILED` with its message | contract F-5; REQ-007 revised |
+| 2026-12-16 | Code | `autobyteus-web/stores/voiceInputStore.ts:55-61, 248-262`; `services/extensions/extensionActionClient.ts:20-26` | what the clients show | the desktop shows the error's message; the phone maps five codes and shows "Voice transcription failed" otherwise; `NODE_UNREACHABLE` is the client's own code for an unreachable node | F-5 |
+| 2026-12-16 | Code | `autobyteus-web/components/settings/ExtensionsManager.vue:60`; `components/settings/extensions/VoiceMicrophonePanel.vue:93-98`; `stores/voiceInputStore.ts:65-68` | the microphone panel on other nodes | the panel (this computer's microphone and the Test, which transcribes on the desktop's own node) shows under every `voice-input` card | UC-014, REQ-019 |
+| 2026-12-16 | Code | `autobyteus-web/localization/messages/en/extensions.ts:77` (and `zh-CN`) | Voice Input texts in AutoByteus | the Remove text says it deletes "its voice runtime and speech model … about 2 GB" | Product Team copy for the new Remove text |
+| 2026-12-16 | Code | `extension-manager.ts:106-108` (`isOfferedHere`) and the item's platform check | will beta.3 offer 2.0.0 on the Docker node | `offeredOn: "every-node"` is offered everywhere; `platforms` decides "Not available on this computer" | C-6 needs no node change; `linux-arm64` added |
+
+### The design's premises, checked
+
+- The node needs no change for N-1/N-2: availability is `installed && enabled && ready` (`voice-input-availability.ts:10-13`), and `transcribe` keeps its shape.
+- The node needs a web change for REQ-019 only, plus texts.
+- The runtime's protocol rule allows the new command, and the launcher allows the environment reuse.
 
 ## Requirement Implications
 

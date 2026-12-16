@@ -3,7 +3,7 @@
 ## Document Status
 
 - **Status:** Approved
-- **Current solution revision ID:** SR-002
+- **Current solution revision ID:** SR-003
 - **Package identifier:** `voice-input-transcription-853`
 - **Request / ticket:** autobyteus-853 (widened in place 2026-12-15; 855 merged into it)
 - **Requested by:** `/project_task_manager` for the founder (the founder also directs this conversation)
@@ -15,12 +15,15 @@
     - "some users have their own transcription endpoints they want to use … they can just configure";
     - "start to write the contract file and validate it. Then we start the design process."
   - The informing message is this conversation, 2026-12-16.
-- **Exact approved requirements baseline:** SR-002 (this document).
-- **Behavior-defining supplements:** none. The Product Team's UI/UX result will be integrated when returned.
+  - SR-003 (2026-12-16) stays within the same direction; approved by the Solution Designer, user informed. It:
+    - corrects facts the contract validation and design found: UC-006's trigger, the sizes, and how failures reach the clients (REQ-007, contract F-5);
+    - adds UC-014 (where this computer's microphone choice and Test show) and the passing-through UC-015 (memory given back when idle).
+- **Exact approved requirements baseline:** SR-003 (this document).
+- **Behavior-defining supplements:** `data-contract.md` (validated, 28 of 28). The Product Team's UI/UX result will be integrated when returned.
 
 ## Problem And Desired Outcome
 
-- **Problem:** a phone can dictate only on a node that has Voice Input. Voice Input bundles dictation with a 2 GB speech model and is offered only on the desktop app's own node and four platforms. The founder's Docker node on Linux ARM64 can never dictate (853 diagnosis).
+- **Problem:** a phone can dictate only on a node that has Voice Input. Voice Input bundles dictation with about 1.8 GB of speech software and model (Apple silicon: a 1.3 GB prepared environment and a 459 MB model) and is offered only on the desktop app's own node and four platforms. The founder's Docker node on Linux ARM64 can never dictate (853 diagnosis).
 - **Desired outcome:**
   - **Voice Input** becomes a small extension offered on every node. Each node's Voice Input uses one **transcription provider** chosen by its owner:
     - the **AutoByteus Transcription Server on this computer**: our own server, its own project, which Voice Input downloads and starts;
@@ -48,10 +51,10 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | User | the owner sets up dictation on a node that cannot run our server (a container, Linux ARM64, any node) | the node's Extensions settings → install Voice Input (small) → provider "Transcription endpoint" → address (+ key, model) → status Ready | address unreachable, key refused or model unknown: Not ready with the reason; a plain-http address that is not private is refused (REQ-011) | New | not offered (`extension-manager.ts:107`) | as described | the founder's direction |
 | UC-002 | User | a phone user dictates on a node whose Voice Input uses an endpoint | the phone records (848) → the node's N-2 → Voice Input sends it to the endpoint → the text returns as an editable draft | unreachable, refused, too large or failed: the 848 error toast; nothing inserted; availability re-read | Changed | local only | as described | the founder's direction |
-| UC-003 | User | the owner chooses "AutoByteus Transcription Server on this computer" on a supported platform | Voice Input downloads the server and its speech model (about 2 GB, once), starts it on this computer only, status Getting ready → Ready | the platform has no build: the option is unavailable with the reason; download or start failure: Failed with the reason | Changed | one bundled install | the server is its own project; Voice Input installs, starts and stops it | the founder's direction |
+| UC-003 | User | the owner chooses "AutoByteus Transcription Server on this computer" on a supported platform | Voice Input downloads the server and its speech model, and prepares its environment (about 1.8 GB on Apple silicon, once), starts it on this computer only, status Getting ready → Ready | the platform has no build: the option is unavailable with the reason; download or start failure: Failed with the reason | Changed | one bundled install | the server is its own project; Voice Input installs, starts and stops it | the founder's direction |
 | UC-004 | User | the owner allows other computers to use this computer's server, or stops it | turn on "Allow other computers" → the server also listens on this computer's network addresses and requires the key → the settings show the addresses and the key; off → only this computer can reach it | there is no local server: the switch is unavailable | New | none | as described; off by default | the founder agreed (2026-12-15) |
 | UC-005 | System | the provider becomes unusable (the Mac asleep or off, unreachable, key changed, the server stopped, the endpoint down) | the node's availability turns false → the microphone hides at the next availability read; the settings show the reason; the configuration is kept and works again when the provider returns | a dictation in flight fails with the 848 error | Changed | N/A | as described | supported |
-| UC-006 | Operational | a desktop node with Voice Input 1.0.0 updates | dictation works with no action: provider "this computer", same language, same on/off; the speech model is not downloaded again | carry-over fails: the old install keeps working; nothing deleted | Changed | 1.0.0 holds runtime, model, language | as described | the founder's Mac |
+| UC-006 | Operational | the owner of a desktop node with Voice Input 1.0.0 updates Voice Input (the extension Update in Extensions settings). Updating AutoByteus alone changes nothing: 1.0.0 keeps dictating | after the Update, dictation works with no further action: provider "this computer", same language, same on/off; the speech model is not downloaded again and the prepared environment is reused | carry-over fails: the old install keeps working; nothing deleted | Changed | 1.0.0 holds runtime, model, language | as described | the founder's Mac |
 | UC-007 | User | a desktop window of any node | records with this computer's microphone → the embedded node | as today | Passing through | `computerDictationHome.ts` | Same as current, whatever the embedded node's provider | 848 |
 | UC-008 | User | a phone on a node whose Voice Input uses this computer | as 848 | as 848 | Passing through | 848 | Same as current | 848 |
 | UC-009 | User | the owner changes a node's dictation settings | change the language, the provider, the endpoint's address, key or model, or turn Voice Input off → applies to the next availability read and dictation | a change to an unready provider is saved and shown Not ready with the reason | Changed | language only | as described | supported |
@@ -59,6 +62,8 @@
 | UC-011 | Contract | a node on an earlier AutoByteus reads the catalog after this ships | its Voice Input 1.0.0 keeps dictating; nothing it cannot run is offered | an entry needing a newer AutoByteus shows "Needs a newer AutoByteus" | Passing through | the contract-version rule | Same as current | extension contract |
 | UC-012 | User | the owner uses their own existing endpoint (Speaches, LocalAI, whisper.cpp, or a service with the standard API) | same steps as UC-001 with its address, key and model → dictation through it | as UC-001; its own size and model limits answer with their errors | New | none | as described | the founder: "users have their own transcription endpoints" |
 | UC-013 | User | the owner replaces the server's key (for example, it leaked) | "New key" → the old key is refused from then on; the new key is shown | N/A | New | none | as described | security practice |
+| UC-014 | User | the owner opens the Extensions page of another node (for example the Docker node) in a desktop window | that node's Voice Input card shows that node's own settings; this computer's microphone choice and Test show only on the card of the node this computer dictates with (the desktop's own node) | N/A | Changed (found in design) | the microphone panel shows under every Voice Input card (`ExtensionsManager.vue:60`); harmless while Voice Input was offered only on the desktop's own node | as described | follows from REQ-001 |
+| UC-015 | System | 30 minutes pass without dictation on a computer whose server runs | the speech model's memory is given back; the next dictation loads it again (seconds) and works | N/A | Passing through | 1.0.0 stops its worker after 30 minutes (`voice-input/server/index.mjs:23-24, 124-131`) | Same as current for this computer's memory; the server keeps listening so other computers can still use it | 516 REQ-012 |
 
 ### Rejected Or Unclear Scenarios
 
@@ -75,7 +80,7 @@
 
 ### In Scope
 
-- UC-001 to UC-006, UC-009, UC-010, UC-012 and UC-013.
+- UC-001 to UC-006, UC-009, UC-010, UC-012, UC-013, UC-014 and UC-015.
 - REQ-017 (the privacy policy).
 - Three repositories:
   - `autobyteus-voice-runtime`, evolving into the AutoByteus Transcription Server;
@@ -124,18 +129,20 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 | REQ-004 | By default the server accepts requests only from its own computer, without a key. With "Allow other computers" on, it also accepts requests on this computer's network addresses, each needing the server's key. Off by default. The settings show the addresses and the key; "New key" replaces it; turning it off stops network access. | UC-004, UC-013 | Must | open network access without a key would let anyone reachable use the computer | N/A | the founder agreed 2026-12-15 |
 | REQ-005 | A node's dictation availability (N-1) is true exactly when Voice Input is on and its provider can transcribe now: this computer's server ready, or the endpoint answering within a bounded check with the configured key. | UC-001, UC-002, UC-005, UC-008 | Must | keeps the 848 microphone rule truthful | N/A | 848 |
 | REQ-006 | Recordings up to the 848 limit (10 minutes) from phones and desktops transcribe through the AutoByteus Transcription Server, on this computer or another. Voice Input sends a recording no larger than 25 MB for 10 minutes, the common limit of standard endpoints. A third-party endpoint's own limits answer with its error. | UC-002, UC-010, UC-012 | Must | the clients do not change | 16 kHz mono PCM16 is 19.2 MB per 10 minutes; desktop recordings at 48 kHz are 57.6 MB (design: resample) | 848 DEC-007 |
-| REQ-007 | When the provider cannot transcribe, Voice Input answers with a code the 848 clients handle (`NODE_UNREACHABLE`, `EXTENSION_OFF`, `EXTENSION_BUSY`, `RECORDING_TOO_LONG`) or the generic failure, with a message naming the cause (unreachable, key refused, model unknown, too large, failed). Nothing is inserted. | UC-002, UC-005 | Must | the phone app is unchanged | N/A | 848 error mapping |
+| REQ-007 | When the provider cannot transcribe, nothing is inserted and the failure reaches the clients through the existing 848 answer: the generic failure (`ACTION_FAILED`) with a message naming the cause (cannot be reached, key refused, too long, busy, or the provider's own message). The desktop shows the message; the phone app 1.5.18 shows its own "Voice transcription failed", unchanged; Voice Input's settings show the cause. The node's own codes (`EXTENSION_OFF`, `EXTENSION_NOT_INSTALLED`, `EXTENSION_BUSY` during a lifecycle change) are unchanged. | UC-002, UC-005 | Must | the phone app and the node are unchanged | `extension-manager.ts:218-223` answers every part error `ACTION_FAILED` with its message; `voiceInputStore.ts:55-61, 259-260` (contract F-5) | 848 error mapping |
 | REQ-008 | The language is the dictating node's Voice Input setting (`auto`, `en`, `zh`) and travels with each request: `auto` sends none, the others their ISO-639-1 code. | UC-002, UC-009, UC-010 | Must | the person dictating chose it | the standard API's `language` is ISO-639-1 and optional | DEC-006 |
 | REQ-009 | Voice Input and the AutoByteus Transcription Server keep a recording only in memory or a temporary file deleted when its transcription ends, and write neither audio nor text to any log. The server keeps one metadata-only line per request from another computer: time, caller address, duration, outcome. A third-party endpoint's handling is its operator's; the settings say recordings go there. | UC-002, UC-004, UC-012 | Must | the privacy promise | today's local part already does this | 852; DEC-007 |
 | REQ-010 | The transcription contract is the standard transcription API's common subset: `POST <base>/v1/audio/transcriptions`, multipart `file` (WAV), `model`, optional `language`, `response_format=json` → `{text}` (plus `language` when the endpoint gives it). An optional key travels as `Authorization: Bearer <key>`. Our server implements it; Voice Input maps the answer to the 848 result `{text, noSpeech, detectedLanguage}`. | UC-010, UC-012 | Must | the founder: industry-standard API; users' own endpoints | OpenAI, Groq, Speaches, LocalAI and whisper.cpp implement it (sources in the investigation notes) | the founder |
 | REQ-011 | Only the owner changes Voice Input and server settings (owner credential); phones only dictate. The key is stored with Voice Input's settings on that node, readable only by the node's user account. It is never returned to phones, never logged, and shown to the owner only on request. Plain `http` is accepted only for this computer's own address and private-network addresses (LAN, Tailscale); any other address needs `https`. | UC-001, UC-004, UC-009 | Must | security | N/A | the founder: "you know the best where to save"; DEC-009, DEC-010 |
 | REQ-012 | Voice Input's settings show where recordings go (this computer / the endpoint's host), the language, and the status with the reason when not ready. On a computer whose server allows others, the switch, the addresses and the key. | UC-001, UC-004, UC-005, UC-009 | Must | transparency | N/A | privacy |
-| REQ-013 | An existing Voice Input 1.0.0 install carries over at the update: provider "this computer", the same language and on/off, dictation without action, and the speech model is not downloaded again. A new server program (much smaller than the model) may be downloaded. If the carry-over fails, the old install keeps working and nothing is deleted. | UC-006 | Must | the founder's own Mac | the model is the ~2 GB part | data continuity; DEC-012 |
+| REQ-013 | An existing Voice Input 1.0.0 install keeps dictating until its owner updates Voice Input, and carries over at that Update: provider "this computer", the same language and on/off, dictation without further action. The speech model is not downloaded again, and the prepared environment is reused when the new server needs the same packages. The new server program (a few KB) is downloaded. If the carry-over fails, the old install keeps working and nothing is deleted. | UC-006 | Must | the founder's own Mac | runtime 0.3.2 on darwin-arm64: archive ~4.5 KB, prepared environment ~1.3 GB, model 459 MB (investigation notes) | data continuity; DEC-012 |
 | REQ-014 | 848 is preserved: N-1/N-2 shapes and codes, the phone app 1.5.18, the bridge and the desktop flow are unchanged; no phone release is needed. | UC-007, UC-008 | Must | the Task | N/A | the Task |
 | REQ-015 | A later provider kind (for example a named cloud API with its own request shape) can be added without changing clients, existing configurations or other kinds. | UC-010 | Should | the founder: "support different providers" | N/A | the founder |
 | REQ-016 | Nodes on an earlier AutoByteus keep working with the published catalog: existing installs keep dictating; nothing they cannot run is offered. | UC-011 | Must | nodes update at different times | the contract-version rule | extension contract |
 | REQ-017 | The release that delivers providers updates the phone privacy policy (852 text): the recording goes to the connected node, which sends it to the transcription provider its owner set up (that computer, another computer, or a transcription service the owner chose); never to the app developer. | UC-002, UC-012 | Must | 852 says "nowhere else" and "not … an online speech service" | N/A | 851/852 |
 | REQ-018 | Voice Input never switches provider by itself: when the provider fails, it stays chosen and shows Not ready. | UC-005 | Must | no surprise recording destination | N/A | privacy |
+| REQ-019 | This computer's microphone choice and Test show only on the Voice Input card of the node this computer dictates with (the desktop's own node). Another node's Voice Input card shows only that node's own settings. | UC-014 | Must | the Test transcribes on the desktop's own node (`computerDictationHome.ts`), so under another node's card it would test a different node than the card shows | `ExtensionsManager.vue:60`; `voiceInputStore.ts:65-68` | follows from REQ-001 |
+| REQ-020 | After 30 minutes without dictation, a computer running its transcription server gives the speech model's memory back while the server keeps answering; the next dictation works after the model loads again. | UC-015 | Must | keeps 1.0.0's memory behavior while other computers depend on the server | 1.0.0 `IDLE_STOP_MS` | 516 REQ-012 |
 
 ## Acceptance Criteria
 
@@ -145,23 +152,25 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 | AC-002 | REQ-002, REQ-012 | UC-001, UC-012 | the AC-001 node, endpoint = a test Mac node's server address + key | status Ready; the settings show the endpoint's host | wrong key: Not ready "key refused"; unknown address: "unreachable" | API/E2E plus a settings check |
 | AC-003 | REQ-005, REQ-006, REQ-014 | UC-002 | AC-002 | N-1 `{available:true}`; a synthesized 16 kHz WAV to N-2 with a phone credential returns `{output:{text,noSpeech,detectedLanguage}}` with the expected words | N/A | API/E2E with synthesized speech; one emulator run with the real phone app |
 | AC-004 | REQ-006 | UC-002, UC-007 | 10-minute recordings at 16 kHz and 48 kHz through a remote server | both transcribe; each request sent is ≤ 25 MB | N/A | API/E2E |
-| AC-005 | REQ-005, REQ-007, REQ-018 | UC-005 | server stopped / key replaced / unreachable | availability false within the bounded check; transcribe answers a REQ-007 code; reason shown; configuration kept; restored provider → available | in-flight dictation fails with the toast; nothing inserted | API/E2E per cause |
+| AC-005 | REQ-005, REQ-007, REQ-018 | UC-005 | server stopped / key replaced / unreachable | availability false within the bounded check; transcribe answers `ACTION_FAILED` with the cause's message (the desktop shows it); reason shown in the settings; configuration kept; restored provider → available | in-flight dictation fails with the toast; nothing inserted | API/E2E per cause |
 | AC-006 | REQ-004 | UC-004 | "Allow other computers" off | a request from another computer is refused or cannot connect; this computer's Voice Input still works | N/A | API/E2E |
 | AC-007 | REQ-004 | UC-004, UC-013 | on, then "New key" | requests with the old key are refused; with the new key they succeed; requests without a key are refused | N/A | API/E2E |
 | AC-008 | REQ-008 | UC-002 | node language `zh` | the request carries `language=zh`; Chinese text returns; `auto` sends no language | N/A | API/E2E with synthesized Chinese audio |
 | AC-009 | REQ-009 | UC-002, UC-004 | after successful and failed remote dictations | no audio or temporary file remains on either computer; no audio or text in any log; one metadata line per remote request | N/A | API/E2E file and log inspection |
 | AC-010 | REQ-011 | UC-001, UC-004 | a phone credential; the settings file | changing settings is refused for phones; the key is never in any phone answer or log; the settings file is readable only by its owner account; a public `http` address is refused | N/A | API/E2E |
 | AC-011 | REQ-003 | UC-003 | a test desktop node on a supported platform | choose this computer → download → Ready → local dictation as 848 | unsupported platform: unavailable with the reason | API/E2E (one platform) |
-| AC-012 | REQ-013 | UC-006 | a test data folder holding a real 1.0.0 install (language `zh`, on) | after the update: no model download (network log), `zh`, on, "this computer", dictation works | carry-over failure keeps the old install working | API/E2E with a copied test install |
+| AC-012 | REQ-013 | UC-006 | a test data folder holding a real 1.0.0 install (language `zh`, on) | before the Voice Input Update, on the new AutoByteus: 1.0.0 dictates. After it: no model download and no environment rebuild (network and process logs), `zh`, on, "this computer", dictation works | carry-over failure keeps the old install working | API/E2E with a copied test install |
 | AC-013 | REQ-014 | UC-007, UC-008 | the 848 suites | pass unchanged | N/A | existing tests plus one emulator run |
 | AC-014 | REQ-016 | UC-011 | a 1.5.18-beta.3 test node with the new test-signed catalog | its 1.0.0 keeps dictating; nothing unrunnable is offered | N/A | API/E2E against a test catalog |
 | AC-015 | REQ-010 | UC-012 | a third-party standard endpoint (a local Speaches or whisper.cpp server, never a paid account) | dictation through it works | N/A | API/E2E with a local open-source server |
 | AC-016 | REQ-015 | UC-010 | design review | the data model admits another provider kind without changing clients or other kinds | N/A | architecture review |
 | AC-017 | REQ-017 | UC-002 | the release delivering providers | the published policy states the destination rule | N/A | delivery check |
+| AC-018 | REQ-019 | UC-014 | a desktop window of a test node other than the desktop's own, with Voice Input installed | its card shows its settings page and no microphone choice or Test; the desktop's own node's card shows them | N/A | web component test plus one desktop check |
+| AC-019 | REQ-020 | UC-015 | a running server after the idle time | the model's memory is released and `/v1/models` still answers; the next transcription returns the expected text | N/A | runtime unit test with an injected clock, plus one live release-and-reload check |
 
 ## UI, Interaction, And Experience Requirements
 
-- **Applicable:** Yes. Only the Voice Input settings (the owner's desktop window). No phone or composer UI change.
+- **Applicable:** Yes. The Voice Input settings page (the extension's own page, `voice-input/ui/index.html`, in the owner's desktop window), plus three AutoByteus texts and one rule that name Voice Input: the card description (catalog copy), the Remove text (`extensions.remove.text.voice-input`, which today says "about 2 GB") and where the microphone panel shows (REQ-019). No phone or composer UI change.
 - **Product Design:** requested by the founder (2026-12-16) after the design. The Product Team's approved result will be linked here.
 - **Required states:**
   - Voice Input: Off; On with Getting ready, Ready, or Not ready (with the reason).
@@ -182,10 +191,10 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 ## Data Continuity And Acceptable Loss
 
 - **Persisted data affected:** Yes.
-- **Must be preserved:** the 1.0.0 speech model files, the language, on/off.
+- **Must be preserved:** the 1.0.0 speech model files, the prepared environment (when the new server needs the same packages), the language, on/off.
 - **Acceptable:** downloading a new server program; replacing the 1.0.0 runtime folder once the new server works.
 - **Retention:** recordings never outlive one transcription on our components.
-- **Unknown:** the transition mechanism (design).
+- **Transition mechanism:** `data-contract.md` C-7 (Voice Input 2.0.0's `install` at the owner's Update).
 
 ## External Contracts And Dependencies
 
@@ -202,6 +211,7 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 | Artifact | Purpose | IDs | Status | Approval |
 | --- | --- | --- | --- | --- |
 | `/Users/normy/autobyteus_org/autobyteus-delivery-records/phone-mic-docker-853-20261215/investigation.md` | the 853 diagnosis | UC-001 | final | evidence only |
+| `data-contract.md` and `contract-validation/` | the data contract and its executable validation | REQ-002 to REQ-013 | validated, 28 of 28 | Solution Designer (SR-003) |
 
 ## Assumptions
 
@@ -225,7 +235,7 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 | DEC-009 | Plain http? | key and audio exposure | always vs private only | http only to this computer and private networks (Tailscale is encrypted), https otherwise | Solution Designer | Decided |
 | DEC-010 | Where is the key kept? | security | Voice Input settings (owner-only file) vs the node's secret store | an extension cannot reach the node's secret store today; an owner-only file on that node, never returned to phones or logged. Revisit for named cloud providers (REQ-015). | Solution Designer | Decided |
 | DEC-011 | Are third-party endpoints in scope now? | scope | the founder: "users have their own transcription endpoints … they can just configure" | in scope through the generic endpoint kind; named integrations and presets later | Founder | Decided |
-| DEC-012 | Re-download on migration? | data continuity | none vs the server program only | the model (the large part) is kept; a new server program may download | Solution Designer | Decided |
+| DEC-012 | Re-download on migration? | data continuity | none vs the server program only | the model and the prepared environment (together about 1.8 GB) are kept; only the new server program (a few KB) downloads | Solution Designer | Decided (SR-003 corrected the sizes) |
 
 ## Traceability
 
@@ -249,6 +259,8 @@ Every blocking finding cites a UC, REQ or AC; anything new is a Requirement Gap.
 | REQ-016 | UC-011 | AC-014 |
 | REQ-017 | UC-002, 012 | AC-017 |
 | REQ-018 | UC-005 | AC-005 |
+| REQ-019 | UC-014 | AC-018 |
+| REQ-020 | UC-015 | AC-019 |
 
 ## Architecture Phase Input
 
@@ -277,6 +289,6 @@ All items Yes; no content blocker.
 
 ### Approved Basis Ready For Design
 
-- Approval recorded: Yes (the Solution Designer within the founder's direction, 2026-12-16)
-- Exact basis: SR-002
+- Approval recorded: Yes (the Solution Designer within the founder's direction, 2026-12-16; SR-003 the same day)
+- Exact basis: SR-003
 - Ready for design: Yes

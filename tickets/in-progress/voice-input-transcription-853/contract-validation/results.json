@@ -1,0 +1,325 @@
+{
+  "at": "2026-12-16T07:09:15.256Z",
+  "results": [
+    {
+      "id": "S0",
+      "flow": "C-2 start: listening line after the model loaded",
+      "pass": true,
+      "observed": {
+        "port": 64973,
+        "startSeconds": 1.561
+      }
+    },
+    {
+      "id": "S1a",
+      "flow": "readiness, this computer",
+      "pass": true,
+      "observed": {
+        "ready": true,
+        "message": "Recordings go to 127.0.0.1:64973."
+      }
+    },
+    {
+      "id": "S1b",
+      "flow": "en 16 kHz, auto",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "Please schedule the design review for Thursday afternoon.",
+          "noSpeech": false,
+          "detectedLanguage": "en"
+        }
+      }
+    },
+    {
+      "id": "S2",
+      "flow": "desktop 48 kHz resampled, en",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "Please schedule the design review for Thursday afternoon.",
+          "noSpeech": false,
+          "detectedLanguage": "en"
+        },
+        "sentBytes": 92118,
+        "originalBytes": 280318
+      }
+    },
+    {
+      "id": "S3",
+      "flow": "zh audio, language zh",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "请帮我安排星期四下午的设计评审",
+          "noSpeech": false,
+          "detectedLanguage": "zh"
+        }
+      }
+    },
+    {
+      "id": "S4",
+      "flow": "zh audio, auto detects",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "请帮我安排星期四下午的设计评审",
+          "noSpeech": false,
+          "detectedLanguage": "zh"
+        }
+      }
+    },
+    {
+      "id": "S5",
+      "flow": "silence → noSpeech",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "",
+          "noSpeech": true,
+          "detectedLanguage": null
+        }
+      }
+    },
+    {
+      "id": "S9a",
+      "flow": "14 min at 16 kHz (26.9 MB) → Voice Input refuses before sending → too-large",
+      "pass": true,
+      "observed": {
+        "error": {
+          "cause": "too-large",
+          "message": "The recording is too long for the transcription provider."
+        }
+      }
+    },
+    {
+      "id": "S9b",
+      "flow": "the server answers 413 to an announced body over 25 MB without reading it",
+      "pass": true,
+      "observed": {
+        "statusLine": "HTTP/1.0 413 Request Entity Too Large",
+        "body": "{\"error\": {\"message\": \"The recording is larger than 25 MB.\", \"type\": \"invalid_request_error\", \"code\": \"file_too_large\"}}"
+      }
+    },
+    {
+      "id": "S14",
+      "flow": "a 48 kHz WAV sent directly → 400 with the server's message",
+      "pass": true,
+      "observed": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "The recording must be a 16 kHz mono PCM16 WAV.",
+            "type": "invalid_request_error",
+            "code": "unsupported_audio"
+          }
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "flow": "long desktop recording 448 s at 48 kHz → resampled ≤ 25 MB → text",
+      "pass": true,
+      "observed": {
+        "audioSeconds": 448,
+        "sentMB": 13.7,
+        "originalMB": 41,
+        "transcribeSeconds": 30.915,
+        "textChars": 7091
+      }
+    },
+    {
+      "id": "S8",
+      "flow": "six at once: queue of 4, then 503 → busy",
+      "pass": true,
+      "observed": [
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "ok",
+        "busy"
+      ]
+    },
+    {
+      "id": "S6a",
+      "flow": "readiness with the key over the network address",
+      "pass": true,
+      "observed": {
+        "ready": true,
+        "message": "Recordings go to 192.168.2.158:65242."
+      }
+    },
+    {
+      "id": "S6b",
+      "flow": "readiness without a key → key refused",
+      "pass": true,
+      "observed": {
+        "ready": false,
+        "message": "The transcription provider refused the key."
+      }
+    },
+    {
+      "id": "S6c",
+      "flow": "readiness with a wrong key → key refused",
+      "pass": true,
+      "observed": {
+        "ready": false,
+        "message": "The transcription provider refused the key."
+      }
+    },
+    {
+      "id": "S6d",
+      "flow": "transcribe with the key over the network address",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "Please schedule the design review for Thursday afternoon.",
+          "noSpeech": false,
+          "detectedLanguage": "en"
+        }
+      }
+    },
+    {
+      "id": "S6e",
+      "flow": "transcribe with a wrong key → key-refused",
+      "pass": true,
+      "observed": {
+        "error": {
+          "cause": "key-refused",
+          "message": "The transcription provider refused the key."
+        }
+      }
+    },
+    {
+      "id": "S6f",
+      "flow": "once allowed, loopback needs the key too (one rule); this computer's own Voice Input uses it",
+      "pass": true,
+      "observed": {
+        "loopbackWithoutKey": {
+          "ready": false,
+          "message": "The transcription provider refused the key."
+        },
+        "loopbackWithKey": {
+          "result": {
+            "text": "Please schedule the design review for Thursday afternoon.",
+            "noSpeech": false,
+            "detectedLanguage": "en"
+          }
+        }
+      }
+    },
+    {
+      "id": "S6g",
+      "flow": "metadata-only lines for requests from another address, never text",
+      "pass": true,
+      "observed": [
+        "{\"type\": \"request\", \"at\": \"2026-12-16T08:09:09\", \"from\": \"192.168.2.158\", \"seconds\": 0.12, \"outcome\": \"ok\"}",
+        "{\"type\": \"request\", \"at\": \"2026-12-16T08:09:09\", \"from\": \"192.168.2.158\", \"seconds\": 0.0, \"outcome\": \"refused-key\"}"
+      ]
+    },
+    {
+      "id": "S7a",
+      "flow": "readiness when the server is gone, bounded",
+      "pass": true,
+      "observed": {
+        "ready": false,
+        "message": "The transcription provider at 192.168.2.158:65242 cannot be reached.",
+        "ms": 1
+      }
+    },
+    {
+      "id": "S7b",
+      "flow": "transcribe when the server is gone → unreachable",
+      "pass": true,
+      "observed": {
+        "error": {
+          "cause": "unreachable",
+          "message": "The transcription provider at 192.168.2.158:65242 cannot be reached."
+        }
+      }
+    },
+    {
+      "id": "S12",
+      "flow": "http only to this computer and private networks",
+      "pass": true,
+      "observed": {
+        "http://127.0.0.1:5000": true,
+        "http://192.168.2.158:5000": true,
+        "http://100.101.102.103:5000": true,
+        "http://localhost:5000": true,
+        "https://api.openai.com": true,
+        "http://api.openai.com": false,
+        "ftp://x": false
+      }
+    },
+    {
+      "id": "S15",
+      "flow": "stdin closed → the server exits",
+      "pass": true,
+      "observed": {
+        "exitCode": 0,
+        "ms": 647
+      }
+    },
+    {
+      "id": "S13",
+      "flow": "no temporary recording left on the server",
+      "pass": true,
+      "observed": []
+    },
+    {
+      "id": "S11a",
+      "flow": "OpenAI readiness (/v1/models)",
+      "pass": true,
+      "observed": {
+        "ready": true,
+        "message": "Recordings go to api.openai.com."
+      }
+    },
+    {
+      "id": "S11b",
+      "flow": "OpenAI readiness with a wrong key → refused",
+      "pass": true,
+      "observed": {
+        "ready": false,
+        "message": "The transcription provider refused the key."
+      }
+    },
+    {
+      "id": "S11c",
+      "flow": "OpenAI transcribes our resampled WAV; no language field → detectedLanguage null",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "Please schedule the design review for Thursday afternoon.",
+          "noSpeech": false,
+          "detectedLanguage": null
+        }
+      }
+    },
+    {
+      "id": "S11d",
+      "flow": "OpenAI without a model → failed, with its own message",
+      "pass": true,
+      "observed": {
+        "error": {
+          "cause": "failed",
+          "message": "you must provide a model parameter"
+        }
+      }
+    },
+    {
+      "id": "S11e",
+      "flow": "OpenAI zh with language zh",
+      "pass": true,
+      "observed": {
+        "result": {
+          "text": "请帮我安排星期四下午的设计评审。",
+          "noSpeech": false,
+          "detectedLanguage": null
+        }
+      }
+    }
+  ]
+}
