@@ -9,6 +9,7 @@
 | SR-003 | Mixed (Requirements + Approval + Architecture Design + Product Design Request) | The founder's change of the Settings stop (2026-12-04, 2026-12-14); the Task rewritten with Part 2 (2026-12-13); his confirmation proposal (2026-12-14); his note request and Product delegation (2026-12-15) | N/A | Requirements Approved (SR-002); design Ready (SR-002) | Requirements Approved (SR-003); design Draft (UI from the Product Team pending) | UC-001…UC-014; REQ-002 (rev), REQ-006…REQ-014; AC-008…AC-022; DEC-002 (reversed), DEC-005…DEC-010 | Member stop and live Save designed; one Team-change rule; Product Team asked for the UI |
 | SR-004 | Mixed (Product Design Integration + Requirements refinement + Architecture Design) | Product round 1 reviewed and approved in the founder's name (2026-12-15); Product "Design Completed" (package team-member-stop-729, design repo personal 9328e7a5/86b4fcaa); requirement-ID correction 1efc4a42 | Product F-1…F-4 | Requirements Approved (SR-003); design Draft | Requirements Approved (SR-003 + Product UI); design Ready for architecture review | REQ-011 (rev), REQ-015, REQ-016 (new); AC-023…AC-025 (new); design DS-005, DS-007, view rows | UI integrated; Large / High confirmed; routed to architecture review |
 | SR-005 | Mixed (Architecture Design revision + Requirements refinement + Product wording) | Architecture review ARCH-REV-001: Fail, AR-001 (High) … AR-007; Product wording e068727a | AR-001…AR-007 | Requirements Approved; design Ready for architecture review | Requirements Approved (SR-005); design Ready for architecture re-review | REQ-011 (several Teams), AC-026; DS-003 (fences), DS-005 steps 5–7, DS-007; `TeamMemberControl`; removal of `checkStoppedSelections` | All findings addressed; A-39 corrected; FU-729-08 |
+| SR-006 | Architecture Design revision | ARCH-REV-002: Fail, only AR-007 (Medium) open | AR-007 | design Ready for re-review (SR-005) | design Ready for re-review (SR-006) | Team editability contract; `team-run-history-service.ts` row; A-54 | `ownerOfRun` input dropped; the existing live-only wrapper keeps the application lock |
 
 ## Revision Entries
 
@@ -145,4 +146,18 @@
 - Approval: there is no change to the founder's direction. The several-Teams rule is a detail within it, decided by the Solution Designer, and the founder is told in this conversation.
 - Classification: `Large` / `High`, unchanged.
 - Route: Architecture Design Complete → `/architecture_reviewer` for re-review.
+
+### SR-006: AR-007 corrected after ARCH-REV-002 (2026-12-16)
+
+- Trigger: the second architecture review (ARCH-REV-002) failed on one finding. AR-001…AR-006 are resolved; the score is 9.8.
+- AR-007: SR-005 took application ownership from `ownerOfRun`, which would have locked a **stopped** application Team. That is verified at `application-run-owners.ts:23-36`.
+  - Fix: the history service's Team editability takes `available` and `archived` only. The existing `StudioRunModelConfigService.getTeamRunResumeConfig` keeps the live-only application lock (`hasLiveRunOwnership`), and it is the only reader of that config.
+  - A unit test is added for this.
+  - A-54 is corrected.
+- Also from the review: the REQ-015 spec file name is corrected to `RunSettingsCard.modelMenu.spec.ts`.
+- Residual notes for implementation:
+  - 863 also edits web `docs/settings.md`, so expect a text merge at integration;
+  - a delivery waits on the fence while a named member's user stop runs, and the probes watch it.
+- No change to requirements or approval. Classification is `Large` / `High`.
+- Route: `/architecture_reviewer` (re-review).
 

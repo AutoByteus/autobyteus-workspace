@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- Current solution revision ID: `SR-005` (SR-004 revised after architecture review ARCH-REV-001)
+- Current solution revision ID: `SR-006` (SR-005 with ARCH-REV-002's AR-007 corrected)
 - Approved requirements baseline: `requirements-doc.md` at SR-003 with the Product UI integrated (UC-001…UC-014, REQ-001…REQ-016, AC-001…AC-025, DEC-001…DEC-010), approved as its Document Status records:
   - Part 1: the founder's words;
   - Part 2: the Task and his confirmation proposal;
@@ -10,7 +10,7 @@
   - the details within his direction: Solution Designer, founder informed.
 - Behavior-defining supplements: **the Product Team's approved UI/UX specification**, `/Users/normy/autobyteus_org/autobyteus-web-design/tickets/done/team-member-stop-729/ui-ux-spec.md`, with its `visual-references/` (VIS-001…020 desktop, VIS-101…113 phone), at design repository `personal` e068727a. It is normative for every view-level detail below: placement, words (English and Simplified Chinese), the dialog, the sheet, the phone switch, states, focus. The requirements doc's "UI, Interaction, And Experience Requirements" section links it.
 - User approval of the design: `Not required`. DEC-005, DEC-007, DEC-008, DEC-009 and DEC-010 are shown to him before delivery.
-- Design status: `Ready for architecture re-review` (SR-005, 2026-12-15; ARCH-REV-001 findings AR-001…AR-007 addressed).
+- Design status: `Ready for architecture re-review` (SR-006, 2026-12-16; ARCH-REV-001 AR-001…AR-006 resolved; ARCH-REV-002 AR-007 corrected).
   - Node and web logic (the contract, spines, owners, files): complete and walked.
   - View rows: mapped to the approved Product UI (UI integration, below).
 - Canonical investigation notes: `investigation-notes.md` (A-01…A-47; SR-003 architecture A-37…A-47).
@@ -185,7 +185,7 @@ The node applies the patches it receives (A-24, A-37).
 |  |  | `stopWorkingMemberAddresses` (new, `[String!]!`) | Members the user confirmed may be stopped although working; empty otherwise | the two web Save callers | `TeamLaunchSave` (live); unused when stopped |
 | `UpdateTeamRunSelectionsResult` | node → web | `outcome` | As today, plus `MEMBERS_WORKING` (a changed member works and was not named; nothing changed) and `MEMBER_STOP_FAILED` (nothing saved) | `teamModelConfigUpdateResult` | the two web Save callers |
 |  |  | `workingMemberAddresses` (new) | With `MEMBERS_WORKING`: every working changed member; otherwise empty | `TeamLaunchSave` | the two web Save callers (reopen the confirmation) |
-|  |  | `editability` | A Team: editable live or stopped; not editable only when archived, not found, or application-owned (`RUN_ACTIVE`) | `teamRunModelConfigEditability` (new) | web locks |
+|  |  | `editability` | A Team: editable live or stopped; not editable when archived or not found (`teamRunModelConfigEditability({ available, archived })`, new). A **live** application Team is locked by the existing wrapper `StudioRunModelConfigService.getTeamRunResumeConfig` (`studio-run-model-config-service.ts:56-67`: `hasLiveRunOwnership` → `isActive: true`, `RUN_ACTIVE`), the only reader of the history service's Team resume config (`build-studio-server.ts:330`); a stopped application Team stays editable, as today | `teamRunModelConfigEditability` (history service); `StudioRunModelConfigService` (application lock, unchanged) | web locks |
 | Team resume config `modelConfigEditability` | node → web | `editable`, `reason` | Same Team rule | `team-run-history-service.ts` | `existingRunConfigStore.loadTeamCanonical` |
 
 - Identities:
@@ -584,7 +584,7 @@ See the Target mapping (one table).
 | `autobyteus-server-ts/src/api/graphql/types/agent-team-run.ts` | File | Modify | resolver | `stopTeamRunMember`; `updateTeamRunSelections` with the new fields | rules | `updateStoppedTeamRunSelections` |
 | `…/src/run-history/services/studio-run-model-config-service.ts` | File | Modify | Save service | `updateTeamRunSelections` | live routing | `updateStoppedTeamRunSelections` |
 | `…/src/run-history/domain/run-model-config.ts` | File | Modify | outcomes, editability | `MEMBERS_WORKING`, `MEMBER_STOP_FAILED`; `teamRunModelConfigEditability` | — | — |
-| `…/src/run-history/services/team-run-history-service.ts` | File | Modify | resume config | the Team editability, with `applicationOwned: Boolean(await this.applicationRuns.ownerOfRun(teamRunId))` (the service already has it, `:136-138`; A-54), so an application's live Team never looks editable | — | — |
+| `…/src/run-history/services/team-run-history-service.ts` | File | Modify | resume config | `teamRunModelConfigEditability({ available, archived })` in place of `runModelConfigEditability({ isActive, … })` (`:124-128`). No application input here: the live-application lock stays in `StudioRunModelConfigService.getTeamRunResumeConfig` (A-54 corrected) | application ownership | — |
 | `…/src/agent-team-execution/services/team-model-config-update-result.ts` | File | Modify | result | Team editability; `workingMemberAddresses` | — | — |
 | `…/src/agent-team-execution/services/team-run-service.ts` | File | Modify | service | `stopTeamRunMember`; `updateSelections` | handles | `updateStoppedSelections` |
 | `…/src/agent-team-execution/services/agent-team-run-manager.ts` | File | Modify | manager | live → `root.saveLaunches`; stopped → store | live writes | `updateStoppedSelections`; its live `RUN_ACTIVE` branch |
@@ -705,6 +705,7 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
    - `MEMBERS_WORKING` with nothing changed (QR-002);
    - a named working member user-stopped (AC-018);
    - `MEMBER_STOP_FAILED` writes nothing;
+   - the Team resume config (through `StudioRunModelConfigService`): a live ordinary Team is editable; a stopped application Team is editable; a live application Team is `RUN_ACTIVE` (AR-007);
    - a commit failure after the live commit started fails-stops;
    - **the race of AR-001 (MP-001):** a delivery to a changed stopped member during the Save waits on the fence and then activates on the new launch; `replaceSelection` never throws; tree and handle agree;
    - two concurrent Saves over overlapping members do not deadlock (address order);
@@ -767,12 +768,14 @@ Dead code: none beyond these rows. Every removed export is checked by the type c
 | SR-005: the named user stop from inside the Save | Fixed | `TeamMemberControl` gives the Save `releaseRuntimeForUserStop`, `isStopped` and the fence (AR-002) |
 | SR-005: a live Team change with working members (AR-003) | Fixed | `member_started` only for a directly edited member; a started directly edited member in a Team-level Save goes under "Working now" |
 | SR-005: a delegator Save over two Team copies (AR-004) | Fixed | One Team at a time in row order, "(k of n)" title, Cancel stops the rest, refusal reopens only that Team |
-| SR-005: an application's live Team in the resume config (AR-007) | Fixed | `applicationOwned` from `applicationRuns.ownerOfRun` |
+| SR-005/SR-006: an application's Team in the resume config (AR-007) | Fixed | SR-005's `ownerOfRun` input would have locked a **stopped** application Team (an owner exists live or not; MP-002). SR-006: no application input in the history service; the existing wrapper locks only a live application Team (`hasLiveRunOwnership`). Unit: a stopped application Team is editable, a live one is `RUN_ACTIVE` |
 
 ## Guidance For Implementation
 
 - Reproduction: `evidence/repro/team-member-stop-repro.mjs` (R3, today's Team-wide stop). Add a member-stop step after the fix; run under `env -i` on the isolated instance.
 - Start with V-1.
+- At integration onto personal: take 863's DC-08 as it is (expect a text merge in web `docs/settings.md`), then recheck AC-023.
+- In the probes, watch that a message to a named working member waits while that member's user stop runs inside the Save (intended), and then runs on the new launch.
 - Every member stop and live Save is admitted by the root's gate (for shutdown draining); never call a handle from a service.
 - The gate does not serialize. The live Save serializes each changed member with its activation fence, in address order, taken before the root lock.
 - Isolated instance and test data only; one heavy job at a time.
