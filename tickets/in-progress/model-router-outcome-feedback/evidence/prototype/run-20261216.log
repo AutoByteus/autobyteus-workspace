@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /tmp/autobyteus-314-proto
+
+ ✓ router-request-contract.test.ts (2 tests) 102ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  06:59:17
+   Duration  332ms (transform 97ms, setup 0ms, import 115ms, tests 102ms, environment 0ms)
+

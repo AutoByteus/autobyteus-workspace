@@ -758,3 +758,30 @@ Principle 19 (walk the design against its use cases), Principle 1.
 - **What it missed:** that check is the desktop probing its own node from Windows, and in mirrored WSL Windows cannot reach its own Linux on any address but loopback. The same file already exempted Same Wi-Fi from this self-probe ("a self-probe that can never work"). The way stayed grey on the founder's PC; a tailnet device reached the node fine.
 - **The fix (SR-006):** one shared exception for ways the PC cannot self-probe on its own mirrored node: Tailscale readiness follows the node's own recognition, like Same Wi-Fi's follows its admission. Round 2's tests run the real app on the PC and pair a tailnet device.
 - **Notice it by:** in a walk, every "then X checks/uses Y as for any …" is a step to trace to its code, not a summary. When a nearby case of the same mechanism already has an exception, ask whether the new case meets the same condition. Prove the outcome the user sees (here the screen), not only the layer that changed.
+
+### Case 57: Removing A Store Whose Readers Carried Rules Without Saying So (autobyteus-314 SR-004)
+
+Principle 10 (one owner per fact), Principle 1 (trace the real path), Principle 16 (explicit removal).
+
+- **The design said (SR-003):** remove the used-up-models memory; "the failure being handled excludes its own model from that one request (`fallback-chooser.ts:40-43`)", so nothing else changes.
+- **What it missed:** `choose` never excluded the failed model; it was left out only because the usage-limit event had just put it into the memory. Two more 646 rules were keyed to the memory: the history and node layers after an "exhausted" skip, and the inherited launch's check. Removing the store would have changed three rules silently (a Grok limit, which the live read cannot report, would have been proposed again). The design walk found it.
+- **The fix (SR-004, D-13):** each rule names its source: an explicit `withoutLaunch` for the failed model, and the live read's `blocked` for used-up skips and the inherited launch.
+- **Notice it by:** before removing a store or a view, list each reader and, for each, the rule it serves. Write how the rule holds afterwards. A claim such as "X already does it" names the line, and the line is read.
+
+### Case 58: Replacing A Store, A Read Rule And A Trigger Went With It (autobyteus-314 SR-013, ARCH-REV-001)
+
+Principle 1 (trace the real path), Principle 19 (walk the design against its use cases), Principle 10 (one owner per fact).
+
+- **The design said (SR-009…SR-012):** the card's state moves from a file to memory; with no state, a read answers `ready` with the history pick. The router's run switches in place "at the next `ensureRun`". A memory state is "dropped when its turn is no longer open". A new member message needs only the collaboration adapter.
+- **What it missed:** the old read answered `asking` for a failure the listener had not reached yet, so an application's 60-s wait worked; the new answer ended that wait at once. `ensureRun` is called only by a routing request, so a launch change with no request left the old process running (forever once routing is off). No event marks "the turn is no longer open" after the person acts, so the state was never dropped. Member messages pass a strict per-type schema in a contracts package, which the design did not list. The architecture review found all four.
+- **The fix (SR-013):** the no-state read keeps today's early-read rule, which the process start bounds. The settings change drives the switch, and `ensureRun` only retries. `TurnFailureClaims.onContinued` drops the state, one state per run. The schema goes into the contracts package with its `dist`.
+- **Notice it by:** when a store or a trigger is replaced, read every branch of its readers and name which branch each replaced answer serves. For each new lifecycle rule, name the event that fires it and who calls it. For each new message, name every parser on its way, packages included.
+
+### Case 59: A Fact Taken From A Neighbour Of Its Owner (autobyteus-314 SR-015, CRR-003)
+
+Principle 10 (one owner per fact), Principle 1 (trace the real path through every runtime).
+
+- **The design said (SR-009…SR-014):** the router's request ends `TURN_FAILED` when the input lifecycle reports `failed`, and `NO_ANSWER` when it reports `completed`.
+- **What it missed:** "the turn failed" is owned by `AgentTurnFailures`, which knows every runtime's failure shape. The input lifecycle only knows the failures that come as a terminal `ERROR`. The native runtime fails a turn with a diagnostic error, an error answer and a normal completion, so its router failures were recorded as "no answer". A live run found it, not the design walk or the reviews.
+- **The fix (SR-015):** the router reads the run's `TURN_FAILED` event, the owner's fact, for its carrying turn. The input lifecycle's own gap is a follow-up (FU-005).
+- **Notice it by:** for each fact an outcome is mapped from, name the owner of that fact, not the nearest object that carries something like it. Check the mapping against every runtime's event shape.
