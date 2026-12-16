@@ -24,7 +24,7 @@ After SR-001, TESTING.md, TEST-CATALOG.md and the card/menu selector search; bef
 |All other picked groups|Both|As below. No new shared fixture or catalog group needed.|
 
 ## Investigation Meta / Current Requirement And Design Basis
-Round 1, direct Small/Low, API-REV-001 (api-e2e-revision-record.md on completion). First investigation, no prior result, review or delivery revisions (N/A). Ticket-local requirements-doc.md, design-spec.md, investigation-notes.md, solution-revision-record.md, handoff-sr-001.md (SR-001), implementation-handoff.md and implementation-revision-record.md (IR-001). Founder screenshot context and approved team-member-stop-729/ui-ux-spec.md DC-08, VIS-017/018 as indexed there. Validate one Settings binding, not a second placement fix or release.
+Round 1, direct Small/Low, API-REV-001 (api-e2e-revision-record.md on completion). First investigation, no prior result, review or delivery revisions (N/A). Ticket-local requirements-doc.md, design-spec.md, investigation-notes.md, solution-revision-record.md, handoff-sr-001.md (SR-001), implementation-handoff.md and implementation-revision-record.md (IR-001). Founder screenshot context and approved team-member-stop-729/ui-ux-spec.md DC-08, VIS-017/018 as indexed there. Validate one Settings binding, not a second placement fix. SR-002 (handoff-sr-002.md) adds a later release by Delivery.
 
 ## Supported Scenarios And Real Usage / Changed Behavior Summary
 |UC|Status|Basis and consequence|
@@ -71,6 +71,10 @@ Progress log: yes.
 API-03: add tests/e2e/run-settings/settings-model-drill-in-cases.mjs registered by runtime-switch/runtime-switch-members-probe.mjs and web package script. No current browser case asserts this layout. Update API-04/05 as above. Remove none.
 
 ## Not Tested / Ambiguities Or Reroute Triggers / Investigation Decision
-Electron shell, paid inference, release and unrelated flyout placement not needed; no user-only check. FU-001/002 stand. If the in-place menu clips: Design Impact per SR-001. No other ambiguity. Proceed with executable validation and durable changes.
+Electron shell, paid inference and unrelated flyout placement not needed; no user-only check. FU-001/002 stand. If the in-place menu clips: Design Impact per SR-001. No other ambiguity. Proceed with executable validation and durable changes.
 
 **SR-002 update during execution.** UC-007 (New), REQ-005/AC-006 supersedes original no-release: operational delivery-only criterion after integration per RELEASE.md and DEC-004, not a pre-merge gate or changed release tooling. No new executable coverage here. Other criteria unchanged.
+
+**API-03 calibration.** Initial attempt found a fixture/assertion mismatch, not a dock overlay (see API-03-initial.png). The real Codex normalizer (codex-app-server-model-normalizer.ts:85–86) appends default reasoning metadata to displayName; ChatModelOptionLabel intentionally ellipsizes long labels with a full-text title. AC-002 is every model **name**, not extra metadata. Measure the actual DOM Range of each complete scripted displayName, check both edges for obstruction, protect ellipsis space and check the full label in the tooltip. Keep long names. Nine one-line rows fit without scrolling (unlike IMP-08 with secondary descriptions), so provide fourteen. Keep requiring actual positive scroll plus last selection. No product change.
+
+**API-03 specific rerun.** The wide runtime menu measured y=415 before the screenshot reached y=478: the availability store publishes one runtime at a time. Both were contained, but avoid comparing a stale box against later arrivals. Wait for the runtime inventory from GraphQL before measuring, assert all its rows. Add explicit selected worker, configuration heading and visible choice text checking. Recheck only API-03 and changed-script syntax/catalog/global gates (API-06) on the final test code. API-01/02 types and guards do not compile .mjs; no change to production code, script registration or other probe paths.
