@@ -922,10 +922,10 @@ The brief as sent (kept for the record):
    - tests.
 3. **AutoByteus web:** `entryId`, `dictatesOn`, the condition, the texts, the component test.
 4. **Docs:** `extensions.md`, the extensions README, the runtime docs.
-5. **Release** (not authorized by this Task; each step on the founder's word):
+5. **Release: a beta, requested by the founder (REQ-021, SR-008, 2026-12-16)**, by the delivery engineer per `RELEASE.md`, in this order:
    1. runtime `v0.4.0`;
    2. Voice Input package `voice-input-v2.0.0`;
-   3. the AutoByteus release carrying the web rule and texts, together with the published privacy policy (REQ-017) and the iOS 851 state;
+   3. the AutoByteus **beta** carrying the web rule and texts, together with the updated iOS privacy policy (REQ-017; 852 has merged into `personal`, so the policy text changes on this branch);
    4. last, the catalog entry, which is what makes providers available to every node.
 
    The catalog is last because it is what changes where recordings can go.
@@ -943,7 +943,7 @@ The brief as sent (kept for the record):
 - **ASM-001 (container to Mac) and ASM-002 (Python in a container image).** API/E2E proves them; a failure is a Design Impact.
 - **The founder's Mac carry-over.** AC-012 runs it on a copied test install, never his data.
 - **Exposure.** A shared server is reachable on every interface of the computer while on; the key guards it. Over plain http on a LAN, the key and audio are visible to the LAN; the URL rule limits plain http to private ranges, and Tailscale encrypts.
-- **The privacy policy dependency on 852's branch.** Delivery coordinates it; the catalog waits for it.
+- **The privacy policy.** 852 has merged into `personal`; this ticket updates the policy on its branch after merging `personal`, and the catalog waits for the published policy.
 - **The 0.4.0 requirements must equal 0.3.2's.** If a library needs a change, FU-002 becomes this ticket's prerequisite.
 
 ## Design Walk (Mandatory)

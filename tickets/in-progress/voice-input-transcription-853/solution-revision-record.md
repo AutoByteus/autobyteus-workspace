@@ -139,3 +139,8 @@
 - **Change (DEC-014):** "about 1.8 GB" becomes "up to 1.8 GB" in the catalog description, Built-in's line and the `preparing` message, in both languages. No field, behavior or requirement changes; a copy change over the approved UI spec, decided under the founder's standing word on design (the Product Team is told for its record).
 - **Also (DEC-013):** the Mac Docker path is accepted by equivalence while the founder's answer on throwaway containers is open.
 
+### SR-008: the founder asks for a beta release and a real Docker-node test
+
+- **Trigger:** the founder, 2026-12-16: "By the way this ticket needs a release of beta please. And of course … the testing should make sure that the Docker node can also be used … I guess the API E2E are able to test that part. Yeah, please update in the requirements."
+- **Changes:** REQ-021 (a beta release in the order runtime, package, AutoByteus beta with the privacy policy, catalog); AC-020 (a new throwaway AutoByteus node container on Docker Desktop dictates through Voice Input 2.0.0 to a test Mac node's Built-in server, with before/after listings and cleanup; the founder's containers, volumes, settings and nodes untouched); AC-021 (the release, by delivery). DEC-013's equivalence is superseded for the Mac Docker path. No design change beyond the release section.
+
