@@ -80,7 +80,6 @@ const runSettingsMessages = {
   'runSettings.orgLaunch.preparing': "Copying the run's settings…",
   'runSettings.delegated.source.delegator': 'Chosen by {chooser}',
   'runSettings.delegated.source.model_router': 'Model Router',
-  'runSettings.delegated.viewDecision': 'View decision',
 } satisfies TranslationCatalog;
 
 export default runSettingsMessages;

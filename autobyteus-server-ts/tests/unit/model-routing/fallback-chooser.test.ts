@@ -8,20 +8,24 @@ import { nodeFacts } from "./model-routing-fixtures.js";
 const NOW = new Date("2026-11-27T08:00:00.000Z");
 const WHY = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", blockedModels: ["gpt-sol"], resetAt: null };
 
-/** Exhausted: Codex gpt-sol (the event's model). */
-const exhaustion = (exhausted: readonly string[] = ["codex_app_server/gpt-sol"]) => ({
-  isExhausted: (runtimeKind: string, model: string) => exhausted.includes(`${runtimeKind}/${model}`) ? { until: "2026-11-27T09:00:00.000Z" } : null,
-});
-
 const entry = (runtimeKind: string, llmModelIdentifier: string, runs: number, lastUsedAt: string): AgentLaunchHistoryEntry =>
   ({ runtimeKind, llmModelIdentifier, runs, lastUsedAt });
 
-const chooserOf = (input: Partial<{ history: AgentLaunchHistoryEntry[]; nodeHistory: AgentLaunchHistoryEntry[]; exhausted: string[];
+const chooserOf = (input: Partial<{ history: AgentLaunchHistoryEntry[]; nodeHistory: AgentLaunchHistoryEntry[]; blocked: string[];
   answer: RuntimeRequestOutcome }> = {}) => {
-  const requestRuntimeChoices = vi.fn(async (_request: RuntimeRequest) => input.answer ?? { kind: "failed" as const, reason: "no valid answer within 40 seconds" });
+  const requestRuntimeChoices = vi.fn(async (_request: RuntimeRequest) => input.answer ?? { kind: "failed" as const, code: "TIME_LIMIT" as const, detail: "answering", reason: "no valid answer within 40 seconds" });
   const chooser = new FallbackChooser({
-    readNodeRuntimes: async () => nodeFacts({ signedOut: [] }),
-    exhaustion: exhaustion(input.exhausted),
+    readNodeRuntimes: async () => {
+      const reading = nodeFacts({ codexBlocked: true });
+      for (const runtime of reading.report.agentRuntimes) {
+        for (const models of "providers" in runtime ? runtime.providers.map(p => p.models) : [runtime.models]) {
+          if (Array.isArray(models)) for (const model of models) {
+            if (input.blocked?.includes(`${runtime.runtime}/${model.id}`)) model.blocked = { by: "weekly", until: null };
+          }
+        }
+      }
+      return reading;
+    },
     history: { launchesOf: async () => input.history ?? [], launchesOfNode: async () => input.nodeHistory ?? [] },
     router: { requestRuntimeChoices },
   });
@@ -32,8 +36,8 @@ const deadline = NOW.getTime() + 35_000;
 const request = { workspaceRootPath: "/work", agentDefinitionId: "operator", agentName: "operator", agentDescription: null, why: WHY };
 
 describe("usable runtimes now and the history pick (C-7, C-8)", () => {
-  it("leaves out blocked and exhausted models and runtimes without a usable model", () => {
-    expect(usableRuntimesNow(nodeFacts({ signedOut: [] }), exhaustion())).toEqual([
+  it("leaves out blocked models and runtimes without a usable model", () => {
+    expect(usableRuntimesNow(nodeFacts({ codexBlocked: true }))).toEqual([
       { runtimeKind: "claude_agent_sdk", models: ["sonnet"] },
       { runtimeKind: "autobyteus", models: ["deepseek-chat"] },
     ]);
@@ -68,7 +72,7 @@ describe("FallbackChooser (DS-003, REQ-004)", () => {
     enable();
     const launch = { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat", llmConfig: { temperature: 0.1 } };
     const { chooser, requestRuntimeChoices } = chooserOf({ answer: { kind: "chosen",
-      choices: [{ ...launch, address: "operator", taskKind: "writing", reason: "Cheap and fine." }] } });
+      choices: [{ ...launch, address: "operator", reason: "Cheap and fine." }] } });
     await expect(chooser.choose(request, deadline)).resolves.toEqual({ kind: "chosen", launch, chosenBy: "model_router", reason: "Cheap and fine.", routerFailure: null });
     expect(requestRuntimeChoices.mock.calls[0]![0]).toMatchObject({
       agents: [{ address: "operator", agentDefinitionId: "operator", why: { kind: "usage_limit", data: WHY } }],
@@ -78,20 +82,19 @@ describe("FallbackChooser (DS-003, REQ-004)", () => {
     });
   });
 
-  it("the router failing, off, or itself exhausted: history decides, with why the router did not", async () => {
+  it("a timed out router leaves its failure code beside the history pick", async () => {
     const history = [entry("claude_agent_sdk", "sonnet", 3, "2026-11-22T00:00:00.000Z")];
-    const off = chooserOf({ history });
-    await expect(off.chooser.choose(request, deadline)).resolves.toEqual({ kind: "chosen", launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
-      chosenBy: "agent_history", reason: HISTORY_CHOICE_REASON, routerFailure: "Model Routing is off" });
-    expect(off.requestRuntimeChoices).not.toHaveBeenCalled();
-    enable();
-    await expect(chooserOf({ history }).chooser.choose(request, deadline)).resolves.toMatchObject({ chosenBy: "agent_history", routerFailure: "no valid answer within 40 seconds" });
-    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "codex_app_server");
-    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "gpt-sol");
-    const exhaustedRouter = chooserOf({ history });
-    await expect(exhaustedRouter.chooser.choose(request, deadline)).resolves.toMatchObject({ chosenBy: "agent_history",
-      routerFailure: "the Model Router's own runtime is exhausted until 2026-11-27T09:00:00.000Z" });
-    expect(exhaustedRouter.requestRuntimeChoices).not.toHaveBeenCalled();
+    await expect(chooserOf({ history }).chooser.choose(request, deadline)).resolves.toMatchObject({ chosenBy: "agent_history", routerFailure: { code: "TIME_LIMIT", detail: "answering" } });
+  });
+
+  it("AC-010: the failed model stays out of the request and both fallback layers when limits are not reported", async () => {
+    const failed = { ...WHY, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", blockedModels: ["sonnet"] };
+    const recent = [entry("claude_agent_sdk", "sonnet", 20, "2026-11-26T00:00:00.000Z")];
+    const { chooser, requestRuntimeChoices } = chooserOf({ history: recent, nodeHistory: recent });
+    await expect(chooser.choose({ ...request, why: failed }, deadline)).resolves.toMatchObject({
+      kind: "chosen", chosenBy: "node_fallback", launch: { llmModelIdentifier: "deepseek-chat" },
+    });
+    expect(requestRuntimeChoices.mock.calls[0]![0].usable).toEqual([{ runtimeKind: "autobyteus", models: ["deepseek-chat"] }]);
   });
 
   it("R-17: no history of this agent usable: the node fallback, its most-used usable launch, else the first usable runtime in the node's order", async () => {
@@ -99,15 +102,15 @@ describe("FallbackChooser (DS-003, REQ-004)", () => {
       entry("claude_agent_sdk", "sonnet", 4, "2026-11-10T00:00:00.000Z")];
     await expect(chooserOf({ history: [entry("codex_app_server", "gpt-sol", 5, "2026-11-26T00:00:00.000Z")], nodeHistory }).chooser.choose(request, deadline))
       .resolves.toEqual({ kind: "chosen", launch: { llmConfig: {}, runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }, chosenBy: "node_fallback",
-        reason: NODE_HISTORY_CHOICE_REASON, routerFailure: "Model Routing is off" });
+        reason: NODE_HISTORY_CHOICE_REASON, routerFailure: { code: "TIME_LIMIT", detail: "answering" } });
     await expect(chooserOf().chooser.choose(request, deadline)).resolves.toEqual({ kind: "chosen", launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
-      chosenBy: "node_fallback", reason: NODE_FIRST_USABLE_CHOICE_REASON, routerFailure: "Model Routing is off" });
+      chosenBy: "node_fallback", reason: NODE_FIRST_USABLE_CHOICE_REASON, routerFailure: { code: "TIME_LIMIT", detail: "answering" } });
     expect(nodeFallbackPick([], [])).toBeNull();
   });
 
   it("no fallback only when nothing is usable", async () => {
     const everything = ["claude_agent_sdk/sonnet", "autobyteus/deepseek-chat", "codex_app_server/gpt-sol"];
-    await expect(chooserOf({ exhausted: everything }).chooser.choose(request, deadline)).resolves.toEqual({ kind: "no_fallback", routerFailure: null });
+    await expect(chooserOf({ blocked: everything }).chooser.choose(request, deadline)).resolves.toMatchObject({ kind: "no_fallback", blockedNow: expect.any(Array), routerFailure: null });
   });
 
   it("fallbackLaunch: the delegation's layers; the node fallback only when asked (the inherited launch can't run)", async () => {
@@ -143,7 +146,7 @@ describe("FallbackChooser (DS-003, REQ-004)", () => {
     it("nothing else usable: null", async () => {
       await expect(chooserOf().chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
         .resolves.toMatchObject({ launch: { llmConfig: {}, runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" } });
-      await expect(chooserOf({ exhausted: ["codex_app_server/gpt-sol", "claude_agent_sdk/sonnet"] }).chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
+      await expect(chooserOf({ blocked: ["codex_app_server/gpt-sol", "claude_agent_sdk/sonnet"] }).chooser.fallbackLaunch("operator", true, { runtimeKind: "autobyteus", llmModelIdentifier: "deepseek-chat" }))
         .resolves.toBeNull();
     });
   });

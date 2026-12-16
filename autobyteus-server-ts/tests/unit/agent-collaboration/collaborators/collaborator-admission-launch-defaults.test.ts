@@ -1,4 +1,3 @@
-import { configureRuntimeExhaustion } from "../../../../src/launch-preferences/launch-fallback-ports.js";
 import type { ChosenRuntimesReader } from "../../../../src/agent-collaboration/runtime-choice/runtime-choice-check.js";
 import { NO_MODEL_ROUTING } from "../../../../src/model-routing/domain/model-routing-types.js";
 import { describe, expect, it, vi } from "vitest";
@@ -127,9 +126,7 @@ describe("explicit runtime_model turns routing off for the whole delegation", ()
         models: [{ id: "review", name: "Review", ...(blocked ? { blocked: { by: "Weekly", until: "2026-12-14T09:00:00Z" } } : {}) }] }] },
     }];
     const { admission } = setup(true, { openDelegation }, { read });
-    const isExhausted = vi.fn(() => ({ until: "2027-01-01T00:00:00Z" }));
-    const binding = configureRuntimeExhaustion({ isExhausted });
-    try {
+    {
       const target = await admission.catalogChoiceTarget(port(), address);
       expect(target?.members.map(m => [m.name, m.coordinator, m.configured?.model])).toEqual([
         ["solution_designer", true, undefined], [name, false, "sol-6.1"], ["code_reviewer", false, "sol-6.1"],
@@ -153,9 +150,8 @@ describe("explicit runtime_model turns routing off for the whole delegation", ()
       expect(agent?.source).toMatchObject({ launchSource: { origin: "delegator" }, launchConfiguration: { llmConfig: request.settings } });
       blocked = true;
       for (const resolve of [catalog, snapshot]) await expect(resolve()).rejects.toThrow(/members\[implementation_engineer\].model: .*blocked until 2026-12-14 09:00 UTC/);
-      expect(isExhausted).not.toHaveBeenCalled();
       expect(openDelegation).not.toHaveBeenCalled();
-    } finally { binding.close(); }
+    }
   });
 });
 

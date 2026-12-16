@@ -16,7 +16,7 @@ const roots: string[] = [];
 afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => { resetRootRunPackageReadinessIndex(root); return fs.rm(root, { recursive: true, force: true }); }));
 });
-const routed = { origin: "model_router" as const, fallbacks: [], choiceReason: "Reviews need care.", taskKind: "review" };
+const routed = { origin: "model_router" as const, fallbacks: [], choiceReason: "Reviews need care." };
 
 describe("PeerStartedRunLaunches (node B)", () => {
   it("an agent run's own launch and a team's members' launches, from their own files; a changed launch reads changed", async () => {

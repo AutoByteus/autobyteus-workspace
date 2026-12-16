@@ -1,0 +1,14 @@
+API-06 after D-26 68e3808e98. Same clean profile and process limits as API-06-arm64.log.
+Inside isolated clone: bash autobyteus-ios/scripts/prepare-demo-web.sh --build
+The demo answers all 282 compiled operations (handled or listed as unreachable).
+Demo web assets written to <clone>/autobyteus-web/dist-mobile-demo/public
+Demo web content copied to <clone>/autobyteus-ios/DemoWeb ( 13M).
+diff -qr autobyteus-ios/DemoWeb autobyteus-web/dist-mobile-demo/public (exit 0; identical)
+In worktree: pnpm -C autobyteus-server-ts typecheck (exit 0)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 11.7s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 36.0s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+check:test-catalog: 3656 test files in 65 groups, 718 folder lines; OK
+secret gate: scanning 7 commit(s) in 7c8f83a6be..HEAD
+secret gate: PASS (no secrets found)

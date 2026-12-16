@@ -171,7 +171,8 @@ export type ModelRoutingSettingsWriter = Readonly<{ updateSetting(key: string, v
 
 export type ModelRoutingSettingsDependencies = Readonly<{
   writer: ModelRoutingSettingsWriter;
-  cancelRequests(reason: string): void;
+  cancelRequests(code: "TURNED_OFF" | "ROUTER_CHANGED", reason: string): void;
+  routerLaunchChanged(launch: ModelRouterLaunch): Promise<void>;
   /** The check every agent launch passes (model offered, settings valid for the model; autobyteus-313 REQ-002). */
   validator: Pick<RunModelSelectionValidator, "validate">;
   /** The Model Router agent's workspace, where its run's model catalog is read. */
@@ -196,7 +197,7 @@ export class ModelRoutingSettings {
 
   setEnabled(enabled: boolean): void {
     this.write(MODEL_ROUTING_ENABLED_SETTING_KEY, String(enabled));
-    if (!enabled) this.dependencies.cancelRequests("Model Routing was turned off");
+    if (!enabled) this.dependencies.cancelRequests("TURNED_OFF", "Model Routing was turned off");
   }
 
   setTimeLimit(minutes: number): void {
@@ -229,7 +230,14 @@ export class ModelRoutingSettings {
     this.write(MODEL_ROUTER_LLM_CONFIG_SETTING_KEY, isPlainObject(settings) && Object.keys(settings).length ? JSON.stringify(settings) : "");
     const current = readModelRouterLaunch();
     if (previous && (!current || !sameRouterLaunch(previous, current))) {
-      this.dependencies.cancelRequests("the Model Router was replaced");
+      this.dependencies.cancelRequests("ROUTER_CHANGED", "the Model Router was replaced");
+      if (current) {
+        try {
+          await this.dependencies.routerLaunchChanged(current);
+        } catch (error) {
+          console.warn("Model Routing: launch saved; the next request will retry switching the router", error);
+        }
+      }
     }
   }
 

@@ -1,3 +1,5 @@
+import type { AgentRunEvent } from "../../../src/agent-execution/domain/agent-run-event.js";
+import { turnFailedEvent } from "../../../src/agent-execution/domain/turn-failure-payload.js";
 import { expect } from "vitest";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
 import type { RuntimeRequest } from "../../../src/model-routing/domain/runtime-request.js";
@@ -42,13 +44,14 @@ export const routingRequest = (): RoutingRequest => ({
 
 /** Valid choices for `routingRequest()`. */
 export const validChoices = () => [
-  { agent: "/set/implementation_engineer", settings: { effort: "high" }, runtime: "codex_app_server", model: "gpt-sol", taskKind: "implementation", reason: "Codex is strongest at code here." },
-  { agent: "/set/code_reviewer", settings: {}, runtime: "claude_agent_sdk", model: "sonnet", taskKind: "Code Review", reason: "Sonnet reviews with a long context." },
+  { agent: "/set/implementation_engineer", settings: { effort: "high" }, runtime: "codex_app_server", model: "gpt-sol", reason: "Codex is strongest at code here." },
+  { agent: "/set/code_reviewer", settings: {}, runtime: "claude_agent_sdk", model: "sonnet", reason: "Sonnet reviews with a long context." },
 ];
 
 export const startRequest = (): RuntimeRequest => {
   const { work, target, agents, covered, workspaceRootPath } = routingRequest();
   return {
+    subject: { kind: "start", taskKey: work.task!.taskKey, taskTitle: work.task!.title, target: target.name },
     agents: agents.map(({ skipped, requiredRuntime, ...agent }) => ({
       ...agent, mustStayOn: requiredRuntime, why: { kind: "no_usable_default", skipped },
     })),
@@ -59,9 +62,7 @@ export const startRequest = (): RuntimeRequest => {
 };
 
 export const testSessions = () => {
-  let n = 0;
   return new ModelRoutingSessions({
-    newRequestId: () => `req_${++n}`,
     validator: { validate: async ({ selection }) => ({ kind: "valid", selection: { ...selection, llmConfig: selection.llmConfig as Record<string, unknown> }, continuation: "hand_over" }) },
   });
 };
@@ -77,6 +78,29 @@ export const expectRequestProcedure = (notice: string) => {
   expect(lead).toMatch(/Use \{\} only if the focused report shows no settings.*propose_runtime_and_model.*Answer within .*\.$/);
 };
 
-export const requestFacts: Pick<ModelRouterDependencies, "exhaustion"> = {
-  exhaustion: { isExhausted: () => null },
+export const requestFacts = {
+  get newRequestId() {
+    let n = 0;
+    return () => `req_${++n}`;
+  },
+  requests: { append: async () => {}, latestCounting: async () => null },
+} satisfies Pick<ModelRouterDependencies, "requests" | "newRequestId">;
+
+/** Events from the synthetic router run, independent of the posted input's lifecycle. */
+export const routerEvents = () => {
+  const listeners = new Set<(event: AgentRunEvent) => void>();
+  return {
+    subscribeToEvents(listener: (event: AgentRunEvent) => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    failTurn(turnId: string, message: string) {
+      const event = turnFailedEvent("router_run_1", {
+        turn_id: turnId, code: "PROVIDER_ERROR", message, error_kind: null,
+        runtime_kind: "autobyteus", llm_model_identifier: "deepseek-chat",
+      });
+      listeners.forEach(listener => listener(event));
+    },
+    subscribers: () => listeners.size,
+  };
 };

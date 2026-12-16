@@ -36,10 +36,6 @@ const turnFailureMessages = {
   'turnFailure.picker.submit': 'Switch and continue',
   'turnFailure.picker.submitting': 'Switching…',
   'turnFailure.picker.groupAria': 'Models by runtime',
-  'turnFailure.picker.asking': 'Asking the Model Router…',
-  'turnFailure.picker.routerReason': 'Proposed by the Model Router: {{reason}}',
-  'turnFailure.picker.routerProposed': 'Proposed by the Model Router.',
-  'turnFailure.picker.routerNoAnswer': 'The Model Router didn’t answer.',
 
   // The continue notice row (REQ-005, REQ-006): the product's notice row; label and text
   'turnFailure.switchNotice.change': 'Switched from {{from}} to {{to}}.',
@@ -52,6 +48,9 @@ const turnFailureMessages = {
   'turnFailure.switchNotice.thinking': 'thinking {{value}}',
   'turnFailure.notice.showFullMessage': 'Show the full message',
   'turnFailure.notice.label': 'Continued after an error',
+  "turnFailure.router.asking": "Router is choosing a model…",
+  "turnFailure.router.suggests": "Router suggests",
+  "turnFailure.router.failed": "Router failed: {{reason}}",
 } as const satisfies TranslationCatalog;
 
 export default turnFailureMessages;

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ModelInfo } from "autobyteus-ts/llm/models.js";
 import { LLMProvider } from "autobyteus-ts/llm/providers.js";
 import {
-  AVAILABLE_AGENT_RUNTIMES_STEP_CAPS, AvailableAgentRuntimesService, type AvailableAgentRuntimesStepCaps, type AvailableAgentRuntimesServiceDependencies,
+  AVAILABLE_AGENT_RUNTIMES_STEP_CAPS, AvailableAgentRuntimesService, type AvailableAgentRuntimesStepCaps,
 } from "../../../src/available-agent-runtimes/available-agent-runtimes-service.js";
 import { AgentRuntimeSignInReader, type SignInReading } from "../../../src/runtime-management/agent-runtimes/agent-runtime-sign-in-reader.js";
 import type { AgentRuntimeStrategy } from "../../../src/runtime-management/agent-runtimes/agent-runtime-strategy.js";
@@ -115,7 +115,6 @@ const PROVIDER_READINGS: Record<string, ProviderUsageReading> = {
 };
 
 type ServiceOptions = Readonly<{
-  exhaustion?: AvailableAgentRuntimesServiceDependencies["exhaustion"];
   strategies?: AgentRuntimeStrategy[];
   catalog?: (kind: string, options: { deadline?: ReadDeadline }) => Promise<ModelInfo[]>;
   reload?: (providerId: string) => Promise<LocalProviderModelCatalogSnapshot>;
@@ -144,7 +143,6 @@ const service = (options: ServiceOptions = {}) => {
       readerFor: (id) => (PROVIDER_READINGS[id] ? { read: providerReader } : null),
     },
     homeDirectory: "/home/test",
-    exhaustion: options.exhaustion,
     stepCaps: options.stepCaps,
   });
 };
@@ -166,25 +164,6 @@ describe("AvailableAgentRuntimesService", () => {
       .toEqual([{ id: "grok-4.7", name: "Grok 4.7", contextTokens: 256_000 }]);
     expect(autobyteus(report.agentRuntimes as unknown[]).providers.map((provider) => provider.provider))
       .toEqual(["Anthropic", "DeepSeek", "Kimi", "Ollama", "OpenAI"]);
-  });
-
-  it("V52: reports remembered limits on their own or beside reader blocks, including focused and provider models", async () => {
-    const exhausted = { until: "2026-10-31T18:00:00.000Z" };
-    const held = new Set(["antigravity_cli/gemini-3.8-flash-high", "codex_app_server/gpt-5.6", "autobyteus/gpt-6"]);
-    const node = service({ exhaustion: { isExhausted: (runtime, id) => held.has(`${runtime}/${id}`) ? exhausted : null } });
-    const entries = (await node.read()).agentRuntimes as unknown[];
-    expect(external(entries, "antigravity_cli")!.models).toContainEqual({
-      id: "gemini-3.8-flash-high", name: "Gemini 3.8 Flash (High)", exhausted,
-    });
-    expect(external(entries, "codex_app_server")!.models).toContainEqual({
-      id: "gpt-5.6", name: "GPT-5.6", contextTokens: 400_000, exhausted,
-      blocked: { until: "2026-10-30T19:57:53.000Z", by: "Weekly" },
-    });
-    expect(autobyteus(entries).providers.find(p => p.provider === "OpenAI")?.models)
-      .toEqual([{ id: "gpt-6", name: "GPT-6", exhausted }]);
-    const focused = await node.readOne("antigravity_cli");
-    expect(external(focused!.report.agentRuntimes as unknown[], "antigravity_cli")!.models)
-      .toContainEqual(expect.objectContaining({ id: "gemini-3.8-flash-high", exhausted, settings: expect.any(Array) }));
   });
 
   it("leaves out a runtime that is not installed or signed out (AC-001)", async () => {

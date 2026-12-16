@@ -11,8 +11,6 @@ export type RouterChoice = Readonly<{
   llmModelIdentifier: string;
   /** The checked settings, as the model's schema normalized them; `{}` when it has none. */
   llmConfig: LaunchSettings;
-  /** The router's short free-text label, trimmed, 1–40 characters. */
-  taskKind: string;
   /** One sentence. */
   reason: string;
 }>;

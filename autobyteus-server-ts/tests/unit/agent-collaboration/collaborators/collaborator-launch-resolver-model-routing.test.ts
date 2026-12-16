@@ -45,7 +45,7 @@ const router = (options: { notActiveReason?: string | null; outcome?: ModelRouti
       if (options.notActiveReason) return { kind: "not_active", reason: options.notActiveReason };
       return options.outcome ?? { kind: "chosen", choices: request.agents.map((asked) => ({
         address: asked.address, runtimeKind: asked.requiredRuntime ?? "codex_app_server", llmModelIdentifier: "gpt-sol",
-        llmConfig: { effort: "high" }, taskKind: "implementation", reason: "Codex has limit left.",
+        llmConfig: { effort: "high" }, reason: "Codex has limit left.",
       })) };
     }),
   };
@@ -65,10 +65,9 @@ const resolverWith = (port: { openDelegation(): Promise<DelegationRouting | null
 describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () => {
   it("AC-001: the member with a usable default runs on it; the router is asked once for the others; notes name its choices", async () => {
     const { port, requests } = router();
-    const { plans: [plan], modelRoutingOn } = await resolverWith(port).resolve([team({
+    const { plans: [plan] } = await resolverWith(port).resolve([team({
       solution_designer: cfg("claude_agent_sdk", "sonnet"), implementation_engineer: null, code_reviewer: null,
     })], inherited, WORK, null);
-    expect(modelRoutingOn).toBe(true);
     expect(requests).toHaveLength(1);
     expect(requests[0]).toMatchObject({
       work: WORK, target: { kind: "agent_team", name: "Software Engineering Team" },
@@ -82,10 +81,10 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
       ["/set/code_reviewer", "codex_app_server", "model_router"],
     ]);
     expect(plan!.members[1]).toMatchObject({ followsTeam: false, launchConfiguration: { llmConfig: { effort: "high" }, workspaceRootPath: "/work", autoExecuteTools: true },
-      launchSource: { choiceReason: "Codex has limit left.", taskKind: "implementation" } });
+      launchSource: { choiceReason: "Codex has limit left." } });
     expect(entryPlanLaunchNotes(plan!)).toEqual([
-      "implementation_engineer: runs on Codex App Server / gpt-sol, chosen by the Model Router (implementation): Codex has limit left.",
-      "code_reviewer: runs on Codex App Server / gpt-sol, chosen by the Model Router (implementation): Codex has limit left.",
+      "implementation_engineer: runs on Codex App Server / gpt-sol, chosen by the Model Router: Codex has limit left.",
+      "code_reviewer: runs on Codex App Server / gpt-sol, chosen by the Model Router: Codex has limit left.",
     ]);
   });
 
@@ -103,9 +102,8 @@ describe("CollaboratorLaunchResolver with Model Routing on (autobyteus-32)", () 
   });
 
   it("AC-002 / DEC-022: with Model Routing off a blocked default is used as today; nothing is routed", async () => {
-    const { plans: [plan], modelRoutingOn } = await resolverWith({ openDelegation: async () => null })
+    const { plans: [plan] } = await resolverWith({ openDelegation: async () => null })
       .resolve([agent(cfg("codex_app_server", "gpt-sol"))], inherited, WORK, null);
-    expect(modelRoutingOn).toBe(false);
     expect(plan).toMatchObject({ launchConfiguration: { runtimeKind: "codex_app_server" }, launchSource: { origin: "agent_default", fallbacks: [] } });
   });
 

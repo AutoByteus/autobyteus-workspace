@@ -8,8 +8,7 @@ import type { FallbackLaunchPort } from "../../launch-preferences/launch-fallbac
 import { effectiveMemberLaunchSource } from "../../agent-collaboration/domain/launch-configuration-source.js";
 import type { RemoteAgentLaunch } from "../../agent-collaboration/execution/remote/remote-run-channel.js";
 import type { TaskExecutionSource } from "../../run-history/domain/run-execution-tree-shared-records.js";
-import { decisionRecordsOf, type DelegationWork } from "../../model-routing/domain/model-routing-types.js";
-import type { PeerStartedRunDecisions } from "./peer-started-run-decisions.js";
+import { type DelegationWork } from "../../model-routing/domain/model-routing-types.js";
 import type { CollaboratorRootPort } from "../../agent-collaboration/collaborators/collaborator-root-port.js";
 import type { DelegatedRunStarter } from "../../agent-collaboration/execution/delegation/delegated-run-starter.js";
 import type { DelegatedRunHandler, PeerHandlerRefusal } from "../channel/peer-gateway.js";
@@ -53,8 +52,6 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
     /** Creates the run, as for a local delegation (autobyteus-461). */
     starter: Pick<DelegatedRunStarter, "startAgent">;
     teams: Pick<RemoteTeamRunStarter, "start">;
-    /** Decision records of a copy resolved while Model Routing is on, written when its work packet arrives. */
-    decisions: Pick<PeerStartedRunDecisions, "hold">;
     /** This node's history pick for an agent a refused start needs a launch for (autobyteus-771 SR-010: the card's preselection). */
     suggestions: Pick<FallbackLaunchPort, "fallbackLaunch">;
   }>) {}
@@ -109,24 +106,15 @@ export class RemoteDelegationReceiver implements DelegatedRunHandler {
       delegatorAgentRunId: request.delegator.agentRunId,
     };
     const launches = launchesOf(request.address, source);
-    // B records the copies it resolved (with the delegating node's name, and no run of its own to open) when the work arrives.
-    const hold = (runId: string) => {
-      if (resolved.routingDecision) this.dependencies.decisions.hold(runId, decisionRecordsOf(resolved.routingDecision, {
-        recordedAt: new Date().toISOString(), task: work.task, delegatingRunId: null,
-        delegatingAgentName: null, fromNode: from.name,
-      }));
-    };
     if (source.kind === "agent_team") {
       const started = await this.dependencies.teams.start({ source, address: assertAgentTeamAddress(request.address), name: resolved.name, delegatedFrom });
       if (!started.accepted) return started;
-      hold(started.teamRunId);
       return Object.freeze({ ...started, launches });
     }
     // The node catalog port's `defaults_only` base always gives the workspace.
     if (!source.launchConfiguration.workspaceRootPath) throw new Error(`The resolved launch at ${request.address} has no workspace.`);
     try {
       const { agentRunId } = await this.dependencies.starter.startAgent({ source, address: assertAgentTeamAddress(request.address), delegatedFrom });
-      hold(agentRunId);
       return Object.freeze({ accepted: true as const, kind: "agent" as const, agentRunId, launches });
     } catch (error) {
       return refuse(REMOTE_REFUSAL.AGENT_CANNOT_RUN, error instanceof Error ? error.message : String(error), { kind: "agent", name: resolved.name });

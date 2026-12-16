@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { PeerStartedRunDecisions } from "../../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import { RemoteMessageReceiver, type RemoteRootDirectory } from "../../../../src/remote-collaboration/inbound/remote-message-receiver.js";
 import type { DeliverRemoteMessageRequest } from "../../../../src/remote-collaboration/domain/remote-requests.js";
 import type { StoredRemoteLinkCheck } from "../../../../src/agent-collaboration/execution/remote/remote-run-links.js";
@@ -40,7 +39,7 @@ const setup = (stored: StoredRemoteLinkCheck = "proceed") => {
   const closed = { openedBy: vi.fn(async () => undefined) };
   // autobyteus-587: every file a request names is complete here (`verify`), unless a test says otherwise.
   const receivedFiles = { verify: vi.fn(async () => ({ ok: true as const })) as ReturnType<typeof vi.fn> };
-  return { receiver: new RemoteMessageReceiver(directory, titles, new PeerStartedRunDecisions(), running, closed, receivedFiles as never),
+  return { receiver: new RemoteMessageReceiver(directory, titles, running, closed, receivedFiles as never),
     directory, roots, titles, running, liveRoot, closed, receivedFiles };
 };
 

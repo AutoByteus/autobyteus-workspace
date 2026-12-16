@@ -168,6 +168,11 @@ export class AgentRunService {
     return this.terminateAgentRunAsOwner(runId);
   }
 
+  /** The run owner has stopped it and requests a standard in-place switch. */
+  switchRuntimeInPlaceAsOwner(input: Parameters<StandaloneAgentRunLifecycleService["switchRuntimeInPlace"]>[0]) {
+    return this.lifecycleService.switchRuntimeInPlace(input);
+  }
+
   /**
    * The owner's Stop (autobyteus-80): stops the run here, without routing, and records it. Called by the run's owner
    * only: the application's execution scope, which the app's host reaches (the routed Stop above ends here too).

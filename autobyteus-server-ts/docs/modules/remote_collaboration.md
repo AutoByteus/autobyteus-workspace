@@ -419,7 +419,7 @@ a start with `needsLaunch`, the person chooses the launches on the delegating no
 - **The other node decides whether it may.** Its resolver applies its own layers (the agent's and Team's defaults,
   then its router when Model Routing is effectively on there). With auto-approve off there, a target its defaults do
   not cover is `CollaboratorNeedsLaunchError` (before the generic `CollaboratorAddError` mapping), answered as
-  `AGENT_NEEDS_LAUNCH` with the router's proposal as `suggestion`; no decision record is written for a proposal only.
+  `AGENT_NEEDS_LAUNCH` with the router's proposal as `suggestion`; only the handling node logs the router request, not the later choice.
   With auto-approve on, a valid router choice starts the run at once. If routing fails
   and the peer still needs a launch, the person gets the card.
 - **Held, not refused.** `TaskDelegation.toPeerRun` returns the refusal with `launchNeeded`; `RemoteDelegation` holds

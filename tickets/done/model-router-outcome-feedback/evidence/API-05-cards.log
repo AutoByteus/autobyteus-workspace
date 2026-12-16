@@ -1,0 +1,43 @@
+API-05 macOS deeecc976c Studio + production /mobile, desktop Nuxt dev; private local test host, scripted providers, fresh Chromium contexts 412x915 touch and desktop. clean as API-01-live.log, capped flags as API-06-fresh.log.
+pnpm -C autobyteus-web build:mobile-web
+The /mobile build holds no demo code.
+Mobile web assets written to /Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-web/dist-mobile/public
+node autobyteus-web/tests/e2e/agent-runs/turn-failure-desktop-probe.mjs --settings=proposal --output-dir=<private>/<id>
+sw1 c9fb71d829 tests, sw2 f62fbeabab adds exact request variables and client timestamps. Array order desktop, phone. Count pairs [SwitchProposal queries, SWITCH_PROPOSAL_UPDATED frames].
+sw1
+{
+  "result": "Fail",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 504 (Outdated Optimize Dep)",
+    "console: TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:63742/_nuxt/pages/workspace.vue",
+    "console: [nuxt] error caught during app initialization H3Error: Failed to fetch dynamically imported module: http://127.0.0.1:63742/_nuxt/pages/workspace.vue",
+    "phone: [icons] not in the local bundle: heroicons:sparkles-solid",
+    "console: [icons] not in the local bundle: heroicons:sparkles-solid"
+  ]
+}
+SW-proposal {"result":"Pass","id":"proofreader_60e1449ffe774b72acfe3a4c00e2a444","initial":["Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue","Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue"],"ready":["Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue","Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue"],"applied":"high","receipt":{"before":[[2,1],[1,1]],"after":[[2,2],[1,2]]}}
+SW-proposal-team {"result":"Fail","error":"event without polling 0","details":{"before":[[3,2],[2,3]],"after":[[4,3],[3,4]]}}
+SW-proposal-org {"result":"Pass","kind":"org","id":"editororg_f2a1266961204fdd891ed7fee90e40a5","receipt":{"before":[[5,3],[4,5]],"after":[[5,4],[4,6]]},"selected":"Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue"}
+SW-failed-router {"result":"Pass","id":"proofreaderfailed_b602e25376c34b91bf11d664f4296963","before":[[6,5],[5,7]],"after":[[6,6],[5,8]],"code":"TURN_FAILED"}
+sw2
+{
+  "result": "Fail",
+  "cleanup": {
+    "frontendExited": true,
+    "serversLeft": 0,
+    "rootRemoved": true
+  },
+  "errors": [
+    "phone: [icons] not in the local bundle: heroicons:sparkles-solid",
+    "console: [icons] not in the local bundle: heroicons:sparkles-solid"
+  ]
+}
+SW-proposal {"result":"Pass","id":"proofreader_5f62275ceeb74c5cb6e1739a4e81cb08","initial":["Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Medium Cancel Switch and continue","Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort medium Cancel Switch and continue"],"ready":["Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue","Runtime Codex App Server Model GPT E2E (default reasoning: medium) Suggested Thinking Use the model settings below to control thinking. Reasoning Effort high Cancel Switch and continue"],"applied":"high","receipt":{"before":[[2,1],[1,1]],"after":[[2,2],[1,2]]}}
+SW-proposal-team {"result":"Fail","error":"one snapshot on late open, then events without polling","details":{"before":[[3,2],[3,3]],"beforePicker":[[4,3],[4,4]],"after":[[4,3],[4,4]],"releasedAt":1797444913366,"snapshots":[[{"at":1797444912999,"root":{"kind":"agent_team","runId":"reviewteam_e016d6249fee40b88e350b9bfef3e1d8"},"agentRunId":"editorteam_58a9a13cb77c4c78b9d345cf203c8c32","turnId":"27d86fef-c389-4b58-a20f-320797f54925"},{"at":1797444913451,"root":{"kind":"agent_team","runId":"reviewteam_e016d6249fee40b88e350b9bfef3e1d8"},"agentRunId":"editorteam_58a9a13cb77c4c78b9d345cf203c8c32","turnId":"27d86fef-c389-4b58-a20f-320797f54925"}],[{"at":1797444911129,"root":{"kind":"agent_team","runId":"reviewteam_e016d6249fee40b88e350b9bfef3e1d8"},"agentRunId":"editorteam_58a9a13cb77c4c78b9d345cf203c8c32","turnId":"27d86fef-c389-4b58-a20f-320797f54925"},{"at":1797444911795,"root":{"kind":"agent_team","runId":"reviewteam_e016d6249fee40b88e350b9bfef3e1d8"},"agentRunId":"editorteam_58a9a13cb77c4c78b9d345cf203c8c32","turnId":"27d86fef-c389-4b58-a20f-320797f54925"},{"at":1797444913449,"root":{"kind":"agent_team","runId":"reviewteam_e016d6249fee40b88e350b9bfef3e1d8"},"agentRunId":"editorteam_58a9a13cb77c4c78b9d345cf203c8c32","turnId":"27d86fef-c389-4b58-a20f-320797f54925"}]],"events":[[1797444913452],[1797444913450]]}}
+SW-proposal-org {"result":"Pass","kind":"org","id":"editororg_bacee0edccd84d00a86d7ae582b6a61e","receipt":{"before":[[5,3],[5,5]],"beforePicker":[[5,4],[5,6]],"after":[[5,4],[5,6]],"releasedAt":1797444916518,"snapshots":[[{"at":1797444916502,"root":{"kind":"agent_org","runId":"editorial_d38eae57cf2545e1a2c96fcd665bd302"},"agentRunId":"editororg_bacee0edccd84d00a86d7ae582b6a61e","turnId":"b8258412-d380-4582-ab48-e127e4a23e60"}],[{"at":1797444914633,"root":{"kind":"agent_org","runId":"editorial_d38eae57cf2545e1a2c96fcd665bd302"},"agentRunId":"editororg_bacee0edccd84d00a86d7ae582b6a61e","turnId":"b8258412-d380-4582-ab48-e127e4a23e60"}]],"events":[[1797444916626],[1797444916625]]},"selected":"Model GPT E2E (default reasoning: medium) Codex App Server Suggested Thinking Low Cancel Switch and continue"}
+SW-failed-router {"result":"Pass","id":"proofreaderfailed_c7054f55717f4a528d17f51fb94aec58","before":[[6,5],[6,7]],"after":[[6,6],[6,8]],"code":"TURN_FAILED"}

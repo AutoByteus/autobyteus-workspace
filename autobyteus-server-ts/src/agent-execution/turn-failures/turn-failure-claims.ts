@@ -28,6 +28,13 @@ export type TurnFailureRecords = Readonly<{
  * One instance serves the process: the continuation and Model Routing's listener receive it.
  */
 export class TurnFailureClaims {
+  private readonly continuedListeners = new Set<(runId: string, turnId: string) => void>();
+
+  onContinued(listener: (runId: string, turnId: string) => void): () => void {
+    this.continuedListeners.add(listener);
+    return () => { this.continuedListeners.delete(listener); };
+  }
+
   private readonly claims = new Map<string, string>();
   private readonly continued = new Map<string, Set<string>>();
 
@@ -68,7 +75,8 @@ export class TurnFailureClaims {
   async openFailureOf(runId: string): Promise<TurnFailureRecord | null> {
     await this.records.whenPersisted(runId);
     const memoryDir = this.records.memoryDirOf(runId);
-    return memoryDir ? openTurnFailureOf(memoryDir) : null;
+    const open = memoryDir ? openTurnFailureOf(memoryDir) : null;
+    return open && !this.continued.get(runId)?.has(open.turnId) ? open : null;
   }
 
   /**
@@ -91,6 +99,7 @@ export class TurnFailureClaims {
     turns.add(turnId);
     this.continued.set(runId, turns);
     this.release(runId, turnId);
+    for (const listener of this.continuedListeners) listener(runId, turnId);
   }
 
   /** Gives the claim back (a refusal, a post that was not accepted, nothing usable to switch to). */

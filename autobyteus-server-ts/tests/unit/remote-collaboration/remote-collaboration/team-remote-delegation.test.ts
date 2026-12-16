@@ -4,7 +4,6 @@ import { teamMembershipTestCollaborators } from "../../../helpers/team-membershi
 import { DelegatedRunStarter } from "../../../../src/agent-collaboration/execution/delegation/delegated-run-starter.js";
 import { peerCallerOf } from "../../../helpers/peer-caller.js";
 import fs from "node:fs/promises";
-import { PeerStartedRunDecisions } from "../../../../src/remote-collaboration/inbound/peer-started-run-decisions.js";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -157,7 +156,7 @@ const buildNodeA = async (network: Network, memoryDir?: string, metadata = new M
       storedLinkCheck: async (root, query) => root.kind === "agent" ? manager.storedRemoteLinkCheck(root.runId, query) : "not_found",
       standalone: (runId) => manager.resolveRoot(runId), team: async () => null, org: async () => null,
       runAgents: () => manager.runAgents, liveRoot: () => null,
-    }, { recordFirstMessage: async () => undefined }, new PeerStartedRunDecisions(), { rootOf: () => null, teamCoordinatorOf: () => null },
+    }, { recordFirstMessage: async () => undefined }, { rootOf: () => null, teamCoordinatorOf: () => null },
     { openedBy: async () => undefined }, peerFiles.receivedFiles),
     runningAgents: {} as never, runViews: {} as never, delegatedRunStates: {} as never, peerRunMembers: {} as never,
   }));
@@ -295,14 +294,13 @@ const buildNodeB = async (network: Network, memoryDir?: string, state: RuntimeSt
   network.set(B_ID, new PeerGateway({
     ownNodeId: async () => B_ID, peers: peerDirectory(B_PEERS), receivedFiles: peerFiles.receivedFiles,
     delegatedRuns: new RemoteDelegationReceiver({ suggestions: { fallbackLaunch: async () => null }, admission: () => admission, catalogPort,
-      ...((starter) => ({ starter, teams: new RemoteTeamRunStarter({ starter }) }))(new DelegatedRunStarter({ agentRuns: { prepareAgentRun: vi.fn(async () => { throw new Error("not an Agent"); }) }, teamRuns })),
-      decisions: new PeerStartedRunDecisions() }),
+      ...((starter) => ({ starter, teams: new RemoteTeamRunStarter({ starter }) }))(new DelegatedRunStarter({ agentRuns: { prepareAgentRun: vi.fn(async () => { throw new Error("not an Agent"); }) }, teamRuns })) }),
     availableAgentRuntimes: { list: vi.fn() }, availableAgents: new RemoteCatalogLister({ policy: () => admission.policy, catalogPort }),
     messages: new RemoteMessageReceiver({
       storedLinkCheck: async (root, query) => root.kind === "agent_team" ? teamRuns.storedRemoteLinkCheck(root.runId, query) : "not_found",
       standalone: async () => null, team: (teamRunId) => teamRuns.resolveManagedTeamRun(teamRunId), org: async () => null,
       runAgents: () => teamRuns.runAgents, liveRoot: () => null,
-    }, { recordFirstMessage: (root, content) => root.kind === "agent_team" ? teamRuns.recordRunTitle(root.runId, content) : Promise.resolve() }, new PeerStartedRunDecisions(),
+    }, { recordFirstMessage: (root, content) => root.kind === "agent_team" ? teamRuns.recordRunTitle(root.runId, content) : Promise.resolve() },
     { rootOf: () => null, teamCoordinatorOf: () => null }, closed, peerFiles.receivedFiles),
     runningAgents: {} as never, runViews: {} as never,
     // autobyteus-591 DN-2: A's state of the Team it started here: recorded, then the Team's closure Stop.

@@ -1,0 +1,37 @@
+env -i (as in API-01-live.log) pnpm -C autobyteus-web icons:check
+
+> autobyteus@1.5.18-beta.4 icons:check /Users/normy/autobyteus_org/autobyteus-worktrees/model-router-outcome-feedback/autobyteus-web
+> node scripts/build-icon-bundle.mjs --check
+
+[icons] assets/icons/phone-icon-bundle.json is not what the source needs: run `pnpm icons:build`.
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
+autobyteus-web/assets/icons/phone-icon-bundle.json
+diff --git a/autobyteus-web/components/conversation/TurnFailureRouterLine.vue b/autobyteus-web/components/conversation/TurnFailureRouterLine.vue
++      <Icon :icon="asking ? 'heroicons:arrow-path' : failure ? 'heroicons:exclamation-triangle-solid' : 'heroicons:sparkles-solid'"
+{
+  missing: [ 'heroicons:minus-circle-solid', 'heroicons:sparkles-solid' ],
+  unused: []
+}
+Set difference: buildBundle().bundle from scripts/build-icon-bundle.mjs vs tracked JSON, icons + aliases. Direct probe below:
+clean NUXT_TEST=true pnpm -C autobyteus-web exec vitest run scripts/__tests__/build-release/buildIconBundle.spec.ts --maxWorkers=1 --no-watch -t "has every icon name"
+AssertionError: expected [ 'heroicons:sparkles-solid', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "heroicons:sparkles-solid",
++   "heroicons:minus-circle-solid",
++ ]
+
+ ❯ scripts/__tests__/build-release/buildIconBundle.spec.ts:19:24
+     17|   it('has every icon name the source holds', () => {
+
+iconcheck | has every icon name
+   × the local icon bundle > has every icon name the source holds 220ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  19:14:40
+   Duration  652ms (transform 51ms, setup 127ms, collect 56ms, tests 221ms, environment 0ms, prepare 62ms)

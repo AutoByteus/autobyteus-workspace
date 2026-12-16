@@ -35,7 +35,7 @@ const sources = (suggested: ApplicationAgentModelChoice | null = null) => {
     readWithSettings: vi.fn(async () => reportSatisfiesTheRule(report) as AvailableAgentRuntimesReport),
     readRuntime: vi.fn(async (kind: string) => (kind === "codex_app_server" ? codex : null)),
   };
-  const all: ConversationSwitchSources = { runtimes, proposals: { proposalFor }, switchRecorder: { record: vi.fn() } };
+  const all: ConversationSwitchSources = { runtimes, proposals: { proposalFor } };
   return { proposalFor, runtimes, options: new ConversationSwitchOptions(all) };
 };
 const FAILED = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-a" };

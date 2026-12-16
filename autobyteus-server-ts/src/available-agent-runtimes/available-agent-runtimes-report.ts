@@ -21,8 +21,6 @@ export type AvailableModel = Readonly<{
   settings?: Readonly<ReturnType<typeof modelSettingsView>>;
   /** A limit reported by the runtime or provider itself. */
   blocked?: ModelBlock;
-  /** A usage limit remembered from a failed turn on this node, independently of the reader. */
-  exhausted?: Readonly<{ until: string }>;
 }>;
 
 export type ExternalAgentRuntimeKindName = "codex_app_server" | "claude_agent_sdk" | "antigravity_cli" | "grok_build" | "deepseek_harness";

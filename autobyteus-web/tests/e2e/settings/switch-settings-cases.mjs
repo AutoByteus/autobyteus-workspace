@@ -13,7 +13,7 @@ const codex = /gpt[- ]e2e/i;
 
 export async function runSwitchSettings({
   settings, provider, runCase, gql, baseUrl, frontendUrl, workspaceDir, chromium, executablePath,
-  page, shot, assert, waitFor, setCodex, turnsOf, note, restart,
+  page, shot, assert, waitFor, setCodex, turnsOf, note, listenerHeld, restart,
 }) {
   const request = async (method, endpoint, data) => {
     const response = await fetch(baseUrl + '/rest/remote-access/' + endpoint, {
@@ -66,7 +66,8 @@ export async function runSwitchSettings({
       await chat.locator('textarea').last().fill(text);
       await chat.locator('button[aria-label="Send message"]').last().click();
     };
-    const seed = async kind => {
+    const seed = async (kind, override = {}) => {
+      const config = { ...launch, autoExecuteTools: true, workspaceRootPath: workspaceDir, ...override };
       const delegated = ['crew', 'copy', 'draft'].includes(kind);
       const team = ['team', 'crew', 'draft'].includes(kind);
       const name = 'editor' + kind;
@@ -278,7 +279,7 @@ export async function runSwitchSettings({
         const automatic = await target.launchOf();
         result.automatic = tidy(await panel.innerText());
         assert(automatic.source?.origin === 'model_router' && automatic.llmConfig === null && automatic.llmModelIdentifier === provider.model
-          && /Model Router.*runtime switch/i.test(result.automatic) && !result.automatic.includes('View decision'), 'automatic source and defaults', { automatic, shown: result.automatic });
+          && /Model Router/i.test(result.automatic) && !/View decision|runtime switch/i.test(result.automatic), 'router source without special switch marker', { automatic, shown: result.automatic });
         await shot('switch-crew-router');
         // 771 V33/V35: compare the conversation notice itself, not the held settings panel.
         const inspectNotice = async (surface, stage) => {
@@ -316,8 +317,100 @@ export async function runSwitchSettings({
     await phone.goto(pairing.mobileUrl, { waitUntil: 'domcontentloaded' });
     await device('mobile-pair-button').click();
     await device('mobile-pair-button').waitFor({ state: 'hidden' });
+    // AC-030: on two real screens a missing event costs exactly one read after the window.
+    if (settings === 'settle') {
+      await runCase('SW-settle', async () => {
+        const author = await define('proofreaderSettle');
+        const prior = await start(author, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' });
+        await openPhone({ key: 'agent:' + prior, children: [] });
+        await send('Earlier review.');
+        await phone.getByText(/CODEX_OK/).first().waitFor();
+        await gql('mutation($m:String!){setModelRouterLaunch(runtimeKind:"autobyteus",llmModelIdentifier:$m)}', { m: provider.model });
+        await gql('mutation{setModelRoutingAutoApprove(enabled:false)}');
+        const status = (await gql('mutation{setModelRoutingTimeLimit(minutes:1)}')).setModelRoutingTimeLimit;
+        assert(status.active && !status.autoApprove && status.timeLimitMinutes === 1, 'one minute manual window', status);
+        const id = await start(author, { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'agy-limited' });
+        const screens = [page, phone];
+        const traces = screens.map(surface => {
+          const reads = [], events = [];
+          surface.on('request', req => {
+            if (req.method() !== 'POST' || !req.postData()?.includes('query SwitchProposal(')) return;
+            const { agentRunId, turnId } = req.postDataJSON().variables;
+            if (agentRunId !== id) return;
+            const row = { at: performance.now(), turnId };
+            reads.push(row);
+            req.response().then(res => res.json()).then(({ data }) => {
+              row.received = performance.now();
+              row.view = data.switchProposal;
+            }).catch(error => { row.error = error.message; });
+          });
+          surface.on('websocket', ws => ws.on('framereceived', frame => {
+            if (String(frame.payload).includes('SWITCH_PROPOSAL_UPDATED')) events.push(performance.now());
+          }));
+          return { reads, events };
+        });
+        await openPhone({ key: 'agent:' + id, children: [] });
+        await openDesk({ route: '/chat?id=' + id });
+        await send('Report runtime case: quota');
+        await waitFor('listener held', () => listenerHeld(id));
+        const lines = screens.map(surface => surface.getByTestId('turn-failure-router').last());
+        for (const line of lines) {
+          await line.filter({ hasText: /choosing/i }).waitFor();
+          assert(!/\d/.test(await line.innerText()), 'no countdown');
+        }
+        await shot('settle-asking');
+        await Promise.all(lines.map(line => line.waitFor({ state: 'hidden', timeout: 85_000 })));
+        await page.getByTestId('turn-failure-switch').last().click();
+        await waitFor('history after settling', async () => codex.test(await picker(page).innerText()));
+        await shot('settle-ready');
+        // Observe beyond the old three-second poll interval, including opening the picker.
+        await new Promise(resolve => setTimeout(resolve, 4_000));
+        for (const { reads, events } of traces) {
+          assert(events.length === 0 && reads.length === 2, 'two snapshots, no proposal events', traces);
+          const [first, last] = reads;
+          assert(first.turnId === last.turnId && first.view?.status === 'ASKING' &&
+            first.view.askMsLeft > 0 && first.view.askMsLeft <= 60_000, 'early read', traces);
+          const delay = last.at - first.received - first.view.askMsLeft;
+          assert(delay >= 2_500 && delay < 10_000, 'one settling read after the 3s margin', traces);
+          assert(last.view?.status === 'READY' && last.view.revision === first.view.revision &&
+            last.view.askMsLeft === null && last.view.routerFailure === null &&
+            last.view.proposedBy === 'agent_history' && last.view.proposal.llmModelIdentifier === 'gpt-e2e',
+          'ready wins on equal no-state revision, with history', traces);
+        }
+        assert(!(await gql('{modelRoutingRequests(limit:10)}')).modelRoutingRequests.requests.length, 'reads never start a request');
+        return { id, traces };
+      });
+      return;
+    }
     if (settings === 'proposal') {
-      // Both real clients see history while asking. A local edit survives the eventual answer.
+      const both = [page, phone];
+      const line = surface => surface.getByTestId('turn-failure-router').last();
+      const asking = async surface => {
+        await line(surface).filter({ hasText: /choosing/i }).waitFor({ timeout: 45_000 });
+      };
+      const track = surface => {
+        const reads = [], events = [];
+        surface.on('request', req => {
+          if (req.method() !== 'POST' || !req.postData()?.includes('query SwitchProposal(')) return;
+          const { root, agentRunId, turnId } = req.postDataJSON().variables;
+          reads.push({ at: Date.now(), root, agentRunId, turnId });
+        });
+        surface.on('websocket', ws => ws.on('framereceived', frame => {
+          if (String(frame.payload).includes('SWITCH_PROPOSAL_UPDATED')) events.push(Date.now());
+        }));
+        return { reads, events };
+      };
+      const traffic = both.map(track);
+      const baseline = () => traffic.map(t => [t.reads.length, t.events.length]);
+      const byEvent = async before => {
+        await Promise.all(both.map(surface => line(surface).filter({ hasText: provider.reason }).waitFor({ timeout: 45_000 })));
+        const after = baseline();
+        after.forEach(([reads, events], i) => {
+          assert(reads === before[i][0] && events > before[i][1], 'event without polling ' + i, { before, after });
+        });
+        return { before, after };
+      };
+      const limited = { runtimeKind: 'antigravity_cli', llmModelIdentifier: 'agy-limited' };
       await runCase('SW-proposal', async () => {
         const codexLaunch = { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' };
         const target = await define('proofreader');
@@ -336,11 +429,14 @@ export async function runSwitchSettings({
           await openPhone({ key: 'agent:' + id, children: [] });
           await openDesk({ route: '/chat?id=' + id });
           await send('Report runtime case: quota');
-          const both = [page, phone];
-          const line = surface => picker(surface).getByTestId('turn-failure-picker-proposal');
+          await Promise.all(both.map(asking));
+          await page.reload({ waitUntil: 'domcontentloaded' });
+          await asking(page);
           await Promise.all(both.map(async surface => {
             await surface.getByTestId('turn-failure-switch').last().click();
-            await waitFor('asking', async () => await line(surface).getAttribute('data-status') === 'asking', 25_000);
+            const effort = surface === page ? picker(page).locator(test('chat-thinking-trigger'))
+              : picker(phone).getByTestId('mobile-run-model-setting-reasoning_effort-toggle');
+            await effort.waitFor();
           }));
           const initial = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
           assert(initial.every(text => codex.test(text) && /medium/i.test(text)), 'Codex history on both', initial);
@@ -349,8 +445,9 @@ export async function runSwitchSettings({
           await effort.click();
           await device('mobile-run-model-setting-reasoning_effort-option').filter({ hasText: /^high$/i }).click();
           await waitFor('edit while asking', async () => /high/i.test(await effort.innerText()));
+          const beforeReply = baseline();
           answer();
-          await Promise.all(both.map(surface => waitFor('same reason', async () => (await line(surface).innerText()).includes(provider.reason))));
+          const receipt = await byEvent(beforeReply);
           const ready = await Promise.all(both.map(async surface => tidy(await picker(surface).innerText())));
           assert(/low/i.test(await picker(page).locator(test('chat-thinking-trigger')).innerText()) &&
             /high/i.test(await effort.innerText()), 'untouched picker follows, edited picker preserves', ready);
@@ -363,11 +460,75 @@ export async function runSwitchSettings({
           const turn = await waitFor('Codex turn', async () => (await turnsOf())[before]);
           assert(turn.effort === 'high' && turn.model === 'gpt-e2e' && (await turnsOf()).length === before + 1,
             'phone wins, one continuation', turn.effort);
-          return { id, initial, ready, applied: turn.effort };
+          const requests = (await gql('{modelRoutingRequests(limit:10)}')).modelRoutingRequests.requests;
+          assert(requests.length === 1 && requests[0].choices[0].llmConfig.reasoning_effort === 'low',
+            'the recorded suggestion did not become the edited launch', requests);
+          return { id, initial, ready, applied: turn.effort, receipt };
         } catch (error) {
           await shot('proposal-fail-phone', phone);
           throw error;
         } finally { answer(); }
+      });
+      for (const kind of ['team', 'org']) await runCase('SW-proposal-' + kind, async () => {
+        const target = await seed(kind, limited);
+        // Keep the initial open separate from the event, even if the choosing line
+        // is already visible via the member stream when the card mounts.
+        const snapshots = () => traffic.map(t => t.reads.filter(r => r.agentRunId === target.agentId));
+        let release;
+        provider.hold = new Promise(resolve => { release = resolve; });
+        try {
+          await openPhone(target);
+          await send('Report runtime case: quota');
+          await asking(phone);
+          await openDesk(target);
+          await asking(page);
+          await waitFor('late desktop snapshot', async () => snapshots()[0].length > 0);
+          const before = baseline();
+          const releasedAt = Date.now();
+          release();
+          await Promise.all(both.map(surface => line(surface).filter({ hasText: provider.reason }).waitFor({ timeout: 45_000 })));
+          const beforePicker = baseline();
+          await shot('proposal-' + kind);
+          await page.getByTestId('turn-failure-switch').last().click();
+          const effort = picker(page).locator(test('chat-thinking-trigger'));
+          await waitFor('router effort on ' + kind, async () => /low/i.test(await effort.innerText()));
+          const receipt = { before, beforePicker, after: baseline(), releasedAt, snapshots: snapshots(),
+            events: traffic.map((t, i) => t.events.slice(before[i][1])) };
+          assert(receipt.snapshots[0].length === 1 && receipt.snapshots[1].length <= 1 &&
+            receipt.after.every(([reads, events], i) => reads === before[i][0] && events > before[i][1]),
+            'one snapshot on late open, then events without polling', receipt);
+          return { kind, id: target.agentId, receipt, selected: tidy(await picker(page).innerText()) };
+        } finally { release(); }
+      });
+      await runCase('SW-failed-router', async () => {
+        const author = await define('proofreaderFailed');
+        const prior = await start(author, { runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-e2e' });
+        await openPhone({ key: 'agent:' + prior, children: [] });
+        await send('Earlier review.');
+        await phone.getByText(/CODEX_OK/).first().waitFor();
+        const id = await start(author, limited);
+        let release;
+        provider.hold = new Promise(resolve => { release = resolve; });
+        provider.refuseRouter = true;
+        try {
+          await openPhone({ key: 'agent:' + id, children: [] });
+          await openDesk({ route: '/chat?id=' + id });
+          await send('Report runtime case: quota');
+          await Promise.all(both.map(asking));
+          const before = baseline();
+          release();
+          await Promise.all(both.map(surface => line(surface).filter({ hasText: /Router failed:/ }).waitFor({ timeout: 45_000 })));
+          const after = baseline();
+          after.forEach(([reads, events], i) => assert(reads === before[i][0] && events > before[i][1], 'failure by event', { before, after }));
+          await page.getByTestId('turn-failure-switch').last().click();
+          const effort = picker(page).locator(test('chat-thinking-trigger'));
+          await waitFor('history effort', async () => /medium/i.test(await effort.innerText()));
+          assert(codex.test(await picker(page).innerText()), 'failure keeps Codex');
+          const latest = (await gql('{modelRoutingRequests(limit:10)}')).modelRoutingRequests.requests[0];
+          assert(latest.outcomeReason.code === 'TURN_FAILED', 'last request failure', latest);
+          await shot('proposal-failure');
+          return { id, before, after, code: latest.outcomeReason.code };
+        } finally { provider.refuseRouter = false; release(); }
       });
       return;
     }

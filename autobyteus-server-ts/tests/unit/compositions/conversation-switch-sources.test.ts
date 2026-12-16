@@ -18,22 +18,17 @@ describe("application switching per host (autobyteus-771 V26–V31)", () => {
     const sources = studioConversationSwitchSources();
     const missing = "not composed on this server";
     await expect(sources.proposals.proposalFor(turn)).rejects.toThrow(missing);
-    await expect(sources.switchRecorder.record(switched)).rejects.toThrow(missing);
     const options = new ConversationSwitchOptions({
       ...sources, runtimes: { ...sources.runtimes, readWithSettings: async () => ({ checkedAt: "", agentRuntimes: [] }) },
     });
     await expect(options.read(turn)).rejects.toThrow(missing);
     const settledProposalFor = vi.fn(async () => ({ status: "ready", proposal: pick }));
-    const record = vi.fn(async () => {});
-    const binding = configureSwitchProposals({ proposals: { settledProposalFor } as never, personSwitches: { record } as never });
+    const binding = configureSwitchProposals({ proposals: { settledProposalFor } as never });
     try {
       await expect(sources.proposals.proposalFor(turn)).resolves.toEqual(pick);
       expect(settledProposalFor).toHaveBeenCalledWith(turn.root, turn.agentRunId, turn.turnId);
-      await sources.switchRecorder.record(switched);
-      expect(record).toHaveBeenCalledWith(switched);
     } finally { binding.close(); }
     await expect(sources.proposals.proposalFor(turn)).rejects.toThrow(missing);
-    await expect(sources.switchRecorder.record(switched)).rejects.toThrow(missing);
   });
 
   it("standalone uses history excluding the failed launch, without a Studio binding or a switch log", async () => {
@@ -44,6 +39,5 @@ describe("application switching per host (autobyteus-771 V26–V31)", () => {
     await expect(sources.proposals.proposalFor(turn)).resolves.toEqual({ ...pick, llmConfig: null });
     expect(history).toHaveBeenCalledWith("writer", true, turn.failed);
     await expect(sources.proposals.proposalFor(turn)).resolves.toBeNull();
-    await expect(sources.switchRecorder.record(switched)).resolves.toBeUndefined();
   });
 });

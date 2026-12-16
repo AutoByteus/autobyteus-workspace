@@ -1,4 +1,4 @@
-import { agentInputStateSchema, compactionRecoveryEventSchema, compactionRecoveryBlockSchema } from "@autobyteus/agent-presentation-contracts";
+import { agentPresentationPayloadSchemas, agentInputStateSchema, compactionRecoveryEventSchema, compactionRecoveryBlockSchema } from "@autobyteus/agent-presentation-contracts";
 /**
  * Message parser - Converts raw JSON strings to typed messages.
  * 
@@ -59,7 +59,8 @@ export const validateCanonicalBoundary = (type: string, payload: unknown): void 
   if (TIMED_MESSAGE_TYPES.has(type) && !isServerTime(payload.occurred_at)) {
     throw new Error(`${type} payload has no occurred_at: its node did not record its time`);
   }
-  if (type === 'AGENT_INPUT_STATE') { agentInputStateSchema.parse(payload); }
+  if (type === 'SWITCH_PROPOSAL_UPDATED') { agentPresentationPayloadSchemas.SWITCH_PROPOSAL_UPDATED.parse(payload); }
+  else if (type === 'AGENT_INPUT_STATE') { agentInputStateSchema.parse(payload); }
   else if (type === 'COMPACTION_BLOCKED' || type === 'COMPACTION_RESUMED') { compactionRecoveryEventSchema.parse(payload); }
   else if (type === 'AGENT_STATUS') { compactionRecoveryBlockSchema.nullable().parse(payload.recoverableBlock); }
   else if (type === 'SYSTEM_INSTRUCTIONS_SUPPLIED') {

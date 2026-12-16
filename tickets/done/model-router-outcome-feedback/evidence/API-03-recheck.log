@@ -1,0 +1,167 @@
+API-03 2026-12-16 on IR-002 deeecc976c+01b24e3bd9. Synthetic data, test roots. clean env -i as API-01-live.log; capped single worker as API-06-fresh.log.
+pnpm -C autobyteus-server-ts build (including prepare:source)
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+clean RUN_USAGE_LIMIT_SWITCH_E2E=1 [RUN_ROUTING_WINDOW_E2E=1 USAGE_LIMIT_SWITCH_E2E_EVIDENCE_DIR=<owned>] nice -n 15 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --no-watch --maxWorkers=1 -t <pattern>
+
+ul7 | UL-33  (first, no optional flags)
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 37 skipped) 9279ms
+     ✓ UL-33 failed router turn: event, card and newest request agree, history remains selected  4452ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 37 skipped (38)
+   Start at  19:08:09
+   Duration  10.16s (transform 235ms, setup 134ms, import 228ms, tests 9.28s, environment 0ms)
+
+ul8 | UL-(14|33|19|22)  (both flags)
+     ✓ UL-14 the router does not answer in time (W3): its turn is held past 55 s; history decides, with the router's failure  63318ms
+     ✓ UL-33 failed router turn: event, card and newest request agree, history remains selected  4118ms
+     × UL-19 application-owned run: even with auto-approve, store the proposal and do not switch 29192ms
+     ✓ UL-22 three Team failures share one busy router but have individual deadlines (V22)  67741ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 34 skipped (38)
+   Start at  19:11:42
+   Duration  169.71s (transform 216ms, setup 116ms, import 234ms, tests 168.88s, environment 0ms)
+{
+  "ul33": {
+    "outcomes": [
+      [
+        "TURN_COMPLETED",
+        "turn_0001",
+        null,
+        null,
+        null
+      ],
+      [
+        "TURN_FAILED",
+        "turn_0002",
+        "LLM_PROVIDER_ERROR",
+        null,
+        "400 Scripted router model refusal"
+      ],
+      [
+        "TURN_COMPLETED",
+        "turn_0002",
+        null,
+        null,
+        null
+      ]
+    ],
+    "ready": {
+      "agentRunId": "reviewer_62a982_5a2ad41693854beaa267a9f26b7d233e",
+      "turnId": "fake-thread-23970-1-turn-23970-1",
+      "revision": 2,
+      "status": "ready",
+      "at": "2026-12-16T18:12:54.688Z",
+      "proposedBy": "agent_history",
+      "proposal": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:64029",
+        "llmConfig": {}
+      },
+      "routerFailure": {
+        "code": "TURN_FAILED",
+        "detail": "400 Scripted router model refusal"
+      }
+    },
+    "row": {
+      "requestId": "rq_d30e7035",
+      "openedAt": "2026-12-16T18:12:53.138Z",
+      "endedAt": "2026-12-16T18:12:54.680Z",
+      "kind": "usage_limit",
+      "routerRunId": "model_router_5c8449af19f24360b4882decd0940950",
+      "routerLaunch": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:64029"
+      },
+      "agents": [
+        {
+          "agent": "reviewer-62a982",
+          "agentDefinitionId": "reviewer-62a982"
+        }
+      ],
+      "subject": {
+        "kind": "usage_limit",
+        "from": {
+          "runtimeKind": "codex_app_server",
+          "llmModelIdentifier": "gpt-e2e"
+        }
+      },
+      "outcome": "failed",
+      "outcomeReason": {
+        "code": "TURN_FAILED",
+        "detail": "400 Scripted router model refusal"
+      },
+      "choices": []
+    },
+    "read": {
+      "revision": 2,
+      "status": "READY",
+      "proposedBy": "agent_history",
+      "reason": "most used by this agent in the last 30 days",
+      "routerFailure": {
+        "code": "TURN_FAILED",
+        "detail": "400 Scripted router model refusal"
+      },
+      "proposal": {
+        "runtimeKind": "autobyteus",
+        "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:64029",
+        "llmConfig": {}
+      }
+    },
+    "lastFailedRequest": {
+      "requestId": "rq_d30e7035",
+      "at": "2026-12-16T18:12:54.680Z",
+      "code": "TURN_FAILED",
+      "detail": "400 Scripted router model refusal"
+    }
+  },
+  "ul14": 54704,
+  "ul22": [
+    [
+      55020,
+      {
+        "code": "BUSY",
+        "detail": null
+      }
+    ],
+    [
+      55014,
+      {
+        "code": "TIME_LIMIT",
+        "detail": "answering"
+      }
+    ],
+    [
+      55016,
+      {
+        "code": "BUSY",
+        "detail": null
+      }
+    ]
+  ],
+  "ul19first": {
+    "revision": 2,
+    "status": "READY",
+    "proposedBy": "node_fallback",
+    "reason": "most used on this node in the last 30 days",
+    "routerFailure": {
+      "code": "NO_ANSWER",
+      "detail": null
+    },
+    "proposal": {
+      "runtimeKind": "autobyteus",
+      "llmModelIdentifier": "usage-limit-fixture:lmstudio@127.0.0.1:64029",
+      "llmConfig": {}
+    }
+  }
+}
+
+ul9 | UL-(33|19)  (no long window, temporary diagnostic of IDs and tool response)
+     ✓ UL-33 failed router turn: event, card and newest request agree, history remains selected  4393ms
+     × UL-19 application-owned run: even with auto-approve, store the proposal and do not switch 29470ms
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 36 skipped (38)
+   Start at  19:17:32
+   Duration  38.91s (transform 223ms, setup 122ms, import 220ms, tests 38.10s, environment 0ms)
+UL-19-tool agent {"ids":["rq_7a185346","rq_5f78e50f"],"proposed":"reviewer-122a74","requestId":"rq_7a185346","result":[]}
+UL-19-tool agent {"ids":["rq_7a185346","rq_5f78e50f"],"requestId":"rq_7a185346","result":["Error: Error executing tool 'propose_runtime_and_model' (ID: call-73c423bf-281): Error: Runtime request rq_7a185346 is no longer open (answered or timed out); nothing was changed."]}

@@ -1,13 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentInputUserMessage } from "autobyteus-ts/agent/message/agent-input-user-message.js";
 import { SenderType } from "autobyteus-ts/agent/sender-type.js";
 import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-input-rows.js";
 import type { AgentRunInputLifecycleObserver } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
+import type { RouterRequestRecord } from "../../../src/model-routing/domain/router-request.js";
 import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { expectRequestProcedure, requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
+import { expectRequestProcedure, routerEvents, requestFacts, testSessions, nodeFacts, routingRequest, validChoices } from "./model-routing-fixtures.js";
 
 type Behaviour = "answer" | "silent" | "fail_turn";
 
@@ -22,6 +23,7 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answe
   const posted: { requestId: string; text: string; senderId: unknown; metadata: Record<string, unknown> }[] = [];
   const run = {
     runId: "router_run_1",
+    ...routerEvents(),
     publishEvent: vi.fn(async () => undefined),
     postUserMessage: vi.fn(async (message: { content: string; metadata: Record<string, unknown> }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
       const requestId = /^Runtime request (\S+)\./.exec(message.content)![1]!;
@@ -53,11 +55,16 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour = "answe
 const setup = (behaviour: Behaviour = "answer", facts = nodeFacts()) => {
   const sessions = testSessions();
   const fake = fakeAgent(sessions, behaviour);
-  const router = new ModelRouter({ ...requestFacts,
+  let latest: RouterRequestRecord | null = null;
+  const requests = {
+    append: vi.fn(async (row: RouterRequestRecord) => { latest = row; }),
+    latestCounting: async () => latest,
+  };
+  const router = new ModelRouter({ ...requestFacts, requests,
     agent: fake.agent, sessions,
     readNodeRuntimes: async () => facts,
   });
-  return { router, sessions, ...fake };
+  return { router, sessions, requests, ...fake };
 };
 
 const turnOn = (runtime = "codex_app_server", model = "gpt-sol") => {
@@ -102,7 +109,7 @@ describe("ModelRouter (DS-003)", () => {
     const routing = await router.openDelegation();
     expect(routing).toMatchObject({ notActiveReason: null, facts: expect.anything() });
     await expect(routing!.route(routingRequest())).resolves.toMatchObject({ kind: "chosen", choices: [
-      { address: "/set/implementation_engineer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", taskKind: "implementation", llmConfig: { effort: "high" } },
+      { address: "/set/implementation_engineer", runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", llmConfig: { effort: "high" } },
       { address: "/set/code_reviewer", runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet" },
     ] });
     expect(posted).toHaveLength(1);
@@ -192,18 +199,25 @@ describe("ModelRouter (DS-003)", () => {
   it("QR-001: no valid answer within 40 s is a router failure", async () => {
     vi.useFakeTimers();
     turnOn();
-    const { router } = setup("silent");
+    const { router, run } = setup("silent");
     const routing = await router.openDelegation();
     const outcome = routing!.route(routingRequest());
     await vi.advanceTimersByTimeAsync(40_000);
+    expect(run.subscribers()).toBe(0);
     await expect(outcome).resolves.toEqual({ kind: "failed", reason: "no valid answer by the delegation deadline" });
   });
 
   it("SR-012: the turn carrying the request fails, so the routing fails at once with that reason", async () => {
     turnOn();
-    const { router } = setup("fail_turn");
+    const { router, requests } = setup("fail_turn");
     const routing = await router.openDelegation();
     await expect(routing!.route(routingRequest())).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn failed (rate limited)" });
+    expect(requests.append).toHaveBeenCalledOnce();
+    await expect(router.status()).resolves.toMatchObject({
+      active: true, lastFailedRequest: { requestId: "req_1", code: "TURN_FAILED", detail: "rate limited" },
+    });
+    turnOn("claude_agent_sdk", "sonnet");
+    await expect(router.status()).resolves.toMatchObject({ active: true, lastFailedRequest: null });
   });
 
   it("AC-006: three delegations at once each get their choices, one routing request per turn, in arrival order", async () => {
@@ -215,15 +229,46 @@ describe("ModelRouter (DS-003)", () => {
     expect(run.postUserMessage).toHaveBeenCalledTimes(3);
   });
 
+  it("settles only the forwarded turn and keeps the queue held until the input ends", async () => {
+    vi.useFakeTimers();
+    turnOn("autobyteus", "deepseek-chat");
+    const { router, run, requests, sessions } = setup();
+    // Even when the run reports idle, the posted message still holds the queue.
+    run.postUserMessage.mockImplementationOnce(async (_, { lifecycleObserver: notify }) => {
+      notify!({ kind: "forwarded", acceptedAt: new Date().toISOString(), dispatchKind: "start_turn", turnId: "carrying" });
+      return { accepted: true, turnId: null };
+    });
+    const first = (await router.openDelegation())!.route(routingRequest());
+    const next = (await router.openDelegation())!.route(routingRequest());
+    await vi.advanceTimersByTimeAsync(0);
+    run.failTurn("other", "late failure");
+    expect(sessions.isOpen("req_1")).toBe(true);
+    run.failTurn("carrying", "provider failed");
+    expect(sessions.isOpen("req_1")).toBe(false);
+    await expect(first).resolves.toMatchObject({ kind: "failed", reason: expect.stringContaining("provider failed") });
+    expect(run.subscribers()).toBe(0);
+    await expect(router.status()).resolves.toMatchObject({
+      lastFailedRequest: { requestId: "req_1", code: "TURN_FAILED", detail: "provider failed" },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run.postUserMessage).toHaveBeenCalledOnce();
+    run.postUserMessage.mock.calls[0]![1].lifecycleObserver!({ kind: "completed", turnId: "carrying" });
+    await vi.advanceTimersByTimeAsync(0);
+    await expect(next).resolves.toMatchObject({ kind: "chosen" });
+    expect(requests.append).toHaveBeenCalledTimes(2);
+    expect(run.subscribers()).toBe(0);
+  });
+
   it("stopping the carrying turn fails both the posted and waiting sessions immediately", async () => {
     vi.useFakeTimers();
     turnOn();
-    const { router, posted, run } = setup("silent");
+    const { router, posted, run, requests } = setup("silent");
     const calls = await Promise.all([1, 2].map(() => router.openDelegation(3_600_000)));
     const outcomes = calls.map(call => call!.route(routingRequest()));
     await vi.advanceTimersByTimeAsync(0);
     run.postUserMessage.mock.calls[0]![1].lifecycleObserver!({ kind: "interrupted", turnId: "turn_1" });
     for (const outcome of outcomes) await expect(outcome).resolves.toEqual({ kind: "failed", reason: "the Model Router's turn was interrupted" });
+    expect(requests.append.mock.calls.map(([r]) => r.outcomeReason?.code)).toEqual(["STOPPED", "STOPPED"]);
     expect(posted).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -266,12 +311,16 @@ describe("ModelRouter (DS-003)", () => {
   it.each(["Model Routing was turned off", "the Model Router was replaced"])("ends posted and waiting calls when %s", async reason => {
     vi.useFakeTimers();
     turnOn();
-    const { router, posted } = setup("silent");
+    const { router, posted, requests } = setup("silent");
     const calls = await Promise.all([router.openDelegation(), router.openDelegation()]);
     const results = calls.map(call => call!.route(routingRequest()));
     await vi.advanceTimersByTimeAsync(0);
-    router.cancelRequests(reason);
+    const code = reason.includes("off") ? "TURNED_OFF" : "ROUTER_CHANGED";
+    router.cancelRequests(code, reason);
     for (const result of results) await expect(result).resolves.toEqual({ kind: "failed", reason });
+    expect(requests.append.mock.calls.map(([r]) => [r.outcome, r.outcomeReason?.code])).toEqual([
+      ["cancelled", code], ["cancelled", code],
+    ]);
     expect(posted).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -279,13 +328,16 @@ describe("ModelRouter (DS-003)", () => {
   it("SR-016: a request that waits past its budget behind a busy run is never sent: 'the Model Router was busy'", async () => {
     vi.useFakeTimers();
     turnOn();
-    const { router, posted } = setup("silent");
+    const { router, requests, posted } = setup("silent");
     const first = (await router.openDelegation())!.route(routingRequest());
     await vi.advanceTimersByTimeAsync(10_000);
     const second = (await router.openDelegation())!.route(routingRequest());
     await vi.advanceTimersByTimeAsync(40_000);
     await expect(first).resolves.toEqual({ kind: "failed", reason: "no valid answer by the delegation deadline" });
     await expect(second).resolves.toEqual({ kind: "failed", reason: "the Model Router was busy" });
+    expect(requests.append.mock.calls.map(([r]) => r.outcomeReason)).toEqual([
+      { code: "TIME_LIMIT", detail: "answering" }, { code: "BUSY", detail: null },
+    ]);
     expect(posted).toHaveLength(1);
   });
 });
@@ -345,6 +397,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       let current: ReturnType<typeof makeRun> | null = null;
       const agentRuns = {
         createAgentRun: vi.fn(async () => { current = makeRun("router_run_1"); return { runId: "router_run_1" }; }),
+        terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(),
         getAgentRun: vi.fn(() => (current && current.isActive() ? current : null) as never),
         resolveCommandReadyAgentRun: vi.fn(async () => {
           if (!current!.isActive()) {
@@ -370,5 +423,62 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("router request boundaries", () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+  it("records a refused post against the run that declined it", async () => {
+    turnOn();
+    const { run, router, requests } = setup();
+    run.postUserMessage.mockResolvedValueOnce({ accepted: false, turnId: null });
+    await (await router.openDelegation())!.route(routingRequest());
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      routerRunId: run.runId, outcome: "failed", outcomeReason: { code: "NOT_TAKEN", detail: "not accepted" },
+    }));
+  });
+
+  it("does not lose an answer if writing the log fails", async () => {
+    turnOn();
+    const { router, requests } = setup();
+    requests.append.mockRejectedValueOnce(new Error("disk full"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect((await router.openDelegation())!.route(routingRequest())).resolves.toMatchObject({ kind: "chosen" });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("req_1"), expect.any(Error));
+  });
+
+  it("records a bounded detail when the run cannot start", async () => {
+    turnOn();
+    const { agent, router, requests } = setup();
+    vi.mocked(agent.ensureRun).mockRejectedValueOnce(new Error("x".repeat(400)));
+    await (await router.openDelegation())!.route(routingRequest());
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      routerRunId: null, outcome: "failed", outcomeReason: { code: "START_FAILED", detail: "x".repeat(300) },
+    }));
+  });
+
+  it("writes one request for a multi-agent answer and none while off", async () => {
+    turnOn();
+    const { router, requests } = setup();
+    await (await router.openDelegation())!.route(routingRequest());
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      requestId: "req_1", outcome: "answered", outcomeReason: null, kind: "start",
+      subject: { kind: "start", taskTitle: "Agent runtimes tool", taskKey: "autobyteus-303", target: "Software Engineering Team" },
+      choices: [expect.objectContaining({ agent: "/set/implementation_engineer", llmConfig: { effort: "high" } }),
+        expect.objectContaining({ agent: "/set/code_reviewer" })],
+    }));
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "false");
+    expect(await router.openDelegation()).toBeNull();
+    expect(requests.append).toHaveBeenCalledOnce();
+  });
+
+  it("records the refusal even when no run carried the request", async () => {
+    turnOn();
+    const { router, requests } = setup("answer", nodeFacts({ codexBlocked: true }));
+    await (await router.openDelegation())!.route(routingRequest());
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      outcome: "failed", routerRunId: null, choices: [], outcomeReason: { code: "NOT_ACTIVE", detail: expect.stringContaining("blocked") },
+    }));
   });
 });

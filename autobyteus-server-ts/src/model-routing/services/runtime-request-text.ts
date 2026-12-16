@@ -45,7 +45,7 @@ export const buildRuntimeRequestText = (input: Readonly<{
       "Then call list_available_agent_runtimes for this node without arguments. The full list omits settings.",
       "For each runtime you choose, you must call list_available_agent_runtimes with runtime set to its ID before giving settings.",
       "Use {} only if the focused report shows no settings for the model. Otherwise choose from the allowed values.",
-      `Answer with propose_runtime_and_model (requestId "${requestId}"), one choice per agent listed, each with its settings, a short task kind and a one-sentence reason.`,
+      `Answer with propose_runtime_and_model (requestId "${requestId}"), one choice per agent listed, each with its settings and a one-sentence reason.`,
       `Do not study after answering. Answer within ${duration}.`,
     ].join(" "),
     "",

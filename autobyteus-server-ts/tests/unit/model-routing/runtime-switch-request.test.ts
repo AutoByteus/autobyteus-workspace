@@ -7,10 +7,11 @@ import { ModelRouter } from "../../../src/model-routing/services/model-router.js
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import type { ModelRouting } from "../../../src/model-routing/services/model-routing-binding.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
-import { nodeFacts, expectRequestProcedure, requestFacts, testSessions } from "./model-routing-fixtures.js";
+import { nodeFacts, expectRequestProcedure, routerEvents, requestFacts, testSessions } from "./model-routing-fixtures.js";
 
 /** A switch request for an agent whose Codex limit was reached; Claude and AutoByteus are usable. */
 const switchRequest = (): RuntimeRequest => ({
+  subject: { kind: "usage_limit", from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" } },
   agents: [{ address: "operator", name: "computer use operator", agentDefinitionId: "operator", role: null, mustStayOn: null,
     description: "Operates a browser.", why: { kind: "usage_limit", data: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol",
       blockedModels: ["gpt-sol", "gpt-mini"], resetAt: "2026-11-27T09:00:00.000Z" } } }],
@@ -21,13 +22,13 @@ const switchRequest = (): RuntimeRequest => ({
 });
 
 const answer = { agent: "operator", runtime: "claude_agent_sdk", model: "opus", settings: { thinking: "high" },
-  reason: "Claude worked well for it.", taskKind: "browser" };
+  reason: "Claude worked well for it." };
 
 describe("a switch is a runtime request", () => {
   it("accepts only the router, validates settings in the failed run's workspace and rejects a late answer", async () => {
     const validate = vi.fn(async ({ selection }) => ({ kind: "valid" as const, selection, continuation: "hand_over" as const }));
     const sessions = new ModelRoutingSessions({ validator: { validate } });
-    const { requestId, outcome } = sessions.openSession(switchRequest(), nodeFacts());
+    const { requestId, outcome } = sessions.openSession("req_1", switchRequest(), nodeFacts());
     const routing = { sessions, agent: { storedRunId: async () => "router_run_1" } } as unknown as ModelRouting;
     const submit = (choices: unknown) => proposeRuntimeAndModel("router_run_1", { requestId, choices }, routing);
     await expect(proposeRuntimeAndModel("other", { requestId, choices: [answer] }, routing)).resolves.toEqual({
@@ -53,6 +54,7 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour) => {
   const posted: { text: string; senderId: unknown }[] = [];
   const run = {
     runId: "router_run_1",
+    ...routerEvents(),
     publishEvent: vi.fn(async () => undefined),
     postUserMessage: vi.fn(async (message: { content: string; metadata: Record<string, unknown> }, options: { lifecycleObserver?: AgentRunInputLifecycleObserver }) => {
       const requestId = /^Runtime request (\S+)\./.exec(message.content)![1]!;
@@ -79,7 +81,8 @@ const fakeAgent = (sessions: ModelRoutingSessions, behaviour: Behaviour) => {
 const routerOf = (behaviour: Behaviour = "answer") => {
   const sessions = testSessions();
   const fake = fakeAgent(sessions, behaviour);
-  return { router: new ModelRouter({ ...requestFacts,
+  const requests = { ...requestFacts.requests, append: vi.fn(async () => {}) };
+  return { requests, router: new ModelRouter({ ...requestFacts, requests,
     agent: fake.agent, sessions, readNodeRuntimes: async () => nodeFacts() }), ...fake };
 };
 
@@ -89,9 +92,9 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
   it("Model Routing off, or the router not active: failed with the reason, nothing posted", async () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "false");
     const off = routerOf();
-    await expect(off.router.requestRuntimeChoices(switchRequest())).resolves.toEqual({ kind: "failed", reason: "Model Routing is off" });
+    await expect(off.router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({ kind: "failed", reason: "Model Routing is off" });
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "true");
-    await expect(off.router.requestRuntimeChoices(switchRequest())).resolves.toEqual({ kind: "failed", reason: "Model Routing is off" });
+    await expect(off.router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({ kind: "failed", reason: "Model Routing is off" });
     expect(off.posted).toHaveLength(0);
   });
 
@@ -100,8 +103,8 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
     const { router, posted } = routerOf();
-    await expect(router.requestRuntimeChoices(switchRequest())).resolves.toEqual({ kind: "chosen",
-      choices: [{ address: "operator", runtimeKind: answer.runtime, llmModelIdentifier: answer.model, llmConfig: answer.settings, taskKind: answer.taskKind, reason: answer.reason }] });
+    await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toEqual({ kind: "chosen",
+      choices: [{ address: "operator", runtimeKind: answer.runtime, llmModelIdentifier: answer.model, llmConfig: answer.settings, reason: answer.reason }] });
     expect(posted).toHaveLength(1);
     expect(posted[0]!.senderId).toBe(MODEL_ROUTER_REQUEST_SENDER_ID);
     const text = posted[0]!.text;
@@ -124,9 +127,9 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
       await new Promise(resolve => setTimeout(resolve, 360_000));
       return send(...args);
     });
-    const first = router.requestRuntimeChoices({ ...switchRequest(), deadlineAt: Date.now() + 595_000 });
+    const first = router.requestRuntimeChoices({ ...switchRequest(), deadlineAt: Date.now() + 595_000 }, nodeFacts());
     await vi.advanceTimersByTimeAsync(1_000);
-    const second = router.requestRuntimeChoices({ ...switchRequest(), deadlineAt: Date.now() + 595_000, stillNeeded: async () => open });
+    const second = router.requestRuntimeChoices({ ...switchRequest(), deadlineAt: Date.now() + 595_000, stillNeeded: async () => open }, nodeFacts());
     await vi.advanceTimersByTimeAsync(359_000);
     await expect(first).resolves.toMatchObject({ kind: "chosen" });
     await expect(second).resolves.toMatchObject({ kind: open ? "chosen" : "failed" });
@@ -141,10 +144,10 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
     const { router, posted } = routerOf();
     let release!: () => void;
     const pending = new Promise<boolean>(resolve => { release = () => resolve(true); });
-    const first = router.requestRuntimeChoices({ ...switchRequest(), stillNeeded: () => pending });
+    const first = router.requestRuntimeChoices({ ...switchRequest(), stillNeeded: () => pending }, nodeFacts());
     await vi.advanceTimersByTimeAsync(35_000);
-    await expect(first).resolves.toEqual({ kind: "failed", reason: "the Model Router request could not be prepared in time" });
-    await expect(router.requestRuntimeChoices(switchRequest())).resolves.toMatchObject({ kind: "chosen" });
+    await expect(first).resolves.toMatchObject({ kind: "failed", reason: "the Model Router request could not be prepared in time" });
+    await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({ kind: "chosen" });
     release();
     await vi.advanceTimersByTimeAsync(0);
     expect(posted).toHaveLength(1);
@@ -154,18 +157,47 @@ describe("ModelRouter.requestRuntimeChoices (C-7)", () => {
   it("does not post a usage-limit request for a turn closed before dispatch", async () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
-    const { router, posted } = routerOf();
-    await expect(router.requestRuntimeChoices({ ...switchRequest(), stillNeeded: async () => false }))
+    const { router, posted, requests } = routerOf();
+    await expect(router.requestRuntimeChoices({ ...switchRequest(), stillNeeded: async () => false }, nodeFacts()))
       .resolves.toMatchObject({ kind: "failed", reason: "the failed turn is no longer open" });
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      kind: "usage_limit", outcome: "cancelled", outcomeReason: { code: "NO_LONGER_NEEDED", detail: null },
+    }));
     expect(posted).toHaveLength(0);
-    await expect(router.requestRuntimeChoices(switchRequest())).resolves.toMatchObject({ kind: "chosen" });
+    await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({ kind: "chosen" });
+  });
+
+  it("UL-33: native TURN_FAILED wins synchronously over completed after a deferred turn association", async () => {
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "autobyteus");
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "deepseek-chat");
+    const { router, run, requests } = routerOf();
+    const message = "Provider returned HTTP 400: invalid request";
+    run.postUserMessage.mockImplementationOnce(async (_, { lifecycleObserver: notify }) => {
+      notify!({ kind: "forwarded", acceptedAt: new Date().toISOString(), dispatchKind: "start_turn", turnId: null });
+      run.failTurn("prior", "late classification");
+      notify!({ kind: "turn_associated", turnId: "native" });
+      run.failTurn("talk", "unrelated user conversation");
+      run.failTurn("native", message);
+      notify!({ kind: "completed", turnId: "native" });
+      return { accepted: true, turnId: null };
+    });
+    const outcomeReason = { code: "TURN_FAILED", detail: message };
+    await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts())).resolves.toMatchObject({
+      kind: "failed", ...outcomeReason,
+    });
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ outcome: "failed", outcomeReason }));
+    expect(run.subscribers()).toBe(0);
   });
 
   it("a turn that ends without an answer fails the request", async () => {
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", "true");
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_RUNTIME", "claude_agent_sdk");
     vi.stubEnv("AUTOBYTEUS_MODEL_ROUTER_MODEL", "sonnet");
-    await expect(routerOf("silent_turn").router.requestRuntimeChoices(switchRequest()))
-      .resolves.toEqual({ kind: "failed", reason: "the Model Router's turn ended without a decision" });
+    const { router, requests } = routerOf("silent_turn");
+    await expect(router.requestRuntimeChoices(switchRequest(), nodeFacts()))
+      .resolves.toMatchObject({ kind: "failed", reason: "the Model Router's turn ended without a decision" });
+    expect(requests.append).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      kind: "usage_limit", outcome: "failed", outcomeReason: { code: "NO_ANSWER", detail: null },
+    }));
   });
 });

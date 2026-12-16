@@ -18,7 +18,14 @@ const setup = async () => {
     runId, isActive: () => active.get(runId) ?? true, getStatusSnapshot: () => ({ status: "idle" }),
     subscribeToEvents: (listener: (event: unknown) => void) => { listeners.set(runId, listener); return () => listeners.delete(runId); },
   });
+  const onStopped = vi.fn();
   const agentRuns = {
+    terminateAgentRunAsOwner: vi.fn(async (runId: string) => {
+      active.set(runId, false);
+      listeners.get(runId)?.({ eventType: "AGENT_STATUS", payload: { status: "offline" } });
+      return { success: true } as never;
+    }),
+    switchRuntimeInPlaceAsOwner: vi.fn(async () => ({ kind: "unchanged" } as never)),
     createAgentRun: vi.fn(async () => { const runId = `router_${++created}`; runs.set(runId, makeRun(runId)); return { runId }; }),
     getAgentRun: vi.fn((runId: string) => (runs.get(runId) ?? null) as never),
     /** The platform's command-ready path: the live run, else its restore (a new run object); fails for an unknown run. */
@@ -29,10 +36,10 @@ const setup = async () => {
     }),
   };
   const agent = new ModelRouterAgent({
-    agentRuns, stateDir: path.join(root, "model-routing"),
+    agentRuns, onStopped, stateDir: path.join(root, "model-routing"),
     internalWorkspaces: { pathFor: (id: string) => path.join(root, "internal-workspaces", id) },
   });
-  return { root, agent, agentRuns, runs, listeners, active };
+  return { root, agent, onStopped, agentRuns, runs, listeners, active };
 };
 
 const CODEX = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", llmConfig: null };
@@ -159,4 +166,31 @@ describe("ModelRouterAgent with model settings (autobyteus-313 REQ-003, REQ-005)
     await agent.ensureRun({ ...CODEX, llmConfig: {} });
     expect(agentRuns.createAgentRun).toHaveBeenCalledTimes(2);
   });
+});
+
+it("unwatches before owner Stop, serializes the next request and keeps the run for a settings-only switch", async () => {
+  const { agent, agentRuns, onStopped } = await setup();
+  const { runId } = await agent.ensureRun(CODEX);
+  const updated = { ...CODEX, llmConfig: { reasoning_effort: "high" } };
+  agentRuns.switchRuntimeInPlaceAsOwner.mockResolvedValueOnce({ kind: "switched" } as never);
+  const save = agent.switchStoredRun(updated);
+  const next = agent.ensureRun(updated);
+  await save;
+  expect((await next).runId).toBe(runId);
+  expect(agentRuns.switchRuntimeInPlaceAsOwner).toHaveBeenCalledWith(expect.objectContaining({ agentRunId: runId, launch: updated }));
+  expect(agentRuns.createAgentRun).toHaveBeenCalledOnce();
+  expect(onStopped).not.toHaveBeenCalled();
+});
+
+it.each(["refused", "already_switched", "unchanged"])("starts a fresh run if the owner switch returns %s", async kind => {
+  const { agent, agentRuns, onStopped } = await setup();
+  const { runId } = await agent.ensureRun(CODEX);
+  const updated = { ...CODEX, llmModelIdentifier: "gpt-luna" };
+  agentRuns.switchRuntimeInPlaceAsOwner.mockResolvedValueOnce({ kind } as never);
+  await agent.switchStoredRun(updated);
+  expect(agentRuns.terminateAgentRunAsOwner).toHaveBeenCalledWith(runId);
+  expect(agentRuns.terminateAgentRunAsOwner).toHaveBeenCalledBefore(agentRuns.switchRuntimeInPlaceAsOwner);
+  expect((await agent.ensureRun(updated)).runId).not.toBe(runId);
+  expect(agentRuns.createAgentRun).toHaveBeenCalledTimes(2);
+  expect(onStopped).not.toHaveBeenCalled();
 });

@@ -1,0 +1,40 @@
+API-05 macOS deeecc976c, paired test nodes and scripted AGY. clean env as API-01-live.log and concurrency as API-06-fresh.log.
+node autobyteus-web/tests/e2e/llm-providers/model-routing-decisions-probe.mjs --output-dir=<private>/<id>
+mrd2 c9fb71d829 corrected MRD-02 and MRD-09. MRD-07 initialization on about:blank not app behavior.
+{
+  "result": "Fail",
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:8898",
+    "alpha": "terminated:13045",
+    "beta": "terminated:7296",
+    "tempRoot": "removed"
+  },
+  "errors": [
+    "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ]
+}
+{"orderedCount":47,"filteredCount":8,"cases":[["MRD-01","Pass"],["MRD-02","Pass"],["MRD-03","Pass"],["MRD-04","Pass"],["MRD-05","Pass"],["MRD-08","Pass"],["MRD-06","Pass"],["MRD-09","Pass"],["MRD-07","Fail"]]}
+mrd3 f62fbeabab including 1c1928b67b. Storage init scoped to frontend origin; listen to console [icons] errors as well as page errors.
+Pass MRD-01 Setup: the router row and the status of an active router
+Pass MRD-02 Requests, filtering and cursor paging through a 45-day history
+Pass MRD-03 Configuration, Talk, live block precedence and failed save
+Pass MRD-04 The Manager run's copies, each in its own Settings: runtime, model, source and reason (local member and remote copy; autobyteus-366)
+Pass MRD-05 beta's window: its own Decisions list the copy alpha delegated, without "Open run"
+Pass MRD-08 New chat `@`: with internal agents shown, the Model Router is listed among the agents but never offered as a mention (DEL-F1); the Daily Assistant is offered (autobyteus-455 AC-005)
+Pass MRD-06 Simplified Chinese: request list and latest failure
+Pass MRD-09 Unavailable router model
+{
+  "result": "Fail",
+  "cleanup": {
+    "browser": "closed",
+    "frontend": "terminated:33726",
+    "alpha": "terminated:37491",
+    "beta": "terminated:32817",
+    "tempRoot": "removed"
+  },
+  "errors": [
+    "[icons] not in the local bundle: heroicons:minus-circle-solid"
+  ]
+}
+{"orderedCount":47,"filteredCount":8,"cases":[["MRD-01","Pass"],["MRD-02","Pass"],["MRD-03","Pass"],["MRD-04","Pass"],["MRD-05","Pass"],["MRD-08","Pass"],["MRD-06","Pass"],["MRD-09","Pass"],["MRD-07","Fail"]]}

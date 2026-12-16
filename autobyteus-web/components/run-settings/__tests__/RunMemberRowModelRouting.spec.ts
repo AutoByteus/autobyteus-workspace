@@ -21,9 +21,9 @@ describe('RunMemberRow with Model Routing (autobyteus-32)', () => {
   it('shows the automatic switch reason but never a link to a decision', () => {
     const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
       sourceKey: 'model_router',
-      routing: { decision: { runId: 'pm-run', copy: '/se', agent: '/se/ie' }, taskKind: 'runtime switch', reason: 'Quota reached.' },
+      routing: { reason: 'Quota reached.' },
     }) } })
-    expect(wrapper.text()).toContain('Model Router · runtime switch')
+    expect(wrapper.text()).toContain('Model Router')
     expect(wrapper.text()).toContain('Quota reached.')
     expect(wrapper.find('[data-test="run-member-view-decision"]').exists()).toBe(false)
   })
@@ -36,22 +36,20 @@ describe('RunMemberRow with Model Routing (autobyteus-32)', () => {
     expect(wrapper.find('[data-test="run-member-view-decision"]').exists()).toBe(false)
   })
 
-  it('says "Model Router · <task kind>", shows the reason and opens the decision with View decision', async () => {
+  it('shows the router and reason without a decision link', async () => {
     const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
       sourceKey: 'model_router',
-      routing: { decision: { runId: 'pm-run', copy: '/se', agent: '/se/ie' }, taskKind: 'implementation', reason: 'Codex fits a server change.' },
+      routing: { reason: 'Codex fits a server change.' },
     }) } })
-    expect(wrapper.get('[data-test="run-member-summary"]').text()).toMatch(/Model Router · implementation$/)
+    expect(wrapper.get('[data-test="run-member-summary"]').text()).toMatch(/Model Router$/)
     expect(wrapper.get('[data-test="run-member-routing-reason"]').text()).toContain('Codex fits a server change.')
-    await wrapper.get('[data-test="run-member-view-decision"]').trigger('click')
-    expect(nav.push).toHaveBeenCalledWith({ path: '/settings', query: { section: 'model-routing', tab: 'decisions',
-      decisionRun: 'pm-run', decisionCopy: '/se', decisionAgent: '/se/ie' } })
+    expect(wrapper.find('[data-test="run-member-view-decision"]').exists()).toBe(false)
   })
 
   it('a copy another node runs shows its node and no View decision', () => {
     const wrapper = mount(RunMemberRow, { props: { expandedKeys: new Set<string>(), node: node({
       remoteNode: 'docker', sourceKey: 'model_router',
-      routing: { decision: null, taskKind: 'writing', reason: 'Writing goes to Antigravity.' },
+      routing: { reason: 'Writing goes to Antigravity.' },
     }) } })
     expect(wrapper.text()).toContain('docker')
     expect(wrapper.find('[data-test="run-member-view-decision"]').exists()).toBe(false)

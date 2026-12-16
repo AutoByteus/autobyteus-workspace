@@ -55,6 +55,7 @@ import { ApplicationShortFoldersMigration } from "./migrations/application-short
 import { ExtensionPrivateNetworkTailscaleIdMigration } from "./migrations/extension-private-network-tailscale-id/extension-private-network-tailscale-id-migration.js";
 import { PeerPrivateNetworkProviderMigration } from "./migrations/peer-private-network-provider/peer-private-network-provider-migration.js";
 import { SandboxesToComputersMigration } from "./migrations/sandboxes-to-computers/sandboxes-to-computers-migration.js";
+import { RemoveOldModelRoutingLogsMigration } from "./migrations/remove-old-model-routing-logs/remove-old-model-routing-logs-migration.js";
 import { RemoveDockerDesktopComputersMigration } from "./migrations/remove-docker-desktop-computers/remove-docker-desktop-computers-migration.js";
 
 /**
@@ -223,6 +224,7 @@ const registeredMigrations = (): AppDataMigrationDefinition[] => {
     // Desktop are removed once. It writes no app data, and no earlier migration writes what it reads after its
     // prerequisite (classified in its class). Appended after every released migration.
     new RemoveDockerDesktopComputersMigration({ appDataDir, dockerCommand: "docker" }),
+    new RemoveOldModelRoutingLogsMigration(appDataDir),
   ];
 };
 

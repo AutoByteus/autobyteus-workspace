@@ -34,7 +34,6 @@ const listenerOf = (input: Partial<{ enabled: boolean; autoApprove: boolean; app
   const outcomes = [...(input.outcomes ?? [{ kind: "switched" }])];
   const switchAgentRuntime = vi.fn(async (_id: string, _action: SwitchAction) => outcomes.shift() ?? { kind: "switched" as const });
   const choose = vi.fn(input.choose ?? (async () => input.choice ?? ROUTED));
-  const record = vi.fn(async () => undefined);
   const showNotice = vi.fn(async () => undefined);
   const nextIdle = vi.fn(async () => input.idle ?? true);
   const propose = vi.fn(async () => undefined);
@@ -46,15 +45,9 @@ const listenerOf = (input: Partial<{ enabled: boolean; autoApprove: boolean; app
     switcher: { switchAgentRuntime },
     claims: { claimOpen, markContinued, release },
     nextIdle,
-    exhaustion: { exhaustedNow: () => [
-      { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", until: "2026-11-27T09:00:00.000Z", resetKnown: true },
-      { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini", until: "2026-11-25T07:43:00.000Z", resetKnown: false },
-    ] },
     showNotice,
-    records: { record },
-    now: () => new Date("2026-11-25T06:43:05.000Z"),
   });
-  return { listener, propose, switchAgentRuntime, choose, record, showNotice, nextIdle, claimOpen, markContinued, release };
+  return { listener, propose, switchAgentRuntime, choose, showNotice, nextIdle, claimOpen, markContinued, release };
 };
 
 describe("UsageLimitListener (DS-003)", () => {
@@ -65,10 +58,9 @@ describe("UsageLimitListener (DS-003)", () => {
       expect(f.propose).toHaveBeenCalledExactlyOnceWith(EVENT, { ...SUBJECT, runKind: options.application ? "application_owned" : "root_held" });
       expect(f.claimOpen).not.toHaveBeenCalled();
       expect(f.switchAgentRuntime).not.toHaveBeenCalled();
-      expect(f.record).not.toHaveBeenCalled();
     });
 
-  it("switches with the cause and a continue message presented as a notice (R-10), then records C-2", async () => {
+  it("switches with the cause and a continue message presented as a notice (R-10)", async () => {
     const f = listenerOf();
     await f.listener.handle(EVENT);
     expect(f.choose).toHaveBeenCalledWith({ agentDefinitionId: "operator", agentName: "operator", agentDescription: null, workspaceRootPath: "/work", why: EVENT.data }, EVENT.at);
@@ -90,9 +82,6 @@ describe("UsageLimitListener (DS-003)", () => {
     expect(action.postOptions).toEqual({});
     expect(inputRowEvents("run-1", { message: action.notice, turnId: "turn-9", preface: null }).map((event) => event.payload)).toEqual([
       { sender_id: USAGE_LIMIT_NOTICE_SENDER_ID, content: CONTINUE_TEXT, message_id: action.notice.metadata.message_id, turn_id: "turn-9", details }]);
-    expect(f.record).toHaveBeenCalledWith({ at: "2026-11-25T06:43:05.000Z", agentRunId: "run-1", agentDefinitionId: "operator",
-      from: { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol" }, to: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "opus", llmConfig: { effort: "high" } },
-      chosenBy: "model_router", reason: "Claude worked well.", routerFailure: null, outcome: "switched" });
   });
 
   describe("one claim per failed turn (autobyteus-83 DEC-016)", () => {
@@ -106,7 +95,7 @@ describe("UsageLimitListener (DS-003)", () => {
 
     it("gives the claim back on every end that is not a switch, so the user's Continue still works", async () => {
       for (const input of [
-        { choice: { kind: "no_fallback", routerFailure: null } as SwitchChoice },
+        { choice: { kind: "no_fallback", routerFailure: null, blockedNow: [{ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", until: "2026-11-27T09:00:00.000Z" }, { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini", until: null }] } as SwitchChoice },
         { outcomes: [{ kind: "failed", reason: "no model" }] as SwitchActionOutcome[] },
         { outcomes: [{ kind: "switched_not_posted", reason: "the continue message was not taken" }] as SwitchActionOutcome[] },
         { outcomes: [{ kind: "already_switched" }] as SwitchActionOutcome[] },
@@ -131,7 +120,6 @@ describe("UsageLimitListener (DS-003)", () => {
       await f.listener.handle(EVENT);
       expect(f.choose).not.toHaveBeenCalled();
       expect(f.switchAgentRuntime).not.toHaveBeenCalled();
-      expect(f.record).not.toHaveBeenCalled();
       expect(f.markContinued).not.toHaveBeenCalled();
     });
 
@@ -139,7 +127,6 @@ describe("UsageLimitListener (DS-003)", () => {
       const f = listenerOf({ claim: { kind: "not_continuable" } });
       await f.listener.handle(EVENT);
       expect(f.switchAgentRuntime).toHaveBeenCalledOnce();
-      expect(f.record).toHaveBeenCalledWith(expect.objectContaining({ outcome: "switched" }));
       expect(f.markContinued).not.toHaveBeenCalled();
       expect(f.release).not.toHaveBeenCalled();
     });
@@ -151,57 +138,44 @@ describe("UsageLimitListener (DS-003)", () => {
     });
   });
 
-  it("a history choice stores no reason in the cause, but records it in C-2", async () => {
+  it("a history choice stores no reason in the cause", async () => {
     const f = listenerOf({ choice: { kind: "chosen", launch: { runtimeKind: "claude_agent_sdk", llmModelIdentifier: "sonnet", llmConfig: {} }, chosenBy: "agent_history",
-      reason: "most used by this agent in the last 30 days", routerFailure: "Model Routing is off" } });
+      reason: "most used by this agent in the last 30 days", routerFailure: null } });
     await f.listener.handle(EVENT);
     expect(f.switchAgentRuntime.mock.calls[0]![1].cause).toEqual({ kind: "usage_limit", resetAt: "2026-11-27T09:00:00.000Z", chosenBy: "agent_history", reason: null });
     expect(readPresentAsNotice(f.switchAgentRuntime.mock.calls[0]![1].notice.metadata)?.details).toMatchObject({
       kind: "runtime_switch", chosenBy: "agent_history", reason: null, to: { llmConfig: {} },
     });
-    expect(f.record).toHaveBeenCalledWith(expect.objectContaining({ chosenBy: "agent_history", reason: "most used by this agent in the last 30 days",
-      routerFailure: "Model Routing is off", outcome: "switched" }));
   });
 
   it("no fallback: one Error notice naming each exhausted runtime, and C-2 no_fallback; nothing is switched", async () => {
-    const f = listenerOf({ choice: { kind: "no_fallback", routerFailure: null } });
+    const f = listenerOf({ choice: { kind: "no_fallback", routerFailure: null, blockedNow: [{ runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", until: "2026-11-27T09:00:00.000Z" }, { runtimeKind: "antigravity_cli", llmModelIdentifier: "gemini", until: null }] } });
     await f.listener.handle(EVENT);
     expect(f.switchAgentRuntime).not.toHaveBeenCalled();
     expect(f.showNotice).toHaveBeenCalledOnce();
     expect(f.showNotice).toHaveBeenCalledWith("run-1",
-      { text: "Usage limits reached: Codex App Server until Nov 27, 09:00 UTC; Antigravity CLI for about an hour. No other runtime can run now. "
+      { text: "Usage limits reached: Codex App Server · gpt-sol until Nov 27, 09:00 UTC; Antigravity CLI · gemini (reset not reported). No other runtime can run now. "
         + "Choose one in the run's Settings to continue." });
-    expect(f.record).toHaveBeenCalledWith(expect.objectContaining({ to: null, chosenBy: null, reason: null, outcome: "no_fallback" }));
     expect(noFallbackText([])).toBe("A usage limit was reached. No other runtime can run now. Choose one in the run's Settings to continue.");
-    // R-18: a runtime with one known and one unknown reset shows the known one.
-    expect(noFallbackText([
-      { runtimeKind: "codex_app_server", llmModelIdentifier: "a", until: "2026-11-25T07:43:00.000Z", resetKnown: false },
-      { runtimeKind: "codex_app_server", llmModelIdentifier: "b", until: "2026-11-27T09:00:00.000Z", resetKnown: true },
-    ])).toMatch(/^Usage limits reached: Codex App Server until Nov 27, 09:00 UTC\. /);
   });
 
   it("not quiet: asked once more after the next idle status; a second refusal or no idle is switch_failed", async () => {
     const retried = listenerOf({ outcomes: [{ kind: "not_quiet" }, { kind: "switched" }] });
     await retried.listener.handle(EVENT);
     expect(retried.switchAgentRuntime).toHaveBeenCalledTimes(2);
-    expect(retried.record).toHaveBeenCalledWith(expect.objectContaining({ outcome: "switched" }));
     const twice = listenerOf({ outcomes: [{ kind: "not_quiet" }, { kind: "not_quiet" }] });
     await twice.listener.handle(EVENT);
-    expect(twice.record).toHaveBeenCalledWith(expect.objectContaining({ outcome: "switch_failed" }));
     const neverIdle = listenerOf({ outcomes: [{ kind: "not_quiet" }], idle: false });
     await neverIdle.listener.handle(EVENT);
     expect(neverIdle.switchAgentRuntime).toHaveBeenCalledOnce();
-    expect(neverIdle.record).toHaveBeenCalledWith(expect.objectContaining({ outcome: "switch_failed" }));
     const failed = listenerOf({ outcomes: [{ kind: "failed", reason: "the agent cannot be stopped quietly" }] });
     await failed.listener.handle(EVENT);
-    expect(failed.record).toHaveBeenCalledWith(expect.objectContaining({ outcome: "switch_failed" }));
   });
 
   it("setting off, or a run no longer live: nothing is chosen or recorded", async () => {
     for (const f of [listenerOf({ enabled: false }), listenerOf({ subject: null })]) {
       await f.listener.handle(EVENT);
       expect(f.choose).not.toHaveBeenCalled();
-      expect(f.record).not.toHaveBeenCalled();
     }
   });
 
@@ -210,7 +184,6 @@ describe("UsageLimitListener (DS-003)", () => {
     await f.listener.handle(EVENT);
     await f.listener.handle({ ...EVENT, at: "2026-11-25T06:43:01.000Z" });
     expect(f.switchAgentRuntime).toHaveBeenCalledTimes(2);
-    expect(f.record).not.toHaveBeenCalled();
     expect(f.showNotice).not.toHaveBeenCalled();
   });
 });

@@ -67,10 +67,10 @@ describe("The Model Router agent's tools per runtime (AC-011)", () => {
     expect(procedure).toMatch(/If the search found nothing useful, still write one line.*journals searched/);
     expect(procedure).toContain("Skip this step when you did not search in step 2.");
     expect(procedure).toContain("4. Call `list_available_agent_runtimes` without arguments");
-    expect(procedure).toMatch(/`blocked`.*`exhausted`.*not usable now/);
+    expect(procedure).toMatch(/`blocked`.*not usable now/);
     expect(procedure).toMatch(/full list omits settings.*5\. .*must call `list_available_agent_runtimes` with `runtime`/s);
     expect(procedure).toMatch(/Use `\{\}` only if the focused report shows no settings.*Answer with `propose_runtime_and_model`/s);
-    expect(procedure).toContain("`agent` (as listed), `runtime`, `model`, `settings`, `taskKind` and `reason`");
+    expect(procedure).toContain("`agent` (as listed), `runtime`, `model`, `settings` and `reason`");
     expect(procedure).toContain("what you learned from that file");
     expect(procedure).toContain("propose in that same turn");
 
