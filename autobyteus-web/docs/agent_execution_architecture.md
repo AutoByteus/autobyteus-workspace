@@ -2443,18 +2443,22 @@ llm_model_identifier, occurred_at }`
   form. If the switch succeeded but the continuation failed, use Continue on the
   new model. [Open Settings](./settings.md#existing-run-configuration) follows
   the committed change independently of the card.
-- **The proposal** (autobyteus-771, the
-  [contract](../../docs/model-routing-contract.md) § 5). The picker reads the
-  node's runtimes, then the turn's switch proposal (`switchProposal(root,
-  agentRunId, turnId)`, `services/runContinuation/switchProposalReading.ts`;
-  `activeContextStore.activeRunRoot` names the run's root). A `READY` proposal
-  starts selected, with its settings; while the Model Router is asked (`ASKING`,
-  within the configured window measured from the failure) the picker shows "Asking the Model Router…"
-  with the history pick selected and reads again every 3 s; then the router's
-  proposal with its reason, or "The Model Router didn't answer". A selection the
-  person made is never replaced by a later answer. A failure classified as a
-  usage limit later starts the reading then. The history pick has no line. The
-  person's switch is recorded by the node with whether it took the proposal.
+- **The proposal** ([contract](../../docs/model-routing-contract.md#5-what-happens-with-a-proposal)).
+  The open failed-turn card, not the picker, owns the suggestion.
+  `TurnFailureSegment.vue` reads `switchProposal(root, agentRunId, turnId)`
+  if a usage limit is known but the card has no state yet. A late classification
+  also starts this read. For other failures it waits until the picker opens.
+  A Team refresh or opening the picker on a populated card does not read again.
+  `SWITCH_PROPOSAL_UPDATED` reaches the same card on each connected screen.
+  `services/runContinuation/switchProposalState.ts` keeps the greater revision;
+  on a tie it accepts only `ASKING` → `READY`. While waiting the picker offers
+  a fallback. It follows the new suggestion and settings until the person edits it.
+  The card shows the router's reason or failure. After server restart a previous
+  failure has only a fallback, not an old router answer.
+- **Missing final event.** If still asking, the mounted card makes at most one
+  settling read after `askMsLeft` plus 3 seconds, using elapsed client time.
+  The budget survives a remount. A newer state or continuation cancels the old
+  timer. A failed or still-asking read never starts polling.
 - **The delegation card** (autobyteus-771 UC-007). A `delegate_task` result
   `{delegated: false, pending_start_id, node}` (`utils/delegationToolResult.ts`)
   mounts `DelegationLaunchCard.vue` under the tool call (`ToolCallSegment.vue`):

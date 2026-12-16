@@ -4,8 +4,9 @@ Model Routing chooses or proposes a runtime, model and model settings when a run
 needs a launch: for each agent of a delegated copy (an agent or a team started
 for a Task) when no default of the agent or its team can run now, and for a run
 whose runtime reached its usage limit. The node's **Model Router agent**, a
-built-in internal agent, proposes. A proposal is not itself a decision: the
-node records how an eligible run actually started or switched.
+built-in internal agent, proposes. The handling node records the request and its answer,
+not whether a person later accepted it. Read the run's launch source and
+conversation to see what happened.
 
 **What it does is the [Model Routing contract](../../../docs/model-routing-contract.md)**
 (the words, when a launch is needed, the modes, who proposes, what happens with a
@@ -78,8 +79,8 @@ sends the one runtime request and does not apply its answer; it throws
 router's choice with `proposedBy: model_router` and its reason, or the history
 pick from `FallbackLaunchPort` with the router's failure). The receiver maps it
 to `AGENT_NEEDS_LAUNCH` with `needsLaunch[]` (`why: auto_approve_off`), and the
-delegating node shows the delegation card. No decision record is written for a
-proposal. A start on this node with auto-approve off applies the router's choice
+delegating node shows the delegation card. The answering node logs the
+request even though the proposed launch needs confirmation. A start on this node with auto-approve off applies the router's choice
 immediately. Auto-approve does not gate same-node starts (W18, DEC-020).
 
 The six reasons a candidate cannot run are defined in `launch-preferences/launch-unusable-reason.ts`.
@@ -136,7 +137,9 @@ limits and the model is not blocked in the live report. A skipped default become
 - **The agent** (`services/model-router-agent.ts`). One run per node, created on
   first need from the built-in definition `autobyteus-model-router`, stored in
   `<appData>/model-routing/model-router-agent.json` with its launch; reused
-  across a settings change via owner Stop and in-place switch. A refused switch starts a new run. It runs
+  across launch changes. Saving a new launch cancels open requests and drives
+  owner Stop and an in-place switch immediately, even while routing is off.
+  Talk or the next request resumes the run. A refused switch starts a new run. It runs
   in `<appData>/internal-workspaces/<id>`, auto-approved, with
   `systemRunOwner: "model_router"` (no collaboration tools; hidden with internal
   agents), and is restored through `resolveCommandReadyAgentRun`.
@@ -161,11 +164,14 @@ the listener claims the run's open failure before it switches.
   publishes a proposal: `SwitchProposals.propose(event, subject)`.
 - **`SwitchProposals`** owns one in-memory state per failed run. It publishes
   `SWITCH_PROPOSAL_UPDATED` before asking and after the result, with increasing
-  revisions. The card reads once and keeps the newest revision; a read without
-  state returns a history pick (revision zero), asking only for a current-process
-  usage failure within its window and eligible for a proposal. After restart it
-  returns history immediately. A continued turn drops its suggestion; a newer
-  failure replaces it. Application pickers still have a bounded wait.
+  revisions. A process starts at `startedAt * 1000` (start time in ms);
+  each update increments the counter. A read without state uses the process
+  base and a fallback. Only a current-process usage failure eligible for a
+  proposal and still in its window may then be `ASKING`. After a restart a
+  previous failure is `READY` with a fallback, not a restored router reply.
+  A continued turn drops its suggestion; a newer failure replaces it.
+  The event carries `ask_ms_left` and the GraphQL snapshot carries `askMsLeft`:
+  remaining milliseconds while asking, floored at zero, otherwise null. This is a duration, not a client deadline.
 - **Agent launch history** (`run-history/services/agent-launch-history.ts`,
   composed by `compositions/agent-launch-history-composition.ts`).
 
@@ -182,8 +188,18 @@ limits alike, to `<appData>/model-routing/router-requests_active.jsonl`. Rows ar
 kept 90 days, newest first. An answer contains one choice per agent, including
 settings and a reason. Failures and cancellations have a code and optional detail.
 The log does not track acceptance, switches or later outcomes. Status first uses
-the live reading. When active, it also shows the newest counting failure if its
-runtime and model match the current router. Cancelled and NOT_ACTIVE do not count.
+the live reading. For an active router, only the
+newest request other than a cancellation or `NOT_ACTIVE` counts. Its failure
+shows only if the runtime and model match the current router. A later answer
+clears the warning.
+
+A startup migration (`20261216_remove_old_model_routing_logs`) removes
+`run-events/events_*.jsonl` and the old `decisions_*`, `switches_*` and
+`proposals_*` JSONL segments under `model-routing/`. It leaves request files,
+the router run and unrelated files alone, removes the empty events directory
+and retries failed cleanup at a later start. The live report alone determines
+which models are blocked. A switch request also excludes the failed launch
+even if its provider reports no limit. There is no stored exhaustion list.
 
 ## Across nodes
 
@@ -213,7 +229,7 @@ deadline; see [Remote collaboration](remote_collaboration.md) for the margins.
 `api/graphql/types/switch-proposal.ts`: `switchProposal(root: RunRootInput!,
 agentRunId, turnId): SwitchProposal!` with `status: ASKING | READY`,
 `proposal: ProposedLaunch` (null: nothing usable now), `proposedBy`, `reason`,
-`revision`, and `routerFailure { code detail }`.
+`revision`, `askMsLeft` and `routerFailure { code detail }`.
 
 ## Composition
 

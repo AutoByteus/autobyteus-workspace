@@ -913,14 +913,12 @@ Server side: [Agent Runtimes](../../autobyteus-server-ts/docs/modules/agent_runt
 
 Settings -> **Model Routing** (`?section=model-routing`, right after Agent
 Runtimes) turns Model Routing on or off for the node this window is bound to and
-shows what its Model Router chose (server side:
+shows what its Model Router was asked and how it answered (server side:
 [Model Routing](../../autobyteus-server-ts/docs/modules/model_routing.md)).
 
 - **Header.** The one switch (`setModelRoutingEnabled`, autobyteus-675), with a
-  description of what on and off mean: on, the Model Router chooses the runtime
-  and model for delegated agents with no usable default, and proposes where a run
-  continues when its runtime reaches its usage limit; off, neither (the failed
-  turn's card offers the agent's last usable model). Model Routing is effectively
+  description of when the router proposes a model: a delegation without a
+  usable default or a run at its usage limit. Model Routing is effectively
   on only with a router configured (autobyteus-771, the
   [contract](../../docs/model-routing-contract.md) § 3): while no router launch is
   set (`reasonCode` `ROUTER_NOT_SET`) the switch is disabled and a hint says so,
@@ -931,20 +929,19 @@ shows what its Model Router chose (server side:
   router's proposal by itself, and a peer's router decides a delegated start at
   once; off, the person confirms on the failed turn's card or the delegation
   card. Same-node delegated starts do not wait for confirmation. Application
-  chats always require a person to switch. **Time the Model Router may take
-  (minutes)** sets a limit of 1–30 minutes (default 10) for new requests only
+  chats always require a person to switch. **Router time limit (minutes)**
+  sets a limit of 1–30 minutes (default 10) for new requests only
   (`setModelRoutingTimeLimit`). A delegation may have less time if its tool
-  call expires sooner. Then a status strip from
-  `modelRoutingStatus`: off; on and active, with the router's runtime and model;
-  or on but not usable, with the reason (no launch set, runtime missing or
-  signed out, model unknown or blocked) and a link to Configuration. **Talk to the
+  call expires sooner. The status strip identifies a remote node and calls
+  out a live problem first (missing runtime, signed out, unavailable or blocked
+  model). If active, the router can instead show its most recent relevant
+  request failure, with **See** to inspect that request. **Talk to the
   router** (`openModelRouterAgent`) opens the router's run in the chat.
   A [runtime choice](../../autobyteus-server-ts/docs/modules/agent_tools.md#choosing-the-launch-of-a-delegated-run)
   in `delegate_task` bypasses the router for that entire launch, even when only
-  one member was named. It adds no routing decision and does not change the switch.
+  one member was named. It adds no router request and does not change the switch.
 - **Tabs** (`?tab=`): **Configuration** (`setup`), **Decisions** (`decisions`),
-  **Overview** (`overview`) and **Runtimes** (`runtimes`, the "Agent runtimes
-  now" section).
+  and **Runtimes** (`runtimes`, the "Agent runtimes now" section).
 - **Configuration** (autobyteus-313): the router's launch configuration with the
   app's launch controls, the same as on New chat and in run Settings:
   `ChatModelMenu` (runtimes grouped with model counts, search, "<model>
@@ -957,33 +954,24 @@ shows what its Model Router chose (server side:
   llmModelIdentifier, llmConfig)`; a refused one shows the server's message and
   keeps the saved launch. The controls are inert and dimmed while Model Routing
   is switched off or a save runs; with no router set yet they stay usable, so a
-  fresh node can set one (autobyteus-771). A changed launch starts a new router
-  run (the router's semantic memory stays).
-  autobyteus-675 removed autobyteus-646's separate "Switch runtime when a usage
-  limit is reached" switch; since autobyteus-771 the router proposes at a usage
-  limit while Model Routing is effectively on, and switches by itself only with
-  auto-approve on ([Run Events](../../autobyteus-server-ts/docs/modules/run_events.md)).
-  Decisions sources "Agent history" and "Node fallback" mark a delegated launch
-  chosen after an exhausted default (autobyteus-646 R-8, R-17).
+  fresh node can set one (autobyteus-771). Saving a different launch stops
+  the old process and normally switches the same router run in place.
+  Talk or a new request resumes it. A refused switch creates a replacement.
 - **Names** (autobyteus-313): the page names runtimes and models as the rest of
   the app does (`modelRoutingNames.ts`): a runtime by its one name
   (`agentRuntimeName`, "Claude Agent SDK"; `GLOSSARY.md`, Agent Runtimes), a model
   with its runtime as the model menu does (the catalog's model label and the
   runtime's name, "claude-sonnet-5-5 Claude Agent SDK"), on Configuration,
-  Decisions, Overview, Runtimes and the problem line. Labels load with each runtime's catalog; until then a model reads as its
+  Decisions, Runtimes and the problem line. Labels load with each runtime's catalog; until then a model reads as its
   ID. On Runtimes, a model the catalog does not have keeps the report's name.
-- **Decisions** (`modelRoutingDecisions`): one entry per started copy, newest
-  first, pages of 8 from the server, filter All / Model Router / Not the router.
-  Each agent row shows its runtime and model, the source, the task kind and
-  reason when the router chose, the skipped layers and the router's failure. A
-  focus link (`decisionRun`, `decisionCopy`, `decisionAgent`, from run Settings'
-  **View decision**) loads pages until it finds the decision (at most 12) and
-  highlights it, or says it was not found.
-- **Overview** (`modelRoutingStatistics`, 7 days / 30 days / all): who chose the
-  launches (one bar by source), router failures, and per task kind the runtimes
-  and models used; "Not routed" holds defaults and inherited launches. Empty
-  states differ for "no records yet" (with a link to Configuration while off) and "none
-  in this period".
+- **Decisions** (`modelRoutingRequests`) shows finished requests handled
+  on this node over the last 90 days, newest first. Filter by kind (delegation
+  or usage limit) and outcome (answered, failed or cancelled). The server
+  filters before paging, 12 rows per page with an opaque cursor. One request
+  can contain choices for several agents. Expand it to see the choices,
+  settings and reasons or the problem. Earlier entries remain visible with
+  routing off. A proposal is not evidence that the person used it. This
+  replaces the old per-copy list and the Overview statistics.
 
 The **Runtimes** tab ("Agent runtimes now") shows what the node can run now: the same answer
 the opt-in agent tool
@@ -1007,8 +995,8 @@ the opt-in agent tool
 - **States.** Loading, a failed first read (Check again retries), a failed
   later read (the last answer stays, with a note), and an empty node.
 - Views: `components/settings/model-routing/` (`ModelRoutingManager`,
-  `ModelRoutingStatusStrip`, `ModelRoutingSegmented`, `ModelRoutingSetup`,
-  `ModelRoutingDecisions`, `ModelRoutingOverview`, `modelRoutingPresentation.ts`,
+  `ModelRoutingStatusStrip`, `ModelRoutingSetup`,
+  `ModelRoutingDecisions`, `ModelRoutingRequestRow`, `modelRoutingPresentation.ts`,
   `modelRouterLaunchControls.ts`, `modelRoutingNames.ts`,
   `AgentRuntimesNowSection`, `AvailableAgentRuntimeRow`, `AvailableModelList`,
   `availableAgentRuntimesPresentation.ts`). GraphQL:
@@ -1204,19 +1192,14 @@ The saved-run view uses the start surfaces' visual language:
       launch it recorded when it started (origin `configured`), not the placement's
       current launch;
     - Source not recorded: a record from before sources were recorded;
-    - Model Router · {task kind}: the node's Model Router chose it. The row
-      also shows the router's reason and **View decision**, which opens
-      Settings -> Model Routing on Decisions with that decision in focus
-      (`?section=model-routing&tab=decisions&decisionRun=<delegator run>&decisionCopy=<copy>&decisionAgent=<agent>`).
-      This link applies to a delegation decision. An automatic switch chosen by
-      the router shows its reason and **Model Router · runtime switch**, without
-      a decision link. A manual switch records `settings` and shows neither the
-      previous source nor a new source line.
+    - Model Router: the node's router chose it. The row shows the reason
+      without a task-kind label or a decision link. A manual switch records
+      `settings` and shows neither the previous source nor a new source line.
   - **Copies another node runs** (the tree's `peer_agent` / `peer_team` rows):
     read-only rows with that node's chip, built from the row's `launch`, the node's
     answer (runtime, model, source and the router's reason). A copy
-    without launches (started before nodes reported them) has no row; a
-    "View decision" is not offered, since the decision is on that node.
+    without launches (started before nodes reported them) has no row.
+    Only the node that handled a router request lists it in Decisions.
   - **Fallback line.** A skipped default shows "{layer} {model} was not used:
     {detail}".
   - **Effective values.** Each row shows what its own run has: its launch and

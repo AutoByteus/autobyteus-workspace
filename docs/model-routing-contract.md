@@ -91,7 +91,7 @@ A skipped layer is shown as a note (what was configured, why it could not be use
 **The card** (Continue, Switch model) uses the same proposal on desktop, phone and application panels.
 On desktop and phone:
 
-- the open card reads once and follows live updates. It shows the router choosing, then its suggestion and reason or why it failed. Switch model offers the history pick meanwhile and follows the newest proposal until the person edits it. After a server restart, only history is available;
+- the open card takes an initial snapshot and follows live updates. If it is still waiting three seconds after the remaining window, it reads once more, never in a loop. It shows the router choosing, then its suggestion and reason or why it failed. Switch model offers the history pick meanwhile and follows the newest proposal until the person edits it. After a server restart, only history is available;
 - only the person's tap switches (Switch and continue), or Continue, or another launch the person chooses;
 - every screen shows the same proposal; the first tap acts, a second is told it was already continued.
 
@@ -154,7 +154,7 @@ at the delegation card) is a choice there, checked by that node like a person's.
 
 | Situation | Result |
 | --- | --- |
-| A Team delegated here, Model Routing on with a router, two members without defaults | the router chooses both, with settings; they start at once; decision records |
+| A Team delegated here, Model Routing on with a router, two members without defaults | the router chooses both, with settings; they start at once; one request record with two choices |
 | The same, Model Routing off | the two members inherit the delegating run's launch |
 | A Team delegated to node docker, no defaults there, docker has no configured router | the PM's `delegate_task` answers "waiting for the person …"; a card in the PM's conversation lists docker's runtimes for each member; you choose and Start; the Team starts on docker; the PM gets the run IDs |
 | Your run hits Codex's weekly limit, Model Routing on, auto-approve off | the card shows "Asking the Model Router…", then Claude · Sonnet 5 · thinking high with the router's reason; you tap Switch |

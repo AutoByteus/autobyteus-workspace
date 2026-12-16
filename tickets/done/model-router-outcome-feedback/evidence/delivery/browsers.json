@@ -1,0 +1,540 @@
+{
+  "menu": {
+    "startedAt": "2026-12-16T19:49:41.522Z",
+    "finishedAt": "2026-12-16T19:50:23.289Z",
+    "cleanup": [
+      {
+        "pid": 44605,
+        "stop": "SIGTERM"
+      },
+      {
+        "pid": 44586,
+        "stop": "SIGTERM"
+      },
+      {
+        "removed": "$A/tmp/runtime-switch-members-probe-z7js4b"
+      }
+    ],
+    "browserErrors": [],
+    "MENU-863": {
+      "title": "Stopped member: choose a model with Runs and Activity open",
+      "result": "Pass",
+      "ms": 11146,
+      "observations": {
+        "wide": {
+          "width": 1440,
+          "height": 900,
+          "runs": [
+            0,
+            420,
+            320,
+            848
+          ],
+          "center": [
+            323,
+            0,
+            988,
+            900
+          ],
+          "activity": [
+            990,
+            0,
+            1440,
+            900
+          ],
+          "runtimes": [
+            460,
+            218,
+            764,
+            478
+          ],
+          "drilled": [
+            460,
+            218,
+            764,
+            578
+          ],
+          "options": {
+            "bounds": [
+              461,
+              255.5,
+              763,
+              577
+            ],
+            "names": [
+              {
+                "name": "GPT-4.1",
+                "text": "GPT-4.1 (default reasoning: medium)",
+                "rect": [
+                  473,
+                  266.5,
+                  521.28125,
+                  282.5
+                ]
+              },
+              {
+                "name": "GPT-4.1-MINI",
+                "text": "GPT-4.1-MINI (default reasoning: medium)",
+                "rect": [
+                  473,
+                  298,
+                  555,
+                  314
+                ]
+              },
+              {
+                "name": "GPT-5",
+                "text": "GPT-5 (default reasoning: medium)",
+                "rect": [
+                  473,
+                  329.5,
+                  512.046875,
+                  345.5
+                ]
+              },
+              {
+                "name": "GPT-5-MINI",
+                "text": "GPT-5-MINI (default reasoning: medium)",
+                "rect": [
+                  473,
+                  361,
+                  545.765625,
+                  377
+                ]
+              },
+              {
+                "name": "GPT-5.1-CODEX",
+                "text": "GPT-5.1-CODEX (default reasoning: medium)",
+                "rect": [
+                  473,
+                  392.5,
+                  571.984375,
+                  408.5
+                ]
+              },
+              {
+                "name": "GPT-5.1-MINI",
+                "text": "GPT-5.1-MINI (default reasoning: medium)",
+                "rect": [
+                  473,
+                  424,
+                  554.671875,
+                  440
+                ]
+              },
+              {
+                "name": "GPT-5.2-CODEX",
+                "text": "GPT-5.2-CODEX (default reasoning: medium)",
+                "rect": [
+                  473,
+                  455.5,
+                  573.921875,
+                  471.5
+                ]
+              },
+              {
+                "name": "GPT-5.3-CODEX",
+                "text": "GPT-5.3-CODEX (default reasoning: medium)",
+                "rect": [
+                  473,
+                  487,
+                  574.09375,
+                  503
+                ]
+              },
+              {
+                "name": "GPT-5.4",
+                "text": "GPT-5.4 (default reasoning: medium)",
+                "rect": [
+                  473,
+                  518.5,
+                  523.296875,
+                  534.5
+                ]
+              },
+              {
+                "name": "GPT-5.4-MINI",
+                "text": "GPT-5.4-MINI (default reasoning: medium)",
+                "rect": [
+                  473,
+                  550,
+                  557.015625,
+                  566
+                ]
+              },
+              {
+                "name": "GPT-5.5",
+                "text": "GPT-5.5 (default reasoning: medium)",
+                "rect": [
+                  473,
+                  552.5,
+                  522.9375,
+                  568.5
+                ]
+              },
+              {
+                "name": "GPT-5.6-INSTANT",
+                "text": "GPT-5.6-INSTANT (default reasoning: medium)",
+                "rect": [
+                  473,
+                  454,
+                  583.8125,
+                  470
+                ]
+              },
+              {
+                "name": "GPT-5.6-LUNA",
+                "text": "GPT-5.6-LUNA (default reasoning: medium)",
+                "rect": [
+                  473,
+                  485.5,
+                  563.890625,
+                  501.5
+                ]
+              },
+              {
+                "name": "GPT-5.6-MINI",
+                "text": "GPT-5.6-MINI (default reasoning: medium)",
+                "rect": [
+                  473,
+                  517,
+                  556.796875,
+                  533
+                ]
+              }
+            ],
+            "scrollTop": 159
+          },
+          "before": "rsw-native:lmstudio@127.0.0.1:61938 · AutoByteus",
+          "title": "GPT-5.6-MINI (default reasoning: medium) · Codex App Server",
+          "chip": "GPT-5.6-MINI (default reasoning: medium) Codex App Server",
+          "saveEnabled": true,
+          "draftPreserved": [
+            "Back/Escape",
+            "outside",
+            "Right/Down/Left/Escape"
+          ]
+        },
+        "compact": {
+          "width": 1024,
+          "height": 768,
+          "runs": [
+            0,
+            420,
+            320,
+            716
+          ],
+          "center": [
+            323,
+            0,
+            622,
+            768
+          ],
+          "activity": [
+            624,
+            0,
+            1024,
+            768
+          ],
+          "runtimes": [
+            331,
+            218,
+            614,
+            478
+          ],
+          "drilled": [
+            331,
+            218,
+            614,
+            578
+          ],
+          "options": {
+            "bounds": [
+              332,
+              255.5,
+              613,
+              577
+            ],
+            "names": [
+              {
+                "name": "GPT-4.1",
+                "text": "GPT-4.1 (default reasoning: medium)",
+                "rect": [
+                  344,
+                  266.5,
+                  392.28125,
+                  282.5
+                ]
+              },
+              {
+                "name": "GPT-4.1-MINI",
+                "text": "GPT-4.1-MINI (default reasoning: medium)",
+                "rect": [
+                  344,
+                  298,
+                  426,
+                  314
+                ]
+              },
+              {
+                "name": "GPT-5",
+                "text": "GPT-5 (default reasoning: medium)",
+                "rect": [
+                  344,
+                  329.5,
+                  383.046875,
+                  345.5
+                ]
+              },
+              {
+                "name": "GPT-5-MINI",
+                "text": "GPT-5-MINI (default reasoning: medium)",
+                "rect": [
+                  344,
+                  361,
+                  416.765625,
+                  377
+                ]
+              },
+              {
+                "name": "GPT-5.1-CODEX",
+                "text": "GPT-5.1-CODEX (default reasoning: medium)",
+                "rect": [
+                  344,
+                  392.5,
+                  442.984375,
+                  408.5
+                ]
+              },
+              {
+                "name": "GPT-5.1-MINI",
+                "text": "GPT-5.1-MINI (default reasoning: medium)",
+                "rect": [
+                  344,
+                  424,
+                  425.671875,
+                  440
+                ]
+              },
+              {
+                "name": "GPT-5.2-CODEX",
+                "text": "GPT-5.2-CODEX (default reasoning: medium)",
+                "rect": [
+                  344,
+                  455.5,
+                  444.921875,
+                  471.5
+                ]
+              },
+              {
+                "name": "GPT-5.3-CODEX",
+                "text": "GPT-5.3-CODEX (default reasoning: medium)",
+                "rect": [
+                  344,
+                  487,
+                  445.09375,
+                  503
+                ]
+              },
+              {
+                "name": "GPT-5.4",
+                "text": "GPT-5.4 (default reasoning: medium)",
+                "rect": [
+                  344,
+                  518.5,
+                  394.296875,
+                  534.5
+                ]
+              },
+              {
+                "name": "GPT-5.4-MINI",
+                "text": "GPT-5.4-MINI (default reasoning: medium)",
+                "rect": [
+                  344,
+                  550,
+                  428.015625,
+                  566
+                ]
+              },
+              {
+                "name": "GPT-5.5",
+                "text": "GPT-5.5 (default reasoning: medium)",
+                "rect": [
+                  344,
+                  552.5,
+                  393.9375,
+                  568.5
+                ]
+              },
+              {
+                "name": "GPT-5.6-INSTANT",
+                "text": "GPT-5.6-INSTANT (default reasoning: medium)",
+                "rect": [
+                  344,
+                  454,
+                  454.8125,
+                  470
+                ]
+              },
+              {
+                "name": "GPT-5.6-LUNA",
+                "text": "GPT-5.6-LUNA (default reasoning: medium)",
+                "rect": [
+                  344,
+                  485.5,
+                  434.890625,
+                  501.5
+                ]
+              },
+              {
+                "name": "GPT-5.6-MINI",
+                "text": "GPT-5.6-MINI (default reasoning: medium)",
+                "rect": [
+                  344,
+                  517,
+                  427.796875,
+                  533
+                ]
+              }
+            ],
+            "scrollTop": 159
+          },
+          "before": "rsw-native:lmstudio@127.0.0.1:61938 · AutoByteus",
+          "title": "GPT-5.6-MINI (default reasoning: medium) · Codex App Server",
+          "chip": "GPT-5.6-MINI (default reasoning: medium) Codex App Server",
+          "saveEnabled": true,
+          "draftPreserved": [
+            "Back/Escape",
+            "outside",
+            "Right/Down/Left/Escape"
+          ]
+        }
+      }
+    }
+  },
+  "rsw": {
+    "startedAt": "2026-12-16T19:50:43.821Z",
+    "finishedAt": "2026-12-16T19:51:48.107Z",
+    "cleanup": [
+      {
+        "pid": 48610,
+        "stop": "SIGTERM"
+      },
+      {
+        "pid": 48588,
+        "stop": "SIGTERM"
+      },
+      {
+        "removed": "$A/tmp/runtime-switch-probe-j9fiYJ"
+      }
+    ],
+    "browserErrors": [],
+    "RSW01": {
+      "result": "Pass",
+      "ms": 18840,
+      "observations": {
+        "liveMarkerCount": 1,
+        "markerCount": 1,
+        "settingsRuntime": "Workspace workspace Model Gemini test Antigravity CLI Thinking Not available for this model Tool approval Auto-approve"
+      }
+    },
+    "RSW02": {
+      "result": "Pass",
+      "ms": 17403,
+      "observations": {
+        "liveMarkerCount": 1,
+        "livePrefaceRows": 0,
+        "markerCount": 1,
+        "prefaceRows": 0
+      }
+    }
+  },
+  "rsm": {
+    "startedAt": "2026-12-16T19:54:17.718Z",
+    "finishedAt": "2026-12-16T19:55:16.021Z",
+    "cleanup": [
+      {
+        "pid": 63752,
+        "stop": "SIGTERM"
+      },
+      {
+        "pid": 63736,
+        "stop": "SIGTERM"
+      },
+      {
+        "removed": "$A/tmp/runtime-switch-members-probe-1rlnj0"
+      }
+    ],
+    "browserErrors": [],
+    "RSM-01": {
+      "title": "Team: switch one member in the stopped Team's Settings, message it, reopen the chat",
+      "result": "Pass",
+      "ms": 29893,
+      "observations": {
+        "liveMarkerCount": 1,
+        "markerCount": 1
+      }
+    }
+  },
+  "mrd": {
+    "startedAt": "2026-12-16T19:52:12.854Z",
+    "finishedAt": "2026-12-16T19:53:56.356Z",
+    "cleanup": {
+      "browser": "closed",
+      "frontend": "terminated:56758",
+      "alpha": "terminated:62287",
+      "beta": "terminated:55252",
+      "tempRoot": "removed"
+    },
+    "browserErrors": [],
+    "cases": {
+      "MRD-01": {
+        "title": "Setup: the router row and the status of an active router",
+        "result": "Pass",
+        "ms": 6842
+      },
+      "MRD-02": {
+        "title": "Requests, filtering and cursor paging through a 45-day history",
+        "result": "Pass",
+        "ms": 4732
+      },
+      "MRD-03": {
+        "title": "Configuration, Talk, live block precedence and failed save",
+        "result": "Pass",
+        "ms": 10053
+      },
+      "MRD-04": {
+        "title": "The Manager run's copies, each in its own Settings: runtime, model, source and reason (local member and remote copy; autobyteus-366)",
+        "result": "Pass",
+        "ms": 12350
+      },
+      "MRD-05": {
+        "title": "beta's window: its own Decisions list the copy alpha delegated, without \"Open run\"",
+        "result": "Pass",
+        "ms": 11150
+      },
+      "MRD-08": {
+        "title": "New chat `@`: with internal agents shown, the Model Router is listed among the agents but never offered as a mention (DEL-F1); the Daily Assistant is offered (autobyteus-455 AC-005)",
+        "result": "Pass",
+        "ms": 4443
+      },
+      "MRD-06": {
+        "title": "Simplified Chinese: request list and latest failure",
+        "result": "Pass",
+        "ms": 3203
+      },
+      "MRD-09": {
+        "title": "Unavailable router model",
+        "result": "Pass",
+        "ms": 6671
+      },
+      "MRD-07": {
+        "title": "No browser errors",
+        "result": "Pass",
+        "ms": 0
+      }
+    },
+    "ordered": 47,
+    "filtered": 8
+  }
+}

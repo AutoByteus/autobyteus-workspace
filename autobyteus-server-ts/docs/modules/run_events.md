@@ -61,7 +61,10 @@ Each runtime's backend classifies its own errors, as `error_kind: "usage_limit"`
 - `src/run-events/listeners/usage-limit-listener.ts`: `UsageLimitListener` (DS-003; autobyteus-771 DS-A).
   - It reads the mode at each event (it may have changed since the event).
   - A run a root holds, with auto-approve on: it chooses (`FallbackChooser`), then has the run's root switch it with the proposal's settings (`LiveAgentRoots`, `agent-collaboration/execution/services/live-agent-roots.ts`), with the failed launch as `from`; a run that is no longer live is skipped.
-  - Otherwise (auto-approve off, or an application's run): it publishes a proposal for the card (`SwitchProposals.propose`, Model Routing), which the failed turn's card reads (`switchProposal`); only the person's tap switches.
+  - Otherwise (auto-approve off, or an application's run): it publishes a proposal for the card (`SwitchProposals.propose`, Model Routing), which the failed turn's card reads (`switchProposal`) and follows
+    via `SWITCH_PROPOSAL_UPDATED`. Only the person's tap switches. The event hub
+    keeps no log of used-up models. The [proposal owner](model_routing.md#a-usage-limit)
+    keeps the current suggestion in memory and drops it on continuation.
   - A root that finds the agent still in its turn is asked once more after the run's next idle status.
   - With no fallback the run stays in Error. The notice lists each currently blocked model and its reset when reported.
 - `src/compositions/run-events-composition.ts`: `composeRunEvents` (before the run supervisor: the live hub, the detector, the model-blocked reading) and `startSwitching` (once the roots and Model Routing exist), released at shutdown.
