@@ -14,8 +14,15 @@ The current requirements, investigation notes, design spec and supplements are a
 | SR-006 | Evidence Decision | API/E2E request for AC-009 (`evidence/API-09.log`: only the Anthropic key in the test vault) | N/A | Approved | Approved | AC-009, REQ-007, DEC-013 | Loopback OpenAI-compatible endpoint with the real SDK proves unchanged bytes; real external acceptance accepted as untested (low, unchanged by this ticket) |
 | SR-007 | Evidence | The founder's live OpenAI test: key imported into the container's test vault by him; probe PASS (`evidence/API-09A.log`) | N/A | Approved | Approved | AC-009, DEC-013 | DEC-013's untested scope closed by live evidence; the Mac path cancelled |
 | SR-008 | Evidence (record) | Delivery DR-001: base refresh to origin/personal d14d61cc60 conflicted in `docs/design-cases.md` (autobyteus-314 added Cases 57–59) | N/A | Approved | Approved | none | Our AR-002 case renumbered to Case 60 with its old number named; design spec reference updated; no requirement or design change |
+| SR-009 | Requirements (user decision) | The founder in my conversation, 2026-12-16: "This ticket needs to do a beta release, okay? Add this in the requirement." | N/A | Approved | Approved | DEC-009, REQ-012, AC-014, Non-Goals | A beta release is now in scope (next unused beta per RELEASE.md); no design change |
 
 ## Revision Entries
+
+### SR-009 — The founder asks for a beta release
+
+- Trigger: the founder, 2026-12-16, in my conversation: "This ticket needs to do a beta release, okay? Add this in the requirement." The Task allows exactly this: "if he does, the delivery engineer cuts the next unused beta per RELEASE.md".
+- Change: DEC-009 (release: the next unused beta after the merge), REQ-012, AC-014; Non-Goals now exclude only a stable release.
+- Approval: the founder. No design or source change; the delivery engineer owns the release.
 
 ### SR-008 — Design case renumbered at the base refresh
 

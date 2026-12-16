@@ -3,13 +3,13 @@
 ## Document Status
 
 - Status: `Approved`
-- Current solution revision ID: SR-006
+- Current solution revision ID: SR-009
 - Package identifier: `anthropic-many-image-limit`
 - Request / ticket: Project Task autobyteus-127 (project_f34a9537-07d7-449a-b78f-16368f1aa619)
 - Requested by: `/project_task_manager` (run `project_task_manager_2f41a1df4e464bf2aa8970327d9d7ad0`), for the founder
 - Requirements owner: Solution Designer (software engineering team run `software_engineering_team_551d8257f3a343f384d36b593db7c8b8`)
 - Date: 2026-12-16
-- Approved by and reference: Solution Designer within the direction (user informed). The Task says "Decide the design yourselves"; no decision below needs the user (DEC-001..DEC-009 are decided; there is no release, DEC-009). Reference: my conversation message of 2026-12-16 announcing the SR-001 approval.
+- Approved by and reference: Solution Designer within the direction (user informed). The Task says "Decide the design yourselves"; no decision below needs the user (DEC-001..DEC-009 are decided; the release, DEC-009, is the founder's own request of 2026-12-16). Reference: my conversation message of 2026-12-16 announcing the SR-001 approval.
 - Exact approved requirements baseline / solution revision: this document at SR-004 (SR-004: UC-013/REQ-011/AC-013/DEC-012 after ARCH-REV-001 AR-001, approved by the Solution Designer within the direction, user informed; SR-002: the founder confirmed shrink only; SR-003: UC-012/REQ-010/AC-012 and the 64 MP bound, approved by the Solution Designer within the direction, user informed in my conversation 2026-12-16)
 - Behavior-defining supplements and their approved versions: none
 
@@ -75,7 +75,7 @@ UC-001, UC-002, UC-003, UC-004, UC-008, UC-012, UC-013; keeping UC-005, UC-006, 
 - Reducing images for cost or speed beyond the send limits.
 - Automatic compaction or any other reaction to an image-size refusal (the founder, 2026-12-16; FU-003 if the problem comes back).
 - Rewriting stored histories (they stay as they are; only the request copy is reduced).
-- A release (DEC-009).
+- A stable release (DEC-009: a beta only).
 
 ### Preserved Behavior Boundary
 
@@ -106,6 +106,7 @@ None.
 | REQ-008 | UC-009, UC-010 and UC-011 behave as today. | UC-009..UC-011 | Must | autobyteus-68 lesson | N/A | Task step 4 |
 | REQ-009 | The reduction works on every platform the server ships on (Desktop macOS and Linux, Docker x64 and arm64, Android Termux). | UC-001..UC-004 | Must | A server that cannot load the fix on one platform would fail there | Design to show | DEC-008 |
 | REQ-011 | An image in a request to a Claude model whose bytes are not recognisable as JPEG, PNG, GIF or WebP is left out of that request with the existing "invalid" diagnostic; the rest of the request is sent. A within-limit image whose header is recognisable is sent unchanged even if its data is damaged (Claude accepts it). | UC-013 | Must | Claude refuses it on every request (measured) | `evidence/unreadable-image-probe-base.json` | DEC-012 |
+| REQ-012 | This ticket's change ships in the next unused beta release, cut per RELEASE.md after the merge to `origin/personal`. | — | Must | The founder's request | RELEASE.md | DEC-009 |
 | REQ-010 | Every image in a request to a Claude model carries the media type its bytes have (JPEG, PNG, GIF or WebP), whatever its file name or source says; the bytes of a within-limit image stay unchanged (REQ-002). | UC-012 | Must | Same class as REQ-001: the provider refuses the request on every retry | Measured: `probes/mislabel-probe.ts` | DEC-010 |
 
 ## Acceptance Criteria
@@ -123,6 +124,7 @@ None.
 | AC-009 | REQ-007, REQ-008 | UC-007, UC-009, UC-011 | Existing suites: media sanitizer, request assembler, compaction, request recovery, restore, runtime switch, other providers' renderers; one live non-Anthropic image request with an image > 3000 px | Pass unchanged; the non-Anthropic request carries the original bytes | — | The suites TESTING.md names; one live OpenAI (or Gemini) request |
 | AC-010 | REQ-009 | UC-001 | The built server package | The reduction runs in the built server on this host; the dependency adds no platform-specific native binary, or each shipped platform's build is shown to load it | — | Built server check; package contents |
 | AC-013 | REQ-011 | UC-013 | A Claude request whose history holds an HTML page named `.jpg`, and a within-limit JPEG with damaged data | The HTML "image" is left out with one "invalid" diagnostic and the request is accepted; the damaged JPEG is sent with its bytes unchanged | — | Unit test; `probes/mislabel-probe.ts` through the fixed product path |
+| AC-014 | REQ-012 | — | The ticket merged on `origin/personal` | The next unused beta version is tagged and published per RELEASE.md, carrying the merge commit; its release checks pass | — | Delivery's release report (version, tag, artifacts, checks) |
 | AC-012 | REQ-010 | UC-012 | A JPEG named `.png`, a PNG named `.jpg`, a PNG given as an http(s) URL or a data URI | Each is sent with its bytes' media type; a real Claude request with the first two is accepted | Bytes Claude does not accept: omitted with one "invalid" diagnostic | Unit tests; `probes/mislabel-probe.ts` through the fixed product path |
 | AC-011 | REQ-001, REQ-005 | UC-001, UC-003 | A built server on a scratch node, native agent on `claude-sonnet-5-5`, a long history with more than 20 images, several larger than 3000 px | A real Claude request is accepted; the agent answers | — | API/E2E with the test vault (Task "Done when") |
 
@@ -181,7 +183,7 @@ None.
 | DEC-011 | How large an oversized image may be decoded for reduction (found in design) | A decoded image takes 4 bytes per pixel in memory | Every image over 64 megapixels has a side over 8000 px, so Claude refuses it today whatever the image count (case E) | Decode up to 64 MP (≈ 256 MB of pixels); above that the image is left out with the "invalid" diagnostic (UC-008), so the run is never stuck and memory stays bounded | Solution Designer | Decided (SR-003) |
 | DEC-012 | An image whose bytes cannot be identified (ARCH-REV-001 AR-001: SR-003 said both "sent as today" and "left out") | Reachable, and Claude refuses it on every request (measured) | (a) omit with "invalid"; (b) send as today (stuck) | (a), consistent with UC-008 and the Task's class; a within-limit image with a readable header but damaged data is sent unchanged, because Claude accepts it (measured) and checking it would decode every image every request | Solution Designer | Decided (SR-004) |
 | DEC-013 | Evidence for AC-009's live non-Anthropic request (API/E2E evidence request, `evidence/API-09.log`) | The test vault holds only the Anthropic key; no other key source is allowed | (a) obtain an OpenAI/Gemini key (credentials: needs the user); (b) a loopback OpenAI-compatible endpoint through `LLMFactory`'s endpoint option with the real OpenAI SDK and renderer, asserting the request's image payload equals the original (> 3000 px) bytes, sha256; (c) accept with no proof | (b). REQ-007's guarantee is that requests to other providers are unchanged; (b) proves exactly that on the real client path. Untested scope: a real provider's acceptance of that request, which this change does not alter (same bytes as on the base), so the risk is low and bounded; existing renderer, catalog and runtime-switch suites cover the rest. Option (a) not taken (needs a credential). Update 2026-12-16: the founder asked (via the API/E2E engineer) for a live OpenAI test with a key he enters himself in an editable test app; coordinated through `/project_task_manager` with the Mac-side agent (his Mac's test vault; the probe runs there). The Mac path was cancelled: the founder wanted the key in this container's own test vault; he imported it himself (CLI import into the existing vault, import file removed). Live run on Linux arm64, Node 22.23.5, commit a6870f526d: PASS, one request to `gpt-5.4-mini`, HTTP 200, the image sent byte for byte as the original (sha256 `ac9599f6…fd6e` on both sides) (`evidence/API-09A.log`). AC-009 is fully covered; no untested scope remains | Solution Designer; the founder (live test, key import) | Closed (SR-007): live evidence recorded |
-| DEC-009 | Release | The Task: "NO release in this Task unless the founder asks" | — | No release; the delivery engineer reports the commit and the first beta that will carry it | Founder (via the Task) | Decided |
+| DEC-009 | Release | The Task: "NO release in this Task unless the founder asks for one in his conversation with you: if he does, the delivery engineer cuts the next unused beta per RELEASE.md" | — | The founder asked in my conversation, 2026-12-16: "This ticket needs to do a beta release, okay? Add this in the requirement." After the merge to `origin/personal`, the delivery engineer cuts the next unused beta per RELEASE.md and reports its version, tag and published artifacts; the manager is told the commit and that beta | Founder (2026-12-16) | Decided (SR-009) |
 
 ## Traceability
 
@@ -198,6 +200,7 @@ None.
 | REQ-009 | UC-001..UC-004 | AC-010 | — |
 | REQ-010 | UC-012 | AC-012 | `probes/mislabel-probe.ts` |
 | REQ-011 | UC-013 | AC-013 | `evidence/unreadable-image-probe-base.json` |
+| REQ-012 | — | AC-014 | Delivery's release report |
 
 ## Architecture Phase Input
 
