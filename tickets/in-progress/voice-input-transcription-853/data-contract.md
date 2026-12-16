@@ -1,7 +1,8 @@
 # Data Contract: Voice Input providers and the AutoByteus Transcription Server (autobyteus-853)
 
 - **Status:** Validated, 29 of 29 scenarios (2026-12-16). The results and findings are in [§8](#8-validation).
-- **Basis:** requirements SR-003, approved.
+  - SR-004 (2026-12-16, the Product Team's consistency review) adds `status.state` and `status.reason` to the page's View, fixes the messages' wording ("transcription server"), and adds three `setProvider` rules (choosing the provider in use again, a saved key and another origin). These are Voice Input's own logic, with no new crossing; implementation tests verify them.
+- **Basis:** requirements SR-004, approved.
 - **Owners:**
   - **Voice Input**, the extension `voice-input` 2.0.0 in `AutoByteus/autobyteus-extensions`. It owns:
     - its settings (C-1) and its server record (C-1b);
@@ -163,11 +164,11 @@ Header `Authorization: Bearer <key>` when C-1 has a key: `endpoint.apiKey`, or t
 
 | Endpoint answer | Cause (inside Voice Input) | Message | Also |
 | --- | --- | --- | --- |
-| no connection, timeout | `unreachable` | "The transcription provider at <host> cannot be reached." | status turns Not ready with this message |
-| 401, 403 | `key-refused` | "The transcription provider refused the key." | status turns Not ready with this message |
-| 413, or the WAV is over 25 MB before sending | `too-large` | "The recording is too long for the transcription provider." | |
-| 429, 503 | `busy` | "The transcription provider is busy: try again." | |
-| 400, 404, 5xx, any other | `failed` | the endpoint's `error.message`, or "The transcription provider failed (HTTP <n>)." | |
+| no connection, timeout | `unreachable` | "The transcription server at <host> cannot be reached." | status turns Not ready with this message |
+| 401, 403 | `key-refused` | "The transcription server refused the key." | status turns Not ready with this message |
+| 413, or the WAV is over 25 MB before sending | `too-large` | "The recording is too long for the transcription server." | |
+| 429, 503 | `busy` | "The transcription server is busy: try again." | |
+| 400, 404, 5xx, any other | `failed` | the endpoint's `error.message`, or "The transcription server failed (HTTP <n>)." | |
 
 **The readiness check:** `GET <url>/v1/models` with the same header, bounded at 3 s (QR-003).
 
@@ -175,9 +176,9 @@ Header `Authorization: Bearer <key>` when C-1 has a key: `endpoint.apiKey`, or t
 | --- | --- |
 | `200` | ready: "Recordings go to <host>." |
 | `404` | ready: the endpoint has no model list, but it answered |
-| `401`, `403` | Not ready: "The transcription provider refused the key." |
-| no answer | Not ready: "The transcription provider at <host> cannot be reached." |
-| anything else | Not ready: "The transcription provider answered HTTP <n>." |
+| `401`, `403` | Not ready: "The transcription server refused the key." |
+| no answer | Not ready: "The transcription server at <host> cannot be reached." |
+| anything else | Not ready: "The transcription server answered HTTP <n>." |
 
 Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 
@@ -193,11 +194,26 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 
 - `status(ctx)` → `{ready, message}`. It answers from what Voice Input already knows, within the node's 5 s bound.
 
-  | Provider | `ready: true` when | Message while not ready |
-  | --- | --- | --- |
-  | none chosen | never | "Choose where recordings are transcribed." |
-  | `this-computer` | the server is prepared and its process is starting or listening. While it starts: "Getting ready: the speech model is loading." This is 1.0.0's rule; the first dictation waits for `listening`. | the preparation's progress or failure, or the start's failure reason |
-  | `endpoint` | the last readiness check passed | that check's message |
+  The answer and the page's `status` (C-5) come from one table. The node receives `{ready, message}`; the page also receives `state` and `reason`.
+
+  | Provider and moment | `state` | `ready` | `reason` | `message` |
+  | --- | --- | --- | --- | --- |
+  | none chosen | `notReady` | false | `{code:"none-chosen"}` | "Choose where recordings are transcribed." |
+  | this computer, downloading or preparing | `gettingReady` | false | `{code:"preparing"}` | "Getting ready: downloading the transcription server and speech model, about 1.8 GB. This happens once and takes a few minutes." |
+  | this computer, preparation failed | `notReady` | false | `{code:"prepare-failed"}` | "The download did not finish: <the reason>." |
+  | this computer, starting (also after a sharing change or a new key) | `gettingReady` | true | `{code:"loading"}` | "Getting ready: the speech model is loading." (1.0.0's rule: the first dictation waits for `listening`) |
+  | this computer, listening | `ready` | true | `{code:"ready-here"}` | "Recordings are transcribed on this computer." |
+  | this computer, the sharing port is taken | `notReady` | false | `{code:"port-in-use", port}` | "The transcription server could not start: port <n> is in use by another program." |
+  | this computer, any other start failure | `notReady` | false | `{code:"start-failed"}` | "The transcription server could not start: <its stderr line>." |
+  | endpoint, no check finished since it was saved | `gettingReady` | false | `{code:"checking", host}` | "Getting ready: checking <host>…" |
+  | endpoint, the last check passed | `ready` | true | `{code:"ready-server", host}` | "Recordings go to <host>." |
+  | endpoint, unreachable | `notReady` | false | `{code:"unreachable", host}` | "The transcription server at <host> cannot be reached." |
+  | endpoint, key refused | `notReady` | false | `{code:"key-refused"}` | "The transcription server refused the key." |
+  | endpoint, any other answer | `notReady` | false | `{code:"server-answered", httpStatus}` | "The transcription server answered HTTP <n>." |
+
+  - `<host>` is the URL's host and port as the owner typed them.
+  - The page translates by `reason.code` with its fields; a code it does not know is shown as `message`. Codes are add-only.
+  - A model the endpoint does not know is not detected here: `GET /v1/models` passes, and the first dictation fails with the endpoint's own message (S11d; REQ UC-001 at SR-004). A model list is not a reliable test: servers that load models on demand do not list them.
 
   The endpoint's check runs:
   - at `start`;
@@ -217,13 +233,16 @@ Ours answers `{"object":"list","data":[{"id":"<modelId>","object":"model"}]}`.
 | `setProvider` | `{kind:"this-computer"}` or `{kind:"endpoint", url, apiKey, model}` | `View` | See the steps below this table. |
 | `setSharing` | `{on: boolean}` | `View` | only for `this-computer`. On: creates `sharing` (a new key, then the port from the restarted server's `listening` line). Off: deletes it. Restarts the server |
 | `newApiKey` | none | `View` | only while sharing; restarts the server |
-| `revealApiKey` | none | `{apiKey}` | the owner asks to see or copy it; the only output that carries a key |
+| `revealApiKey` | none | `{apiKey}` | the key of the provider in use: the sharing key, or the endpoint's saved key. The owner asks to see or copy it; the only output that carries a key |
 | `transcribe` | WAV bytes | C-4 | unchanged |
 
 **`setProvider` steps:**
-- It checks C-1's invariants and the URL rule. A refusal is an `Error` with the reason, for example "Plain http is only for this computer and private networks: use https."
+- It checks C-1's invariants and the URL rule. A refusal is an `Error` with the reason: "Plain http is only for this computer and private networks: use https.", or "This computer has no build of the transcription server."
 - It trims the URL and removes a trailing `/` and `/v1`.
 - It saves first, then returns. The preparation, the server start or the readiness check follows in the background, and the page polls `getSettings` (REQ-018: a saved choice is never switched by Voice Input).
+- Choosing `this-computer` while it is already the provider keeps `sharing` (port and key). It is the page's Try again: it resumes a failed preparation, restarts a server that failed to start, and changes nothing while the server is starting or listening.
+- Saving an endpoint always starts a readiness check at once, also when nothing changed. It is the page's Check again (the page sends the saved values with `apiKey` absent).
+- With `apiKey` absent, the saved key is kept only when the new URL has the saved URL's origin (scheme, host, port). For another origin the key is cleared, so a key is never sent to an address it was not saved for (REQ-011). The page also sends `apiKey: null` in that case.
 
 ```ts
 type View = {
@@ -233,7 +252,12 @@ type View = {
     available: boolean;             // this platform has a server build
     prepared: { runtimeVersion: string; modelId: string } | null;   // C-1b, present once the server was prepared
   };
-  status: { ready: boolean; message: string };                      // the same answer as status(ctx)
+  status: {                                                         // C-4's table; ready and message are the node's status(ctx)
+    ready: boolean;
+    state: "ready" | "gettingReady" | "notReady";
+    reason: { code: string; host?: string; port?: number; httpStatus?: number };
+    message: string;
+  };
 };
 type ProviderView =
   | { kind: "this-computer"; sharing: { port: number; addresses: string[] } | null }   // addresses: http://<ip>:<port> per non-loopback IPv4 address
@@ -252,7 +276,7 @@ The page never receives a key except from `revealApiKey`. Saving an endpoint wit
   "contractVersion": 1,
   "offeredOn": "every-node",
   "platforms": ["darwin-arm64", "darwin-x64", "linux-x64", "linux-arm64", "win32-x64"],
-  "description": "Dictate instead of typing. Transcribe on this computer, or with a transcription server you choose."
+  "description": "Dictate instead of typing. Speech becomes text on this computer, or on a transcription server you choose. Transcribing on this computer downloads about 1.8 GB once."
 }
 ```
 

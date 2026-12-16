@@ -2,11 +2,11 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-003.
-- **Approved requirements:** `requirements-doc.md` SR-003, approved by the Solution Designer within the founder's direction (2026-12-15/16), user informed. Reference: this conversation; `solution-revision-record.md`.
+- **Current solution revision ID:** SR-004 (the Product Team's consistency questions answered; see `solution-revision-record.md`).
+- **Approved requirements:** `requirements-doc.md` SR-004, approved by the Solution Designer within the founder's direction (2026-12-15/16), user informed. Reference: this conversation; `solution-revision-record.md`.
 - **Behavior-defining supplements:**
-  - `data-contract.md`, validated 29 of 29 (SR-003);
-  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. To be linked here when returned.
+  - `data-contract.md`, validated 29 of 29 (SR-003); SR-004 adds `status.state`/`status.reason`, the messages' wording and three `setProvider` rules, all Voice Input logic verified by its tests;
+  - the Product Team's UI result, requested after this design (the founder, 2026-12-16). Delegated 2026-12-16 to `/product_team` (team run `product_team_fccde36aa92d445bab6abb1607651adb`, coordinator `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`) on `claude_agent_sdk` model `sonnet` with `reasoning_effort: xhigh`. This node offers no `claude-sonnet-5-5` id; `sonnet` is the SDK's current Sonnet. The brief is `product-design-request.md`. Its spec `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853/tickets/in-progress/voice-input-providers-853/`) was found consistent at SR-004 (2026-12-16); the final path is linked here when the Product Team finalizes it.
 - **User approval of the design:** Pending. The Task: "Present the reviewed design to the founder before implementation."
 - **Design status:** Ready for the Product Team's UI work and then architecture review. The page design is the open input (UI section below).
 - **Canonical investigation notes:** `investigation-notes.md` (Source Log; Architecture Investigation Findings).
@@ -98,7 +98,12 @@
   - `tests/voice-input.test.mjs`;
   - `README.md`; `catalog.json` at release.
 - `autobyteus-workspace` (this branch):
-  - `autobyteus-web`: the microphone panel's rule, the voice store getter and the Voice Input texts;
+  - `autobyteus-web`: the microphone panel's rule, the voice store getter and the Voice Input texts; and, from the Product Team's spec (SR-004):
+    - Voice Input's card hides its status line while its settings are open (its page shows the status) or while it is off;
+    - the Extensions list keeps itself current while an extension's settings are open or an extension that is on is not ready, so the card follows the page (pill and microphone buttons);
+    - another node's Extensions page shows `extensions.page.voiceOnThisNode` when that node offers Voice Input (`voiceElsewhere` stays for a node that does not);
+    - the microphone panel says when this computer's Voice Input is on but not ready (`extensions.voice.notReadyToTest`);
+    - the texts that said the speech model "is starting" (`extensions.voice.firstNote`, `voiceInput.status.slow`) and the two outcome descriptions that name "the worker";
   - `autobyteus-server-ts/docs/modules/extensions.md`, §Voice Input;
   - `docs/privacy/ios-mobile-privacy-policy.md`, once 852 has merged; otherwise in 852's branch, coordinated by delivery.
 
@@ -530,6 +535,22 @@ Web: ExtensionsManager.vue (existing, modified at line 60)
 - Decides: rendering only.
   Now: the panel shows for every voice-input card.
   After: the panel shows when voice.dictatesOn(windowNode.entryId).
+  Also (SR-004): passes Voice Input's card `statusInPage`; shows voiceOnThisNode instead of
+  voiceElsewhere when the list holds voice-input; passes the panel whether Voice Input is on but not ready.
+```
+
+```text
+Web: ExtensionCard.vue (existing, modified)
+- Decides: rendering only. With `statusInPage`, the status line shows only while the item is on and its page is closed.
+- Does not own: which extension shows its status in its page (ExtensionsManager says it).
+```
+
+```text
+Web: extensionsStore (existing, modified)
+- Decides: when the list is re-read. Now: while an install, update or start runs (isBusy).
+  After: also while an extension's page is open or an extension that is on is not ready (every 4 s; isBusy keeps 1 s).
+  Why here: the card follows the page without a page-to-host message; the bridge stays unchanged.
+- Does not own: what any extension's page shows.
 ```
 
 ## Thin Entry Facades / Public Wrappers
@@ -745,7 +766,10 @@ The file stays one module (Deliberate Deviations).
 | `autobyteus-web/stores/voiceInputStore.ts` | File | Modify | voice store | `dictatesOn(entryId)` | | |
 | `autobyteus-web/components/settings/ExtensionsManager.vue` | File | Modify | | the condition at line 60 | `EMBEDDED_ENTRY_ID` | |
 | `autobyteus-web/components/settings/__tests__/extensions/ExtensionsManager.spec.ts` | File | Modify | | AC-018 | | |
-| `autobyteus-web/localization/messages/{en,zh-CN}/extensions.ts` | Files | Modify | | the Remove text (Product copy) | | |
+| `autobyteus-web/components/settings/extensions/ExtensionCard.vue` | File | Modify | | `statusInPage` (SR-004) | `item.id` checks | |
+| `autobyteus-web/stores/extensionsStore.ts` | File | Modify | | the watch poll (SR-004) | | |
+| `autobyteus-web/components/settings/extensions/VoiceMicrophonePanel.vue` | File | Modify | | the not-ready line (SR-004) | | |
+| `autobyteus-web/localization/messages/{en,zh-CN}/extensions.ts`, `voiceInput.ts` | Files | Modify | | the Remove text, `voiceOnThisNode`, `notReadyToTest`, `firstNote`, `voiceInput.status.slow`, the two outcome descriptions (Product copy, `ui-ux-spec.md` §AutoByteus texts) | | |
 | `autobyteus-server-ts/docs/modules/extensions.md` | File | Modify | | §Voice Input; the §1 example stays an example | | |
 | `docs/privacy/ios-mobile-privacy-policy.md` | File | Modify (after 852) | | REQ-017 text | | |
 | `autobyteus-server-ts/src/**` | | Keep | | unchanged | | |
@@ -802,12 +826,14 @@ N/A. The spines and ownership already say it.
 | --- | --- | --- | --- |
 | Status for an endpoint | `status` returns the kept check, and starts a new one when it is older than 30 s (awaited, ≤ 3 s) | a check per `status` call, or none | N-1 is read often; the node's bound is 5 s |
 | Sharing | `{kind:"this-computer", sharing:{port, apiKey}}` | `allowOtherComputers: true, apiKey: null` | an impossible state cannot be stored |
-| Errors | `throw new Error("The transcription provider refused the key.")` and status Not ready | `throw Object.assign(new Error(…), {code:"NODE_UNREACHABLE"})` | the node ignores codes; the phone would blame its own connection |
+| Errors | `throw new Error("The transcription server refused the key.")` and status Not ready | `throw Object.assign(new Error(…), {code:"NODE_UNREACHABLE"})` | the node ignores codes; the phone would blame its own connection |
 | Backends | `transcribe_pcm16(pcm, language)` fed by the server's `wave` decode | monkeypatching `mlx_whisper.audio.load_audio` (the prototype did this) | the prototype is throwaway; the backend owns its library |
 
-## UI For The Product Team (the open input)
+## UI For The Product Team (consistent at SR-004)
 
-What the design fixes, and what the Product Team designs:
+**Result:** `ui-ux-spec.md` of `voice-input-providers-853` was found consistent at SR-004. Its "Design needs" 1 to 7 are settled in the contract (C-4's table, C-5's View and `setProvider` rules), the requirements (UC-001, REQ-011, REQ-019) and the web owners above. The page translates `status.reason.code`; a code it does not know shows `message`.
+
+The brief as sent (kept for the record):
 - **Voice Input's own page** (`voice-input/ui/index.html`). It talks only to C-5 through the page bridge; it cannot reach the network (contract §5). It must show:
   - where recordings go: the provider choice, with "this computer" unavailable (with the reason) where `thisComputer.available` is false;
   - the endpoint's address, key (write-only, with Show, which uses `revealApiKey`) and model, with the note that services usually need a model name (F-3);

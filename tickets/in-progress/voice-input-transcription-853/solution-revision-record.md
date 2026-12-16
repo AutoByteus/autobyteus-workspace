@@ -7,6 +7,7 @@
 | SR-001 | Requirements | initial coherent baseline after the 853 diagnosis and the founder's direction | N/A | N/A | Ready for Approval | UC-001 to UC-011, REQ-001 to REQ-017, AC-001 to AC-016, DEC-001 to DEC-008 | baseline for the founder's review; DEC-001 and DEC-002 need him |
 | SR-002 | Requirements | the founder's architecture direction (2026-12-15/16): a separate transcription server project; Voice Input configures a provider (address + key); the standard transcription API; users' own endpoints | N/A | Ready for Approval | Approved | UC-001 to UC-013; REQ-001 to REQ-018; AC-001 to AC-017; DEC-001 to DEC-012 | approved within the direction; design starts with the data contract |
 | SR-003 | Requirements and Design | the contract validation and the design's investigation (2026-12-16): F-1 to F-6; UC-006's trigger; the sizes; the microphone panel on other nodes; the idle memory rule | F-1 to F-6 (`data-contract.md` §8) | Approved (SR-002) | Approved; design spec written | UC-006, UC-014 (new), UC-015 (new); REQ-007, REQ-013, REQ-019 (new), REQ-020 (new); AC-005, AC-012, AC-018 (new), AC-019 (new); DEC-012 | approved within the direction, user informed; the design follows the validated contract |
+| SR-004 | Requirements and Design | the Product Team's consistency review of `ui-ux-spec.md` (2026-12-16), its "Design needs" 1 to 7 | the readiness check cannot detect an unknown model; `ready` alone cannot tell progress from failure | Approved (SR-003) | Approved; design spec updated | UC-001; REQ-011, REQ-019; AC-018; C-4, C-5, C-6 | approved within the direction, user informed; the UI spec found consistent |
 
 ## Revision Entries
 
@@ -84,3 +85,20 @@
 - **Design:** `design-spec.md` (SR-003), which follows the validated contract.
 - **Remaining:** ASM-001 and ASM-002, both for API/E2E.
 - **Next action:** finish the design, then the Product Team's UI task (Claude Sonnet 5.5, xhigh), then present the reviewed design to the founder before implementation.
+
+### SR-004: the Product Team's consistency questions
+
+- **Phase and classification:** Requirements refinement and design revision (within the direction), from the Product Team's UI work.
+- **Trigger:** the consistency request from the Product Team's coordinator (run `product_ui_ux_designer_37b29197d5b74e11a8e5a099ce797db3`), 2026-12-16, on `ui-ux-spec.md` (`/Users/normy/autobyteus_org/autobyteus-web-design-worktrees/voice-input-providers-853/tickets/in-progress/voice-input-providers-853/`).
+- **Answers:**
+  1. **`status.state`:** added to the page's View, with `status.reason {code, host?, port?, httpStatus?}` so the page translates by code, not by matching English text. The node's `status()` stays `{ready, message}`.
+  2. **Messages:** adopted as written ("transcription server"; in-progress messages begin "Getting ready: "; the three new ones). C-3, C-4 and C-6 carry them; the code keeps `provider`.
+  3. **`setProvider this-computer` while in use** keeps `sharing` (Try again); **saving an endpoint** re-checks at once, also unchanged (Check again).
+  4. **A saved key and another origin:** Voice Input enforces it too: with `apiKey` absent and a new origin, the key is cleared (REQ-011).
+  5. **The web additions:** accepted into the Change Scope (card status line, list poll, other-node note, the panel's not-ready line, the wording fixes). The list poll is the engineering choice for "the card follows the page": no bridge change.
+  6. **The unknown model:** UC-001 is corrected; it fails at dictation with the server's own message (S11d). A model-list test was rejected: servers that load on demand (for example Speaches) do not list every model, so a working setup would show Not ready and lose its microphone.
+  7. **Noted:** the Folder row dropped (the View has no folder); 1.8 GB is measured on Apple silicon only (ASM-003); the card's status line stays English, as for every extension.
+- **Intended behavior changed:** Yes, small: UC-001's model case, the key-origin rule, the REQ-019 additions.
+- **Approval:** the Solution Designer within the founder's direction (2026-12-16); the user is informed in the next report. The UI spec is approved by this consistency finding (the founder's standing word for the Product Team).
+- **Remaining:** ASM-001, ASM-002, ASM-003, for API/E2E.
+- **Next action:** the Product Team finalizes; then architecture review (Large/High), then the reviewed design goes to the founder before implementation.
