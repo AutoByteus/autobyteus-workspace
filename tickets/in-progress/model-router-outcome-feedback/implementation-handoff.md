@@ -1,5 +1,5 @@
 # Implementation Handoff — autobyteus-314
-Worktree model-router-outcome-feedback, codex/model-router-outcome-feedback from d3474a7b99. IR-002. Large / High. Current result and checks: IR-002 at the end; IR-001 retained as the baseline.
+Worktree model-router-outcome-feedback, codex/model-router-outcome-feedback from d3474a7b99. IR-003. Large / High. Current result and checks: IR-003 at the end; IR-001 retained as the baseline.
 
 ## Upstream artifact package and classification
 Initial implementation IR-001 (implementation-revision-record.md), SR-013, ARCH-REV-002 Pass. Prior CRR / API-REV / DR: N/A. No rework trigger. Architecture lows AR-008 and AR-009 handled below.
@@ -94,3 +94,29 @@ Same OS and prepared workspace as IR-001, disposable allowlisted test environmen
 | IMP-21 | check:module-cycles --ticket | deeecc976c | Pass 0 new pairs, target origin/personal 5063272bc2, base d3474a7b99; three unchanged review dispositions as IMP-14 (IMP-21-r2cycles.log) |
 
 Next: targeted delta review, then API/E2E rebuilds and reruns UL-33 first (controlled native 400; one request, card, event and lastFailedRequest agree), plus failure vs silence, cancellation and AGY regression and outstanding connected cases per API-REV-002. No own E2E verdict. API-02 owner evidence already passed. AC-021 is Not Tested under D-25 when only a native model is blocked (FU-004). Fresh packaging remains a pre-merge requirement per D-26. No release.
+
+## IR-003 test impact plan (before implementation)
+CRR-005 Local Fix, API-REV-003 F-314-03/04. Large / High, SR-015 and ARCH-REV-003 unchanged. Review API-06-icons.log, API-05-cards.log and API-05-decisions.log. Web shell / build-release (offline assets), conversation view / runtime-switch, settings and streaming (AC-016,026,027; preserve UC-012). Searched icons:build/check, buildIconBundle, readSwitchProposal, switchProposal, activeRunRoot and picker tests. Keep icon scanner, picker, manager, reading and handler coverage. Add tests for equivalent Team targets during and after a read, prepopulated and remounted state, late classification and a non-usage failure. Reproduce the two bugs before editing production code. API/E2E owns mrd3 and sw1/sw2 counts after rebuild.
+
+### IR-003 current result and behavior trace
+Local Fix after CRR-005 (code-review-report.md and code-review-revision-record.md), API-REV-003 F-314-03 and F-314-04 (api-e2e-execution-coverage-report.md and api-e2e-revision-record.md). Large / High confirmed for the whole ticket. SR-015 / ARCH-REV-003 still apply, no further design impact or requirement change, DR N/A. Delta e483416c1f..da9131d8f2; preceding a4d8cdb826 and e483416c1f are upstream documentation only. No base merge. Ready for targeted source review.
+- F-314-03, UC-004/016, AC-016/026: regenerated autobyteus-web/assets/icons/phone-icon-bundle.json from source via icons:build. The cancelled row and ready proposal now resolve heroicons:minus-circle-solid and heroicons:sparkles-solid without a network request. No icon-loader change.
+- F-314-04, DS-009 / REQ-022, AC-026/027: TurnFailureSegment.vue watches root kind, root ID, member run ID and turn ID, not root object identity. The open usage-limit card reads immediately only when it has no state. An event or earlier read already on the segment suppresses a new read on mount. Equivalent Team refreshes do not invalidate an in-flight reply. Real target changes still invalidate stale reads, and snapshot/stream ordering remains the highest revision rule. For other errors there is no automatic card read; explicitly opening the picker fetches its history pick if absent (preserved UC-012). No cache, polling, data migration, contract or ownership change. No new size issue, legacy path or follow-up.
+- Updated components/conversation/segments/__tests__/TurnFailureSegment.spec.ts. The initial local preview missed the two icons because it did not cover the installed local bundle; this round includes the real plugin and verifies the rendered paths. The original component tests did not replace the target with an equivalent fresh object.
+
+### IR-003 checks run
+2026-12-16 macOS arm64 Node 22.23.1 / pnpm 10.28.1. Exact commands in evidence/, allowlisted temporary HOME, synthetic data, serial low-priority checks. The snapshot for precommit runs names the commit containing the tested code. Unchanged server behavior and UL-33 resolution reused per API-REV-003.
+| ID | Snapshot | Step | Result / evidence |
+|---|---|---|---|
+| IMP-22 | 7c8f83a6be | icons:check | Expected red, stale bundle, IMP-22-iconsred.log |
+| IMP-23 | 7c8f83a6be + regression tests | four new card cases | Expected red, 4 failed; Team refresh reached 2 reads, IMP-23-cardred.log |
+| IMP-24 | da9131d8f2 | icons:build + icons:check | Pass 185 icons, “the bundle is current”, IMP-24-iconfix.log |
+| IMP-25 | da9131d8f2 | Nuxt 1 worker: icon scanner, segment, picker, settings, handlers, reading | Pass 82 in 8 files including 24 segment tests, IMP-25-cardgreen.log |
+| IMP-26 | da9131d8f2 | local production-mode Vue preview in offline Chrome | Pass 1 read, 2 nonempty SVG paths, 0 errors at each width, IMP-26-p3.log; IMP-26-preview-390.png and IMP-26-preview-1032.png |
+| IMP-27/28 | da9131d8f2 | web typecheck and prepared server type gate | Pass 0 production errors; 85/848 test diagnostics at baseline, IMP-27-typeWeb3.log and IMP-28-typeServer4.log |
+| IMP-29 | da9131d8f2 | check:module-cycles --ticket | Pass 0 new pairs, target origin/personal 5063272bc2, base d3474a7b99. Same three dispositions as IMP-14; no changed imports. IMP-29-r3cycles.log |
+| IMP-30 | da9131d8f2 | web guards, localization audit, catalog, licensing, hygiene | Pass, 3656 tests catalogued by file, IMP-30-r3guards.log |
+
+Rendered check per Product UI spec and IR-001 surfaces: local Vite/Tailwind fixture with real TurnFailureSegment, TurnFailureRouterLine, ModelRoutingRequestRow, English messages and 01.localIcons.client registration. Mocked navigation, stores, catalog, picker and query; held query through two equivalent Team refreshes, observed “choosing”, applied answer, refreshed, remounted the same segment. Inspected both widths (390 and 1032): icons present and aligned beside cancelled and suggestion text, usable wrap and buttons, no horizontal overflow. Scoped component preview, not a connected client or native phone.
+
+Next /code_reviewer, then API/E2E: icons:check and buildIconBundle, freshly rebuilt mobile, mrd3 and sw1/sw2 with counts and console checks. Continue the API-REV-003 plan, including UL-19 after reboot. D-25, D-26 unchanged; no release.
