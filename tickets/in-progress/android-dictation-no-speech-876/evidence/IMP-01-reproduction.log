@@ -1,0 +1,16 @@
+IMP-01 2026-12-17 Darwin 25.5.0 arm64 b017a890e5
+baseline + regression only; python3.11 -B -m unittest discover -s tests -p test_transcription_service.py -k test_cdd -v
+test_cdd_65_db_with_pauses_reaches_backend (test_transcription_service.ServiceTests.test_cdd_65_db_with_pauses_reaches_backend) ... FAIL
+
+======================================================================
+FAIL: test_cdd_65_db_with_pauses_reaches_backend (test_transcription_service.ServiceTests.test_cdd_65_db_with_pauses_reaches_backend)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876-runtime/tests/test_transcription_service.py", line 30, in test_cdd_65_db_with_pauses_reaches_backend
+    self.assertEqual(self.backend.transcribe_pcm16.call_count, 1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

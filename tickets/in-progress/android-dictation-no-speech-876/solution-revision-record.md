@@ -87,3 +87,4 @@
 - **The reviewer's other residual risk:** the Linux runner exists (R workflow `ubuntu-latest`, `workflow_dispatch`).
 - **Classification:** Medium / High, unchanged. It goes back to architecture review.
 - **Review result:** ARCH-REV-002 Pass (10/10) on SR-004 (`design-review-report.md`). The reviewer sent the package to `/implementation_engineer`. Recorded only; no handoff from the Solution Designer.
+- **Test placement (2026-12-17, implementation engineer's question):** the AC-004 web test goes in `phoneDictation.spec.ts`, not `voiceInputStore.spec.ts`. Evidence only; no behavior change.
