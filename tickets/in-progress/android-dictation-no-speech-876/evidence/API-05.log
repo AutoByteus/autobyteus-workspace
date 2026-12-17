@@ -55,3 +55,24 @@ ready paired-target via private IPv4; no local model
 only metadata [["models",0],["models",0],["transcribed",1.038],["transcribed",5.0439375],["transcribed",7.518625],["no-speech",2],["transcribed",1.038]]
 owned workers after shutdown 0
 root removed true
+API-REV-003 resume, API-05/07c CRR-006. W unchanged compiled output (e0304dedfc through 0342e097c2 no W code delta), X f3ae3460da. Fresh signed private catalog serving R 58e69f0848 darwin-arm64 built by API-03; same 2-node command/environment as above. No update state reused. Alpha dedicated Other server to private-IP beta, no model on alpha. SHA256 verify installed speech_activity.py and speech_backends.py match R.
+Client intersection: enable test phone access, create pairing session and POST pairing-exchanges; N-1 GET /rest/voice-input with issued Bearer; N-2 POST /rest/voice-input/transcribe audio/wav: paired phone raw restart16 and owner restart48 (ffmpeg -ar 48000 -threads 1 -ac 1 on restart16). restart16 = API-03 join.py restart PCM. Check both responses against the two six-sentence cycles (normalize case, numerals and punctuation, retain spaces, no text in logs).
+catalog 2.0.2 runtime 0.4.1 bytes 1097459
+beta offered 2.0.2 notInstalled null
+beta installed+enabled 2.0.2
+beta preparing
+beta loading
+beta ready-here
+beta loading
+beta ready-here
+verified candidate runtime modules 0.4.1
+alpha offered 2.0.2 notInstalled null
+alpha installed+enabled 2.0.2
+alpha ready-server
+ready paired-target via private IPv4; no local model
+N-1 paired phone 200 available
+N-2 phone restart16 200 noSpeech false words 112 ordered and spaced true
+N-2 owner restart48 200 noSpeech false words 112 ordered and spaced true
+only metadata [["models",0],["transcribed",50.815125],["transcribed",50.815125]]
+owned workers after shutdown 0
+root removed true

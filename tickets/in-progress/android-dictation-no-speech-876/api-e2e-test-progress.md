@@ -71,3 +71,16 @@
 |18:15:21|API-07b|Completed|Pass|R1–4 4/4, no browser errors, cleanup verified.|
 |18:16:46|API-08|Checkpoint|Not Tested|Awaiting DEC-001 playback setup from SD. No physical install or recording. Retained isolated dormant build only; no active servers or devices of ours.|
 |18:16:46|API-REV-003|Checkpoint|Blocked|All independent checks complete. SR-011 pending reviewed build for long-take retest; staged comparison self-check only. Production web dist restored, test dist outputs parked privately.|
+|18:27:02|API-01/02|Started|–|Resume on CRR-006, R 58e69f0848.|
+|18:27:02|API-01/02|Completed|Pass|Reused IMP-21–23; exact restart 561→544, 42 tests with dependencies, four bundle checks.|
+|18:27:08|API-04|Started|–|DEC-003 hosted Linux SR-011 alignment 21 reference + 69 cases.|
+|18:27:13|API-03|Started|–|Fresh arm64 package same 90 requests, no transcript logs.|
+|18:29:03|API-03/04|Checkpoint|–|Mac fresh prepare. DEC-003 Linux hosted run 50113884676 in progress.|
+|18:29:32|API-03|Checkpoint|Investigating|Exact restart and F-876-03 pass. 68/69: Chinese 146/146, first offset 5, punctuation 12. Check normalization vs content.|
+|18:30:52|API-04|Checkpoint|Investigating|Same 68/69. Preserve first-run nonzero, compare both isolated and long to SR-011 committed Mandarin reference. Both English regressions pass.|
+|18:31:49|API-03|Completed|Pass with model substitutions|Both English regressions exact, all 19 controls. Chinese long exactly SR-011; one differing character each isolated c1 and c6 vs long, c1 only at native level. 12 punctuation marks, no insertions or deletions.|
+|18:31:49|API-04|Checkpoint|–|Repeat only additional Mandarin diagnostic on Linux; fixed reference plus two standalone sets, same model and samples.|
+|18:32:12|API-05/07c|Started|–|SR-011 reviewed R, paired phone and owner N-2 long caller intersection on signed real test nodes.|
+|18:33:48|API-04|Completed|Pass with model substitutions|Same as API-03. Both DEC-003 runs + branch deleted and verified. Supplemental Chinese offsets and punctuation identical.|
+|18:35:06|API-05/07c|Completed|Pass|112/112 in both paths; beta models, 2 transcribed; workers 0, root removed.|
+|18:36:07|API-REV-003|Checkpoint|Blocked|SR-011 and client checks complete. Both DEC-003 runs and branch removed. No active servers or APK installation. Only API-08 pending quiet setup.|

@@ -5,7 +5,7 @@
 |---|---|---|---|---|
 |API-REV-001|Code Reviewer, code-review-report.md CRR-001|ARCH-REV-002, IR-001, SR-004…007|N/A|Fail, 72.1%|
 |API-REV-002|Code Reviewer, code-review-report.md CRR-003|ARCH-REV-004, IR-002, SR-008/009|Fail, 72.1%|Fail, 86.6%|
-|API-REV-003|Code Reviewer CRR-005|ARCH-REV-005, IR-003, SR-010; SR-011 pending|Fail, 86.6%|Blocked checkpoint, 84.0%|
+|API-REV-003|Code Reviewer CRR-005 then CRR-006|ARCH-REV-005/006, IR-003/004, SR-010/011|Fail, 86.6%|Blocked at physical setup, 84.0% → 89.4%|
 
 ## API-REV-001 — actual speech vs segment rule
 
@@ -33,3 +33,9 @@
 - CRR-005 code-review-report.md, Medium / High. No merge or release. Reviewed W e0304dedfc, X f3ae3460da, R d58bb5e560. No additional durable edits. Evidence files API-03/04/05/06/07a/07b and new API-08.log preflight, investigation delta, progress and execution report. Initial blocks also included in b118bfb158.
 - Prior failure F-876-03: exact 50.815 s stimulus now matches both actual C-3 servers 544/544, 112/112 separated words, no repeated partial sentence. F-876-01/02 remain resolved on the original set. 67/67 per platform, including two short-pause durations. AC-001 long evidence provisional: Solution Designer found a distinct restarted-window repeat; SR-011 adds its own alignment and needs reviewed source. Do not equate exact script matches here with that future proof.
 - Reused unchanged Update and zero-limit controls. Fresh signed installs, Android paired client, private address, noise/retry and both caller probes passed. No further independent SR-010 checks. Blocked checkpoint: Solution Designer arranging DEC-001 safe physical setup, no capture or installation yet. Resume per execution report. No result handoff at checkpoint.
+
+### Resumption · CRR-006 / SR-011, 17 Dec 2026
+
+- W 0342e097c2, R 58e69f0848, X f3ae3460da. No base merge or new durable test edits. Medium / High. Reused IMP-19 and IMP-21…23. CR-876-01 Low for documentation sync.
+- API-03/04 full original matrix and targeted Mandarin diagnostic; new recipe sections under SR-011. Both exact restart and F-876-03 corrected (112 ordered words each, both platforms); all 19/19 controls on each empty. Initial supplementary Mandarin flag is isolated character variation in standalone readings; see execution report for offsets, independent reference and residual. No tuning. Unchanged Update, WebView and caller controls reused; API-05/07c checks both 16/48 kHz multi-window callers via the new signed runtime.
+- Blocked at 89.4% pending API-08 only. Safety decision remains with Solution Designer and founder. No final result handoff at checkpoint. AC-008 stays with Delivery.

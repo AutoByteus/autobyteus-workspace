@@ -236,3 +236,160 @@ ORDER fast15 expected 681 got 681 ordered True raw_spaces True word_counts 140 1
 CASE speech fast15.wav 65dB sec 45.69 match
 TOTAL 67 failed 0
 EXIT 0
+API-REV-003 resume, 2026-12-17. R 58e69f0848 IR-004 CRR-006. SR-011. Same script and 30 synthetic WAVs; 21 standalone calls + 69 checks, including original two long regressions first. First alignment returned nonzero: Chinese reference comparison needs review. No speech/noise retuning.
+Darwin arm64 / Python 3.11. Driver and recipe in API-03-recipe.md.
+Runtime version: 0.4.1
+READY mlx
+BASE sent0 tokens 9
+BASE sent1 tokens 16
+BASE sent2 tokens 14
+BASE sent3 tokens 18
+BASE sent4 tokens 18
+BASE sent5 tokens 20
+BASE sent6 tokens 7
+BASE sent7 tokens 31
+BASE sent8 tokens 22
+BASE b1 tokens 9
+BASE b2 tokens 10
+BASE b3 tokens 9
+BASE b4 tokens 10
+BASE b5 tokens 9
+BASE b6 tokens 9
+BASE c1 tokens 14
+BASE c2 tokens 13
+BASE c3 tokens 12
+BASE c4 tokens 10
+BASE c5 tokens 11
+BASE c6 tokens 13
+ORDER restart expected 112 observed 112 alignment match offset 112
+BOUNDARY restart punct 16 spacing True chars 544 script_match reference
+LANG restart True
+CASE speech restart.wav 65dB sec 50.82 aligned
+ORDER varied expected 112 observed 112 alignment match offset 112
+BOUNDARY varied punct 16 spacing True chars 544 script_match True
+LANG varied True
+CASE speech varied.wav 65dB sec 50.82 aligned
+REGRESSION 2 failed 0
+CASE speech yes.wav 60dB p2s sec 4.43 match
+CASE speech no.wav 60dB p2s sec 4.38 match
+CASE speech zhhao.wav 60dB p2s sec 4.34 match
+CASE speech zhshi.wav 60dB p2s sec 4.4 match
+CASE speech zhdui.wav 60dB p2s sec 5.04 match
+CASE white σ5 2s sec 2.0 empty
+CASE white σ5 7s sec 7.0 empty
+CASE white σ5 12s sec 12.0 empty
+CASE white σ20 2s sec 2.0 empty
+CASE white σ20 7s sec 7.0 empty
+CASE white σ20 12s sec 12.0 empty
+CASE white σ60 2s sec 2.0 empty
+CASE white σ60 7s sec 7.0 empty
+CASE white σ60 12s sec 12.0 empty
+CASE white σ150 2s sec 2.0 empty
+CASE white σ150 7s sec 7.0 empty
+CASE white σ150 12s sec 12.0 empty
+CASE brown σ20 7s sec 7.0 empty
+CASE brown σ100 7s sec 7.0 empty
+CASE hum 50Hz 300 7s sec 7.0 empty
+CASE bumps 7s sec 7.0 empty
+CASE zeros 5s sec 5.0 empty
+CASE bump sec 5.0 empty
+CASE breath sec 5.0 empty
+CASE speech speech.wav 60dB p0s sec 3.52 match
+CASE speech speech.wav 60dB p2s sec 7.52 match
+CASE speech speech.wav 65dB p0s sec 3.52 match
+CASE speech speech.wav 65dB p2s sec 7.52 match
+CASE speech speech.wav 70dB p0s sec 3.52 match
+CASE speech speech.wav 70dB p2s sec 7.52 match
+CASE speech zh.wav 60dB p0s sec 5.04 match
+CASE speech zh.wav 60dB p2s sec 9.04 match
+CASE speech zh.wav 65dB p0s sec 5.04 match
+CASE speech zh.wav 65dB p2s sec 9.04 match
+CASE speech zh.wav 70dB p0s sec 5.04 match
+CASE speech zh.wav 70dB p2s sec 9.04 match
+CASE speech yes.wav 60dB p0s sec 0.43 match
+CASE speech yes.wav 65dB p0s sec 0.43 match
+CASE speech yes.wav 65dB p2s sec 4.43 match
+CASE speech yes.wav 70dB p0s sec 0.43 match
+CASE speech yes.wav 70dB p2s sec 4.43 match
+CASE speech no.wav 60dB p0s sec 0.38 match
+CASE speech no.wav 65dB p0s sec 0.38 match
+CASE speech no.wav 65dB p2s sec 4.38 match
+CASE speech no.wav 70dB p0s sec 0.38 match
+CASE speech no.wav 70dB p2s sec 4.38 match
+CASE speech zhhao.wav 60dB p0s sec 0.34 match
+CASE speech zhhao.wav 65dB p0s sec 0.34 match
+CASE speech zhhao.wav 65dB p2s sec 4.34 match
+CASE speech zhhao.wav 70dB p0s sec 0.34 match
+CASE speech zhhao.wav 70dB p2s sec 4.34 match
+CASE speech zhshi.wav 60dB p0s sec 0.4 match
+CASE speech zhshi.wav 65dB p0s sec 0.4 match
+CASE speech zhshi.wav 65dB p2s sec 4.4 match
+CASE speech zhshi.wav 70dB p0s sec 0.4 match
+CASE speech zhshi.wav 70dB p2s sec 4.4 match
+CASE speech zhdui.wav 60dB p0s sec 1.04 match
+CASE speech zhdui.wav 65dB p0s sec 1.04 match
+CASE speech zhdui.wav 65dB p2s sec 5.04 match
+CASE speech zhdui.wav 70dB p0s sec 1.04 match
+CASE speech zhdui.wav 70dB p2s sec 5.04 match
+ORDER body expected 155 observed 155 alignment match offset 155
+BOUNDARY body punct 9 spacing True chars 640 script_match True
+LANG body True
+CASE speech body.wav 65dB sec 42.95 aligned
+ORDER end expected 53 observed 53 alignment match offset 53
+BOUNDARY end punct 2 spacing True chars 218 script_match True
+LANG end True
+CASE speech end.wav 65dB sec 44.64 aligned
+ORDER gap expected 19 observed 19 alignment match offset 19
+BOUNDARY gap punct 3 spacing True chars 89 script_match True
+LANG gap True
+CASE speech gap.wav 65dB sec 18.67 aligned
+ORDER fast12 expected 112 observed 112 alignment match offset 112
+BOUNDARY fast12 punct 16 spacing True chars 544 script_match True
+LANG fast12 True
+CASE speech fast12.wav 65dB sec 36.42 aligned
+ORDER fast15 expected 140 observed 140 alignment match offset 140
+BOUNDARY fast15 punct 20 spacing True chars 681 script_match True
+LANG fast15 True
+CASE speech fast15.wav 65dB sec 45.69 aligned
+ORDER zhlong expected 146 observed 146 alignment review offset 5
+BOUNDARY zhlong punct 12 spacing True chars 148 script_match reference
+LANG zhlong True
+CASE speech zhlong.wav 65dB sec 51.97 review
+TOTAL 69 failed 1
+EXIT 0
+verified same PCM as join.py speech restart.wav 65dB 813042 d8ddb5a99fe8d0d74c570fd2b363bd93ce6401d3367cc6683aa7cf229b1c3be1
+verified same PCM as join.py speech zhlong.wav 65dB 831536 32cb7ce5a6bb154af7ad3f44f84f847e76b9268838213fffe35fd63136ff757e
+ICU 146 146 False
+OFFSET 11 ref=long False ref=script False long=script False equal_pinyin True known_ref False known_long True
+OFFSET 60 ref=long False ref=script False long=script True equal_pinyin False known_ref False known_long False
+OFFSET 84 ref=long False ref=script False long=script False equal_pinyin True known_ref False known_long True
+OFFSET 133 ref=long False ref=script False long=script True equal_pinyin False known_ref False known_long False
+Mandarin comparison diagnostic, revised script normalization (see API-03-recipe.md): same C-3; no changes to R. Diagnostic exit 0 does not erase the first alignment result.
+READY mlx
+BASE c1 tokens 14
+BASE c2 tokens 13
+BASE c3 tokens 12
+BASE c4 tokens 10
+BASE c5 tokens 11
+BASE c6 tokens 13
+BASE sourcec1 tokens 14
+BASE sourcec2 tokens 13
+BASE sourcec3 tokens 12
+BASE sourcec4 tokens 10
+BASE sourcec5 tokens 11
+BASE sourcec6 tokens 13
+SCRIPT zhlong SR011_match True raw_punctuation 12 spaces 0
+COMPARE cdd 146 146 different_positions [11, 60, 84, 133] lengths [14, 13, 12, 10, 11, 13] expected_lengths [14, 13, 12, 10, 11, 13]
+DISAGREE cdd 11 isolated_matches_declared False long_matches_declared True
+DISAGREE cdd 60 isolated_matches_declared False long_matches_declared True
+DISAGREE cdd 84 isolated_matches_declared False long_matches_declared True
+DISAGREE cdd 133 isolated_matches_declared False long_matches_declared True
+COMPARE source 146 146 different_positions [11, 84] lengths [14, 13, 12, 10, 11, 13] expected_lengths [14, 13, 12, 10, 11, 13]
+DISAGREE source 11 isolated_matches_declared False long_matches_declared True
+DISAGREE source 84 isolated_matches_declared False long_matches_declared True
+DIAGNOSTIC matches fixed reference and equal length True
+BOUNDARY zhlong punct 12 spacing True chars 148 script_match reference
+LANG zhlong True
+CASE speech zhlong.wav 65dB sec 51.97 aligned
+TOTAL 1 failed 0
+EXIT 0

@@ -318,3 +318,151 @@ Same setup, earlier 15 PCM fingerprints verified unchanged. Apply this additiona
 +                    print('ORDER',name,'expected',len(target),'got',len(clean),'ordered',ok,'raw_spaces',raw==words,'word_counts',len(words),len(raw),'language_en',reply.get('language')=='en',flush=True)
 +                    if raw!=words:ok=False;detail+=' check word boundaries'
 ~~~
+
+## API-REV-003 resume · SR-011, R 58e69f0848, X f3ae3460da, W 0342e097c2
+
+Use the prior Mac shell and the DEC-003 workflow with timeout 25, same candidate VERSION. Synthetic inputs only. The driver below is the exact diff against the previous 67-case driver. Add c1…c6.wav from the designer's SR-011 set; split the existing body script on periods, strip whitespace, retain each nonempty sentence with the period and final newline as sent0 through sent8. Same Samantha -r 145 and ffmpeg 16k mono recipe. The last two sentences also make up end. The English and Chinese join.py cases use the entire preceding RNG sequence, including the unused 60 dB data. Verified both PCM arrays against SR-011 join.py's first two takes after long2.py's fixture prelude, before inference. No calls on mixed-language or pathological repetition cases.
+
+Standalone references are actual C-3 responses from the same package and model, not expected scripts. Twenty-one references, then the restart and prior varied take, then remaining cases. English split at actual whitespace; normalized punctuation, case, numerals and token equality plus a raw single-space check. Chinese normalized character sequences. A different length, an ambiguous sequence or a missing separator goes to review. Ordered equality is stricter than checking occurrence counts. In the first sweep this intentionally flags variations between different renderings of the Chinese script for diagnosis, not automatic tolerance.
+
+~~~diff
+--- API-REV-003-CRR005
++++ API-REV-003-CRR006
+@@ -84,4 +84,46 @@
+     s=s.replace("15","fifteen").replace("7","seven").replace("4","four")
+     return ''.join(k for k in ud.normalize('NFKC',s).lower() if k.isalnum()).translate(str.maketrans('對請終發給員檢查飾','对请终发给员检查饰')).replace('掩饰','演示')
++# SR-011 input: join.py initial (English) and second (Chinese) take after long2.py.
++random.seed(11)
++bb = [at(load(f'b{i}.wav'),65,0) for i in range(1,7)]
++low = [at(load(f'b{i}.wav'),60,0) for i in range(1,7)]
++spk,zhk=[at(load(n+'.wav'),65,0) for n in ('speech','zh')]
++for clip,limit in [(spk,43),(zhk,40)]:
++    size=0
++    while size<limit*16000:size+=len(clip)+len(fl(1))
++def seq876(parts,gap,n):
++    out=fl(.5)
++    for k in range(n):out+=parts[k%len(parts)]+fl(gap)
++    return out
++for gap,n in [(1.5,12),(.3,12),(1,24)]:seq876(bb,gap,n)
++seq876(low,1.5,6)
++for seconds in (.5,12,.5,30,1,.3,.3):fl(seconds)
++cc=[at(load(f'c{i}.wav'),65,0) for i in range(1,7)]
++rows.extend([('speech restart.wav 65dB',seq876(bb,1.5,12)),('speech zhlong.wav 65dB',seq876(cc,1.5,12))])
++random.seed(39)
++alone={f'sent{i}':at(load(f'sent{i}.wav'),65,0) for i in range(9)}
++alone.update({f'b{i+1}':b for i,b in enumerate(bb)})
++alone.update({f'c{i+1}':c for i,c in enumerate(cc)})
++sent=[f'sent{i}' for i in range(9)]
++bs=[f'b{i}' for i in range(1,7)]
++cs=[f'c{i}' for i in range(1,7)]
++reference=dict(body=sent,end=sent[-2:],restart=bs*2,zhlong=cs*2,fast12=bs*2,fast15=(bs*3)[:15],varied=bs*2,gap=bs[:2])
++def tokens876(s,zh=False):
++    if zh:return list(norm(s.replace('10','十').replace('8','八')))
++    return [norm(t) for t in s.split() if norm(t)]
++def check876(label,want,raw):
++    # A single substitution is reported, not failed. Insertions, deletions, joins and multiple edits fail.
++    assert want
++    n=min(len(want),len(raw))
++    diffs=[i for i in range(n) if want[i]!=raw[i]]
++    result='match'
++    if len(want)!=len(raw):
++        result='extra' if len(raw)>len(want) else 'missing'
++    elif diffs:
++        result='model-substitution' if len(diffs)==1 and raw[diffs[0]] not in want[max(0,diffs[0]-1):diffs[0]+2] else 'review'
++    print('ORDER',label,'expected',len(want),'observed',len(raw),'alignment',result,'offset',(diffs or [n])[0],flush=True)
++    return result in ('match','model-substitution')
++
++
+ def wav(a):
+     b=io.BytesIO()
+@@ -101,23 +143,35 @@
+         assert req.urlopen(url+'models').status==200
+         print('READY',backend,flush=True)
+-        def previous(item):return 'varied.wav' in item[0]
+-        n=1
+-        for i,(label,a) in enumerate(sorted(rows,key=previous,reverse=True)):
+-            if i==n:print('REGRESSION',n,'failed',failed,flush=True)
++        def post(a):
+             body=b'--r876\r\nContent-Disposition: form-data; name="file"; filename="clip.wav"\r\nContent-Type: audio/wav\r\n\r\n'+wav(a)+b'\r\n--r876--\r\n'
+             reply=json.load(req.urlopen(req.Request(url+'audio/transcriptions',data=body,headers={'Content-Type':'multipart/form-data; boundary=r876'}), timeout=180))
+             assert set(reply) in ({'text'},{'text','language'}) and (reply['text'] or 'language' not in reply)
+             got=reply['text']
++            return reply
++        base={}
++        for name,a in alone.items():
++            reply=post(a);base[name]=tokens876(reply["text"],name in cs)
++            assert base[name],name
++            print('BASE',name,'tokens',len(base[name]),flush=True)
++        for i,(label,a) in enumerate(sorted(rows,key=lambda x:('restart.wav' in x[0],'varied.wav' in x[0]),reverse=True)):
++            if i==2:print('REGRESSION',i,'failed',failed,flush=True)
++            reply=post(a);got=reply['text']
+             if label.startswith('speech'):
+                 name=label.split()[1].split('.')[0]
+-                target=norm(expected[name])
++                target=norm(expected.get(name,''))
+                 clean=norm(got)
+                 ok=clean==target
+                 detail='match' if ok else ('empty' if not got else f'wrong (expectedLen={len(target)} gotLen={len(clean)})')
+-                if name in ('varied','fast12','fast15','body','end','gap'):
+-                    tokens=lambda text:[norm(t) for t in text.split() if norm(t)]
+-                    words=tokens(expected[name]);raw=tokens(got)
+-                    print('ORDER',name,'expected',len(target),'got',len(clean),'ordered',ok,'raw_spaces',raw==words,'word_counts',len(words),len(raw),'language_en',reply.get('language')=='en',flush=True)
+-                    if raw!=words:ok=False;detail+=' check word boundaries'
++                if name in reference:
++                    want=[token for sent in reference[name] for token in base[sent]]
++                    raw=tokens876(got,name=='zhlong')
++                    ok=check876(name,want,raw)
++                    zh=name=='zhlong'
++                    punct=sum(ud.category(ch).startswith('P') for ch in got)
++                    spaced=not any(ch.isspace() for ch in got) if zh else ' '.join(got.split())==got and len(raw)==len(want)
++                    print('BOUNDARY',name,'punct',punct,'spacing',spaced,'chars',len(clean),'script_match',clean==target if target else 'reference',flush=True)
++                    if not spaced or (zh and not punct):ok=False
++                    print("LANG",name,reply.get("language")==("zh" if name=="zhlong" else "en"),flush=True)
++                    detail='aligned' if ok else 'review'
+             else:
+                 ok=not got;detail='empty' if ok else 'invented'
+~~~
+
+### Supplementary Mandarin diagnostic (same launcher and files, no product changes)
+
+Both first sweeps flagged Mandarin disagreement. Inspect only that series, at the same settings. Compare all characters three ways: long vs six current CDD-level isolated calls; long vs six isolated source-level calls; long vs the fixed ZHS in evidence/SR-011/chunk2.py, the designer's reference read in isolation. Same normalization, both traditional and simplified script forms folded via ICU (uconv -x Traditional-Simplified on newline-separated U+4E00 through U+9FFF; emit a str.maketrans dict for differing entries only to avoid a remote dependency). Offsets are 0-based. Do not blanket-accept equal length or substitutions. Observe the actual differing positions, repeated six-sentence cycle, sentence lengths, and the original fixed reference. Report isolated substitutions separately; an insertion, omission, or repeat fails. No recognized text logged. Exact diagnostic changes below, with the ICU dictionary replaced by its generator.
+
+~~~diff
+--- original
++++ diagnostic
+@@ -110,4 +110,6 @@
+ reference=dict(body=sent,end=sent[-2:],restart=bs*2,zhlong=cs*2,fast12=bs*2,fast15=(bs*3)[:15],varied=bs*2,gap=bs[:2])
++ZHS = ["明天下午我们在三楼会议事开会", "请把上个月的销售报告发给我", "这个周末我打算去公园跑步", "晚饭想吃面条还是米饭", "下周一记得给客户打电话", "图书馆八点开门晚上十点关门"]
++script_table=str.maketrans({a:b for a,b in zip(han,folded) if a!=b})
+ def tokens876(s,zh=False):
+-    if zh:return list(norm(s.replace('10','十').replace('8','八')))
++    if zh:return list(norm(s.translate(script_table).replace('10','十').replace('8','八')))
+     return [norm(t) for t in s.split() if norm(t)]
+@@ -133,2 +135,5 @@
+     return b.getvalue()
++rows=rows[-1:]
++alone={k:v for k,v in alone.items() if k in cs}
++alone.update({'source'+k:load(k+'.wav') for k in cs})
+ def run():
+@@ -152,3 +157,3 @@
+         for name,a in alone.items():
+-            reply=post(a);base[name]=tokens876(reply["text"],name in cs)
++            reply=post(a);base[name]=tokens876(reply["text"],True)
+             assert base[name],name
+@@ -167,3 +172,14 @@
+                     raw=tokens876(got,name=='zhlong')
+-                    ok=check876(name,want,raw)
++                    declared=tokens876(''.join(ZHS)*2,True)
++                    observed=tokens876(got,True)
++                    print('SCRIPT',name,'SR011_match',observed==declared, 'raw_punctuation',sum(ud.category(ch).startswith('P') for ch in got),'spaces',sum(ch.isspace() for ch in got))
++                    for kind,ref in [('cdd',want),('source',[t for sent in reference[name] for t in base['source'+sent]])]:
++                        ids=[i for i,(l,r) in enumerate(zip(ref,observed)) if l!=r]
++                        lengths=[len(base[('source' if kind=='source' else '')+sent]) for sent in cs]
++                        print('COMPARE',kind,len(ref),len(observed),'different_positions',ids,'lengths',lengths,'expected_lengths',[len(v) for v in ZHS])
++                        for i in ids:
++                            print('DISAGREE',kind,i,'isolated_matches_declared',ref[i]==declared[i],'long_matches_declared',observed[i]==declared[i])
++                    ok=observed==declared and len(want)==len(observed)
++                    print('DIAGNOSTIC matches fixed reference and equal length',ok,flush=True)
++
+                     zh=name=='zhlong'
+~~~
