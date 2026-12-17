@@ -1,0 +1,12 @@
+IMP-23 2026-12-17 Darwin 25.5.0 arm64 58e69f0848
+fresh clone; extracted Darwin bundles. env -i temporary HOME Python 3.11 -IB HF_HUB_OFFLINE=1; IMP-21 replay + Chinese varied take and SR-010 gap 0.3 s. Full normalized comparison; raw comparison vs single spaced English and unspaced Chinese joins; serve synthetic file for restart case. Metadata only.
+backend case chunks expected_chars untrimmed_chars actual_chars ordered_match restarts punctuation boundary_spacing_match
+fw restart 2 544 561 544 True 1 16 True
+fw chinese 2 146 146 146 True 0 12 True
+fw shorter-gap 2 544 544 544 True 0 16 True
+worker fw ready+success True ordered_match True language_match True exit 0
+backend case chunks expected_chars untrimmed_chars actual_chars ordered_match restarts punctuation boundary_spacing_match
+mlx restart 2 544 544 544 True 0 16 True
+mlx chinese 2 146 146 146 True 0 12 True
+mlx shorter-gap 2 544 544 544 True 0 16 True
+worker mlx ready+success True ordered_match True language_match True exit 0

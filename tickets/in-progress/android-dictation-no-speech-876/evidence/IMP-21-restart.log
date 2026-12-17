@@ -1,0 +1,4 @@
+IMP-21 2026-12-17 Darwin 25.5.0 arm64 d58bb5e560
+env -i temporary HOME Python 3.11 -IB HF_HUB_OFFLINE=1; SR-011 diag2/join + SR-010 long2 synthetic prelude, takes[0], Backend.load/warm_up/transcribe_pcm16/unload. Compare normalized full result. Only counts, no contents.
+backend case chunks expected_chars untrimmed_chars actual_chars ordered_match restarts punctuation
+fw restart 2 544 561 561 False - 18
