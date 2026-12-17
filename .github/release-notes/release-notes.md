@@ -1,28 +1,28 @@
 ## What you need to do
 
-- **Back up first.** Update the desktop app and all your nodes to 1.5.17 together. **On Windows, read the next section before updating:** the new local node starts empty.
-- **Lead Radar and Proofline:** on each updated node, open **Applications → Installed** on your computer as the owner. Choose **Update** for Lead Radar 1.2.2 and Proofline 0.3.1. If you're already using Lead Radar 1.2.0 and Proofline 0.3.0, they still open before you update. Updating in place keeps your data, settings and saved keys; removing an application clears its keys. If you installed from a file or folder, use **Reinstall** with the newer package or folder.
-- **Docker nodes:** a node on the 1.5.16 image can take the server update without replacing the image. Keep the existing volumes. To get the new image as well, run `autobyteus-docker upgrade --all --tag latest` on the Docker host. If a node asks for a newer image, use that command.
-- **Phone:** reconnect to your updated node to load the new pages. If the node was on Windows, set up phone access again and pair with the new node.
+- **Save any old Model Routing logs you need before upgrading.** At startup, AutoByteus permanently removes the legacy usage-event, decision, switch and proposal logs. Run conversations and router request history are kept. Rollback is not supported. Contact support rather than installing an older version.
+- **Check Settings → Model Routing on each node.** Without a router model, routing stays off. Choosing the router’s model turns routing on unless you explicitly switched it off. **Upgrading from v1.5.17 with a router model already chosen?** Routing is on after the upgrade even if you never turned the switch on. Turn it off if you don’t want routing requests to use tokens. An explicit off setting stays off.
+- **Windows:** AutoByteus now installs only for your account. If you installed it for all users, uninstall that copy once, choose **Keep** to preserve your agents, chats and settings, then install this version. You can still choose the installation folder.
+- **To dictate from your phone**, update both the phone app and the connected computer or server. On that node, install or update **Voice Input** in **Settings → Extensions**, turn it on and check where recordings go. Reopen the conversation and allow microphone access.
+- **For model switching in app chats**, update both AutoByteus and the app. Older chat panels keep **Try again**.
 
-## Before updating Windows from 1.5.16
+## What's new since v1.5.17
 
-- You need **Windows 11 on an Intel or AMD PC**, with virtualization enabled. Windows 10 and Arm PCs cannot run this version.
-- AutoByteus now sets up its own Linux using Windows Subsystem for Linux (WSL). **It does not import your earlier local agents, runs, installed applications, settings or keys.** The old data stays in your Windows user folder under `.autobyteus`. If you need that history in the app, stay on 1.5.16 for now. This does not reset separate remote nodes.
-- On first start, choose a drive. Allow about 11 GB free for setup, including a download of about 3 GB, plus 10 GB left over if you choose C:. If WSL is off, approve the Windows prompt and restart when asked. After setup, add your keys, sign in to your runtimes and install your applications again. Use **Phone Setup** to turn on mirrored networking for access from another device.
-- Share files through `AutoByteus-Shared` in your user folder, or add folders in **Settings → Extensions → Computer Engine → Shared folders**. Your other Linux distributions and Docker Desktop stay separate.
-- With mirrored networking, checking a local service that isn't running can take about two minutes to fail. We couldn't recheck that delay on the newest WSL.
+- **Choose how to continue at a usage limit.** With routing on, the run used to switch automatically. Now the **Switch model** card shows the router’s suggestion and why it picked it. Review or edit the choice, then tap to continue. Only eligible runs switch automatically, and only with **Auto-approve** on. This separate setting starts off. Application chats always wait for you.
+- **Model Routing for delegated work.** When no model was specified and an agent has no usable default, the router can pick a runtime and model. A default blocked by a known usage limit counts as unavailable. Use **Talk to the router** to teach it your preferences. **Decisions** shows 90 days of requests, including proposals, failures and cancellations.
+- **Review a paired computer’s choices** in your conversation. When it needs help starting delegated work, choose settings and start or cancel from desktop or phone.
+- **Continue a failed app chat** after a limit resets, or change models and continue without sending your question twice. You can also change the model from the chat header while idle without changing defaults for other conversations.
+- **Dictate on Android and iOS.** Tap the microphone beside Send, then Stop. The transcript goes into your draft for editing. Recording stops at ten minutes. Leaving the conversation or putting the app in the background while recording discards the clip.
 
-## What's new
+## Improvements and fixes
 
-- Docker nodes can now manage Codex, Claude Code, Antigravity, Grok and DeepSeek Harness. The new image includes all five. On an older image, a missing runtime may first show **Not installed**. The next check installs it if automatic runtime updates are on, as they are by default. Allow space for downloads and sign in separately on each node.
-- In **Settings → Agent Runtimes**, you can go back to a previous version. The node checks that an update starts before switching to it.
-- Updated applications have more room for their content. Lead Radar's chat button shows a spinner while the agent works and a dot for an unread reply.
-- If two nodes cannot pair, the error now explains what happened at each address tried.
+- **Native Claude:** Use **Continue** to retry conversations with too many large images. AutoByteus sends smaller copies without changing your stored messages or pinned images. The first resize restarts the prompt cache and may retry Claude’s thinking step. **Stop** can take longer during that first resize.
+- **Voice Input:** Choose **Built-in** to transcribe on the connected node or **Other server** to send recordings to the configured provider. Linux ARM64 requires **Other server**. Check with the node owner if you’re unsure. The desktop microphone always uses the local node, even when viewing another node.
+- **Runs:** Browse a runtime’s models inside the settings menu instead of behind the Runs panel. On a failed turn, a late router suggestion no longer replaces your edits.
+- **Windows:** Updates no longer need administrator approval. Phone Setup detects Tailscale when it’s on.
+- **App developers:** With frontend SDK 0.5.0, check that the conversation page is version 2 before reading model details, structured failures or notices. If your chat supplies its own `send`, also supply `continueTurn` to enable switching.
 
-## Fixes and limits
+## Limitations and planned features
 
-- Fixed a problem resuming Anthropic conversations with thinking enabled after local media changed.
-- **Mac and Linux:** you can use the desktop app and connect to existing nodes. There is no Computer Engine to install from the extension catalog, including on Apple silicon and Linux x64. This release does not enable local computer creation or bring back Docker Desktop sandboxes. The Windows Linux setup is not a Computer Engine either.
-- **Application developers:** SDK 0.4.2 needs AutoByteus 1.5.17 or newer on the stable channel. The Windows app no longer includes a standalone server for the development kit. Use a Mac or Linux installation or your own server build.
-- The release check for starting Codex runs was skipped because the test account had reached its usage limit.
+- Controlled usage-limit switches passed. We did not test a live switch from a model blocked by a real usage limit. The native AutoByteus runtime does not yet classify quota failures, including Anthropic spend caps and Kimi insufficient balances.
+- **Planned, not included in this release:** token and cost breakdowns by runtime and model in the Token Meter and Team or Org totals, billing type per row, Token Statistics by runtime and model for a selected period, API-key spending limits that stop runs, and accurate per-key and provider usage and blocked status for agents and the Runtimes page. As in v1.5.17, a run that switches models can still show a combined total and “Mixed currencies/providers”.
