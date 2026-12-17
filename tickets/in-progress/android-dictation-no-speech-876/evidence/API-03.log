@@ -1,0 +1,83 @@
+API-03,03b Dec 17 2026 Mac arm64 R 3750c05654 built archive, X 2ab2024bcd pin. Fresh isolated Python 3.11. See API-03-recipe.md.
+Runtime version: 0.4.1
+READY mlx
+CASE speech yes.wav 60dB p2s sec 4.43 match
+CASE speech no.wav 60dB p2s sec 4.38 match
+CASE speech zhhao.wav 60dB p2s sec 4.34 match
+CASE speech zhshi.wav 60dB p2s sec 4.4 match
+CASE speech zhdui.wav 60dB p2s sec 5.04 match
+CASE white σ5 2s sec 2.0 empty
+CASE white σ5 7s sec 7.0 empty
+CASE white σ5 12s sec 12.0 empty
+CASE white σ20 2s sec 2.0 empty
+CASE white σ20 7s sec 7.0 empty
+CASE white σ20 12s sec 12.0 empty
+CASE white σ60 2s sec 2.0 empty
+CASE white σ60 7s sec 7.0 empty
+CASE white σ60 12s sec 12.0 empty
+CASE white σ150 2s sec 2.0 empty
+CASE white σ150 7s sec 7.0 empty
+CASE white σ150 12s sec 12.0 empty
+CASE brown σ20 7s sec 7.0 empty
+CASE brown σ100 7s sec 7.0 empty
+CASE hum 50Hz 300 7s sec 7.0 empty
+CASE bumps 7s sec 7.0 empty
+CASE zeros 5s sec 5.0 empty
+CASE bump sec 5.0 empty
+CASE breath sec 5.0 empty
+CASE speech speech.wav 60dB p0s sec 3.52 match
+CASE speech speech.wav 60dB p2s sec 7.52 match
+CASE speech speech.wav 65dB p0s sec 3.52 match
+CASE speech speech.wav 65dB p2s sec 7.52 match
+CASE speech speech.wav 70dB p0s sec 3.52 match
+CASE speech speech.wav 70dB p2s sec 7.52 match
+CASE speech zh.wav 60dB p0s sec 5.04 match
+CASE speech zh.wav 60dB p2s sec 9.04 match
+CASE speech zh.wav 65dB p0s sec 5.04 match
+CASE speech zh.wav 65dB p2s sec 9.04 match
+CASE speech zh.wav 70dB p0s sec 5.04 match
+CASE speech zh.wav 70dB p2s sec 9.04 match
+CASE speech yes.wav 60dB p0s sec 0.43 match
+CASE speech yes.wav 65dB p0s sec 0.43 match
+CASE speech yes.wav 65dB p2s sec 4.43 match
+CASE speech yes.wav 70dB p0s sec 0.43 match
+CASE speech yes.wav 70dB p2s sec 4.43 match
+CASE speech no.wav 60dB p0s sec 0.38 match
+CASE speech no.wav 65dB p0s sec 0.38 match
+CASE speech no.wav 65dB p2s sec 4.38 match
+CASE speech no.wav 70dB p0s sec 0.38 match
+CASE speech no.wav 70dB p2s sec 4.38 match
+CASE speech zhhao.wav 60dB p0s sec 0.34 empty
+CASE speech zhhao.wav 65dB p0s sec 0.34 match
+CASE speech zhhao.wav 65dB p2s sec 4.34 match
+CASE speech zhhao.wav 70dB p0s sec 0.34 match
+CASE speech zhhao.wav 70dB p2s sec 4.34 match
+CASE speech zhshi.wav 60dB p0s sec 0.4 empty
+CASE speech zhshi.wav 65dB p0s sec 0.4 empty
+CASE speech zhshi.wav 65dB p2s sec 4.4 match
+CASE speech zhshi.wav 70dB p0s sec 0.4 empty
+CASE speech zhshi.wav 70dB p2s sec 4.4 match
+CASE speech zhdui.wav 60dB p0s sec 1.04 match
+CASE speech zhdui.wav 65dB p0s sec 1.04 empty
+CASE speech zhdui.wav 65dB p2s sec 5.04 match
+CASE speech zhdui.wav 70dB p0s sec 1.04 wrong (expectedLen=3 gotLen=2)
+CASE speech zhdui.wav 70dB p2s sec 5.04 match
+CASE speech body.wav 65dB sec 42.95 match
+CASE speech end.wav 65dB sec 44.64 empty
+TOTAL 63 failed 7
+EXIT 0
+OBS white σ5 2s raw different filtered empty segments 1 (no-speech,compression) [(0.8557, 0.556)]
+OBS speech zh.wav 60dB p0s raw match filtered match segments 1 (no-speech,compression) [(0.1733, 0.847)]
+OBS speech zh.wav 65dB p0s raw match filtered match segments 1 (no-speech,compression) [(0.1203, 0.847)]
+OBS speech zh.wav 70dB p0s raw match filtered match segments 1 (no-speech,compression) [(0.065, 0.847)]
+OBS speech zhhao.wav 60dB p0s raw empty filtered empty segments 0 (no-speech,compression) []
+OBS speech zhhao.wav 65dB p0s raw match filtered match segments 1 (no-speech,compression) [(0.6322, 0.273)]
+OBS speech zhhao.wav 70dB p0s raw match filtered match segments 1 (no-speech,compression) [(0.4828, 0.273)]
+OBS speech zhshi.wav 60dB p0s raw match filtered empty segments 1 (no-speech,compression) [(0.8443, 0.429)]
+OBS speech zhshi.wav 65dB p0s raw match filtered empty segments 1 (no-speech,compression) [(0.8412, 0.429)]
+OBS speech zhshi.wav 70dB p0s raw match filtered empty segments 1 (no-speech,compression) [(0.805, 0.429)]
+OBS speech zhdui.wav 60dB p0s raw match filtered match segments 1 (no-speech,compression) [(0.6452, 0.526)]
+OBS speech zhdui.wav 65dB p0s raw match filtered empty segments 1 (no-speech,compression) [(0.6891, 0.526)]
+OBS speech zhdui.wav 70dB p0s raw different filtered different segments 1 (no-speech,compression) [(0.5605, 0.429)]
+OBS speech end.wav 65dB raw different filtered empty segments 22 (no-speech,compression) [(0.9615, 7.311), (0.9615, 7.311), (0.9615, 7.311), (0.9615, 7.311), (0.9615, 7.311), (0.9615, 7.311), (0.9615, 7.311), (0.9615, 7.311)]
+GATE max us 4
