@@ -1,0 +1,31 @@
+IMP-04 2026-12-17 Darwin 25.5.0 arm64 9fc4543a2a
+env -i; node v22.23.1 --test --test-concurrency=1 tests/voice-input.test.mjs tests/pack-and-catalog.test.mjs (exact tree before commit)
+ok 1 - packs voice-input with the contract layout, the same bytes each time
+ok 2 - checks catalog entries against their packages
+ok 3 - signs the exact catalog bytes with the key from the environment, checked against the public key
+ok 4 - Auto describes language detection in both locales and the HTML fallback
+ok 5 - fresh install is empty; no-build node can use another server
+ok 6 - URL and secret boundary, owner readback and save across origins
+ok 7 - same endpoint check, 404, refusal and stale checks
+ok 8 - multipart 16/48 kHz, model, language, silence and failures
+ok 9 - built-in: download only on choice; Try again is inert during preparation, start and listening
+ok 10 - checksum and startup failures can be retried
+ok 11 - sharing saves actual port, new key keeps port, switching off forgets both
+ok 12 - unexpected end after Try again restarts just once; retry revives a stopped server
+ok 13 - Off during waiting-for-lock drains preparation before reuse
+ok 14 - Remove during waiting-for-lock drains preparation before reuse
+ok 15 - Update during waiting-for-lock drains preparation before reuse
+ok 16 - endpoint during waiting-for-lock drains preparation before reuse
+ok 17 - Update refreshes an older runtime without touching settings, environment, model or working folders
+ok 18 - Update leaves the installed version intact when the download fails
+ok 19 - Update with a saved provider and current runtime skips the download and preserves both records
+ok 20 - Update keeps language, environment and model even across interrupted overlay
+ok 21 - one stale status refresh, no secrets from a reflected key
+ok 22 - port taken: the saved address can be turned off and a new one used
+ok 23 - stop aborts start before listening; no stale late start after a provider change
+1..23
+# tests 23
+# pass 23
+# fail 0
+# skipped 0
+# duration_ms 9077.371

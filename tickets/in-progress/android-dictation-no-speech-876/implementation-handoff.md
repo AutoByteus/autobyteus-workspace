@@ -31,7 +31,7 @@ Unaffected: no change to unrelated screens, editor features, projects, memory, a
 | Runtime overlay and failure for prepared 2.0.x | X | Add | 003 | Keep settings/model/environment, publish only on success |
 | Other extension tests including pack-and-catalog | X | Still Valid | 003,006,007 | Packaging and provider contracts unchanged |
 | VoiceRecorderTest, VoiceWavTest | android-app | Add | 004 | All-zero boundary, nonzero, stop, limit, cancel |
-| voiceInputStore.spec.ts | extensions | Add | 004,006 | Both end paths, one message, no send or edit, next start |
-| VoiceReplySize, phoneDictation, shellBridge, VoiceTargetStatus, route/extension and composer lifetime, iOS tests and other picked-group cases | W selected groups | Still Valid | 003–007 | Size uses accumulator directly, not recorder; protocol, UI, routing, iOS and unrelated paths untouched |
+| phoneDictation.spec.ts | extensions | Add | 004,006 | Both end paths, one message, no send or edit, next start. Placement corrected before W edits by Solution Designer c5226500c5; voiceInputStore.spec.ts is desktop only. |
+| VoiceReplySize, existing phoneDictation and voiceInputStore, shellBridge, VoiceTargetStatus, route/extension and composer lifetime, iOS tests and other picked-group cases | W selected groups | Still Valid | 003–007 | Size uses accumulator directly, not recorder; protocol, UI, routing, iOS and unrelated paths untouched |
 
 Selected: IMP-01–03 R regression, matrix, packaging; IMP-04–05 X focus and clean package; IMP-06–08 W recorder, store and repository gates. Live model sweeps, emulator and node journeys require API/E2E.

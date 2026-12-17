@@ -1,0 +1,23 @@
+IMP-05 2026-12-17 Darwin 25.5.0 arm64 9fc4543a2a
+clean clone; env -i; node v22.23.1; npm test; node scripts/pack.mjs voice-input --expect-version 2.0.2; cd dist; shasum -a 256 -c voice-input-2.0.2.tar.gz.sha256
+ok 13 - an Update whose download fails leaves the old machine and stamp; the old version still starts
+ok 14 - DS-015: an Update with new programs replaces them in place; the machine and its image are kept, the stamp last
+ok 15 - an Update with only a new Lima swaps it without starting the machine; a new image alone changes nothing
+ok 16 - an Update whose Docker step fails: the machine stopped by force and kept, the stamp marks what it replaced; the next Update finishes it
+ok 17 - SR-025: an Update cut short inside a program's replacement: the stamp already marks both programs; the retry keeps the machine and finishes
+ok 23 - 792 REQ-A2: an Update downloads only changed programs, even when unchanged archives are missing
+ok 108 - Update during waiting-for-lock drains preparation before reuse
+ok 110 - Update refreshes an older runtime without touching settings, environment, model or working folders
+ok 111 - Update leaves the installed version intact when the download fails
+ok 112 - Update with a saved provider and current runtime skips the download and preserves both records
+ok 113 - Update keeps language, environment and model even across interrupted overlay
+1..116
+# tests 137
+# pass 137
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39283.261083
+dist/voice-input-2.0.2.tar.gz 6ffa6ef0e8a6677049698ba5e98014683d3cc6d920048e76b4999bd7822840ab
+voice-input-2.0.2.tar.gz: OK
