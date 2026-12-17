@@ -1,0 +1,38 @@
+IMP-13 2026-12-17 Darwin 25.5.0 arm64 324fd8b652
+replay IMP-10 synthetic fixtures: Python -IB, HF_HUB_OFFLINE, real Backend.load/warm_up/transcribe_pcm16, compare normalized expected (no content logged)
+mlx fixture_index 36 match True nonempty True
+mlx fixture_index 40 match True nonempty True
+mlx fixture_index 44 match True nonempty True
+mlx fixture_index 48 match True nonempty True
+mlx fixture_index 84 match True nonempty False
+mlx fixture_index 100 match True nonempty False
+mlx fixture_index 103 match True nonempty True
+correct 7 of 7
+fw fixture_index 36 match True nonempty True
+fw fixture_index 40 match True nonempty True
+fw fixture_index 44 match True nonempty True
+fw fixture_index 48 match True nonempty True
+fw fixture_index 84 match True nonempty False
+fw fixture_index 100 match True nonempty False
+fw fixture_index 103 match True nonempty True
+correct 7 of 7
+IMP-13 2026-12-17 Darwin 25.5.0 arm64 8a9fe08437
+Final R repeat: replay IMP-10 synthetic fixtures: Python -IB, HF_HUB_OFFLINE, real Backend.load/warm_up/transcribe_pcm16, compare normalized expected (no content logged); compare detector alone with faster-whisper 1.2.1, then measure gate only
+mlx fixture_index 36 match True nonempty True
+mlx fixture_index 40 match True nonempty True
+mlx fixture_index 44 match True nonempty True
+mlx fixture_index 48 match True nonempty True
+mlx fixture_index 84 match True nonempty False
+mlx fixture_index 100 match True nonempty False
+mlx fixture_index 103 match True nonempty True
+correct 7 of 7
+fw fixture_index 36 match True nonempty True
+fw fixture_index 40 match True nonempty True
+fw fixture_index 44 match True nonempty True
+fw fixture_index 48 match True nonempty True
+fw fixture_index 84 match True nonempty False
+fw fixture_index 100 match True nonempty False
+fw fixture_index 103 match True nonempty True
+correct 7 of 7
+span reference vs shipped, synthetic fixtures 105 different indices []
+10s warm gate incl float conversion and 1s margins; span True ms [30.52, 30.75, 30.51, 30.4, 30.23, 30.71, 30.7] median 30.52

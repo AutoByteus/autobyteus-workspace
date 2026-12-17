@@ -1,0 +1,20 @@
+IMP-12 2026-12-17 Darwin 25.5.0 arm64 324fd8b652
+node --test tests/*.test.mjs; bash scripts/build-runtime.sh <platform> <arch> x4; node scripts/generate-manifest.mjs; version from X VERSION; tar/sha256 audit
+# tests 2
+# pass 2
+# fail 0
+# skipped 0
+voice-input-runtime-darwin-arm64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+voice-input-runtime-darwin-x64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+voice-input-runtime-linux-x64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+voice-input-runtime-win32-x64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+IMP-12 2026-12-17 Darwin 25.5.0 arm64 8a9fe08437
+Repeat on final R: node --test tests/*.test.mjs; bash scripts/build-runtime.sh <platform> <arch> x4; node scripts/generate-manifest.mjs; version from X VERSION; tar/sha256 audit
+# tests 2
+# pass 2
+# fail 0
+# skipped 0
+voice-input-runtime-darwin-arm64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+voice-input-runtime-darwin-x64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+voice-input-runtime-linux-x64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
+voice-input-runtime-win32-x64.tar.gz SHA matches manifest; module, notices and requirements match; launcher delegates; detector SHA256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2
