@@ -202,7 +202,7 @@ try {
   catalog = await startCatalog(path.join(ownedRoot, 'catalog'));
   const part = path.join(extensionsRepo, 'voice-input', 'server', 'index.mjs');
   const { VERSION: runtimeVersion } = await import(pathToFileURL(part).href);
-  assert.match(runtimeVersion, /^\d+\.\d+\.\d+$/);
+  assert(/^\d+\.\d+\.\d+$/.test(runtimeVersion), 'voice runtime pin');
   const clip = await spokenClip(ownedRoot);
   const frontendPort = await choosePort();
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
