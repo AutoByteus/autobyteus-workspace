@@ -1,0 +1,37 @@
+backend	case	seconds	decode	chunks	result	got_chars	want_chars	diff	secs
+mlx	varied 12 gap1.5 (API-03 take)	50.8	v040	1	FAIL	638	544	insert:theweatherreportsaysitwillraintom	1.7
+mlx	varied 12 gap1.5 (API-03 take)	50.8	sr008	1	FAIL	565	544	insert:raintomorrowafternoon	1.4
+mlx	varied 12 gap1.5 (API-03 take)	50.8	sr008w	1	ok	544	544		3.1
+mlx	varied 12 gap1.5 (API-03 take)	50.8	chunk	2	ok	544	544		1.5
+mlx	varied 12 gap0.3	36.4	v040	1	ok	544	544		1.3
+mlx	varied 12 gap0.3	36.4	sr008	1	FAIL	536	544	delete:remember	1.2
+mlx	varied 12 gap0.3	36.4	sr008w	1	ok	544	544		1.8
+mlx	varied 12 gap0.3	36.4	chunk	2	ok	544	544		1.4
+mlx	varied 24 gap1.0 (~100 s)	89.1	v040	1	ok	1088	1088		2.3
+mlx	varied 24 gap1.0 (~100 s)	89.1	sr008	1	ok	1088	1088		2.5
+mlx	varied 24 gap1.0 (~100 s)	89.1	sr008w	1	ok	1088	1088		3.4
+mlx	varied 24 gap1.0 (~100 s)	89.1	chunk	4	ok	1088	1088		3.1
+mlx	varied 6 at 60dB	25.7	v040	1	ok	272	272		0.7
+mlx	varied 6 at 60dB	25.7	sr008	1	ok	272	272		0.8
+mlx	varied 6 at 60dB	25.7	sr008w	1	ok	272	272		1.0
+mlx	varied 6 at 60dB	25.7	chunk	1	ok	272	272		0.8
+mlx	one sentence x10, 45 s	45.2	v040	1	FAIL	427	610	delete:pleasesendthefinaltexttotheoperat	5.2
+mlx	one sentence x10, 45 s	45.2	sr008	1	FAIL	61	610	delete:pleasesendthefinaltexttotheoperat	1.0
+mlx	one sentence x10, 45 s	45.2	sr008w	1	FAIL	61	610	delete:pleasesendthefinaltexttotheoperat	3.9
+mlx	one sentence x10, 45 s	45.2	chunk	2	FAIL	148	610	insert:andcheckthedemothisevening | delete:pleasesendthefinaltexttotheoperat	1.0
+mlx	zh x7, 40 s	42.3	v040	1	FAIL	57	133	delete:请把最终文本发给操作员今天晚上检查演示请把最终文本发给操作员今天晚	4.5
+mlx	zh x7, 40 s	42.3	sr008	1	FAIL	38	133	delete:请把最终文本发给操作员今天晚上检查演示请把最终文本发给操作员今天晚	1.6
+mlx	zh x7, 40 s	42.3	sr008w	1	FAIL	38	133	delete:请把最终文本发给操作员今天晚上检查演示请把最终文本发给操作员今天晚	2.1
+mlx	zh x7, 40 s	42.3	chunk	2	FAIL	38	133	delete:请把最终文本发给操作员今天晚上检查演示请把最终文本发给操作员今天晚	1.0
+mlx	gap 12 s mid	18.7	v040	1	ok	89	89		0.5
+mlx	gap 12 s mid	18.7	sr008	1	ok	89	89		0.5
+mlx	gap 12 s mid	18.7	sr008w	1	ok	89	89		0.7
+mlx	gap 12 s mid	18.7	chunk	1	ok	89	89		0.5
+mlx	lead 30 s	33.7	v040	1	FAIL	276	48	replace:ynymwne | delete:rteamfinishe | replace:yw | insert:lw | replace:ddi | replace:ywrllwyddiadynymwn | insert:u | insert:ywrllwyddiadynymwne | insert:dywr | insert:lwyddiadynymwn | insert:udywrllwyddiadynymwneudywrllwyddi	2.0
+mlx	lead 30 s	33.7	sr008	1	ok	48	48		0.5
+mlx	lead 30 s	33.7	sr008w	1	ok	48	48		0.6
+mlx	lead 30 s	33.7	chunk	1	ok	48	48		0.5
+mlx	short sentence	3.3	v040	1	ok	46	46		0.5
+mlx	short sentence	3.3	sr008	1	ok	46	46		0.4
+mlx	short sentence	3.3	sr008w	1	ok	46	46		0.6
+mlx	short sentence	3.3	chunk	1	ok	46	46		0.5

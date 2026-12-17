@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-009. Revised after ARCH-REV-001 (Fail: AR-001 and AR-002), after CRR-002 (Design Impact: the segment rule failed AC-001 on both backends; SR-008), then after ARCH-REV-003 (Fail: AR-005, L-001 to L-003; SR-009).
+- **Current solution revision ID:** SR-010. Revised after ARCH-REV-001 (Fail: AR-001 and AR-002), after CRR-002 (Design Impact: the segment rule failed AC-001 on both backends; SR-008), after ARCH-REV-003 (Fail: AR-005, L-001 to L-003; SR-009), then after CRR-004 (Design Impact: the 30 s window seam on long takes; SR-010).
 - **Approved requirements baseline:** `requirements-doc.md` SR-008. The Solution Designer approved it within the direction: the founder approved the investigation and the fix in Task autobyteus-876. The founder is informed.
 - **Behavior-defining supplements:** none.
 - **User approval of the design:** not required. The direction does not ask for it, and no contract decision needs the founder (no migration, no deletion).
@@ -59,7 +59,10 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | Probe (superseded in SR-008) | `segments.py`, `short.py`, `sweep.py` (investigation-notes) | Measured with 0.5 s and 2 s pauses only. Speech up to 0.54 and noise from 0.77 suggested a `no_speech_prob` cut at 0.65 | Rejected in SR-008: it failed unpadded short answers (CRR-002) | — |
 | Probe, SR-008 | `evidence/SR-008/out-*.tsv` (`sweep2.py`, `analyze.py`) | Unpadded short Chinese answers reach `no_speech_prob` 0.856 (MLX) and 0.842 (faster-whisper), while the low-repetition hallucinations ("Thank you.", "you") sit at 0.81–0.87 with `avg_logprob` −0.87 to −0.98, as do real answers. No rule on the model's signals separates them with margin | The model's signals are not used to decide whether there was speech | — |
 | Probe, SR-008 | `evidence/SR-008/out-vad.tsv` (`vad.py`) | Silero VAD v6 (faster-whisper 1.2.1's model and code, default options): speech in 86/86 speech clips, including every unpadded short answer at 60 dB; none in 0/19 noise clips | The speech detector decides whether there is speech | Real-world noise beyond the synthetic set |
-| Probe, SR-008 | `evidence/SR-008/pipe-*.tsv`, `long-*.txt` (`pipeline.py`, `long.py`) | The whole chain is correct on both backends: all speech, all noise, 30 s of quiet then speech, a 12 s pause mid-take, 50 s of 12 sentences. The 1 s zero margin fixes MLX's unpadded "好" at 60 dB. VAD cost ≤ 45 ms per 10 s | The chain and its constants | faster-whisper on Linux: confirmed by API/E2E (DEC-003) |
+| Probe, SR-008 | `evidence/SR-008/pipe-*.tsv`, `long-*.txt` (`pipeline.py`, `long.py`) | Short clips and noise: the chain is correct on both backends. The 1 s zero margin fixes MLX's unpadded "好" at 60 dB. VAD cost ≤ 45 ms per 10 s. Correction (CRR-004): `long.py` counted each sentence's occurrences, which passes when text is added, so its "all correct" for the long takes was not established | The chain and its constants for takes up to 26 s | faster-whisper on Linux: confirmed by API/E2E (DEC-003) |
+| Probe, SR-010 | `evidence/SR-010/long2-*.tsv` (`long2.py`; full normalized text compared in order) | One decode over the whole span fails at whisper's 30 s window seam on both backends: the 50.8 s varied take gains 21 characters (MLX and faster-whisper, matching API-03/04), and on MLX a 44 s take with 0.3 s pauses loses "remember". Runtime 0.4.0 also fails on MLX (638/544 characters), so the seam fault predates this ticket. `word_timestamps=True` fixes the seam but adds "Thank you for watching" at 60 dB on faster-whisper. Chunks of at most 26 s, each decoded alone, are exact on every varied take on both backends: 50.8 s, 44 s with 0.3 s pauses, about 100 s of 24 sentences, 60 dB, a 12 s pause, 30 s of quiet first, a short sentence | Chunked decoding, `MAX_CHUNK_SECONDS` = 26 | — |
+| Probe, SR-010 | `evidence/SR-010/long2-maxs.tsv` | Chunk limits of 15, 20 and 28 s give the same exact results on every varied take on both backends | 26 s is not a knife-edge value; it keeps 26 + 2 × 1 s under the 30 s window | — |
+| Probe, SR-010 | `long2-*.tsv` (one sentence repeated 10 times in 45 s; a Chinese sentence 7 times in 40 s) | Every decode loses most repeats, runtime 0.4.0 included: the model collapses identical audio repeated back to back, and repeated text compresses above 2.4 | A known model limit, not a regression; not dictation (see Risks) | — |
 | Code | R `prepare_guard.py:60-67`, `voice-input-worker.sh:52-54`, `voice-input-worker.cmd:54-57`, `scripts/build-runtime.sh:49-53` | The venv is built once and marked by an empty stamp. The launchers skip bootstrap whenever the stamp exists, so a new requirement never reaches an existing venv. The build copies a fixed module list | The stamp records the requirements hash and bootstrap refreshes on a mismatch; the build adds the new module and asset | — |
 | Code | X `index.mjs:156-177` (`prepare`) | `prepare` = overlay + the runtime's guarded `prepare` (bootstrap, model check) + publish | `install` at Update calls `prepare`, so the venv refresh happens during Update with progress | — |
 | Probe | `model.py` | Zeros and σ 3 noise give empty text with the model alone | The too-short rule (< 0.15 s) stays only to avoid calling the model on nothing | — |
@@ -76,7 +79,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 
 ## Intended Change
 
-- **A speech detector decides "no speech".** Silero VAD finds where the speech is in the recording. With none, the answer is empty and the model is not called. Otherwise the model hears only the span from the first speech to the last, with 1 s of silence added each side, and segments that loop (`compression_ratio` > 2.4) are dropped. There is one rule in `Backend` and one detector, `SpeechActivity`, shared by MLX and faster-whisper. (SR-008: this replaces SR-003's rule on the model's `no_speech_prob`, which measurement showed cannot separate short answers from hallucinations.)
+- **A speech detector decides "no speech".** Silero VAD finds where the speech is in the recording. With none, the answer is empty and the model is not called. Otherwise the speech is cut into chunks of at most 26 s at pauses the detector finds. The model hears each chunk alone, with 1 s of silence added each side, so no chunk crosses whisper's 30 s window. Segments that loop (`compression_ratio` > 2.4) are dropped, and the chunks' text is joined in order. (SR-010: one decode over the whole span repeated or lost words at the 30 s window seam on both backends; `evidence/SR-010`.) There is one rule in `Backend` and one detector, `SpeechActivity`, shared by MLX and faster-whisper. (SR-008: this replaces SR-003's rule on the model's `no_speech_prob`, which measurement showed cannot separate short answers from hallucinations.)
 - **The log names each outcome.** The server's metadata line says `transcribed`, `no-speech` or `models`.
 - **Android reports a silent capture as an interruption.** A take of 1 s or longer that is all exact zeros ends as `recordingEnded` with `INTERRUPTED`, and nothing is sent.
 - **The Update brings the new runtime and its environment.** At Update, Voice Input's `install` runs `prepare` when the installed record's `runtimeVersion` differs from the pinned one. That overlays the runtime and refreshes the venv, because the runtime's bootstrap now notices changed requirements. The model is kept.
@@ -106,8 +109,8 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 
 ## Terminology
 
-- **Speech span:** from the first to the last speech that Silero VAD v6 finds in the recording, with faster-whisper 1.2.1's default options (threshold 0.5, 2 s minimum silence, 400 ms padding). None means no speech.
-- **Model margin:** 1 s of zeros added before and after the speech span, before the model.
+- **Speech chunk:** a range of the recording from the start of one speech segment that Silero VAD v6 finds to the end of a later one, at most 26 s (`MAX_CHUNK_SECONDS`). The options are faster-whisper 1.2.1's defaults (threshold 0.5, 2 s minimum silence, 400 ms padding), plus `max_speech_duration_s` = 26, so a longer stretch of speech is split at its last pause of at least 100 ms. Consecutive segments join one chunk while the chunk stays within 26 s; the pauses between them stay in the chunk. No chunks means no speech.
+- **Model margin:** 1 s of zeros added before and after each chunk, before the model. 26 s + 2 × 1 s stays under whisper's 30 s window.
 - **Repetition check:** a model segment is dropped when its `compression_ratio` is above 2.4 (whisper's own threshold for looping output).
 - **Requirements stamp:** the venv's `.bootstrap-complete` file, now holding the sha256 of the requirements file it was built from.
 - **Too short:** audio under 0.15 s. It is answered with empty text without calling the model.
@@ -118,8 +121,8 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 
 | UC ID | Status | Current Production Path / Lifecycle (Evidence) | Target Production Path / Lifecycle | Spine IDs |
 | --- | --- | --- | --- | --- |
-| UC-001 | Changed | Recorder → page → N-2 → Voice Input `send()` → server → service `silent()` → **empty** → "No speech detected" | The same up to the service → `Backend.transcribe_pcm16` → `SpeechActivity.span` finds speech → model on the span plus margin → repetition check → text → the draft. On a node updated from 2.0.x, the Update installs the new runtime and refreshes its venv first (DS-005) | DS-001, DS-005 |
-| UC-002 | Passing through | As above; the gate answers empty | `SpeechActivity.span` finds no speech → empty without the model → "No speech detected" | DS-001 |
+| UC-001 | Changed | Recorder → page → N-2 → Voice Input `send()` → server → service `silent()` → **empty** → "No speech detected" | The same up to the service → `Backend.transcribe_pcm16` → `SpeechActivity.chunks` finds speech → the model on each chunk plus margins → repetition check → the chunks' text in order → the draft. On a node updated from 2.0.x, the Update installs the new runtime and refreshes its venv first (DS-005) | DS-001, DS-005 |
+| UC-002 | Passing through | As above; the gate answers empty | `SpeechActivity.chunks` finds no speech → empty without the model → "No speech detected" | DS-001 |
 | UC-003 | Changed | An all-zero take is sent; the gate answers empty → "No speech detected" | `VoiceRecorder` sees a silent take → `onFailure(INTERRUPTED)` → `recordingEnded INTERRUPTED` → `shellVoiceCapture` rejects a pending finish and calls `onEnded` → `endDictation` → "Recording was interrupted, for example by a call. Nothing was sent."; nothing is sent | DS-003 |
 | UC-004 | Passing through | Takes are independent: one `Attempt` and one `VoiceRecorder` per take (W `VoiceRecordingCoordinator.kt`); the service is FIFO | Unchanged | DS-001, DS-003 |
 | UC-005 | Changed | `do_POST` `finally` → stderr line with `outcome: ok` → `extension.log` | The same line with `transcribed`, `no-speech` or `models` | DS-002 |
@@ -163,7 +166,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | C-3 answer | R → X over HTTP | `text`, `language` | Unchanged. Empty `text` means no speech. `language` is left out when no speech | R | X `send()` |
 | N-2 `recordingEnded` | Android → page | `reason` | Unchanged set (`BACKGROUND`, `INTERRUPTED`). `INTERRUPTED` now also covers a silent take | W `VoiceRecordingCoordinator` | W `shellBridge`, `shellVoiceCapture`, `voiceInputStore` |
 | `installation.json` | X data folder (persisted) | `runtimeVersion` | Unchanged shape. Now also read at Update to decide the runtime refresh | X `overlay` → `publish` | X `start`, now also `install` |
-| Stdin worker reply | R stdout | `noSpeech` | Now `text == ""` (too short, no speech span, or every segment looped) | R `voice_input_worker.py` | No product consumer (FU-002) |
+| Stdin worker reply | R stdout | `noSpeech` | Now `text == ""` (too short, no speech chunks, or every segment looped) | R `voice_input_worker.py` | No product consumer (FU-002) |
 | Requirements stamp | R `<runtime>/.venv/.bootstrap-complete` (persisted) | content | Was empty (presence only). Now the sha256 of `requirements-<backend>.txt` the venv was built from | R `prepare_guard.bootstrap` | R `prepare_guard.bootstrap` only |
 
 - **Identities and relationships:** none new.
@@ -238,8 +241,8 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
   2. → N-2 → Voice Input `transcribe` → `send()` → HTTP.
   3. → `Handler.dispatch` → `TranscriptionService.transcribe` → `Backend.transcribe_pcm16`:
      - too short (< 0.15 s) → empty;
-     - `SpeechActivity.span(audio)` → none → empty, without the model;
-     - otherwise → the backend's `_transcribe_audio(margin + span + margin)` → segments → `spoken_text` (drops segments with `compression_ratio` > 2.4).
+     - `SpeechActivity.chunks(audio)` → none → empty, without the model;
+     - otherwise, for each chunk in order → the backend's `_transcribe_audio(margin + chunk + margin)` → segments; all chunks' segments → `spoken_text` (drops segments with `compression_ratio` > 2.4).
   4. → `{text}` → `send()` `noSpeech: !text` → store → the draft, or the notice.
 - **DS-005:** the server's Update → `install(ctx)` from the staged package. When there is no record → return. When it is a 1.0 carry-over or `record.runtimeVersion !== VERSION` → `prepare(ctx, signal)` (the signal from the module's work slot, which `stop` aborts): `overlay` → the runtime's guarded `prepare` (DS-006 bootstrap, then the model check) → `publish`; the carry-over then also writes its settings. → `swapIn` → `start` with the `VERSION` record.
 - **DS-004:** `voice_input_worker.main` → `Backend.transcribe_file`, which reads the 16 kHz mono PCM16 WAV and calls `transcribe_pcm16` → reply `noSpeech: not text`.
@@ -261,7 +264,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 
 | Spine ID | Short Narrative | Main Domain Subject Nodes | Governing Owner | Key Off-Spine Concerns |
 | --- | --- | --- | --- | --- |
-| DS-001 | The take travels unchanged to the server. The service only admits requests in order. The backend answers empty text for audio under 0.15 s, and for audio in which the speech detector finds no speech. Otherwise the model hears the speech span with 1 s of silence each side, and the backend keeps the text of the segments that do not loop, joined as whisper joins them. Empty text becomes "No speech detected." on the page | take, WAV, segments, text | `Backend` for the no-speech decision | Admission (service); log (DS-002) |
+| DS-001 | The take travels unchanged to the server. The service only admits requests in order. The backend answers empty text for audio under 0.15 s, and for audio in which the speech detector finds no speech. Otherwise the model hears each speech chunk (at most 26 s) alone, with 1 s of silence each side, and the backend keeps the text of the segments that do not loop, joined as whisper joins them. Empty text becomes "No speech detected." on the page | take, WAV, segments, text | `Backend` for the no-speech decision | Admission (service); log (DS-002) |
 | DS-002 | Each non-loopback request ends with one metadata line naming its outcome | metadata line | `Handler` | Privacy: no audio, no text |
 | DS-003 | The recorder fills `VoiceWav`, which notes whether any sound arrived. At the end, a take of 1 s or more with no sound ends as interrupted, through the end path the page already handles; anything else is delivered as today | take | `VoiceRecorder` | — |
 | DS-005 | At Update, Voice Input's `install` sees that the installed runtime is not the pinned one and runs `prepare`: overlay, venv refresh, model check, publish. The model is kept | runtime record | X `install` | Progress text |
@@ -279,9 +282,11 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 ```text
 Backend (R runtime/speech_backends.py; existing, modified)
 - Decides: Now: nothing about silence for MLX. faster-whisper's VAD decides for Linux and Windows (:175).
-  After: the one no-speech rule, for both backends and both entries: too short (< 0.15 s) → empty; no speech span
-  (asks SpeechActivity) → empty, without the model; otherwise the model hears margin + span + margin, and spoken_text
-  keeps the segments with compression_ratio <= 2.4. An empty result carries language None.
+  After: the one no-speech rule, for both backends and both entries: too short (< 0.15 s) → empty; no speech chunks
+  (asks SpeechActivity) → empty, without the model; otherwise the model hears margin + chunk + margin for each chunk
+  in order, and spoken_text keeps the segments of all chunks with compression_ratio <= 2.4, joined as whisper writes
+  them. The language is the requested one, or the one detected for the first chunk that has text. An empty result
+  carries language None.
 - Holds or writes: TOO_SHORT_SECONDS = 0.15, MODEL_MARGIN_SECONDS = 1.0, REPETITION_ABOVE = 2.4 (module constants).
 - Loading: load() loads the model and SpeechActivity's ONNX session (the one place either is loaded); unload()
   releases both.
@@ -299,9 +304,10 @@ MlxBackend / FasterWhisperBackend (same file; existing, modified)
 - Does not own: the rule.
 
 SpeechActivity (R runtime/speech_activity.py; planned)
-- Decides: where speech is in a clip: span(audio) -> (start, end) samples, or None.
+- Decides: where speech is in a clip, cut for the model: chunks(audio) -> [(start, end)] samples in order, each at
+  most MAX_CHUNK_SECONDS (26) long; [] for no speech.
 - Holds: one onnxruntime session of silero_vad_v6.onnx (loaded by load(), released by unload()), and the options
-  (faster-whisper 1.2.1's defaults: threshold 0.5, min silence 2000 ms, speech pad 400 ms).
+  (faster-whisper 1.2.1's defaults: threshold 0.5, min silence 2000 ms, speech pad 400 ms; max_speech_duration_s 26).
 - Creates: none. Starts: none. Publishes to: none.
 - Used by: Backend (DS-001 step 3).
 - Does not own: what empty means, the model (Backend).
@@ -377,7 +383,7 @@ N/A. No facade is added or changed.
 | Node / Subject | Name | Natural? | Same Everywhere? | Drift Risk | Action |
 | --- | --- | --- | --- | --- | --- |
 | Segment filter | `spoken_text(segments)` | Yes | Yes | Low | — |
-| Speech detector | `SpeechActivity.span(audio)` | Yes | Yes | Low | — |
+| Speech detector | `SpeechActivity.chunks(audio)` | Yes | Yes | Low | — |
 | Margin constant | `MODEL_MARGIN_SECONDS` | Yes | Yes | Low | — |
 | Too-short constant | `TOO_SHORT_SECONDS` | Yes | Yes | Low | — |
 | `VoiceWav` flag | `sounded` | Yes | Yes | Low | — |
@@ -442,7 +448,7 @@ N/A. No facade is added or changed.
 | `Backend.warm_up()` | The loaded model and detector | Runs the detector once and the model once on the generated clip, bypassing the rule | — | Replaces `transcribe_*(…, warm_up=True)` |
 | `Backend.transcribe_file(audio_path, language_mode)` | One 16 kHz mono PCM16 WAV file | Reads it and calls `transcribe_pcm16`; another format raises | path | The `warm_up` keyword is removed |
 | `spoken_text(segments)` | The model's segments | Joined text of the segments with `compression_ratio` ≤ 2.4 | iterable of (text, compression_ratio) | Module function, pure |
-| `SpeechActivity.span(audio)` | One float32 16 kHz clip | (first speech start, last speech end) in samples, or `None` | numpy float32 array | `load()` / `unload()` own the ONNX session |
+| `SpeechActivity.chunks(audio)` | One float32 16 kHz clip | Speech chunks in order, as (start, end) samples, each at most 26 s; `[]` for no speech | numpy float32 array | `load()` / `unload()` own the ONNX session |
 
 ## Interface Boundary Check
 
@@ -450,7 +456,7 @@ N/A. No facade is added or changed.
 | --- | --- | --- | --- | --- |
 | `transcribe_pcm16` / `transcribe_file` | Yes | Yes | Low | — |
 | `spoken_text` | Yes | Yes | Low | — |
-| `SpeechActivity.span` | Yes | Yes | Low | — |
+| `SpeechActivity.chunks` | Yes | Yes | Low | — |
 | `prepare_guard.py bootstrap --backend` | Yes | Yes | Low | — |
 
 ## Subsystem / Capability-Area Allocation
@@ -473,7 +479,7 @@ The same as the Final mapping. No extraction was needed.
 | Repeated Structure / Logic | Candidate Shared File | Owning Subsystem | Why Shared | Redundant Removed? | Overlap Removed? | Must Not Become |
 | --- | --- | --- | --- | --- | --- | --- |
 | Segment → text (MLX joins with `result["text"]`; faster-whisper with `" ".join`) | `spoken_text` in `speech_backends.py` | R backends | Both backends must apply one repetition check and one joining. Whisper segment texts carry their own leading space, so the join is `"".join(...).strip()`. This also stops faster-whisper inserting spaces into Chinese | Yes | Yes | A place for library-specific calls |
-| Silero VAD model loop and span finding (faster-whisper `vad.py`) | `speech_activity.py` | R speech detection | Both backends need it, and only the faster-whisper venv has faster-whisper | Yes: only `get_speech_timestamps`, the ONNX model wrapper and the default options are kept | Yes | A second rule: it only finds speech; `Backend` decides |
+| Silero VAD model loop and speech segments (faster-whisper `vad.py`) | `speech_activity.py` | R speech detection | Both backends need it, and only the faster-whisper venv has faster-whisper | Yes: only `get_speech_timestamps`, the ONNX model wrapper and the default options are kept | Yes | A second rule: it only finds speech; `Backend` decides |
 
 ## Shared Structure Tightness Check
 
@@ -486,7 +492,7 @@ The same as the Final mapping. No extraction was needed.
 | File | Area | Owner | Concrete Concern | Why One File | Shared Structure? |
 | --- | --- | --- | --- | --- | --- |
 | R `runtime/speech_backends.py` | Backends | `Backend` | The rule, its constants, `spoken_text`, `warm_up`, and the two backends | Existing home of the backends and the shared rule | `spoken_text` |
-| R `runtime/speech_activity.py` | Speech detection | `SpeechActivity` | Silero VAD v6 through ONNX: span of speech | One concern, used by both backends | — |
+| R `runtime/speech_activity.py` | Speech detection | `SpeechActivity` | Silero VAD v6 through ONNX: speech chunks for the model | One concern, used by both backends | — |
 | R `runtime/prepare_guard.py` | Bootstrap | `bootstrap` | Venv, requirements hash, venv lock | Existing home of bootstrap | — |
 | R `runtime/transcription_service.py` | Service | `TranscriptionService` | Admission only | — | — |
 | R `runtime/transcription_server.py` | HTTP | `Handler` | Outcomes | — | — |
@@ -502,8 +508,8 @@ None.
 
 | Path | Kind | Change | Owner | Responsibility | Why Here | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R `runtime/speech_backends.py` | File | Modify | `Backend` | Add `TOO_SHORT_SECONDS` (0.15), `MODEL_MARGIN_SECONDS` (1.0), `REPETITION_ABOVE` (2.4) and `spoken_text`. `Backend.__init__` takes a `SpeechActivity`; `load`/`unload` also load and release it. `transcribe_pcm16`: too short → empty; float32; `span` None → empty; otherwise `_transcribe_audio(zeros(margin) + audio[start:end] + zeros(margin), language)` → `spoken_text`; empty → language None. `transcribe_file`: read a 16 kHz mono PCM16 WAV with `wave` (else `ValueError`) → `transcribe_pcm16`. `load()` loads the model and the ONNX session (the one load point); `warm_up()`: `span` on `warm_up_pcm()`, then `_transcribe_audio` on it directly. Remove `write_warm_up_clip` (`:206-213`), which only the worker's warm-up used. `_transcribe_audio(audio, language)` returns segments as (text, compression_ratio) and the language: `MlxBackend` from `result["segments"]` with `condition_on_previous_text=False`; `FasterWhisperBackend` with `beam_size=1, condition_on_previous_text=False` and no `vad_filter`. `build_backend` creates the `SpeechActivity`. Remove `warm_up` from every signature; fix the `warm_up_pcm` docstring | The shared rule lives with the backends | Level checks; speech-detection code; the model's `no_speech_prob` as a rule | — |
-| R `runtime/speech_activity.py` | File | Add | `SpeechActivity` | Adapted from faster-whisper 1.2.1 `vad.py` (MIT): the ONNX wrapper of Silero VAD v6 (one session, CPU, one thread) and `get_speech_timestamps` with the defaults (threshold 0.5, neg threshold 0.35, min speech 0, min silence 2000 ms, speech pad 400 ms). Public: `load()`, `unload()`, `span(audio)`. The header names the source, its version and its license, and points to `THIRD_PARTY_NOTICES.md` for the full notice | Speech detection is one concern for both backends | The no-speech decision; model calls | faster-whisper's `vad_filter` |
+| R `runtime/speech_backends.py` | File | Modify | `Backend` | Add `TOO_SHORT_SECONDS` (0.15), `MODEL_MARGIN_SECONDS` (1.0), `REPETITION_ABOVE` (2.4) and `spoken_text`. `Backend.__init__` takes a `SpeechActivity`; `load`/`unload` also load and release it. `transcribe_pcm16`: too short → empty; float32; `chunks` empty → empty; otherwise, for each chunk in order, `_transcribe_audio(zeros(margin) + audio[start:end] + zeros(margin), language)`; `spoken_text` over all chunks' segments (whisper's own leading spaces join English chunks, and Chinese has none); the language is the requested one or the first chunk with text's; empty → language None. `transcribe_file`: read a 16 kHz mono PCM16 WAV with `wave` (else `ValueError`) → `transcribe_pcm16`. `load()` loads the model and the ONNX session (the one load point); `warm_up()`: `chunks` on `warm_up_pcm()`, then `_transcribe_audio` on it directly. Remove `write_warm_up_clip` (`:206-213`), which only the worker's warm-up used. `_transcribe_audio(audio, language)` returns segments as (text, compression_ratio) and the language: `MlxBackend` from `result["segments"]` with `condition_on_previous_text=False`; `FasterWhisperBackend` with `beam_size=1, condition_on_previous_text=False` and no `vad_filter`. `build_backend` creates the `SpeechActivity`. Remove `warm_up` from every signature; fix the `warm_up_pcm` docstring | The shared rule lives with the backends | Level checks; speech-detection code; the model's `no_speech_prob` as a rule | — |
+| R `runtime/speech_activity.py` | File | Add | `SpeechActivity` | Adapted from faster-whisper 1.2.1 `vad.py` (MIT): the ONNX wrapper of Silero VAD v6 (one session, CPU, one thread) and `get_speech_timestamps` with the defaults (threshold 0.5, neg threshold 0.35, min speech 0, min silence 2000 ms, speech pad 400 ms) and `max_speech_duration_s` = `MAX_CHUNK_SECONDS` (26). `chunks` groups consecutive speech segments in order while `end − chunk start` ≤ 26 s. Public: `MAX_CHUNK_SECONDS`, `load()`, `unload()`, `chunks(audio)`. The ended-span fix of `8a9fe08` (a padding-only window does not reopen an ended segment) is kept. The header names the source, its version and its license, and points to `THIRD_PARTY_NOTICES.md` for the full notice | Speech detection is one concern for both backends | The no-speech decision; model calls | faster-whisper's `vad_filter` |
 | R `runtime/silero_vad_v6.onnx` | File | Add | `SpeechActivity` | The model, byte-identical to faster-whisper 1.2.1's `assets/silero_vad_v6.onnx` (sha256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2) | Shipped with the runtime, beside the module | — | — |
 | R `runtime/THIRD_PARTY_NOTICES.md` | File | Add | — | One notice file for the third-party works shipped in the runtime archive (release/0.4 has none). It names `speech_activity.py`, adapted from faster-whisper 1.2.1 `vad.py` (MIT, "Copyright (c) 2023 SYSTRAN"), itself derived from snakers4/silero-vad (MIT, "Copyright (c) 2020-present Silero Team"), and `silero_vad_v6.onnx` (Silero VAD v6, MIT, "Copyright (c) 2020-present Silero Team"). It gives each copyright line and the full MIT license text. `build-runtime.sh` copies it into the archive beside the model | License compliance: MIT requires the notice in every copy distributed, and the archive is what is published (REQ-007) | Other licenses or packages | — |
 | R `runtime/transcription_service.py` | File | Modify | `TranscriptionService` | Drop `silent` (import and `:54-55`) and `warm_up=True` (`:26`) | — | Any no-speech logic | `Backend` |
@@ -514,12 +520,12 @@ None.
 | R `runtime/voice-input-worker.sh`, `runtime/voice-input-worker.cmd` | File | Modify | Launchers | Always run `prepare_guard.py bootstrap --backend <backend>` before the worker; drop their own stamp checks (`.sh:7,52-54`; `.cmd:7,54-56`) | — | Stamp logic | `prepare_guard.bootstrap` |
 | R `scripts/build-runtime.sh` | File | Modify | — | Add `speech_activity` to the module list (`:49`) and copy `silero_vad_v6.onnx` and `THIRD_PARTY_NOTICES.md` into the staging folder; `tests/build-runtime.test.mjs` asserts that all three are in the archive | — | — | — |
 | R `run_pip_ipv4.py` | File | Keep | — | — | — | — | — |
-| R `tests/test_voice_input_worker.py` | File | Modify | — | Remove `test_is_probable_no_speech_*` (`:44-58`), the RT-010 `pcm_rms` tests (`:300-319`), the `silent` clip fact (`:118,159`), the `warm_up` and `vad_filter` assertions (`:107-108,234,264-273`). Add, with a fake `SpeechActivity` and fake segments: too short → empty without the detector or the model; no span → empty without the model; a span → the model gets margin + span + margin (lengths checked); `spoken_text` keeps 2.4 and drops 2.41; MLX and faster-whisper are called with `condition_on_previous_text=False` and no `vad_filter`; `warm_up()` calls the model on the tone; the worker's `noSpeech` follows the text | — | — | — |
-| R `tests/test_speech_activity.py` | File | Add | — | With the real ONNX model (it ships with the runtime): digital zeros and white noise give `None`; a span is returned in samples and padded per the options. Speech fixtures are not committed; speech detection is proven by API/E2E | — | — | — |
+| R `tests/test_voice_input_worker.py` | File | Modify | — | Remove `test_is_probable_no_speech_*` (`:44-58`), the RT-010 `pcm_rms` tests (`:300-319`), the `silent` clip fact (`:118,159`), the `warm_up` and `vad_filter` assertions (`:107-108,234,264-273`). Add, with a fake `SpeechActivity` and fake segments: too short → empty without the detector or the model; no chunks → empty without the model; each chunk → the model gets margin + chunk + margin (lengths checked), chunks in order, their segments joined by `spoken_text` and the first chunk with text giving the language; `spoken_text` keeps 2.4 and drops 2.41; MLX and faster-whisper are called with `condition_on_previous_text=False` and no `vad_filter`; `warm_up()` calls the model on the tone; the worker's `noSpeech` follows the text | — | — | — |
+| R `tests/test_speech_activity.py` | File | Add | — | With the real ONNX model (it ships with the runtime): digital zeros and white noise give `[]`; chunks are returned in samples, in order, padded per the options; a generated stretch of more than 26 s gives several chunks, none longer than 26 s, covering every segment (the grouping is also tested with fake timestamps). Speech fixtures are not committed; speech detection is proven by API/E2E | — | — | — |
 | R `tests/test_prepare_guard.py` | File | Modify | — | A missing stamp, an empty (old) stamp and a different hash run `pip` once and write the hash; a matching stamp skips `pip`; two bootstraps at once install once (the lock) | — | — | — |
 | R `tests/test_transcription_service.py` | File | Modify | — | Add the reproduction: a CDD-level 65 dB SPL clip with 1.5 s pauses (RMS 89) reaches `backend.transcribe_pcm16`. Today `silent()` stops it, so the test fails | — | — | — |
 | R `tests/test_transcription_server.py` | File | Modify | — | Outcomes `["transcribed","failed"]`, plus an empty-text POST → `no-speech` and a GET → `models` with a non-loopback caller (`:63`) | — | — | — |
-| R `DESIGN.md` | File | Modify | — | `:57`: "Audio under 0.15 s, or audio in which Silero VAD finds no speech, is answered empty without the model; otherwise the model hears the speech span with 1 s of silence each side, and looping segments (`compression_ratio` > 2.4) are dropped; empty text means `noSpeech: true`." `:67`: name `Backend` as the rule's owner and `SpeechActivity` as the detector. Replace "The stamp assumes identical requirements on overlay upgrades" with the requirements-hash rule. Add the outcome values to the HTTP paragraph | Project document (R) | — | — |
+| R `DESIGN.md` | File | Modify | — | `:57`: "Audio under 0.15 s, or audio in which Silero VAD finds no speech, is answered empty without the model; otherwise the model hears each speech chunk (at most 26 s) with 1 s of silence each side, and looping segments (`compression_ratio` > 2.4) are dropped; empty text means `noSpeech: true`." `:67`: name `Backend` as the rule's owner and `SpeechActivity` as the detector. Replace "The stamp assumes identical requirements on overlay upgrades" with the requirements-hash rule. Add the outcome values to the HTTP paragraph | Project document (R) | — | — |
 | X `voice-input/server/index.mjs` | File | Modify | — | `VERSION` set to the new runtime release, and exported (`export const VERSION`) so that tests read it instead of repeating it | — | — | — |
 | X `voice-input/server/index.mjs` `install` | Function | Modify | `install` | Read the record. With none → return. When the settings lack `provider` (1.0 carry-over) or `record.runtimeVersion !== VERSION` → progress "Updating the transcription server and keeping the speech model." → `prepare(ctx, signal)` (overlay, the runtime's guarded `prepare`, publish). The signal: `install` takes the module's work slot, `clearWork()` then `work = new AbortController()`, and passes `work.signal`, so the module's `stop` aborts it. The node calls `stop` on a part that is installing (`extension-manager.ts:58,291-302`, 770 MP-1), so a node stop ends the install without waiting for the prepare process; the stdin lifeline stays the backstop. At the end (or on failure), `install` sets `work = null` when the slot still holds its own controller. The carry-over's settings and folder clean-up stay only on the carry-over branch | The Update hook | Its own overlay or publish calls | — |
 | X `voice-input/extension.json`; `tests/voice-input.test.mjs:46,284,312` | File | Modify | — | The version follows X's RELEASE.md. Tests import `VERSION`, with no literal runtime version: the served manifest uses `VERSION` (`:46`), and the record assertions expect `VERSION` (`:284,312`). New tests: an install whose record holds an older version (a fixture value that is clearly not `VERSION`) and a saved `provider` runs the runtime's `prepare` (a fake launcher records it) and ends at `VERSION` with `models/` untouched; a record at `VERSION` runs nothing; a failed `prepare` throws and leaves the old record. `catalog.json` follows X's RELEASE.md at delivery | — | — | — |
@@ -572,7 +578,7 @@ N/A. No layers change.
 
 | Topic | Good Example | Bad / Avoided Shape | Why |
 | --- | --- | --- | --- |
-| The rule | `span = activity.span(audio)`; `if span is None: return empty`; `segs = self._transcribe_audio(pad(audio[span]), language)`; `def spoken_text(segments): return "".join(t for t, c in segments if c <= REPETITION_ABOVE).strip()` | A level threshold; a `no_speech_prob` threshold; the rule copied into each backend | One rule; speech presence from a trained detector |
+| The rule | `chunks = activity.chunks(audio)`; `if not chunks: return empty`; `segs = [s for c in chunks for s in self._transcribe_audio(pad(audio[c]), language)[0]]`; `def spoken_text(segments): return "".join(t for t, c in segments if c <= REPETITION_ABOVE).strip()` | A level threshold; a `no_speech_prob` threshold; the rule copied into each backend | One rule; speech presence from a trained detector |
 | MLX mapping | `[(s["text"], s["compression_ratio"]) for s in transcribe(audio, …, condition_on_previous_text=False)["segments"]]` | Using `result["text"]` | `result["text"]` includes dropped segments |
 | faster-whisper mapping | `[(s.text, s.compression_ratio) for s in segments]`, `condition_on_previous_text=False` | `vad_filter=True` | One detector |
 | Android | `if (!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES) onFailure(Failure.INTERRUPTED)` | Sending zeros to the server; a `recordingFailed` after start (hangs the page, AR-002); a new end reason (an older node's bridge drops it) | Errors are told apart from silence on every node version |
@@ -600,6 +606,7 @@ N/A. No layers change.
 - **One new dependency on MLX nodes.** `onnxruntime` (already on faster-whisper nodes) is installed into existing venvs at Update. The Update takes longer by one package download, and the launchers check the stamp through Python on each start (well under a second).
 - **Cost.** The detector adds at most 45 ms per 10 s (QR-002: about 50 ms); silence no longer reaches the model at all.
 - **The constants are tuned on whisper-small and Silero v6.** A future model or detector needs the AC-001 and AC-002 sweep again. This is recorded in R's DESIGN.md text.
+- **Chunks instead of one long decode.** Each chunk is a separate model call, which costs the same total decoding time (measured: about 2 s per 26 s chunk with faster-whisper on CPU, about 0.4 s with MLX). Language detection runs per chunk in auto mode, so a take that changes language between pauses is handled per chunk.
 - **Library defaults are kept.** Apart from `condition_on_previous_text=False` on both, the libraries keep their decoding defaults; our rule runs around them.
 
 ## Risks
@@ -608,7 +615,7 @@ N/A. No layers change.
 - **Real-world noise** beyond the synthetic set (typing, traffic, music) may contain speech-like sound that Silero passes. Then the model may answer with a short hallucination. That is within the non-goal "a perfect detector for every noise", and no worse than before.
 - **A device that sends exact zeros for 1 s or more on a working microphone** would show "microphone unavailable" for true silence. Unlikely with `VOICE_RECOGNITION` (no noise suppression), and the text still asks the user to check the microphone.
 - **Speech below 60 dB SPL** may still come back empty or garbled. This is out of scope (a model limit).
-- **Takes over 30 s.** The repetition check is per segment. Measured: 50 s of varied speech, a 12 s pause and 30 s of quiet first are all correct on both backends. A take that genuinely repeats one sentence many times in one segment can be dropped as looping; that is rare in dictation.
+- **Takes over 26 s.** They are cut into chunks at pauses (`evidence/SR-010`). Speech with no pause of at least 100 ms for 26 s is cut just before 26 s, possibly inside a word; natural speech has breaths well within that. The same sentence repeated back to back many times collapses in the model, on runtime 0.4.0 as well; that is not dictation and is not a regression.
 - **A failed `pip` at Update** (offline, a broken mirror) fails the Update and keeps the old package.
 - **The interrupted text for a silent take** says "for example by a call". A cast or another app is the more likely cause, but the text is still true: the input was taken away.
 - **An offline Update** fails, and the old package stays. Same as 853's carry-over.
@@ -617,14 +624,14 @@ N/A. No layers change.
 
 | Walk | Result | What Failed And What Changed |
 | --- | --- | --- |
-| UC-001 | Fixed | SR-003: 65 dB speech → model → segments kept → text. CRR-002: unpadded short Chinese answers were dropped by the `no_speech_prob` cut, and on MLX a long take with 30 s of quiet first looped. SR-008: speech → `SpeechActivity.span` → model on the span + 1 s margins → no loops dropped → text. Measured on both backends (`evidence/SR-008`) |
-| UC-002 | Fixed | First pass: the MLX backend still used `result["text"]`, which would keep dropped segments. Fixed: build the text from `result["segments"]` only. SR-008: noise → `span` None → empty without the model; measured 19/19 empty on both |
+| UC-001 | Fixed | SR-003: 65 dB speech → model → segments kept → text. CRR-002: unpadded short Chinese answers were dropped by the `no_speech_prob` cut, and on MLX a long take with 30 s of quiet first looped. SR-008: speech → `SpeechActivity.span` → model on the span + 1 s margins → no loops dropped → text. CRR-004: on the 50.8 s varied take, one decode over the span repeated 21 characters at the 30 s window seam on both backends; on MLX a 44 s take lost a word at the seam (`evidence/SR-010`). SR-010: chunks of at most 26 s, each decoded alone → every varied long take exact on both backends, full text in order |
+| UC-002 | Fixed | First pass: the MLX backend still used `result["text"]`, which would keep dropped segments. Fixed: build the text from `result["segments"]` only. SR-008: noise → no speech → empty without the model; measured 19/19 empty on both. SR-010 keeps it: chunks are cut only from speech segments |
 | UC-003 | Fixed | First pass: any all-zero take failed, including a stop tapped before the first read (empty take) or startup zeros. Fixed: the 1 s minimum (requirements SR-003). ARCH-REV-001 AR-002: `recordingFailed` after start hangs the page (stop pending) or leaves it recording (limit). Fixed: `recordingEnded INTERRUPTED`. Walked: stop pending → finish rejected, `onEnded` → `endDictation` shows the text → `cleanup` bumps the generation → `finishDictation` returns → `finally` clears `isTranscribing`. At the limit → `onEnded` → `endDictation` → `cleanup`. On an older node page, `INTERRUPTED` is accepted (`shellBridge.ts:160`) |
 | UC-001 on a prepared node | Fixed | ARCH-REV-001 AR-001: the Update kept runtime 0.4.0. Fixed: DS-005. SR-008: the new runtime needs `onnxruntime`, which an old venv lacks, and its empty stamp would skip bootstrap. Fixed: DS-006. Walked: Update → `install` → record 0.4.0 ≠ `VERSION` → `prepare` → overlay → guarded prepare → bootstrap: empty stamp ≠ hash → `pip install` adds `onnxruntime` → stamp = hash → model check (present) → publish → swap → `start` → launcher → bootstrap: stamp matches → server. A repeat Update → record at `VERSION` → skip. An old server restarting mid-Update → its launcher bootstraps under the same lock. Offline → throws → old package stays |
 | UC-004 | Pass | One recorder per attempt; the service is FIFO; the rule has no state. After a silent take, `cleanup` and `finally` leave the store idle, so the next take starts (web store test) |
 | UC-005 | Pass | POST with text → `transcribed`; empty → `no-speech` (also 0-frame, `seconds: 0`); GET → `models`; refusals unchanged |
 | UC-006 | Pass | Desktop and iPhone go through the same `Backend`; third-party providers never reach R |
-| Warm-up | Fixed | SR-008: through the rule, the tone has no speech span, so the model would never load before `listening`. Fixed: `Backend.warm_up()` runs the detector and the model on the tone directly |
+| Warm-up | Fixed | SR-008: through the rule, the tone has no speech, so the model would never load before `listening`. Fixed: `Backend.warm_up()` runs the detector and the model on the tone directly |
 | Overlap check | Pass | One owner for the no-speech rule |
 | Dependencies | Pass | New edges `Backend` → `SpeechActivity` → `onnxruntime` and the model file, each used by DS-001 step 3; removed and bypass edges listed as forbidden |
 | Change inventory | Pass | Every area file appears; every removal has its replacement |

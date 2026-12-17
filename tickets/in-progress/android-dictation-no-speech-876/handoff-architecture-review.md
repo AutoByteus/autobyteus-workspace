@@ -102,3 +102,20 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
 - **L-002:** the worker calls `backend.load()` then `backend.warm_up()`. `write_warm_up_clip` and the worker's `tempfile` use are removed. `load()` is the one load point for the model and the ONNX session.
 - **L-003:** the server is the composition root and may import `build_backend` only to compose. It transcribes, loads and unloads only through `TranscriptionService`.
 - **Sent:** 2026-12-17 to `/architecture_reviewer` (run architecture_reviewer_1ac68040fe614b05b08ff5c51a313119), at 2d3105cd96.
+
+## Round 5: SR-010, after CRR-004 (Design Impact)
+
+- **What failed:** on the 50.8 s varied take, one decode over the whole speech span repeated 21 characters at whisper's 30 s window seam, on both backends (API-03/04). My SR-008 check counted sentences and could not see it.
+- **What was measured** (`evidence/SR-010/README.md`; full ordered text):
+  - the seam fault also adds or loses words elsewhere, and runtime 0.4.0 has it on MLX;
+  - word timestamps fix it but hallucinate;
+  - chunks of at most 26 s, each decoded alone, are exact on every varied take on both backends, with limits of 15–28 s alike.
+- **Design delta:**
+  - `SpeechActivity.chunks(audio)` replaces `span(audio)`: Silero with `max_speech_duration_s` = 26, consecutive segments grouped while the chunk is ≤ 26 s.
+  - `Backend.transcribe_pcm16` decodes each chunk with 1 s margins; `spoken_text` runs over all segments in order; the language is the requested one or the first chunk with text's.
+  - Takes of up to 26 s behave exactly as in SR-008, so the short-answer and noise results stand.
+- **Requirements (SR-010):** AC-001's long takes compare the full text in order, and AC-003 adds the founder's phone (DEC-001).
+- **Please check especially:**
+  - the chunk boundary rule (a forced cut inside speech with no 100 ms pause);
+  - the language and join rule across chunks;
+  - that the tests and R `DESIGN.md` rows say enough.

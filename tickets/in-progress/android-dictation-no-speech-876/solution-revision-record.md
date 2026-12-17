@@ -143,3 +143,24 @@
 - **Classification:** Medium / High. It goes back to architecture review.
 - **ARCH-REV-004 (2026-12-17): Pass** on SR-009, 10/10, with no findings; the reviewer routed it to `/implementation_engineer`. On the reviewer's unscored note, `write_warm_up_clip` was added to the Removal table, to match the file mapping it already followed (editorial; no design change).
 
+### SR-010: chunked decoding for long takes (CRR-004, Design Impact)
+
+- **Trigger:** CRR-004 (code reviewer's failure-origin review of API-REV-002), W `543e4ca5c2`, F-876-03. On the packaged 0.4.1 server, the 50.8 s varied take returned 565 normalized characters for 544 expected on MLX and Linux faster-whisper. The decoder repeats text at the 30 s window seam. Everything else passed.
+- **Origin of the miss:** my SR-008 `long.py` counted sentence occurrences, so added text passed. The design's "long takes all correct" row rested on it. This is corrected in the design's evidence rows and the SR-008 README.
+- **Investigation:** `evidence/SR-010`, comparing the full text in order:
+  - the seam fault reproduces on both backends and in runtime 0.4.0 on MLX;
+  - `word_timestamps` trades it for a hallucination;
+  - chunks of at most 26 s are exact everywhere on both backends, and limits of 15–28 s give the same results;
+  - identical back-to-back repeats collapse with every decode (a model limit, recorded as a risk).
+- **Requirements (SR-010 baseline):**
+  - AC-001's long takes compare the full text in order and add a varied take with 0.3 s pauses;
+  - DEC-001: the founder attached his phone and offered it, so AC-003 also runs on it, with rules that protect his installed app and his audio;
+  - approved by the Solution Designer within the direction, and the founder is informed.
+- **Design:**
+  - `SpeechActivity.chunks(audio)` replaces `span`. Silero segments use `max_speech_duration_s` = 26 and are grouped in order while each chunk stays ≤ 26 s.
+  - `Backend` decodes each chunk alone with 1 s margins, then runs `spoken_text` over all chunks' segments; the language is the requested one or the first chunk with text's.
+  - Affected sections: Intended Change, Terminology, UC-001/002, DS-001, Backend and SpeechActivity blocks, Interfaces, file rows (`speech_backends`, `speech_activity`, tests, R DESIGN.md), example, tradeoffs, risks and walk.
+  - Takes of up to 26 s behave exactly as in SR-008.
+- **Classification:** Medium / High. It goes back to architecture review.
+- **Remaining gaps:** Linux on the runner (DEC-003) and the physical phone run (DEC-001) belong to API/E2E.
+
