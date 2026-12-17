@@ -1,11 +1,11 @@
 # Execution coverage — autobyteus-876
-**Latest: API-REV-003, in progress.** Medium / High, SR-010, ARCH-REV-005, IR-003, CRR-005. Reviewed W e0304dedfc, X f3ae3460da, R d58bb5e560. No merge. Use the last API-REV-003 blocks of cumulative evidence. The two older reports below describe earlier builds only.
+**Latest: API-REV-003, Blocked (checkpoint 84.0%).** Medium / High, SR-010, ARCH-REV-005, IR-003, CRR-005. Reviewed W e0304dedfc, X f3ae3460da, R d58bb5e560. No merge. Use the last API-REV-003 blocks of cumulative evidence. The two older reports below describe earlier builds only.
 
-## API-REV-003 in progress — Cases
+## API-REV-003 — Cases
 |ID|Checks|Status|Evidence|
 |---|---|---|---|
 |API-01/02|R d58bb5e560, W e0304dedfc, X f3ae3460da; implementation-handoff IR-003 IMP-17…20 and unchanged prior W/X gates|Pass|IMP-18-runtime-summary 37 with dependencies; IMP-19-detector 114/512 checks no mismatches, warm median 25.84 ms; IMP-20-ordered 4/4 spaced (Mac).|
-|API-08 preflight|DEC-001 real hardware|Not Tested yet|Selected attached 25067PYE3C Android 17 SDK 37. Installed release 1.5.18-beta.3 unchanged. Temporary ID absent. Mac built-in speaker muted and volume zero. Needs quiet setup; cannot initiate capture in an unknown room or alter system sound.|
+|API-08 preflight|DEC-001 real hardware|Not Tested|Selected attached 25067PYE3C Android 17 SDK 37. Installed release 1.5.18-beta.3 unchanged. Temporary ID absent. Mac built-in speaker muted and volume zero. Needs quiet setup; cannot initiate capture in an unknown room or alter system sound.|
 |API-03|API-03-recipe.md API-REV-003. Mac arm64 real server via fresh bundle.|Pass|API-03.log last REGRESSION 1 failed 0; TOTAL 67 failed 0. Ordered comparison and spacing on all six long/gapped takes.|
 |API-04|API-03-recipe.md API-REV-003. DEC-003 hosted Linux x64 50106522045|Pass|API-04.log TOTAL 67 failed 0; verification of run/ref cleanup. Both API-03/04 long results provisional pending SR-011.|
 |API-05|Current signed X 2.0.2 with R 0.4.1 on two isolated W nodes. API-05.log; git archive X and R pins for fixture inputs.|Pass|beta ready-here with both runtime modules equal to R; alpha ready-server on beta’s private interface with key, no local model. Update with absent ONNX, venv repair and model retention reused from API-REV-002: installer and bootstrap unchanged.|
@@ -19,12 +19,29 @@
 |---|---|---|
 |001 / 001|Provisional|API-03/04 actual current servers, MLX and faster-whisper. Each 48/48 in auto incl. short unpadded Chinese and speech following 30 s of quiet. F-876-03: 50.82 s now 544/544 rather than 565/544; no duplicated tail. Also 36.42 s and 45.69 s with 0.3 s gaps, 42.95 s, 44.64 s, 12 s gap. All six ordered with raw word boundaries verified. QR-002 IMP-19 warm median 25.84 ms per 10 s. SD independently identified further drift/cut risk: no conclusion on >26 s until SR-011.|
 |002 / 002|Proven for candidate|API-03/04 last TOTAL 67 failed 0; all 19 non-speech cases on each returned empty, including zeros, white noise at all 12 level/duration combinations, brown, hum, handling and breath. No inference about ambient conversations.|
-|004 / 003|Proven by reuse|Unchanged W, same C-3 wire. API-REV-002 API-06.log and IMP-06/07/09: both exact-zero interruptions without upload, normal finish at 15,999 zeros and with a non-zero at 16,001, next take succeeds.|
 |003 / 001,005|Emulator proven. Hardware pending DEC-001.|API-05/06 real paired WebView. Chinese 1.038 s and 5.044 s, English 7.519 s and retry all match normalized expected words once, draft prefix retained. API-REV-002 Update plus fresh install of reviewed R.|
+|004 / 003|Proven by reuse|Unchanged W, same C-3 wire. API-REV-002 API-06.log and IMP-06/07/09: both exact-zero interruptions without upload, normal finish at 15,999 zeros and with a non-zero at 16,001, next take succeeds.|
 |005 / 004|Proven|API-05.log only metadata line: 2 models, 4 transcribed, 1 no-speech; exactly five durations corresponding to the five uploads. QR-001 validated exact field set, no credentials or media/text in request log.|
 |006 / 002,005|Proven|API-06.log 2 s noise completed with one upload, no-speech notice and no draft change; immediate short retry added the expected words once.|
 |007 / 006|Proven at changed intersections|API-07a/b phone-format and desktop paths. X unchanged: reuse API-REV-002 U1/U2/E1 and 853 API-08 real whisper.cpp. No iPhone hardware or Electron capture change; FU-001 remains separate.|
 |008 / 007|Not Proven — Delivery|Release gates and published Update belong to Delivery; no actual tag, publication or deployment in validation. Sync R README:43 and X README:24,37–38,49.|
+
+## Confidence and decision — API-REV-003 checkpoint
+**Blocked, not a pass and not a new product failure.** Broader validation required: deterministic policies cannot prove actual word recovery or on-device capture. The packaged sweeps and signed caller journeys completed for SR-010. AC-001 long-take proof is **Not Proven** under the revised SR-011 baseline; AC-003 physical capture **Not Proven** while Solution Designer arranges the DEC-001 environment. No hardware risk accepted by API/E2E, no release recommendation. Scores are validation assurance, not population accuracy.
+
+|Category|After repository %|Checkpoint %|Basis and next proof|
+|---|---:|---:|---|
+|Requirement/AC|70|50|Both inference backends passed our original set, but the new restart scenario and real microphone remain open.|
+|Directness|80|98|Shipped server, inspector-verified package bytes and Android native route. Staged PCM replaces hardware on emulator only.|
+|Integration|70|95|Signed install to private-IP shared service and paired WebView. Production catalog and rollout remain Delivery's.|
+|Environment|75|75|Real Mac, hosted Linux and Android 15 emulator; cannot infer Xiaomi microphone behavior.|
+|Failure/lifecycle|80|90|Exact-zero interruptions, no-speech retry, refusal and recovery; separate repeated window still needs replay.|
+|User surfaces|75|90|Draft and actual desktop Test verified; repeat on the suffixed real-phone build.|
+|Durable coverage|90|90|Reviewed deterministic chunk tests, dynamic runtime probes and a repeatable ordered comparison. Keep the restart case in the next proof.|
+
+540/7 = 77.1% after repository checks; 588/7 = **84.0%** at checkpoint. No new durable test edit. Earlier W probes remain due for proportional test review on successful completion.
+
+**Cleanup and resume:** API-04 run/ref removed; AVD, test servers, private pairing links, browser, test model/venv and temporary probe removed. Restored prior W web dist, parked generated build outputs, synthetic fixtures and unused test APKs in the private ticket scratch directory; no active service. API-08.log records safety and prerequisites. Resume the physical case only with the confirmed quiet setup or an explicit alternative evidence decision. On reviewed SR-011, check the exact restart first, then the new AC-001 alignment on both backends and AC-002; revisit only changed caller intersections. No changes to the founder’s phone, sound settings, or personal applications.
 
 ## Historical evidence — API-REV-002 and earlier
 **Latest: API-REV-002, Fail (86.6%), F-876-03, AC-001.** Prior short-answer and late-speech failures resolved. Medium / High, CRR-003, SR-009, IR-002. No base merge. W 97c7e1f7f7, X f3ae3460da, R 8a9fe08437. 17 Dec 2026 Mac arm64 Node 22.23.1 / Python 3.11 and DEC-003 Linux x64; isolated test roots and synthetic audio only. Evidence under evidence/, use the last API-REV-002 sections in cumulative files. Historical API-REV-001 below is superseded except as explicitly reused.

@@ -69,3 +69,5 @@
 |18:12:55|API-07a|Completed|Pass|1/1 176564 ms.|
 |18:12:56|API-07b|Started|–|Chrome R1–4 with real pinned signed candidate and synthetic device.|
 |18:15:21|API-07b|Completed|Pass|R1–4 4/4, no browser errors, cleanup verified.|
+|18:16:46|API-08|Checkpoint|Not Tested|Awaiting DEC-001 playback setup from SD. No physical install or recording. Retained isolated dormant build only; no active servers or devices of ours.|
+|18:16:46|API-REV-003|Checkpoint|Blocked|All independent checks complete. SR-011 pending reviewed build for long-take retest; staged comparison self-check only. Production web dist restored, test dist outputs parked privately.|

@@ -5,6 +5,7 @@
 |---|---|---|---|---|
 |API-REV-001|Code Reviewer, code-review-report.md CRR-001|ARCH-REV-002, IR-001, SR-004…007|N/A|Fail, 72.1%|
 |API-REV-002|Code Reviewer, code-review-report.md CRR-003|ARCH-REV-004, IR-002, SR-008/009|Fail, 72.1%|Fail, 86.6%|
+|API-REV-003|Code Reviewer CRR-005|ARCH-REV-005, IR-003, SR-010; SR-011 pending|Fail, 86.6%|Blocked checkpoint, 84.0%|
 
 ## API-REV-001 — actual speech vs segment rule
 
@@ -25,3 +26,10 @@
 |---|---|---|---|
 |F-876-01|Design Impact|Resolved on Darwin, 7/7 former misses correct|API-03 REGRESSION 7 failed 0|
 |F-876-02|Design Impact|Resolved on Linux, 6/6 former misses correct|API-04 REGRESSION 6 failed 0|
+
+
+## API-REV-003 — independent chunks and physical scope, 17 Dec 2026
+
+- CRR-005 code-review-report.md, Medium / High. No merge or release. Reviewed W e0304dedfc, X f3ae3460da, R d58bb5e560. No additional durable edits. Evidence files API-03/04/05/06/07a/07b and new API-08.log preflight, investigation delta, progress and execution report. Initial blocks also included in b118bfb158.
+- Prior failure F-876-03: exact 50.815 s stimulus now matches both actual C-3 servers 544/544, 112/112 separated words, no repeated partial sentence. F-876-01/02 remain resolved on the original set. 67/67 per platform, including two short-pause durations. AC-001 long evidence provisional: Solution Designer found a distinct restarted-window repeat; SR-011 adds its own alignment and needs reviewed source. Do not equate exact script matches here with that future proof.
+- Reused unchanged Update and zero-limit controls. Fresh signed installs, Android paired client, private address, noise/retry and both caller probes passed. No further independent SR-010 checks. Blocked checkpoint: Solution Designer arranging DEC-001 safe physical setup, no capture or installation yet. Resume per execution report. No result handoff at checkpoint.
