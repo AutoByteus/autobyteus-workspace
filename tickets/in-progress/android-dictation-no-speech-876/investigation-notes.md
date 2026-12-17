@@ -1,0 +1,117 @@
+# Investigation Notes: autobyteus-876
+
+## Investigation Meta
+
+- **Package identifier:** `android-dictation-no-speech-876`.
+- **Request / ticket:** autobyteus-876, "Android dictation repeatedly reports 'No speech detected' after recording spoken input". Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`.
+- **Workspace root:** `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876`.
+- **Repository mode:** Git, in three repositories:
+  - W, `autobyteus-workspace`: this worktree.
+  - R, `autobyteus-voice-runtime`: the runtime, read at `origin/release/0.4` (b017a890e5, v0.4.0).
+  - X, `autobyteus-extensions`: Voice Input, read at `origin/main` (2fef20f, Voice Input 2.0.1).
+- **Task worktree / branch:** `codex/android-dictation-no-speech-876`.
+- **Base:** `origin/personal` at ec69b5d018.
+- **Finalization target:** `origin/personal`, plus R and X as the design decides.
+- **Bootstrap result:** created 2026-12-17.
+- **Bootstrap blocker:** none.
+- **Current solution revision ID:** SR-001 (draft).
+- **Authorities read:**
+  - `references/requirements-engineering.md`, `references/finding-the-cause.md` and `references/ticket-scope.md`, all 2026-12-17;
+  - `TESTING.md` load rule, from 853.
+- **Investigation status:** cause isolated and proven as a mechanism. Done by reading the code, by measuring the gate and the model with synthesized speech (the model runs at load 19, within TESTING.md), and by correlating the founder's metadata log.
+
+## Initial Request And Clarifications
+
+- **Original request:** Task autobyteus-876 (High), read in full with `get_project_task` on 2026-12-17:
+  - The founder taps the mic, speaks, sees the recording UI and timer, taps stop, and gets "No speech detected." instead of a transcript.
+  - It is recurring and intermittent: 12:48–12:49 and about 12:58.
+  - The task asks to isolate the cause before fixing; to verify repeated spoken attempts, including short clips, retries, 7 s or longer, and true silence; to preserve drafts; and to distinguish errors from silence.
+  - Physical Android coverage and its gaps are to be documented.
+- **Constraints:**
+  - The screenshots are private.
+  - No personal audio collection, no live system changes and no release without approval.
+  - The founder approved the investigation and the fix.
+- **Comment (founder, 2026-12-17):** "docker-8001 reported context; confirm actual route."
+
+## Source Log
+
+| Date | Type | Source / command | Finding |
+| --- | --- | --- | --- |
+| 2026-12-17 | User | The five Task screenshots (viewed, kept private) | Android app `org.autobyteus.mobile`, Project Task Manager chat. 12:48:50 notice; 12:48:55 recording 0:03; 12:49:41 notice; 12:58:31 notice; 12:58:41 recording 0:07. The notice is the store's info toast "No speech detected." |
+| 2026-12-17 | Command | `docker ps` (read-only) | `docker-8001` is container `autobyteus-server-0` (`autobyteus/autobyteus-server:beta`, port 8001). |
+| 2026-12-17 | Command | Read-only `docker exec` of `extension.json`, `settings.json` (key redacted, never printed) and `extension.log` | `docker-8001` runs Voice Input **2.0.1**, provider `{"kind":"endpoint","url":"http://10.0.100.162:52572","model":null}`, language `auto`. Settings were saved 2026-12-17 09:30 UTC; it was updated to 2.0.1 at 04:21 UTC. |
+| 2026-12-17 | Command | `ipconfig getifaddr en0`; `lsof -iTCP:52572` | 10.0.100.162 is this Mac, and port 52572 is its Built-in server (python, pid 73677): the Mac node's Voice Input with sharing on. So the route is **phone → docker-8001 → Voice Input 2.0.1 Other server → the Mac's Built-in server (MLX, whisper-small)**. |
+| 2026-12-17 | Command | Modification times only, on the Project Task Manager memory folders of both nodes | `docker-8001`'s PM run `2f41a1df…` was active at 11:58:36 UTC (12:58:36 CET), which matches the 12:58 screenshots. The phone chat was on `docker-8001`. No conversation content was read. |
+| 2026-12-17 | Runtime | `~/.autobyteus/server-data/extensions/voice-input/extension.log` on the Mac, request lines (metadata only, REQ-009 of 853) | Requests from `10.0.100.162` (docker-8001 through Docker Desktop) around the screenshots: 11:48:27 (25.54 s), 11:48:34 (5.22 s), **11:48:48 (5.3 s)**, **11:48:59 (4.78 s)**, then 11:52:07 (12.74 s), 11:53:13 (5.76 s), 11:54:52 (13.06 s), 11:55:39 (6.3 s), and lines with 0 s at 11:57:19 and 11:58:04. All have outcome `ok` (HTTP 200). |
+| 2026-12-17 | Code | X `voice-input/server/index.mjs:296-301` (`send`) | `noSpeech: !text`: any HTTP 200 with empty `text` becomes "no speech". |
+| 2026-12-17 | Code | W `autobyteus-web/stores/voiceInputStore.ts:248-252` | `result.noSpeech` → outcome `no-speech` → toast `settings.voiceInput.store.noSpeechDetected`, "No speech detected." No client-side silence check exists: grep of `stores/voiceInput/*`. |
+| 2026-12-17 | Code | R `runtime/transcription_service.py:53-55`, `runtime/speech_backends.py:43-51` | Before the model runs, `silent()` returns empty text when duration < 0.15 s or **whole-clip RMS < 120** (int16). It is an absolute level and is logged as `ok`. |
+| 2026-12-17 | Code | R `runtime/transcription_server.py:86-124` | `do_GET = do_POST`; `seconds` is set only after the WAV is parsed. A 0-second `ok` line is either a `GET /v1/models` status probe or a WAV with zero frames. |
+| 2026-12-17 | Code | X `index.mjs:420-424` (`current`) | A status read probes the endpoint again when the last check is more than 30 s old, which explains the sporadic 0-second lines. |
+| 2026-12-17 | Code | W `autobyteus-android/.../voice/VoiceAudioInput.kt:20-31` | `AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, MONO, PCM_16BIT)`, with no gain stage and no effect. |
+| 2026-12-17 | Code | W `autobyteus-android/.../voice/VoiceRecorder.kt` | Reads 20 ms blocks until stop. A read error (count ≤ 0) fails the take. No level or silenced-capture check. |
+| 2026-12-17 | Web | Android CDD §5.4.2 ([12.1](https://android.googlesource.com/platform/compatibility/cdd/+show/refs/tags/android-platform-12.1.0_r10/5_multimedia/5_4_audio-recording.md)) | For `VOICE_RECOGNITION`: a 1 kHz tone at **90 dB SPL SHOULD give RMS 2500** (16-bit), and **automatic gain control MUST be disabled by default**. |
+| 2026-12-17 | Code | W `autobyteus-ios/.../MediaAudioSession.swift:24-25`; W `webAudioCapture.ts:93-95` | iOS records with `.record`/`.default`. The desktop uses `getUserMedia({audio:{channelCount:1}})`, with Chrome's default `autoGainControl`. Neither has Android's gain-off calibration. |
+| 2026-12-17 | Command | `adb devices -l` | No Android device is attached to this Mac. |
+
+## Existing Use Cases And Supported Product Paths
+
+| UC | Path | Evidence |
+| --- | --- | --- |
+| Phone dictation on a node whose Voice Input uses Other server (848, 853) | The Android app records PCM16 at 16 kHz (VOICE_RECOGNITION), base64 to the page, N-2 to the node, Voice Input `transcribe`, `send()`, POST to the server. The server's `silent()` gate runs, then the model; `{text}` comes back; `noSpeech = !text`; the page appends the draft or shows a notice. | Sources above |
+| The same on a node with Built-in | Identical after `send()`, which goes to `127.0.0.1`. Loopback requests are not logged. | X `index.mjs:456-462` |
+| Desktop dictation | `getUserMedia` (AGC on by default), then the same N-2 path. | W `webAudioCapture.ts` |
+| iPhone dictation | AVAudioSession `.record`/`.default`, then the same N-2 path. | W iOS sources |
+
+## Runtime, Probe, Or Reproduction Findings
+
+| Method | Scenario | Observation | Established | Implication |
+| --- | --- | --- | --- | --- |
+| `gate.py`: macOS `say` speech at 16 kHz, scaled so its speaking RMS equals the CDD level for the given SPL (RMS = 2500 / 10^((90 − SPL)/20)); R's `silent()` imported from `release/0.4` | 70 dB SPL, no pauses | Clip RMS 217, judged speech | Measured | — |
+| same | 65 dB SPL, no pauses | Clip RMS 122, judged speech (barely) | Measured | — |
+| same | **65 dB SPL with 1.5 s pauses before and after** | Clip RMS 89, judged **silent**, so the answer is "No speech detected" | Measured | A normal take (tap, pause, speak, pause, stop) at normal loudness is discarded before the model. |
+| same | **60 dB SPL, with or without pauses** | Clip RMS 50–68, judged **silent** | Measured | Normal conversational level at arm's length fails every time. |
+| same | 75 dB SPL with pauses | Clip RMS 284, judged speech | Measured | Speaking louder or closer passes, which explains the intermittency. |
+| `window.py`: the same speech plus a quiet floor (σ 3), compared with pure noise | Loudest-200 ms-window RMS: speech at 55/60/65/70 dB SPL gives 56/100/178/317; zeros 0; noise σ 3/10/30 gives 3/10/30 | Measured | A whole-clip average penalizes pauses. A short-window measure separates speech from stationary noise far better. Real non-stationary noise (handling, breath) is not represented, so no pure level threshold is a complete speech detector. |
+| `model.py`: the installed whisper-small-mlx, run read-only in a separate `env -i` process at load 19 (nothing of the running server touched); gate bypassed | English at 55/60/65/70 dB SPL with pauses; Chinese (`say -v Tingting`) at 60/65 dB SPL with pauses | **Every clip transcribed correctly**: "Please send the final text to the operator and check the demo this evening." and "请把最终文本发给操作员,今天晚上检查掩饰。" (the last word is a TTS/model homophone, the same at every level), about 0.2 s each. The gate called all of them except 70 dB "silent". | Measured | **Cause proven as a mechanism:** the gate discards speech the model reads correctly. |
+| same | Exact zeros; noise σ 3 | Empty text | Measured | — |
+| same | Noise σ 10 and σ 30 | **Garbage**: long runs of one Sinhala or Georgian letter, language `nn` | Measured | The gate cannot simply go: without a filter the model invents text on noise (REQ-002). |
+| `segments.py`: the same model; the model's per-segment signals | Speech at 60/65 dB SPL; noise σ 10/30; a 300 ms handling bump (σ 400) in σ 10; breath-like modulated noise | Speech: `no_speech_prob` 0.04–0.06, `compression_ratio` 1.06. All four noises: `no_speech_prob` 0.79–0.83, `compression_ratio` 12.5–20.8. Loudest-200 ms RMS: speech 110/195, bump **404**, breath **68**. | Measured | A level threshold cannot separate the bump and breath from speech. Whisper's standard no-speech / compression signals (`no_speech_prob` > 0.6, `compression_ratio` > 2.4, the defaults of OpenAI's `transcribe`) separate every case with a wide margin. |
+
+- **Probe folder** (synthesized audio only; not committed): `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876-probe` (`gate.py`, `window.py`, `model.py`, `segments.py`, `audio/*.wav`). Commands: `python3 -I <probe>/gate.py <probe>`; `python3 -I <probe>/window.py <probe>`; model runs: `env -i PATH=/usr/bin:/bin HOME=<tmp> TMPDIR=<tmp> <venv>/bin/python -I <probe>/model.py <probe> <model-dir>` (the same for `segments.py`), with any whisper-small-mlx model directory and a venv with `mlx-whisper` 0.4.3.
+- **Temporary diagnostics:** none. Nothing was changed on the founder's nodes, server or phone. The reads were `docker ps`, `docker exec cat`/`find`/`ls`/`grep` of Voice Input files with the key redacted, the Mac's metadata log, and file modification times.
+- **Reproduction for implementation:** `gate.py` shows the gate rejecting CDD-level speech. A failing unit test should be built from the same scaled clip against `silent()`/`TranscriptionService` (R).
+
+## Correlation With The Founder's Attempts (Read, Inferred)
+
+- **Clocks.** The phone clock is CET and the log is UTC (+1 h).
+- **12:48–12:49 CET.** At 12:48:50 the notice is visible; the request 11:48:48 UTC (5.3 s) answered `ok` just before. A new recording is at 0:03 at 12:48:55; the next request is 11:48:59 (4.78 s). Both are real-length recordings answered with HTTP 200 and, per the notices, empty text. With the model this happens either through the `silent()` gate or because the model found nothing. The gate is the likely one: the model run is pending (see above), and the measurement shows the gate rejects normal Android-level speech.
+- **12:58 CET.** No request with seconds > 0 reached the Mac after 11:55:39 UTC. The 0-second lines at 11:57:19 and 11:58:04 are either status probes or WAVs with zero frames; the log cannot tell them apart.
+  - A zero-frame WAV gives exactly "0 s, ok, empty", which is "No speech detected".
+  - The 12:58:31 notice may also be an older notice still on screen; the screenshot shows one with a close button.
+  - Undetermined. The design makes the two cases distinguishable (REQ-004).
+- **The founder's real audio levels are unknown and will not be collected.** The cause is therefore established as a mechanism, Measured on CDD-calibrated synthetic speech, plus consistency with the log. It is not a measurement of his recordings.
+
+## External Contracts, Standards, And Dependencies
+
+| Contract | Constraint |
+| --- | --- |
+| Android CDD §5.4.2 | VOICE_RECOGNITION: 90 dB SPL → RMS 2500; AGC off by default. Normal speech of 60–70 dB SPL at the mic gives a speaking RMS of about 80–250. |
+| Android concurrent capture (Android 10+) | A capture silenced by a privileged or concurrent client receives zeros without an error; `AudioRecordingConfiguration.isClientSilenced()` (API 29) reports it. Recorded from Android's documentation; not reproduced here. |
+| C-3 (853), `POST /v1/audio/transcriptions` → `{text}` | It has no field for "silent" versus "nothing recognized". Voice Input maps empty text to `noSpeech`. |
+| REQ-009 (853) | Metadata-only request line: time, caller, seconds, outcome. |
+
+## Assumptions, Unknowns, And Risks
+
+| ID | Type | Description | Resolution |
+| --- | --- | --- | --- |
+| U-1 | Unknown | The founder's phone model, Android version, app build and audio route. The screenshots show an Android phone with a "R" roaming bar, LTE and Wi-Fi. | Not needed for the mechanism. Physical coverage is a recorded gap. |
+| U-2 | Unknown | Whether the 12:58 notices came from zero-frame WAVs. | The design makes the outcomes distinguishable in the metadata log and on the phone. |
+| U-3 | Resolved | Whether whisper-small invents text without the gate. | Yes, on noise (σ 10/30, bumps, breath); its segment signals flag every such case (`segments.py`). |
+| R-1 | Risk | No Android device on this Mac, so physical coverage depends on the founder's phone after a release. | Evidence decision at validation. |
+
+## Requirement Implications
+
+- The defect is the runtime's absolute whole-clip RMS gate. It rejects speech captured at Android's own calibration. The phone path is otherwise sound.
+- "No speech detected" currently stands for three different facts: the gate fired, the model found nothing, or the audio had no samples or exact zeros (a silenced microphone). The task requires errors to be distinguished from silence.
+- Drafts must stay unchanged on every failure. 848 already guarantees this on the web side; it is preserved.
