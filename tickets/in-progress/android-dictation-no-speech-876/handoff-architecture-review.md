@@ -101,3 +101,4 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
 - **L-001:** `install` takes the module's work slot (`clearWork()`, a new `AbortController`), so `stop`, which the node calls on an installing part, aborts its `prepare`. The slot is cleared at the end when it still holds its own controller. The lifeline stays the backstop.
 - **L-002:** the worker calls `backend.load()` then `backend.warm_up()`. `write_warm_up_clip` and the worker's `tempfile` use are removed. `load()` is the one load point for the model and the ONNX session.
 - **L-003:** the server is the composition root and may import `build_backend` only to compose. It transcribes, loads and unloads only through `TranscriptionService`.
+- **Sent:** 2026-12-17 to `/architecture_reviewer` (run architecture_reviewer_1ac68040fe614b05b08ff5c51a313119), at 2d3105cd96.
