@@ -19,3 +19,39 @@ Final helper; pnpm -C autobyteus-web typecheck
 [typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 24.9s
 [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
 [typecheck] PASS
+
+IMP-08 2026-12-17 Darwin 25.5.0 arm64 d50243b862
+pnpm check:module-cycles --ticket
+
+> autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876
+> node scripts/module-cycles/check.mjs --ticket
+
+module-cycles: reciprocal folder pairs at depths 1, 2 and 3, committed trees only
+scope:     ticket (evidence before integration only)
+target:    origin/personal = ec69b5d018e5e585d8d9b86275abc0fc67ed7b0f
+base:      ec69b5d018e5e585d8d9b86275abc0fc67ed7b0f
+candidate: ac52fd57c756132f89d6dacd0473ea83f1b2dca7 (HEAD)
+tool:      scripts/module-cycles 44a3c7001612a0df; typescript 5.9.3, vue compiler-sfc 3.5.44
+inputs:    4840 source files in 17 scopes (base), 4840 in 17 (candidate); the working tree and the index are not read
+
+new reciprocal folder pairs: 0
+removed pairs (listed, never credited): 0
+
+result: no new reciprocal folder pair (exit 0)
+review: no finding
+pnpm check:test-catalog
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3659 test files in 65 groups, 718 folder lines; OK
+exit 0
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10033
+exit 0
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126067
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+exit 0
