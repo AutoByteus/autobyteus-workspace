@@ -1,0 +1,11 @@
+IMP-09 2026-12-17 Darwin 25.5.0 arm64 2e5da038b6
+env -i; pnpm -C autobyteus-web test:nuxt stores/__tests__/extensions/phoneInterruptionPreview876.spec.ts --run --maxWorkers=1 --reporter=verbose (temporary happy-dom preview; Nuxt, Vue Test Utils, Node v22.23.1)
+Phone suite setup and panel check, real useToasts + ToastContainer and VoiceInputButton, icons stubbed. In each mode: click start, native start, stop (disabled while pending) or limit, interrupt, assert single red notice, enabled start and no upload, dismiss and retry. No transcript or audio.
+PREVIEW stop Start voice input true enabled Recording was interrupted, for example by a call. Nothing was sent.
+PREVIEW stop dismissed; retry: Stop recording
+ ✓ stores/__tests__/extensions/phoneInterruptionPreview876.spec.ts > phone dictation > renders the interrupted state from stop 225ms
+PREVIEW limit Start voice input true enabled Recording was interrupted, for example by a call. Nothing was sent.
+PREVIEW limit dismissed; retry: Stop recording
+ ✓ stores/__tests__/extensions/phoneInterruptionPreview876.spec.ts > phone dictation > renders the interrupted state from limit 213ms
+ Test Files  1 passed (1)
+      Tests  3 passed (3)

@@ -1,0 +1,14 @@
+IMP-08 2026-12-17 Darwin 25.5.0 arm64 2e5da038b6
+env -i; Node v22.23.1 pnpm 10.28.2; worktree installed with pnpm install --frozen-lockfile --offline --child-concurrency=1
+Done in 7.4s using pnpm v10.28.2
+Initially W b9577b6ed5; pnpm -C autobyteus-server-ts typecheck (pretypecheck builds shared packages and generates Prisma); pnpm -C autobyteus-web typecheck (prepares Nuxt)
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.6s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 32.7s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 44.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 27.9s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS

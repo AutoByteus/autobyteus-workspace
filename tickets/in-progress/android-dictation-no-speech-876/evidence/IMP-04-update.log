@@ -29,3 +29,17 @@ ok 23 - stop aborts start before listening; no stale late start after a provider
 # fail 0
 # skipped 0
 # duration_ms 9077.371
+
+IMP-04 2026-12-17 Darwin 25.5.0 arm64 2ab2024bcd
+SR-005. env -i; node v22.23.1 --test --test-concurrency=1 tests/voice-input.test.mjs tests/pack-and-catalog.test.mjs
+ok 15 - Update during waiting-for-lock drains preparation before reuse
+ok 17 - Update refreshes an older runtime without touching settings, environment, model or working folders
+ok 18 - Update leaves the installed version intact when the download fails
+ok 19 - Update with a saved provider and current runtime skips the download and preserves both records
+ok 20 - Update keeps language, environment and model even across interrupted overlay
+1..23
+# tests 23
+# pass 23
+# fail 0
+# skipped 0
+# duration_ms 9198.111625
