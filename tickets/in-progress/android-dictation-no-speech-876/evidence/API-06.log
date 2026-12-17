@@ -1,0 +1,42 @@
+API-06 · 2026-12-17 · W 97c7e1f7f7, API-05 nodes. No real device or microphone.
+From W: pnpm -C autobyteus-application-frontend-sdk build; NODE_OPTIONS=--max-old-space-size=6144 NITRO_PRESET=static RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2 pnpm -C autobyteus-web build:mobile-web
+Android: git archive HEAD autobyteus-android to isolated directory, add temporary androidTest org.autobyteus.mobile.web.DictationTest only. Java 17, Android 35. ./gradlew --no-daemon --offline --max-workers=1 -Pkotlin.compiler.execution.strategy=in-process :app:assembleDebug :app:assembleDebugAndroidTest
+The /mobile build holds no demo code.
+bfd8d80ca6675e66cb3f2846d1b656df247fc7663e58f070f934b08cfdc6bd7c  autobyteus-web/dist/public/index.html
+BUILD SUCCESSFUL in 31s
+64 actionable tasks: 64 executed
+Temporary instrumentation rationale: only androidTest injects the reviewed VoiceAudioInput seam. No launch switch, device mic or app changes. ActivityScenario hosts a WebView in MainActivity, registered with real ShellBridge, VoiceRecordingCoordinator and VoiceRecorder; embedded test node's production /mobile consumes its actual pairing link. Open the lone run and set a nonempty prefix. Invoke the visible composer voice button and inspect bridge events, draft transitions, notices and POST count on alpha. Only in-memory normalized comparisons (API-03 conventions). No transcript or pairing link in logs.
+Feed actual raw signed little-endian 16kHz mono via 20ms input reads; signal last read and finish that block on real Stop to hit exact boundaries. For limit feed full zero blocks without pacing to reach 9,600,000 samples rather than waiting 10 minutes. Short = zhdui p0s, five = zh p0s, long = English speech p2s; all the API-03 65 dB signals. Noise = seeded Gaussian sigma 20 for 2s. Also test zero (16000), sub (15999), one (16000 zeros then a 1) and cap, with retry. Note bridge lengths are encoded base64 characters, not payloads.
+Device: dedicated private AVD AB876 Pixel 6 API 35 Google APIs arm64-v8a Android 15. emulator -avd AB876 -port 5788 -no-window -no-snapshot -no-boot-anim -cores 2 -no-audio -gpu swiftshader_indirect. Verified ro.boot.qemu.avd_name. adb -s emulator-5788 install both debug APKs, pm grant org.autobyteus.mobile android.permission.RECORD_AUDIO. am instrument -w -e class org.autobyteus.mobile.web.DictationTest org.autobyteus.mobile.test/androidx.test.runner.AndroidJUnitRunner.
+Setup correction before recording: "pair" button was unnecessary in Android (MobilePairingBootstrap.vue DS-005 automatically pairs); open the returned private agent row. Server log mode all with WARN level hides 200 lines. First fixture closed OK without any capture; reopen already paired /mobile/ with same test device and count /rest/voice-input/transcribe entries from WebView PerformanceResourceTiming before/after instead. Correlate with request metadata from second hop, not server-alpha.log. No test production flag or app change.
+API-06 cap first observation: bridge INTERRUPTED and no upload, but taking the first visible toast immediately after the previous test found an older "No speech detected." useToasts.ts retains multiple messages for 4s and ToastContainer.vue renders them all. For the accelerated limit (not possible at that speed with hardware) wait for no preexisting notice before starting. Rechecked cap only then final retry. No wait between no-speech and its immediate retry.
+paired, agent open, draft prefix verified True
+short input samples 16608 bridge [['recordingStarted', ''], ['recordingFinished', 44348]] upload delta 1
+short PASS appended exact expected words once start enabled
+five input samples 80703 bridge [['recordingStarted', ''], ['recordingFinished', 215268]] upload delta 1
+five PASS appended exact expected words once start enabled
+long input samples 120298 bridge [['recordingStarted', ''], ['recordingFinished', 320856]] upload delta 1
+long PASS appended exact expected words once start enabled
+noise input samples 32000 bridge [['recordingStarted', ''], ['recordingFinished', 85392]] upload delta 1
+noise PASS unchanged; empty notice start enabled
+short input samples 16608 bridge [['recordingStarted', ''], ['recordingFinished', 44348]] upload delta 1
+short PASS appended exact expected words once start enabled
+zero input samples 16000 bridge [['recordingStarted', ''], ['recordingEnded', 'INTERRUPTED']] upload delta 0
+zero PASS unchanged; interrupted notice start enabled
+short input samples 16608 bridge [['recordingStarted', ''], ['recordingFinished', 44348]] upload delta 1
+short PASS appended exact expected words once start enabled
+sub input samples 15999 bridge [['recordingStarted', ''], ['recordingFinished', 42724]] upload delta 1
+sub PASS unchanged; empty notice start enabled
+one input samples 16001 bridge [['recordingStarted', ''], ['recordingFinished', 42728]] upload delta 1
+one PASS unchanged; empty notice start enabled
+cap input samples 9600000 bridge [['recordingStarted', ''], ['recordingEnded', 'INTERRUPTED']] upload delta 0
+cap input samples 9600000 bridge [['recordingStarted', ''], ['recordingEnded', 'INTERRUPTED']] upload delta 0
+cap PASS unchanged; interrupted notice start enabled
+short input samples 16608 bridge [['recordingStarted', ''], ['recordingFinished', 44348]] upload delta 1
+short PASS appended exact expected words once start enabled
+
+org.autobyteus.mobile.web.DictationTest:.
+
+Time: 87.798
+
+OK (1 test)

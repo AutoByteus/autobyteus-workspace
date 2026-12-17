@@ -28,3 +28,19 @@ browser page errors 0 {"browser":"not-started","frontend":"not-started","backend
 browser2 page errors 0 {"browser":"closed","frontend":"terminated:35243","backend":"terminated:35229","catalog":"closed","tempRoot":"removed"}
 browser3 page errors 0 {"browser":"closed","frontend":"terminated:53459","backend":"terminated:53444","catalog":"closed","tempRoot":"removed"}
 U1 1 worker en 0.4.1 313 ms
+API-REV-002 2026-12-17 Mac arm64 Node 22.23.1 W 97c7e1f7f7 X f3ae3460da R 8a9fe08437
+Same wrapper as API-07a.log, reusing W's build from API-05; Chrome synthetic device. Temporary same-folder copy of extensions-page-probe.mjs, solely adding at start of kase: if (!['R1','R2','R3','R4','U1','U2','E1'].includes(id)) return;
+node "$D/run.mjs" "$X" "$Y" node autobyteus-web/tests/e2e/extensions/recheck-876.mjs --extensions-repo="$X" --output-dir="$D/browser" --skip-server-build
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+fixture /manifest 455
+fixture /archive 1095985
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+Pass U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)
+Pass U2 A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)
+Pass E1 A key refused mid-dictation is explained in the desktop toast and saved provider settings
+result Pass; evidence /private/tmp/e2e876r2.CpWZvf/browser/evidence.json
+page errors 0 {"browser":"closed","frontend":"terminated:15619","backend":"terminated:15602","catalog":"closed","tempRoot":"removed"}
+u1 1 worker en 0.4.1 820 ms
+u2 1 worker en 0.4.1 821 ms

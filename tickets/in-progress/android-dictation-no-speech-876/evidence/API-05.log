@@ -1,0 +1,37 @@
+API-05 / 05a · 2026-12-17 · Mac arm64 Node 22.23.1 · W 97c7e1f7f7, X 2fef20f → f3ae3460da, R b017a89 (v0.4.0) → 8a9fe08437
+Disposable test home D, env -i PATH TMPDIR USER COREPACK_HOME HF_HUB_DISABLE_XET=1 HF_HUB_DOWNLOAD_TIMEOUT=180 OMP_NUM_THREADS=2, own pip cache and fresh model weights per installation. No inherited secrets.
+W: pnpm -C autobyteus-server-ts build
+D/oldr: git archive b017a89 | tar -xf -; bash scripts/build-runtime.sh darwin arm64
+D/oldx: git archive 2fef20f | tar -xf -; candidate runtime per API-03. Both X scripts/pack.mjs via packExtension; ephemeral Ed25519 catalog, manifests with archive SHA256 and local HTTP URLs. Runtime expectations from X VERSION.
+W: node "$D/node.mjs" "$X" "$Y" --output-dir="$D/native" (temporary). Reuse W autobyteus-web/tests/e2e/phone/mobile-shell-probe.mjs serverAt, probeNodeEnvironment and ownerHeaders. Two isolated node processes on dynamic loopback ports with AUTOBYTEUS_DESKTOP_EMBEDDED_NODE=1, AUTOBYTEUS_EXTENSIONS_CATALOG_URL, AUTOBYTEUS_EXTENSIONS_CATALOG_PUBLIC_KEY, AUTOBYTEUS_VOICE_INPUT_MANIFEST_URL and separate data dirs. No desktop app.
+beta: extensions(refreshCatalog:true) → installExtension → enabled and not starting → /rest/extensions/voice-input/actions/{setProvider built-in,getSettings until Ready,setLanguage en,setSharing on,getSettings until Ready,revealApiKey}. Check legacy installation. Replace test catalog offer, refresh → require update=available → updateExtension → wait for installed version / enabled / not starting and getSettings Ready. Assert:
+- installation.json runtimeVersion and Built-in prepared pin = exported VERSION
+- settings.json unchanged hash, en retained, same sharing port and private key
+- weights.npz inode, byte count and mtime identical; same .venv inode, stamp = SHA256 requirements-mlx.txt; onnxruntime now installed
+- exactly one owned serve-http process with a new PID, backend module and detector bytes match R, notice present.
+alpha: install current package, setProvider endpoint with private IPv4 address offered by beta and key. Require Ready; no local model. Create one synthetic Fact Checker agent run (agy-failure-cli.mjs, no real provider), enable Phone Access and issue one pairing link for emulator. HTTP access log all on alpha only. Check beta's extension.log entries for exact metadata field set and absence of known key, sample words or encoded WAV.
+Built-in agents bootstrap smoke check passed.
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+catalog 2.0.1 runtime 0.4.0 bytes 9349
+beta offered 2.0.1 notInstalled null
+beta installed+enabled 2.0.1
+beta preparing
+beta loading
+beta ready-here
+beta loading
+beta ready-here
+before { runtimeVersion: '0.4.0', modelId: 'whisper-small-mlx' } workers 1 stamp bytes 0 onnx false
+catalog 2.0.2 runtime 0.4.1 bytes 1095985
+beta offered 2.0.2 installed available
+beta installed+enabled 2.0.2
+beta loading
+beta ready-here
+after { runtimeVersion: '0.4.1', modelId: 'whisper-small-mlx' } {"version":true,"settings":true,"sharing":true,"model":true,"venv":true,"stamp":true,"onnx":true,"worker":true,"program":true,"detector":true,"notice":true}
+alpha offered 2.0.2 notInstalled null
+alpha installed+enabled 2.0.2
+alpha ready-server
+ready paired-target via private IPv4; no local model
+only metadata [["models",0],["models",0],["models",0],["transcribed",1.038],["transcribed",5.0439375],["transcribed",7.518625],["no-speech",2],["transcribed",1.038],["transcribed",1.038],["no-speech",0.9999375],["no-speech",1.0000625],["transcribed",1.038]]
+owned workers after shutdown 0
+root removed true
+Alpha HTTP log all + WARN filters successful requests; not used for counting. API-06.log delta is by WebView resource timing. Compare to the 9 matching durations in beta metadata (6 transcribed, 3 no-speech). Cleanup: temporary FIFO parent remained open after both node processes, test worker and root were gone; signalled that harness only.

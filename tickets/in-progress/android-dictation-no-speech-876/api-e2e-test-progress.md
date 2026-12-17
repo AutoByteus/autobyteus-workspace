@@ -26,3 +26,25 @@
 |14:23:03|API-02b|Started|–|Final JS-only controls|
 |14:23:37|API-02b|Completed|Pass|JS syntax, catalog, ticket cycles unchanged|
 |14:24:37|Round|Cleanup|Done|Services and runner stopped; private roots, test outputs and detached tree removed. API-05/06 Next Round after design correction.|
+|15:54:38|API-01|Started|–|API-REV-002 re-entry CRR-003|
+|15:54:38|API-01|Completed|Pass|Reused IMP-06/07/09 and 10–16; W unchanged, API-02/02b stand|
+|15:55:02|API-04|Started|–|DEC-003 hosted 65 WAVs, six failed labels first|
+|15:55:12|API-03|Started|–|Fresh MLX 65 WAVs, seven failed labels first|
+|15:57:42|API-03|Completed|Fail pending origin|7 prior fixed, 45/46 speech, 19/19 empty; varied 565 vs 544 normalized.|
+|15:57:42|API-03b|Started|–|Locate 21 extra characters by count and position only vs SR-008 long.py occurrence check.|
+|15:58:18|API-03b|Completed|Pass (diagnostic)|All six sentences occur twice; 21-character suffix of sentence 7 appears twice across the window.|
+|15:58:18|API-04|Completed|Fail|50081528662 6 previous misses fixed, 45/46; varied got 565 vs 544 too. 19/19 empty.|
+|15:58:18|API-04b|Started|–|Repeat only the varied take with the segment observer.|
+|15:58:31|API-05|Started|–|Independent Update and pairing setup; W server build.|
+|16:00:27|API-04b|Completed|Pass (diagnostic)|Same exact 21-character repeated suffix and two occurrences of each complete sentence. Runs and branch deleted and verified.|
+|16:01:09|API-06|Started|–|Frontend SDK built. Isolated /mobile build, then native test build.|
+|16:04:47|API-05|Completed|Pass|Existing prepared test node upgraded, retained sharing, venv identity, model weights; second node Ready.|
+|16:06:53|API-06|Checkpoint|–|Browser pair prompt inapplicable: Android automatic pairing DS-005/DEC-007. Observed one row; continue on current device.|
+|16:07:23|API-06|Checkpoint|–|No capture attempted. Launch credential setup OK. WARN hides 200 requests; restart fixture with WebView resource timing counts, already paired.|
+|16:08:40|API-06|Checkpoint|–|Cap ended INTERRUPTED, zero POSTs. First matching notice still from one-sample case. Guard against pre-existing stacked toast before accelerated limit, recheck cap plus retry.|
+|16:10:02|API-06|Completed|Pass|9 uploads matched beta logs. No uploads at zero stop or cap. OK (1 test); paired test and processes cleaned up.|
+|16:10:02|API-07a|Started|–|Real signed activation, new detector 16/48 kHz and endpoint behavior.|
+|16:13:08|API-07a|Completed|Pass|1/1 164.6s signed activation, desktop and iPhone-format, endpoint failure recovery|
+|16:13:08|API-07b|Started|–|Chrome real package targeted R1–4, U1/U2, E1|
+|16:16:03|API-07b|Completed|Pass|R1–4, U1/U2, E1 7/7|
+|16:16:18|API-REV-002|Cleanup|Done|Both runner IDs and ref gone; nodes, owned AVD, test fixtures and generated outputs removed. Restored prior web dist.|

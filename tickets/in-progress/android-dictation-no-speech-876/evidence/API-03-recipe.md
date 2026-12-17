@@ -188,3 +188,91 @@ audio/zhdui.wav fa914f1ea5cbbc190f56f0595db6ca84e656a5fe93da583c22558f00f5b04782
 audio/zhhao.wav edc5af6e2c1dc516df6d193093ff0f2c1cf368886dae192d68e51d32181fb079
 audio/zhshi.wav 302bbe29f442527e64b316aafdb65a4a6dd98608d61622ec78e59da798faa553
 ~~~
+
+## API-REV-002 re-entry · 2026-12-17 · API-03/04 W 97c7e1f7f7 R 8a9fe08437 X f3ae3460da
+Same shell and workflow (timeout-minutes: 25). First nine input PCM digests rechecked identical. Add synthesized b1…b6 from the SR-008 long.py set (W-probe/audio); 15 WAVs total. Exact changes to the earlier sweep.py below. Compare in order after normalization, never logging text. No raw-segment diagnostic in the normal run.
+~~~diff
+--- sweep.py
++++ sweep.py
+@@ -46,7 +46,26 @@
+ expected=dict(yes='yes',no='no',zhhao='好',zhshi='是的',zhdui='对可以',speech='Please send the final text to the operator and check the demo this evening',zh='请把最终文本发给操作员今天晚上检查演示')
+ expected["body"]='The sun is shining over the river this morning. The children are riding their bicycles to school while the farmers are working in the fields. A small boat is waiting at the bridge for the first group of visitors. After lunch we will walk through the park and look for the birds that live near the lake. Please bring a bottle of water and a warm coat because it can get cold in the evening. We will meet the rest of the group by the old station before the last train leaves for the city. Everyone should be back home before dinner.\nPlease send the final report to the team before the meeting tomorrow morning and remember to include the new list of questions from the people who visited the office last week.\nIf you need to leave early just let me know so we can arrange a ride back to the hotel for you.\n'
+ expected["end"]='Please send the final report to the team before the meeting tomorrow morning and remember to include the new list of questions from the people who visited the office last week.\nIf you need to leave early just let me know so we can arrange a ride back to the hotel for you.\n'
++SENT = ["The weather report says it will rain tomorrow afternoon.", "Please book a table for four people at seven o'clock.",
++        "Our team finished the quarterly report ahead of schedule.", "Remember to water the plants before you leave on Friday.",
++        "The train to the airport leaves every fifteen minutes.", "Could you send me the slides from yesterday's meeting?"]
++random.seed(11);rng=random
++b = [at(load(f"b{i}.wav"), 65, 0.0) for i in range(1, 7)]
++fl = lambda sec: array.array("h", (int(rng.gauss(0, 3)) for _ in range(int(16000 * sec))))
++body = array.array("h")
++for k in range(12): body += b[k % 6] + fl(1.5)
++cases = [("body 12 sentences", fl(0.5) + body, [SENT[k % 6] for k in range(12)]),
++         ("gap 12s mid", fl(0.5) + b[0] + fl(12) + b[1] + fl(0.5), SENT[:2]),
++         ("lead 30s", fl(30) + b[2] + fl(1), SENT[2:3]),
++         ("body 60dB", fl(0.5) + array.array("h").join([]) if False else fl(0.5) + sum((at(load(f"b{i}.wav"), 60, 0.0) + fl(1.5) for i in range(1, 7)), array.array("h")), SENT)]
++
++for tag,(_,audio,sentences) in zip(('varied','gap'),cases):
++    rows.append((f'speech {tag}.wav 65dB',audio))
++    expected[tag]=' '.join(sentences)
++assert len(rows)==65
++
+ def norm(s):
++    s=s.replace("15","fifteen").replace("7","seven").replace("4","four")
+     return ''.join(k for k in ud.normalize('NFKC',s).lower() if k.isalnum()).translate(str.maketrans('對請終發給員檢查飾','对请终发给员检查饰')).replace('掩饰','演示')
+ def wav(a):
+     b=io.BytesIO()
+@@ -65,7 +84,17 @@
+         url='http://127.0.0.1:'+str(msg['port'])+'/v1/'
+         assert req.urlopen(url+'models').status==200
+         print('READY',backend,flush=True)
+-        for label,a in rows:
++        def previous(item):
++            lab=item[0]
++            mlx=backend=='mlx'
++            if 'end.wav' in lab:return mlx
++            if 'p0s' not in lab:return False
++            return ('zhshi' in lab or ('zhhao' in lab and mlx and '60dB' in lab)
++                    or ('zhdui' in lab and (not mlx or '60dB' not in lab)))
++        n=sum(map(previous,rows))
++        assert n==(7 if backend=='mlx' else 6)
++        for i,(label,a) in enumerate(sorted(rows,key=previous,reverse=True)):
++            if i==n:print('REGRESSION',n,'failed',failed,flush=True)
+             body=b'--r876\r\nContent-Disposition: form-data; name="file"; filename="clip.wav"\r\nContent-Type: audio/wav\r\n\r\n'+wav(a)+b'\r\n--r876--\r\n'
+             reply=json.load(req.urlopen(req.Request(url+'audio/transcriptions',data=body,headers={'Content-Type':'multipart/form-data; boundary=r876'}), timeout=180))
+             assert set(reply) in ({'text'},{'text','language'}) and (reply['text'] or 'language' not in reply)
+~~~
+~~~
+b1.wav dcdac4736891ae59c17989930b569a7d50cb29c7e057d9d154b443a5100ba44b
+b2.wav 114e938fad43a62cfcdbe4dc507932f1892c22357347b7150324c1e1956d85b6
+b3.wav ae8a234761bcaf0f142e5beaac64dc2125aff5d39e1e626edb63c60c467ea9e9
+b4.wav ad1d1563b45d8b1b813c0260f9a59a216fef8e43b067be6336d971ef8825fef8
+b5.wav 99648d53aa2210cd3af4994885d1c7dc4135f1e5a214fc2a99a686e998b75f1f
+b6.wav 1b2dfa8b9aa1ec54d9ebdc137d63d19fc7ac06930850d06e95ee2db22bb852c5
+~~~
+Observer for API-03b and 04b: HF_HUB_OFFLINE=1 runtime/.venv/bin/python -B <path-to-check>/varied.py <backend> runtime. For API-04b this replaces only the final command in DEC-003.
+~~~python
+from sweep import *
+import difflib
+d=Path(sys.argv[2]).resolve()
+sys.path.insert(0,str(d))
+import speech_backends as sb
+backend=sb.build_backend(sys.argv[1],str(d.parent/'model'))
+backend.load()
+backend.warm_up()
+a=next(v for k,v in rows if 'varied' in k)
+want=norm(expected['varied'])
+def observe(parts):
+    parts=list(parts)
+    got=norm(orig(parts))
+    print("SOURCE",len(want),"REPLY",len(got),"all occurrences",all(got.count(norm(x))>=2 for x in SENT))
+    print("counts per sentence in SR-008 order",[got.count(norm(x)) for x in SENT])
+    print("segments (length, compression, source index)",[(len(norm(t)),round(c,3),want.find(norm(t))) for t,c in parts])
+    for tag,i,j,k,l in difflib.SequenceMatcher(None,want,got,autojunk=False).get_opcodes():
+        if tag=='equal':continue
+        print("edit",tag,"target",i,j,"response",k,l,"source of extra",want.find(got[k:l]),"immediate duplicate",got[k:l]==got[k-(l-k):k])
+    return orig(parts)
+orig=sb.spoken_text
+sb.spoken_text=observe
+backend.transcribe_pcm16(a.tobytes(),None)
+backend.unload()
+~~~

@@ -1,4 +1,58 @@
 # Execution coverage — autobyteus-876
+**Latest: API-REV-002, Fail (86.6%), F-876-03, AC-001.** Prior short-answer and late-speech failures resolved. Medium / High, CRR-003, SR-009, IR-002. No base merge. W 97c7e1f7f7, X f3ae3460da, R 8a9fe08437. 17 Dec 2026 Mac arm64 Node 22.23.1 / Python 3.11 and DEC-003 Linux x64; isolated test roots and synthetic audio only. Evidence under evidence/, use the last API-REV-002 sections in cumulative files. Historical API-REV-001 below is superseded except as explicitly reused.
+
+## Cases — API-REV-002
+|ID|Command or mode|Result|Evidence|
+|---|---|---|---|
+|API-01/02|W unchanged through CRR-003 97c7e1f7f7. Reuse earlier API-02/02b, IMP-06/07/09 and IR-002 IMP-10–16. Commands per implementation-handoff.md Checks Run.|Pass|IMP-11-runtime-summary 31, IMP-12-packaging-summary four builds, IMP-13-models 105 identical boundaries and median 30.52 ms/10s, IMP-14-bootstrap real missing onnx, IMP-15-update 26 and IMP-16-package 140. Synthetic and offline controls, not acceptance.|
+|API-03/04|R 8a9fe08437 darwin arm64 and linux x64; API-03-recipe.md delta, actual server launcher auto. DEC-003 50081528662|Fail|API-03.log and API-04.log last REGRESSION 7/6 failed 0; TOTAL 65 failed 1 each. 45/46 speech, 19/19 empty.|
+|API-03b/04b|Same packages through Backend observer (recipe end), separate varied replay only; DEC-003 50082191377|Pass (diagnostic)|Both logs: all occurrences True, edit insert target 319, immediate duplicate True. Cleanup at end of API-04.log.|
+|API-05|W 97c7e1f7f7, X 2fef20f to f3ae3460da, R b017a89 to 8a9fe08437; two test nodes per API-05.log|Pass|Before 0.4.0, stamp bytes 0 onnx false, Update available, after 0.4.1 all eleven checks true; endpoint node Ready without local model.|
+|API-06 / 05a|Private Android 15 emulator test target, production /mobile, paired alpha to updated shared beta. API-06.log and API-05.log commands|Pass|9 WebView upload deltas match beta metadata (6 transcribed, 3 no-speech). INTERRUPTED at 16000 and 9600000 zeros; 0 uploads. 15999 zeros and a final nonzero finish. Noise then immediate retry. Stacked-toast setup corrected for accelerated limit.|
+|API-07a|W root pnpm -C autobyteus-server-ts test:voice-input-real-release through API-07a.log wrapper; f3ae3460da / 8a9fe08437|Pass|Last 1/1 164636ms. Real install through signed package, 16/48k, real freshness interval, endpoint refusal and recovery.|
+|API-07b|W 97c7e1f7f7, same real signed package and Chrome; targeted desktop checks, command in API-07b.log|Pass|Last seven cases R1–4 U1 U2 E1 pass. One worker, en, candidate pin on both Update outcomes; zero page errors. Earlier R5–8 remain applicable for unchanged presentation/removal.|
+
+## Acceptance-Criteria Proof — API-REV-002
+
+|AC / REQ|Disposition|Proof|
+|---|---|---|
+|001 / 001|**Fail: F-876-03**|Both API-03/04 explicit auto recognition sweeps. See last CASE varied lines and diagnostic counts. F-876-01/02 resolved: 7/7 former MLX misses and 6/6 Linux misses match, including unpadded Chinese and speech after 30 s of quiet. QR-002 IMP-13 median 30.52 ms per warm 10 s of gate work, not end-to-end inference time.|
+|002 / 002|Proven for candidate|API-03.log and API-04.log last run, 19/19 empty on each. Zeros, white 4 levels × 3 durations, brown twice, hum, bumps, single bump and breath. No claim beyond synthetic set.|
+|003 / 001,005|Proven|API-05.log Update, prepared pin 0.4.0→0.4.1 via private signed catalog. Retention and bootstrap, second node with no model, paired test app. API-06.log short/five/long: 16,608 / 80,703 / 120,298 samples, normalized CDD 65 dB Chinese answers, Chinese sentence and English sentence appended once each. No reset in between. See also immediate retry. DEC-001 physical microphone untested; no inference on the founder's actual signal.|
+|004 / 003|Proven|API-06.log zero and cap: Stop at 16,000 samples and auto-end at 9,600,000 samples → recordingEnded INTERRUPTED, interruption notice, unchanged draft, upload delta 0 and successful next take. Sub and one both finish and upload. Recorded cap is accelerated sample count, not a 10-minute wall-clock session. IMP-06/07/09 include cancellation and both UI paths.|
+|005 / 004|Proven|API-05.log only metadata line: 3 models + 6 transcribed + 3 no-speech; nine durations match WebView upload counts. QR-001 exact field set plus content checks, no audio or recognized text retained.|
+|006 / 002,005|Proven|API-06.log noise → short. 2 s noise sends one WAV; no-speech notice and no draft change; immediate retry adds the right words. Not the all-zero interruption case.|
+|007 / 006|Proven at changed intersections|API-07a/b, IMP-15/16, API-05/06 real clients. Desktop Test and phone WAV including iPhone format; neither iOS nor Electron capture changed. Endpoint refusal, no fallback and recovery. Real whisper.cpp from 853 API-08 (tickets/done/voice-input-transcription-853/evidence/API-08.log 404 models / 200 transcription); no changes to that HTTP client since. FU-001 iPhone verification outside scope.|
+|008 / 007|Not Proven — Delivery after acceptance|SR-007 approvals stand. No actual publication, merge or deployment. Local Update is not the published catalog. Delivery to verify real releases, beta and Update, synchronize R README:43 (detector vs weights) and X README:24,37–38,49 (pin and Update).|
+
+## Failure-origin review required — F-876-03
+**Design Impact (preliminary), AC-001, API-03/04.** The SR-008 varied case is not a new text or an extra edge requirement. Same 6 sentences repeated as a set twice, 65 dB, 50.815 s, same b1…b6 and RNG as SR-008 long.py. Both real C-3 servers in auto return 565 normalized characters for 544 expected. Both retain every full sentence, but repeat the final **21 normalized characters of sentence 7** at the start of sentence 8. This would add words to a draft.
+
+The independent API-03b/04b replays identify the same insertion at offset 319 (zero-based). Segment 7 has 47 normalized characters; 8 has 63 rather than 42 and begins with the preceding 21. The raw decoder already returned this extra text, and both compression scores (1.690 and 1.454) are below the 2.4 rejection threshold. The filter keeps both. The change in compression score is consistent with a decoder window boundary; not claiming that every such boundary repeats or that the detector caused it. No arbitrary trimming, parameter change, or threshold experiment.
+
+Why the design probe passed: SR-008 long.py checks each complete sentence occurs **at least** as often as expected. The same test returns True here: [2,2,2,2,2,2]. It misses a repeated partial phrase. API-03/04 compare normalized ordered text, including digit normalization as in long.py. Both shorter long takes and the 12 s pause match. This finding does not implicate Android, mic sensitivity, a missed speech interval, or the original 0.65 rule. Request Code Reviewer failure-origin review and recommend Solution Designer consider decoder overlap while preserving legitimate repeated speech.
+
+## Confidence and decision — API-REV-002
+**Fail.** Broader validation **Required**: controlled detectors, scripted installers and a fixture-backed phone store cannot by themselves establish ordered recognition, a real Update or unsent draft behavior. Selected both packaged inference platforms, signed activation, paired Android to shared Mac and desktop browser. Scores are validation assurance for the required scenarios, not a statistical accuracy estimate. No release recommendation.
+
+|Category|After repository %|Final %|Evidence, limits and next action|
+|---|---:|---:|---|
+|Requirement/AC|70|50|The partial sweep and green controls now have strong client evidence but a critical required long take fails on both platforms. Revisit ordered output.|
+|Directness|80|98|Shipped detector and sample boundaries → real C-3, Update and WebView; audio source only is synthetic.|
+|Integration|70|97|Scripted prepare → real venv refresh, shared node, issued phone access and client behavior. No production catalog.|
+|Environment|75|96|Real hosted Linux, Apple silicon and Android emulator. Controlled acoustics only; DEC-001.|
+|Failure/lifecycle|80|86|Venv retention, retries, interruption and independent sessions now proven; window overlap still wrong.|
+|User surfaces|75|94|Component evidence → actual WebView and desktop renderer. No shell change, no physical iPhone claim.|
+|Durable coverage|85|85|Installer and detector tests strong; model-level occurrence counts failed to guard against a duplicated partial sentence. Add a precise regression when redesigning.|
+
+Mean across seven: 535/7 = 76.4% after repository; 606/7 = **86.6%** final. Recommend rechecking F-876-03 first, then affected accuracy, no-invention and client intersections. No change to thresholds or product files by API/E2E.
+
+## Cleanup and next action — API-REV-002
+Deleted DEC-003 runs 50081528662/50082191377 and the checked temporary branch (API-04.log ends with [] and 0); removed the detached worktree. Both test nodes, their server, browser, catalog and worker exited; API-05.log documents test-parent termination after node shutdown. Emulator console authentication was isolated; stopped only the owned qemu PID after verifying its name and port. Deleted temporary device, runner files, generated audio, builds, caches and credentials. Removed only generated SDK/server outputs and restored pre-existing web dist. No production service, host mic, physical device, existing VM or secret accessed.
+Request focused failure-origin review by Code Reviewer for F-876-03, not successful-test review. Continue under the applicable evidence decision after design resolution.
+
+# Historical evidence — API-REV-001 (superseded)
+
 API-REV-001, CRR-001, Medium / High, reviewed; no base merge. See api-e2e-coverage-investigation.md for authority, cases and test selection; api-e2e-test-progress.md for sequence. 17 Dec 2026 Mac arm64 Node 22.23.1, isolated test roots and synthetic audio only. Evidence under ticket evidence/.
 ## Cases
 |ID|Commands and environment|Result|Evidence; look for|

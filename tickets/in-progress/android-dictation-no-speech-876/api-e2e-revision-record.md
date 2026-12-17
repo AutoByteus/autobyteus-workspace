@@ -4,6 +4,7 @@
 |ID|Trigger|Upstream|Prior|Current|
 |---|---|---|---|---|
 |API-REV-001|Code Reviewer, code-review-report.md CRR-001|ARCH-REV-002, IR-001, SR-004…007|N/A|Fail, 72.1%|
+|API-REV-002|Code Reviewer, code-review-report.md CRR-003|ARCH-REV-004, IR-002, SR-008/009|Fail, 72.1%|Fail, 86.6%|
 
 ## API-REV-001 — actual speech vs segment rule
 
@@ -11,3 +12,16 @@
 - Durable delta W 921dc0da87, a1f75c971e, e22078900a, 8d335fa3eb: autobyteus-server-ts/tests/real-release/voice-input-extension.real-release.test.ts and autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs read the package pin. The latter derives newer fixture versions and verifies a named Stop action. No tests removed.
 - Prior failure resolution: None. This round’s optional-language and browser harness corrections are in the investigation and Cases. The two AC-001 failures remain. F-876-01/02 preliminary Design Impact: request Code Reviewer failure-origin review, recommend Solution Designer. Recheck those first, then the full signal/noise set, the prepared historical Update and emulator journey (API-05/06 Next Round). DEC-001 physical capture remains outside test scope. AC-008 belongs to Delivery after acceptance.
 - Canonical records: api-e2e-coverage-investigation.md (Cases, Current findings), api-e2e-execution-coverage-report.md (Cases, Acceptance-Criteria Proof, Failure-origin review required, Confidence and decision), api-e2e-test-progress.md and evidence/API-*.
+
+## API-REV-002 — detector, prepared-node Update and Android
+
+- Code Reviewer CRR-003, code-review-report.md, after CRR-002 confirmed Design Impact. SR-008/009, ARCH-REV-004, IR-002. W 97c7e1f7f7, R 8a9fe08437, X f3ae3460da. No base merge. Medium / High.
+- Prior: API-REV-001 Fail 72.1%. This round: Fail 86.6%. New F-876-03 (AC-001), preliminary Design Impact. Code Reviewer for failure origin; recommend Solution Designer. No delivery or successful-test review.
+- No new durable test edits. Reuse W probes corrected in API-REV-001 and IR-002 repository controls. API-03/04 actual packaged servers on Mac and hosted Linux, previous failures first, 2 additional long cases and ordered comparisons; 03b/04b now inspect the varied take only. Completed historical signed Update with missing ONNX, API-05/05a private server, API-06 Android with synthetic PCM into native test seam, API-07 at caller intersections.
+- Updated investigation delta, execution report Cases, Acceptance-Criteria Proof, confidence and failure analysis, progress and case evidence. Real acoustic noise and founder device outside agreed evidence. AC-008 stays with Delivery.
+
+### Prior Failure Resolution
+|Failure|Previous|Current|Evidence|
+|---|---|---|---|
+|F-876-01|Design Impact|Resolved on Darwin, 7/7 former misses correct|API-03 REGRESSION 7 failed 0|
+|F-876-02|Design Impact|Resolved on Linux, 6/6 former misses correct|API-04 REGRESSION 6 failed 0|
