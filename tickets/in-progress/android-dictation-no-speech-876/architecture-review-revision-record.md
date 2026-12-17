@@ -179,3 +179,39 @@ None.
   - varied Chinese long takes over 26 s are not in the probe;
   - the forced cut is unmeasured;
   - carried risks.
+
+### ARCH-REV-006: SR-011 (trim a restarted window's repeated words) reviewed; Pass with two Lows
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/design-review-report.md`
+- Review round and trigger: round 6, the Solution Designer's request for SR-011 (design at `b118bfb158`). It came from measuring ARCH-REV-005's residual risk.
+- Triggering role, report path, and finding IDs: Solution Designer; ARCH-REV-005's residual risk (spacing at joins, which is now measured as correct). New fault: faster-whisper's drifted window restart inside a chunk.
+- Relevant solution revision IDs: SR-011.
+- Prior authoritative decision: Pass (ARCH-REV-005).
+- Current authoritative decision: Pass.
+- What changed:
+  - Segments carry their window (`seek`).
+  - `spoken_text(chunks)` works per chunk and applies `repeated_head` (≥ 6 letters or digits, NFKC, lower case) to a segment that opens a new window.
+  - AC-001 measures the pipeline against the model's own reading.
+  - FU-003 is added.
+- What I checked:
+  - `seek` semantics in faster-whisper 1.2.1 (`transcribe.py:48-59, :1356`) and mlx-whisper 0.4.3 (`transcribe.py:263-269, :372-412`): one value per window, set before the window advances;
+  - the scope of the trim (within a chunk, at a new window only);
+  - the implementation at R `d58bb5e`, for the round-5 Lows.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| L-004 | Open (Low, handed to implementation) | Resolved in implementation | IR-003 | R `speech_backends.py:106-108` |
+| L-005 | Open (Low, handed to implementation) | Resolved in implementation | IR-003 | R `tests/test_speech_activity.py:31-61`; R `DESIGN.md:60,79` |
+| L-006 | Open (Low, handed to implementation) | Resolved in implementation | IR-003 | R `speech_activity.py` (`span`/`_span` gone) |
+| AR-001, AR-002, AR-005, L-001 to L-003 | Resolved | Still resolved | — | carried |
+
+- New finding IDs:
+  - L-007 (Low, cat 9): the test row lacks a partial trim (repeat then new words; the cut mapped back, punctuation dropped, space kept).
+  - L-008 (Low, cat 8): the backend mapping examples still build two-field tuples.
+- Material premise: MP-005 (a real repeat trimmed): rare, bounded, recorded.
+- Suggestion to the Solution Designer, not a finding: for text with spaces, align the run to a word start in `before` ("outstanding" / "standing ovation").
+- Material classification changes: none (Medium / High).
+- Score change: 9.9 → 9.9 (Shared Structures 10 → 9.5; Owner-To-File stays 9.5, now for L-007; Interface Boundaries and Removal And Legacy 9.5 → 10).
+- Recommended recipient: `/implementation_engineer`, then an informational note to `/solution_designer`.

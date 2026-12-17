@@ -68,3 +68,4 @@
 |18:11:25|API-07a|Checkpoint|–|Real signed catalog, package and runtime fetched; denied phone settings mutation (expected).|
 |18:12:55|API-07a|Completed|Pass|1/1 176564 ms.|
 |18:12:56|API-07b|Started|–|Chrome R1–4 with real pinned signed candidate and synthetic device.|
+|18:15:21|API-07b|Completed|Pass|R1–4 4/4, no browser errors, cleanup verified.|

@@ -11,6 +11,7 @@
 |API-05|Current signed X 2.0.2 with R 0.4.1 on two isolated W nodes. API-05.log; git archive X and R pins for fixture inputs.|Pass|beta ready-here with both runtime modules equal to R; alpha ready-server on beta’s private interface with key, no local model. Update with absent ONNX, venv repair and model retention reused from API-REV-002: installer and bootstrap unchanged.|
 |API-06/05a|Paired Android SDK 35 WebView CDD sequence, emulator AB876R3 → alpha → shared beta. API-06.log.|Pass|WebView counted five uploads; beta metadata matched in order (API-05.log). Initial failure before pairing: default emulator WLAN had no route, reproduced with toybox nc, corrected by using the test AVD’s eth0. Verified /mobile 200 and fresh pair. OK (1 test).|
 |API-07a|Real signed package, test:voice-input-real-release through API-07a.log wrapper.|Pass|1/1 176564ms. Actual 16 and 48 kHz WAV, phone credentials, settings refusal, silence, endpoint status and recovery.|
+|API-07b|Temporary R1–4 selector on W desktop Chrome probe, same signed candidate, API-07b.log.|Pass|4/4. Real install and configuration, fake microphone, real Test result 313 ms. 0 page errors, browser closed, both servers terminated, temp root removed.|
 
 ## Acceptance-Criteria Proof — API-REV-003
 
@@ -22,6 +23,7 @@
 |003 / 001,005|Emulator proven. Hardware pending DEC-001.|API-05/06 real paired WebView. Chinese 1.038 s and 5.044 s, English 7.519 s and retry all match normalized expected words once, draft prefix retained. API-REV-002 Update plus fresh install of reviewed R.|
 |005 / 004|Proven|API-05.log only metadata line: 2 models, 4 transcribed, 1 no-speech; exactly five durations corresponding to the five uploads. QR-001 validated exact field set, no credentials or media/text in request log.|
 |006 / 002,005|Proven|API-06.log 2 s noise completed with one upload, no-speech notice and no draft change; immediate short retry added the expected words once.|
+|007 / 006|Proven at changed intersections|API-07a/b phone-format and desktop paths. X unchanged: reuse API-REV-002 U1/U2/E1 and 853 API-08 real whisper.cpp. No iPhone hardware or Electron capture change; FU-001 remains separate.|
 |008 / 007|Not Proven — Delivery|Release gates and published Update belong to Delivery; no actual tag, publication or deployment in validation. Sync R README:43 and X README:24,37–38,49.|
 
 ## Historical evidence — API-REV-002 and earlier

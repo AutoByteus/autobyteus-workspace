@@ -4,125 +4,117 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/requirements-doc.md` (SR-010; UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008)
+- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/requirements-doc.md` (SR-011; UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008)
 - Upstream Investigation Notes: `…/android-dictation-no-speech-876/investigation-notes.md`
-- Upstream Solution Revision Record: `…/android-dictation-no-speech-876/solution-revision-record.md` (SR-001 to SR-010)
-- Reviewed Design Spec: `…/android-dictation-no-speech-876/design-spec.md` (SR-010, at `1719fcea49`; HEAD `bf531935c7` adds only the handoff's send line)
+- Upstream Solution Revision Record: `…/android-dictation-no-speech-876/solution-revision-record.md` (SR-001 to SR-011)
+- Reviewed Design Spec: `…/android-dictation-no-speech-876/design-spec.md` (SR-011, at `b118bfb158`)
 - Supplemental Task Artifacts Reviewed:
-  - `handoff-architecture-review.md` ("Round 5");
-  - `evidence/SR-010/README.md`, `long2.py`, `long2-mlx.tsv`;
-  - `code-review-report.md` (CRR-004, F-876-03);
-  - `follow-ups.md`.
-- Relevant Solution Revision IDs: SR-010 (the design change); SR-005 to SR-009 reviewed in ARCH-REV-003 and ARCH-REV-004
+  - `handoff-architecture-review.md` ("Round 6");
+  - `evidence/SR-011/README.md`, `join.txt`, `diag2.py`, `chunk2-AT-*.tsv`;
+  - `follow-ups.md` (FU-003 added).
+- Relevant Solution Revision IDs: SR-011; SR-010 reviewed in ARCH-REV-005
 - Architecture Review Revision Record: `…/android-dictation-no-speech-876/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-005`
-- Current Review Round: 5
-- Trigger: the Solution Designer's request after CRR-004 (Design Impact, F-876-03: one decode over the speech span repeats or loses words at whisper's 30 s window seam)
-- Prior Review Round Reviewed: 4 (ARCH-REV-004, Pass)
-- Latest Authoritative Round: 5
-- Round 5 checks:
-  - the SR-010 diff of design-spec.md and requirements-doc.md (`14c2a45adf..1719fcea49`);
-  - faster-whisper 1.2.1 `vad.py:66-190` (`get_speech_timestamps` with `max_speech_duration_s`, and the padding);
-  - the implemented R `runtime/speech_activity.py` helper `_span` and `tests/test_speech_activity.py` (R worktree, `8a9fe08`);
-  - the SR-010 probe `long2.py` (its normalization and its join).
-- Current-State Evidence Basis. The bases are unchanged: R `origin/release/0.4` `b017a89`, X `origin/main` `2fef20f`, W this worktree. ARCH-REV-003 and ARCH-REV-004 hold for everything SR-010 does not change.
+- Current Architecture Review Revision ID: `ARCH-REV-006`
+- Current Review Round: 6
+- Trigger: the Solution Designer's request for SR-011. It came from measuring ARCH-REV-005's residual risk: a second decoding window inside a chunk repeated words.
+- Prior Review Round Reviewed: 5 (ARCH-REV-005, Pass with L-004 to L-006)
+- Latest Authoritative Round: 6
+- Round 6 checks:
+  - the SR-011 diff of design-spec.md (`bf531935c7..b118bfb158`);
+  - how each library stamps a segment's window:
+    - faster-whisper 1.2.1 `transcribe.py`: `Segment.seek` (`:48-59`) is yielded as `seek=previous_seek` (`:1356`), the window's start, for every segment of that window;
+    - mlx-whisper 0.4.3 `transcribe.py`: `new_segment` sets `"seek": seek` (`:263-269`) and is called (`:372, :405`) before `seek` advances (`:384, :390, :412`); the other `seek` changes (`:429-487`) apply only with word timestamps, which stay off;
+  - the R implementation at `d58bb5e`, for the round-5 Lows: `speech_backends.py:100-109`, `speech_activity.py`, `tests/test_speech_activity.py`, R `DESIGN.md:60,79`.
+- Current-State Evidence Basis. The bases are unchanged. ARCH-REV-003 to ARCH-REV-005 hold for everything SR-011 does not change.
 
 ## Routing Classification Review
 
-- Medium / High. Independent review is required: Yes. SR-010 changes how every take over 26 s is decoded, on both backends.
-- User approval of the design: not required (design-spec.md:8).
+Medium / High; independent review is required. User approval of the design is not required (design-spec.md:8).
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: Confirmed.
-- SR-010 tightens AC-001: the long takes compare the full text in order, and a varied take with 0.3 s pauses is added. It also adds the founder's phone to AC-003 (DEC-001), with rules that protect his installed app and data. Intended behavior is unchanged.
+- SR-011 sharpens AC-001's long-take check. It measures the pipeline: nothing repeated, added or lost, against the model's own reading of each sentence. Single misread words are listed as model accuracy. That is a fair split between our pipeline and the model's hearing, and intended behavior is unchanged.
+- FU-003 (mixed English/Chinese takes lose the English, 0.4.0 included) is correctly a follow-up: it predates the ticket and is outside the scope guardrail.
 
 | UC ID | Design Alignment | Evidence | Spines Coherent | Review Status |
 | --- | --- | --- | --- | --- |
-| UC-001 | Pass | Pass. On every varied long take, chunked decoding gives the exact text, in order, on both backends (`long2-*.tsv`; limits of 15–28 s give the same results). | Pass. DS-001 step 3 decodes each chunk with margins; DS-005 and DS-006 are unchanged. | Confirmed |
-| UC-002 | Pass | Pass. Chunks come only from speech segments, so noise still gives `[]`. | Pass | Confirmed |
+| UC-001 | Pass | Pass (`chunk2-AT-*.tsv`: MLX 56/56; faster-whisper 55/56, the miss one misheard word with nothing repeated or lost; `join.txt`: spacing at chunk joins is right) | Pass | Confirmed |
+| UC-002 | Pass | Pass (short and noise clips unchanged, `chunknt-*.tsv`) | Pass | Confirmed |
 | UC-003 to UC-006 | Pass | Pass (carried) | Pass | Confirmed |
 
 ## Supplemental Artifact Coherence Verdict
 
-Pass.
-- The SR-008 evidence row and the SR-008 README are corrected to say what `long.py` could not see.
-- The SR-010 README, the TSVs, SR-010 in the requirements and the design agree.
-- CRR-004's F-876-03 is answered by the chunk rule and its walk.
+Pass. The SR-011 README, its evidence files, SR-011 in the requirements and in the solution revision record, FU-003 and the design agree.
 
 ## Task Design Health Assessment Verdict
 
-Pass. The seam fault predates this ticket (runtime 0.4.0 fails on MLX too). The response stays inside the existing owners: `SpeechActivity` decides where to cut, and `Backend` decodes and joins. No new owner or edge is added.
+Pass. The restart happens inside whisper's own windowing. The response stays in the existing owner, `spoken_text` in `Backend`, as one more pure rule over the segments. The rejected alternative (no timestamps) is rejected on measured cost: Chinese punctuation and script.
 
 ## Data Contract Verdict
 
-Pass (carried). The C-3 answer's shape is unchanged. Its `language` is now chosen across chunks; see L-004.
+Pass (carried). The C-3 answer is unchanged. The segment tuple gains `window`, which stays internal to `speech_backends.py`.
 
 ## Persisted-Data Transition Verdict
 
-Pass (carried from ARCH-REV-004). SR-010 changes no stored data and no requirements file.
+Pass (carried). SR-011 changes no stored data.
 
 ## Spine Inventory Verdict
 
-Pass. DS-001 step 3 is redrawn as: too short → `chunks` → for each chunk in order, `_transcribe_audio(margin + chunk + margin)` → all segments → `spoken_text`.
+Pass. DS-001 step 3 now goes: each chunk → its segments → `spoken_text` per chunk (repetition check, then `repeated_head` on a new window) → the chunks joined in order.
 
 ## Boundary Encapsulation Verdict
 
-Pass. The chunks stay internal to `Backend`, and callers still see one `TranscriptionResult`.
+Pass. The window key is read only inside the two backend classes, and only `spoken_text` uses it.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-Pass. The design reuses the detector's own `max_speech_duration_s` split (faster-whisper 1.2.1) instead of a second cutting rule, and `chunks` only groups the segments that split produces.
+Pass. It reuses the libraries' own `seek` rather than deriving windows from timestamps.
 
 ## Ownership Overlap Verdict
 
-| Item | Owners | Holds Against Code | Problem |
-| --- | --- | --- | --- |
-| Where to cut long speech | `SpeechActivity.chunks` | Pass | |
-| Decoding and joining the chunks | `Backend.transcribe_pcm16` and `spoken_text` | Pass | |
-| "This audio has no speech" | `Backend` (`chunks == []`) | Pass | |
+Pass. The text the user receives has one owner: `spoken_text` (the repetition check, the head trim and the join).
 
 ## Dependency Graph Verdict
 
-Pass. No module edge changes. `MAX_CHUNK_SECONDS` lives with `SpeechActivity`, and `Backend` does not need it.
+Pass. No module edge changes, and `unicodedata` is the standard library.
 
 ## Interface Boundary Verdict
 
-Pass, with L-004. `SpeechActivity.chunks(audio)` → `[(start, end)]` replaces `span`, and `[]` means no speech.
+Pass.
+- `spoken_text(chunks)` is pure: a list of chunks, each a list of `(text, compression_ratio, window)`. `repeated_head(before, text)` is pure.
+- **The window key holds.** Both libraries give every segment of one decoding window the window's start frame, and a new window gets a new value. Each chunk is decoded alone, so the values restart per chunk, and the rule compares them only within a chunk.
+
+## Shared Structure Verdict
+
+Pass, with L-008: the backend mapping examples still build two-field tuples.
 
 ## Subsystem Allocation, Reusable Structures, Shared Structure Tightness, File Responsibility, Placement
 
-Pass, with L-005 (the `test_speech_activity.py` and R `DESIGN.md` rows).
+Pass, with L-007: the test row does not cover a partial trim.
 
 ## Removal / Decommission and Legacy Verdicts
 
-Pass, with L-006 (`span` and `_span` are not listed). `write_warm_up_clip` is now in the Removal table (`e377f89744`).
-
-## Change / Refactor Safety, Example Adequacy
-
-Pass. The rule example (design-spec.md:581) shows the per-chunk loop and the join over all chunks' segments.
+Pass. Nothing new becomes obsolete.
 
 ## Design Walk Verdict
 
-Pass. My walks, against faster-whisper 1.2.1 `vad.py:66-190`:
+Pass. My walks:
 
 | Case | Walk | Result |
 | --- | --- | --- |
-| Each chunk stays under the 30 s window | `max_speech_samples` = 26 × 16000 − 512 − 2 × 6400 (≈ 25.2 s). A segment is cut once it exceeds that, so its length is ≤ 25.2 s plus one window. Padding adds ≤ 0.4 s each side, so each padded segment is ≤ 26 s. Grouping keeps each chunk ≤ 26 s, and the 1 s margins make ≤ 28 s < 30 s. | Pass |
-| Cut at a pause | while speech continues, a dip below 0.35 lasting more than 98 ms sets `prev_end` (the last such dip). At the limit, the segment ends at `prev_end`, and the next one starts at `next_start`, or after the silence. Padding splits gaps under 0.8 s evenly, so neighboring chunks touch and no audio is lost or repeated. The 0.3 s-pause take is exact on both backends. | Pass |
-| Forced cut inside speech (no dip of 98 ms or more for about 25 s) | `end = window × i`, and the next window ≥ 0.5 starts a new segment one window later. Padding splits that 32 ms gap evenly, so the chunks are contiguous with nothing lost. A word that spans the cut is heard half in each chunk, each decoded alone, so at most that word can be garbled. Needs about 25 s without a 0.1 s breath, which natural dictation does not produce (speech babble in the background could). The design records it (:618). No take measures this path; see L-005. | Pass (bounded risk) |
-| Takes ≤ 26 s | one chunk, the same as SR-008's span | Pass |
-| 30 s of quiet then speech; a 12 s pause | the chunk starts at the speech; a pause inside a chunk stays in it (measured exact) | Pass |
-| Join across chunks | `spoken_text` = `"".join` of the kept texts of all segments, then `strip`. English chunks join through whisper's leading space on each segment, as they do within one decode today (the released MLX code strips `result["text"]` for that reason). Chinese has no spaces. Note: the SR-010 probe joins differently (`" ".join` of stripped texts, `long2.py:80`), and its normalization and AC-001's both drop spaces. So the spacing at a chunk boundary is not measured; see Residual Risks. | Pass |
-| Language across chunks | the requested one; otherwise the first chunk "with text". Which text is meant is not fixed (L-004). Per-chunk detection lets a take that switches language between chunks decode each part in its own language. | Pass, with L-004 |
-| Identical repeats | collapse with every decode, 0.4.0 included: a model limit, not dictation, recorded under Risks | Pass |
-| Warm-up | `chunks(tone)` → `[]`; the model runs on the tone directly | Pass |
-| Cost | one decode per chunk; about the same total time (measured `diag.py`) | Pass |
+| The observed repeat (`diag2.py`) | chunk ≤ 26 s → faster-whisper: window 1 (seek 0) ends at the drifted 24.0 → window 2 (seek ≠ 0) decodes 24.0–26.45 again: " yesterday's meeting." → `before` ends "…from yesterday's meeting?" → the normalized run "yesterdaysmeeting" (17 ≥ 6) equals the end of `before` → the whole segment is trimmed → nothing added | Pass |
+| A new window that repeats a tail and goes on | the run is removed, leading punctuation after the cut is dropped, and whisper's leading space is kept → " Next words…" joins correctly. Specified (design-spec.md:455) but not in the test row (L-007). | Pass |
+| A repeat inside one window | same `window` → no trim, so a speaker's own "very very" inside a window is kept | Pass |
+| Across chunks | the first segment of a chunk has no earlier segment in that chunk → no trim. Chunks are disjoint audio, so a repeat there is really spoken. | Pass |
+| A short repeat (< 6 letters or digits) | kept. This leaves a possible short repeat, in exchange for never cutting real short words. In Chinese, 6 characters is a phrase, so a drifted restart that repeats only 2–5 characters stays. Not observed in the 56 Chinese and English takes. | Pass (recorded below) |
+| A segment dropped by the repetition check | it adds nothing to `before`, so a later window is compared only with text the user gets | Pass |
+| Language | the requested one, or the first chunk with a kept segment (as implemented, `speech_backends.py:106-108`) | Pass |
 
 ## Material Premise Validation
 
-- MP-001 to MP-003: carried, resolved.
-- MP-004 (the forced cut): about 25 s of continuous speech with no dip below the detector's 0.35 for 98 ms or more. Its trigger is not a supported dictation case, because natural speech breathes well within that. The only trigger is background speech under a long dictation, which is within the approved non-goal of real-world noise. The consequence is bounded at one word at the cut. So the design needs no machinery for it, and recording it as a risk is right.
+- MP-001 to MP-004: carried.
+- MP-005 (a real repeat trimmed): a speaker repeats ≥ 6 letters exactly across a window start inside one chunk. It is reachable but rare. Over 112 long takes the trim fired only on the real repeat, and the consequence is bounded to the repeated words. The design records it as a risk (:624), which is proportionate.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -130,38 +122,33 @@ None.
 
 ## Review Decision
 
-`Pass`, with three Lows (L-004, L-005, L-006) for implementation to fix in passing.
+`Pass`, with two Lows (L-007, L-008) for implementation to fix in passing.
 
 ## Findings
 
-### L-004 (Low, category 7): the language rule's "first chunk with text" does not say which text
+### L-007 (Low, category 9): the test row does not cover a partial trim
 
-- The rule says: "the requested one, or the one detected for the first chunk that has text" (design-spec.md:288, :511, :523).
-- `spoken_text` runs over all chunks' segments together, so whether a chunk "has text" before or after the repetition check is left open. A chunk whose only segments loop would give the answer's language but none of its words.
-- State it: the first chunk with at least one segment kept by the repetition check (`compression_ratio` ≤ 2.4). Have the `test_voice_input_worker.py` case include a first chunk whose segments are all dropped.
-- The language reaches the C-3 answer and Voice Input's detected-language label.
+- The `test_voice_input_worker.py` row (design-spec.md:528) tests a whole segment trimmed to nothing, a 5-letter repeat kept, a same-window repeat kept, no trim across chunks, and Chinese trimmed by characters.
+- It leaves out the case that needs the most care: a new window that repeats the tail and then goes on. There the normalized run has to be mapped back to the original text, punctuation after the cut dropped, and whisper's leading space kept (:455).
+- Add, for example: `before` = " … from yesterday's meeting?" and a new-window segment " yesterday's meeting. Next we test." → " Next we test." Add one Chinese partial case too.
 
-### L-005 (Low, category 9): the `test_speech_activity.py` and R `DESIGN.md` rows
+### L-008 (Low, category 8): the mapping examples still build two-field tuples
 
-- **The test row (:524)** asks the real model to split "a generated stretch of more than 26 s" into several chunks. Without speech fixtures, which the row rules out, generated audio does not make Silero detect speech.
-  - The implementation already tests the detector's decisions as a pure function of per-window scores (`_span(scores, length)`, R `tests/test_speech_activity.py`).
-  - Test the new split there, on score sequences:
-    - a cut at the last dip of more than 98 ms;
-    - a forced cut with no dip, where the chunks touch and no sample is lost;
-    - each padded chunk ≤ 26 s;
-    - grouping in order.
-  - The real-model test keeps zeros and noise → `[]`.
-  - The forced cut is reached by no measured take, so this test is its only check.
-- **The R `DESIGN.md` row (:528)** gives the chunk limit but not why (26 s + 2 × 1 s stays under whisper's 30 s window). It also leaves out the re-sweep note that Key Tradeoffs says is "recorded in R's DESIGN.md text" (:608). Add both.
+- The Concrete Examples build `(s["text"], s["compression_ratio"])` for MLX and `(s.text, s.compression_ratio)` for faster-whisper (design-spec.md:587-588).
+- The interface and the shared-structure row are now `(text, compression_ratio, window)` (:454, :493, :516).
+- Add `s["seek"]` and `s.seek`.
 
-### L-006 (Low, category 10): `span` is not listed for removal
+### Round-5 Lows (handed to implementation at ARCH-REV-005): resolved in the implementation
 
-- The implementation's `SpeechActivity.span` and its helper `_span` (R `8a9fe08`, unreleased) are replaced by `chunks`. The Removal / Decommission table does not list them, although it lists the unreleased SR-003 rule.
-- Add a row: `span` and `_span` are replaced by `chunks` and its segment helper. The ended-span fix of `8a9fe08` is kept in the new helper, as the file mapping says (:512).
+The design text is unchanged. I verified the code at R `d58bb5e`:
+- **L-004:** the language comes from the first chunk with a kept segment (`speech_backends.py:106-108`).
+- **L-005:** the split is tested on score sequences, including the last dip over 98 ms, a forced cut that loses and repeats nothing, and grouping (`tests/test_speech_activity.py:31-61`). R `DESIGN.md` gives the 30 s window reason (`:60`) and the re-sweep note (`:79`).
+- **L-006:** `span` and `_span` are gone (`speech_activity.py`: `_segments`, `_padded`, `_group`, `chunks`).
+- Suggestion: bring the design's language sentence (:291), the `test_speech_activity.py` row (:529) and the R `DESIGN.md` row (:533) in line with the code when the spec is next edited.
 
-### Prior findings
+### Earlier findings
 
-AR-001, AR-002, AR-005 and L-001 to L-003 are still resolved. SR-010 does not touch them.
+AR-001, AR-002, AR-005 and L-001 to L-003 are still resolved.
 
 ## Review Scorecard
 
@@ -173,13 +160,13 @@ AR-001, AR-002, AR-005 and L-001 to L-003 are still resolved. SR-010 does not to
 | 4 | Boundary Encapsulation | 10 | |
 | 5 | Ownership Overlap And Reuse | 10 | |
 | 6 | Dependency Graph | 10 | |
-| 7 | Interface Boundaries | 9.5 | L-004 |
-| 8 | Shared Structures | 10 | |
-| 9 | Owner-To-File Mapping | 9.5 | L-005 |
-| 10 | Removal And Legacy | 9.5 | L-006 |
+| 7 | Interface Boundaries | 10 | (L-004 resolved in implementation) |
+| 8 | Shared Structures | 9.5 | L-008 |
+| 9 | Owner-To-File Mapping | 9.5 | L-007 (L-005 resolved in implementation) |
+| 10 | Removal And Legacy | 10 | (L-006 resolved in implementation) |
 | 11 | Design Walk | 10 | |
 
-Overall: 108.5/11 = 9.9. Every category meets the 9.5 bar.
+Overall: 109/11 = 9.9. Every category meets the 9.5 bar.
 
 ## Classification
 
@@ -191,18 +178,18 @@ N/A (Pass).
 
 ## Residual Risks
 
-- **The spacing at chunk boundaries is not measured.** Both the SR-010 normalization and AC-001's drop spaces, and the probe joins chunks with `" ".join` rather than the design's `"".join`. Whisper's leading space on each segment makes the design's join right. Recommendation for API/E2E: check one long English take's raw text at a chunk boundary (a space between the sentences, none doubled). A Chinese one should have no inserted space.
-- **The forced cut** (MP-004): one word may be garbled at a cut in about 25 s of breathless speech or under background speech. It is not measured; L-005's score tests cover the mechanics.
-- **Varied Chinese long takes over 26 s** are not in the SR-010 probe. Per-chunk language detection on Chinese chunks is expected to hold, as the short Chinese answers do in auto mode. AC-001's long takes on the release build are the check.
-- **Identical back-to-back repeats** collapse with every decode: a model limit, recorded by the design.
-- Carried: Linux faster-whisper on the runner (DEC-003); an Update killed mid-unpack, recovered by a retry; the three design cases wait for the founder.
-- **The founder's phone (DEC-001):** a requirements decision with its own protections (a side-by-side test build, his app and data untouched, synthesized sound only). It does not change the design.
+- **Suggestion: align the run to a word start in `before`.** For text with spaces, the run is compared on letters only, so it can start mid-word in `before`. Example: `before` ends "…was outstanding" and the next window opens " standing ovation". The run "standing" (8 letters) matches and would remove a word the speaker said. This needs a window restart exactly there and a following word that equals the tail of the previous one, so it is rarer than the accepted MP-005. Requiring the run, for text with spaces, to start at a word start in `before` closes it with no cost to the observed case, because restarts repeat whole words. This is a suggestion to the Solution Designer, not a finding.
+- **The asymmetric minimum:** 6 letters is one or two English words; 6 Chinese characters is a phrase. A drifted restart repeating 2–5 Chinese characters is kept. Not observed.
+- **One misheard word at a mid-chunk restart** (faster-whisper, 1 of 56): model accuracy at a window start, which AC-001 now lists separately.
+- **Mixed-language takes** lose the English on every decode, 0.4.0 included: FU-003.
+- Carried: the unmeasured forced cut; Linux faster-whisper on the runner; an Update killed mid-unpack; the design cases wait for the founder.
 
 ## Latest Authoritative Result
 
 - Review Decision: Pass.
-- Material-Premise Gate: Pass (MP-004: not a supported trigger, bounded consequence, recorded as a risk).
-- Score: overall 9.9. Categories 7, 9 and 10 = 9.5 (L-004, L-005, L-006); all others 10.
+- Material-Premise Gate: Pass (MP-005: rare, bounded, recorded).
+- Score: overall 9.9. Categories 8 and 9 = 9.5 (L-008, L-007); all others 10.
 - Notes:
-  - SR-010's chunk rule holds against faster-whisper's split and padding: every chunk stays under the 30 s window, neighboring chunks touch, and nothing is lost or repeated at a cut.
-  - The three Lows are writing gaps for implementation to fix in passing.
+  - The window key is sound in both libraries, and the trim is correctly scoped to a chunk and to a new window.
+  - The minimum of 6 is backed by 112 measured takes.
+  - The round-5 Lows are fixed in the code.

@@ -180,4 +180,9 @@
   - Affected sections: Intended Change, DS-001, the Backend block, Interfaces, the `speech_backends` and test file rows, the example, risks and evidence rows.
 - **Classification:** Medium / High. It goes back to architecture review.
 - **Evidence decision (same day):** API/E2E's request for API-08 (physical AC-003) is decided as "arrange a safe environment" under DEC-001. The founder has been asked for a playback window.
+- **ARCH-REV-006 (2026-12-17): Pass** on SR-011, 9.9, with L-007 (no partial-trim test) and L-008 (mapping examples had two-field tuples) for implementation, routed to `/implementation_engineer` by the reviewer.
+- **SR-011 amendment (same day):**
+  - The design takes up the reviewer's suggestion: for text with spaces, a repeated run must start at a word start in `before`, so a word the speaker said is never cut in half.
+  - The spec fixes L-007 and L-008 and aligns with the round-5 fixes already in R `d58bb5e` (L-004 language wording; L-005 split tests on score sequences; R DESIGN.md `:60`, `:79`).
+  - The implementation engineer is informed directly. This tightens the trim only (it can trim less, never more), and the measured takes are unaffected: the only trim that fired began at a word start.
 

@@ -50,3 +50,10 @@ R 0.4.1 darwin-arm64 SHA256 3c1925b926d24453ae27e90d9e72364aee00812d3a20b3b1d035
 Verified both runtime Python modules in the archive against the reviewed source before launching.
 Temporary same-directory copy with only this case selector inserted at the start of kase: if (!['R1','R2','R3','R4'].includes(id)) return;
 node "$D/run.mjs" "$D/X" "$D/Y" node autobyteus-web/tests/e2e/extensions/recheck-876.mjs --extensions-repo="$D/X" --output-dir="$D/browser" --skip-server-build
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+fixture /manifest 455
+fixture /archive 1096707
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+result Pass page errors 0 cleanup {'browser': 'closed', 'frontend': 'terminated:23897', 'backend': 'terminated:23884', 'catalog': 'closed', 'tempRoot': 'removed'} test ms 313
