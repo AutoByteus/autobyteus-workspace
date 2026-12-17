@@ -137,3 +137,4 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
   - that the trim stays within a chunk;
   - the minimum of 6;
   - the test row.
+- **Sent:** 2026-12-17 to `/architecture_reviewer` (run architecture_reviewer_1ac68040fe614b05b08ff5c51a313119), at b118bfb158; heads-up to `/implementation_engineer`.
