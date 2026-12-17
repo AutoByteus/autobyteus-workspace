@@ -1,0 +1,59 @@
+# Handoff: autobyteus-876, Architecture Design Complete
+
+- **Package:** `android-dictation-no-speech-876`, SR-003.
+- **Task:** autobyteus-876 (High), Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a`.
+  - The Task: "Android dictation repeatedly reports 'No speech detected' after recording spoken input".
+  - Requested by `/project_task_manager`. The founder approved the investigation and the fix.
+  - Constraints: no personal audio collection, no live system changes, and no release without approval. The screenshots are private.
+- **Status:**
+  - Requirements: Approved (SR-003), by the Solution Designer within the direction; the founder is informed.
+  - Design: Ready.
+- **Classification:** `task_size` Medium, `architectural_risk` High. Three repositories; it changes what "no speech" means on both backends and removes faster-whisper's VAD; there is a release chain. → `/architecture_reviewer`.
+- **Workspace:**
+  - Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876`.
+  - Branch: `codex/android-dictation-no-speech-876`, based on `origin/personal` at ec69b5d018. Docs commit: `680fa32a01`.
+  - Code in other repositories: R `autobyteus-voice-runtime` at `origin/release/0.4` (b017a890e5), and X `autobyteus-extensions` at `origin/main` (2fef20f). Both are read-only so far; implementation branches from them.
+
+## Documents
+
+Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/`.
+
+| File | What it holds |
+| --- | --- |
+| `requirements-doc.md` | UC-001 to UC-006, REQ-001 to REQ-006, AC-001 to AC-007, DEC-001 and DEC-002 |
+| `investigation-notes.md` | The real route, the log correlation and the measurements |
+| `design-spec.md` | The design |
+| `solution-revision-record.md` | SR-001 to SR-003 |
+| `follow-ups.md` | FU-001 and FU-002 |
+
+## The cause
+
+- **What fails.** Runtime 0.4.0 discards audio whose whole-clip RMS is below 120 before the model runs.
+- **Why Android speech fails it.** Android's `VOICE_RECOGNITION` capture is calibrated low with gain control off (CDD §5.4.2), so normal speech with pauses falls under the line.
+- **Evidence.** Measured with synthesized speech at CDD level (`gate.py`, `model.py`, `segments.py`, `short.py`, `sweep.py`). The founder's audio was not collected; his attempts correlate with 5 s requests answered `ok` in the Mac's metadata log.
+
+## The design
+
+- **Runtime 0.4.1** (from `release/0.4`):
+  - One no-speech rule, in `Backend`: audio under 0.15 s → empty; otherwise, segments with `no_speech_prob` > 0.65 or `compression_ratio` > 2.4 are dropped.
+  - The RMS gate, `pcm_rms`, `is_probable_no_speech`, faster-whisper's `vad_filter` and the `warm_up` keyword are removed.
+  - Log outcomes become `transcribed`, `no-speech` and `models`.
+  - Requirements files are unchanged.
+- **Voice Input 2.0.2:** pins runtime 0.4.1.
+- **Android:** `VoiceRecorder` reports a take of 1 s or more made only of exact zeros as `MICROPHONE_UNAVAILABLE`, and sends nothing.
+
+## Please check especially
+
+- Removing faster-whisper's VAD in favour of the shared rule. Its thresholds are verified on a Linux runner at validation; a failure returns a Design Impact.
+- The 1 s bound on the Android silent take.
+- The `spoken_text` join (`""`), which also changes faster-whisper's Chinese spacing.
+
+## Open items
+
+- DEC-001: a physical Android phone is a gap; the founder's own use after release closes it.
+- DEC-002: the release needs the founder's approval at delivery.
+- FU-001 and FU-002 are sent when the ticket leaves the team.
+
+## Route
+
+Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026-12-17.
