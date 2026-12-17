@@ -506,7 +506,7 @@ N/A. No layers change.
    - AC-001 and AC-002 against a test server on darwin (MLX) and a Linux runner (faster-whisper);
    - AC-003 to AC-006 on the emulator and test nodes, with the test Mac node first prepared on the current Voice Input (2.0.1) and then updated to the new package (DS-005);
    - AC-007: rerun only where the two sides meet.
-5. **Release, at delivery (DEC-002, the founder):** the runtime patch, Voice Input and the catalog, with versions set by the delivery engineer from each RELEASE.md; the Android change with the next AutoByteus release.
+5. **Release, at delivery (REQ-007; DEC-002, approved by the founder 2026-12-17; beta):** the runtime patch, Voice Input and the catalog, with versions set by the delivery engineer from each RELEASE.md; the Android change with the next AutoByteus release.
 
 ## Key Tradeoffs
 

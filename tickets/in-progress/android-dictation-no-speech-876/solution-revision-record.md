@@ -100,3 +100,9 @@
 
 - **Trigger:** API/E2E asked, on 2026-12-17, where AC-001 and AC-002 run for faster-whisper on Linux.
 - **Decision:** DEC-003 (a): a throwaway `e2e/876-sweep` branch on R with a push-only, read-only workflow on `ubuntu-latest`, using synthesized fixtures only. The run and the branch are deleted and both deletions verified, with redacted output kept. Decided by the Solution Designer, on the 853 precedent (DEC-013). No requirement or design change.
+
+### SR-007: the release is required
+
+- **Trigger:** the founder, 2026-12-17: "For this ticket we need to do release thanks write in the requirement".
+- **Requirements:** REQ-007 and AC-008 are added, and DEC-002 is Decided. The release is beta (as for 853): the runtime patch, Voice Input with the catalog, and the AutoByteus beta for the Android change. Versions are set at release. Approved by the founder.
+- **Design:** Change Sequence step 5 already covers the release; no design change.

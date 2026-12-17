@@ -3,14 +3,14 @@
 ## Document Status
 
 - **Status:** Approved.
-- **Current solution revision ID:** SR-004.
+- **Current solution revision ID:** SR-007.
 - **Package identifier:** `android-dictation-no-speech-876`.
 - **Request / ticket:** autobyteus-876, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (High).
 - **Requested by:** `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). The founder approved the investigation and the fix.
 - **Requirements owner:** Solution Designer.
 - **Date:** 2026-12-17.
 - **Approved by and reference:** Solution Designer, within the direction: the founder approved the investigation and fix (Task autobyteus-876). The founder is informed in the Solution Designer's conversation of 2026-12-17.
-- **Exact approved requirements baseline:** SR-004 (this document).
+- **Exact approved requirements baseline:** SR-007 (this document). SR-007 adds REQ-007 and AC-008, the release the founder approved on 2026-12-17.
   - SR-002 narrowed REQ-001's promised range to 60–70 dB SPL on measured evidence, added short answers, and widened AC-002's noise set.
   - SR-003 bounds REQ-003 to takes of 1 s or longer, made only of exact zeros (which is what Android delivers to a silenced capture).
   - SR-004 changes REQ-003's text to the existing "Recording was interrupted…" text, after architecture review AR-002, and adds a take longer than 30 s to AC-001.
@@ -55,7 +55,7 @@
 
 ### In Scope
 
-UC-001, UC-003 and UC-005, and re-verification of UC-002 and UC-004.
+UC-001, UC-003 and UC-005, and re-verification of UC-002 and UC-004. The beta release of the fix (REQ-007).
 
 ### Out Of Scope
 
@@ -97,6 +97,7 @@ As the template states.
 | REQ-004 | The server's metadata line for a transcription request records whether it was answered with text or judged to have no speech, and status checks are logged distinguishably from transcription requests. No audio or text is logged. | UC-005 | Should | Makes the next field report diagnosable without collecting audio | N/A | Task ("isolate"); REQ-009 of 853 |
 | REQ-005 | Every take is independent. Back-to-back takes, short takes (about 1–2 s of speech) and long takes (7 s or more) each get their own correct outcome. A retry after any outcome works, and the draft changes only on a transcript. | UC-004 | Must | Task | N/A | Task |
 | REQ-006 | Desktop, iPhone and third-party-provider dictation behave as today apart from benefiting from REQ-001. The C-3 contract, N-1/N-2 and the message texts are unchanged. | UC-006 | Must | Preserved | N/A | 848, 853 |
+| REQ-007 | This ticket is released. The runtime patch, a Voice Input release with the catalog, and an AutoByteus beta release (it carries the Android change) are published, each following its repository's RELEASE.md, with version numbers set at release (none is fixed here). Updating Voice Input on a node then brings the fixed speech server (DS-005). | UC-001, UC-003, UC-005 | Must | The founder, 2026-12-17: "For this ticket we need to do release thanks write in the requirement" | 853 released the same chain (beta, runtime, voice-input, catalog) | The founder |
 
 ## Acceptance Criteria
 
@@ -109,6 +110,7 @@ As the template states.
 | AC-005 | REQ-004 | UC-005 | One transcription with speech, one silent, and one status check against the test server | Three distinguishable metadata lines; no audio or text in any log | — | API/E2E |
 | AC-006 | REQ-002, REQ-005 | UC-002, UC-004 | Android take with no speech, then an immediate spoken take | "No speech detected." and an unchanged draft, then the words | — | API/E2E |
 | AC-007 | REQ-006 | UC-006 | 853's existing desktop and iPhone checks and a third-party endpoint | Unchanged | — | Rerun where the two sides meet (TESTING.md) |
+| AC-008 | REQ-007 | UC-001 | Delivery | The runtime patch tag and assets, the Voice Input package in the signed catalog, and the AutoByteus beta tag and assets are published. A node on Voice Input 2.0.x offers the Update, and after it, the node's speech server reports the new runtime version | A missing asset, an unsigned catalog, or an Update that keeps the old runtime fails | Delivery Engineer, per each RELEASE.md |
 
 ## UI, Interaction, And Experience Requirements
 
@@ -144,7 +146,7 @@ As the template states.
 | ID | Question | Why it matters | Options | Reasoning and recommendation | Owner | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEC-001 | How is a physical Android phone covered? | No Android device is attached to this Mac; the founder's phone is his own | (a) Emulator with CDD-level synthetic audio plus a unit test on the recorder; (b) the founder's phone after a release | (a) proves the mechanism and the pipeline: the gate fix is independent of the device. (b) depends on a release, which needs the founder's word. Recommend (a) for validation, and record physical coverage as a gap that the founder's use after release closes. | Solution Designer | Decided |
-| DEC-002 | Release of the fix | A fix only reaches the founder through releases: the runtime, Voice Input, and the Android app for REQ-003 | — | The Task says no release without approval. Ask the founder when the fix is ready. | Founder | Needs user (at delivery, not for this approval) |
+| DEC-002 | Release of the fix | A fix only reaches the founder through releases: the runtime, Voice Input, and the Android app for REQ-003 | Release, or no release | The Task said no release without approval. **The founder approved it on 2026-12-17**: "For this ticket we need to do release thanks write in the requirement". It is a beta release, as for 853. The delivery engineer decides the steps from each RELEASE.md, without asking the founder to confirm each one (the founder's standing rule). Updating the founder's own nodes is his action, not part of delivery. | Founder | Decided (REQ-007) |
 | DEC-003 | Evidence decision: where AC-001 and AC-002 run for faster-whisper (Linux), requested by API/E2E on 2026-12-17 | No Linux host is available. A Mac CPU run does not prove Linux behavior, and R's release workflow runs no speech probes | (a) A throwaway branch `e2e/876-sweep` on R only, with its own push-only workflow (`permissions: contents: read`, no secrets) on a GitHub-hosted `ubuntu-latest` runner. It builds the candidate linux-x64 runtime and runs faster-whisper on synthesized fixtures only. No release workflow, artifacts, catalog or keys; logs carry pass/fail and the segment signals, never audio or transcripts of anything but the synthetic fixtures. The run and the branch are deleted afterwards, both deletions are verified, and the redacted output is kept in the ticket. (b) Accept the risk untested | (a) is the 853 pattern (DEC-013 there), uses no credentials, runs no production or release workflow, and leaves nothing behind. The risk is not low enough for (b): faster-whisper loses its VAD in this design. Choose (a) | Solution Designer | Decided |
 
 ## Traceability
@@ -157,6 +159,7 @@ As the template states.
 | REQ-004 | UC-005 | AC-005 |
 | REQ-005 | UC-004 | AC-003, AC-006 |
 | REQ-006 | UC-006 | AC-007 |
+| REQ-007 | UC-001, UC-003, UC-005 | AC-008 |
 
 ## Architecture Phase Input
 
