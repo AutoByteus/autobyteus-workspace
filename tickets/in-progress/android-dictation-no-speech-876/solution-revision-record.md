@@ -95,3 +95,8 @@
 - **Trigger:** the founder, 2026-12-17: "Never hard code the version in your requirement, they should be updated".
 - **Change:** design-spec names no future version; numbers are set at release from each RELEASE.md. Voice Input's `VERSION` is exported and is the one source; X tests and the two W real-package probes read it instead of literals.
 - **Requirements:** none named a version; unchanged. **Design impact:** tests only; the reviewed structure is unchanged. The implementation engineer is told.
+
+### SR-006: evidence decision DEC-003
+
+- **Trigger:** API/E2E asked, on 2026-12-17, where AC-001 and AC-002 run for faster-whisper on Linux.
+- **Decision:** DEC-003 (a): a throwaway `e2e/876-sweep` branch on R with a push-only, read-only workflow on `ubuntu-latest`, using synthesized fixtures only. The run and the branch are deleted and both deletions verified, with redacted output kept. Decided by the Solution Designer, on the 853 precedent (DEC-013). No requirement or design change.
