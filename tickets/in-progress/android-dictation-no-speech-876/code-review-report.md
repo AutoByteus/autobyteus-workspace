@@ -1,5 +1,76 @@
 # Code Review Report — autobyteus-876 (Android dictation "No speech detected")
 
+## Latest Round: API/E2E Failure-Origin Review (CRR-002)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Current Code Review Revision ID: `CRR-002`
+- Current Review Round: 2
+- Review Scope: `N/A` (failure-origin; the CRR-001 body below is context and is not rescored)
+- Trigger: `/api_e2e_engineer` API-REV-001 Fail (72.1%)
+- Coverage Investigation Reviewed: `api-e2e-coverage-investigation.md`
+- Execution Coverage Report Reviewed: `api-e2e-execution-coverage-report.md` (§Failure-origin review required)
+- API/E2E Revision Record Reviewed: `api-e2e-revision-record.md` (API-REV-001)
+- Failing Case IDs:
+  - API-03 → AC-001, REQ-001 (MLX, 37/44);
+  - API-04 → AC-001, REQ-001 (Linux faster-whisper, 38/44).
+- Exact Failing Commands / Execution Mode: `evidence/API-03-recipe.md`.
+  - The extracted packaged 0.4.1 `serve-http`, real multipart C-3, 16 kHz PCM, auto language (no language parameter).
+  - Synthetic CDD-level clips at 60, 65 and 70 dB SPL, with 0 s and 2 s added quiet.
+  - Mac: `bash mac "$PWD"`. Linux: DEC-003 run 50059394510.
+  - Observer replay (`why.py`) through the same `Backend` with the same PCM.
+- Failure Evidence Paths: `evidence/API-03.log` (CASE, OBS and TOTAL; `TOTAL 63 failed 7`) and `evidence/API-04.log` (`TOTAL 63 failed 6`).
+- Code under test: R `3750c05654`, X `2ab2024bcd`, W `b7a9e1bca7`, plus test-only changes through `8d335fa3eb`. Product code is unchanged since CRR-001.
+- Task size / risk: Medium / High (unchanged)
+
+### The failing scenario still represents approved behavior
+
+- AC-001 requires the right words for every clip. That covers the short answers "好", "是的" and "对，可以" at 60/65/70 dB SPL with **0 s** and 2 s of quiet, and the 45 s take with 30 s of quiet then a sentence.
+- REQ-001 promises these on the AutoByteus server. This is a Supported Normal Scenario (UC-001).
+- The harness enters through the real packaged server and the default auto language, which is the setting the founder's node uses (investigation: `docker-8001` language `auto`). The comparison never applies the homophone convention to short answers.
+- The test is valid for the approved behavior.
+
+### Where the misses come from
+
+| Miss | Raw model output | What removed it | Evidence |
+| --- | --- | --- | --- |
+| zhshi 60/65/70 dB, 0 s (both platforms); zhdui 65 dB, 0 s (MLX); zhdui 60/65 dB, 0 s (Linux) | the right words | the segment rule, `no_speech_prob` > 0.65: MLX 0.8443, 0.8412, 0.805, 0.6891; Linux 0.8261, 0.8547, 0.8328, 0.7526, 0.772. `compression_ratio` ≤ 0.526. MLX zhdui 60 dB passed by 0.005 (0.6452) | API-03.log:76-78, 80 (79 for the 0.6452 pass); API-04.log:77-81 |
+| zhhao 60 dB, 0 s (MLX) | no segment | the model itself | API-03.log:73 |
+| zhdui 70 dB, 0 s (both) | different words | the model itself (not the filter) | API-03.log:81; API-04.log:82 |
+| 44.64 s take, 30 s quiet then speech (MLX only; Linux matched) | 22 segments that do not match the target, a repetition loop: the leading segments are (0.9615, 7.311), so both thresholds drop them | the rule dropped them all, so the take came back empty | API-03.log:82 |
+
+**The code follows the design exactly:**
+- `spoken_text` uses the design's constants (0.65 and 2.4, inclusive) and the design's join (`speech_backends.py:32-41`).
+- MLX is called with only the model path and an optional language. faster-whisper is called without `vad_filter`, with `beam_size=1` and `condition_on_previous_text=False`, unchanged from 0.4.0.
+- Too-short applies only under 0.15 s, and every failing clip is longer (344 ms to 1.04 s).
+- Nothing in the implementation adds, reorders or retunes a step. The observer replay through the same `Backend` reproduces the same raw-versus-filtered split.
+
+**The design's threshold evidence did not cover the required set:**
+- `short.py` measured short answers only with 0.5 s and 2 s pauses, and `sweep.py` only with 2 s pauses (`investigation-notes.md:93-94`).
+- The "speech ≤ 0.54" margin (design §Architecture Investigation Evidence, row `segments.py`/`short.py`/`sweep.py`) therefore never included the 0 s padding that AC-001 requires. Unpadded short Chinese answers score 0.69–0.85, inside the noise band (≥ 0.77).
+- The 45 s take and faster-whisper without VAD were named in the design as unmeasured risks whose failure "returns a Design Impact" (design §Task Size escalation trigger, §Risks).
+- Two misses (zhhao 60 dB and zhdui 70 dB, unpadded) are absent or wrong in the model's raw output, so no threshold recovers them. The recognition strategy for unpadded short clips is itself in question, which the Solution Designer decides against REQ-001 and AC-001.
+
+### Classification
+
+- **F-876-01 (API-03, MLX)** and **F-876-02 (API-04, faster-whisper):** origin is **Design Impact**, owned by the Solution Designer. The rule's thresholds and recognition strategy rest on measurements that excluded the required unpadded short answers and the 30 s-quiet long take (MLX), and faster-whisper was unmeasured.
+  - Not an implementation defect: the code is a faithful implementation of DS-001 and its constants.
+  - Not a test or environment problem: real packaged server, default language, synthetic clips per AC-001's recipe; AC-002 is 19/19 on both platforms.
+- **Review gap:** not reasonably detectable in source review. The code matches the design rule for rule. The fitness of the thresholds is an empirical property that the design itself assigned to validation as an escalation trigger, and CRR-001 recorded it as such.
+- **Unaffected by this round:**
+  - REQ-002/AC-002 (non-speech stays empty) holds on both platforms; any revision must keep it.
+  - AC-005 and AC-007 passed.
+  - AC-003/004/006 wait for the corrected runtime (Next Round), not for a defect.
+- **No new code-review finding.** No implementation work is requested until the Solution Designer revises the design. Thresholds must not be retuned without the new sweep (design §Guidance).
+
+### Routing
+
+- Recommended recipient: `/solution_designer` (Design Impact).
+- After a design revision, implementation follows, then source review, then API/E2E reruns API-03/04 (with AC-002 as the false-positive guard) and the Next Round cases.
+
+---
+
+## Implementation Review (CRR-001, context for the round above)
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -223,11 +294,14 @@ My own run was the import listing with Python `ast`, base vs head.
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass**
-- Review Entry Point: Implementation Review
-- Supported Product Scenario Gate: Pass
-- Material-Premise Gate: Pass
-- Score: 10.0/10; every category 10
-- Failure Origin: N/A
-- Recommended Recipient: `/api_e2e_engineer`
-- Notes: No release authorized (DEC-002).
+- Review Decision: **Fail** (CRR-002, failure-origin). The origin is Design Impact.
+- Review Entry Point: API/E2E Failure-Origin Review
+- Supported Product Scenario Gate: Pass (AC-001's unpadded short answers and the 45 s take are a Supported Normal Scenario)
+- Material-Premise Gate: Fail for the design premise "speech at 60–70 dB SPL scores ≤ 0.54". It was measured only with padding; unpadded clips score 0.69–0.85.
+- Score: not rescored in a failure-origin round. CRR-001's source scores stand for the code as written; no implementation finding.
+- Failure Origin: Design Impact, covering F-876-01 (MLX) and F-876-02 (faster-whisper)
+- Recommended Recipient: `/solution_designer`
+- Notes:
+  - No threshold retuning without a new sweep.
+  - AC-002 (19/19 on both platforms) must hold through any revision.
+  - No release authorized (DEC-002).

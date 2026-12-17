@@ -5,6 +5,7 @@
 | Revision ID | Canonical Review Report | Entry Point / Trigger | Prior Result | Current Result | Affected Finding IDs |
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Pass (10.0/10) | None |
+| CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-03, API-04) | Pass | Fail: Design Impact | None (F-876-01, F-876-02 are API/E2E's) |
 
 ## Revision Entries
 
@@ -39,3 +40,33 @@ None.
 - Remaining risks or uncertainty:
   - the real-model sweeps (MLX and faster-whisper without VAD, the 45 s takes), the emulator, the prepared-node Update, and the SR-005 probe edits are API/E2E's;
   - the X README and the release numbers are Delivery's.
+
+### CRR-002 — Failure-origin review of API-REV-001: Design Impact
+
+- Canonical review report updated: `code-review-report.md` (the "Latest Round" section and Latest Authoritative Result)
+- Review entry point and round: API/E2E Failure-Origin Review, round 2
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md`; F-876-01 (API-03, MLX 37/44), F-876-02 (API-04, Linux faster-whisper 38/44)
+- Relevant solution revision IDs: SR-004, SR-005
+- Relevant architecture-review revision IDs: ARCH-REV-002
+- Relevant implementation revision IDs: IR-001 (unchanged)
+- Relevant API/E2E revision IDs: API-REV-001 (evidence `0d5c3dfc17`)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-001)
+- Current authoritative result: Fail; failure origin is Design Impact (Solution Designer)
+- What changed in the review result and why:
+  - The model's raw output had the right words for unpadded "是的" (all levels) and "对，可以" (65 dB on MLX; 60 and 65 dB on Linux). The design's rule dropped them at `no_speech_prob` 0.69–0.85 > 0.65.
+  - Two clips were absent or wrong in the raw output.
+  - MLX's 30 s-quiet 45 s take came back as raw non-target segments (0.96, 7.3) and ended empty.
+  - The code implements the design's constants and calls exactly. The design's measurements (`short.py`, `sweep.py`) used only 0.5 s and 2 s pauses, never AC-001's 0 s. The 45 s take and faster-whisper were the design's named escalation triggers.
+  - Not detectable in source review.
+- Supported product scenario / material-premise basis changes: the design premise "speech ≤ 0.54" was reclassified as not holding for unpadded short answers.
+
+#### Prior Finding Resolution
+
+None. CRR-001 had no findings.
+
+- New or remaining finding IDs: None (code review)
+- Material score or classification changes: classification Design Impact; no source rescoring
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether any per-segment threshold can separate unpadded short Chinese answers from noise while keeping AC-002. Two misses are model-raw, so the recognition strategy itself may need revision.
