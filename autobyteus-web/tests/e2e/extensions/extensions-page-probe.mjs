@@ -317,8 +317,11 @@ try {
     await waitFor('recording', async () => (await page.locator('[data-testid="voice-test-button"]').innerText()).includes('Stop Test'), 20000);
     await sleep(5000);
     if (shotPrefix) await shot(`${shotPrefix}-test-recording`);
-    await page.locator('[data-testid="voice-test-button"]').click();
+    // The settings frame above this panel can resize. Activate the Stop control by name, not coordinates.
+    const stop = page.getByTestId('voice-test-button').and(page.getByRole('button', { name: 'Stop Test', exact: true }));
+    await stop.press('Enter');
     const started = Date.now();
+    await stop.waitFor({ state: 'hidden', timeout: 10000 });
     await page.locator('[data-testid="voice-test-result"]').waitFor({ timeout: 120000 });
     return { transcript: await text('voice-test-result'), ms: Date.now() - started };
   };
