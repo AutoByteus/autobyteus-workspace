@@ -1,0 +1,8 @@
+   missing: []
+fw	body 12 sentences	50.8s	sentences 6/6	all-occurrences True	dropped 0	6.5s
+   missing: []
+fw	gap 12s mid	18.7s	sentences 2/2	all-occurrences True	dropped 0	1.8s
+   missing: []
+fw	lead 30s	33.7s	sentences 1/1	all-occurrences True	dropped 0	1.7s
+   missing: []
+fw	body 60dB	25.7s	sentences 6/6	all-occurrences True	dropped 0	3.0s

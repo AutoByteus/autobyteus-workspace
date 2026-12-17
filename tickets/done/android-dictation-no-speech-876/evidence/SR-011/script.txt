@@ -1,0 +1,114 @@
+mlx	trad	speech zhhao.wav 60dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 60dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 60dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 60dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 60dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 65dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 65dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 65dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 65dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 70dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 70dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 70dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 60dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhhao.wav 70dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 60dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 60dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 60dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 60dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 65dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 65dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 60dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 65dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 65dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 70dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 70dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 70dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhshi.wav 70dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 60dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 60dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 60dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 60dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 60dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 65dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 65dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 65dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 65dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 65dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 70dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 70dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 70dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zhdui.wav 70dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 60dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 60dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 65dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 60dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 60dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 65dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 65dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 65dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 65dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 65dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 70dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 70dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 70dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	speech zh.wav 70dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 65dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	s11 zh varied 12 gap1.5	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 70dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	s11 zh varied 12 gap0.3	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 70dB p0.3s	chunk=0	chunk_nt=0
+mlx	trad	s12 zh varied 12 gap1.5	chunk=0	chunk_nt=0
+fw	trad	speech zhhao.wav 70dB p0.5s	chunk=0	chunk_nt=0
+mlx	trad	s12 zh varied 12 gap0.3	chunk=0	chunk_nt=22
+fw	trad	speech zhhao.wav 70dB p2.0s	chunk=0	chunk_nt=0
+mlx	trad	s13 zh varied 12 gap1.5	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 60dB p0.0s	chunk=0	chunk_nt=0
+mlx	trad	s13 zh varied 12 gap0.3	chunk=0	chunk_nt=22
+mlx	mixed	chunk	明天下午我们在三楼会议室开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。记得要洗几个花花, 然后放在早上。晚饭想吃面条还是米饭?下周一记得给客户打电话。图书馆8点开门晚上10点关门。
+fw	trad	speech zhshi.wav 60dB p0.3s	chunk=0	chunk_nt=0
+mlx	mixed	chunk_nt	明天下午我们在三楼会议室开会请把上个月的销售报告发给我这个周末我打算去公园跑步下周一记得给客户打电话图书馆八点开门晚上十点关门
+mlx	mixed	v040	明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。晚饭想吃面条还是米饭?下周一记得给客户打电话。图书馆8点开门晚上10点关门。
+fw	trad	speech zhshi.wav 60dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 60dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 65dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 65dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 65dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 65dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 70dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 70dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 70dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhshi.wav 70dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 60dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 60dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 60dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 60dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 65dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 65dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 65dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 65dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 70dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 70dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 70dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zhdui.wav 70dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 60dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 60dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 60dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 60dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 65dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 65dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 65dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 65dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 70dB p0.0s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 70dB p0.3s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 70dB p0.5s	chunk=0	chunk_nt=0
+fw	trad	speech zh.wav 70dB p2.0s	chunk=0	chunk_nt=0
+fw	trad	s11 zh varied 12 gap1.5	chunk=0	chunk_nt=0
+fw	trad	s11 zh varied 12 gap0.3	chunk=0	chunk_nt=0
+fw	trad	s12 zh varied 12 gap1.5	chunk=0	chunk_nt=0
+fw	trad	s12 zh varied 12 gap0.3	chunk=0	chunk_nt=22
+fw	trad	s13 zh varied 12 gap1.5	chunk=0	chunk_nt=0
+fw	trad	s13 zh varied 12 gap0.3	chunk=0	chunk_nt=22
+fw	mixed	chunk	明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。记得要洗几个水平前去?晚饭想吃面条还是米饭?下周一记得给客户打电话。图书馆8点开门晚上10点关门。
+fw	mixed	chunk_nt	明天下午我们在三楼会议室开会请把上个月的销售报告发给我这个周末我打算去公园跑步晚飯想吃麵條還是米飯?下週一記得給客戶打電話圖書館8點開門晚上10點關門
+fw	mixed	v040	明天下午我们在三楼会议事开会。 请把上个月的销售报告发给我。 这个周末我打算去公园跑步。 晚飯想吃麵條還是米飯? 下週一記得給客戶打電話。 圖書館8點開門晚上10點關門。

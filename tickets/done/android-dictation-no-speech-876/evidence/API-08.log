@@ -1,0 +1,28 @@
+API-08 DEC-001, 17 Dec 2026 W e0304dedfc X f3ae3460da R d58bb5e560. Scope: physical microphone portion of AC-003.
+Preflight only: adb by transport, Xiaomi 25067PYE3C SDK 37. Installed org.autobyteus.mobile versionName=1.5.18-beta.3 unchanged. Separate test ID org.autobyteus.mobile.probe876 initially absent. MacBook Pro internal speakers selected, muted at volume 0. No permission to alter the user's system settings. Await quiet setup confirmation before physical use.
+Build plan: disposable git archive of autobyteus-android. Uncommitted debug buildType applicationIdSuffix .probe876; matching instrumentation ID .probe876.test. MainActivity, production ShellBridge and real VoiceRecorder(DeviceMicrophoneInput()) using VOICE_RECOGNITION in isolated test WebView. Safety timeout cancels at 14 s in androidTest. No media or recognized words persisted. Pair isolated alpha using the new profile. No operation on installed owner package.
+Build: gradle offline assembleDebug assembleDebugAndroidTest (one worker, 64 tasks), success. aapt dump badging confirmed org.autobyteus.mobile.probe876 and org.autobyteus.mobile.probe876.test; aapt dump xmltree confirmed instrumentation targetPackage=org.autobyteus.mobile.probe876. No installation or capture in preflight.
+Checkpoint: quiet setup not yet confirmed. No ADB install, no reverse, no microphone, no playback, no changes to personal apps/settings. The suffixed test APKs are retained privately, inactive. After confirmation recheck transport identity, both IDs absent, original version unchanged, then fresh API-05 node pair and alpha-only USB tunnel. Announce playback immediately before the synthetic takes. Remove only the two temporary packages and own tunnel, verify original version intact.
+CRR-006 checkpoint: safety unchanged. No confirmation of physical setup yet, no install or microphone access. Retained inactive suffixed test APKs and updated test runtime 58e69f0848 for the isolated nodes.
+Resumed 17 Dec 19:01 CET. Solution Designer relayed founder confirmation for physical window; temporarily permitted moderate built-in speaker playback with restore required. Verified Xiaomi SDK 37 on specific reconnected USB transport; suffix and target via aapt, both IDs absent, owner beta 1.5.18-beta.3 unchanged. Baseline built-in speakers 0 muted. No playback before notices. New signed beta and alpha with R 58e69f0848.
+First USB attempt: adb install -t app-debug.apk returned INSTALL_FAILED_USER_RESTRICTED: Install canceled by user. No APK installed. Confirmed both test IDs absent, owner beta unchanged. No settings bypass. Asked coordinator for timely install approval before any retry.
+verified candidate runtime modules 0.4.1
+alpha offered 2.0.2 notInstalled null
+alpha installed+enabled 2.0.2
+alpha ready-server
+ready paired-target via private IPv4; no local model
+owned workers after shutdown 0
+root removed true
+No tunnel, pairing exchange, local media capture or playback. Sound untouched (volume 0 muted). Both private nodes stopped. No test app installed or to remove. Wait for explicit retry approval.
+Second attempt, founder present: adb install -t debug and debugAndroidTest both Success. pm list instrumentation confirmed .probe876.test → .probe876, run-as on test app only. Xiaomi refused pm grant RECORD_AUDIO (shell permission denied); used ACTION_APPLICATION_DETAILS_SETTINGS on the suffixed test ID for user approval instead. No OS security change.
+beta loading
+beta ready-here
+verified candidate runtime modules 0.4.1
+alpha offered 2.0.2 notInstalled null
+alpha installed+enabled 2.0.2
+alpha ready-server
+ready paired-target via private IPv4; no local model
+pair created
+owned workers after shutdown 0
+root removed true
+DEC-001 option b per Solution Designer at end of remaining checks, 17 Dec 2026 19:28 CET: defer the actual microphone and acoustic path to the founder’s own use after release. Last check on the suffixed test ID: RECORD_AUDIO granted=false. No microphone start, instrumentation session, playback, recording or upload. Never opened the installed owner app. Temporary loopback mapping removed and reverse list verified; no credential pushed to phone. Removed only temporary test IDs, both adb uninstall calls Success, pm path absent for both org.autobyteus.mobile.probe876 and org.autobyteus.mobile.probe876.test. Owner versionName=1.5.18-beta.3 unchanged. Output volume 0 and muted true after (unchanged). Fresh node pair shut down; no worker remaining. API-08 Not Tested, not a physical pass.

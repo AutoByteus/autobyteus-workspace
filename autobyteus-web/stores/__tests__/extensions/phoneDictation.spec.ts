@@ -55,8 +55,9 @@ describe('phone dictation', () => {
     vi.clearAllMocks()
   })
   const start = async (type = 'recordingStarted', fields = {}) => {
+    const from = posted.length // After an automatic end the last post may still be the previous start.
     const pending = voice.startRecording({ source: 'composer', target })
-    await vi.waitFor(() => expect(posted.at(-1)?.type).toBe('startRecording'))
+    await vi.waitFor(() => expect(posted.slice(from).at(-1)?.type).toBe('startRecording'))
     reply(type, fields)
     await pending
   }
@@ -112,6 +113,28 @@ describe('phone dictation', () => {
     expect(voice.error).toContain('Nothing was sent')
     expect(http).toHaveBeenCalledOnce()
     expect(voice.isRecording).toBe(false)
+  })
+  it.each(['stop pending', '10-minute limit'])('ends an interrupted take once and allows a retry: %s', async mode => {
+    await start()
+    const first = posted.at(-1)!.id
+    const stopping = mode === 'stop pending' ? voice.stopRecording() : undefined
+    if (stopping) {
+      expect(posted.at(-1)).toEqual({ type: 'stopRecording', id: first })
+      expect(voice.isTranscribing).toBe(true)
+    } else {
+      expect(voice.isRecording).toBe(true)
+    }
+    reply('recordingEnded', { reason: 'INTERRUPTED' })
+    await stopping
+    expect(toast).toHaveBeenCalledExactlyOnceWith('Recording was interrupted, for example by a call. Nothing was sent.', 'error')
+    expect(voice.isRecording).toBe(false)
+    expect(voice.isTranscribing).toBe(false)
+    expect(target.appendTranscript).not.toHaveBeenCalled()
+    expect(http).toHaveBeenCalledOnce() // availability only
+    await start()
+    expect(voice.isRecording).toBe(true)
+    expect(posted.at(-1)!.id).not.toBe(first)
+    expect(voice.error).toBeNull()
   })
   it('drops the previous member’s recording and late reply', async () => {
     await start()

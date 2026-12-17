@@ -1,0 +1,169 @@
+backend	clip	variant	chunks	result	diff	trims	secs
+fw	s11 en varied 12 gap1.5	A	2	ok		[]	5.0
+fw	s11 en varied 12 gap1.5	B	2	ok		[]	4.6
+fw	s11 en varied 12 gap1.5	BT	2	ok		[]	5.1
+fw	s11 en varied 12 gap0.3	A	2	ok		[]	4.7
+fw	s11 en varied 12 gap0.3	B	2	ok		[]	4.3
+fw	s11 en varied 12 gap0.3	BT	2	ok		[]	4.4
+fw	s11 en varied 24 gap1.0	A	4	ok		[]	9.6
+fw	s11 en varied 24 gap1.0	B	4	ok		[]	9.0
+fw	s11 en varied 24 gap1.0	BT	4	ok		[]	9.5
+fw	s11 en varied 6 60dB	A	1	ok		[]	2.7
+fw	s11 en varied 6 60dB	B	1	ok		[]	2.3
+fw	s11 en varied 6 60dB	BT	1	ok		[]	2.3
+fw	s11 zh varied 12 gap1.5	A	2	ok		[]	5.3
+fw	s11 zh varied 12 gap1.5	B	2	ok		[]	5.1
+fw	s11 zh varied 12 gap1.5	BT	2	ok		[]	5.4
+fw	s11 zh varied 12 gap0.3	A	2	ok		[]	5.0
+fw	s11 zh varied 12 gap0.3	B	2	ok		[]	5.1
+fw	s11 zh varied 12 gap0.3	BT	2	ok		[]	4.9
+fw	s11 gap 12 s mid	A	1	ok		[]	1.7
+fw	s11 gap 12 s mid	B	1	ok		[]	1.6
+fw	s11 gap 12 s mid	BT	1	ok		[]	1.8
+fw	s11 lead 30 s	A	1	ok		[]	1.5
+fw	s11 lead 30 s	B	1	ok		[]	1.5
+fw	s11 lead 30 s	BT	1	ok		[]	1.4
+fw	s12 en varied 12 gap1.5	A	2	ok		[]	4.9
+fw	s12 en varied 12 gap1.5	B	2	ok		[]	4.6
+fw	s12 en varied 12 gap1.5	BT	2	ok		[]	4.5
+fw	s12 en varied 12 gap0.3	A	2	ok		[]	4.5
+fw	s12 en varied 12 gap0.3	B	2	ok		[]	4.5
+fw	s12 en varied 12 gap0.3	BT	2	ok		[]	4.5
+fw	s12 en varied 24 gap1.0	A	4	ok		[]	8.8
+fw	s12 en varied 24 gap1.0	B	4	ok		[]	8.8
+fw	s12 en varied 24 gap1.0	BT	4	ok		[]	8.9
+fw	s12 en varied 6 60dB	A	1	ok		[]	2.3
+fw	s12 en varied 6 60dB	B	1	ok		[]	2.3
+fw	s12 en varied 6 60dB	BT	1	ok		[]	2.2
+fw	s12 zh varied 12 gap1.5	A	2	ok		[]	4.6
+fw	s12 zh varied 12 gap1.5	B	2	ok		[]	4.0
+fw	s12 zh varied 12 gap1.5	BT	2	ok		[]	4.1
+fw	s12 zh varied 12 gap0.3	A	2	ok		[]	3.8
+fw	s12 zh varied 12 gap0.3	B	2	ok		[]	4.0
+fw	s12 zh varied 12 gap0.3	BT	2	ok		[]	3.9
+fw	s12 gap 12 s mid	A	1	ok		[]	1.3
+fw	s12 gap 12 s mid	B	1	ok		[]	1.3
+fw	s12 gap 12 s mid	BT	1	ok		[]	1.3
+fw	s12 lead 30 s	A	1	ok		[]	1.2
+fw	s12 lead 30 s	B	1	ok		[]	1.2
+fw	s12 lead 30 s	BT	1	ok		[]	1.3
+fw	s13 en varied 12 gap1.5	A	2	ok		[]	3.7
+fw	s13 en varied 12 gap1.5	B	2	ok		[]	3.7
+fw	s13 en varied 12 gap1.5	BT	2	ok		[]	3.9
+fw	s13 en varied 12 gap0.3	A	2	ok		[]	3.6
+fw	s13 en varied 12 gap0.3	B	2	ok		[]	3.7
+fw	s13 en varied 12 gap0.3	BT	2	ok		[]	4.2
+fw	s13 en varied 24 gap1.0	A	4	FAIL	insert:twillraintomorrowafternoonpleaseb | delete:theweatherreportsaysitwillraintom	[]	9.6
+fw	s13 en varied 24 gap1.0	B	4	FAIL	insert:twillraintomorrowafternoonpleaseb | delete:theweatherreportsaysitwillraintom	[]	8.7
+fw	s13 en varied 24 gap1.0	BT	4	FAIL	insert:twillraintomorrowafternoonpleaseb | delete:theweatherreportsaysitwillraintom	[]	8.9
+fw	s13 en varied 6 60dB	A	1	ok		[]	1.8
+fw	s13 en varied 6 60dB	B	1	ok		[]	1.8
+fw	s13 en varied 6 60dB	BT	1	ok		[]	1.9
+fw	s13 zh varied 12 gap1.5	A	2	ok		[]	4.3
+fw	s13 zh varied 12 gap1.5	B	2	ok		[]	4.7
+fw	s13 zh varied 12 gap1.5	BT	2	ok		[]	5.3
+fw	s13 zh varied 12 gap0.3	A	2	ok		[]	5.4
+fw	s13 zh varied 12 gap0.3	B	2	ok		[]	5.4
+fw	s13 zh varied 12 gap0.3	BT	2	ok		[]	6.6
+fw	s13 gap 12 s mid	A	1	ok		[]	2.1
+fw	s13 gap 12 s mid	B	1	ok		[]	1.9
+fw	s13 gap 12 s mid	BT	1	ok		[]	2.2
+fw	s13 lead 30 s	A	1	ok		[]	2.0
+fw	s13 lead 30 s	B	1	ok		[]	1.5
+fw	s13 lead 30 s	BT	1	ok		[]	1.5
+fw	s14 en varied 12 gap1.5	A	2	ok		[]	5.9
+fw	s14 en varied 12 gap1.5	B	2	ok		[]	3.7
+fw	s14 en varied 12 gap1.5	BT	2	ok		[]	4.2
+fw	s14 en varied 12 gap0.3	A	2	ok		[]	4.2
+fw	s14 en varied 12 gap0.3	B	2	ok		[]	5.2
+fw	s14 en varied 12 gap0.3	BT	2	ok		[]	5.3
+fw	s14 en varied 24 gap1.0	A	4	ok		[]	13.1
+fw	s14 en varied 24 gap1.0	B	4	ok		[]	10.8
+fw	s14 en varied 24 gap1.0	BT	4	ok		[]	8.5
+fw	s14 en varied 6 60dB	A	1	ok		[]	2.1
+fw	s14 en varied 6 60dB	B	1	ok		[]	2.0
+fw	s14 en varied 6 60dB	BT	1	ok		[]	2.0
+fw	s14 zh varied 12 gap1.5	A	2	ok		[]	4.9
+fw	s14 zh varied 12 gap1.5	B	2	ok		[]	5.2
+fw	s14 zh varied 12 gap1.5	BT	2	ok		[]	4.5
+fw	s14 zh varied 12 gap0.3	A	2	ok		[]	4.2
+fw	s14 zh varied 12 gap0.3	B	2	ok		[]	4.5
+fw	s14 zh varied 12 gap0.3	BT	2	ok		[]	4.3
+fw	s14 gap 12 s mid	A	1	ok		[]	1.4
+fw	s14 gap 12 s mid	B	1	ok		[]	1.4
+fw	s14 gap 12 s mid	BT	1	ok		[]	1.4
+fw	s14 lead 30 s	A	1	ok		[]	1.2
+fw	s14 lead 30 s	B	1	ok		[]	1.2
+fw	s14 lead 30 s	BT	1	ok		[]	1.2
+fw	s15 en varied 12 gap1.5	A	2	ok		[]	3.7
+fw	s15 en varied 12 gap1.5	B	2	ok		[]	3.8
+fw	s15 en varied 12 gap1.5	BT	2	ok		[]	3.7
+fw	s15 en varied 12 gap0.3	A	2	ok		[]	3.7
+fw	s15 en varied 12 gap0.3	B	2	ok		[]	3.8
+fw	s15 en varied 12 gap0.3	BT	2	ok		[]	3.6
+fw	s15 en varied 24 gap1.0	A	4	ok		[]	7.5
+fw	s15 en varied 24 gap1.0	B	4	ok		[]	7.5
+fw	s15 en varied 24 gap1.0	BT	4	ok		[]	7.9
+fw	s15 en varied 6 60dB	A	1	ok		[]	2.1
+fw	s15 en varied 6 60dB	B	1	ok		[]	2.0
+fw	s15 en varied 6 60dB	BT	1	ok		[]	2.1
+fw	s15 zh varied 12 gap1.5	A	2	ok		[]	4.3
+fw	s15 zh varied 12 gap1.5	B	2	ok		[]	4.4
+fw	s15 zh varied 12 gap1.5	BT	2	ok		[]	4.9
+fw	s15 zh varied 12 gap0.3	A	2	ok		[]	3.8
+fw	s15 zh varied 12 gap0.3	B	2	ok		[]	3.9
+fw	s15 zh varied 12 gap0.3	BT	2	ok		[]	3.9
+fw	s15 gap 12 s mid	A	1	ok		[]	1.4
+fw	s15 gap 12 s mid	B	1	ok		[]	1.3
+fw	s15 gap 12 s mid	BT	1	ok		[]	1.3
+fw	s15 lead 30 s	A	1	ok		[]	1.2
+fw	s15 lead 30 s	B	1	ok		[]	1.2
+fw	s15 lead 30 s	BT	1	ok		[]	1.2
+fw	s16 en varied 12 gap1.5	A	2	ok		[]	4.0
+fw	s16 en varied 12 gap1.5	B	2	ok		[]	4.2
+fw	s16 en varied 12 gap1.5	BT	2	ok		[]	4.9
+fw	s16 en varied 12 gap0.3	A	2	ok		[]	3.9
+fw	s16 en varied 12 gap0.3	B	2	ok		[]	3.9
+fw	s16 en varied 12 gap0.3	BT	2	ok		[]	4.1
+fw	s16 en varied 24 gap1.0	A	4	ok		[]	8.9
+fw	s16 en varied 24 gap1.0	B	4	ok		[]	10.6
+fw	s16 en varied 24 gap1.0	BT	4	ok		[]	9.8
+fw	s16 en varied 6 60dB	A	1	ok		[]	2.3
+fw	s16 en varied 6 60dB	B	1	ok		[]	2.2
+fw	s16 en varied 6 60dB	BT	1	ok		[]	2.0
+fw	s16 zh varied 12 gap1.5	A	2	ok		[]	4.6
+fw	s16 zh varied 12 gap1.5	B	2	ok		[]	5.7
+fw	s16 zh varied 12 gap1.5	BT	2	ok		[]	5.5
+fw	s16 zh varied 12 gap0.3	A	2	ok		[]	5.2
+fw	s16 zh varied 12 gap0.3	B	2	ok		[]	4.8
+fw	s16 zh varied 12 gap0.3	BT	2	ok		[]	4.2
+fw	s16 gap 12 s mid	A	1	ok		[]	1.5
+fw	s16 gap 12 s mid	B	1	ok		[]	1.5
+fw	s16 gap 12 s mid	BT	1	ok		[]	1.5
+fw	s16 lead 30 s	A	1	ok		[]	1.4
+fw	s16 lead 30 s	B	1	ok		[]	1.3
+fw	s16 lead 30 s	BT	1	ok		[]	1.3
+fw	s21 en varied 12 gap1.5	A	2	ok		[]	4.5
+fw	s21 en varied 12 gap1.5	B	2	ok		[]	4.2
+fw	s21 en varied 12 gap1.5	BT	2	ok		[]	4.3
+fw	s21 en varied 12 gap0.3	A	2	ok		[]	4.4
+fw	s21 en varied 12 gap0.3	B	2	ok		[]	4.0
+fw	s21 en varied 12 gap0.3	BT	2	ok		[]	4.8
+fw	s21 en varied 24 gap1.0	A	4	ok		[]	9.7
+fw	s21 en varied 24 gap1.0	B	4	ok		[]	8.3
+fw	s21 en varied 24 gap1.0	BT	4	ok		[]	8.6
+fw	s21 en varied 6 60dB	A	1	ok		[]	2.6
+fw	s21 en varied 6 60dB	B	1	FAIL	insert:yesterdaysmeeting	[]	2.8
+fw	s21 en varied 6 60dB	BT	1	ok		[('yesterdaysmeeting', '.')]	2.7
+fw	s21 zh varied 12 gap1.5	A	2	ok		[]	6.2
+fw	s21 zh varied 12 gap1.5	B	2	ok		[]	4.6
+fw	s21 zh varied 12 gap1.5	BT	2	ok		[]	7.9
+fw	s21 zh varied 12 gap0.3	A	2	ok		[]	6.1
+fw	s21 zh varied 12 gap0.3	B	2	ok		[]	6.3
+fw	s21 zh varied 12 gap0.3	BT	2	ok		[]	9.6
+fw	s21 gap 12 s mid	A	1	ok		[]	2.5
+fw	s21 gap 12 s mid	B	1	ok		[]	2.5
+fw	s21 gap 12 s mid	BT	1	ok		[]	2.4
+fw	s21 lead 30 s	A	1	ok		[]	2.0
+fw	s21 lead 30 s	B	1	ok		[]	1.6
+fw	s21 lead 30 s	BT	1	ok		[]	1.8

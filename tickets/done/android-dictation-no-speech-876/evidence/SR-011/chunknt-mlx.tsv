@@ -1,0 +1,259 @@
+backend	clip	decode	chunks	result	diff	secs
+mlx	speech yes.wav 60dB p0.0s	chunk	1	ok		0.7
+mlx	speech yes.wav 60dB p0.0s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 60dB p0.3s	chunk	1	ok		0.1
+mlx	speech yes.wav 60dB p0.3s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 60dB p0.5s	chunk	1	ok		0.2
+mlx	speech yes.wav 60dB p0.5s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 60dB p2.0s	chunk	1	ok		0.2
+mlx	speech yes.wav 60dB p2.0s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 65dB p0.0s	chunk	1	ok		0.2
+mlx	speech yes.wav 65dB p0.0s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 65dB p0.3s	chunk	1	ok		0.1
+mlx	speech yes.wav 65dB p0.3s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 65dB p0.5s	chunk	1	ok		0.1
+mlx	speech yes.wav 65dB p0.5s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 65dB p2.0s	chunk	1	ok		0.2
+mlx	speech yes.wav 65dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech yes.wav 70dB p0.0s	chunk	1	ok		0.2
+mlx	speech yes.wav 70dB p0.0s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 70dB p0.3s	chunk	1	ok		0.2
+mlx	speech yes.wav 70dB p0.3s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 70dB p0.5s	chunk	1	ok		0.2
+mlx	speech yes.wav 70dB p0.5s	chunk_nt	1	ok		0.1
+mlx	speech yes.wav 70dB p2.0s	chunk	1	ok		0.2
+mlx	speech yes.wav 70dB p2.0s	chunk_nt	1	ok		0.1
+mlx	speech no.wav 60dB p0.0s	chunk	1	ok		0.2
+mlx	speech no.wav 60dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 60dB p0.3s	chunk	1	ok		0.2
+mlx	speech no.wav 60dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 60dB p0.5s	chunk	1	ok		0.3
+mlx	speech no.wav 60dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 60dB p2.0s	chunk	1	ok		0.2
+mlx	speech no.wav 60dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 65dB p0.0s	chunk	1	ok		0.3
+mlx	speech no.wav 65dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 65dB p0.3s	chunk	1	ok		0.2
+mlx	speech no.wav 65dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 65dB p0.5s	chunk	1	ok		0.3
+mlx	speech no.wav 65dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 65dB p2.0s	chunk	1	ok		0.2
+mlx	speech no.wav 65dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 70dB p0.0s	chunk	1	ok		0.2
+mlx	speech no.wav 70dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 70dB p0.3s	chunk	1	ok		0.3
+mlx	speech no.wav 70dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 70dB p0.5s	chunk	1	ok		0.2
+mlx	speech no.wav 70dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech no.wav 70dB p2.0s	chunk	1	ok		0.2
+mlx	speech no.wav 70dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 60dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 60dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 60dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 60dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 60dB p0.5s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 60dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 60dB p2.0s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 60dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 65dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 65dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 65dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 65dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 65dB p0.5s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 65dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 65dB p2.0s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 65dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 70dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 70dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 70dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 70dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 70dB p0.5s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 70dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhhao.wav 70dB p2.0s	chunk	1	ok		0.2
+mlx	speech zhhao.wav 70dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 60dB p0.0s	chunk	1	ok		0.3
+mlx	speech zhshi.wav 60dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 60dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 60dB p0.3s	chunk_nt	1	ok		0.3
+mlx	speech zhshi.wav 60dB p0.5s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 60dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 60dB p2.0s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 60dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 65dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 65dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 65dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 65dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 65dB p0.5s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 65dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 65dB p2.0s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 65dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 70dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 70dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 70dB p0.3s	chunk	1	ok		0.3
+mlx	speech zhshi.wav 70dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 70dB p0.5s	chunk	1	ok		0.3
+mlx	speech zhshi.wav 70dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhshi.wav 70dB p2.0s	chunk	1	ok		0.2
+mlx	speech zhshi.wav 70dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 60dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhdui.wav 60dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 60dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhdui.wav 60dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 60dB p0.5s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 60dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 60dB p2.0s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 60dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 65dB p0.0s	chunk	1	ok		0.2
+mlx	speech zhdui.wav 65dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 65dB p0.3s	chunk	1	ok		0.2
+mlx	speech zhdui.wav 65dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 65dB p0.5s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 65dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 65dB p2.0s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 65dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 70dB p0.0s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 70dB p0.0s	chunk_nt	1	ok		0.3
+mlx	speech zhdui.wav 70dB p0.3s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 70dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 70dB p0.5s	chunk	1	ok		0.2
+mlx	speech zhdui.wav 70dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech zhdui.wav 70dB p2.0s	chunk	1	ok		0.3
+mlx	speech zhdui.wav 70dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech speech.wav 60dB p0.0s	chunk	1	ok		0.3
+mlx	speech speech.wav 60dB p0.0s	chunk_nt	1	ok		0.5
+mlx	speech speech.wav 60dB p0.3s	chunk	1	ok		0.4
+mlx	speech speech.wav 60dB p0.3s	chunk_nt	1	ok		0.3
+mlx	speech speech.wav 60dB p0.5s	chunk	1	ok		0.3
+mlx	speech speech.wav 60dB p0.5s	chunk_nt	1	ok		0.4
+mlx	speech speech.wav 60dB p2.0s	chunk	1	ok		0.3
+mlx	speech speech.wav 60dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech speech.wav 65dB p0.0s	chunk	1	ok		0.4
+mlx	speech speech.wav 65dB p0.0s	chunk_nt	1	ok		0.3
+mlx	speech speech.wav 65dB p0.3s	chunk	1	ok		0.3
+mlx	speech speech.wav 65dB p0.3s	chunk_nt	1	ok		0.3
+mlx	speech speech.wav 65dB p0.5s	chunk	1	ok		0.3
+mlx	speech speech.wav 65dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech speech.wav 65dB p2.0s	chunk	1	ok		0.3
+mlx	speech speech.wav 65dB p2.0s	chunk_nt	1	ok		0.3
+mlx	speech speech.wav 70dB p0.0s	chunk	1	ok		0.2
+mlx	speech speech.wav 70dB p0.0s	chunk_nt	1	ok		0.2
+mlx	speech speech.wav 70dB p0.3s	chunk	1	ok		0.3
+mlx	speech speech.wav 70dB p0.3s	chunk_nt	1	ok		0.2
+mlx	speech speech.wav 70dB p0.5s	chunk	1	ok		0.2
+mlx	speech speech.wav 70dB p0.5s	chunk_nt	1	ok		0.2
+mlx	speech speech.wav 70dB p2.0s	chunk	1	ok		0.3
+mlx	speech speech.wav 70dB p2.0s	chunk_nt	1	ok		0.2
+mlx	speech zh.wav 60dB p0.0s	chunk	1	ok		0.3
+mlx	speech zh.wav 60dB p0.0s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 60dB p0.3s	chunk	1	ok		0.3
+mlx	speech zh.wav 60dB p0.3s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 60dB p0.5s	chunk	1	ok		0.3
+mlx	speech zh.wav 60dB p0.5s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 60dB p2.0s	chunk	1	ok		0.3
+mlx	speech zh.wav 60dB p2.0s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 65dB p0.0s	chunk	1	ok		0.3
+mlx	speech zh.wav 65dB p0.0s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 65dB p0.3s	chunk	1	ok		0.3
+mlx	speech zh.wav 65dB p0.3s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 65dB p0.5s	chunk	1	ok		0.3
+mlx	speech zh.wav 65dB p0.5s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 65dB p2.0s	chunk	1	ok		0.3
+mlx	speech zh.wav 65dB p2.0s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 70dB p0.0s	chunk	1	ok		0.3
+mlx	speech zh.wav 70dB p0.0s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 70dB p0.3s	chunk	1	ok		0.3
+mlx	speech zh.wav 70dB p0.3s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 70dB p0.5s	chunk	1	ok		0.3
+mlx	speech zh.wav 70dB p0.5s	chunk_nt	1	ok		0.3
+mlx	speech zh.wav 70dB p2.0s	chunk	1	ok		0.4
+mlx	speech zh.wav 70dB p2.0s	chunk_nt	1	ok		0.3
+mlx	noise white s5 2s	chunk	0	ok		0.0
+mlx	noise white s5 2s	chunk_nt	0	ok		0.0
+mlx	noise white s5 7s	chunk	0	ok		0.0
+mlx	noise white s5 7s	chunk_nt	0	ok		0.0
+mlx	noise white s5 12s	chunk	0	ok		0.0
+mlx	noise white s5 12s	chunk_nt	0	ok		0.0
+mlx	noise white s20 2s	chunk	0	ok		0.0
+mlx	noise white s20 2s	chunk_nt	0	ok		0.0
+mlx	noise white s20 7s	chunk	0	ok		0.0
+mlx	noise white s20 7s	chunk_nt	0	ok		0.0
+mlx	noise white s20 12s	chunk	0	ok		0.0
+mlx	noise white s20 12s	chunk_nt	0	ok		0.0
+mlx	noise white s60 2s	chunk	0	ok		0.0
+mlx	noise white s60 2s	chunk_nt	0	ok		0.0
+mlx	noise white s60 7s	chunk	0	ok		0.0
+mlx	noise white s60 7s	chunk_nt	0	ok		0.0
+mlx	noise white s60 12s	chunk	0	ok		0.0
+mlx	noise white s60 12s	chunk_nt	0	ok		0.0
+mlx	noise white s150 2s	chunk	0	ok		0.0
+mlx	noise white s150 2s	chunk_nt	0	ok		0.0
+mlx	noise white s150 7s	chunk	0	ok		0.0
+mlx	noise white s150 7s	chunk_nt	0	ok		0.0
+mlx	noise white s150 12s	chunk	0	ok		0.0
+mlx	noise white s150 12s	chunk_nt	0	ok		0.0
+mlx	noise brown s20 7s	chunk	0	ok		0.0
+mlx	noise brown s20 7s	chunk_nt	0	ok		0.0
+mlx	noise brown s100 7s	chunk	0	ok		0.0
+mlx	noise brown s100 7s	chunk_nt	0	ok		0.0
+mlx	noise hum50 7s	chunk	0	ok		0.0
+mlx	noise hum50 7s	chunk_nt	0	ok		0.0
+mlx	noise bumps 7s	chunk	0	ok		0.0
+mlx	noise bumps 7s	chunk_nt	0	ok		0.0
+mlx	noise zeros 5s	chunk	0	ok		0.0
+mlx	noise zeros 5s	chunk_nt	0	ok		0.0
+mlx	noise bump300ms 5s	chunk	0	ok		0.0
+mlx	noise bump300ms 5s	chunk_nt	0	ok		0.0
+mlx	noise breath 5s	chunk	0	ok		0.0
+mlx	noise breath 5s	chunk_nt	0	ok		0.0
+mlx	long end 65dB	chunk	1	ok		0.3
+mlx	long end 65dB	chunk_nt	1	ok		0.3
+mlx	long body 65dB	chunk	2	n/a	insert:pleasesendthefinaltexttotheoperat	2.7
+mlx	long body 65dB	chunk_nt	2	n/a	insert:pleasesendthefinaltexttotheoperat	5.1
+mlx	s11 en varied 12 gap1.5	chunk	2	ok		1.2
+mlx	s11 en varied 12 gap1.5	chunk_nt	2	ok		1.0
+mlx	s11 en varied 12 gap0.3	chunk	2	ok		1.0
+mlx	s11 en varied 12 gap0.3	chunk_nt	2	ok		0.9
+mlx	s11 en varied 24 gap1.0	chunk	4	ok		2.2
+mlx	s11 en varied 24 gap1.0	chunk_nt	4	ok		2.1
+mlx	s11 en varied 6 60dB	chunk	1	ok		0.6
+mlx	s11 en varied 6 60dB	chunk_nt	1	ok		0.5
+mlx	s11 zh varied 12 gap1.5	chunk	2	FAIL	replace:事 | replace:事	1.3
+mlx	s11 zh varied 12 gap1.5	chunk_nt	2	FAIL	replace:事 | replace:事	1.0
+mlx	s11 zh varied 12 gap0.3	chunk	2	FAIL	replace:事 | replace:事	1.2
+mlx	s11 zh varied 12 gap0.3	chunk_nt	2	FAIL	replace:事 | replace:事	1.0
+mlx	s11 gap 12 s mid	chunk	1	ok		0.3
+mlx	s11 gap 12 s mid	chunk_nt	1	ok		0.3
+mlx	s11 lead 30 s	chunk	1	ok		0.3
+mlx	s11 lead 30 s	chunk_nt	1	ok		0.3
+mlx	s12 en varied 12 gap1.5	chunk	2	ok		1.2
+mlx	s12 en varied 12 gap1.5	chunk_nt	2	ok		0.9
+mlx	s12 en varied 12 gap0.3	chunk	2	ok		1.2
+mlx	s12 en varied 12 gap0.3	chunk_nt	2	ok		1.0
+mlx	s12 en varied 24 gap1.0	chunk	4	ok		2.1
+mlx	s12 en varied 24 gap1.0	chunk_nt	4	ok		1.9
+mlx	s12 en varied 6 60dB	chunk	1	ok		0.6
+mlx	s12 en varied 6 60dB	chunk_nt	1	ok		0.4
+mlx	s12 zh varied 12 gap1.5	chunk	2	FAIL	replace:事 | replace:事	1.3
+mlx	s12 zh varied 12 gap1.5	chunk_nt	2	FAIL	replace:事 | replace:事	1.2
+mlx	s12 zh varied 12 gap0.3	chunk	2	FAIL	replace:事 | replace:事	1.2
+mlx	s12 zh varied 12 gap0.3	chunk_nt	2	FAIL	replace:事 | replace:事 | replace:週 | replace:園 | replace:飯 | replace:麵條還 | replace:飯 | replace:週 | replace:記 | replace:戶 | replace:電話圖書館 | replace:點開門 | replace:點關門	1.1
+mlx	s12 gap 12 s mid	chunk	1	ok		0.4
+mlx	s12 gap 12 s mid	chunk_nt	1	ok		0.4
+mlx	s12 lead 30 s	chunk	1	ok		0.4
+mlx	s12 lead 30 s	chunk_nt	1	ok		0.3
+mlx	s13 en varied 12 gap1.5	chunk	2	ok		1.3
+mlx	s13 en varied 12 gap1.5	chunk_nt	2	ok		0.9
+mlx	s13 en varied 12 gap0.3	chunk	2	ok		1.1
+mlx	s13 en varied 12 gap0.3	chunk_nt	2	ok		1.0
+mlx	s13 en varied 24 gap1.0	chunk	4	ok		2.3
+mlx	s13 en varied 24 gap1.0	chunk_nt	4	ok		2.0
+mlx	s13 en varied 6 60dB	chunk	1	ok		0.7
+mlx	s13 en varied 6 60dB	chunk_nt	1	ok		0.5
+mlx	s13 zh varied 12 gap1.5	chunk	2	FAIL	replace:事 | replace:事	1.4
+mlx	s13 zh varied 12 gap1.5	chunk_nt	2	FAIL	replace:事 | replace:事	1.0
+mlx	s13 zh varied 12 gap0.3	chunk	2	FAIL	replace:事 | replace:事	1.1
+mlx	s13 zh varied 12 gap0.3	chunk_nt	2	FAIL	replace:事 | replace:事 | replace:週 | replace:園 | replace:飯 | replace:麵條還 | replace:飯 | replace:週 | replace:記 | replace:戶 | replace:電話圖書館 | replace:點開門 | replace:點關門	1.1
+mlx	s13 gap 12 s mid	chunk	1	ok		0.3
+mlx	s13 gap 12 s mid	chunk_nt	1	ok		0.3
+mlx	s13 lead 30 s	chunk	1	ok		0.3
+mlx	s13 lead 30 s	chunk_nt	1	ok		0.3

@@ -1,0 +1,32 @@
+IMP-11 2026-12-17 Darwin 25.5.0 arm64 324fd8b652
+fresh clone; env -i; python -B -m unittest discover -s tests -v (three interpreters, then dependencies in ticket fw env)
+Python 3.9.6
+Ran 30 tests in 7.833s
+OK (skipped=1)
+Python 3.11.15
+Ran 30 tests in 4.885s
+OK (skipped=1)
+Python 3.14.2
+Ran 30 tests in 5.608s
+OK (skipped=1)
+Python 3.11.15
+Ran 30 tests in 4.928s
+OK
+Additional self-check 324fd8b652: final padding alone must not extend an already closed interval; python3.11 -B -m unittest discover -s tests -p test_speech_activity.py -k test_padding_window
+FAIL: test_padding_window_cannot_reopen_a_finished_span (test_speech_activity.SpanTests.test_padding_window_cannot_reopen_a_finished_span)
+AssertionError: Tuples differ: (0, 41472) != (0, 6912)
+FAILED (failures=1)
+IMP-11 2026-12-17 Darwin 25.5.0 arm64 8a9fe08437
+fresh clone; env -i; python -B -m unittest discover -s tests -v (three interpreters, then dependencies in ticket fw env)
+Python 3.9.6
+Ran 31 tests in 7.923s
+OK (skipped=1)
+Python 3.11.15
+Ran 31 tests in 5.015s
+OK (skipped=1)
+Python 3.14.2
+Ran 31 tests in 5.454s
+OK (skipped=1)
+Python 3.11.15
+Ran 31 tests in 5.222s
+OK

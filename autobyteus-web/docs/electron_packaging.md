@@ -1461,7 +1461,7 @@ platform validation responsibility rather than an inferred pass.
   for phones connected to that node, not this desktop's microphone.
 - In Settings → Extensions, Install downloads the package without a model. The owner chooses:
   - **Built-in**: prepare the local transcription server and model (up to 1.8 GB once). The extension pins
-    runtime 0.4.0 from `AutoByteus/autobyteus-voice-runtime` and checks the bundle against the manifest.
+    a runtime version from `AutoByteus/autobyteus-voice-runtime` and checks the bundle against the manifest.
     The listener is local unless the owner enables sharing. Sharing requires a key, even locally.
   - **Other server**: send recordings to the configured endpoint instead. This also works on Linux ARM64,
     which has no Built-in option. A failure never switches the destination.

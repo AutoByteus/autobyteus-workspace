@@ -1,0 +1,19 @@
+IMP-06 2026-12-17 Darwin 25.5.0 arm64 b9577b6ed5
+JDK 17, SDK 35; autobyteus-android; ./gradlew --offline --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest --tests org.autobyteus.mobile.voice.*
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+
+BUILD SUCCESSFUL in 24s
+24 actionable tasks: 24 executed
+<testsuite name="org.autobyteus.mobile.voice.VoiceRecorderTest" tests="7" skipped="0" failures="0" errors="0" time="0.057">
+  <testcase name="halfASecondOfStartupZerosFinishesNormally" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.008"/>
+  <testcase name="oneNonzeroSampleAfterOneSecondOfZerosFinishesNormally" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.004"/>
+  <testcase name="tenMinutesOfZerosInterruptAtTheLimitWithoutStop" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.025"/>
+  <testcase name="stopIncludesTheLastBlockAndReleasesInputBeforeDelivering" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.013"/>
+  <testcase name="oneSecondOfZerosInterruptsOnStop" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.002"/>
+  <testcase name="cancellingDuringASilentTakeReleasesInputWithoutAReply" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.003"/>
+  <testcase name="readErrorInterruptsAndDiscardsAnAlreadyStartedTake" classname="org.autobyteus.mobile.voice.VoiceRecorderTest" time="0.002"/>
+<testsuite name="org.autobyteus.mobile.voice.VoiceWavTest" tests="3" skipped="0" failures="0" errors="0" time="0.024">
+  <testcase name="headerAndPcmAreLittleEndianMono16k" classname="org.autobyteus.mobile.voice.VoiceWavTest" time="0.002"/>
+  <testcase name="countsOnlyAppendedSamplesAndRemembersEitherNonzeroByte" classname="org.autobyteus.mobile.voice.VoiceWavTest" time="0.002"/>
+  <testcase name="capsAtTenMinutesEvenAcrossTheLastBlock" classname="org.autobyteus.mobile.voice.VoiceWavTest" time="0.02"/>

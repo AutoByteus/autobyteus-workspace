@@ -1,0 +1,15 @@
+324fd8b652
+IMP-14 2026-12-17 Darwin 25.5.0 arm64; extracted darwin-arm64; probe MLX venv and weights copied, onnxruntime removed from copy; env -i temp HOME HF_HUB_OFFLINE=1 PIP_NO_INDEX=1 PIP_FIND_LINKS=temp wheel; bin/voice-input-worker prepare --lock-file; serve; serve-http
+guarded prepare from empty stamp and missing onnxruntime: added from isolated wheel, requirements sha256 written, weights inode/size/mtime unchanged
+launcher serve: ready, synthetic file succeeded, nonempty result and noSpeech=false, stamp mtime unchanged
+launcher serve-http: listening on loopback, stdin EOF exited cleanly, stamp and weights unchanged
+8a9fe08437
+IMP-14 2026-12-17 Darwin 25.5.0 arm64; repeat same checks after overlay with final darwin-arm64 archive, again removing onnxruntime from copy and starting with empty stamp
+guarded prepare from empty stamp and missing onnxruntime: added from isolated wheel, requirements sha256 written, weights inode/size/mtime unchanged
+launcher serve: ready, synthetic file succeeded, nonempty result and noSpeech=false, stamp mtime unchanged
+launcher serve-http: listening on loopback, stdin EOF exited cleanly, stamp and weights unchanged
+IMP-14 2026-12-17 Darwin 25.5.0 arm64 8a9fe08437
+First install, same final archive. env -i temporary HOME, pip public dependencies, HF_HUB_OFFLINE=1; new extraction, no .venv, launch serve with existing probe model and one synthetic WAV. Also serve directly with real FW CPU venv.
+faster-whisper ready, synthetic file succeeded, nonempty result and noSpeech=false, process exit 0. Seconds 3.2
+mlx ready, synthetic file succeeded, nonempty result and noSpeech=false, process exit 0. Seconds 95.5
+Fresh .venv created, stamp matches requirements sha256

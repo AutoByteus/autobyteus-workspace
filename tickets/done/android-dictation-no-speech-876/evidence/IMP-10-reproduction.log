@@ -1,0 +1,18 @@
+IMP-10 2026-12-17 Darwin 25.5.0 arm64 3750c05654
+Offline, isolated env -i; SR-008 sweep2 fixture prelude + Backend.load, warm tone, transcribe_pcm16, unload; indices 36,40,44,48,84,100,103. Python 3.11. Before replacement.
+mlx fixture_index 36 match False nonempty False
+mlx fixture_index 40 match False nonempty False
+mlx fixture_index 44 match False nonempty False
+mlx fixture_index 48 match False nonempty False
+mlx fixture_index 84 match True nonempty False
+mlx fixture_index 100 match True nonempty False
+mlx fixture_index 103 match False nonempty True
+correct 2 of 7
+fw fixture_index 36 match False nonempty False
+fw fixture_index 40 match False nonempty False
+fw fixture_index 44 match False nonempty False
+fw fixture_index 48 match False nonempty False
+fw fixture_index 84 match True nonempty False
+fw fixture_index 100 match True nonempty False
+fw fixture_index 103 match False nonempty True
+correct 2 of 7

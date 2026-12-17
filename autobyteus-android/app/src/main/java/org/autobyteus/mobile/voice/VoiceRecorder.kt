@@ -8,9 +8,14 @@ import java.util.Base64
 internal class VoiceWav {
     private val data = ByteBuffer.allocate(44 + RATE * 2 * 600).order(ByteOrder.LITTLE_ENDIAN).apply { position(44) }
     val full get() = !data.hasRemaining()
+    val samples get() = (data.position() - 44) / 2
+    var sounded = false
+        private set
 
     fun append(chunk: ByteArray, count: Int) {
-        data.put(chunk, 0, minOf(count, data.remaining()))
+        val size = minOf(count, data.remaining())
+        data.put(chunk, 0, size)
+        if (!sounded) sounded = (0 until size).any { chunk[it].toInt() != 0 }
     }
 
     fun bytes(): ByteBuffer {
@@ -44,7 +49,10 @@ internal class VoiceWav {
  * The coordinator checks the attempt again on main before any reply, including a cancel during encoding.
  */
 internal class VoiceRecorder(private val input: VoiceAudioInput) {
-    companion object { const val BLOCK_BYTES = VoiceWav.RATE * 2 / 50 } // 20 ms, PCM16
+    companion object {
+        const val BLOCK_BYTES = VoiceWav.RATE * 2 / 50 // 20 ms, PCM16
+        private const val SILENT_TAKE_SAMPLES = VoiceWav.RATE // one second
+    }
     enum class Failure { MICROPHONE_UNAVAILABLE, INTERRUPTED }
 
     @Volatile private var finishing = false
@@ -74,7 +82,10 @@ internal class VoiceRecorder(private val input: VoiceAudioInput) {
                 } finally {
                     input.stop()
                 }
-                if (!cancelled) onFinished(wav.base64(), wav.full)
+                if (cancelled) return@Thread
+                // Android can silence a competing capture without returning a read error.
+                if (!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES) onFailure(Failure.INTERRUPTED)
+                else onFinished(wav.base64(), wav.full)
             } catch (_: RuntimeException) {
                 if (!cancelled) onFailure(failure)
             }

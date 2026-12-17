@@ -1,0 +1,18 @@
+IMP-07 2026-12-17 Darwin 25.5.0 arm64 e3818c1168
+Initial W phone test + 4 neighbors; pnpm -C autobyteus-web test:nuxt stores/__tests__/extensions/phoneDictation.spec.ts stores/__tests__/extensions/voiceInputStore.spec.ts utils/remoteAccess/__tests__/remote-access/shellBridge.spec.ts components/voiceInput/__tests__/VoiceTargetStatus.spec.ts components/common/__tests__/ToastContainer.spec.ts --run --maxWorkers=1 --reporter=verbose
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > ends an interrupted take once and allows a retry: stop pending 108ms
+ × stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > ends an interrupted take once and allows a retry: 10-minute limit 5013ms
+ FAIL  stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > ends an interrupted take once and allows a retry: 10-minute limit
+Error: Test timed out in 5000ms.
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 72 passed (73)
+Harness: after a limit there is no stop post. The old start post still matched; require a fresh post before replying.
+
+IMP-07 2026-12-17 Darwin 25.5.0 arm64 2e5da038b6
+After helper correction b7a9e1bca7 (2e5da038b6 docs only); identical command (Node v22.23.1)
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > ends an interrupted take once and allows a retry: stop pending 108ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > ends an interrupted take once and allows a retry: 10-minute limit 112ms
+ ✓ stores/__tests__/extensions/phoneDictation.spec.ts > phone dictation > transcribes at the limit and reports silence 116ms
+ Test Files  5 passed (5)
+      Tests  73 passed (73)
+   Duration  14.69s (transform 4.05s, setup 11.17s, collect 230ms, tests 1.56s, environment 660ms, prepare 418ms)

@@ -1,6 +1,6 @@
 /**
  * Provider real-release check (opt-in): Voice Input installed through a signed catalog by the real Extension Manager, with
- * the real package, the real voice runtime 0.4.0 download and its speech model after explicit selection, then dictation through the node's
+ * the real package, the real voice runtime download and its speech model after explicit selection, then dictation through the node's
  * dictation route behind the real node access gate: English, Chinese and silence at the desktop's 48 kHz with an owner
  * credential, and (autobyteus-848 Step 1 gate) English at the phone apps' 16 kHz with a phone credential, after the
  * phone reads `available`. Also the page route: the packaged page is served with the sandbox CSP.
@@ -19,6 +19,7 @@ import { createServer } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import fastify from "fastify";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -129,8 +130,11 @@ describe.skipIf(!enabled)("Voice Input real release", () => {
     await availability(false);
     expect((await action("setProvider", { kind: "built-in" }, phone)).statusCode).toBe(403);
     expect((await action("setProvider", { kind: "built-in" })).statusCode).toBe(200);
+    const part = path.join(root, "server-data", "extensions", "voice-input", "package", "server", "index.mjs");
+    const { VERSION: runtimeVersion } = await import(pathToFileURL(part).href);
+    expect(runtimeVersion).toMatch(/^\d+\.\d+\.\d+$/);
     expect(await waitForProvider(25 * 60_000)).toMatchObject({
-      status: { state: "ready" }, builtIn: { prepared: { runtimeVersion: "0.4.0" } },
+      status: { state: "ready" }, builtIn: { prepared: { runtimeVersion } },
     });
 
     const page = await app.inject({ method: "GET", url: "/rest/extensions/voice-input/ui/index.html", headers: { ...owner, host: "127.0.0.1:29695" } });

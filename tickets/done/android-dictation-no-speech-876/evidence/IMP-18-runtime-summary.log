@@ -1,0 +1,14 @@
+IMP-18 2026-12-17 Darwin 25.5.0 arm64 d58bb5e560
+fresh clone; env -i temporary HOME; python -B -m unittest discover -s tests -v (three interpreters, then dependencies in ticket fw env)
+Python 3.9.6
+Ran 37 tests in 9.332s
+OK (skipped=1)
+Python 3.11.15
+Ran 37 tests in 5.084s
+OK (skipped=1)
+Python 3.14.2
+Ran 37 tests in 5.559s
+OK (skipped=1)
+Python 3.11.15
+Ran 37 tests in 4.881s
+OK

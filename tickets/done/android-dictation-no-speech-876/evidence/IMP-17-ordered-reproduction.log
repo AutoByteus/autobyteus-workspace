@@ -1,0 +1,8 @@
+IMP-17 2026-12-17 Darwin 25.5.0 arm64 8a9fe08437
+env -i temporary HOME, Python 3.11 -IB HF_HUB_OFFLINE=1; direct Backend.load/warm_up/transcribe_pcm16/unload. SR-010/long2.py fixture prelude cases 0,1. Compare complete normalized expected vs actual. No contents recorded.
+backend index decodes expected_chars actual_chars ordered_match raw_join_match boundaries spaced_boundaries
+mlx 0 1 544 565 False True 0 0
+mlx 1 1 544 536 False True 0 0
+backend index decodes expected_chars actual_chars ordered_match raw_join_match boundaries spaced_boundaries
+fw 0 1 544 565 False True 0 0
+fw 1 1 544 544 True True 0 0
