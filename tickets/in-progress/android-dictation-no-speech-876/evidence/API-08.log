@@ -14,3 +14,15 @@ ready paired-target via private IPv4; no local model
 owned workers after shutdown 0
 root removed true
 No tunnel, pairing exchange, local media capture or playback. Sound untouched (volume 0 muted). Both private nodes stopped. No test app installed or to remove. Wait for explicit retry approval.
+Second attempt, founder present: adb install -t debug and debugAndroidTest both Success. pm list instrumentation confirmed .probe876.test → .probe876, run-as on test app only. Xiaomi refused pm grant RECORD_AUDIO (shell permission denied); used ACTION_APPLICATION_DETAILS_SETTINGS on the suffixed test ID for user approval instead. No OS security change.
+beta loading
+beta ready-here
+verified candidate runtime modules 0.4.1
+alpha offered 2.0.2 notInstalled null
+alpha installed+enabled 2.0.2
+alpha ready-server
+ready paired-target via private IPv4; no local model
+pair created
+owned workers after shutdown 0
+root removed true
+DEC-001 option b per Solution Designer at end of remaining checks, 17 Dec 2026 19:28 CET: defer the actual microphone and acoustic path to the founder’s own use after release. Last check on the suffixed test ID: RECORD_AUDIO granted=false. No microphone start, instrumentation session, playback, recording or upload. Never opened the installed owner app. Temporary loopback mapping removed and reverse list verified; no credential pushed to phone. Removed only temporary test IDs, both adb uninstall calls Success, pm path absent for both org.autobyteus.mobile.probe876 and org.autobyteus.mobile.probe876.test. Owner versionName=1.5.18-beta.3 unchanged. Output volume 0 and muted true after (unchanged). Fresh node pair shut down; no worker remaining. API-08 Not Tested, not a physical pass.

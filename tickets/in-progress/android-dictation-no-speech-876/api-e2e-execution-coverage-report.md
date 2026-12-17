@@ -1,11 +1,11 @@
 # Execution coverage — autobyteus-876
-**Latest: API-REV-003, resumed on CRR-006. Blocked at physical setup (89.4%).** Medium / High, SR-011, ARCH-REV-006, IR-004. W 0342e097c2 with unchanged product code from e0304dedfc, X f3ae3460da, R 58e69f0848. No merge. Use the last CRR-006 blocks of API-03/04/05, earlier blocks where cited. API-08 is the only outstanding validation case before Delivery.
+**Latest: API-REV-003, resumed on CRR-006. Pass (96.1%), DEC-001 option b.** Medium / High, SR-011, ARCH-REV-006, IR-004. W 0342e097c2 with unchanged product code from e0304dedfc, X f3ae3460da, R 58e69f0848. No merge. Use the last CRR-006 blocks of API-03/04/05, earlier blocks where cited. API-08 physical microphone only: Accepted Unverified Risk, deferred to founder after release.
 
 ## API-REV-003 — Cases
 |ID|Checks|Status|Evidence|
 |---|---|---|---|
 |API-01/02|R d58bb5e560, W e0304dedfc, X f3ae3460da; implementation-handoff IR-003 IMP-17…20 and unchanged prior W/X gates|Pass|IMP-18-runtime-summary 37 with dependencies; IMP-19-detector 114/512 checks no mismatches, warm median 25.84 ms; IMP-20-ordered 4/4 spaced (Mac).|
-|API-08 preflight|DEC-001 physical Xiaomi SDK 37|Not Tested|API-08.log. Founder authorized playback with temporary moderate speaker level and restoration. First suffixed APK install returned INSTALL_FAILED_USER_RESTRICTED (canceled). Both IDs absent; original beta unchanged. No recording, no sound change. Retry needs live approval of both USB prompts.|
+|API-08|DEC-001 physical Xiaomi SDK 37|Not Tested|API-08.log. First install canceled; both suffixed APKs installed on authorized retry. Android required on-device microphone approval; absent at final check. No bypass or capture. Removed temporary tunnel and APKs, verified absence and owner beta unchanged.|
 |API-03|API-03-recipe.md API-REV-003. Mac arm64 real server via fresh bundle.|Pass|API-03.log last REGRESSION 1 failed 0; TOTAL 67 failed 0. Ordered comparison and spacing on all six long/gapped takes.|
 |API-04|API-03-recipe.md API-REV-003. DEC-003 hosted Linux x64 50106522045|Pass|API-04.log TOTAL 67 failed 0; verification of run/ref cleanup. Both API-03/04 long results provisional pending SR-011.|
 |API-05|Current signed X 2.0.2 with R 0.4.1 on two isolated W nodes. API-05.log; git archive X and R pins for fixture inputs.|Pass|beta ready-here with both runtime modules equal to R; alpha ready-server on beta’s private interface with key, no local model. Update with absent ONNX, venv repair and model retention reused from API-REV-002: installer and bootstrap unchanged.|
@@ -23,7 +23,7 @@
 |---|---|---|
 |001 / 001|Proven with model variation noted|API-03/04 CRR-006 42/42 required short and sentence cases on each, 7/7 ordered English long or gapped cases each. First checked the SR-011 restart (IMP-21 561/544) and F-876-03 (565/544): both now 544/544 and 112/112 spaced. See alignment below. QR-002 IMP-19 warm median 25.84 ms per 10 s; no detector changes.|
 |002 / 002|Proven for candidate|API-03/04 CRR-006 original 69-case blocks, CASE lines; all 19 non-speech cases on each returned empty, including zeros, white noise at all 12 level/duration combinations, brown, hum, handling and breath. No inference about ambient conversations.|
-|003 / 001,005|Emulator proven. Hardware pending DEC-001.|API-05/06 real paired WebView. Chinese 1.038 s and 5.044 s, English 7.519 s and retry all match normalized expected words once, draft prefix retained. API-REV-002 Update plus fresh signed installs; CRR-006 rechecks the changed recognition boundary via API-07c, not a second emulator capture.|
+|003 / 001,005|Emulator proven. Physical only: Accepted Unverified Risk (DEC-001 option b).|API-05/06 real paired WebView. Chinese 1.038 s and 5.044 s, English 7.519 s and retry all match normalized expected words once, draft prefix retained. API-REV-002 Update plus fresh signed installs; CRR-006 rechecks the changed recognition boundary via API-07c, not a second emulator capture. See API-08: user approval was still absent after both installs; real microphone behavior depends on Xiaomi audio capture, not proven by a PCM seam. Delivery: founder checks after release.|
 |004 / 003|Proven by reuse|Unchanged W, same C-3 wire. API-REV-002 API-06.log and IMP-06/07/09: both exact-zero interruptions without upload, normal finish at 15,999 zeros and with a non-zero at 16,001, next take succeeds.|
 |005 / 004|Proven|API-05.log only metadata line: 2 models, 4 transcribed, 1 no-speech; exactly five durations corresponding to the five uploads. QR-001 validated exact field set, no credentials or media/text in request log.|
 |006 / 002,005|Proven|API-06.log 2 s noise completed with one upload, no-speech notice and no draft change; immediate short retry added the expected words once.|
@@ -35,22 +35,26 @@
 - The flagged supplementary 51.97 s Mandarin check compared characters to each current standalone reading. It was not a lost sentence. Confirmed both restart stimuli match the designer's PCM byte for byte. Replayed **only** the Mandarin case against both six-sentence references at source and CDD level. Script folding (traditional/simplified) removed most differences. Relative to the CDD comparison, the same character differs in each occurrence of sentence 1 (offsets 11/84) and sentence 6 (60/133). Only the former differs relative to source-level readings. **One substitution per affected isolated sentence**, listed as model accuracy under SR-011. The long output matched the independently recorded SR-011/chunk2.py ZHS model reference exactly, 146/146, preserving 12 punctuation marks and zero spaces. No insertion, loss, reordering or extra repetition. Not a claim that the model heard every word in the source script correctly. The diagnostic success does not replace the first-run status. See investigation, API-03-recipe.md and the COMPARE/SCRIPT rows of both logs.
 - The detector, Android capture, desktop rendering, settings and update path did not change since the first checkpoint. API-07c checks what did change on real client requests. No claim about mixed-language takes (FU-003), acoustic sensitivity, uninterrupted speech forced cuts, or true repetition beginning precisely at a restarted window.
 
-## Confidence and decision — API-REV-003, second checkpoint
-**Blocked, not a release recommendation.** Broader validation required: deterministic policies cannot prove actual word recovery or on-device capture. The packaged sweeps and signed caller journeys are complete. AC-003 physical capture is **Not Proven** pending explicit USB install retry confirmation. No hardware risk accepted by API/E2E. Scores are validation assurance, not population accuracy.
+## Confidence and decision — API-REV-003 final
+**Pass. Broader validation Required and completed for the agreed scope.** Deterministic tests cannot prove actual word recovery, signed installation, or delivery into a draft. Selected both packaged inference servers, real signed test-node Update and activation, two-node pairing and Android WebView, browser Test and phone/owner uploads. The measurements now establish ordered output, no-speech controls and draft recovery instead of inferring them from mocked segments. Scores reflect assurance, not population accuracy.
 
-|Category|After repository %|Checkpoint %|Basis and next proof|
+**DEC-001 physical exception.** At 19:28 CET on 17 Dec 2026 the Solution Designer directed option b if permission was absent when the other checks finished. It was still absent. The founder’s actual microphone and room are excluded from scoring, not counted as passed. Delivery should ask the founder to check short, five-second and seven-plus-second dictation and a retry after silence on his phone after release. If hardware delivers digital zeros, the interruption safeguard will not restore speech. No actual user audio was collected.
+
+|Category|After repository %|Final %|Basis and remaining limit|
 |---|---:|---:|---|
-|Requirement/AC|70|75|Server and emulator scope proven; the physical part of AC-003 still needs the agreed isolated test.|
+|Requirement/AC|70|95|All retained scenarios directly exercised. Isolated Mandarin variation reported, no claim of general recognition accuracy.|
 |Directness|80|98|Shipped server, SHA-verified modules and Android native route. Staged PCM replaces hardware on emulator only.|
-|Integration|70|96|Signed install to private-IP shared service and paired WebView. Both N-2 formats checked on final R. Production catalog and rollout remain Delivery's.|
-|Environment|75|75|Real Mac, hosted Linux and Android 15 emulator; cannot infer Xiaomi microphone behavior.|
-|Failure/lifecycle|80|97|Exact-zero interruptions, no-speech retry, refusal and recovery, both repeat regressions corrected. True repeats at decoder restarts remain a risk.|
-|User surfaces|75|90|Draft and actual desktop Test verified; repeat on the suffixed real-phone build.|
-|Durable coverage|90|95|IR-004 seek and chunk tests, dynamic runtime probes, ordered recipe and diagnostics. Actual model checks are gated, not a routine CI claim.|
+|Integration|70|96|Real signed Update, private-IP shared service and paired WebView. Both N-2 formats checked on final R. Publication stays with Delivery.|
+|Environment|75|96|Real arm64 Mac, hosted x64 Linux, isolated Android 15 and actual worker packages. Synthetic controlled speech, not a population survey.|
+|Failure/lifecycle|80|97|Zero interruptions, no-speech retry, refusal and recovery, both repeat regressions corrected. True repeats at decoder restarts remain a risk.|
+|User surfaces|75|96|Draft and actual desktop Test verified; no claim about unchanged iOS native capture or unsupported mixed-language takes.|
+|Durable coverage|90|95|IR-004 seek and chunk tests, dynamic runtime probes, ordered recipe and diagnostics. Actual model checks are gated, not routine CI.|
 
-540/7 = 77.1% after repository checks; 626/7 = **89.4%** at checkpoint. No new durable test edit. Earlier W probes remain due for proportional test review on successful completion.
+540/7 = 77.1% after repository checks; 673/7 = **96.1%** final. No merge, release or deployment. Reviewed route task_size=Medium, architectural_risk=High. **Proportional test-code review requested** of the two cumulative W probe changes (no removals or additions):
+- autobyteus-server-ts/tests/real-release/voice-input-extension.real-release.test.ts
+- autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs
 
-**Cleanup and resume:** API-04 remote runs and temporary branch deleted with checks after each pair of deletions. Removed detached worktree, AVD, test servers, private pairing links, browser, test models/venvs and temporary probe. Restored prior W web dist, parked generated build outputs, synthetic fixtures and unused test APKs in the private ticket scratch directory; no active service. API-08.log records safety and prerequisites. Resume the physical case only with confirmed install retry and quiet setup, or an explicit alternative evidence decision. No changes to the founder’s phone, sound settings, or personal applications.
+**Cleanup:** API-04 remote runs and temporary branch deleted with checks after each pair of deletions. Removed detached worktree, AVD, test servers, pairing links, browser, test models/venvs, temporary probes, generated test outputs, credentials, synthesized samples and private scratch root. Restored prior W web dist. No active service. API-08.log records both uninstalls, unchanged beta 1.5.18-beta.3 and unchanged muted output 0. No personal data accessed.
 
 ## Historical evidence — API-REV-002 and earlier
 **Latest: API-REV-002, Fail (86.6%), F-876-03, AC-001.** Prior short-answer and late-speech failures resolved. Medium / High, CRR-003, SR-009, IR-002. No base merge. W 97c7e1f7f7, X f3ae3460da, R 8a9fe08437. 17 Dec 2026 Mac arm64 Node 22.23.1 / Python 3.11 and DEC-003 Linux x64; isolated test roots and synthetic audio only. Evidence under evidence/, use the last API-REV-002 sections in cumulative files. Historical API-REV-001 below is superseded except as explicitly reused.

@@ -87,3 +87,8 @@
 |19:01:47|API-08|Started|–|DEC-001 confirmed via Solution Designer. Mac internal speakers volume 0 muted; restore after. Side-by-side app only. Fresh 58e69f0848 signed nodes.|
 |19:02:40|API-08|Checkpoint|–|First USB install refused INSTALL_FAILED_USER_RESTRICTED (canceled); waiting for explicit confirmation before retry. No capture.|
 |19:06:29|API-08|Checkpoint|Not Tested|Node readiness verified then stopped. USB approval pending, no recording, sound unchanged. Test IDs absent. Restored W prior outputs.|
+|19:22:03|API-08|Started|–|Founder explicitly approved USB retry. Same guarded transport and side-by-side APKs.|
+|19:22:37|API-08|Checkpoint|–|Both USB installs succeeded. Correct instrumentation target. Xiaomi denies shell runtime permission grant. Opened only test app settings for explicit owner approval.|
+|19:28:25|API-08|Checkpoint|–|DEC-001 SD decision: await permission through final checks; if not granted by then uninstall and defer device portion to founder after release.|
+|19:28:53|API-08|Completed|Not Tested|Android permission absent at final check. Option b per SD. Uninstalled both temporary APKs, verified absent; owner beta unchanged, no sound change, no capture. Mapping removed, no workers.|
+|19:29:44|API-REV-003|Completed|Pass|96.1%, DEC-001 option b: physical only deferred by SD. All test artifacts outside ticket removed, no services active. Proportional review requested.|

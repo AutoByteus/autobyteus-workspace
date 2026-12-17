@@ -5,7 +5,7 @@
 |---|---|---|---|---|
 |API-REV-001|Code Reviewer, code-review-report.md CRR-001|ARCH-REV-002, IR-001, SR-004…007|N/A|Fail, 72.1%|
 |API-REV-002|Code Reviewer, code-review-report.md CRR-003|ARCH-REV-004, IR-002, SR-008/009|Fail, 72.1%|Fail, 86.6%|
-|API-REV-003|Code Reviewer CRR-005 then CRR-006|ARCH-REV-005/006, IR-003/004, SR-010/011|Fail, 86.6%|Blocked at physical setup, 84.0% → 89.4%|
+|API-REV-003|Code Reviewer CRR-005 then CRR-006|ARCH-REV-005/006, IR-003/004, SR-010/011|Fail, 86.6%|Pass 96.1% after 84.0% and 89.4% checkpoints; DEC-001 option b|
 
 ## API-REV-001 — actual speech vs segment rule
 
@@ -39,3 +39,8 @@
 - W 0342e097c2, R 58e69f0848, X f3ae3460da. No base merge or new durable test edits. Medium / High. Reused IMP-19 and IMP-21…23. CR-876-01 Low for documentation sync.
 - API-03/04 full original matrix and targeted Mandarin diagnostic; new recipe sections under SR-011. Both exact restart and F-876-03 corrected (112 ordered words each, both platforms); all 19/19 controls on each empty. Initial supplementary Mandarin flag is isolated character variation in standalone readings; see execution report for offsets, independent reference and residual. No tuning. Unchanged Update, WebView and caller controls reused; API-05/07c checks both 16/48 kHz multi-window callers via the new signed runtime.
 - Blocked at 89.4% pending API-08 only. Safety decision remains with Solution Designer and founder. No final result handoff at checkpoint. AC-008 stays with Delivery.
+
+### Final disposition — API-REV-003
+
+- **Pass 96.1%**, task_size=Medium, architectural_risk=High. API-08 Not Tested: installed both temporary packages on approved retry; Xiaomi restricted microphone permission to an on-device action. No grant by the end of other checks. Per the Solution Designer’s 19:28 CET decision, AC-003 physical portion is Accepted Unverified Risk (DEC-001 option b), founder to check upon first use after release. Neither test package, device tunnel, active service, temporary build nor scratch data remains. No owner app changes, recording or sound setting change.
+- F-876-01/02 resolved and F-876-03 remains resolved on final candidate. SR-011 separate restart regression resolved. Mandarin differing isolated characters recorded under model accuracy. All changed intersections complete per execution report. No new durable test changes since API-REV-001. Request proportional Code Reviewer test review of the two W probes in that entry. No release performed. AC-008, CR-876-01 documentation sentence and READMEs remain Delivery work.
