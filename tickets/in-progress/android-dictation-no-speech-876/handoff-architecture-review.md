@@ -119,3 +119,4 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
   - the chunk boundary rule (a forced cut inside speech with no 100 ms pause);
   - the language and join rule across chunks;
   - that the tests and R `DESIGN.md` rows say enough.
+- **Sent:** 2026-12-17 to `/architecture_reviewer` (run architecture_reviewer_1ac68040fe614b05b08ff5c51a313119), at 1719fcea49.
