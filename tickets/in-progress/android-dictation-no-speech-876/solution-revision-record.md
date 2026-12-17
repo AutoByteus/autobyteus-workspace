@@ -186,3 +186,4 @@
   - The spec fixes L-007 and L-008 and aligns with the round-5 fixes already in R `d58bb5e` (L-004 language wording; L-005 split tests on score sequences; R DESIGN.md `:60`, `:79`).
   - The implementation engineer is informed directly. This tightens the trim only (it can trim less, never more), and the measured takes are unaffected: the only trim that fired began at a word start.
 
+- **DEC-001 playback window (2026-12-17):** the founder confirmed: "Let me just plug in my phone again ... you can whatever testing can be done. Yeah no worries. Can do all kinds of testing." The phone is reconnected. API/E2E may unmute the Mac for playback and restore it afterwards (it was output 0, muted). Sent to API/E2E.
