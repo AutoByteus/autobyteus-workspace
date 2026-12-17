@@ -1,5 +1,69 @@
 # Code Review Report — autobyteus-876 (Android dictation "No speech detected")
 
+## Latest Round: API/E2E Failure-Origin Review (CRR-004)
+
+- Review Entry Point: `API/E2E Failure-Origin Review`
+- Current Code Review Revision ID: `CRR-004`
+- Current Review Round: 4
+- Review Scope: `N/A` (failure-origin; the CRR-003 implementation review below is context and is not rescored)
+- Trigger: `/api_e2e_engineer` API-REV-002 Fail (86.6%)
+- Reports reviewed:
+  - `api-e2e-execution-coverage-report.md` (§Failure-origin review required — F-876-03);
+  - `api-e2e-revision-record.md` (API-REV-002);
+  - `evidence/API-03-recipe.md`.
+- Failing Case: **F-876-03**, API-03 (MLX) and API-04 (Linux faster-whisper, DEC-003 50081528662), AC-001 / REQ-001. The case is the SR-008 varied take: six sentences said twice, 65 dB, 50.82 s.
+- Exact Commands / Execution Mode:
+  - the packaged 0.4.1 `serve-http`, real multipart C-3, auto language;
+  - observer `runtime/.venv/bin/python -B <check>/varied.py <backend> runtime`, through the shipped `Backend` (API-03b, API-04b; DEC-003 50082191377).
+- Failure Evidence:
+  - `evidence/API-03.log:151,155-159` and `evidence/API-04.log:157,163-166`: `wrong (expectedLen=544 gotLen=565)`;
+  - segments `[(47,1.69,0),(42,1.69,47),(48,1.69,89),(46,1.69,137),(45,1.69,183),(44,1.69,228),(47,1.69,0),(63,1.454,26),(48,1.454,89),…]`;
+  - `edit insert … source of extra 26 immediate duplicate True`, identical on both backends.
+- Everything else passed: 45/46 speech and 19/19 non-speech on each platform; F-876-01/02 are resolved; AC-002–007 passed, including the real prepared-node Update and the Android → shared Mac route.
+- Code under test: R `8a9fe08437`, X `f3ae3460da`, W `97c7e1f7f7`. The same code CRR-003 passed; no product change since.
+- Task size / risk: Medium / High (unchanged)
+
+### The failing scenario represents approved behavior
+
+- SR-008 put this exact take into AC-001: "varied sentences; a 12 s pause mid-take" (`requirements-doc.md:13`). REQ-005 asks that long takes get their correct outcome.
+- A 50 s dictation is a Supported Normal Scenario (UC-001, UC-004).
+- The outcome is invented text in the draft: 21 normalized characters of sentence 7 are repeated at the start of sentence 8. REQ-001/REQ-002 forbid words that were not spoken.
+- The harness compares normalized text in order, with the probe's own normalization. The test is valid.
+
+### Where the extra text comes from
+
+- **It is the decoder's own output, and the filter keeps it correctly.** The 8th raw segment is 63 characters, starting at source offset 26 (the last 21 characters of sentence 7), where sentence 8 alone is 42. Its `compression_ratio` is 1.454, under 2.4, so `spoken_text` keeps it exactly as the design says.
+- **The duplication sits at the model's 30 s window boundary.** The compression value changes from 1.69 to 1.454 at the same segment on both backends. That is consistent with whisper's long-form seek re-hearing the tail of the first window. Both libraries hold the same model, so the same output on MLX and on faster-whisper points to the model and its windowing, not to either adapter.
+- **The code implements the design's chain exactly.** CRR-003 verified it against `evidence/SR-008/pipeline.py`:
+  - the Silero span;
+  - 1 s of zeros on each side;
+  - `condition_on_previous_text=False`;
+  - faster-whisper `beam_size=1`;
+  - only `compression_ratio > 2.4` dropped.
+- **The detector did not cause it.** The span covers the whole take (one region, the pauses are 1.5 s). No samples are cut or repeated before decoding; `np.pad` only adds zeros at the ends.
+- **The design's evidence could not have caught it.** `evidence/SR-008/long.py` checked `text.count(sentence) >= expected` for each whole sentence (`all-occurrences`). That check passes when text is added. The recorded `long-mlx.txt` and `long-fw.txt` ("body 12 sentences … all-occurrences True") were therefore never evidence of correct output. The same check returns True on today's reply ([2,2,2,2,2,2]). The design's claim "the whole chain is correct on both backends … 50 s of 12 sentences" (design §Architecture Investigation Evidence, SR-008 `pipeline.py`/`long.py` row) rests on that check.
+
+### Classification
+
+- **F-876-03: Design Impact**, owned by the Solution Designer.
+  - The approved chain produces a duplicated phrase at the model's window boundary on both backends. The design's long-take evidence used a check that cannot detect added text.
+  - Deciding how long takes are decoded is the design's job: recognition strategy, window and segment handling, and conditioning. So is how legitimately repeated speech is kept.
+  - Not an implementation defect: the code is the design's chain.
+  - Not a test problem: the real packaged server, an AC-001 clip, and an in-order comparison.
+  - Not environment: identical on two platforms and two libraries.
+- **Not established: whether the base runtime (0.4.0) produced the same duplication on this clip.** 0.4.0 has MLX with its default `condition_on_previous_text=True`, faster-whisper with `vad_filter`, and no margins. Whatever the answer, the failure keeps an in-scope AC from passing, so it is this ticket's work (ticket-scope). The comparison would tell the Solution Designer whether this ticket's decode changes cause it: `condition_on_previous_text=False` on MLX, and the span plus margins.
+- **Review gap:** none in source review. CRR-003 checked that the code reproduces the reference chain, which holds. The duplication is an empirical property of the model's windowing, which the design assigned to validation. For the record: the weakness of `long.py`'s check was visible in that file. It belongs to the design's evidence, which architecture review owns, not to implementation source.
+- **No new code-review finding; no score change.** No implementation work until the Solution Designer revises the design. No threshold or parameter tuning without a measured sweep. Any new long-take evidence must compare the full ordered text, not occurrence counts.
+
+### Routing
+
+- Recommended recipient: `/solution_designer` (Design Impact).
+- After the revision come implementation, source review, then API/E2E. API/E2E reruns F-876-03 first, then the affected AC-001/002 cases on both platforms and the client intersections.
+
+---
+
+## Implementation Review (CRR-003, context for the round above)
+
 ## Review Round Meta
 
 - Review Entry Point: `Implementation Review`
@@ -244,8 +308,13 @@ My own runs:
 
 ## Latest Authoritative Result
 
-- Review Decision: **Pass** (CRR-003, Full Re-Audit of IR-002)
-- Score: 10.0/10; every category 10
-- Findings: none
-- Recommended Recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
-- Notes: no release authorized by this review (AC-008 is Delivery's under DEC-002).
+- Review Decision: **Fail** (CRR-004, failure-origin); the origin is Design Impact
+- Review Entry Point: API/E2E Failure-Origin Review
+- Supported Product Scenario Gate: Pass. The 50 s varied take is in AC-001 (SR-008); a long dictation is a Supported Normal Scenario.
+- Material-Premise Gate: Fail for the design premise "the chain is correct on 50 s of 12 sentences". `long.py`'s occurrence check cannot detect added text.
+- Score: not rescored. CRR-003's 10.0/10 stands for the code as written; no implementation finding.
+- Failure Origin: Design Impact (F-876-03)
+- Recommended Recipient: `/solution_designer`
+- Notes:
+  - Keep AC-002 (19/19) and the now-passing F-876-01/02 cases through any revision.
+  - No release authorized.

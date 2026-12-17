@@ -7,6 +7,7 @@
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Pass (10.0/10) | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-03, API-04) | Pass | Fail: Design Impact | None (F-876-01, F-876-02 are API/E2E's) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Full Re-Audit) / IR-002 handoff | Fail: Design Impact (CRR-002) | Pass (10.0/10) | None |
+| CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 Fail (API-03, API-04 varied take) | Pass (CRR-003) | Fail: Design Impact | None (F-876-03 is API/E2E's) |
 
 ## Revision Entries
 
@@ -103,3 +104,32 @@ None. CRR-001 and CRR-002 had no code-review findings. CRR-002's Design Impact w
 - Remaining risks or uncertainty:
   - API/E2E's real-model sweeps (Mac MLX, Linux faster-whisper), the prepared-node Update and the emulator route;
   - Delivery's README sync (C-01, C-08) and AC-008.
+
+### CRR-004 — Failure-origin review of API-REV-002: Design Impact
+
+- Canonical review report updated: `code-review-report.md` (new "Latest Round" section and Latest Authoritative Result; CRR-003 kept below as context)
+- Review entry point and round: API/E2E Failure-Origin Review, round 4
+- Review scope: `N/A` (failure-origin)
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (W `543be31f59`); F-876-03 (API-03/API-04, varied 50.82 s take, 565 vs 544 normalized characters)
+- Relevant solution revision IDs: SR-008, SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-004
+- Relevant implementation revision IDs: IR-002 (unchanged)
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-003)
+- Current authoritative result: Fail; the failure origin is Design Impact (Solution Designer)
+- What changed in the review result and why:
+  - Both decoders repeat the last 21 characters of sentence 7 at the start of sentence 8, at the model's 30 s window boundary (raw segment 63 characters from source offset 26, `compression_ratio` 1.454).
+  - The approved filter keeps it. The code is the design's chain.
+  - The design's long-take evidence (`evidence/SR-008/long.py`) used an "at least as often" sentence count that cannot detect added text, and it returns True on the failing reply.
+  - Not detectable in source review.
+- Supported product scenario / material-premise basis changes: the design premise "correct on 50 s of 12 sentences" no longer holds.
+
+#### Prior Finding Resolution
+
+None. CRR-003 had no findings. F-876-01/02 (CRR-002) are confirmed resolved by API-REV-002.
+
+- New or remaining finding IDs: None (code review)
+- Material score or classification changes: classification Design Impact; no rescoring
+- Recommended recipient: `/solution_designer`
+- Remaining risks or uncertainty: whether runtime 0.4.0 also duplicates on this clip is not measured. MLX now sets `condition_on_previous_text=False`, and the span plus margins shift the window boundaries.
