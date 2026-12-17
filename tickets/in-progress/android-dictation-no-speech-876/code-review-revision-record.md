@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CRR-001 | `code-review-report.md` | Implementation Review, round 1 / IR-001 handoff | N/A | Pass (10.0/10) | None |
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-03, API-04) | Pass | Fail: Design Impact | None (F-876-01, F-876-02 are API/E2E's) |
+| CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Full Re-Audit) / IR-002 handoff | Fail: Design Impact (CRR-002) | Pass (10.0/10) | None |
 
 ## Revision Entries
 
@@ -70,3 +71,35 @@ None. CRR-001 had no findings.
 - Material score or classification changes: classification Design Impact; no source rescoring
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: whether any per-segment threshold can separate unpadded short Chinese answers from noise while keeping AC-002. Two misses are model-raw, so the recognition strategy itself may need revision.
+
+### CRR-003 — IR-002 full re-audit: Pass
+
+- Canonical review report updated: `code-review-report.md` (rewritten for the latest result; CRR-001/002 are summarized under Earlier Rounds)
+- Review entry point and round: Implementation Review, round 3
+- Review scope: `Full Re-Audit`. IR-002 adds an owner on DS-001 (`SpeechActivity`), replaces the rule in `Backend`, changes DS-005 (`install` → `prepare`) and DS-006 (hash stamp under `.venv.lock`), and spreads to the launchers, the build and both requirements files.
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (W `9a8b5713ad`); rework of F-876-01/02
+- Relevant solution revision IDs: SR-006 to SR-009
+- Relevant architecture-review revision IDs: ARCH-REV-003, ARCH-REV-004
+- Relevant implementation revision IDs: IR-002 (R `324fd8b652`, `8a9fe08437`; X `f3ae3460da`)
+- Relevant API/E2E revision IDs: API-REV-001 (the failure this rework answers)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, Design Impact (CRR-002)
+- Current authoritative result: Pass, 10.0/10
+- What changed in the review result and why:
+  - The code implements SR-009. Silero VAD v6 span → 1 s margins → model → `compression_ratio ≤ 2.4`, one rule in `Backend` for both backends.
+  - The detector is a faithful adaptation of faster-whisper 1.2.1, traced by hand and confirmed 105/105 (IMP-13).
+  - The venv refresh is owned by `bootstrap` alone.
+  - `install` prepares before publishing and can be stopped.
+  - The `ast` graph adds only the planned edges.
+- Supported product scenario / material-premise basis changes: S-1 now includes unpadded short answers and long leading pauses (SR-008). S-6 (node stop during an Update install, 770 MP-1) was added as an explicit edge.
+
+#### Prior Finding Resolution
+
+None. CRR-001 and CRR-002 had no code-review findings. CRR-002's Design Impact was resolved upstream by SR-008/SR-009 and is implemented here.
+
+- New or remaining finding IDs: None. Candidates C-01 to C-14 were rejected or closed, with reasons in the report.
+- Material score or classification changes: Pass, 10 in every category
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - API/E2E's real-model sweeps (Mac MLX, Linux faster-whisper), the prepared-node Update and the emulator route;
+  - Delivery's README sync (C-01, C-08) and AC-008.
