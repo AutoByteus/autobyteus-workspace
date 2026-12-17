@@ -8,6 +8,7 @@
 | CRR-002 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-001 Fail (API-03, API-04) | Pass | Fail: Design Impact | None (F-876-01, F-876-02 are API/E2E's) |
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Full Re-Audit) / IR-002 handoff | Fail: Design Impact (CRR-002) | Pass (10.0/10) | None |
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 Fail (API-03, API-04 varied take) | Pass (CRR-003) | Fail: Design Impact | None (F-876-03 is API/E2E's) |
+| CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit) / IR-003 handoff | Fail: Design Impact (CRR-004) | Pass (10.0/10) | None |
 
 ## Revision Entries
 
@@ -133,3 +134,38 @@ None. CRR-003 had no findings. F-876-01/02 (CRR-002) are confirmed resolved by A
 - Material score or classification changes: classification Design Impact; no rescoring
 - Recommended recipient: `/solution_designer`
 - Remaining risks or uncertainty: whether runtime 0.4.0 also duplicates on this clip is not measured. MLX now sets `condition_on_previous_text=False`, and the span plus margins shift the window boundaries.
+
+### CRR-005 — IR-003 full re-audit: Pass
+
+- Canonical review report updated: `code-review-report.md` (rewritten for the latest result; earlier rounds summarized)
+- Review entry point and round: Implementation Review, round 5
+- Review scope: `Full Re-Audit` of R. DS-001's core changed: `span` became `chunks`, with decoding per chunk and language selection. X and W are unchanged since CRR-003 and carried forward.
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (W `fcee551f8c`); rework of F-876-03
+- Relevant solution revision IDs: SR-010
+- Relevant architecture-review revision IDs: ARCH-REV-005 (L-004, L-005, L-006)
+- Relevant implementation revision IDs: IR-003 (R `d58bb5e560`)
+- Relevant API/E2E revision IDs: API-REV-002
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Fail, Design Impact (CRR-004)
+- Current authoritative result: Pass, 10.0/10
+- What changed in the review result and why:
+  - The cut is faster-whisper 1.2.1's `get_speech_timestamps` with `max_speech_duration_s` = 26: last dip over 98 ms, forced cut, fw padding, then grouping ≤ 26 s. Traced by hand and confirmed by IMP-19 (114/114, 512/512).
+  - Every chunk plus 2 × 1 s margins stays under 30 s.
+  - The chunks are decoded in order and joined by `spoken_text`. The language follows L-004.
+  - L-005 and L-006 are resolved in the code and in `DESIGN.md`.
+  - The ordered replay is 544/544 on both Mac backends (IMP-20).
+- Supported product scenario / material-premise basis changes:
+  - S-1 now requires the full ordered text (SR-010).
+  - S-7 (a forced cut with no pause) was added as a bounded explicit edge.
+  - The design's long-take evidence now compares the full ordered text (`long2.py`). This closes CRR-004's premise failure.
+
+#### Prior Finding Resolution
+
+None. CRR-003 and CRR-004 had no code-review findings. CRR-004's Design Impact (F-876-03) was resolved by SR-010 and is implemented here, pending API/E2E.
+
+- New or remaining finding IDs: None (C-15 to C-19 rejected, with reasons)
+- Material score or classification changes: Pass, 10 in every category
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer`
+- Remaining risks or uncertainty:
+  - API/E2E's full ordered AC-001 and AC-002 on Mac and Linux, raw boundary spacing, and the DEC-001 phone run;
+  - Delivery's AC-008 and README sync.
