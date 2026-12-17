@@ -34,12 +34,12 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictati
 
 ## The design
 
-- **Runtime 0.4.1** (from `release/0.4`):
+- **A runtime patch release** (from `release/0.4`; its version is set at release):
   - One no-speech rule, in `Backend`: audio under 0.15 s → empty; otherwise, segments with `no_speech_prob` > 0.65 or `compression_ratio` > 2.4 are dropped.
   - The RMS gate, `pcm_rms`, `is_probable_no_speech`, faster-whisper's `vad_filter` and the `warm_up` keyword are removed.
   - Log outcomes become `transcribed`, `no-speech` and `models`.
   - Requirements files are unchanged.
-- **Voice Input 2.0.2:** pins runtime 0.4.1.
+- **A Voice Input release:** pins the new runtime through its `VERSION`.
 - **Android:** `VoiceRecorder` reports a take of 1 s or more made only of exact zeros as `MICROPHONE_UNAVAILABLE`, and sends nothing.
 
 ## Please check especially

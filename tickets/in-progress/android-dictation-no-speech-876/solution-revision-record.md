@@ -89,3 +89,9 @@
 - **Review result:** ARCH-REV-002 Pass (10/10) on SR-004 (`design-review-report.md`). The reviewer sent the package to `/implementation_engineer`. Recorded only; no handoff from the Solution Designer.
 - **Test placement (2026-12-17, implementation engineer's question):** the AC-004 web test goes in `phoneDictation.spec.ts`, not `voiceInputStore.spec.ts`. Evidence only; no behavior change.
 - **Real-package probes (2026-12-17, implementation engineer's finding):** two gated W probes pin runtime `0.4.0`. They are added to the file mapping, to be updated by API/E2E with AC-007. No ticket-owned MLX model exists; implementation needs none, and the real-model runs belong to API/E2E. Evidence only.
+
+### SR-005: no hard-coded future versions
+
+- **Trigger:** the founder, 2026-12-17: "Never hard code the version in your requirement, they should be updated".
+- **Change:** design-spec names no future version; numbers are set at release from each RELEASE.md. Voice Input's `VERSION` is exported and is the one source; X tests and the two W real-package probes read it instead of literals.
+- **Requirements:** none named a version; unchanged. **Design impact:** tests only; the reviewed structure is unchanged. The implementation engineer is told.

@@ -35,7 +35,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 - **Task size:** Medium.
 - **Size rationale:**
   - **Three repositories.** In R, four runtime files and three test files. In X, the version pin and the Update path in `install`, with tests. In W, one Android file, its tests, and one web store test.
-  - **Two releases.** Runtime 0.4.1 and Voice Input 2.0.2; the Android change ships with the next AutoByteus release.
+  - **Two releases.** A runtime patch release and a Voice Input release; the Android change ships with the next AutoByteus release. Version numbers are decided at release (see Versions).
   - **No new owner, file or contract shape.**
 - **Architectural risk:** High.
 - **Risk rationale:**
@@ -59,7 +59,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | Library | mlx-whisper 0.4.3 `transcribe()` returns `segments` dicts with `no_speech_prob`, `compression_ratio`, `text`. faster-whisper's `Segment` has the same fields (`faster_whisper/transcribe.py`, `Segment` NamedTuple) | Both backends expose the two signals per segment | One shared function over (text, no_speech_prob, compression_ratio) | — |
 | Code | R `transcription_server.py:76-124` | `outcome` is set by `send_json`/`fail`. `GET /v1/models` and POST 200 both say `ok` | New outcomes `transcribed`, `no-speech` and `models` | — |
 | Code | X `index.mjs:199-202` | Voice Input passes request lines to `extension.log` unparsed; nothing reads `outcome` | The log values can change without an X code change | — |
-| Code | X `index.mjs:13`; `tests/voice-input.test.mjs:46,284,312` | Voice Input pins runtime `0.4.0` | Pin `0.4.1` | — |
+| Code | X `index.mjs:13`; `tests/voice-input.test.mjs:46,284,312` | Voice Input pins runtime `0.4.0`, and its tests repeat the literal | Set the new version in `VERSION` only; tests read it | — |
 | Code | W `VoiceRecorder.kt:7-40,52-78`; `VoiceRecordingCoordinator.kt:52-83` | `VoiceWav` buffers samples. `VoiceRecorder` reports `onFinished` or `onFailure`, and the coordinator maps `MICROPHONE_UNAVAILABLE` to `recordingFailed` (before start) and `INTERRUPTED` to `recordingEnded` (after start, `:77`) | Detect a silent take in `VoiceRecorder` and end it as `INTERRUPTED` | — |
 | Screenshot, 13:18 | investigation-notes | On the Mac node, during screen casting, the phone already reports "microphone unavailable" when it cannot open the microphone | The same code and text fit a silenced capture | — |
 | Code (AR-001) | X `index.mjs:409,482-491`; W `extension-manager.ts:467-482` | `install` keeps the old runtime on 2.0.x nodes. The server runs `install` from the staged package before the swap, and a throw keeps the old package | `install` overlays the runtime when the record's version differs | — |
@@ -107,7 +107,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 
 | UC ID | Status | Current Production Path / Lifecycle (Evidence) | Target Production Path / Lifecycle | Spine IDs |
 | --- | --- | --- | --- | --- |
-| UC-001 | Changed | Recorder → page → N-2 → Voice Input `send()` → server → service `silent()` → **empty** → "No speech detected" | The same up to the service → `Backend.transcribe_pcm16` → model → segment rule → text → the draft. On a node updated from 2.0.x, the Update installs runtime 0.4.1 first (DS-005) | DS-001, DS-005 |
+| UC-001 | Changed | Recorder → page → N-2 → Voice Input `send()` → server → service `silent()` → **empty** → "No speech detected" | The same up to the service → `Backend.transcribe_pcm16` → model → segment rule → text → the draft. On a node updated from 2.0.x, the Update installs the new runtime first (DS-005) | DS-001, DS-005 |
 | UC-002 | Passing through | As above; the gate answers empty | Model → segment rule drops every segment → empty → "No speech detected" | DS-001 |
 | UC-003 | Changed | An all-zero take is sent; the gate answers empty → "No speech detected" | `VoiceRecorder` sees a silent take → `onFailure(INTERRUPTED)` → `recordingEnded INTERRUPTED` → `shellVoiceCapture` rejects a pending finish and calls `onEnded` → `endDictation` → "Recording was interrupted, for example by a call. Nothing was sent."; nothing is sent | DS-003 |
 | UC-004 | Passing through | Takes are independent: one `Attempt` and one `VoiceRecorder` per take (W `VoiceRecordingCoordinator.kt`); the service is FIFO | Unchanged | DS-001, DS-003 |
@@ -170,8 +170,8 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | UC-005 | Status check | — | line `models` | Yes |
 | UC-005 | Refusals: 401, 413, 400, 503, 500 | — | Unchanged outcomes | Yes |
 | UC-003 | Silent take on the phone, stop pressed or at the limit | Samples | `recordingEnded INTERRUPTED`; nothing sent, so no line | Yes, including older node pages |
-| UC-001 | Update from 2.0.x with a 0.4.0 record | `installation.json` | Runtime files and a 0.4.1 record; `.venv` and `models/` kept | Yes |
-| UC-001 | Update when offline, or with no 0.4.1 asset | `installation.json` | Nothing; `install` throws and the old package stays | Yes |
+| UC-001 | Update from 2.0.x with an older runtime record | `installation.json` | Runtime files and a record at `VERSION`; `.venv` and `models/` kept | Yes |
+| UC-001 | Update when offline, or with no asset for `VERSION` | `installation.json` | Nothing; `install` throws and the old package stays | Yes |
 
 - **Checks run:** none needed. No stored data, and nothing parses `outcome` (X `index.mjs:202`, grep).
 - **Contract changes the validation caused:** none.
@@ -179,14 +179,14 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 ## Persisted Data / State Transition Decision
 
 - **Stored subject:** Voice Input's installed runtime: `runtime/` program files and `installation.json` `{runtimeVersion, backendKind, entrypoint, modelId}`, one per node. `.venv` and `models/` sit beside it.
-- **Change:** the program files change (0.4.0 → 0.4.1). The record's shape is unchanged; its `runtimeVersion` value changes.
+- **Change:** the program files change (installed 0.4.0 → the new `VERSION`). The record's shape is unchanged; its `runtimeVersion` value changes.
 - **Normal reader and writer:** `start` reads the record (X `:409`); `overlay` and `publish` write both (X `:123-135`).
 - **Required semantics:** a node runs the runtime its Voice Input pins.
 - **Decision:** Directly Usable, no migration of data. The installed program is refreshed at Update by `install` through the existing `overlay` and `publish`, the same step 853's 1.0 carry-over uses.
 - **Rationale:**
   - The requirements files are unchanged, so the venv and its bootstrap stamp stay valid (R DESIGN.md: "The stamp assumes identical requirements on overlay upgrades").
   - The model is untouched.
-  - A repeat is safe: `overlay` rewrites the same files, and once the record says 0.4.1 the next Update skips.
+  - A repeat is safe: `overlay` rewrites the same files, and once the record says `VERSION` the next Update skips.
   - A failure throws, the server keeps the old package (W `extension-manager.ts:467-482`), and the user can retry the Update.
 - **Supports:** REQ-001 on already-prepared nodes; AC-003.
 - Old `extension.log` lines keep `ok`; they are history, not read by code.
@@ -198,7 +198,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | DS-001 | Primary End-to-End | UC-001, UC-002, UC-004, UC-006 | - | A take on the phone | Draft text, or "No speech detected." | Per node (below); the no-speech decision is `Backend` | The bug's path |
 | DS-002 | Return-Event | UC-005 | DS-001 at `Handler.do_POST` | The request's end | A line in `extension.log` | `Handler` | Diagnosis |
 | DS-003 | Bounded Local | UC-003, UC-004 | DS-001 at `VoiceRecorder` | `input.start()` | `onFinished` or `onFailure` | `VoiceRecorder` | Silent-take detection |
-| DS-005 | Primary End-to-End | UC-001 (on prepared nodes) | - | Update to Voice Input 2.0.2 | `installation.json` at 0.4.1 | X `install` | The fix reaches the founder's Mac |
+| DS-005 | Primary End-to-End | UC-001 (on prepared nodes) | - | Update to the new Voice Input release | `installation.json` at `VERSION` | X `install` | The fix reaches the founder's Mac |
 | DS-004 | Primary End-to-End | — (runtime CLI `serve`; no product use case) | - | A stdin request | A stdout reply | `voice_input_worker.main` | It uses the removed gate, so it must move to the new rule |
 
 **Area:**
@@ -220,7 +220,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
   2. → N-2 → Voice Input `transcribe` → `send()` → HTTP.
   3. → `Handler.dispatch` → `TranscriptionService.transcribe` → `Backend.transcribe_pcm16`, which returns empty text when the audio is too short, and otherwise runs the model's `_transcribe_audio` and applies `spoken_text(segments)`.
   4. → `{text}` → `send()` `noSpeech: !text` → store → the draft, or the notice.
-- **DS-005:** the server's Update → `install(ctx)` from the staged package. When there is no record → return. When it is a 1.0 carry-over or `record.runtimeVersion !== VERSION` → `overlay` → `publish`; the carry-over then also writes its settings. → `swapIn` → `start` with the 0.4.1 record.
+- **DS-005:** the server's Update → `install(ctx)` from the staged package. When there is no record → return. When it is a 1.0 carry-over or `record.runtimeVersion !== VERSION` → `overlay` → `publish`; the carry-over then also writes its settings. → `swapIn` → `start` with the `VERSION` record.
 - **DS-004:** `voice_input_worker.main` → `Backend.transcribe_file`, with the same too-short check (read from the WAV header) and the same model run and `spoken_text` → reply `noSpeech: not text`.
 
 ## Return Or Event Spine(s)
@@ -292,7 +292,7 @@ VoiceRecorder (W VoiceRecorder.kt; existing, modified)
 - Does not own: mapping failures to codes (VoiceRecordingCoordinator, unchanged).
 
 Voice Input server (X voice-input/server/index.mjs; existing, modified)
-- Holds: VERSION, the runtime pin. After: '0.4.1'.
+- Holds: VERSION, the runtime pin, its one source. After: the new runtime release's version, set at release.
 - install(ctx) decides: Now: run the 1.0 carry-over once (:482-491).
   After: also refresh the runtime when installation.json.runtimeVersion !== VERSION, through overlay + publish.
 - Does not own: how a runtime is installed (overlay); when the package is swapped (the server's extension manager).
@@ -439,13 +439,13 @@ None.
 | R `tests/test_transcription_service.py` | File | Modify | — | Add the reproduction: a CDD-level 65 dB SPL clip with 1.5 s pauses (RMS 89) reaches `backend.transcribe_pcm16`. Today `silent()` stops it, so the test fails | — | — | — |
 | R `tests/test_transcription_server.py` | File | Modify | — | Outcomes `["transcribed","failed"]`, plus an empty-text POST → `no-speech` and a GET → `models` with a non-loopback caller (`:63`) | — | — | — |
 | R `DESIGN.md` | File | Modify | — | `:57`: "Audio under 0.15 s, and model segments scored as non-speech (`no_speech_prob` > 0.65) or looping (`compression_ratio` > 2.4), are dropped; empty text means `noSpeech: true`." `:67`: name `Backend` as the rule's owner. Add the outcome values to the HTTP paragraph | Project document (R) | — | — |
-| X `voice-input/server/index.mjs` | File | Modify | — | `VERSION = '0.4.1'` | — | — | — |
+| X `voice-input/server/index.mjs` | File | Modify | — | `VERSION` set to the new runtime release, and exported (`export const VERSION`) so that tests read it instead of repeating it | — | — | — |
 | X `voice-input/server/index.mjs` `install` | Function | Modify | `install` | Read the record. With none → return. When the settings lack `provider` (1.0 carry-over) or `record.runtimeVersion !== VERSION` → progress "Updating the transcription server and keeping the speech model." → `overlay` → `publish`. The carry-over's settings and folder clean-up stay only on the carry-over branch | The Update hook | Model download; venv bootstrap | — |
-| X `voice-input/extension.json`; `tests/voice-input.test.mjs:46,284,312` | File | Modify | — | 2.0.2; test pin 0.4.1. New tests: a 2.0.1 install with a 0.4.0 record and saved `provider` becomes 0.4.1 with `models/` and `.venv` untouched; a 0.4.1 record skips the download; a failed download throws and leaves the record at 0.4.0. `catalog.json` follows X's RELEASE.md at delivery | — | — | — |
+| X `voice-input/extension.json`; `tests/voice-input.test.mjs:46,284,312` | File | Modify | — | The version follows X's RELEASE.md. Tests import `VERSION`, with no literal runtime version: the served manifest uses `VERSION` (`:46`), and the record assertions expect `VERSION` (`:284,312`). New tests: an install whose record holds an older version (a fixture value that is clearly not `VERSION`) and a saved `provider` ends at `VERSION` with `models/` and `.venv` untouched; a record at `VERSION` skips the download; a failed download throws and leaves the old record. `catalog.json` follows X's RELEASE.md at delivery | — | — | — |
 | W `autobyteus-android/.../voice/VoiceRecorder.kt` | File | Modify | `VoiceWav`, `VoiceRecorder` | `VoiceWav.append` sets `sounded` when any appended byte is non-zero. `VoiceWav` exposes `samples` (`(position − 44) / 2`). After the loop, if not cancelled: when `!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES` (16,000), call `onFailure(Failure.INTERRUPTED)`; otherwise `onFinished` as today. This applies to a stop and to the limit (`wav.full`) | — | Level thresholds | — |
 | W `.../test/.../VoiceWavTest.kt`, `VoiceRecorderTest.kt` | File | Modify | — | AC-004: 1 s of zeros → `INTERRUPTED`; 0.5 s of zeros → finished; 1 s of zeros plus one non-zero sample → finished; a cancel still gives no reply | — | — | — |
 | W `autobyteus-web/stores/__tests__/extensions/phoneDictation.spec.ts` (the phone suite: the real phone home, bridge, store and transport; `voiceInputStore.spec.ts` covers the desktop only) | File | Modify | — | AC-004 on the page: a phone capture that gets `recordingEnded INTERRUPTED` (a) while `finish` is pending and (b) while still recording shows the interrupted text once, ends with `isTranscribing` and `isRecording` false, leaves the draft unchanged, and lets the next take start | — | — | — |
-| W `autobyteus-server-ts/tests/real-release/voice-input-extension.real-release.test.ts:133`; `autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs:291,380,402` | File | Modify (API/E2E) | — | Their literal `0.4.0` becomes `0.4.1`. These gated real-package probes run against published or packed assets that exist only at validation, so API/E2E updates them with AC-007 | Executable validation | — | — |
+| W `autobyteus-server-ts/tests/real-release/voice-input-extension.real-release.test.ts:133`; `autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs:291,380,402` | File | Modify (API/E2E) | — | Their literal `0.4.0` is replaced by the version read from the Voice Input package under test (its exported `VERSION`, or the `runtimeVersion` of the manifest it installs from), so a later release needs no test edit. These gated real-package probes run against published or packed assets that exist only at validation, so API/E2E updates them with AC-007 | Executable validation | — | — |
 | W `VoiceRecordingCoordinator.kt`, `VoiceAudioInput.kt`, web `voiceInputStore.ts`, `shellVoiceCapture.ts`, `shellBridge.ts` | File | Keep | — | The existing mapping, end path and texts | — | — | — |
 
 ## Folder Boundary Check
@@ -500,13 +500,13 @@ N/A. No layers change.
    - Add the rule in `Backend`, then remove the gate, the dead code and `vad_filter`.
    - Update the worker, the server outcomes, the tests and `DESIGN.md`.
    - `requirements-*.txt` unchanged.
-2. **X:** pin `0.4.1`; the runtime refresh in `install`; Voice Input 2.0.2; tests.
+2. **X:** the new `VERSION`, exported; the runtime refresh in `install`; the Voice Input version; tests that read `VERSION`.
 3. **W:** `VoiceWav.sounded` and `samples`; the `VoiceRecorder` check; the Android tests and the web store test.
 4. **Validation:**
    - AC-001 and AC-002 against a test server on darwin (MLX) and a Linux runner (faster-whisper);
-   - AC-003 to AC-006 on the emulator and test nodes, with the test Mac node first prepared on Voice Input 2.0.1 and then updated to 2.0.2 (DS-005);
+   - AC-003 to AC-006 on the emulator and test nodes, with the test Mac node first prepared on the current Voice Input (2.0.1) and then updated to the new package (DS-005);
    - AC-007: rerun only where the two sides meet.
-5. **Release, at delivery (DEC-002, the founder):** runtime v0.4.1, Voice Input 2.0.2 and the catalog; the Android change with the next AutoByteus release.
+5. **Release, at delivery (DEC-002, the founder):** the runtime patch, Voice Input and the catalog, with versions set by the delivery engineer from each RELEASE.md; the Android change with the next AutoByteus release.
 
 ## Key Tradeoffs
 
@@ -530,7 +530,7 @@ N/A. No layers change.
 | UC-001 | Pass | 65 dB speech → service → `transcribe_pcm16` → model → segments kept → text → draft |
 | UC-002 | Fixed | First pass: the MLX backend still used `result["text"]`, which would keep dropped segments. Fixed: build the text from `result["segments"]` only |
 | UC-003 | Fixed | First pass: any all-zero take failed, including a stop tapped before the first read (empty take) or startup zeros. Fixed: the 1 s minimum (requirements SR-003). ARCH-REV-001 AR-002: `recordingFailed` after start hangs the page (stop pending) or leaves it recording (limit). Fixed: `recordingEnded INTERRUPTED`. Walked: stop pending → finish rejected, `onEnded` → `endDictation` shows the text → `cleanup` bumps the generation → `finishDictation` returns → `finally` clears `isTranscribing`. At the limit → `onEnded` → `endDictation` → `cleanup`. On an older node page, `INTERRUPTED` is accepted (`shellBridge.ts:160`) |
-| UC-001 on a prepared node | Fixed | ARCH-REV-001 AR-001: the Update kept runtime 0.4.0. Fixed: DS-005. Walked: Update → `install` → record 0.4.0 ≠ 0.4.1 → `overlay` (venv and model kept) → `publish` → swap → `start` reads the 0.4.1 record → server 0.4.1. A repeat Update → record 0.4.1 → skip. Offline → throws → old package stays |
+| UC-001 on a prepared node | Fixed | ARCH-REV-001 AR-001: the Update kept runtime 0.4.0. Fixed: DS-005. Walked: Update → `install` → record 0.4.0 ≠ `VERSION` → `overlay` (venv and model kept) → `publish` → swap → `start` reads the new record → the new server. A repeat Update → record at `VERSION` → skip. Offline → throws → old package stays |
 | UC-004 | Pass | One recorder per attempt; the service is FIFO; the rule has no state. After a silent take, `cleanup` and `finally` leave the store idle, so the next take starts (web store test) |
 | UC-005 | Pass | POST with text → `transcribed`; empty → `no-speech` (also 0-frame, `seconds: 0`); GET → `models`; refusals unchanged |
 | UC-006 | Pass | Desktop and iPhone go through the same `Backend`; third-party providers never reach R |
@@ -552,3 +552,10 @@ These are design mistakes found by ARCH-REV-001. They go into the projects' `DES
 
 - **X (Voice Input): "a pin is not an install".** A new runtime pin reaches only nodes that run the code which installs that version. Check the Update path for nodes already installed (AR-001).
 - **W (phone bridge): "a message is valid only in the states its receiver handles".** Before sending an existing message in a new lifecycle state, check what the receiver does in that state on every node version, including older pages that drop unknown values (AR-002).
+
+## Versions
+
+- **The founder's rule (2026-12-17):** never hard-code a version in requirements; versions are updated.
+- **Version numbers.** This design names no future version. The runtime patch and the Voice Input release get their numbers at release, from each repository's RELEASE.md.
+- **One source.** Voice Input's `VERSION` is the one place the runtime version is written in code. Tests and probes read it (or the manifest's `runtimeVersion`), so a release changes one line and no test.
+- **Current versions in this document** (runtime 0.4.0, Voice Input 2.0.1) are facts about what is installed today, not targets.

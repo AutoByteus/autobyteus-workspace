@@ -10,6 +10,7 @@ Recorded before edits (SR-004). R and X: N/A — no test catalog. Use their TEST
 | extensions | Voice Input store and N-2; Update, recording and provider consumers | 3 |
 | remote-access, phone | Receiving shell message and phone recording lifetime | 3 |
 | composer | Existing draft and status behavior on failure/retry | 3 |
+| web-shell | Existing error toast (interaction check only) | — |
 | ios-app | Shared transcription result; no iOS behavior change | — |
 
 Unaffected: no change to unrelated screens, editor features, projects, memory, agent execution or user data (including tests mocking the voice store only to mount a component), named run interruptions, SDKs/apps, host startup, tools, integration providers or build configuration. No other group asserts the replaced behavior.
@@ -19,6 +20,8 @@ Unaffected: no change to unrelated screens, editor features, projects, memory, a
 | R | git grep -lE 'silent\|pcm_rms\|ARRAY_TYPECODES\|is_probable_no_speech\|vad_filter\|warm_up\|speech_backends\|[Bb]ackend\|voice_input_worker\|[Tt]ranscription\|outcome' tests (alternation) | test_voice_input_worker, test_transcription_service, test_transcription_server; prepare_guard, build-runtime, generate-manifest |
 | X | git grep -lE 'voice-input\|[Rr]untimeVersion\|0\.4\.0\|2\.0\.1' tests (alternation) | voice-input and pack-and-catalog |
 | W | git grep -lE 'Voice(Wav\|Recorder\|RecordingCoordinator\|AudioInput)\|shellVoiceCapture\|[Vv]oiceInputStore\|recordingEnded\|noSpeech\|VoiceInputButton' -- '*test*' '*Test*' '*spec*' (also INTERRUPTED) | Android VoiceRecorder, VoiceWav and VoiceReplySize; iOS voice input and WAV; shellBridge; store and service, composer status, projects and voice integration fixtures, routes and real-release. No removed W names. |
+
+Additional W search during self-check: `git grep -n '0\.4\.0' -- '*test*' '*Test*' '*spec*'` reached two live probes. Solution Designer confirmed their ownership in e3818c1168.
 
 | Case | Group | Decision | AC | Reason |
 | --- | --- | --- | --- | --- |
@@ -32,6 +35,8 @@ Unaffected: no change to unrelated screens, editor features, projects, memory, a
 | Other extension tests including pack-and-catalog | X | Still Valid | 003,006,007 | Packaging and provider contracts unchanged |
 | VoiceRecorderTest, VoiceWavTest | android-app | Add | 004 | All-zero boundary, nonzero, stop, limit, cancel |
 | phoneDictation.spec.ts | extensions | Add | 004,006 | Both end paths, one message, no send or edit, next start. Placement corrected before W edits by Solution Designer c5226500c5; voiceInputStore.spec.ts is desktop only. |
+| voice-input-extension.real-release.test.ts, extensions-page-probe.mjs | extensions | Needs Update | 007 | Assert 0.4.0 literally; API/E2E updates with the packed 0.4.1 assets. Not implementation test doubles. |
+| ToastContainer.spec.ts | web-shell | Still Valid | 004 | Same component, copy and severity; inspect existing button and toast in the interrupted journey |
 | VoiceReplySize, existing phoneDictation and voiceInputStore, shellBridge, VoiceTargetStatus, route/extension and composer lifetime, iOS tests and other picked-group cases | W selected groups | Still Valid | 003–007 | Size uses accumulator directly, not recorder; protocol, UI, routing, iOS and unrelated paths untouched |
 
-Selected: IMP-01–03 R regression, matrix, packaging; IMP-04–05 X focus and clean package; IMP-06–08 W recorder, store and repository gates. Live model sweeps, emulator and node journeys require API/E2E.
+Selected: IMP-01–03 R regression, matrix, packaging; IMP-04–05 X focus and clean package; IMP-06–09 W recorder, store, repository gates and component interaction. Live model sweeps, emulator and node journeys require API/E2E.
