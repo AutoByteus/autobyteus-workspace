@@ -424,13 +424,13 @@ try {
     await waitFor('the update failure on the card', async () => (await text('extension-message-voice-input').catch(() => '')).includes(`Update to ${brokenVersion} failed`), 120000);
     await readyAgain();
     const message = await text('extension-message-voice-input');
-    assert(/Update to 2\.0\.2 failed: .*Simulated install failure/.test(message), `message ${message}`);
+    assert(message.includes(`Update to ${brokenVersion} failed: `) && message.includes('Simulated install failure'), `message ${message}`);
     assert(await text('extension-version-voice-input') === nextVersion, `version ${await text('extension-version-voice-input')}`);
     assert((await page.locator('[data-testid="extension-update-voice-input"]').count()) === 1, 'Update still offered');
     const log = await fs.readFile(path.join(node.dataRoot, 'extensions', 'voice-input', 'extension.log'), 'utf8');
     const { transcript, ms } = await recordTest();
     evidence.u2 = { message, settings: await nodeSettings(), state: await extensionState(), ms, workers: await voiceWorkers(ownedRoot),
-      logLines: log.split('\n').filter(line => /2\.0\.2|update/i.test(line)).slice(-8) };
+      logLines: log.split('\n').filter(line => line.includes(brokenVersion) || /update/i.test(line)).slice(-8) };
     assert(evidence.u2.settings.language === 'en', `language kept: ${JSON.stringify(evidence.u2.settings)}`);
     assert(/meeting|summari/i.test(transcript), 'expected words after failed update');
     assert(evidence.u2.workers.length === 1, `one voice worker: ${evidence.u2.workers.join(', ')}`);
