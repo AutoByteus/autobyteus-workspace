@@ -20,7 +20,7 @@ Final helper; pnpm -C autobyteus-web typecheck
 [typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
 [typecheck] PASS
 
-IMP-08 2026-12-17 Darwin 25.5.0 arm64 d50243b862
+IMP-08 2026-12-17 Darwin 25.5.0 arm64 ac52fd57c7
 pnpm check:module-cycles --ticket
 
 > autobyteus-workspace@ check:module-cycles /Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876
@@ -39,6 +39,8 @@ removed pairs (listed, never credited): 0
 
 result: no new reciprocal folder pair (exit 0)
 review: no finding
+
+IMP-08 2026-12-17 Darwin 25.5.0 arm64 d50243b862 (investigation notes only since ac52fd57c7)
 pnpm check:test-catalog
 > autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876
 > node scripts/test-catalog/check.mjs
