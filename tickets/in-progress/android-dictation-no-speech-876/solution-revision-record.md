@@ -106,3 +106,21 @@
 - **Trigger:** the founder, 2026-12-17: "For this ticket we need to do release thanks write in the requirement".
 - **Requirements:** REQ-007 and AC-008 are added, and DEC-002 is Decided. The release is beta (as for 853): the runtime patch, Voice Input with the catalog, and the AutoByteus beta for the Android change. Versions are set at release. Approved by the founder.
 - **Design:** Change Sequence step 5 already covers the release; no design change.
+
+### SR-008: the speech detector replaces the `no_speech_prob` rule (CRR-002, Design Impact)
+
+- **Trigger:** CRR-002 (code reviewer's failure-origin review of API-REV-001), W `87e4eee5bf`. F-876-01 and F-876-02: AC-001 failed on MLX (37/44) and Linux faster-whisper (38/44). Unpadded short Chinese answers were dropped by the 0.65 cut; the model missed some unpadded clips raw; MLX looped on 30 s of quiet before speech.
+- **Investigation:** a new measured sweep on the Solution Designer's own MLX and faster-whisper environments (`evidence/SR-008/`). This is the second calibration of the same rule, so the rule was re-examined rather than retuned:
+  - no cut on the model's signals separates short answers from hallucinations;
+  - Silero VAD separates every clip;
+  - the full chain is correct on both backends.
+- **Requirements:** intended behavior is unchanged. AC-001 adds two long takes, and ASM-001 is updated. Approved by the Solution Designer within the direction; the founder is informed.
+- **Design changes:**
+  - `SpeechActivity` (Silero VAD v6 via `onnxruntime`, adapted from faster-whisper 1.2.1, MIT) decides speech presence for both backends.
+  - The model hears the speech span with 1 s margins, with `condition_on_previous_text=False`.
+  - Only the repetition check (`compression_ratio` > 2.4) remains on the model's output.
+  - `Backend.warm_up()` loads the model directly.
+  - `onnxruntime` is added to both requirements files. The venv stamp now holds the requirements hash; `prepare_guard.bootstrap` refreshes on a mismatch under a lock, and the launchers delegate to it.
+  - X `install` calls `prepare` (not `overlay` + `publish`) on a version mismatch, so the Update refreshes the venv.
+- **Classification:** Medium / High. It goes back to architecture review.
+- **Remaining gaps:** Linux confirmation on the runner (DEC-003); real-world noise beyond the synthetic set (a non-goal).

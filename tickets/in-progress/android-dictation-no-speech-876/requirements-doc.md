@@ -3,14 +3,14 @@
 ## Document Status
 
 - **Status:** Approved.
-- **Current solution revision ID:** SR-007.
+- **Current solution revision ID:** SR-008.
 - **Package identifier:** `android-dictation-no-speech-876`.
 - **Request / ticket:** autobyteus-876, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (High).
 - **Requested by:** `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). The founder approved the investigation and the fix.
 - **Requirements owner:** Solution Designer.
 - **Date:** 2026-12-17.
 - **Approved by and reference:** Solution Designer, within the direction: the founder approved the investigation and fix (Task autobyteus-876). The founder is informed in the Solution Designer's conversation of 2026-12-17.
-- **Exact approved requirements baseline:** SR-007 (this document). SR-007 adds REQ-007 and AC-008, the release the founder approved on 2026-12-17.
+- **Exact approved requirements baseline:** SR-008 (this document). SR-008 adds two long takes to AC-001 (varied sentences; a 12 s pause mid-take) and updates ASM-001; intended behavior is unchanged. SR-007 adds REQ-007 and AC-008, the release the founder approved on 2026-12-17.
   - SR-002 narrowed REQ-001's promised range to 60–70 dB SPL on measured evidence, added short answers, and widened AC-002's noise set.
   - SR-003 bounds REQ-003 to takes of 1 s or longer, made only of exact zeros (which is what Android delivers to a silenced capture).
   - SR-004 changes REQ-003's text to the existing "Recording was interrupted…" text, after architecture review AR-002, and adds a take longer than 30 s to AC-001.
@@ -103,7 +103,7 @@ As the template states.
 
 | AC | REQ | UC | Trigger | Expected | Failure outcome | Verification intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | UC-001 | Synthesized English and Chinese sentences and short answers ("Yes.", "No.", "好", "是的", "对，可以") scaled to the CDD level for 60, 65 and 70 dB SPL, with 0 s and 2 s of quiet before and after, sent to a test instance of the server; plus two takes of about 45 s at 65 dB SPL: one with speech throughout, one with 30 s of quiet and then a sentence | The right words for every clip | Any "no speech" or wrong words fails | API/E2E on a test server (darwin MLX; linux faster-whisper on a runner) |
+| AC-001 | REQ-001 | UC-001 | Synthesized English and Chinese sentences and short answers ("Yes.", "No.", "好", "是的", "对，可以") scaled to the CDD level for 60, 65 and 70 dB SPL, with 0 s and 2 s of quiet before and after, sent to a test instance of the server; plus long takes at 65 dB SPL: about 45 s of speech throughout, 30 s of quiet and then a sentence, about 50 s of varied sentences, and two sentences with a 12 s pause between them | The right words for every clip | Any "no speech" or wrong words fails | API/E2E on a test server (darwin MLX; linux faster-whisper on a runner) |
 | AC-002 | REQ-002 | UC-002 | Silent clips: exact zeros; white noise σ 5, 20, 60 and 150 at 2, 7 and 12 s; brown noise; 50 Hz hum; handling bumps; breath-like noise, sent to the same server | Empty text (→ "No speech detected.") | Invented words fail | Same |
 | AC-003 | REQ-001, REQ-005 | UC-001, UC-004 | The Android app (emulator, synthetic audio injected at CDD level) to a test node whose Voice Input uses Other server to a test Mac node's shared Built-in, as `docker-8001` does | The draft gets the words, for back-to-back takes of about 1–2 s, 5 s and 7 s or more, including a retry after a no-speech take | — | API/E2E. A physical device is a gap (DEC-001). |
 | AC-004 | REQ-003 | UC-003 | The Android recorder fed exact zeros for 1 s or longer; and, separately, fed zeros for less than 1 s, and zeros followed by one non-zero sample | The 1 s zero take: `recordingEnded` with reason `INTERRUPTED`; nothing posted; the draft unchanged; the phone shows the interrupted text; the next take can start. This holds both with stop pressed and at the 10-minute limit. The other two takes: `recordingFinished` as today | — | Android unit test, a web store test of `recordingEnded` with a stop pending and without one, plus the emulator |
@@ -138,7 +138,7 @@ As the template states.
 
 | ID | Assumption | Validation | Status |
 | --- | --- | --- | --- |
-| ASM-001 | whisper-small transcribes CDD-level speech correctly once the gate lets it through, and noise can be kept empty | MLX: Measured, true (`model.py`, `segments.py`), with noise kept empty by the model's own signals, not by level. faster-whisper (Linux): to verify in design and API/E2E on a runner. | Confirmed for MLX |
+| ASM-001 | whisper-small transcribes CDD-level speech correctly once it reaches the model, and noise can be kept empty | SR-008 measured on MLX and on faster-whisper (macOS CPU): with a speech detector (Silero VAD) in front and a 1 s margin, every AC-001-style clip is transcribed and every AC-002-style clip is empty (`evidence/SR-008`). The model's own `no_speech_prob` cannot keep noise empty without losing short answers. Linux is confirmed on a runner (DEC-003) | Confirmed on macOS for both backends |
 | ASM-002 | The founder's failing takes were below the gate, not something else | Consistent with the log (5 s recordings answered `ok`, then the notice). His audio is not collected; REQ-004 makes the next occurrence diagnosable. | Accepted as inference |
 
 ## Decisions

@@ -71,3 +71,21 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
   - AC-001 now has two 45 s takes.
 - **Proposed design cases:** listed at the end of `design-spec.md`. They wait for the founder's agreement to change the projects' DESIGN.md files.
 - **Route:** back to `/architecture_reviewer`, 2026-12-17.
+
+## Round 3: SR-008, after CRR-002 (Design Impact)
+
+- **What failed:** the SR-003 rule (`no_speech_prob` ≤ 0.65) dropped unpadded short Chinese answers on both backends (API-03 and API-04, CRR-002 F-876-01 and F-876-02), and MLX looped on a long take with 30 s of quiet first.
+- **What was measured** (`evidence/SR-008/README.md`; own environments; synthesized audio only):
+  - no cut on the model's signals separates short answers from hallucinations;
+  - Silero VAD v6 separates 86/86 speech clips from 0/19 noise clips;
+  - the new chain is correct on every clip and long take on both backends.
+- **New design:**
+  - a speech detector (`SpeechActivity`) for both backends, the model on the speech span with 1 s margins, and only the repetition check on the model's output;
+  - `onnxruntime` is added, and the venv stamp becomes a requirements hash, so installed venvs are refreshed;
+  - X `install` calls `prepare` at Update.
+- **Please check especially:**
+  - DS-006 (the bootstrap lock and the hash);
+  - the warm-up bypass;
+  - the adapted third-party code and model with their notice;
+  - the Update path through `prepare`.
+- **Route:** back to `/architecture_reviewer`, 2026-12-17.

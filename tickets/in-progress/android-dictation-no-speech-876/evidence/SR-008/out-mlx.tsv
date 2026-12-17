@@ -1,0 +1,421 @@
+backend	clip	serverpad	option	raw	segments	secs
+mlx	speech yes.wav 60dB p0.0s	0.0	cond	match	0.171,0.33,-0.57	1.11
+mlx	speech yes.wav 60dB p0.0s	0.0	nocond	match	0.171,0.33,-0.57	0.15
+mlx	speech yes.wav 60dB p0.0s	0.5	nocond	match	0.252,0.33,-0.70	0.15
+mlx	speech yes.wav 60dB p0.0s	1.0	nocond	match	0.354,0.33,-0.72	0.15
+mlx	speech yes.wav 60dB p0.3s	0.0	cond	match	0.103,0.27,-0.11	0.14
+mlx	speech yes.wav 60dB p0.3s	0.0	nocond	match	0.103,0.27,-0.11	0.14
+mlx	speech yes.wav 60dB p0.3s	0.5	nocond	match	0.201,0.33,-0.79	0.14
+mlx	speech yes.wav 60dB p0.3s	1.0	nocond	match	0.276,0.33,-0.63	0.14
+mlx	speech yes.wav 60dB p0.5s	0.0	cond	match	0.144,0.33,-0.70	0.15
+mlx	speech yes.wav 60dB p0.5s	0.0	nocond	match	0.144,0.33,-0.70	0.14
+mlx	speech yes.wav 60dB p0.5s	0.5	nocond	match	0.202,0.33,-0.67	0.15
+mlx	speech yes.wav 60dB p0.5s	1.0	nocond	match	0.237,0.33,-0.62	0.14
+mlx	speech yes.wav 60dB p2.0s	0.0	cond	match	0.234,0.33,-0.76	0.15
+mlx	speech yes.wav 60dB p2.0s	0.0	nocond	match	0.234,0.33,-0.76	0.14
+mlx	speech yes.wav 60dB p2.0s	0.5	nocond	match	0.212,0.33,-0.96	0.15
+mlx	speech yes.wav 60dB p2.0s	1.0	nocond	match	0.271,0.33,-0.88	0.15
+mlx	speech yes.wav 65dB p0.0s	0.0	cond	match	0.117,0.33,-0.52	0.15
+mlx	speech yes.wav 65dB p0.0s	0.0	nocond	match	0.117,0.33,-0.52	0.15
+mlx	speech yes.wav 65dB p0.0s	0.5	nocond	match	0.142,0.33,-0.70	0.15
+mlx	speech yes.wav 65dB p0.0s	1.0	nocond	match	0.180,0.33,-0.71	0.15
+mlx	speech yes.wav 65dB p0.3s	0.0	cond	match	0.067,0.27,-0.09	0.15
+mlx	speech yes.wav 65dB p0.3s	0.0	nocond	match	0.067,0.27,-0.09	0.18
+mlx	speech yes.wav 65dB p0.3s	0.5	nocond	match	0.135,0.33,-0.83	0.23
+mlx	speech yes.wav 65dB p0.3s	1.0	nocond	match	0.205,0.33,-0.62	0.23
+mlx	speech yes.wav 65dB p0.5s	0.0	cond	match	0.099,0.33,-0.69	0.24
+mlx	speech yes.wav 65dB p0.5s	0.0	nocond	match	0.099,0.33,-0.69	0.22
+mlx	speech yes.wav 65dB p0.5s	0.5	nocond	match	0.134,0.33,-0.67	0.22
+mlx	speech yes.wav 65dB p0.5s	1.0	nocond	match	0.207,0.33,-0.58	0.26
+mlx	speech yes.wav 65dB p2.0s	0.0	cond	match	0.175,0.33,-0.78	0.22
+mlx	speech yes.wav 65dB p2.0s	0.0	nocond	match	0.175,0.33,-0.78	0.22
+mlx	speech yes.wav 65dB p2.0s	0.5	nocond	match	0.136,0.33,-0.89	0.20
+mlx	speech yes.wav 65dB p2.0s	1.0	nocond	match	0.203,0.33,-0.88	0.22
+mlx	speech yes.wav 70dB p0.0s	0.0	cond	match	0.092,0.33,-0.46	0.20
+mlx	speech yes.wav 70dB p0.0s	0.0	nocond	match	0.092,0.33,-0.46	0.21
+mlx	speech yes.wav 70dB p0.0s	0.5	nocond	match	0.105,0.33,-0.69	0.20
+mlx	speech yes.wav 70dB p0.0s	1.0	nocond	match	0.113,0.33,-0.69	0.21
+mlx	speech yes.wav 70dB p0.3s	0.0	cond	match	0.061,0.33,-0.69	0.22
+mlx	speech yes.wav 70dB p0.3s	0.0	nocond	match	0.061,0.33,-0.69	0.20
+mlx	speech yes.wav 70dB p0.3s	0.5	nocond	match	0.105,0.33,-0.78	0.23
+mlx	speech yes.wav 70dB p0.3s	1.0	nocond	match	0.162,0.33,-0.64	0.23
+mlx	speech yes.wav 70dB p0.5s	0.0	cond	match	0.057,0.33,-0.66	0.23
+mlx	speech yes.wav 70dB p0.5s	0.0	nocond	match	0.057,0.33,-0.66	0.22
+mlx	speech yes.wav 70dB p0.5s	0.5	nocond	match	0.080,0.33,-0.64	0.19
+mlx	speech yes.wav 70dB p0.5s	1.0	nocond	match	0.154,0.33,-0.58	0.20
+mlx	speech yes.wav 70dB p2.0s	0.0	cond	match	0.157,0.33,-0.80	0.22
+mlx	speech yes.wav 70dB p2.0s	0.0	nocond	match	0.157,0.33,-0.80	0.23
+mlx	speech yes.wav 70dB p2.0s	0.5	nocond	match	0.122,0.33,-0.87	0.21
+mlx	speech yes.wav 70dB p2.0s	1.0	nocond	match	0.177,0.33,-0.89	0.23
+mlx	speech no.wav 60dB p0.0s	0.0	cond	match	0.185,0.27,-0.55	0.23
+mlx	speech no.wav 60dB p0.0s	0.0	nocond	match	0.185,0.27,-0.55	0.20
+mlx	speech no.wav 60dB p0.0s	0.5	nocond	match	0.282,0.27,-0.68	0.24
+mlx	speech no.wav 60dB p0.0s	1.0	nocond	match	0.340,0.27,-0.74	0.19
+mlx	speech no.wav 60dB p0.3s	0.0	cond	match	0.105,0.27,-0.68	0.22
+mlx	speech no.wav 60dB p0.3s	0.0	nocond	match	0.105,0.27,-0.68	0.22
+mlx	speech no.wav 60dB p0.3s	0.5	nocond	match	0.172,0.27,-0.69	0.19
+mlx	speech no.wav 60dB p0.3s	1.0	nocond	match	0.192,0.27,-0.62	0.20
+mlx	speech no.wav 60dB p0.5s	0.0	cond	match	0.156,0.27,-0.65	0.19
+mlx	speech no.wav 60dB p0.5s	0.0	nocond	match	0.156,0.27,-0.65	0.19
+mlx	speech no.wav 60dB p0.5s	0.5	nocond	match	0.168,0.27,-0.64	0.19
+mlx	speech no.wav 60dB p0.5s	1.0	nocond	match	0.177,0.27,-0.62	0.20
+mlx	speech no.wav 60dB p2.0s	0.0	cond	match	0.201,0.27,-0.74	0.19
+mlx	speech no.wav 60dB p2.0s	0.0	nocond	match	0.201,0.27,-0.74	0.20
+mlx	speech no.wav 60dB p2.0s	0.5	nocond	match	0.200,0.27,-0.91	0.23
+mlx	speech no.wav 60dB p2.0s	1.0	nocond	match	0.236,0.27,-0.86	0.21
+mlx	speech no.wav 65dB p0.0s	0.0	cond	match	0.120,0.27,-0.58	0.22
+mlx	speech no.wav 65dB p0.0s	0.0	nocond	match	0.120,0.27,-0.58	0.19
+mlx	speech no.wav 65dB p0.0s	0.5	nocond	match	0.208,0.27,-0.67	0.22
+mlx	speech no.wav 65dB p0.0s	1.0	nocond	match	0.256,0.27,-0.74	0.19
+mlx	speech no.wav 65dB p0.3s	0.0	cond	match	0.074,0.20,-0.14	0.18
+mlx	speech no.wav 65dB p0.3s	0.0	nocond	match	0.074,0.20,-0.14	0.18
+mlx	speech no.wav 65dB p0.3s	0.5	nocond	match	0.118,0.27,-0.67	0.20
+mlx	speech no.wav 65dB p0.3s	1.0	nocond	match	0.142,0.27,-0.61	0.19
+mlx	speech no.wav 65dB p0.5s	0.0	cond	match	0.099,0.27,-0.63	0.19
+mlx	speech no.wav 65dB p0.5s	0.0	nocond	match	0.099,0.27,-0.63	0.22
+mlx	speech no.wav 65dB p0.5s	0.5	nocond	match	0.110,0.27,-0.59	0.19
+mlx	speech no.wav 65dB p0.5s	1.0	nocond	match	0.142,0.27,-0.57	0.21
+mlx	speech no.wav 65dB p2.0s	0.0	cond	match	0.185,0.27,-0.71	0.20
+mlx	speech no.wav 65dB p2.0s	0.0	nocond	match	0.185,0.27,-0.71	0.20
+mlx	speech no.wav 65dB p2.0s	0.5	nocond	match	0.174,0.27,-0.86	0.20
+mlx	speech no.wav 65dB p2.0s	1.0	nocond	match	0.218,0.27,-0.85	0.23
+mlx	speech no.wav 70dB p0.0s	0.0	cond	match	0.106,0.27,-0.51	0.21
+mlx	speech no.wav 70dB p0.0s	0.0	nocond	match	0.106,0.27,-0.51	0.20
+mlx	speech no.wav 70dB p0.0s	0.5	nocond	match	0.140,0.27,-0.65	0.19
+mlx	speech no.wav 70dB p0.0s	1.0	nocond	match	0.158,0.27,-0.70	0.21
+mlx	speech no.wav 70dB p0.3s	0.0	cond	match	0.056,0.27,-0.66	0.19
+mlx	speech no.wav 70dB p0.3s	0.0	nocond	match	0.056,0.27,-0.66	0.19
+mlx	speech no.wav 70dB p0.3s	0.5	nocond	match	0.120,0.27,-0.66	0.20
+mlx	speech no.wav 70dB p0.3s	1.0	nocond	match	0.136,0.27,-0.59	0.19
+mlx	speech no.wav 70dB p0.5s	0.0	cond	match	0.100,0.27,-0.61	0.23
+mlx	speech no.wav 70dB p0.5s	0.0	nocond	match	0.100,0.27,-0.61	0.19
+mlx	speech no.wav 70dB p0.5s	0.5	nocond	match	0.101,0.27,-0.56	0.19
+mlx	speech no.wav 70dB p0.5s	1.0	nocond	match	0.128,0.27,-0.55	0.18
+mlx	speech no.wav 70dB p2.0s	0.0	cond	match	0.161,0.27,-0.70	0.21
+mlx	speech no.wav 70dB p2.0s	0.0	nocond	match	0.161,0.27,-0.70	0.18
+mlx	speech no.wav 70dB p2.0s	0.5	nocond	match	0.150,0.27,-0.83	0.20
+mlx	speech no.wav 70dB p2.0s	1.0	nocond	match	0.186,0.27,-0.81	0.19
+mlx	speech zhhao.wav 60dB p0.0s	0.0	cond	empty		0.19
+mlx	speech zhhao.wav 60dB p0.0s	0.0	nocond	empty		0.19
+mlx	speech zhhao.wav 60dB p0.0s	0.5	nocond	match	0.631,0.27,-0.84	0.21
+mlx	speech zhhao.wav 60dB p0.0s	1.0	nocond	match	0.531,0.27,-0.91	0.18
+mlx	speech zhhao.wav 60dB p0.3s	0.0	cond	match	0.270,0.27,-0.36	0.21
+mlx	speech zhhao.wav 60dB p0.3s	0.0	nocond	match	0.270,0.27,-0.36	0.23
+mlx	speech zhhao.wav 60dB p0.3s	0.5	nocond	match	0.411,0.27,-0.73	0.20
+mlx	speech zhhao.wav 60dB p0.3s	1.0	nocond	match	0.408,0.27,-0.65	0.18
+mlx	speech zhhao.wav 60dB p0.5s	0.0	cond	match	0.325,0.27,-0.68	0.22
+mlx	speech zhhao.wav 60dB p0.5s	0.0	nocond	match	0.325,0.27,-0.68	0.18
+mlx	speech zhhao.wav 60dB p0.5s	0.5	nocond	match	0.287,0.27,-0.80	0.22
+mlx	speech zhhao.wav 60dB p0.5s	1.0	nocond	match	0.366,0.27,-0.65	0.18
+mlx	speech zhhao.wav 60dB p2.0s	0.0	cond	match	0.348,0.27,-0.60	0.20
+mlx	speech zhhao.wav 60dB p2.0s	0.0	nocond	match	0.348,0.27,-0.60	0.18
+mlx	speech zhhao.wav 60dB p2.0s	0.5	nocond	match	0.298,0.27,-0.89	0.18
+mlx	speech zhhao.wav 60dB p2.0s	1.0	nocond	match	0.258,0.27,-0.99	0.19
+mlx	speech zhhao.wav 65dB p0.0s	0.0	cond	match	0.592,0.27,-0.28	0.19
+mlx	speech zhhao.wav 65dB p0.0s	0.0	nocond	match	0.592,0.27,-0.28	0.22
+mlx	speech zhhao.wav 65dB p0.0s	0.5	nocond	match	0.474,0.27,-0.82	0.20
+mlx	speech zhhao.wav 65dB p0.0s	1.0	nocond	match	0.354,0.27,-0.87	0.22
+mlx	speech zhhao.wav 65dB p0.3s	0.0	cond	match	0.192,0.27,-0.32	0.22
+mlx	speech zhhao.wav 65dB p0.3s	0.0	nocond	match	0.192,0.27,-0.32	0.22
+mlx	speech zhhao.wav 65dB p0.3s	0.5	nocond	match	0.304,0.27,-0.71	0.18
+mlx	speech zhhao.wav 65dB p0.3s	1.0	nocond	match	0.307,0.27,-0.62	0.21
+mlx	speech zhhao.wav 65dB p0.5s	0.0	cond	match	0.337,0.27,-0.62	0.21
+mlx	speech zhhao.wav 65dB p0.5s	0.0	nocond	match	0.337,0.27,-0.62	0.18
+mlx	speech zhhao.wav 65dB p0.5s	0.5	nocond	match	0.234,0.27,-0.66	0.18
+mlx	speech zhhao.wav 65dB p0.5s	1.0	nocond	match	0.334,0.27,-0.61	0.19
+mlx	speech zhhao.wav 65dB p2.0s	0.0	cond	match	0.288,0.27,-0.58	0.19
+mlx	speech zhhao.wav 65dB p2.0s	0.0	nocond	match	0.288,0.27,-0.58	0.19
+mlx	speech zhhao.wav 65dB p2.0s	0.5	nocond	match	0.224,0.27,-0.80	0.21
+mlx	speech zhhao.wav 65dB p2.0s	1.0	nocond	match	0.250,0.27,-0.92	0.19
+mlx	speech zhhao.wav 70dB p0.0s	0.0	cond	match	0.510,0.27,-0.26	0.18
+mlx	speech zhhao.wav 70dB p0.0s	0.0	nocond	match	0.510,0.27,-0.26	0.20
+mlx	speech zhhao.wav 70dB p0.0s	0.5	nocond	match	0.321,0.27,-0.74	0.20
+mlx	speech zhhao.wav 70dB p0.0s	1.0	nocond	match	0.220,0.27,-0.86	0.18
+mlx	speech zhhao.wav 70dB p0.3s	0.0	cond	match	0.157,0.27,-0.33	0.21
+mlx	speech zhhao.wav 70dB p0.3s	0.0	nocond	match	0.157,0.27,-0.33	0.20
+mlx	speech zhhao.wav 70dB p0.3s	0.5	nocond	match	0.214,0.27,-0.67	0.19
+mlx	speech zhhao.wav 70dB p0.3s	1.0	nocond	match	0.266,0.27,-0.64	0.19
+mlx	speech zhhao.wav 70dB p0.5s	0.0	cond	match	0.182,0.27,-0.55	0.19
+mlx	speech zhhao.wav 70dB p0.5s	0.0	nocond	match	0.182,0.27,-0.55	0.19
+mlx	speech zhhao.wav 70dB p0.5s	0.5	nocond	match	0.164,0.27,-0.67	0.19
+mlx	speech zhhao.wav 70dB p0.5s	1.0	nocond	match	0.221,0.27,-0.65	0.22
+mlx	speech zhhao.wav 70dB p2.0s	0.0	cond	match	0.259,0.27,-0.64	0.20
+mlx	speech zhhao.wav 70dB p2.0s	0.0	nocond	match	0.259,0.27,-0.64	0.22
+mlx	speech zhhao.wav 70dB p2.0s	0.5	nocond	match	0.169,0.43,-0.79	0.20
+mlx	speech zhhao.wav 70dB p2.0s	1.0	nocond	match	0.180,0.33,-0.83	0.22
+mlx	speech zhshi.wav 60dB p0.0s	0.0	cond	match	0.856,0.43,-0.29	0.18
+mlx	speech zhshi.wav 60dB p0.0s	0.0	nocond	match	0.856,0.43,-0.29	0.19
+mlx	speech zhshi.wav 60dB p0.0s	0.5	nocond	match	0.758,0.43,-0.79	0.22
+mlx	speech zhshi.wav 60dB p0.0s	1.0	nocond	match	0.809,0.43,-0.80	0.20
+mlx	speech zhshi.wav 60dB p0.3s	0.0	cond	match	0.520,0.43,-0.33	0.22
+mlx	speech zhshi.wav 60dB p0.3s	0.0	nocond	match	0.520,0.43,-0.33	0.18
+mlx	speech zhshi.wav 60dB p0.3s	0.5	nocond	match	0.645,0.43,-0.65	0.22
+mlx	speech zhshi.wav 60dB p0.3s	1.0	nocond	match	0.624,0.43,-0.55	0.20
+mlx	speech zhshi.wav 60dB p0.5s	0.0	cond	match	0.626,0.43,-0.66	0.19
+mlx	speech zhshi.wav 60dB p0.5s	0.0	nocond	match	0.626,0.43,-0.66	0.19
+mlx	speech zhshi.wav 60dB p0.5s	0.5	nocond	match	0.586,0.43,-0.61	0.23
+mlx	speech zhshi.wav 60dB p0.5s	1.0	nocond	match	0.615,0.43,-0.49	0.22
+mlx	speech zhshi.wav 60dB p2.0s	0.0	cond	match	0.491,0.43,-0.60	0.20
+mlx	speech zhshi.wav 60dB p2.0s	0.0	nocond	match	0.491,0.43,-0.60	0.19
+mlx	speech zhshi.wav 60dB p2.0s	0.5	nocond	match	0.580,0.43,-0.83	0.20
+mlx	speech zhshi.wav 60dB p2.0s	1.0	nocond	match	0.516,0.43,-0.96	0.21
+mlx	speech zhshi.wav 65dB p0.0s	0.0	cond	match	0.825,0.43,-0.29	0.21
+mlx	speech zhshi.wav 65dB p0.0s	0.0	nocond	match	0.825,0.43,-0.29	0.22
+mlx	speech zhshi.wav 65dB p0.0s	0.5	nocond	match	0.573,0.43,-0.75	0.20
+mlx	speech zhshi.wav 65dB p0.0s	1.0	nocond	match	0.688,0.43,-0.75	0.21
+mlx	speech zhshi.wav 65dB p0.3s	0.0	cond	match	0.421,0.43,-0.29	0.23
+mlx	speech zhshi.wav 65dB p0.3s	0.0	nocond	match	0.421,0.43,-0.29	0.21
+mlx	speech zhshi.wav 65dB p0.3s	0.5	nocond	match	0.491,0.43,-0.63	0.20
+mlx	speech zhshi.wav 65dB p0.3s	1.0	nocond	match	0.543,0.43,-0.58	0.23
+mlx	speech zhshi.wav 65dB p0.5s	0.0	cond	match	0.404,0.43,-0.58	0.20
+mlx	speech zhshi.wav 65dB p0.5s	0.0	nocond	match	0.404,0.43,-0.58	0.22
+mlx	speech zhshi.wav 65dB p0.5s	0.5	nocond	match	0.379,0.43,-0.61	0.25
+mlx	speech zhshi.wav 65dB p0.5s	1.0	nocond	match	0.455,0.43,-0.49	0.20
+mlx	speech zhshi.wav 65dB p2.0s	0.0	cond	match	0.397,0.53,-0.71	0.23
+mlx	speech zhshi.wav 65dB p2.0s	0.0	nocond	match	0.397,0.53,-0.71	0.21
+mlx	speech zhshi.wav 65dB p2.0s	0.5	nocond	match	0.414,0.53,-0.74	0.23
+mlx	speech zhshi.wav 65dB p2.0s	1.0	nocond	match	0.400,0.53,-0.89	0.26
+mlx	speech zhshi.wav 70dB p0.0s	0.0	cond	match	0.801,0.43,-0.28	0.21
+mlx	speech zhshi.wav 70dB p0.0s	0.0	nocond	match	0.801,0.43,-0.28	0.20
+mlx	speech zhshi.wav 70dB p0.0s	0.5	nocond	match	0.326,0.43,-0.69	0.26
+mlx	speech zhshi.wav 70dB p0.0s	1.0	nocond	match	0.444,0.43,-0.73	0.21
+mlx	speech zhshi.wav 70dB p0.3s	0.0	cond	match	0.202,0.43,-0.27	0.20
+mlx	speech zhshi.wav 70dB p0.3s	0.0	nocond	match	0.202,0.43,-0.27	0.24
+mlx	speech zhshi.wav 70dB p0.3s	0.5	nocond	match	0.324,0.43,-0.64	0.22
+mlx	speech zhshi.wav 70dB p0.3s	1.0	nocond	match	0.390,0.53,-0.73	0.22
+mlx	speech zhshi.wav 70dB p0.5s	0.0	cond	match	0.246,0.43,-0.52	0.21
+mlx	speech zhshi.wav 70dB p0.5s	0.0	nocond	match	0.246,0.43,-0.52	0.21
+mlx	speech zhshi.wav 70dB p0.5s	0.5	nocond	match	0.265,0.43,-0.58	0.19
+mlx	speech zhshi.wav 70dB p0.5s	1.0	nocond	match	0.301,0.53,-0.59	0.24
+mlx	speech zhshi.wav 70dB p2.0s	0.0	cond	match	0.282,0.53,-0.75	0.21
+mlx	speech zhshi.wav 70dB p2.0s	0.0	nocond	match	0.282,0.53,-0.75	0.22
+mlx	speech zhshi.wav 70dB p2.0s	0.5	nocond	match	0.350,0.53,-0.76	0.23
+mlx	speech zhshi.wav 70dB p2.0s	1.0	nocond	match	0.294,0.53,-0.85	0.22
+mlx	speech zhdui.wav 60dB p0.0s	0.0	cond	match	0.699,0.53,-0.89	0.21
+mlx	speech zhdui.wav 60dB p0.0s	0.0	nocond	match	0.699,0.53,-0.89	0.22
+mlx	speech zhdui.wav 60dB p0.0s	0.5	nocond	match	0.559,0.53,-0.70	0.22
+mlx	speech zhdui.wav 60dB p0.0s	1.0	nocond	match	0.549,0.53,-0.72	0.23
+mlx	speech zhdui.wav 60dB p0.3s	0.0	cond	match	0.327,0.53,-0.76	0.26
+mlx	speech zhdui.wav 60dB p0.3s	0.0	nocond	match	0.327,0.53,-0.76	0.21
+mlx	speech zhdui.wav 60dB p0.3s	0.5	nocond	match	0.292,0.53,-0.54	0.24
+mlx	speech zhdui.wav 60dB p0.3s	1.0	nocond	match	0.359,0.53,-0.62	0.26
+mlx	speech zhdui.wav 60dB p0.5s	0.0	cond	match	0.270,0.53,-0.58	0.23
+mlx	speech zhdui.wav 60dB p0.5s	0.0	nocond	match	0.270,0.53,-0.58	0.20
+mlx	speech zhdui.wav 60dB p0.5s	0.5	nocond	match	0.285,0.53,-0.62	0.24
+mlx	speech zhdui.wav 60dB p0.5s	1.0	nocond	match	0.280,0.53,-0.73	0.22
+mlx	speech zhdui.wav 60dB p2.0s	0.0	cond	match	0.291,0.59,-0.68	0.24
+mlx	speech zhdui.wav 60dB p2.0s	0.0	nocond	match	0.291,0.59,-0.68	0.22
+mlx	speech zhdui.wav 60dB p2.0s	0.5	nocond	match	0.229,0.59,-0.81	0.22
+mlx	speech zhdui.wav 60dB p2.0s	1.0	nocond	match	0.249,0.59,-0.84	0.25
+mlx	speech zhdui.wav 65dB p0.0s	0.0	cond	match	0.661,0.53,-0.88	0.20
+mlx	speech zhdui.wav 65dB p0.0s	0.0	nocond	match	0.661,0.53,-0.88	0.22
+mlx	speech zhdui.wav 65dB p0.0s	0.5	nocond	match	0.453,0.53,-0.60	0.22
+mlx	speech zhdui.wav 65dB p0.0s	1.0	nocond	match	0.476,0.53,-0.68	0.23
+mlx	speech zhdui.wav 65dB p0.3s	0.0	cond	match	0.122,0.53,-0.62	0.26
+mlx	speech zhdui.wav 65dB p0.3s	0.0	nocond	match	0.122,0.53,-0.62	0.24
+mlx	speech zhdui.wav 65dB p0.3s	0.5	nocond	match	0.152,0.59,-0.56	0.23
+mlx	speech zhdui.wav 65dB p0.3s	1.0	nocond	match	0.256,0.59,-0.64	0.24
+mlx	speech zhdui.wav 65dB p0.5s	0.0	cond	match	0.242,0.53,-0.44	0.21
+mlx	speech zhdui.wav 65dB p0.5s	0.0	nocond	match	0.242,0.53,-0.44	0.23
+mlx	speech zhdui.wav 65dB p0.5s	0.5	nocond	match	0.156,0.59,-0.57	0.23
+mlx	speech zhdui.wav 65dB p0.5s	1.0	nocond	match	0.170,0.59,-0.56	0.24
+mlx	speech zhdui.wav 65dB p2.0s	0.0	cond	match	0.178,0.59,-0.59	0.23
+mlx	speech zhdui.wav 65dB p2.0s	0.0	nocond	match	0.178,0.59,-0.59	0.27
+mlx	speech zhdui.wav 65dB p2.0s	0.5	nocond	match	0.128,0.59,-0.59	0.23
+mlx	speech zhdui.wav 65dB p2.0s	1.0	nocond	match	0.144,0.59,-0.60	0.21
+mlx	speech zhdui.wav 70dB p0.0s	0.0	cond	match	0.617,0.53,-0.88	0.22
+mlx	speech zhdui.wav 70dB p0.0s	0.0	nocond	match	0.617,0.53,-0.88	0.24
+mlx	speech zhdui.wav 70dB p0.0s	0.5	nocond	match	0.266,0.53,-0.49	0.23
+mlx	speech zhdui.wav 70dB p0.0s	1.0	nocond	match	0.287,0.53,-0.62	0.25
+mlx	speech zhdui.wav 70dB p0.3s	0.0	cond	match	0.069,0.53,-0.67	0.24
+mlx	speech zhdui.wav 70dB p0.3s	0.0	nocond	match	0.069,0.53,-0.67	0.21
+mlx	speech zhdui.wav 70dB p0.3s	0.5	nocond	match	0.088,0.59,-0.55	0.24
+mlx	speech zhdui.wav 70dB p0.3s	1.0	nocond	match	0.145,0.59,-0.56	0.23
+mlx	speech zhdui.wav 70dB p0.5s	0.0	cond	match	0.112,0.53,-0.44	0.25
+mlx	speech zhdui.wav 70dB p0.5s	0.0	nocond	match	0.112,0.53,-0.44	0.23
+mlx	speech zhdui.wav 70dB p0.5s	0.5	nocond	match	0.112,0.59,-0.58	0.23
+mlx	speech zhdui.wav 70dB p0.5s	1.0	nocond	match	0.109,0.59,-0.53	0.24
+mlx	speech zhdui.wav 70dB p2.0s	0.0	cond	match	0.118,0.59,-0.58	0.24
+mlx	speech zhdui.wav 70dB p2.0s	0.0	nocond	match	0.118,0.59,-0.58	0.21
+mlx	speech zhdui.wav 70dB p2.0s	0.5	nocond	match	0.083,0.59,-0.54	0.24
+mlx	speech zhdui.wav 70dB p2.0s	1.0	nocond	match	0.078,0.59,-0.57	0.24
+mlx	speech speech.wav 60dB p0.0s	0.0	cond	match	0.016,1.06,-0.21	0.26
+mlx	speech speech.wav 60dB p0.0s	0.0	nocond	match	0.016,1.06,-0.21	0.28
+mlx	speech speech.wav 60dB p0.0s	0.5	nocond	match	0.090,1.06,-0.19	0.25
+mlx	speech speech.wav 60dB p0.0s	1.0	nocond	match	0.132,1.06,-0.22	0.27
+mlx	speech speech.wav 60dB p0.3s	0.0	cond	match	0.031,1.06,-0.20	0.28
+mlx	speech speech.wav 60dB p0.3s	0.0	nocond	match	0.031,1.06,-0.20	0.26
+mlx	speech speech.wav 60dB p0.3s	0.5	nocond	match	0.057,1.06,-0.25	0.25
+mlx	speech speech.wav 60dB p0.3s	1.0	nocond	match	0.120,1.06,-0.21	0.26
+mlx	speech speech.wav 60dB p0.5s	0.0	cond	match	0.037,1.06,-0.20	0.26
+mlx	speech speech.wav 60dB p0.5s	0.0	nocond	match	0.037,1.06,-0.20	0.27
+mlx	speech speech.wav 60dB p0.5s	0.5	nocond	match	0.066,1.06,-0.22	0.26
+mlx	speech speech.wav 60dB p0.5s	1.0	nocond	match	0.112,1.06,-0.23	0.26
+mlx	speech speech.wav 60dB p2.0s	0.0	cond	match	0.077,1.06,-0.24	0.27
+mlx	speech speech.wav 60dB p2.0s	0.0	nocond	match	0.077,1.06,-0.24	0.25
+mlx	speech speech.wav 60dB p2.0s	0.5	nocond	match	0.094,1.06,-0.24	0.26
+mlx	speech speech.wav 60dB p2.0s	1.0	nocond	match	0.100,1.06,-0.23	0.27
+mlx	speech speech.wav 65dB p0.0s	0.0	cond	match	0.007,1.06,-0.21	0.26
+mlx	speech speech.wav 65dB p0.0s	0.0	nocond	match	0.007,1.06,-0.21	0.32
+mlx	speech speech.wav 65dB p0.0s	0.5	nocond	match	0.052,1.06,-0.20	0.26
+mlx	speech speech.wav 65dB p0.0s	1.0	nocond	match	0.092,1.06,-0.22	0.26
+mlx	speech speech.wav 65dB p0.3s	0.0	cond	match	0.009,1.06,-0.18	0.27
+mlx	speech speech.wav 65dB p0.3s	0.0	nocond	match	0.009,1.06,-0.18	0.25
+mlx	speech speech.wav 65dB p0.3s	0.5	nocond	match	0.025,1.06,-0.24	0.29
+mlx	speech speech.wav 65dB p0.3s	1.0	nocond	match	0.051,1.06,-0.22	0.25
+mlx	speech speech.wav 65dB p0.5s	0.0	cond	match	0.033,1.06,-0.20	0.28
+mlx	speech speech.wav 65dB p0.5s	0.0	nocond	match	0.033,1.06,-0.20	0.29
+mlx	speech speech.wav 65dB p0.5s	0.5	nocond	match	0.029,1.06,-0.21	0.25
+mlx	speech speech.wav 65dB p0.5s	1.0	nocond	match	0.054,1.06,-0.24	0.26
+mlx	speech speech.wav 65dB p2.0s	0.0	cond	match	0.049,1.06,-0.23	0.24
+mlx	speech speech.wav 65dB p2.0s	0.0	nocond	match	0.049,1.06,-0.23	0.29
+mlx	speech speech.wav 65dB p2.0s	0.5	nocond	match	0.043,1.06,-0.24	0.28
+mlx	speech speech.wav 65dB p2.0s	1.0	nocond	match	0.052,1.06,-0.23	0.29
+mlx	speech speech.wav 70dB p0.0s	0.0	cond	match	0.004,1.06,-0.21	0.26
+mlx	speech speech.wav 70dB p0.0s	0.0	nocond	match	0.004,1.06,-0.21	0.27
+mlx	speech speech.wav 70dB p0.0s	0.5	nocond	match	0.023,1.06,-0.20	0.29
+mlx	speech speech.wav 70dB p0.0s	1.0	nocond	match	0.040,1.06,-0.23	0.24
+mlx	speech speech.wav 70dB p0.3s	0.0	cond	match	0.013,1.06,-0.18	0.28
+mlx	speech speech.wav 70dB p0.3s	0.0	nocond	match	0.013,1.06,-0.18	0.24
+mlx	speech speech.wav 70dB p0.3s	0.5	nocond	match	0.019,1.06,-0.24	0.28
+mlx	speech speech.wav 70dB p0.3s	1.0	nocond	match	0.029,1.06,-0.23	0.25
+mlx	speech speech.wav 70dB p0.5s	0.0	cond	match	0.019,1.06,-0.20	0.27
+mlx	speech speech.wav 70dB p0.5s	0.0	nocond	match	0.019,1.06,-0.20	0.28
+mlx	speech speech.wav 70dB p0.5s	0.5	nocond	match	0.025,1.06,-0.22	0.29
+mlx	speech speech.wav 70dB p0.5s	1.0	nocond	match	0.034,1.06,-0.23	0.29
+mlx	speech speech.wav 70dB p2.0s	0.0	cond	match	0.024,1.06,-0.22	0.24
+mlx	speech speech.wav 70dB p2.0s	0.0	nocond	match	0.024,1.06,-0.22	0.28
+mlx	speech speech.wav 70dB p2.0s	0.5	nocond	match	0.031,1.06,-0.24	0.29
+mlx	speech speech.wav 70dB p2.0s	1.0	nocond	match	0.038,1.06,-0.23	0.31
+mlx	speech zh.wav 60dB p0.0s	0.0	cond	match	0.152,0.85,-0.16	0.32
+mlx	speech zh.wav 60dB p0.0s	0.0	nocond	match	0.152,0.85,-0.16	0.26
+mlx	speech zh.wav 60dB p0.0s	0.5	nocond	match	0.180,0.85,-0.18	0.30
+mlx	speech zh.wav 60dB p0.0s	1.0	nocond	match	0.337,0.85,-0.17	0.31
+mlx	speech zh.wav 60dB p0.3s	0.0	cond	match	0.042,0.85,-0.19	0.28
+mlx	speech zh.wav 60dB p0.3s	0.0	nocond	match	0.042,0.85,-0.19	0.31
+mlx	speech zh.wav 60dB p0.3s	0.5	nocond	match	0.118,0.85,-0.15	0.29
+mlx	speech zh.wav 60dB p0.3s	1.0	nocond	match	0.152,0.85,-0.16	0.29
+mlx	speech zh.wav 60dB p0.5s	0.0	cond	match	0.062,0.85,-0.16	0.30
+mlx	speech zh.wav 60dB p0.5s	0.0	nocond	match	0.062,0.85,-0.16	0.32
+mlx	speech zh.wav 60dB p0.5s	0.5	nocond	match	0.149,0.85,-0.16	0.27
+mlx	speech zh.wav 60dB p0.5s	1.0	nocond	match	0.127,0.85,-0.16	0.31
+mlx	speech zh.wav 60dB p2.0s	0.0	cond	match	0.156,0.85,-0.15	0.29
+mlx	speech zh.wav 60dB p2.0s	0.0	nocond	match	0.156,0.85,-0.15	0.30
+mlx	speech zh.wav 60dB p2.0s	0.5	nocond	match	0.138,0.85,-0.15	0.28
+mlx	speech zh.wav 60dB p2.0s	1.0	nocond	match	0.191,0.85,-0.13	0.31
+mlx	speech zh.wav 65dB p0.0s	0.0	cond	match	0.091,0.85,-0.15	0.29
+mlx	speech zh.wav 65dB p0.0s	0.0	nocond	match	0.091,0.85,-0.15	0.30
+mlx	speech zh.wav 65dB p0.0s	0.5	nocond	match	0.101,0.85,-0.18	0.27
+mlx	speech zh.wav 65dB p0.0s	1.0	nocond	match	0.212,0.85,-0.17	0.30
+mlx	speech zh.wav 65dB p0.3s	0.0	cond	match	0.043,0.85,-0.21	0.27
+mlx	speech zh.wav 65dB p0.3s	0.0	nocond	match	0.043,0.85,-0.21	0.35
+mlx	speech zh.wav 65dB p0.3s	0.5	nocond	match	0.077,0.85,-0.16	0.27
+mlx	speech zh.wav 65dB p0.3s	1.0	nocond	match	0.095,0.85,-0.17	0.30
+mlx	speech zh.wav 65dB p0.5s	0.0	cond	match	0.060,0.85,-0.15	0.31
+mlx	speech zh.wav 65dB p0.5s	0.0	nocond	match	0.060,0.85,-0.15	0.28
+mlx	speech zh.wav 65dB p0.5s	0.5	nocond	match	0.079,0.85,-0.16	0.30
+mlx	speech zh.wav 65dB p0.5s	1.0	nocond	match	0.072,0.85,-0.15	0.30
+mlx	speech zh.wav 65dB p2.0s	0.0	cond	match	0.136,0.85,-0.15	0.31
+mlx	speech zh.wav 65dB p2.0s	0.0	nocond	match	0.136,0.85,-0.15	0.29
+mlx	speech zh.wav 65dB p2.0s	0.5	nocond	match	0.123,0.85,-0.15	0.31
+mlx	speech zh.wav 65dB p2.0s	1.0	nocond	match	0.151,0.85,-0.13	0.29
+mlx	speech zh.wav 70dB p0.0s	0.0	cond	match	0.058,0.85,-0.15	0.30
+mlx	speech zh.wav 70dB p0.0s	0.0	nocond	match	0.058,0.85,-0.15	0.29
+mlx	speech zh.wav 70dB p0.0s	0.5	nocond	match	0.055,0.85,-0.17	0.28
+mlx	speech zh.wav 70dB p0.0s	1.0	nocond	match	0.109,0.85,-0.17	0.31
+mlx	speech zh.wav 70dB p0.3s	0.0	cond	match	0.038,0.85,-0.20	0.31
+mlx	speech zh.wav 70dB p0.3s	0.0	nocond	match	0.038,0.85,-0.20	0.30
+mlx	speech zh.wav 70dB p0.3s	0.5	nocond	match	0.058,0.85,-0.16	0.28
+mlx	speech zh.wav 70dB p0.3s	1.0	nocond	match	0.079,0.85,-0.17	0.29
+mlx	speech zh.wav 70dB p0.5s	0.0	cond	match	0.047,0.85,-0.15	0.28
+mlx	speech zh.wav 70dB p0.5s	0.0	nocond	match	0.047,0.85,-0.15	0.30
+mlx	speech zh.wav 70dB p0.5s	0.5	nocond	match	0.091,0.85,-0.17	0.29
+mlx	speech zh.wav 70dB p0.5s	1.0	nocond	match	0.073,0.85,-0.15	0.31
+mlx	speech zh.wav 70dB p2.0s	0.0	cond	match	0.101,0.85,-0.16	0.28
+mlx	speech zh.wav 70dB p2.0s	0.0	nocond	match	0.101,0.85,-0.16	0.35
+mlx	speech zh.wav 70dB p2.0s	0.5	nocond	match	0.117,0.85,-0.15	0.27
+mlx	speech zh.wav 70dB p2.0s	1.0	nocond	match	0.115,0.85,-0.13	0.28
+mlx	noise white s5 2s	0.0	cond	text	0.847,0.56,-0.98:thankyou	0.21
+mlx	noise white s5 2s	0.0	nocond	text	0.847,0.56,-0.98:thankyou	0.25
+mlx	noise white s5 2s	0.5	nocond	empty		0.24
+mlx	noise white s5 2s	1.0	nocond	empty		0.22
+mlx	noise white s5 7s	0.0	cond	empty		0.22
+mlx	noise white s5 7s	0.0	nocond	empty		0.22
+mlx	noise white s5 7s	0.5	nocond	empty		0.21
+mlx	noise white s5 7s	1.0	nocond	empty		0.26
+mlx	noise white s5 12s	0.0	cond	empty		0.24
+mlx	noise white s5 12s	0.0	nocond	empty		0.23
+mlx	noise white s5 12s	0.5	nocond	empty		0.26
+mlx	noise white s5 12s	1.0	nocond	empty		0.23
+mlx	noise white s20 2s	0.0	cond	text	0.836,20.81,-0.20:වවවවවවවවවවවව	1.09
+mlx	noise white s20 2s	0.0	nocond	text	0.836,20.81,-0.20:වවවවවවවවවවවව	1.02
+mlx	noise white s20 2s	0.5	nocond	empty		0.17
+mlx	noise white s20 2s	1.0	nocond	empty		0.21
+mlx	noise white s20 7s	0.0	cond	text	0.831,12.50,-0.12:ლლლლლლლლლლლლ	1.10
+mlx	noise white s20 7s	0.0	nocond	text	0.831,12.50,-0.12:ლლლლლლლლლლლლ	1.08
+mlx	noise white s20 7s	0.5	nocond	text	0.718,12.50,-0.13:ლლლლლლლლლლლლ	1.02
+mlx	noise white s20 7s	1.0	nocond	text	0.769,12.50,-0.15:ლლლლლლლლლლლლ	0.94
+mlx	noise white s20 12s	0.0	cond	text	0.815,12.50,-0.13:ლლლლლლლლლლლლ	1.01
+mlx	noise white s20 12s	0.0	nocond	text	0.815,12.50,-0.13:ლლლლლლლლლლლლ	0.99
+mlx	noise white s20 12s	0.5	nocond	text	0.699,12.50,-0.12:ლლლლლლლლლლლლ	0.99
+mlx	noise white s20 12s	1.0	nocond	text	0.708,12.50,-0.11:ლლლლლლლლლლლლ	0.99
+mlx	noise white s60 2s	0.0	cond	text	0.874,20.81,-0.20:වවවවවවවවවවවව	1.03
+mlx	noise white s60 2s	0.0	nocond	text	0.874,20.81,-0.20:වවවවවවවවවවවව	0.96
+mlx	noise white s60 2s	0.5	nocond	text	0.790,20.81,-0.21:වවවවවවවවවවවව	0.98
+mlx	noise white s60 2s	1.0	nocond	text	0.795,20.81,-0.21:වවවවවවවවවවවව	0.97
+mlx	noise white s60 7s	0.0	cond	text	0.821,20.81,-0.21:වවවවවවවවවවවව	1.04
+mlx	noise white s60 7s	0.0	nocond	text	0.821,20.81,-0.21:වවවවවවවවවවවව	0.96
+mlx	noise white s60 7s	0.5	nocond	text	0.672,20.81,-0.21:වවවවවවවවවවවව	1.00
+mlx	noise white s60 7s	1.0	nocond	text	0.731,20.81,-0.20:වවවවවවවවවවවව	1.01
+mlx	noise white s60 12s	0.0	cond	text	0.842,12.50,-0.14:ლლლლლლლლლლლლ	1.05
+mlx	noise white s60 12s	0.0	nocond	text	0.842,12.50,-0.14:ლლლლლლლლლლლლ	0.97
+mlx	noise white s60 12s	0.5	nocond	text	0.653,12.50,-0.11:ლლლლლლლლლლლლ	1.01
+mlx	noise white s60 12s	1.0	nocond	text	0.679,12.50,-0.11:ლლლლლლლლლლლლ	0.95
+mlx	noise white s150 2s	0.0	cond	empty		0.23
+mlx	noise white s150 2s	0.0	nocond	empty		0.24
+mlx	noise white s150 2s	0.5	nocond	text	0.790,20.81,-0.22:වවවවවවවවවවවව	1.08
+mlx	noise white s150 2s	1.0	nocond	text	0.788,20.81,-0.21:වවවවවවවවවවවව	0.95
+mlx	noise white s150 7s	0.0	cond	text	0.916,20.81,-0.20:වවවවවවවවවවවව	0.96
+mlx	noise white s150 7s	0.0	nocond	text	0.916,20.81,-0.20:වවවවවවවවවවවව	1.00
+mlx	noise white s150 7s	0.5	nocond	text	0.653,20.81,-0.21:වවවවවවවවවවවව	0.94
+mlx	noise white s150 7s	1.0	nocond	text	0.706,20.81,-0.20:වවවවවවවවවවවව	1.07
+mlx	noise white s150 12s	0.0	cond	text	0.916,20.81,-0.19:වවවවවවවවවවවව	1.05
+mlx	noise white s150 12s	0.0	nocond	text	0.916,20.81,-0.19:වවවවවවවවවවවව	0.94
+mlx	noise white s150 12s	0.5	nocond	text	0.623,12.50,-0.11:ლლლლლლლლლლლლ	1.00
+mlx	noise white s150 12s	1.0	nocond	text	0.672,12.50,-0.10:ლლლლლლლლლლლლ	1.00
+mlx	noise brown s20 7s	0.0	cond	text	0.810,0.56,-0.97:thankyou	0.18
+mlx	noise brown s20 7s	0.0	nocond	text	0.810,0.56,-0.97:thankyou	0.23
+mlx	noise brown s20 7s	0.5	nocond	empty		0.24
+mlx	noise brown s20 7s	1.0	nocond	empty		0.24
+mlx	noise brown s100 7s	0.0	cond	text	0.767,20.81,-0.22:වවවවවවවවවවවව	1.04
+mlx	noise brown s100 7s	0.0	nocond	text	0.767,20.81,-0.22:වවවවවවවවවවවව	0.95
+mlx	noise brown s100 7s	0.5	nocond	text	0.633,20.81,-0.22:වවවවවවවවවවවව	1.00
+mlx	noise brown s100 7s	1.0	nocond	text	0.693,20.81,-0.21:වවවවවවවවවවවව	0.97
+mlx	noise hum50 7s	0.0	cond	text	0.866,0.27,-0.97:you	0.18
+mlx	noise hum50 7s	0.0	nocond	text	0.866,0.27,-0.97:you	0.23
+mlx	noise hum50 7s	0.5	nocond	empty		0.24
+mlx	noise hum50 7s	1.0	nocond	empty		0.24
+mlx	noise bumps 7s	0.0	cond	text	0.791,12.50,-0.13:ლლლლლლლლლლლლ	1.10
+mlx	noise bumps 7s	0.0	nocond	text	0.791,12.50,-0.13:ლლლლლლლლლლლლ	0.95
+mlx	noise bumps 7s	0.5	nocond	text	0.719,12.50,-0.14:ლლლლლლლლლლლლ	1.09
+mlx	noise bumps 7s	1.0	nocond	text	0.731,12.50,-0.16:ლლლლლლლლლლლლ	1.17
+mlx	noise zeros 5s	0.0	cond	empty		0.17
+mlx	noise zeros 5s	0.0	nocond	empty		0.19
+mlx	noise zeros 5s	0.5	nocond	text	0.840,0.27,-0.87:you	0.28
+mlx	noise zeros 5s	1.0	nocond	text	0.838,0.27,-0.90:you	0.25
+mlx	noise bump300ms 5s	0.0	cond	text	0.797,12.50,-0.13:ლლლლლლლლლლლლ	1.04
+mlx	noise bump300ms 5s	0.0	nocond	text	0.797,12.50,-0.13:ლლლლლლლლლლლლ	0.98
+mlx	noise bump300ms 5s	0.5	nocond	text	0.763,12.50,-0.13:ლლლლლლლლლლლლ	1.00
+mlx	noise bump300ms 5s	1.0	nocond	text	0.741,12.50,-0.13:ლლლლლლლლლლლლ	1.01
+mlx	noise breath 5s	0.0	cond	text	0.785,20.81,-0.21:වවවවවවවවවවවව	0.96
+mlx	noise breath 5s	0.0	nocond	text	0.785,20.81,-0.21:වවවවවවවවවවවව	1.07
+mlx	noise breath 5s	0.5	nocond	text	0.688,12.50,-0.11:ლლლლლლლლლლლლ	0.97
+mlx	noise breath 5s	1.0	nocond	text	0.674,12.50,-0.12:ლლლლლლლლლლლლ	1.02
+mlx	long end 65dB	0.0	cond	wrong	0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.541,1.22,-0.93;0.541,1.22,-0.93;0.541,1.22,-0.93	3.11
+mlx	long end 65dB	0.0	nocond	wrong	0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.961,7.50,-0.21;0.070,1.08,-2.07	5.88
+mlx	long end 65dB	0.5	cond	wrong	0.919,5.98,-0.33;0.919,5.98,-0.33;0.919,5.98,-0.33;0.919,5.98,-0.33;0.222,1.66,-0.17	1.13
+mlx	long end 65dB	0.5	nocond	wrong	0.919,5.98,-0.33;0.919,5.98,-0.33;0.919,5.98,-0.33;0.919,5.98,-0.33;0.049,1.11,-2.36	3.72
+mlx	long body 65dB	0.0	cond	short	0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.153,1.06,-0.27	3.16
+mlx	long body 65dB	0.0	nocond	short	0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.190,5.68,-0.47;0.153,1.06,-0.27	3.34
+mlx	long body 65dB	0.5	cond	match	0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.373,1.06,-0.31	2.98
+mlx	long body 65dB	0.5	nocond	match	0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.570,5.91,-0.30;0.373,1.06,-0.31	3.03
