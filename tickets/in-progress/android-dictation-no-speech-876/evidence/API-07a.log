@@ -53,3 +53,21 @@ fixture /archive 1095985
  Test Files  1 passed (1)
       Tests  1 passed (1)
    Duration  168.56s (transform 2.11s, setup 153ms, import 3.20s, tests 164.64s, environment 0ms)
+API-REV-003, 17 Dec 2026 Mac arm64 Node 22.23.1. Same wrapper and clean HOME. W e0304dedfc, X and R from git archive at f3ae3460da and d58bb5e560.
+X 2.0.2 packExtension SHA256 ced774fe32a1668a03f67ce38302dc9d47ba2787177d66f74ec943596be77d6f
+R 0.4.1 darwin-arm64 SHA256 3c1925b926d24453ae27e90d9e72364aee00812d3a20b3b1d03532ee74290e5e
+Verified both runtime Python modules in the archive against the reviewed source before launching.
+node "$D/run.mjs" "$D/X" "$D/Y" pnpm -C autobyteus-server-ts test:voice-input-real-release
+fixture /list.json 627
+fixture /list.json.sig 88
+fixture /list.json 627
+fixture /list.json.sig 88
+fixture /package.tar.gz 20380
+Node request refused NODE_ROUTE_NOT_PERMITTED /rest/extensions/voice-input/actions/setProvider from 127.0.0.1
+fixture /manifest 455
+fixture /archive 1096707
+ ✓ tests/real-release/voice-input-extension.real-release.test.ts (1 test) 176564ms
+     ✓ installs unconfigured, dictates after built-in selection, and tracks endpoint health for phones  176560ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Duration  181.30s (transform 2.44s, setup 189ms, import 3.97s, tests 176.56s, environment 0ms)

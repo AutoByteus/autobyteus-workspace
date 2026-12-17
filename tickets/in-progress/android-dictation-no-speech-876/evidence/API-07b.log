@@ -44,3 +44,9 @@ result Pass; evidence /private/tmp/e2e876r2.CpWZvf/browser/evidence.json
 page errors 0 {"browser":"closed","frontend":"terminated:15619","backend":"terminated:15602","catalog":"closed","tempRoot":"removed"}
 u1 1 worker en 0.4.1 820 ms
 u2 1 worker en 0.4.1 821 ms
+API-REV-003, 17 Dec 2026 Mac arm64 Node 22.23.1. Same wrapper and clean HOME. W e0304dedfc, X and R from git archive at f3ae3460da and d58bb5e560.
+X 2.0.2 packExtension SHA256 ced774fe32a1668a03f67ce38302dc9d47ba2787177d66f74ec943596be77d6f
+R 0.4.1 darwin-arm64 SHA256 3c1925b926d24453ae27e90d9e72364aee00812d3a20b3b1d03532ee74290e5e
+Verified both runtime Python modules in the archive against the reviewed source before launching.
+Temporary same-directory copy with only this case selector inserted at the start of kase: if (!['R1','R2','R3','R4'].includes(id)) return;
+node "$D/run.mjs" "$D/X" "$D/Y" node autobyteus-web/tests/e2e/extensions/recheck-876.mjs --extensions-repo="$D/X" --output-dir="$D/browser" --skip-server-build

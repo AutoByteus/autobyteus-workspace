@@ -4,177 +4,125 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/requirements-doc.md` (SR-009, baseline SR-008 unchanged; UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008)
+- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/requirements-doc.md` (SR-010; UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008)
 - Upstream Investigation Notes: `…/android-dictation-no-speech-876/investigation-notes.md`
-- Upstream Solution Revision Record: `…/android-dictation-no-speech-876/solution-revision-record.md` (SR-001 to SR-009)
-- Reviewed Design Spec: `…/android-dictation-no-speech-876/design-spec.md` (SR-009, at `2d3105cd96`; HEAD `14c2a45adf` adds only the handoff's send line)
+- Upstream Solution Revision Record: `…/android-dictation-no-speech-876/solution-revision-record.md` (SR-001 to SR-010)
+- Reviewed Design Spec: `…/android-dictation-no-speech-876/design-spec.md` (SR-010, at `1719fcea49`; HEAD `bf531935c7` adds only the handoff's send line)
 - Supplemental Task Artifacts Reviewed:
-  - `handoff-architecture-review.md` ("Round 3", "Round 4");
-  - `evidence/SR-008/README.md`;
-  - `code-review-report.md` (CRR-002, the Design Impact that triggered SR-008);
-  - `follow-ups.md` (FU-001, FU-002).
-- Relevant Solution Revision IDs: SR-005 to SR-009 (SR-008 is the design change; SR-009 answers ARCH-REV-003; SR-005 to SR-007 change versions, evidence and the release only)
+  - `handoff-architecture-review.md` ("Round 5");
+  - `evidence/SR-010/README.md`, `long2.py`, `long2-mlx.tsv`;
+  - `code-review-report.md` (CRR-004, F-876-03);
+  - `follow-ups.md`.
+- Relevant Solution Revision IDs: SR-010 (the design change); SR-005 to SR-009 reviewed in ARCH-REV-003 and ARCH-REV-004
 - Architecture Review Revision Record: `…/android-dictation-no-speech-876/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-004`
-- Current Review Round: 4
-- Trigger: the Solution Designer's re-review request for SR-009, after ARCH-REV-003 (Fail: AR-005; L-001 to L-003)
-- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail)
-- Latest Authoritative Round: 4
-- Round 4 checks: the SR-009 diff of design-spec.md (`ef8f42fbf5..2d3105cd96`); snakers4/silero-vad `LICENSE` (MIT, "Copyright (c) 2020-present Silero Team"); X `index.mjs` `clearWork`/`stop` (`:345-355, :412-415`) for the new work slot; the overlay's unpack of plain files (`:87-121`) for the notice and the model.
-- Current-State Evidence Basis. The bases are unchanged: R `origin/release/0.4` `b017a89`, X `origin/main` `2fef20f`, W this worktree. Checked in round 3 and still current:
-  - R `runtime/prepare_guard.py:1-100`;
-  - R `voice-input-worker.sh:47-55`, `voice-input-worker.cmd:50-60`;
-  - R `scripts/build-runtime.sh:46-71`, `tests/build-runtime.test.mjs:57-64`;
-  - R `speech_backends.py` (whole file), `transcription_service.py:1-60`, `voice_input_worker.py:1-30`, `transcription_server.py:18-19,174`;
-  - R's local import graph, and R `origin/main`'s notice files (`THIRD_PARTY_NOTICES.json`, `licenses/`, `release/compliance/package-notices/`);
-  - X `index.mjs:13, 117-138 (overlay/prepare), 345-412 (clearWork, begin, stop), 483-491 (install)`, and the X implementation diff `origin/main..2ab2024`;
-  - W `extension-manager.ts:58, 291-302, 444-482`, `server-part-host.ts:67-79, 150-173`;
-  - faster-whisper 1.2.1 in the probe venv: `assets/silero_vad_v6.onnx` (sha256 `4cbf549b…17d2`, as the design says), `LICENSE` (MIT, "Copyright (c) 2023 SYSTRAN"), and `vad.py` ("adapted from https://github.com/snakers4/silero-vad");
-  - huggingface_hub 0.36.2 `file_download.py:1274-1276`: existing large model files are hashed, not downloaded again.
+- Current Architecture Review Revision ID: `ARCH-REV-005`
+- Current Review Round: 5
+- Trigger: the Solution Designer's request after CRR-004 (Design Impact, F-876-03: one decode over the speech span repeats or loses words at whisper's 30 s window seam)
+- Prior Review Round Reviewed: 4 (ARCH-REV-004, Pass)
+- Latest Authoritative Round: 5
+- Round 5 checks:
+  - the SR-010 diff of design-spec.md and requirements-doc.md (`14c2a45adf..1719fcea49`);
+  - faster-whisper 1.2.1 `vad.py:66-190` (`get_speech_timestamps` with `max_speech_duration_s`, and the padding);
+  - the implemented R `runtime/speech_activity.py` helper `_span` and `tests/test_speech_activity.py` (R worktree, `8a9fe08`);
+  - the SR-010 probe `long2.py` (its normalization and its join).
+- Current-State Evidence Basis. The bases are unchanged: R `origin/release/0.4` `b017a89`, X `origin/main` `2fef20f`, W this worktree. ARCH-REV-003 and ARCH-REV-004 hold for everything SR-010 does not change.
 
 ## Routing Classification Review
 
-- Medium / High. Independent review is required: Yes. SR-008 changes the no-speech rule on every node, adds a dependency and changes how every installed venv is refreshed.
-- User approval of the design: not required (design-spec.md:8). The founder approved the release (REQ-007, DEC-002).
+- Medium / High. Independent review is required: Yes. SR-010 changes how every take over 26 s is decoded, on both backends.
+- User approval of the design: not required (design-spec.md:8).
 
 ## Use Cases And Behavior Basis
 
 - Overall Basis Status: Confirmed.
-- SR-008 keeps the intended behavior. It adds two long takes to AC-001 and updates ASM-001. SR-007 adds REQ-007 and AC-008 (the release). SR-005 removes fixed future versions.
+- SR-010 tightens AC-001: the long takes compare the full text in order, and a varied take with 0.3 s pauses is added. It also adds the founder's phone to AC-003 (DEC-001), with rules that protect his installed app and data. Intended behavior is unchanged.
 
 | UC ID | Design Alignment | Evidence | Spines Coherent | Review Status |
 | --- | --- | --- | --- | --- |
-| UC-001 | Pass | Pass. Measured on both backends (`evidence/SR-008/pipe-*.tsv`, `long-*.txt`); Linux on the runner (DEC-003). | Pass. DS-001 now uses `SpeechActivity`. DS-005 runs `prepare`, and DS-006 refreshes the venv. | Confirmed |
-| UC-002 | Pass | Pass (19/19 noise clips empty) | Pass | Confirmed |
-| UC-003 | Pass | Pass (carried) | Pass (carried) | Confirmed |
-| UC-004 | Pass | Pass | Pass | Confirmed |
-| UC-005 | Pass | Pass | Pass | Confirmed |
-| UC-006 | Pass | Pass | Pass | Confirmed |
+| UC-001 | Pass | Pass. On every varied long take, chunked decoding gives the exact text, in order, on both backends (`long2-*.tsv`; limits of 15–28 s give the same results). | Pass. DS-001 step 3 decodes each chunk with margins; DS-005 and DS-006 are unchanged. | Confirmed |
+| UC-002 | Pass | Pass. Chunks come only from speech segments, so noise still gives `[]`. | Pass | Confirmed |
+| UC-003 to UC-006 | Pass | Pass (carried) | Pass | Confirmed |
 
 ## Supplemental Artifact Coherence Verdict
 
-Pass. The handoff's "Round 3" and "Round 4", SR-008 and SR-009, the requirements, the evidence README and the design agree. CRR-002's two failures (F-876-01, F-876-02) are each answered by the SR-008 chain and its walk.
+Pass.
+- The SR-008 evidence row and the SR-008 README are corrected to say what `long.py` could not see.
+- The SR-010 README, the TSVs, SR-010 in the requirements and the design agree.
+- CRR-004's F-876-03 is answered by the chunk rule and its walk.
 
 ## Task Design Health Assessment Verdict
 
-Pass. The design names the root cause: one fact ("no speech") was decided in three places, by the wrong signal. Its response is one owner, `Backend`, which asks one detector, `SpeechActivity`. It also names the second trigger, a dependency that cannot reach installed venvs, and answers it with DS-006.
+Pass. The seam fault predates this ticket (runtime 0.4.0 fails on MLX too). The response stays inside the existing owners: `SpeechActivity` decides where to cut, and `Backend` decodes and joins. No new owner or edge is added.
 
 ## Data Contract Verdict
 
-| Record / Message | Field Meaning | Lifecycle | Flows Walked | Real Data | Layers Follow | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| Request metadata line `outcome` | Pass | Pass | Pass | Pass | Pass | Pass (carried) |
-| C-3 answer | Pass | Pass | Pass | Pass | Pass | Pass (carried) |
-| N-2 `recordingEnded` `reason` | Pass | Pass | Pass | Pass | Pass | Pass (carried) |
-| `installation.json` `runtimeVersion` | Pass | Pass. `install` reads it; `prepare` → `publish` writes it last. | Pass | Pass (X `:78, :174-175, :483-491`) | Pass | Pass |
-| Requirements stamp `.venv/.bootstrap-complete` | Pass. Its content changes from empty to the requirements' sha256. | Pass. `bootstrap` writes it only after `pip` succeeds, so a killed or failed `pip` leaves a mismatch and the next bootstrap retries. | Pass (walk below) | Pass. Today it is read by `prepare_guard.py:61` and the two launchers (`.sh:52`, `.cmd:54-55`); after the change, by `bootstrap` only. | Pass | Pass |
+Pass (carried). The C-3 answer's shape is unchanged. Its `language` is now chosen across chunks; see L-004.
 
 ## Persisted-Data Transition Verdict
 
-| Area / Stored Subject | Approved Decision | Evidence Sufficient | Choice Proportionate | Migration Safety | Verdict | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| Voice Input's installed runtime (`runtime/`, `installation.json`, `.venv` with its stamp, `models/`) | Directly usable. At Update, `install` runs `prepare`: overlay → guarded bootstrap (refresh on a hash mismatch) → model check → publish | Pass | Pass. It reuses the Prepare path, with its lock and stdin lifeline, instead of adding a second installer. | Pass, as checked below | Pass | |
-
-Migration safety, against the code:
-- The old instance is stopped before `install` runs (`runUpdate` → `unload`, `extension-manager.ts:444-450`), so `pip` never changes a venv that a running server uses.
-- The guarded child keeps 853's guards: the OS lock on `prepare.lock` and the stdin lifeline (`prepare_guard.py:83-93`). The new `.venv.lock` is always taken inside `prepare.lock` or alone (launchers), so the two locks cannot deadlock.
-- An old empty stamp never equals a hash, so the first bootstrap after the overlay installs `onnxruntime` into the existing venv. On faster-whisper nodes, `pip` finds it already installed.
-- The model is kept. `prepare_model_install` calls `snapshot_download` into the existing folder, and huggingface_hub 0.36.2 hashes the existing large files rather than downloading them (`file_download.py:1274-1276`). The pin `huggingface_hub>=0.28,<1` keeps that behavior. Validation step 4 checks it.
-- `publish` is the last step, so an Update that fails anywhere keeps the 0.4.0 record and offers the Update again.
+Pass (carried from ARCH-REV-004). SR-010 changes no stored data and no requirements file.
 
 ## Spine Inventory Verdict
 
-Pass. DS-001 step 3 now shows the full chain: too short → `SpeechActivity.span` → model on margin + span + margin → `spoken_text`. DS-005 goes through `prepare`. DS-006 is a bounded local spine with its two attach points: the guarded prepare and every launcher start.
+Pass. DS-001 step 3 is redrawn as: too short → `chunks` → for each chunk in order, `_transcribe_audio(margin + chunk + margin)` → all segments → `spoken_text`.
 
 ## Boundary Encapsulation Verdict
 
-Pass.
-- `SpeechActivity` is internal to `Backend`. `build_backend` creates it, and the service, server and worker are forbidden to reach it.
-- `prepare_guard.bootstrap` becomes the only reader and writer of the stamp; the launchers stop reading it.
-- `prepare` stays the only path that installs a runtime version. `install` only decides when it runs.
+Pass. The chunks stay internal to `Backend`, and callers still see one `TranscriptionResult`.
 
 ## Existing Capability / Subsystem Reuse Verdict
 
-Pass.
-- The code to adapt is faster-whisper's own VAD. Importing faster-whisper into the MLX venv would pull in ctranslate2 and tokenizers, so the design adapts the code instead.
-- The `acquire` helper is reused for `.venv.lock`.
-- X's Prepare path is reused for the Update.
+Pass. The design reuses the detector's own `max_speech_duration_s` split (faster-whisper 1.2.1) instead of a second cutting rule, and `chunks` only groups the segments that split produces.
 
 ## Ownership Overlap Verdict
 
 | Item | Owners | Holds Against Code | Problem |
 | --- | --- | --- | --- |
-| "This audio has no speech" | `Backend` (was: `silent()` in the service, `is_probable_no_speech` in the worker, `vad_filter` in faster-whisper) | Pass: all three sites are found and removed (`transcription_service.py:5,54-55`; `voice_input_worker.py:13,105`; `speech_backends.py:33-71,175`) | |
-| Where speech is in a clip | `SpeechActivity` | Pass | |
-| Whether the venv matches its requirements | `prepare_guard.bootstrap` (was: also both launchers) | Pass | |
-| "Install runtime VERSION" | `prepare` (overlay inside it) | Pass | |
-| Library-internal no-speech skipping | the libraries, left at their defaults | Pass. It is the dependency's own decoding, and it runs only on audio the detector already called speech. | |
+| Where to cut long speech | `SpeechActivity.chunks` | Pass | |
+| Decoding and joining the chunks | `Backend.transcribe_pcm16` and `spoken_text` | Pass | |
+| "This audio has no speech" | `Backend` (`chunks == []`) | Pass | |
 
 ## Dependency Graph Verdict
 
-Pass.
-- **Current local graph** (R `runtime/`, parsed from the imports): `voice_input_worker` → `speech_backends`, `transcription_server`; `transcription_server` → `speech_backends`, `transcription_service`; `transcription_service` → `speech_backends`; `speech_backends`, `prepare_guard` and `run_pip_ipv4` import no local module. There are no cycles.
-- **The new edge** `speech_backends` → `speech_activity`, a new module that imports only `onnxruntime` and `numpy` and reads its model file, adds no cycle.
-- **L-003 resolved.** The server's rule now matches the code: it is the composition root, and it imports `build_backend` only to compose (`transcription_server.py:18,174`). It transcribes, loads and unloads only through `TranscriptionService` (design-spec.md:431).
+Pass. No module edge changes. `MAX_CHUNK_SECONDS` lives with `SpeechActivity`, and `Backend` does not need it.
 
 ## Interface Boundary Verdict
 
-Pass.
-- `warm_up()` replaces the `warm_up` keyword on three signatures. `spoken_text` is a pure function of (text, compression_ratio) pairs. `span` returns samples or `None`.
-- **L-001 resolved.** `install` takes the module's work slot (`clearWork()`, then a new `AbortController`) and passes `work.signal` to `prepare`. It clears the slot at the end only if the slot still holds its own controller (design-spec.md:244, :524, :578). Checked against X:
-  - `stop` → `clearWork` → `work?.abort()` (`:345-355, :412-415`), and the node calls `stop` on an installing part (`extension-manager.ts:58, 291-302`). So a node stop now ends the guarded child through `prepare`'s `killTree`, and the lifeline remains the backstop.
-  - The staged package is loaded from its own folder, so it is a separate module instance, and its slot cannot disturb the stopped old instance.
+Pass, with L-004. `SpeechActivity.chunks(audio)` → `[(start, end)]` replaces `span`, and `[]` means no speech.
 
 ## Subsystem Allocation, Reusable Structures, Shared Structure Tightness, File Responsibility, Placement
 
-Pass. **AR-005 resolved.** The file mapping now names one notice, R `runtime/THIRD_PARTY_NOTICES.md` (design-spec.md:508):
-- It gives the full MIT text with both copyright lines: "Copyright (c) 2023 SYSTRAN" (faster-whisper 1.2.1 `vad.py`) and "Copyright (c) 2020-present Silero Team" (silero-vad, for the code it derives from and for the v6 model). I checked both against the LICENSE files.
-- `build-runtime.sh` copies it into the staging folder beside the model, and `tests/build-runtime.test.mjs` asserts the module, the model and the notice are in the archive (:515).
-- The `speech_activity.py` header points to it (:506).
-- The "or" alternative is gone.
-- X's overlay unpacks plain files of any name (`:87-121`), so the notice reaches every node's `runtime/` with the model.
+Pass, with L-005 (the `test_speech_activity.py` and R `DESIGN.md` rows).
 
 ## Removal / Decommission and Legacy Verdicts
 
-Pass. **L-002 resolved.**
-- The worker row now says `start_backend` calls `backend.load()` then `backend.warm_up()`, and removes `tempfile`, the warm-up directory and the `write_warm_up_clip` import (:511).
-- The `speech_backends.py` row removes `write_warm_up_clip` (`:206-213`) and makes `load()` the one load point for the model and the ONNX session (:505). The Ownership Map agrees (:286-289).
-- The Removal / Decommission table itself does not list `write_warm_up_clip`. The file mapping that implementation follows is unambiguous, so I do not score this.
+Pass, with L-006 (`span` and `_span` are not listed). `write_warm_up_clip` is now in the Removal table (`e377f89744`).
 
 ## Change / Refactor Safety, Example Adequacy
 
-Pass.
-- The sequence writes the failing reproduction first.
-- The examples name the rejected shapes: a `no_speech_prob` threshold, `result["text"]`, `vad_filter=True`, and `overlay` + `publish` without bootstrap.
-- The Update example now shows the work slot.
-- Tests and probes read `VERSION`.
+Pass. The rule example (design-spec.md:581) shows the per-chunk loop and the join over all chunks' segments.
 
 ## Design Walk Verdict
 
-Pass. My walks, with the code:
+Pass. My walks, against faster-whisper 1.2.1 `vad.py:66-190`:
 
 | Case | Walk | Result |
 | --- | --- | --- |
-| UC-001, 65 dB with pauses | the service admits it (the gate is gone) → `transcribe_pcm16` → ≥ 0.15 s → `span` finds speech → `_transcribe_audio(1 s zeros + span + 1 s zeros)` → segments → `spoken_text` keeps those ≤ 2.4 → text → `transcribed` | Pass |
-| UC-001, unpadded "好" on MLX (F-876-01) | the span is padded 400 ms by VAD, then 1 s of zeros → the model hears it with context (evidence: `pipe-*.tsv`) | Pass |
-| UC-001, 30 s of quiet then a sentence on MLX (CRR-002 loop) | the span starts at the speech, so the model never hears the quiet, and `condition_on_previous_text=False` stops the carry-over loop | Pass |
-| UC-002, noise | `span` → `None` → empty without the model → `no-speech` | Pass |
-| Warm-up, server | `TranscriptionService._load` → `backend.load()` (the model and the ONNX session) → `backend.warm_up()`: the detector runs once on the tone, then the model runs once on it directly → `listening`. Idle unload releases both, and the next request repeats the load. | Pass |
-| Warm-up, stdin `serve` (DS-004) | `start_backend` → `load()` → `warm_up()`; no temporary WAV | Pass |
-| Update, 2.0.x node with a 0.4.0 record (MLX) | stop the old instance → `install` (staged) → record ≠ `VERSION` → work slot → `prepare`: overlay (download, checksum, unpack, including the notice and the model) → guarded child: `prepare.lock` → `bootstrap`: `.venv.lock` → empty stamp ≠ sha256 → `pip` adds `onnxruntime` → stamp = hash → unlock → `prepare_model_install` (existing files kept) → exit 0 → `fs.access(model)` → `publish` → slot cleared → swap → `start` → launcher → `bootstrap` → hash matches → server | Pass |
-| Update repeated | record = `VERSION` → return | Pass |
-| Update offline | `overlay`'s manifest download fails before any write → throw → the old package stays | Pass |
-| Update, `pip` fails after the overlay | the guarded child exits non-zero → `prepare` throws → no publish → the old package restarts with the new files → its launcher bootstraps under `.venv.lock` → `pip` again. Online, it starts on the new runtime; offline, `start-failed` until the Update is retried. Record 0.4.0, so the Update is offered again. | Pass (recoverable) |
-| Node stops during the Update's `pip` | `stopAll` → the installing part's `stop` → `clearWork` aborts the slot → `prepare`'s `cancel` → `killTree` (SIGTERM, then SIGKILL after 2 s) → `pip` ends → stamp unchanged → the next start or Update bootstraps again | Pass |
-| Launcher start while a Prepare runs `pip` | the launcher's `bootstrap` waits on `.venv.lock`, then sees the new stamp and returns | Pass |
-| The old package's Prepare after a failed Update | overlays 0.4.0 again; its launcher checks only that the stamp exists → runs 0.4.0 with an extra package in the venv | Pass |
-| Release (REQ-007, AC-008) | `build-runtime.sh` stages the modules (with `speech_activity`), the model and `THIRD_PARTY_NOTICES.md` → the build test asserts all three → `tar` → release asset → `overlay` on every node | Pass |
+| Each chunk stays under the 30 s window | `max_speech_samples` = 26 × 16000 − 512 − 2 × 6400 (≈ 25.2 s). A segment is cut once it exceeds that, so its length is ≤ 25.2 s plus one window. Padding adds ≤ 0.4 s each side, so each padded segment is ≤ 26 s. Grouping keeps each chunk ≤ 26 s, and the 1 s margins make ≤ 28 s < 30 s. | Pass |
+| Cut at a pause | while speech continues, a dip below 0.35 lasting more than 98 ms sets `prev_end` (the last such dip). At the limit, the segment ends at `prev_end`, and the next one starts at `next_start`, or after the silence. Padding splits gaps under 0.8 s evenly, so neighboring chunks touch and no audio is lost or repeated. The 0.3 s-pause take is exact on both backends. | Pass |
+| Forced cut inside speech (no dip of 98 ms or more for about 25 s) | `end = window × i`, and the next window ≥ 0.5 starts a new segment one window later. Padding splits that 32 ms gap evenly, so the chunks are contiguous with nothing lost. A word that spans the cut is heard half in each chunk, each decoded alone, so at most that word can be garbled. Needs about 25 s without a 0.1 s breath, which natural dictation does not produce (speech babble in the background could). The design records it (:618). No take measures this path; see L-005. | Pass (bounded risk) |
+| Takes ≤ 26 s | one chunk, the same as SR-008's span | Pass |
+| 30 s of quiet then speech; a 12 s pause | the chunk starts at the speech; a pause inside a chunk stays in it (measured exact) | Pass |
+| Join across chunks | `spoken_text` = `"".join` of the kept texts of all segments, then `strip`. English chunks join through whisper's leading space on each segment, as they do within one decode today (the released MLX code strips `result["text"]` for that reason). Chinese has no spaces. Note: the SR-010 probe joins differently (`" ".join` of stripped texts, `long2.py:80`), and its normalization and AC-001's both drop spaces. So the spacing at a chunk boundary is not measured; see Residual Risks. | Pass |
+| Language across chunks | the requested one; otherwise the first chunk "with text". Which text is meant is not fixed (L-004). Per-chunk detection lets a take that switches language between chunks decode each part in its own language. | Pass, with L-004 |
+| Identical repeats | collapse with every decode, 0.4.0 included: a model limit, not dictation, recorded under Risks | Pass |
+| Warm-up | `chunks(tone)` → `[]`; the model runs on the tone directly | Pass |
+| Cost | one decode per chunk; about the same total time (measured `diag.py`) | Pass |
 
 ## Material Premise Validation
 
-- MP-001 and MP-002: Reachable (ARCH-REV-001), walked and resolved.
-- MP-003 (AR-005): Reachable through REQ-007 and AC-008; walked and resolved.
-- No new premise.
+- MP-001 to MP-003: carried, resolved.
+- MP-004 (the forced cut): about 25 s of continuous speech with no dip below the detector's 0.35 for 98 ms or more. Its trigger is not a supported dictation case, because natural speech breathes well within that. The only trigger is background speech under a long dictation, which is within the approved non-goal of real-world noise. The consequence is bounded at one word at the cut. So the design needs no machinery for it, and recording it as a risk is right.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -182,33 +130,38 @@ None.
 
 ## Review Decision
 
-`Pass`.
+`Pass`, with three Lows (L-004, L-005, L-006) for implementation to fix in passing.
 
 ## Findings
 
-None open.
+### L-004 (Low, category 7): the language rule's "first chunk with text" does not say which text
 
-### AR-005 (Medium, category 9): the runtime archive shipped the adapted Silero code and model without their license notice
+- The rule says: "the requested one, or the one detected for the first chunk that has text" (design-spec.md:288, :511, :523).
+- `spoken_text` runs over all chunks' segments together, so whether a chunk "has text" before or after the repetition check is left open. A chunk whose only segments loop would give the answer's language but none of its words.
+- State it: the first chunk with at least one segment kept by the repetition check (`compression_ratio` ≤ 2.4). Have the `test_voice_input_worker.py` case include a first chunk whose segments are all dropped.
+- The language reaches the C-3 answer and Voice Input's detected-language label.
 
-Resolved in SR-009. Verified:
-- at design-spec.md:232, :308-309, :506, :508, :515, and the third design case;
-- against `build-runtime.sh:46-71`, `tests/build-runtime.test.mjs:57-64`, X `index.mjs:87-121`, and both LICENSE files.
+### L-005 (Low, category 9): the `test_speech_activity.py` and R `DESIGN.md` rows
 
-### L-001 (Low, category 7): `install` had no signal for `prepare`
+- **The test row (:524)** asks the real model to split "a generated stretch of more than 26 s" into several chunks. Without speech fixtures, which the row rules out, generated audio does not make Silero detect speech.
+  - The implementation already tests the detector's decisions as a pure function of per-window scores (`_span(scores, length)`, R `tests/test_speech_activity.py`).
+  - Test the new split there, on score sequences:
+    - a cut at the last dip of more than 98 ms;
+    - a forced cut with no dip, where the chunks touch and no sample is lost;
+    - each padded chunk ≤ 26 s;
+    - grouping in order.
+  - The real-model test keeps zeros and noise → `[]`.
+  - The forced cut is reached by no measured take, so this test is its only check.
+- **The R `DESIGN.md` row (:528)** gives the chunk limit but not why (26 s + 2 × 1 s stays under whisper's 30 s window). It also leaves out the re-sweep note that Key Tradeoffs says is "recorded in R's DESIGN.md text" (:608). Add both.
 
-Resolved. Verified at design-spec.md:244, :524, :578, against X `:345-355, :412-415` and `extension-manager.ts:58, 291-302`.
+### L-006 (Low, category 10): `span` is not listed for removal
 
-### L-002 (Low, category 10): the worker's warm-up row and an unlisted dead helper
+- The implementation's `SpeechActivity.span` and its helper `_span` (R `8a9fe08`, unreleased) are replaced by `chunks`. The Removal / Decommission table does not list them, although it lists the unreleased SR-003 rule.
+- Add a row: `span` and `_span` are replaced by `chunks` and its segment helper. The ended-span fix of `8a9fe08` is kept in the new helper, as the file mapping says (:512).
 
-Resolved. Verified at design-spec.md:286-289, :505, :511.
+### Prior findings
 
-### L-003 (Low, category 6): a dependency rule that the code already broke
-
-Resolved. Verified at design-spec.md:431, against `transcription_server.py:18,174`.
-
-### Earlier rounds
-
-AR-001 and AR-002 are still resolved, and SR-009 does not touch them.
+AR-001, AR-002, AR-005 and L-001 to L-003 are still resolved. SR-010 does not touch them.
 
 ## Review Scorecard
 
@@ -219,14 +172,14 @@ AR-001 and AR-002 are still resolved, and SR-009 does not touch them.
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
 | 5 | Ownership Overlap And Reuse | 10 | |
-| 6 | Dependency Graph | 10 | (L-003 resolved) |
-| 7 | Interface Boundaries | 10 | (L-001 resolved) |
+| 6 | Dependency Graph | 10 | |
+| 7 | Interface Boundaries | 9.5 | L-004 |
 | 8 | Shared Structures | 10 | |
-| 9 | Owner-To-File Mapping | 10 | (AR-005 resolved) |
-| 10 | Removal And Legacy | 10 | (L-002 resolved) |
+| 9 | Owner-To-File Mapping | 9.5 | L-005 |
+| 10 | Removal And Legacy | 9.5 | L-006 |
 | 11 | Design Walk | 10 | |
 
-Overall: 10/10. Every category is 10, and there are no Low findings.
+Overall: 108.5/11 = 9.9. Every category meets the 9.5 bar.
 
 ## Classification
 
@@ -238,16 +191,18 @@ N/A (Pass).
 
 ## Residual Risks
 
-- **faster-whisper on Linux and real-world noise:** as the design says (DEC-003 on the runner; noise beyond the synthetic set is a non-goal).
-- **An Update killed during the local unpack:** carried from ARCH-REV-002, and sharper since SR-008. If new `speech_backends.py` is written but the process dies before `speech_activity.py` or the launcher, the old launcher sees a stamp, skips bootstrap and fails to import. Built-in shows `start-failed`, and retrying the Update completes it (the record still says 0.4.0).
-- **A launcher stopped during its own bootstrap:** the `.sh` launcher runs `bootstrap` as a child, and `startServer`'s stop signals only the launcher. A `pip` started at launch (only after a failed Update) can finish on its own and then write the stamp, which is harmless. This is the same as 0.4.0.
-- **A node stop in the moment before `install` takes its slot:** `stop` then finds no slot, and the stdin lifeline ends the child when the node exits.
-- **Constants tuned on whisper-small and Silero v6:** a model or detector change needs the sweep again, as the design records for R's DESIGN.md.
-- **The three design cases** wait for the founder's agreement, as the design says.
+- **The spacing at chunk boundaries is not measured.** Both the SR-010 normalization and AC-001's drop spaces, and the probe joins chunks with `" ".join` rather than the design's `"".join`. Whisper's leading space on each segment makes the design's join right. Recommendation for API/E2E: check one long English take's raw text at a chunk boundary (a space between the sentences, none doubled). A Chinese one should have no inserted space.
+- **The forced cut** (MP-004): one word may be garbled at a cut in about 25 s of breathless speech or under background speech. It is not measured; L-005's score tests cover the mechanics.
+- **Varied Chinese long takes over 26 s** are not in the SR-010 probe. Per-chunk language detection on Chinese chunks is expected to hold, as the short Chinese answers do in auto mode. AC-001's long takes on the release build are the check.
+- **Identical back-to-back repeats** collapse with every decode: a model limit, recorded by the design.
+- Carried: Linux faster-whisper on the runner (DEC-003); an Update killed mid-unpack, recovered by a retry; the three design cases wait for the founder.
+- **The founder's phone (DEC-001):** a requirements decision with its own protections (a side-by-side test build, his app and data untouched, synthesized sound only). It does not change the design.
 
 ## Latest Authoritative Result
 
 - Review Decision: Pass.
-- Material-Premise Gate: Pass (MP-001 to MP-003 walked).
-- Score: overall 10/10. No category is below 10, and there are no Low findings.
-- Notes: AR-005 and L-001 to L-003 are resolved and verified against the code. The SR-008 runtime design holds: the rule, the detector, the warm-up bypass, DS-006's lock and hash, and the Update through `prepare`. Implementation may proceed.
+- Material-Premise Gate: Pass (MP-004: not a supported trigger, bounded consequence, recorded as a risk).
+- Score: overall 9.9. Categories 7, 9 and 10 = 9.5 (L-004, L-005, L-006); all others 10.
+- Notes:
+  - SR-010's chunk rule holds against faster-whisper's split and padding: every chunk stays under the 30 s window, neighboring chunks touch, and nothing is lost or repeated at a cut.
+  - The three Lows are writing gaps for implementation to fix in passing.

@@ -1,4 +1,30 @@
 # Execution coverage — autobyteus-876
+**Latest: API-REV-003, in progress.** Medium / High, SR-010, ARCH-REV-005, IR-003, CRR-005. Reviewed W e0304dedfc, X f3ae3460da, R d58bb5e560. No merge. Use the last API-REV-003 blocks of cumulative evidence. The two older reports below describe earlier builds only.
+
+## API-REV-003 in progress — Cases
+|ID|Checks|Status|Evidence|
+|---|---|---|---|
+|API-01/02|R d58bb5e560, W e0304dedfc, X f3ae3460da; implementation-handoff IR-003 IMP-17…20 and unchanged prior W/X gates|Pass|IMP-18-runtime-summary 37 with dependencies; IMP-19-detector 114/512 checks no mismatches, warm median 25.84 ms; IMP-20-ordered 4/4 spaced (Mac).|
+|API-08 preflight|DEC-001 real hardware|Not Tested yet|Selected attached 25067PYE3C Android 17 SDK 37. Installed release 1.5.18-beta.3 unchanged. Temporary ID absent. Mac built-in speaker muted and volume zero. Needs quiet setup; cannot initiate capture in an unknown room or alter system sound.|
+|API-03|API-03-recipe.md API-REV-003. Mac arm64 real server via fresh bundle.|Pass|API-03.log last REGRESSION 1 failed 0; TOTAL 67 failed 0. Ordered comparison and spacing on all six long/gapped takes.|
+|API-04|API-03-recipe.md API-REV-003. DEC-003 hosted Linux x64 50106522045|Pass|API-04.log TOTAL 67 failed 0; verification of run/ref cleanup. Both API-03/04 long results provisional pending SR-011.|
+|API-05|Current signed X 2.0.2 with R 0.4.1 on two isolated W nodes. API-05.log; git archive X and R pins for fixture inputs.|Pass|beta ready-here with both runtime modules equal to R; alpha ready-server on beta’s private interface with key, no local model. Update with absent ONNX, venv repair and model retention reused from API-REV-002: installer and bootstrap unchanged.|
+|API-06/05a|Paired Android SDK 35 WebView CDD sequence, emulator AB876R3 → alpha → shared beta. API-06.log.|Pass|WebView counted five uploads; beta metadata matched in order (API-05.log). Initial failure before pairing: default emulator WLAN had no route, reproduced with toybox nc, corrected by using the test AVD’s eth0. Verified /mobile 200 and fresh pair. OK (1 test).|
+|API-07a|Real signed package, test:voice-input-real-release through API-07a.log wrapper.|Pass|1/1 176564ms. Actual 16 and 48 kHz WAV, phone credentials, settings refusal, silence, endpoint status and recovery.|
+
+## Acceptance-Criteria Proof — API-REV-003
+
+|AC / REQ|Disposition|Proof|
+|---|---|---|
+|001 / 001|Provisional|API-03/04 actual current servers, MLX and faster-whisper. Each 48/48 in auto incl. short unpadded Chinese and speech following 30 s of quiet. F-876-03: 50.82 s now 544/544 rather than 565/544; no duplicated tail. Also 36.42 s and 45.69 s with 0.3 s gaps, 42.95 s, 44.64 s, 12 s gap. All six ordered with raw word boundaries verified. QR-002 IMP-19 warm median 25.84 ms per 10 s. SD independently identified further drift/cut risk: no conclusion on >26 s until SR-011.|
+|002 / 002|Proven for candidate|API-03/04 last TOTAL 67 failed 0; all 19 non-speech cases on each returned empty, including zeros, white noise at all 12 level/duration combinations, brown, hum, handling and breath. No inference about ambient conversations.|
+|004 / 003|Proven by reuse|Unchanged W, same C-3 wire. API-REV-002 API-06.log and IMP-06/07/09: both exact-zero interruptions without upload, normal finish at 15,999 zeros and with a non-zero at 16,001, next take succeeds.|
+|003 / 001,005|Emulator proven. Hardware pending DEC-001.|API-05/06 real paired WebView. Chinese 1.038 s and 5.044 s, English 7.519 s and retry all match normalized expected words once, draft prefix retained. API-REV-002 Update plus fresh install of reviewed R.|
+|005 / 004|Proven|API-05.log only metadata line: 2 models, 4 transcribed, 1 no-speech; exactly five durations corresponding to the five uploads. QR-001 validated exact field set, no credentials or media/text in request log.|
+|006 / 002,005|Proven|API-06.log 2 s noise completed with one upload, no-speech notice and no draft change; immediate short retry added the expected words once.|
+|008 / 007|Not Proven — Delivery|Release gates and published Update belong to Delivery; no actual tag, publication or deployment in validation. Sync R README:43 and X README:24,37–38,49.|
+
+## Historical evidence — API-REV-002 and earlier
 **Latest: API-REV-002, Fail (86.6%), F-876-03, AC-001.** Prior short-answer and late-speech failures resolved. Medium / High, CRR-003, SR-009, IR-002. No base merge. W 97c7e1f7f7, X f3ae3460da, R 8a9fe08437. 17 Dec 2026 Mac arm64 Node 22.23.1 / Python 3.11 and DEC-003 Linux x64; isolated test roots and synthetic audio only. Evidence under evidence/, use the last API-REV-002 sections in cumulative files. Historical API-REV-001 below is superseded except as explicitly reused.
 
 ## Cases — API-REV-002

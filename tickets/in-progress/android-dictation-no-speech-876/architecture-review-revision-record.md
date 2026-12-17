@@ -142,3 +142,40 @@ None.
   - a node stop just before `install` takes its slot, where the lifeline is the backstop;
   - the constants are tuned on whisper-small and Silero v6;
   - the design cases wait for the founder.
+
+### ARCH-REV-005: SR-010 (chunked decoding) reviewed; Pass with three Lows
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/design-review-report.md`
+- Review round and trigger: round 5, the Solution Designer's request after CRR-004 (Design Impact, F-876-03). Design at `1719fcea49`; HEAD `bf531935c7` adds only the handoff's send line.
+- Triggering role, report path, and finding IDs: Solution Designer; `code-review-report.md` CRR-004 (F-876-03).
+- Relevant solution revision IDs: SR-010.
+- Prior authoritative decision: Pass (ARCH-REV-004).
+- Current authoritative decision: Pass.
+- What changed in the design:
+  - `SpeechActivity.chunks` (Silero with `max_speech_duration_s` = 26; segments grouped in order, each chunk ≤ 26 s) replaces `span`.
+  - `Backend` decodes each chunk with 1 s margins and runs `spoken_text` over all chunks' segments. The language is the requested one or the first chunk with text's.
+  - AC-001 compares the full text in order; DEC-001 adds the founder's phone.
+- What I checked:
+  - against faster-whisper 1.2.1 `vad.py:66-190`: each padded segment is ≤ 26 s; a cut at the last dip of more than 98 ms, or a forced cut, leaves the chunks touching with nothing lost;
+  - the SR-010 probe's normalization and join;
+  - the implemented `_span` tests.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001, AR-002, AR-005, L-001 to L-003 | Resolved | Still resolved (SR-010 does not touch them) | SR-010 | design-spec diff `14c2a45adf..1719fcea49` |
+
+- New finding IDs:
+  - L-004 (Low, cat 7): "first chunk with text" does not say before or after the repetition check.
+  - L-005 (Low, cat 9): the test row asks the real model to split generated audio, which it cannot detect as speech. Test the split on score sequences, as `_span` is tested, including the forced cut. The R `DESIGN.md` row lacks the reason for 26 s and the re-sweep note.
+  - L-006 (Low, cat 10): `span` and `_span` (unreleased) are not in the Removal table.
+- Material premise: MP-004 (the forced cut). Not a supported dictation trigger; the consequence is bounded at one word; recorded as a risk.
+- Material classification changes: none (Medium / High).
+- Score change: 10 → 9.9 (Interface Boundaries, Owner-To-File Mapping, and Removal And Legacy 10 → 9.5).
+- Recommended recipient: `/implementation_engineer`, then an informational note to `/solution_designer`.
+- Remaining risks or uncertainty:
+  - the spacing at chunk boundaries is not measured (the normalizations drop spaces, and the probe joins with `" ".join`);
+  - varied Chinese long takes over 26 s are not in the probe;
+  - the forced cut is unmeasured;
+  - carried risks.

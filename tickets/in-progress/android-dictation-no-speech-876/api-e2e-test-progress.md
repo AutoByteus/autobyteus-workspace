@@ -48,3 +48,23 @@
 |16:13:08|API-07b|Started|–|Chrome real package targeted R1–4, U1/U2, E1|
 |16:16:03|API-07b|Completed|Pass|R1–4, U1/U2, E1 7/7|
 |16:16:18|API-REV-002|Cleanup|Done|Both runner IDs and ref gone; nodes, owned AVD, test fixtures and generated outputs removed. Restored prior web dist.|
+|17:52:12|API-01|Started|–|API-REV-003 re-entry, CRR-005|
+|17:52:12|API-01|Completed|Pass|IMP-17–20, detector reference, median 25.84 ms, packaging and app control reuse|
+|17:52:46|API-04|Started|–|DEC-003 hosted 67 clips, previous F-876-03 first|
+|17:52:54|API-03|Started|–|Mac 67 clips, previous F-876-03 first|
+|17:54:39|API-08|Checkpoint|Not Tested yet|DEC-001 preflight: attached phone SDK 37, original beta intact, separate ID absent. Mac built-in speakers muted volume 0. Need quiet, unlocked phone near Mac and local volume restored by user before physical capture.|
+|17:55:46|API-03|Completed|Pass|67/67. 50.82s 544/544, 36.42s 544/544 and 45.69s 681/681. Spacing checks.|
+|17:55:49|API-05|Started|–|Current R candidate through shared node, production web and test apps|
+|17:56:29|API-04|Completed|Pass|67/67. Run 50106522045 and branch deleted and verified. SD holds >26s provisional for SR-011 on both platforms.|
+|17:57:11|API-05|Checkpoint|–|Server built. Load 25.68 then 30.04; no heavy starts. Staged app-only USB and two-node harness.|
+|17:59:30|API-06|Started|–|Build production mobile assets, fresh AVD app plus disposable instrumentation|
+|18:01:22|API-08|Checkpoint|–|Prepared only. Offline 1-worker APK build passed, aapt confirmed both .probe876 IDs and target. No installation or capture.|
+|18:01:53|API-06|Checkpoint|–|Frontend SDK, production mobile static build (no demo), isolated emulator debug + androidTest APK offline build 64 tasks passed.|
+|18:04:09|API-05|Completed|Pass|Both test nodes ready with signed candidate, fresh settings, model on beta only; installed module digests match.|
+|18:06:39|API-06|Checkpoint|–|Pre-pairing setup: emulator failed to reach 10.0.2.2. WebView ERR_ADDRESS_UNREACHABLE; same on toybox nc, no route. Test-owned AVD only: use eth0 rather than synthetic WLAN.|
+|18:08:21|API-06/05a|Completed|Pass|HTTP 200 on eth0; fresh pair, all 5 through WebView matched beta metadata. Instrumentation OK (1 test), AVD and nodes stopped, worker count 0, root deleted.|
+|18:08:32|API-07a|Checkpoint|–|Two other Python processes. Preparing signed caller checks.|
+|18:09:39|API-07a|Started|–|Real signed W activation, X f3ae3460da R d58bb5e560, including 16/48kHz callers.|
+|18:11:25|API-07a|Checkpoint|–|Real signed catalog, package and runtime fetched; denied phone settings mutation (expected).|
+|18:12:55|API-07a|Completed|Pass|1/1 176564 ms.|
+|18:12:56|API-07b|Started|–|Chrome R1–4 with real pinned signed candidate and synthetic device.|

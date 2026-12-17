@@ -1,0 +1,12 @@
+mlx	en varied 12	chunks=2	langs=['en', 'en']	chunk_first_texts=["' The weather'", "' The weather'"]
+mlx	en varied 12	TEXT	The weather report says it will rain tomorrow afternoon. Please book a table for four people at seven o'clock. Our team finished the quarterly report ahead of schedule. Remember to water the plants before you leave on Friday? The train to the airport leaves every 15 minutes. Could you send me the slides from yesterday's meeting? The weather report says it will rain tomorrow afternoon. Please book a table for four people at seven o'clock. Our team finished the quarterly report ahead of schedule. Remember to water the plants before you leave on Friday? The train to the airport leaves every 15 minutes. Could you send me the slides from yesterday's meeting?
+mlx	zh varied 12	chunks=2	langs=['zh', 'zh']	chunk_first_texts=["'明天下午我们在三楼会议事'", "'明天下午我们在三楼会议事'"]
+mlx	zh varied 12	TEXT	明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。晚饭想吃面条还是米饭。下周一记得给客户打电话。图书馆8点开门晚上10点关门。明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。晚饭想吃面条还是米饭。下周一记得给客户打电话。图书馆8点开门晚上10点关门。
+mlx	en+zh 12	chunks=2	langs=['zh', 'zh']	chunk_first_texts=["'明天下午我们在三楼会议室'", "'明天下午我们在三楼会议室'"]
+mlx	en+zh 12	TEXT	明天下午我们在三楼会议室开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。明天下午我们在三楼会议室开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。
+fw	en varied 12	chunks=2	langs=['en', 'en']	chunk_first_texts=["' The weather'", "' The weather'"]
+fw	en varied 12	TEXT	The weather report says it will rain tomorrow afternoon. Please book a table for four people at 7 o'clock. Our team finished the quarterly report ahead of schedule. Remember to water the plants before you leave on Friday? The train to the airport leaves every 15 minutes. Could you send me the slides from yesterday's meeting? yesterday's meeting. The weather report says it will rain tomorrow afternoon. Please book a table for four people at 7 o'clock. Our team finished the quarterly report ahead of schedule. Remember to water the plants before you leave on Friday? The train to the airport leaves every 15 minutes. Could you send me the slides from yesterday's meeting?
+fw	zh varied 12	chunks=2	langs=['zh', 'zh']	chunk_first_texts=["'明天下午我们在三楼会议事'", "'明天下午我们在三楼会议事'"]
+fw	zh varied 12	TEXT	明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。晚饭想吃面条还是米饭。下周一记得给客户打电话。图书馆8点开门晚上10点关门。明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。晚饭想吃面条还是米饭。下周一记得给客户打电话。图书馆8点开门晚上10点关门。
+fw	en+zh 12	chunks=2	langs=['zh', 'zh']	chunk_first_texts=["'明天下午我们在三楼会议室'", "'明天下午我们在三楼会议事'"]
+fw	en+zh 12	TEXT	明天下午我们在三楼会议室开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。明天下午我们在三楼会议事开会。请把上个月的销售报告发给我。这个周末我打算去公园跑步。

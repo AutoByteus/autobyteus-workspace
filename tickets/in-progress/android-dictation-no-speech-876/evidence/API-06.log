@@ -40,3 +40,21 @@ org.autobyteus.mobile.web.DictationTest:.
 Time: 87.798
 
 OK (1 test)
+API-REV-003, 17 Dec 2026 Mac arm64 Node 22.23.1. W e0304dedfc X f3ae3460da R d58bb5e560.
+API-REV-002 commands; SDK frontend build then NITRO_PRESET=static RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2 pnpm -C autobyteus-web build:mobile-web (no demo code).
+Same temporary AndroidTest and app commands with fresh AVD AB876R3 (emulator-5788). Offline, one Gradle worker: :app:assembleDebug :app:assembleDebugAndroidTest. 64 tasks success.
+Changed intersection: through the production web and paired voice route to API-05 new shared beta. Test operations open short five long noise short end. Stopping at boundaries and exact-zero interruptions fully exercised on unchanged W in API-REV-002; no new sample limit or bridge change.
+Setup correction before first upload: ERR_ADDRESS_UNREACHABLE; toybox nc to same host and ip route get 10.0.2.2 both unreachable (emulator WLAN default network). Disabled virtual WLAN only in our disposable AB876R3 (adb -s emulator-5788 shell svc wifi disable). Verified eth0 route via table 1015 and HTTP 200 on /mobile. New pairing, restarted instrumentation; result below. No founder device changes.
+paired, agent open, draft prefix verified True
+short input samples 16608 bridge [['recordingStarted', ''], ['recordingFinished', 44348]] upload delta 1
+short PASS appended exact expected words once start enabled
+five input samples 80703 bridge [['recordingStarted', ''], ['recordingFinished', 215268]] upload delta 1
+five PASS appended exact expected words once start enabled
+long input samples 120298 bridge [['recordingStarted', ''], ['recordingFinished', 320856]] upload delta 1
+long PASS appended exact expected words once start enabled
+noise input samples 32000 bridge [['recordingStarted', ''], ['recordingFinished', 85392]] upload delta 1
+noise PASS unchanged; empty notice start enabled
+short input samples 16608 bridge [['recordingStarted', ''], ['recordingFinished', 44348]] upload delta 1
+short PASS appended exact expected words once start enabled
+Time: 47.554
+OK (1 test)

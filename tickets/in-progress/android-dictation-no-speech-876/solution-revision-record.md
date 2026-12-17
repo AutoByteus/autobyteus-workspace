@@ -163,4 +163,21 @@
   - Takes of up to 26 s behave exactly as in SR-008.
 - **Classification:** Medium / High. It goes back to architecture review.
 - **Remaining gaps:** Linux on the runner (DEC-003) and the physical phone run (DEC-001) belong to API/E2E.
+- **ARCH-REV-005 (2026-12-17): Pass** on SR-010, 9.9, with Lows L-004 to L-006 for implementation; routed to `/implementation_engineer` by the reviewer. Residual risk: spacing at chunk joins was not measured.
+
+### SR-011: trim a restarted window's repeated words (own measurement of the ARCH-REV-005 residual risk)
+
+- **Trigger:** measuring ARCH-REV-005's residual risk. The spacing is correct, but faster-whisper repeated a chunk's last words when it restarted a window at a drifted timestamp (`evidence/SR-011`). This is a Design Impact found by the Solution Designer.
+- **Investigation** (`evidence/SR-011`):
+  - decoding without timestamps fixes restarts but costs Chinese punctuation and script, so it is rejected;
+  - cutting at 0.5 s pauses changes nothing, so SR-010's cut is kept;
+  - trimming a new window's opening words that repeat the chunk's text (≥ 6 letters or digits) fixes the repeat and never fired on correct text: MLX 56/56, faster-whisper 55/56, the miss being one misheard word;
+  - mixed-language takes lose English on every decode, 0.4.0 included (FU-003).
+- **Requirements (SR-011 baseline):** AC-001's long-take check measures the pipeline. It checks that nothing is repeated, added or lost, against the model's own reading of each sentence, and lists single misread words as model accuracy. Approved by the Solution Designer within the direction; the founder is informed.
+- **Design:**
+  - Segments carry their decoding window (`seek`).
+  - `spoken_text` works per chunk and applies `repeated_head` (`MIN_REPEATED_CHARS` 6) to a segment that opens a new window; the chunks are joined in order.
+  - Affected sections: Intended Change, DS-001, the Backend block, Interfaces, the `speech_backends` and test file rows, the example, risks and evidence rows.
+- **Classification:** Medium / High. It goes back to architecture review.
+- **Evidence decision (same day):** API/E2E's request for API-08 (physical AC-003) is decided as "arrange a safe environment" under DEC-001. The founder has been asked for a playback window.
 

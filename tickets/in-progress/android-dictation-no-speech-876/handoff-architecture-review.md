@@ -120,3 +120,20 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
   - the language and join rule across chunks;
   - that the tests and R `DESIGN.md` rows say enough.
 - **Sent:** 2026-12-17 to `/architecture_reviewer` (run architecture_reviewer_1ac68040fe614b05b08ff5c51a313119), at 1719fcea49.
+
+## Round 6: SR-011, a restarted window inside a chunk (my measurement of ARCH-REV-005's residual risk)
+
+- **Spacing at chunk joins** is measured and correct (`evidence/SR-011/join.txt`).
+- **New fault:** inside a ≤ 26 s chunk, faster-whisper ended a window at a drifted timestamp and decoded the tail again, writing "yesterday's meeting." twice (`diag2.py`).
+- **Choice:**
+  - no-timestamp decoding is rejected, because it drops Chinese punctuation and sometimes writes traditional characters;
+  - phrase-pause cuts change nothing;
+  - adopted: `repeated_head`. A segment that opens a new decoding window (its `seek` differs from the previous segment's in the chunk) loses its longest opening run equal to the end of the chunk's text, when that run is ≥ 6 letters or digits.
+  - Result: MLX 56/56, faster-whisper 55/56 (the miss is one misheard word); the trim never fired on correct text.
+- **AC-001 long takes:** the check measures repeats, additions and losses against the model's own per-sentence reading; single misread words are listed as model accuracy.
+- **FU-003:** mixed-language takes (pre-existing, also on 0.4.0).
+- **Please check especially:**
+  - that the window key (`seek`) is a library fact on both;
+  - that the trim stays within a chunk;
+  - the minimum of 6;
+  - the test row.

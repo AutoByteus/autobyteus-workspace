@@ -276,3 +276,45 @@ sb.spoken_text=observe
 backend.transcribe_pcm16(a.tobytes(),None)
 backend.unload()
 ~~~
+
+## API-REV-003 · 17 Dec 2026 W e0304dedfc X f3ae3460da R d58bb5e560
+Same setup, earlier 15 PCM fingerprints verified unchanged. Apply this additional delta to API-REV-002 sweep.py. The added 12-sentence clip preserves SR-010 long2.py RNG (36.415 s); 15 sentences give 45.695 s. Spacing checks compare token sequences from splitting raw output on whitespace **before** normalization. No text emitted.
+~~~diff
+--- sweep.py
++++ sweep.py
+@@ -66,0 +67,16 @@
++random.seed(11)
++b65=[at(load(f'b{i}.wav'),65,0) for i in range(1,7)]
++b60=[at(load(f'b{i}.wav'),60,0) for i in range(1,7)]
++english,mandarin=[at(load(n+'.wav'),65,0) for n in ('speech','zh')]
++for clip,limit in [(english,43),(mandarin,40)]:
++    size=0
++    while size<limit*16000:size+=len(clip)+len(fl(1))
++def varied(gap,n):
++    out=fl(.5)
++    for k in range(n):out+=b65[k%6]+fl(gap)
++    return out
++varied(1.5,12) # preserve long2.py order, keep original API-03 F-876-03 take unchanged
++for tag,n in [('fast12',12),('fast15',15)]:
++    rows.append((f'speech {tag}.wav 65dB',varied(.3,n)))
++    expected[tag]=' '.join(SENT[k%6] for k in range(n))
++assert len(rows)==67
+@@ -87,9 +103,2 @@
+-        def previous(item):
+-            lab=item[0]
+-            mlx=backend=='mlx'
+-            if 'end.wav' in lab:return mlx
+-            if 'p0s' not in lab:return False
+-            return ('zhshi' in lab or ('zhhao' in lab and mlx and '60dB' in lab)
+-                    or ('zhdui' in lab and (not mlx or '60dB' not in lab)))
+-        n=sum(map(previous,rows))
+-        assert n==(7 if backend=='mlx' else 6)
++        def previous(item):return 'varied.wav' in item[0]
++        n=1
+@@ -107,0 +117,5 @@
++                if name in ('varied','fast12','fast15','body','end','gap'):
++                    tokens=lambda text:[norm(t) for t in text.split() if norm(t)]
++                    words=tokens(expected[name]);raw=tokens(got)
++                    print('ORDER',name,'expected',len(target),'got',len(clean),'ordered',ok,'raw_spaces',raw==words,'word_counts',len(words),len(raw),'language_en',reply.get('language')=='en',flush=True)
++                    if raw!=words:ok=False;detail+=' check word boundaries'
+~~~
