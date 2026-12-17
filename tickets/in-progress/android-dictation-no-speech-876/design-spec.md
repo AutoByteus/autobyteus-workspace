@@ -2,7 +2,7 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-008. Revised after ARCH-REV-001 (Fail: AR-001 and AR-002), then after CRR-002 (Design Impact: the segment rule failed AC-001 on both backends).
+- **Current solution revision ID:** SR-009. Revised after ARCH-REV-001 (Fail: AR-001 and AR-002), after CRR-002 (Design Impact: the segment rule failed AC-001 on both backends; SR-008), then after ARCH-REV-003 (Fail: AR-005, L-001 to L-003; SR-009).
 - **Approved requirements baseline:** `requirements-doc.md` SR-008. The Solution Designer approved it within the direction: the founder approved the investigation and the fix in Task autobyteus-876. The founder is informed.
 - **Behavior-defining supplements:** none.
 - **User approval of the design:** not required. The direction does not ask for it, and no contract decision needs the founder (no migration, no deletion).
@@ -229,7 +229,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
   - new: `speech_activity.py` and `silero_vad_v6.onnx`;
   - `prepare_guard.py`, `voice-input-worker.sh`, `voice-input-worker.cmd`, `requirements-mlx.txt`, `requirements-faster-whisper.txt`, `scripts/build-runtime.sh`;
   - the test files;
-  - `DESIGN.md`, and a third-party notice for the Silero code and model.
+  - `DESIGN.md`, and `runtime/THIRD_PARTY_NOTICES.md` for the Silero code and model, shipped in the archive.
 
 ## Primary Execution Spine(s)
 
@@ -241,7 +241,7 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
      - `SpeechActivity.span(audio)` → none → empty, without the model;
      - otherwise → the backend's `_transcribe_audio(margin + span + margin)` → segments → `spoken_text` (drops segments with `compression_ratio` > 2.4).
   4. → `{text}` → `send()` `noSpeech: !text` → store → the draft, or the notice.
-- **DS-005:** the server's Update → `install(ctx)` from the staged package. When there is no record → return. When it is a 1.0 carry-over or `record.runtimeVersion !== VERSION` → `prepare(ctx, signal)`: `overlay` → the runtime's guarded `prepare` (DS-006 bootstrap, then the model check) → `publish`; the carry-over then also writes its settings. → `swapIn` → `start` with the `VERSION` record.
+- **DS-005:** the server's Update → `install(ctx)` from the staged package. When there is no record → return. When it is a 1.0 carry-over or `record.runtimeVersion !== VERSION` → `prepare(ctx, signal)` (the signal from the module's work slot, which `stop` aborts): `overlay` → the runtime's guarded `prepare` (DS-006 bootstrap, then the model check) → `publish`; the carry-over then also writes its settings. → `swapIn` → `start` with the `VERSION` record.
 - **DS-004:** `voice_input_worker.main` → `Backend.transcribe_file`, which reads the 16 kHz mono PCM16 WAV and calls `transcribe_pcm16` → reply `noSpeech: not text`.
 
 ## Return Or Event Spine(s)
@@ -283,8 +283,10 @@ Backend (R runtime/speech_backends.py; existing, modified)
   (asks SpeechActivity) → empty, without the model; otherwise the model hears margin + span + margin, and spoken_text
   keeps the segments with compression_ratio <= 2.4. An empty result carries language None.
 - Holds or writes: TOO_SHORT_SECONDS = 0.15, MODEL_MARGIN_SECONDS = 1.0, REPETITION_ABOVE = 2.4 (module constants).
-- Warm-up: warm_up() loads SpeechActivity and runs the model once on the generated clip directly (the clip is a tone,
-  which the detector rightly calls no speech, so the warm-up does not go through the rule).
+- Loading: load() loads the model and SpeechActivity's ONNX session (the one place either is loaded); unload()
+  releases both.
+- Warm-up: warm_up() (after load()) runs the detector once and the model once on the generated clip directly (the clip
+  is a tone, which the detector rightly calls no speech, so the warm-up does not go through the rule).
 - Creates: TranscriptionResult.
 - Starts: none.
 - Publishes to: none.
@@ -303,7 +305,8 @@ SpeechActivity (R runtime/speech_activity.py; planned)
 - Creates: none. Starts: none. Publishes to: none.
 - Used by: Backend (DS-001 step 3).
 - Does not own: what empty means, the model (Backend).
-- Its code is adapted from faster-whisper 1.2.1 vad.py (MIT; Silero VAD v6, MIT), with notice.
+- Its code is adapted from faster-whisper 1.2.1 vad.py (MIT; Silero VAD v6, MIT). The license notice ships in the
+  runtime archive as THIRD_PARTY_NOTICES.md (see the file mapping).
 
 prepare_guard.bootstrap (R runtime/prepare_guard.py; existing, modified)
 - Decides: Now: build the venv once when the python or the stamp is missing.
@@ -425,7 +428,7 @@ N/A. No facade is added or changed.
 | Launchers | the stamp | — | Forbidden: through `prepare_guard.py bootstrap` only |
 | X `install` | `overlay`, `publish` directly | — | Forbidden: through `prepare` (which bootstraps) |
 | `transcription_service.py` / `voice_input_worker.py` | `silent`, `is_probable_no_speech`, `pcm_rms` | — | Forbidden: removed |
-| `transcription_server.py` | `speech_backends.py` | — | Forbidden: the server goes through the service only (existing) |
+| `transcription_server.py` | `Backend.transcribe_*`, `load`, `warm_up`, `unload` | — | Forbidden: the server is the composition root and may import `build_backend` only to compose the service (`transcription_server.py:18,174`); it transcribes, loads and unloads only through `TranscriptionService` (existing) |
 | W `VoiceRecordingCoordinator` | `VoiceWav` | — | Forbidden: through `VoiceRecorder` only (existing) |
 
 - **Runtime contracts:** none new.
@@ -499,17 +502,17 @@ None.
 
 | Path | Kind | Change | Owner | Responsibility | Why Here | Must Not Contain | Replaced By |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| R `runtime/speech_backends.py` | File | Modify | `Backend` | Add `TOO_SHORT_SECONDS` (0.15), `MODEL_MARGIN_SECONDS` (1.0), `REPETITION_ABOVE` (2.4) and `spoken_text`. `Backend.__init__` takes a `SpeechActivity`; `load`/`unload` also load and release it. `transcribe_pcm16`: too short → empty; float32; `span` None → empty; otherwise `_transcribe_audio(zeros(margin) + audio[start:end] + zeros(margin), language)` → `spoken_text`; empty → language None. `transcribe_file`: read a 16 kHz mono PCM16 WAV with `wave` (else `ValueError`) → `transcribe_pcm16`. `warm_up()`: `span` on `warm_up_pcm()` (loads the ONNX session), then `_transcribe_audio` on it directly. `_transcribe_audio(audio, language)` returns segments as (text, compression_ratio) and the language: `MlxBackend` from `result["segments"]` with `condition_on_previous_text=False`; `FasterWhisperBackend` with `beam_size=1, condition_on_previous_text=False` and no `vad_filter`. `build_backend` creates the `SpeechActivity`. Remove `warm_up` from every signature; fix the `warm_up_pcm` docstring | The shared rule lives with the backends | Level checks; speech-detection code; the model's `no_speech_prob` as a rule | — |
-| R `runtime/speech_activity.py` | File | Add | `SpeechActivity` | Adapted from faster-whisper 1.2.1 `vad.py` (MIT): the ONNX wrapper of Silero VAD v6 (one session, CPU, one thread) and `get_speech_timestamps` with the defaults (threshold 0.5, neg threshold 0.35, min speech 0, min silence 2000 ms, speech pad 400 ms). Public: `load()`, `unload()`, `span(audio)`. The header names the source, its version and its license | Speech detection is one concern for both backends | The no-speech decision; model calls | faster-whisper's `vad_filter` |
+| R `runtime/speech_backends.py` | File | Modify | `Backend` | Add `TOO_SHORT_SECONDS` (0.15), `MODEL_MARGIN_SECONDS` (1.0), `REPETITION_ABOVE` (2.4) and `spoken_text`. `Backend.__init__` takes a `SpeechActivity`; `load`/`unload` also load and release it. `transcribe_pcm16`: too short → empty; float32; `span` None → empty; otherwise `_transcribe_audio(zeros(margin) + audio[start:end] + zeros(margin), language)` → `spoken_text`; empty → language None. `transcribe_file`: read a 16 kHz mono PCM16 WAV with `wave` (else `ValueError`) → `transcribe_pcm16`. `load()` loads the model and the ONNX session (the one load point); `warm_up()`: `span` on `warm_up_pcm()`, then `_transcribe_audio` on it directly. Remove `write_warm_up_clip` (`:206-213`), which only the worker's warm-up used. `_transcribe_audio(audio, language)` returns segments as (text, compression_ratio) and the language: `MlxBackend` from `result["segments"]` with `condition_on_previous_text=False`; `FasterWhisperBackend` with `beam_size=1, condition_on_previous_text=False` and no `vad_filter`. `build_backend` creates the `SpeechActivity`. Remove `warm_up` from every signature; fix the `warm_up_pcm` docstring | The shared rule lives with the backends | Level checks; speech-detection code; the model's `no_speech_prob` as a rule | — |
+| R `runtime/speech_activity.py` | File | Add | `SpeechActivity` | Adapted from faster-whisper 1.2.1 `vad.py` (MIT): the ONNX wrapper of Silero VAD v6 (one session, CPU, one thread) and `get_speech_timestamps` with the defaults (threshold 0.5, neg threshold 0.35, min speech 0, min silence 2000 ms, speech pad 400 ms). Public: `load()`, `unload()`, `span(audio)`. The header names the source, its version and its license, and points to `THIRD_PARTY_NOTICES.md` for the full notice | Speech detection is one concern for both backends | The no-speech decision; model calls | faster-whisper's `vad_filter` |
 | R `runtime/silero_vad_v6.onnx` | File | Add | `SpeechActivity` | The model, byte-identical to faster-whisper 1.2.1's `assets/silero_vad_v6.onnx` (sha256 4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2) | Shipped with the runtime, beside the module | — | — |
-| R `THIRD_PARTY_NOTICES.md` (or the repository's existing notice file) | File | Add or Modify | — | The MIT notices of faster-whisper (for the adapted code) and Silero VAD (for the model) | License compliance | — | — |
+| R `runtime/THIRD_PARTY_NOTICES.md` | File | Add | — | One notice file for the third-party works shipped in the runtime archive (release/0.4 has none). It names `speech_activity.py`, adapted from faster-whisper 1.2.1 `vad.py` (MIT, "Copyright (c) 2023 SYSTRAN"), itself derived from snakers4/silero-vad (MIT, "Copyright (c) 2020-present Silero Team"), and `silero_vad_v6.onnx` (Silero VAD v6, MIT, "Copyright (c) 2020-present Silero Team"). It gives each copyright line and the full MIT license text. `build-runtime.sh` copies it into the archive beside the model | License compliance: MIT requires the notice in every copy distributed, and the archive is what is published (REQ-007) | Other licenses or packages | — |
 | R `runtime/transcription_service.py` | File | Modify | `TranscriptionService` | Drop `silent` (import and `:54-55`) and `warm_up=True` (`:26`) | — | Any no-speech logic | `Backend` |
 | R `runtime/transcription_server.py` | File | Modify | `Handler` | `:87` → `"models"`; `:108` → `"transcribed" if result.text else "no-speech"` | — | Text or audio in the line | — |
-| R `runtime/voice_input_worker.py` | File | Modify | worker | Drop `is_probable_no_speech` (`:13,105-114`); `noSpeech: not result.text` (`:122`); drop `warm_up=True` (`:27`) | — | — | `Backend` |
+| R `runtime/voice_input_worker.py` | File | Modify | worker | Drop `is_probable_no_speech` (`:13,105-114`); `noSpeech: not result.text` (`:122`); `start_backend`: `backend.load()` then `backend.warm_up()` (`:25-29`), so the warm-up does not go through the rule; remove the `tempfile` import and its warm-up directory, and the `write_warm_up_clip` import (`:13`) | — | — | `Backend` |
 | R `runtime/requirements-mlx.txt`, `runtime/requirements-faster-whisper.txt` | File | Modify | — | Add `onnxruntime>=1.14,<2` to both (a direct dependency of `speech_activity.py`; faster-whisper already requires the same range) | — | — | — |
 | R `runtime/prepare_guard.py` | File | Modify | `bootstrap` | Under an OS lock on `ENV.parent / ".venv.lock"` (the existing `acquire`): create the venv when its python is missing; when the stamp's text is not the sha256 of `requirements-<backend>.txt`, run `run_pip_ipv4.py install --requirement` and write the hash to the stamp | — | — | — |
 | R `runtime/voice-input-worker.sh`, `runtime/voice-input-worker.cmd` | File | Modify | Launchers | Always run `prepare_guard.py bootstrap --backend <backend>` before the worker; drop their own stamp checks (`.sh:7,52-54`; `.cmd:7,54-56`) | — | Stamp logic | `prepare_guard.bootstrap` |
-| R `scripts/build-runtime.sh` | File | Modify | — | Add `speech_activity` to the module list (`:49`) and copy `silero_vad_v6.onnx` into the staging folder; the build test checks both are in the archive | — | — | — |
+| R `scripts/build-runtime.sh` | File | Modify | — | Add `speech_activity` to the module list (`:49`) and copy `silero_vad_v6.onnx` and `THIRD_PARTY_NOTICES.md` into the staging folder; `tests/build-runtime.test.mjs` asserts that all three are in the archive | — | — | — |
 | R `run_pip_ipv4.py` | File | Keep | — | — | — | — | — |
 | R `tests/test_voice_input_worker.py` | File | Modify | — | Remove `test_is_probable_no_speech_*` (`:44-58`), the RT-010 `pcm_rms` tests (`:300-319`), the `silent` clip fact (`:118,159`), the `warm_up` and `vad_filter` assertions (`:107-108,234,264-273`). Add, with a fake `SpeechActivity` and fake segments: too short → empty without the detector or the model; no span → empty without the model; a span → the model gets margin + span + margin (lengths checked); `spoken_text` keeps 2.4 and drops 2.41; MLX and faster-whisper are called with `condition_on_previous_text=False` and no `vad_filter`; `warm_up()` calls the model on the tone; the worker's `noSpeech` follows the text | — | — | — |
 | R `tests/test_speech_activity.py` | File | Add | — | With the real ONNX model (it ships with the runtime): digital zeros and white noise give `None`; a span is returned in samples and padded per the options. Speech fixtures are not committed; speech detection is proven by API/E2E | — | — | — |
@@ -518,7 +521,7 @@ None.
 | R `tests/test_transcription_server.py` | File | Modify | — | Outcomes `["transcribed","failed"]`, plus an empty-text POST → `no-speech` and a GET → `models` with a non-loopback caller (`:63`) | — | — | — |
 | R `DESIGN.md` | File | Modify | — | `:57`: "Audio under 0.15 s, or audio in which Silero VAD finds no speech, is answered empty without the model; otherwise the model hears the speech span with 1 s of silence each side, and looping segments (`compression_ratio` > 2.4) are dropped; empty text means `noSpeech: true`." `:67`: name `Backend` as the rule's owner and `SpeechActivity` as the detector. Replace "The stamp assumes identical requirements on overlay upgrades" with the requirements-hash rule. Add the outcome values to the HTTP paragraph | Project document (R) | — | — |
 | X `voice-input/server/index.mjs` | File | Modify | — | `VERSION` set to the new runtime release, and exported (`export const VERSION`) so that tests read it instead of repeating it | — | — | — |
-| X `voice-input/server/index.mjs` `install` | Function | Modify | `install` | Read the record. With none → return. When the settings lack `provider` (1.0 carry-over) or `record.runtimeVersion !== VERSION` → progress "Updating the transcription server and keeping the speech model." → `prepare(ctx, signal)` (overlay, the runtime's guarded `prepare`, publish). The carry-over's settings and folder clean-up stay only on the carry-over branch | The Update hook | Its own overlay or publish calls | — |
+| X `voice-input/server/index.mjs` `install` | Function | Modify | `install` | Read the record. With none → return. When the settings lack `provider` (1.0 carry-over) or `record.runtimeVersion !== VERSION` → progress "Updating the transcription server and keeping the speech model." → `prepare(ctx, signal)` (overlay, the runtime's guarded `prepare`, publish). The signal: `install` takes the module's work slot, `clearWork()` then `work = new AbortController()`, and passes `work.signal`, so the module's `stop` aborts it. The node calls `stop` on a part that is installing (`extension-manager.ts:58,291-302`, 770 MP-1), so a node stop ends the install without waiting for the prepare process; the stdin lifeline stays the backstop. At the end (or on failure), `install` sets `work = null` when the slot still holds its own controller. The carry-over's settings and folder clean-up stay only on the carry-over branch | The Update hook | Its own overlay or publish calls | — |
 | X `voice-input/extension.json`; `tests/voice-input.test.mjs:46,284,312` | File | Modify | — | The version follows X's RELEASE.md. Tests import `VERSION`, with no literal runtime version: the served manifest uses `VERSION` (`:46`), and the record assertions expect `VERSION` (`:284,312`). New tests: an install whose record holds an older version (a fixture value that is clearly not `VERSION`) and a saved `provider` runs the runtime's `prepare` (a fake launcher records it) and ends at `VERSION` with `models/` untouched; a record at `VERSION` runs nothing; a failed `prepare` throws and leaves the old record. `catalog.json` follows X's RELEASE.md at delivery | — | — | — |
 | W `autobyteus-android/.../voice/VoiceRecorder.kt` | File | Modify | `VoiceWav`, `VoiceRecorder` | `VoiceWav.append` sets `sounded` when any appended byte is non-zero. `VoiceWav` exposes `samples` (`(position − 44) / 2`). After the loop, if not cancelled: when `!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES` (16,000), call `onFailure(Failure.INTERRUPTED)`; otherwise `onFinished` as today. This applies to a stop and to the limit (`wav.full`) | — | Level thresholds | — |
 | W `.../test/.../VoiceWavTest.kt`, `VoiceRecorderTest.kt` | File | Modify | — | AC-004: 1 s of zeros → `INTERRUPTED`; 0.5 s of zeros → finished; 1 s of zeros plus one non-zero sample → finished; a cancel still gives no reply | — | — | — |
@@ -572,7 +575,7 @@ N/A. No layers change.
 | MLX mapping | `[(s["text"], s["compression_ratio"]) for s in transcribe(audio, …, condition_on_previous_text=False)["segments"]]` | Using `result["text"]` | `result["text"]` includes dropped segments |
 | faster-whisper mapping | `[(s.text, s.compression_ratio) for s in segments]`, `condition_on_previous_text=False` | `vad_filter=True` | One detector |
 | Android | `if (!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES) onFailure(Failure.INTERRUPTED)` | Sending zeros to the server; a `recordingFailed` after start (hangs the page, AR-002); a new end reason (an older node's bridge drops it) | Errors are told apart from silence on every node version |
-| Update | `if (!carryOver && record.runtimeVersion === VERSION) return` then `await prepare(ctx, signal)` | `overlay` + `publish` alone (the venv would miss `onnxruntime`); checking the version in `start` and downloading there | Downloads and installs belong to Update and Prepare, which show progress |
+| Update | `if (!carryOver && record.runtimeVersion === VERSION) return` then `clearWork()`, `work = new AbortController()`, `await prepare(ctx, work.signal)` | `overlay` + `publish` alone (the venv would miss `onnxruntime`); checking the version in `start` and downloading there | Downloads and installs belong to Update and Prepare, which show progress |
 
 ## Change / Refactor Sequence
 
@@ -636,10 +639,12 @@ N/A. No layers change.
 
 ## Design Cases To Record
 
-These are design mistakes found by ARCH-REV-001. They go into the projects' `DESIGN.md` Design Cases sections with the founder's agreement, because project rule files change only with his agreement.
+These are design mistakes found by ARCH-REV-001 and ARCH-REV-003. They go into the projects' `DESIGN.md` Design Cases sections with the founder's agreement, because project rule files change only with his agreement.
 
 - **X (Voice Input): "a pin is not an install".** A new runtime pin reaches only nodes that run the code which installs that version. Check the Update path for nodes already installed (AR-001).
 - **W (phone bridge): "a message is valid only in the states its receiver handles".** Before sending an existing message in a new lifecycle state, check what the receiver does in that state on every node version, including older pages that drop unknown values (AR-002).
+
+- **R (runtime): "what ships needs its notice in the archive".** Third-party code or models adapted into the runtime ship in the release archive, so their license notice must be copied by the build into that archive and checked by the build test; a notice kept only in the repository does not reach users (AR-005).
 
 ## Versions
 

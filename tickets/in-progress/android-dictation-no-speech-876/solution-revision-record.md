@@ -124,3 +124,21 @@
   - X `install` calls `prepare` (not `overlay` + `publish`) on a version mismatch, so the Update refreshes the venv.
 - **Classification:** Medium / High. It goes back to architecture review.
 - **Remaining gaps:** Linux confirmation on the runner (DEC-003); real-world noise beyond the synthetic set (a non-goal).
+
+### SR-009: the license notice ships in the archive; three clarifications (ARCH-REV-003)
+
+- **Trigger:** ARCH-REV-003, Fail (Design Impact) on SR-008 at ef8f42fbf5. AR-005 (Medium): the runtime archive would ship the adapted faster-whisper/Silero code and the Silero model without their MIT notice. Lows L-001 (`install` had no signal), L-002 (worker warm-up and load point unclear) and L-003 (the server's import rule contradicted the composition root).
+- **Investigation:**
+  - The archive is only the staging folder (R `build-runtime.sh:46-71`), and release/0.4 has no notice file.
+  - faster-whisper 1.2.1's LICENSE reads "Copyright (c) 2023 SYSTRAN"; snakers4/silero-vad's LICENSE reads "Copyright (c) 2020-present Silero Team".
+  - X `index.mjs` `install` has no signal; `stop` → `clearWork()` aborts the module's `work`; the node calls `stop` on an installing part (server `extension-manager.ts:58,291-302`).
+  - The worker's warm-up uses `write_warm_up_clip` and a temporary folder (R `voice_input_worker.py:7,13-29`).
+- **Requirements:** unchanged (baseline SR-008).
+- **Design changes:**
+  - Add `runtime/THIRD_PARTY_NOTICES.md` with the full MIT text and both copyright lines. The build copies it into the archive, and the build test asserts the module, the model and the notice are all in the archive. The module header points to the notice.
+  - `install` takes the module's work slot, so `stop` aborts its `prepare`.
+  - The worker calls `load()` then `warm_up()`; `write_warm_up_clip` and the worker's `tempfile` use are removed; `load()` is the one load point for the model and the ONNX session.
+  - The server's import rule is restated: it composes with `build_backend` and transcribes only through the service.
+  - A third design case (R) is added to "Design Cases To Record".
+- **Classification:** Medium / High. It goes back to architecture review.
+

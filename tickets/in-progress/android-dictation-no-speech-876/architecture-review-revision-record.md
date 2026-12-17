@@ -65,3 +65,46 @@ None.
   - faster-whisper and 45 s takes are checked on the Linux runner;
   - an Update killed during the local unpack can leave mixed modules, and retrying the Update recovers;
   - the design cases wait for the founder.
+
+### ARCH-REV-003: SR-008 reviewed; Fail (AR-005)
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/design-review-report.md`
+- Review round and trigger: round 3, the Solution Designer's request after CRR-002 (Design Impact: F-876-01, F-876-02). Design at `ef8f42fbf5`.
+- Triggering role, report path, and finding IDs: Solution Designer; `code-review-report.md` CRR-002 (F-876-01, F-876-02).
+- Relevant solution revision IDs: SR-005 to SR-008 (SR-008 is the design change).
+- Prior authoritative decision: Pass (ARCH-REV-002).
+- Current authoritative decision: Fail (Design Impact).
+- What changed in the design:
+  - `SpeechActivity` (Silero VAD v6, adapted from faster-whisper 1.2.1) decides speech presence for both backends. The model hears the span with 1 s margins; the repetition check is the only rule on the model's output.
+  - `Backend.warm_up()` bypasses the rule.
+  - DS-006: the stamp holds the requirements' sha256, and `bootstrap` refreshes the venv under `.venv.lock`. The launchers delegate to it.
+  - X `install` runs `prepare` on a version mismatch.
+  - The third-party notice.
+- What I checked against the code:
+  - R `prepare_guard.py`, both launchers, `build-runtime.sh` and its test, the backends, service, worker and server, and the local import graph;
+  - X `overlay`, `prepare`, `stop` and `install`, and the implementation diff;
+  - W `extension-manager.ts` and `server-part-host.ts`;
+  - faster-whisper 1.2.1's model hash and license;
+  - huggingface_hub's handling of existing files.
+- Holds: the rule and its owner, the warm-up bypass, DS-006's lock order and hash semantics, and the Update through `prepare` with 853's lock and lifeline. The model is kept, and every failure is recoverable.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-001 | Resolved | Still resolved (strengthened: the Update now refreshes the venv too) | SR-008 | DS-005, DS-006; X `index.mjs:117-138, 483-491` |
+| AR-002 | Resolved | Still resolved (W unchanged by SR-008) | — | carried |
+
+- New finding IDs:
+  - AR-005 (Medium, category 9): the runtime archive ships the adapted Silero code and model without their MIT notice. The notice file stays in the repository, and "or the existing notice file" names nothing on `release/0.4`.
+  - L-001 (Low, category 7): `install` has no signal for `prepare(ctx, signal)`.
+  - L-002 (Low, category 10): the worker's warm-up row, `write_warm_up_clip` not listed for removal, and where the ONNX session loads.
+  - L-003 (Low, category 6): the "server → backends forbidden" rule contradicts `transcription_server.py:18,174`.
+- Material premise: MP-003 (the archive is distributed): Reachable through REQ-007 and AC-008.
+- Material classification changes: none (Medium / High).
+- Score change: 10 → 9.7 (Owner-To-File 10 → 8; Dependency Graph, Interface Boundaries, and Removal And Legacy 10 → 9.5).
+- Recommended recipient: `/solution_designer` (Design Impact).
+- Remaining risks or uncertainty:
+  - Linux faster-whisper on the runner (DEC-003);
+  - an Update killed mid-unpack now fails the import until the Update is retried;
+  - the constants are tuned on whisper-small and Silero v6.
