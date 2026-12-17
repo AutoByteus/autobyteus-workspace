@@ -108,3 +108,37 @@ None.
   - Linux faster-whisper on the runner (DEC-003);
   - an Update killed mid-unpack now fails the import until the Update is retried;
   - the constants are tuned on whisper-small and Silero v6.
+
+### ARCH-REV-004: AR-005 and L-001 to L-003 resolved; Pass
+
+- Canonical design review report: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/design-review-report.md`
+- Review round and trigger: round 4, the Solution Designer's re-review request for SR-009 (design at `2d3105cd96`; HEAD `14c2a45adf` adds only the handoff's send line).
+- Triggering role, report path, and finding IDs: Solution Designer; ARCH-REV-003 AR-005, L-001, L-002, L-003.
+- Relevant solution revision IDs: SR-009. The requirements are unchanged (baseline SR-008).
+- Prior authoritative decision: Fail (ARCH-REV-003).
+- Current authoritative decision: Pass.
+- What changed:
+  - The license notice: `runtime/THIRD_PARTY_NOTICES.md` has both copyright lines and the full MIT text. The build copies it into the archive, and the build test asserts it is there.
+  - `install` takes the module's work slot, so `stop` aborts its `prepare`.
+  - The worker calls `load()` then `warm_up()`, and `write_warm_up_clip` and its `tempfile` use are removed. `load()` is the one load point.
+  - The server's import rule matches its role as the composition root.
+
+#### Prior Finding Resolution
+
+| Finding ID | Prior Status | Current Status | Related Revision References | Verification Evidence |
+| --- | --- | --- | --- | --- |
+| AR-005 | Open (Medium) | Resolved | SR-009 | design-spec.md:232, 308-309, 506, 508, 515; `build-runtime.sh:46-71`; `tests/build-runtime.test.mjs:57-64`; X `index.mjs:87-121`; the faster-whisper 1.2.1 and silero-vad LICENSE files |
+| L-001 | Open (Low) | Resolved | SR-009 | design-spec.md:244, 524, 578; X `index.mjs:345-355, 412-415`; `extension-manager.ts:58, 291-302` |
+| L-002 | Open (Low) | Resolved | SR-009 | design-spec.md:286-289, 505, 511. The Removal table itself does not list `write_warm_up_clip`; not scored, because the file mapping is unambiguous. |
+| L-003 | Open (Low) | Resolved | SR-009 | design-spec.md:431; `transcription_server.py:18,174` |
+
+- New or remaining finding IDs: none.
+- Material classification changes: none (Medium / High).
+- Score change: 9.7 → 10 (Owner-To-File 8 → 10; Dependency Graph, Interface Boundaries, and Removal And Legacy 9.5 → 10).
+- Recommended recipient: `/implementation_engineer`, then an informational note to `/solution_designer`.
+- Remaining risks or uncertainty:
+  - Linux faster-whisper on the runner (DEC-003);
+  - an Update killed mid-unpack, recovered by retrying the Update;
+  - a node stop just before `install` takes its slot, where the lifeline is the backstop;
+  - the constants are tuned on whisper-small and Silero v6;
+  - the design cases wait for the founder.

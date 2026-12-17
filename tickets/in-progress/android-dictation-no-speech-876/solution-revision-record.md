@@ -141,4 +141,5 @@
   - The server's import rule is restated: it composes with `build_backend` and transcribes only through the service.
   - A third design case (R) is added to "Design Cases To Record".
 - **Classification:** Medium / High. It goes back to architecture review.
+- **ARCH-REV-004 (2026-12-17): Pass** on SR-009, 10/10, with no findings; the reviewer routed it to `/implementation_engineer`. On the reviewer's unscored note, `write_warm_up_clip` was added to the Removal table, to match the file mapping it already followed (editorial; no design change).
 

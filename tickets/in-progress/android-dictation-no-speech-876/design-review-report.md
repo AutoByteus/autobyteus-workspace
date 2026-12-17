@@ -4,23 +4,24 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 
 ## Review Round Meta
 
-- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/requirements-doc.md` (SR-008; UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008)
+- Upstream Requirements Doc: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876/tickets/in-progress/android-dictation-no-speech-876/requirements-doc.md` (SR-009, baseline SR-008 unchanged; UC-001 to UC-006, REQ-001 to REQ-007, AC-001 to AC-008)
 - Upstream Investigation Notes: `…/android-dictation-no-speech-876/investigation-notes.md`
-- Upstream Solution Revision Record: `…/android-dictation-no-speech-876/solution-revision-record.md` (SR-001 to SR-008)
-- Reviewed Design Spec: `…/android-dictation-no-speech-876/design-spec.md` (SR-008, at `ef8f42fbf5`)
+- Upstream Solution Revision Record: `…/android-dictation-no-speech-876/solution-revision-record.md` (SR-001 to SR-009)
+- Reviewed Design Spec: `…/android-dictation-no-speech-876/design-spec.md` (SR-009, at `2d3105cd96`; HEAD `14c2a45adf` adds only the handoff's send line)
 - Supplemental Task Artifacts Reviewed:
-  - `handoff-architecture-review.md` ("Round 3");
+  - `handoff-architecture-review.md` ("Round 3", "Round 4");
   - `evidence/SR-008/README.md`;
   - `code-review-report.md` (CRR-002, the Design Impact that triggered SR-008);
   - `follow-ups.md` (FU-001, FU-002).
-- Relevant Solution Revision IDs: SR-005 to SR-008 (SR-008 is the design change; SR-005 to SR-007 change versions, evidence and the release only)
+- Relevant Solution Revision IDs: SR-005 to SR-009 (SR-008 is the design change; SR-009 answers ARCH-REV-003; SR-005 to SR-007 change versions, evidence and the release only)
 - Architecture Review Revision Record: `…/android-dictation-no-speech-876/architecture-review-revision-record.md`
-- Current Architecture Review Revision ID: `ARCH-REV-003`
-- Current Review Round: 3
-- Trigger: the Solution Designer's request after CRR-002 (Design Impact: the SR-003 `no_speech_prob` rule failed AC-001 on both backends)
-- Prior Review Round Reviewed: 2 (ARCH-REV-002, Pass)
-- Latest Authoritative Round: 3
-- Current-State Evidence Basis. The bases are unchanged: R `origin/release/0.4` `b017a89`, X `origin/main` `2fef20f`, W this worktree. Checked this round:
+- Current Architecture Review Revision ID: `ARCH-REV-004`
+- Current Review Round: 4
+- Trigger: the Solution Designer's re-review request for SR-009, after ARCH-REV-003 (Fail: AR-005; L-001 to L-003)
+- Prior Review Round Reviewed: 3 (ARCH-REV-003, Fail)
+- Latest Authoritative Round: 4
+- Round 4 checks: the SR-009 diff of design-spec.md (`ef8f42fbf5..2d3105cd96`); snakers4/silero-vad `LICENSE` (MIT, "Copyright (c) 2020-present Silero Team"); X `index.mjs` `clearWork`/`stop` (`:345-355, :412-415`) for the new work slot; the overlay's unpack of plain files (`:87-121`) for the notice and the model.
+- Current-State Evidence Basis. The bases are unchanged: R `origin/release/0.4` `b017a89`, X `origin/main` `2fef20f`, W this worktree. Checked in round 3 and still current:
   - R `runtime/prepare_guard.py:1-100`;
   - R `voice-input-worker.sh:47-55`, `voice-input-worker.cmd:50-60`;
   - R `scripts/build-runtime.sh:46-71`, `tests/build-runtime.test.mjs:57-64`;
@@ -52,7 +53,7 @@ The latest canonical report is authoritative; `architecture-review-revision-reco
 
 ## Supplemental Artifact Coherence Verdict
 
-Pass. The handoff's "Round 3", SR-008, the requirements, the evidence README and the design agree. CRR-002's two failures (F-876-01, F-876-02) are each answered by the SR-008 chain and its walk.
+Pass. The handoff's "Round 3" and "Round 4", SR-008 and SR-009, the requirements, the evidence README and the design agree. CRR-002's two failures (F-876-01, F-876-02) are each answered by the SR-008 chain and its walk.
 
 ## Task Design Health Assessment Verdict
 
@@ -111,37 +112,46 @@ Pass.
 
 ## Dependency Graph Verdict
 
-Pass, with L-003.
+Pass.
 - **Current local graph** (R `runtime/`, parsed from the imports): `voice_input_worker` → `speech_backends`, `transcription_server`; `transcription_server` → `speech_backends`, `transcription_service`; `transcription_service` → `speech_backends`; `speech_backends`, `prepare_guard` and `run_pip_ipv4` import no local module. There are no cycles.
 - **The new edge** `speech_backends` → `speech_activity`, a new module that imports only `onnxruntime` and `numpy` and reads its model file, adds no cycle.
-- **L-003.** The rule row "`transcription_server.py` → `speech_backends.py`: Forbidden (existing)" contradicts the code, which already has that import (see L-003).
+- **L-003 resolved.** The server's rule now matches the code: it is the composition root, and it imports `build_backend` only to compose (`transcription_server.py:18,174`). It transcribes, loads and unloads only through `TranscriptionService` (design-spec.md:431).
 
 ## Interface Boundary Verdict
 
-Pass, with L-001.
+Pass.
 - `warm_up()` replaces the `warm_up` keyword on three signatures. `spoken_text` is a pure function of (text, compression_ratio) pairs. `span` returns samples or `None`.
-- **L-001.** `install(ctx)` is specified to call `prepare(ctx, signal)`, but `install` receives no signal (see L-001).
+- **L-001 resolved.** `install` takes the module's work slot (`clearWork()`, then a new `AbortController`) and passes `work.signal` to `prepare`. It clears the slot at the end only if the slot still holds its own controller (design-spec.md:244, :524, :578). Checked against X:
+  - `stop` → `clearWork` → `work?.abort()` (`:345-355, :412-415`), and the node calls `stop` on an installing part (`extension-manager.ts:58, 291-302`). So a node stop now ends the guarded child through `prepare`'s `killTree`, and the lifeline remains the backstop.
+  - The staged package is loaded from its own folder, so it is a separate module instance, and its slot cannot disturb the stopped old instance.
 
 ## Subsystem Allocation, Reusable Structures, Shared Structure Tightness, File Responsibility, Placement
 
-Fail: AR-005. The design ships Silero VAD's adapted code and its model in the runtime archive, but the archive does not carry their license notice.
+Pass. **AR-005 resolved.** The file mapping now names one notice, R `runtime/THIRD_PARTY_NOTICES.md` (design-spec.md:508):
+- It gives the full MIT text with both copyright lines: "Copyright (c) 2023 SYSTRAN" (faster-whisper 1.2.1 `vad.py`) and "Copyright (c) 2020-present Silero Team" (silero-vad, for the code it derives from and for the v6 model). I checked both against the LICENSE files.
+- `build-runtime.sh` copies it into the staging folder beside the model, and `tests/build-runtime.test.mjs` asserts the module, the model and the notice are in the archive (:515).
+- The `speech_activity.py` header points to it (:506).
+- The "or" alternative is gone.
+- X's overlay unpacks plain files of any name (`:87-121`), so the notice reaches every node's `runtime/` with the model.
 
 ## Removal / Decommission and Legacy Verdicts
 
-Pass, with L-002.
-- The gate, `pcm_rms`, `ARRAY_TYPECODES`, `vad_filter`, the `warm_up` keyword, the SR-003 `NO_SPEECH_ABOVE` rule and the launchers' stamp checks are each listed with what replaces them.
-- **L-002.** The worker's warm-up helper is not listed (see L-002).
+Pass. **L-002 resolved.**
+- The worker row now says `start_backend` calls `backend.load()` then `backend.warm_up()`, and removes `tempfile`, the warm-up directory and the `write_warm_up_clip` import (:511).
+- The `speech_backends.py` row removes `write_warm_up_clip` (`:206-213`) and makes `load()` the one load point for the model and the ONNX session (:505). The Ownership Map agrees (:286-289).
+- The Removal / Decommission table itself does not list `write_warm_up_clip`. The file mapping that implementation follows is unambiguous, so I do not score this.
 
 ## Change / Refactor Safety, Example Adequacy
 
 Pass.
 - The sequence writes the failing reproduction first.
 - The examples name the rejected shapes: a `no_speech_prob` threshold, `result["text"]`, `vad_filter=True`, and `overlay` + `publish` without bootstrap.
-- Tests and probes read `VERSION`, so they do not repeat the version.
+- The Update example now shows the work slot.
+- Tests and probes read `VERSION`.
 
 ## Design Walk Verdict
 
-Fail on the release artifact (AR-005). Every runtime walk passes. My walks, with the code:
+Pass. My walks, with the code:
 
 | Case | Walk | Result |
 | --- | --- | --- |
@@ -149,21 +159,22 @@ Fail on the release artifact (AR-005). Every runtime walk passes. My walks, with
 | UC-001, unpadded "好" on MLX (F-876-01) | the span is padded 400 ms by VAD, then 1 s of zeros → the model hears it with context (evidence: `pipe-*.tsv`) | Pass |
 | UC-001, 30 s of quiet then a sentence on MLX (CRR-002 loop) | the span starts at the speech, so the model never hears the quiet, and `condition_on_previous_text=False` stops the carry-over loop | Pass |
 | UC-002, noise | `span` → `None` → empty without the model → `no-speech` | Pass |
-| Warm-up, server | `TranscriptionService._load` → `backend.load()` (the model library and the ONNX session) → `backend.warm_up()`: the detector runs once on the tone, then the model runs once on it directly → `listening`. Idle unload releases both, and the next request repeats the load. Through the rule, the tone has no span and the model would not load. The bypass is right. | Pass |
-| Warm-up, stdin `serve` (DS-004) | `start_backend` → `load()` → `warm_up()`. See L-002: the file-mapping row says only "drop `warm_up=True`". | Pass, with L-002 |
-| Update, 2.0.x node with a 0.4.0 record (MLX) | stop the old instance → `install` (staged) → record ≠ `VERSION` → `prepare`: overlay (download, checksum, unpack) → guarded child: `prepare.lock` → `bootstrap`: `.venv.lock` → python present → empty stamp ≠ sha256 → `pip install --requirement` adds `onnxruntime` → stamp = hash → unlock → `prepare_model_install` (existing files kept) → exit 0 → `fs.access(model)` → `publish` → swap → `start` → launcher → `bootstrap` → hash matches → server | Pass |
+| Warm-up, server | `TranscriptionService._load` → `backend.load()` (the model and the ONNX session) → `backend.warm_up()`: the detector runs once on the tone, then the model runs once on it directly → `listening`. Idle unload releases both, and the next request repeats the load. | Pass |
+| Warm-up, stdin `serve` (DS-004) | `start_backend` → `load()` → `warm_up()`; no temporary WAV | Pass |
+| Update, 2.0.x node with a 0.4.0 record (MLX) | stop the old instance → `install` (staged) → record ≠ `VERSION` → work slot → `prepare`: overlay (download, checksum, unpack, including the notice and the model) → guarded child: `prepare.lock` → `bootstrap`: `.venv.lock` → empty stamp ≠ sha256 → `pip` adds `onnxruntime` → stamp = hash → unlock → `prepare_model_install` (existing files kept) → exit 0 → `fs.access(model)` → `publish` → slot cleared → swap → `start` → launcher → `bootstrap` → hash matches → server | Pass |
 | Update repeated | record = `VERSION` → return | Pass |
 | Update offline | `overlay`'s manifest download fails before any write → throw → the old package stays | Pass |
-| Update, `pip` fails after the overlay | the guarded child exits non-zero → `prepare` throws → no publish → the old package restarts with the new files → its launcher (now the new one) bootstraps under `.venv.lock` → `pip` again. Online, it starts on the new runtime; offline, `start-failed` until the Update is retried. Record 0.4.0, so the Update is offered again. | Pass (recoverable) |
-| Node stops during the Update's `pip` | `stopAll` stops the installing part (`extension-manager.ts:291-302`); the staged module's `stop` has no `work` to abort (L-001) → the node exits → the child's stdin closes → `watch_parent` sets `stopped` → `pip` is terminated → the stamp is unchanged → the next start or Update bootstraps again | Pass (lifeline); L-001 |
+| Update, `pip` fails after the overlay | the guarded child exits non-zero → `prepare` throws → no publish → the old package restarts with the new files → its launcher bootstraps under `.venv.lock` → `pip` again. Online, it starts on the new runtime; offline, `start-failed` until the Update is retried. Record 0.4.0, so the Update is offered again. | Pass (recoverable) |
+| Node stops during the Update's `pip` | `stopAll` → the installing part's `stop` → `clearWork` aborts the slot → `prepare`'s `cancel` → `killTree` (SIGTERM, then SIGKILL after 2 s) → `pip` ends → stamp unchanged → the next start or Update bootstraps again | Pass |
 | Launcher start while a Prepare runs `pip` | the launcher's `bootstrap` waits on `.venv.lock`, then sees the new stamp and returns | Pass |
 | The old package's Prepare after a failed Update | overlays 0.4.0 again; its launcher checks only that the stamp exists → runs 0.4.0 with an extra package in the venv | Pass |
-| Release (REQ-007, AC-008): the runtime archive reaches nodes | `build-runtime.sh` stages the module list, the requirements files and the launcher (`:49-63`); the design adds `speech_activity` and `silero_vad_v6.onnx` (design-spec.md:512) → `tar` → release asset → X `overlay` unpacks it on every node. The archive carries MIT-licensed code (adapted from faster-whisper, itself adapted from silero-vad) and Silero's model, but no license notice. | **Fail: AR-005** |
+| Release (REQ-007, AC-008) | `build-runtime.sh` stages the modules (with `speech_activity`), the model and `THIRD_PARTY_NOTICES.md` → the build test asserts all three → `tar` → release asset → `overlay` on every node | Pass |
 
 ## Material Premise Validation
 
 - MP-001 and MP-002: Reachable (ARCH-REV-001), walked and resolved.
-- MP-003 (AR-005): the runtime archive is distributed to nodes. Reachable: REQ-007 requires the release, and AC-008 requires the asset to be published and installed by the Update (X `overlay`, `:123-135`). Not circular: the trigger is the approved release, not the review.
+- MP-003 (AR-005): Reachable through REQ-007 and AC-008; walked and resolved.
+- No new premise.
 
 ## Unresolved Approved-Behavior Or Current-State Gaps
 
@@ -171,50 +182,33 @@ None.
 
 ## Review Decision
 
-`Fail`: one Medium (AR-005) in category 9. Classification: Design Impact.
+`Pass`.
 
 ## Findings
 
-### AR-005 (Medium, Design Impact, category 9): the runtime archive ships the adapted Silero code and model without their license notice
+None open.
 
-- **Protects:** REQ-007 and AC-008 (the runtime patch is published), and UC-001, whose detector code and model reach every node in that archive.
-- **Problem.**
-  - The design adapts code from faster-whisper 1.2.1 `vad.py` (MIT, "Copyright (c) 2023 SYSTRAN"; the file says it is itself adapted from snakers4/silero-vad, MIT). It also ships Silero VAD v6's model byte-identical.
-  - MIT's one condition is that its copyright and permission notice be included in all copies or substantial portions. The copy that leaves the repository is the release archive: `build-runtime.sh` tars only the staging folder (`:46-71`).
-  - The design's build row adds only `speech_activity` and the `.onnx` to that folder, and "the build test checks both" (design-spec.md:512).
-  - The notice file is placed in the repository instead, as "R `THIRD_PARTY_NOTICES.md` (or the repository's existing notice file)" (design-spec.md:505). That file never reaches the archive. Also, `release/0.4` has no existing notice file, so the alternative names nothing.
-  - The `speech_activity.py` header only "names the source, its version and its license" (design-spec.md:503). That does not say it carries the notice, and the model file can carry nothing.
-  - So, built as designed, the published patch distributes both works without their notices. The design's own "License compliance" row is not achieved by its file mapping.
-- **Proportionate response:**
-  - Name one notice file. `release/0.4` has none. On `origin/main`, R's notices ship with each package (`release/compliance/package-notices/*`), so the precedent is a notice that travels with the artifact.
-  - The file holds the full MIT text with each copyright line: faster-whisper's for the adapted code, and Silero VAD's for the code it derives from and for the model.
-  - `build-runtime.sh` copies it into the staging folder beside `silero_vad_v6.onnx`, and `tests/build-runtime.test.mjs` asserts it is in the archive with the module and the model.
-  - The `speech_activity.py` header names the source and points to the notice.
-  - Drop "or the repository's existing notice file".
+### AR-005 (Medium, category 9): the runtime archive shipped the adapted Silero code and model without their license notice
 
-### L-001 (Low, category 7): `install` has no signal for `prepare`
+Resolved in SR-009. Verified:
+- at design-spec.md:232, :308-309, :506, :508, :515, and the third design case;
+- against `build-runtime.sh:46-71`, `tests/build-runtime.test.mjs:57-64`, X `index.mjs:87-121`, and both LICENSE files.
 
-- The design writes `prepare(ctx, signal)` inside `install` (design-spec.md:244, :521, :575). But `install(ctx)` receives no signal (`server-part-host.ts:150-158`), and `prepare` uses `signal` without `?.` (X `:158, :166, :172-173`).
-- Implementation would have to pick one. Name it in the design: an `AbortController` that the module's `stop` aborts. That keeps 770 MP-1 ("the node's stop stops it too", `extension-manager.ts:58`) without depending on the process exiting. The stdin lifeline remains the backstop.
-- Both choices end in the same state (walk above), so this is a writing gap, not a structural one.
+### L-001 (Low, category 7): `install` had no signal for `prepare`
+
+Resolved. Verified at design-spec.md:244, :524, :578, against X `:345-355, :412-415` and `extension-manager.ts:58, 291-302`.
 
 ### L-002 (Low, category 10): the worker's warm-up row and an unlisted dead helper
 
-- The `voice_input_worker.py` row says "drop `warm_up=True` (`:27`)" (design-spec.md:508). Read literally, that leaves `transcribe_file(write_warm_up_clip(…), "en")`, which goes through the rule and never loads the model.
-- The Removal Plan (:553) and the Interface table (:439) say the worker calls `warm_up()`. Say so in the row too.
-- With that change, `write_warm_up_clip` (`speech_backends.py:206-213`) and the worker's `tempfile` use (`:7, :25`) become dead. List them in the Removal Plan.
-- Also, the Ownership Map says `warm_up()` "loads SpeechActivity" (:286), while the file mapping has `load()` load it (:502). State one place.
+Resolved. Verified at design-spec.md:286-289, :505, :511.
 
-### L-003 (Low, category 6): a dependency rule that the code already breaks
+### L-003 (Low, category 6): a dependency rule that the code already broke
 
-- The Dependency Rules forbid "`transcription_server.py` → `speech_backends.py` … the server goes through the service only (existing)" (design-spec.md:428).
-- But `transcription_server.py:18` imports `build_backend` and calls it at `:174`: the server is the composition root that the design itself names (:432).
-- Restate the rule: the server may import `build_backend` to compose, and transcribes only through `TranscriptionService`.
+Resolved. Verified at design-spec.md:431, against `transcription_server.py:18,174`.
 
-### Prior findings
+### Earlier rounds
 
-- AR-001 (runtime pin on prepared nodes): still resolved. SR-008 strengthens it: `install` now goes through `prepare`, so the venv is refreshed too.
-- AR-002 (end after start): still resolved; SR-008 does not change W.
+AR-001 and AR-002 are still resolved, and SR-009 does not touch them.
 
 ## Review Scorecard
 
@@ -225,36 +219,35 @@ None.
 | 3 | Data-Flow Spines | 10 | |
 | 4 | Boundary Encapsulation | 10 | |
 | 5 | Ownership Overlap And Reuse | 10 | |
-| 6 | Dependency Graph | 9.5 | L-003 |
-| 7 | Interface Boundaries | 9.5 | L-001 |
+| 6 | Dependency Graph | 10 | (L-003 resolved) |
+| 7 | Interface Boundaries | 10 | (L-001 resolved) |
 | 8 | Shared Structures | 10 | |
-| 9 | Owner-To-File Mapping | 8 | AR-005 |
-| 10 | Removal And Legacy | 9.5 | L-002 |
-| 11 | Design Walk | 10 | (the release walk fails on AR-005, scored once, in category 9) |
+| 9 | Owner-To-File Mapping | 10 | (AR-005 resolved) |
+| 10 | Removal And Legacy | 10 | (L-002 resolved) |
+| 11 | Design Walk | 10 | |
 
-Overall: 106.5/11 = 9.7. It fails the bar, because category 9 is below 9.5.
+Overall: 10/10. Every category is 10, and there are no Low findings.
 
 ## Classification
 
-Design Impact (AR-005). No requirement changes: compliance with the reused code's existing license is not new policy, and the design already set it as its goal ("License compliance", design-spec.md:505).
+N/A (Pass).
 
 ## Recommended Recipient
 
-`/solution_designer`.
+`/implementation_engineer` (primary pass rule), then an informational note to `/solution_designer`.
 
 ## Residual Risks
 
 - **faster-whisper on Linux and real-world noise:** as the design says (DEC-003 on the runner; noise beyond the synthetic set is a non-goal).
-- **An Update killed during the local unpack:** carried from ARCH-REV-002, and sharper now. If new `speech_backends.py` is written but the process dies before `speech_activity.py` or the launcher, the old launcher sees a stamp, skips bootstrap and fails to import. Built-in shows `start-failed`, and retrying the Update completes it (the record still says 0.4.0).
+- **An Update killed during the local unpack:** carried from ARCH-REV-002, and sharper since SR-008. If new `speech_backends.py` is written but the process dies before `speech_activity.py` or the launcher, the old launcher sees a stamp, skips bootstrap and fails to import. Built-in shows `start-failed`, and retrying the Update completes it (the record still says 0.4.0).
 - **A launcher stopped during its own bootstrap:** the `.sh` launcher runs `bootstrap` as a child, and `startServer`'s stop signals only the launcher. A `pip` started at launch (only after a failed Update) can finish on its own and then write the stamp, which is harmless. This is the same as 0.4.0.
+- **A node stop in the moment before `install` takes its slot:** `stop` then finds no slot, and the stdin lifeline ends the child when the node exits.
 - **Constants tuned on whisper-small and Silero v6:** a model or detector change needs the sweep again, as the design records for R's DESIGN.md.
+- **The three design cases** wait for the founder's agreement, as the design says.
 
 ## Latest Authoritative Result
 
-- Review Decision: Fail (Design Impact).
-- Material-Premise Gate: Pass (MP-003 reachable through REQ-007).
-- Score: overall 9.7. Category 9 = 8 (AR-005); categories 6, 7 and 10 = 9.5 (L-003, L-001, L-002); all others 10.
-- Notes:
-  - The SR-008 runtime design holds against the code: the rule, the detector, the warm-up bypass, DS-006's lock and hash, and the Update through `prepare`.
-  - The one blocking gap is that the release archive lacks the license notice.
-  - The three Lows can be fixed in the same revision.
+- Review Decision: Pass.
+- Material-Premise Gate: Pass (MP-001 to MP-003 walked).
+- Score: overall 10/10. No category is below 10, and there are no Low findings.
+- Notes: AR-005 and L-001 to L-003 are resolved and verified against the code. The SR-008 runtime design holds: the rule, the detector, the warm-up bypass, DS-006's lock and hash, and the Update through `prepare`. Implementation may proceed.

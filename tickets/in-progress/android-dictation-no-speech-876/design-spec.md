@@ -554,6 +554,7 @@ N/A. No layers change.
 | `is_probable_no_speech` (`:33-40`) | Its only caller is the worker `:105` | `Backend` | — |
 | `vad_filter=not warm_up` (`:175`) | A second, backend-only detector | `SpeechActivity` for both backends | — |
 | `warm_up` keyword on `transcribe_pcm16`, `transcribe_file` and `_transcribe_audio` | Its only use is `vad_filter` | `Backend.warm_up()` | Callers `transcription_service.py:26` and `voice_input_worker.py:27` call `warm_up()` |
+| `write_warm_up_clip` (`speech_backends.py:206-213`) and the worker's warm-up `tempfile` folder | Only the worker's file-based warm-up used them | `Backend.warm_up()` on `warm_up_pcm()` in memory | `voice_input_worker.py:7,13,25-27` |
 | `NO_SPEECH_ABOVE` and the `no_speech_prob` test in `spoken_text` (SR-003; in the unreleased implementation) | Measured unusable (SR-008) | `SpeechActivity` | — |
 | Stamp checks in `voice-input-worker.sh:52` and `.cmd:54-55` | Duplicated decision | `prepare_guard.bootstrap` | — |
 | Tests of the removed items | Removed | New tests above | — |
