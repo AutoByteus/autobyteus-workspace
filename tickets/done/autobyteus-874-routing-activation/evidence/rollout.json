@@ -1,0 +1,524 @@
+{
+  "verifiedAt": "2026-12-17T06:30:24+00:00",
+  "latestStable": "v1.5.19",
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49986090126,
+      "event": "push",
+      "headBranch": "v1.5.19",
+      "headSha": "e4d0ceca577c0d7ab466e8725367d5bc08198902",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49986090126",
+      "workflowName": "Android APK Release",
+      "jobs": [
+        {
+          "name": "Resolve Android Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:44:26Z",
+          "completedAt": "2026-12-17T05:46:18Z",
+          "databaseId": 154078398267,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Android APK",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:46:20Z",
+          "completedAt": "2026-12-17T05:50:28Z",
+          "databaseId": 154079224946,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Publish Android APK To GitHub Release",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:50:30Z",
+          "completedAt": "2026-12-17T05:52:04Z",
+          "databaseId": 154081053848,
+          "verifiedSteps": []
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49986090085,
+      "event": "push",
+      "headBranch": "v1.5.19",
+      "headSha": "e4d0ceca577c0d7ab466e8725367d5bc08198902",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49986090085",
+      "workflowName": "Server Docker Release",
+      "jobs": [
+        {
+          "name": "Resolve Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:44:26Z",
+          "completedAt": "2026-12-17T05:44:30Z",
+          "databaseId": 154078398240,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Server Image (linux/amd64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:44:32Z",
+          "completedAt": "2026-12-17T05:51:41Z",
+          "databaseId": 154078443565,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Server Image (linux/arm64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:44:35Z",
+          "completedAt": "2026-12-17T05:53:28Z",
+          "databaseId": 154078443585,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Publish Server Image",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:53:30Z",
+          "completedAt": "2026-12-17T05:53:55Z",
+          "databaseId": 154082352965,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Publish Server Package (linux/amd64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:53:57Z",
+          "completedAt": "2026-12-17T05:55:39Z",
+          "databaseId": 154082546755,
+          "verifiedSteps": [
+            "Archive, describe and sign the server package"
+          ]
+        },
+        {
+          "name": "Publish Server Package (linux/arm64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:53:57Z",
+          "completedAt": "2026-12-17T05:55:47Z",
+          "databaseId": 154082546848,
+          "verifiedSteps": [
+            "Archive, describe and sign the server package"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49986090088,
+      "event": "push",
+      "headBranch": "v1.5.19",
+      "headSha": "e4d0ceca577c0d7ab466e8725367d5bc08198902",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49986090088",
+      "workflowName": "iOS App Store Connect Release",
+      "jobs": [
+        {
+          "name": "Resolve iOS Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:44:26Z",
+          "completedAt": "2026-12-17T05:45:52Z",
+          "databaseId": 154078397873,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build And Test iOS App",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:55Z",
+          "completedAt": "2026-12-17T06:06:55Z",
+          "databaseId": 154079038247,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Validate iOS Publish Secrets",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T06:06:57Z",
+          "completedAt": "2026-12-17T06:08:21Z",
+          "databaseId": 154088346109,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Archive And Upload To App Store Connect",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T06:08:23Z",
+          "completedAt": "2026-12-17T06:17:52Z",
+          "databaseId": 154089010443,
+          "verifiedSteps": [
+            "Decode, verify, and install App Store provisioning profiles",
+            "Upload IPA to App Store Connect/TestFlight"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 49986090121,
+      "event": "push",
+      "headBranch": "v1.5.19",
+      "headSha": "e4d0ceca577c0d7ab466e8725367d5bc08198902",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/49986090121",
+      "workflowName": "Desktop Release",
+      "jobs": [
+        {
+          "name": "Resolve Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:44:26Z",
+          "completedAt": "2026-12-17T05:45:46Z",
+          "databaseId": 154078398284,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Windows x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:49Z",
+          "completedAt": "2026-12-17T05:53:51Z",
+          "databaseId": 154078995967,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build macOS Intel x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:49Z",
+          "completedAt": "2026-12-17T06:22:00Z",
+          "databaseId": 154078995984,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Linux ARM64",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:51Z",
+          "completedAt": "2026-12-17T05:54:08Z",
+          "databaseId": 154078995995,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Linux x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:49Z",
+          "completedAt": "2026-12-17T05:53:40Z",
+          "databaseId": 154078996018,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build macOS ARM64",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:49Z",
+          "completedAt": "2026-12-17T06:12:32Z",
+          "databaseId": 154078996057,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build and verify Windows Linux archive",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:45:52Z",
+          "completedAt": "2026-12-17T05:58:50Z",
+          "databaseId": 154078996279,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Sign authenticated Linux desktop releases",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T05:54:11Z",
+          "completedAt": "2026-12-17T05:56:29Z",
+          "databaseId": 154082638568,
+          "verifiedSteps": [
+            "Sign final AppImages and verify metadata against the embedded public anchor"
+          ]
+        },
+        {
+          "name": "Publish GitHub Release",
+          "conclusion": "success",
+          "startedAt": "2026-12-17T06:22:03Z",
+          "completedAt": "2026-12-17T06:29:24Z",
+          "databaseId": 154095427575,
+          "verifiedSteps": [
+            "Wait for the server packages",
+            "Publish the desktop updater files"
+          ]
+        }
+      ]
+    }
+  ],
+  "release": {
+    "assets": [
+      {
+        "name": "AutoByteus_personal_android-1.5.19-release.apk",
+        "size": 4678640,
+        "createdAt": "2026-12-17T05:52:01Z",
+        "digest": "sha256:b2d0a662aafe853d41615bbfde57d0adb5833966b631c98ac445817aa31a14c6",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_android-1.5.19-release.apk.sha256",
+        "size": 113,
+        "createdAt": "2026-12-17T05:52:01Z",
+        "digest": "sha256:725ad4b4653da8ba90f99733ebf3fe9f2f81abed349d2f71b6b231b12bb0e2ed",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.19-linux-x64.tar.gz",
+        "size": 153603065,
+        "createdAt": "2026-12-17T05:55:28Z",
+        "digest": "sha256:5b17c4bd4a257820d8b8ab2e463d803586fa4f256820e3cb8b9e619b9c309668",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.19-linux-arm64.tar.gz",
+        "size": 152796589,
+        "createdAt": "2026-12-17T05:55:33Z",
+        "digest": "sha256:76aead1f97b059fa6768815070e94031fee0a292e49ed2d926a3ba19b3d2a976",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.19-linux-x64.json",
+        "size": 4096,
+        "createdAt": "2026-12-17T05:55:33Z",
+        "digest": "sha256:207b2a6a315a49a426a654ed79adca8c978f3622d8d8737eebb8de9cca0f2d0c",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.19-linux-x64.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-17T05:55:34Z",
+        "digest": "sha256:1423471e44e50252550e98f3f74dffc6fbc961db4e13223e409aaf590f52f029",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.19-linux-arm64.json",
+        "size": 4100,
+        "createdAt": "2026-12-17T05:55:39Z",
+        "digest": "sha256:caff324902c2ad4f3b59d80bc7ac6f28f5319096450b435669b597f57269720b",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.19-linux-arm64.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-17T05:55:40Z",
+        "digest": "sha256:b46686abcc0a53bb28a7962c2713a266831fcd5a99ce360ddc179736eabe1e0e",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.19-x64.json",
+        "size": 552,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:40d9e354ad15686225048f51436adfc436755aa80cae6d1729a951e138b464b8",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.19-x64.tar.gz.001",
+        "size": 1900000000,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:cae28ea83a715d6137edef18097594f258d0acea8bac12bf2e763d844cd80919",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.19-x64.tar.gz.002",
+        "size": 892985247,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:3228a0456ab7ecb03b3b044a7c7093c23ebbb7dba6170c16d7004d06089024b2",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.19.AppImage",
+        "size": 354537341,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:714ba54cf21c0b7696a9b70d8832b0d79cb8c330c8588f2de9789c387b0cc34d",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.19.AppImage.release.json",
+        "size": 248,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:9886570f56431fb5debd31c430e4789ec8856f5e6aa1e6e3c6123b78ef500661",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.19.AppImage.release.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:81f04d1cd4d595c5c5155a1a44805e9eb03d2556104b8c8fef4b712a599e18d8",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.19.AppImage",
+        "size": 363848542,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:021cb0a504d5df9f3c86845e398b870f8b67a831e47e163c262ba63cfc967041",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.19.AppImage.release.json",
+        "size": 246,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:a2da2e0f6a907738f55f1c4b896d5a2d195545433b103e13b25c8aa8a65192bc",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.19.AppImage.release.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:ee8d9d71bfe3dae553e812c8a3c8ba4cdbd6511943989f9316d0581d6d3949e7",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.19.dmg",
+        "size": 408286762,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:fee59cf0c51f53a8dee810ce17aa8a6f82f4aa314d0de6791b13578894564638",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.19.dmg.blockmap",
+        "size": 425726,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:0c555cfe62daea01ea31ca1be6b4444f9514a49b004fed64c0988a309281a01c",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.19.zip",
+        "size": 407034911,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:a412defd7fe76fe258dc5081364cf05c940b451d64db007364acecab57d4ff2a",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.19.zip.blockmap",
+        "size": 416419,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:13496ba3a4c9d5b106554ba0961ae069257d6302bd357a1c16e14242b99b82a1",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.19.dmg",
+        "size": 432818198,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:8272ebe5c6a685e7ea8369baa3e33f2d3af8aec7a8cc7b488c11f1d70ec5d99e",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.19.dmg.blockmap",
+        "size": 449207,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:330acf949b5da658e5305e653ab84142c1c977aeeaf802f45473bf922861b7ac",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.19.zip",
+        "size": 430800799,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:566545ab11db6384dcff0f63b2e97f2405ea01bf57cdf4f58b810e48d3518676",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.19.zip.blockmap",
+        "size": 437211,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:8fcc00859cc6097c0993ef91cfe588bd1af7d2da2ecaf60f73d8ba7e16364c34",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_windows-1.5.19.exe",
+        "size": 144296074,
+        "createdAt": "2026-12-17T06:27:57Z",
+        "digest": "sha256:366ed455063d5c90049e0fb92b3bb5d5a46adf652d0032837139afbb91008bd0",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 417,
+        "createdAt": "2026-12-17T06:29:21Z",
+        "digest": "sha256:6953ef9109a207053c2ef6517b35436a9192c0e874d85522fd4e5cb155791aea",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-linux.yml",
+        "size": 413,
+        "createdAt": "2026-12-17T06:29:21Z",
+        "digest": "sha256:302083db0a9c10d4af9939fedeec375343e168428b22e0337c51c915a415bd11",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-mac.yml",
+        "size": 897,
+        "createdAt": "2026-12-17T06:29:21Z",
+        "digest": "sha256:0ca61fa786828c17f0a0ac769fa5f2c9ee1e4200e8fd283e594ecbc358d73591",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest.yml",
+        "size": 354,
+        "createdAt": "2026-12-17T06:29:21Z",
+        "digest": "sha256:dbae3e908d0163371dd24371e35ccc0309ee3f73a4d311136ac4ef259f2f6509",
+        "state": "uploaded"
+      }
+    ],
+    "body": "## What you need to do\n\n- **Save any old Model Routing logs you need before upgrading.** At startup, AutoByteus permanently removes the legacy usage-event, decision, switch and proposal logs. Run conversations and router request history are kept. Rollback is not supported. Contact support rather than installing an older version.\n- **Check Settings \u2192 Model Routing on each node.** Without a router model, routing stays off. Choosing the router\u2019s model turns routing on unless you explicitly switched it off. **Upgrading from v1.5.17 with a router model already chosen?** Routing is on after the upgrade even if you never turned the switch on. Turn it off if you don\u2019t want routing requests to use tokens. An explicit off setting stays off.\n- **Windows:** AutoByteus now installs only for your account. If you installed it for all users, uninstall that copy once, choose **Keep** to preserve your agents, chats and settings, then install this version. You can still choose the installation folder.\n- **To dictate from your phone**, update both the phone app and the connected computer or server. On that node, install or update **Voice Input** in **Settings \u2192 Extensions**, turn it on and check where recordings go. Reopen the conversation and allow microphone access.\n- **For model switching in app chats**, update both AutoByteus and the app. Older chat panels keep **Try again**.\n\n## What's new since v1.5.17\n\n- **Choose how to continue at a usage limit.** With routing on, the run used to switch automatically. Now the **Switch model** card shows the router\u2019s suggestion and why it picked it. Review or edit the choice, then tap to continue. Only eligible runs switch automatically, and only with **Auto-approve** on. This separate setting starts off. Application chats always wait for you.\n- **Model Routing for delegated work.** When no model was specified and an agent has no usable default, the router can pick a runtime and model. A default blocked by a known usage limit counts as unavailable. Use **Talk to the router** to teach it your preferences. **Decisions** shows 90 days of requests, including proposals, failures and cancellations.\n- **Review a paired computer\u2019s choices** in your conversation. When it needs help starting delegated work, choose settings and start or cancel from desktop or phone.\n- **Continue a failed app chat** after a limit resets, or change models and continue without sending your question twice. You can also change the model from the chat header while idle without changing defaults for other conversations.\n- **Dictate on Android and iOS.** Tap the microphone beside Send, then Stop. The transcript goes into your draft for editing. Recording stops at ten minutes. Leaving the conversation or putting the app in the background while recording discards the clip.\n\n## Improvements and fixes\n\n- **Native Claude:** Use **Continue** to retry conversations with too many large images. AutoByteus sends smaller copies without changing your stored messages or pinned images. The first resize restarts the prompt cache and may retry Claude\u2019s thinking step. **Stop** can take longer during that first resize.\n- **Voice Input:** Choose **Built-in** to transcribe on the connected node or **Other server** to send recordings to the configured provider. Linux ARM64 requires **Other server**. Check with the node owner if you\u2019re unsure. The desktop microphone always uses the local node, even when viewing another node.\n- **Runs:** Browse a runtime\u2019s models inside the settings menu instead of behind the Runs panel. On a failed turn, a late router suggestion no longer replaces your edits.\n- **Windows:** Updates no longer need administrator approval. Phone Setup detects Tailscale when it\u2019s on.\n- **App developers:** With frontend SDK 0.5.0, check that the conversation page is version 2 before reading model details, structured failures or notices. If your chat supplies its own `send`, also supply `continueTurn` to enable switching.\n\n## Limitations and planned features\n\n- Controlled usage-limit switches passed. We did not test a live switch from a model blocked by a real usage limit. The native AutoByteus runtime does not yet classify quota failures, including Anthropic spend caps and Kimi insufficient balances.\n- **Planned, not included in this release:** token and cost breakdowns by runtime and model in the Token Meter and Team or Org totals, billing type per row, Token Statistics by runtime and model for a selected period, API-key spending limits that stop runs, and accurate per-key and provider usage and blocked status for agents and the Runtimes page. As in v1.5.17, a run that switches models can still show a combined total and \u201cMixed currencies/providers\u201d.\n",
+    "isDraft": false,
+    "isPrerelease": false,
+    "name": "v1.5.19",
+    "publishedAt": "2026-12-17T05:52:02Z",
+    "tagName": "v1.5.19",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.19"
+  },
+  "apkSha256Verified": "b2d0a662aafe853d41615bbfde57d0adb5833966b631c98ac445817aa31a14c6",
+  "dockerHub": {
+    "repository": "autobyteus/autobyteus-server",
+    "before": {
+      "latest": {
+        "digest": "sha256:1463a51a60b19580b3a0293100a2b342b8f6b15c415aae80656c69ff8ddf2314",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "beta": {
+        "digest": "sha256:e67125940b90898b508bda5fdb4df0e3edd4fe8753f60a6afb675312d8c40169",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.19-beta.3": {
+        "digest": "sha256:e67125940b90898b508bda5fdb4df0e3edd4fe8753f60a6afb675312d8c40169",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      }
+    },
+    "after": {
+      "latest": {
+        "digest": "sha256:7de11fb700f2dc41238e68a450e29c45fccf93a2ed5205d7e1192fb9b3b83803",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "beta": {
+        "digest": "sha256:7de11fb700f2dc41238e68a450e29c45fccf93a2ed5205d7e1192fb9b3b83803",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.19": {
+        "digest": "sha256:7de11fb700f2dc41238e68a450e29c45fccf93a2ed5205d7e1192fb9b3b83803",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.19-beta.3": {
+        "digest": "sha256:e67125940b90898b508bda5fdb4df0e3edd4fe8753f60a6afb675312d8c40169",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      }
+    }
+  }
+}
