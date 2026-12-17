@@ -4,3 +4,13 @@ Build plan: disposable git archive of autobyteus-android. Uncommitted debug buil
 Build: gradle offline assembleDebug assembleDebugAndroidTest (one worker, 64 tasks), success. aapt dump badging confirmed org.autobyteus.mobile.probe876 and org.autobyteus.mobile.probe876.test; aapt dump xmltree confirmed instrumentation targetPackage=org.autobyteus.mobile.probe876. No installation or capture in preflight.
 Checkpoint: quiet setup not yet confirmed. No ADB install, no reverse, no microphone, no playback, no changes to personal apps/settings. The suffixed test APKs are retained privately, inactive. After confirmation recheck transport identity, both IDs absent, original version unchanged, then fresh API-05 node pair and alpha-only USB tunnel. Announce playback immediately before the synthetic takes. Remove only the two temporary packages and own tunnel, verify original version intact.
 CRR-006 checkpoint: safety unchanged. No confirmation of physical setup yet, no install or microphone access. Retained inactive suffixed test APKs and updated test runtime 58e69f0848 for the isolated nodes.
+Resumed 17 Dec 19:01 CET. Solution Designer relayed founder confirmation for physical window; temporarily permitted moderate built-in speaker playback with restore required. Verified Xiaomi SDK 37 on specific reconnected USB transport; suffix and target via aapt, both IDs absent, owner beta 1.5.18-beta.3 unchanged. Baseline built-in speakers 0 muted. No playback before notices. New signed beta and alpha with R 58e69f0848.
+First USB attempt: adb install -t app-debug.apk returned INSTALL_FAILED_USER_RESTRICTED: Install canceled by user. No APK installed. Confirmed both test IDs absent, owner beta unchanged. No settings bypass. Asked coordinator for timely install approval before any retry.
+verified candidate runtime modules 0.4.1
+alpha offered 2.0.2 notInstalled null
+alpha installed+enabled 2.0.2
+alpha ready-server
+ready paired-target via private IPv4; no local model
+owned workers after shutdown 0
+root removed true
+No tunnel, pairing exchange, local media capture or playback. Sound untouched (volume 0 muted). Both private nodes stopped. No test app installed or to remove. Wait for explicit retry approval.

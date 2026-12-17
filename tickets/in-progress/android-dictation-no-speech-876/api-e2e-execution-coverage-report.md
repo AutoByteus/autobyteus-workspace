@@ -5,7 +5,7 @@
 |ID|Checks|Status|Evidence|
 |---|---|---|---|
 |API-01/02|R d58bb5e560, W e0304dedfc, X f3ae3460da; implementation-handoff IR-003 IMP-17…20 and unchanged prior W/X gates|Pass|IMP-18-runtime-summary 37 with dependencies; IMP-19-detector 114/512 checks no mismatches, warm median 25.84 ms; IMP-20-ordered 4/4 spaced (Mac).|
-|API-08 preflight|DEC-001 real hardware|Not Tested|Selected attached 25067PYE3C Android 17 SDK 37. Installed release 1.5.18-beta.3 unchanged. Temporary ID absent. Mac built-in speaker muted and volume zero. Needs quiet setup; cannot initiate capture in an unknown room or alter system sound.|
+|API-08 preflight|DEC-001 physical Xiaomi SDK 37|Not Tested|API-08.log. Founder authorized playback with temporary moderate speaker level and restoration. First suffixed APK install returned INSTALL_FAILED_USER_RESTRICTED (canceled). Both IDs absent; original beta unchanged. No recording, no sound change. Retry needs live approval of both USB prompts.|
 |API-03|API-03-recipe.md API-REV-003. Mac arm64 real server via fresh bundle.|Pass|API-03.log last REGRESSION 1 failed 0; TOTAL 67 failed 0. Ordered comparison and spacing on all six long/gapped takes.|
 |API-04|API-03-recipe.md API-REV-003. DEC-003 hosted Linux x64 50106522045|Pass|API-04.log TOTAL 67 failed 0; verification of run/ref cleanup. Both API-03/04 long results provisional pending SR-011.|
 |API-05|Current signed X 2.0.2 with R 0.4.1 on two isolated W nodes. API-05.log; git archive X and R pins for fixture inputs.|Pass|beta ready-here with both runtime modules equal to R; alpha ready-server on beta’s private interface with key, no local model. Update with absent ONNX, venv repair and model retention reused from API-REV-002: installer and bootstrap unchanged.|
@@ -36,7 +36,7 @@
 - The detector, Android capture, desktop rendering, settings and update path did not change since the first checkpoint. API-07c checks what did change on real client requests. No claim about mixed-language takes (FU-003), acoustic sensitivity, uninterrupted speech forced cuts, or true repetition beginning precisely at a restarted window.
 
 ## Confidence and decision — API-REV-003, second checkpoint
-**Blocked, not a release recommendation.** Broader validation required: deterministic policies cannot prove actual word recovery or on-device capture. The packaged sweeps and signed caller journeys are complete. AC-003 physical capture is **Not Proven** while Solution Designer arranges the DEC-001 environment. No hardware risk accepted by API/E2E. Scores are validation assurance, not population accuracy.
+**Blocked, not a release recommendation.** Broader validation required: deterministic policies cannot prove actual word recovery or on-device capture. The packaged sweeps and signed caller journeys are complete. AC-003 physical capture is **Not Proven** pending explicit USB install retry confirmation. No hardware risk accepted by API/E2E. Scores are validation assurance, not population accuracy.
 
 |Category|After repository %|Checkpoint %|Basis and next proof|
 |---|---:|---:|---|
@@ -50,7 +50,7 @@
 
 540/7 = 77.1% after repository checks; 626/7 = **89.4%** at checkpoint. No new durable test edit. Earlier W probes remain due for proportional test review on successful completion.
 
-**Cleanup and resume:** API-04 remote runs and temporary branch deleted with checks after each pair of deletions. Removed detached worktree, AVD, test servers, private pairing links, browser, test models/venvs and temporary probe. Restored prior W web dist, parked generated build outputs, synthetic fixtures and unused test APKs in the private ticket scratch directory; no active service. API-08.log records safety and prerequisites. Resume the physical case only with the confirmed quiet setup or an explicit alternative evidence decision. No changes to the founder’s phone, sound settings, or personal applications.
+**Cleanup and resume:** API-04 remote runs and temporary branch deleted with checks after each pair of deletions. Removed detached worktree, AVD, test servers, private pairing links, browser, test models/venvs and temporary probe. Restored prior W web dist, parked generated build outputs, synthetic fixtures and unused test APKs in the private ticket scratch directory; no active service. API-08.log records safety and prerequisites. Resume the physical case only with confirmed install retry and quiet setup, or an explicit alternative evidence decision. No changes to the founder’s phone, sound settings, or personal applications.
 
 ## Historical evidence — API-REV-002 and earlier
 **Latest: API-REV-002, Fail (86.6%), F-876-03, AC-001.** Prior short-answer and late-speech failures resolved. Medium / High, CRR-003, SR-009, IR-002. No base merge. W 97c7e1f7f7, X f3ae3460da, R 8a9fe08437. 17 Dec 2026 Mac arm64 Node 22.23.1 / Python 3.11 and DEC-003 Linux x64; isolated test roots and synthetic audio only. Evidence under evidence/, use the last API-REV-002 sections in cumulative files. Historical API-REV-001 below is superseded except as explicitly reused.

@@ -84,3 +84,6 @@
 |18:33:48|API-04|Completed|Pass with model substitutions|Same as API-03. Both DEC-003 runs + branch deleted and verified. Supplemental Chinese offsets and punctuation identical.|
 |18:35:06|API-05/07c|Completed|Pass|112/112 in both paths; beta models, 2 transcribed; workers 0, root removed.|
 |18:36:07|API-REV-003|Checkpoint|Blocked|SR-011 and client checks complete. Both DEC-003 runs and branch removed. No active servers or APK installation. Only API-08 pending quiet setup.|
+|19:01:47|API-08|Started|–|DEC-001 confirmed via Solution Designer. Mac internal speakers volume 0 muted; restore after. Side-by-side app only. Fresh 58e69f0848 signed nodes.|
+|19:02:40|API-08|Checkpoint|–|First USB install refused INSTALL_FAILED_USER_RESTRICTED (canceled); waiting for explicit confirmation before retry. No capture.|
+|19:06:29|API-08|Checkpoint|Not Tested|Node readiness verified then stopped. USB approval pending, no recording, sound unchanged. Test IDs absent. Restored W prior outputs.|
