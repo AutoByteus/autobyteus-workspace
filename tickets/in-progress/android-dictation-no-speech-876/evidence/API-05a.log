@@ -1,0 +1,49 @@
+API-05a Mac arm64 R 3750c05654 2026-12-17. From W, temporary HOME and D as API-03. HF_HUB_OFFLINE=1 python3.11 -B "$D/logcheck.py" "$W-probe/audio/speech.wav"
+models HTTP 200 expected reply
+transcribed HTTP 200 expected reply
+no-speech HTTP 200 expected reply
+exit 0
+{"type": "request", "at": "2026-12-17T13:22:36.003823+00:00", "from": "<self private IPv4>", "seconds": 0, "outcome": "models"}
+{"type": "request", "at": "2026-12-17T13:22:36.200178+00:00", "from": "<self private IPv4>", "seconds": 3.518625, "outcome": "transcribed"}
+{"type": "request", "at": "2026-12-17T13:22:36.360941+00:00", "from": "<self private IPv4>", "seconds": 2.0, "outcome": "no-speech"}
+
+logcheck.py (disposable generated key; assert stderr field set and client IP before redaction):
+import os,subprocess as sp,io,wave,json,http.client,secrets,ipaddress,sys
+from pathlib import Path
+host=sp.check_output(["ipconfig","getifaddr","en0"],text=True).strip()
+assert ipaddress.ip_address(host).is_private
+d=Path(__file__).parent
+key=secrets.token_urlsafe(32)
+p=sp.Popen([d/"runtime/bin/voice-input-worker","serve-http","--backend","mlx","--model-path",d/"model","--host","0.0.0.0","--port","0"],stdin=sp.PIPE,stdout=sp.PIPE,stderr=sp.PIPE,env=dict(os.environ,AUTOBYTEUS_TRANSCRIPTION_API_KEY=key))
+try:
+    ready=json.loads(p.stdout.readline())
+    assert ready["type"]=="listening"
+    silent=io.BytesIO()
+    with wave.open(silent,"wb") as w:
+        w.setparams((1,2,16000,0,"NONE","NONE"))
+        w.writeframes(bytes(64000))
+    for label,clip in (("models",None),("transcribed",Path(sys.argv[1]).read_bytes()),("no-speech",silent.getvalue())):
+        c=http.client.HTTPConnection(host,ready["port"],timeout=60)
+        h={"Authorization":"Bearer "+key}
+        if clip is None:c.request("GET","/v1/models",headers=h)
+        else:
+            h["Content-Type"]="multipart/form-data; boundary=r876"
+            c.request("POST","/v1/audio/transcriptions",body=b'--r876\r\nContent-Disposition: form-data; name="file"; filename="clip.wav"\r\nContent-Type: audio/wav\r\n\r\n'+clip+b'\r\n--r876--\r\n',headers=h)
+        r=c.getresponse()
+        assert r.status==200
+        obj=json.load(r)
+        if clip is not None:assert bool(obj['text'])==(label=="transcribed")
+        else:assert obj['data']
+        c.close()
+        print(label,"HTTP 200 expected reply")
+finally:
+    p.stdin.close()
+    print("exit",p.wait(timeout=20))
+lines=p.stderr.readlines()
+assert len(lines)==3 and not p.stdout.read()
+for label,line in zip(("models","transcribed","no-speech"),lines):
+    m=json.loads(line)
+    assert set(m)=={"type","at","from","seconds","outcome"}
+    assert m["type"]=="request" and m["outcome"]==label and m["from"]==host
+    m["from"]="<self private IPv4>"
+    print(json.dumps(m))

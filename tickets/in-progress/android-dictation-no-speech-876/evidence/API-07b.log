@@ -1,0 +1,30 @@
+API-07b Mac arm64 2026-12-17 Chrome, W from repo root, X 2ab2024bcd R 3750c05654. D as API-03, Node 22.23.1, run.mjs from API-07a.log.
+node "$D/run.mjs" "$X" "$Y" node autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs --extensions-repo="$X" --output-dir="$D/browser"
+W a1f75c971e, compiled server, then harness error before cases:
+TypeError: assert.match is not a function
+W e22078900a same command with new output-dir browser2 --skip-server-build (reuse above); note Stop Test at timeout in API-07b-stop.png
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass R4 Microphone panel and Test: records the fake microphone and transcribes with this computer's Voice Input (V8-01…V8-04, AC-007)
+Pass R5 A voice surface shows the microphone button: Memory search (V5-01)
+Pass R6 View log, then Off hides the microphone in another page, and On again (V11-01, V4, AR-001)
+Pass R7 Chinese app: translated card and page texts (VIS-L-01, VIS-L-02); phone width layout (VIS-N-01, N-02)
+Fail U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02): locator.waitFor: Timeout 120000ms exceeded.
+  - waiting for locator('[data-testid="voice-test-result"]') to be visible
+Pass U2 A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)
+Pass E1 A key refused mid-dictation is explained in the desktop toast and saved provider settings
+Pass R8 Remove: confirmation, Removing, Not installed; the folder is gone (V10-01…V10-03)
+result Fail; evidence /private/tmp/e2e876.i60SzS/browser2/evidence.json
+8d335fa3eb U1 only: same command browser3 --skip-server-build with temporary same-directory copy recheck-u1-876.mjs, solely adding at start of kase: if (!['R1','R2','R3','U1'].includes(id)) return;
+Pass R1 This computer's Extensions: Voice Input Not installed from the verified catalog (V1-01, V2-01)
+Pass R2 Install leaves Voice Input unconfigured, with no prepared model
+fixture /manifest 455
+fixture /archive 9025
+Pass R3 Packaged settings: download built-in, wait for Ready, save language
+Pass U1 Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)
+result Pass; evidence /private/tmp/e2e876.i60SzS/browser3/evidence.json
+browser page errors 0 {"browser":"not-started","frontend":"not-started","backend":"not-started","catalog":"closed","tempRoot":"removed"}
+browser2 page errors 0 {"browser":"closed","frontend":"terminated:35243","backend":"terminated:35229","catalog":"closed","tempRoot":"removed"}
+browser3 page errors 0 {"browser":"closed","frontend":"terminated:53459","backend":"terminated:53444","catalog":"closed","tempRoot":"removed"}
+U1 1 worker en 0.4.1 313 ms

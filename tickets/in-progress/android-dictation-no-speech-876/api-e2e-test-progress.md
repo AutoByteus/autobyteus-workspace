@@ -20,3 +20,9 @@
 |14:17:41|API-04b|Completed|Pass (diagnostic)|50061817760 five raw matches discarded, one wrong before the filter.|
 |14:19:22|API-04|Cleanup|Pass|All three test runs and leased throwaway branch deleted and verified.|
 |14:20:00|API-07b|Checkpoint|–|10/11. U1 Stop Test still active at timeout; no transcription result while recording. Explicit named keyboard Stop; rerun just U1 with R1–3 setup.|
+|14:22:28|API-07b|Completed|Pass after harness fix|U1 focused rerun passed with one worker. Other ten passed previously.|
+|14:22:28|API-05a|Started|–|Keyed non-loopback runtime metadata|
+|14:22:55|API-05a|Completed|Pass|HTTP 200 ×3, exact fields, private IP redacted, stdin closed, process exited.|
+|14:23:03|API-02b|Started|–|Final JS-only controls|
+|14:23:37|API-02b|Completed|Pass|JS syntax, catalog, ticket cycles unchanged|
+|14:24:37|Round|Cleanup|Done|Services and runner stopped; private roots, test outputs and detached tree removed. API-05/06 Next Round after design correction.|
