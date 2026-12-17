@@ -89,3 +89,5 @@ Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026
   - the adapted third-party code and model with their notice;
   - the Update path through `prepare`.
 - **Route:** back to `/architecture_reviewer`, 2026-12-17.
+
+- **Sent:** 2026-12-17 to `/architecture_reviewer` (run architecture_reviewer_1ac68040fe614b05b08ff5c51a313119), at 2a3f850b40.
