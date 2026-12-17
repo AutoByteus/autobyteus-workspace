@@ -9,6 +9,7 @@
 | CRR-003 | `code-review-report.md` | Implementation Review, round 3 (Full Re-Audit) / IR-002 handoff | Fail: Design Impact (CRR-002) | Pass (10.0/10) | None |
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 Fail (API-03, API-04 varied take) | Pass (CRR-003) | Fail: Design Impact | None (F-876-03 is API/E2E's) |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit) / IR-003 handoff | Fail: Design Impact (CRR-004) | Pass (10.0/10) | None |
+| CRR-006 | `code-review-report.md` | Implementation Review, round 6 (Full Re-Audit) / IR-004 handoff | Pass (CRR-005) | Pass (9.95/10, one Low) | CR-876-01 (Low) |
 
 ## Revision Entries
 
@@ -169,3 +170,32 @@ None. CRR-003 and CRR-004 had no code-review findings. CRR-004's Design Impact (
 - Remaining risks or uncertainty:
   - API/E2E's full ordered AC-001 and AC-002 on Mac and Linux, raw boundary spacing, and the DEC-001 phone run;
   - Delivery's AC-008 and README sync.
+
+### CRR-006 — IR-004 full re-audit: Pass with one Low
+
+- Canonical review report updated: `code-review-report.md` (rewritten for the latest result)
+- Review entry point and round: Implementation Review, round 6
+- Review scope: `Full Re-Audit` of R. The segment tuple gains `window`, `spoken_text` takes chunks, and `repeated_head` is added on DS-001. X and W are carried forward.
+- Triggering role, report path, and finding or case IDs: `/implementation_engineer`, `implementation-handoff.md` (W `412355a7f8`); the internal decoder restart the Solution Designer measured (SR-011)
+- Relevant solution revision IDs: SR-011 and its word-start amendment
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004 (R `58e69f0848`)
+- Relevant API/E2E revision IDs: API-REV-003 (checkpoint)
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: Pass (CRR-005)
+- Current authoritative result: Pass, 9.95/10
+- What changed in the review result and why:
+  - The trim follows SR-011 exactly: per chunk; only at a change of `seek`; the longest run of ≥ 6 normalized letters or digits; a word start where the text has spaces; mapped back to the original text, and the text is kept whenever the mapping is unsure.
+  - The adapters forward `seek`.
+  - IMP-23 gives 544/544 after one restart.
+  - CR-876-01 (Low): R `DESIGN.md` does not state the new rule.
+- Supported product scenario / material-premise basis changes: S-1 restated by SR-011 (alignment against the model's own reading).
+
+#### Prior Finding Resolution
+
+None. CRR-005 had no findings.
+
+- New or remaining finding IDs: CR-876-01 (Low, open, does not block)
+- Material score or classification changes: category 10 at 9.5; Pass
+- Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer` naming CR-876-01
+- Remaining risks or uncertainty: API/E2E's packaged runs (Mac, Linux), the client intersections and DEC-001; C-16 and C-22 bounded by the design
