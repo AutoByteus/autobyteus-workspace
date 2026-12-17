@@ -3,14 +3,17 @@
 ## Document Status
 
 - **Status:** Approved.
-- **Current solution revision ID:** SR-001.
+- **Current solution revision ID:** SR-003.
 - **Package identifier:** `android-dictation-no-speech-876`.
 - **Request / ticket:** autobyteus-876, Project `project_a1377344-25db-482a-97cc-ecfdb0fb495a` (High).
 - **Requested by:** `/project_task_manager` (run `project_task_manager_7c8dce0c4a8b44f88e776a83809dee03`). The founder approved the investigation and the fix.
 - **Requirements owner:** Solution Designer.
 - **Date:** 2026-12-17.
 - **Approved by and reference:** Solution Designer, within the direction: the founder approved the investigation and fix (Task autobyteus-876). The founder is informed in the Solution Designer's conversation of 2026-12-17.
-- **Exact approved requirements baseline:** SR-001 (this document).
+- **Exact approved requirements baseline:** SR-003 (this document).
+  - SR-002 narrowed REQ-001's promised range to 60–70 dB SPL on measured evidence, added short answers, and widened AC-002's noise set.
+  - SR-003 bounds REQ-003 to takes of 1 s or longer, made only of exact zeros (which is what Android delivers to a silenced capture).
+  - Both were approved within the direction.
 - **Behavior-defining supplements:** none.
 
 ## Problem And Desired Outcome
@@ -35,7 +38,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-001 | User | Android user dictates on a node whose Voice Input uses the AutoByteus server (Built-in, or Other server pointing at another node's shared Built-in) | Tap mic, speak normally (pauses allowed), tap stop → the words appear in the draft | Server unreachable, busy or failed: the existing failure texts; the draft is unchanged | Changed | Speech at 60 dB SPL, or 65 dB SPL with 1.5 s pauses, is judged silent, giving "No speech detected" (investigation-notes, `gate.py`) | Transcribed | Supported Normal Scenario (848, 853) |
 | UC-002 | User | The same user records and says nothing (room quiet or background noise) | Tap mic, stay silent, tap stop → "No speech detected."; the draft is unchanged | — | Passing through, re-verified | Gate → empty text → "No speech detected." | Same as current; no invented words | Supported Normal Scenario (848 no-speech outcome) |
-| UC-003 | User / System | Android user dictates while the microphone gives no sound at all (another app or the system silenced the capture, or the mic is muted) | Tap mic, speak, tap stop → "The microphone is unavailable. It may be in use by a call or another app."; nothing is sent; the draft is unchanged | — | Changed | Exact-zero audio is sent and returns "No speech detected." (inferred: zeros are below every gate) | Reported as a microphone problem, distinct from silence | Supported Normal Scenario: Android silences concurrent capture without an error |
+| UC-003 | User / System | Android user dictates while the microphone gives no sound at all (another app or the system silenced the capture, or the mic is muted) | Tap mic, speak for 1 s or longer, tap stop → "The microphone is unavailable. It may be in use by a call or another app."; nothing is sent; the draft is unchanged | — | Changed | Exact-zero audio is sent and returns "No speech detected." (inferred: zeros are below every gate). A microphone that cannot be opened at all already gives this text (13:18 screenshot, investigation-notes). | Reported as a microphone problem, distinct from silence | Supported Normal Scenario: Android silences concurrent capture without an error |
 | UC-004 | User | Repeated attempts: back-to-back takes, short (about 1–2 s) and long (7 s or more), and a retry after "No speech detected" or a failure | Each take is independent and gets its own correct outcome | — | Passing through, re-verified | 848 / 853 behavior | Same as current | Task requirement |
 | UC-005 | Operational | The server's owner reads the request log to diagnose dictation | Each transcription line says whether the recording was judged to have no speech; status checks are distinguishable from recordings | — | Changed | Status probes, empty recordings and real recordings are all logged as `ok`; "0 s ok" is ambiguous (investigation-notes) | The outcome tells speech, no speech and status check apart, still metadata only | Supported: REQ-009 of 853 made this log the diagnostic surface |
 | UC-006 | User | Desktop and iPhone dictation; nodes whose Other server is a third-party service | As today | As today | Passing through | — | Same as current, except the fixed gate | 853 |
@@ -44,7 +47,7 @@
 
 | Scenario | Validity | Why not a use case |
 | --- | --- | --- |
-| Whispering, or speech far below normal level (under about 50 dB SPL at the mic) | Unclear | No product promise covers it. The fix targets normal speech at Android's own calibration. |
+| Whispering, or speech below normal level (under 60 dB SPL at the mic) | Unclear | No product promise covers it. At 55 dB, whisper-small itself garbled one Chinese phrase (`sweep.py`). The fix targets normal speech at Android's own calibration. |
 | Voice Input 1.0 nodes (runtime 0.3.x worker, the same gate) | Technically Possible but Unsupported here | 1.0 is fixed by updating to 2.x, as 853's release notes tell users. |
 
 ## Scope Guardrail
@@ -87,9 +90,9 @@ As the template states.
 
 | ID | Requirement | UC | Priority | Rationale | Feasibility evidence | Source |
 | --- | --- | --- | --- | --- | --- | --- |
-| REQ-001 | The AutoByteus transcription server does not discard as silent a recording that contains normal speech at Android's voice-recognition calibration: speech of 55–70 dB SPL at the microphone, per CDD §5.4.2 (90 dB SPL = RMS 2500), with up to 2 s of quiet before and after. Such recordings reach the speech model and are transcribed. | UC-001 | Must | The cause found | Gate rejection Measured (`gate.py`); the model transcribes English and Chinese at 55–70 dB SPL with pauses correctly (`model.py`). | Task; investigation-notes |
+| REQ-001 | The AutoByteus transcription server does not discard as silent a recording that contains normal speech at Android's voice-recognition calibration: normal speech of 60–70 dB SPL at the microphone, per CDD §5.4.2 (90 dB SPL = RMS 2500), short answers of one or two words included, with up to 2 s of quiet before and after. Such recordings reach the speech model and are transcribed. | UC-001 | Must | The cause found | Gate rejection Measured (`gate.py`); the model transcribes English and Chinese sentences and short answers at 60–70 dB SPL with pauses correctly (`model.py`, `short.py`, `sweep.py`). | Task; investigation-notes |
 | REQ-002 | A recording with no speech (quiet room or steady background noise) is still answered with empty text, so "No speech detected." is shown and no words are invented. | UC-002 | Must | Preserved: the reason the gate exists | Measured: without a filter the model invents text on noise; its `no_speech_prob`/`compression_ratio` flag every noise case and no speech case (`segments.py`) | 848 |
-| REQ-003 | On Android, a take whose captured audio contains no sound at all (every sample exactly zero, or Android reports the capture as silenced) ends as a microphone failure with the existing code `MICROPHONE_UNAVAILABLE`. The phone then shows "The microphone is unavailable. It may be in use by a call or another app."; nothing is sent to the node, and the draft is unchanged. | UC-003 | Must | Distinguish errors from silence (Task) | Android API `AudioRecordingConfiguration.isClientSilenced` (API 29+); an exact-zero check needs no API | Task |
+| REQ-003 | On Android, a take of 1 s or longer whose captured audio contains no sound at all (every sample exactly zero, which is what Android delivers to a silenced capture) ends as a microphone failure with the existing code `MICROPHONE_UNAVAILABLE`. A shorter all-zero take is sent as today, because a working microphone can deliver zeros while it starts. The phone then shows "The microphone is unavailable. It may be in use by a call or another app."; nothing is sent to the node, and the draft is unchanged. | UC-003 | Must | Distinguish errors from silence (Task) | An exact-zero check needs no API and covers a silenced capture (Android delivers zeros to it) | Task |
 | REQ-004 | The server's metadata line for a transcription request records whether it was answered with text or judged to have no speech, and status checks are logged distinguishably from transcription requests. No audio or text is logged. | UC-005 | Should | Makes the next field report diagnosable without collecting audio | N/A | Task ("isolate"); REQ-009 of 853 |
 | REQ-005 | Every take is independent. Back-to-back takes, short takes (about 1–2 s of speech) and long takes (7 s or more) each get their own correct outcome. A retry after any outcome works, and the draft changes only on a transcript. | UC-004 | Must | Task | N/A | Task |
 | REQ-006 | Desktop, iPhone and third-party-provider dictation behave as today apart from benefiting from REQ-001. The C-3 contract, N-1/N-2 and the message texts are unchanged. | UC-006 | Must | Preserved | N/A | 848, 853 |
@@ -98,10 +101,10 @@ As the template states.
 
 | AC | REQ | UC | Trigger | Expected | Failure outcome | Verification intent |
 | --- | --- | --- | --- | --- | --- | --- |
-| AC-001 | REQ-001 | UC-001 | Synthesized English and Chinese speech scaled to the CDD level for 55, 60, 65 and 70 dB SPL, with 0 s and 2 s of quiet before and after, sent to a test instance of the server | The right words for every clip | Any "no speech" or wrong words fails | API/E2E on a test server (darwin MLX; linux faster-whisper on a runner) |
-| AC-002 | REQ-002 | UC-002 | Silent clips: exact zeros, steady noise at RMS 3, 10 and 30 (5 s and 10 s), a 300 ms handling bump and breath-like noise, sent to the same server | Empty text (→ "No speech detected.") | Invented words fail | Same |
+| AC-001 | REQ-001 | UC-001 | Synthesized English and Chinese sentences and short answers ("Yes.", "No.", "好", "是的", "对，可以") scaled to the CDD level for 60, 65 and 70 dB SPL, with 0 s and 2 s of quiet before and after, sent to a test instance of the server | The right words for every clip | Any "no speech" or wrong words fails | API/E2E on a test server (darwin MLX; linux faster-whisper on a runner) |
+| AC-002 | REQ-002 | UC-002 | Silent clips: exact zeros; white noise σ 5, 20, 60 and 150 at 2, 7 and 12 s; brown noise; 50 Hz hum; handling bumps; breath-like noise, sent to the same server | Empty text (→ "No speech detected.") | Invented words fail | Same |
 | AC-003 | REQ-001, REQ-005 | UC-001, UC-004 | The Android app (emulator, synthetic audio injected at CDD level) to a test node whose Voice Input uses Other server to a test Mac node's shared Built-in, as `docker-8001` does | The draft gets the words, for back-to-back takes of about 1–2 s, 5 s and 7 s or more, including a retry after a no-speech take | — | API/E2E. A physical device is a gap (DEC-001). |
-| AC-004 | REQ-003 | UC-003 | The Android recorder fed exact zeros, or a capture reported as silenced | `recordingFailed` with `MICROPHONE_UNAVAILABLE`; nothing posted; the draft unchanged; the phone shows the existing microphone-unavailable text | — | Android unit test plus emulator |
+| AC-004 | REQ-003 | UC-003 | The Android recorder fed exact zeros for 1 s or longer; and, separately, fed zeros for less than 1 s, and zeros followed by one non-zero sample | The 1 s zero take: `recordingFailed` with `MICROPHONE_UNAVAILABLE`, nothing posted, the draft unchanged, and the phone shows the existing microphone-unavailable text. The other two takes: `recordingFinished` as today | — | Android unit test plus emulator |
 | AC-005 | REQ-004 | UC-005 | One transcription with speech, one silent, and one status check against the test server | Three distinguishable metadata lines; no audio or text in any log | — | API/E2E |
 | AC-006 | REQ-002, REQ-005 | UC-002, UC-004 | Android take with no speech, then an immediate spoken take | "No speech detected." and an unchanged draft, then the words | — | API/E2E |
 | AC-007 | REQ-006 | UC-006 | 853's existing desktop and iPhone checks and a third-party endpoint | Unchanged | — | Rerun where the two sides meet (TESTING.md) |

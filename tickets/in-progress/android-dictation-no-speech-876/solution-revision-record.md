@@ -5,6 +5,8 @@
 | Revision | Phase | Trigger | Prior status | Current status | Affected IDs | Result |
 | --- | --- | --- | --- | --- | --- | --- |
 | SR-001 | Requirements | Initial baseline after the investigation | N/A | Approved | UC-001…006, REQ-001…006, AC-001…007, DEC-001, DEC-002 | Cause isolated; requirements approved within the direction |
+| SR-002 | Requirements (evidence) | Threshold measurements (`short.py`, `sweep.py`) | Approved (SR-001) | Approved | REQ-001, AC-001, AC-002 | Promised range 60–70 dB SPL; short answers added; noise set widened |
+| SR-003 | Mixed | The design; the founder's 13:18 screenshot (microphone unavailable while casting) | Approved (SR-002) | Approved; design Ready | REQ-003, AC-004, UC-003; DS-001…DS-004 | REQ-003 bounded to all-zero takes of 1 s or longer; design spec written; FU-001, FU-002 |
 
 ## Revision Entries
 
@@ -28,3 +30,43 @@
 - **Remaining gaps:**
   - physical Android coverage (DEC-001);
   - the faster-whisper (Linux) behavior, to verify in design.
+
+### SR-002: measured thresholds, and the design
+
+- **Classification:** Refinement (evidence) plus the design.
+- **Evidence:** `short.py` and `sweep.py` (investigation-notes).
+  - Speech at 60–70 dB SPL has `no_speech_prob` ≤ 0.54, and every noise has ≥ 0.77.
+  - Whisper's "Thank you." hallucination is caught only by `no_speech_prob`.
+  - At 55 dB, whisper-small garbled one Chinese phrase.
+- **Requirements changed:**
+  - REQ-001's promised range is now 60–70 dB SPL, and short answers are included.
+  - AC-001 lists the short answers.
+  - AC-002 lists the wider noise set.
+  - The rejected scenario now says "under 60 dB".
+- **Intended behavior changed:** No in substance. The range is a measured clarification within the direction. Approved by the Solution Designer within the direction; the founder is informed.
+- **Design:** next. (Factual correction in SR-003: this line first said the design was written; it was written in SR-003.)
+- **Founder's instruction (2026-12-17):** "regardless of the load". The Solution Designer's own measurements no longer wait for the load.
+
+### SR-003: the design, and REQ-003 bounded
+
+- **Classification:** Mixed: the design, plus a requirements clarification found in the design walk.
+- **Trigger:**
+  - The architecture design.
+  - The founder's screenshot at 13:18 CET: on the Mac node, while the phone was casting its screen, the mic gave "The microphone is unavailable…".
+- **Evidence:**
+  - That message is raised on the phone before any audio is sent, when the audio mode, audio focus or `AudioRecord` refuses (investigation-notes). It is not the node or its provider.
+  - The design walk found that an all-zero check on any take would also fire on a stop tapped before the first read, or on a working microphone's startup zeros.
+- **Requirements changed:**
+  - REQ-003 now applies to takes of 1 s or longer, made only of exact zeros (which is what Android delivers to a silenced capture). The `isClientSilenced` alternative is dropped as redundant.
+  - UC-003 and AC-004 are updated to match.
+- **Intended behavior changed:** a bound within the direction. The Solution Designer approved it within the direction; the founder is informed.
+- **Design:** `design-spec.md` (Ready).
+  - Runtime 0.4.1: one no-speech rule in `Backend`, the too-short check plus the model's segment signals (`no_speech_prob` > 0.65 or `compression_ratio` > 2.4 dropped). The RMS gate, its dead code and faster-whisper's VAD are removed. The server's log outcomes become `transcribed`, `no-speech` and `models`.
+  - Voice Input 2.0.2 pins 0.4.1.
+  - Android: `VoiceRecorder` reports a silent take of 1 s or more as `MICROPHONE_UNAVAILABLE`.
+- **Classification:** Medium / High. It goes to architecture review under the handoff rules.
+- **Follow-ups:** FU-001 (iOS silenced capture) and FU-002 (the runtime's stdin `serve` mode has no consumer).
+- **Remaining gaps:**
+  - faster-whisper thresholds, to be verified on a runner;
+  - physical Android coverage (DEC-001);
+  - the release (DEC-002, the founder).

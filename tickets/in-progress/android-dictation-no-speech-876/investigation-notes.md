@@ -14,10 +14,11 @@
 - **Finalization target:** `origin/personal`, plus R and X as the design decides.
 - **Bootstrap result:** created 2026-12-17.
 - **Bootstrap blocker:** none.
-- **Current solution revision ID:** SR-001 (draft).
+- **Current solution revision ID:** SR-003.
 - **Authorities read:**
   - `references/requirements-engineering.md`, `references/finding-the-cause.md` and `references/ticket-scope.md`, all 2026-12-17;
   - `TESTING.md` load rule, from 853.
+  - Design phase: `references/design-principles.md`, `references/design-examples.md`, W `DESIGN.md`, and R `DESIGN.md` at `origin/release/0.4`, all 2026-12-17.
 - **Investigation status:** cause isolated and proven as a mechanism. Done by reading the code, by measuring the gate and the model with synthesized speech (the model runs at load 19, within TESTING.md), and by correlating the founder's metadata log.
 
 ## Initial Request And Clarifications
@@ -53,6 +54,8 @@
 | 2026-12-17 | Web | Android CDD §5.4.2 ([12.1](https://android.googlesource.com/platform/compatibility/cdd/+show/refs/tags/android-platform-12.1.0_r10/5_multimedia/5_4_audio-recording.md)) | For `VOICE_RECOGNITION`: a 1 kHz tone at **90 dB SPL SHOULD give RMS 2500** (16-bit), and **automatic gain control MUST be disabled by default**. |
 | 2026-12-17 | Code | W `autobyteus-ios/.../MediaAudioSession.swift:24-25`; W `webAudioCapture.ts:93-95` | iOS records with `.record`/`.default`. The desktop uses `getUserMedia({audio:{channelCount:1}})`, with Chrome's default `autoGainControl`. Neither has Android's gain-off calibration. |
 | 2026-12-17 | Command | `adb devices -l` | No Android device is attached to this Mac. |
+| 2026-12-17 | User | The founder's screenshot at 13:18 CET (kept private), with the phone on the Mac node | The red toast "The microphone is unavailable. It may be in use by a call or another app." The status bar shows **"Casting screen"** (the phone is mirroring its screen). |
+| 2026-12-17 | Code | W `VoiceRecordingCoordinator.kt:52-63`, `VoiceAudioInput.kt:20-31`, `VoiceRecorder.kt:56-78` | `MICROPHONE_UNAVAILABLE` is raised on the phone **before any audio is sent**, in only these cases: the audio mode is in-call or in-communication; audio focus (`AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`) is refused; `AudioRecord` fails to initialize or start; or a read fails before `onStarted`. The node and its provider are not involved. A screen cast that carries audio typically holds audio focus or the microphone. Inferred, not reproduced: the phone is not attached. A cast that leaves the microphone open but silenced would instead give all-zero audio, which today reads "No speech detected" (UC-003). |
 
 ## Existing Use Cases And Supported Product Paths
 
@@ -78,7 +81,11 @@
 | same | Noise σ 10 and σ 30 | **Garbage**: long runs of one Sinhala or Georgian letter, language `nn` | Measured | The gate cannot simply go: without a filter the model invents text on noise (REQ-002). |
 | `segments.py`: the same model; the model's per-segment signals | Speech at 60/65 dB SPL; noise σ 10/30; a 300 ms handling bump (σ 400) in σ 10; breath-like modulated noise | Speech: `no_speech_prob` 0.04–0.06, `compression_ratio` 1.06. All four noises: `no_speech_prob` 0.79–0.83, `compression_ratio` 12.5–20.8. Loudest-200 ms RMS: speech 110/195, bump **404**, breath **68**. | Measured | A level threshold cannot separate the bump and breath from speech. Whisper's standard no-speech / compression signals (`no_speech_prob` > 0.6, `compression_ratio` > 2.4, the defaults of OpenAI's `transcribe`) separate every case with a wide margin. |
 
-- **Probe folder** (synthesized audio only; not committed): `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876-probe` (`gate.py`, `window.py`, `model.py`, `segments.py`, `audio/*.wav`). Commands: `python3 -I <probe>/gate.py <probe>`; `python3 -I <probe>/window.py <probe>`; model runs: `env -i PATH=/usr/bin:/bin HOME=<tmp> TMPDIR=<tmp> <venv>/bin/python -I <probe>/model.py <probe> <model-dir>` (the same for `segments.py`), with any whisper-small-mlx model directory and a venv with `mlx-whisper` 0.4.3.
+| `short.py`: the same model; "Yes.", "OK, go ahead.", "是的。" at 60/65 dB SPL with 0.5/2 s pauses | Short answers | All transcribed. `no_speech_prob`: English 0.04–0.24; "是的" 0.36–0.54. `compression_ratio` 0.33–0.65. | Measured | Short real answers sit well below noise, except short Chinese at the quiet end. |
+| `sweep.py`: the same model; "Yes."/"No."/"好"/"是的"/"对，可以" at 55 and 60 dB SPL with 2 s pauses; white noise σ 5/20/60/150 at 2/7/12 s; brown noise σ 20/100; 50 Hz hum; a bump every second | Thresholds | Speech `no_speech_prob`: at 60 dB 0.22–0.47; at 55 dB up to **0.63** ("是的"). Noise: **0.77–0.93** for every noise that produced text (12 s white σ 5/20 produced no segment). Whisper's silence hallucination **"Thank you."** (white σ 5, brown σ 20) has `compression_ratio` 0.56 and `no_speech_prob` 0.81–0.86: only `no_speech_prob` catches it. Hum → "you" (0.87). At 55 dB, "对，可以" came back as garbage with `avg_logprob` −7.01 and `no_speech_prob` 0.37: a model limit at whisper-quiet levels, not a gate. | Measured | Rule: drop a segment when `no_speech_prob` > **0.65** or `compression_ratio` > **2.4**. Margins: speech at 60–70 dB ≤ 0.54 (0.11 below); noise ≥ 0.77 (0.12 above). The promised range is 60–70 dB SPL (SR-002). |
+| Note | Load | The founder (2026-12-17): "regardless of the load". The model runs from `short.py` onward ran at load 26–32. | — | — |
+
+- **Probe folder** (synthesized audio only; not committed): `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictation-no-speech-876-probe` (`gate.py`, `window.py`, `model.py`, `segments.py`, `short.py`, `sweep.py`, `audio/*.wav`). Commands: `python3 -I <probe>/gate.py <probe>`; `python3 -I <probe>/window.py <probe>`; model runs: `env -i PATH=/usr/bin:/bin HOME=<tmp> TMPDIR=<tmp> <venv>/bin/python -I <probe>/model.py <probe> <model-dir>` (the same for `segments.py`), with any whisper-small-mlx model directory and a venv with `mlx-whisper` 0.4.3.
 - **Temporary diagnostics:** none. Nothing was changed on the founder's nodes, server or phone. The reads were `docker ps`, `docker exec cat`/`find`/`ls`/`grep` of Voice Input files with the key redacted, the Mac's metadata log, and file modification times.
 - **Reproduction for implementation:** `gate.py` shows the gate rejecting CDD-level speech. A failing unit test should be built from the same scaled clip against `silent()`/`TranscriptionService` (R).
 
