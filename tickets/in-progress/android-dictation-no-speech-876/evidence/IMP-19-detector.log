@@ -1,0 +1,6 @@
+IMP-19 2026-12-17 Darwin 25.5.0 arm64 d58bb5e560
+env -i temporary HOME Python 3.11 -IB; compare chunks against faster-whisper 1.2.1 get_speech_timestamps with max_speech_duration_s=26 + grouping, using SR-010 and SR-008 synthetic inputs and random score sequences (seed 876). Warm gate only.
+real detector fixtures 114 different indices [] SR-010 chunk counts [2, 2, 4, 1, 2, 2, 1, 1, 1]
+generated score sequences 512; mismatches 0 first indices []
+all ranges in bounds, ordered, never overlap, maximum 26 s
+10s warm gate incl float conversion and 1s margins; chunks 1 ms [25.84, 26.36, 24.89, 25.88, 25.32, 26.74, 24.85] median 25.84

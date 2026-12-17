@@ -1,0 +1,16 @@
+IMP-20 2026-12-17 Darwin 25.5.0 arm64 d58bb5e560
+fresh clone; extracted darwin-arm64 (mlx) and darwin-x64 (FW libraries on arm64 CPU), Python 3.11 env -i temporary HOME HF_HUB_OFFLINE=1; direct Backend as IMP-17 + observe raw segment joins; worker serve synthetic file at index 0. No contents recorded.
+backend index decodes expected_chars actual_chars ordered_match raw_join_match boundaries spaced_boundaries
+mlx 0 2 544 544 True True 1 1
+mlx 1 2 544 544 True True 1 1
+mlx 6 1 89 89 True True 0 0
+mlx 7 1 48 48 True True 0 0
+mlx 8 1 46 46 True True 0 0
+worker mlx ready+success True ordered_match True language_match True exit 0
+backend index decodes expected_chars actual_chars ordered_match raw_join_match boundaries spaced_boundaries
+fw 0 2 544 544 True True 1 1
+fw 1 2 544 544 True True 1 1
+fw 6 1 89 89 True True 0 0
+fw 7 1 48 48 True True 0 0
+fw 8 1 46 46 True True 0 0
+worker fw ready+success True ordered_match True language_match True exit 0
