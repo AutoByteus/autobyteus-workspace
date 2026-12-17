@@ -55,8 +55,9 @@ describe('phone dictation', () => {
     vi.clearAllMocks()
   })
   const start = async (type = 'recordingStarted', fields = {}) => {
+    const from = posted.length // After an automatic end the last post may still be the previous start.
     const pending = voice.startRecording({ source: 'composer', target })
-    await vi.waitFor(() => expect(posted.at(-1)?.type).toBe('startRecording'))
+    await vi.waitFor(() => expect(posted.slice(from).at(-1)?.type).toBe('startRecording'))
     reply(type, fields)
     await pending
   }
