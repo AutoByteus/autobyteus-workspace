@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Settings → Extensions on a real node (autobyteus-516; VIS-V*, AC-001, AC-002, AC-003, AC-005, AC-007): a probe-owned node
 // started as the desktop's own node, a development catalog signed with a throwaway key and served on loopback, the
-// real Voice Input package packed from the extensions repository, the real voice runtime 0.4.0 and its speech model
+// real Voice Input package packed from the extensions repository, the real voice runtime and its speech model
 // (about 2 GB, downloaded into the probe's temporary folder), a Nuxt dev server and headless Chrome. Chrome's fake
 // microphone plays a spoken clip, so the Test records and transcribes for real. The update cases (U1, U2) publish later
-// catalog releases on the same catalog: Voice Input 2.0.1 (the repository's package with the version changed), then a
-// broken 2.0.2 whose install hook throws. Use AUTOBYTEUS_TEST_VOICE_INPUT_MANIFEST_URL for a candidate runtime.
+// catalog releases on the same catalog: a later patch of the repository's package, then a
+// broken patch whose install hook throws. Use AUTOBYTEUS_TEST_VOICE_INPUT_MANIFEST_URL for a candidate runtime.
 //
 //   node tests/e2e/extensions/extensions-page-probe.mjs --extensions-repo=<AutoByteus/autobyteus-extensions checkout> [--skip-server-build]
 //     [--output-dir=<new folder>] [--browser-executable=<chrome>]
@@ -141,7 +141,7 @@ const startCatalog = async (folder) => {
   });
   await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
   evidence.catalog = { url: `${base}/extensions-catalog.json`, packageSha256: sha256, packageSha256Check: createHash('sha256').update(files.get(path.basename(file))).digest('hex') };
-  return { server, publish, url: `${base}/extensions-catalog.json`, publicKeyPem: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString() };
+  return { server, publish, version: description.version, url: `${base}/extensions-catalog.json`, publicKeyPem: keys.publicKey.export({ type: 'spki', format: 'pem' }).toString() };
 };
 
 /** The voice worker processes this probe's node runs (their model path is under the probe's own folder). */
@@ -200,6 +200,9 @@ try {
   if (!skipServerBuild) await run('corepack', ['pnpm', '-C', serverDir, 'build'], root, process.env, path.join(outputDir, 'server-build.log'));
   ownedRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'autobyteus-extensions-page-e2e-')));
   catalog = await startCatalog(path.join(ownedRoot, 'catalog'));
+  const part = path.join(extensionsRepo, 'voice-input', 'server', 'index.mjs');
+  const { VERSION: runtimeVersion } = await import(pathToFileURL(part).href);
+  assert.match(runtimeVersion, /^\d+\.\d+\.\d+$/);
   const clip = await spokenClip(ownedRoot);
   const frontendPort = await choosePort();
   const frontendUrl = `http://127.0.0.1:${frontendPort}`;
@@ -288,7 +291,7 @@ try {
     await waitFor('ready pill', async () => await card('voice-input') === 'On');
     evidence.timings.readySeconds = Math.round((Date.now() - started) / 1000);
     evidence.pageFacts = await frame.locator('#about').innerText();
-    assert(evidence.pageFacts.includes('0.4.0'), 'prepared runtime');
+    assert(evidence.pageFacts.includes(runtimeVersion), 'prepared runtime');
     assert(!(await page.locator('[data-testid="extension-message-voice-input"]').count()), 'no duplicate status');
     await frame.locator('#lang').selectOption('en');
     await frame.locator('#saved').filter({ hasText: 'Saved' }).waitFor({ timeout: 15000 });
@@ -377,7 +380,7 @@ try {
     await openExtensions();
     await shot('R7-phone-width');
     await page.locator('[data-testid="extension-toggle-page-voice-input"]').click();
-    await page.frameLocator('[data-testid="extension-page-voice-input"] iframe').locator('#about').filter({ hasText: '0.4.0' }).waitFor({ timeout: 30000 });
+    await page.frameLocator('[data-testid="extension-page-voice-input"] iframe').locator('#about').filter({ hasText: runtimeVersion }).waitFor({ timeout: 30000 });
     await shot('R7-phone-width-page');
     await page.close();
     page = previous;
@@ -387,19 +390,23 @@ try {
     && (await page.locator('[data-testid="extension-starting-voice-input"]').count()) === 0, 300000);
   const extensionState = async () => JSON.parse(await fs.readFile(path.join(node.dataRoot, 'extensions', 'state.json'), 'utf8'));
 
-  await kase('U1', 'Update 2.0.0 → 2.0.1 from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)', async () => {
-    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), '2.0.1'));
+  // Both variants must be newer than the actual package, including after a release.
+  const [major, minor, patch] = catalog.version.split('.').map(Number);
+  const nextVersion = [major, minor, patch + 1].join('.');
+  const brokenVersion = [major, minor, patch + 2].join('.');
+  await kase('U1', 'Update from a newer catalog release: Update offered, On and the language kept, the Test dictates with the new package; one worker (AC-003, V9-01, V9-02)', async () => {
+    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), nextVersion));
     await openExtensions();
     await waitFor('update offered', async () => (await page.locator('[data-testid="extension-update-badge-voice-input"]').count()) > 0, 30000);
-    assert((await text('extension-update-badge-voice-input')).includes('2.0.1'), `badge ${await text('extension-update-badge-voice-input')}`);
+    assert((await text('extension-update-badge-voice-input')).includes(nextVersion), `badge ${await text('extension-update-badge-voice-input')}`);
     await shot('U1-update-offered');
     await page.locator('[data-testid="extension-update-voice-input"]').click();
-    await waitFor('updated version', async () => await text('extension-version-voice-input') === '2.0.1');
+    await waitFor('updated version', async () => await text('extension-version-voice-input') === nextVersion);
     await readyAgain();
-    assert(await text('extension-version-voice-input') === '2.0.1', `version ${await text('extension-version-voice-input')}`);
+    assert(await text('extension-version-voice-input') === nextVersion, `version ${await text('extension-version-voice-input')}`);
     assert(await page.locator('[data-testid="extension-update-voice-input"]').count() === 0, 'no Update offered after the update');
     const settings = await nodeSettings();
-    assert(settings.language === 'en' && settings.provider.kind === 'built-in' && settings.builtIn.prepared.runtimeVersion === '0.4.0', `settings kept: ${JSON.stringify(settings)}`);
+    assert(settings.language === 'en' && settings.provider.kind === 'built-in' && settings.builtIn.prepared.runtimeVersion === runtimeVersion, `settings kept: ${JSON.stringify(settings)}`);
     const state = await extensionState();
     assert(state['voice-input']?.enabled === true, `state.json kept On: ${JSON.stringify(state)}`);
     const { transcript, ms } = await recordTest();
@@ -409,16 +416,16 @@ try {
     await shot('U1-updated');
   });
 
-  await kase('U2', 'A broken 2.0.2 release: "Update to 2.0.2 failed: …", Update still offered, 2.0.1 still On and dictating (AC-003 failure outcome)', async () => {
-    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), '2.0.2', { failInstall: true }));
+  await kase('U2', 'A broken release: update failure shown, Update still offered, previous version still On and dictating (AC-003 failure outcome)', async () => {
+    catalog.publish(await packVoiceVariant(path.join(ownedRoot, 'catalog'), brokenVersion, { failInstall: true }));
     await openExtensions();
     await waitFor('update offered', async () => (await page.locator('[data-testid="extension-update-badge-voice-input"]').count()) > 0, 30000);
     await page.locator('[data-testid="extension-update-voice-input"]').click();
-    await waitFor('the update failure on the card', async () => (await text('extension-message-voice-input').catch(() => '')).includes('Update to 2.0.2 failed'), 120000);
+    await waitFor('the update failure on the card', async () => (await text('extension-message-voice-input').catch(() => '')).includes(`Update to ${brokenVersion} failed`), 120000);
     await readyAgain();
     const message = await text('extension-message-voice-input');
     assert(/Update to 2\.0\.2 failed: .*Simulated install failure/.test(message), `message ${message}`);
-    assert(await text('extension-version-voice-input') === '2.0.1', `version ${await text('extension-version-voice-input')}`);
+    assert(await text('extension-version-voice-input') === nextVersion, `version ${await text('extension-version-voice-input')}`);
     assert((await page.locator('[data-testid="extension-update-voice-input"]').count()) === 1, 'Update still offered');
     const log = await fs.readFile(path.join(node.dataRoot, 'extensions', 'voice-input', 'extension.log'), 'utf8');
     const { transcript, ms } = await recordTest();
