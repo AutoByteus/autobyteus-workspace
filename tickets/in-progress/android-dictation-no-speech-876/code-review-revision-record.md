@@ -10,6 +10,7 @@
 | CRR-004 | `code-review-report.md` | API/E2E Failure-Origin Review / API-REV-002 Fail (API-03, API-04 varied take) | Pass (CRR-003) | Fail: Design Impact | None (F-876-03 is API/E2E's) |
 | CRR-005 | `code-review-report.md` | Implementation Review, round 5 (Full Re-Audit) / IR-003 handoff | Fail: Design Impact (CRR-004) | Pass (10.0/10) | None |
 | CRR-006 | `code-review-report.md` | Implementation Review, round 6 (Full Re-Audit) / IR-004 handoff | Pass (CRR-005) | Pass (9.95/10, one Low) | CR-876-01 (Low) |
+| CRR-007 | `api-e2e-test-review-report.md` | Proportional API/E2E Test Review, round 1 / API-REV-003 Pass | N/A (first test review) | Pass | None (CR-876-01 stays with Delivery) |
 
 ## Revision Entries
 
@@ -199,3 +200,36 @@ None. CRR-005 had no findings.
 - Material score or classification changes: category 10 at 9.5; Pass
 - Recommended recipient: `/api_e2e_engineer`; informational notice to `/implementation_engineer` naming CR-876-01
 - Remaining risks or uncertainty: API/E2E's packaged runs (Mac, Linux), the client intersections and DEC-001; C-16 and C-22 bounded by the design
+
+### CRR-007 — Proportional review of API/E2E durable test edits: Pass
+
+- Canonical review report updated: `api-e2e-test-review-report.md`
+- Review entry point and round: Proportional API/E2E Test Review, round 1
+- Review scope: the durable W test edits `ec69b5d018..586af1def3`. These are `autobyteus-server-ts/tests/real-release/voice-input-extension.real-release.test.ts` and `autobyteus-web/tests/e2e/extensions/extensions-page-probe.mjs`, changed in API-REV-001 (`921dc0da87`, `a1f75c971e`, `e22078900a`, `8d335fa3eb`).
+- Triggering role, report path, and finding or case IDs: `/api_e2e_engineer`, `api-e2e-execution-coverage-report.md` (API-REV-003 Pass, 96.1%)
+- Relevant solution revision IDs: SR-005 (tests read the package pin), SR-011 current
+- Relevant architecture-review revision IDs: ARCH-REV-006
+- Relevant implementation revision IDs: IR-004
+- Relevant API/E2E revision IDs: API-REV-001 to API-REV-003
+- Relevant delivery revision IDs: N/A
+- Prior authoritative result: N/A for test review; the implementation review stands at CRR-006 Pass
+- Current authoritative result: Pass
+- What changed in the review result and why:
+  - Both probes now read the runtime pin from the package's own `VERSION` instead of the literal `0.4.0`.
+  - The web probe builds its Update variants as patch+1 and patch+2 of the catalog version, so they stay newer after any release.
+  - The web probe stops the Test by the button's accessible name and waits for that state to end, not by coordinates.
+  - The assertions for AC-003 and AC-008 are unchanged in strength. The catalog placement matches, and the real runs passed.
+- Supported product scenario / material-premise basis changes: None
+
+#### Prior Finding Resolution
+
+None.
+
+- New or remaining finding IDs: None. CR-876-01 (Low, the R `DESIGN.md` sentence) goes to Delivery's documentation sync with C-01 and C-08 (the README updates).
+- Material score or classification changes: N/A (Pass/Fail review)
+- Recommended recipient: `/delivery_engineer`
+- Remaining risks or uncertainty:
+  - The real-package probes are gated, not routine CI.
+  - API-08, the physical-phone part of AC-003, is Accepted Unverified Risk under DEC-001 option b.
+  - FU-003 is a follow-up.
+  - This review authorizes no release (DEC-002 and AC-008 are Delivery's).
