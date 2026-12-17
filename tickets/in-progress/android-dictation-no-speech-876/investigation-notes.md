@@ -14,7 +14,7 @@
 - **Finalization target:** `origin/personal`, plus R and X as the design decides.
 - **Bootstrap result:** created 2026-12-17.
 - **Bootstrap blocker:** none.
-- **Current solution revision ID:** SR-003.
+- **Current solution revision ID:** SR-004.
 - **Authorities read:**
   - `references/requirements-engineering.md`, `references/finding-the-cause.md` and `references/ticket-scope.md`, all 2026-12-17;
   - `TESTING.md` load rule, from 853.
@@ -54,6 +54,9 @@
 | 2026-12-17 | Web | Android CDD §5.4.2 ([12.1](https://android.googlesource.com/platform/compatibility/cdd/+show/refs/tags/android-platform-12.1.0_r10/5_multimedia/5_4_audio-recording.md)) | For `VOICE_RECOGNITION`: a 1 kHz tone at **90 dB SPL SHOULD give RMS 2500** (16-bit), and **automatic gain control MUST be disabled by default**. |
 | 2026-12-17 | Code | W `autobyteus-ios/.../MediaAudioSession.swift:24-25`; W `webAudioCapture.ts:93-95` | iOS records with `.record`/`.default`. The desktop uses `getUserMedia({audio:{channelCount:1}})`, with Chrome's default `autoGainControl`. Neither has Android's gain-off calibration. |
 | 2026-12-17 | Command | `adb devices -l` | No Android device is attached to this Mac. |
+| 2026-12-17 | Code (ARCH-REV-001 AR-001, re-checked) | X `index.mjs:73-135` (`overlay`), `:409` (`start`), `:482-491` (`install`); W `autobyteus-server-ts/src/extensions/services/extension-manager.ts:467-482` | `install(ctx)` returns early when `installation.json` exists and settings hold `provider`, so on every 2.0.x node an Update to a new Voice Input keeps the old runtime. `start` uses the record without a version check. `overlay` is the only code that installs a runtime version, and it keeps `.venv` and `models/`. The server runs `install` from the staged package before `swapIn`; when `install` throws, the old package stays. |
+| 2026-12-17 | Code (ARCH-REV-001 AR-002, re-checked) | W `shellVoiceCapture.ts:46-65`; `voiceInputStore.ts:204-205,227-275`; `shellBridge.ts:77,158-161` | `recordingFailed` rejects only the start promise, so one arriving after start leaves `finishDictation` waiting. `recordingEnded` rejects both promises and calls `onEnded`. `endDictation` shows the end text and `cleanup` moves the generation on synchronously, so the pending `finishDictation` returns without a second message. That works with stop pressed and at the limit. The bridge accepts only the reasons `BACKGROUND` and `INTERRUPTED` and drops any other, so a new reason would hang an older node's page. |
+| 2026-12-17 | Code | R `.github/workflows/release-voice-runtime.yml:27,64-80,104-113` | The runtime's own workflow runs on `ubuntu-latest` and `windows-latest` and can be dispatched manually, so a Linux runner for faster-whisper exists. |
 | 2026-12-17 | User | The founder's screenshot at 13:18 CET (kept private), with the phone on the Mac node | The red toast "The microphone is unavailable. It may be in use by a call or another app." The status bar shows **"Casting screen"** (the phone is mirroring its screen). |
 | 2026-12-17 | Code | W `VoiceRecordingCoordinator.kt:52-63`, `VoiceAudioInput.kt:20-31`, `VoiceRecorder.kt:56-78` | `MICROPHONE_UNAVAILABLE` is raised on the phone **before any audio is sent**, in only these cases: the audio mode is in-call or in-communication; audio focus (`AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE`) is refused; `AudioRecord` fails to initialize or start; or a read fails before `onStarted`. The node and its provider are not involved. A screen cast that carries audio typically holds audio focus or the microphone. Inferred, not reproduced: the phone is not attached. A cast that leaves the microphone open but silenced would instead give all-zero audio, which today reads "No speech detected" (UC-003). |
 

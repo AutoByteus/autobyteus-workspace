@@ -7,6 +7,7 @@
 | SR-001 | Requirements | Initial baseline after the investigation | N/A | Approved | UC-001…006, REQ-001…006, AC-001…007, DEC-001, DEC-002 | Cause isolated; requirements approved within the direction |
 | SR-002 | Requirements (evidence) | Threshold measurements (`short.py`, `sweep.py`) | Approved (SR-001) | Approved | REQ-001, AC-001, AC-002 | Promised range 60–70 dB SPL; short answers added; noise set widened |
 | SR-003 | Mixed | The design; the founder's 13:18 screenshot (microphone unavailable while casting) | Approved (SR-002) | Approved; design Ready | REQ-003, AC-004, UC-003; DS-001…DS-004 | REQ-003 bounded to all-zero takes of 1 s or longer; design spec written; FU-001, FU-002 |
+| SR-004 | Mixed | ARCH-REV-001 Fail (AR-001, AR-002) | Approved (SR-003); design Ready | Approved; design Ready | REQ-003, AC-001, AC-004, UC-001, UC-003; DS-003, DS-005 | Update refreshes the runtime; a silent take ends as `INTERRUPTED`; 45 s takes added |
 
 ## Revision Entries
 
@@ -70,3 +71,18 @@
   - faster-whisper thresholds, to be verified on a runner;
   - physical Android coverage (DEC-001);
   - the release (DEC-002, the founder).
+
+### SR-004: architecture review ARCH-REV-001 (Fail)
+
+- **Classification:** Design Impact, plus a requirements text change within the direction.
+- **Trigger:** `design-review-report.md` (ARCH-REV-001; SR-003; commit 4988ad581d).
+  - AR-001: the runtime pin does not reach nodes already prepared on 0.4.0.
+  - AR-002: `recordingFailed` after start hangs the page.
+- **Evidence:** both were re-checked in the code (investigation-notes, the ARCH-REV-001 rows).
+- **AR-001, design:** Voice Input's `install` refreshes the runtime at Update when `installation.json.runtimeVersion !== VERSION` (new DS-005). The persisted-data decision is now written out. X tests are added.
+- **AR-002, design:** the reviewer's suggested fix (handle `recordingFailed` after start in the web) was not taken. Instead, Android ends a silent take as `recordingEnded INTERRUPTED`, which the page already handles, both with stop pending and at the limit. An older node's bridge drops any unknown message or reason (`shellBridge.ts:158-161`), so a new message would hang older nodes. A web store test pins the existing path.
+- **Requirements changed:**
+  - REQ-003, UC-003 and AC-004: the silent take shows "Recording was interrupted, for example by a call. Nothing was sent." instead of the microphone-unavailable text. Errors are still told apart from silence, and it works on every node version. Approved by the Solution Designer within the direction; the founder is informed.
+  - AC-001 adds two 45 s takes (the reviewer's residual risk on 30 s windows).
+- **The reviewer's other residual risk:** the Linux runner exists (R workflow `ubuntu-latest`, `workflow_dispatch`).
+- **Classification:** Medium / High, unchanged. It goes back to architecture review.

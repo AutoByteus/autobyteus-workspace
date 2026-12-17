@@ -2,8 +2,8 @@
 
 ## Solution And Approval Basis
 
-- **Current solution revision ID:** SR-003.
-- **Approved requirements baseline:** `requirements-doc.md` SR-003. The Solution Designer approved it within the direction: the founder approved the investigation and the fix in Task autobyteus-876. The founder is informed in the Solution Designer's conversation of 2026-12-17.
+- **Current solution revision ID:** SR-004. Revised after ARCH-REV-001 (Fail: AR-001 and AR-002).
+- **Approved requirements baseline:** `requirements-doc.md` SR-004. The Solution Designer approved it within the direction: the founder approved the investigation and the fix in Task autobyteus-876. The founder is informed in the Solution Designer's conversation of 2026-12-17.
 - **Behavior-defining supplements:** none.
 - **User approval of the design:** not required. The direction does not ask for it, and no contract decision needs the founder (no migration, no deletion).
 - **Design status:** Ready.
@@ -27,12 +27,14 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
   - faster-whisper's Silero VAD (`speech_backends.py:175`), on Linux and Windows only.
 - **The log can't tell outcomes apart.** The server's metadata line logs `ok` for a transcript, for "no speech" and for a status check (`transcription_server.py:87,108`).
 - **A silenced microphone looks like silence.** On the phone, a capture that gives only zeros is sent like any other take and comes back as "No speech detected."
+- **After start, a take ends only by `recordingFinished` or `recordingEnded`.** `recordingFailed` is handled only before start (W `shellVoiceCapture.ts:46-50`). `recordingEnded` with `INTERRUPTED` already ends a take cleanly, with stop pressed or at the limit (`shellVoiceCapture.ts:59-65`, `voiceInputStore.ts:205,271-275`). The bridge accepts only `BACKGROUND` and `INTERRUPTED` (`shellBridge.ts:158-161`).
+- **An Update keeps the installed runtime.** On a node already on Voice Input 2.0.x, `install(ctx)` returns early (X `index.mjs:484-486`), and `start` uses the installed runtime record without checking its version (`:409`). Only `overlay` installs a runtime version (`:123-135`), and it runs only from Prepare or the 1.0 carry-over. So a new runtime pin alone does not reach the founder's Mac.
 
 ## Task Size And Architectural Risk (Mandatory)
 
 - **Task size:** Medium.
 - **Size rationale:**
-  - **Three repositories.** In R, four runtime files and three test files. In X, a version pin. In W, two Android files and their tests.
+  - **Three repositories.** In R, four runtime files and three test files. In X, the version pin and the Update path in `install`, with tests. In W, one Android file, its tests, and one web store test.
   - **Two releases.** Runtime 0.4.1 and Voice Input 2.0.2; the Android change ships with the next AutoByteus release.
   - **No new owner, file or contract shape.**
 - **Architectural risk:** High.
@@ -58,27 +60,32 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | Code | R `transcription_server.py:76-124` | `outcome` is set by `send_json`/`fail`. `GET /v1/models` and POST 200 both say `ok` | New outcomes `transcribed`, `no-speech` and `models` | — |
 | Code | X `index.mjs:199-202` | Voice Input passes request lines to `extension.log` unparsed; nothing reads `outcome` | The log values can change without an X code change | — |
 | Code | X `index.mjs:13`; `tests/voice-input.test.mjs:46,284,312` | Voice Input pins runtime `0.4.0` | Pin `0.4.1` | — |
-| Code | W `VoiceRecorder.kt:7-40,52-78`; `VoiceRecordingCoordinator.kt:52-83` | `VoiceWav` buffers samples. `VoiceRecorder` reports `onFinished` or `onFailure`, and the coordinator maps `MICROPHONE_UNAVAILABLE` to `recordingFailed`, which the page already shows as "The microphone is unavailable…" | Detect a silent take in `VoiceRecorder` | — |
+| Code | W `VoiceRecorder.kt:7-40,52-78`; `VoiceRecordingCoordinator.kt:52-83` | `VoiceWav` buffers samples. `VoiceRecorder` reports `onFinished` or `onFailure`, and the coordinator maps `MICROPHONE_UNAVAILABLE` to `recordingFailed` (before start) and `INTERRUPTED` to `recordingEnded` (after start, `:77`) | Detect a silent take in `VoiceRecorder` and end it as `INTERRUPTED` | — |
 | Screenshot, 13:18 | investigation-notes | On the Mac node, during screen casting, the phone already reports "microphone unavailable" when it cannot open the microphone | The same code and text fit a silenced capture | — |
+| Code (AR-001) | X `index.mjs:409,482-491`; W `extension-manager.ts:467-482` | `install` keeps the old runtime on 2.0.x nodes. The server runs `install` from the staged package before the swap, and a throw keeps the old package | `install` overlays the runtime when the record's version differs | — |
+| Code (AR-002) | W `shellVoiceCapture.ts:46-65`, `voiceInputStore.ts:204-205,227-275`, `shellBridge.ts:158-161` | `recordingFailed` after start hangs the store; `recordingEnded INTERRUPTED` ends cleanly in both cases; unknown reasons are dropped by older pages | Android reports a silent take as `recordingEnded INTERRUPTED`; no web or bridge change | — |
+| Workflow | R `.github/workflows/release-voice-runtime.yml:27,64-80` | `ubuntu-latest` and `windows-latest` runners, `workflow_dispatch` | The faster-whisper check runs there | — |
 | Grep | W, all of `autobyteus-*` except `tickets/` | No product starts the runtime's stdin `serve` mode; Voice Input 2 uses `serve-http` (X `index.mjs:182`) | Update the worker minimally; removing the mode is FU-002 | — |
 
 ## Intended Change
 
 - **The speech model decides "no speech".** It drops segments it scores as non-speech or as looping repetition, instead of a loudness gate running before it. There is one rule in `Backend`, shared by MLX and faster-whisper.
 - **The log names each outcome.** The server's metadata line says `transcribed`, `no-speech` or `models`.
-- **Android reports a silent capture as a microphone failure.** A take of 1 s or longer that is all exact zeros is reported as `MICROPHONE_UNAVAILABLE`, and nothing is sent.
+- **Android reports a silent capture as an interruption.** A take of 1 s or longer that is all exact zeros ends as `recordingEnded` with `INTERRUPTED`, and nothing is sent.
+- **The Update brings the new runtime.** Voice Input's `install` overlays the runtime when the installed record's `runtimeVersion` differs from the pinned one, keeping the venv and the model.
 
 ## Change Scope (Mandatory)
 
 - **In scope:** UC-001, UC-003 and UC-005; UC-002 and UC-004 re-verified; UC-006 preserved. The areas changed:
   - R's no-speech rule, service, server log outcomes and stdin worker;
-  - X's runtime pin;
-  - W's Android recorder.
+  - X's runtime pin and its Update path (`install`);
+  - W's Android recorder, and one web store test for the existing end path.
 - **Derived consumers:**
+  - **`installation.json`'s `runtimeVersion`** is now read at Update by `install`. `start` and Prepare are unchanged.
   - **The metadata line's `outcome`** is read only by people reading `extension.log`; Voice Input passes it through unparsed (X `index.mjs:202`). Decision: no consumer change.
   - **The stdin worker's `noSpeech`** has no product consumer (FU-002). Decision: it now means "empty text".
 - **Deliberately left alone:**
-  - The web store and its texts: the existing codes and texts cover every outcome.
+  - The web store, the shell capture, the bridge and their texts. The existing `recordingEnded INTERRUPTED` path covers the silent take on every node version.
   - Voice Input's `send()`: `noSpeech: !text` stays right.
   - The C-3 HTTP answer.
   - iOS: FU-001.
@@ -94,14 +101,15 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 - **Segment rule:** the shared rule that keeps a model segment only when `no_speech_prob` ≤ 0.65 and `compression_ratio` ≤ 2.4.
 - **Too short:** audio under 0.15 s. It is answered with empty text without calling the model.
 - **Silent take (Android):** a take of at least 1 s (16,000 samples) in which every sample is exactly zero.
+- **Runtime refresh at Update:** `install` runs `overlay` and `publish` when the installed record's `runtimeVersion` is not `VERSION`.
 
 ## Use Cases And Production Paths (Mandatory)
 
 | UC ID | Status | Current Production Path / Lifecycle (Evidence) | Target Production Path / Lifecycle | Spine IDs |
 | --- | --- | --- | --- | --- |
-| UC-001 | Changed | Recorder → page → N-2 → Voice Input `send()` → server → service `silent()` → **empty** → "No speech detected" | The same up to the service → `Backend.transcribe_pcm16` → model → segment rule → text → the draft | DS-001 |
+| UC-001 | Changed | Recorder → page → N-2 → Voice Input `send()` → server → service `silent()` → **empty** → "No speech detected" | The same up to the service → `Backend.transcribe_pcm16` → model → segment rule → text → the draft. On a node updated from 2.0.x, the Update installs runtime 0.4.1 first (DS-005) | DS-001, DS-005 |
 | UC-002 | Passing through | As above; the gate answers empty | Model → segment rule drops every segment → empty → "No speech detected" | DS-001 |
-| UC-003 | Changed | An all-zero take is sent; the gate answers empty → "No speech detected" | `VoiceRecorder` sees a silent take → `onFailure(MICROPHONE_UNAVAILABLE)` → `recordingFailed` → "The microphone is unavailable…"; nothing is sent | DS-003 |
+| UC-003 | Changed | An all-zero take is sent; the gate answers empty → "No speech detected" | `VoiceRecorder` sees a silent take → `onFailure(INTERRUPTED)` → `recordingEnded INTERRUPTED` → `shellVoiceCapture` rejects a pending finish and calls `onEnded` → `endDictation` → "Recording was interrupted, for example by a call. Nothing was sent."; nothing is sent | DS-003 |
 | UC-004 | Passing through | Takes are independent: one `Attempt` and one `VoiceRecorder` per take (W `VoiceRecordingCoordinator.kt`); the service is FIFO | Unchanged | DS-001, DS-003 |
 | UC-005 | Changed | `do_POST` `finally` → stderr line with `outcome: ok` → `extension.log` | The same line with `transcribed`, `no-speech` or `models` | DS-002 |
 | UC-006 | Passing through | Desktop and iPhone use DS-001 from their own recorders; third-party providers do not reach R | Unchanged apart from the segment rule | DS-001 |
@@ -140,7 +148,8 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | --- | --- | --- | --- | --- | --- |
 | Request metadata line | R stderr → X `extension.log` | `outcome` | Was `ok`, `refused-key`, `too-large`, `unsupported-audio`, `busy` or `failed`. Now `ok` is replaced: `transcribed` (POST 200, non-empty text), `no-speech` (POST 200, empty text), `models` (`GET /v1/models` 200) | R `transcription_server.py` `Handler` | People reading `extension.log` |
 | C-3 answer | R → X over HTTP | `text`, `language` | Unchanged. Empty `text` means no speech. `language` is left out when no speech | R | X `send()` |
-| N-2 `recordingFailed` | Android → page | `code` | Unchanged set. `MICROPHONE_UNAVAILABLE` now also covers a silent take | W `VoiceRecordingCoordinator` | W `voiceInputStore` |
+| N-2 `recordingEnded` | Android → page | `reason` | Unchanged set (`BACKGROUND`, `INTERRUPTED`). `INTERRUPTED` now also covers a silent take | W `VoiceRecordingCoordinator` | W `shellBridge`, `shellVoiceCapture`, `voiceInputStore` |
+| `installation.json` | X data folder (persisted) | `runtimeVersion` | Unchanged shape. Now also read at Update to decide the runtime refresh | X `overlay` → `publish` | X `start`, now also `install` |
 | Stdin worker reply | R stdout | `noSpeech` | Now `text == ""` (too short, or the segment rule dropped everything) | R `voice_input_worker.py` | No product consumer (FU-002) |
 
 - **Identities and relationships:** none new.
@@ -160,14 +169,27 @@ Dictation from the Android app reaches the AutoByteus transcription server as a 
 | UC-002 | POST with silence or noise | WAV | `{text:""}`; line `no-speech` | Yes |
 | UC-005 | Status check | — | line `models` | Yes |
 | UC-005 | Refusals: 401, 413, 400, 503, 500 | — | Unchanged outcomes | Yes |
-| UC-003 | Silent take on the phone | Samples | `recordingFailed` `MICROPHONE_UNAVAILABLE`; nothing sent, so no line | Yes |
+| UC-003 | Silent take on the phone, stop pressed or at the limit | Samples | `recordingEnded INTERRUPTED`; nothing sent, so no line | Yes, including older node pages |
+| UC-001 | Update from 2.0.x with a 0.4.0 record | `installation.json` | Runtime files and a 0.4.1 record; `.venv` and `models/` kept | Yes |
+| UC-001 | Update when offline, or with no 0.4.1 asset | `installation.json` | Nothing; `install` throws and the old package stays | Yes |
 
 - **Checks run:** none needed. No stored data, and nothing parses `outcome` (X `index.mjs:202`, grep).
 - **Contract changes the validation caused:** none.
 
 ## Persisted Data / State Transition Decision
 
-Not affected. Nothing is stored. Old `extension.log` lines keep `ok`; they are history, not read by code.
+- **Stored subject:** Voice Input's installed runtime: `runtime/` program files and `installation.json` `{runtimeVersion, backendKind, entrypoint, modelId}`, one per node. `.venv` and `models/` sit beside it.
+- **Change:** the program files change (0.4.0 → 0.4.1). The record's shape is unchanged; its `runtimeVersion` value changes.
+- **Normal reader and writer:** `start` reads the record (X `:409`); `overlay` and `publish` write both (X `:123-135`).
+- **Required semantics:** a node runs the runtime its Voice Input pins.
+- **Decision:** Directly Usable, no migration of data. The installed program is refreshed at Update by `install` through the existing `overlay` and `publish`, the same step 853's 1.0 carry-over uses.
+- **Rationale:**
+  - The requirements files are unchanged, so the venv and its bootstrap stamp stay valid (R DESIGN.md: "The stamp assumes identical requirements on overlay upgrades").
+  - The model is untouched.
+  - A repeat is safe: `overlay` rewrites the same files, and once the record says 0.4.1 the next Update skips.
+  - A failure throws, the server keeps the old package (W `extension-manager.ts:467-482`), and the user can retry the Update.
+- **Supports:** REQ-001 on already-prepared nodes; AC-003.
+- Old `extension.log` lines keep `ok`; they are history, not read by code.
 
 ## Data-Flow Spine Inventory
 
@@ -176,6 +198,7 @@ Not affected. Nothing is stored. Old `extension.log` lines keep `ok`; they are h
 | DS-001 | Primary End-to-End | UC-001, UC-002, UC-004, UC-006 | - | A take on the phone | Draft text, or "No speech detected." | Per node (below); the no-speech decision is `Backend` | The bug's path |
 | DS-002 | Return-Event | UC-005 | DS-001 at `Handler.do_POST` | The request's end | A line in `extension.log` | `Handler` | Diagnosis |
 | DS-003 | Bounded Local | UC-003, UC-004 | DS-001 at `VoiceRecorder` | `input.start()` | `onFinished` or `onFailure` | `VoiceRecorder` | Silent-take detection |
+| DS-005 | Primary End-to-End | UC-001 (on prepared nodes) | - | Update to Voice Input 2.0.2 | `installation.json` at 0.4.1 | X `install` | The fix reaches the founder's Mac |
 | DS-004 | Primary End-to-End | — (runtime CLI `serve`; no product use case) | - | A stdin request | A stdout reply | `voice_input_worker.main` | It uses the removed gate, so it must move to the new rule |
 
 **Area:**
@@ -197,6 +220,7 @@ Not affected. Nothing is stored. Old `extension.log` lines keep `ok`; they are h
   2. → N-2 → Voice Input `transcribe` → `send()` → HTTP.
   3. → `Handler.dispatch` → `TranscriptionService.transcribe` → `Backend.transcribe_pcm16`, which returns empty text when the audio is too short, and otherwise runs the model's `_transcribe_audio` and applies `spoken_text(segments)`.
   4. → `{text}` → `send()` `noSpeech: !text` → store → the draft, or the notice.
+- **DS-005:** the server's Update → `install(ctx)` from the staged package. When there is no record → return. When it is a 1.0 carry-over or `record.runtimeVersion !== VERSION` → `overlay` → `publish`; the carry-over then also writes its settings. → `swapIn` → `start` with the 0.4.1 record.
 - **DS-004:** `voice_input_worker.main` → `Backend.transcribe_file`, with the same too-short check (read from the WAV header) and the same model run and `spoken_text` → reply `noSpeech: not text`.
 
 ## Return Or Event Spine(s)
@@ -205,8 +229,8 @@ Not affected. Nothing is stored. Old `extension.log` lines keep `ok`; they are h
 
 ## Bounded Local / Internal Spines
 
-- **DS-003, attached at `VoiceRecorder` (DS-001):** `input.start()` → `onStarted` → loop of `input.read` → `VoiceWav.append` (records whether any non-zero byte arrived) → stop → `input.stop()`. Then:
-  - a silent take → `onFailure(MICROPHONE_UNAVAILABLE)`;
+- **DS-003, attached at `VoiceRecorder` (DS-001):** `input.start()` → `onStarted` → loop of `input.read` → `VoiceWav.append` (records whether any non-zero byte arrived) → stop or the limit → `input.stop()`. Then:
+  - a silent take → `onFailure(Failure.INTERRUPTED)` → coordinator `ended(id, "INTERRUPTED")` (`:77`, unchanged) → bridge → `shellVoiceCapture` rejects a pending `finished` and calls `onEnded("INTERRUPTED")` → store `endDictation` shows the interrupted text, and its `cleanup` makes the pending `finishDictation` return silently;
   - otherwise → `onFinished(base64, full)`.
 - **Why it matters:** it is the only place that sees the samples before they leave the phone.
 
@@ -216,7 +240,8 @@ Not affected. Nothing is stored. Old `extension.log` lines keep `ok`; they are h
 | --- | --- | --- | --- | --- |
 | DS-001 | The take travels unchanged to the server. The service only admits requests in order. The backend answers empty text for audio under 0.15 s. Otherwise it runs the model and keeps the text of the segments the rule accepts, joined as whisper joins them. Empty text becomes "No speech detected." on the page | take, WAV, segments, text | `Backend` for the no-speech decision | Admission (service); log (DS-002) |
 | DS-002 | Each non-loopback request ends with one metadata line naming its outcome | metadata line | `Handler` | Privacy: no audio, no text |
-| DS-003 | The recorder fills `VoiceWav`, which notes whether any sound arrived. At the end, a take of 1 s or more with no sound is a microphone failure; anything else is delivered as today | take | `VoiceRecorder` | — |
+| DS-003 | The recorder fills `VoiceWav`, which notes whether any sound arrived. At the end, a take of 1 s or more with no sound ends as interrupted, through the end path the page already handles; anything else is delivered as today | take | `VoiceRecorder` | — |
+| DS-005 | At Update, Voice Input's `install` sees that the installed runtime is not the pinned one and overlays it, keeping the venv and the model | runtime record | X `install` | Progress text |
 | DS-004 | The worker asks the backend, then reports `noSpeech` from the empty text | reply | worker | — |
 
 ## Spine Actors / Main-Line Nodes
@@ -262,12 +287,18 @@ VoiceWav (W VoiceRecorder.kt; existing, modified)
 
 VoiceRecorder (W VoiceRecorder.kt; existing, modified)
 - Decides: Now: finished vs failed (start failure, read error, cancel).
-  After: also a silent take → Failure.MICROPHONE_UNAVAILABLE. The 1 s minimum is its constant.
+  After: also a silent take → Failure.INTERRUPTED (the input went away, as with a read error). The 1 s minimum is its constant.
 - Used by: DS-003.
 - Does not own: mapping failures to codes (VoiceRecordingCoordinator, unchanged).
 
 Voice Input server (X voice-input/server/index.mjs; existing, modified)
-- Holds: VERSION, the runtime pin. After: '0.4.1'. Nothing else changes.
+- Holds: VERSION, the runtime pin. After: '0.4.1'.
+- install(ctx) decides: Now: run the 1.0 carry-over once (:482-491).
+  After: also refresh the runtime when installation.json.runtimeVersion !== VERSION, through overlay + publish.
+- Does not own: how a runtime is installed (overlay); when the package is swapped (the server's extension manager).
+
+shellVoiceCapture, voiceInputStore (W autobyteus-web; existing, unchanged)
+- Decide: how a phone take ends on the page. recordingEnded already ends a take cleanly in both states (:59-65; :205,271-275).
 ```
 
 ## Thin Entry Facades / Public Wrappers
@@ -286,7 +317,8 @@ N/A. No facade is added or changed.
 | Need / Item | Search Terms | Places Searched | Existing Holder(s) Found | Decision | If New, Why |
 | --- | --- | --- | --- | --- | --- |
 | No-speech rule | `silent`, `no_speech`, `vad`, `noSpeech`, `rms` | R, X, W (excluding tickets) | R `speech_backends.py:33-71,175`; `transcription_service.py:54`; `voice_input_worker.py:105`; X `index.mjs:301` (mapping only) | Extend `Backend`; remove the others | — |
-| Microphone-failure code | `MICROPHONE_UNAVAILABLE` | W Android and web | `VoiceRecorder.Failure`, coordinator `:62,78`, `voiceInputStore.ts:40` | Reuse | — |
+| Take-ended outcome after start | `INTERRUPTED`, `recordingEnded`, `MICROPHONE_UNAVAILABLE` | W Android and web | `VoiceRecorder.Failure`, coordinator `:62,77-78`, `shellVoiceCapture.ts:46-65`, `shellBridge.ts:160`, `voiceInputStore.ts:44-47` | Reuse `INTERRUPTED` | — |
+| Runtime refresh | `overlay`, `runtimeVersion`, `install` | X `index.mjs` | `overlay` `:123-135`, `install` `:482-491` | Extend `install` | — |
 | Log outcome | `outcome` | R, X | `transcription_server.py:57-74` | Extend | — |
 
 ## Main Domain Subject Naming Check
@@ -306,7 +338,9 @@ N/A. No facade is added or changed.
 | --- | --- | --- | --- | --- | --- |
 | 1 | "This audio has no speech" | R `transcription_service.py:54`, `voice_input_worker.py:105`, `speech_backends.py:175` | One owner | `Backend` | Remove the gate from the service and the worker; remove `vad_filter` |
 | 1 | Too-short threshold | `speech_backends.py:48` (inside `silent`) | One owner | `Backend` | Moves into `transcribe_pcm16` and `transcribe_file` as one constant |
-| 1 | "The microphone gave nothing" | W coordinator `:59-63` (mode/focus); `VoiceRecorder` (start failure); new: silent take | Separate owners | By lifecycle: the coordinator decides before the recorder starts; the recorder decides after. A requirement change to either touches one place. Both use the one code `MICROPHONE_UNAVAILABLE` | Silent take added in `VoiceRecorder` |
+| 1 | "The microphone gave nothing" | W coordinator `:59-63` (mode/focus); `VoiceRecorder` (start failure, read error, new: silent take) | Separate owners | By lifecycle: the coordinator decides before the recorder starts; the recorder decides after, and ends the take as `INTERRUPTED`. A requirement change to either touches one place | Silent take added in `VoiceRecorder` |
+| 1 | "Install runtime VERSION" | X `overlay` (`:123-135`), called from `prepare` and `install` | One owner | `overlay`; `install` and `prepare` only decide when | `install` calls it on a version mismatch |
+| 1 | How a phone take ends after start | W coordinator `ended`/`failed`; `shellVoiceCapture` | One owner | The existing end path; the silent take reuses `INTERRUPTED` rather than adding a second path | None |
 | 1 | Library-internal no-speech skipping (mlx-whisper and faster-whisper: `no_speech_threshold` 0.6 combined with `logprob_threshold` −1.0) | the libraries | Separate owners | It is the dependency's decoding, not our rule. Our rule runs on its output and is the only one we own. Defaults are left alone | None |
 
 **Pass 2:** nothing new.
@@ -406,10 +440,12 @@ None.
 | R `tests/test_transcription_server.py` | File | Modify | — | Outcomes `["transcribed","failed"]`, plus an empty-text POST → `no-speech` and a GET → `models` with a non-loopback caller (`:63`) | — | — | — |
 | R `DESIGN.md` | File | Modify | — | `:57`: "Audio under 0.15 s, and model segments scored as non-speech (`no_speech_prob` > 0.65) or looping (`compression_ratio` > 2.4), are dropped; empty text means `noSpeech: true`." `:67`: name `Backend` as the rule's owner. Add the outcome values to the HTTP paragraph | Project document (R) | — | — |
 | X `voice-input/server/index.mjs` | File | Modify | — | `VERSION = '0.4.1'` | — | — | — |
-| X `voice-input/extension.json`; `tests/voice-input.test.mjs:46,284,312` | File | Modify | — | 2.0.2; test pin 0.4.1. `catalog.json` follows X's RELEASE.md at delivery | — | — | — |
-| W `autobyteus-android/.../voice/VoiceRecorder.kt` | File | Modify | `VoiceWav`, `VoiceRecorder` | `VoiceWav.append` sets `sounded` when any appended byte is non-zero. `VoiceWav` exposes `samples` (`(position − 44) / 2`). After the loop, if not cancelled: when `!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES` (16,000), call `onFailure(Failure.MICROPHONE_UNAVAILABLE)`; otherwise `onFinished` as today | — | Level thresholds | — |
-| W `.../test/.../VoiceWavTest.kt`, `VoiceRecorderTest.kt` | File | Modify | — | AC-004: 1 s of zeros → `MICROPHONE_UNAVAILABLE`; 0.5 s of zeros → finished; 1 s of zeros plus one non-zero sample → finished; a cancel still gives no reply | — | — | — |
-| W `VoiceRecordingCoordinator.kt`, `VoiceAudioInput.kt`, web `voiceInputStore.ts` | File | Keep | — | The existing mapping and texts | — | — | — |
+| X `voice-input/server/index.mjs` `install` | Function | Modify | `install` | Read the record. With none → return. When the settings lack `provider` (1.0 carry-over) or `record.runtimeVersion !== VERSION` → progress "Updating the transcription server and keeping the speech model." → `overlay` → `publish`. The carry-over's settings and folder clean-up stay only on the carry-over branch | The Update hook | Model download; venv bootstrap | — |
+| X `voice-input/extension.json`; `tests/voice-input.test.mjs:46,284,312` | File | Modify | — | 2.0.2; test pin 0.4.1. New tests: a 2.0.1 install with a 0.4.0 record and saved `provider` becomes 0.4.1 with `models/` and `.venv` untouched; a 0.4.1 record skips the download; a failed download throws and leaves the record at 0.4.0. `catalog.json` follows X's RELEASE.md at delivery | — | — | — |
+| W `autobyteus-android/.../voice/VoiceRecorder.kt` | File | Modify | `VoiceWav`, `VoiceRecorder` | `VoiceWav.append` sets `sounded` when any appended byte is non-zero. `VoiceWav` exposes `samples` (`(position − 44) / 2`). After the loop, if not cancelled: when `!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES` (16,000), call `onFailure(Failure.INTERRUPTED)`; otherwise `onFinished` as today. This applies to a stop and to the limit (`wav.full`) | — | Level thresholds | — |
+| W `.../test/.../VoiceWavTest.kt`, `VoiceRecorderTest.kt` | File | Modify | — | AC-004: 1 s of zeros → `INTERRUPTED`; 0.5 s of zeros → finished; 1 s of zeros plus one non-zero sample → finished; a cancel still gives no reply | — | — | — |
+| W `autobyteus-web/stores/__tests__/extensions/voiceInputStore.spec.ts` | File | Modify | — | AC-004 on the page: a phone capture that gets `recordingEnded INTERRUPTED` (a) while `finish` is pending and (b) while still recording shows the interrupted text once, ends with `isTranscribing` and `isRecording` false, leaves the draft unchanged, and lets the next take start | — | — | — |
+| W `VoiceRecordingCoordinator.kt`, `VoiceAudioInput.kt`, web `voiceInputStore.ts`, `shellVoiceCapture.ts`, `shellBridge.ts` | File | Keep | — | The existing mapping, end path and texts | — | — | — |
 
 ## Folder Boundary Check
 
@@ -453,7 +489,8 @@ N/A. No layers change.
 | The rule | `def spoken_text(segments): return "".join(t for t, p, c in segments if p <= NO_SPEECH_ABOVE and c <= REPETITION_ABOVE).strip()` | A level threshold, or the rule copied into each backend | One rule; based on the model's signals |
 | MLX mapping | `spoken_text((s["text"], s["no_speech_prob"], s["compression_ratio"]) for s in result["segments"])` | Using `result["text"]` | `result["text"]` includes dropped segments |
 | faster-whisper mapping | `spoken_text((s.text, s.no_speech_prob, s.compression_ratio) for s in segments)` | `vad_filter=True` | — |
-| Android | `if (!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES) onFailure(MICROPHONE_UNAVAILABLE)` | Sending zeros to the server | Errors are told apart from silence |
+| Android | `if (!wav.sounded && wav.samples >= SILENT_TAKE_SAMPLES) onFailure(Failure.INTERRUPTED)` | Sending zeros to the server; a `recordingFailed` after start (hangs the page, AR-002); a new end reason (an older node's bridge drops it) | Errors are told apart from silence on every node version |
+| Update | `if (!carryOver && record.runtimeVersion === VERSION) return` then `overlay` + `publish` | Checking the version in `start` and downloading there | Downloads belong to Update and Prepare, which show progress |
 
 ## Change / Refactor Sequence
 
@@ -462,11 +499,11 @@ N/A. No layers change.
    - Add the rule in `Backend`, then remove the gate, the dead code and `vad_filter`.
    - Update the worker, the server outcomes, the tests and `DESIGN.md`.
    - `requirements-*.txt` unchanged.
-2. **X:** pin `0.4.1`; Voice Input 2.0.2; test pins.
-3. **W:** `VoiceWav.sounded` and `samples`; the `VoiceRecorder` check; tests.
+2. **X:** pin `0.4.1`; the runtime refresh in `install`; Voice Input 2.0.2; tests.
+3. **W:** `VoiceWav.sounded` and `samples`; the `VoiceRecorder` check; the Android tests and the web store test.
 4. **Validation:**
    - AC-001 and AC-002 against a test server on darwin (MLX) and a Linux runner (faster-whisper);
-   - AC-003 to AC-006 on the emulator and test nodes;
+   - AC-003 to AC-006 on the emulator and test nodes, with the test Mac node first prepared on Voice Input 2.0.1 and then updated to 2.0.2 (DS-005);
    - AC-007: rerun only where the two sides meet.
 5. **Release, at delivery (DEC-002, the founder):** runtime v0.4.1, Voice Input 2.0.2 and the catalog; the Android change with the next AutoByteus release.
 
@@ -481,6 +518,9 @@ N/A. No layers change.
 - **faster-whisper without VAD** may produce segments on long silence that MLX does not. Covered by AC-002 on a runner; on failure, a Design Impact.
 - **A device that sends exact zeros for 1 s or more on a working microphone** would show "microphone unavailable" for true silence. Unlikely with `VOICE_RECOGNITION` (no noise suppression), and the text still asks the user to check the microphone.
 - **Speech below 60 dB SPL** may still come back empty or garbled. This is out of scope (a model limit).
+- **Takes over 30 s.** whisper scores `no_speech_prob` and `compression_ratio` per 30 s window, so the rule keeps or drops whole windows. AC-001 now includes two 45 s takes; a failure returns a Design Impact.
+- **The interrupted text for a silent take** says "for example by a call". A cast or another app is the more likely cause, but the text is still true: the input was taken away.
+- **An offline Update** fails, and the old package stays. Same as 853's carry-over.
 
 ## Design Walk (Mandatory)
 
@@ -488,8 +528,9 @@ N/A. No layers change.
 | --- | --- | --- |
 | UC-001 | Pass | 65 dB speech → service → `transcribe_pcm16` → model → segments kept → text → draft |
 | UC-002 | Fixed | First pass: the MLX backend still used `result["text"]`, which would keep dropped segments. Fixed: build the text from `result["segments"]` only |
-| UC-003 | Fixed | First pass: any all-zero take failed, including a stop tapped before the first read (empty take) or startup zeros. Fixed: the 1 s minimum (requirements SR-003) |
-| UC-004 | Pass | One recorder per attempt; the service is FIFO; the rule has no state |
+| UC-003 | Fixed | First pass: any all-zero take failed, including a stop tapped before the first read (empty take) or startup zeros. Fixed: the 1 s minimum (requirements SR-003). ARCH-REV-001 AR-002: `recordingFailed` after start hangs the page (stop pending) or leaves it recording (limit). Fixed: `recordingEnded INTERRUPTED`. Walked: stop pending → finish rejected, `onEnded` → `endDictation` shows the text → `cleanup` bumps the generation → `finishDictation` returns → `finally` clears `isTranscribing`. At the limit → `onEnded` → `endDictation` → `cleanup`. On an older node page, `INTERRUPTED` is accepted (`shellBridge.ts:160`) |
+| UC-001 on a prepared node | Fixed | ARCH-REV-001 AR-001: the Update kept runtime 0.4.0. Fixed: DS-005. Walked: Update → `install` → record 0.4.0 ≠ 0.4.1 → `overlay` (venv and model kept) → `publish` → swap → `start` reads the 0.4.1 record → server 0.4.1. A repeat Update → record 0.4.1 → skip. Offline → throws → old package stays |
+| UC-004 | Pass | One recorder per attempt; the service is FIFO; the rule has no state. After a silent take, `cleanup` and `finally` leave the store idle, so the next take starts (web store test) |
 | UC-005 | Pass | POST with text → `transcribed`; empty → `no-speech` (also 0-frame, `seconds: 0`); GET → `models`; refusals unchanged |
 | UC-006 | Pass | Desktop and iPhone go through the same `Backend`; third-party providers never reach R |
 | Warm-up | Pass | The 440 Hz tone runs through the model (it loads the model); its result is ignored |
@@ -503,3 +544,10 @@ N/A. No layers change.
 - **Thresholds:** use the constants exactly as written. Do not retune them without a new sweep.
 - **Privacy:** no audio and no text in any log, test fixture output or report. Use synthesized clips only.
 - **Releases:** R from `release/0.4` (patch); X from `main`. Both follow their RELEASE.md, and the release waits for the founder (DEC-002).
+
+## Design Cases To Record
+
+These are design mistakes found by ARCH-REV-001. They go into the projects' `DESIGN.md` Design Cases sections with the founder's agreement, because project rule files change only with his agreement.
+
+- **X (Voice Input): "a pin is not an install".** A new runtime pin reaches only nodes that run the code which installs that version. Check the Update path for nodes already installed (AR-001).
+- **W (phone bridge): "a message is valid only in the states its receiver handles".** Before sending an existing message in a new lifecycle state, check what the receiver does in that state on every node version, including older pages that drop unknown values (AR-002).

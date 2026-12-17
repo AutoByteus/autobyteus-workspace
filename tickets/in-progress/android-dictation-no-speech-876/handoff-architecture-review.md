@@ -57,3 +57,17 @@ Ticket folder: `/Users/normy/autobyteus_org/autobyteus-worktrees/android-dictati
 ## Route
 
 Architecture review per `get_handoff_rules`: `/architecture_reviewer`, sent 2026-12-17.
+
+## Round 2: after ARCH-REV-001 (Fail), SR-004
+
+- **AR-001, adopted as proposed.** Voice Input's `install` overlays the runtime at Update when `installation.json.runtimeVersion !== VERSION`, keeping `.venv` and `models/`. This is DS-005, with the Persisted Data decision written out, X tests, and a walk.
+- **AR-002, fixed differently from the suggestion.** Android ends a silent take as `recordingEnded` with the existing reason `INTERRUPTED`; there is no `recordingFailed` after start, and no web source change.
+  - The page already handles it with stop pending and at the limit (`shellVoiceCapture.ts:59-65`, `voiceInputStore.ts:205,271-275`). The walk is in the Design Walk.
+  - A web `recordingFailed` change, or a new reason, would still hang the pages of older nodes, because their bridge drops unknown values (`shellBridge.ts:158-161`).
+  - A web store test pins the path.
+  - The visible text is now "Recording was interrupted, for example by a call. Nothing was sent." (REQ-003, SR-004, approved within the direction).
+- **Residual risks:**
+  - The Linux runner exists (R workflow `ubuntu-latest`, `workflow_dispatch`).
+  - AC-001 now has two 45 s takes.
+- **Proposed design cases:** listed at the end of `design-spec.md`. They wait for the founder's agreement to change the projects' DESIGN.md files.
+- **Route:** back to `/architecture_reviewer`, 2026-12-17.
