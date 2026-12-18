@@ -1767,16 +1767,15 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
   };
 
   // DEC-033: fail closed if the configured SDK alias does not actually resolve to Sonnet 5.5.
-  const openSonnet = async (seen: Json, freshReader = false): Promise<string> => {
+  const openSonnet = async (seen: Json, effort?: "medium"): Promise<string> => {
     const snapshots = (await session.gql('query{providerModelCatalogSnapshots(runtimeKind:"claude_agent_sdk"){llmModels{modelIdentifier canonicalName}}}'))
       .providerModelCatalogSnapshots as Json[];
     const model = snapshots.flatMap(row => row.llmModels).find(row => row.canonicalName === "claude-sonnet-5-5");
     expect(model, "DEC-033 requires Claude Sonnet 5.5").toBeDefined();
     seen.routerModel = model.modelIdentifier;
     seen.canonicalName = model.canonicalName;
-    // Changing only effort gives the reader a new conversation, keeping the same model and semantic memory.
     const status = (await session.gql('mutation($m:String!,$c:JSON){setModelRouterLaunch(runtimeKind:"claude_agent_sdk",llmModelIdentifier:$m,llmConfig:$c)}',
-      { m: model.modelIdentifier, c: freshReader ? { reasoning_effort: "medium" } : null })).setModelRouterLaunch;
+      { m: model.modelIdentifier, c: effort ? { reasoning_effort: effort } : null })).setModelRouterLaunch;
     expect(status).toMatchObject({ enabled: true, active: true });
     return (await session.gql("mutation{openModelRouterAgent}")).openModelRouterAgent as string;
   };
@@ -1832,7 +1831,13 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
     // DEC-026: one response, no confirmation turn. Inspect the summary in each receipt for the actual lesson.
     expect(reply).toMatch(/sonnet/i);
     // A new conversation cannot get the lesson from the teacher's chat.
-    const reader = await openSonnet(seen, true);
+    // 874: launch edits keep the conversation. Archive the synthetic teacher, not its semantic memory.
+    const stop = await session.gql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id: teacher });
+    expect(stop.terminateAgentRun.success).toBe(true);
+    const archive = await session.gql("mutation($id:String!){archiveStoredRun(runId:$id){success}}", { id: teacher });
+    expect(archive.archiveStoredRun.success).toBe(true);
+    const reader = await openSonnet(seen, "medium");
+    expect(await readKnowledge()).toBe(saved);
     expect(reader).not.toBe(teacher);
     seen.newConversation = true;
     const watch = await openStream(session, "agent", reader);

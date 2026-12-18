@@ -408,13 +408,15 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   }, 120_000);
 
   it("MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; \"Talk to the router\" opens its run either way (AC-008)", async () => {
-    // MR-06 changed the launch twice before restoration. Its replacement starts fresh.
+    // 874: returning to the earlier launch before activation must preserve an existing conversation.
+    const prior = (await status()).agentRunId;
     await setRouter(AGY, MODEL);
     await setPlan({ mode: "valid", runtime: AGY, model: MODEL, reason: "Current launch." });
     const manager = await delegator();
     const routed = await manager.calls(delegate(`/${segment(names.solo!)}`, "Route on the current launch. Reply OK."));
     expect(notesOf(routed.result).join(" ")).toContain("chosen by the Model Router: Current launch.");
     const routerRunId = (await graphql(`mutation{openModelRouterAgent}`)).openModelRouterAgent as string;
+    if (prior) expect(routerRunId).toBe(prior);
     expect(routerRunId).toBe((await records())[0]!.routerRunId);
     expect(routerRunId).toBeTruthy();
     const listed = async () => ({
@@ -490,10 +492,13 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
       expect(observed.at(-1)!.status.lastFailedRequest).toBeNull();
       observed.push(await route(`After ${mode}, 2`));
     }
-    // A second change before restoration gives the router a new run.
+    // A second edit before restoration must not orphan the earlier conversation.
+    const beforeEdits = (await status()).agentRunId;
+    expect(beforeEdits).toBeTruthy();
     await setRouter(AGY, "mr-blocked-model");
     await setRouter(AGY, MODEL);
     observed.push(await route("After a new router launch"));
+    expect((await records())[0]!.routerRunId).toBe(beforeEdits);
     evidence["MR-09"] = observed;
     console.log(`MR-09 ${JSON.stringify(observed)}`);
     for (const entry of observed) expect(entry.elapsedMs, `${entry.label}: within the 50 s bound`).toBeLessThan(50_000);
