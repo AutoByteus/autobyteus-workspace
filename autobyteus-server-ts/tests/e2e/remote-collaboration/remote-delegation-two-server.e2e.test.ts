@@ -3730,13 +3730,16 @@ suite("Remote collaboration slice 1 between two real server processes (scripted 
     const runsBefore = await remoteRunDirs();
     const delegateTo = (address: string) => calls(delegatorRun, "delegate_task", { node, recipient_address: address, description: `Routing state for ${address}.` });
     expect(await betaRouting.status(), "fresh peer").toMatchObject({ enabled: false, active: false, reasonCode: "OFF" });
+    // A saved approval preference is visible in both disabled states, but may not start either delegation (874 AC-9a).
+    expect(await betaRouting.approve(true)).toMatchObject({ enabled: false, autoApprove: true, reasonCode: "OFF" });
     const sentBefore = captured.length;
     const offAgent = await delegateTo("/blank_slate");
     // A peer that has turned the switch on but has no model is still effectively off (874).
-    expect(await betaRouting.enable(true)).toMatchObject({ enabled: false, active: false, reasonCode: "ROUTER_NOT_SET" });
+    expect(await betaRouting.enable(true)).toMatchObject({ enabled: false, active: false, autoApprove: true, reasonCode: "ROUTER_NOT_SET" });
     const offTeam = await delegateTo("/hollow_team");
     expect(await betaRouting.records()).toEqual([]);
     expect((await betaRouting.status()).agentRunId).toBeNull();
+    await betaRouting.approve(false);
     const answers = remoteRequests(sentBefore).filter((entry) => entry.path === PATHS.runs).map((entry) => entry.answer as Rec);
     for (const result of [offAgent, offTeam]) {
       expect(result).toMatchObject({ delegated: false, pending_start_id: expect.any(String), node });
