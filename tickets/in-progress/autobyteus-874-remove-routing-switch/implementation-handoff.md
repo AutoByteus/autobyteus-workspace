@@ -1,5 +1,7 @@
 # Implementation handoff — autobyteus-874 round 2
-**Current: IR-002 / SR-011 + SR-012**, 2026-12-18, part 2 at 49c13cb66d. Both parts remain Small / Low. See IR-002 below for the switch-first update, current checks and resumption of API/E2E. IR-001 is the part 1 baseline; its no-UI restriction is superseded for Settings → Model Routing only.
+**Current: IR-003 / SR-013**, 2026-12-18, a1dfceee6f. F-874-01/02 from API-REV-001 and CRR-001. Both parts remain Small / Low. See IR-003 below for the fixes, current evidence and targeted retest.
+
+**Prior IR-002 / SR-011 + SR-012**, 2026-12-18, part 2 at 49c13cb66d. Both parts remain Small / Low. See IR-002 below for the switch-first update, previous checks and resumption of API/E2E. IR-001 is the part 1 baseline; its no-UI restriction is superseded for Settings → Model Routing only.
 
 ## IR-001 — upstream artifact package and classification
 2026-12-18, IR-001. SR-007 with SR-008 baseline fix and SR-009 scope confirmation, amended by SR-010 for delivery (solution-handoff.md, requirements-doc.md approved by founder, design-spec.md, investigation-notes.md P-2, solution-revision-record.md and follow-ups.md). Initial round; ARCH-REV, CRR, API-REV and DR N/A. Base cb2d159339, design/autobyteus-874-remove-routing-switch targeting personal. Small / Low: reuse re_edit and current metadata, no new API, storage or UI. Do not remove the routing switch; no work from not-built-switch-removal/.
@@ -104,7 +106,40 @@ Same isolated environment and command recording as IR-001. Rows identify the com
 
 No GraphQL operation, generated type, shared-contract or dependency change. No additional codegen or contract build required.
 
-### Downstream — resume API/E2E
+### IR-002 downstream — resume API/E2E (historical)
 This handoff ends the requirements pause. Both parts are in scope. Retain the API-REV-001 checkpoint (including API-03b) and IR-001 results for the unchanged run logic; finish outstanding validation. Rebuild isolated clients as needed. AC-9, 9a, 10, 11, 13: fresh node, saved model, disabled controls and saved time, both languages, on without a launch across reload and restart, no router request until configured, then switch off/on. AC-12: compare all seeded UC-13 combinations on v1.5.20-beta.1 and this build. No paid calls, founder app or ~/.autobyteus; synthesized data, allowlisted env -i only.
 - API/E2E: adjust the stale fresh-node reason assumptions in server tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts:393, model-routing/model-routing-delegation.e2e.test.ts:255 (MR-01), remote-collaboration/remote-delegation-two-server.e2e.test.ts:3732 (RC-39). Unset + no launch now yields OFF; explicit true + no launch still yields ROUTER_NOT_SET. No change to a seeded configured launch, including MRD-01. Implementation did not run gated probes, release, or full suites.
 - One beta with both parts: pass REQ-6 / AC-8 through to Delivery after validation. No tag, merge, publish, deployment or stable release by Implementation.
+
+## IR-003 — SR-013 test impact plan
+Before editing: API-REV-001 failed API-07c/d, CRR-001 F-874-01/02. llm-providers + settings: searched all workspacePath, ModelRoutingSettings constructions, ModelRoutingStatus, autoApprove and usageLimitAction. Update composition and both unit fixtures; add missing-folder, refused check, directory failure, saved vs effective and remount coverage. Agent-runs / run-history: retain real switch and no-run assertions. Runtime-switch and collaboration / remote collaboration: no change to eligibility, rerun mode, listener, delegation and resolver consumers; status isn't an execution input. Other groups still valid; no added API or migration. Rerun web settings, preview with saved approval, project gates, build and conversation-order after the transitive settings change. API/E2E owns isolated app and built-host probes, especially API-07c/d. No paid calls.
+
+### Approved delta and trace
+IR-003, SR-013 (solution-handoff.md, requirements-doc.md AC-9a/10a, design-spec.md Part 2 Server/Tests, investigation-notes.md, solution-revision-record.md). API-REV-001 Fail → CRR-001 failure-origin review (F-874-01 local, F-874-02 design impact) → Solution Designer revision. No ARCH-REV or DR. Same approved boundary, both findings in scope. Prior API-REV-001 evidence supersedes the earlier pause checkpoint.
+
+| Finding / criteria | Implementation at a1dfceee6f | Focused evidence |
+|---|---|---|
+| F-874-01, UC-10/11, REQ-7/8, AC-10a | ModelRoutingSettings.setRouterLaunch awaits ModelRouterAgent.ensureWorkspace through model-routing-composition before validation. create() uses that same owner. No run activation, no skipped validation. A filesystem error propagates before validation or writing; refusal still writes nothing. | IMP-29 → 30: start without folder, spawn a real Node process using the supplied cwd, use RunModelSelectionService with synthetic Codex offerings. First check succeeds, subsequent unavailable model fails; separate blocked-directory case. No createAgentRun. |
+| F-874-02, UC-10/12, REQ-7/8, AC-9a, D-10 | readAutoApprove reads the preference. Both status paths report it regardless of eligibility. readRoutingState only uses it when enabled. No approval or dispatch while OFF or ROUTER_NOT_SET: usageLimitAction uses mode, openDelegation returns null. The existing switch binds checked to status.autoApprove and disabled to eligibility; only type documentation and tests changed on web. | IMP-29 → 30: saved true, effective false, both reasons. IMP-31/32: checked but disabled after reload. |
+
+### Checks run — IR-003
+Same isolated environment. Evidence files under evidence/ with commands and dates. Commit denotes the checked source including checks that began before commit. No live backend, credentials, actual provider traffic or release. No merge or base update.
+| Evidence | Code | Result |
+|---|---|---|
+| IMP-29 repro | a84b7564a6 + new tests using prior workspacePath | Four expected failures: spawnSync ENOENT, directory error not caught before write, both disabled statuses return false instead of saved true. |
+| IMP-30 settings3 | a1dfceee6f | 202 passed, 17 files: four regressions, UC-13 table, settings, router, switching and collaborator fallback. |
+| IMP-31 page3 | a1dfceee6f | 26 passed, 3 files: page including toggling off, remount, and on-without-model. |
+| IMP-32 preview3 | a1dfceee6f | Offline browser check, 2026-12-18 Chrome. 8 initial/reload assertions across 1032px en, 390px zh-CN × two states: checked and disabled. IMP-32-{en,zh}-{off,unset}.png shows the dimmed blue toggle and 17-minute value while off or the choose-model notice while unset. |
+| IMP-33 server3 | a1dfceee6f | Server typecheck passed: production 0, tests 848/848 baseline. |
+| IMP-34 build3 | a1dfceee6f | Full server build including sanitized bootstrap smoke passed. |
+| IMP-35 order3 | a1dfceee6f | Conversation-order 85 passed in 3 files after rebuild. |
+| IMP-36 web3 | a1dfceee6f | Web typecheck passed: production 0, tests 85/85 baseline. |
+| IMP-37 checks3 | a1dfceee6f | Web and localization boundaries, zero unresolved literals, catalog 3659 test files, licensing and hygiene passed. |
+| IMP-38 cycles3 | a1dfceee6f | Ticket mode origin/personal, base cb2d159339; 0 new reciprocal pairs. Depth 2/3 warnings unchanged from IMP-16: accepted existing part 1 dependency on the owner error type. No IR-003 edge. |
+
+### IR-003 self-review and next checks
+Confirmed Small / Low. One internal settings dependency changed to ensure a folder already owned by the agent. One saved flag for display, no schema, persistence or execution policy change. No second mkdir owner or old API path remains. Agent creation now awaits the shared folder method; selection, lifecycle, re-edit and recovery are unchanged. Largest touched production file 346 nonempty lines; maximum production delta 11 lines. No unresolved implementation finding. No operation, generated type or contract package changed.
+
+The browser preview reused IR-002's real page and synthetic dependencies with off + launch and on + no launch, each with a saved true. Reloaded both and inspected alignment, wrapping, switch states and hint placement; no overflow or browser errors. Local scratch harness moved to /tmp/874imp-preview-harness-.preview874.tGK0WA. This is not a storage or real Codex test.
+
+Direct API/E2E: rerun API-07c/d on rebuilt isolated app, fresh root without manually creating the directory, and any affected assertions in API-06/07/08. Include enabled without launch, approval saved true across reload/restart while disabled, no request/approval, and first launch without a run. Compare **effective** routing for upgrades, not the now-corrected displayed approval. Part 1 results retained. Full suites, actual runtime probes, isolated app and released-build checks not run here. Synthetic data only, no paid calls, env -i; no founder app or ~/.autobyteus. REQ-6 / AC-8: after acceptance, Delivery merges both parts and publishes the next beta per RELEASE.md. No stable release or changes to the founder's nodes.
