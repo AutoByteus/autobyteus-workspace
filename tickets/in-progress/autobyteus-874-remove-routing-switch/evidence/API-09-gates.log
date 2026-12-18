@@ -1,0 +1,34 @@
+API-09 2026-12-18 macOS ARM64 8ce7babef1 env -i per API-01; web typecheck within API-07.
+pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-874-remove-routing-switch
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3659 test files in 65 groups, 718 folder lines; OK
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10033
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126195
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+bash scripts/check_secrets.sh cb2d159339..HEAD
+secret gate: scanning 9 commit(s) in cb2d159339..HEAD
+secret gate: PASS (no secrets found)
+git diff --check cb2d159339..HEAD passed
+pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = cb2d159339b7d9bb0aaa107f2dcdaa02c54eda35
+base:      cb2d159339b7d9bb0aaa107f2dcdaa02c54eda35
+candidate: 8ce7babef1c61dc279e36264dffec1d5e38f82b4 (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+    new edge inside the group: model-routing/services -> agent-execution  T/V/D 0/1/0  autobyteus-server-ts/src/model-routing/services/model-router-agent.ts:4 -> autobyteus-server-ts/src/agent-execution/errors.ts (V)
+    new edge inside the group: model-routing/services -> agent-execution  T/V/D 0/1/0  autobyteus-server-ts/src/model-routing/services/model-router-agent.ts:4 -> autobyteus-server-ts/src/agent-execution/errors.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 10.8s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 32.8s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS

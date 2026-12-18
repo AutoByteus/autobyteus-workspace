@@ -29,3 +29,57 @@
 | 08:26:52 | API-03 | Completed | Pass | Real app after restart, return, fourth launch. 5 visible turns, one run ID in list and stored frames match. |
 | 08:27:33 | API-03 | Completed | Cleanup | isolated-app stop and list confirmed absent, loopback fixture stopped. |
 | 08:28:04 | API-REV-001 | Paused | Founder via Solution Designer | Single-run AC-1…7 evidence saved at f639ef1f22 test state, IR-001. API-03 desktop and loopback fixture stopped; no process or test pending. No verdict or delivery handoff. Wait for reviewed switch-first change before resuming; revisit affected app and configuration checks. SR-010 release is for Delivery after merge only. |
+| 08:42:19 | API-REV-001 | Resumed | - | IR-002/SR-011/012, Small Low direct; reuse part 1 except affected switch status and controls. |
+| 08:42:57 | API-05 | Completed | Reused | IR-002 log excerpts and source reviewed; no changes since 49c13cb66d except docs. |
+| 08:42:57 | API-08 | Started | - | Identify exact public beta.1 artifact for isolated comparison. |
+| 08:43:36 | API-06 | Started | - | mr2 tests/e2e/model-routing/model-routing-delegation.e2e.test.ts |
+| 08:43:53 | API-08 | Checkpoint | Pass | GitHub beta.1 macos arm64 downloaded, SHA256 matches release, isolation marker present |
+| 08:43:58 | API-06 | Completed | Pass | mr2 |
+| 08:44:10 | API-06 | Started | - | rc2 tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts |
+| 08:44:12 | API-06 | Completed | Inspect | rc2 |
+| 08:46:42 | API-06 | Checkpoint | Setup | RC: missing Brief Studio package before tests; finish integration-test-prerequisites after IR-002 build |
+| 08:46:46 | API-06 | Started | - | rc2 tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts |
+| 08:47:08 | API-06 | Completed | Pass | rc2 |
+| 08:47:17 | API-06 | Started | - | ul2 tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts |
+| 08:47:31 | API-06 | Completed | Pass | ul2 |
+| 08:47:42 | API-06 | Started | - | ul3 tests/e2e/run-events/874-unconfigured.e2e.test.ts |
+| 08:47:50 | API-06 | Completed | Pass | ul3 |
+| 08:48:05 | API-07 | Started | - | worktree rebuild IR-002 |
+| 08:51:53 | API-09 | Started | - | narrow, serial metadata checks during packaging |
+| 08:52:02 | API-09 | Completed | Pass | metadata checks |
+| 08:53:06 | API-09 | Started | - | ticket cycles |
+| 08:53:11 | API-09 | Completed | Pass | cycle check |
+| 08:53:51 | API-07 | Completed | Pass | unsigned worktree build |
+| 08:54:00 | API-09 | Started | - | server typecheck |
+| 08:54:50 | API-09 | Completed | Pass | typecheck |
+| 08:54:55 | API-07 | Started | - | fresh real worktree Settings |
+| 08:55:04 | API-07 | Checkpoint | Pass | fresh, Decisions, Chinese reload |
+| 08:55:17 | API-07 | Checkpoint | Pass | restart and repeat |
+| 08:55:36 | API-07 | Checkpoint | Inspect | 13 s lookup deadline elapsed on searching all runtimes; inspect renderer |
+| 08:56:23 | API-07 | Checkpoint | Fail | F-874-01 AC-10 fresh Codex save ENOENT on missing router workspace |
+| 08:56:56 | API-07 | Checkpoint | Fail | F-874-02 AC-9a approval visible true,false,false,true; data retained. Initial launch success only after mkdir. |
+| 08:57:13 | API-08 | Started | - | unset-none |
+| 08:57:47 | API-08 | Completed | Inspect | unset-none old |
+| 08:58:02 | API-08 | Checkpoint | Setup | beta renderer initial chat won navigation; wait for Settings control |
+| 08:58:02 | API-08 | Started | - | unset-none |
+| 08:58:31 | API-08 | Completed | Pass | unset-none |
+| 08:58:31 | API-08 | Started | - | unset-model |
+| 08:59:00 | API-08 | Completed | Pass | unset-model |
+| 08:59:00 | API-08 | Started | - | true-none |
+| 08:59:28 | API-08 | Completed | Pass | true-none |
+| 08:59:28 | API-08 | Started | - | true-model |
+| 08:59:56 | API-08 | Completed | Pass | true-model |
+| 08:59:56 | API-08 | Started | - | false-none |
+| 09:00:24 | API-08 | Completed | Pass | false-none |
+| 09:00:24 | API-08 | Started | - | false-model |
+| 09:00:52 | API-08 | Completed | Pass | false-model |
+| 09:00:52 | API-08 | Started | - | garbled-none |
+| 09:01:19 | API-08 | Completed | Pass | garbled-none |
+| 09:01:19 | API-08 | Started | - | garbled-model |
+| 09:01:47 | API-08 | Completed | Pass | garbled-model |
+| 09:01:56 | API-07 | Started | - | fresh Codex selection old |
+| 09:02:02 | API-07 | Completed | Reproduced | reproold |
+| 09:02:02 | API-07 | Started | - | fresh Codex selection new |
+| 09:02:16 | API-07 | Completed | Reproduced | repronew |
+| 09:02:41 | API-07 | Completed | Fail | AC-10 and AC-9a, both observed on released beta too. All owned instances stopped. |
+| 09:02:41 | API-REV-001 | Completed | Fail | 81.4%, F-874-01 and F-874-02. No delivery. |

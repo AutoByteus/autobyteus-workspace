@@ -1,0 +1,108 @@
+API-07 2026-12-18 macOS ARM64 8ce7babef1. Worktree build, isolated synthetic data. env -i per API-01. No vault, no release.
+cd autobyteus-web; ulimit -n 65536; NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 45.5s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 25.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.1.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.1.zip
+Exit 0. pnpm --silent isolated-app start --from-worktree --data-root <owned>. Empty routing settings. CODEX_APP_SERVER_COMMAND as in API-03 (scripted xhigh); temporary HOME; loopback only. No turn sent.
+Settings → Model Routing via returned renderer CDP; controls + modelRoutingStatus, listWorkspaceRunHistory, modelRoutingRequests; time=[select value,disabled]. Toggle on from Decisions, reload zh-CN, restart, toggle off, reload en, on, choose GPT E2E, xhigh, 17 minutes, approval on, disable, reload zh-CN, re-enable.
+iso-50203-2a7e pid 10714 control 50203 server 50204 a worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+on from Decisions {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+EN on "No requests yet.\n\nDelegations and usage limits show up here."
+reload zh {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"选择模型","help":null,"notice":"选择路由器的模型后，路由即可开始工作。"}
+zh on "暂无请求。\n\n委派和用量上限会显示在这里。"
+iso-50203-2a7e pid 10855 control 50203 server 50204 a worktree
+restart {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"选择模型","help":null,"notice":"选择路由器的模型后，路由即可开始工作。"}
+off again {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"选择模型","help":"请先开启模型路由，再选择模型。","notice":null}
+zh off "暂无请求。\n\n请先在上方开启模型路由。"
+reload off {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+on again {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+Back to Workspace
+Profile
+API Keys
+Agent Runtimes
+Model Routing
+Token Statistics
+Display
+Language
+Local Tools
+MCP Servers
+Agent Packages
+Server Settings
+Extensions
+Updates
+Model Routing
+
+The router picks a model when an agent has none, or hits its limit.
+
+Choose the router's model to start routing.
+
+Auto-approve
+
+Switch to the router's pick without asking you.
+
+Configuration
+Decisions
+Runtimes
+Model Router
+Choose a model
+
+Searching all runtimes…
+
+Talk to the router
+
+Tell it what you prefer, e.g. "Antigravity for writing".
+First short search timeout before selection; after catalog populated, two actual save attempts (original then retry).
+choose "GPT E2E (default reasoning: medium)\nCodex App Server"
+save rejected "The model list of Codex App Server could not be read. Try again. Saved settings were not changed."
+after refusal {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+-rwxr-xr-x@ 1 normy  wheel  190 Dec 18 09:15 /private/tmp/874-api.I6nmDmyW/bin/codex
+cwd not present
+[CodexAppServerClient] Failed to spawn '/private/tmp/874-api.I6nmDmyW/bin/codex' (Error: spawn /private/tmp/874-api.I6nmDmyW/bin/codex ENOENT). runtime=codex_app_server cwd="/private/tmp/874-api.I6nmDmyW/a/server-data/internal-workspaces/autobyteus-model-router" command="/private/tmp/874-api.I6nmDmyW/bin/codex" args=["app-server","-c","agents.enabled=false"] code=ENOENT op
+[CodexAppServerClient] Failed to spawn '/private/tmp/874-api.I6nmDmyW/bin/codex' (Error: spawn /private/tmp/874-api.I6nmDmyW/bin/codex ENOENT). runtime=codex_app_server cwd="/private/tmp/874-api.I6nmDmyW/a/server-data/internal-workspaces/autobyteus-model-router" command="/private/tmp/874-api.I6nmDmyW/bin/codex" args=["app-server","-c","agents.enabled=false"] code=ENOENT op
+Diagnostic only, not a product path: mkdir -p <owned>/server-data/internal-workspaces/autobyteus-model-router and retry the identical control on that same app with no restart.
+choose {"label":"GPT E2E (default reasoning: medium)\nCodex App Server","launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"run":null}
+configured {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+disabled {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":"Turn on Model Routing first, then choose the model.","notice":null}
+reload disabled {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"gpt-6.3-astra\nCodex App Server","help":"请先开启模型路由，再选择模型。","notice":null}
+restored {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+AC-9a {"approvalVisible":[true,false,false,true],"sameEnglishLabels":true,"sameChineseLabels":false}
+zh settled off {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":"请先开启模型路由，再选择模型。","notice":null}
+zh back {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+iso-50203-2a7e stopped both ports released
+API-07e control on two further clean roots (no saved router settings, no restart). Same binaries and launch commands as API-08. On beta click offered Codex directly; on candidate turn on then choose it. No workspace precreation.
+iso-51897-436e pid 32320 control 51897 server 51898 reproold beta1
+baseline initial {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":true,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model first."}
+choose "GPT E2E (default reasoning: medium)\nCodex App Server"
+save rejected "The model list of Codex App Server could not be read. Try again. Saved settings were not changed."
+after refusal {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":true,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model first."}
+[CodexAppServerClient] Failed to spawn '/private/tmp/874-api.I6nmDmyW/bin/codex' (Error: spawn /private/tmp/874-api.I6nmDmyW/bin/codex ENOENT). runtime=codex_app_server cwd="/private/tmp/874-api.I6nmDmyW/reproold/server-data/internal-workspaces/autobyteus-model-router" command="/private/tmp/874-api.I6nmDmyW/bin/codex" args=["app-server","-c","agents.enabled=false"] code=ENOENT open_fds=70 fs_read=0 fs_write=0
+iso-51897-436e stopped both ports released
+iso-51955-486c pid 33150 control 51955 server 51956 repronew worktree
+initial {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+choose "GPT E2E (default reasoning: medium)\nCodex App Server"
+save rejected "The model list of Codex App Server could not be read. Try again. Saved settings were not changed."
+after refusal {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+[CodexAppServerClient] Failed to spawn '/private/tmp/874-api.I6nmDmyW/bin/codex' (Error: spawn /private/tmp/874-api.I6nmDmyW/bin/codex ENOENT). runtime=codex_app_server cwd="/private/tmp/874-api.I6nmDmyW/repronew/server-data/internal-workspaces/autobyteus-model-router" command="/private/tmp/874-api.I6nmDmyW/bin/codex" args=["app-server","-c","agents.enabled=false"] code=ENOENT open_fds=70 fs_read=0 fs_write=0
+iso-51955-486c stopped both ports released
+Codex fixture turns since API-03: 0
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "list",
+  "result": {
+    "instances": []
+  }
+}
