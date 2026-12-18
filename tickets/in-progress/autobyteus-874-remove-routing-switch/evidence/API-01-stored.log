@@ -1,0 +1,15 @@
+API-01 2026-12-18 e6a7313104 + API tests, macOS ARM64. Built Studio IMP-11, synthetic CLIs only. Both owner stop/undo and explicit archive for a new conversation.
+env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME=<temp> TMPDIR=<temp> USER="$USER" LANG=en_US.UTF-8 SHELL=/bin/bash CODEX_HOME=<temp> CLAUDE_CONFIG_DIR=<temp> NUXT_TELEMETRY_DISABLED=1 RAYON_NUM_THREADS=1 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 npm_config_workspace_concurrency=1 npm_config_child_concurrency=1 npm_config_store_dir=<pnpm-store> nice -n 16 env RUN_STORED_ROUTER_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/stored-router-launch.e2e.test.ts --maxWorkers=1 --no-watch
+314: save {"enabled":true,"id":"model_router_732dbea5340640b28a5a8c0ed5eaf598","pid":84567,"alive":false,"stored":{"runId":"model_router_732dbea5340640b28a5a8c0ed5eaf598","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{"reasoning_effort":"low"}},"pending":{"switchId":"e0280e53-27e6-4004-bee1-35728d8a7cdd","from":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null,"platformAgentRunId":"732bda68-7409-4116-ae7f-9d80a08d0419"}}}
+874: restored {"enabled":true,"id":"model_router_732dbea5340640b28a5a8c0ed5eaf598","journalMatched":true,"efforts":["low","high","medium"],"thread":"fake-thread-84616-1","originalConversation":true,"requests":0}
+874: archived {"id":"model_router_732dbea5340640b28a5a8c0ed5eaf598","replacement":"model_router_cc47e64f358a4b6192ad1a34b9513daf"}
+314: save {"enabled":false,"id":"model_router_a3466d102af1459f8f32b9ac888e857e","pid":84836,"alive":false,"stored":{"runId":"model_router_a3466d102af1459f8f32b9ac888e857e","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-e2e","llmConfig":{"reasoning_effort":"low"}},"pending":{"switchId":"4272f494-6715-454c-ab9f-b99dfcdcc13d","from":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null,"platformAgentRunId":"03932e12-5526-412e-8045-83e6394b069c"}}}
+874: restored {"enabled":false,"id":"model_router_a3466d102af1459f8f32b9ac888e857e","journalMatched":true,"efforts":["low","high","medium"],"thread":"fake-thread-84864-1","originalConversation":true,"requests":0}
+874: archived {"id":"model_router_a3466d102af1459f8f32b9ac888e857e","replacement":"model_router_0b52fc7682e843b2a2d0a9f75ceabf94"}
+ ✓ tests/e2e/model-routing/stored-router-launch.e2e.test.ts (2 tests) 13987ms
+     ✓ AC-018 save stops the old process and Talk restores the same run (routing=true)  8593ms
+     ✓ AC-018 save stops the old process and Talk restores the same run (routing=false)  5393ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  09:13:44
+   Duration  14.66s (transform 100ms, setup 126ms, import 36ms, tests 13.99s, environment 0ms)

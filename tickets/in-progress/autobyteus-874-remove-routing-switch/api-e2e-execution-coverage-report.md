@@ -1,0 +1,26 @@
+# API/E2E report — autobyteus-874 round 2
+
+API-REV-001. Small / Low direct; SR-007–009, IR-001. Worktree design/autobyteus-874-remove-routing-switch at e6a7313104 (base cb2d159339, FU-003 8a7df47ce4, source 7f8b41480b). No switch removal. Release added as a Delivery requirement under SR-010 (2f5b4705d7, records only). 2026-12-18 macOS ARM64. Worktree root commands; clean env -i, scratch HOME and TMPDIR; test-owned services only. Paths below under evidence/.
+
+## Cases
+|ID|Verdict|Command or steps and evidence|
+|---|---|---|
+| API-00 | Pass scoped | See implementation-handoff.md Checks Run and IMP-02-red.log, IMP-04-cases.log plus IMP-07-fixed.log: pre-fix 6 P-2 failures, 27 owner tests now pass; separate baseline FU-003 guard corrected (IMP-05-base.log and IMP-06-negative.log). IMP-11-build.log bootstrap, IMP-13-team.log 8, IMP-15-convo.log 85. Production unchanged since 7f8b41480b. |
+| API-01 | Pass 2 | API-01-stored.log: stored-router-launch, built host with on/off. AGY PID gone, Codex received journal, effort edits, canceled pending switch to AGY resumed the original Codex thread, earlier messages and medium preserved. Explicit Stop + archive before next effort update gets exactly the new reader needed by UL-23. |
+| API-02a | Pass 4 | API-02-requests.log: model-routing-delegation MR-02/06/07/09 real delegation; hidden and visible history, identity over signed-out detour, CLI failure/recovery and two pre-restore changes. |
+| API-02b | Pass 2 | API-02-requests.log: UL-28/29, real posted and queued cancellation on disable and launch change. UL-23 live Not Tested (no paid calls); archive prerequisite tested offline API-01. |
+| API-04a | Pass | API-04-gates.log: catalog, license, artifact hygiene and secret scan. No schema, package or release path trigger. |
+| API-04b | Pass | API-04-gates.log: ticket cycle check f639ef1f22. No new reciprocal pairs. As IMP-16 both depths flag the same existing-group edge to the owning release-pending error type; preferable to a text comparison. No runtime dependency back from errors.ts. |
+| API-03a | Pass | API-03-desktop.log: unsigned ARM64 worktree build including guards and web typecheck, zero production errors, test diagnostics at baseline 85. |
+| API-04c | Pass | API-04-gates.log: server typecheck after durable test changes, production zero, test diagnostics at baseline. |
+| API-03b | Pass | API-03-desktop.log and API-03-chat.png (f639ef1f22, 2026-12-18, macOS ARM64). See steps and launch controls, one ID at each checkpoint, three Codex inputs and two native messages, restart on same isolated root, final DOM and sidebar Model Router (1). Driver initially waited on wrong disabled attribute and new-chat selector before first input; corrected to enabled row and existing Message control. No product edits. |
+### Repository assessment before the connected journey
+
+**Broader validation Required.** Service tests use the real owner, switch, commit, selection and history store, but synthetic activation. API-01/02 add actual process disposal, launch, history projections and real messages with deterministic local providers. They do not prove the Settings controls or the messages rendered after the last choice. Use the actual worktree Electron build via isolated-app, not the user's instance, with no paid inference. The scorecard below separates these stages.
+
+- The changed surface is the lifecycle of the standalone system-owned agent. The shared standalone switch reports structured refusal codes; the normal pending default remains refusal for automatic/application callers. No member switch semantics, renderer, protocol, transport authentication or storage format changed. Existing metadata, launch record and conversation are directly usable: no migration, duplicate state path or runtime compatibility wrapper. Previously orphaned conversations are not deleted.
+- Reuse boundaries: implementation-handoff.md and evidence headers. Source unchanged from 7f8b41480b to f639ef1f22. Only three server E2E files changed after implementation. IMP-04-cases.log (unchanged files incl. selection service, R-12, lifecycle and cancellation), IMP-07-fixed.log (final owner and architecture checks), IMP-13-team.log and IMP-15-convo.log still apply; IMP-08-server.log is an interim fixture error, fixed before IMP-09-serverFinal.log. No package-to-package imports added. API-03 rebuild also runs the current web typecheck.
+
+## Interim checkpoint — paused at founder request, not a result
+
+API-03b completed on f639ef1f22 before the new switch-first requirement. Five message/reply pairs in one history; Sonnet 5.5 → Codex medium → xhigh before the next message, off/on and another xhigh turn, return to native with restart before message, fourth activation on Codex medium. Actual isolated app and node using scripted model transports, not paid inference. One run in the sidebar and one ID in all reads. AC-3 drift/same-launch and AC-5…7 refusal and retry paths covered by the real store and scoped fault injection in IMP-07, not all via desktop. API-01 checks archive replacement on a built server. Reassess reuse after the additional change. No final score, route or release action while paused. SR-010 keeps AC-8 for Delivery.
