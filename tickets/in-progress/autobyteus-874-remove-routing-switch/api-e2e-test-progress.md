@@ -83,3 +83,56 @@
 | 09:02:16 | API-07 | Completed | Reproduced | repronew |
 | 09:02:41 | API-07 | Completed | Fail | AC-10 and AC-9a, both observed on released beta too. All owned instances stopped. |
 | 09:02:41 | API-REV-001 | Completed | Fail | 81.4%, F-874-01 and F-874-02. No delivery. |
+| 09:15:06 | API-REV-002 | Started | - | IR-003 SR-013, CRR-001. Recheck both failures first. |
+| 09:15:13 | API-07 | Started | - | worktree rebuild IR-003 |
+| 09:21:02 | API-07 | Completed | Pass | unsigned worktree build |
+| 09:21:09 | API-09 | Started | - | catalog and whitespace |
+| 09:21:11 | API-09 | Completed | Pass | catalog, whitespace |
+| 09:21:14 | API-07 | Started | - | codex3 save |
+| 09:21:25 | API-07 | Checkpoint | Pass | codex3 first pass |
+| 09:21:49 | API-07 | Completed | Pass | codex3 save restart |
+| 09:21:49 | API-07 | Started | - | empty3 no-launch |
+| 09:21:53 | API-07 | Checkpoint | Pass | empty3 first pass |
+| 09:22:17 | API-07 | Completed | Pass | empty3 no-launch restart-empty |
+| 09:22:25 | API-07 | Started | - | agy3 agy |
+| 09:22:40 | API-07 | Completed | Pass | agy3 agy  |
+| 09:22:40 | API-07 | Started | - | claude3 claude |
+| 09:22:55 | API-07 | Completed | Pass | claude3 claude  |
+| 09:22:55 | API-07 | Started | - | grok3 grok |
+| 09:23:24 | API-07 | Checkpoint | Inspect | grok3 grok |
+| 09:23:59 | API-07 | Checkpoint | Setup | Grok 4.7 has two rows with same model id. Driver picked AutoByteus instead of Grok Build. Scope by runtime label and repeat on clean root. |
+| 09:23:59 | API-07 | Started | - | grok4 grok |
+| 09:24:36 | API-07 | Completed | Pass | grok4 grok  |
+| 09:24:36 | API-07 | Started | - | dsh4 dsh |
+| 09:24:52 | API-07 | Completed | Pass | dsh4 dsh  |
+| 09:24:52 | API-07 | Started | - | native4 native |
+| 09:25:07 | API-07 | Completed | Pass | native4 native  |
+| 09:25:17 | API-06 | Started | - | rc3 tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts |
+| 09:25:42 | API-06 | Completed | Pass | rc3 |
+| 09:25:42 | API-06 | Started | - | mr3 tests/e2e/model-routing/model-routing-delegation.e2e.test.ts |
+| 09:26:00 | API-06 | Completed | Pass | mr3 |
+| 09:26:00 | API-06 | Started | - | ul4 tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts |
+| 09:26:14 | API-06 | Completed | Pass | ul4 |
+| 09:26:14 | API-06 | Started | - | ul5 tests/e2e/run-events/874-unconfigured.e2e.test.ts |
+| 09:26:22 | API-06 | Completed | Pass | ul5 |
+| 09:26:29 | API-08 | Started | - | false-model IR-003 |
+| 09:26:44 | API-08 | Completed | Pass | false-model IR-003 |
+| 09:26:44 | API-08 | Started | - | true-none IR-003 |
+| 09:26:57 | API-08 | Completed | Pass | true-none IR-003 |
+| 09:26:57 | API-08 | Started | - | false-none IR-003 |
+| 09:27:11 | API-08 | Completed | Pass | false-none IR-003 |
+| 09:27:11 | API-08 | Started | - | unset-none IR-003 |
+| 09:27:26 | API-08 | Completed | Pass | unset-none IR-003 |
+| 09:27:26 | API-08 | Started | - | unset-model IR-003 |
+| 09:27:40 | API-08 | Completed | Pass | unset-model IR-003 |
+| 09:27:40 | API-08 | Started | - | true-model IR-003 |
+| 09:27:53 | API-08 | Completed | Pass | true-model IR-003 |
+| 09:27:53 | API-08 | Started | - | garbled-none IR-003 |
+| 09:28:07 | API-08 | Completed | Pass | garbled-none IR-003 |
+| 09:28:07 | API-08 | Started | - | garbled-model IR-003 |
+| 09:28:21 | API-08 | Completed | Pass | garbled-model IR-003 |
+| 09:28:30 | API-09 | Started | - | server typecheck |
+| 09:29:22 | API-09 | Completed | Pass | typecheck |
+| 09:29:32 | API-09 | Started | - | final gates |
+| 09:29:41 | API-09 | Completed | Pass | gates including cycle dispositions |
+| 09:30:10 | API-REV-002 | Completed | Pass | 97%; F-874-01/02 resolved, eligible for direct Delivery incl AC-8 |

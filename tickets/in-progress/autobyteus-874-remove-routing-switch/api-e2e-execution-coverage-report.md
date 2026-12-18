@@ -1,5 +1,9 @@
 # API/E2E report — autobyteus-874 round 2
 
+**Current: API-REV-002 Pass (97%), see final section.** IR-003 fixes both failures. AC-8 awaits Delivery.
+
+## History — API-REV-001
+
 API-REV-001. Small / Low direct; SR-007–009, IR-001. Worktree design/autobyteus-874-remove-routing-switch at e6a7313104 (base cb2d159339, FU-003 8a7df47ce4, source 7f8b41480b). No switch removal. Release added as a Delivery requirement under SR-010 (2f5b4705d7, records only). 2026-12-18 macOS ARM64. Worktree root commands; clean env -i, scratch HOME and TMPDIR; test-owned services only. Paths below under evidence/.
 
 ## Cases
@@ -104,3 +108,54 @@ No migration, schema change, new storage path or retained legacy branch was requ
 All test-owned processes stopped. API-07-settings.log ends with zero Codex fixture turns in part 2 and isolated-app list empty. API-08-upgrade.log has both ports released for each instance. Temporary UL variant and generated app, devkit, frontend SDK and Brief Studio outputs moved outside checkout; pre-existing web dist restored. Private scratch retained for the failure rerun only. No edits to the founder's data, settings or installation.
 
 **API-REV-001 — Fail, 81.4%, Small / Low direct.** Prior pause checkpoint superseded. No product regressions attributed to the change on the evidence: both failures also present in beta.1, but each obstructs an explicit criterion in the changed setup flow. Focused failure-origin review requested, not successful-test review. ARCH-REV, CRR and DR N/A at input. Release remains pending; no merge or tag.
+
+## API-REV-002 — IR-003 / SR-013, after CRR-001
+
+Small / Low direct; failure-origin review only. API-REV-001 findings above describe 8ce7babef1, not the current source. Source a1dfceee6f, records 68a869dec5. Same isolated environment, latest source rebuild and native renderer as above. Before the rerun: 88.6% (620/7; see final scorecard). Broader Required: the two reported failures were specific to a pristine router working directory and saved checked state over a real app restart. No other environment or credentials required. API-01…03 and IMP-07 retained for unchanged run continuity; owner now uses the same workspace creation helper as settings. No need to repeat the five-message sequence. New actual creation checks via API-06. Synthetic only, no real provider or user data.
+
+|ID|Verdict|Command or steps and evidence|
+|---|---|---|
+|API-05|Reused, Pass|IMP-29-repro.log four red (pre-fix), IMP-30-settings3.log 202 passing including refused validation, non-directory, both disabled reasons and eight stored combinations. IMP-31-page3.log 26; IMP-32-preview3.log 8 display checks. IMP-33…38 type, bootstrap, order 85, localization, catalog and gates. Source unchanged.|
+| API-07c | Pass | F-874-01 resolved. API-07-r2.log: worktree package, Codex workspace before save false → after true, active, same GPT E2E, run null, 0 requests. No precreation, no Talk, no reload before choosing. |
+| API-07d | Pass | F-874-02 resolved. API-07-r2.log: both disabled reasons approval checked in renderer, model Xhigh and 17 retained, reload zh and full restarts on same data, off/on. API-07-r2-{off,zh-off,empty,zh-empty}.png show disabled blue switch. 2026-12-18 macOS ARM64 68a869dec5 Settings. |
+| API-07f | Pass | API-07-r2.log 6/6 first saves including Codex. Workspace false → true and null run in all six. Native and DeepSeek stored their choices, not active on these no-credential profiles. AC-10a concerns saving, not live inference. |
+| API-06a | Pass | API-06-r2.log: MR-01/01b/02. Local bypass; configured route asks once and registers both choices. |
+| API-06b | Pass | API-06-r2.log: RC-03/39/40. Saved preference true returned both OFF and ROUTER_NOT_SET; neither agent nor team delegation starts, neither creates any routing request, peer reports off. Configured control: two requests. Durable test updated at 1d361b36d5. |
+| API-06c/d | Pass | API-06-r2.log UL-01/03/07 + unconfigured saved true variant. Real scripted failure while disabled: agent_history only, one Codex turn, no automatic switch or routing. Configured control answers. |
+| API-08 | Pass 8 | API-08-r2.log vs API-08-upgrade.log old reads. Every enabled/active, model, effort and minutes matched. UI reflects saved preference true even disabled. All stops freed both ports; isolated list empty. |
+| API-09 | Pass | API-09-r2.log catalog, server typecheck 0 production / 848 test baseline, whitespace, license, hygiene, secrets, ticket cycles at 1d361b36d5 (same disposition as API-04b). API-07-r2.log includes web guards, typecheck 0 production / 85 test baseline, bootstrap and unsigned ARM64 build. |
+
+### Current acceptance-criteria proof — API-REV-002
+
+This is the current verdict, superseding the earlier AC-9a and AC-10 failures.
+
+|AC|Verdict|Proof|
+|---|---|---|
+|1–4|Pass|Retain above per-criterion proof: IMP-07 real switch and commit, API-01, API-02, API-03b. CRR-001 repairs did not change re-edit, restoration, launch selection or conversation identity. API-06 active controls still create the router on demand after validation.|
+|5–7|Pass|Retain above proof for archive, missing, refused saves, pending release and permanent failure. IMP-30 rechecks agent, settings, replacement and delegation.|
+|8|Delivery required|REQ-6, SR-010 and D-5/9. One post-merge beta on personal with both parts. Not a local test result.|
+|9|Pass|API-07c fresh: OFF usable, row inert, approval and Talk disabled, English hint. IMP-31 and API-07b cover keyboard and language behavior together with IMP-24.|
+|9a|Pass|API-07d, IMP-30/31, API-06b/c/d. While OFF with launch or on without a launch, saved true remains checked but disabled after reload and process restart. No approval or dispatch in either disabled mode. Launch group includes thinking/options; Xhigh and disabled 17 retained, Talk disabled.|
+|10|Pass|API-07c/d on from Decisions opens Configuration. Enabled switch alone creates no run, approval, or request; first Codex selection now active. API-06a…d negative and positive delegation and usage controls.|
+|10a|Pass|API-07c/f each runtime on its own pristine root, no pre-made directory, run or request. Codex, Claude SDK, Antigravity and Grok active with synthetic peers. AutoByteus and DeepSeek selections saved with no provider credentials; the availability checks correctly remain separate. IMP-30 proves invalid choices still refused without writing.|
+|11|Pass|API-07d reload then restart without model, still on and asking, then off.|
+|12|Pass|API-08 released vs final re-read on same eight roots, IMP-30 eight effective mode rows. Stored approval display fixed; dispatch eligibility invariant.|
+|13|Pass|API-07b/d English and Simplified Chinese settings and Decisions, current screenshots and IMP-31/32. Texts unchanged in IR-003.|
+
+### Final confidence
+
+|Category|After repository|Final|Basis and residual|
+|---|---:|---:|---|
+|Requirements and AC|80%|98%|Both earlier failures needed a real pristine profile; now proven. AC-8 reserved to Delivery.|
+|Changed boundary|93%|99%|Actual filesystem, renderer, API, save, restore and validation, plus rejection checks. Filesystem faults controlled.|
+|Integration realism|87%|96%|Packaged node, actual discovery processes, peer and message transports, not external inference.|
+|Environment and identity|85%|96%|Matched ARM64 upgrades, clean roots and visible run identity, not other operating systems.|
+|Failure, edge and recovery|95%|96%|Red/green, unavailable launch, stored state and restarts. Fault injection for exceptional storage failures.|
+|User surface|85%|98%|Two locales, live UI control states and reloads, real app settings, onboarding and Talk. Not every viewport.|
+|Durable regressions|95%|96%|Owner cwd, disabled approval and remote non-dispatch pinned. Six-runtime desktop matrix temporary.|
+
+Equal means: 88.6% → **97%** (679/7). Target met; all applicable categories ≥90%. No unresolved critical validation gap. No external inference, signing, release workflows, production node or cross-platform tests performed. No schema, workspace import or pipeline change triggers a fresh clone. Existing settings and conversation data remain usable, no migration or compatibility branch. Status reports the saved value; policy still reads effective mode.
+
+Temporary methods and cleanup: runner-only UL variant removed. Isolated-app list empty, no fixture turns in Codex after API-03. Generated worktree desktop, test devkit, Brief Studio and frontend SDK outputs moved out, original dist restored. No user app/database touched. Evidence committed here; diagnostic scratch no longer required.
+
+**Latest authoritative result: API-REV-002 Pass, 97%.** Both F-874-01 and F-874-02 resolved; no new finding. Four durable paths as listed above; 1d361b36d5 further strengthens RC-39. Test review: **Not Required — direct low-risk route** (Small, Low). Proceed to Delivery; no merge or release done by API/E2E.
