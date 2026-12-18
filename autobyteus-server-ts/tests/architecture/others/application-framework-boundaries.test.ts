@@ -2851,7 +2851,7 @@ describe("application framework architecture boundaries", () => {
     expect(factory).not.toMatch(/RootTeamRun|AgentOrgRun|ExecutionTreeStore|RunManager\.getInstance|registerRoot/);
   }, 15_000);
 
-  it("autobyteus-80: only application-platform/execution calls the owner's Stop; the run services route every other Stop", () => {
+  it("autobyteus-80: only application-platform/execution and the Model Router call the owner's Stop; the run services route every other Stop", () => {
     const serverSourceRoot = join(REPOSITORY_ROOT, "autobyteus-server-ts/src");
     const owners = new Set([
       "autobyteus-server-ts/src/agent-execution/services/agent-run-service.ts",
@@ -2862,8 +2862,12 @@ describe("application framework architecture boundaries", () => {
       .filter((file) => !owners.has(file))
       .filter((file) => /\.terminate(?:AgentRun|TeamRun)AsOwner\(/.test(readFileSync(join(REPOSITORY_ROOT, file), "utf8")));
     expect(callers.length).toBeGreaterThan(0);
+    const routerCallers = new Set([
+      "autobyteus-server-ts/src/model-routing/services/model-router-agent.ts",
+      "autobyteus-server-ts/src/compositions/model-routing-composition.ts",
+    ]);
     for (const caller of callers) {
-      expect(caller.startsWith("autobyteus-server-ts/src/application-platform/execution/"), caller).toBe(true);
+      expect(routerCallers.has(caller) || caller.startsWith("autobyteus-server-ts/src/application-platform/execution/"), caller).toBe(true);
     }
     // Inside the run services, the routed Stop ends in the owner's one for a run that is not a peer's or an app's.
     for (const owner of owners) {
