@@ -1,0 +1,33 @@
+IMP-10 | 2026-12-18 | 7f8b41480b | macOS arm64 Node 22.23.1 pnpm 10.28.2 | synthetic data
+cd autobyteus-server-ts && env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" USER="$USER" LANG=en_US.UTF-8 CI=true npm_config_workspace_concurrency=1 nice -n 16 node --input-type=module <<'JS'
+import ts from "typescript";
+import fs from "node:fs";
+import path from "node:path";
+const start="../test-support/conversation-order";
+const queue=fs.readdirSync(start).filter(n=>n.endsWith(".ts")).map(n=>[path.resolve(start,n)]);
+const seen=new Set();
+for (const chain of queue) {
+ const file=chain.at(-1);
+ if(seen.has(file)) continue;
+ seen.add(file);
+ if(/(model-routing-composition|model-router-agent|standalone-in-place-runtime-switch|runtime-selection-rule)\.ts$/.test(file))console.log('Reached:', chain.map(n=>path.basename(n)).join(' -> '));
+ const unit=ts.createSourceFile(file,fs.readFileSync(file,"utf8"),ts.ScriptTarget.Latest);
+ const follow=(node)=>{
+   const spec=node.moduleSpecifier ?? (ts.isCallExpression(node)&&node.expression.kind===ts.SyntaxKind.ImportKeyword?node.arguments[0]:null);
+   if(spec && ts.isStringLiteral(spec) && !node.isTypeOnly && !node.importClause?.isTypeOnly && spec.text.startsWith(".")){
+     const id=path.resolve(path.dirname(file),spec.text.replace(/\.js$/,""));
+     const dep=[id+".ts",id+"/index.ts",id].find(f=>f.endsWith(".ts")&&fs.existsSync(f));
+     if(dep) queue.push([...chain,dep]);
+   }
+   ts.forEachChild(node,follow);
+ };
+ follow(unit)
+}
+console.log("Visited relative runtime dependencies, excluding type-only imports:",seen.size);
+JS
+
+Excerpt; full output locally: /tmp/874imp-trace
+
+Reached: history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-team-run-manager.ts -> root-team-run.ts -> team-member-runtime-switch-committer.ts -> runtime-selection-rule.ts
+Reached: history-frames-writers.integration.test.ts -> file-change-event-processor.ts -> file-change-payload-builder.ts -> workspace-manager.ts -> workspace-removal-guard.ts -> agent-team-run-manager.ts -> root-team-run.ts -> team-member-runtime-switch.ts -> standalone-in-place-runtime-switch.ts
+Visited relative runtime dependencies, excluding type-only imports: 741
