@@ -39,6 +39,9 @@ application launches, restores and the router's own run keep their own rules.
   (Settings → Model Routing → Configuration, the standard launch selector). An unreadable switch counts as unset.
 - Turn on the switch first. If no model is configured (`ROUTER_NOT_SET`), Configuration opens and asks for one.
   Routing stays inactive until it is chosen. Switching off (`OFF`) keeps the saved model but disables its controls.
+- The page shows the **saved** Auto-approve choice even when the control is disabled. Neither `OFF` nor
+  `ROUTER_NOT_SET` permits a router request or automatic approval. Dispatch uses the effective mode, not the
+  saved checkbox value. Saving the first model prepares the workspace for validation but does not start a run.
 - Effectively off = everything as before autobyteus-646: no usage-limit event, no exhaustion memory, no automatic
   switch, no routing checks at a start. Explicit choices still have their own live checks.
 
