@@ -1,0 +1,524 @@
+{
+  "verifiedAt": "2026-12-18T10:54:19+00:00",
+  "latestStable": "v1.5.19",
+  "runs": [
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50268176379,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.2",
+      "headSha": "84956db1298a24ed1e60ea487146ec0e62cc8645",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50268176379",
+      "workflowName": "Android APK Release",
+      "jobs": [
+        {
+          "name": "Resolve Android Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:38:52Z",
+          "completedAt": "2026-12-18T09:40:15Z",
+          "databaseId": 155043438969,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Android APK",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:40:21Z",
+          "completedAt": "2026-12-18T09:44:53Z",
+          "databaseId": 155044199659,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Publish Android APK To GitHub Release",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:45:00Z",
+          "completedAt": "2026-12-18T09:46:37Z",
+          "databaseId": 155046737149,
+          "verifiedSteps": []
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50268176453,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.2",
+      "headSha": "84956db1298a24ed1e60ea487146ec0e62cc8645",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50268176453",
+      "workflowName": "Server Docker Release",
+      "jobs": [
+        {
+          "name": "Resolve Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:38:56Z",
+          "completedAt": "2026-12-18T09:38:59Z",
+          "databaseId": 155043439111,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Server Image (linux/arm64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:39:04Z",
+          "completedAt": "2026-12-18T09:46:20Z",
+          "databaseId": 155043517863,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Server Image (linux/amd64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:39:06Z",
+          "completedAt": "2026-12-18T09:46:56Z",
+          "databaseId": 155043517878,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Publish Server Image",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:47:01Z",
+          "completedAt": "2026-12-18T09:47:32Z",
+          "databaseId": 155047878986,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Publish Server Package (linux/arm64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:47:38Z",
+          "completedAt": "2026-12-18T09:49:27Z",
+          "databaseId": 155048212562,
+          "verifiedSteps": [
+            "Archive, describe and sign the server package"
+          ]
+        },
+        {
+          "name": "Publish Server Package (linux/amd64)",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:47:39Z",
+          "completedAt": "2026-12-18T09:49:16Z",
+          "databaseId": 155048212588,
+          "verifiedSteps": [
+            "Archive, describe and sign the server package"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 1,
+      "conclusion": "success",
+      "databaseId": 50268176464,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.2",
+      "headSha": "84956db1298a24ed1e60ea487146ec0e62cc8645",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50268176464",
+      "workflowName": "Desktop Release",
+      "jobs": [
+        {
+          "name": "Resolve Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:38:56Z",
+          "completedAt": "2026-12-18T09:40:17Z",
+          "databaseId": 155043439385,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Linux x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:40:25Z",
+          "completedAt": "2026-12-18T09:50:24Z",
+          "databaseId": 155044226190,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build macOS ARM64",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:45:20Z",
+          "completedAt": "2026-12-18T10:10:20Z",
+          "databaseId": 155044226273,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build and verify Windows Linux archive",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:40:35Z",
+          "completedAt": "2026-12-18T09:51:20Z",
+          "databaseId": 155044226289,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build macOS Intel x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:45:21Z",
+          "completedAt": "2026-12-18T10:14:54Z",
+          "databaseId": 155044226295,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Linux ARM64",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:40:22Z",
+          "completedAt": "2026-12-18T09:49:01Z",
+          "databaseId": 155044226304,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Build Windows x64",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:40:20Z",
+          "completedAt": "2026-12-18T09:52:14Z",
+          "databaseId": 155044226305,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Sign authenticated Linux desktop releases",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:50:44Z",
+          "completedAt": "2026-12-18T09:53:41Z",
+          "databaseId": 155049778982,
+          "verifiedSteps": [
+            "Sign final AppImages and verify metadata against the embedded public anchor"
+          ]
+        },
+        {
+          "name": "Publish GitHub Release",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T10:15:12Z",
+          "completedAt": "2026-12-18T10:19:15Z",
+          "databaseId": 155063361248,
+          "verifiedSteps": [
+            "Wait for the server packages",
+            "Publish the desktop updater files"
+          ]
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "conclusion": "success",
+      "databaseId": 50268176400,
+      "event": "push",
+      "headBranch": "v1.5.20-beta.2",
+      "headSha": "84956db1298a24ed1e60ea487146ec0e62cc8645",
+      "status": "completed",
+      "url": "https://github.com/AutoByteus/autobyteus-workspace/actions/runs/50268176400",
+      "workflowName": "iOS App Store Connect Release",
+      "jobs": [
+        {
+          "name": "Build And Test iOS App",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T10:09:02Z",
+          "completedAt": "2026-12-18T10:41:27Z",
+          "databaseId": 155060050287,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Resolve iOS Release Metadata",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T09:38:56Z",
+          "completedAt": "2026-12-18T09:40:31Z",
+          "databaseId": 155060051702,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Validate iOS Publish Secrets",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T10:41:34Z",
+          "completedAt": "2026-12-18T10:42:58Z",
+          "databaseId": 155077936536,
+          "verifiedSteps": []
+        },
+        {
+          "name": "Archive And Upload To App Store Connect",
+          "conclusion": "success",
+          "startedAt": "2026-12-18T10:43:04Z",
+          "completedAt": "2026-12-18T10:53:29Z",
+          "databaseId": 155078757849,
+          "verifiedSteps": [
+            "Decode, verify, and install App Store provisioning profiles",
+            "Upload IPA to App Store Connect/TestFlight"
+          ]
+        }
+      ]
+    }
+  ],
+  "release": {
+    "assets": [
+      {
+        "name": "AutoByteus_personal_android-1.5.20-beta.2-release.apk",
+        "size": 4678876,
+        "createdAt": "2026-12-18T09:46:33Z",
+        "digest": "sha256:f1438bfdaff606e6206a74c523c13014c80ef317da4b09d04e83f418aab2c8a2",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_android-1.5.20-beta.2-release.apk.sha256",
+        "size": 120,
+        "createdAt": "2026-12-18T09:46:33Z",
+        "digest": "sha256:dd8ec76c97cb0129ef80b2966ef1e183ee32a9059ca5011034a4597896ffc4c9",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.20-beta.2-linux-x64.tar.gz",
+        "size": 153601237,
+        "createdAt": "2026-12-18T09:49:02Z",
+        "digest": "sha256:ea52022950a8b2e8a036daf8aea5f555c6ccaa8bc0e5e2bf1f0369dc796c7335",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.20-beta.2-linux-x64.json",
+        "size": 4110,
+        "createdAt": "2026-12-18T09:49:10Z",
+        "digest": "sha256:25fda83a4d02b77035182f98974fb89b2123f44ba07fbf1661f287c65f82f4f7",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.20-beta.2-linux-x64.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-18T09:49:11Z",
+        "digest": "sha256:38301fb35707382cbd4bbdded8ae57d396aef917efd3fdeec20a842d9d609b28",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.20-beta.2-linux-arm64.tar.gz",
+        "size": 152789416,
+        "createdAt": "2026-12-18T09:49:14Z",
+        "digest": "sha256:a942aeb92755939d440a00150d412389f3482b49613a06baf493b3329b561956",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.20-beta.2-linux-arm64.json",
+        "size": 4114,
+        "createdAt": "2026-12-18T09:49:21Z",
+        "digest": "sha256:945b0ae8833d90f5de49bb69f09d4caaca5f186117f13c5e376d5161220f3c8d",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-server-1.5.20-beta.2-linux-arm64.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-18T09:49:23Z",
+        "digest": "sha256:08fdb3dcfaac6d26691498fb5e20e4a29d35599d9667336d77307dc0322feeee",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.20-beta.2-x64.json",
+        "size": 573,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:50fe66a794d77eb6717a729060570896bfee1220160cd9aed766949cb8030ba5",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.20-beta.2-x64.tar.gz.001",
+        "size": 1900000000,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:af87c9f79ef230bd77ef50dac12fd5e9978d32e9bfeb9f48cdaf01846bd6cd0b",
+        "state": "uploaded"
+      },
+      {
+        "name": "autobyteus-wsl-1.5.20-beta.2-x64.tar.gz.002",
+        "size": 904199614,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:bd18a94e63c177efcf2b4119f5e8816b11bdbee896cb0578e9c2eba04eba4242",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.20-beta.2.AppImage",
+        "size": 354537354,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:63381719117b9029e55b71f23f2ddd4fc589b42c736d39dc5ec0307bba699d52",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.20-beta.2.AppImage.release.json",
+        "size": 253,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:52dde044b5925f90ed338ac0faf214011fe4897b6f2222f613f0638826dbf7ec",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-arm64-1.5.20-beta.2.AppImage.release.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:f354f2e2e77aab486a5341be37f87ac6378e40235019901b8173416033f1ad8f",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.20-beta.2.AppImage",
+        "size": 363848655,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:870730bdff8196997bed67f5f407b21f73a8a6a8e1535245e67420072cdf9cb0",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.20-beta.2.AppImage.release.json",
+        "size": 251,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:a991e266b5c04c42e2172478ddcb8a36514b0288d848c815ec28a6397dbf3ace",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_linux-x64-1.5.20-beta.2.AppImage.release.json.sig",
+        "size": 88,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:a6739883c78f0a57090d7543b40d4bcbacdf0f8a8541cb880b1cb3330c875a16",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.2.dmg",
+        "size": 408431095,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:36d5a30a7afe54b5ffba72a606386dee06dece296da08f8942d382b230da10d5",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.2.dmg.blockmap",
+        "size": 425574,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:ea40dc9fa6a9dcb069407f03fd73879fe8eddef762c4698faec248c2d313a315",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.2.zip",
+        "size": 407035791,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:df5e929ebeb53b1d06f764e1c2dba97e54363adf5b99c96e50eaa57b466ebe29",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-arm64-1.5.20-beta.2.zip.blockmap",
+        "size": 415877,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:64c1b4dbb25a675cf6fc39bd539a3b686b8bfc22b344f8e87ada1137d0ad008d",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.20-beta.2.dmg",
+        "size": 432856461,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:a99f944c6946c5d16a38d7b6c0ae8b6ea9aaf275e4235e94166d9f32b539c8fb",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.20-beta.2.dmg.blockmap",
+        "size": 451779,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:4fb562f8d2389cf99aea7e3e13b8dd3cdc334c6ecb15ba0bbd24c54f22a83679",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.20-beta.2.zip",
+        "size": 430801636,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:ec091dda6c587f026910aa897fa4c9ba8acb773364f24560893103a6e98f6f9f",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_macos-x64-1.5.20-beta.2.zip.blockmap",
+        "size": 438098,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:2aa2cd5673cf15b9d895d259766f91e124e0c0616cff9ec66ff6b3080276d16a",
+        "state": "uploaded"
+      },
+      {
+        "name": "AutoByteus_personal_windows-1.5.20-beta.2.exe",
+        "size": 144294832,
+        "createdAt": "2026-12-18T10:16:55Z",
+        "digest": "sha256:f0971f28f8a711f6cbf60f86f511c6462287ea0a8452cef8cb1c247ad8532efb",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 438,
+        "createdAt": "2026-12-18T10:19:13Z",
+        "digest": "sha256:5c96a7f4437c41e4be88f5a2c4ceb886b3c9c4eb3684d224d2638b8e5a21c490",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-linux.yml",
+        "size": 434,
+        "createdAt": "2026-12-18T10:19:13Z",
+        "digest": "sha256:8f07bf3a946a72feb4223bca6822e31abff37a5de731a0e875fe325f1f827662",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest-mac.yml",
+        "size": 939,
+        "createdAt": "2026-12-18T10:19:13Z",
+        "digest": "sha256:6190b7a189f149da02effb6ffe105e9dcd249a99dbfbf46a4bdf76e3bb08c895",
+        "state": "uploaded"
+      },
+      {
+        "name": "latest.yml",
+        "size": 375,
+        "createdAt": "2026-12-18T10:19:13Z",
+        "digest": "sha256:c36015b2b135fde03b49babe0a469b91c83f653e0a71ead48dff5d2c6c92286b",
+        "state": "uploaded"
+      }
+    ],
+    "body": "**Full Changelog**: https://github.com/AutoByteus/autobyteus-workspace/compare/v1.5.20-beta.1...v1.5.20-beta.2\n\n**Full Changelog**: https://github.com/AutoByteus/autobyteus-workspace/compare/v1.5.20-beta.1...v1.5.20-beta.2",
+    "isDraft": false,
+    "isPrerelease": true,
+    "name": "v1.5.20-beta.2",
+    "publishedAt": "2026-12-18T09:46:29Z",
+    "tagName": "v1.5.20-beta.2",
+    "url": "https://github.com/AutoByteus/autobyteus-workspace/releases/tag/v1.5.20-beta.2"
+  },
+  "apkSha256Verified": "f1438bfdaff606e6206a74c523c13014c80ef317da4b09d04e83f418aab2c8a2",
+  "dockerHub": {
+    "repository": "autobyteus/autobyteus-server",
+    "before": {
+      "latest": {
+        "digest": "sha256:7de11fb700f2dc41238e68a450e29c45fccf93a2ed5205d7e1192fb9b3b83803",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "beta": {
+        "digest": "sha256:d6f72a889968fe988b65b9233e195f0944cf14cce49aa452468f572255424ab9",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.20-beta.1": {
+        "digest": "sha256:d6f72a889968fe988b65b9233e195f0944cf14cce49aa452468f572255424ab9",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      }
+    },
+    "after": {
+      "latest": {
+        "digest": "sha256:7de11fb700f2dc41238e68a450e29c45fccf93a2ed5205d7e1192fb9b3b83803",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "beta": {
+        "digest": "sha256:ace85991cbc55f633b39da5717335105c6652b3132bb6cdbfa7a1ba4b5b08573",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.20-beta.2": {
+        "digest": "sha256:ace85991cbc55f633b39da5717335105c6652b3132bb6cdbfa7a1ba4b5b08573",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      },
+      "1.5.20-beta.1": {
+        "digest": "sha256:d6f72a889968fe988b65b9233e195f0944cf14cce49aa452468f572255424ab9",
+        "linux": [
+          "amd64",
+          "arm64"
+        ]
+      }
+    }
+  }
+}

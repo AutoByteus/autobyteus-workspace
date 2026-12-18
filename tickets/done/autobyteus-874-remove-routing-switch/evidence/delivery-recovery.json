@@ -1,0 +1,15 @@
+{
+  "50268176400/1": [
+    {
+      "name": "Build And Test iOS App",
+      "id": 155044353509,
+      "end": "2026-12-18T10:05:15Z",
+      "step": [
+        "Generate, build, and run implementation checks"
+      ],
+      "error": [
+        "2026-12-18T10:04:27.5967750Z \txctest (14609) encountered an error (The test runner hung before establishing connection.)"
+      ]
+    }
+  ]
+}
