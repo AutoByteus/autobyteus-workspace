@@ -11,7 +11,7 @@ export type ModelRouterLaunch = Readonly<{
 export type ModelRoutingStatus = Readonly<{
   /** Effectively on: the switch is on and the router's runtime and model are set (autobyteus-771). */
   enabled: boolean
-  /** A root-held run switches to the router's proposal by itself at a usage limit; false while effectively off. */
+  /** The saved setting; it applies only while `enabled`. */
   autoApprove: boolean
   timeLimitMinutes: number
   routerLaunch: ModelRouterLaunch | null

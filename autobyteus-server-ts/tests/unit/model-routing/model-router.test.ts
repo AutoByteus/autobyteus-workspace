@@ -5,6 +5,7 @@ import { inputRowEvents } from "../../../src/agent-execution/input/agent-run-inp
 import type { AgentRunInputLifecycleObserver } from "../../../src/agent-execution/input/agent-run-input-contract.js";
 import { MODEL_ROUTER_REQUEST_SENDER_ID } from "../../../src/agent-execution/domain/system-task-notification-senders.js";
 import type { RouterRequestRecord } from "../../../src/model-routing/domain/router-request.js";
+import { readRoutingState, usageLimitAction } from "../../../src/model-routing/model-routing-settings.js";
 import { ModelRouter } from "../../../src/model-routing/services/model-router.js";
 import type { ModelRouterAgent } from "../../../src/model-routing/services/model-router-agent.js";
 import { ModelRoutingSessions } from "../../../src/model-routing/services/model-routing-sessions.js";
@@ -84,6 +85,18 @@ describe("ModelRouter (DS-003)", () => {
     await expect(router.openDelegation()).resolves.toBeNull();
     expect(read).not.toHaveBeenCalled();
     await expect(router.status()).resolves.toMatchObject({ enabled: false, active: false, reasonCode: "OFF" });
+  });
+
+  it.each(["OFF", "ROUTER_NOT_SET"])("AC-9a: %s shows saved auto-approve without allowing routing", async reasonCode => {
+    if (reasonCode === "OFF") turnOn();
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_ENABLED", String(reasonCode !== "OFF"));
+    vi.stubEnv("AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE", "true");
+    const { router } = setup();
+    await expect(router.status()).resolves.toMatchObject({ enabled: false, active: false, autoApprove: true, reasonCode });
+    const mode = readRoutingState();
+    expect(mode).toEqual({ enabled: false, autoApprove: false, reason: reasonCode });
+    expect(usageLimitAction(mode, false)).toBe("off");
+    await expect(router.openDelegation()).resolves.toBeNull();
   });
 
   it("supplement § 4: on but not set, signed out, not offered or blocked: not active, with the reason code and text", async () => {
@@ -397,7 +410,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       let current: ReturnType<typeof makeRun> | null = null;
       const agentRuns = {
         createAgentRun: vi.fn(async () => { current = makeRun("router_run_1"); return { runId: "router_run_1" }; }),
-        terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(),
+        terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(), getRunMetadata: vi.fn(),
         getAgentRun: vi.fn(() => (current && current.isActive() ? current : null) as never),
         resolveCommandReadyAgentRun: vi.fn(async () => {
           if (!current!.isActive()) {

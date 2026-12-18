@@ -252,7 +252,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   }, 120_000);
 
   it("MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)", async () => {
-    expect(await status(), "not configured").toMatchObject({ enabled: false, autoApprove: false, active: false, reasonCode: "ROUTER_NOT_SET" });
+    expect(await status(), "fresh node").toMatchObject({ enabled: false, autoApprove: false, active: false, reasonCode: "OFF", agentRunId: null });
     const manager = await delegator();
     const { result } = await manager.calls(delegate(`/${segment(names.team!)}`, "Feature off. Reply OK."));
     expect(result, JSON.stringify(result)).toMatchObject({ delegated: true, target_kind: "team" });
@@ -261,6 +261,19 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     expect(await records(), "no request record while off").toEqual([]);
     expect(await grokSessions(), "nobody started on Grok").toEqual([]);
     evidence["MR-01"] = { result };
+  }, 120_000);
+
+  it("MR-01b enabled switch without a model: delegation still bypasses the router (874 AC-10)", async () => {
+    await setEnabled(true);
+    const unconfigured = { enabled: false, active: false, reasonCode: "ROUTER_NOT_SET", agentRunId: null };
+    expect(await status()).toMatchObject(unconfigured);
+    const manager = await delegator();
+    const { result } = await manager.calls(delegate(`/${segment(names.solo!)}`, "No router model yet. Reply OK."));
+    expect(result.delegated).toBe(true);
+    expect(notesOf(result)).toEqual([]);
+    expect(await routerRequests()).toEqual([]);
+    expect(await records()).toEqual([]);
+    expect(await status()).toMatchObject(unconfigured);
   }, 120_000);
 
   it("MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)", async () => {
@@ -408,13 +421,15 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   }, 120_000);
 
   it("MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; \"Talk to the router\" opens its run either way (AC-008)", async () => {
-    // MR-06 changed the launch twice before restoration. Its replacement starts fresh.
+    // 874: returning to the earlier launch before activation must preserve an existing conversation.
+    const prior = (await status()).agentRunId;
     await setRouter(AGY, MODEL);
     await setPlan({ mode: "valid", runtime: AGY, model: MODEL, reason: "Current launch." });
     const manager = await delegator();
     const routed = await manager.calls(delegate(`/${segment(names.solo!)}`, "Route on the current launch. Reply OK."));
     expect(notesOf(routed.result).join(" ")).toContain("chosen by the Model Router: Current launch.");
     const routerRunId = (await graphql(`mutation{openModelRouterAgent}`)).openModelRouterAgent as string;
+    if (prior) expect(routerRunId).toBe(prior);
     expect(routerRunId).toBe((await records())[0]!.routerRunId);
     expect(routerRunId).toBeTruthy();
     const listed = async () => ({
@@ -490,10 +505,13 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
       expect(observed.at(-1)!.status.lastFailedRequest).toBeNull();
       observed.push(await route(`After ${mode}, 2`));
     }
-    // A second change before restoration gives the router a new run.
+    // A second edit before restoration must not orphan the earlier conversation.
+    const beforeEdits = (await status()).agentRunId;
+    expect(beforeEdits).toBeTruthy();
     await setRouter(AGY, "mr-blocked-model");
     await setRouter(AGY, MODEL);
     observed.push(await route("After a new router launch"));
+    expect((await records())[0]!.routerRunId).toBe(beforeEdits);
     evidence["MR-09"] = observed;
     console.log(`MR-09 ${JSON.stringify(observed)}`);
     for (const entry of observed) expect(entry.elapsedMs, `${entry.label}: within the 50 s bound`).toBeLessThan(50_000);

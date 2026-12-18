@@ -32,12 +32,16 @@ application launches, restores and the router's own run keep their own rules.
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| **Model Routing** (`AUTOBYTEUS_MODEL_ROUTING_ENABLED`) | on / off | **on** (absent = on; a stored `false` = off) |
+| **Model Routing** (`AUTOBYTEUS_MODEL_ROUTING_ENABLED`) | on / off | **off** unless a router is already configured; an explicit choice always wins |
 | **Auto-approve** (`AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`) | on / off, only meaningful while Model Routing is on | **off** |
 
 - **Model Routing is effectively on** only when the setting is on **and** the router's runtime and model are configured
-  (Settings → Model Routing → Configuration, the standard launch selector). Not configured = effectively off: the page
-  shows the switch off and disabled with "Choose the Model Router's runtime and model first".
+  (Settings → Model Routing → Configuration, the standard launch selector). An unreadable switch counts as unset.
+- Turn on the switch first. If no model is configured (`ROUTER_NOT_SET`), Configuration opens and asks for one.
+  Routing stays inactive until it is chosen. Switching off (`OFF`) keeps the saved model but disables its controls.
+- The page shows the **saved** Auto-approve choice even when the control is disabled. Neither `OFF` nor
+  `ROUTER_NOT_SET` permits a router request or automatic approval. Dispatch uses the effective mode, not the
+  saved checkbox value. Saving the first model prepares the workspace for validation but does not start a run.
 - Effectively off = everything as before autobyteus-646: no usage-limit event, no exhaustion memory, no automatic
   switch, no routing checks at a start. Explicit choices still have their own live checks.
 
@@ -108,7 +112,10 @@ reopen the picker later for its answer. The person always decides in an applicat
 
 ## 6. The Model Router's interface
 
-- One long-lived run of the built-in, internal Model Router agent per node. A launch change cancels open requests, stops that run and switches it in place at save time. If the switch cannot be committed, the owner creates a replacement. Normally the same run resumes on the next request; it handles **one runtime request at a time**;
+- One long-lived run of the built-in, internal Model Router agent per node. A launch change cancels open requests, stops that run and switches it in place at save time. Further changes before the next message edit the pending switch. The last choice applies to the same conversation, even when the person switches back.
+  The owner replaces a recorded run only if it is missing, archived, never started, or cannot be restored. It logs the old run ID and the reason.
+  A failed change or a previous session still shutting down keeps the run for a retry on the next request.
+  The router handles **one runtime request at a time**;
   a request is sent only when the router is idle; **a request has the time limit set in Settings → Model Routing** (default 10 minutes, 1–30; the founder, 2026-12-15:
   "make it longer … and make the time able to be configured"), including its wait; at a usage limit the clock starts at
   the failure's time (the answer is due 5 s before the limit, the card asks until it; a change of the setting applies to

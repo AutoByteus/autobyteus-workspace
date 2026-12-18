@@ -1,0 +1,33 @@
+API-04 2026-12-18 macOS ARM64, f639ef1f22 env -i as in API-01-stored.log; no build input trigger.
+pnpm check:test-catalog
+
+> autobyteus-workspace@ check:test-catalog /Users/normy/autobyteus_org/autobyteus-worktrees/autobyteus-874-remove-routing-switch
+> node scripts/test-catalog/check.mjs
+
+check:test-catalog: 3659 test files in 65 groups, 718 folder lines; OK
+python3 scripts/check_licensing.py
+Licensing is consistent.
+Tracked files scanned: 10033
+python3 scripts/check_repository_artifact_hygiene.py
+Repository artifact hygiene check passed.
+Tracked files scanned: 126166
+Path-length threshold: 200
+Longest tracked path: 200 chars: tickets/done/context-compaction-simplification-analysis/implementation-evidence/ir-004/sr031-continuation/contract-baseline/autobyteus-agent-presentation-contracts/dist/token-usage-presentation-dto.js
+bash scripts/check_secrets.sh cb2d159339..HEAD
+secret gate: scanning 4 commit(s) in cb2d159339..HEAD
+secret gate: PASS (no secrets found)
+pnpm check:module-cycles --ticket
+scope:     ticket (evidence before integration only)
+target:    origin/personal = cb2d159339b7d9bb0aaa107f2dcdaa02c54eda35
+base:      cb2d159339b7d9bb0aaa107f2dcdaa02c54eda35
+candidate: f639ef1f22a3de9461ac8b1e27707c72b548e8af (HEAD)
+review: cyclic groups new, enlarged, merged, or with a new internal edge (membership, not size) (2)
+    new edge inside the group: model-routing/services -> agent-execution  T/V/D 0/1/0  autobyteus-server-ts/src/model-routing/services/model-router-agent.ts:4 -> autobyteus-server-ts/src/agent-execution/errors.ts (V)
+    new edge inside the group: model-routing/services -> agent-execution  T/V/D 0/1/0  autobyteus-server-ts/src/model-routing/services/model-router-agent.ts:4 -> autobyteus-server-ts/src/agent-execution/errors.ts (V)
+result: no new reciprocal folder pair (exit 0)
+review: 2 finding(s) above need a recorded disposition; they do not change the exit status
+pnpm -C autobyteus-server-ts typecheck
+[typecheck] server src (tsconfig.build.json): 0 errors, exit 0, 12.1s
+[typecheck] server tests (tsconfig.tests.json): 848 errors, exit 2, 37.1s
+[typecheck] production errors: 0; test-file errors: 848 in 275 files (baseline 848 in 275 files)
+[typecheck] PASS

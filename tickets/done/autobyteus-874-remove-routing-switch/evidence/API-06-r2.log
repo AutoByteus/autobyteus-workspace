@@ -1,0 +1,36 @@
+API-06 IR-003 2026-12-18 macOS ARM64 68a869dec5 with RC-39 delta (committed as 1d361b36d5); env -i per API-01-stored, prepared Brief Studio as API-06-mode.log. Scripted and test-owned only.
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts --maxWorkers=1 --no-watch -t "RC-(03|39|40) "
+ ✓ tests/e2e/remote-collaboration/remote-delegation-two-server.e2e.test.ts (70 tests | 67 skipped) 22360ms
+     ✓ RC-03 AC-101/102/111, 245 AC-207, 661 NAS-19/NAS-48: the nodes pair in one click (a grant) and each holds the other's public key; bad URLs record nothing; the gateway admits in order; there is no publish API  10172ms
+     ✓ RC-39 autobyteus-32 AC-005: unconfigured or inactive router: missing defaults wait at cards, with beta’s reason  3249ms
+     ✓ RC-40 autobyteus-32 AC-005/REQ-009/REQ-012: with Model Routing on, beta's Model Router chooses for the agent and the Team member no default covers; the launches come back to alpha (result notes, the link); only beta records the two requests  3013ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 67 skipped (70)
+   Start at  10:25:18
+   Duration  23.38s (transform 368ms, setup 119ms, import 434ms, tests 22.36s, environment 0ms)
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --maxWorkers=1 --no-watch -t "MR-0(1b?|2) "
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (11 tests | 8 skipped) 8643ms
+     ✓ MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)  890ms
+     ✓ MR-01b enabled switch without a model: delegation still bypasses the router (874 AC-10)  623ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  5228ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 8 skipped (11)
+   Start at  10:25:42
+   Duration  18.02s (transform 6.73s, setup 110ms, import 8.84s, tests 8.64s, environment 0ms)
+RUN_USAGE_LIMIT_SWITCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --maxWorkers=1 --no-watch -t "UL-(01|03|07) "
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 35 skipped) 12656ms
+     ✓ UL-01 first-turn switch with Model Routing on, configured router blocked: one request for three errors, the history runtime, the marker and continue notice rows, the hand-over in the continue turn, C-2  1809ms
+     ✓ UL-07 Model Routing off (W1): no event, nothing switched or recorded; the run stays on Codex in Error with the runtime's message  4755ms
+     ✓ UL-03 the router answers (W2): the Model Router agent gets the runtime request and answers with propose_runtime_and_model; the switch is the router's  2993ms
+ Test Files  1 passed (1)
+      Tests  3 passed | 35 skipped (38)
+   Start at  10:26:01
+   Duration  13.41s (transform 207ms, setup 111ms, import 211ms, tests 12.66s, environment 0ms)
+UL-07 variant: same temporary copy as API-06-mode.log, but first setModelRoutingAutoApprove(enabled:true); assert autoApprove:true on the explicit enable without a model and before/after the failure, enabled and active false, agentRunId null. As before: history pick only, no request, no handover or switch. Temporary copy removed.
+RUN_USAGE_LIMIT_SWITCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/874-unconfigured.e2e.test.ts --maxWorkers=1 --no-watch -t "UL-07 "
+ ✓ tests/e2e/run-events/874-unconfigured.e2e.test.ts (38 tests | 37 skipped) 7030ms
+     ✓ UL-07 Model Routing off (W1): no event, nothing switched or recorded; the run stays on Codex in Error with the runtime's message  4770ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 37 skipped (38)
+   Start at  10:26:15
+   Duration  7.76s (transform 191ms, setup 104ms, import 198ms, tests 7.03s, environment 0ms)

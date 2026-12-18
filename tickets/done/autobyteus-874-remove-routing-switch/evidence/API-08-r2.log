@@ -1,0 +1,33 @@
+API-08 IR-003 2026-12-18 macOS ARM64 68a869dec5: same eight seed roots, controls and commands as API-08-upgrade.log, pnpm --silent isolated-app start --from-worktree --data-root <seed> and stop <id>; compare against unchanged old beta.1 observations from that file, without rewriting stored settings. Assert active, enabled, launch, minutes unchanged. Approval is a saved preference now (true on all seeds), disabled unless enabled.
+iso-55222-6384 pid 94991 control 55222 server 55223 false-model worktree
+false-model IR-003 {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":"Turn on Model Routing first, then choose the model.","notice":null}
+iso-55222-6384 stopped both ports released
+iso-55289-fe33 pid 95775 control 55289 server 55290 true-none worktree
+true-none IR-003 {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":true,"minutes":17,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+iso-55289-fe33 stopped both ports released
+iso-55349-5e84 pid 96569 control 55349 server 55350 false-none worktree
+false-none IR-003 {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+iso-55349-5e84 stopped both ports released
+iso-55408-ce32 pid 97352 control 55408 server 55409 unset-none worktree
+unset-none IR-003 {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+iso-55408-ce32 stopped both ports released
+iso-55466-f48d pid 97509 control 55466 server 55467 unset-model worktree
+unset-model IR-003 {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+iso-55466-f48d stopped both ports released
+iso-55521-3c67 pid 98348 control 55521 server 55522 true-model worktree
+true-model IR-003 {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+iso-55521-3c67 stopped both ports released
+iso-55576-151a pid 98575 control 55576 server 55577 garbled-none worktree
+garbled-none IR-003 {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+iso-55576-151a stopped both ports released
+iso-55629-a0ea pid 98732 control 55629 server 55630 garbled-model worktree
+garbled-model IR-003 {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+iso-55629-a0ea stopped both ports released
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "list",
+  "result": {
+    "instances": []
+  }
+}

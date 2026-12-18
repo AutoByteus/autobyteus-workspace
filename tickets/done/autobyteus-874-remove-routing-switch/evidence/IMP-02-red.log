@@ -1,0 +1,22 @@
+IMP-02 | 2026-12-18 | cb2d159339 + P-2 regression tests | macOS arm64 Node 22.23.1 pnpm 10.28.2 | synthetic data
+env -i PATH="$PATH" COREPACK_HOME="$HOME/.cache/node/corepack" HOME="$(mktemp -d)" TMPDIR="$TMPDIR" USER="$USER" LANG=en_US.UTF-8 CI=true npm_config_workspace_concurrency=1 nice -n 16 pnpm -C autobyteus-server-ts exec vitest run --no-watch --maxWorkers=1 tests/unit/model-routing/model-router-agent.test.ts -t 'AC-[123]:'
+Excerpt; full output locally: /tmp/874imp-red
+
+× 'AC-1: native Claude → Codex medium → …' before the next request 114ms
+     × 'AC-2: three runtimes' before the next request 108ms
+     × 'AC-2: back to the original session' before the next request 115ms
+     × 'AC-2: back, then clear the settings' before the next request 138ms
+     ✓ 'AC-2: settings only' before the next request 97ms
+     × AC-3: the run was independently changed to 'medium' 108ms
+     × AC-3: the run was independently changed to 'xhigh' 90ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts > one router conversation through launch changes (autobyteus-874) > 'AC-1: native Claude → Codex medium → …' before the next request
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts > one router conversation through launch changes (autobyteus-874) > 'AC-2: three runtimes' before the next request
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts > one router conversation through launch changes (autobyteus-874) > 'AC-2: back to the original session' before the next request
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts > one router conversation through launch changes (autobyteus-874) > 'AC-2: back, then clear the settings' before the next request
+AssertionError: expected 'router_2' to be 'router_1' // Object.is equality
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts > one router conversation through launch changes (autobyteus-874) > AC-3: the run was independently changed to 'medium'
+ FAIL  tests/unit/model-routing/model-router-agent.test.ts > one router conversation through launch changes (autobyteus-874) > AC-3: the run was independently changed to 'xhigh'
+AssertionError: expected 'router_2' to be 'router_1' // Object.is equality
+      Tests  6 failed | 1 passed | 10 skipped (17)
+   Duration  5.12s (transform 2.61s, setup 118ms, import 3.80s, tests 770ms, environment 0ms)

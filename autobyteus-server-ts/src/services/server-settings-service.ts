@@ -233,7 +233,7 @@ export class ServerSettingsService {
 
     this.registerPredefinedSetting(
       MODEL_ROUTING_ENABLED_SETTING_KEY,
-      "Model Routing: the node's Model Router proposes a runtime, model and settings for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Default: on; it does nothing until the router's runtime and model are set. Set on Settings → Model Routing.",
+      "Model Routing: the node's Model Router proposes a runtime, model and settings for delegated agents that have no usable default, and for a run whose runtime reached its usage limit (true/false). Default: off until you turn it on; on where a router model was already chosen. Set on Settings → Model Routing.",
       true,
       { normalizeForPersistence: normalizeModelRoutingEnabledForPersistence },
     );

@@ -16,8 +16,8 @@ import type { ConfiguredAgentExecutionNode } from "./run-execution-tree-shared-r
 
 /**
  * What an in-place switch does when a switch is already pending (autobyteus-844 SR-006): `refuse` (the default, R-12: the
- * main product's failed-turn card and Model Routing), or `re_edit` it through this rule as a Settings save does (an
- * application's own switch, which is offered again before the next message).
+ * main product's failed-turn card and automatic switches), or `re_edit` it as a Settings save does (an application's
+ * own switch or a change to the Model Router's launch before the next message).
  */
 export type PendingSwitchRule = "refuse" | "re_edit";
 

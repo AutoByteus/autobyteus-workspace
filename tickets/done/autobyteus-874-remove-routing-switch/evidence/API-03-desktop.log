@@ -1,0 +1,135 @@
+API-03 2026-12-18 macOS ARM64, f639ef1f22 worktree build, isolated synthetic data. Env as API-01-stored.log, no real vault, no release.
+cd autobyteus-web; ulimit -n 65536; NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 55.9s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.8s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.8s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 28.7s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.1.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.1.zip
+Exit 0.
+
+2026-12-18 macOS ARM64. pnpm --silent isolated-app start --from-worktree --data-root <owned>
+Clean profile above with test bin directory prepended; isolated app only. Fixture setup:
+- External provider inference replaced by a loopback Anthropic SSE handler, test-only dummy credential in the disposable node. No test vault or personal data.
+- CODEX_APP_SERVER_COMMAND targets a private copy of codex-usage-limit-app-server.mjs listing xhigh as well, model gpt-6.3-astra. No CLI credentials.
+- No changes to the product. CDP attached only to this instance's returned controlPort. Actual Settings → Model Routing controls, Talk button, existing run Message textarea and Enter.
+- Compared modelRoutingStatus, listWorkspaceRunHistory with internal agents visible, model-router-agent.json and run_metadata.json after each save and message. Checked agentRunHistoryPage and rendered messages before and after the return. No mock switch, commit, runtime launch or GraphQL fixture.
+- No Codex turns before the medium and xhigh saves completed. Then one xhigh turn; off and on; second xhigh turn. After return save, before next message: pnpm --silent isolated-app restart <instanceId>.
+instance {"instanceId":"iso-62450-cd25","pid":11990,"controlPort":62450,"serverPort":62451,"usesOwnedRoot":true,"editTestVault":false}
+restart {"instanceId":"iso-62450-cd25","pid":20100,"controlPort":62450,"serverPort":62451,"usesOwnedRoot":true,"editTestVault":false}
+choose {"label":"claude-sonnet-5-5\nAutoByteus","launch":{"runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"run":null}
+Talk {"id":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","text":"Remember Saffron-874 for my newsletter.","reply":"Orchard reply seed","oldMessagesVisibleAndStored":[]}
+activated {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"pendingFrom":null}
+choose {"label":"GPT E2E (default reasoning: medium)\nCodex App Server","launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"run":"model_router_13e04e0e8c344d24aaf8b1c098e1f744"}
+medium {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"pendingFrom":"claude-sonnet-5-5"}
+xhigh {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"pendingFrom":"claude-sonnet-5-5"}
+Talk {"id":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","text":"Use Azure-874 on the saved setting.","reply":"CODEX_OK","oldMessagesVisibleAndStored":["Remember Saffron-874 for my newsletter.","Orchard reply seed"]}
+activated {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"pendingFrom":null}
+Codex {"turnId":"fake-thread-17644-1-turn-17644-1","model":"gpt-6.3-astra","effort":"xhigh","handOver":true}
+enabled false {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":false,"active":false,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"pendingFrom":null}
+enabled true {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"pendingFrom":null}
+Talk {"id":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","text":"Verify Jade-874 after enabling.","reply":"CODEX_OK","oldMessagesVisibleAndStored":["Remember Saffron-874 for my newsletter.","Use Azure-874 on the saved setting."]}
+activated {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"pendingFrom":null}
+after toggle {"model":"gpt-6.3-astra","effort":"xhigh","turnId":"fake-thread-17644-1-turn-17644-2"}
+choose {"label":"claude-sonnet-5-5\nAutoByteus","launch":{"runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"run":"model_router_13e04e0e8c344d24aaf8b1c098e1f744"}
+return save {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"pendingFrom":"gpt-6.3-astra"}
+restart {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"pendingFrom":"gpt-6.3-astra"}
+Talk {"id":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","text":"Check Lemon-874 on return.","reply":"Orchard reply return","oldMessagesVisibleAndStored":["Remember Saffron-874 for my newsletter.","Orchard reply seed","Use Azure-874 on the saved setting.","CODEX_OK"]}
+activated {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"pendingFrom":null}
+choose {"label":"GPT E2E (default reasoning: medium)\nCodex App Server","launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"run":"model_router_13e04e0e8c344d24aaf8b1c098e1f744"}
+medium {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"pendingFrom":"claude-sonnet-5-5"}
+Talk {"id":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","text":"Check Indigo-874 after reactivation.","reply":"CODEX_OK","oldMessagesVisibleAndStored":["Remember Saffron-874 for my newsletter.","Use Azure-874 on the saved setting.","Check Lemon-874 on return."]}
+activated {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"pendingFrom":null}
+fourth {"model":"gpt-6.3-astra","effort":"medium","turnId":"fake-thread-20526-1-turn-20526-1"}
+final list {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"pendingFrom":null}
+Native request receipts (loopback):
+{"at":1797582337218,"reqPath":"/v1/messages","model":"claude-sonnet-5-5","effort":"high","label":"seed","stream":true}
+{"at":1797582386681,"reqPath":"/v1/messages","model":"claude-sonnet-5-5","effort":"high","label":"return","stream":true}
+Codex request receipts:
+{"turnId":"fake-thread-17644-1-turn-17644-1","model":"gpt-6.3-astra","effort":"xhigh","marker":"Azure-874"}
+{"turnId":"fake-thread-17644-1-turn-17644-2","model":"gpt-6.3-astra","effort":"xhigh","marker":"Jade-874"}
+{"turnId":"fake-thread-20526-1-turn-20526-1","model":"gpt-6.3-astra","effort":"medium","marker":"Indigo-874"}
+final list {"listed":["model_router_13e04e0e8c344d24aaf8b1c098e1f744"],"enabled":true,"active":true,"saved":{"runId":"model_router_13e04e0e8c344d24aaf8b1c098e1f744","runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"pendingFrom":null}
+Final desktop DOM, five turns in order (also checked agentRunHistoryPage on this run)
+Chat
+Agents
+Agent Teams
+Agent Orgs
+Projects
+Applications
+Skills
+Memory
+Nodes
+Integrations
+Workspaces
+autobyteus-model-router
+MR
+Model Router
+(1)
+Remember Saffron-874 for my newsletter.
+now
+Settings
+1 update
+MR
+Remember Saffron-874 for my newsletter.
+Idle
+You
+Remember Saffron-874 for my newsletter.
+MR
+Model Router
+
+Orchard reply seed 1
+
+Agent runtime changed
+
+Agent runtime changed from AutoByteus (claude-sonnet-5-5) to Codex App Server (gpt-6.3-astra).
+
+You
+Use Azure-874 on the saved setting.
+Show the full message
+MR
+Model Router
+
+CODEX_OK fake-thread-17644-1-turn-17644-1
+
+You
+Verify Jade-874 after enabling.
+MR
+Model Router
+
+CODEX_OK fake-thread-17644-1-turn-17644-2
+
+Agent runtime changed
+
+Agent runtime changed from Codex App Server (gpt-6.3-astra) to AutoByteus (claude-sonnet-5-5).
+
+You
+Check Lemon-874 on return.
+Show the full message
+MR
+Model Router
+
+Orchard reply return 2
+
+Agent runtime changed
+
+Agent runtime changed from AutoByteus (claude-sonnet-5-5) to Codex App Server (gpt-6.3-astra).
+
+You
+Check Indigo-874 after reactivation.
+Show the full message
+MR
+Model Router
+
+CODEX_OK fake-thread-20526-1-turn-20526-1
+
+Context Files (0)
+(drag, paste, or upload)
+pnpm --silent isolated-app stop <instanceId>; pnpm --silent isolated-app list
+{ id: 'iso-62450-cd25', stopOk: true, stillListed: false }

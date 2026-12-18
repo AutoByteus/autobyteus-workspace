@@ -918,20 +918,21 @@ shows what its Model Router was asked and how it answered (server side:
 
 - **Header.** The one switch (`setModelRoutingEnabled`, autobyteus-675), with a
   description of when the router proposes a model: a delegation without a
-  usable default or a run at its usage limit. Model Routing is effectively
-  on only with a router configured (autobyteus-771, the
-  [contract](../../docs/model-routing-contract.md) § 3): while no router launch is
-  set (`reasonCode` `ROUTER_NOT_SET`) the switch is disabled and a hint says so,
-  with **Go to Configuration**. Below it, **Auto-approve**
+  usable default or a run at its usage limit. The switch defaults to off
+  unless a model is already configured. Turn it on first. Without a model
+  (`ROUTER_NOT_SET`), that opens **Configuration** and asks for one. The
+  switch stays on but routing waits for a model ([contract](../../docs/model-routing-contract.md) § 3).
+  Below it, **Auto-approve**
   (`setModelRoutingAutoApprove`, server setting
-  `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`, default off; disabled unless Model
-  Routing is effectively on): on, a run at its usage limit switches to the
+  `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`, default off; shows the saved value
+  even when disabled and applies only while Model Routing is effectively on): on, a run at its usage limit switches to the
   router's proposal by itself, and a peer's router decides a delegated start at
   once; off, the person confirms on the failed turn's card or the delegation
   card. Same-node delegated starts do not wait for confirmation. Application
   chats always require a person to switch. **Router time limit (minutes)**
   sets a limit of 1–30 minutes (default 10) for new requests only
-  (`setModelRoutingTimeLimit`). A delegation may have less time if its tool
+  (`setModelRoutingTimeLimit`). While off, the saved limit remains visible but
+  disabled. A delegation may have less time if its tool
   call expires sooner. The status strip identifies a remote node and calls
   out a live problem first (missing runtime, signed out, unavailable or blocked
   model). If active, the router can instead show its most recent relevant
@@ -953,10 +954,10 @@ shows what its Model Router was asked and how it answered (server side:
   the new settings. Each change is one `setModelRouterLaunch(runtimeKind,
   llmModelIdentifier, llmConfig)`; a refused one shows the server's message and
   keeps the saved launch. The controls are inert and dimmed while Model Routing
-  is switched off or a save runs; with no router set yet they stay usable, so a
-  fresh node can set one (autobyteus-771). Saving a different launch stops
-  the old process and normally switches the same router run in place.
-  Talk or a new request resumes it. A refused switch creates a replacement.
+  is switched off or a save runs. While off (`OFF`), a hint points to the
+  switch and the saved model stays visible. Saving a different launch stops
+  the old process and switches the same router run in place. Further edits
+  before Talk or a new request change the pending selection on that run.
 - **Names** (autobyteus-313): the page names runtimes and models as the rest of
   the app does (`modelRoutingNames.ts`): a runtime by its one name
   (`agentRuntimeName`, "Claude Agent SDK"; `GLOSSARY.md`, Agent Runtimes), a model

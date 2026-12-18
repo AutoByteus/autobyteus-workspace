@@ -97,7 +97,12 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     })
     io.mutate.mockImplementation(async ({ mutation, variables }) => {
       const name = mutation.definitions[0].name.value
-      if (name === 'SetModelRoutingEnabled') { current = status({ enabled: variables.enabled }); return { data: { setModelRoutingEnabled: current } } }
+      if (name === 'SetModelRoutingEnabled') {
+        const enabled = variables.enabled && !!current.routerLaunch
+        current = status({ autoApprove: current.autoApprove, routerLaunch: current.routerLaunch, timeLimitMinutes: current.timeLimitMinutes, enabled, active: enabled,
+          reasonCode: !variables.enabled ? 'OFF' : current.routerLaunch ? null : 'ROUTER_NOT_SET' })
+        return { data: { setModelRoutingEnabled: current } }
+      }
       if (name === 'SetModelRoutingAutoApprove') { current = status({ autoApprove: variables.enabled }); return { data: { setModelRoutingAutoApprove: current } } }
       if (name === 'SetModelRoutingTimeLimit') { current = status({ timeLimitMinutes: variables.minutes }); return { data: { setModelRoutingTimeLimit: current } } }
       if (name === 'SetModelRouterLaunch') { current = status({ routerLaunch: variables }); return { data: { setModelRouterLaunch: current } } }
@@ -107,19 +112,28 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
   })
   afterEach(async () => { wrapper?.unmount(); wrapper = null; document.body.innerHTML = ''; await localizationRuntime.setPreference('en') })
 
-  it('VIS-002 / TR-001: off, the page opens on Configuration with its fields and Talk to the router disabled; the switch turns it on', async () => {
-    current = status({ enabled: false, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
+  it('AC-9a / VIS-002: off with a saved model, all configuration is disabled until switched on', async () => {
+    current = status({ enabled: false, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off', timeLimitMinutes: 17 })
     await mountPage()
     expect(get('model-routing-switch').attributes('aria-checked')).toBe('false')
     expect(get('model-routing-tab-setup').attributes('aria-selected')).toBe('true')
     // autobyteus-313: the launch controls are present but not usable while Model Routing is off.
     expect(get('model-routing-router-row').attributes('aria-disabled')).toBe('true')
     expect(get('model-routing-router-row').attributes('inert')).toBeDefined()
+    expect(get('stub-model-menu').text()).toBe('GPT Sol')
+    expect(get('model-routing-router-row').find('[data-testid="stub-thinking"]').exists()).toBe(true)
+    expect(get('model-routing-router-row').find('[data-testid="stub-option-service_tier"]').exists()).toBe(true)
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
+    const timeLimit = get('model-routing-time-limit').element as HTMLSelectElement
+    expect(timeLimit.disabled).toBe(true)
+    expect(timeLimit.value).toBe('17')
     expect(get('model-routing-open-conversation').attributes('disabled')).toBeDefined()
     expect(has('model-routing-status')).toBe(false)
     await get('model-routing-switch').trigger('click')
     await flushPromises()
     expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { enabled: true } }))
+    expect(timeLimit.disabled).toBe(false)
+    expect(timeLimit.value).toBe('17')
     expect(get('model-routing-switch').attributes('aria-checked')).toBe('true')
   })
 
@@ -139,9 +153,9 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
   it('VIS-003 / AC-001, AC-002: on but not set: the app\'s model menu (no native select) saves runtime, model and the model\'s settings made explicit', async () => {
     current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'ROUTER_NOT_SET' })
     await mountPage()
-    // autobyteus-771: on but not configured is effectively off; the switch waits, saying why, and the router can be chosen.
-    expect(get('model-routing-not-configured').text()).toContain('Choose the router\'s model first.')
-    expect(get('model-routing-switch').attributes('disabled')).toBeDefined()
+    expect(get('model-routing-not-configured').text()).toContain("Choose the router's model to start routing.")
+    expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+    expect(get('model-routing-switch').attributes('aria-checked')).toBe('true')
     expect(get('model-routing-switch').attributes('aria-describedby')).toBe('model-routing-not-configured')
     expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
     expect(get('model-routing-setup').find('select').exists()).toBe(false)
@@ -153,6 +167,14 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: {
       runtimeKind: 'codex_app_server', llmModelIdentifier: 'gpt-sol', llmConfig: explicitChatModelConfig(catalog.codexSchema, null),
     } }))
+    expect(has('model-routing-not-configured')).toBe(false)
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeUndefined()
+    await get('model-routing-switch').trigger('click')
+    await flushPromises()
+    expect(get('model-routing-router-row').attributes('inert')).toBeDefined()
+    expect(get('stub-model-menu').text()).toBe('GPT Sol')
+    await get('stub-thinking').trigger('click')
+    expect(io.mutate).toHaveBeenCalledTimes(2)
   })
 
   it('AC-001, AC-002: the saved launch shows in the menu, thinking and option controls; each change saves the launch with the new settings', async () => {
@@ -226,12 +248,23 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { enabled: true } }))
     expect(io.mutate.mock.calls.at(-1)![0].mutation.definitions[0].name.value).toBe('SetModelRoutingAutoApprove')
     expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    await get('model-routing-switch').trigger('click')
+    await flushPromises()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
     wrapper!.unmount()
-    current = status({ enabled: false, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
     await mountPage()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
     expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
     expect(has('model-routing-not-configured')).toBe(false)
     expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+  })
+
+  it('AC-9a: on without a launch shows saved approval checked but disabled after reload', async () => {
+    current = status({ enabled: false, autoApprove: true, routerLaunch: null, active: false, reasonCode: 'ROUTER_NOT_SET' })
+    await mountPage()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
   })
 
   it('saves whole minutes from 1 to 30 and restores the saved value on error', async () => {
@@ -251,12 +284,59 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(get('model-routing-error').text()).toContain('Save failed')
   })
 
-  it('off with no router chosen: the switch stays usable (turning it on then asks for the router); the router row waits for the switch', async () => {
-    current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
-    route.query.tab = 'setup'
+  it('AC-9: fresh node waits for the switch before accepting model edits', async () => {
+    current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'OFF' })
     await mountPage()
     expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+    expect(get('model-routing-switch').attributes('aria-checked')).toBe('false')
     expect(has('model-routing-time-limit')).toBe(false)
+    expect(has('model-routing-not-configured')).toBe(false)
     expect(get('model-routing-router-row').attributes('aria-disabled')).toBe('true')
+    expect(get('model-routing-router-row').attributes('aria-describedby')).toBe('model-routing-turn-on-first')
+    const hint = wrapper!.get('#model-routing-turn-on-first')
+    expect(hint.text()).toBe('Turn on Model Routing first, then choose the model.')
+    await get('stub-model-menu').trigger('click')
+    expect(io.mutate).not.toHaveBeenCalled()
+    await localizationRuntime.setPreference('zh-CN')
+    await flushPromises()
+    expect(hint.text()).toBe('请先开启模型路由，再选择模型。')
+  })
+
+  it('AC-10: enabling from Decisions opens Configuration; the switch works both ways without a model', async () => {
+    current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'OFF' })
+    route.query.tab = 'decisions'
+    await mountPage()
+    expect(wrapper!.text()).toContain('Routing is off. Earlier entries stay.')
+    await get('model-routing-switch').trigger('click')
+    await flushPromises()
+    expect(get('model-routing-tab-setup').attributes('aria-selected')).toBe('true')
+    expect(get('model-routing-switch').attributes('aria-checked')).toBe('true')
+    expect(get('model-routing-router-row').attributes('inert')).toBeUndefined()
+    expect(get('model-routing-router-row').attributes('aria-describedby')).toBeUndefined()
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
+    await localizationRuntime.setPreference('zh-CN')
+    await flushPromises()
+    expect(get('model-routing-not-configured').text()).toContain('选择路由器的模型后，路由即可开始工作。')
+    await get('model-routing-switch').trigger('click')
+    await flushPromises()
+    expect(io.mutate.mock.calls.map(([op]) => op.variables.enabled)).toEqual([true, false])
+    expect(get('model-routing-switch').attributes('aria-checked')).toBe('false')
+  })
+
+  it('empty Decisions points to the switch only while off', async () => {
+    current = status({ enabled: false, routerLaunch: null, active: false, reasonCode: 'OFF' })
+    const empty = { data: { modelRoutingRequests: { requests: [], nextBefore: null } } }
+    io.query.mockResolvedValueOnce({ data: { modelRoutingStatus: current } }).mockResolvedValue(empty)
+    route.query.tab = 'decisions'
+    await mountPage()
+    const panel = () => wrapper!.get('#model-routing-panel-decisions')
+    expect(panel().text()).toContain('Turn on Model Routing above.')
+    expect(panel().find('button').exists()).toBe(false)
+    await get('model-routing-switch').trigger('click')
+    await flushPromises()
+    await get('model-routing-tab-decisions').trigger('click')
+    await flushPromises()
+    expect(panel().text()).not.toContain('Turn on Model Routing above.')
+    expect(has('model-routing-not-configured-setup')).toBe(true)
   })
 })

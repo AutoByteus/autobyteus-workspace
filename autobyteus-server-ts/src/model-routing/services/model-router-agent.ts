@@ -1,6 +1,7 @@
 import type { RuntimeKind } from "../../runtime-management/runtime-kind-enum.js";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { PreviousRuntimeReleasePendingError } from "../../agent-execution/errors.js";
 import type { AgentRun } from "../../agent-execution/domain/agent-run.js";
 import { AgentRunEventType, type AgentRunEvent } from "../../agent-execution/domain/agent-run-event.js";
 import type { AgentRunService } from "../../agent-execution/services/agent-run-service.js";
@@ -11,7 +12,7 @@ import { sameRouterLaunch, type ModelRouterLaunch, type ModelRouterLlmConfig } f
 /** Statuses in which the agent's run is busy with a turn (or starting one). */
 const BUSY_STATUSES: ReadonlySet<string> = new Set(["running", "initializing"]);
 
-/** `<appData>/model-routing/model-router-agent.json`: the node's Model Router agent run and the launch it was created with. */
+/** `<appData>/model-routing/model-router-agent.json`: the node's Model Router agent run and the last launch applied from settings. */
 type StoredAgentRun = Readonly<{ runId: string; runtimeKind: string; llmModelIdentifier: string; llmConfig: ModelRouterLlmConfig | null }>;
 
 /** Whether the agent's run is idle (its turn ended, no other input waiting or running), and when that changes. */
@@ -21,7 +22,7 @@ export type ModelRouterRunIdleState = Readonly<{
 }>;
 
 export type ModelRouterAgentDependencies = Readonly<{
-  agentRuns: Pick<AgentRunService, "createAgentRun" | "getAgentRun" | "resolveCommandReadyAgentRun" | "terminateAgentRunAsOwner" | "switchRuntimeInPlaceAsOwner">;
+  agentRuns: Pick<AgentRunService, "createAgentRun" | "getAgentRun" | "getRunMetadata" | "resolveCommandReadyAgentRun" | "terminateAgentRunAsOwner" | "switchRuntimeInPlaceAsOwner">;
   internalWorkspaces?: Pick<InternalWorkspaces, "pathFor">;
   /** `<appData>/model-routing/`. */
   stateDir: string;
@@ -33,13 +34,9 @@ const isMissing = (error: unknown): boolean => (error as NodeJS.ErrnoException |
 /**
  * The node's one Model Router agent (REQ-004, design § Ownership Map): one long-lived run of the built-in internal
  * agent in its own internal workspace, auto-approved with its runtime's normal tools (SR-018), and marked system-owned
- * (`systemRunOwner`, never a collaboration member). It is the only creator of that run, which starts with the stored
- * launch configuration, model settings included (autobyteus-313). A run is reused while its recorded runtime, model
- * and model settings equal the settings and it restores through the platform's command-ready path (which also
- * restores a run whose runtime stopped, e.g. after a failed turn: CR-005); a changed launch first switches in place.
- * Only a refused switch or missing run needs a replacement. Its knowledge is its own (its semantic memory; autobyteus-771 DEC-011): no code
- * reads it. It also tells the routing queue when
- * the run is free for the next request (SR-016).
+ * (`systemRunOwner`, never a collaboration member). Launch changes re-edit the same run, even before its next input.
+ * Only a missing, archived, never-started or unrestorable run is replaced. Temporary failures keep it for a retry.
+ * Its knowledge is its own (semantic memory; autobyteus-771 DEC-011). It signals when the run is free for the queue.
  */
 export class ModelRouterAgent implements ModelRouterRunIdleState {
   private serial: Promise<void> = Promise.resolve();
@@ -54,9 +51,11 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     this.internalWorkspaces = dependencies.internalWorkspaces ?? new InternalWorkspaces();
   }
 
-  /** The agent's internal workspace folder. */
-  workspacePath(): string {
-    return this.internalWorkspaces.pathFor(MODEL_ROUTER_AGENT_DEFINITION_ID);
+  /** Model discovery can start a process here before the router has ever run. */
+  async ensureWorkspace(): Promise<string> {
+    const workspace = this.internalWorkspaces.pathFor(MODEL_ROUTER_AGENT_DEFINITION_ID);
+    await fs.mkdir(workspace, { recursive: true });
+    return workspace;
   }
 
   /** The agent's run for `launch`, ready to take input: live, restored, or created (single-flight). */
@@ -91,11 +90,20 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     const runs = this.dependencies.agentRuns;
     const stop = await runs.terminateAgentRunAsOwner(runId);
     if (!stop.success && runs.getAgentRun(runId)?.isActive()) throw new Error(stop.message);
+    // The run can also have been edited independently of Model Routing settings.
+    const current = await runs.getRunMetadata(runId);
+    if (!current) return this.replace(runId, "its record was not found", launch);
     const result = await runs.switchRuntimeInPlaceAsOwner({
-      agentRunId: runId, from: { runtimeKind: stored.runtimeKind, llmModelIdentifier: stored.llmModelIdentifier },
-      launch: { ...launch, runtimeKind: launch.runtimeKind as RuntimeKind }, cause: null,
+      agentRunId: runId, from: { runtimeKind: current.runtimeKind, llmModelIdentifier: current.llmModelIdentifier },
+      launch: { ...launch, runtimeKind: launch.runtimeKind as RuntimeKind }, cause: null, pendingSwitch: "re_edit",
     });
-    if (result.kind !== "switched") return this.create(launch);
+    if (result.kind === "already_switched") throw new Error("The Model Router's launch changed during the switch.");
+    if (result.kind === "refused") {
+      if (result.code === "run_missing" || result.code === "run_archived" || result.code === "not_started") {
+        return this.replace(runId, result.reason, launch);
+      }
+      if (result.code !== "same_launch") throw new Error(result.reason);
+    }
     await this.writeState({ runId, ...launch });
     return null;
   }
@@ -128,19 +136,26 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
         const created = await this.changeLaunch(stored, launch);
         if (created) return created;
       }
-      const restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId).catch((error: unknown) => {
-        console.warn(`Model Routing: the Model Router agent's run ${stored.runId} could not be restored; a new run starts (${error instanceof Error ? error.message : String(error)}).`);
-        return null;
-      });
-      if (restored) return this.watch(restored, launch);
+      let restored: AgentRun;
+      try {
+        restored = await this.dependencies.agentRuns.resolveCommandReadyAgentRun(stored.runId);
+      } catch (error) {
+        if (error instanceof PreviousRuntimeReleasePendingError) throw error;
+        return this.replace(stored.runId, error instanceof Error ? error.message : String(error), launch);
+      }
+      return this.watch(restored, launch);
     }
+    return this.create(launch);
+  }
+
+  private replace(runId: string, reason: string, launch: ModelRouterLaunch): Promise<AgentRun> {
+    console.warn(`Model Routing: replacing Model Router run ${runId} (${reason}).`);
     return this.create(launch);
   }
 
   private async create(launch: ModelRouterLaunch): Promise<AgentRun> {
     this.unwatch();
-    const workspace = this.workspacePath();
-    await fs.mkdir(workspace, { recursive: true });
+    const workspace = await this.ensureWorkspace();
     const { runId } = await this.dependencies.agentRuns.createAgentRun({
       agentDefinitionId: MODEL_ROUTER_AGENT_DEFINITION_ID,
       workspaceRootPath: workspace,

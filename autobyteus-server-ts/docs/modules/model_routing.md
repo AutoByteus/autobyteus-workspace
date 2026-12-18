@@ -27,7 +27,7 @@ Delegation side: [collaboration_model.md](../design/collaboration_model.md) (CM-
 
 | Key | Meaning |
 | --- | --- |
-| `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The one switch (`true`/`false`). Absent means on (autobyteus-771); it does nothing until the router's runtime and model are set. |
+| `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The one switch (`true`/`false`). Absent or unreadable means on only if a runtime and model are configured. `OFF` means switched off; `ROUTER_NOT_SET` means switched on without a launch. |
 | `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE` | Auto-approve (`true`/`false`, absent means off): at a usage limit a run a root holds switches to the router's proposal by itself. An application's run always gets the card. |
 | `AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES` | Whole minutes per new request (1–30; absent or invalid: 10). |
 | `AUTOBYTEUS_MODEL_ROUTER_RUNTIME` | The runtime the Model Router agent runs on. |
@@ -40,7 +40,9 @@ that cannot be read count as none, with one warning. The GraphQL mutations write
 them through `ModelRoutingSettings` (registered in the server settings
 service), which checks a launch like any agent launch first
 (`RunModelSelectionService.validate` in the router's workspace) and refuses it
-with the check's message, then writes the three keys together.
+with the check's message, then writes the three keys together. Before validation,
+`ModelRouterAgent.ensureWorkspace()` creates the directory for model discovery
+without starting a run. A workspace error prevents the save.
 
 `readRoutingState()` returns `{enabled, autoApprove, reason}`. Routing is
 **effectively on** only when the switch is not false and a runtime and model
@@ -92,7 +94,7 @@ limits and the model is not blocked in the live report. A skipped default become
 
 - **`ModelRouter`** (`services/model-router.ts`) is the one owner of a runtime
   request. `status()` gives the page's status (effective `enabled`,
-  `autoApprove`, router launch, active or why not). `openDelegation()` returns
+  saved `autoApprove`, router launch, active or why not). `openDelegation()` returns
   null while effectively off; otherwise the runtime facts, `autoApprove` and a
   `route(request)` that asks the agent. `requestRuntimeChoices(request)` serves
   the usage-limit chooser.
@@ -139,7 +141,12 @@ limits and the model is not blocked in the live report. A skipped default become
   `<appData>/model-routing/model-router-agent.json` with its launch; reused
   across launch changes. Saving a new launch cancels open requests and drives
   owner Stop and an in-place switch immediately, even while routing is off.
-  Talk or the next request resumes the run. A refused switch starts a new run. It runs
+  Each change uses the run's current metadata and can re-edit a pending switch
+  before the next message. Talk or the next request resumes the same conversation
+  on the last choice. Only a missing, archived, never-started or unrestorable run
+  is replaced, with the old run ID and reason logged. Other refusals and a
+  previous session still shutting down leave the run in place for a retry.
+  The router runs
   in `<appData>/internal-workspaces/<id>`, auto-approved, with
   `systemRunOwner: "model_router"` (no collaboration tools; hidden with internal
   agents), and is restored through `resolveCommandReadyAgentRun`.

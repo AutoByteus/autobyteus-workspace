@@ -29,6 +29,7 @@ export const composeModelRouting = (input: Readonly<{
       terminateAgentRunAsOwner: (...args) => getAgentRunService().terminateAgentRunAsOwner(...args),
       switchRuntimeInPlaceAsOwner: input => getAgentRunService().switchRuntimeInPlaceAsOwner(input),
       createAgentRun: (runInput) => getAgentRunService().createAgentRun(runInput),
+      getRunMetadata: runId => getAgentRunService().getRunMetadata(runId),
       getAgentRun: (runId) => getAgentRunService().getAgentRun(runId),
       resolveCommandReadyAgentRun: (runId) => getAgentRunService().resolveCommandReadyAgentRun(runId),
     },
@@ -44,7 +45,7 @@ export const composeModelRouting = (input: Readonly<{
   const routing = configureModelRouting({ router, agent, sessions, requests, settings: new ModelRoutingSettings({
     cancelRequests: (code, reason) => router.cancelRequests(code, reason),
     routerLaunchChanged: launch => agent.switchStoredRun(launch),
-    writer: getServerSettingsService(), validator: input.modelSelectionValidator, workspaceRootPath: () => agent.workspacePath(),
+    writer: getServerSettingsService(), validator: input.modelSelectionValidator, ensureWorkspace: () => agent.ensureWorkspace(),
   }) });
   return Object.freeze({ launchHistory, close: routing.close });
 };

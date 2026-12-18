@@ -1,0 +1,26 @@
+API-02 2026-12-18 macOS ARM64, e6a7313104 + API tests (f639ef1f22). Same env -i and runtime isolation as API-01-stored.log; no paid paths.
+RUN_AGY_FAILURE_E2E=1 ANTIGRAVITY_CLI_COMMAND=$PWD/autobyteus-server-ts/tests/fixtures/agy-failure-cli.mjs pnpm -C autobyteus-server-ts exec vitest run tests/e2e/model-routing/model-routing-delegation.e2e.test.ts --maxWorkers=1 --no-watch -t "MR-0[2679] "
+ ✓ tests/e2e/model-routing/model-routing-delegation.e2e.test.ts (10 tests | 6 skipped) 43106ms
+     ✓ MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)  5726ms
+     ✓ MR-06 the router set to a signed-out runtime: status SIGNED_OUT, and a delegation that needs it notes the inactive router (CR-002)  6980ms
+     ✓ MR-07 the router's definition, run and workspace are hidden unless internal agents are shown; "Talk to the router" opens its run either way (AC-008)  4236ms
+     ✓ MR-09 C-05/CR-005: after the router's CLI dies mid-turn, or its turn fails with an error, the next routings are the router's again  23817ms
+ Test Files  1 passed (1)
+      Tests  4 passed | 6 skipped (10)
+   Start at  09:14:13
+   Duration  53.68s (transform 7.55s, setup 123ms, import 10.02s, tests 43.11s, environment 0ms)
+Router crash model_router_3df052fc22194b2f83c5471c390511ed 1522 STOPPED
+After crash, 1 model_router_3df052fc22194b2f83c5471c390511ed 1727 answered
+After crash, 2 model_router_3df052fc22194b2f83c5471c390511ed 1403 answered
+Router throw model_router_3df052fc22194b2f83c5471c390511ed 1352 TURN_FAILED
+After throw, 1 model_router_3df052fc22194b2f83c5471c390511ed 1470 answered
+After throw, 2 model_router_3df052fc22194b2f83c5471c390511ed 1461 answered
+After a new router launch model_router_3df052fc22194b2f83c5471c390511ed 1732 answered
+RUN_USAGE_LIMIT_SWITCH_E2E=1 pnpm -C autobyteus-server-ts exec vitest run tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts --maxWorkers=1 --no-watch -t "UL-(28|29) "
+ ✓ tests/e2e/run-events/usage-limit-switch-built-server.e2e.test.ts (38 tests | 36 skipped) 50622ms
+     ✓ UL-28 posted and queued usage-limit requests: disable  23756ms
+     ✓ UL-29 posted and queued usage-limit requests: replace  23611ms
+ Test Files  1 passed (1)
+      Tests  2 passed | 36 skipped (38)
+   Start at  09:15:22
+   Duration  51.38s (transform 216ms, setup 122ms, import 214ms, tests 50.62s, environment 0ms)

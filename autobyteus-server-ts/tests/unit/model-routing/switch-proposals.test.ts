@@ -3,7 +3,7 @@ import { appConfigProvider } from "../../../src/config/app-config-provider.js";
 import type { TurnFailureRecord } from "../../../src/agent-execution/turn-failures/turn-failure-records.js";
 import {
   MODEL_ROUTER_MODEL_SETTING_KEY, MODEL_ROUTER_RUNTIME_SETTING_KEY, MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY, MODEL_ROUTING_ENABLED_SETTING_KEY,
-  MODEL_ROUTING_TIME_LIMIT_KEY, normalizeRoutingTimeLimit, readModelRoutingMode,
+  MODEL_ROUTING_TIME_LIMIT_KEY, normalizeRoutingTimeLimit, readModelRoutingMode, usageLimitAction,
 } from "../../../src/model-routing/model-routing-settings.js";
 import { askMsLeft, SwitchProposals } from "../../../src/model-routing/services/switch-proposals.js";
 
@@ -30,22 +30,31 @@ describe("readModelRoutingMode", () => {
     expect(normalizeRoutingTimeLimit(String(minutes))).toEqual([true, String(minutes)]);
   });
 
-  it("absent means on; on is effective only with a router; auto-approve only while effectively on", () => {
-    settings({});
-    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
-    settings({ ...ROUTER });
-    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: true, autoApprove: false, reason: null });
-    settings({ ...ROUTER, [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
-    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: true, autoApprove: true, reason: null });
-    settings({ [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
-    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
+  it.each([
+    [undefined, false, false, "OFF"],
+    [undefined, true, true, null],
+    ["true", false, false, "ROUTER_NOT_SET"],
+    ["true", true, true, null],
+    ["false", false, false, "OFF"],
+    ["false", true, false, "OFF"],
+    ["invalid", false, false, "OFF"],
+    ["invalid", true, true, null],
+  ] as const)("UC-13: stored=%s, configured=%s preserves routing=%s, reason=%s", (stored, configured, enabled, reason) => {
+    settings({
+      ...(configured ? ROUTER : {}),
+      [MODEL_ROUTING_ENABLED_SETTING_KEY]: stored,
+      [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true",
+    });
+    const mode = readModelRoutingMode();
+    expect(mode).toMatchObject({ enabled, autoApprove: enabled });
+    expect(usageLimitAction(mode, false)).toBe(enabled ? "switch" : "off");
+    expect(usageLimitAction(mode, true)).toBe(enabled ? "propose" : "off");
+    expect(mode.reason).toBe(reason);
   });
 
-  it("OFF wins over ROUTER_NOT_SET", () => {
-    settings({ [MODEL_ROUTING_ENABLED_SETTING_KEY]: "false" });
-    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "OFF" });
-    settings({ ...ROUTER, [MODEL_ROUTING_ENABLED_SETTING_KEY]: "false", [MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY]: "true" });
-    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: false, autoApprove: false, reason: "OFF" });
+  it("does not auto-approve by default", () => {
+    settings(ROUTER);
+    expect(readModelRoutingMode()).toEqual({ timeLimitMs: 600_000, enabled: true, autoApprove: false, reason: null });
   });
 });
 

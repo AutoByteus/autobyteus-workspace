@@ -102,21 +102,37 @@ describe.skipIf(process.env.RUN_STORED_ROUTER_E2E !== "1" || process.platform ==
       await talk(base, id, "Use the updated effort.");
       expect((await lines(inputs)).at(-1)?.effort).toBe("high");
 
-      // Two changes before the first can restore: a pending handover cannot be overwritten.
+      // 874: undo a pending switch before the next message. Resume the original Codex thread.
       expect((await save(agy)).agentRunId).toBe(id);
       expect((await meta()).pendingRuntimeSwitch).toMatchObject({ from: codex });
-      const fresh = await save(codex, "medium");
-      expect(fresh.agentRunId).toBeTruthy();
-      expect(fresh.agentRunId).not.toBe(id);
-      expect((await read(selection)).runId).toBe(fresh.agentRunId);
-      expect(await open()).toBe(fresh.agentRunId);
-      await talk(base, fresh.agentRunId, "New conversation.");
+      expect((await save(codex, "medium")).agentRunId).toBe(id);
+      expect(await read(selection)).toMatchObject({ runId: id, ...codex, llmConfig: { reasoning_effort: "medium" } });
+      expect((await meta()).pendingRuntimeSwitch).toBeFalsy();
+      expect(await open()).toBe(id);
+      const last = "Use the final Marigold settings.";
+      await talk(base, id, last);
       const next = (await lines(inputs)).at(-1)!;
+      expect(next.threadId).toBe(first.threadId);
+      expect(next.text).toContain(last);
       expect(next.text).not.toContain("[System: runtime hand-over]");
       expect(next.effort).toBe("medium");
+      const history = async () => JSON.stringify((await gql(
+        "query($id:String!){agentRunHistoryPage(agentRunId:$id){frames}}", { id },
+      )).agentRunHistoryPage.frames);
+      await expect.poll(history, { timeout: 15_000 }).toContain(last);
+      expect(await history()).toContain(seed);
       expect((await gql("{modelRoutingRequests(limit:10)}")).modelRoutingRequests.requests).toEqual([]);
-      console.log("314: restored", JSON.stringify({ id, journalMatched: true, efforts: ["low","high"], freshId: fresh.agentRunId,
-        freshEffort: next.effort, requests: 0 }));
+      console.log("874: restored", JSON.stringify({ enabled, id, journalMatched: true, efforts: ["low","high",next.effort],
+        thread: next.threadId, originalConversation: true, requests: 0 }));
+
+      // UL-23 needs a genuinely fresh reader. Archive the finished conversation explicitly.
+      expect((await gql("mutation($id:String!){terminateAgentRun(agentRunId:$id){success}}", { id })).terminateAgentRun.success).toBe(true);
+      expect((await gql("mutation($id:String!){archiveStoredRun(runId:$id){success}}", { id })).archiveStoredRun.success).toBe(true);
+      const replacement = (await save(codex, "high")).agentRunId;
+      expect(replacement).toBeTruthy();
+      expect(replacement).not.toBe(id);
+      expect(await open()).toBe(replacement);
+      console.log("874: archived", JSON.stringify({ id, replacement }));
     } finally {
       try { await server?.stop(); } finally { await removeOwnedTestRuntime(runtimeRoot); }
     }

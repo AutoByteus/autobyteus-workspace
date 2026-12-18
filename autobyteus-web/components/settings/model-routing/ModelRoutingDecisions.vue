@@ -2,7 +2,7 @@
   <section data-testid="model-routing-decisions" :aria-busy="loading">
     <p v-if="loadError" role="alert" class="text-sm text-red-600">{{ loadError }}</p>
     <template v-if="rows.length">
-      <p v-if="status && !status.enabled" class="mb-3 text-sm text-gray-500">{{ t('settings.modelRouting.decisions.offNote') }}</p>
+      <p v-if="switchedOff" class="mb-3 text-sm text-gray-500">{{ t('settings.modelRouting.decisions.offNote') }}</p>
       <ul class="divide-y divide-slate-100 text-sm">
         <ModelRoutingRequestRow v-for="row in rows" :key="row.requestId" :row="row"
           :focused="focus?.id === row.requestId" :expanded="opened.has(row.requestId)"
@@ -17,16 +17,15 @@
         <button class="mt-2 font-medium text-blue-700" type="button" @click="emit('clear')">{{ t('settings.modelRouting.decisions.clearFilters') }}</button>
       </template>
       <template v-else>
-        <p class="font-medium text-gray-900">{{ t(status.enabled ? 'settings.modelRouting.decisions.emptyOn' : 'settings.modelRouting.decisions.emptyOff') }}</p>
-        <p>{{ t(status.enabled ? 'settings.modelRouting.decisions.emptyOnHint' : 'settings.modelRouting.decisions.emptyOffHint') }}</p>
-        <button v-if="!status.enabled" class="mt-2 font-medium text-blue-700" type="button" @click="emit('show-setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
+        <p class="font-medium text-gray-900">{{ t(switchedOff ? 'settings.modelRouting.decisions.emptyOff' : 'settings.modelRouting.decisions.emptyOn') }}</p>
+        <p>{{ t(switchedOff ? 'settings.modelRouting.decisions.emptyOffHint' : 'settings.modelRouting.decisions.emptyOnHint') }}</p>
       </template>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { getApolloClient } from '~/utils/apolloClient'
 import { useWindowNodeContextStore } from '~/stores/windowNodeContextStore'
 import { ModelRoutingRequestsQuery } from '~/graphql/queries/modelRoutingQueries'
@@ -36,8 +35,9 @@ import ModelRoutingRequestRow from './ModelRoutingRequestRow.vue'
 const props = defineProps<{
   status: ModelRoutingStatus | null; kind: string; outcome: string; focus: { id: string } | null
 }>()
-const emit = defineEmits<{ clear: []; loaded: [hasRows: boolean]; 'show-setup': [] }>()
+const emit = defineEmits<{ clear: []; loaded: [hasRows: boolean] }>()
 const { t } = useLocalization()
+const switchedOff = computed(() => props.status?.reasonCode === 'OFF')
 const node = useWindowNodeContextStore()
 const rows = shallowRef<RouterRequest[]>([])
 const nextBefore = ref<string | null>(null)

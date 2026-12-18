@@ -1,0 +1,87 @@
+API-07 IR-003 retest, 2026-12-18 macOS ARM64 68a869dec5 (a1dfceee6f source). Isolated env -i per API-01-stored, HOME/TMPDIR per ticket, worker caps, proxy to closed port except loopback. No paid calls, no vault.
+cd autobyteus-web; ulimit -n 65536; NO_TIMESTAMP=1 AUTOBYTEUS_BUILD_FLAVOR=personal PRISMA_CLI_BINARY_TARGETS=darwin-arm64,debian-openssl-1.1.x,debian-openssl-3.0.x CSC_IDENTITY_AUTO_DISCOVERY=false GITHUB_REPOSITORY=AutoByteus/autobyteus-workspace pnpm build:electron:mac -- --arm64
+[guard:web-boundary] Passed.
+[guard:localization-boundary] Passed.
+[audit:localization-literals] Passed with zero unresolved findings.
+[typecheck] Nuxt app (tsconfig.json): 59 errors, exit 2, 46.2s
+[typecheck] Electron main (electron/tsconfig.typecheck.json): 26 errors, exit 2, 2.1s
+[typecheck] build scripts (build/tsconfig.json): 0 errors, exit 0, 0.6s
+[typecheck] cross-package tests (tsconfig.cross-package-tests.json): 0 errors, exit 0, 26.4s
+[typecheck] production errors: 0; test-file errors: 85 in 35 files (baseline 85 in 35 files)
+[typecheck] PASS
+Sanitized built-module/bootstrap smoke passed without DATABASE_URL.
+  • skipped macOS code signing  reason=identity explicitly is set to null
+  • building        target=DMG arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.1.dmg
+  • building        target=macOS zip arch=arm64 file=electron-dist/AutoByteus_personal_macos-arm64-1.5.20-beta.1.zip
+Exit 0. pnpm --silent isolated-app start --from-worktree --data-root <owned>; restart <id>; stop <id>. Disposable roots, no pre-created router folder. Driver via returned controlEndpoint with real renderer. Date, OS and build apply to the API-07-r2 screenshots too.
+Settings → Model Routing from Decisions → on → GPT E2E (Codex). Scripted Codex as API-03. Check actual disk, modelRoutingStatus, listWorkspaceRunHistory, modelRoutingRequests and visible controls. Save Xhigh, 17 minutes, approval true, turn off, reload zh, restart then re-enable. Separate root with only switch=true and saved approval=true, same restart. time=[select value,disabled].
+iso-54019-b1ee pid 85206 control 54019 server 54020 codex3 worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+workspace before save false
+choose {"label":"GPT E2E (default reasoning: medium)\nCodex App Server","launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"run":null}
+first save {"enabled":true,"active":true,"reason":null,"approval":false,"minutes":10,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"medium"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":false,"time":["10",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nMedium","help":null,"notice":null}
+workspace after save true
+configured {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+disabled {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":"Turn on Model Routing first, then choose the model.","notice":null}
+off reload {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":"请先开启模型路由，再选择模型。","notice":null}
+iso-54019-b1ee pid 85425 control 54019 server 54020 codex3 worktree
+off restart {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":["17",true],"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":"请先开启模型路由，再选择模型。","notice":null}
+effective again {"enabled":true,"active":true,"reason":null,"approval":true,"minutes":17,"launch":{"runtimeKind":"codex_app_server","llmModelIdentifier":"gpt-6.3-astra","llmConfig":{"reasoning_effort":"xhigh"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":false,"time":["17",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"GPT E2E (default reasoning: medium)\nCodex App Server\nXhigh","help":null,"notice":null}
+iso-54019-b1ee stopped both ports released
+iso-54285-4076 pid 85623 control 54285 server 54286 empty3 worktree
+no model {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":true,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+no model reload {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":true,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"选择模型","help":null,"notice":"选择路由器的模型后，路由即可开始工作。"}
+iso-54285-4076 pid 85742 control 54285 server 54286 empty3 worktree
+no model restart {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":true,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"选择模型","help":null,"notice":"选择路由器的模型后，路由即可开始工作。"}
+zh on "暂无请求。\n\n委派和用量上限会显示在这里。"
+off again {"enabled":false,"active":false,"reason":"OFF","approval":true,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":true,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"选择模型","help":"请先开启模型路由，再选择模型。","notice":null}
+iso-54285-4076 stopped both ports released
+API-07f: same command as above with 5 additional fresh isolated roots. Select one model per runtime, by ID and runtime label. No Talk or credentials, no pre-created workspace. First attempt to select Grok Build by id only selected the identically named native offering; corrected to match runtime too on a fresh node.
+External CLI variables point to scripts only. Antigravity: agy-failure-cli.mjs linked_skills. Claude: claude-compaction/claude-scripted-turn-cli.mjs. Grok: grok-acp/fake-grok-cli.mjs over prompt.jsonl. DeepSeek: short ACP discovery peer --version dsh 1.0.2; initialize protocol 1, session/new model select [deepseek-official,deepseek-v4-pro]. AutoByteus: built-in catalog, no provider credentials. Native and DeepSeek save even while unavailable for inference; not claims of live readiness.
+iso-54402-7dc0 pid 86524 control 54402 server 54403 agy3 worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+workspace before save false
+choose {"label":"Gemini test\nAntigravity CLI","launch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"run":null}
+first save {"enabled":true,"active":true,"reason":null,"approval":false,"minutes":10,"launch":{"runtimeKind":"antigravity_cli","llmModelIdentifier":"gemini-3.8-flash-low","llmConfig":null},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":false,"time":["10",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"Gemini test\nAntigravity CLI","help":null,"notice":null}
+workspace after save true
+iso-54402-7dc0 stopped both ports released
+iso-54458-ee98 pid 86747 control 54458 server 54459 claude3 worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+workspace before save false
+choose {"label":"claude-fake-sonnet\nClaude Fake Sonnet · Scripted test model.\nClaude Agent SDK","launch":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"claude-fake-sonnet","llmConfig":null},"run":null}
+first save {"enabled":true,"active":true,"reason":null,"approval":false,"minutes":10,"launch":{"runtimeKind":"claude_agent_sdk","llmModelIdentifier":"claude-fake-sonnet","llmConfig":null},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":false,"time":["10",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"claude-fake-sonnet\nClaude Agent SDK","help":null,"notice":null}
+workspace after save true
+iso-54458-ee98 stopped both ports released
+iso-54639-ca55 pid 89100 control 54639 server 54640 grok4 worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+workspace before save false
+choose {"label":"Grok 4.7\nSpaceXAI's latest frontier model\nGrok Build","launch":{"runtimeKind":"grok_build","llmModelIdentifier":"grok-4.7","llmConfig":{"reasoning_effort":"high"}},"run":null}
+first save {"enabled":true,"active":true,"reason":null,"approval":false,"minutes":10,"launch":{"runtimeKind":"grok_build","llmModelIdentifier":"grok-4.7","llmConfig":{"reasoning_effort":"high"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":false,"time":["10",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"Grok 4.7\nGrok Build\nHigh","help":null,"notice":null}
+workspace after save true
+iso-54639-ca55 stopped both ports released
+iso-54729-785b pid 89960 control 54729 server 54730 dsh4 worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+workspace before save false
+choose {"label":"DeepSeek Fixture\nDeepSeek Harness","launch":{"runtimeKind":"deepseek_harness","llmModelIdentifier":"deepseek-v4-pro","llmConfig":null},"run":null}
+first save {"enabled":true,"active":false,"reason":"SIGNED_OUT","approval":false,"minutes":10,"launch":{"runtimeKind":"deepseek_harness","llmModelIdentifier":"deepseek-v4-pro","llmConfig":null},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":false,"time":["10",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"DeepSeek Fixture\nDeepSeek Harness","help":null,"notice":null}
+workspace after save true
+iso-54729-785b stopped both ports released
+iso-54800-9a86 pid 90799 control 54800 server 54801 native4 worktree
+fresh {"enabled":false,"active":false,"reason":"OFF","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":false,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":true,"ariaDisabled":"true","label":"Choose a model","help":"Turn on Model Routing first, then choose the model.","notice":null}
+EN off "No requests yet.\n\nTurn on Model Routing above."
+first on {"enabled":false,"active":false,"reason":"ROUTER_NOT_SET","approval":false,"minutes":10,"launch":null,"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":true,"time":null,"talkDisabled":true,"inert":false,"ariaDisabled":null,"label":"Choose a model","help":null,"notice":"Choose the router's model to start routing."}
+workspace before save false
+choose {"label":"claude-sonnet-5-5\nAutoByteus","launch":{"runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"run":null}
+first save {"enabled":true,"active":false,"reason":"MODEL_NOT_OFFERED","approval":false,"minutes":10,"launch":{"runtimeKind":"autobyteus","llmModelIdentifier":"claude-sonnet-5-5","llmConfig":{"thinking_enabled":true,"reasoning_effort":"high"}},"run":null,"listed":[],"requests":0,"switchOn":true,"switchDisabled":false,"approveOn":false,"approveDisabled":false,"time":["10",false],"talkDisabled":false,"inert":false,"ariaDisabled":null,"label":"claude-sonnet-5-5\nAutoByteus\nHigh","help":null,"notice":null}
+workspace after save true
+iso-54800-9a86 stopped both ports released

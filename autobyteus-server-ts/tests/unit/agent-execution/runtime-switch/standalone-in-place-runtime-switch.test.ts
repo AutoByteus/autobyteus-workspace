@@ -1,3 +1,4 @@
+import type { AgentRunModelConfigCommitResult } from "../../../../src/run-history/services/agent-run-runtime-switch-commit.js";
 import { describe, expect, it, vi } from "vitest";
 import { StandaloneInPlaceRuntimeSwitch, type InPlaceRuntimeSwitchInput } from "../../../../src/agent-execution/services/standalone-in-place-runtime-switch.js";
 import type { AgentRunMetadata } from "../../../../src/run-history/store/agent-run-metadata-types.js";
@@ -18,13 +19,13 @@ const metadata = (extra: Partial<AgentRunMetadata> = {}): AgentRunMetadata => ({
 } as AgentRunMetadata);
 
 const switchOf = (input: Partial<{ metadata: AgentRunMetadata | null; standing: "absent" | "present" | "archived"; active: boolean; valid: boolean }> = {}) => {
-  const commitRunRuntimeSwitch = vi.fn(async () => ({ kind: "committed" as const, metadata: metadata({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }) }));
+  const commitRunRuntimeSwitch = vi.fn(async (): Promise<AgentRunModelConfigCommitResult> => ({ kind: "committed", metadata: metadata({ runtimeKind: RuntimeKind.CLAUDE_AGENT_SDK, llmModelIdentifier: "opus" }) }));
   const validate = vi.fn(async () => input.valid === false ? { kind: "model_unavailable" as const }
     : { kind: "valid" as const, selection: { llmModelIdentifier: "opus", llmConfig: { effort: "default" } }, continuation: "hand_over" as const });
   const automatic = new StandaloneInPlaceRuntimeSwitch({
     agentRunManager: { getActiveRun: () => (input.active ? {} : null) as never },
     metadataService: { readMetadataState: async () => (input.metadata === null ? { kind: "absent" } : { kind: "present", metadata: input.metadata ?? metadata() }) as never },
-    historyCatalogService: { standingOf: async () => input.standing ?? "present", commitRunRuntimeSwitch: commitRunRuntimeSwitch as never },
+    historyCatalogService: { standingOf: async () => input.standing ?? "present", commitRunRuntimeSwitch },
     modelSelectionValidator: { validate: validate as never },
   });
   return { automatic, commitRunRuntimeSwitch, validate };
@@ -65,11 +66,20 @@ describe("StandaloneInPlaceRuntimeSwitch", () => {
   });
 
   it("its own refusals and texts: archived, not found, still running, a model that can't run", async () => {
-    await expect(switchOf({ standing: "archived" }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run was archived" });
-    await expect(switchOf({ standing: "absent" }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run's record was not found" });
-    await expect(switchOf({ metadata: null }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "the run's record was not found" });
-    await expect(switchOf({ active: true }).automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", reason: "its agent is still running" });
-    await expect(switchOf({ valid: false }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "opus can't run now: its runtime does not offer it" });
+    await expect(switchOf({ standing: "archived" }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", code: "run_archived", reason: "the run was archived" });
+    await expect(switchOf({ standing: "absent" }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", code: "run_missing", reason: "the run's record was not found" });
+    await expect(switchOf({ metadata: null }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", code: "run_missing", reason: "the run's record was not found" });
+    await expect(switchOf({ active: true }).automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", code: "run_active", reason: "its agent is still running" });
+    await expect(switchOf({ valid: false }).automatic.check(INPUT)).resolves.toEqual({ kind: "refused", code: "launch_invalid", reason: "opus can't run now: its runtime does not offer it" });
+  });
+
+  it.each([
+    ["not_found", "run_missing"], ["archived", "run_archived"], ["unchanged", "same_launch"],
+    ["failed", "save_failed"], ["indeterminate", "save_failed"],
+  ] as const)("identifies a %s commit without parsing its reason", async (kind, code) => {
+    const s = switchOf();
+    s.commitRunRuntimeSwitch.mockResolvedValueOnce({ kind, metadata: metadata() });
+    await expect(s.automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", code, reason: expect.any(String) });
   });
 
   it("SR-006: an application's switch re-edits a pending switch while the run's launch is still `from`", async () => {
@@ -86,8 +96,8 @@ describe("StandaloneInPlaceRuntimeSwitch", () => {
   it("a run that never started keeps its agent runtime: no session to hand over yet", async () => {
     const fresh = metadata({ startedAt: null, platformAgentRunId: null });
     const s = switchOf({ metadata: fresh });
-    await expect(s.automatic.check(INPUT)).resolves.toEqual({ kind: "refused", reason: "its conversation has not started yet" });
-    await expect(s.automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", reason: "its conversation has not started yet" });
+    await expect(s.automatic.check(INPUT)).resolves.toEqual({ kind: "refused", code: "not_started", reason: "its conversation has not started yet" });
+    await expect(s.automatic.commit(INPUT)).resolves.toEqual({ kind: "refused", code: "not_started", reason: "its conversation has not started yet" });
     expect(s.commitRunRuntimeSwitch).not.toHaveBeenCalled();
     await expect(s.automatic.check({ ...INPUT, launch: { ...INPUT.launch, runtimeKind: RuntimeKind.CODEX_APP_SERVER } })).resolves.toBeNull();
   });
