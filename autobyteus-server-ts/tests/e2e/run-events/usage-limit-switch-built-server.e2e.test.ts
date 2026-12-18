@@ -388,9 +388,9 @@ describe.skipIf(!ENABLED)("A usage limit switches the run's runtime (built serve
       .reloadProviderModelCatalog.llmModels.map((entry: Json) => entry.modelIdentifier as string);
     autobyteusModel = models.find((id: string) => id.startsWith(MODEL_KEY)) ?? "";
     expect(autobyteusModel, models.join(", ")).toBeTruthy();
-    // 771: no launch configured is effectively off. The baseline uses a configured but blocked
+    // 874: unset + no launch reads OFF; an existing launch with the switch unset still works. The baseline uses a configured but blocked
     // router and auto-approve on to exercise the history and node fallback paths without inference.
-    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: false, reasonCode: "ROUTER_NOT_SET" });
+    expect((await session.gql(`{modelRoutingStatus}`)).modelRoutingStatus).toMatchObject({ enabled: false, active: false, reasonCode: "OFF", agentRunId: null });
     await session.gql(`mutation($m:String!){setModelRouterLaunch(runtimeKind:"antigravity_cli", llmModelIdentifier:$m)}`, { m: AGY_LIMITED_MODEL });
     const on = (await session.gql(`mutation{setModelRoutingAutoApprove(enabled:true)}`)).setModelRoutingAutoApprove;
     expect(on).toMatchObject({ enabled: true, autoApprove: true, active: false, reasonCode: "MODEL_BLOCKED" });

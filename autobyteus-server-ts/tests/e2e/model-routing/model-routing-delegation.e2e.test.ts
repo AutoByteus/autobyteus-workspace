@@ -252,7 +252,7 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
   }, 120_000);
 
   it("MR-01 unconfigured router (effectively off): a team copy runs as today — default, then the delegating run's launch — with no routing request and no record (AC-002)", async () => {
-    expect(await status(), "not configured").toMatchObject({ enabled: false, autoApprove: false, active: false, reasonCode: "ROUTER_NOT_SET" });
+    expect(await status(), "fresh node").toMatchObject({ enabled: false, autoApprove: false, active: false, reasonCode: "OFF", agentRunId: null });
     const manager = await delegator();
     const { result } = await manager.calls(delegate(`/${segment(names.team!)}`, "Feature off. Reply OK."));
     expect(result, JSON.stringify(result)).toMatchObject({ delegated: true, target_kind: "team" });
@@ -261,6 +261,19 @@ suite("Model Routing for delegated work (real HTTP/WS/GraphQL/scoped MCP, launch
     expect(await records(), "no request record while off").toEqual([]);
     expect(await grokSessions(), "nobody started on Grok").toEqual([]);
     evidence["MR-01"] = { result };
+  }, 120_000);
+
+  it("MR-01b enabled switch without a model: delegation still bypasses the router (874 AC-10)", async () => {
+    await setEnabled(true);
+    const unconfigured = { enabled: false, active: false, reasonCode: "ROUTER_NOT_SET", agentRunId: null };
+    expect(await status()).toMatchObject(unconfigured);
+    const manager = await delegator();
+    const { result } = await manager.calls(delegate(`/${segment(names.solo!)}`, "No router model yet. Reply OK."));
+    expect(result.delegated).toBe(true);
+    expect(notesOf(result)).toEqual([]);
+    expect(await routerRequests()).toEqual([]);
+    expect(await records()).toEqual([]);
+    expect(await status()).toMatchObject(unconfigured);
   }, 120_000);
 
   it("MR-02 routing on: the router is asked once, for the members without a usable default; they start on its choice (another runtime); result lines, recorded sources, one request with both choices (AC-001, AC-009, AC-012)", async () => {
