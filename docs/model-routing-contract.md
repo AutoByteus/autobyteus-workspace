@@ -108,7 +108,10 @@ reopen the picker later for its answer. The person always decides in an applicat
 
 ## 6. The Model Router's interface
 
-- One long-lived run of the built-in, internal Model Router agent per node. A launch change cancels open requests, stops that run and switches it in place at save time. If the switch cannot be committed, the owner creates a replacement. Normally the same run resumes on the next request; it handles **one runtime request at a time**;
+- One long-lived run of the built-in, internal Model Router agent per node. A launch change cancels open requests, stops that run and switches it in place at save time. Further changes before the next message edit the pending switch. The last choice applies to the same conversation, even when the person switches back.
+  The owner replaces a recorded run only if it is missing, archived, never started, or cannot be restored. It logs the old run ID and the reason.
+  A failed change or a previous session still shutting down keeps the run for a retry on the next request.
+  The router handles **one runtime request at a time**;
   a request is sent only when the router is idle; **a request has the time limit set in Settings → Model Routing** (default 10 minutes, 1–30; the founder, 2026-12-15:
   "make it longer … and make the time able to be configured"), including its wait; at a usage limit the clock starts at
   the failure's time (the answer is due 5 s before the limit, the card asks until it; a change of the setting applies to

@@ -39,7 +39,7 @@ it.each(["silent", "starting"])("stores the usage-limit fallback before the card
     postUserMessage: async () => { posted.resolve(); return { accepted: true, turnId: null }; } };
   const agent = new ModelRouterAgent({
     stateDir: dir, internalWorkspaces: { pathFor: () => dir },
-    agentRuns: { terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(),
+    agentRuns: { terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(), getRunMetadata: vi.fn(),
       createAgentRun: async () => { entered.resolve(); await ready.promise; return { runId: run.runId } as never; },
       getAgentRun: () => run as never, resolveCommandReadyAgentRun: async () => run as never,
     },

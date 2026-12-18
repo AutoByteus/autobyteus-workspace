@@ -87,7 +87,7 @@ describe("StandaloneAgentRunRoot.switchAgentRuntime", () => {
   });
 
   it("a refusal fails with the switch's own reason and posts nothing; another agent's ID is refused", async () => {
-    const s = switching({ check: { kind: "refused", reason: "the run was archived" } });
+    const s = switching({ check: { kind: "refused", code: "run_archived", reason: "the run was archived" } });
     const h = await buildManager(undefined, undefined, s);
     const root = (await h.manager.resolveRoot(HOST))!;
     await root.ensureAgentReady();

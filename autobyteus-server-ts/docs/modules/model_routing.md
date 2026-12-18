@@ -139,7 +139,12 @@ limits and the model is not blocked in the live report. A skipped default become
   `<appData>/model-routing/model-router-agent.json` with its launch; reused
   across launch changes. Saving a new launch cancels open requests and drives
   owner Stop and an in-place switch immediately, even while routing is off.
-  Talk or the next request resumes the run. A refused switch starts a new run. It runs
+  Each change uses the run's current metadata and can re-edit a pending switch
+  before the next message. Talk or the next request resumes the same conversation
+  on the last choice. Only a missing, archived, never-started or unrestorable run
+  is replaced, with the old run ID and reason logged. Other refusals and a
+  previous session still shutting down leave the run in place for a retry.
+  The router runs
   in `<appData>/internal-workspaces/<id>`, auto-approved, with
   `systemRunOwner: "model_router"` (no collaboration tools; hidden with internal
   agents), and is restored through `resolveCommandReadyAgentRun`.

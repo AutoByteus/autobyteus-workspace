@@ -29,6 +29,7 @@ export const composeModelRouting = (input: Readonly<{
       terminateAgentRunAsOwner: (...args) => getAgentRunService().terminateAgentRunAsOwner(...args),
       switchRuntimeInPlaceAsOwner: input => getAgentRunService().switchRuntimeInPlaceAsOwner(input),
       createAgentRun: (runInput) => getAgentRunService().createAgentRun(runInput),
+      getRunMetadata: runId => getAgentRunService().getRunMetadata(runId),
       getAgentRun: (runId) => getAgentRunService().getAgentRun(runId),
       resolveCommandReadyAgentRun: (runId) => getAgentRunService().resolveCommandReadyAgentRun(runId),
     },

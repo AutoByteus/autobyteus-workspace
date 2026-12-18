@@ -397,7 +397,7 @@ describe("ModelRouter with the real ModelRouterAgent: a failed router turn (CRR-
       let current: ReturnType<typeof makeRun> | null = null;
       const agentRuns = {
         createAgentRun: vi.fn(async () => { current = makeRun("router_run_1"); return { runId: "router_run_1" }; }),
-        terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(),
+        terminateAgentRunAsOwner: vi.fn(), switchRuntimeInPlaceAsOwner: vi.fn(), getRunMetadata: vi.fn(),
         getAgentRun: vi.fn(() => (current && current.isActive() ? current : null) as never),
         resolveCommandReadyAgentRun: vi.fn(async () => {
           if (!current!.isActive()) {
