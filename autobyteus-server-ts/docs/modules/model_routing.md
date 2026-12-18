@@ -40,7 +40,9 @@ that cannot be read count as none, with one warning. The GraphQL mutations write
 them through `ModelRoutingSettings` (registered in the server settings
 service), which checks a launch like any agent launch first
 (`RunModelSelectionService.validate` in the router's workspace) and refuses it
-with the check's message, then writes the three keys together.
+with the check's message, then writes the three keys together. Before validation,
+`ModelRouterAgent.ensureWorkspace()` creates the directory for model discovery
+without starting a run. A workspace error prevents the save.
 
 `readRoutingState()` returns `{enabled, autoApprove, reason}`. Routing is
 **effectively on** only when the switch is not false and a runtime and model
@@ -92,7 +94,7 @@ limits and the model is not blocked in the live report. A skipped default become
 
 - **`ModelRouter`** (`services/model-router.ts`) is the one owner of a runtime
   request. `status()` gives the page's status (effective `enabled`,
-  `autoApprove`, router launch, active or why not). `openDelegation()` returns
+  saved `autoApprove`, router launch, active or why not). `openDelegation()` returns
   null while effectively off; otherwise the runtime facts, `autoApprove` and a
   `route(request)` that asks the agent. `requestRuntimeChoices(request)` serves
   the usage-limit chooser.

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -96,6 +97,46 @@ const setup = async () => {
 const CODEX = { runtimeKind: "codex_app_server", llmModelIdentifier: "gpt-sol", llmConfig: null };
 
 describe("ModelRouterAgent (REQ-004, SR-012 point 3, AR-001)", () => {
+  it("AC-10a: the first Codex catalog check can start in the router workspace without a router run", async () => {
+    const { root, agent, agentRuns } = await setup();
+    const workspace = path.join(root, "internal-workspaces", "autobyteus-model-router");
+    await expect(fs.stat(workspace)).rejects.toMatchObject({ code: "ENOENT" });
+    const write = vi.fn((_: string, value: string): [boolean, string] => [true, value]);
+    const settings = new ModelRoutingSettings({
+      ensureWorkspace: () => agent.ensureWorkspace(),
+      validator: { validate: async input => {
+        expect(input.context.workspaceRootPath).toBe(workspace);
+        // The Codex catalog starts a process in this cwd, unlike a path-only test double.
+        execFileSync(process.execPath, ["-e", "process.cwd()"], { cwd: workspace });
+        return validator.validate(input);
+      } },
+      writer: { updateSetting: write }, cancelRequests: vi.fn(), routerLaunchChanged: launch => agent.switchStoredRun(launch),
+    });
+
+    await settings.setRouterLaunch(CODEX);
+    expect(write).toHaveBeenCalledTimes(3);
+    write.mockClear();
+    await expect(settings.setRouterLaunch({ ...CODEX, llmModelIdentifier: "gone" })).rejects.toThrow("not offered");
+    expect(write).not.toHaveBeenCalled();
+    expect(agentRuns.createAgentRun).not.toHaveBeenCalled();
+    await expect(agent.storedRunId()).resolves.toBeNull();
+  });
+
+  it("AC-10a: a workspace creation error prevents validation and writing", async () => {
+    const { root, agent, agentRuns } = await setup();
+    await fs.writeFile(path.join(root, "internal-workspaces"), "not a directory");
+    const validate = vi.fn(validator.validate.bind(validator));
+    const updateSetting = vi.fn();
+    const settings = new ModelRoutingSettings({
+      ensureWorkspace: () => agent.ensureWorkspace(), validator: { validate }, writer: { updateSetting },
+      cancelRequests: vi.fn(), routerLaunchChanged: vi.fn(),
+    });
+    await expect(settings.setRouterLaunch(CODEX)).rejects.toThrow(/ENOTDIR|EEXIST/);
+    expect(validate).not.toHaveBeenCalled();
+    expect(updateSetting).not.toHaveBeenCalled();
+    expect(agentRuns.createAgentRun).not.toHaveBeenCalled();
+  });
+
   it("creates one run of the internal agent in its internal workspace: auto-approved, system-owned, no confinement (SR-018); reuses it while the launch is the same", async () => {
     const { root, agent, agentRuns } = await setup();
     const first = await agent.ensureRun(CODEX);
@@ -272,7 +313,7 @@ describe("one router conversation through launch changes (autobyteus-874)", () =
     const { agent, agentRuns } = await setup();
     const settings = new ModelRoutingSettings({
       validator, cancelRequests: vi.fn(), routerLaunchChanged: launch => agent.switchStoredRun(launch),
-      writer: { updateSetting: (_, value) => [true, value] }, workspaceRootPath: () => agent.workspacePath(),
+      writer: { updateSetting: (_, value) => [true, value] }, ensureWorkspace: () => agent.ensureWorkspace(),
     });
     const first = await agent.ensureRun(NATIVE);
     settings.setEnabled(false);

@@ -20,7 +20,7 @@ import type {
   ModelRoutingOutcome,
   RoutingRequest,
 } from "../domain/model-routing-types.js";
-import { readModelRouterLaunch, readModelRoutingMode, readRoutingState, sameRouterLaunch, type ModelRouterLaunch } from "../model-routing-settings.js";
+import { readAutoApprove, readModelRouterLaunch, readModelRoutingMode, readRoutingState, sameRouterLaunch, type ModelRouterLaunch } from "../model-routing-settings.js";
 import { usableRuntimesNow } from "./fallback-chooser.js";
 import type { ModelRouterAgent } from "./model-router-agent.js";
 import type { ModelRoutingSessions, OpenSession } from "./model-routing-sessions.js";
@@ -37,7 +37,7 @@ export type ModelRoutingReasonCode =
 export type ModelRoutingStatus = Readonly<{
   /** Effectively on (contract § 3): the setting is not `false` and the router's runtime and model are set. */
   enabled: boolean;
-  /** Auto-approve, while effectively on. */
+  /** The saved setting; it applies only while `enabled`. */
   autoApprove: boolean;
   timeLimitMinutes: number;
   routerLaunch: ModelRouterLaunch | null;
@@ -146,11 +146,12 @@ export class ModelRouter implements ModelRouterPort {
   /** The page's status line (D6): the mode, the router's launch, and whether it is active or why not. */
   async status(): Promise<ModelRoutingStatus> {
     const mode = readModelRoutingMode();
+    const autoApprove = readAutoApprove();
     const timeLimitMinutes = mode.timeLimitMs / 60_000;
     const routerLaunch = readModelRouterLaunch();
     const agentRunId = await this.dependencies.agent.storedRunId();
     if (mode.reason) {
-      return Object.freeze({ enabled: false, autoApprove: false, timeLimitMinutes, routerLaunch, active: false, reasonCode: mode.reason, reasonParams: {},
+      return Object.freeze({ enabled: false, autoApprove, timeLimitMinutes, routerLaunch, active: false, reasonCode: mode.reason, reasonParams: {},
         reasonText: mode.reason === "OFF" ? "Model Routing is off" : "the router has no runtime/model", agentRunId, lastFailedRequest: null });
     }
     const facts = await this.readFacts(this.now() + STATUS_READ_MS);
@@ -164,7 +165,7 @@ export class ModelRouter implements ModelRouterPort {
       && last.routerLaunch.llmModelIdentifier === routerLaunch.llmModelIdentifier
       ? { requestId: last.requestId, at: last.endedAt, ...last.outcomeReason } : null;
     return Object.freeze({
-      enabled: true, autoApprove: mode.autoApprove, timeLimitMinutes, routerLaunch, active: !inactive,
+      enabled: true, autoApprove, timeLimitMinutes, routerLaunch, active: !inactive,
       reasonCode: inactive?.code ?? null, reasonParams: inactive?.params ?? {}, reasonText: inactive?.text ?? null, agentRunId, lastFailedRequest,
     });
   }

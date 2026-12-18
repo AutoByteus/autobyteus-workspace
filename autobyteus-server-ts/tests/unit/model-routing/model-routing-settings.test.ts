@@ -51,7 +51,7 @@ describe("ModelRoutingSettings.setRouterLaunch: checked like any agent launch, t
     const settings = new ModelRoutingSettings({
       cancelRequests, routerLaunchChanged,
       writer: { updateSetting: (key, value) => { written.push([key, value]); vi.stubEnv(key, value); return [true, value]; } },
-      validator, workspaceRootPath: () => "/data/internal-workspaces/autobyteus-model-router",
+      validator, ensureWorkspace: async () => "/data/internal-workspaces/autobyteus-model-router",
     });
     return { settings, validator, written, cancelRequests, routerLaunchChanged };
   };

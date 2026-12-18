@@ -102,6 +102,9 @@ export const usageLimitAction = (
   mode: Pick<ModelRoutingMode, "enabled" | "autoApprove">, applicationOwned: boolean,
 ): "off" | "switch" | "propose" => !mode.enabled ? "off" : mode.autoApprove && !applicationOwned ? "switch" : "propose";
 
+export const readAutoApprove = (): boolean =>
+  parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY)) === true;
+
 /** A liveness check must not re-read or reset an open request's time limit. */
 export const readRoutingState = (): Omit<ModelRoutingMode, "timeLimitMs"> => {
   const stored = parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY));
@@ -110,8 +113,7 @@ export const readRoutingState = (): Omit<ModelRoutingMode, "timeLimitMs"> => {
   const switchedOn = stored ?? (launch !== null);
   if (!switchedOn) return Object.freeze({ enabled: false, autoApprove: false, reason: "OFF" });
   if (!launch) return Object.freeze({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
-  const autoApprove = parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY)) === true;
-  return Object.freeze({ enabled: true, autoApprove, reason: null });
+  return Object.freeze({ enabled: true, autoApprove: readAutoApprove(), reason: null });
 };
 
 export const readModelRoutingMode = (): ModelRoutingMode =>
@@ -176,7 +178,7 @@ export type ModelRoutingSettingsDependencies = Readonly<{
   /** The check every agent launch passes (model offered, settings valid for the model; autobyteus-313 REQ-002). */
   validator: Pick<RunModelSelectionValidator, "validate">;
   /** The Model Router agent's workspace, where its run's model catalog is read. */
-  workspaceRootPath(): string;
+  ensureWorkspace(): Promise<string>;
 }>;
 
 /** The refusal for a launch the check did not accept. */
@@ -217,7 +219,7 @@ export class ModelRoutingSettings {
     const checked = { runtimeKind: runtime[1], llmModelIdentifier: model[1], llmConfig: launch.llmConfig };
     const result = await this.dependencies.validator.validate({
       context: { runtimeKind: checked.runtimeKind as RuntimeKind, currentModelIdentifier: checked.llmModelIdentifier,
-        workspaceRootPath: this.dependencies.workspaceRootPath(),
+        workspaceRootPath: await this.dependencies.ensureWorkspace(),
         // The Model Router's own launch has no session to continue (AR-002, autobyteus-53).
         handOver: "no_session" },
       selection: { llmModelIdentifier: checked.llmModelIdentifier, llmConfig: checked.llmConfig },

@@ -99,7 +99,7 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
       const name = mutation.definitions[0].name.value
       if (name === 'SetModelRoutingEnabled') {
         const enabled = variables.enabled && !!current.routerLaunch
-        current = status({ routerLaunch: current.routerLaunch, timeLimitMinutes: current.timeLimitMinutes, enabled, active: enabled,
+        current = status({ autoApprove: current.autoApprove, routerLaunch: current.routerLaunch, timeLimitMinutes: current.timeLimitMinutes, enabled, active: enabled,
           reasonCode: !variables.enabled ? 'OFF' : current.routerLaunch ? null : 'ROUTER_NOT_SET' })
         return { data: { setModelRoutingEnabled: current } }
       }
@@ -248,12 +248,23 @@ describe('Settings → Model Routing (autobyteus-32)', () => {
     expect(io.mutate).toHaveBeenCalledWith(expect.objectContaining({ variables: { enabled: true } }))
     expect(io.mutate.mock.calls.at(-1)![0].mutation.definitions[0].name.value).toBe('SetModelRoutingAutoApprove')
     expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    await get('model-routing-switch').trigger('click')
+    await flushPromises()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
     wrapper!.unmount()
-    current = status({ enabled: false, active: false, reasonCode: 'OFF', reasonText: 'Model Routing is off' })
     await mountPage()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
     expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
     expect(has('model-routing-not-configured')).toBe(false)
     expect(get('model-routing-switch').attributes('disabled')).toBeUndefined()
+  })
+
+  it('AC-9a: on without a launch shows saved approval checked but disabled after reload', async () => {
+    current = status({ enabled: false, autoApprove: true, routerLaunch: null, active: false, reasonCode: 'ROUTER_NOT_SET' })
+    await mountPage()
+    expect(get('model-routing-auto-approve').attributes('aria-checked')).toBe('true')
+    expect(get('model-routing-auto-approve').attributes('disabled')).toBeDefined()
   })
 
   it('saves whole minutes from 1 to 30 and restores the saved value on error', async () => {

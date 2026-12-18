@@ -45,7 +45,7 @@ export const composeModelRouting = (input: Readonly<{
   const routing = configureModelRouting({ router, agent, sessions, requests, settings: new ModelRoutingSettings({
     cancelRequests: (code, reason) => router.cancelRequests(code, reason),
     routerLaunchChanged: launch => agent.switchStoredRun(launch),
-    writer: getServerSettingsService(), validator: input.modelSelectionValidator, workspaceRootPath: () => agent.workspacePath(),
+    writer: getServerSettingsService(), validator: input.modelSelectionValidator, ensureWorkspace: () => agent.ensureWorkspace(),
   }) });
   return Object.freeze({ launchHistory, close: routing.close });
 };

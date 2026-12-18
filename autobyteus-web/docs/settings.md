@@ -924,8 +924,8 @@ shows what its Model Router was asked and how it answered (server side:
   switch stays on but routing waits for a model ([contract](../../docs/model-routing-contract.md) § 3).
   Below it, **Auto-approve**
   (`setModelRoutingAutoApprove`, server setting
-  `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`, default off; disabled unless Model
-  Routing is effectively on): on, a run at its usage limit switches to the
+  `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`, default off; shows the saved value
+  even when disabled and applies only while Model Routing is effectively on): on, a run at its usage limit switches to the
   router's proposal by itself, and a peer's router decides a delegated start at
   once; off, the person confirms on the failed turn's card or the delegation
   card. Same-node delegated starts do not wait for confirmation. Application

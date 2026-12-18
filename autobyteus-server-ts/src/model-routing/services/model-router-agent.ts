@@ -51,9 +51,11 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
     this.internalWorkspaces = dependencies.internalWorkspaces ?? new InternalWorkspaces();
   }
 
-  /** The agent's internal workspace folder. */
-  workspacePath(): string {
-    return this.internalWorkspaces.pathFor(MODEL_ROUTER_AGENT_DEFINITION_ID);
+  /** Model discovery can start a process here before the router has ever run. */
+  async ensureWorkspace(): Promise<string> {
+    const workspace = this.internalWorkspaces.pathFor(MODEL_ROUTER_AGENT_DEFINITION_ID);
+    await fs.mkdir(workspace, { recursive: true });
+    return workspace;
   }
 
   /** The agent's run for `launch`, ready to take input: live, restored, or created (single-flight). */
@@ -153,8 +155,7 @@ export class ModelRouterAgent implements ModelRouterRunIdleState {
 
   private async create(launch: ModelRouterLaunch): Promise<AgentRun> {
     this.unwatch();
-    const workspace = this.workspacePath();
-    await fs.mkdir(workspace, { recursive: true });
+    const workspace = await this.ensureWorkspace();
     const { runId } = await this.dependencies.agentRuns.createAgentRun({
       agentDefinitionId: MODEL_ROUTER_AGENT_DEFINITION_ID,
       workspaceRootPath: workspace,
