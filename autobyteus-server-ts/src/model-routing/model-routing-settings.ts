@@ -3,7 +3,7 @@ import type { RunModelSelectionValidationResult, RunModelSelectionValidator } fr
 import { isUnavailableModelSelection, runModelSelectionRefusal } from "../llm-management/services/run-model-selection-refusal.js";
 import { RuntimeKind } from "../runtime-management/runtime-kind-enum.js";
 
-/** Model Routing on this node (contract § 3): on by default; a stored `false` turns it off (autobyteus-771 DEC-007). */
+/** Model Routing on this node (contract § 3): an unset switch follows whether a router model is already configured. */
 export const MODEL_ROUTING_ENABLED_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTING_ENABLED";
 /** Auto-approve (contract § 3): `true` lets a root-held run switch by itself at a usage limit; off by default. */
 export const MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY = "AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE";
@@ -91,11 +91,9 @@ const parseLlmConfig = (rawValue: string | undefined): Readonly<{ config: ModelR
 let reportedUnreadableLlmConfig: string | null = null;
 
 /**
- * Model Routing's mode (contract § 3), the one owner of "effectively on" (autobyteus-771 AR-003). `enabled`: the setting
- * is not `false` (absent = on) **and** the router's runtime and model are configured; off: everything as before
- * autobyteus-646. `autoApprove`: enabled and the auto-approve setting is `true`. `reason`: why it is off (`OFF` stored
- * false, `ROUTER_NOT_SET` not configured), null while on. Read on each use, so a change applies to the next delegation
- * and the next usage-limit event.
+ * Model Routing (contract § 3) is enabled only with the switch on and a router launch.
+ * OFF means the switch is off; ROUTER_NOT_SET means it is on but needs a model.
+ * Auto-approval applies only while enabled. Re-read for each delegation and usage limit.
  */
 export type ModelRoutingMode = Readonly<{ timeLimitMs: number; enabled: boolean; autoApprove: boolean; reason: "OFF" | "ROUTER_NOT_SET" | null }>;
 
@@ -106,10 +104,12 @@ export const usageLimitAction = (
 
 /** A liveness check must not re-read or reset an open request's time limit. */
 export const readRoutingState = (): Omit<ModelRoutingMode, "timeLimitMs"> => {
-  if (parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY)) === false) {
-    return Object.freeze({ enabled: false, autoApprove: false, reason: "OFF" });
-  }
-  if (!readModelRouterLaunch()) return Object.freeze({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
+  const stored = parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_ENABLED_SETTING_KEY));
+  const launch = readModelRouterLaunch();
+  // Keep configured nodes routing across upgrades without turning on a fresh node.
+  const switchedOn = stored ?? (launch !== null);
+  if (!switchedOn) return Object.freeze({ enabled: false, autoApprove: false, reason: "OFF" });
+  if (!launch) return Object.freeze({ enabled: false, autoApprove: false, reason: "ROUTER_NOT_SET" });
   const autoApprove = parseBoolean(appConfigProvider.config.get(MODEL_ROUTING_AUTO_APPROVE_SETTING_KEY)) === true;
   return Object.freeze({ enabled: true, autoApprove, reason: null });
 };

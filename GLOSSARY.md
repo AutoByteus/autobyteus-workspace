@@ -1015,8 +1015,9 @@ One visible text also still differs, kept because the run-settings UI/UX spec ma
 
 The behaviour is the [Model Routing contract](docs/model-routing-contract.md); these are its words.
 
-- **Model Routing:** a node's one switch for automatic runtime choices (on by default; Settings → Model Routing,
-  `AUTOBYTEUS_MODEL_ROUTING_ENABLED`). **Effectively on** only while the switch is on and the Model Router's runtime
+- **Model Routing:** a node's one switch for automatic runtime choices (Settings → Model Routing,
+  `AUTOBYTEUS_MODEL_ROUTING_ENABLED`). It defaults to off unless a router model is already configured.
+  **Effectively on** only while the switch is on and the Model Router's runtime
   and model are set (`readModelRoutingMode`); then its Model Router proposes in two situations: a launch for the
   agents of a new delegated run that no usable default covers, and where a run continues when its runtime reached its
   usage limit. Effectively off, neither happens and nothing else chooses automatically: delegation and usage limits

@@ -32,12 +32,13 @@ application launches, restores and the router's own run keep their own rules.
 
 | Setting | Values | Default |
 | --- | --- | --- |
-| **Model Routing** (`AUTOBYTEUS_MODEL_ROUTING_ENABLED`) | on / off | **on** (absent = on; a stored `false` = off) |
+| **Model Routing** (`AUTOBYTEUS_MODEL_ROUTING_ENABLED`) | on / off | **off** unless a router is already configured; an explicit choice always wins |
 | **Auto-approve** (`AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE`) | on / off, only meaningful while Model Routing is on | **off** |
 
 - **Model Routing is effectively on** only when the setting is on **and** the router's runtime and model are configured
-  (Settings → Model Routing → Configuration, the standard launch selector). Not configured = effectively off: the page
-  shows the switch off and disabled with "Choose the Model Router's runtime and model first".
+  (Settings → Model Routing → Configuration, the standard launch selector). An unreadable switch counts as unset.
+- Turn on the switch first. If no model is configured (`ROUTER_NOT_SET`), Configuration opens and asks for one.
+  Routing stays inactive until it is chosen. Switching off (`OFF`) keeps the saved model but disables its controls.
 - Effectively off = everything as before autobyteus-646: no usage-limit event, no exhaustion memory, no automatic
   switch, no routing checks at a start. Explicit choices still have their own live checks.
 

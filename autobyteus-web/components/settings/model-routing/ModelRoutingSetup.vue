@@ -10,6 +10,7 @@
       :inert="controlsDisabled || undefined"
       :aria-disabled="controlsDisabled ? 'true' : undefined"
       :aria-label="t('settings.modelRouting.setup.router.model')"
+      :aria-describedby="switchedOff ? 'model-routing-turn-on-first' : undefined"
       role="group"
       data-testid="model-routing-router-row"
     >
@@ -40,6 +41,9 @@
       />
     </div>
 
+    <p v-if="switchedOff" id="model-routing-turn-on-first" class="mt-2 text-sm text-gray-500">
+      {{ t('settings.modelRouting.setup.router.turnOnFirst') }}
+    </p>
     <p v-if="pending" class="mt-2 flex items-center gap-2 text-sm text-gray-600" role="status">
       <span class="size-3.5 animate-spin rounded-full border-2 border-gray-300 border-t-gray-600 motion-reduce:animate-none" aria-hidden="true" />
       {{ switching }}
@@ -85,12 +89,11 @@ const switching = computed(() => {
   return t('settings.modelRouting.setup.router.switching', { model: names.modelWithRuntimeText(next.runtimeKind, next.llmModelIdentifier) })
 })
 const enabled = computed(() => props.status?.enabled ?? false)
-/**
- * The router's launch can be chosen unless the switch is off (autobyteus-771: "on but not configured" is effectively off,
- * and choosing the router's runtime and model is what turns it on).
- */
-const controlsDisabled = computed(() => !props.status || props.status.reasonCode === 'OFF' || props.saving)
-const controls = useModelRouterLaunchControls(toRef(props, 'status'), (launch) => emit('choose-launch', launch))
+const switchedOff = computed(() => props.status?.reasonCode === 'OFF')
+const controlsDisabled = computed(() => !props.status || switchedOff.value || props.saving)
+const controls = useModelRouterLaunchControls(toRef(props, 'status'), (launch) => {
+  if (!controlsDisabled.value) emit('choose-launch', launch)
+})
 const modelOptions = computed(() => buildModelOptions(controls.thinkingSchema.value, controls.llmConfig.value, {
   default: t('chat.modelOption.default'),
   on: t('chat.modelOption.on'),

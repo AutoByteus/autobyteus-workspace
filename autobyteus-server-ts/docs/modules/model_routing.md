@@ -27,7 +27,7 @@ Delegation side: [collaboration_model.md](../design/collaboration_model.md) (CM-
 
 | Key | Meaning |
 | --- | --- |
-| `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The one switch (`true`/`false`). Absent means on (autobyteus-771); it does nothing until the router's runtime and model are set. |
+| `AUTOBYTEUS_MODEL_ROUTING_ENABLED` | The one switch (`true`/`false`). Absent or unreadable means on only if a runtime and model are configured. `OFF` means switched off; `ROUTER_NOT_SET` means switched on without a launch. |
 | `AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE` | Auto-approve (`true`/`false`, absent means off): at a usage limit a run a root holds switches to the router's proposal by itself. An application's run always gets the card. |
 | `AUTOBYTEUS_MODEL_ROUTING_TIME_LIMIT_MINUTES` | Whole minutes per new request (1–30; absent or invalid: 10). |
 | `AUTOBYTEUS_MODEL_ROUTER_RUNTIME` | The runtime the Model Router agent runs on. |

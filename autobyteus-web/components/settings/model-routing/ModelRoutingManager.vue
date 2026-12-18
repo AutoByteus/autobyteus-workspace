@@ -7,19 +7,19 @@
           type="button"
           role="switch"
           class="relative mt-1 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60"
-          :class="enabled ? 'bg-blue-600' : 'bg-slate-300'"
-          :aria-checked="enabled"
+          :class="switchedOn ? 'bg-blue-600' : 'bg-slate-300'"
+          :aria-checked="switchedOn"
           :aria-label="t('settings.modelRouting.switchLabel')"
-          :disabled="!status || saving || !configured"
-          :aria-describedby="status && !configured ? 'model-routing-not-configured' : undefined"
+          :disabled="!status || saving"
+          :aria-describedby="needsModel ? 'model-routing-not-configured' : undefined"
           data-testid="model-routing-switch"
-          @click="setEnabled(!enabled)"
+          @click="setEnabled(!switchedOn)"
         >
-          <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="enabled ? 'translate-x-5' : 'translate-x-0.5'" />
+          <span aria-hidden="true" class="inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform" :class="switchedOn ? 'translate-x-5' : 'translate-x-0.5'" />
         </button>
       </div>
       <p class="mt-1 max-w-2xl text-sm text-gray-500">{{ t('settings.modelRouting.description') }}</p>
-      <p v-if="status && !configured" id="model-routing-not-configured" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-amber-800" role="status" data-testid="model-routing-not-configured">
+      <p v-if="needsModel" id="model-routing-not-configured" class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-amber-800" role="status" data-testid="model-routing-not-configured">
         <span class="inline-block h-2 w-2 flex-shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
         <span>{{ t('settings.modelRouting.notConfigured') }}</span>
         <button v-if="activeTab !== 'setup'" type="button" class="font-medium text-blue-700 hover:text-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" data-testid="model-routing-not-configured-setup" @click="select('setup')">{{ t('settings.modelRouting.status.goToSetup') }}</button>
@@ -53,7 +53,7 @@
           data-testid="model-routing-time-limit"
           class="w-20 shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
           :value="status.timeLimitMinutes"
-          :disabled="saving"
+          :disabled="saving || !switchedOn"
           @change="setTimeLimit"
         >
           <option v-for="minute in 30" :key="minute" :value="minute">{{ minute }}</option>
@@ -97,7 +97,7 @@
 
     <div :id="`model-routing-panel-${activeTab}`" role="tabpanel" :aria-labelledby="`model-routing-tab-${activeTab}`" class="flex flex-col gap-5">
       <ModelRoutingSetup v-if="activeTab === 'setup'" :status="status" :saving="saving" :pending="pendingLaunch" @choose-launch="setLaunch" @open-agent="openAgent" />
-      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" :kind="kind" :outcome="outcome" @clear="clearFilters" :status="status" :focus="focus" @show-setup="select('setup')" @loaded="hasDecisions = $event" />
+      <ModelRoutingDecisions v-else-if="activeTab === 'decisions'" :kind="kind" :outcome="outcome" @clear="clearFilters" :status="status" :focus="focus" @loaded="hasDecisions = $event" />
       <AgentRuntimesNowSection v-else />
     </div>
   </div>
@@ -134,11 +134,9 @@ const nodeName = computed(() => nodeStore.getEntryById(node.entryId)?.name || t(
 /** The node's Model Routing status (the switch, the router's launch, and why it is not active). */
 const status = shallowRef<ModelRoutingStatus | null>(null)
 const enabled = computed(() => status.value?.enabled ?? false)
-/**
- * On but the router's runtime and model are not set (autobyteus-771): Model Routing does nothing yet, and its switch waits
- * until they are chosen. A switch turned off stays usable (turning it on then asks for the router).
- */
-const configured = computed(() => status.value?.reasonCode !== 'ROUTER_NOT_SET')
+// An on switch permits configuration even before routing is effective.
+const switchedOn = computed(() => status.value !== null && status.value.reasonCode !== 'OFF')
+const needsModel = computed(() => status.value?.reasonCode === 'ROUTER_NOT_SET')
 const autoApprove = computed(() => status.value?.autoApprove ?? false)
 const saving = ref(false)
 const error = ref('')
@@ -159,8 +157,11 @@ const mutate = async (run: () => Promise<ModelRoutingStatus>): Promise<void> => 
   error.value = ''
   try { status.value = await run() } catch (cause) { error.value = messageOf(cause) } finally { saving.value = false }
 }
-const setEnabled = (next: boolean): Promise<void> => mutate(async () =>
-  (await getApolloClient().mutate({ mutation: SetModelRoutingEnabled, variables: { enabled: next } })).data.setModelRoutingEnabled)
+const setEnabled = async (next: boolean): Promise<void> => {
+  await mutate(async () =>
+    (await getApolloClient().mutate({ mutation: SetModelRoutingEnabled, variables: { enabled: next } })).data.setModelRoutingEnabled)
+  if (next && needsModel.value) select('setup')
+}
 const setAutoApprove = (next: boolean): Promise<void> => mutate(async () =>
   (await getApolloClient().mutate({ mutation: SetModelRoutingAutoApprove, variables: { enabled: next } })).data.setModelRoutingAutoApprove)
 const setTimeLimit = async (event: Event): Promise<void> => {

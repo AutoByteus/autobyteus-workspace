@@ -22,7 +22,7 @@ const serverSettingDescriptionMessages = {
   "settings.server.description.AUTOBYTEUS_STREAMING_CONTENT_FLUSH_INTERVAL_MS": "实时响应内容两次更新之间的毫秒数。值越小更新越频繁；值越大界面和传输的工作越少。建议默认值：500。",
   "settings.server.description.AUTOBYTEUS_TASK_EXECUTION_IDLE_SHUTDOWN_GRACE_MS": "委派的智能体或团队可以保持空闲多少毫秒后被关闭。发送到其运行 ID 的消息会连同其对话一起恢复它。默认：600000（10 分钟）；允许范围 60000 到 86400000。",
   "settings.server.description.AUTOBYTEUS_RECEIVED_FILE_MAX_MB": "此节点随消息或委派从另一个节点接收的最大文件，以 MiB 计。从下一个文件开始生效。默认：2048（2 GiB）；允许范围 1 到 4096。",
-  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "模型路由：节点的模型路由器为没有可用默认设置的委派智能体，以及运行时达到用量上限的运行，建议运行时、模型和设置（true/false）。默认：开启；在设置路由器的运行时和模型之前不起作用。在“设置 → 模型路由”中设置。",
+  "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_ENABLED": "模型路由：节点的模型路由器为没有可用默认设置的委派智能体，以及运行时达到用量上限的运行，建议运行时、模型和设置（true/false）。默认关闭，需手动开启；已选择路由器模型的节点默认开启。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTING_AUTO_APPROVE": "模型路由自动批准：运行时达到用量上限的运行会自动切换到模型路由器的建议，而不是等待你点按（true/false；应用的运行始终等待）。默认：关闭。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_RUNTIME": "模型路由器智能体的运行时（例如 codex_app_server）。在“设置 → 模型路由”中设置。",
   "settings.server.description.AUTOBYTEUS_MODEL_ROUTER_MODEL": "模型路由器智能体在其运行时上的模型。在“设置 → 模型路由”中设置。",
