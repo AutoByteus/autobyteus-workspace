@@ -14,15 +14,15 @@
 - Relevant Architecture Review Revision IDs: ARCH-REV-003 (`Pass`)
 - Implementation Handoff Reviewed As Context: [implementation-handoff.md](implementation-handoff.md)
 - Implementation Revision Record Reviewed As Context: [implementation-revision-record.md](implementation-revision-record.md)
-- Relevant Implementation Revision IDs: IR-001
+- Relevant Implementation Revision IDs: IR-001, IR-002
 - Code Review Revision Record: [code-review-revision-record.md](code-review-revision-record.md)
-- Current Code Review Revision ID: CRR-001
-- Current Review Round: 1
-- Review Scope: `Full Review`
-- Review Scope Evidence (round >1): N/A
-- Trigger: implementation handoff of IR-001
-- Prior Review Round Reviewed: None
-- Latest Authoritative Round: 1
+- Current Code Review Revision ID: CRR-002
+- Current Review Round: 2
+- Review Scope: `Targeted Delta Review`
+- Review Scope Evidence (round >1): `git diff e4590f0c33..edbaad53b8` outside `tickets/` is commit `631b7989f7` only: the three schema lists of CR-002 and the doc paragraph of CR-001. No production source changed, so the other checks are carried from CRR-001
+- Trigger: implementation handoff of IR-002
+- Prior Review Round Reviewed: 1 (CRR-001, `Fail`)
+- Latest Authoritative Round: 2
 - API/E2E, delivery and failure-origin fields: N/A
 
 ## Routing Classification Review
@@ -35,7 +35,7 @@
 
 ## Review Scope
 
-- Changed implementation and behavior reviewed: `git diff 16a4ea661c..391f5440c9` (75 files, +909/−440). Nothing outside `tickets/` changed up to HEAD `851c7582d7`
+- Changed implementation and behavior reviewed: `git diff 16a4ea661c..391f5440c9` (75 files, +909/−440). Round 2 adds `631b7989f7` (tests and docs)
 - Files / areas reviewed: native compaction, server token usage (event, fold, record, migration, GraphQL), both stream contracts, web store, reconnect reads and panel, changed tests and docs
 - Explicit exclusions: running-app latency (AC-008), offscreen/reload, real reconnect and restart, fresh build: API/E2E. Beta release (REQ-009): delivery
 
@@ -71,8 +71,8 @@
 
 | Candidate ID | Observation | Scenario | Independent Trigger | Path / Consequence | Evidence | Disposition | Scope | Reason / Response |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| C-1 | Tests for S-1 build their schema from fixed migration lists without the new column | S-1 | The new Prisma column | 15 tests fail; they no longer protect the upgrade | [CRR-001 checks](evidence/CRR-001-checks.txt) D | Promote | This ticket | CR-002 |
-| C-2 | A doc sentence still describes the removed target check | S-2 | The change edits this section | The doc contradicts itself | `agent_memory_design.md:205-206` against `:215-220` | Promote | This ticket | CR-001 |
+| C-1 | Tests for S-1 build their schema from fixed migration lists without the new column | S-1 | The new Prisma column | 15 tests failed in round 1 | [CRR-001 checks](evidence/CRR-001-checks.txt) D | Promote | This ticket | CR-002, resolved |
+| C-2 | A doc sentence described the removed target check | S-2 | The change edits this section | The doc contradicted itself | `agent_memory_design.md:205-206` against `:215-220` | Promote | This ticket | CR-001, resolved |
 | C-3 | The consolidation could hit the missing column in production | S-1 | Startup | All Prisma migrations run before app-data migrations | `server-runtime.ts:112`, `:186` | Reject | - | Not reachable; only the tests' schema is old |
 | C-4 | `before` adds per-unit ceilings, `after` is one ceiling | UC-001 | - | Off by about one token per unit | Validator and planner | Reject | - | No material consequence |
 | C-5 | A very small window can exceed the input budget after a `normal` result | UC-001 | - | Existing size refusal handles it | ARCH-REV-003 | Reject | - | Already judged upstream |
@@ -106,12 +106,12 @@
 | Naming | 8 | Pass | `compactedSinceLatestPrompt` is used throughout | - |
 | Patch-on-patch complexity | 9 | Pass | - | - |
 | Test scenarios and assertions | 11 | Pass | Changed specs enter through the real paths | - |
-| Fixtures and helpers | 11 | Fail | Two specs and one shared helper hold a schema list without the new migration | CR-002 |
-| No stale tests | 11 | Fail | 15 failing tests | CR-002 |
-| Tests changed outside the picked groups | 11 | Pass | None. But the plan marks the affected migration specs `Still Valid` and they were not run | CR-002 |
+| Fixtures and helpers | 11 | Pass | All three schema lists include the new migration (`631b7989f7`). The two other tests that name the previous migration need no change | - |
+| No stale tests | 11 | Pass | The 15 tests pass with unchanged assertions ([IMP-17](evidence/IMP-17-migrations.txt)) | - |
+| Tests changed outside the picked groups | 11 | Pass | None. The plan now marks the affected specs `Needs Update` | - |
 | Added tests' folder and name | 11 | Pass | IMP-15; placement reviewed in the diff | - |
 | Catalog entries and check | 11 | Pass | No new group needed; IMP-15 | - |
-| API/E2E readiness | 11 | Fail | The migration group is red because of this change | CR-002 |
+| API/E2E readiness | 11 | Pass | Only F-003's seven registration-order cases remain red in `tests/app-data-migrations` | - |
 
 ## Source File Size And Structure Audit
 
@@ -144,15 +144,13 @@
 
 ## Dead / Obsolete / Legacy Items Requiring Removal
 
-| Item / Path | Type | Evidence | Why | Required Action |
-| --- | --- | --- | --- | --- |
-| `autobyteus-ts/docs/agent_memory_design.md:205-206`, "instead of the target" | Stale doc text | CR-001 | Describes a removed check | Reword |
+None.
 
 ## Docs-Impact Verdict
 
-- Docs impact: `Yes`
-- Why: CR-001. The other docs changed here match the code
-- Files or areas likely affected: `autobyteus-ts/docs/agent_memory_design.md`
+- Docs impact: `No`
+- Why: the docs this change edits match the code; CR-001 is corrected
+- Files or areas likely affected: None
 
 ## Additional Material Premise Validation
 
@@ -175,45 +173,26 @@ New or reclassified premises: None.
 | 7 | Separation Of Concerns And File Placement | 10 | - |
 | 8 | Naming Quality And Local Readability | 10 | - |
 | 9 | No Backward-Compatibility / No Legacy Retention | 10 | - |
-| 10 | Cleanup Completeness | 9.5 | CR-001 |
-| 11 | Tests And API/E2E Readiness | 8 | CR-002 |
+| 10 | Cleanup Completeness | 10 | - |
+| 11 | Tests And API/E2E Readiness | 10 | - |
 
-Overall: 9.8. Category 11 is below the 9.2 bar.
+Overall: 10. Categories 1 to 9 are carried from CRR-001; 10 and 11 were rescored after CR-001 and CR-002 were verified as resolved.
 
 ## Findings
 
-### CR-002 — The new column breaks 15 existing migration tests
-
-- Severity and category: `Medium`, category 11. Candidate C-1, scenario S-1
-- Protects: UC-006, AC-010 (existing usage records survive the upgrade)
-- Problem: these tests build their database from a fixed list of Prisma migrations that stops at `20261009120000_token_meter_context_readings`. The current Prisma client also writes `compacted_since_latest_prompt`, so they fail with "The column … does not exist in the current database". The product is not affected, because startup applies every Prisma migration first. While they are red, they can't catch a real upgrade defect
-- Where the list is:
-  - `autobyteus-server-ts/tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-app-data-migration.test.ts:19-30` (4 failures)
-  - `autobyteus-server-ts/tests/app-data-migrations/token-usage-run-records-v1/token-usage-run-records-v1-source-token-decoding.test.ts:18-29` (1 failure)
-  - `autobyteus-server-ts/tests/helpers/org-family-migration-fixtures.ts:40` (8 failures in `agent-org-history-candidate-safety.test.ts`, 2 in `agent-org-token-batch-boundaries.integration.test.ts`)
-- Why it was missed: the handoff's search found these files, but the Test Impact Plan marked them `Still Valid` and no recorded check ran them
-- Required action: add `20261219120000_token_usage_compacted_since_latest_prompt` to the three lists. Correct the plan's decision for these files. Run `tests/app-data-migrations` and record it; only the seven registration-order failures of F-003 may remain. Temporary copies with this one addition passed (checks D and E)
-- Classification and owner: `Local Fix`, implementation
-
-### CR-001 — A doc sentence still names the removed target check
-
-- Severity and category: `Low`, category 10. Candidate C-2
-- Protects: REQ-001's documented rule
-- Problem: `autobyteus-ts/docs/agent_memory_design.md:205-206` says that for `no_recent` "acceptance checks the input budget instead of the target". Acceptance no longer checks the target for any plan, as the same section says at lines 215-220
-- Required action: say that acceptance checks the input budget
-- Classification and owner: `Local Fix`, implementation, in the same round. It would not fail the review alone
+None open. CR-001 and CR-002 are resolved; see CRR-002 in the [revision record](code-review-revision-record.md).
 
 ## Follow-ups
 
-- Follow-ups this review added: F-003 (urgent: eight server tests that already fail on the base commit)
+- Follow-ups this review added: F-003 (urgent: eight server tests that already fail on the base commit; sent by the Solution Designer)
 
 ## Classification
 
-`Local Fix`, implementation-owned.
+N/A (`Pass`)
 
 ## Recommended Recipient
 
-`/implementation_engineer`. The fix returns through code review before API/E2E.
+`/api_e2e_engineer`, with an informational note to `/implementation_engineer`
 
 ## Residual Risks
 
@@ -223,11 +202,11 @@ Overall: 9.8. Category 11 is below the 9.2 bar.
 
 ## Latest Authoritative Result
 
-- Review Decision: `Fail`
+- Review Decision: `Pass`
 - Review Entry Point: `Implementation Review`
 - Supported Product Scenario Gate: `Pass`
 - Material-Premise Gate: `Pass`
-- Score: overall 9.8/10; category 10 at 9.5 (CR-001), category 11 at 8 (CR-002)
+- Score: overall 10/10; no category below 10
 - Failure Origin: N/A
-- Recommended Recipient: `/implementation_engineer`
-- Notes: no product defect found. Checks this review ran: [CRR-001 checks](evidence/CRR-001-checks.txt)
+- Recommended Recipient: `/api_e2e_engineer`
+- Notes: no open findings. Round 2 ran no tests: IMP-17 and IMP-18 cover the delta. Checks from round 1: [CRR-001 checks](evidence/CRR-001-checks.txt)
