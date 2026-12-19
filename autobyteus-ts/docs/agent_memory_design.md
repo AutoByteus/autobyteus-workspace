@@ -201,10 +201,10 @@ protected final tool-protocol group, the request overhead and the
 replacement-memory reserve before retaining the newest complete natural units
 that fit. When those mandatory costs reach the input budget, planning fails
 with `cannot_fit`: no compaction can make the next request fit, and the turn
-ends with an error naming the required and available tokens. When they reach
-only the target, the plan keeps no recent unit (`no_recent`) and acceptance
-checks the input budget instead of the target. Planning fails with
-`no_compactable_prefix` when no settled raw-backed prefix remains.
+ends with an error naming the required and available tokens. When mandatory
+costs reach the target but remain below the input budget, the plan keeps no
+recent unit (`no_recent`). Planning fails with `no_compactable_prefix` when
+no settled raw-backed prefix remains.
 
 One summary request must itself fit the input budget. Its transcript capacity is
 the input budget minus the summary prompt and transcript frame
