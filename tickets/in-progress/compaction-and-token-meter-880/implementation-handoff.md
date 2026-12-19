@@ -3,12 +3,12 @@
 ## Upstream Artifact Package
 
 - Ticket: `tickets/in-progress/compaction-and-token-meter-880/`. All ticket links here are relative to that directory. Worktree: `/Users/normy/autobyteus_org/autobyteus-worktrees/compaction-and-token-meter-880`, branch `codex/autobyteus-880-compaction-and-token-meter`, base and target `origin/personal` at `90da83f64f`.
-- [Approved requirements](requirements-doc.md) SR-004, [investigation](investigation-notes.md), [solution revisions](solution-revision-record.md), [design](design-spec.md) SR-005. Approval of the design not required. [Synthetic probes](probes/README.md) are reproductions, not extra behavior. No design supplement.
-- Large/High required independent architecture review. [Report](design-review-report.md) and [rounds](architecture-review-revision-record.md): ARCH-REV-003 **Pass** at `16a4ea661c`, AR-001…005 resolved; this supersedes the earlier route in handoff.md. No triggering rework.
+- [Approved requirements](requirements-doc.md) SR-006 (SR-004 behavior plus post-merge beta), [investigation](investigation-notes.md), [solution revisions](solution-revision-record.md), [design](design-spec.md) SR-005. Approval of the design not required. [Synthetic probes](probes/README.md) are reproductions, not extra behavior. No design supplement.
+- Large/High required independent architecture review. [Report](design-review-report.md) and [rounds](architecture-review-revision-record.md): ARCH-REV-003 **Pass** at `16a4ea661c`, AR-001…005 resolved; this supersedes the earlier route in handoff.md. IR-002 rework: [code review](code-review-report.md), [CRR-001](code-review-revision-record.md), round 1 Full Review, Fail / Local Fix (CR-001, CR-002). [Reviewer evidence](evidence/CRR-001-checks.txt) D/E is the failing baseline and isolated trial.
 
 ## Current Implementation Summary
 
-Initial, [IR-001](implementation-revision-record.md). Related SR-001…005, ARCH-REV-001…003. CRR, API-REV, DR and triggering findings: N/A. Implemented D-1…6. Use `git diff 16a4ea661c..391f5440c9` for the whole implementation including tests, generated output and feature docs. Later commits are ticket records only.
+Rework, [IR-002](implementation-revision-record.md). Related SR-001…006, ARCH-REV-001…003, CRR-001; API-REV and DR: N/A. Implemented D-1…6. Review `git show 631b7989f7` for the IR-002 delta (CR-001 docs and CR-002 test fixtures only); IR-001 implementation is `git diff 16a4ea661c..391f5440c9`. SR-006 affects Delivery only.
 
 The native validator accepts even a one-token reduction beyond the trigger. Failure reporting uses the gate's actual retry decision. The meter now accepts one delivery per projection rather than one per page. Only the server records whether an old reading is still waiting for a replacement. A snapshot refreshes the summaries the stream feeds and the user has used.
 
@@ -30,6 +30,8 @@ The native validator accepts even a one-token reduction beyond the trigger. Fail
 | UC-007 | Reconnect without reload | Agent snapshot application, TeamStreamingService and agentOrgStreamingService → tokenUsageReconnectRead → requested/loaded projections in store. Exact runs (including delegated Team member), member reads bypass in-flight Apollo coalescing; higher revision wins. Standalone reads repeat sequentially on a new ask. Watched Team total bumps generation even on first-read failure with a null summary and repeats also on errors. No peer or unused reads. | IMP-05 (49 read cases plus panel and service tests); actual transport still needed |
 | UC-008 | Identify invalid check privately | CompactionSummarizer forwards only a CompactionSummaryValidationError's fixed reason → executor → CompactionRuntimeReporter. No reply, prompt or tools in the added field. | IMP-14 |
 
+UC-009 / REQ-009 / AC-011 (SR-006): one beta after validation, merge to personal and release-guide gates is for Delivery. No stable release authorized. No implementation delta.
+
 Scope Guardrail: **Yes**. No live run edits, user data or trace access, paid provider calls, model substitution, publish, merge, release or rollout.
 
 ## Key Files Or Areas
@@ -38,12 +40,13 @@ Scope Guardrail: **Yes**. No live run edits, user data or trace access, paid pro
 - `9610024d69` Agent presentation and Team summary schemas/tests, `6303f7e435` rebuilt their dist and dependent collaboration dist.
 - `1dc73d4b83` server agent-execution/events, token-usage record, projections, SQL codec, Prisma and readiness, GraphQL, tests and docs/modules/token_usage.md.
 - `5921a2f815` web usage query and generated types, store, services, handler and panel, tests and typed fixture. These commits form **one** versioned change; not independently deployable.
+- `631b7989f7` corrects the native design text and expands the test schema in the two token-usage-run-records-v1 specs and org-family-migration-fixtures.ts. No change to production migrations, frozen copies, readers or test assertions.
 
 ## Important Assumptions And Known Risks
 
 - App and server versions match (DESIGN.md rule 9). The migration does not infer a fact from traces. Duplicate handling uses the existing bounded idempotency history. A completion needs a native operation ID or Claude provider event ID/boundary key.
 - R-001: the provider can measure a different size. A reading still over trigger suppresses proactive repeats until reset or hard limit. A low trigger can mean close successive compactions; a very small window could still hit the existing size-refusal path. U-001: original invalid provider replies remain unexplained. No live investigation.
-- Reconnect can add one read per used member; roll-ups and Team totals can need another round if stale in flight. No polling. Platform and real event timing remain downstream risks. F-001/F-002 stay in [follow-ups](follow-ups.md).
+- Reconnect can add one read per used member; roll-ups and Team totals can need another round if stale in flight. No polling. Platform and real event timing remain downstream risks. F-001/F-002 and the base-test failures F-003 stay in [follow-ups](follow-ups.md); F-003 already sent by Solution Designer.
 
 ## Task Design Health Assessment Implementation Check
 
@@ -57,7 +60,7 @@ Bug Fix with a small Behavior Change. Native: Local Implementation Defect. Meter
 
 ## Persisted Data Transition Check
 
-**Migration Required**, design §§Data Contract, Persisted Data / State Transition Decision. Follows the approved transition: Yes; deviations: None. Direct use/discard: N/A. Prisma startup migration `20261219120000_token_usage_compacted_since_latest_prompt` adds BOOLEAN NOT NULL DEFAULT false on token_usage_run_records, one statement with existing ledger and recovery. RUN_COLUMNS checks it before normal access. No historical branch, frozen copy edit or backfill. IMP-04 covers preservation of released values and reads through today's repository, missing-column refusal, recording, late duplicate, subsequent reading and unchanged accounting in temporary SQLite. Operational startup/restart is independent validation.
+**Migration Required**, design §§Data Contract, Persisted Data / State Transition Decision. Follows the approved transition: Yes; deviations: None. Direct use/discard: N/A. Prisma startup migration `20261219120000_token_usage_compacted_since_latest_prompt` adds BOOLEAN NOT NULL DEFAULT false on token_usage_run_records, one statement with existing ledger and recovery. RUN_COLUMNS checks it before normal access. No historical branch, frozen copy edit or backfill. IMP-04 covers preservation of released values and reads through today's repository, missing-column refusal, recording, late duplicate, subsequent reading and unchanged accounting in temporary SQLite. IMP-17 exercises current target schemas for historical conversions. Operational startup/restart is independent validation.
 
 ## Environment Or Dependency Notes
 
@@ -96,9 +99,13 @@ Unaffected (individual hits below remain candidates):
 | Snapshot handlers, reconnect reads and Team display | Add | AC-009; every projection and read state |
 | agent-loop-event-sequence.test.ts.snap | Still Valid | ts-agent: held attempt wording stays, added a separate continuing-failure assertion |
 | mobileBuildChecks, web-generated-graphql-current, source guards | Still Valid | build-release, others: demo operation coverage, generated and boundary checks |
+| IR-002: token-usage-run-records-v1-app-data-migration.test.ts, token-usage-run-records-v1-source-token-decoding.test.ts | Needs Update | migrations, CR-002 / AC-010: two lists must build today's target before consolidating old ledger rows |
+| IR-002: tests/helpers/org-family-migration-fixtures.ts → agent-org-history-candidate-safety.test.ts, agent-org-token-batch-boundaries.integration.test.ts, agent-org-exact-reference.integration.test.ts | Needs Update | migrations, CR-002 / AC-010: include the column in the shared fixture; rerun all three consumers, keep their assertions |
 | All other files of picked groups and hits (runtime readings, provider-specific behavior, compaction plan and parser, status and recovery, history, stream dispatch, statistics, frozen migrations, startup, broader live, browser and harness tests) | Still Valid | unmodified behaviors; keep as regression coverage, run narrow relevant checks below; full journey, restart, phone, shared harnesses, broader gates and fresh clone with API/E2E |
 
-Selected: IMP-01 to IMP-16 below. IMP-14 extends the IMP-02 history spec. No obsolete test is kept just for an old API.
+IR-002 correction before editing (CRR-001): the original Still Valid catch-all missed the three fixed Prisma lists. Searched `rg -n '20261009120000_token_meter_context_readings|20261219120000_token_usage_compacted_since_latest_prompt|org-family-migration-fixtures' autobyteus-server-ts/tests`. Also found token-meter-context-readings-migration (already applies both) and claude-sdk-selected-model-graphql (only extracts the historical UPDATE against a migrated DB); no additional lists. No new group, helper callers outside migrations or runtime changes. CR-001: inspect both paragraphs of agent_memory_design.md against the validator. Seven unrelated registration checks are F-003; leave unchanged.
+
+Selected: IMP-01 to IMP-16 below, plus IMP-17/18 for tests/app-data-migrations, docs and catalog in IR-002. IMP-14 extends the IMP-02 history spec. No obsolete test is kept just for an old API.
 
 <details><summary>Search: removed names and affected owners; file candidates by group</summary>
 
@@ -242,7 +249,7 @@ run-history: open-task-tree-upgrade-startup.e2e.test.ts
 
 ## Checks Run
 
-Implementation scope only. Environment as above, 2026-12-19. Commands, complete file arguments and commits are at the top of each linked receipt. IMP-01…14 in `0b194aa6fe`; IMP-15/16 with this handoff. Full local output in `/tmp/imp880-work/<two-digit ID>` (not durable); receipts keep relevant output. The listed probes print rather than assert: classify what they showed, not their zero runner exit.
+Implementation scope only. Environment as above, 2026-12-19. Commands, complete file arguments and commits are at the top of each linked receipt. IMP-01…14 in `0b194aa6fe`; IMP-15/16 in `932a6da03c`; IMP-17/18 with IR-002. Full local output in `/tmp/imp880-work/<two-digit ID>` (not durable); receipts keep relevant output. The listed probes print rather than assert: classify what they showed, not their zero runner exit.
 
 | ID | Command / steps | Commit | Code & criteria | Result | Evidence / look for |
 |---|---|---|---|---|---|
@@ -262,14 +269,17 @@ Implementation scope only. Environment as above, 2026-12-19. Commands, complete 
 | IMP-14 | clean pnpm -C autobyteus-ts exec vitest run tests/unit/memory/compaction-long-tool-history.test.ts --maxWorkers=1 --reporter=verbose | 391f5440c9 | extended synthetic executor: above trigger, retry success and repeated refusal, privacy AC-001/003…005 | Pass | [Long history](evidence/IMP-14-long-history.txt) 7 tests, 986002 characters, 769,427 → 839,167 → 871,744 then held |
 | IMP-15 | pnpm check:test-catalog; python3 scripts/check_licensing.py; python3 scripts/check_repository_artifact_hygiene.py | 0b194aa6fe | catalog, licenses, paths | Pass | [Project](evidence/IMP-15-project.txt) 3 exit=0, 3661 tests in 65 groups |
 | IMP-16 | pnpm check:module-cycles --ticket | 0b194aa6fe | committed ticket vs origin/personal, base 90da83f64f | Pass | [Cycles](evidence/IMP-16-cycles.txt) 0 new reciprocal pairs, two depth reports of one accepted dependency |
+| IMP-17 | clean pnpm -C autobyteus-server-ts exec vitest run tests/app-data-migrations --no-watch --maxWorkers=1 --reporter=default; build backend SDK with dependencies and rerun four unloadable files | 631b7989f7 | CR-002, AC-010: all per-migration tests, including the three shared helper consumers | **Fail** (F-003 only); **Pass** for all 15 CR-002 cases | [Migrations](evidence/IMP-17-migrations.txt) 692 passing, 7 failing plus 4 SDK load errors → 17 further passes; total 709 passed, 7 known failures |
+| IMP-18 | pnpm check:test-catalog; git diff --check; read native docs lines 199–220 against validator 107–124 | 631b7989f7 | CR-001/002, AC-001/010 | Pass | [Catalog and docs](evidence/IMP-18-catalog-docs.txt) 3661 tests in 65 groups, no whitespace errors, only no_recent checks the input budget for acceptance |
 
+- IMP-17: the first invocation could not load four unrelated specs because the untracked application SDK contracts dist was absent. Built via `pnpm --filter '@autobyteus/application-backend-sdk...' run build` and reran only those four (all passed); moved temporary output out of the worktree. Compared full failed case names with CRR-001 checks D. All 15 column failures are gone. Only the seven F-003 registration-order cases remain, missing `20261216_remove_old_model_routing_logs`; their files and the registry match base 90da83f64f. No assertions relaxed. The separate NAS-80 failure in F-003 is outside this suite. Follow-up already sent; do not treat the whole suite as green.
 - IMP-16 dispositions: depth 2 agent-execution/events → runtime-management; depth 3 agent-execution/events/processors → runtime-management. Both are compaction-completed-observation.ts:3 importing RuntimeKind; verified runtime-kind-enum.ts has no imports. ARCH-REV-003 accepted this exact edge; no new membership, no other warning.
-- No base merge or rebase. No production changes after 5921a2f815. Later test edits confined to the native history spec, rechecked in IMP-14. No generated drift or baseline increases. No recommendation to repeat unchanged results. Integrated cycle mode and post-merge gates still required after integration.
+- No base merge or rebase. No production changes after 5921a2f815. IR-001 later changed the native history spec, rechecked in IMP-14. IR-002 changes only the fixture lists and native docs; reuse IMP-02…16 for unchanged code, and CRR-001 checks A–H where applicable. No production source, generated code, build input or UI changed since those checks. No generated drift or baseline increases. No recommendation to repeat unchanged results. Integrated cycle mode and post-merge gates still required after integration.
 - Not run: independent API/E2E, full suites, fresh builds, phone, real agent or paid/live checks. See below. Development subset runs superseded by listed checks; no product failure remains from implementation checks.
 
 ## Frontend Rendered-Result Check
 
-No new UI spec; design D-2, D-4…6 and AC-003/006…009 retain the existing failure row, muted reading and threshold. Reviewed the existing CompactionStatusRow/presentation helper, TokenUsageMeterPanel, TPS and Team rows, scope and localized labels. Used TESTING.md's browser fixture surface: temporary page based on the Token Meter TPS fixture, actual components and Pinia, synthetic data and mocked node bootstrap. The row and meter are **independent examples**, not a failed compaction setting the note.
+IR-002: unchanged frontend; IMP-11 remains applicable. No new UI spec; design D-2, D-4…6 and AC-003/006…009 retain the existing failure row, muted reading and threshold. Reviewed the existing CompactionStatusRow/presentation helper, TokenUsageMeterPanel, TPS and Team rows, scope and localized labels. Used TESTING.md's browser fixture surface: temporary page based on the Token Meter TPS fixture, actual components and Pinia, synthetic data and mocked node bootstrap. The row and meter are **independent examples**, not a failed compaction setting the note.
 
 - IMP-11 at 440×900 [waiting](evidence/IMP-11-before440.png) / [next](evidence/IMP-11-after440.png) and 320×900 [waiting](evidence/IMP-11-before320.png) / [next](evidence/IMP-11-after320.png). Clicked Compacted, Next, focused Calculation details and pressed Enter to open/close at both widths. Checked wrapping of the failure reason and retry size, card grouping, narrow stacked totals, intact threshold, no clipping and the grey 70.0% / note changing to blue 24.6% / no note. No visual correction needed.
 - First two temporary harness trials failed the browser console check: no node answered the app's update-notifications WS and voice-input availability check. Added explicit stubs to the local preview only; rerun clean, route removed, Nuxt stopped, browser closed. The independent TPS probe may also need these stubs in fixture mode; inspect IMP-11 if using it. No committed probe runner executed. Team first-read failure → loading/unavailable (never zero) covered by IMP-05 component test, not manually verified on device. No Electron, live model, real reconnect or latency conclusion from this preview.
@@ -282,4 +292,4 @@ No new UI spec; design D-2, D-4…6 and AC-003/006…009 retain the existing fai
 
 ## API / E2E / Executable Coverage Investigation And Execution Still Required
 
-Independent group pick and executable coverage are outstanding. In isolated test-owned data exercise migration startup/restart and real transport plus running-app journeys, affected phone surface (mobile-shell), remaining others including env -i conversation-order, and broader applicable suites per TESTING.md. Check demo build and required fresh-clone build coverage for generated, contract and Prisma changes. No workflow dispatch, publication, paid calls, private traces, live data edits or model substitutions. Escalate an unavailable check for an evidence decision instead of relaxing constraints. Delivery owns integration, integrated gates and any authorized release.
+Independent group pick and executable coverage are outstanding. In isolated test-owned data exercise migration startup/restart and real transport plus running-app journeys, affected phone surface (mobile-shell), remaining others including env -i conversation-order, and broader applicable suites per TESTING.md. Check demo build and required fresh-clone build coverage for generated, contract and Prisma changes. During validation: no workflow dispatch, publication, paid calls, private traces, live data edits or model substitutions. Escalate an unavailable check for an evidence decision instead of relaxing constraints. Delivery owns integration, integrated gates and the one approved beta (SR-006).
